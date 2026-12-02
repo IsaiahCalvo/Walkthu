@@ -136,6 +136,7 @@ export type GlobalWorkspaceAudioState = {
   handleMeetingNotesSaved: (
     insight: TranscriptInsightRecord,
     documentJson: MeetingDocumentJson,
+    updatedAt?: string,
   ) => void;
 };
 

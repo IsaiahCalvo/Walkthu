@@ -70,6 +70,7 @@ export type RawTranscriptInsight = {
   next_steps: unknown;
   document_json: unknown;
   created_at: string;
+  updated_at?: string;
   generation_job_id?: string | null;
   source_transcript_id?: string | null;
   source_transcript_revision?: number | string | null;
@@ -291,6 +292,9 @@ export function mapTranscriptInsights(
       : [],
     document_json: cleanMeetingDocumentJson(insight.document_json),
     created_at: insight.created_at,
+    ...(typeof insight.updated_at === "string" && insight.updated_at
+      ? { updated_at: insight.updated_at }
+      : {}),
     ai: {
       ...mapAiGeneratedOutputMetadata({
         generation_job_id: insight.generation_job_id ?? null,

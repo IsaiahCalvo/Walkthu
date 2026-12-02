@@ -70,7 +70,7 @@ export const TRANSCRIPT_METADATA_SELECT = [
 export type RawTranscriptRow = TranscriptRecord & RawAiGeneratedOutputMetadata;
 
 export const TRANSCRIPT_INSIGHT_DETAIL_SELECT =
-  "id,recording_id,transcript_id,provider,model,summary,talking_points,sections,next_steps,document_json,created_at,generation_job_id,source_transcript_id,source_transcript_revision,source_hash,provider_profile,is_current,stale_at,superseded_at";
+  "id,recording_id,transcript_id,provider,model,summary,talking_points,sections,next_steps,document_json,created_at,updated_at,generation_job_id,source_transcript_id,source_transcript_revision,source_hash,provider_profile,is_current,stale_at,superseded_at";
 
 export type TranscriptRecordingContext = {
   transcripts: TranscriptRecord[];

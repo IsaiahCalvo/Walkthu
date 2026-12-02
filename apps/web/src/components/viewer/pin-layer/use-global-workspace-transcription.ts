@@ -259,6 +259,7 @@ export function useGlobalWorkspaceTranscription({
   function handleMeetingNotesSaved(
     insight: TranscriptInsightRecord,
     documentJson: MeetingDocumentJson,
+    updatedAt?: string,
   ) {
     setLocalTranscriptInsights((prev) => {
       const withoutCurrent = prev.filter((item) => item.id !== insight.id);
@@ -266,6 +267,7 @@ export function useGlobalWorkspaceTranscription({
         {
           ...insight,
           document_json: documentJson,
+          ...(updatedAt ? { updated_at: updatedAt } : {}),
         },
         ...withoutCurrent,
       ];
