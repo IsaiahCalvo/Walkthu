@@ -2,9 +2,10 @@
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setReducedMotion } from "@/test/fake-animations";
+import { installFakeAnimations, setReducedMotion } from "@/test/fake-animations";
+import { MOTION_MS } from "@/lib/motion";
 import type { NodeRecord } from "@/lib/walkthroughs";
 
 vi.mock("./pin-layer/deferred-tiptap-editor", () => ({ DeferredTipTapEditor: () => null }));
@@ -21,6 +22,7 @@ vi.mock("@/app/actions/media-actions", () => ({
 vi.mock("@/lib/pin-media", () => ({ uploadPinMedia: vi.fn(async () => ({ ok: true })) }));
 
 import { PinSidebar } from "./pin-layer/pin-sidebar";
+import { SIDEBAR_OUTER_CLASS } from "./pin-layer/pin-sidebar-styles";
 import { viewerScopeFor } from "./viewer-scope";
 
 const node: NodeRecord = {
@@ -106,5 +108,63 @@ describe("rail widths stay on their own drawing tab (KAL-865)", () => {
     expect(panel).not.toContain("document.documentElement.style");
     expect(source("./pin-layer/pin-sidebar.tsx")).not.toContain("document.documentElement.style");
     expect(source("./walkthrough-viewer.tsx")).toContain('data-viewer-scope=""');
+  });
+});
+
+describe("the pin sidebar slides out with its content (KAL-865)", () => {
+  let fake: ReturnType<typeof installFakeAnimations>;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    fake = installFakeAnimations();
+  });
+  afterEach(() => {
+    fake.restore();
+    vi.useRealTimers();
+  });
+
+  it("keeps a lifeless copy of what it showed in the sliding panel until the slide ends", async () => {
+    viewer("a");
+    const view = render(<Sidebar id="a" open />);
+    await settle();
+    const aside = screen.getByTestId("pin-sidebar");
+    expect(screen.getByTestId("sidebar-title")).toBeTruthy();
+
+    view.rerender(<Sidebar id="a" open={false} />);
+    expect(screen.queryByTestId("sidebar-title")).toBeNull();
+    const ghost = aside.querySelector<HTMLElement>(":scope > [data-exit-ghost]");
+    expect(ghost).not.toBeNull();
+    expect(ghost!.getAttribute("aria-hidden")).toBe("true");
+    expect(ghost!.hasAttribute("inert")).toBe(true);
+    expect((ghost!.querySelector("input") as HTMLInputElement).value).toBe("C-1-01");
+
+    act(() => {
+      vi.advanceTimersByTime(MOTION_MS.panel + 50);
+    });
+    expect(ghost!.isConnected).toBe(false);
+  });
+
+  it("drops the copy at once when it opens again", async () => {
+    viewer("a");
+    const view = render(<Sidebar id="a" open />);
+    await settle();
+    view.rerender(<Sidebar id="a" open={false} />);
+    view.rerender(<Sidebar id="a" open />);
+    const aside = screen.getByTestId("pin-sidebar");
+    expect(aside.querySelector("[data-exit-ghost]")).toBeNull();
+    expect(screen.getByTestId("sidebar-title")).toBeTruthy();
+  });
+
+  it("makes no copy under Reduce motion", async () => {
+    setReducedMotion(true);
+    viewer("a");
+    const view = render(<Sidebar id="a" open />);
+    await settle();
+    view.rerender(<Sidebar id="a" open={false} />);
+    expect(screen.getByTestId("pin-sidebar").querySelector("[data-exit-ghost]")).toBeNull();
+  });
+
+  it("slides on the suite panel time and ease out", () => {
+    expect(SIDEBAR_OUTER_CLASS).toContain("duration-[var(--motion-panel)] ease-[var(--ease-out)]");
+    expect(SIDEBAR_OUTER_CLASS).not.toContain("duration-[250ms]");
   });
 });
