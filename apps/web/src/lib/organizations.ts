@@ -66,6 +66,23 @@ export function normalizeOrganizationRole(raw: unknown): OrganizationRole {
   return raw === "owner" || raw === "admin" || raw === "member" ? raw : "member";
 }
 
+const ORGANIZATION_ROLE_RANK: Record<OrganizationRole, number> = {
+  member: 1,
+  admin: 2,
+  owner: 3,
+};
+
+export function resolveAcceptedOrganizationRole(
+  existingRole: OrganizationRole | null,
+  invitedRole: Exclude<OrganizationRole, "owner">,
+): OrganizationRole {
+  if (!existingRole) return invitedRole;
+  return ORGANIZATION_ROLE_RANK[existingRole] >=
+    ORGANIZATION_ROLE_RANK[invitedRole]
+    ? existingRole
+    : invitedRole;
+}
+
 export function canManageWorkspace(role: OrganizationRole): boolean {
   return role === "owner" || role === "admin";
 }

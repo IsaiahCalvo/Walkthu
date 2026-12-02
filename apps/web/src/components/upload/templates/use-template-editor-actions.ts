@@ -762,7 +762,6 @@ export function useTemplateEditorActions({
       setError(validated.reason);
       return;
     }
-    setTemplateNamePatches((prev) => ({ ...prev, [tpl.id]: validated.value }));
     startTransition(async () => {
       setError(null);
       const result = await saveTemplateEdit({
@@ -773,12 +772,14 @@ export function useTemplateEditorActions({
       if (!result.ok) {
         setError(result.reason);
         setTemplateNamePatches((prev) => {
+          if (!(tpl.id in prev)) return prev;
           const next = { ...prev };
           delete next[tpl.id];
           return next;
         });
         return;
       }
+      setTemplateNamePatches((prev) => ({ ...prev, [tpl.id]: validated.value }));
       console.log("[templates] template:renamed", {
         id: tpl.id,
         name: validated.value,
