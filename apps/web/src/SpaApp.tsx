@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { AppViewport } from "@/components/app-viewport";
+import type { TranscriptionReady } from "@/lib/transcription-ready";
 import { CrashReporter } from "@/components/crash/crash-reporter";
 import DevLogger from "@/components/dev/dev-logger";
 import { FocusRingSource } from "@/components/focus-ring-source";
@@ -40,6 +41,8 @@ type BootstrapPayload = {
   isNightly: boolean;
   isDev: boolean;
   oauthProviders?: OAuthProvider[];
+  /** What the server can transcribe with (#605). */
+  transcriptionReady?: TranscriptionReady;
 };
 
 function RouteSwitch({
@@ -110,6 +113,9 @@ function RouteSwitch({
   return <NotFoundRoute />;
 }
 
+// Without the server's word, Transcribe stays off rather than guess.
+const NO_TRANSCRIPTION: TranscriptionReady = { cloud: false, local: false };
+
 function SpaShell() {
   const { refreshNonce } = useRouterLocation();
   const [bootstrap, setBootstrap] = useState<BootstrapPayload | null>(null);
@@ -171,7 +177,11 @@ function SpaShell() {
         <NightlyGate stableUrl={bootstrap?.stableUrl ?? null} />
       ) : user ? (
         <AppViewport>
-          <TabShellWrapper user={user} isNightly={isNightly}>
+          <TabShellWrapper
+            user={user}
+            isNightly={isNightly}
+            transcriptionReady={bootstrap?.transcriptionReady ?? NO_TRANSCRIPTION}
+          >
             {content}
           </TabShellWrapper>
         </AppViewport>

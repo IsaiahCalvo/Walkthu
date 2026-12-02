@@ -1,5 +1,7 @@
 import { getCurrentUser, getCurrentUserProfile } from "@/lib/auth";
 import { enabledOAuthProviders } from "@/lib/auth-redirect";
+import { isCloudAiEnabled } from "@/lib/paid-ai-guard";
+import { localTranscriptionConfigured } from "@/lib/transcription-ready";
 import {
   isBlockedFromNightly,
   isWebFeatureOn,
@@ -40,6 +42,12 @@ export async function handleBootstrapRequest(): Promise<Response> {
     releaseChannel: channel,
     isDev: process.env.NODE_ENV === "development",
     oauthProviders: enabledOAuthProviders(),
+    // The web app runs in the browser, which can't read the server's
+    // settings, so the server says whether Transcribe can run (#605).
+    transcriptionReady: {
+      cloud: isCloudAiEnabled(process.env),
+      local: localTranscriptionConfigured(process.env),
+    },
   });
 }
 
