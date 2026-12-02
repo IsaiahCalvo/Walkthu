@@ -22,6 +22,13 @@ export type EndWalkthroughRecordingInput = {
    * two totals is kept, never more than the take's whole span.
    */
   pausedDurationMs?: number;
+  /**
+   * The take's whole span on the device, from the press of Start to Stop,
+   * pauses included. Sent when Start was slow to answer: the audio began at
+   * the press, before the row's start, and a length from the row's start
+   * came out short (Codex on PR 606).
+   */
+  spanMs?: number;
 };
 export type EndWalkthroughRecordingResult =
   { ok: true; durationMs: number } | { ok: false; reason: string };
@@ -37,6 +44,26 @@ export function withDevicePausedMs(args: {
     return args.serverPausedMs;
   }
   return Math.max(args.serverPausedMs, Math.min(Math.round(device), Math.max(0, args.spanMs)));
+}
+
+/** How far before the row's start the device's span may move it. */
+export const MAX_DEVICE_START_LEAD_MS = 5 * 60_000;
+
+/**
+ * The take's start: the row's own, or earlier when the device's span says the
+ * audio began before it, by at most `MAX_DEVICE_START_LEAD_MS`.
+ */
+export function withDeviceStart(args: {
+  rowStartedAt: string;
+  endedAt: Date;
+  deviceSpanMs: number | undefined;
+}): Date {
+  const rowStart = new Date(args.rowStartedAt);
+  const span = args.deviceSpanMs;
+  if (typeof span !== "number" || !Number.isFinite(span) || span <= 0) return rowStart;
+  const fromSpan = args.endedAt.getTime() - Math.round(span);
+  if (fromSpan >= rowStart.getTime()) return rowStart;
+  return new Date(Math.max(fromSpan, rowStart.getTime() - MAX_DEVICE_START_LEAD_MS));
 }
 
 /**
@@ -89,6 +116,12 @@ export async function endWalkthroughRecording(args: {
     startedAt: row.started_at,
     now: new Date(),
   });
+  const startedAt = withDeviceStart({
+    rowStartedAt: row.started_at,
+    endedAt,
+    deviceSpanMs: input.spanMs,
+  });
+  const startMoved = startedAt.getTime() !== new Date(row.started_at).getTime();
   const serverPausedMs = computePausedDurationMs({
     existingPausedDurationMs: row.paused_duration_ms ?? 0,
     pausedAt: row.paused_at ?? null,
@@ -97,10 +130,10 @@ export async function endWalkthroughRecording(args: {
   const pausedDurationMs = withDevicePausedMs({
     serverPausedMs,
     devicePausedMs: input.pausedDurationMs,
-    spanMs: endedAt.getTime() - new Date(row.started_at).getTime(),
+    spanMs: endedAt.getTime() - startedAt.getTime(),
   });
   const durationMs = computeRecordingDurationMs({
-    startedAt: row.started_at,
+    startedAt: startMoved ? startedAt.toISOString() : row.started_at,
     endedAt,
     pausedDurationMs,
   });
@@ -112,6 +145,8 @@ export async function endWalkthroughRecording(args: {
       duration_ms: durationMs,
       paused_at: null,
       paused_duration_ms: pausedDurationMs,
+      // The audio began at the press, so the take starts there too.
+      ...(startMoved ? { started_at: startedAt.toISOString() } : {}),
     })
     .eq("id", input.recordingId)
     .eq("walkthrough_id", access.walkthroughId);
