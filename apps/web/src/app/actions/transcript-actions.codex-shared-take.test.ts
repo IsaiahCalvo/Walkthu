@@ -63,7 +63,8 @@ it("runs one transcription when two editors request the same recording revision"
       return {
         async maybeSingle() {
           const job = rows.find((row) => row.id === p_job_id)!;
-          Object.assign(job, { status: "running", attempts: 1 });
+          // Like walkthru.claim_ai_job: a claim sets the lock time.
+          Object.assign(job, { status: "running", attempts: 1, locked_at: new Date().toISOString() });
           return { data: { job, attempt: { id: p_job_id + "-attempt" } }, error: null };
         },
       };

@@ -389,10 +389,16 @@ describe("PR 637 migration recheck findings (Postgres / schema walkthru)", () =>
     await db.query(
       `insert into walkthru.ai_jobs (
          id, owner_id, walkthrough_id, surface, status, idempotency_key,
-         source_table, source_id, source_hash, target_kind, locked_at, locked_by
+         source_table, source_id, source_hash, target_kind, locked_at, locked_by, attempts
        ) values ($1, $2, $3, 'transcription', 'running', 'k-running',
-         'audio_recordings', $4, 'h-run', 'raw_and_cleaned', now(), 'worker-1')`,
+         'audio_recordings', $4, 'h-run', 'raw_and_cleaned', now(), 'worker-1', 1)`,
       [runningJobId, OWNER_A, WALK_1, REC_1],
+    );
+    const runningAttempt = await db.query<{ id: string }>(
+      `insert into walkthru.ai_job_attempts (
+         job_id, owner_id, walkthrough_id, surface, attempt_number, worker_id, status
+       ) values ($1, $2, $3, 'transcription', 1, 'worker-1', 'running') returning id`,
+      [runningJobId, OWNER_A, WALK_1],
     );
 
     const res1 = await db.query<{ ok: boolean; reservation_id: string | null }>(
@@ -401,6 +407,12 @@ describe("PR 637 migration recheck findings (Postgres / schema walkthru)", () =>
     );
     expect(res1.rows[0]?.ok).toBe(true);
     const res1Id = res1.rows[0]!.reservation_id!;
+    // Codex recheck 1: a hold is linked to its job only by the claim winner.
+    const attached = await db.query<{ ok: boolean }>(
+      `select walkthru.attach_cloud_transcription_reservation_job($1, $2, $3) as ok`,
+      [res1Id, runningJobId, runningAttempt.rows[0]!.id],
+    );
+    expect(attached.rows[0]?.ok).toBe(true);
 
     // Expire the hold while the linked job is STILL running.
     await db.query(
@@ -467,5 +479,179 @@ describe("PR 637 migration recheck findings (Postgres / schema walkthru)", () =>
         [OWNER_B, WALK_1, REC_1],
       ),
     ).rejects.toThrow(/duplicate key|unique/i);
+  });
+});
+
+describe("PR 637 Codex recheck 2 (Postgres / schema walkthru)", () => {
+  const JOB = "dddddddd-dddd-4ddd-8ddd-ddddddddddd1";
+
+  async function setUpRunningJob(db: PGlite) {
+    await db.query(
+      `insert into walkthru.ai_jobs (
+         id, owner_id, walkthrough_id, surface, status, idempotency_key,
+         source_table, source_id, source_hash, target_kind, max_attempts
+       ) values ($1, $2, $3, 'transcription', 'queued', 'k-r2',
+         'audio_recordings', $4, 'h-r2', 'raw_and_cleaned', 3)`,
+      [JOB, OWNER_A, WALK_1, REC_1],
+    );
+    const claim = await db.query<{ attempt: { id: string } }>(
+      `select * from walkthru.claim_ai_job('winner', $1, 300)`,
+      [JOB],
+    );
+    return claim.rows[0]!.attempt.id;
+  }
+
+  async function reserve(db: PGlite, seconds: number, jobId: string | null = null) {
+    const { rows } = await db.query<{ ok: boolean; reservation_id: string | null }>(
+      `select * from walkthru.reserve_cloud_transcription_minutes($1, $2, 3600, null, $3, 900)`,
+      [OWNER_A, seconds, jobId],
+    );
+    return rows[0]!;
+  }
+
+  async function holdStatus(db: PGlite, id: string) {
+    const { rows } = await db.query<{ status: string }>(
+      `select status from walkthru.cloud_transcription_minute_reservations where id = $1`,
+      [id],
+    );
+    return rows[0]?.status;
+  }
+
+  it("1: the request that lost the claim cannot clear the winner's hold", async () => {
+    const db = await createWalkthruDb();
+    await db.exec(migrationSql());
+    await db.query(
+      `insert into walkthru.billing_usage_events (owner_id, feature, quantity, unit)
+       values ($1, 'cloud_transcription', 3460, 'seconds')`,
+      [OWNER_A],
+    );
+    // Both requests reserve before either claims.
+    const holdA = await reserve(db, 60, JOB);
+    const holdB = await reserve(db, 60, JOB);
+    expect(holdA.ok && holdB.ok).toBe(true);
+
+    const winnerAttempt = await setUpRunningJob(db);
+    const attachA = await db.query<{ ok: boolean }>(
+      `select walkthru.attach_cloud_transcription_reservation_job($1, $2, $3) as ok`,
+      [holdA.reservation_id, JOB, winnerAttempt],
+    );
+    expect(attachA.rows[0]?.ok).toBe(true);
+
+    // The loser has no attempt; an attach with a stale attempt id is refused.
+    const attachB = await db.query<{ ok: boolean }>(
+      `select walkthru.attach_cloud_transcription_reservation_job($1, $2, gen_random_uuid()) as ok`,
+      [holdB.reservation_id, JOB],
+    );
+    expect(attachB.rows[0]?.ok).toBe(false);
+    await db.query(`select walkthru.release_cloud_transcription_minutes($1)`, [
+      holdB.reservation_id,
+    ]);
+
+    expect(await holdStatus(db, holdA.reservation_id!)).toBe("reserved");
+    expect(await holdStatus(db, holdB.reservation_id!)).toBe("released");
+
+    // 3,460 posted + 60 held for the running job: 90 more does not fit, 80 does.
+    expect((await reserve(db, 90)).ok).toBe(false);
+    // A retry of the same, still-leased job counts its hold too.
+    expect((await reserve(db, 90, JOB)).ok).toBe(false);
+    expect((await reserve(db, 80)).ok).toBe(true);
+  });
+
+  it("2: a hold is never closed without its usage row, and an unposted succeeded job is posted on expiry", async () => {
+    const db = await createWalkthruDb();
+    await db.exec(migrationSql());
+    const attempt = await setUpRunningJob(db);
+    const hold = await reserve(db, 60);
+    await db.query(
+      `select walkthru.attach_cloud_transcription_reservation_job($1, $2, $3)`,
+      [hold.reservation_id, JOB, attempt],
+    );
+
+    // Settle with no usage payload and no usage row: refused, hold stays counted.
+    const bare = await db.query<{ ok: boolean; settled: boolean }>(
+      `select * from walkthru.settle_cloud_transcription_minutes($1, 60, $2)`,
+      [hold.reservation_id, JOB],
+    );
+    expect(bare.rows[0]).toMatchObject({ ok: false, settled: false });
+    expect(await holdStatus(db, hold.reservation_id!)).toBe("reserved");
+
+    // The job finishes, but neither settlement nor the fallback insert landed.
+    await db.query(
+      `update walkthru.ai_jobs set status = 'succeeded', completed_at = now(),
+         locked_at = null, locked_by = null where id = $1`,
+      [JOB],
+    );
+    await db.query(
+      `update walkthru.cloud_transcription_minute_reservations
+       set expires_at = now() - interval '1 minute' where id = $1`,
+      [hold.reservation_id],
+    );
+    // The next reserve posts the expired hold as usage instead of dropping it.
+    await reserve(db, 1);
+    const { rows: usage } = await db.query<{ quantity: number; ai_job_id: string }>(
+      `select quantity, ai_job_id from walkthru.billing_usage_events
+       where owner_id = $1 and feature = 'cloud_transcription'`,
+      [OWNER_A],
+    );
+    expect(usage).toEqual([{ quantity: 60, ai_job_id: JOB }]);
+    expect(await holdStatus(db, hold.reservation_id!)).toBe("settled");
+  });
+
+  it("2b: settling without a payload closes the hold only when the usage row already exists", async () => {
+    const db = await createWalkthruDb();
+    await db.exec(migrationSql());
+    const attempt = await setUpRunningJob(db);
+    const hold = await reserve(db, 60);
+    await db.query(
+      `select walkthru.attach_cloud_transcription_reservation_job($1, $2, $3)`,
+      [hold.reservation_id, JOB, attempt],
+    );
+    await db.query(
+      `insert into walkthru.billing_usage_events (owner_id, feature, quantity, unit, ai_job_id)
+       values ($1, 'cloud_transcription', 60, 'seconds', $2)`,
+      [OWNER_A, JOB],
+    );
+    const settled = await db.query<{ ok: boolean; settled: boolean; usage_recorded: boolean }>(
+      `select * from walkthru.settle_cloud_transcription_minutes($1, 60, $2)`,
+      [hold.reservation_id, JOB],
+    );
+    expect(settled.rows[0]).toMatchObject({ ok: true, settled: true, usage_recorded: true });
+    // A second settle with a payload adds no second usage row.
+    await db.query(
+      `select * from walkthru.settle_cloud_transcription_minutes(
+         $1, 60, $2, null, $3, 'audio_recordings', 'deepgram', 'nova-3', 'cloud', null, '{}'::jsonb)`,
+      [hold.reservation_id, JOB, REC_1],
+    );
+    const { rows } = await db.query<{ n: number }>(
+      `select count(*)::int as n from walkthru.billing_usage_events where ai_job_id = $1`,
+      [JOB],
+    );
+    expect(rows[0]?.n).toBe(1);
+  });
+
+  it("7: claim and lease renewal run as SECURITY DEFINER with server-role grants only", async () => {
+    const db = await createWalkthruDb();
+    await db.exec(migrationSql());
+    const { rows } = await db.query<{ proname: string; prosecdef: boolean }>(
+      `select p.proname, p.prosecdef
+       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname = 'walkthru' and p.proname in ('claim_ai_job', 'renew_ai_job_lease')
+       order by p.proname`,
+    );
+    expect(rows).toEqual([
+      { proname: "claim_ai_job", prosecdef: true },
+      { proname: "renew_ai_job_lease", prosecdef: true },
+    ]);
+    const { rows: grants } = await db.query<{ grantee: string }>(
+      `select distinct grantee from information_schema.routine_privileges
+       where routine_schema = 'walkthru'
+         and routine_name in ('claim_ai_job', 'renew_ai_job_lease')
+         and privilege_type = 'EXECUTE'`,
+    );
+    const grantees = grants.map((row) => row.grantee);
+    expect(grantees).toContain("service_role");
+    expect(grantees).not.toContain("authenticated");
+    expect(grantees).not.toContain("anon");
+    expect(grantees).not.toContain("PUBLIC");
   });
 });

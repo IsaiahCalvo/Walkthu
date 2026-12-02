@@ -20,6 +20,7 @@ import {
 } from "@/lib/account-plan";
 import { createClient } from "@/utils/supabase/server";
 import { claimAiJob, enqueueAiJob } from "@/lib/ai-job-repository";
+import { findReusableTranscriptionJob } from "@/lib/ai-job-reuse-lookup";
 import {
   DEFAULT_AI_JOB_LEASE_SECONDS,
   evaluateReusedAiJob,
@@ -128,72 +129,54 @@ export async function transcribeWalkthroughAudioAction(
   }
 
   const requestedMode = input.mode ?? "auto";
-  if (
-    requestedMode === "cloud" &&
-    !canUseCloudTranscription(user.accountPlan)
-  ) {
-    return {
-      ok: false,
-      reason: "Cloud transcription is not available on this account.",
-    };
-  }
   const estimatedSeconds = Math.max(
     1,
     Math.ceil(Number(recording.duration_ms ?? 0) / 1000),
   );
-  let effectiveMode = requestedMode;
-  let autoCloudUnavailable: { ok: false; reason: string } | null = null;
-  let reservation: CloudMinutesReservation | null = null;
+  const sourceHash = [
+    recording.storage_path ?? "missing-storage",
+    recording.duration_ms ?? "unknown-duration",
+    recording.ended_at ?? "open-recording",
+    recording.updated_at ?? "unknown-updated-at",
+  ].join(":");
   let cachedAdminSupabase: ReturnType<typeof createSupabaseAdminClient> | null =
     null;
   const getAdminSupabase = () =>
     (cachedAdminSupabase ??= createSupabaseAdminClient());
 
-  if (requestedMode === "cloud") {
-    const reserved = await reserveCloudTranscriptionMinutes({
-      userId: user.id,
-      billingPlanId: user.billingPlanId,
-      requestedSeconds: estimatedSeconds,
-      userSupabase: supabase as unknown as Parameters<
-        typeof reserveCloudTranscriptionMinutes
-      >[0]["userSupabase"],
-      adminSupabase: getAdminSupabase(),
-    });
-    if (!reserved.ok) return reserved;
-    reservation = reserved.reservation;
-  } else if (requestedMode === "auto" && !isCloudAiEnabled(process.env)) {
-    // Cloud AI is off on this server: Auto means the local model, not an
-    // error from the paid-AI check below.
-    effectiveMode = "offline";
-  } else if (requestedMode === "auto") {
-    const reserved = await reserveCloudTranscriptionMinutes({
-      userId: user.id,
-      billingPlanId: user.billingPlanId,
-      requestedSeconds: estimatedSeconds,
-      userSupabase: supabase as unknown as Parameters<
-        typeof reserveCloudTranscriptionMinutes
-      >[0]["userSupabase"],
-      adminSupabase: getAdminSupabase(),
-    });
-    if (!reserved.ok) {
-      effectiveMode = "offline";
-      autoCloudUnavailable = reserved;
-    } else {
-      reservation = reserved.reservation;
-    }
-  }
+  // Cloud quota, reservations and usage always belong to the job owner's
+  // account and plan (#630). Look for the shared job first, so an editor
+  // retrying someone else's job is checked against the owner's plan only.
+  const cloudPossible =
+    requestedMode === "cloud" ||
+    (requestedMode === "auto" && isCloudAiEnabled(process.env));
+  const existingJob = !cloudPossible
+    ? null
+    : await findReusableTranscriptionJob(getAdminSupabase(), {
+          walkthroughId: access.walkthroughId,
+          sourceTable: "audio_recordings",
+          sourceId: recording.id,
+          sourceHash,
+          targetKind: "raw_and_cleaned",
+        });
 
+  let billing: CloudBillingSetup = { effectiveMode: "offline", reservation: null, autoCloudUnavailable: null };
+  let billingOwnerId = existingJob?.ownerId ?? user.id;
   let keepReservationHeld = false;
   try {
-    const paidAiUsage = await assertPaidAiUsageAllowed({
-      supabase: supabase as unknown as PaidAiGuardSupabase,
-      ownerId: user.id,
-      feature: "cloud_transcription",
-      mode: effectiveMode,
-      requestedSeconds: estimatedSeconds,
-      ...(reservation ? { alreadyReservedSeconds: reservation.reservedSeconds } : {}),
+    const setup = await setUpCloudBilling({
+      requestedMode,
+      cloudPossible,
+      ownerId: billingOwnerId,
+      user,
+      userSupabase: supabase,
+      adminSupabase: getAdminSupabase,
+      estimatedSeconds,
+      aiJobId: existingJob?.id ?? null,
+      jobMetadata: existingJob?.metadata ?? null,
     });
-    if (!paidAiUsage.ok) return paidAiUsage;
+    if (!setup.ok) return setup;
+    billing = setup;
 
     const aiSupabase = getAdminSupabase();
     const enqueue = await enqueueAiJob({
@@ -205,32 +188,25 @@ export async function transcribeWalkthroughAudioAction(
       source: {
         table: "audio_recordings",
         id: recording.id,
-        hash: [
-          recording.storage_path ?? "missing-storage",
-          recording.duration_ms ?? "unknown-duration",
-          recording.ended_at ?? "open-recording",
-          recording.updated_at ?? "unknown-updated-at",
-        ].join(":"),
+        hash: sourceHash,
         updatedAt: recording.updated_at,
       },
       provider: {
-        profile: effectiveMode,
+        profile: billing.effectiveMode,
       },
       target: {
         table: "transcripts",
         kind: "raw_and_cleaned",
       },
-      maxAttempts: effectiveMode === "offline" ? 2 : 3,
+      maxAttempts: billing.effectiveMode === "offline" ? 2 : 3,
       metadata: {
         requestedMode,
-        effectiveMode,
+        effectiveMode: billing.effectiveMode,
         estimatedSeconds,
         billingPlanId: user.billingPlanId,
       },
     });
     if (!enqueue.ok) return enqueue;
-
-    const billingOwnerId = enqueue.job.ownerId ?? user.id;
 
     if (enqueue.reused) {
       const action = evaluateReusedAiJob(
@@ -253,92 +229,48 @@ export async function transcribeWalkthroughAudioAction(
         };
       }
 
-      // Clear billing rule for shared-job retries (#630 / recheck finding 6):
-      // Cloud quota checks, reservations, and posted usage always apply to the
-      // job owner's account and plan, never the retrying editor's plan.
-      if (billingOwnerId !== user.id) {
-        if (reservation) {
-          await reservation.release();
-          reservation = null;
+      // Someone else's job appeared between the lookup and the enqueue: move
+      // the billing to that owner before anything runs.
+      const jobOwnerId = enqueue.job.ownerId ?? user.id;
+      if (jobOwnerId !== billingOwnerId) {
+        if (billing.reservation) {
+          await billing.reservation.release();
+          billing = { ...billing, reservation: null };
         }
-        if (requestedMode === "cloud" || (requestedMode === "auto" && effectiveMode !== "offline")) {
-          const ownerPlan = await resolveBillingPlanForOwner(
-            aiSupabase,
-            billingOwnerId,
-            enqueue.job.metadata,
-          );
-          if (!ownerPlan.ok) {
-            if (requestedMode === "cloud") return ownerPlan;
-            effectiveMode = "offline";
-            autoCloudUnavailable = ownerPlan;
-          } else if (
-            requestedMode === "cloud" &&
-            !canUseCloudTranscription(ownerPlan.accountPlan)
-          ) {
-            return {
-              ok: false,
-              reason: "Cloud transcription is not available on this account.",
-            };
-          } else {
-            const ownerUsageSupabase = (
-              typeof (aiSupabase as { from?: unknown })?.from === "function"
-                ? aiSupabase
-                : supabase
-            ) as unknown as Parameters<
-              typeof reserveCloudTranscriptionMinutes
-            >[0]["userSupabase"];
-            const ownerReserved = await reserveCloudTranscriptionMinutes({
-              userId: billingOwnerId,
-              billingPlanId: ownerPlan.billingPlanId,
-              requestedSeconds: estimatedSeconds,
-              userSupabase: ownerUsageSupabase,
-              adminSupabase: aiSupabase,
-              aiJobId: enqueue.job.id,
-            });
-            if (!ownerReserved.ok) {
-              if (requestedMode === "cloud") return ownerReserved;
-              effectiveMode = "offline";
-              autoCloudUnavailable = ownerReserved;
-            } else {
-              reservation = ownerReserved.reservation;
-              const ownerPaidGuard = await assertPaidAiUsageAllowed({
-                supabase: ownerUsageSupabase as unknown as PaidAiGuardSupabase,
-                ownerId: billingOwnerId,
-                feature: "cloud_transcription",
-                mode: effectiveMode,
-                requestedSeconds: estimatedSeconds,
-                ...(reservation
-                  ? { alreadyReservedSeconds: reservation.reservedSeconds }
-                  : {}),
-              });
-              if (!ownerPaidGuard.ok) {
-                if (requestedMode === "cloud") return ownerPaidGuard;
-                await reservation?.release();
-                reservation = null;
-                effectiveMode = "offline";
-                autoCloudUnavailable = ownerPaidGuard;
-              }
-            }
-          }
-        }
+        billingOwnerId = jobOwnerId;
+        const moved = await setUpCloudBilling({
+          requestedMode,
+          cloudPossible,
+          ownerId: billingOwnerId,
+          user,
+          userSupabase: supabase,
+          adminSupabase: getAdminSupabase,
+          estimatedSeconds,
+          aiJobId: enqueue.job.id,
+          jobMetadata: enqueue.job.metadata,
+        });
+        if (!moved.ok) return moved;
+        billing = moved;
       }
       // action === "claimable": fall through to claim & run the stuck job (#626).
     }
-
-    if (reservation?.reservationId) {
-      await reservation.attachJob(enqueue.job.id);
-    }
-
     const claimed = await claimAiJob({
       supabase: aiSupabase,
       workerId: `transcription-action:${user.id}:${randomUUID()}`,
       jobId: enqueue.job.id,
     });
     if (!claimed.ok) {
+      // Lost the claim: only this request's own (unlinked) hold is released,
+      // in finally. The winner's hold is never touched.
       if (enqueue.reused && claimed.reason === "No runnable AI job found.") {
         return { ok: false, reason: "Transcription is already in progress." };
       }
       return claimed;
+    }
+
+    const reservation = billing.reservation;
+    if (reservation?.reservationId) {
+      await reservation.attachJob(enqueue.job.id, claimed.attempt.id);
     }
 
     const result = await executeTranscriptionJob({
@@ -348,9 +280,9 @@ export async function transcribeWalkthroughAudioAction(
       ownerId: claimed.job.ownerId ?? billingOwnerId,
       walkthroughId: access.walkthroughId,
       recording,
-      effectiveMode,
+      effectiveMode: billing.effectiveMode,
       estimatedSeconds,
-      autoCloudUnavailableReason: autoCloudUnavailable?.reason ?? null,
+      autoCloudUnavailableReason: billing.autoCloudUnavailable?.reason ?? null,
       cloudMinutesReservation: reservation,
     });
     if (!result.ok) return result;
@@ -360,9 +292,36 @@ export async function transcribeWalkthroughAudioAction(
       result.transcriptionProvider !== "offline" &&
       !reservation.isSettled()
     ) {
-      let settled = await reservation.settle(estimatedSeconds, result.aiJobId);
+      // Settle with the usage row, so the hold is never closed without its
+      // charge. If it still fails, the hold stays and the database posts it
+      // as usage once it expires.
+      const usagePayload = {
+        organizationId: claimed.job.organizationId ?? access.organizationId ?? null,
+        sourceId: recording.id,
+        sourceTable: "audio_recordings",
+        providerName: result.transcriptionProviderName ?? null,
+        providerModel: result.transcriptionModel,
+        providerProfile: billing.effectiveMode,
+        providerRequestId: result.transcriptionRequestId ?? null,
+        metadata: {
+          walkthroughId: access.walkthroughId,
+          recordingId: recording.id,
+          transcriptionModel: result.transcriptionModel,
+          transcriptionProvider: result.transcriptionProvider,
+          transcriptionProviderName: result.transcriptionProviderName ?? null,
+        },
+      };
+      let settled = await reservation.settle(
+        estimatedSeconds,
+        result.aiJobId,
+        usagePayload,
+      );
       if (!settled.ok) {
-        settled = await reservation.settle(estimatedSeconds, result.aiJobId);
+        settled = await reservation.settle(
+          estimatedSeconds,
+          result.aiJobId,
+          usagePayload,
+        );
       }
       if (!settled.ok) {
         keepReservationHeld = true;
@@ -377,10 +336,108 @@ export async function transcribeWalkthroughAudioAction(
     revalidatePath(`/walkthroughs/${access.walkthroughId}`);
     return result;
   } finally {
+    const reservation = billing.reservation;
     if (reservation && !reservation.isSettled() && !keepReservationHeld) {
       await reservation.release();
     }
   }
+}
+
+type CloudBillingSetup = {
+  effectiveMode: "auto" | "offline" | "cloud";
+  reservation: CloudMinutesReservation | null;
+  autoCloudUnavailable: { ok: false; reason: string } | null;
+};
+
+/**
+ * Checks and reserves cloud minutes on the billing owner's account and plan.
+ * Cloud mode refuses outright; Auto falls back to Offline.
+ */
+async function setUpCloudBilling(input: {
+  requestedMode: "auto" | "offline" | "cloud";
+  cloudPossible: boolean;
+  ownerId: string;
+  user: { id: string; accountPlan: AccountPlan; billingPlanId: BillingPlanId };
+  userSupabase: unknown;
+  adminSupabase: () => unknown;
+  estimatedSeconds: number;
+  aiJobId: string | null;
+  jobMetadata: Record<string, unknown> | null;
+}): Promise<({ ok: true } & CloudBillingSetup) | { ok: false; reason: string }> {
+  const { requestedMode, ownerId, estimatedSeconds } = input;
+  const offline = async (
+    autoCloudUnavailable: { ok: false; reason: string } | null,
+  ): Promise<({ ok: true } & CloudBillingSetup) | { ok: false; reason: string }> => {
+    const guard = await assertPaidAiUsageAllowed({
+      supabase: input.userSupabase as PaidAiGuardSupabase,
+      ownerId: input.user.id,
+      feature: "cloud_transcription",
+      mode: "offline",
+      requestedSeconds: estimatedSeconds,
+    });
+    if (!guard.ok) return guard;
+    return { ok: true, effectiveMode: "offline", reservation: null, autoCloudUnavailable };
+  };
+
+  // Offline, or Auto while Cloud AI is off on this server: the local model.
+  if (!input.cloudPossible) return offline(null);
+
+  const isOwner = ownerId === input.user.id;
+  const adminSupabase = input.adminSupabase();
+  const plan = isOwner
+    ? {
+        ok: true as const,
+        accountPlan: input.user.accountPlan,
+        billingPlanId: input.user.billingPlanId,
+      }
+    : await resolveBillingPlanForOwner(adminSupabase, ownerId, input.jobMetadata);
+  if (!plan.ok) {
+    return requestedMode === "cloud" ? plan : offline(plan);
+  }
+
+  if (requestedMode === "cloud" && !canUseCloudTranscription(plan.accountPlan)) {
+    return {
+      ok: false,
+      reason: "Cloud transcription is not available on this account.",
+    };
+  }
+
+  const usageSupabase = (
+    isOwner || typeof (adminSupabase as { from?: unknown })?.from !== "function"
+      ? input.userSupabase
+      : adminSupabase
+  ) as Parameters<typeof reserveCloudTranscriptionMinutes>[0]["userSupabase"];
+
+  const reserved = await reserveCloudTranscriptionMinutes({
+    userId: ownerId,
+    billingPlanId: plan.billingPlanId,
+    requestedSeconds: estimatedSeconds,
+    userSupabase: usageSupabase,
+    adminSupabase,
+    aiJobId: input.aiJobId,
+  });
+  if (!reserved.ok) {
+    return requestedMode === "cloud" ? reserved : offline(reserved);
+  }
+  const reservation = reserved.reservation;
+  const effectiveMode = requestedMode;
+
+  const paidAiUsage = await assertPaidAiUsageAllowed({
+    supabase: usageSupabase as unknown as PaidAiGuardSupabase,
+    ownerId,
+    feature: "cloud_transcription",
+    mode: effectiveMode,
+    requestedSeconds: estimatedSeconds,
+    ...(reservation ? { alreadyReservedSeconds: reservation.reservedSeconds } : {}),
+  });
+  if (!paidAiUsage.ok) {
+    await reservation?.release();
+    // The requester's own guard refusal ends the request; on someone else's
+    // job, Auto still runs the local model.
+    return requestedMode === "cloud" || isOwner ? paidAiUsage : offline(paidAiUsage);
+  }
+
+  return { ok: true, effectiveMode, reservation, autoCloudUnavailable: null };
 }
 
 async function resolveBillingPlanForOwner(
@@ -391,7 +448,9 @@ async function resolveBillingPlanForOwner(
   | { ok: true; accountPlan: AccountPlan; billingPlanId: BillingPlanId }
   | { ok: false; reason: string }
 > {
-  const getUserById = (
+  // Call through the admin object: the SDK method reads this.fetch, so a
+  // detached reference fails before any request is made.
+  const admin = (
     adminSupabase as {
       auth?: {
         admin?: {
@@ -408,7 +467,11 @@ async function resolveBillingPlanForOwner(
         };
       };
     } | null
-  )?.auth?.admin?.getUserById;
+  )?.auth?.admin;
+  const getUserById =
+    typeof admin?.getUserById === "function"
+      ? (id: string) => admin.getUserById!(id)
+      : undefined;
 
   if (typeof getUserById === "function") {
     try {

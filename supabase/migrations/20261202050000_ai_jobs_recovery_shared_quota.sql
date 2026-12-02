@@ -196,7 +196,7 @@ create or replace function walkthru.claim_ai_job(
 )
 returns table(job jsonb, attempt jsonb)
 language plpgsql
-security invoker
+security definer
 set search_path = pg_catalog, walkthru, pg_temp
 as $$
 declare
@@ -396,7 +396,7 @@ create or replace function walkthru.renew_ai_job_lease(
 )
 returns boolean
 language plpgsql
-security invoker
+security definer
 set search_path = pg_catalog, walkthru, pg_temp
 as $$
 declare
@@ -492,6 +492,41 @@ begin
     hashtextextended('cloud_transcription_minutes:' || p_owner_id::text || ':' || v_billing_month::text, 0)
   );
 
+  -- A hold whose job already succeeded but never got its usage row (both
+  -- settlement paths failed) is the durable record of that charge: post it as
+  -- usage once it expires instead of dropping it.
+  with unposted as (
+    select r.id, r.owner_id, r.ai_job_id, r.reserved_seconds,
+           j.organization_id, j.source_id, j.source_table, j.provider_profile
+    from walkthru.cloud_transcription_minute_reservations r
+    join walkthru.ai_jobs j on j.id = r.ai_job_id
+    where r.owner_id = p_owner_id
+      and r.billing_month = v_billing_month
+      and r.status = 'reserved'
+      and r.expires_at <= v_now
+      and j.status = 'succeeded'
+  ),
+  posted_usage as (
+    insert into walkthru.billing_usage_events (
+      owner_id, organization_id, feature, quantity, unit,
+      source_id, source_table, ai_job_id, provider_profile, metadata
+    )
+    select
+      u.owner_id, u.organization_id, 'cloud_transcription', u.reserved_seconds, 'seconds',
+      u.source_id, u.source_table, u.ai_job_id, u.provider_profile,
+      jsonb_build_object('postedFromReservation', u.id)
+    from unposted u
+    on conflict do nothing
+    returning ai_job_id
+  )
+  update walkthru.cloud_transcription_minute_reservations r
+  set
+    status = 'settled',
+    settled_seconds = coalesce(r.settled_seconds, r.reserved_seconds),
+    updated_at = v_now
+  from unposted u
+  where r.id = u.id;
+
   -- Release expired holds ONLY when they are not linked to an active job.
   -- A still-running job remains counted even past its initial hold TTL.
   update walkthru.cloud_transcription_minute_reservations r
@@ -515,8 +550,9 @@ begin
 
   -- Read posted usage and active holds in ONE single statement so both tables
   -- are evaluated against the same consistent snapshot under Read Committed.
-  -- If reserving for a specific job that already has an active hold, exclude
-  -- that job's own prior hold from the sum (and supersede it only if admitted).
+  -- When reserving to retry a specific job, skip that job's earlier hold only
+  -- while its lease has lapsed (the attempt that took it is dead). A job with
+  -- a live lease keeps its hold counted, so a concurrent retry can't overspend.
   with posted as (
     select
       coalesce(sum(b.quantity), 0)::bigint as used_seconds,
@@ -535,7 +571,18 @@ begin
     where r.owner_id = p_owner_id
       and r.billing_month = v_billing_month
       and r.status = 'reserved'
-      and (p_ai_job_id is null or r.ai_job_id is distinct from p_ai_job_id)
+      and (
+        p_ai_job_id is null
+        or r.ai_job_id is distinct from p_ai_job_id
+        or exists (
+          select 1
+          from walkthru.ai_jobs lj
+          where lj.id = p_ai_job_id
+            and lj.status = 'running'
+            and lj.locked_at is not null
+            and lj.locked_at > v_now - interval '300 seconds'
+        )
+      )
       and (
         r.expires_at > v_now
         or (j.id is not null and j.status in ('queued', 'running', 'retrying'))
@@ -580,18 +627,8 @@ begin
     return;
   end if;
 
-  -- Supersede any prior active hold for this same job only now that the new
-  -- reservation has been admitted.
-  if p_ai_job_id is not null then
-    update walkthru.cloud_transcription_minute_reservations
-    set
-      status = 'released',
-      settled_seconds = 0,
-      updated_at = v_now
-    where ai_job_id = p_ai_job_id
-      and status = 'reserved';
-  end if;
-
+  -- The new hold stays unlinked: it is linked to the job (and an older hold
+  -- for the job released) only by attach, after this request wins the claim.
   insert into walkthru.cloud_transcription_minute_reservations (
     owner_id,
     ai_job_id,
@@ -602,7 +639,7 @@ begin
   )
   values (
     p_owner_id,
-    p_ai_job_id,
+    null,
     v_billing_month,
     v_requested,
     'reserved',
@@ -614,9 +651,15 @@ begin
 end;
 $$;
 
+drop function if exists walkthru.attach_cloud_transcription_reservation_job(uuid, uuid);
+
+-- Link a hold to the job only for the attempt that holds the job now. Called
+-- after a successful claim, so a request that lost the claim never touches the
+-- winner's hold; it just releases its own.
 create or replace function walkthru.attach_cloud_transcription_reservation_job(
   p_reservation_id uuid,
-  p_ai_job_id uuid
+  p_ai_job_id uuid,
+  p_attempt_id uuid
 )
 returns boolean
 language plpgsql
@@ -628,7 +671,7 @@ declare
   v_billing_month date;
   v_now timestamptz := now();
 begin
-  if p_reservation_id is null or p_ai_job_id is null then
+  if p_reservation_id is null or p_ai_job_id is null or p_attempt_id is null then
     return false;
   end if;
 
@@ -645,7 +688,21 @@ begin
     hashtextextended('cloud_transcription_minutes:' || v_owner_id::text || ':' || v_billing_month::text, 0)
   );
 
-  -- Release any prior active hold for the same job so one job never holds twice.
+  if not exists (
+    select 1
+    from walkthru.ai_jobs j
+    join walkthru.ai_job_attempts a
+      on a.job_id = j.id
+     and a.attempt_number = j.attempts
+    where j.id = p_ai_job_id
+      and j.status = 'running'
+      and a.id = p_attempt_id
+      and a.status = 'running'
+  ) then
+    return false;
+  end if;
+
+  -- An older hold on this job belongs to an attempt that lost its lease.
   update walkthru.cloud_transcription_minute_reservations
   set
     status = 'released',
@@ -721,6 +778,11 @@ begin
 
   v_job_id := coalesce(p_ai_job_id, v_res.ai_job_id);
 
+  if v_res.status = 'settled' then
+    return query select true, true, true, null::text;
+    return;
+  end if;
+
   if p_source_table is not null then
     insert into walkthru.billing_usage_events (
       owner_id,
@@ -753,12 +815,20 @@ begin
       coalesce(p_metadata, '{}'::jsonb)
     )
     on conflict do nothing;
-
-    v_usage_recorded := true;
   end if;
 
-  if v_res.status = 'settled' then
-    return query select true, true, v_usage_recorded, null::text;
+  -- Never close a hold without its usage row: that would drop the charge from
+  -- the cap. A usage row may already exist from the worker's fallback insert.
+  v_usage_recorded := v_job_id is not null and exists (
+    select 1
+    from walkthru.billing_usage_events b
+    where b.owner_id = v_res.owner_id
+      and b.feature = 'cloud_transcription'
+      and b.ai_job_id = v_job_id
+  );
+  if not v_usage_recorded then
+    return query select false, false, false,
+      'Cloud transcription usage was not recorded; the hold stays counted.'::text;
     return;
   end if;
 
@@ -817,8 +887,8 @@ $$;
 revoke all on function walkthru.reserve_cloud_transcription_minutes(uuid, integer, integer, integer, uuid, integer) from public, anon, authenticated;
 grant execute on function walkthru.reserve_cloud_transcription_minutes(uuid, integer, integer, integer, uuid, integer) to service_role;
 
-revoke all on function walkthru.attach_cloud_transcription_reservation_job(uuid, uuid) from public, anon, authenticated;
-grant execute on function walkthru.attach_cloud_transcription_reservation_job(uuid, uuid) to service_role;
+revoke all on function walkthru.attach_cloud_transcription_reservation_job(uuid, uuid, uuid) from public, anon, authenticated;
+grant execute on function walkthru.attach_cloud_transcription_reservation_job(uuid, uuid, uuid) to service_role;
 
 revoke all on function walkthru.settle_cloud_transcription_minutes(uuid, integer, uuid, uuid, uuid, text, text, text, text, text, jsonb) from public, anon, authenticated;
 grant execute on function walkthru.settle_cloud_transcription_minutes(uuid, integer, uuid, uuid, uuid, text, text, text, text, text, jsonb) to service_role;

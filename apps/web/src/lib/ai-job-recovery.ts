@@ -37,7 +37,9 @@ export function evaluateReusedAiJob(
   if (job.status === "queued" || job.status === "retrying") {
     stuck = isDue && unlockedOrExpired;
   } else if (job.status === "running") {
-    stuck = lockExpired;
+    // Same rule as walkthru.claim_ai_job: a running row with no lock time can
+    // be reclaimed.
+    stuck = unlockedOrExpired;
   }
 
   if (!stuck) return "in_progress";
@@ -67,7 +69,7 @@ type UpdateCapableSupabase = {
 export async function markExhaustedAiJobFailed(
   supabase: unknown,
   job: Pick<AiJobRecord, "id" | "ownerId"> &
-    Partial<Pick<AiJobRecord, "status" | "attempts">>,
+    Partial<Pick<AiJobRecord, "status" | "attempts" | "lockedAt">>,
 ): Promise<void> {
   const client = supabase as UpdateCapableSupabase | null | undefined;
   const table = client?.from?.("ai_jobs");
@@ -90,6 +92,17 @@ export async function markExhaustedAiJobFailed(
     applyEq("owner_id", job.ownerId);
     if (job.status !== undefined) applyEq("status", job.status);
     if (job.attempts !== undefined) applyEq("attempts", job.attempts);
+    // Fence on the lock time this caller read: a worker that renewed its
+    // lease since then moved locked_at, so the update matches no row.
+    if (job.lockedAt !== undefined) {
+      if (job.lockedAt === null) {
+        if (query && typeof (query as { is?: unknown }).is === "function") {
+          query = (query as { is: (c: string, v: null) => unknown }).is("locked_at", null);
+        }
+      } else {
+        applyEq("locked_at", job.lockedAt);
+      }
+    }
     if (query) {
       await (query as PromiseLike<unknown>);
     }

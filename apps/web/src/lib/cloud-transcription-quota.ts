@@ -31,7 +31,11 @@ export type CloudMinutesReservation = {
   reservedSeconds: number;
   reservationId: string | null;
   isSettled(): boolean;
-  attachJob(aiJobId: string): Promise<{ ok: boolean; reason?: string }>;
+  /** Call only after this request won the claim for aiJobId / attemptId. */
+  attachJob(
+    aiJobId: string,
+    attemptId: string,
+  ): Promise<{ ok: boolean; reason?: string }>;
   settle(
     actualSeconds: number,
     aiJobId?: string | null,
@@ -183,7 +187,7 @@ export async function reserveCloudTranscriptionMinutes(input: {
           reservedSeconds: requestedSeconds,
           reservationId,
           isSettled: () => settled,
-          async attachJob(aiJobId: string) {
+          async attachJob(aiJobId: string, attemptId: string) {
             if (!reservationId || !aiJobId || settled || released) {
               return { ok: true };
             }
@@ -194,6 +198,7 @@ export async function reserveCloudTranscriptionMinutes(input: {
                 {
                   p_reservation_id: reservationId,
                   p_ai_job_id: aiJobId,
+                  p_attempt_id: attemptId,
                 },
               );
               if (response?.error) {

@@ -145,8 +145,7 @@ export async function executeTranscriptionJob(
   // that failed during cleanup/storage/publish (#626), avoiding duplicate calls.
   const directCached = extractCachedTranscription(input.job.result);
   const cachedTranscription =
-    (directCached &&
-    !(input.effectiveMode === "cloud" && directCached.provider === "offline")
+    (directCached && cachedOutputFitsMode(directCached, input.effectiveMode)
       ? directCached
       : null) ??
     (await findCachedTranscriptionFromPriorFailedJob(
@@ -728,13 +727,25 @@ async function findCachedTranscriptionFromPriorFailedJob(
         (row as { result?: Record<string, unknown> | null }).result,
       );
       if (!cached) continue;
-      if (effectiveMode === "cloud" && cached.provider === "offline") continue;
+      if (!cachedOutputFitsMode(cached, effectiveMode)) continue;
       return cached;
     }
     return null;
   } catch {
     return null;
   }
+}
+
+// Cloud output is billed against the cloud quota, so only a cloud-capable run
+// (which holds a quota reservation or has no cap) may reuse it. Offline, and
+// Auto after it fell back to Offline, run the offline model instead.
+function cachedOutputFitsMode(
+  cached: SuccessfulTranscriptionOutput,
+  effectiveMode: TranscriptionMode,
+): boolean {
+  if (effectiveMode === "cloud") return cached.provider === "cloud";
+  if (effectiveMode === "offline") return cached.provider === "offline";
+  return true;
 }
 
 function extractCachedTranscription(

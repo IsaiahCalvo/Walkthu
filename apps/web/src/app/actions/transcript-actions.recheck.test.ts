@@ -205,13 +205,15 @@ describe("Finding 6: shared-job retry checks, reserves, and charges the job owne
       p_owner_id: "editor-a",
       p_monthly_limit_seconds: 3600,
     });
+    // Codex recheck 3: editor B's own plan is never checked or reserved for
+    // editor A's job.
     expect(
       rpcCalls.some(
         (c) =>
-          c.fn === "release_cloud_transcription_minutes" &&
-          c.args.p_reservation_id === "res-1",
+          c.fn === "reserve_cloud_transcription_minutes" &&
+          c.args.p_owner_id === "editor-b",
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it("reserves and settles under editor A when editor B recovers editor A's cloud job and editor A has room", async () => {
@@ -386,10 +388,14 @@ describe("Finding 6: shared-job retry checks, reserves, and charges the job owne
         ownerId: "editor-a",
       }),
     );
-    expect(rpcCalls).toContainEqual({
-      fn: "release_cloud_transcription_minutes",
-      args: { p_reservation_id: "res-editor-b" },
-    });
+    // Codex recheck 3: editor B's own plan is never reserved for editor A's job.
+    expect(
+      rpcCalls.some(
+        (c) =>
+          c.fn === "reserve_cloud_transcription_minutes" &&
+          c.args.p_owner_id === "editor-b",
+      ),
+    ).toBe(false);
     expect(rpcCalls).toContainEqual(
       expect.objectContaining({
         fn: "settle_cloud_transcription_minutes",
