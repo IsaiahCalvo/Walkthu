@@ -141,6 +141,9 @@ export function useViewerTransformSession({
       }
       transformSyncTimerRef.current = window.setTimeout(() => {
         transformSyncTimerRef.current = null;
+        // Something placed the view since (a layout switch, a page jump):
+        // syncing this older view would undo it (#559).
+        if (transformRef.current !== next) return;
         setTransform((prev) =>
           prev.tx === next.tx &&
           prev.ty === next.ty &&

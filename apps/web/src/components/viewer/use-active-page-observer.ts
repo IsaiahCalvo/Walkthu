@@ -7,13 +7,24 @@ export type VisiblePageCandidate = {
   top: number;
 };
 
+/**
+ * The most visible page, the top one on a tie. When `current` ties for most
+ * visible it stays: with small pages several show whole, and the counter
+ * must not jump to a neighbour (Grid, Double and Across put pages side by
+ * side with the same top).
+ */
+const TIE_RATIO = 0.01;
+
 export function chooseActivePageKey(
   candidates: Iterable<VisiblePageCandidate>,
+  current: string | null = null,
 ): string | null {
   let bestKey: string | null = null;
   let bestRatio = 0;
   let bestTop = Infinity;
+  let currentRatio = -1;
   for (const candidate of candidates) {
+    if (candidate.key === current) currentRatio = candidate.ratio;
     if (
       candidate.ratio > bestRatio ||
       (candidate.ratio === bestRatio && candidate.top < bestTop)
@@ -23,6 +34,8 @@ export function chooseActivePageKey(
       bestTop = candidate.top;
     }
   }
+  // Within a hair: a page edge on a half pixel reads 0.998, not 1.
+  if (current !== null && bestRatio > 0 && currentRatio >= bestRatio - TIE_RATIO) return current;
   return bestKey;
 }
 
@@ -52,10 +65,8 @@ export function useActivePageObserver({
 
     const visible = new Map<string, { ratio: number; top: number }>();
     const chooseActive = () => {
-      const bestKey = chooseActivePageKey(
-        [...visible.entries()].map(([key, value]) => ({ key, ...value })),
-      );
-      if (bestKey) setActivePageKey(bestKey);
+      const candidates = [...visible.entries()].map(([key, value]) => ({ key, ...value }));
+      setActivePageKey((current) => chooseActivePageKey(candidates, current) ?? current);
     };
 
     const observer = new IntersectionObserver(
