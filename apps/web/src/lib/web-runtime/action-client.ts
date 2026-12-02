@@ -1,5 +1,8 @@
 import { navigateTo, triggerRouterRefresh } from "./navigation";
 
+/** The module id the actions plugin gives `src/app/auth/actions.ts`. */
+export const AUTH_ACTIONS_MODULE = "app/auth/actions";
+
 export type ActionEnvelope<T = unknown> =
   | { ok: true; result: T }
   | { ok: true; __redirect: string }
@@ -72,7 +75,7 @@ export async function invokeServerAction<T = unknown>(
     if (typeof window !== "undefined") {
       if (
         /^https?:\/\//i.test(dest) ||
-        moduleId === "auth/actions" ||
+        moduleId === AUTH_ACTIONS_MODULE ||
         dest.startsWith("/auth")
       ) {
         // Auth transitions change session cookies and root shell state, so do a
