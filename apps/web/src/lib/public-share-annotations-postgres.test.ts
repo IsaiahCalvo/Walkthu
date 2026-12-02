@@ -254,20 +254,45 @@ describe("public share annotations migration (#574)", () => {
     expect(deletedWalk.rows).toEqual([]);
   });
 
-  it("is idempotent when applied twice and preserves grants and SECURITY DEFINER / search_path settings", async () => {
+  it("is a true no-op on a second run, leaving OID, definition, grants, and SECURITY DEFINER / search_path unchanged", async () => {
     const db = await createDatabase();
+
+    const inspectFn = async () => {
+      const { rows } = await db.query<{
+        oid: number;
+        definition: string;
+        result_type: string;
+        prosecdef: boolean;
+        proconfig: string[] | null;
+      }>(
+        `select
+           p.oid,
+           pg_get_functiondef(p.oid) as definition,
+           pg_get_function_result(p.oid) as result_type,
+           p.prosecdef,
+           p.proconfig
+         from pg_proc p
+         join pg_namespace n on n.oid = p.pronamespace
+         where n.nspname = 'public'
+           and p.proname = 'get_public_share_walkthrough'
+           and oidvectortypes(p.proargtypes) = 'text'`,
+      );
+      return rows[0]!;
+    };
+
+    const before = await inspectFn();
+    expect(before.prosecdef).toBe(true);
+    expect(before.proconfig).toEqual(['search_path=""']);
+    expect(before.result_type).toContain("annotations jsonb");
+
     await expect(db.exec(publicShareAnnotationsSql)).resolves.toBeDefined();
 
-    const meta = await db.query<{ prosecdef: boolean; proconfig: string[] | null }>(
-      `select p.prosecdef, p.proconfig
-       from pg_proc p
-       join pg_namespace n on n.oid = p.pronamespace
-       where n.nspname = 'public' and p.proname = 'get_public_share_walkthrough'`,
-    );
-    expect(meta.rows[0]).toEqual({
-      prosecdef: true,
-      proconfig: ['search_path=""'],
-    });
+    const after = await inspectFn();
+    expect(after.oid).toBe(before.oid);
+    expect(after.definition).toBe(before.definition);
+    expect(after.result_type).toBe(before.result_type);
+    expect(after.prosecdef).toBe(true);
+    expect(after.proconfig).toEqual(['search_path=""']);
 
     await db.exec("set role authenticated;");
     await expect(

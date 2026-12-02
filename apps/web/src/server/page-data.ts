@@ -12,9 +12,7 @@ import {
   assemblePublicShareDetails,
   rowsFromPublicShareBundle,
   type PublicShareBundleRow,
-  type PublicShareRows,
 } from "@/lib/walkthrough-read-model/public-share-assembler";
-import type { RawAnnotation } from "@/lib/walkthrough-read-model/details-mappers";
 import { createPublicShareStorageUrlSigner } from "@/lib/walkthrough-read-model/public-share-asset-urls";
 import { createStorageUrlSigner } from "@/lib/walkthrough-read-model/storage-urls";
 import { cookies } from "@/lib/web-runtime/headers";
@@ -23,61 +21,6 @@ import { createClient } from "@/utils/supabase/server";
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PROJECT_WALK_URL_TTL_SECONDS = 60 * 60;
-const PUBLIC_SHARE_ANNOTATION_LIMIT = 10_000;
-
-async function hydrateFallbackPublicShareAnnotations(
-  supabase: ReturnType<typeof createSupabaseAdminClient>,
-  rows: PublicShareRows,
-): Promise<PublicShareRows> {
-  if (rows.annotations !== undefined) return rows;
-  try {
-    const walkthroughId = rows.walkthrough.id;
-    const needsLayers = rows.walkthrough.annotation_layers === undefined;
-    const [annotationsResult, layersResult] = await Promise.all([
-      supabase
-        .from("annotations")
-        .select(
-          "id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at",
-        )
-        .eq("walkthrough_id", walkthroughId)
-        .is("deleted_at", null)
-        .order("created_at", { ascending: true })
-        .limit(PUBLIC_SHARE_ANNOTATION_LIMIT),
-      needsLayers
-        ? supabase
-            .from("walkthroughs")
-            .select("annotation_layers")
-            .eq("id", walkthroughId)
-            .is("deleted_at", null)
-            .maybeSingle()
-        : Promise.resolve({ data: null, error: null }),
-    ]);
-
-    const annotations =
-      !annotationsResult.error && Array.isArray(annotationsResult.data)
-        ? (annotationsResult.data as RawAnnotation[])
-        : [];
-    const annotationLayers =
-      needsLayers &&
-      !layersResult.error &&
-      layersResult.data &&
-      typeof layersResult.data === "object" &&
-      "annotation_layers" in layersResult.data
-        ? (layersResult.data as { annotation_layers?: unknown }).annotation_layers
-        : rows.walkthrough.annotation_layers;
-
-    return {
-      ...rows,
-      walkthrough:
-        annotationLayers !== undefined
-          ? { ...rows.walkthrough, annotation_layers: annotationLayers }
-          : rows.walkthrough,
-      annotations,
-    };
-  } catch {
-    return rows;
-  }
-}
 
 export async function handleBootstrapRequest(): Promise<Response> {
   let user = null;
@@ -183,9 +126,8 @@ export async function handleSharedWalkthroughDataRequest(
     return Response.json({ error: "Not found." }, { status: 404 });
   }
 
-  const rows = await hydrateFallbackPublicShareAnnotations(supabase, bundle.rows);
   const details = await assemblePublicShareDetails({
-    rows,
+    rows: bundle.rows,
     signer: createPublicShareStorageUrlSigner(token),
   });
 

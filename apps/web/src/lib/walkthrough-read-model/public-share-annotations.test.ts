@@ -246,7 +246,35 @@ describe("public share saved annotations (#574)", () => {
     expect(revokedFrom).not.toHaveBeenCalled();
   });
 
-  it("falls back cleanly when the RPC does not return annotations yet while still filtering hidden layers", async () => {
+  it("fails closed with no annotations when the RPC does not return the annotations column", async () => {
+    const visible = makeTextAnnotation({ id: "ann-visible" });
+    const annotationsQuery = {
+      select: vi.fn(() => annotationsQuery),
+      eq: vi.fn(() => annotationsQuery),
+      is: vi.fn(() => annotationsQuery),
+      order: vi.fn(() => annotationsQuery),
+      limit: vi.fn(async () => ({ data: [visible], error: null })),
+    };
+    const from = vi.fn(() => annotationsQuery);
+
+    createSupabaseAdminClientMock.mockReturnValueOnce({
+      rpc: vi.fn(async () => ({
+        data: [makeBundleRow()],
+        error: null,
+      })),
+      from,
+    } as never);
+
+    const res = await handleSharedWalkthroughDataRequest("unmigrated-rpc-token");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      details: { annotationsByPage: Record<string, Array<{ id: string }>> };
+    };
+    expect(body.details.annotationsByPage).toEqual({});
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it("fails closed with no annotations when the old RPC is used and the layer lookup fails", async () => {
     const visible = makeTextAnnotation({ id: "ann-visible" });
     const hiddenLayer = makeTextAnnotation({
       id: "ann-hidden-layer",
@@ -268,16 +296,8 @@ describe("public share saved annotations (#574)", () => {
       eq: vi.fn(() => walkthroughQuery),
       is: vi.fn(() => walkthroughQuery),
       maybeSingle: vi.fn(async () => ({
-        data: {
-          annotation_layers: {
-            layers: [
-              { id: "default", name: "Default layer", visible: true },
-              { id: "internal-layer", name: "Internal", visible: false },
-            ],
-            pdfOpacity: 1,
-          },
-        },
-        error: null,
+        data: null,
+        error: { message: "layer lookup failed" },
       })),
     };
     const from = vi.fn((table: string) =>
@@ -292,13 +312,12 @@ describe("public share saved annotations (#574)", () => {
       from,
     } as never);
 
-    const res = await handleSharedWalkthroughDataRequest("unmigrated-rpc-token");
+    const res = await handleSharedWalkthroughDataRequest("failed-layer-lookup-token");
     expect(res.status).toBe(200);
     const body = (await res.json()) as {
       details: { annotationsByPage: Record<string, Array<{ id: string }>> };
     };
-    expect(body.details.annotationsByPage[`${FLOOR_1}:0`]?.map((a) => a.id)).toEqual([
-      "ann-visible",
-    ]);
+    expect(body.details.annotationsByPage).toEqual({});
+    expect(from).not.toHaveBeenCalled();
   });
 });
