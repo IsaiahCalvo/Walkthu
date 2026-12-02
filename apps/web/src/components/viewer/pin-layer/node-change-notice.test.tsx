@@ -91,3 +91,25 @@ describe("NodeChangeNotice", () => {
     expect(dispatch).not.toHaveBeenCalled();
   });
 });
+
+// Codex on PR 608: inside the zoomed page the notice followed the page's
+// transform and landed below the visible plan, out of a pointer's reach.
+describe("NodeChangeNotice placement", () => {
+  it("sits on the body, outside the zoomed page that holds the pin layer", () => {
+    const page = document.createElement("div");
+    page.style.transform = "scale(2)";
+    document.body.append(page);
+    render(<NodeChangeNotice walkthroughId="w1" dispatch={dispatch} />, { container: page });
+    announce({
+      walkthroughId: "w1",
+      change: { nodeId: "n1", fields: { xPct: 0.2, yPct: 0.3 } },
+      reason: "This Node was moved on another device, so your move wasn't saved.",
+      refusal: { movedTo: { pageIndex: 0, xPct: 0.8, yPct: 0.9, floorId: "f1" } },
+    });
+
+    const notice = screen.getByTestId("node-change-notice");
+    expect(page.contains(notice)).toBe(false);
+    expect(notice.parentElement?.parentElement).toBe(document.body);
+    page.remove();
+  });
+});
