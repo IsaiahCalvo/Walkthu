@@ -48,6 +48,7 @@ export function GlobalWorkspaceAudioTab({
   selectedRecording,
   showOriginalPolished,
   status,
+  transcriptEditCanRetry,
   transcriptEditError,
   transcriptEditStatus,
   transcriptTextError,
@@ -321,9 +322,21 @@ export function GlobalWorkspaceAudioTab({
           </p>
         )}
         {transcriptEditError ? (
-          <p role="alert" className="mt-2 text-[12px] text-[var(--danger-text)]">
-            {transcriptEditError}
-          </p>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <p role="alert" className="text-[12px] text-[var(--danger-text)]">
+              {transcriptEditError}
+            </p>
+            {transcriptEditCanRetry ? (
+              <button
+                type="button"
+                onClick={onSaveTranscriptEdit}
+                disabled={savingTranscript}
+                className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Retry
+              </button>
+            ) : null}
+          </div>
         ) : null}
         {editingTranscriptId === visibleTranscriptRecord?.id &&
         visibleTranscriptRecord?.kind === "cleaned" ? (

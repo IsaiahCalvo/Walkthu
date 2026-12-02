@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { normalizeTranscriptCues, type TranscriptCue } from "@walkthrough/shared";
 import {
   saveTranscriptCorrectionsForFutureAction,
@@ -9,6 +9,8 @@ import {
 import type { TranscriptRecord } from "@/lib/walkthroughs";
 
 export type TranscriptEditStatus = "idle" | "saved" | "saved_for_future";
+
+const TRANSCRIPT_SAVE_NETWORK_ERROR = "Couldn't save, check your connection.";
 
 type TranscriptEditSavedPayload = {
   transcript: TranscriptRecord;
@@ -37,25 +39,39 @@ export function useGlobalWorkspaceTranscriptEdit({
   const [editingTranscriptId, setEditingTranscriptId] = useState<string | null>(null);
   const [editableCues, setEditableCues] = useState<TranscriptCue[]>([]);
   const [transcriptEditError, setTranscriptEditError] = useState<string | null>(null);
+  const [transcriptEditCanRetry, setTranscriptEditCanRetry] = useState(false);
   const [transcriptEditStatus, setTranscriptEditStatus] =
     useState<TranscriptEditStatus>("idle");
   const [saveCorrectionsForFuture, setSaveCorrectionsForFuture] =
     useState(false);
-  const [savingTranscript, startTranscriptSave] = useTransition();
+  const [savingTranscript, setSavingTranscript] = useState(false);
+  const savingRef = useRef(false);
+  const saveGenerationRef = useRef(0);
+  const prevResetKeyRef = useRef(resetKey);
 
   useEffect(() => {
+    if (prevResetKeyRef.current === resetKey) return;
+    prevResetKeyRef.current = resetKey;
+    saveGenerationRef.current += 1;
+    savingRef.current = false;
     queueMicrotask(() => {
       setEditingTranscriptId(null);
       setEditableCues([]);
       setTranscriptEditError(null);
+      setTranscriptEditCanRetry(false);
       setTranscriptEditStatus("idle");
       setSaveCorrectionsForFuture(false);
+      setSavingTranscript(false);
     });
   }, [resetKey]);
 
   function startTranscriptEdit() {
     if (!visibleTranscriptRecord || visibleTranscriptCues.length === 0) return;
+    saveGenerationRef.current += 1;
+    savingRef.current = false;
+    setSavingTranscript(false);
     setTranscriptEditError(null);
+    setTranscriptEditCanRetry(false);
     setTranscriptEditStatus("idle");
     setEditingTranscriptId(visibleTranscriptRecord.id);
     setEditableCues(visibleTranscriptCues);
@@ -63,52 +79,83 @@ export function useGlobalWorkspaceTranscriptEdit({
   }
 
   function cancelTranscriptEdit() {
+    saveGenerationRef.current += 1;
+    savingRef.current = false;
+    setSavingTranscript(false);
     setEditingTranscriptId(null);
     setEditableCues([]);
     setTranscriptEditError(null);
+    setTranscriptEditCanRetry(false);
     setTranscriptEditStatus("idle");
     setSaveCorrectionsForFuture(false);
   }
 
   function saveTranscriptEdit() {
-    if (!visibleTranscriptRecord || editingTranscriptId !== visibleTranscriptRecord.id) {
+    if (
+      savingRef.current ||
+      !visibleTranscriptRecord ||
+      editingTranscriptId !== visibleTranscriptRecord.id
+    ) {
       return;
     }
     const normalized = normalizeTranscriptCues(editableCues);
     if (normalized.length === 0) {
       setTranscriptEditError("Transcript cannot be blank.");
+      setTranscriptEditCanRetry(false);
       return;
     }
+    const generation = saveGenerationRef.current;
+    savingRef.current = true;
+    setSavingTranscript(true);
     setTranscriptEditError(null);
-    startTranscriptSave(async () => {
-      const action = saveCorrectionsForFuture
-        ? saveTranscriptCorrectionsForFutureAction
-        : updateTranscriptCuesAction;
-      const result = await action({
-        walkthroughId,
-        transcriptId: visibleTranscriptRecord.id,
-        expectedRevision: visibleTranscriptRecord.ai?.revision ?? 1,
-        cues: normalized,
-      });
-      if (!result.ok) {
-        setTranscriptEditError(result.reason);
-        return;
+    setTranscriptEditCanRetry(false);
+    void (async () => {
+      try {
+        const action = saveCorrectionsForFuture
+          ? saveTranscriptCorrectionsForFutureAction
+          : updateTranscriptCuesAction;
+        const result = await action({
+          walkthroughId,
+          transcriptId: visibleTranscriptRecord.id,
+          expectedRevision: visibleTranscriptRecord.ai?.revision ?? 1,
+          cues: normalized,
+        });
+        if (saveGenerationRef.current !== generation) {
+          return;
+        }
+        savingRef.current = false;
+        setSavingTranscript(false);
+        if (!result.ok) {
+          setTranscriptEditError(result.reason);
+          setTranscriptEditCanRetry(true);
+          return;
+        }
+        onTranscriptSaved({
+          transcript: visibleTranscriptRecord,
+          cues: normalized,
+          text: result.text,
+          revision: result.revision,
+          storagePath: result.storagePath,
+          updatedAt: result.updatedAt,
+        });
+        setEditingTranscriptId(null);
+        setEditableCues([]);
+        setTranscriptEditCanRetry(false);
+        setTranscriptEditStatus(
+          saveCorrectionsForFuture ? "saved_for_future" : "saved",
+        );
+        setSaveCorrectionsForFuture(false);
+      } catch {
+        if (saveGenerationRef.current !== generation) {
+          return;
+        }
+        savingRef.current = false;
+        setSavingTranscript(false);
+        // Keep the draft open so a network drop does not crash into the viewer error boundary.
+        setTranscriptEditError(TRANSCRIPT_SAVE_NETWORK_ERROR);
+        setTranscriptEditCanRetry(true);
       }
-      onTranscriptSaved({
-        transcript: visibleTranscriptRecord,
-        cues: normalized,
-        text: result.text,
-        revision: result.revision,
-        storagePath: result.storagePath,
-        updatedAt: result.updatedAt,
-      });
-      setEditingTranscriptId(null);
-      setEditableCues([]);
-      setTranscriptEditStatus(
-        saveCorrectionsForFuture ? "saved_for_future" : "saved",
-      );
-      setSaveCorrectionsForFuture(false);
-    });
+    })();
   }
 
   return {
@@ -116,6 +163,7 @@ export function useGlobalWorkspaceTranscriptEdit({
     editingTranscriptId,
     saveCorrectionsForFuture,
     savingTranscript,
+    transcriptEditCanRetry,
     transcriptEditError,
     transcriptEditStatus,
     onCancelTranscriptEdit: cancelTranscriptEdit,
