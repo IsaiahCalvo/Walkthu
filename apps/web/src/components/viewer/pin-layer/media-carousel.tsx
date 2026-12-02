@@ -113,11 +113,32 @@ export function MediaCarousel({
 
   if (totalCount === 0) return null;
 
+  // A finished upload keeps its local preview so the picture doesn't reload,
+  // and the saved record stays hidden behind it. The preview then stands in
+  // for the saved record: it opens and removes it (#586).
+  const savedBehindPending =
+    pendingEntry?.status === "uploaded" && pendingEntry.mediaId
+      ? items.find((media) => media.id === pendingEntry.mediaId)
+      : undefined;
+  const savedBehindPendingIndex = savedBehindPending
+    ? items.indexOf(savedBehindPending)
+    : -1;
+
   function handleDelete() {
     if (!item) return;
+    deleteRecord(item);
+  }
+
+  function handleDeleteSavedBehindPending() {
+    if (!savedBehindPending || !pendingEntry) return;
+    onDismissUpload?.(pendingEntry.localId);
+    deleteRecord(savedBehindPending);
+  }
+
+  function deleteRecord(record: MediaRecord) {
     // Optimistic — drop from the UI immediately so the click feels instant.
-    const targetId = item.id;
-    const deletedRecord = item;
+    const targetId = record.id;
+    const deletedRecord = record;
     onDeleted?.(targetId);
     const nextIndex = getMediaCarouselIndexAfterDelete({
       safeIndex,
@@ -147,6 +168,16 @@ export function MediaCarousel({
             thumbClass={thumbClass}
             onRetry={onRetryUpload}
             onDismiss={onDismissUpload}
+            onOpenSaved={
+              savedBehindPending && onItemClick
+                ? () => onItemClick(savedBehindPendingIndex)
+                : undefined
+            }
+            onDeleteSaved={
+              savedBehindPending && !isReadonly
+                ? handleDeleteSavedBehindPending
+                : undefined
+            }
           />
         ) : item ? (
           <RealMediaSlide
