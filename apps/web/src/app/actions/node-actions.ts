@@ -369,22 +369,26 @@ export async function deleteNodeAction(input: {
     .eq("walkthrough_id", access.walkthroughId);
   if (nodeErr) return { ok: false, reason: nodeErr.message };
 
-  // Hard FK cascades would discard dependent offline-replay identity.
+  // Hard FK cascades would discard dependent offline-replay identity. Rows
+  // already deleted keep their own time, so undo leaves them deleted.
   await supabase
     .from("notes")
     .update({ deleted_at: now })
     .eq("node_id", input.nodeId)
-    .eq("walkthrough_id", access.walkthroughId);
+    .eq("walkthrough_id", access.walkthroughId)
+    .is("deleted_at", null);
   await supabase
     .from("media_assets")
     .update({ deleted_at: now })
     .eq("node_id", input.nodeId)
-    .eq("walkthrough_id", access.walkthroughId);
+    .eq("walkthrough_id", access.walkthroughId)
+    .is("deleted_at", null);
   await supabase
     .from("audio_ranges")
     .update({ deleted_at: now })
     .eq("node_id", input.nodeId)
-    .eq("walkthrough_id", access.walkthroughId);
+    .eq("walkthrough_id", access.walkthroughId)
+    .is("deleted_at", null);
 
   // Photo and video files stay in Storage while the rows are tombstoned so
   // undo can bring the node back whole. restoreNodeAction clears the same
