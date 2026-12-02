@@ -174,7 +174,7 @@ describe("Start on a slow connection", () => {
     expect(screen.getByTestId("recording-elsewhere")).toBeTruthy();
     expect(
       screen.getAllByText(
-        "This walk is already recording on another screen. What the mic caught is kept in the Audio tab, where you can save it to this device.",
+        "This walk is already recording on another screen. What the mic caught is kept in the Audio tab.",
       ).length,
     ).toBeGreaterThan(0);
     vi.useRealTimers();
@@ -200,7 +200,7 @@ describe("Start on a slow connection", () => {
     );
     expect(
       screen.getAllByText(
-        "Could not start recording. What the mic caught is kept in the Audio tab, where you can save it to this device.",
+        "Could not start recording. What the mic caught is kept in the Audio tab.",
       ).length,
     ).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();

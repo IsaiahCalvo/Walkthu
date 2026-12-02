@@ -463,7 +463,7 @@ export function RecordingToggle({
           durationMs: null,
           refusedReason: reason,
         }).catch(() => false);
-        if (kept) return " What the mic caught is kept in the Audio tab, where you can save it to this device.";
+        if (kept) return " What the mic caught is kept in the Audio tab.";
         const saved = saveRecordingToDevice(
           finished.blob,
           pendingRecordingFileName({ endedAt, mimeType: finished.mimeType }),
