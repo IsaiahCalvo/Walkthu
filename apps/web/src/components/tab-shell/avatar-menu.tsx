@@ -16,8 +16,10 @@ type Props = {
 // Survey's menus. A one-line row keeps its 28px height by centring the line.
 const ROW_BASE =
   "menu-row w-full cursor-pointer rounded-[4px] text-left text-[var(--ink)]";
-const ROW = `${ROW_BASE} flex h-7 items-center leading-4`;
-const ROW_TWO_LINES = `${ROW_BASE} block py-1.5 leading-4`;
+// A thumb needs 44px (#620): on a touch screen or a phone every row is at
+// least that tall; a mouse keeps the compact 28px rows.
+const ROW = `${ROW_BASE} flex h-7 items-center leading-4 pointer-coarse:h-11 max-md:h-11`;
+const ROW_TWO_LINES = `${ROW_BASE} block py-1.5 leading-4 pointer-coarse:min-h-11 max-md:min-h-11`;
 
 export function AvatarMenu({ user, onOpenSettings }: Props) {
   const [open, setOpen] = useState(false);
