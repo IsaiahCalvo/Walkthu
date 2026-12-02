@@ -159,6 +159,17 @@
   animation-name: chrome-menu-in-up;
 }
 
+/* A closing menu goes back the way it came, faster, on the ease-in curve
+   (SUITE-RULES Motion, menu exit), and takes no clicks while it goes. */
+.chrome-menu[data-leaving] {
+  animation: chrome-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+
+.chrome-menu[data-side="top"][data-leaving] {
+  animation-name: chrome-menu-out-up;
+}
+
 .chrome-menu__option {
   width: 100%;
   min-height: var(--chrome-menu-row-h);
@@ -389,6 +400,14 @@
 @keyframes chrome-menu-in-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
+}
+
+@keyframes chrome-menu-out {
+  to { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes chrome-menu-out-up {
+  to { opacity: 0; transform: translateY(8px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

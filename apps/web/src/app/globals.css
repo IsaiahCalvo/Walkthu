@@ -1245,6 +1245,70 @@ select {
   }
 }
 
+/* ...and leave on the exit time, faster, on the ease-in curve: the card
+   fades and shrinks back to 0.98 over its fading scrim. A leaving dialog
+   takes no clicks (components/use-dialog-exit.ts sets data-leaving). */
+@keyframes wt-scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes wt-dialog-out {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+dialog[data-leaving] {
+  animation: wt-dialog-out var(--motion-dialog-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+dialog[data-leaving]::backdrop {
+  animation: wt-scrim-out var(--motion-dialog-exit) var(--ease-in) forwards;
+}
+
+/* A menu that drops from its button slides 8px down from it and fades in,
+   and goes back up the same way, faster, when it closes (SUITE-RULES
+   Motion, menu). Give the menu data-menu-motion; "up" for one that opens
+   upward. While it leaves it takes no clicks. */
+@keyframes wt-menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes wt-menu-out {
+  to {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes wt-menu-in-up {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes wt-menu-out-up {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+[data-menu-motion] {
+  animation: wt-menu-in var(--motion-menu) var(--ease-out);
+}
+[data-menu-motion="up"] {
+  animation-name: wt-menu-in-up;
+}
+[data-menu-motion][data-leaving] {
+  animation: wt-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+[data-menu-motion="up"][data-leaving] {
+  animation-name: wt-menu-out-up;
+}
+
 /* The opening bar and its caption live in components/skeleton/skeleton.css
    (Survey's QuietLoading, KAL-850). */
 

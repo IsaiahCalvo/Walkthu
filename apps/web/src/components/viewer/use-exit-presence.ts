@@ -26,3 +26,13 @@ export function useExitPresence(open: boolean, exitMs = MENU_EXIT_MS): [boolean,
   }, [leaving, exitMs]);
   return [open || leaving, leaving];
 }
+
+/**
+ * What a leaving menu or card carries while it plays its exit: the
+ * data-leaving hook for its exit animation, and it is hidden from assistive
+ * tech and takes no focus or clicks, so it is already "closed" to everything
+ * but the eye.
+ */
+export function leavingProps(leaving: boolean) {
+  return leaving ? ({ "data-leaving": "", "aria-hidden": true, inert: true } as const) : {};
+}
