@@ -166,6 +166,12 @@ export async function loadTranscriptTextForWalkthrough({
   return { ...mapped, text: await blob.text() };
 }
 
+export const TRANSCRIPT_CUE_SELECT_WITHOUT_SPEAKER =
+  "id,recording_id,transcript_id,cue_index,start_ms,end_ms,text";
+/** Includes each cue's speaker label (#538). */
+export const TRANSCRIPT_CUE_SELECT = `${TRANSCRIPT_CUE_SELECT_WITHOUT_SPEAKER},speaker`;
+const UNDEFINED_COLUMN = "42703";
+
 export async function loadTranscriptCues({
   supabase,
   walkthroughId,
@@ -178,12 +184,19 @@ export async function loadTranscriptCues({
   if (transcriptIds.length === 0) return [];
 
   const db = supabase as SupabaseClient;
-  const { data: cueRows, error: cuesErr } = await db
-    .from<TranscriptCueRecord[]>("transcript_cues")
-    .select("id,recording_id,transcript_id,cue_index,start_ms,end_ms,text")
-    .in("transcript_id", transcriptIds)
-    .is("deleted_at", null)
-    .order("cue_index", { ascending: true });
+  const readCues = (columns: string) =>
+    db
+      .from<TranscriptCueRecord[]>("transcript_cues")
+      .select(columns)
+      .in("transcript_id", transcriptIds)
+      .is("deleted_at", null)
+      .order("cue_index", { ascending: true });
+  let { data: cueRows, error: cuesErr } = await readCues(TRANSCRIPT_CUE_SELECT);
+  if ((cuesErr as { code?: unknown } | null)?.code === UNDEFINED_COLUMN) {
+    // The speaker column ships through Survey's database deploy, which can
+    // land after this code. Until then, read the cues without labels.
+    ({ data: cueRows, error: cuesErr } = await readCues(TRANSCRIPT_CUE_SELECT_WITHOUT_SPEAKER));
+  }
 
   if (cuesErr) {
     console.error("[getWalkthroughDetails:transcriptCues]", {
