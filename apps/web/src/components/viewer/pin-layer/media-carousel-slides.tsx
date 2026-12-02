@@ -54,7 +54,7 @@ export function RealMediaSlide({
     <div key={item.id} className="group relative">
       <WalkthroughSessionBadge
         startedAt={item.createdDuringRecordingStartedAt}
-        className="absolute right-5 top-0.5 z-10"
+        className="absolute right-5 top-0.5 z-10 [@media(hover:none)]:right-7 [:root[data-input-kind=touch]_&]:right-7"
       />
       {onItemClick ? (
         <button

@@ -21,8 +21,11 @@ export const CAROUSEL_CHEVRON_NEXT_CLASS = "absolute right-1";
 export const CAROUSEL_PAGINATION_CLASS =
   "text-center text-[12px] text-[var(--text-on-surface-muted)] mt-1";
 
+// Shows on hover with a mouse. A finger can't hover, so on touch (a no-hover
+// screen, or the last press was a finger) it always shows and grows to 24px
+// (#584). Tabbing onto the photo shows it too.
 export const CAROUSEL_THUMB_DELETE_X_CLASS =
-  "absolute top-0.5 right-0.5 hidden group-hover:flex h-4 w-4 items-center justify-center rounded-full bg-white/90 text-[12px] text-[var(--text-on-surface-quiet)] hover:text-[var(--text-on-surface)] transition-colors cursor-pointer";
+  "absolute top-0.5 right-0.5 hidden group-hover:flex group-focus-within:flex [@media(hover:none)]:flex [:root[data-input-kind=touch]_&]:flex h-4 w-4 [@media(hover:none)]:h-6 [@media(hover:none)]:w-6 [:root[data-input-kind=touch]_&]:h-6 [:root[data-input-kind=touch]_&]:w-6 items-center justify-center rounded-full bg-white/90 text-[12px] text-[var(--text-on-surface-quiet)] hover:text-[var(--text-on-surface)] transition-colors cursor-pointer";
 
 // Audio-specific controls (play/pause button + scrub bar + duration label).
 // UI-SPEC §Color: audio play button and scrub thumb use var(--accent).
