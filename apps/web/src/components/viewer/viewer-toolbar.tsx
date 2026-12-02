@@ -6,6 +6,7 @@ import { cycleLassoMode } from "@/vendor/survey-selection/lassoGeometry";
 import { SELECT_MODE_OPTIONS, getSelectModeIconName } from "@/vendor/survey-selection/selectModes";
 import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-context";
 import { usePhoneWidth } from "./use-phone-width";
+import { useSubRowExitGhost } from "./use-sub-row-exit-ghost";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
 import { PenTypeMenu } from "./pen-type-picker";
@@ -643,6 +644,9 @@ export function ViewerToolbar({
   useLoadoutTransition(toolSlot, toolLayer, motionEnabled);
   useRowCrossfade(settings, settingsLayer, motionEnabled);
   const { leaving, fading } = useLeavingRow(settingsRow, hasSubRow, motionEnabled);
+  // Phone: the row drops in from under the header and slides back up when it
+  // goes (markup-chrome.css); the desktop row fades in place instead.
+  useSubRowExitGhost(settingsRow, hasSubRow, activeViewer.isActive && isPhone);
 
   const subRow = hasSubRow || leaving ? (
     <div
