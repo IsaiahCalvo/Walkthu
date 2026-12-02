@@ -562,8 +562,10 @@ export function RecordingToggle({
             audioSafe = true;
             setErrorTone("info");
             setError(KEPT_ON_DEVICE);
-            // The connection may be back already: try at once.
-            if (offlineTake) requestPendingRecordingsRetry();
+            // The connection may be back already, or the upload landed and
+            // only its reply was lost: try at once, so the take joins the
+            // Audio tab without a reload (#598).
+            requestPendingRecordingsRetry();
           } else {
             const saved = saveRecordingToDevice(
               finished.blob,

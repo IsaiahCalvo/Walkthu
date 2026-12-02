@@ -237,6 +237,27 @@ export async function dropPendingRecording(
   }
 }
 
+/**
+ * Puts a refused recording back in line and tries it at once. A refusal
+ * stored before a server hiccup counted as retryable (#598) can still go up.
+ */
+export async function retryRefusedPendingRecording(
+  recordingId: string,
+  env?: PendingRecordingsEnv,
+): Promise<void> {
+  try {
+    const kept = await withStore(env, "readonly", (store) =>
+      store.get(recordingId) as IDBRequest<StoredRecording | undefined>,
+    );
+    if (!kept) return;
+    await withStore(env, "readwrite", (store) => store.put({ ...kept, refusedReason: null }));
+    changed();
+  } catch {
+    return;
+  }
+  requestPendingRecordingsRetry();
+}
+
 // ---- Uploading what waits ----
 
 const flushing = new Map<string, Promise<UploadedPendingRecording[]>>();

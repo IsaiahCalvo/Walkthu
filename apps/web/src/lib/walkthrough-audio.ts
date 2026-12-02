@@ -85,7 +85,13 @@ export async function uploadWalkthroughRecording(args: {
   } catch {
     return { ok: false, reason: UNREACHABLE, retryable: true };
   }
-  if (!prep.ok) return { ok: false, reason: prep.reason, retryable: false };
+  if (!prep.ok) {
+    // Already attached: an earlier try landed but its reply was lost (#598).
+    if (prep.attachedStoragePath) {
+      return { ok: true, storagePath: prep.attachedStoragePath, sizeBytes: blob.size, mimeType: bareMime };
+    }
+    return { ok: false, reason: prep.reason, retryable: false };
+  }
 
   if (prep.uploadRequired) {
     if (!prep.uploadUrl) {
@@ -126,7 +132,9 @@ export async function uploadWalkthroughRecording(args: {
   } catch {
     return { ok: false, reason: UNREACHABLE, retryable: true };
   }
-  if (!finalize.ok) return { ok: false, reason: finalize.reason, retryable: false };
+  if (!finalize.ok) {
+    return { ok: false, reason: finalize.reason, retryable: finalize.retryable === true };
+  }
 
   return {
     ok: true,

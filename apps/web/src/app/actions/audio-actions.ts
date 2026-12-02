@@ -318,7 +318,9 @@ export type CreateWalkthroughRecordingUploadUrlResult =
       storagePath: string;
       mimeType: string;
     }
-  | { ok: false; reason: string };
+  // `attachedStoragePath`: the take already has its audio. A retry after a
+  // reply that never arrived lands here, and the upload is done (#598).
+  | { ok: false; reason: string; attachedStoragePath?: string };
 
 export async function createWalkthroughRecordingUploadUrlAction(
   input: CreateWalkthroughRecordingUploadUrlInput,
@@ -389,7 +391,11 @@ export async function createWalkthroughRecordingUploadUrlAction(
         reason: "storage_path_exists",
       },
     });
-    return { ok: false, reason: "Recording already has audio attached." };
+    return {
+      ok: false,
+      reason: "Recording already has audio attached.",
+      attachedStoragePath: rec.storage_path,
+    };
   }
 
   const storagePath = audioUploadStoragePath({
@@ -473,7 +479,11 @@ export type AttachWalkthroughRecordingStoragePathInput = {
   storagePath: string;
 };
 export type AttachWalkthroughRecordingStoragePathResult =
-  { ok: true } | { ok: false; reason: string };
+  | { ok: true }
+  // `retryable`: the server failed on its side (storage or the database
+  // busy or down, a finalization still running), so a later try can work
+  // (#598).
+  | { ok: false; reason: string; retryable?: true };
 
 export async function attachWalkthroughRecordingStoragePathAction(
   input: AttachWalkthroughRecordingStoragePathInput,
@@ -598,7 +608,9 @@ export async function attachWalkthroughRecordingStoragePathAction(
         cause: result.diagnostic.cause,
       },
     });
-    return { ok: false, reason: result.reason };
+    return result.status >= 500
+      ? { ok: false, reason: result.reason, retryable: true }
+      : { ok: false, reason: result.reason };
   }
   return { ok: true };
 }
