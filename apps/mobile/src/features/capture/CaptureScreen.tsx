@@ -305,6 +305,12 @@ export function CaptureScreen({
       );
       return;
     }
+    if (outcome.reason === "stop_failed") {
+      Alert.alert(
+        outcome.alert ?? "Recording could not be stopped. Try tapping Stop again.",
+      );
+      return;
+    }
     if (outcome.reason === "persist_failed") {
       const failure = masterAudioCaptureFailureCopy(outcome.error);
       if (mountedRef.current) setSyncMessage(failure.status);
@@ -596,6 +602,25 @@ export function CaptureScreen({
   }
 
   async function handleCameraCapture(input: { uri: string; kind: "photo" | "video" }) {
+    const recordingSnapshot = activeRecording
+      ? (() => {
+          const recorderStatusMs =
+            activeRecording.recorder.getStatus().durationMillis;
+          const recordingOffsetMs = Math.max(
+            0,
+            Math.round(
+              recorderStatusMs > 0
+                ? recorderStatusMs
+                : Date.now() - activeRecording.startedAtMs,
+            ),
+          );
+          return {
+            recordingId: activeRecording.recordingId,
+            recordingOffsetMs,
+          };
+        })()
+      : null;
+
     const filename = `${input.kind}-${Date.now()}.${input.kind === "photo" ? "jpg" : "mp4"}`;
     const copiedPath = await copyIntoWalkthroughMedia({
       walkthroughId: walkthrough.id,
@@ -612,26 +637,20 @@ export function CaptureScreen({
       capturedAtMs: Date.now(),
     });
 
-    if (activeRecording) {
-      const recorderStatusMs = activeRecording.recorder.getStatus().durationMillis;
-      const recordingOffsetMs = Math.max(
-        0,
-        Math.round(
-          recorderStatusMs > 0
-            ? recorderStatusMs
-            : Date.now() - activeRecording.startedAtMs,
-        ),
-      );
+    if (recordingSnapshot) {
       const context = captureWindowForTimestamp({
-        capturedAtMs: recordingOffsetMs,
-        recordingDurationMs: Math.max(recordingOffsetMs + 15_000, 1),
+        capturedAtMs: recordingSnapshot.recordingOffsetMs,
+        recordingDurationMs: Math.max(
+          recordingSnapshot.recordingOffsetMs + 15_000,
+          1,
+        ),
         beforeMs: 15_000,
         afterMs: 15_000,
       });
       const range = buildAudioRange({
         id: createUuid(),
         walkthroughId: walkthrough.id,
-        recordingId: activeRecording.recordingId,
+        recordingId: recordingSnapshot.recordingId,
         nodeId: selectedNodeId,
         mediaAssetId,
         startMs: context.startMs,

@@ -1598,6 +1598,45 @@ export async function createMediaAsset(input: {
   return id;
 }
 
+function clampAudioRangeToDuration(
+  startMs: number,
+  endMs: number,
+  recordingDurationMs?: number | null,
+): { startMs: number; endMs: number; durationMs: number } | null {
+  const rawStart = Math.round(startMs);
+  const rawEnd = Math.round(endMs);
+  if (!Number.isFinite(rawStart) || !Number.isFinite(rawEnd)) {
+    return null;
+  }
+  const clampedStart = Math.max(0, rawStart);
+  if (
+    typeof recordingDurationMs === "number" &&
+    Number.isFinite(recordingDurationMs)
+  ) {
+    const limitMs = Math.max(0, Math.round(recordingDurationMs));
+    if (limitMs <= 0 || clampedStart >= limitMs) {
+      return null;
+    }
+    const clampedEnd = Math.min(rawEnd, limitMs);
+    if (clampedEnd <= clampedStart) {
+      return null;
+    }
+    return {
+      startMs: clampedStart,
+      endMs: clampedEnd,
+      durationMs: clampedEnd - clampedStart,
+    };
+  }
+  if (rawEnd <= clampedStart) {
+    return null;
+  }
+  return {
+    startMs: clampedStart,
+    endMs: rawEnd,
+    durationMs: rawEnd - clampedStart,
+  };
+}
+
 export async function createAudioRange(input: {
   id?: string;
   ownerId: string;
@@ -1608,25 +1647,33 @@ export async function createAudioRange(input: {
   startMs: number;
   endMs: number;
   durationMs?: number;
-}) {
+}): Promise<string | null> {
   if (!input.recordingId || input.recordingId === "master") {
     throw new Error("Audio range requires a real recording id.");
   }
   const db = await database();
   const id = input.id ?? createUuid();
-  const startMs = Math.max(0, Math.round(input.startMs));
-  const endMs = Math.max(startMs + 1, Math.round(input.endMs));
-  const durationMs =
-    typeof input.durationMs === "number" && Number.isFinite(input.durationMs)
-      ? Math.max(0, Math.round(input.durationMs))
-      : endMs - startMs;
+  let createdId: string | null = null;
 
   await runInLocalTransaction(db, async (transaction) => {
-    const existingRecording = await transaction.getFirstAsync<{ id: string }>(
-      "select id from audio_recordings where id = ? and owner_id = ?",
+    const existingRecording = await transaction.getFirstAsync<{
+      id: string;
+      duration_ms?: number | null;
+    }>(
+      "select id, duration_ms from audio_recordings where id = ? and owner_id = ?",
       [input.recordingId, input.ownerId],
     );
     const readyToQueue = Boolean(existingRecording?.id === input.recordingId);
+    const clamped = clampAudioRangeToDuration(
+      input.startMs,
+      input.endMs,
+      readyToQueue ? existingRecording?.duration_ms : null,
+    );
+    if (!clamped) {
+      return;
+    }
+    const { startMs, endMs, durationMs } = clamped;
+    createdId = id;
     await transaction.runAsync(
       `insert into audio_ranges (
         id,
@@ -1695,7 +1742,7 @@ export async function createAudioRange(input: {
       );
     }
   });
-  return id;
+  return createdId;
 }
 
 export async function listAudioRangesForRecording(
@@ -1735,7 +1782,10 @@ export async function beginAudioCaptureIntent(input: {
       started_at,
       ended_at
     )
-    values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    select ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9
+    where not exists (
+      select 1 from audio_recordings where id = ?1
+    )
     on conflict(id) do update set
       source_path = excluded.source_path,
       duration_ms = excluded.duration_ms,
@@ -1910,13 +1960,18 @@ export async function finalizeAudioCaptureIntent(input: {
         typeof row.end_ms === "number",
     );
     for (const range of pendingRanges) {
-      const startMs = Math.max(0, Math.round(range.start_ms));
-      const clampedEnd =
-        intent.duration_ms > 0
-          ? Math.min(range.end_ms, intent.duration_ms)
-          : range.end_ms;
-      const endMs = Math.max(startMs + 1, Math.round(clampedEnd));
-      const durationMs = endMs - startMs;
+      const clamped = clampAudioRangeToDuration(
+        range.start_ms,
+        range.end_ms,
+        intent.duration_ms,
+      );
+      if (!clamped) {
+        await transaction.runAsync("delete from audio_ranges where id = ?", [
+          range.id,
+        ]);
+        continue;
+      }
+      const { startMs, endMs, durationMs } = clamped;
       const rangePayload = {
         id: range.id,
         owner_id: range.owner_id,
@@ -1957,9 +2012,9 @@ export async function finalizeAudioCaptureIntent(input: {
       );
       await transaction.runAsync(
         `update audio_ranges
-         set end_ms = ?, duration_ms = ?, queued = 1
+         set start_ms = ?, end_ms = ?, duration_ms = ?, queued = 1
          where id = ?`,
-        [endMs, durationMs, range.id],
+        [startMs, endMs, durationMs, range.id],
       );
     }
   });

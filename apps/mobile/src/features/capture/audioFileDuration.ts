@@ -49,6 +49,9 @@ export function parseMp4DurationMs(bytes: Uint8Array): number | null {
     const timescale = view.getUint32(mvhd.dataStart + 20, false);
     const durationHigh = view.getUint32(mvhd.dataStart + 24, false);
     const durationLow = view.getUint32(mvhd.dataStart + 28, false);
+    if (durationHigh === 0xffffffff && durationLow === 0xffffffff) {
+      return null;
+    }
     const duration = durationHigh * 2 ** 32 + durationLow;
     if (timescale <= 0 || duration <= 0 || !Number.isFinite(duration)) {
       return null;

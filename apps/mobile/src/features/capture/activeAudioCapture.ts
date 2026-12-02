@@ -22,6 +22,8 @@ export type ActiveRecordingRecorder = {
   getStatus: () => {
     durationMillis: number;
     isRecording?: boolean;
+    canRecord?: boolean;
+    mediaServicesDidReset?: boolean;
     metering?: number;
   };
 };
@@ -54,7 +56,7 @@ export type StopAndKeepResult =
     }
   | {
       ok: false;
-      reason: "idle" | "missing_uri" | "persist_failed";
+      reason: "idle" | "missing_uri" | "stop_failed" | "persist_failed";
       alert?: string;
       error?: unknown;
       ownerId?: string;
@@ -98,6 +100,8 @@ const defaultDeps: ActiveAudioCaptureDeps = {
   clearActiveRecordingId,
 };
 
+const START_CANCELLED = new Error("Recording startup cancelled");
+
 export function createActiveAudioCaptureController(
   deps: ActiveAudioCaptureDeps = defaultDeps,
 ) {
@@ -105,6 +109,7 @@ export function createActiveAudioCaptureController(
   let starting = false;
   let stopping = false;
   let registeredRecorder: ActiveRecordingRecorder | null = null;
+  let startInFlight: { cancelled: boolean; promise: Promise<void> } | null = null;
   let stopInFlightPromise: Promise<StopAndKeepResult> | null = null;
   const startInFlightRef = { current: false };
   const stopInFlightRef = { current: false };
@@ -126,6 +131,7 @@ export function createActiveAudioCaptureController(
     session: ActiveRecordingSession,
     durationMs: number,
   ) => {
+    if (active !== session || stopping) return;
     const uri = session.recorder.uri;
     if (!uri) return;
     try {
@@ -137,6 +143,7 @@ export function createActiveAudioCaptureController(
         durationMs,
         startedAt: new Date(session.startedAtMs).toISOString(),
         endedAt: new Date(deps.now()).toISOString(),
+        canCommit: () => active === session && !stopping,
       });
     } catch {
       // Non-fatal while recording; Stop will still journal before copying.
@@ -166,38 +173,73 @@ export function createActiveAudioCaptureController(
 
     const started = await runRecordingStartOnce(
       startInFlightRef,
-      async () => {
-        const result = await startMasterAudioRecording({
-          platform: input.platform,
-          androidApiLevel: input.androidApiLevel,
-          requestMicrophonePermission: input.requestMicrophonePermission,
-          chooseBackgroundRecording: input.chooseBackgroundRecording,
-          requestNotificationPermission: input.requestNotificationPermission,
-          configureAudioMode: input.configureAudioMode,
-          prepareRecorder: () => recorder.prepareToRecordAsync(),
-          startRecorder: () => recorder.record(),
-        });
-        if (!result.ok) {
-          return { result };
-        }
-
-        const recordingId = deps.createUuid();
-        const startedAtMs = deps.now();
-        const session: ActiveRecordingSession = {
-          recordingId,
-          ownerId: input.ownerId,
-          walkthroughId: input.walkthroughId,
-          startedAtMs,
-          allowsBackgroundRecording: result.backgroundRecording,
-          notice: result.notice,
-          levelSamples: [],
-          recorder,
+      async (): Promise<
+        | { cancelled: true }
+        | { cancelled: false; result: RecordingStartupResult; recordingId?: string }
+      > => {
+        let resolveStartFlight!: () => void;
+        const flight = {
+          cancelled: false,
+          promise: new Promise<void>((resolve) => {
+            resolveStartFlight = resolve;
+          }),
         };
-        deps.markActiveRecordingId(recordingId);
-        active = session;
-        emit();
-        await journalProvisional(session, 0);
-        return { result, recordingId };
+        startInFlight = flight;
+        let recorderStarted = false;
+
+        try {
+          const result = await startMasterAudioRecording({
+            platform: input.platform,
+            androidApiLevel: input.androidApiLevel,
+            requestMicrophonePermission: input.requestMicrophonePermission,
+            chooseBackgroundRecording: input.chooseBackgroundRecording,
+            requestNotificationPermission: input.requestNotificationPermission,
+            configureAudioMode: async (mode) => {
+              if (flight.cancelled) throw START_CANCELLED;
+              await input.configureAudioMode(mode);
+            },
+            prepareRecorder: async () => {
+              if (flight.cancelled) throw START_CANCELLED;
+              await recorder.prepareToRecordAsync();
+            },
+            startRecorder: async () => {
+              if (flight.cancelled) throw START_CANCELLED;
+              recorderStarted = true;
+              await recorder.record();
+            },
+          });
+          if (flight.cancelled && !recorderStarted) {
+            return { cancelled: true };
+          }
+          if (!result.ok) {
+            return { cancelled: false, result };
+          }
+
+          const recordingId = deps.createUuid();
+          const startedAtMs = deps.now();
+          const session: ActiveRecordingSession = {
+            recordingId,
+            ownerId: input.ownerId,
+            walkthroughId: input.walkthroughId,
+            startedAtMs,
+            allowsBackgroundRecording: result.backgroundRecording,
+            notice: result.notice,
+            levelSamples: [],
+            recorder,
+          };
+          deps.markActiveRecordingId(recordingId);
+          active = session;
+          emit();
+          if (!flight.cancelled) {
+            await journalProvisional(session, 0);
+          }
+          return { cancelled: false, result, recordingId };
+        } finally {
+          if (startInFlight === flight) {
+            startInFlight = null;
+          }
+          resolveStartFlight();
+        }
       },
       (pending) => {
         starting = pending;
@@ -205,7 +247,7 @@ export function createActiveAudioCaptureController(
       },
     );
 
-    if (!started.executed) {
+    if (!started.executed || started.result.cancelled) {
       return { executed: false };
     }
     return {
@@ -231,72 +273,131 @@ export function createActiveAudioCaptureController(
           resolveStopPromise = resolve;
         });
 
-        let outcome: StopAndKeepResult;
+        let outcome: StopAndKeepResult = {
+          ok: false,
+          reason: "stop_failed",
+          alert: "Recording could not be stopped. Try tapping Stop again.",
+          ownerId: current.ownerId,
+          walkthroughId: current.walkthroughId,
+        };
+        let captureStopped = false;
+        let stopFailed = false;
+
         try {
           const statusBeforeStop = current.recorder.getStatus();
-          await current.recorder.stop();
-          const uri = current.recorder.uri;
-          const statusAfterStop = current.recorder.getStatus();
-          const endedAtMs = deps.now();
-
-          active = null;
-          emit();
-
-          if (!uri) {
+          try {
+            await current.recorder.stop();
+            captureStopped = true;
+          } catch (error) {
+            stopFailed = true;
+            let stillRecording = true;
+            try {
+              stillRecording = current.recorder.getStatus().isRecording !== false;
+            } catch {
+              stillRecording = true;
+            }
+            captureStopped = !stillRecording;
+            if (captureStopped && active === current) {
+              active = null;
+              emit();
+            }
             outcome = {
               ok: false,
-              reason: "missing_uri",
-              alert: "The recorder did not produce a master audio file.",
+              reason: "stop_failed",
+              alert: "Recording could not be stopped. Try tapping Stop again.",
+              error,
               ownerId: current.ownerId,
               walkthroughId: current.walkthroughId,
             };
-          } else {
-            const recorderDurationMs = Math.max(
-              statusBeforeStop.durationMillis ?? 0,
-              statusAfterStop.durationMillis ?? 0,
-            );
-            const measuredFileDurationMs =
-              recorderDurationMs > 0
-                ? null
-                : await deps.measureAudioFileDurationMs(uri);
-            const durationMs = resolveRecordedDurationMs({
-              recorderDurationMs,
-              measuredFileDurationMs,
-            });
+          }
 
-            try {
-              const capture = await deps.persistMasterAudioCapture({
-                recordingId: current.recordingId,
-                ownerId: current.ownerId,
-                walkthroughId: current.walkthroughId,
-                sourceUri: uri,
-                durationMs,
-                startedAt: new Date(current.startedAtMs).toISOString(),
-                endedAt: new Date(endedAtMs).toISOString(),
-              });
-              outcome = {
-                ok: true,
-                capture,
-                durationMs,
-                levelSamples: current.levelSamples,
-                ownerId: current.ownerId,
-                walkthroughId: current.walkthroughId,
-              };
-            } catch (error) {
+          if (captureStopped && !stopFailed) {
+            const uri = current.recorder.uri;
+            const statusAfterStop = current.recorder.getStatus();
+            const endedAtMs = deps.now();
+
+            active = null;
+            emit();
+
+            if (!uri) {
               outcome = {
                 ok: false,
-                reason: "persist_failed",
-                error,
+                reason: "missing_uri",
+                alert: "The recorder did not produce a master audio file.",
                 ownerId: current.ownerId,
                 walkthroughId: current.walkthroughId,
               };
+            } else {
+              const recorderDurationMs = Math.max(
+                statusBeforeStop.durationMillis ?? 0,
+                statusAfterStop.durationMillis ?? 0,
+              );
+              const measuredFileDurationMs =
+                recorderDurationMs > 0
+                  ? null
+                  : await deps.measureAudioFileDurationMs(uri);
+              const durationMs = resolveRecordedDurationMs({
+                recorderDurationMs,
+                measuredFileDurationMs,
+              });
+
+              try {
+                const capture = await deps.persistMasterAudioCapture({
+                  recordingId: current.recordingId,
+                  ownerId: current.ownerId,
+                  walkthroughId: current.walkthroughId,
+                  sourceUri: uri,
+                  durationMs,
+                  startedAt: new Date(current.startedAtMs).toISOString(),
+                  endedAt: new Date(endedAtMs).toISOString(),
+                });
+                outcome = {
+                  ok: true,
+                  capture,
+                  durationMs,
+                  levelSamples: current.levelSamples,
+                  ownerId: current.ownerId,
+                  walkthroughId: current.walkthroughId,
+                };
+              } catch (error) {
+                outcome = {
+                  ok: false,
+                  reason: "persist_failed",
+                  error,
+                  ownerId: current.ownerId,
+                  walkthroughId: current.walkthroughId,
+                };
+              }
             }
           }
+        } catch (error) {
+          if (!captureStopped) {
+            let stillRecording = true;
+            try {
+              stillRecording = current.recorder.getStatus().isRecording !== false;
+            } catch {
+              stillRecording = true;
+            }
+            captureStopped = !stillRecording;
+          }
+          if (captureStopped && active === current) {
+            active = null;
+            emit();
+          }
+          outcome = {
+            ok: false,
+            reason: captureStopped ? "persist_failed" : "stop_failed",
+            error,
+            ownerId: current.ownerId,
+            walkthroughId: current.walkthroughId,
+          };
         } finally {
-          deps.clearActiveRecordingId(current.recordingId);
+          if (captureStopped) {
+            deps.clearActiveRecordingId(current.recordingId);
+          }
           stopInFlightPromise = null;
+          resolveStopPromise(outcome);
         }
-        resolveStopPromise(outcome);
         return outcome;
       },
       (pending) => {
@@ -312,6 +413,11 @@ export function createActiveAudioCaptureController(
   };
 
   const stopAndKeepIfRecording = async (): Promise<StopAndKeepResult | null> => {
+    if (startInFlight) {
+      const pendingStart = startInFlight;
+      pendingStart.cancelled = true;
+      await pendingStart.promise;
+    }
     if (stopInFlightPromise) {
       return stopInFlightPromise;
     }
@@ -327,7 +433,9 @@ export function createActiveAudioCaptureController(
 
   const handleBack = async (onClose: () => void): Promise<StopAndKeepResult | null> => {
     const result = await stopAndKeepIfRecording();
-    onClose();
+    if (!active) {
+      onClose();
+    }
     return result;
   };
 
@@ -338,8 +446,10 @@ export function createActiveAudioCaptureController(
     if (!current) return null;
 
     const status = current.recorder.getStatus();
+    const isPermanentlyStopped =
+      status.mediaServicesDidReset === true || status.canRecord === false;
     if (nextState === "background" || nextState === "inactive") {
-      if (!current.allowsBackgroundRecording || status.isRecording === false) {
+      if (!current.allowsBackgroundRecording || isPermanentlyStopped) {
         return stopAndKeepIfRecording();
       }
       await journalProvisional(
@@ -349,7 +459,11 @@ export function createActiveAudioCaptureController(
       return null;
     }
     if (nextState === "active" && status.isRecording === false) {
-      return stopAndKeepIfRecording();
+      const lostWithoutPauseSupport =
+        status.canRecord === undefined && (status.durationMillis ?? 0) <= 0;
+      if (isPermanentlyStopped || lostWithoutPauseSupport) {
+        return stopAndKeepIfRecording();
+      }
     }
     return null;
   };

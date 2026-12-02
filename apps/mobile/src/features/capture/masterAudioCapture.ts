@@ -61,11 +61,15 @@ export async function journalProvisionalMasterAudioCapture(input: {
   durationMs: number;
   startedAt: string;
   endedAt: string;
+  canCommit?: () => boolean;
 }) {
   const localPath = await walkthroughAudioLocalPath({
     walkthroughId: input.walkthroughId,
     recordingId: input.recordingId,
   });
+  if (input.canCommit && !input.canCommit()) {
+    return null;
+  }
   const storagePath = `${input.ownerId}/walkthroughs/${input.walkthroughId}/recording-uploads/${input.recordingId}.m4a`;
 
   await beginAudioCaptureIntent({
@@ -153,12 +157,22 @@ export async function recoverMasterAudioCaptureIntents(
           recordingId: intent.id,
           sourceUri: intent.source_path,
         }));
-      if (intent.duration_ms <= 0) {
-        const measuredMs = await measureDuration(file.localPath);
-        if (measuredMs !== null && measuredMs > 0) {
+      let measuredMs: number | null = null;
+      try {
+        measuredMs = await measureDuration(file.localPath);
+      } catch {
+        measuredMs = null;
+      }
+      if (
+        measuredMs !== null &&
+        Number.isFinite(measuredMs) &&
+        measuredMs > 0
+      ) {
+        const roundedMeasuredMs = Math.round(measuredMs);
+        if (roundedMeasuredMs !== intent.duration_ms) {
           const startedAtMs = Date.parse(intent.started_at);
           const endedAt = Number.isFinite(startedAtMs)
-            ? new Date(startedAtMs + measuredMs).toISOString()
+            ? new Date(startedAtMs + roundedMeasuredMs).toISOString()
             : intent.ended_at;
           await beginAudioCaptureIntent({
             id: intent.id,
@@ -167,7 +181,7 @@ export async function recoverMasterAudioCaptureIntents(
             sourcePath: intent.source_path,
             localPath: intent.local_path,
             storagePath: intent.storage_path,
-            durationMs: measuredMs,
+            durationMs: roundedMeasuredMs,
             startedAt: intent.started_at,
             endedAt,
           });
