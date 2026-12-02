@@ -226,10 +226,10 @@ function MediaLightboxDialog({
               className="rounded-md p-1"
               style={{
                 backgroundImage:
-                  "linear-gradient(45deg, #4b5563 25%, transparent 25%), linear-gradient(-45deg, #4b5563 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #4b5563 75%), linear-gradient(-45deg, transparent 75%, #4b5563 75%)",
+                  "linear-gradient(45deg, var(--border-2) 25%, transparent 25%), linear-gradient(-45deg, var(--border-2) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--border-2) 75%), linear-gradient(-45deg, transparent 75%, var(--border-2) 75%)",
                 backgroundSize: "16px 16px",
                 backgroundPosition: "0 0, 0 8px, 8px -8px, -8px 0",
-                backgroundColor: "#374151",
+                backgroundColor: "var(--bg-elev-2)",
               }}
             >
               <img

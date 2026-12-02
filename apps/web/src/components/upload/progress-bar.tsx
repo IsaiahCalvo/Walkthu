@@ -15,8 +15,8 @@ export function ProgressBar({ percent }: Props) {
       aria-valuemax={100}
     >
       <div
-        className="h-full rounded-full bg-[var(--accent)] transition-[width]"
-        style={{ width: `${clamped}%` }}
+        className="h-full w-full origin-left bg-[var(--accent)] transition-transform duration-[var(--motion-state)] ease-[var(--ease-state)]"
+        style={{ transform: `scaleX(${clamped / 100})` }}
       />
     </div>
   );

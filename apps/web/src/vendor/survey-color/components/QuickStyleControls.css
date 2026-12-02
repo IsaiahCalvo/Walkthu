@@ -338,7 +338,7 @@
   margin-bottom: 6px;
   padding: 8px;
   box-sizing: border-box;
-  background: var(--surface-1, #1f2024);
+  background: var(--surface-1);
   border: 1px solid var(--chrome-border, rgba(255, 255, 255, 0.12));
   border-radius: var(--radius-lg, 10px);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);

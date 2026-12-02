@@ -27,8 +27,8 @@
   cursor: pointer;
   --state-fill-hover: transparent;
   --state-fill-press: transparent;
-  transition: background-color var(--motion-state, 150ms) var(--ease-state, ease-out),
-    color var(--motion-state, 150ms) var(--ease-state, ease-out);
+  transition: background-color var(--motion-state) var(--ease-state),
+    color var(--motion-state) var(--ease-state);
 }
 
 @media (hover: hover) {
@@ -336,7 +336,7 @@
   font: 500 10.5px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: transform 90ms ease-out;
+  transition: transform var(--motion-state) var(--ease-state);
   --state-fill-hover: transparent;
   --state-fill-press: transparent;
 }
@@ -505,7 +505,7 @@
   font: 600 11px/1 var(--font-ui);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--motion-state, 150ms) var(--ease-state, ease-out), color var(--motion-state, 150ms) var(--ease-state, ease-out);
+  transition: background-color var(--motion-state) var(--ease-state), color var(--motion-state) var(--ease-state);
 }
 
 @media (hover: hover) {
@@ -564,7 +564,7 @@
   color: var(--text-2);
   font: inherit;
   cursor: pointer;
-  transition: background-color var(--motion-state, 150ms) var(--ease-state, ease-out), color var(--motion-state, 150ms) var(--ease-state, ease-out);
+  transition: background-color var(--motion-state) var(--ease-state), color var(--motion-state) var(--ease-state);
 }
 .endings__side.is-current {
   color: var(--text-1);
@@ -592,7 +592,7 @@
   background: var(--surface-3);
   color: var(--text-1);
   cursor: pointer;
-  transition: background-color var(--motion-state, 150ms) var(--ease-state, ease-out);
+  transition: background-color var(--motion-state) var(--ease-state);
 }
 .endings__more {
   width: 28px;
@@ -703,7 +703,7 @@
    over 100ms while the pointer is on them (pad included) or pressing them.
    The CSS scale property composes with a pill's rotate. */
 .selection-handle-hit[data-suite-handle] {
-  transition: scale 100ms ease-in-out;
+  transition: scale var(--motion-state) var(--ease-state);
 }
 .selection-handle-hit[data-suite-handle]:is(:hover, :active) {
   scale: 1.1;
@@ -725,8 +725,8 @@
   margin-bottom: 6px;
   padding: 8px;
   box-sizing: border-box;
-  background: var(--bg-elev-2, #1f2024);
-  border: 1px solid var(--border-2, rgba(255, 255, 255, 0.12));
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border-2);
   border-radius: 10px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
 }
@@ -944,7 +944,7 @@
   cursor: pointer;
 }
 .pen-types__tile:hover {
-  background: rgba(127, 127, 127, 0.12);
+  background: var(--hover);
 }
 .pen-types__disc {
   display: inline-flex;
@@ -953,12 +953,12 @@
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: #23272e;
-  color: #ff5a5f;
+  background: var(--bg-elev-2);
+  color: var(--accent);
   box-shadow: 0 0 0 2px transparent;
 }
 .pen-types__tile.is-current .pen-types__disc {
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 2px var(--text-primary), 0 0 0 3px rgba(0, 0, 0, 0.35);
 }
 .pen-types__name {
   font-weight: 600;

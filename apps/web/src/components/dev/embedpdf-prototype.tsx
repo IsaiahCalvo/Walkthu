@@ -2149,7 +2149,7 @@ export function EmbedPdfPrototype(props: EmbedPdfPrototypeProps) {
             <button className="h-8 rounded-[2px] border border-[var(--border-2)] px-3 text-[12px] text-[var(--text-secondary)]">
               Start Walkthrough
             </button>
-            <button className="h-8 rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12px] text-[#131315]">
+            <button className="h-8 rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12px] text-[var(--on-accent)]">
               Share
             </button>
           </div>

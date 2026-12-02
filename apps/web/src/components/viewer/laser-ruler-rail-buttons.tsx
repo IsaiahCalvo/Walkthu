@@ -93,7 +93,7 @@ export function LaserRulerRailButtons() {
           aria-pressed={laserOn}
           title={laserOn ? "Put the laser down (Esc)" : "Laser pointer"}
           onClick={() => setLocalLaserOn((on) => !on)}
-          className={`${BUTTON} ${laserOn ? "text-[#ff2d2d]" : "text-[var(--text-secondary)]"}`}
+          className={`${BUTTON} ${laserOn ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             <circle cx="12" cy="12" r="3" fill={laserOn ? "currentColor" : "none"} />

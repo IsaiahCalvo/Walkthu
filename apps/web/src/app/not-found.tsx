@@ -14,7 +14,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex h-10 items-center rounded-[2px] bg-[var(--accent)] px-5 text-[13px] font-semibold text-[var(--on-accent)] transition-colors duration-150 hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)]"
+          className="mt-6 inline-flex h-10 items-center rounded-[2px] bg-[var(--accent)] px-5 text-[13px] font-semibold text-[var(--on-accent)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)]"
         >
           Go home
         </Link>

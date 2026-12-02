@@ -1264,7 +1264,7 @@ export function FavoriteToolsDock({
                               />
                             ) : (
                               <div
-                                className={`my-px flex h-8 items-center gap-1 rounded-[5px] border px-1 transition-[background-color,border-color,box-shadow] duration-150 ${
+                                className={`my-px flex h-8 items-center gap-1 rounded-[5px] border px-1 transition-[background-color,border-color,box-shadow] duration-[var(--motion-state)] ease-[var(--ease-state)] ${
                                   state.activeToolSetId === toolSet.id
                                     ? "border-[var(--border-2)] bg-[var(--bg-elev-3)]"
                                     : "border-[var(--border-1)] bg-[var(--bg-chrome)]"
