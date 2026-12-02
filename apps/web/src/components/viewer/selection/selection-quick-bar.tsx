@@ -67,6 +67,12 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M8 8.5h8M8 11.5h5" strokeLinecap="round" />
     </g>
   ),
+  edit: (
+    <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6" />
+      <path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z" />
+    </g>
+  ),
   duplicate: (
     <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <line x1="15" x2="15" y1="12" y2="18" />
@@ -139,6 +145,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   visible,
   mark,
   onStyle,
+  onEditText,
   onComment,
   onDuplicate,
   onRotate,
@@ -151,6 +158,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   visible: boolean;
   mark?: QuickBarMark<S>;
   onStyle?: (patch: QuickBarStylePatch<S>) => void;
+  onEditText?: () => void;
   onComment?: () => void;
   onDuplicate?: () => void;
   onRotate?: () => void;
@@ -372,6 +380,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           {onComment ? button("Comment", "comment", onComment) : null}
           {!mark?.locked ? (
             <>
+              {onEditText ? button("Edit text", "edit", onEditText) : null}
               {onRotate ? button("Edit rotation", "rotate", onRotate) : null}
               {onDuplicate ? button("Duplicate", "duplicate", onDuplicate) : null}
               {onDelete ? button("Delete", "trash", onDelete, "danger") : null}
