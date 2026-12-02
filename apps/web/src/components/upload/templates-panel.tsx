@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BUTTON_PRIMARY, FIELD, PAGE_CARD, SELECT_FIELD, buttonClass } from "./home/home-control-classes";
 import {
   CreateTemplateForm,
@@ -14,6 +14,11 @@ import { ICON_UPLOAD_ACCEPT } from "./templates/template-icon-upload";
 import { useTemplateAppearanceEditorState } from "./templates/use-template-appearance-editor-state";
 import { useTemplateEditorActions } from "./templates/use-template-editor-actions";
 import { useTemplateIconUpload } from "./templates/use-template-icon-upload";
+import {
+  readHadIncomingShares,
+  rememberIncomingShares,
+  showIncomingShares,
+} from "./templates/incoming-shares-hint";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import { DIALOG_SCRIM } from "@/components/dialog-look";
 import { DialogCloseButton } from "@/components/dialog-close-button";
@@ -166,6 +171,12 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
     appearancePatches,
     setAppearancePatches,
   });
+  const [hadIncomingShares] = useState(readHadIncomingShares);
+  const incomingSharesLoadedRef = useRef(false);
+  useEffect(() => {
+    if (loadingIncomingShares) incomingSharesLoadedRef.current = true;
+    else if (incomingSharesLoadedRef.current) rememberIncomingShares(incomingShares.length);
+  }, [incomingShares.length, loadingIncomingShares]);
   const { clearIcon, uploadIcon, uploadingIcon } = useTemplateIconUpload({
     selectedType,
     fileInputRef,
@@ -237,7 +248,7 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
         />
       ) : null}
 
-      {incomingShares.length > 0 || loadingIncomingShares ? (
+      {showIncomingShares(incomingShares.length, loadingIncomingShares, hadIncomingShares) ? (
         <IncomingTemplateShares
           shares={incomingShares}
           loading={loadingIncomingShares}
