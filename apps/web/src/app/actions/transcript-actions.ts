@@ -236,6 +236,7 @@ export type UpdateTranscriptCuesInput = {
   transcriptId: string;
   expectedRevision: number;
   cues: TranscriptCue[];
+  isRetry?: boolean;
 };
 export type UpdateTranscriptCuesResult =
   {
@@ -305,7 +306,9 @@ async function commitTranscriptCueEdit(
 
   const { data: transcript, error: transcriptErr } = await supabase
     .from("transcripts")
-    .select("id,walkthrough_id,recording_id,storage_path,revision,kind")
+    .select(
+      "id,walkthrough_id,recording_id,storage_path,revision,kind,updated_at,edit_source",
+    )
     .eq("id", input.transcriptId)
     .eq("walkthrough_id", access.walkthroughId)
     .eq("is_current", true)
@@ -317,6 +320,23 @@ async function commitTranscriptCueEdit(
     return { ok: false, reason: "Transcript not found." };
   }
   if (Number(transcript.revision ?? 1) !== input.expectedRevision) {
+    if (input.isRetry) {
+      const reconciled = await reconcileRetriedTranscriptEdit({
+        supabase,
+        userId: user.id,
+        walkthroughId: access.walkthroughId,
+        transcriptId: input.transcriptId,
+        expectedRevision: input.expectedRevision,
+        cues,
+        text,
+        saveCorrectionsForFuture,
+        transcript,
+      });
+      if (reconciled) {
+        revalidatePath(`/walkthroughs/${access.walkthroughId}`);
+        return reconciled;
+      }
+    }
     return {
       ok: false,
       reason: "Transcript changed. Refresh and try again.",
@@ -424,13 +444,45 @@ async function commitTranscriptCueEdit(
       await removeTranscriptObjectBestEffort(adminSupabase, storagePath);
     }
     if (!commit) {
+      const isConflict =
+        isRevisionConflictCode(commitError?.code) ||
+        commitError?.message?.includes("revision conflict");
+      if (isConflict && input.isRetry) {
+        const { data: latestTranscript } = await supabase
+          .from("transcripts")
+          .select(
+            "id,walkthrough_id,recording_id,storage_path,revision,kind,updated_at,edit_source",
+          )
+          .eq("id", input.transcriptId)
+          .eq("walkthrough_id", access.walkthroughId)
+          .eq("is_current", true)
+          .is("deleted_at", null)
+          .is("stale_at", null)
+          .is("superseded_at", null)
+          .maybeSingle();
+        if (latestTranscript) {
+          const reconciled = await reconcileRetriedTranscriptEdit({
+            supabase,
+            userId: user.id,
+            walkthroughId: access.walkthroughId,
+            transcriptId: input.transcriptId,
+            expectedRevision: input.expectedRevision,
+            cues,
+            text,
+            saveCorrectionsForFuture,
+            transcript: latestTranscript,
+          });
+          if (reconciled) {
+            revalidatePath(`/walkthroughs/${access.walkthroughId}`);
+            return reconciled;
+          }
+        }
+      }
       return {
         ok: false,
-        reason:
-          isRevisionConflictCode(commitError?.code) ||
-          commitError?.message?.includes("revision conflict")
-            ? "Transcript changed. Refresh and try again."
-            : "Could not save transcript.",
+        reason: isConflict
+          ? "Transcript changed. Refresh and try again."
+          : "Could not save transcript.",
       };
     }
   }
@@ -450,6 +502,144 @@ async function commitTranscriptCueEdit(
       ? Number(commit.saved_correction_count ?? corrections.length)
       : 0,
   };
+}
+
+async function reconcileRetriedTranscriptEdit(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  userId: string;
+  walkthroughId: string;
+  transcriptId: string;
+  expectedRevision: number;
+  cues: TranscriptCue[];
+  text: string;
+  saveCorrectionsForFuture: boolean;
+  transcript: {
+    revision?: unknown;
+    kind?: unknown;
+    storage_path?: unknown;
+    updated_at?: unknown;
+    edit_source?: unknown;
+  };
+}): Promise<Extract<SaveTranscriptCorrectionsForFutureResult, { ok: true }> | null> {
+  const {
+    supabase,
+    userId,
+    walkthroughId,
+    transcriptId,
+    expectedRevision,
+    cues,
+    text,
+    saveCorrectionsForFuture,
+    transcript,
+  } = input;
+
+  if (saveCorrectionsForFuture && transcript.kind !== "cleaned") {
+    return null;
+  }
+  const currentRevision = Number(transcript.revision ?? 1);
+  const expectedNextRevision = expectedRevision + 1;
+  if (currentRevision !== expectedNextRevision) {
+    return null;
+  }
+  if (
+    transcript.edit_source !== undefined &&
+    transcript.edit_source !== "user"
+  ) {
+    return null;
+  }
+  const storagePath =
+    typeof transcript.storage_path === "string" ? transcript.storage_path : "";
+  const expectedActorPrefix = `${userId}/walkthroughs/${walkthroughId}/transcripts/`;
+  const expectedRevisionMarker = `/${transcriptId}/r${expectedNextRevision}-`;
+  if (
+    !storagePath.startsWith(expectedActorPrefix) ||
+    !storagePath.includes(expectedRevisionMarker)
+  ) {
+    return null;
+  }
+
+  let includeSpeaker = true;
+  const firstCueRead = await supabase
+    .from("transcript_cues")
+    .select("cue_index,start_ms,end_ms,text,speaker")
+    .eq("transcript_id", transcriptId)
+    .eq("walkthrough_id", walkthroughId)
+    .is("deleted_at", null)
+    .order("cue_index", { ascending: true });
+  let storedCueRows: Array<Record<string, unknown>> | null =
+    firstCueRead.data as Array<Record<string, unknown>> | null;
+  let storedCuesError: unknown = firstCueRead.error;
+  if ((storedCuesError as { code?: unknown } | null)?.code === "42703") {
+    includeSpeaker = false;
+    const fallbackCueRead = await supabase
+      .from("transcript_cues")
+      .select("cue_index,start_ms,end_ms,text")
+      .eq("transcript_id", transcriptId)
+      .eq("walkthrough_id", walkthroughId)
+      .is("deleted_at", null)
+      .order("cue_index", { ascending: true });
+    storedCueRows = fallbackCueRead.data as Array<Record<string, unknown>> | null;
+    storedCuesError = fallbackCueRead.error;
+  }
+  if (
+    storedCuesError ||
+    !Array.isArray(storedCueRows) ||
+    storedCueRows.length === 0
+  ) {
+    return null;
+  }
+
+  const storedCues = normalizeTranscriptCues(
+    storedCueRows.map((row: Record<string, unknown>) => ({
+      startMs: Number(row.start_ms),
+      endMs: Number(row.end_ms),
+      text: typeof row.text === "string" ? row.text : "",
+      ...(includeSpeaker && typeof row.speaker === "string"
+        ? { speaker: row.speaker }
+        : {}),
+    })),
+  );
+  if (!transcriptCuesEqual(storedCues, cues, { compareSpeaker: includeSpeaker })) {
+    return null;
+  }
+
+  const updatedAt =
+    typeof transcript.updated_at === "string" && transcript.updated_at
+      ? transcript.updated_at
+      : new Date().toISOString();
+  return {
+    ok: true,
+    text,
+    revision: currentRevision,
+    storagePath,
+    updatedAt,
+    savedCorrectionCount: 0,
+  };
+}
+
+function transcriptCuesEqual(
+  stored: readonly TranscriptCue[],
+  draft: readonly TranscriptCue[],
+  options: { compareSpeaker: boolean },
+): boolean {
+  if (stored.length !== draft.length) return false;
+  for (let i = 0; i < stored.length; i += 1) {
+    const left = stored[i];
+    const right = draft[i];
+    if (
+      left.startMs !== right.startMs ||
+      left.endMs !== right.endMs ||
+      left.text !== right.text
+    ) {
+      return false;
+    }
+    if (options.compareSpeaker) {
+      const leftSpeaker = (left.speaker ?? "").trim().slice(0, 100);
+      const rightSpeaker = (right.speaker ?? "").trim().slice(0, 100);
+      if (leftSpeaker !== rightSpeaker) return false;
+    }
+  }
+  return true;
 }
 
 async function removeTranscriptObjectBestEffort(

@@ -91,6 +91,7 @@ export type GlobalWorkspaceAudioTabState = {
   selectedRecording: AudioRecordingRecord | null;
   showOriginalPolished: boolean;
   status: AudioTranscriptionStatus;
+  transcriptEditCanRetry?: boolean;
   transcriptEditError: string | null;
   transcriptEditStatus: TranscriptEditStatus;
   transcriptTextError: string | null;
@@ -694,6 +695,7 @@ export function useGlobalWorkspaceAudio({
       selectedRecording,
       showOriginalPolished,
       status: transcription.status,
+      transcriptEditCanRetry: transcriptEdit.transcriptEditCanRetry,
       transcriptEditError: transcriptEdit.transcriptEditError,
       transcriptEditStatus: transcriptEdit.transcriptEditStatus,
       transcriptTextError,
