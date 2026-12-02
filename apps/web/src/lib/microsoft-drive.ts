@@ -41,6 +41,8 @@ type FunctionsClient = {
 };
 
 const OFFLINE = "Could not reach Microsoft. Check your connection.";
+/** A save the user cancelled. Nothing more is sent. */
+const CANCELLED = { error: "Save cancelled.", code: "cancelled" } as const;
 const SERVER_TROUBLE = "OneDrive hit a problem on our side. Try again in a moment.";
 
 export function isDriveError(value: unknown): value is { error: string; code?: string } {
@@ -239,19 +241,38 @@ export const SAVE_FOLDER = "Walkthru";
  */
 export const UPLOAD_PIECE_BYTES = 320 * 1024 * 32;
 
+const saveSignals = new WeakMap<Uint8Array, AbortSignal>();
+
+/** Ties the next save of `bytes` to `signal`: aborting it stops that save. */
+export function stopSaveWith(bytes: Uint8Array, signal: AbortSignal) {
+  saveSignals.set(bytes, signal);
+}
+
 /**
  * Save `bytes` as a new file in OneDrive (`folder` under the drive's top).
  * A file with the same name stays; Microsoft numbers the new one.
  */
 export async function saveToOneDrive(
   client: FunctionsClient,
-  { name, bytes, folder = SAVE_FOLDER }: { name: string; bytes: Uint8Array; folder?: string },
+  {
+    name,
+    bytes,
+    folder = SAVE_FOLDER,
+    signal,
+  }: { name: string; bytes: Uint8Array; folder?: string; signal?: AbortSignal },
   fetchImpl: typeof fetch = globalThis.fetch,
 ): Promise<{ name: string; webUrl: string | null } | { error: string; code?: string }> {
+  signal ??= saveSignals.get(bytes);
+  if (signal?.aborted) return CANCELLED;
   const made = await driveCall<{ uploadUrl?: string }>(client, "driveCreate", { folder, title: name });
   if (isDriveError(made)) return made;
   if (!made.uploadUrl) return { error: "Microsoft did not open an upload." };
-  const item = await uploadInPieces(made.uploadUrl, bytes, fetchImpl);
+  if (signal?.aborted) {
+    // Close the upload Microsoft opened; nothing was sent to it.
+    void fetchImpl(made.uploadUrl, { method: "DELETE" }).catch(() => {});
+    return CANCELLED;
+  }
+  const item = await uploadInPieces(made.uploadUrl, bytes, fetchImpl, signal);
   if (isDriveError(item)) return item;
   return { name: item.name || name, webUrl: item.webUrl || null };
 }
@@ -264,23 +285,31 @@ export async function uploadInPieces(
   uploadUrl: string,
   bytes: Uint8Array,
   fetchImpl: typeof fetch = globalThis.fetch,
+  signal?: AbortSignal,
 ): Promise<UploadedDriveItem | { error: string; code?: string }> {
+  const cancel = () => {
+    void fetchImpl(uploadUrl, { method: "DELETE" }).catch(() => {});
+    return CANCELLED;
+  };
   try {
     const total = bytes.byteLength;
     let start = 0;
     let response: Response;
     do {
+      if (signal?.aborted) return cancel();
       const end = Math.min(start + UPLOAD_PIECE_BYTES, total);
       response = await fetchImpl(uploadUrl, {
         method: "PUT",
         headers: { "Content-Range": `bytes ${start}-${Math.max(end - 1, 0)}/${total}` },
         body: (start === 0 && end === total ? bytes : bytes.subarray(start, end)) as unknown as BodyInit,
+        signal,
       });
       if (!response.ok) return { error: `OneDrive did not take the file (${response.status}).` };
       start = end;
     } while (start < total);
     return ((await response.json().catch(() => null)) ?? {}) as UploadedDriveItem;
   } catch {
+    if (signal?.aborted) return cancel();
     return { error: OFFLINE };
   }
 }

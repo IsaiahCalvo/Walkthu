@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { WalkthroughAudioPlayer } from "./walkthrough-audio-player";
+
+// jsdom has no real media: give the <audio> a 60 s length and a plain clock.
+function fakeMedia(container: HTMLElement) {
+  const audio = container.querySelector("audio")!;
+  let now = 0;
+  Object.defineProperty(audio, "duration", { configurable: true, get: () => 60 });
+  Object.defineProperty(audio, "currentTime", {
+    configurable: true,
+    get: () => now,
+    set: (v: number) => {
+      now = v;
+    },
+  });
+  return { time: () => now };
+}
+
+// #567: keyboard users could not move through the audio at all.
+describe("WalkthroughAudioPlayer seeking", () => {
+  afterEach(() => cleanup());
+
+  it("moves with the arrow, Home and End keys on the waveform", () => {
+    const onTime = vi.fn();
+    const { container } = render(<WalkthroughAudioPlayer src="a.webm" seedKey="r1" onTimeUpdateMs={onTime} />);
+    const media = fakeMedia(container);
+    const slider = screen.getByRole("slider", { name: "Audio scrubber" });
+
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    expect(media.time()).toBe(5);
+    expect(onTime).toHaveBeenLastCalledWith(5_000);
+    fireEvent.keyDown(slider, { key: "ArrowLeft" });
+    fireEvent.keyDown(slider, { key: "ArrowLeft" });
+    expect(media.time()).toBe(0);
+    fireEvent.keyDown(slider, { key: "End" });
+    expect(media.time()).toBe(60);
+    expect(slider.getAttribute("aria-valuenow")).toBe("100");
+    fireEvent.keyDown(slider, { key: "Home" });
+    expect(media.time()).toBe(0);
+  });
+
+  it("moves to a time asked for from outside", () => {
+    const onTime = vi.fn();
+    const { container, rerender } = render(<WalkthroughAudioPlayer src="a.webm" seedKey="r1" onTimeUpdateMs={onTime} />);
+    const media = fakeMedia(container);
+    rerender(<WalkthroughAudioPlayer src="a.webm" seedKey="r1" onTimeUpdateMs={onTime} seekRequest={{ ms: 5_000 }} />);
+    expect(media.time()).toBe(5);
+    expect(onTime).toHaveBeenLastCalledWith(5_000);
+  });
+});

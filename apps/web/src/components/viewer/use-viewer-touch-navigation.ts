@@ -2,7 +2,7 @@
 
 import { useEffect, type MutableRefObject, type RefObject } from "react";
 import { installCanvasTouchNavigation } from "@walkthrough/shared";
-import { clampTransform, MIN_SCALE, MAX_SCALE, type ViewerTransform } from "./viewer-transform";
+import { clampTransform, MIN_SCALE, MAX_SCALE, phoneTopInset, type ViewerTransform } from "./viewer-transform";
 
 type Size = { w: number; h: number };
 type Options = {
@@ -32,7 +32,7 @@ export function useViewerTouchNavigation({ viewportRef, transformRef, viewportSi
         const vh = viewportRef.current?.clientHeight || viewportSizeRef.current.h;
         const layer = layerNaturalRef.current;
         const overscrollX = vw > 0 && vw < 640 ? 96 : 0;
-        applyLiveTransform(clampTransform(next, vw, vh, layer.w, layer.h, overscrollX));
+        applyLiveTransform(clampTransform(next, vw, vh, layer.w, layer.h, overscrollX, phoneTopInset(vw)));
         setZoomMode("custom");
       },
     });

@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import {
+  clampedRecordingEnd,
   computePausedDurationMs,
   isRecordingDeletionMode,
   type RecordingDeletionMode,
@@ -14,6 +15,11 @@ import {
   type EndWalkthroughRecordingResult,
 } from "@/lib/end-walkthrough-recording";
 import { endStaleRecordings } from "@/lib/stale-recordings";
+import {
+  saveOfflineRecording,
+  type SaveOfflineRecordingInput,
+  type SaveOfflineRecordingResult,
+} from "@/lib/save-offline-recording";
 import {
   OBSERVABILITY_EVENTS,
   emitObservabilityEvent,
@@ -38,19 +44,23 @@ import { createClient } from "@/utils/supabase/server";
 
 export type StartWalkthroughRecordingInput = { walkthroughId: string };
 export type StartWalkthroughRecordingResult =
-  { ok: true; recordingId: string } | { ok: false; reason: string };
+  // `existingStartedAt` is set only when the take was already open: the
+  // person's other screen is recording it, and a second mic must not join
+  // it (#597).
+  | { ok: true; recordingId: string; existingStartedAt?: string }
+  | { ok: false; reason: string };
 
 const ACTIVE_RECORDING_CONFLICT_REASON =
   "Another collaborator is currently recording this walkthrough.";
 
 function resolveActiveRecording(
-  recording: { id: string; owner_id: string },
+  recording: { id: string; owner_id: string; started_at?: string },
   userId: string,
 ): StartWalkthroughRecordingResult {
   if (recording.owner_id !== userId) {
     return { ok: false, reason: ACTIVE_RECORDING_CONFLICT_REASON };
   }
-  return { ok: true, recordingId: recording.id };
+  return { ok: true, recordingId: recording.id, existingStartedAt: recording.started_at };
 }
 
 export async function startWalkthroughRecordingAction(
@@ -130,6 +140,17 @@ export type {
   EndWalkthroughRecordingResult,
 } from "@/lib/end-walkthrough-recording";
 
+export type { SaveOfflineRecordingInput, SaveOfflineRecordingResult };
+
+/** Adds the row for a take recorded with no connection (#571). */
+export async function saveOfflineRecordingAction(
+  input: SaveOfflineRecordingInput,
+): Promise<SaveOfflineRecordingResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  return saveOfflineRecording({ supabase, userId: user.id, input });
+}
+
 export async function endWalkthroughRecordingAction(
   input: EndWalkthroughRecordingInput,
 ): Promise<EndWalkthroughRecordingResult> {
@@ -138,7 +159,15 @@ export async function endWalkthroughRecordingAction(
   return endWalkthroughRecording({ supabase, userId: user.id, input });
 }
 
-export type PauseWalkthroughRecordingInput = { recordingId: string };
+export type PauseWalkthroughRecordingInput = {
+  recordingId: string;
+  /**
+   * When Pause was pressed (#571). The device pauses at once and tells the
+   * server later if it was offline; this keeps the pause at the press. Kept
+   * between the start and now.
+   */
+  at?: string;
+};
 export type PauseWalkthroughRecordingResult =
   { ok: true } | { ok: false; reason: string };
 
@@ -154,7 +183,7 @@ export async function pauseWalkthroughRecordingAction(
 
   const { data: row, error: lookupErr } = await supabase
     .from("audio_recordings")
-    .select("id, walkthrough_id, ended_at, paused_at")
+    .select("id, walkthrough_id, started_at, ended_at, paused_at")
     .eq("id", input.recordingId)
     .is("deleted_at", null)
     .maybeSingle();
@@ -177,14 +206,24 @@ export async function pauseWalkthroughRecordingAction(
 
   const { error: updateErr } = await supabase
     .from("audio_recordings")
-    .update({ paused_at: new Date().toISOString() })
+    .update({
+      paused_at: clampedRecordingEnd({
+        requested: input.at,
+        startedAt: row.started_at,
+        now: new Date(),
+      }).toISOString(),
+    })
     .eq("id", input.recordingId)
     .eq("walkthrough_id", access.walkthroughId);
   if (updateErr) return { ok: false, reason: updateErr.message };
   return { ok: true };
 }
 
-export type ResumeWalkthroughRecordingInput = { recordingId: string };
+export type ResumeWalkthroughRecordingInput = {
+  recordingId: string;
+  /** When Resume was pressed (#571); kept between the pause and now. */
+  at?: string;
+};
 export type ResumeWalkthroughRecordingResult =
   { ok: true; pausedDurationMs: number } | { ok: false; reason: string };
 
@@ -200,7 +239,7 @@ export async function resumeWalkthroughRecordingAction(
 
   const { data: row, error: lookupErr } = await supabase
     .from("audio_recordings")
-    .select("id, walkthrough_id, ended_at, paused_at, paused_duration_ms")
+    .select("id, walkthrough_id, started_at, ended_at, paused_at, paused_duration_ms")
     .eq("id", input.recordingId)
     .is("deleted_at", null)
     .maybeSingle();
@@ -220,7 +259,11 @@ export async function resumeWalkthroughRecordingAction(
   const pausedDurationMs = computePausedDurationMs({
     existingPausedDurationMs: row.paused_duration_ms ?? 0,
     pausedAt: row.paused_at ?? null,
-    now: new Date(),
+    now: clampedRecordingEnd({
+      requested: input.at,
+      startedAt: row.paused_at ?? row.started_at,
+      now: new Date(),
+    }),
   });
 
   const { error: updateErr } = await supabase
@@ -262,6 +305,26 @@ function mimeToExt(mime: string): string {
   return "";
 }
 
+/** The size the finished upload of a recording was reserved at, if known. */
+async function attachedAudioSizeBytes(
+  recordingId: string,
+  ownerId: string,
+): Promise<number | null> {
+  try {
+    const { data } = await createSupabaseAdminClient()
+      .from("audio_upload_reservations")
+      .select("expected_size_bytes")
+      .eq("recording_id", recordingId)
+      .eq("owner_id", ownerId)
+      .eq("status", "finalized")
+      .maybeSingle();
+    const size = Number(data?.expected_size_bytes);
+    return Number.isFinite(size) && size > 0 ? size : null;
+  } catch {
+    return null;
+  }
+}
+
 export type CreateWalkthroughRecordingUploadUrlInput = {
   recordingId: string;
   mimeType: string;
@@ -275,7 +338,16 @@ export type CreateWalkthroughRecordingUploadUrlResult =
       storagePath: string;
       mimeType: string;
     }
-  | { ok: false; reason: string };
+  // `attachedStoragePath`: the take already has its audio. A retry after a
+  // reply that never arrived lands here, and the upload is done (#598).
+  // `attachedSizeBytes` is that copy's size (null if unknown), so the device
+  // can tell its own bytes from a different take's.
+  | {
+      ok: false;
+      reason: string;
+      attachedStoragePath?: string;
+      attachedSizeBytes?: number | null;
+    };
 
 export async function createWalkthroughRecordingUploadUrlAction(
   input: CreateWalkthroughRecordingUploadUrlInput,
@@ -346,7 +418,12 @@ export async function createWalkthroughRecordingUploadUrlAction(
         reason: "storage_path_exists",
       },
     });
-    return { ok: false, reason: "Recording already has audio attached." };
+    return {
+      ok: false,
+      reason: "Recording already has audio attached.",
+      attachedStoragePath: rec.storage_path,
+      attachedSizeBytes: await attachedAudioSizeBytes(rec.id, user.id),
+    };
   }
 
   const storagePath = audioUploadStoragePath({
@@ -430,7 +507,11 @@ export type AttachWalkthroughRecordingStoragePathInput = {
   storagePath: string;
 };
 export type AttachWalkthroughRecordingStoragePathResult =
-  { ok: true } | { ok: false; reason: string };
+  | { ok: true }
+  // `retryable`: the server failed on its side (storage or the database
+  // busy or down, a finalization still running), so a later try can work
+  // (#598).
+  | { ok: false; reason: string; retryable?: true };
 
 export async function attachWalkthroughRecordingStoragePathAction(
   input: AttachWalkthroughRecordingStoragePathInput,
@@ -555,7 +636,9 @@ export async function attachWalkthroughRecordingStoragePathAction(
         cause: result.diagnostic.cause,
       },
     });
-    return { ok: false, reason: result.reason };
+    return result.status >= 500
+      ? { ok: false, reason: result.reason, retryable: true }
+      : { ok: false, reason: result.reason };
   }
   return { ok: true };
 }

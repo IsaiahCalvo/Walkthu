@@ -49,8 +49,13 @@ export async function updateDisplayNameAction(
 }
 
 export type UpdateAccountSettingsInput = {
-  displayName: string;
-  preferences: import("@/lib/user-preferences").UserPreferences;
+  /** Left out, the saved name stays. */
+  displayName?: string;
+  /**
+   * Only the settings the form edits. The rest stay as saved, so a settings
+   * page opened before a change in another tab cannot undo it (#565).
+   */
+  preferences: Partial<import("@/lib/user-preferences").UserPreferences>;
 };
 
 export type UpdateAccountSettingsResult =
@@ -67,10 +72,15 @@ export async function updateAccountSettingsAction(
   const user = await requireUser();
   const { parseUserPreferences } = await import("@/lib/user-preferences");
   const supabase = await createClient();
-  const trimmedName = (input.displayName ?? "").trim().slice(0, 80);
+  const trimmedName =
+    typeof input.displayName === "string" ? input.displayName.trim().slice(0, 80) : null;
+  const current = await supabase.auth.getUser();
+  const savedPrefs = parseUserPreferences(
+    (current.data.user?.user_metadata as Record<string, unknown> | undefined)?.preferences,
+  );
   // Re-parse prefs server-side so a tampered client can't write garbage into
   // user_metadata (defensive — RLS doesn't apply to auth.user_metadata).
-  const cleanPrefs = parseUserPreferences(input.preferences);
+  const cleanPrefs = parseUserPreferences({ ...savedPrefs, ...(input.preferences ?? {}) });
   if (
     cleanPrefs.transcriptionMode === "cloud" &&
     !canUseCloudTranscription(user.accountPlan)
@@ -79,19 +89,18 @@ export async function updateAccountSettingsAction(
   }
   // Stamp words are edited from the stamp picker, not this form: keep the
   // saved list so a settings page opened earlier cannot wipe new words.
-  const current = await supabase.auth.getUser();
-  cleanPrefs.customStamps = parseUserPreferences(
-    (current.data.user?.user_metadata as Record<string, unknown> | undefined)?.preferences,
-  ).customStamps;
+  cleanPrefs.customStamps = savedPrefs.customStamps;
   const { data, error } = await supabase.auth.updateUser({
-    data: { display_name: trimmedName, preferences: cleanPrefs },
+    data:
+      trimmedName === null
+        ? { preferences: cleanPrefs }
+        : { display_name: trimmedName, preferences: cleanPrefs },
   });
   if (error) return { ok: false, reason: error.message };
   const meta = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
   const savedName =
-    typeof meta.display_name === "string" ? meta.display_name : trimmedName;
-  const savedPrefs = parseUserPreferences(meta.preferences);
-  return { ok: true, displayName: savedName, preferences: savedPrefs };
+    typeof meta.display_name === "string" ? meta.display_name : (trimmedName ?? "");
+  return { ok: true, displayName: savedName, preferences: parseUserPreferences(meta.preferences) };
 }
 
 export type SaveCustomStampsResult =

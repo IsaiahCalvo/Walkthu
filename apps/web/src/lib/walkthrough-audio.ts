@@ -59,6 +59,8 @@ export type UploadRecordingResult =
   | { ok: false; reason: string; retryable: boolean };
 
 const UNREACHABLE = "Couldn't reach the server.";
+export const DIFFERENT_COPY_ON_SERVER =
+  "The walk already has a different copy of this recording. This one stays on this device; save it to keep it.";
 
 /**
  * Uploads a finished walkthrough recording and records where it is stored.
@@ -85,7 +87,18 @@ export async function uploadWalkthroughRecording(args: {
   } catch {
     return { ok: false, reason: UNREACHABLE, retryable: true };
   }
-  if (!prep.ok) return { ok: false, reason: prep.reason, retryable: false };
+  if (!prep.ok) {
+    // Already attached: an earlier try landed but its reply was lost (#598).
+    // Only a copy of the same size is this one; a different take under the
+    // same id must not cost the local bytes, so it stays on the device.
+    if (prep.attachedStoragePath) {
+      if (prep.attachedSizeBytes === blob.size) {
+        return { ok: true, storagePath: prep.attachedStoragePath, sizeBytes: blob.size, mimeType: bareMime };
+      }
+      return { ok: false, reason: DIFFERENT_COPY_ON_SERVER, retryable: false };
+    }
+    return { ok: false, reason: prep.reason, retryable: false };
+  }
 
   if (prep.uploadRequired) {
     if (!prep.uploadUrl) {
@@ -126,7 +139,9 @@ export async function uploadWalkthroughRecording(args: {
   } catch {
     return { ok: false, reason: UNREACHABLE, retryable: true };
   }
-  if (!finalize.ok) return { ok: false, reason: finalize.reason, retryable: false };
+  if (!finalize.ok) {
+    return { ok: false, reason: finalize.reason, retryable: finalize.retryable === true };
+  }
 
   return {
     ok: true,

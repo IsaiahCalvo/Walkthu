@@ -238,7 +238,7 @@ export function AudioAttachModal({
         durationMs,
       }).catch(() => UPLOAD_UNREACHABLE);
       if (result.ok) await finishUpload(nodeId, result, ts);
-      else setPermissionError(result.reason);
+      else startUpload(() => setPermissionError(result.reason));
     });
   }
 
@@ -272,8 +272,11 @@ export function AudioAttachModal({
         fileType: audioTypeFor(file),
       }).catch(() => UPLOAD_UNREACHABLE);
       if (result.ok) await finishUpload(nodeId, result, Date.now());
-      // A failed pick says so, in the card it came from.
-      else setUploadError(`Couldn’t add ${file.name}. ${result.reason}`);
+      // A failed pick says so, in the card it came from. After an await, a
+      // plain set commits before the upload stops being busy, so the message
+      // showed beside a still-disabled button. Inside the transition, both
+      // show in one commit.
+      else startUpload(() => setUploadError(`Couldn’t add ${file.name}. ${result.reason}`));
     });
   }
 

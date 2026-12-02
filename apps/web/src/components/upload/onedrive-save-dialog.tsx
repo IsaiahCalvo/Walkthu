@@ -22,6 +22,7 @@ import {
   connectMicrosoft,
   isDriveError,
   microsoftStatus,
+  stopSaveWith,
   SAVE_FOLDER,
   saveToOneDrive,
   type DriveListing,
@@ -38,7 +39,8 @@ type View =
   | { kind: "list"; listing: DriveListing }
   | { kind: "opening" }
   | { kind: "saving" }
-  | { kind: "error"; error: string; reconnect?: boolean };
+  // `failed` is the folder that could not be opened or saved in, if any.
+  | { kind: "error"; error: string; reconnect?: boolean; failed?: string };
 
 // The last folder saved to, on this device, so the next save starts there.
 const PLACE_KEY = "walkthru:onedrive-save-place";
@@ -53,6 +55,16 @@ export function readSavePlace(): DrivePlaceChoice {
     // Nothing kept, or a private window.
   }
   return START;
+}
+
+// A kept folder that has gone (deleted, or no longer shared) must not trap
+// every later save there: the next save starts in Walkthru again.
+function forgetSavePlace(folder: string): void {
+  try {
+    if (readSavePlace().folder === folder) window.localStorage.removeItem(PLACE_KEY);
+  } catch {
+    // A private window: nothing was kept.
+  }
 }
 
 function keepSavePlace(place: DrivePlaceChoice): void {
@@ -101,6 +113,9 @@ export function OneDriveSaveDialog({
   const here = trail[trail.length - 1]!;
 
   const onCloseRef = useRef(onClose);
+  // Closing the dialog, by Cancel, Escape or the scrim, stops a save under way.
+  const saveAbortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => saveAbortRef.current?.abort(), []);
   useEffect(() => {
     onCloseRef.current = onClose;
   });
@@ -109,7 +124,9 @@ export function OneDriveSaveDialog({
     setView({ kind: "opening" });
     const res = await browseDrive(createClient(), { folder: place.folder });
     if (isDriveError(res)) {
-      setView({ kind: "error", error: res.error, reconnect: res.code === "reconnect" || res.code === "not_connected" });
+      const reconnect = res.code === "reconnect" || res.code === "not_connected";
+      if (!reconnect) forgetSavePlace(place.folder);
+      setView({ kind: "error", error: res.error, reconnect, failed: reconnect ? undefined : place.folder });
       return;
     }
     setTrail(nextTrail);
@@ -178,9 +195,21 @@ export function OneDriveSaveDialog({
     }
     setNameError(null);
     setView({ kind: "saving" });
+    const controller = new AbortController();
+    saveAbortRef.current = controller;
+    stopSaveWith(bytes, controller.signal);
     const saved = await saveToOneDrive(createClient(), { name: fileName, bytes, folder: here.folder });
+    // Cancelled (or the dialog closed) while saving: say nothing more.
+    if (controller.signal.aborted) return;
     if (isDriveError(saved)) {
-      setView({ kind: "error", error: saved.error, reconnect: saved.code === "reconnect" || saved.code === "not_connected" });
+      const gone = saved.code === "gone";
+      if (gone) forgetSavePlace(here.folder);
+      setView({
+        kind: "error",
+        error: saved.error,
+        reconnect: saved.code === "reconnect" || saved.code === "not_connected",
+        failed: gone ? here.folder : undefined,
+      });
       return;
     }
     keepSavePlace(here);
@@ -189,6 +218,8 @@ export function OneDriveSaveDialog({
   }
 
   const listed = view.kind === "list";
+  // The folder to go back to is the one that failed: offer OneDrive's top instead.
+  const stuck = view.kind === "error" && !view.reconnect && view.failed === here.folder && here.folder !== "";
   const row = "flex h-9 w-full cursor-pointer items-center gap-2.5 border-b px-[18px] text-left text-[13px] [&_svg]:h-3.5 [&_svg]:w-3.5";
 
   return createPortal(
@@ -272,10 +303,12 @@ export function OneDriveSaveDialog({
             </p>
             <button
               type="button"
-              onClick={() => (view.reconnect ? void connect() : void open(here, (current) => current))}
+              onClick={() =>
+                view.reconnect ? void connect() : stuck ? void open(TOP, () => [TOP]) : void open(here, (current) => current)
+              }
               className={`mt-4 ${buttonClass("primary", "md")}`}
             >
-              {view.reconnect ? "Connect Microsoft again" : "Back to the folder"}
+              {view.reconnect ? "Connect Microsoft again" : stuck ? "Back to OneDrive" : "Back to the folder"}
             </button>
             {view.reconnect ? <MicrosoftCodeBox onDone={codeDone} /> : null}
           </div>

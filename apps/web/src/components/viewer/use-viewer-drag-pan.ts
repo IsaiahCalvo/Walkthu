@@ -3,7 +3,7 @@
 import { useCallback, type MutableRefObject, type RefObject } from "react";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import { usePanDrag } from "./use-pan-drag";
-import { clampTransform, type ViewerTransform } from "./viewer-transform";
+import { clampTransform, phoneTopInset, type ViewerTransform } from "./viewer-transform";
 import type { ViewerPanFrameMonitor } from "./use-viewer-wheel-navigation";
 
 type ViewerSize = {
@@ -57,7 +57,7 @@ export function useViewerDragPan({
     const lw = layerNaturalRef.current.w;
     const lh = layerNaturalRef.current.h;
     const overscrollX = vw > 0 && vw < 640 ? 96 : 0;
-    const next = clampTransform(raw, vw, vh, lw, lh, overscrollX);
+    const next = clampTransform(raw, vw, vh, lw, lh, overscrollX, phoneTopInset(vw));
     if (
       debugLogs &&
       (next.tx !== raw.tx || next.ty !== raw.ty)

@@ -3,6 +3,7 @@ import {
   MIN_SCALE,
   clamp,
   clampTransform,
+  phoneTopInset,
   type ViewerTransform,
 } from "./viewer-transform";
 
@@ -87,6 +88,8 @@ export function transformForPageJump({
     viewportHeight,
     layerWidth,
     layerHeight,
+    0,
+    phoneTopInset(viewportWidth),
   );
 }
 
@@ -124,5 +127,7 @@ export function transformForSearchResult({
     viewportHeight,
     layerWidth,
     layerHeight,
+    0,
+    phoneTopInset(viewportWidth),
   );
 }

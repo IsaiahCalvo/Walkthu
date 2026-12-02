@@ -16,9 +16,28 @@ export type EndWalkthroughRecordingInput = {
    * length to the moment the user stopped. Kept between the start and now.
    */
   endedAt?: string;
+  /**
+   * The paused time the device counted (#571). A pause sent while offline
+   * can reach the server after the end, too late to count; the larger of the
+   * two totals is kept, never more than the take's whole span.
+   */
+  pausedDurationMs?: number;
 };
 export type EndWalkthroughRecordingResult =
   { ok: true; durationMs: number } | { ok: false; reason: string };
+
+/** The larger of the server's and the device's paused totals, within the span. */
+export function withDevicePausedMs(args: {
+  serverPausedMs: number;
+  devicePausedMs: number | undefined;
+  spanMs: number;
+}): number {
+  const device = args.devicePausedMs;
+  if (typeof device !== "number" || !Number.isFinite(device) || device <= args.serverPausedMs) {
+    return args.serverPausedMs;
+  }
+  return Math.max(args.serverPausedMs, Math.min(Math.round(device), Math.max(0, args.spanMs)));
+}
 
 /**
  * Closes a recording's row. Shared by the Stop action and the note a tab
@@ -70,10 +89,15 @@ export async function endWalkthroughRecording(args: {
     startedAt: row.started_at,
     now: new Date(),
   });
-  const pausedDurationMs = computePausedDurationMs({
+  const serverPausedMs = computePausedDurationMs({
     existingPausedDurationMs: row.paused_duration_ms ?? 0,
     pausedAt: row.paused_at ?? null,
     now: endedAt,
+  });
+  const pausedDurationMs = withDevicePausedMs({
+    serverPausedMs,
+    devicePausedMs: input.pausedDurationMs,
+    spanMs: endedAt.getTime() - new Date(row.started_at).getTime(),
   });
   const durationMs = computeRecordingDurationMs({
     startedAt: row.started_at,

@@ -12,7 +12,7 @@ import {
   WALKTHROUGH_VIEWER_INTERACTION_EVENT,
   dispatchWalkthroughSignal,
 } from "@/lib/walkthrough-events";
-import { clampTransform, type ViewerTransform } from "./viewer-transform";
+import { clampTransform, phoneTopInset, type ViewerTransform } from "./viewer-transform";
 import {
   FIT_MARGIN_PX,
   findFitPageRect,
@@ -133,8 +133,10 @@ export function useViewerInitialCentering({
               { w: layerW, h: layerH },
               pageRect,
               prev.scale,
+              FIT_MARGIN_PX,
+              phoneTopInset(viewportW),
             )
-          : clampTransform(prev, viewportW, viewportH, layerW, layerH);
+          : clampTransform(prev, viewportW, viewportH, layerW, layerH, 0, phoneTopInset(viewportW));
         anchor.placed = next;
         if (sameView(next, prev)) return;
         position(next);
@@ -148,7 +150,7 @@ export function useViewerInitialCentering({
         if (settledFor === `${layerW}:${viewportW}`) return;
         settledFor = `${layerW}:${viewportW}`;
         const prev = transformRef.current;
-        const tx = clampTransform(prev, viewportW, viewportH, layerW, layerH).tx;
+        const tx = clampTransform(prev, viewportW, viewportH, layerW, layerH, 0, phoneTopInset(viewportW)).tx;
         if (tx === prev.tx) return;
         const next = { ...prev, tx };
         position(next);
@@ -174,6 +176,8 @@ export function useViewerInitialCentering({
             { w: viewportW, h: viewportH },
             { w: layerW, h: layerH },
             pageRect,
+            FIT_MARGIN_PX,
+            phoneTopInset(viewportW),
           )
         : null;
       const next =
@@ -188,6 +192,8 @@ export function useViewerInitialCentering({
           viewportH,
           layerW,
           layerH,
+          0,
+          phoneTopInset(viewportW),
         );
       const prev = transformRef.current;
       if (prev.tx === next.tx && prev.ty === next.ty && prev.scale === next.scale) return;

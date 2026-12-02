@@ -1,7 +1,11 @@
 "use client";
 
-import { endWalkthroughRecordingAction } from "@/app/actions/audio-actions";
+import {
+  endWalkthroughRecordingAction,
+  saveOfflineRecordingAction,
+} from "@/app/actions/audio-actions";
 import { uploadWalkthroughRecording } from "@/lib/walkthrough-audio";
+import { announcePendingRecordingUploaded } from "@/lib/pending-recording-events";
 
 /**
  * Walkthrough recordings kept on this device until they upload (KAL-684).
@@ -29,6 +33,16 @@ export type PendingRecording = {
   endedAt: string;
   /** Stop could not end the row on the server; end it before uploading. */
   needsEnd: boolean;
+  /**
+   * Start could not reach the server, so the take has no row yet (#571).
+   * Add it, already ended, before uploading.
+   */
+  create?: { pausedDurationMs: number } | null;
+  /**
+   * The paused time the device counted, sent with the end (#571), so a pause
+   * the server never heard still counts.
+   */
+  pausedDurationMs?: number | null;
   durationMs: number | null;
   savedAt: number;
   /** Set when the server refused it for good; it then waits for the user. */
@@ -50,6 +64,7 @@ export type PendingRecordingsEnv = {
   /** Injected in tests; defaults to the browser's IndexedDB. */
   indexedDb?: IDBFactory | null;
   endRecording?: typeof endWalkthroughRecordingAction;
+  createRecording?: typeof saveOfflineRecordingAction;
   upload?: typeof uploadWalkthroughRecording;
 };
 
@@ -164,6 +179,13 @@ export async function keepPendingRecording(
     // where some older ones (Safari) failed to keep a Blob.
     const { blob, ...rest } = record;
     const bytes = await blob.arrayBuffer();
+    // A take only grows. A shorter copy under the same id is another
+    // screen's or an earlier snapshot, and must not replace the longer one
+    // (#597): keep what is there.
+    const existing = await withStore(env, "readonly", (store) =>
+      store.get(record.recordingId) as IDBRequest<StoredRecording | undefined>,
+    ).catch(() => undefined);
+    if (existing && existing.bytes.byteLength > bytes.byteLength) return true;
     const stored: StoredRecording = {
       refusedReason: null,
       ...rest,
@@ -221,6 +243,27 @@ export async function dropPendingRecording(
   }
 }
 
+/**
+ * Puts a refused recording back in line and tries it at once. A refusal
+ * stored before a server hiccup counted as retryable (#598) can still go up.
+ */
+export async function retryRefusedPendingRecording(
+  recordingId: string,
+  env?: PendingRecordingsEnv,
+): Promise<void> {
+  try {
+    const kept = await withStore(env, "readonly", (store) =>
+      store.get(recordingId) as IDBRequest<StoredRecording | undefined>,
+    );
+    if (!kept) return;
+    await withStore(env, "readwrite", (store) => store.put({ ...kept, refusedReason: null }));
+    changed();
+  } catch {
+    return;
+  }
+  requestPendingRecordingsRetry();
+}
+
 // ---- Uploading what waits ----
 
 const flushing = new Map<string, Promise<UploadedPendingRecording[]>>();
@@ -255,10 +298,31 @@ async function flushOnce(
     if (kept.refusedReason) continue;
     const record = { ...kept };
 
+    if (record.create) {
+      const createRecording = env?.createRecording ?? saveOfflineRecordingAction;
+      const created = await createRecording({
+        walkthroughId: record.walkthroughId,
+        recordingId: record.recordingId,
+        startedAt: record.startedAt ?? record.endedAt,
+        endedAt: record.endedAt,
+        pausedDurationMs: record.create.pausedDurationMs,
+      }).catch(() => null);
+      if (!created) break;
+      if (!created.ok) {
+        await keepPendingRecording({ ...record, refusedReason: created.reason }, env);
+        continue;
+      }
+      record.create = null;
+      record.needsEnd = false;
+      record.durationMs = created.durationMs;
+      await keepPendingRecording(record, env);
+    }
+
     if (record.needsEnd) {
       const ended = await endRecording({
         recordingId: record.recordingId,
         endedAt: record.endedAt,
+        ...(record.pausedDurationMs ? { pausedDurationMs: record.pausedDurationMs } : {}),
       }).catch(() => null);
       if (!ended) break;
       if (!ended.ok) {
@@ -281,6 +345,7 @@ async function flushOnce(
       continue;
     }
     await dropPendingRecording(record.recordingId, env);
+    announcePendingRecordingUploaded(record.recordingId);
     uploaded.push({
       recordingId: record.recordingId,
       walkthroughId: record.walkthroughId,

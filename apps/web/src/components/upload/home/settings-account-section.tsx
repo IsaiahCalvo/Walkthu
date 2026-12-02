@@ -41,20 +41,10 @@ export function AccountSection({ user }: { user: SettingsUser }) {
     };
   }
 
-  function currentPrefs(): UserPreferences {
-    return {
-      shareExpiry,
-      watermark,
-      download,
-      audioQuality: initialPrefs.audioQuality,
-      autoPause: initialPrefs.autoPause,
-      photoSize: initialPrefs.photoSize,
-      studio,
-      transcriptionMode: initialPrefs.transcriptionMode,
-      offlineTranscriptionPack: initialPrefs.offlineTranscriptionPack,
-      nodeToolbarVisibleCount: initialPrefs.nodeToolbarVisibleCount,
-      customStamps: initialPrefs.customStamps,
-    };
+  // Only what this page edits: the other settings stay as saved, even when
+  // another tab changed them after this page opened (#565).
+  function currentPrefs(): Partial<UserPreferences> {
+    return { shareExpiry, watermark, download, studio };
   }
 
   function handleSave() {

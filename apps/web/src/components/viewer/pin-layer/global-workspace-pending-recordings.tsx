@@ -7,6 +7,7 @@ import {
   pendingRecordingFileName,
   pendingRecordingsVersion,
   requestPendingRecordingsRetry,
+  retryRefusedPendingRecording,
   saveRecordingToDevice,
   subscribePendingRecordings,
   type PendingRecording,
@@ -17,8 +18,9 @@ import {
  *
  * Intended UX: a recording stopped with no connection is kept on this device
  * and shown here until it uploads by itself. "Try now" retries at once. One
- * the server refused for good shows why, with "Save to device" so the audio
- * can still be kept as a file; only then can it be removed from the list.
+ * the server refused shows why, with "Try again" (#598: a refusal can be
+ * a server hiccup) and "Save to device" so the audio can still be kept as a
+ * file; only then can it be removed from the list.
  */
 export function GlobalWorkspacePendingRecordings({ walkthroughId }: { walkthroughId: string }) {
   const version = useSyncExternalStore(
@@ -78,6 +80,13 @@ export function GlobalWorkspacePendingRecordings({ walkthroughId }: { walkthroug
             </div>
             {item.refusedReason ? (
               <div className="flex shrink-0 gap-1">
+                <button
+                  type="button"
+                  onClick={() => void retryRefusedPendingRecording(item.recordingId)}
+                  className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)]"
+                >
+                  Try again
+                </button>
                 <button
                   type="button"
                   onClick={() => {
