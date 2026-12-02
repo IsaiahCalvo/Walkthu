@@ -6,6 +6,7 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
 import { useHomeLayout } from "./use-home-layout";
+import { useHomeGlide } from "./use-home-glide";
 import { LIST_COLUMNS, WalkthroughCard } from "./walkthrough-card";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
@@ -118,6 +119,9 @@ export function HomeIndex({
   const [cardMenu, setCardMenu] = useState<WalkthroughCardMenuState | null>(null);
   const closeCardMenu = useCallback(() => setCardMenu(null), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
   const [driveOpen, setDriveOpen] = useState(false);
   const oneDriveOn = useWebFeatureOn("onedrive");
@@ -185,9 +189,31 @@ export function HomeIndex({
         }`
       : `${totalSuffix} walkthrough${walkthroughs.length === 1 ? "" : "s"}`;
 
+  const showListHeader = layout === "list" && filtered.length > 0;
+  const resultsKind = isEmpty
+    ? "first"
+    : filtered.length === 0
+      ? isSearchingWalkthroughs
+        ? "searching"
+        : "none"
+      : layout;
+  const glideKey = [
+    resultsKind,
+    filtered.map((w) => w.id).join(","),
+    deleteError ? "delete-error" : "",
+    actionNotice ? "action-notice" : "",
+    uploadError ? "upload-error" : "",
+    selectMode && selectedCount > 0 ? "bulk" : "",
+    selectMode ? "select" : "",
+    showListHeader ? "list-head" : "",
+    hasMoreWalkthroughs || loadMoreWalkthroughsError ? "more" : "",
+  ].join("|");
+  useHomeGlide({ mainRef, sectionRef, resultsRef, glideKey, resultsKind });
+
   return (
     <main
-      className="flex min-h-0 w-full flex-1 flex-col"
+      ref={mainRef}
+      className="relative flex min-h-0 w-full flex-1 flex-col"
       style={{ background: "var(--paper-deep)" }}
     >
       {/* Survey's page head (KAL-789): a 20px title and its count on the
@@ -307,15 +333,15 @@ export function HomeIndex({
       </header>
 
       {deleteError ? (
-        <Notice kind="error">Couldn&rsquo;t delete: {deleteError}</Notice>
+        <Notice kind="error" name="delete-error">Couldn&rsquo;t delete: {deleteError}</Notice>
       ) : null}
       {actionNotice ? (
-        <Notice kind={actionNotice.kind} testId="home-action-notice">
+        <Notice kind={actionNotice.kind} name="action-notice" testId="home-action-notice">
           {actionNotice.text}
         </Notice>
       ) : null}
       {uploadError ? (
-        <Notice kind="error">
+        <Notice kind="error" name="upload-error">
           <span className="min-w-0 flex-1">{uploadError}</span>
           <button type="button" onClick={onRetryUpload} className={BUTTON}>
             Retry
@@ -326,6 +352,7 @@ export function HomeIndex({
       {/* The list's card is also the drop target for a new plan: under a
           dragged file it takes the selected fill and a 2px coral outline. */}
       <section
+        ref={sectionRef}
         className={`mx-2 mb-2 flex min-h-0 flex-1 flex-col overflow-hidden ${PAGE_CARD} max-sm:mx-0 max-sm:mb-0 max-sm:rounded-none max-sm:border-x-0`}
         data-testid="dropzone"
         data-state={over ? "dragging-over" : "idle"}
@@ -400,7 +427,7 @@ export function HomeIndex({
           </div>
         </div>
 
-        {layout === "list" && filtered.length > 0 ? (
+        {showListHeader ? (
           <div
             role="presentation"
             className={`grid h-[41px] shrink-0 items-center border-y max-sm:hidden ${LIST_COLUMNS}`}
@@ -417,7 +444,7 @@ export function HomeIndex({
           </div>
         ) : null}
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div ref={resultsRef} className="min-h-0 flex-1 overflow-y-auto">
           {isEmpty ? (
             <FirstWalkthrough
               templateCount={templates.length}
@@ -555,16 +582,20 @@ export function HomeIndex({
 
 function Notice({
   kind,
+  name,
   testId,
   children,
 }: {
   kind: "busy" | "error";
+  /** Which notice this is, for the glide (use-home-glide.ts). */
+  name: string;
   testId?: string;
   children: ReactNode;
 }) {
   return (
     <div
       role={kind === "error" ? "alert" : "status"}
+      data-home-notice={name}
       data-testid={testId}
       className="mx-2 mb-2 flex items-center gap-3 rounded-[6px] border px-3 py-2 text-[12px] max-sm:mx-3"
       style={{
