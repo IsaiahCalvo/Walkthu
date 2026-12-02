@@ -34,7 +34,8 @@ import { useCanvasPageActions } from "../canvas-page-actions";
 import { CanvasContextMenu, type CanvasMenuAction, type CanvasMenuItem } from "../canvas-context-menu";
 import { BlankPageDialog } from "../blank-page-dialog";
 import type { SheetPageActions } from "../floor-rail-sheets-panel";
-import { TOAST_ACTION, TOAST_ERROR, TOAST_SPOT } from "@/components/toast-look";
+import { TOAST_ACTION, TOAST_ERROR } from "@/components/toast-look";
+import { StackedToast } from "@/components/toast-stack";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import {
   MARK_PASTE_OFFSET_PCT,
@@ -1431,33 +1432,34 @@ export function StrokeLayer({
           {snapNotice}
         </div>
       ) : null}
-      {visibleMutationError ? (
-        <div className={TOAST_SPOT}>
-          <div role="status" className={TOAST_ERROR}>
-            <span>{visibleMutationError.message}</span>
-            {visibleMutationError.retryable ? (
-              <button
-                type="button"
-                onClick={() => void retryMutation()}
-                className={TOAST_ACTION}
-              >
-                Retry
-              </button>
-            ) : null}
+      {/* A row of the viewer's toast stack (toast-stack.tsx): it fades out
+          instead of cutting and never covers another toast. Only the viewer
+          on screen shows it; cached viewers stay mounted. */}
+      <StackedToast show={Boolean(visibleMutationError) && activeViewer.isActive}>
+        <div role="status" className={TOAST_ERROR}>
+          <span>{visibleMutationError?.message}</span>
+          {visibleMutationError?.retryable ? (
             <button
               type="button"
-              aria-label="Dismiss stroke message"
-              className="shrink-0 cursor-pointer text-[var(--ink-soft)] hover:text-[var(--ink)]"
-              onClick={() => {
-                dismissMutationError();
-                setHistoryError(null);
-              }}
+              onClick={() => void retryMutation()}
+              className={TOAST_ACTION}
             >
-              ×
+              Retry
             </button>
-          </div>
+          ) : null}
+          <button
+            type="button"
+            aria-label="Dismiss stroke message"
+            className="shrink-0 cursor-pointer text-[var(--ink-soft)] hover:text-[var(--ink)]"
+            onClick={() => {
+              dismissMutationError();
+              setHistoryError(null);
+            }}
+          >
+            ×
+          </button>
         </div>
-      ) : null}
+      </StackedToast>
       {pages.map(({ floorId, pageIndex, pageKey }) => (
         <PortalToPageWrapper
           key={pageKey}

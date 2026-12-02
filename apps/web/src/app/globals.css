@@ -1202,6 +1202,49 @@ select {
   }
 }
 
+/* ...and sinks 8px as it fades out, faster, on the ease-in curve. A note
+   that hangs from the top (data-toast-motion="down") drops in and lifts
+   out instead. components/toast-stack.tsx keeps a leaving toast drawn for
+   the exit; it takes no clicks while it goes. */
+@keyframes wt-toast-out {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes wt-toast-in-down {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes wt-toast-out-down {
+  to {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+[data-toast-motion] {
+  animation: wt-toast-in var(--motion-toast) var(--ease-out);
+}
+[data-toast-motion="down"] {
+  animation-name: wt-toast-in-down;
+}
+[data-toast-motion][data-leaving] {
+  animation: wt-toast-out var(--motion-toast-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+[data-toast-motion="down"][data-leaving] {
+  animation-name: wt-toast-out-down;
+}
+/* Phones: the viewer's toast stack stands clear of the bottom tool bar, as
+   Survey's marks-hidden chip does. */
+@media (max-width: 639px) {
+  [data-toast-stack] {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+  }
+}
+
 /* A rail row (the View strip) slides 8px out from the rail and fades in,
    and back on the way out (SUITE-RULES Motion, menu). */
 @keyframes wt-strip-in {
