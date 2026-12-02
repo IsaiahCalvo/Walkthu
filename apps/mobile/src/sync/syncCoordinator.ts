@@ -24,6 +24,9 @@ type SyncCoordinatorDependencies = {
   clearTimer: (timer: unknown) => void;
 };
 
+const ABORTED_RETRY_BASE_DELAY_MS = 2_000;
+const ABORTED_RETRY_MAX_DELAY_MS = 30_000;
+
 export function createSyncCoordinator(
   ownerId: string,
   deps: SyncCoordinatorDependencies,
@@ -31,6 +34,7 @@ export function createSyncCoordinator(
   let stopped = true;
   let connected = false;
   let receivedNetworkState = false;
+  let abortedAttempts = 0;
   let timer: unknown = null;
   let activeRun: Promise<void> | null = null;
   let unsubscribe: () => void = () => undefined;
@@ -64,19 +68,34 @@ export function createSyncCoordinator(
   const trigger = () => {
     if (stopped || !connected || activeRun) return;
     clearScheduled();
-    const work = (async () => {
+    const work = (async (): Promise<SyncOutboxResult | null> => {
       await ready;
-      if (stopped || !connected) return;
-      const result = await deps.sync(ownerId);
-      if (result.outcome !== "completed") {
-        connected = false;
-        return;
-      }
-      await scheduleNextReplay();
+      if (stopped || !connected) return null;
+      return deps.sync(ownerId);
     })();
     activeRun = work.then(
-      () => {
+      async (result) => {
         activeRun = null;
+        if (!result || stopped) return;
+        if (result.outcome === "offline") {
+          // Offline hot-loop guard: wait for a NetInfo reconnect edge before trying again.
+          abortedAttempts = 0;
+          connected = false;
+          return;
+        }
+        if (result.outcome === "aborted") {
+          // A transient session refresh / auth blip leaves the network up;
+          // keep connected=true and retry with short capped backoff.
+          abortedAttempts += 1;
+          const retryDelayMs = Math.min(
+            ABORTED_RETRY_BASE_DELAY_MS * 2 ** (abortedAttempts - 1),
+            ABORTED_RETRY_MAX_DELAY_MS,
+          );
+          schedule(retryDelayMs);
+          return;
+        }
+        abortedAttempts = 0;
+        await scheduleNextReplay();
       },
       () => {
         activeRun = null;
@@ -89,6 +108,7 @@ export function createSyncCoordinator(
     start() {
       if (!stopped) return;
       stopped = false;
+      abortedAttempts = 0;
       ready = deps.initialize().then(() => deps.recoverCaptures(ownerId));
       unsubscribe = deps.subscribeNetwork((state) => {
         const wasConnected = connected;
@@ -100,13 +120,22 @@ export function createSyncCoordinator(
           clearScheduled();
           return;
         }
-        if (reconnect) trigger();
+        if (reconnect) {
+          abortedAttempts = 0;
+          trigger();
+        }
       });
+    },
+    resume() {
+      if (stopped || !connected) return;
+      abortedAttempts = 0;
+      trigger();
     },
     stop() {
       if (stopped) return;
       stopped = true;
       connected = false;
+      abortedAttempts = 0;
       clearScheduled();
       unsubscribe();
       unsubscribe = () => undefined;
@@ -114,7 +143,7 @@ export function createSyncCoordinator(
   };
 }
 
-export function startSyncCoordinator(ownerId: string) {
+export function startSyncCoordinatorController(ownerId: string) {
   const coordinator = createSyncCoordinator(ownerId, {
     initialize: initializeLocalDatabase,
     recoverCaptures: recoverMasterAudioCaptureIntents,
@@ -126,5 +155,13 @@ export function startSyncCoordinator(ownerId: string) {
     clearTimer: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
   });
   coordinator.start();
-  return () => coordinator.stop();
+  return {
+    stop: () => coordinator.stop(),
+    resume: () => coordinator.resume(),
+  };
+}
+
+export function startSyncCoordinator(ownerId: string) {
+  const controller = startSyncCoordinatorController(ownerId);
+  return () => controller.stop();
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  AppState,
   Keyboard,
   Modal,
   PermissionsAndroid,
@@ -13,7 +14,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from "expo-audio";
+import { AudioModule, setAudioModeAsync } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -40,7 +41,9 @@ import {
   captureWindowForTimestamp,
   levelFromDbfs,
   levelProfileFromSamples,
+  nextDefaultNodeTitle,
 } from "@walkthrough/shared";
+import { createUuid } from "@/lib/ids";
 import type {
   LocalWalkthrough,
   LocalNode,
@@ -49,6 +52,7 @@ import type {
   LocalMediaAsset,
 } from "@/storage/localDatabase";
 import {
+  createAudioRange,
   createMediaAsset,
   createNode,
   createNote,
@@ -84,15 +88,11 @@ import { PageCard } from "./PageCard";
 import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
 import {
-  runRecordingStartOnce,
-  runRecordingStopOnce,
-  startMasterAudioRecording,
-} from "./audioRecordingStartup";
+  activeAudioCapture,
+  type StopAndKeepResult,
+} from "./activeAudioCapture";
 import { audioSyncMessage } from "./audioSyncMessage";
-import {
-  masterAudioCaptureFailureCopy,
-  persistMasterAudioCapture,
-} from "./masterAudioCapture";
+import { masterAudioCaptureFailureCopy } from "./masterAudioCapture";
 
 function chooseBackgroundRecording(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -135,14 +135,33 @@ export function CaptureScreen({
   const { colors, theme } = useTheme();
   const styles = useStyles();
   const { width: screenWidth } = useWindowDimensions();
-  const recorder = useAudioRecorder({
-    ...RecordingPresets.HIGH_QUALITY,
-    extension: ".m4a",
-    isMeteringEnabled: MULTI_DEVICE_RECORDING,
-  });
-  const levelSamplesRef = useRef<{ atMs: number; level: number }[]>([]);
-  const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [elapsedMs, setElapsedMs] = useState(0);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+  const [captureSnapshot, setCaptureSnapshot] = useState(() =>
+    activeAudioCapture.getSnapshot(),
+  );
+  useEffect(
+    () =>
+      activeAudioCapture.subscribe(() => {
+        setCaptureSnapshot(activeAudioCapture.getSnapshot());
+      }),
+    [],
+  );
+  const activeRecording =
+    captureSnapshot.active &&
+    captureSnapshot.active.walkthroughId === walkthrough.id &&
+    captureSnapshot.active.ownerId === session.user.id
+      ? captureSnapshot.active
+      : null;
+  const startedAt = activeRecording?.startedAtMs ?? null;
+  const [elapsedMs, setElapsedMs] = useState(() =>
+    startedAt !== null ? Math.max(0, Date.now() - startedAt) : 0,
+  );
   const [nodes, setNodes] = useState<LocalNode[]>([]);
   const [nodeTypes, setNodeTypes] = useState<LocalNodeType[]>([]);
   const [newNodeTypeId, setNewNodeTypeId] = useState<string | null>(null);
@@ -179,13 +198,11 @@ export function CaptureScreen({
     const timer = setTimeout(() => setLastMove(null), 6000);
     return () => clearTimeout(timer);
   }, [lastMove]);
-  const [recordingNotice, setRecordingNotice] = useState<string | null>(null);
+  const recordingNotice = activeRecording?.notice ?? null;
   const [lastRecordingId, setLastRecordingId] = useState<string | null>(null);
-  const [startingRecording, setStartingRecording] = useState(false);
-  const recordingStartInFlightRef = useRef(false);
+  const startingRecording = captureSnapshot.starting;
   // A quick double tap on Stop must not keep the take twice (#602).
-  const [stoppingRecording, setStoppingRecording] = useState(false);
-  const recordingStopInFlightRef = useRef(false);
+  const stoppingRecording = captureSnapshot.stopping;
   const insets = useSafeAreaInsets();
   const [tool, setTool] = useState<"select" | "node">("select");
   const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | null>(null);
@@ -193,20 +210,21 @@ export function CaptureScreen({
   const [nodeCategory, setNodeCategory] = useState<CategoryFilter>("all");
   const [planFocus, setPlanFocus] = useState<{ nodeId: string; key: number } | null>(null);
 
-  const recording = startedAt !== null;
+  const recording = activeRecording !== null;
 
   useEffect(() => {
     void bootstrap();
   }, [walkthrough.id]);
 
   useEffect(() => {
-    if (!startedAt) return;
+    if (!activeRecording) return;
+    setElapsedMs(Math.max(0, Date.now() - activeRecording.startedAtMs));
     const timer = setInterval(() => {
-      setElapsedMs(Date.now() - startedAt);
+      setElapsedMs(Math.max(0, Date.now() - activeRecording.startedAtMs));
       if (MULTI_DEVICE_RECORDING) {
-        const status = recorder.getStatus();
+        const status = activeRecording.recorder.getStatus();
         if (typeof status.metering === "number") {
-          levelSamplesRef.current.push({
+          activeAudioCapture.recordMeteringSample({
             atMs: status.durationMillis,
             level: levelFromDbfs(status.metering),
           });
@@ -214,7 +232,25 @@ export function CaptureScreen({
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [startedAt]);
+  }, [activeRecording]);
+
+  useEffect(() => {
+    if (!recording) return;
+    const subscription = AppState.addEventListener("change", (nextState) => {
+      void activeAudioCapture
+        .handleAppStateChange(nextState)
+        .then(async (outcome) => {
+          if (!outcome) return;
+          if (!outcome.ok) {
+            reportStopFailure(outcome);
+            return;
+          }
+          if (mountedRef.current) setElapsedMs(outcome.durationMs);
+          await finishKeptRecording(outcome, { waitForSync: false });
+        });
+    });
+    return () => subscription.remove();
+  }, [recording]);
 
   const selectedNode = useMemo(
     () => nodes.find((node) => node.id === selectedNodeId) ?? null,
@@ -262,125 +298,118 @@ export function CaptureScreen({
       .catch(() => undefined);
   }
 
-  async function startRecording() {
-    await runRecordingStartOnce(
-      recordingStartInFlightRef,
-      async () => {
-        setRecordingNotice(null);
-        const result = await startMasterAudioRecording({
-          platform: Platform.OS === "android" ? "android" : "ios",
-          androidApiLevel: Platform.OS === "android" ? Platform.Version : 0,
-          requestMicrophonePermission: () =>
-            AudioModule.requestRecordingPermissionsAsync(),
-          chooseBackgroundRecording,
-          requestNotificationPermission: () =>
-            PermissionsAndroid.request(
-              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-            ),
-          configureAudioMode: ({ allowsBackgroundRecording }) =>
-            setAudioModeAsync({
-              allowsRecording: true,
-              playsInSilentMode: true,
-              allowsBackgroundRecording,
-            }),
-          prepareRecorder: () => recorder.prepareToRecordAsync(),
-          startRecorder: () => recorder.record(),
-        });
-        if (!result.ok) {
-          Alert.alert(result.alert);
-          return;
-        }
-
-        setRecordingNotice(result.notice);
-        levelSamplesRef.current = [];
-        setStartedAt(Date.now());
-        setElapsedMs(0);
-      },
-      setStartingRecording,
-    );
+  function reportStopFailure(outcome: Extract<StopAndKeepResult, { ok: false }>) {
+    if (outcome.reason === "missing_uri") {
+      Alert.alert(
+        outcome.alert ?? "The recorder did not produce a master audio file.",
+      );
+      return;
+    }
+    if (outcome.reason === "persist_failed") {
+      const failure = masterAudioCaptureFailureCopy(outcome.error);
+      if (mountedRef.current) setSyncMessage(failure.status);
+      Alert.alert(failure.alert);
+    }
   }
 
-  async function stopRecording() {
-    // Only the stop and the local keep sit behind the guard; the upload
-    // below can wait on the network and must not hold the button.
-    const stopped = await runRecordingStopOnce(
-      recordingStopInFlightRef,
-      stopAndKeepRecording,
-      setStoppingRecording,
-    );
-    if (!stopped.executed || !stopped.result) return;
-    const { capture, durationMs } = stopped.result;
-
-    setLastRecordingId(capture.recordingId);
+  async function finishKeptRecording(
+    outcome: Extract<StopAndKeepResult, { ok: true }>,
+    options: { waitForSync: boolean },
+  ) {
+    const { capture, durationMs, levelSamples, ownerId, walkthroughId } = outcome;
+    if (mountedRef.current) {
+      setLastRecordingId(capture.recordingId);
+    }
     if (MULTI_DEVICE_RECORDING) {
       await keepRecordingTrace({
         recordingId: capture.recordingId,
-        walkthroughId: walkthrough.id,
+        walkthroughId,
         deviceId: await mobileRecordingDeviceId(),
         deviceLabel: mobileDeviceLabel({
           os: Platform.OS,
           isPad: Platform.OS === "ios" && Platform.isPad,
         }),
-        levelProfile: levelProfileFromSamples(levelSamplesRef.current, durationMs),
+        levelProfile: levelProfileFromSamples(levelSamples, durationMs),
         keptAt: new Date().toISOString(),
       }).catch(() => undefined);
     }
-    setSyncMessage(
-      audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
-    );
-    try {
-      await syncOutbox(session.user.id);
-    } catch {
-      // Durable state below remains the source of truth for the status copy.
+    if (mountedRef.current) {
+      setSyncMessage(
+        audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
+      );
     }
-    setSyncMessage(
-      audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
-    );
+    const syncPromise = syncOutbox(ownerId).catch(() => undefined);
+    if (!options.waitForSync) {
+      void syncPromise;
+      return;
+    }
+    await syncPromise;
+    if (mountedRef.current) {
+      setSyncMessage(
+        audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
+      );
+    }
   }
 
-  async function stopAndKeepRecording(): Promise<{
-    capture: Awaited<ReturnType<typeof persistMasterAudioCapture>>;
-    durationMs: number;
-  } | null> {
-    const recordingStartedAt = startedAt;
-    const recorderDurationMs = recorder.getStatus().durationMillis;
-    await recorder.stop();
-    const uri = recorder.uri;
-    const endedAtMs = Date.now();
-    setStartedAt(null);
-    setRecordingNotice(null);
+  async function startRecording() {
+    const started = await activeAudioCapture.start({
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+      platform: Platform.OS === "android" ? "android" : "ios",
+      androidApiLevel: Platform.OS === "android" ? Platform.Version : 0,
+      requestMicrophonePermission: () =>
+        AudioModule.requestRecordingPermissionsAsync(),
+      chooseBackgroundRecording,
+      requestNotificationPermission: () =>
+        PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+        ),
+      configureAudioMode: ({ allowsBackgroundRecording }) =>
+        setAudioModeAsync({
+          allowsRecording: true,
+          playsInSilentMode: true,
+          allowsBackgroundRecording,
+        }),
+    });
+    if (!started.executed) return;
+    if (!started.result.ok) {
+      Alert.alert(started.result.alert);
+      return;
+    }
+    setElapsedMs(0);
+  }
 
-    if (!uri || recordingStartedAt === null) {
-      Alert.alert("The recorder did not produce a master audio file.");
+  async function stopRecording() {
+    // Only the stop and the local keep sit behind the guard; the upload
+    // below can wait on the network and must not hold the button.
+    const kept = await stopAndKeepRecording();
+    if (!kept) return;
+    await finishKeptRecording(kept, { waitForSync: true });
+  }
+
+  async function stopAndKeepRecording(): Promise<
+    Extract<StopAndKeepResult, { ok: true }> | null
+  > {
+    const stopped = await activeAudioCapture.stopAndKeep();
+    if (!stopped.executed) return null;
+    if (!stopped.result.ok) {
+      reportStopFailure(stopped.result);
       return null;
     }
-
-    const durationMs = Math.max(
-      0,
-      Math.round(
-        recorderDurationMs > 0
-          ? recorderDurationMs
-          : endedAtMs - recordingStartedAt,
-      ),
-    );
-    setElapsedMs(durationMs);
-
-    try {
-      const capture = await persistMasterAudioCapture({
-        ownerId: session.user.id,
-        walkthroughId: walkthrough.id,
-        sourceUri: uri,
-        durationMs,
-        startedAt: new Date(recordingStartedAt).toISOString(),
-        endedAt: new Date(endedAtMs).toISOString(),
-      });
-      return { capture, durationMs };
-    } catch (error) {
-      const failure = masterAudioCaptureFailureCopy(error);
-      setSyncMessage(failure.status);
-      Alert.alert(failure.alert);
-      return null;
+    if (mountedRef.current) {
+      setElapsedMs(stopped.result.durationMs);
     }
+    return stopped.result;
+  }
+
+  async function handleBack() {
+    const outcome = await activeAudioCapture.handleBack(onClose);
+    if (!outcome) return;
+    if (!outcome.ok) {
+      reportStopFailure(outcome);
+      return;
+    }
+    await finishKeptRecording(outcome, { waitForSync: false });
   }
 
   async function addNodeAt(xPct: number, yPct: number) {
@@ -574,29 +603,52 @@ export function CaptureScreen({
       kind: input.kind,
       filename,
     });
-    const context = captureWindowForTimestamp({
-      capturedAtMs: elapsedMs,
-      recordingDurationMs: Math.max(elapsedMs, 1),
-      beforeMs: 15_000,
-      afterMs: 15_000,
-    });
-
-    await createMediaAsset({
+    const mediaAssetId = await createMediaAsset({
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
       nodeId: selectedNodeId,
       kind: input.kind,
       localPath: copiedPath,
-      capturedAtMs: elapsedMs,
+      capturedAtMs: Date.now(),
     });
 
-    buildAudioRange({
-      walkthroughId: walkthrough.id,
-      recordingId: "master",
-      mediaAssetId: filename,
-      startMs: context.startMs,
-      endMs: Math.max(context.endMs, context.startMs + 1),
-    });
+    if (activeRecording) {
+      const recorderStatusMs = activeRecording.recorder.getStatus().durationMillis;
+      const recordingOffsetMs = Math.max(
+        0,
+        Math.round(
+          recorderStatusMs > 0
+            ? recorderStatusMs
+            : Date.now() - activeRecording.startedAtMs,
+        ),
+      );
+      const context = captureWindowForTimestamp({
+        capturedAtMs: recordingOffsetMs,
+        recordingDurationMs: Math.max(recordingOffsetMs + 15_000, 1),
+        beforeMs: 15_000,
+        afterMs: 15_000,
+      });
+      const range = buildAudioRange({
+        id: createUuid(),
+        walkthroughId: walkthrough.id,
+        recordingId: activeRecording.recordingId,
+        nodeId: selectedNodeId,
+        mediaAssetId,
+        startMs: context.startMs,
+        endMs: Math.max(context.endMs, context.startMs + 1),
+      });
+      await createAudioRange({
+        id: range.id,
+        ownerId: session.user.id,
+        walkthroughId: range.walkthroughId,
+        recordingId: range.recordingId,
+        nodeId: range.nodeId,
+        mediaAssetId: range.mediaAssetId,
+        startMs: range.startMs,
+        endMs: range.endMs ?? range.startMs + 1,
+        durationMs: range.durationMs ?? undefined,
+      });
+    }
 
     setCameraOpen(false);
     setMedia(await listMediaAssets(walkthrough.id, session.user.id));
@@ -688,7 +740,11 @@ export function CaptureScreen({
   return (
     <View style={styles.screen}>
       <View style={[styles.topBar, { paddingTop: insets.top + 4 }]}>
-        <IconButton label="Back to walkthroughs" onPress={onClose}>
+        <IconButton
+          label="Back to walkthroughs"
+          disabled={stoppingRecording}
+          onPress={() => void handleBack()}
+        >
           <ChevronLeft size={24} color={colors.ink} strokeWidth={1.75} />
         </IconButton>
         <View style={styles.titleBox}>
@@ -1126,9 +1182,9 @@ export function CaptureScreen({
   );
 }
 
-/** Same default as the web (node-default-title.ts): "Node <count + 1>". */
-export function nextNodeTitle(nodes: readonly unknown[]) {
-  return `Node ${nodes.length + 1}`;
+/** Same default as the web (node-default-title.ts) and create_node_with_auto_name. */
+export function nextNodeTitle(nodes: readonly { title?: string | null }[]) {
+  return nextDefaultNodeTitle(nodes);
 }
 
 function formatElapsed(ms: number) {

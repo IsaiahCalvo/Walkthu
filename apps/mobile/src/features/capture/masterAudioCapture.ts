@@ -11,6 +11,21 @@ import {
   inspectWalkthroughAudioFile,
   walkthroughAudioLocalPath,
 } from "@/storage/walkthroughFiles";
+import { measureAudioFileDurationMs } from "./audioFileDuration";
+
+const activeRecordingIds = new Set<string>();
+
+export function markActiveRecordingId(recordingId: string) {
+  activeRecordingIds.add(recordingId);
+}
+
+export function clearActiveRecordingId(recordingId: string) {
+  activeRecordingIds.delete(recordingId);
+}
+
+export function isActiveRecordingId(recordingId: string) {
+  return activeRecordingIds.has(recordingId);
+}
 
 class MasterAudioCapturePersistenceError extends Error {
   readonly recoveryPending: boolean;
@@ -38,7 +53,38 @@ export function masterAudioCaptureFailureCopy(error: unknown) {
   };
 }
 
+export async function journalProvisionalMasterAudioCapture(input: {
+  recordingId: string;
+  ownerId: string;
+  walkthroughId: string;
+  sourceUri: string;
+  durationMs: number;
+  startedAt: string;
+  endedAt: string;
+}) {
+  const localPath = await walkthroughAudioLocalPath({
+    walkthroughId: input.walkthroughId,
+    recordingId: input.recordingId,
+  });
+  const storagePath = `${input.ownerId}/walkthroughs/${input.walkthroughId}/recording-uploads/${input.recordingId}.m4a`;
+
+  await beginAudioCaptureIntent({
+    id: input.recordingId,
+    ownerId: input.ownerId,
+    walkthroughId: input.walkthroughId,
+    sourcePath: input.sourceUri,
+    localPath,
+    storagePath,
+    durationMs: Math.max(0, Math.round(input.durationMs)),
+    startedAt: input.startedAt,
+    endedAt: input.endedAt,
+  });
+
+  return { recordingId: input.recordingId, localPath, storagePath };
+}
+
 export async function persistMasterAudioCapture(input: {
+  recordingId?: string;
   ownerId: string;
   walkthroughId: string;
   sourceUri: string;
@@ -46,7 +92,7 @@ export async function persistMasterAudioCapture(input: {
   startedAt: string;
   endedAt: string;
 }): Promise<{ recordingId: string; localPath: string }> {
-  const recordingId = createUuid();
+  const recordingId = input.recordingId ?? createUuid();
   const localPath = await walkthroughAudioLocalPath({
     walkthroughId: input.walkthroughId,
     recordingId,
@@ -84,13 +130,20 @@ export async function persistMasterAudioCapture(input: {
   }
 }
 
-export async function recoverMasterAudioCaptureIntents(ownerId: string) {
+export async function recoverMasterAudioCaptureIntents(
+  ownerId: string,
+  options?: {
+    measureDurationMs?: (localPath: string) => Promise<number | null>;
+  },
+) {
   const intents = await listAudioCaptureIntents(ownerId);
   let recovered = 0;
   let failed = 0;
+  const measureDuration = options?.measureDurationMs ?? measureAudioFileDurationMs;
 
   for (const intent of intents) {
     if (intent.owner_id !== ownerId) continue;
+    if (isActiveRecordingId(intent.id)) continue;
     try {
       const existing = await inspectWalkthroughAudioFile(intent.local_path);
       const file =
@@ -100,6 +153,26 @@ export async function recoverMasterAudioCaptureIntents(ownerId: string) {
           recordingId: intent.id,
           sourceUri: intent.source_path,
         }));
+      if (intent.duration_ms <= 0) {
+        const measuredMs = await measureDuration(file.localPath);
+        if (measuredMs !== null && measuredMs > 0) {
+          const startedAtMs = Date.parse(intent.started_at);
+          const endedAt = Number.isFinite(startedAtMs)
+            ? new Date(startedAtMs + measuredMs).toISOString()
+            : intent.ended_at;
+          await beginAudioCaptureIntent({
+            id: intent.id,
+            ownerId: intent.owner_id,
+            walkthroughId: intent.walkthrough_id,
+            sourcePath: intent.source_path,
+            localPath: intent.local_path,
+            storagePath: intent.storage_path,
+            durationMs: measuredMs,
+            startedAt: intent.started_at,
+            endedAt,
+          });
+        }
+      }
       await finalizeAudioCaptureIntent({
         id: intent.id,
         fileSizeBytes: file.fileSizeBytes,

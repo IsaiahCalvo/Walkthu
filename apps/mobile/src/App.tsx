@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Platform, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { RecordingPresets, useAudioRecorder } from "expo-audio";
 import { useFonts } from "expo-font";
 import { Geist_400Regular } from "@expo-google-fonts/geist/400Regular";
 import { Geist_500Medium } from "@expo-google-fonts/geist/500Medium";
@@ -11,6 +12,7 @@ import { GeistMono_500Medium } from "@expo-google-fonts/geist-mono/500Medium";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { installMobileCrashReporter } from "@/lib/crashReporter";
+import { isMobileFeatureOn } from "@/lib/releaseChannel";
 import {
   hasSessionPrincipalChanged,
   sessionPrincipalId,
@@ -19,11 +21,14 @@ import type { LocalWalkthrough } from "@/storage/localDatabase";
 import { AuthScreen } from "@/features/auth/AuthScreen";
 import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
-import { startSyncCoordinator } from "@/sync/syncCoordinator";
+import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
+import { startSyncCoordinatorController } from "@/sync/syncCoordinator";
 import { TabBar, type HomeTab } from "@/features/shell/TabBar";
 import { TemplatesTab } from "@/features/home/TemplatesTab";
 import { SettingsTab } from "@/features/home/SettingsTab";
 import { AppearanceProvider, makeStyles } from "@/appearance";
+
+const MULTI_DEVICE_RECORDING = isMobileFeatureOn("multi-device-recording");
 
 export default function App() {
   return (
@@ -35,11 +40,20 @@ export default function App() {
 
 function AppShell() {
   const styles = useStyles();
+  const recorder = useAudioRecorder({
+    ...RecordingPresets.HIGH_QUALITY,
+    extension: ".m4a",
+    isMeteringEnabled: MULTI_DEVICE_RECORDING,
+  });
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeWalkthrough, setActiveWalkthrough] =
     useState<LocalWalkthrough | null>(null);
   const sessionPrincipalRef = useRef<string | null>(null);
+  const sessionTransitionVersionRef = useRef(0);
+  const syncCoordinatorRef = useRef<ReturnType<
+    typeof startSyncCoordinatorController
+  > | null>(null);
   const [tab, setTab] = useState<HomeTab>("walkthroughs");
   const [fontsLoaded, fontError] = useFonts({
     Geist_400Regular,
@@ -49,35 +63,62 @@ function AppShell() {
     GeistMono_500Medium,
   });
 
+  useEffect(() => {
+    activeAudioCapture.setRecorder(recorder);
+  }, [recorder]);
+
   useEffect(() => installMobileCrashReporter(supabase, Platform.OS), []);
 
   useEffect(() => {
-    const applySession = (nextSession: Session | null) => {
-      if (hasSessionPrincipalChanged(sessionPrincipalRef.current, nextSession)) {
+    const applySession = async (nextSession: Session | null) => {
+      const version = ++sessionTransitionVersionRef.current;
+      const principalChanged = hasSessionPrincipalChanged(
+        sessionPrincipalRef.current,
+        nextSession,
+      );
+      if (principalChanged) {
+        // Keep any active take before CaptureScreen unmounts on session change (#624).
+        await activeAudioCapture.stopAndKeepIfRecording().catch(() => undefined);
+        if (sessionTransitionVersionRef.current !== version) return;
         setActiveWalkthrough(null);
       }
       sessionPrincipalRef.current = sessionPrincipalId(nextSession);
       setSession(nextSession);
     };
 
-    supabase.auth.getSession().then(({ data }) => {
-      applySession(data.session);
+    supabase.auth.getSession().then(async ({ data }) => {
+      await applySession(data.session);
       setLoading(false);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      applySession(nextSession);
+      void applySession(nextSession);
     });
 
     return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (!session) return;
-    return startSyncCoordinator(session.user.id);
+    if (!session) {
+      syncCoordinatorRef.current = null;
+      return;
+    }
+    const controller = startSyncCoordinatorController(session.user.id);
+    syncCoordinatorRef.current = controller;
+    return () => {
+      if (syncCoordinatorRef.current === controller) {
+        syncCoordinatorRef.current = null;
+      }
+      controller.stop();
+    };
   }, [session?.user.id]);
+
+  useEffect(() => {
+    if (!session?.access_token) return;
+    syncCoordinatorRef.current?.resume();
+  }, [session?.user.id, session?.access_token]);
 
   if (loading || (!fontsLoaded && !fontError)) {
     return (
