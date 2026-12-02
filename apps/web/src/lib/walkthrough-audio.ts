@@ -213,6 +213,15 @@ export function startWalkthroughRecorder(args: {
 
   const chunks: Blob[] = [];
   let aborted = false;
+  let stopped = false;
+  let recorderError: string | null = null;
+  let finishWaiters: Array<() => void> = [];
+
+  const settleStopWaiters = () => {
+    const waiters = finishWaiters;
+    finishWaiters = [];
+    for (const resolve of waiters) resolve();
+  };
 
   recorder.ondataavailable = (e) => {
     if (e.data && e.data.size > 0) {
@@ -222,6 +231,23 @@ export function startWalkthroughRecorder(args: {
       } catch {
         // Keeping a copy is best effort; the take itself is in memory.
       }
+    }
+  };
+
+  recorder.onstop = () => {
+    stopped = true;
+    settleStopWaiters();
+  };
+
+  recorder.onerror = (event) => {
+    const err = (event as Event & { error?: { message?: string } }).error;
+    recorderError =
+      err && typeof err.message === "string" && err.message.trim()
+        ? err.message.trim()
+        : "The microphone stopped unexpectedly.";
+    if (recorder.state === "inactive") {
+      stopped = true;
+      settleStopWaiters();
     }
   };
 
@@ -247,17 +273,33 @@ export function startWalkthroughRecorder(args: {
         // ignore — recorder already stopped
       }
     }
+    stopped = true;
+    settleStopWaiters();
   }
 
   async function finish(): Promise<FinishedRecording> {
-    // Wait for the final dataavailable + onstop before assembling the blob.
-    const stopPromise = new Promise<void>((resolve) => {
-      recorder.onstop = () => resolve();
-    });
-    if (recorder.state !== "inactive") {
-      recorder.stop();
+    // Track stop/error from Start (#625): if the mic already cut out and the
+    // recorder is already inactive, return whatever audio was captured instead
+    // of waiting forever for a stop event that already fired. Otherwise wait
+    // with a bounded deadline so Stop can never hang indefinitely.
+    if (!stopped && recorder.state !== "inactive") {
+      await new Promise<void>((resolve) => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(done, 5_000);
+        finishWaiters.push(done);
+        try {
+          recorder.stop();
+        } catch {
+          done();
+        }
+      });
     }
-    await stopPromise;
 
     if (aborted) return { ok: false, reason: "Recording aborted." };
 
@@ -265,7 +307,7 @@ export function startWalkthroughRecorder(args: {
     const bareMime = finalMime.split(";")[0].trim().toLowerCase();
     const blob = new Blob(chunks, { type: bareMime });
     if (blob.size === 0) {
-      return { ok: false, reason: "No audio captured." };
+      return { ok: false, reason: recorderError ?? "No audio captured." };
     }
     return { ok: true, blob, mimeType: bareMime };
   }

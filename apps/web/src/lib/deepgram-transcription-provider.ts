@@ -1,3 +1,4 @@
+import type { TranscriptCue } from "@walkthrough/shared";
 import type {
   CloudTranscriptionOutput,
   CloudTranscriptionProviderInput,
@@ -44,7 +45,10 @@ export async function transcribeWithDeepgram(
     if (!response.ok) {
       return { ok: false, reason: deepgramError(raw) ?? "Cloud transcription failed." };
     }
-    const text = extractDeepgramTranscript(raw);
+    const segments = extractDeepgramSegments(raw);
+    const text =
+      extractDeepgramTranscript(raw) ??
+      (segments.length > 0 ? segments.map((segment) => segment.text).join(" ").trim() : null);
     if (!text) return { ok: false, reason: "Cloud transcription returned no text." };
     return {
       ok: true,
@@ -52,6 +56,7 @@ export async function transcribeWithDeepgram(
       provider: "cloud",
       providerName: "deepgram",
       model,
+      ...(segments.length > 0 ? { segments } : {}),
     };
   } catch (error) {
     return {
@@ -59,6 +64,38 @@ export async function transcribeWithDeepgram(
       reason: error instanceof Error ? error.message : "Cloud transcription failed.",
     };
   }
+}
+
+function extractDeepgramSegments(raw: Record<string, unknown>): TranscriptCue[] {
+  const results = raw.results as Record<string, unknown> | undefined;
+  const utterances = results?.utterances;
+  if (!Array.isArray(utterances)) return [];
+  const segments: TranscriptCue[] = [];
+  for (const item of utterances) {
+    if (!item || typeof item !== "object") continue;
+    const record = item as Record<string, unknown>;
+    const text = typeof record.transcript === "string" ? record.transcript.trim() : "";
+    const start = typeof record.start === "number" ? record.start : Number.NaN;
+    const end = typeof record.end === "number" ? record.end : Number.NaN;
+    if (!text || !Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < 0) {
+      continue;
+    }
+    const startMs = Math.round(start * 1000);
+    const endMs = Math.max(startMs, Math.round(end * 1000));
+    const speaker =
+      typeof record.speaker === "number" && Number.isFinite(record.speaker)
+        ? `Speaker ${record.speaker + 1}`
+        : typeof record.speaker === "string" && record.speaker.trim()
+          ? record.speaker.trim()
+          : undefined;
+    segments.push({
+      startMs,
+      endMs,
+      text,
+      ...(speaker ? { speaker } : {}),
+    });
+  }
+  return segments;
 }
 
 function extractDeepgramTranscript(raw: Record<string, unknown>): string | null {
