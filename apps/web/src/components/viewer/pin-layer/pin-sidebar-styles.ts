@@ -10,7 +10,7 @@
 // Its portal root already sits left of the right rail; on a phone the
 // sidebar fills the space between the two 48 px rails.
 export const SIDEBAR_OUTER_CLASS =
-  "pointer-events-auto absolute inset-y-0 right-0 z-[50] w-[380px] max-sm:top-auto max-sm:inset-x-0 max-sm:bottom-0 max-sm:h-[55%] max-sm:max-h-[calc(100%-48px)] max-sm:w-full max-sm:rounded-t-xl max-sm:border-l-0 max-sm:border-t bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[-10px_0_40px_rgba(0,0,0,0.3)] border-l-[1px] border-[var(--divider-on-surface)] transition-transform duration-[250ms] ease-out flex flex-col";
+  "pointer-events-auto absolute inset-y-0 right-0 z-[50] w-[380px] max-sm:top-auto max-sm:inset-x-0 max-sm:bottom-0 max-sm:h-[55%] max-sm:max-h-[calc(100%-48px)] max-sm:w-full max-sm:rounded-t-xl max-sm:border-l-0 max-sm:border-t bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[-10px_0_40px_rgba(0,0,0,0.3)] border-l-[1px] border-[var(--divider-on-surface)] transition-transform duration-[var(--motion-panel)] ease-[var(--ease-out)] flex flex-col";
 
 export const SIDEBAR_OPEN_CLASS = "translate-x-0 max-sm:translate-y-0";
 export const SIDEBAR_CLOSED_CLASS = "translate-x-full max-sm:translate-x-0 max-sm:translate-y-full";

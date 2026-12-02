@@ -12,7 +12,7 @@ import {
 
 const READONLY_TOOL_IDS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
 const BLOCKING_ESCAPE_OVERLAY_SELECTOR =
-  'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [data-testid="pin-popup"], [data-laser-layer]';
+  'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [data-testid="pin-popup"], [data-testid="pin-sidebar"][data-open="true"], [data-laser-layer]';
 
 function normalizeToolForMode(tool: ToolId, readonly: boolean): ToolId {
   return readonly && !READONLY_TOOL_IDS.has(tool) ? "select" : tool;
