@@ -25,6 +25,7 @@ export function TimedTranscript({
           <div key={`${cue.startMs}-${index}`} className="grid gap-1">
             <div className="text-[10px] tabular-nums text-[var(--text-muted)]">
               {formatCueTime(cue.startMs)} - {formatCueTime(cue.endMs)}
+              {cue.speaker ? ` · ${cue.speaker}` : ""}
             </div>
             <textarea
               value={cue.text}
@@ -56,6 +57,14 @@ export function TimedTranscript({
           <span className="mr-2 text-[10px] tabular-nums opacity-70">
             {formatCueTime(cue.startMs)}
           </span>
+          {cue.speaker ? (
+            <>
+              {" "}
+              <span className="mr-2 text-[10px] font-medium opacity-80">
+                {cue.speaker}
+              </span>{" "}
+            </>
+          ) : null}
           {cue.text}
         </button>
       ))}

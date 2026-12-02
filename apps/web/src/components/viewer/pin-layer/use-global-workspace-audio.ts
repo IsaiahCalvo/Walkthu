@@ -306,11 +306,15 @@ export function useGlobalWorkspaceAudio({
     const stored = allTranscriptCues
       .filter((cue) => cue.transcript_id === visibleTranscriptRecord.id)
       .sort((a, b) => a.cue_index - b.cue_index)
-      .map((cue) => ({
-        startMs: cue.start_ms,
-        endMs: cue.end_ms,
-        text: cue.text,
-      }));
+      .map((cue) => {
+        const speaker = typeof cue.speaker === "string" ? cue.speaker.trim() : "";
+        return {
+          startMs: cue.start_ms,
+          endMs: cue.end_ms,
+          text: cue.text,
+          ...(speaker ? { speaker } : {}),
+        };
+      });
     if (stored.length > 0) return stored;
     return buildEvenTranscriptCues({
       text: visibleTranscript,
@@ -775,7 +779,15 @@ function storedCuesByRecording(
     result[recordingId] = (cuesByTranscript.get(transcript.id) ?? [])
       .slice()
       .sort((a, b) => a.cue_index - b.cue_index)
-      .map((cue) => ({ startMs: cue.start_ms, endMs: cue.end_ms, text: cue.text }));
+      .map((cue) => {
+        const speaker = typeof cue.speaker === "string" ? cue.speaker.trim() : "";
+        return {
+          startMs: cue.start_ms,
+          endMs: cue.end_ms,
+          text: cue.text,
+          ...(speaker ? { speaker } : {}),
+        };
+      });
   }
   return result;
 }

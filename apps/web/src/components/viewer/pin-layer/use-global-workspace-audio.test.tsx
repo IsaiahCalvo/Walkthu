@@ -411,4 +411,83 @@ describe("useGlobalWorkspaceAudio", () => {
       expect(screen.getByTestId("transcript-cue-count")).toHaveTextContent("1");
     });
   });
+
+  it("preserves speaker labels and overlapping cue times from saved cue records into the Audio panel", () => {
+    function SpeakerHarness() {
+      const workspace = useGlobalWorkspaceAudio({
+        walkthroughId: "walkthrough-1",
+        activeTab: "audio",
+        accountPlan: "pro",
+        transcriptionMode: "auto",
+        audioRecordings: [newRecording],
+        latestCompletedRecording: newRecording,
+        hasActiveRecording: false,
+        transcripts: [
+          {
+            id: "raw-speakers",
+            recording_id: newRecording.id,
+            kind: "raw",
+            storage_path: "owner/walkthroughs/walkthrough-1/transcripts/raw.txt",
+            text: "First line. Second line. Third line.",
+            created_at: "2026-07-14T11:00:00Z",
+          },
+        ],
+        transcriptCues: [
+          {
+            id: "cue-1",
+            recording_id: newRecording.id,
+            transcript_id: "raw-speakers",
+            cue_index: 0,
+            start_ms: 0,
+            end_ms: 12_000,
+            text: "First line.",
+            speaker: "A",
+          },
+          {
+            id: "cue-2",
+            recording_id: newRecording.id,
+            transcript_id: "raw-speakers",
+            cue_index: 1,
+            start_ms: 3_000,
+            end_ms: 11_000,
+            text: "Second line.",
+            speaker: "B",
+          },
+          {
+            id: "cue-3",
+            recording_id: newRecording.id,
+            transcript_id: "raw-speakers",
+            cue_index: 2,
+            start_ms: 9_000,
+            end_ms: 17_000,
+            text: "Third line.",
+            speaker: "C",
+          },
+        ],
+        transcriptInsights: [],
+        actionItems: [],
+      });
+
+      return (
+        <>
+          <output data-testid="visible-cues">
+            {JSON.stringify(workspace.audioTab.visibleTranscriptCues)}
+          </output>
+          <output data-testid="recording-cues">
+            {JSON.stringify(workspace.audioTab.cuesByRecording[newRecording.id] ?? [])}
+          </output>
+        </>
+      );
+    }
+
+    render(<SpeakerHarness />);
+
+    const expected = [
+      { startMs: 0, endMs: 12_000, text: "First line.", speaker: "A" },
+      { startMs: 3_000, endMs: 11_000, text: "Second line.", speaker: "B" },
+      { startMs: 9_000, endMs: 17_000, text: "Third line.", speaker: "C" },
+    ];
+    expect(JSON.parse(screen.getByTestId("visible-cues").textContent ?? "[]")).toEqual(expected);
+    expect(JSON.parse(screen.getByTestId("recording-cues").textContent ?? "[]")).toEqual(expected);
+  });
 });

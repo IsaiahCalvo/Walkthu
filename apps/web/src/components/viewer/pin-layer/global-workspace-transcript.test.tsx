@@ -52,4 +52,38 @@ describe("TimedTranscript", () => {
       { ...cues[1], text: "Updated cue" },
     ]);
   });
+
+  it("shows speaker labels alongside timestamps when cues carry speakers", () => {
+    const speakerCues: TranscriptCue[] = [
+      { startMs: 0, endMs: 12_000, speaker: "A", text: "First speaker" },
+      { startMs: 3_000, endMs: 11_000, speaker: "B", text: "Second speaker" },
+      { startMs: 9_000, endMs: 17_000, speaker: "C", text: "Third speaker" },
+    ];
+
+    const { rerender } = render(
+      <TimedTranscript
+        cues={speakerCues}
+        currentMs={0}
+        editing={false}
+        onChange={vi.fn()}
+      />,
+    );
+
+    const buttons = screen.getAllByRole("button");
+    expect(buttons[0].textContent).toBe("0:00 A First speaker");
+    expect(buttons[1].textContent).toBe("0:03 B Second speaker");
+    expect(buttons[2].textContent).toBe("0:09 C Third speaker");
+
+    rerender(
+      <TimedTranscript
+        cues={speakerCues}
+        currentMs={0}
+        editing
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("0:00 - 0:12 · A")).toBeTruthy();
+    expect(screen.getByText("0:03 - 0:11 · B")).toBeTruthy();
+    expect(screen.getByText("0:09 - 0:17 · C")).toBeTruthy();
+  });
 });

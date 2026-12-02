@@ -256,12 +256,17 @@ export function mapAudioRanges(rows: RawRange[] | null): AudioRangeRecord[] {
 }
 
 export function mapTranscriptCues(rows: TranscriptCueRecord[] | null) {
-  return (rows ?? []).map((cue) => ({
-    ...cue,
-    start_ms: Number(cue.start_ms),
-    end_ms: Number(cue.end_ms),
-    cue_index: Number(cue.cue_index),
-  }));
+  return (rows ?? []).map((cue) => {
+    const speaker = typeof cue.speaker === "string" ? cue.speaker.trim() : "";
+    const { speaker: _rawSpeaker, ...rest } = cue;
+    return {
+      ...rest,
+      start_ms: Number(cue.start_ms),
+      end_ms: Number(cue.end_ms),
+      cue_index: Number(cue.cue_index),
+      ...(speaker ? { speaker } : {}),
+    };
+  });
 }
 
 export function mapTranscriptInsights(
