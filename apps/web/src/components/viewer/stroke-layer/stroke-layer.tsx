@@ -12,7 +12,12 @@
 //   - select: narrow HTML hit regions stay interactive; the SVG passes through.
 //   - other tools: pointer-events:none so PinLayer / smart-delete still work.
 //
-import { useTouchLongPress, type LongPress } from "../touch-long-press";
+import {
+  LONG_PRESS_MOVE_CANCEL_PX,
+  longPressMayArm,
+  useTouchLongPress,
+  type LongPress,
+} from "../touch-long-press";
 import {
   Fragment,
   useCallback,
@@ -361,6 +366,20 @@ import {
 import { drawReadout } from "@/lib/measure/draw-readout";
 import { compactLiveStroke, pointerSamples, sampleStrokePoints } from "./stroke-sampling";
 import { withDrawnOpacity } from "../suite-opacity";
+
+const TOUCH_TAP_MAX_DURATION_MS = 350;
+const TOUCH_DOUBLE_TAP_MS = 400;
+const TOUCH_DOUBLE_TAP_DISTANCE_PX = 36;
+
+function isEditableTextAnnotation(annotation: AnnotationRecord): boolean {
+  const text = annotation.stroke.text;
+  return Boolean(
+    text &&
+      text.kind !== "stamp" &&
+      !annotation.stroke.locked &&
+      !annotation.id.startsWith("optimistic-"),
+  );
+}
 
 /** A callout's leader with Survey-parity arrowhead endings and dash style. */
 function CalloutLeader({
@@ -1755,11 +1774,59 @@ function PageStrokeOverlay({
     tip: StrokePoint;
     end: StrokePoint;
   } | null>(null);
-  // Editing the words of a saved text box or callout (double-click it).
+  // Editing the words of a saved text box or callout (double-click, touch double-tap, or Edit text).
   const [textEdit, setTextEdit] = useState<{
     annotationId: string;
     value: string;
   } | null>(null);
+  const textEditAnnotationId = textEdit?.annotationId ?? null;
+  useEffect(() => {
+    if (!textEditAnnotationId) return;
+    const textarea = textEditInputRef.current;
+    if (textarea && document.activeElement !== textarea) {
+      textarea.focus({ preventScroll: true });
+    }
+  }, [textEditAnnotationId]);
+  const beginTextEdit = useCallback(
+    (annotation: AnnotationRecord) => {
+      const text = annotation.stroke.text;
+      if (
+        !canMutate ||
+        !text ||
+        text.kind === "stamp" ||
+        annotation.stroke.locked ||
+        annotation.id.startsWith("optimistic-")
+      ) {
+        return;
+      }
+      onSelectAnnotation(annotation.id);
+      setTextEdit({ annotationId: annotation.id, value: text.value });
+    },
+    [canMutate, onSelectAnnotation],
+  );
+  // Touch browsers suppress synthetic dblclick when pointerdown prevents default
+  // (as beginTransform does to drag a mark), so track clean touch taps here.
+  const activeTouchTapRef = useRef<{
+    annotationId: string;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    downAt: number;
+    moved: boolean;
+  } | null>(null);
+  const lastTouchTapRef = useRef<{
+    annotationId: string;
+    x: number;
+    y: number;
+    at: number;
+  } | null>(null);
+  const clearTouchTextTap = useCallback(() => {
+    activeTouchTapRef.current = null;
+    lastTouchTapRef.current = null;
+  }, []);
+  useEffect(() => {
+    if (activeTool !== "select") clearTouchTextTap();
+  }, [activeTool, clearTouchTextTap]);
 
   // A polygon or polyline corner picked for Delete, and its right-click menu.
   const [focusedVertex, setFocusedVertex] = useState<{
@@ -2409,6 +2476,28 @@ function PageStrokeOverlay({
       handle?: ResizeHandle,
       vertex?: { index: number; stroke?: AnnotationStroke },
     ) => {
+      if (
+        (mode === "move" || mode === "resize") &&
+        longPressMayArm(event.pointerType) &&
+        event.isPrimary !== false &&
+        !event.shiftKey &&
+        !event.altKey &&
+        isEditableTextAnnotation(annotation)
+      ) {
+        // On a compact phone text box, the 44px touch pad of edge resize
+        // handles overlaps the box center on tap 2; track both move and resize
+        // clean taps so double-tapping opens the editor while drags still work.
+        activeTouchTapRef.current = {
+          annotationId: annotation.id,
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          downAt: Date.now(),
+          moved: false,
+        };
+      } else {
+        clearTouchTextTap();
+      }
       if (!canMutate || annotation.id.startsWith("optimistic-")) return;
       if (annotation.stroke.locked) {
         // A locked mark can be picked (for its menu) but not moved or changed.
@@ -2519,6 +2608,7 @@ function PageStrokeOverlay({
     [
       annotations,
       canMutate,
+      clearTouchTextTap,
       eventToPercent,
       onChangeSelection,
       onSelectAnnotation,
@@ -2813,6 +2903,7 @@ function PageStrokeOverlay({
 
   const handlePointerDown = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      clearTouchTextTap();
       if (!canMutate) return;
       if (partialEraserActive) {
         const point = eventToPercent(e);
@@ -3019,6 +3110,7 @@ function PageStrokeOverlay({
       isTextHighlightActive,
       onStrokeStart,
       onTextCreate,
+      clearTouchTextTap,
       fullEraserActive,
       hitTestFullEraser,
       pageRect.h,
@@ -3037,6 +3129,17 @@ function PageStrokeOverlay({
 
   const handlePointerMove = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      const activeTouchTap = activeTouchTapRef.current;
+      if (
+        activeTouchTap &&
+        activeTouchTap.pointerId === e.pointerId &&
+        !activeTouchTap.moved &&
+        Math.hypot(e.clientX - activeTouchTap.startX, e.clientY - activeTouchTap.startY) >
+          LONG_PRESS_MOVE_CANCEL_PX
+      ) {
+        activeTouchTap.moved = true;
+        lastTouchTapRef.current = null;
+      }
       const calloutPress = calloutPressRef.current;
       if (calloutPress && calloutPress.pointerId === e.pointerId) {
         const point = eventToPercent(e);
@@ -3497,6 +3600,52 @@ function PageStrokeOverlay({
         }
         return;
       }
+      const activeTouchTap = activeTouchTapRef.current;
+      if (activeTouchTap && activeTouchTap.pointerId === e.pointerId) {
+        activeTouchTapRef.current = null;
+        const now = Date.now();
+        const movedPx = Math.hypot(
+          e.clientX - activeTouchTap.startX,
+          e.clientY - activeTouchTap.startY,
+        );
+        if (
+          !activeTouchTap.moved &&
+          now - activeTouchTap.downAt <= TOUCH_TAP_MAX_DURATION_MS &&
+          movedPx <= LONG_PRESS_MOVE_CANCEL_PX
+        ) {
+          const previousTap = lastTouchTapRef.current;
+          if (
+            previousTap &&
+            previousTap.annotationId === activeTouchTap.annotationId &&
+            now - previousTap.at <= TOUCH_DOUBLE_TAP_MS &&
+            Math.hypot(e.clientX - previousTap.x, e.clientY - previousTap.y) <=
+              TOUCH_DOUBLE_TAP_DISTANCE_PX
+          ) {
+            lastTouchTapRef.current = null;
+            setSnapGuides(null);
+            setCopyDrag(false);
+            snapRef.current = null;
+            groupMoveRef.current = null;
+            groupTransformRef.current = null;
+            setGroupPreview(null);
+            setTransformSession(null);
+            setTransformPreview(null);
+            const target = annotations.find(
+              (candidate) => candidate.id === activeTouchTap.annotationId,
+            );
+            if (target) beginTextEdit(target);
+            return;
+          }
+          lastTouchTapRef.current = {
+            annotationId: activeTouchTap.annotationId,
+            x: e.clientX,
+            y: e.clientY,
+            at: now,
+          };
+        } else {
+          lastTouchTapRef.current = null;
+        }
+      }
       if (transformSession && e.pointerId === transformSession.pointerId) {
         setSnapGuides(null);
         setCopyDrag(false);
@@ -3660,6 +3809,7 @@ function PageStrokeOverlay({
       onStrokeEnd(e.pointerId);
     },
     [
+      beginTextEdit,
       clearSmartInk,
       floorId,
       highlighterStyle,
@@ -3698,6 +3848,7 @@ function PageStrokeOverlay({
 
   const handlePointerCancel = useCallback(
     (event: ReactPointerEvent<SVGSVGElement>) => {
+      clearTouchTextTap();
       calloutPressRef.current = null;
       setCalloutPreview(null);
       highlightDragRef.current = null;
@@ -3725,7 +3876,7 @@ function PageStrokeOverlay({
         onStrokeCancel(event.pointerId);
       }
     },
-    [clearSmartInk, liveStroke, liveStrokeRef, onStrokeCancel, pageKey],
+    [clearSmartInk, clearTouchTextTap, liveStroke, liveStrokeRef, onStrokeCancel, pageKey],
   );
 
   // Live-stroke style — pulled per-tool so the in-progress path looks like
@@ -3931,23 +4082,6 @@ function PageStrokeOverlay({
     onUpdateAnnotation(annotation, next as AnnotationStroke);
   }, [annotations, onUpdateAnnotation, pageRect.h, pageRect.w, textEdit]);
 
-  const beginTextEdit = useCallback(
-    (annotation: AnnotationRecord) => {
-      const text = annotation.stroke.text;
-      if (
-        !canMutate ||
-        !text ||
-        text.kind === "stamp" ||
-        annotation.stroke.locked ||
-        annotation.id.startsWith("optimistic-")
-      ) {
-        return;
-      }
-      onSelectAnnotation(annotation.id);
-      setTextEdit({ annotationId: annotation.id, value: text.value });
-    },
-    [canMutate, onSelectAnnotation],
-  );
   const editedAnnotation = textEdit
     ? annotations.find((candidate) => candidate.id === textEdit.annotationId) ?? null
     : null;
@@ -4073,11 +4207,12 @@ function PageStrokeOverlay({
     useCallback(
       (press: LongPress) => {
         // The hold is a menu, not the start of a move.
+        clearTouchTextTap();
         setTransformSession(null);
         setTransformPreview(null);
         openCanvasMenu({ x: press.x, y: press.y, touch: true }, pressedMarkRef.current);
       },
-      [openCanvasMenu],
+      [clearTouchTextTap, openCanvasMenu],
     ),
   );
   const canvasMenuEnabled = isSelectTool && canMutate && isNearViewport;
@@ -4285,6 +4420,16 @@ function PageStrokeOverlay({
             ]
           : [];
       return [
+        ...(single && isEditableTextAnnotation(menuAnnotation)
+          ? ([
+              {
+                label: "Edit text",
+                icon: "edit",
+                onSelect: () => beginTextEdit(menuAnnotation),
+              },
+              "separator",
+            ] satisfies CanvasMenuItem[])
+          : []),
         {
           label: "Copy format",
           icon: "copy",
@@ -4415,6 +4560,7 @@ function PageStrokeOverlay({
     return items;
   }, [
     annotations,
+    beginTextEdit,
     canvasMenu,
     copiedFormatVersion,
     hasCopiedMark,
@@ -5910,7 +6056,13 @@ function PageStrokeOverlay({
           onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
         />
       ) : null}
-      {isSelectTool && canEditSelected && selectedAnnotation && selectedBBox && !selectedLocked && !suiteGroup ? (
+      {isSelectTool &&
+      canEditSelected &&
+      selectedAnnotation &&
+      selectedBBox &&
+      !selectedLocked &&
+      !suiteGroup &&
+      selectedAnnotation.id !== textEdit?.annotationId ? (
         <>
           <StrokeResizeHandles
             box={paddedSelectedBBox!}
@@ -6170,8 +6322,13 @@ function PageStrokeOverlay({
       !selectedStroke.textMarkup ? (
         <SelectionQuickBar
           frameRef={selectionFrameRef}
-          visible={!transformSession}
+          visible={!transformSession && !textEdit}
           mark={quickBarMark(selectedAnnotation.kind, selectedStroke)}
+          onEditText={
+            isEditableTextAnnotation(selectedAnnotation)
+              ? () => beginTextEdit(selectedAnnotation)
+              : undefined
+          }
           onComment={openMarkComment(selectedAnnotation)}
           onStyle={(patch) =>
             dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {

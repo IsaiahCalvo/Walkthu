@@ -1,0 +1,374 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
+import { ViewerActiveStateProvider } from "../viewer-active-state";
+import { StrokeLayer } from "./stroke-layer";
+
+const createAnnotationAction = vi.fn();
+const mutateSavedAnnotationsAction = vi.fn();
+
+vi.mock("@/app/actions/annotation-actions", () => ({
+  createAnnotationAction: (...args: unknown[]) => createAnnotationAction(...args),
+  mutateSavedAnnotationsAction: (...args: unknown[]) => mutateSavedAnnotationsAction(...args),
+}));
+
+const TEXT_ID = "11111111-1111-4111-8111-000000000575";
+const LOCKED_TEXT_ID = "22222222-2222-4222-8222-000000000575";
+const STAMP_ID = "33333333-3333-4333-8333-000000000575";
+const RECT_ID = "44444444-4444-4444-8444-000000000575";
+
+const BOX_RING = [
+  { xPct: 0.14, yPct: 0.18 },
+  { xPct: 0.36, yPct: 0.18 },
+  { xPct: 0.36, yPct: 0.34 },
+  { xPct: 0.14, yPct: 0.34 },
+  { xPct: 0.14, yPct: 0.18 },
+];
+
+function savedTextAnnotation(
+  id: string,
+  value: string,
+  options: { kind?: "text" | "callout" | "stamp"; locked?: boolean } = {},
+): AnnotationRecord {
+  return {
+    id,
+    walkthrough_id: "walkthrough-1",
+    floor_id: "floor-1",
+    pageIndex: 0,
+    kind: "pen",
+    stroke: {
+      points: BOX_RING,
+      geometry: { type: "centerline", segments: [BOX_RING] },
+      color: "#d93829",
+      opacity: 1,
+      widthPx: 1,
+      ...(options.locked ? { locked: true } : {}),
+      text: {
+        kind: options.kind ?? "text",
+        value,
+        fontSizePx: 21.333,
+      },
+    },
+    revision: 1,
+    updated_at: "2026-12-02T00:00:00.000Z",
+  };
+}
+
+function savedRectAnnotation(id: string): AnnotationRecord {
+  return {
+    id,
+    walkthrough_id: "walkthrough-1",
+    floor_id: "floor-1",
+    pageIndex: 0,
+    kind: "pen",
+    stroke: {
+      points: BOX_RING,
+      color: "#d93829",
+      opacity: 1,
+      widthPx: 2,
+      shape: { kind: "rect" },
+    },
+    revision: 1,
+    updated_at: "2026-12-02T00:00:00.000Z",
+  };
+}
+
+function renderLayer(annotations: AnnotationRecord[]) {
+  return render(
+    <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+      <div data-testid="viewer-viewport">
+        <div data-page-key="floor-1:0" />
+        <StrokeLayer
+          walkthroughId="walkthrough-1"
+          floors={[
+            {
+              id: "floor-1",
+              name: "Floor 1",
+              level_index: 0,
+              active_asset_id: null,
+              floor_assets: [],
+            },
+          ]}
+          pageCount={{ "floor-1": 1 }}
+          activeTool="select"
+          annotationsByPage={{ "floor-1:0": annotations }}
+        />
+      </div>
+    </ViewerActiveStateProvider>,
+  );
+}
+
+function touchTap(
+  target: Element,
+  { pointerId = 1, clientX = 220, clientY = 120 }: { pointerId?: number; clientX?: number; clientY?: number } = {},
+) {
+  fireEvent.pointerDown(target, {
+    pointerId,
+    pointerType: "touch",
+    isPrimary: true,
+    button: 0,
+    clientX,
+    clientY,
+  });
+  fireEvent.pointerUp(target, {
+    pointerId,
+    pointerType: "touch",
+    isPrimary: true,
+    button: 0,
+    clientX,
+    clientY,
+  });
+}
+
+describe("Touch text editing and quick bar Edit text (#575)", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(private callback: IntersectionObserverCallback) {}
+        observe(target: Element) {
+          this.callback(
+            [{ isIntersecting: true, target } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          );
+        }
+        disconnect() {}
+      },
+    );
+    vi.stubGlobal("CSS", { escape: (value: string) => value });
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+      if (this.hasAttribute("data-selection-quick-bar")) return 280;
+      return 1000;
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+      if (this.hasAttribute("data-selection-quick-bar")) return 44;
+      return 500;
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.getAttribute("data-testid") === "viewer-viewport") {
+        return { left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500, x: 0, y: 0, toJSON: () => ({}) };
+      }
+      if (this.hasAttribute("data-stroke-selection")) {
+        return { left: 140, top: 90, right: 360, bottom: 170, width: 220, height: 80, x: 140, y: 90, toJSON: () => ({}) };
+      }
+      return { left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500, x: 0, y: 0, toJSON: () => ({}) };
+    });
+    mutateSavedAnnotationsAction.mockImplementation(
+      async (input: { operations: Array<{ annotationId: string; type: string }> }) => ({
+        ok: true,
+        annotations: input.operations.map((operation) => ({
+          id: operation.annotationId,
+          revision: 2,
+          updatedAt: "2026-12-02T00:00:01.000Z",
+        })),
+      }),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("opens the text editor on a touch double-tap and saves updated words", async () => {
+    renderLayer([savedTextAnnotation(TEXT_ID, "Original text")]);
+
+    const hitTarget = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${TEXT_ID}:0"]`);
+      expect(el).not.toBeNull();
+      return el!;
+    });
+
+    // First tap selects only — editor must remain closed.
+    touchTap(hitTarget, { pointerId: 1 });
+    expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull();
+    expect(document.querySelector("[data-stroke-selection]")).not.toBeNull();
+
+    // Quick second touch tap opens the inline text editor.
+    touchTap(hitTarget, { pointerId: 2 });
+    const editor = await screen.findByRole("textbox", { name: "Edit text" });
+    expect((editor as HTMLTextAreaElement).value).toBe("Original text");
+
+    fireEvent.change(editor, { target: { value: "Edited by touch" } });
+    fireEvent.blur(editor);
+
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    const op = mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0];
+    expect(op.type).toBe("update");
+    expect(op.stroke.text.value).toBe("Edited by touch");
+  });
+
+  it("opens the text editor when tap 2 on a compact text box lands on an overlapping edge resize handle", async () => {
+    renderLayer([savedTextAnnotation(TEXT_ID, "Compact phone text")]);
+
+    const hitTarget = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${TEXT_ID}:0"]`);
+      expect(el).not.toBeNull();
+      return el!;
+    });
+
+    // Tap 1 selects the box and mounts resize handles.
+    touchTap(hitTarget, { pointerId: 1, clientX: 220, clientY: 120 });
+    const bottomHandle = await waitFor(() => {
+      const el = document.querySelector<HTMLButtonElement>('[data-selection-handle="mb"]');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+
+    // Tap 2 without drag lands on the overlapping 44px touch pad of the edge handle.
+    touchTap(bottomHandle, { pointerId: 2, clientX: 220, clientY: 122 });
+    const editor = await screen.findByRole("textbox", { name: "Edit text" });
+    expect((editor as HTMLTextAreaElement).value).toBe("Compact phone text");
+    // Selection resize handles step out of the way while the text editor is open.
+    expect(document.querySelector('[data-selection-handle="mb"]')).toBeNull();
+  });
+
+  it("exposes Edit text in the selection quick bar and More menu for a selected text markup", async () => {
+    renderLayer([savedTextAnnotation(TEXT_ID, "Check door frame")]);
+
+    const hitTarget = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${TEXT_ID}:0"]`);
+      expect(el).not.toBeNull();
+      return el!;
+    });
+
+    touchTap(hitTarget, { pointerId: 1 });
+
+    const quickBar = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>("[data-selection-quick-bar]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+
+    // Quick bar exposes Edit text directly.
+    const editTextButton = within(quickBar).getByRole("button", { name: "Edit text" });
+    fireEvent.click(editTextButton);
+
+    const editor = await screen.findByRole("textbox", { name: "Edit text" });
+    expect((editor as HTMLTextAreaElement).value).toBe("Check door frame");
+    fireEvent.keyDown(editor, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull());
+
+    // More menu also exposes Edit text and opens the editor.
+    const moreButton = within(quickBar).getByRole("button", { name: "More" });
+    fireEvent.click(moreButton);
+
+    const menu = await screen.findByRole("menu", { name: "Annotation" });
+    const menuEditItem = within(menu).getByRole("menuitem", { name: "Edit text" });
+    fireEvent.click(menuEditItem);
+
+    const editorFromMenu = await screen.findByRole("textbox", { name: "Edit text" });
+    expect((editorFromMenu as HTMLTextAreaElement).value).toBe("Check door frame");
+  });
+
+  it("does not open text edit on a touch drag or for stamps, locked text, or shapes", async () => {
+    renderLayer([
+      savedTextAnnotation(TEXT_ID, "Movable text"),
+      savedTextAnnotation(LOCKED_TEXT_ID, "Locked text", { locked: true }),
+      savedTextAnnotation(STAMP_ID, "APPROVED", { kind: "stamp" }),
+      savedRectAnnotation(RECT_ID),
+    ]);
+
+    const textHit = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${TEXT_ID}:0"]`);
+      expect(el).not.toBeNull();
+      return el!;
+    });
+
+    // Touch tap followed by a drag (> 10px movement) must move instead of opening text edit.
+    touchTap(textHit, { pointerId: 1, clientX: 220, clientY: 120 });
+    fireEvent.pointerDown(textHit, {
+      pointerId: 2,
+      pointerType: "touch",
+      isPrimary: true,
+      button: 0,
+      clientX: 220,
+      clientY: 120,
+    });
+    fireEvent.pointerMove(textHit, {
+      pointerId: 2,
+      pointerType: "touch",
+      isPrimary: true,
+      clientX: 260,
+      clientY: 120,
+    });
+    fireEvent.pointerUp(textHit, {
+      pointerId: 2,
+      pointerType: "touch",
+      isPrimary: true,
+      clientX: 260,
+      clientY: 120,
+    });
+    expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull();
+
+    // Locked text: touch double-tap does not open editor and quick bar has no Edit text.
+    const lockedHit = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${LOCKED_TEXT_ID}:0"]`)!;
+    touchTap(lockedHit, { pointerId: 3 });
+    touchTap(lockedHit, { pointerId: 4 });
+    expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull();
+    const lockedQuickBar = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>("[data-selection-quick-bar]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(within(lockedQuickBar).queryByRole("button", { name: "Edit text" })).toBeNull();
+
+    // Stamp: touch double-tap does not open editor and quick bar has no Edit text.
+    const stampHit = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${STAMP_ID}:0"]`)!;
+    touchTap(stampHit, { pointerId: 5 });
+    touchTap(stampHit, { pointerId: 6 });
+    expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull();
+    const stampQuickBar = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>("[data-selection-quick-bar]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(within(stampQuickBar).queryByRole("button", { name: "Edit text" })).toBeNull();
+
+    // Shape: quick bar has no Edit text.
+    const rectHit = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${RECT_ID}:0"]`)!;
+    touchTap(rectHit, { pointerId: 7 });
+    const rectQuickBar = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>("[data-selection-quick-bar]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(within(rectQuickBar).queryByRole("button", { name: "Edit text" })).toBeNull();
+  });
+
+  it("keeps mouse double-click editing and touch delete working", async () => {
+    renderLayer([savedTextAnnotation(TEXT_ID, "Keep working")]);
+
+    const hitTarget = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${TEXT_ID}:0"]`);
+      expect(el).not.toBeNull();
+      return el!;
+    });
+
+    // Mouse double-click still opens the editor.
+    fireEvent.doubleClick(hitTarget);
+    const editor = await screen.findByRole("textbox", { name: "Edit text" });
+    expect((editor as HTMLTextAreaElement).value).toBe("Keep working");
+    fireEvent.keyDown(editor, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull());
+
+    // Single touch tap selects and Delete removes the saved text markup.
+    const hitAfterEscape = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${TEXT_ID}:0"]`)!;
+    touchTap(hitAfterEscape, { pointerId: 10 });
+    const quickBar = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>("[data-selection-quick-bar]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    fireEvent.click(within(quickBar).getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    expect(mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0].type).toBe("delete");
+  });
+});
