@@ -400,12 +400,45 @@ export function RecordingToggle({
         return;
       }
 
+      // Record from the press, not from the server's answer (#604): a slow
+      // Start left the first seconds of the walk out. The take's id comes
+      // with the answer; the id made here only names a take with no row
+      // yet. Chunks wait until the device copy (several devices) is ready.
+      const pressedAtMs = Date.now();
+      const deviceTakeId = crypto.randomUUID();
+      const earlyChunks: Array<[Blob, number]> = [];
+      let passChunk: ((chunk: Blob, seq: number) => void) | null = null;
+      let recorder: WalkthroughRecorderHandle | null = null;
+      try {
+        recorder = startWalkthroughRecorder({
+          stream,
+          recordingId: deviceTakeId,
+          onChunk: (chunk, seq) => {
+            if (passChunk) passChunk(chunk, seq);
+            else earlyChunks.push([chunk, seq]);
+          },
+        });
+      } catch (e) {
+        // MediaRecorder unsupported (very old browser) — keep the lifecycle
+        // working anyway so the user gets the visual indicator and
+        // session-tracking. We just won't have audio bytes.
+        console.warn("[recording-toggle] MediaRecorder unavailable", e);
+      }
+      const dropRecorder = () => {
+        try {
+          recorder?.abort();
+        } catch {
+          // already stopped
+        }
+      };
+
       const started = await deviceRecording.start();
       // The server handed back a take that was already open: another screen
       // is recording it. A second mic here would race that take's upload and
       // could replace it (#597), so this screen shows it as recording
       // elsewhere instead.
       if (started.ok && started.existingStartedAt) {
+        dropRecorder();
         releaseTab();
         teardownMic();
         setErrorTone("info");
@@ -418,12 +451,13 @@ export function RecordingToggle({
       // its row, already ended, when it uploads.
       const offline = !started.ok && started.offline === true;
       if (!started.ok && !offline) {
+        dropRecorder();
         setError(started.reason);
         releaseTab();
         teardownMic();
         return;
       }
-      const result = started.ok ? started : { recordingId: crypto.randomUUID() };
+      const result = started.ok ? started : { recordingId: deviceTakeId };
       offlineTakeRef.current = offline;
       serverStepsRef.current = [];
       if (offline) {
@@ -436,28 +470,28 @@ export function RecordingToggle({
       const onChunk = await deviceRecording
         .beginTake({
           recordingId: result.recordingId,
-          startedAt: new Date().toISOString(),
+          startedAt: new Date(pressedAtMs).toISOString(),
           mimeType: "audio/webm",
           context: audioContextRef.current,
           source: micSourceRef.current,
         })
         .catch(() => undefined);
+      for (const [chunk, seq] of earlyChunks) {
+        try {
+          onChunk?.(chunk, seq);
+        } catch {
+          // Keeping a copy is best effort; the take itself is in memory.
+        }
+      }
+      earlyChunks.length = 0;
+      passChunk = onChunk ?? (() => {});
 
-      try {
-        recorderRef.current = startWalkthroughRecorder({
-          stream,
-          recordingId: result.recordingId,
-          onChunk,
-        });
+      if (recorder) {
+        recorderRef.current = recorder;
         liveRecordingIdRef.current = result.recordingId;
-      } catch (e) {
-        // MediaRecorder unsupported (very old browser) — keep the lifecycle
-        // working anyway so the user gets the visual indicator and
-        // session-tracking. We just won't have audio bytes.
-        console.warn("[recording-toggle] MediaRecorder unavailable", e);
       }
 
-      const nowMs = Date.now();
+      const nowMs = pressedAtMs;
       startedAtRef.current = new Date(nowMs).toISOString();
       startedAtMsRef.current = nowMs;
       pausedAccumMsRef.current = 0;
