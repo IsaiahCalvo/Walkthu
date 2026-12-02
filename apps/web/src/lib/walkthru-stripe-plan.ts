@@ -27,6 +27,8 @@ export type SubscriptionSummary = {
   created: number;
   customer: string | null;
   metadata: Record<string, string | undefined>;
+  /** Quantity of each line item (company seats). */
+  itemQuantities?: number[];
 };
 
 export const FREE_PLAN_PATCH: UserPlanPatch = {

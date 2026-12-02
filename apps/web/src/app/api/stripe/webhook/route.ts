@@ -6,8 +6,8 @@ import {
 } from "@/lib/enterprise-billing";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { getStripe, getStripeWebhookSecret } from "@/lib/stripe-server";
-import { subscriptionAccess } from "@/lib/walkthru-stripe-plan";
-import { reconcileUserPlan } from "@/lib/walkthru-stripe-sync";
+import { subscriptionAccess, type SubscriptionSummary } from "@/lib/walkthru-stripe-plan";
+import { reconcileUserPlan, summarizeSubscription } from "@/lib/walkthru-stripe-sync";
 
 export const runtime = "nodejs";
 
@@ -80,37 +80,41 @@ async function handleCheckoutCompleted(stripe: Stripe, session: Stripe.Checkout.
 }
 
 async function handleSubscriptionChanged(stripe: Stripe, event: Stripe.Subscription) {
-  // The event's copy can be old: read the subscription as it is now.
-  const subscription = await stripe.subscriptions.retrieve(event.id);
-  const organizationId = organizationIdFromMetadata(subscription.metadata ?? undefined);
-  if (organizationId) {
-    const access = subscriptionAccess(subscription.status);
-    // A first payment still going through says nothing new about the
-    // company; a late "incomplete" must not undo a finished checkout.
-    if (access !== "wait") {
-      const supabase = createSupabaseAdminClient();
-      const { error } = await supabase
-        .from("organizations")
-        .update({
-          billing_status: stripeStatusToOrganizationBillingStatus(subscription.status),
-          stripe_customer_id:
-            typeof subscription.customer === "string" ? subscription.customer : null,
-          // Kept while the subscription exists (past_due, unpaid, paused).
-          stripe_subscription_id: access === "ended" ? null : subscription.id,
-          seat_count: enterpriseSeatQuantityFromSubscription(subscription),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", organizationId);
-      if (error) throw new Error(error.message);
-    }
+  // The event's copy can be old, so nothing is taken from it but who it is
+  // about. The user's plan comes from their subscriptions as Stripe holds
+  // them now, and the company row from the same fresh list.
+  const userId = userIdFromSubscription(event);
+  let fresh: SubscriptionSummary | undefined;
+  if (userId) {
+    const result = await reconcileUserPlan(userId, {
+      stripe,
+      extraCustomerIds: [typeof event.customer === "string" ? event.customer : null],
+    });
+    fresh = result.subscriptions.find((sub) => sub.id === event.id);
   }
 
-  const userId = userIdFromSubscription(subscription);
-  if (!userId) return;
-  await reconcileUserPlan(userId, {
-    stripe,
-    extraCustomerIds: [typeof subscription.customer === "string" ? subscription.customer : null],
-  });
+  const organizationId = organizationIdFromMetadata(event.metadata ?? undefined);
+  if (!organizationId) return;
+  fresh ??= summarizeSubscription(await stripe.subscriptions.retrieve(event.id));
+  const access = subscriptionAccess(fresh.status);
+  // A first payment still going through says nothing new about the
+  // company; a late "incomplete" must not undo a finished checkout.
+  if (access === "wait") return;
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase
+    .from("organizations")
+    .update({
+      billing_status: stripeStatusToOrganizationBillingStatus(fresh.status),
+      stripe_customer_id: fresh.customer,
+      // Kept while the subscription exists (past_due, unpaid, paused).
+      stripe_subscription_id: access === "ended" ? null : fresh.id,
+      seat_count: enterpriseSeatQuantityFromSubscription({
+        items: { data: (fresh.itemQuantities ?? []).map((quantity) => ({ quantity })) },
+      }),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", organizationId);
+  if (error) throw new Error(error.message);
 }
 
 export async function POST(request: Request) {
