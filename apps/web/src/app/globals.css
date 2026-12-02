@@ -915,6 +915,31 @@ html[data-focus-ring="pointer"]
   }
 }
 
+/* Tab strip glide (components/tab-shell/tab-strip-flip.ts): a tab that got
+   narrower when a tab opened keeps the room it lost for the glide with a
+   strip of its own fill (same background and top edge, its right edge drawn
+   where its old edge was). The strip folds away to its left (scaleX, a Web
+   Animation on this pseudo-element) while the neighbour slides up to it, so
+   no gap opens. The tab's close button rides above it. */
+[data-tab-filling]::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: 0;
+  left: 100%;
+  width: calc(var(--tab-flip-fill, 0px) + 1px);
+  box-sizing: border-box;
+  background: inherit;
+  border-top: inherit;
+  border-right: 1px solid var(--border-1);
+  transform-origin: left center;
+  pointer-events: none;
+}
+[data-tab-filling] > button {
+  position: relative;
+  z-index: 1;
+}
+
 /* The one spinner (components/spinner.tsx), Survey's ring. */
 .app-spinner {
   display: inline-block;

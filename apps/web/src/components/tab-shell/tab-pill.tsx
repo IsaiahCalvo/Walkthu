@@ -17,7 +17,7 @@ type Props = {
 
 function tabClass(active: boolean) {
   const base =
-    "flex h-8 pointer-coarse:h-11 max-md:h-11 items-center border-r border-r-[var(--border-1)] border-t-2 px-[10px] text-[12px] select-none";
+    "relative flex h-8 pointer-coarse:h-11 max-md:h-11 items-center border-r border-r-[var(--border-1)] border-t-2 px-[10px] text-[12px] select-none";
   return active
     ? base +
         " border-t-[var(--accent)] bg-[var(--bg-elev-2)] text-[var(--text-primary)] font-medium"
