@@ -95,7 +95,13 @@ export function ProjectsPanel({
   }
 
   return (
-    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+    // Home's section crossfade (lib/surface-swap.ts) fades this surface too;
+    // it only renders while Projects is the section on screen.
+    <main
+      className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6"
+      data-surface="home"
+      data-surface-current=""
+    >
       <header className="mb-4 flex min-w-0 flex-wrap items-center gap-3">
         {projectId ? (
           <button type="button" className={BUTTON} onClick={() => {
