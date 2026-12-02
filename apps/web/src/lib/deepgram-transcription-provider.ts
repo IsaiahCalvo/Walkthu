@@ -150,7 +150,13 @@ function extractDeepgramSegments(
     const next = runEnd + 1 < parsed.length ? segments[runEnd + 1] : undefined;
     const count = runEnd - runStart + 1;
 
-    const windowStart = prev ? prev.endMs : 0;
+    // Cues are ordered by start time. When the timed neighbours overlap
+    // (two speakers talking at once), starting the run at prev.endMs would put
+    // it after next, so start it inside (prev.startMs, next.startMs) instead.
+    let windowStart = prev ? prev.endMs : 0;
+    if (prev && next && windowStart >= next.startMs && next.startMs > prev.startMs) {
+      windowStart = prev.startMs + Math.max(1, Math.floor((next.startMs - prev.startMs) / 2));
+    }
     const windowEnd = next
       ? Math.max(windowStart, next.startMs)
       : totalDurationMs !== null && totalDurationMs > windowStart
