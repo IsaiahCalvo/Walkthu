@@ -66,6 +66,20 @@ export const DIFFERENT_COPY_ON_SERVER =
  * Uploads a finished walkthrough recording and records where it is stored.
  * Never throws. The recording's row must already be ended.
  */
+/** A PUT with no progress for this long has stalled. */
+export const UPLOAD_STALL_MS = 60_000;
+const UPLOAD_MIN_DEADLINE_MS = 5 * 60_000;
+// A slow phone connection still moves 16 KB a second.
+const UPLOAD_SLOWEST_BYTES_PER_SECOND = 16 * 1024;
+
+/** The longest a PUT of this many bytes may take, at the slowest speed we wait for. */
+export function uploadDeadlineMs(sizeBytes: number): number {
+  return Math.max(
+    UPLOAD_MIN_DEADLINE_MS,
+    Math.ceil((Math.max(0, sizeBytes) / UPLOAD_SLOWEST_BYTES_PER_SECOND) * 1000),
+  );
+}
+
 export async function uploadWalkthroughRecording(args: {
   recordingId: string;
   blob: Blob;
@@ -106,20 +120,52 @@ export async function uploadWalkthroughRecording(args: {
     }
     const uploadUrl = prep.uploadUrl;
     try {
-      await new Promise<void>((resolve, reject) => {
+      await new Promise<void>((resolveUpload, rejectUpload) => {
         const xhr = new XMLHttpRequest();
+        // #623: a PUT that hangs must give up, or it holds Stop on "Saving"
+        // and blocks every take queued behind it in the outbox. It gives up
+        // when nothing moves for a minute, or past a deadline sized to the file.
+        let stallTimer: ReturnType<typeof setTimeout> | null = null;
+        let deadlineTimer: ReturnType<typeof setTimeout> | null = null;
+        let settled = false;
+        const settle = (error: Error | null) => {
+          if (settled) return;
+          settled = true;
+          if (stallTimer) clearTimeout(stallTimer);
+          if (deadlineTimer) clearTimeout(deadlineTimer);
+          if (error) rejectUpload(error);
+          else resolveUpload();
+        };
+        const giveUp = () => {
+          settle(new Error("Upload timed out."));
+          try {
+            xhr.abort();
+          } catch {
+            // already closed
+          }
+        };
+        const armStall = () => {
+          if (stallTimer) clearTimeout(stallTimer);
+          stallTimer = setTimeout(giveUp, UPLOAD_STALL_MS);
+        };
+        const deadlineMs = uploadDeadlineMs(blob.size);
         xhr.open("PUT", uploadUrl, true);
+        xhr.timeout = deadlineMs;
         xhr.setRequestHeader("Content-Type", prep.mimeType || "application/octet-stream");
         xhr.onload = () =>
           xhr.status >= 200 && xhr.status < 300
-            ? resolve()
-            : reject(
+            ? settle(null)
+            : settle(
                 new Error(
                   `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
                 ),
               );
-        xhr.onerror = () => reject(new Error("Upload failed — check connection."));
-        xhr.ontimeout = () => reject(new Error("Upload timed out."));
+        xhr.onerror = () => settle(new Error("Upload failed — check connection."));
+        xhr.ontimeout = () => settle(new Error("Upload timed out."));
+        xhr.onabort = () => settle(new Error("Upload timed out."));
+        if (xhr.upload) xhr.upload.onprogress = armStall;
+        deadlineTimer = setTimeout(giveUp, deadlineMs);
+        armStall();
         xhr.send(blob);
       });
     } catch (err) {
