@@ -1,12 +1,19 @@
-import { isLiveRecording } from "@/lib/stale-recordings";
-import { parsePageOrder } from "@/lib/page-order";
 import {
+  hiddenLayerIds,
+  isOnHiddenLayer,
+  normalizeLayerState,
+} from "@/lib/annotation-layers";
+import { isLiveRecording } from "@/lib/stale-recordings";
+import { parsePageOrder, type PageOrderReference } from "@/lib/page-order";
+import {
+  mapAnnotationsByPage,
   mapMedia,
   mapNodes,
   mapNotes,
   partitionMedia,
   partitionNotes,
   recordingStartedAtMap,
+  type RawAnnotation,
   type RawMedia,
   type RawNode,
   type RawNote,
@@ -18,6 +25,7 @@ import {
 } from "./details-annotations";
 import type {
   ActionItemRecord,
+  AnnotationRecord,
   AudioRecordingRecord,
   FloorAssetRecord,
   FloorRecord,
@@ -39,6 +47,8 @@ export type PublicShareWalkthroughRow = {
   owner_id: string;
   /** Present once the share function returns it (20261113222651). */
   page_order?: unknown;
+  /** Present once the share function returns it (20261202020000). */
+  annotation_layers?: unknown;
 };
 
 export type PublicShareFloorRow = Omit<FloorRecord, "floor_assets"> & {
@@ -93,6 +103,7 @@ export type PublicShareRows = {
   transcripts: TranscriptRecord[] | null;
   actionItems: ActionItemRecord[] | null;
   importedPdfAnnotationEdits?: RawImportedPdfAnnotationEdit[];
+  annotations?: RawAnnotation[];
 };
 
 export type PublicShareBundleRow = {
@@ -107,6 +118,7 @@ export type PublicShareBundleRow = {
   transcripts: TranscriptRecord[] | null;
   action_items: ActionItemRecord[] | null;
   imported_pdf_annotation_edits?: RawImportedPdfAnnotationEdit[] | null;
+  annotations?: RawAnnotation[] | null;
 };
 
 export function rowsFromPublicShareBundle(
@@ -125,6 +137,9 @@ export function rowsFromPublicShareBundle(
       transcripts: asArray(row.transcripts),
       actionItems: asArray(row.action_items),
       importedPdfAnnotationEdits: asArray(row.imported_pdf_annotation_edits),
+      ...(row.annotations !== undefined
+        ? { annotations: asArray(row.annotations) }
+        : {}),
     },
     linkMeta: {
       createdAt: row.link_created_at,
@@ -168,6 +183,9 @@ export async function assemblePublicShareDetails({
         transcript.recording_id === latestCompletedRecording.id),
   );
 
+  const pageOrder = parsePageOrder(rows.walkthrough.page_order) ?? [];
+  const annotationsByPage = mapPublicShareAnnotationsByPage(rows, pageOrder);
+
   return {
     id: rows.walkthrough.id,
     name: rows.walkthrough.name,
@@ -175,7 +193,7 @@ export async function assemblePublicShareDetails({
     status: rows.walkthrough.status,
     updated_at: rows.walkthrough.updated_at,
     owner_id: rows.walkthrough.owner_id,
-    pageOrder: parsePageOrder(rows.walkthrough.page_order) ?? [],
+    pageOrder,
     floors,
     shares: [],
     nodes,
@@ -197,13 +215,59 @@ export async function assemblePublicShareDetails({
     latestCompletedRecording,
     hasCleanedTranscript,
     audioRanges: [],
-    annotationsByPage: {},
+    annotationsByPage,
     importedPdfAnnotationEditsByAssetPage:
       mapImportedPdfAnnotationEditsByAssetPage(
         rows.importedPdfAnnotationEdits ?? [],
         rows.walkthrough.id,
       ),
   };
+}
+
+function mapPublicShareAnnotationsByPage(
+  rows: PublicShareRows,
+  pageOrder: readonly PageOrderReference[],
+): Record<string, AnnotationRecord[]> {
+  const rawAnnotations = rows.annotations;
+  if (!Array.isArray(rawAnnotations) || rawAnnotations.length === 0) return {};
+
+  const activeFloorIds = new Set(
+    (rows.floors ?? []).map((floor) => floor.id.toLowerCase()),
+  );
+  const hiddenPageKeys = new Set(
+    pageOrder
+      .filter((page) => page.hidden === true)
+      .map((page) => `${page.floorId.toLowerCase()}:${page.pageIndex}`),
+  );
+
+  const visibleRaw = rawAnnotations.filter((annotation) => {
+    if (!annotation || typeof annotation !== "object") return false;
+    if ("deleted_at" in annotation && annotation.deleted_at != null) return false;
+    if (annotation.walkthrough_id !== rows.walkthrough.id) return false;
+    if (
+      annotation.floor_id !== null &&
+      !activeFloorIds.has(annotation.floor_id.toLowerCase())
+    ) {
+      return false;
+    }
+    const pageKey = `${annotation.floor_id ? annotation.floor_id.toLowerCase() : "all"}:${annotation.page_index}`;
+    if (hiddenPageKeys.has(pageKey)) return false;
+    return true;
+  });
+
+  const mapped = mapAnnotationsByPage(visibleRaw);
+  const layers = normalizeLayerState(rows.walkthrough.annotation_layers);
+  const hiddenLayers = hiddenLayerIds(layers);
+  if (!hiddenLayers) return mapped;
+
+  const filtered: Record<string, AnnotationRecord[]> = {};
+  for (const [pageKey, list] of Object.entries(mapped)) {
+    const shown = list.filter(
+      (annotation) => !isOnHiddenLayer(annotation.stroke, layers, hiddenLayers),
+    );
+    if (shown.length > 0) filtered[pageKey] = shown;
+  }
+  return filtered;
 }
 
 async function signPublicShareFloors(
