@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useState, type Dispatch, type ReactElement } from "react";
 import { createPortal } from "react-dom";
+import { viewerScopeForId } from "../viewer-scope";
 import { usePhoneWidth } from "../use-phone-width";
 import type {
   ActionItemRecord,
@@ -142,16 +143,20 @@ export function GlobalWorkspacePanel({
   // On a phone the open panel covers the drawing rather than pushing it.
   // useLayoutEffect widens the rail container synchronously before paint so
   // the first click into the panel is never clipped or intercepted by the canvas (#378).
+  // The width lives on this viewer's own root (viewer-scope.ts), so another
+  // drawing tab's rail never moves this one's canvas.
   const isPhone = usePhoneWidth();
   useLayoutEffect(() => {
-    document.documentElement.style.setProperty(
+    const scope = viewerScopeForId(portalRootId);
+    if (!scope) return;
+    scope.style.setProperty(
       "--notes-rail-width",
       isPhone ? "0px" : open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH,
     );
     return () => {
-      document.documentElement.style.removeProperty("--notes-rail-width");
+      scope.style.removeProperty("--notes-rail-width");
     };
-  }, [open, isPhone]);
+  }, [open, isPhone, portalRootId]);
 
   function openTab(tabId: WorkspaceTab) {
     setActiveTab(tabId);
