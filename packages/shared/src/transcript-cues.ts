@@ -59,8 +59,15 @@ export function normalizeTranscriptCues(cues: TranscriptCue[]): TranscriptCue[] 
 function splitTranscriptSentences(text: string): string[] {
   const trimmed = text.replace(/\s+/g, " ").trim();
   if (!trimmed) return [];
-  const sentences = trimmed.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [trimmed];
-  return sentences.map((sentence) => sentence.trim()).filter(Boolean);
+  // A sentence ends at . ! or ? followed by a space or the end, so numbers
+  // such as "Door 4.2" or "1.5 m" stay in one line (#569).
+  // No lookbehind: older phone JS engines lack it. Spaces are already single,
+  // so a newline marks each break.
+  return trimmed
+    .replace(/([.!?]) /g, "$1\n")
+    .split("\n")
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
 }
 
 function cueWeight(sentence: string): number {
