@@ -22,6 +22,7 @@ import { AuthScreen } from "@/features/auth/AuthScreen";
 import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
 import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
+import { OrphanedRecordingBar } from "@/features/capture/OrphanedRecordingBar";
 import { startSyncCoordinatorController } from "@/sync/syncCoordinator";
 import { TabBar, type HomeTab } from "@/features/shell/TabBar";
 import { TemplatesTab } from "@/features/home/TemplatesTab";
@@ -78,7 +79,8 @@ function AppShell() {
       );
       if (principalChanged) {
         // Keep any active take before CaptureScreen unmounts on session change (#624).
-        await activeAudioCapture.stopAndKeepIfRecording().catch(() => undefined);
+        // If Stop still fails, OrphanedRecordingBar keeps a Stop control on screen.
+        await activeAudioCapture.endTakeForPrincipalChange().catch(() => undefined);
         if (sessionTransitionVersionRef.current !== version) return;
         setActiveWalkthrough(null);
       }
@@ -131,6 +133,10 @@ function AppShell() {
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
+      <OrphanedRecordingBar
+        sessionUserId={session?.user.id ?? null}
+        walkthroughId={activeWalkthrough?.id ?? null}
+      />
       {!session ? (
         <AuthScreen />
       ) : activeWalkthrough ? (

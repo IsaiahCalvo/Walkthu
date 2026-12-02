@@ -185,7 +185,19 @@ export function createActiveAudioCaptureController(
           }),
         };
         startInFlight = flight;
+        let recorderPrepared = false;
         let recorderStarted = false;
+        // Android keeps a prepared MediaRecorder until stop() releases it, and
+        // the next prepare on the same recorder throws "already prepared".
+        const releasePreparedRecorder = async () => {
+          if (!recorderPrepared) return;
+          recorderPrepared = false;
+          try {
+            await recorder.stop();
+          } catch {
+            // Android stop() on a prepared-but-idle recorder still releases it.
+          }
+        };
 
         try {
           const result = await startMasterAudioRecording({
@@ -201,6 +213,7 @@ export function createActiveAudioCaptureController(
             prepareRecorder: async () => {
               if (flight.cancelled) throw START_CANCELLED;
               await recorder.prepareToRecordAsync();
+              recorderPrepared = true;
             },
             startRecorder: async () => {
               if (flight.cancelled) throw START_CANCELLED;
@@ -209,9 +222,13 @@ export function createActiveAudioCaptureController(
             },
           });
           if (flight.cancelled && !recorderStarted) {
+            await releasePreparedRecorder();
             return { cancelled: true };
           }
           if (!result.ok) {
+            if (!recorderStarted || !isRecorderLive(recorder)) {
+              await releasePreparedRecorder();
+            }
             return { cancelled: false, result };
           }
 
@@ -297,10 +314,6 @@ export function createActiveAudioCaptureController(
               stillRecording = true;
             }
             captureStopped = !stillRecording;
-            if (captureStopped && active === current) {
-              active = null;
-              emit();
-            }
             outcome = {
               ok: false,
               reason: "stop_failed",
@@ -311,7 +324,9 @@ export function createActiveAudioCaptureController(
             };
           }
 
-          if (captureStopped && !stopFailed) {
+          // A Stop that rejects after the recording has ended still leaves the
+          // only copy in the recorder's cache file, so keep it like a clean stop.
+          if (captureStopped) {
             const uri = current.recorder.uri;
             const statusAfterStop = current.recorder.getStatus();
             const endedAtMs = deps.now();
@@ -323,7 +338,9 @@ export function createActiveAudioCaptureController(
               outcome = {
                 ok: false,
                 reason: "missing_uri",
-                alert: "The recorder did not produce a master audio file.",
+                alert: stopFailed
+                  ? "Recording stopped, but the audio file could not be found. Walkthru will look for it again next time it opens."
+                  : "The recorder did not produce a master audio file.",
                 ownerId: current.ownerId,
                 walkthroughId: current.walkthroughId,
               };
@@ -431,6 +448,20 @@ export function createActiveAudioCaptureController(
     return stopped.result;
   };
 
+  // On sign-out or an account change the screen that owns Stop unmounts, so
+  // try once more before handing the take to the app-wide Stop bar.
+  const endTakeForPrincipalChange = async (): Promise<{
+    result: StopAndKeepResult | null;
+    stillLive: boolean;
+  }> => {
+    let result = await stopAndKeepIfRecording();
+    if (active && result && !result.ok && result.reason === "stop_failed") {
+      const retried = await stopAndKeep();
+      if (retried.executed) result = retried.result;
+    }
+    return { result, stillLive: active !== null };
+  };
+
   const handleBack = async (onClose: () => void): Promise<StopAndKeepResult | null> => {
     const result = await stopAndKeepIfRecording();
     if (!active) {
@@ -487,7 +518,31 @@ export function createActiveAudioCaptureController(
     stopAndKeepIfRecording,
     handleBack,
     handleAppStateChange,
+    endTakeForPrincipalChange,
   };
+}
+
+function isRecorderLive(recorder: ActiveRecordingRecorder): boolean {
+  try {
+    return recorder.getStatus().isRecording === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The take that is still recording but has no capture screen showing its
+ * Stop control (its owner signed out, or another walk is open).
+ */
+export function orphanedActiveTake(
+  snapshot: ActiveAudioCaptureSnapshot,
+  shown: { sessionUserId: string | null; walkthroughId: string | null },
+): ActiveRecordingSession | null {
+  const take = snapshot.active;
+  if (!take) return null;
+  const screenShowsIt =
+    shown.sessionUserId === take.ownerId && shown.walkthroughId === take.walkthroughId;
+  return screenShowsIt ? null : take;
 }
 
 export const activeAudioCapture = createActiveAudioCaptureController();
