@@ -385,26 +385,34 @@ export function RecordingToggle({
     const completedRecordingId = activeRecordingId;
     const startedAt = startedAtRef.current;
     startedAtRef.current = null;
+    // Stop capture at the press, not when the server answers (#573): a slow
+    // connection kept the mic recording, and the take grew by seconds. The
+    // button and clock go back to Start at once, outside the transition
+    // (a transition's updates wait for the whole save to finish).
+    const recHandle = recorderRef.current;
+    recorderRef.current = null;
+    const stoppedAt = new Date().toISOString();
+    const finishing = recHandle
+      ?.finish()
+      .catch(() => ({ ok: false as const, reason: "The recorder stopped unexpectedly." }));
+    if (recHandle) setIsUploading(true);
+    onActiveRecordingChange(null);
+    onActiveRecordingPausedChange(false);
     startTransition(async () => {
-      const recHandle = recorderRef.current;
-      recorderRef.current = null;
-
-      // Stop the DB lifecycle first so the row is closed even if the upload
-      // hangs; the user's UI snaps back to the Start state immediately and
-      // the upload resolves in the background.
-      const stoppedAt = new Date().toISOString();
-      const endResult = await endWalkthroughRecordingAction({
+      // The row ends at the press too, however long the server takes.
+      const ending = endWalkthroughRecordingAction({
         recordingId: completedRecordingId,
+        endedAt: stoppedAt,
       }).catch(() => UNREACHABLE);
-      onActiveRecordingChange(null);
-      onActiveRecordingPausedChange(false);
+      const finished = finishing ? await finishing : null;
+      // The recorder has stopped: let go of the mic now, not after the upload.
+      if (finished) teardownMic();
+      const endResult = await ending;
 
       let storagePath: string | null = null;
       // Whether the audio is safe: uploaded, or waiting in the outbox.
       let audioSafe = false;
-      if (recHandle) {
-        setIsUploading(true);
-        const finished = await recHandle.finish();
+      if (recHandle && finished) {
         let keepReason: string | null = endResult.ok ? null : endResult.reason;
         if (finished.ok && endResult.ok) {
           const uploaded = await uploadWalkthroughRecording({
