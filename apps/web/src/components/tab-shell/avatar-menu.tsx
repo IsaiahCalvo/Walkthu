@@ -12,11 +12,12 @@ type Props = {
   onOpenSettings?: () => void;
 };
 
-// Rows take the shared menu row (13px words, 10px inset), as Survey's menus.
+// Rows take the shared menu row (13px words, 16px line, 10px inset), as
+// Survey's menus. A one-line row keeps its 28px height by centring the line.
 const ROW_BASE =
-  "menu-row block w-full cursor-pointer rounded-[4px] text-left text-[var(--ink)]";
-const ROW = `${ROW_BASE} h-7 leading-7`;
-const ROW_TWO_LINES = `${ROW_BASE} py-1.5 leading-[1.4]`;
+  "menu-row w-full cursor-pointer rounded-[4px] text-left text-[var(--ink)]";
+const ROW = `${ROW_BASE} flex h-7 items-center leading-4`;
+const ROW_TWO_LINES = `${ROW_BASE} block py-1.5 leading-4`;
 
 export function AvatarMenu({ user, onOpenSettings }: Props) {
   const [open, setOpen] = useState(false);
