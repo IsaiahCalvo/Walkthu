@@ -48,6 +48,20 @@ export function fitTransformForPage(
 ): ViewerTransform | null {
   const scale = fitScaleForPage(mode, viewport, page, margin);
   if (scale === null) return null;
+  return showPageAtScale(viewport, layer, page, scale, margin);
+}
+
+/**
+ * The view that shows `page` at `scale`: centred across, and centred down
+ * when it fits the height, otherwise its top just under the margin.
+ */
+export function showPageAtScale(
+  viewport: Size,
+  layer: Size,
+  page: LayerPageRect,
+  scale: number,
+  margin: number = FIT_MARGIN_PX,
+): ViewerTransform {
   const pageScreenH = page.h * scale;
   const tx = viewport.w / 2 - (page.x + page.w / 2) * scale;
   const ty =
@@ -66,6 +80,7 @@ export function findFitPageRect(
   layer: HTMLElement,
   scale: number,
   activePageKey: string | null,
+  wholeRow: boolean = true,
 ): LayerPageRect | null {
   if (!(scale > 0)) return null;
   const pages = [...layer.querySelectorAll<HTMLElement>("[data-page-key]")];
@@ -101,7 +116,7 @@ export function findFitPageRect(
   // Double and Cover page views (Nightly) fit the whole row: the pages that
   // share this page's top.
   const spread = layer.querySelector<HTMLElement>("[data-page-spread]")?.dataset.pageSpread;
-  if (spread && spread !== "single") {
+  if (wholeRow && spread && spread !== "single") {
     const top = rect.top;
     for (const candidate of pages) {
       const other = candidate.getBoundingClientRect();

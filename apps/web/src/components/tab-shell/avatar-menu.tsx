@@ -65,11 +65,12 @@ export function AvatarMenu({ user, onOpenSettings }: Props) {
       {open ? (
         <div
           data-testid="avatar-menu-panel"
-          // z-[90], the menu level: the page under the tab strip is positioned
-          // and later in the tree, so without it the page painted over this
-          // panel and the menu could not be seen or clicked.
+          // z-[110]: the page under the tab strip is positioned and later in
+          // the tree, so the menu must sit above it. On a phone it drops over
+          // the viewer toolbar (z-95) and the tool dock (z-100); below those,
+          // the toolbar covered Settings. Dialogs (z-200) stay above it.
           // Survey's menu look (KAL-789), as the walkthrough card menu.
-          className="absolute right-0 top-8 z-[90] w-56 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] pointer-coarse:top-11 max-md:top-11"
+          className="absolute right-0 top-8 z-[110] w-56 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] pointer-coarse:top-11 max-md:top-11"
           role="menu"
         >
           <div className="px-2.5 py-1.5">

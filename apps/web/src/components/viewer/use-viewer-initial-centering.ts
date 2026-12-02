@@ -13,7 +13,12 @@ import {
   dispatchWalkthroughSignal,
 } from "@/lib/walkthrough-events";
 import { clampTransform, type ViewerTransform } from "./viewer-transform";
-import { findFitPageRect, fitTransformForPage } from "./viewer-fit";
+import {
+  FIT_MARGIN_PX,
+  findFitPageRect,
+  fitTransformForPage,
+  showPageAtScale,
+} from "./viewer-fit";
 
 type ViewerSize = {
   w: number;
@@ -68,6 +73,15 @@ export function useViewerInitialCentering({
     // opening must not move the page under the pointer.
     let fittedFor: { layerW: number; layerH: number; viewportW: number } | null = null;
     let settledFor: string | null = null;
+    // Grid, Double, Cover and Across move every page. Track the layout so a
+    // switch can bring the page the user was on back into view.
+    const pageLayout = () => {
+      const wrap = layer.querySelector<HTMLElement>("[data-page-spread]");
+      return wrap
+        ? `${wrap.dataset.pageSpread}:${wrap.dataset.pageScroll ?? ""}:${wrap.style.gridTemplateColumns}`
+        : "";
+    };
+    let layoutFor = pageLayout();
     const position = (next: ViewerTransform) => {
       // ResizeObserver runs before paint. React may commit a queued state update a frame later.
       layer.style.transform = `translate(${next.tx}px, ${next.ty}px) scale(${next.scale})`;
@@ -79,6 +93,33 @@ export function useViewerInitialCentering({
     const recenter = () => {
       const { layerW, layerH, viewportW, viewportH } = measure();
       if (layerW === 0 || viewportW === 0) return;
+      const layout = pageLayout();
+      const layoutChanged = layout !== layoutFor;
+      layoutFor = layout;
+      if (userMovedRef.current && layoutChanged) {
+        // The old height now points at nothing (Across is one short row), so
+        // keep the zoom and show the page the user was on.
+        settledFor = `${layerW}:${viewportW}`;
+        const prev = transformRef.current;
+        const activeKey = viewport.dataset.activePageKey ?? null;
+        const row = findFitPageRect(viewport, layer, prev.scale, activeKey);
+        // A row of Grid or Double pages wider than the viewer: show the page.
+        const pageRect =
+          row && row.w * prev.scale > viewportW - FIT_MARGIN_PX * 2
+            ? findFitPageRect(viewport, layer, prev.scale, activeKey, false)
+            : row;
+        const next = pageRect
+          ? showPageAtScale(
+              { w: viewportW, h: viewportH },
+              { w: layerW, h: layerH },
+              pageRect,
+              prev.scale,
+            )
+          : clampTransform(prev, viewportW, viewportH, layerW, layerH);
+        if (next.tx === prev.tx && next.ty === prev.ty) return;
+        position(next);
+        return;
+      }
       if (userMovedRef.current) {
         // A view the user set (or one restored from the last visit) keeps its
         // zoom and height, but must still sit inside this viewer's width: the
@@ -148,6 +189,8 @@ export function useViewerInitialCentering({
         const error = openingPdf.querySelector('[role="alert"], .react-pdf__message--error');
         if (!page && !error && openingPdf.isConnected) {
           measure();
+          // Grid's column count follows the page count while pages load.
+          layoutFor = pageLayout();
           return;
         }
         if (!viewport.clientWidth || !viewport.clientHeight) return;
