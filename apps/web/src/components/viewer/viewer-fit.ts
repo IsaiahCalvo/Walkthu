@@ -20,12 +20,13 @@ export function fitScaleForPage(
   viewport: Size,
   page: Size,
   margin: number = FIT_MARGIN_PX,
+  insetTop: number = 0,
 ): number | null {
   if (!(page.w > 0) || !(page.h > 0) || !(viewport.w > 0) || !(viewport.h > 0)) {
     return null;
   }
   const widthScale = Math.max(1, viewport.w - margin * 2) / page.w;
-  const heightScale = Math.max(1, viewport.h - margin * 2) / page.h;
+  const heightScale = Math.max(1, viewport.h - insetTop - margin * 2) / page.h;
   const scale =
     mode === "fit-width"
       ? widthScale
@@ -45,10 +46,11 @@ export function fitTransformForPage(
   layer: Size,
   page: LayerPageRect,
   margin: number = FIT_MARGIN_PX,
+  insetTop: number = 0,
 ): ViewerTransform | null {
-  const scale = fitScaleForPage(mode, viewport, page, margin);
+  const scale = fitScaleForPage(mode, viewport, page, margin, insetTop);
   if (scale === null) return null;
-  return showPageAtScale(viewport, layer, page, scale, margin);
+  return showPageAtScale(viewport, layer, page, scale, margin, insetTop);
 }
 
 /**
@@ -61,14 +63,16 @@ export function showPageAtScale(
   page: LayerPageRect,
   scale: number,
   margin: number = FIT_MARGIN_PX,
+  insetTop: number = 0,
 ): ViewerTransform {
   const pageScreenH = page.h * scale;
+  const roomH = viewport.h - insetTop;
   const tx = viewport.w / 2 - (page.x + page.w / 2) * scale;
   const ty =
-    pageScreenH <= viewport.h - margin * 2
-      ? viewport.h / 2 - (page.y + page.h / 2) * scale
-      : margin - page.y * scale;
-  return clampTransform({ tx, ty, scale }, viewport.w, viewport.h, layer.w, layer.h);
+    pageScreenH <= roomH - margin * 2
+      ? insetTop + roomH / 2 - (page.y + page.h / 2) * scale
+      : insetTop + margin - page.y * scale;
+  return clampTransform({ tx, ty, scale }, viewport.w, viewport.h, layer.w, layer.h, 0, insetTop);
 }
 
 /**

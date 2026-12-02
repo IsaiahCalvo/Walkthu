@@ -10,12 +10,13 @@ import {
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import type { ZoomMode } from "./zoom-controls";
 import type { FitMode } from "./zoom-controls-model";
-import { findFitPageRect, fitTransformForPage } from "./viewer-fit";
+import { FIT_MARGIN_PX, findFitPageRect, fitTransformForPage } from "./viewer-fit";
 import {
   MAX_SCALE,
   MIN_SCALE,
   clamp,
   clampTransform,
+  phoneTopInset,
   type ViewerTransform,
 } from "./viewer-transform";
 
@@ -105,7 +106,7 @@ export function useViewerZoomControls({
       };
       const lw = layerNaturalRef.current.w;
       const lh = layerNaturalRef.current.h;
-      const next = clampTransform(raw, cw, ch, lw, lh);
+      const next = clampTransform(raw, cw, ch, lw, lh, 0, phoneTopInset(cw));
       if (
         debugLogs &&
         (next.tx !== raw.tx || next.ty !== raw.ty)
@@ -188,6 +189,8 @@ export function useViewerZoomControls({
               { w: viewport.clientWidth, h: viewport.clientHeight },
               layerNaturalRef.current,
               pageRect,
+              FIT_MARGIN_PX,
+              phoneTopInset(viewport.clientWidth),
             )
           : null;
       if (!next) {

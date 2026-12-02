@@ -44,6 +44,19 @@ export function normalizeWheelDelta(
   return delta;
 }
 
+/**
+ * Room kept above the first page on a phone, under the floating Pages and
+ * notes buttons (44 px at top 8 px, plus a gap), so they never cover the
+ * sheet's title at the opening fit. Survey keeps its phone controls off the
+ * page the same way (#570).
+ */
+export const PHONE_CONTROLS_TOP_PX = 60;
+
+/** The room to keep above the first page in a viewer this wide. */
+export function phoneTopInset(viewportW: number): number {
+  return viewportW > 0 && viewportW < 640 ? PHONE_CONTROLS_TOP_PX : 0;
+}
+
 export function clampTransform(
   raw: ViewerTransform,
   viewportW: number,
@@ -51,6 +64,7 @@ export function clampTransform(
   layerNaturalW: number,
   layerNaturalH: number,
   overscrollX: number = 0,
+  insetTop: number = 0,
 ): ViewerTransform {
   if (
     layerNaturalW <= 0 ||
@@ -73,9 +87,10 @@ export function clampTransform(
           )
         : (viewportW - contentW) / 2
       : Math.min(slackX, Math.max(viewportW - contentW - slackX, raw.tx));
+  const top = Math.max(0, insetTop);
   const ty =
-    contentH <= viewportH
-      ? (viewportH - contentH) / 2
-      : Math.min(0, Math.max(viewportH - contentH, raw.ty));
+    contentH <= viewportH - top
+      ? top + (viewportH - top - contentH) / 2
+      : Math.min(top, Math.max(viewportH - contentH, raw.ty));
   return { tx, ty, scale: raw.scale };
 }

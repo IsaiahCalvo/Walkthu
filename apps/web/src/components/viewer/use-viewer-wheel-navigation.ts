@@ -14,6 +14,7 @@ import {
   clamp,
   clampTransform,
   normalizeWheelDelta,
+  phoneTopInset,
   type ViewerTransform,
 } from "./viewer-transform";
 
@@ -150,7 +151,7 @@ export function useViewerWheelNavigation({
         const vh = viewportSizeRef.current.h;
         const lw = layerNaturalRef.current.w;
         const lh = layerNaturalRef.current.h;
-        const next = clampTransform(raw, vw, vh, lw, lh);
+        const next = clampTransform(raw, vw, vh, lw, lh, 0, phoneTopInset(vw));
         if (
           debugLogs &&
           (next.tx !== raw.tx || next.ty !== raw.ty)
@@ -222,7 +223,7 @@ export function useViewerWheelNavigation({
       const vh = viewportSizeRef.current.h;
       const lw = layerNaturalRef.current.w;
       const lh = layerNaturalRef.current.h;
-      const next = clampTransform(raw, vw, vh, lw, lh);
+      const next = clampTransform(raw, vw, vh, lw, lh, 0, phoneTopInset(vw));
       if (
         debugLogs &&
         (next.tx !== raw.tx || next.ty !== raw.ty)
