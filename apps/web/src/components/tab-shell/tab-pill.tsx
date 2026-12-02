@@ -55,7 +55,12 @@ function DrawingTab({
       data-drag-lifted={isDragging ? "" : undefined}
       className={
         tabClass(isActive) +
-        " min-w-24 max-w-[280px] flex-[1_1_220px] gap-[7px] touch-none pointer-coarse:gap-0 pointer-coarse:pr-0 max-md:gap-0 max-md:pr-0"
+        // TouchSensor activates on a 160ms hold; keeping touch-manipulation at
+        // rest lets sideways swipes scroll the strip and vertical swipes chain
+        // to the page, locking touch-none only once a drag starts (#554).
+        ` min-w-24 max-w-[280px] flex-[1_1_220px] gap-[7px] ${
+          isDragging ? "touch-none" : "touch-manipulation"
+        } pointer-coarse:gap-0 pointer-coarse:pr-0 max-md:gap-0 max-md:pr-0`
       }
       style={{
         transform: CSS.Translate.toString(transform),

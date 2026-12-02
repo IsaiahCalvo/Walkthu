@@ -146,7 +146,7 @@ export function TabStrip({
     >
       <div
         ref={scroller}
-        className="relative flex h-8 min-w-0 flex-1 items-stretch overflow-x-auto pointer-coarse:h-11 max-md:h-11"
+        className="relative flex h-8 min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain touch-manipulation pointer-coarse:h-11 max-md:h-11"
       >
         <TabPill
           tab={{ kind: "home" }}
