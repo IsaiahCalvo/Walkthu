@@ -35,7 +35,9 @@ import { isWebFeatureOn } from "@/lib/release-channel";
 
 type StartResult =
   | { ok: true; recordingId: string }
-  | { ok: false; reason: string };
+  // `offline`: the server could not be reached at all (#571), so the take
+  // can still record on the device.
+  | { ok: false; reason: string; offline?: true };
 
 type LiveTake = {
   recordingId: string;
@@ -53,6 +55,7 @@ type LiveTake = {
 const UNREACHABLE = {
   ok: false as const,
   reason: "Couldn't reach the server. Check the connection and try again.",
+  offline: true as const,
 };
 
 function takeRecord(take: LiveTake, updatedAt = Date.now()): ChunkTake {

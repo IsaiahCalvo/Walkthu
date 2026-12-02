@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import {
+  clampedRecordingEnd,
   computePausedDurationMs,
   isRecordingDeletionMode,
   type RecordingDeletionMode,
@@ -14,6 +15,11 @@ import {
   type EndWalkthroughRecordingResult,
 } from "@/lib/end-walkthrough-recording";
 import { endStaleRecordings } from "@/lib/stale-recordings";
+import {
+  saveOfflineRecording,
+  type SaveOfflineRecordingInput,
+  type SaveOfflineRecordingResult,
+} from "@/lib/save-offline-recording";
 import {
   OBSERVABILITY_EVENTS,
   emitObservabilityEvent,
@@ -130,6 +136,17 @@ export type {
   EndWalkthroughRecordingResult,
 } from "@/lib/end-walkthrough-recording";
 
+export type { SaveOfflineRecordingInput, SaveOfflineRecordingResult };
+
+/** Adds the row for a take recorded with no connection (#571). */
+export async function saveOfflineRecordingAction(
+  input: SaveOfflineRecordingInput,
+): Promise<SaveOfflineRecordingResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  return saveOfflineRecording({ supabase, userId: user.id, input });
+}
+
 export async function endWalkthroughRecordingAction(
   input: EndWalkthroughRecordingInput,
 ): Promise<EndWalkthroughRecordingResult> {
@@ -138,7 +155,15 @@ export async function endWalkthroughRecordingAction(
   return endWalkthroughRecording({ supabase, userId: user.id, input });
 }
 
-export type PauseWalkthroughRecordingInput = { recordingId: string };
+export type PauseWalkthroughRecordingInput = {
+  recordingId: string;
+  /**
+   * When Pause was pressed (#571). The device pauses at once and tells the
+   * server later if it was offline; this keeps the pause at the press. Kept
+   * between the start and now.
+   */
+  at?: string;
+};
 export type PauseWalkthroughRecordingResult =
   { ok: true } | { ok: false; reason: string };
 
@@ -154,7 +179,7 @@ export async function pauseWalkthroughRecordingAction(
 
   const { data: row, error: lookupErr } = await supabase
     .from("audio_recordings")
-    .select("id, walkthrough_id, ended_at, paused_at")
+    .select("id, walkthrough_id, started_at, ended_at, paused_at")
     .eq("id", input.recordingId)
     .is("deleted_at", null)
     .maybeSingle();
@@ -177,14 +202,24 @@ export async function pauseWalkthroughRecordingAction(
 
   const { error: updateErr } = await supabase
     .from("audio_recordings")
-    .update({ paused_at: new Date().toISOString() })
+    .update({
+      paused_at: clampedRecordingEnd({
+        requested: input.at,
+        startedAt: row.started_at,
+        now: new Date(),
+      }).toISOString(),
+    })
     .eq("id", input.recordingId)
     .eq("walkthrough_id", access.walkthroughId);
   if (updateErr) return { ok: false, reason: updateErr.message };
   return { ok: true };
 }
 
-export type ResumeWalkthroughRecordingInput = { recordingId: string };
+export type ResumeWalkthroughRecordingInput = {
+  recordingId: string;
+  /** When Resume was pressed (#571); kept between the pause and now. */
+  at?: string;
+};
 export type ResumeWalkthroughRecordingResult =
   { ok: true; pausedDurationMs: number } | { ok: false; reason: string };
 
@@ -200,7 +235,7 @@ export async function resumeWalkthroughRecordingAction(
 
   const { data: row, error: lookupErr } = await supabase
     .from("audio_recordings")
-    .select("id, walkthrough_id, ended_at, paused_at, paused_duration_ms")
+    .select("id, walkthrough_id, started_at, ended_at, paused_at, paused_duration_ms")
     .eq("id", input.recordingId)
     .is("deleted_at", null)
     .maybeSingle();
@@ -220,7 +255,11 @@ export async function resumeWalkthroughRecordingAction(
   const pausedDurationMs = computePausedDurationMs({
     existingPausedDurationMs: row.paused_duration_ms ?? 0,
     pausedAt: row.paused_at ?? null,
-    now: new Date(),
+    now: clampedRecordingEnd({
+      requested: input.at,
+      startedAt: row.paused_at ?? row.started_at,
+      now: new Date(),
+    }),
   });
 
   const { error: updateErr } = await supabase

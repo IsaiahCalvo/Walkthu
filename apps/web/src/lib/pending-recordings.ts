@@ -1,6 +1,9 @@
 "use client";
 
-import { endWalkthroughRecordingAction } from "@/app/actions/audio-actions";
+import {
+  endWalkthroughRecordingAction,
+  saveOfflineRecordingAction,
+} from "@/app/actions/audio-actions";
 import { uploadWalkthroughRecording } from "@/lib/walkthrough-audio";
 
 /**
@@ -29,6 +32,11 @@ export type PendingRecording = {
   endedAt: string;
   /** Stop could not end the row on the server; end it before uploading. */
   needsEnd: boolean;
+  /**
+   * Start could not reach the server, so the take has no row yet (#571).
+   * Add it, already ended, before uploading.
+   */
+  create?: { pausedDurationMs: number } | null;
   durationMs: number | null;
   savedAt: number;
   /** Set when the server refused it for good; it then waits for the user. */
@@ -50,6 +58,7 @@ export type PendingRecordingsEnv = {
   /** Injected in tests; defaults to the browser's IndexedDB. */
   indexedDb?: IDBFactory | null;
   endRecording?: typeof endWalkthroughRecordingAction;
+  createRecording?: typeof saveOfflineRecordingAction;
   upload?: typeof uploadWalkthroughRecording;
 };
 
@@ -254,6 +263,26 @@ async function flushOnce(
   for (const kept of await listPendingRecordings(walkthroughId, env)) {
     if (kept.refusedReason) continue;
     const record = { ...kept };
+
+    if (record.create) {
+      const createRecording = env?.createRecording ?? saveOfflineRecordingAction;
+      const created = await createRecording({
+        walkthroughId: record.walkthroughId,
+        recordingId: record.recordingId,
+        startedAt: record.startedAt ?? record.endedAt,
+        endedAt: record.endedAt,
+        pausedDurationMs: record.create.pausedDurationMs,
+      }).catch(() => null);
+      if (!created) break;
+      if (!created.ok) {
+        await keepPendingRecording({ ...record, refusedReason: created.reason }, env);
+        continue;
+      }
+      record.create = null;
+      record.needsEnd = false;
+      record.durationMs = created.durationMs;
+      await keepPendingRecording(record, env);
+    }
 
     if (record.needsEnd) {
       const ended = await endRecording({

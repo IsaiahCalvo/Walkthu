@@ -19,6 +19,7 @@ import {
   keepPendingRecording,
   PENDING_RECORDINGS_RETRY_EVENT,
   pendingRecordingFileName,
+  requestPendingRecordingsRetry,
   saveRecordingToDevice,
 } from "@/lib/pending-recordings";
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
@@ -37,6 +38,13 @@ const UNREACHABLE = {
   ok: false as const,
   reason: "Couldn't reach the server. Check the connection and try again.",
 };
+
+// The device acts on Start, Pause and Resume at once; the server hears about
+// a pause or resume when it can (#571), with the time it was pressed.
+type ServerStep = { kind: "pause" | "resume"; recordingId: string; at: string };
+
+const KEPT_ON_DEVICE =
+  "The recording is saved on this device. It uploads when the connection is back.";
 
 type Props = {
   walkthroughId: string;
@@ -90,6 +98,11 @@ export function RecordingToggle({
   // to round-trip the server. The DB row was inserted at this same moment
   // server-side; small clock drift is acceptable for the panel's display.
   const startedAtRef = useRef<string | null>(null);
+  // Start couldn't reach the server, so this take has no row yet (#571). It
+  // records on the device and gets its row when it uploads.
+  const offlineTakeRef = useRef(false);
+  const serverStepsRef = useRef<ServerStep[]>([]);
+  const serverSyncRef = useRef<Promise<boolean> | null>(null);
 
   const isRecording = activeRecordingId !== null;
   const isPaused = isRecording && activeRecordingPausedAt !== null;
@@ -145,6 +158,62 @@ export function RecordingToggle({
     setMicLevel(0);
   }
 
+  function pausedSoFarMs(): number {
+    const openPause = pauseStartedAtMsRef.current;
+    return pausedAccumMsRef.current + (openPause === null ? 0 : Date.now() - openPause);
+  }
+
+  // Sends the pauses and resumes the server hasn't heard yet, in order.
+  // Resolves false when the connection is still down; they wait for it.
+  function syncServerSteps(): Promise<boolean> {
+    if (serverSyncRef.current) return serverSyncRef.current;
+    const run = (async () => {
+      const steps = serverStepsRef.current;
+      while (steps.length > 0) {
+        const step = steps[0]!;
+        const send =
+          step.kind === "pause" ? pauseWalkthroughRecordingAction : resumeWalkthroughRecordingAction;
+        const result = await send({ recordingId: step.recordingId, at: step.at }).catch(() => null);
+        if (!result) {
+          setErrorTone("info");
+          setError(
+            step.kind === "pause"
+              ? "Paused on this device. The server catches up when the connection is back."
+              : "Recording on this device. The server catches up when the connection is back.",
+          );
+          return false;
+        }
+        steps.shift();
+        if (!result.ok) {
+          setErrorTone("danger");
+          setError(result.reason);
+        }
+      }
+      return true;
+    })().finally(() => {
+      serverSyncRef.current = null;
+    });
+    serverSyncRef.current = run;
+    return run;
+  }
+
+  function tellServer(step: ServerStep) {
+    // A take with no row yet has nothing on the server to change.
+    if (offlineTakeRef.current) return;
+    serverStepsRef.current.push(step);
+    void syncServerSteps();
+  }
+
+  const syncServerStepsRef = useRef(syncServerSteps);
+  useEffect(() => {
+    syncServerStepsRef.current = syncServerSteps;
+  });
+  useEffect(() => {
+    const retry = () => void syncServerStepsRef.current();
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, []);
+
   // KAL-820: a recording ends when its tab closes (or the viewer goes away
   // mid-take). Send the server a last "stopped" note, which a beacon can do
   // while the page is going, and keep the audio so far on this device; it
@@ -162,7 +231,9 @@ export function RecordingToggle({
       recorderRef.current = null;
       const walkthrough = walkthroughIdRef.current;
       const endedAt = new Date().toISOString();
-      sendRecordingStoppedNote(walkthrough, recordingId);
+      const offlineTake = offlineTakeRef.current;
+      offlineTakeRef.current = false;
+      if (!offlineTake) sendRecordingStoppedNote(walkthrough, recordingId);
       const captured = handle.snapshot();
       if (captured) {
         void keepPendingRecording({
@@ -173,7 +244,8 @@ export function RecordingToggle({
           startedAt: startedAtRef.current,
           endedAt,
           // The note may not get out; ending again later is harmless.
-          needsEnd: true,
+          needsEnd: !offlineTake,
+          create: offlineTake ? { pausedDurationMs: pausedSoFarMs() } : null,
           durationMs: null,
         }).catch(() => false);
       }
@@ -285,11 +357,21 @@ export function RecordingToggle({
         return;
       }
 
-      const result = await deviceRecording.start();
-      if (!result.ok) {
-        setError(result.reason);
+      const started = await deviceRecording.start();
+      // No connection: record on the device anyway (#571). The take gets
+      // its row, already ended, when it uploads.
+      const offline = !started.ok && started.offline === true;
+      if (!started.ok && !offline) {
+        setError(started.reason);
         teardownMic();
         return;
+      }
+      const result = started.ok ? started : { recordingId: crypto.randomUUID() };
+      offlineTakeRef.current = offline;
+      serverStepsRef.current = [];
+      if (offline) {
+        setErrorTone("info");
+        setError("No connection. Recording on this device. It uploads when the connection is back.");
       }
 
       // With several devices on, the audio is kept on this device as it
@@ -333,49 +415,35 @@ export function RecordingToggle({
     if (!activeRecordingId) return;
     setError(null);
     setErrorTone("danger");
-    startTransition(async () => {
-      const result = await pauseWalkthroughRecordingAction({
-        recordingId: activeRecordingId,
-      }).catch(() => UNREACHABLE);
-      if (!result.ok) {
-        setError(result.reason);
-        return;
-      }
-      try {
-        recorderRef.current?.pause();
-      } catch {
-        // ignore — recorder may have raced into stop
-      }
-      deviceRecording.pause();
-      pauseStartedAtMsRef.current = Date.now();
-      onActiveRecordingPausedChange(true);
-    });
+    // The mic pauses at the press, online or not (#571).
+    try {
+      recorderRef.current?.pause();
+    } catch {
+      // ignore — recorder may have raced into stop
+    }
+    deviceRecording.pause();
+    pauseStartedAtMsRef.current = Date.now();
+    onActiveRecordingPausedChange(true);
+    tellServer({ kind: "pause", recordingId: activeRecordingId, at: new Date().toISOString() });
   }
 
   function handleResume() {
     if (!activeRecordingId) return;
     setError(null);
     setErrorTone("danger");
-    startTransition(async () => {
-      const result = await resumeWalkthroughRecordingAction({
-        recordingId: activeRecordingId,
-      }).catch(() => UNREACHABLE);
-      if (!result.ok) {
-        setError(result.reason);
-        return;
-      }
-      try {
-        recorderRef.current?.resume();
-      } catch {
-        // ignore
-      }
-      deviceRecording.resume();
-      if (pauseStartedAtMsRef.current !== null) {
-        pausedAccumMsRef.current += Date.now() - pauseStartedAtMsRef.current;
-        pauseStartedAtMsRef.current = null;
-      }
-      onActiveRecordingPausedChange(false);
-    });
+    // The mic resumes at the press, online or not (#571).
+    try {
+      recorderRef.current?.resume();
+    } catch {
+      // ignore
+    }
+    deviceRecording.resume();
+    if (pauseStartedAtMsRef.current !== null) {
+      pausedAccumMsRef.current += Date.now() - pauseStartedAtMsRef.current;
+      pauseStartedAtMsRef.current = null;
+    }
+    onActiveRecordingPausedChange(false);
+    tellServer({ kind: "resume", recordingId: activeRecordingId, at: new Date().toISOString() });
   }
 
   function handleStop() {
@@ -392,6 +460,9 @@ export function RecordingToggle({
     const recHandle = recorderRef.current;
     recorderRef.current = null;
     const stoppedAt = new Date().toISOString();
+    const offlineTake = offlineTakeRef.current;
+    offlineTakeRef.current = false;
+    const pausedDurationMs = pausedSoFarMs();
     const finishing = recHandle
       ?.finish()
       .catch(() => ({ ok: false as const, reason: "The recorder stopped unexpectedly." }));
@@ -399,11 +470,17 @@ export function RecordingToggle({
     onActiveRecordingChange(null);
     onActiveRecordingPausedChange(false);
     startTransition(async () => {
-      // The row ends at the press too, however long the server takes.
-      const ending = endWalkthroughRecordingAction({
-        recordingId: completedRecordingId,
-        endedAt: stoppedAt,
-      }).catch(() => UNREACHABLE);
+      // The row ends at the press too, however long the server takes. Any
+      // pause the server missed goes first, so the length comes out right.
+      // A take with no row yet keeps it all on the device until it uploads.
+      const ending = offlineTake
+        ? Promise.resolve({ ok: false as const, reason: "There was no connection when it started." })
+        : syncServerSteps().then(() =>
+            endWalkthroughRecordingAction({
+              recordingId: completedRecordingId,
+              endedAt: stoppedAt,
+            }).catch(() => UNREACHABLE),
+          );
       const finished = finishing ? await finishing : null;
       // The recorder has stopped: let go of the mic now, not after the upload.
       if (finished) teardownMic();
@@ -436,15 +513,16 @@ export function RecordingToggle({
             mimeType: finished.mimeType,
             startedAt,
             endedAt: stoppedAt,
-            needsEnd: !endResult.ok,
+            needsEnd: !offlineTake && !endResult.ok,
+            create: offlineTake ? { pausedDurationMs } : null,
             durationMs: endResult.ok ? endResult.durationMs : null,
           });
           if (kept) {
             audioSafe = true;
             setErrorTone("info");
-            setError(
-              "The recording is saved on this device. It uploads when the connection is back.",
-            );
+            setError(KEPT_ON_DEVICE);
+            // The connection may be back already: try at once.
+            if (offlineTake) requestPendingRecordingsRetry();
           } else {
             const saved = saveRecordingToDevice(
               finished.blob,
