@@ -371,4 +371,62 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
     expect(mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0].type).toBe("delete");
   });
+
+  it("commits and closes the text editor on a blank-plan touch tap or mouse click even when blur is suppressed", async () => {
+    renderLayer([savedTextAnnotation(TEXT_ID, "Before blank tap")]);
+
+    const hitTarget = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${TEXT_ID}:0"]`);
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    const blankPlan = document.querySelector<HTMLElement>('[data-page-key="floor-1:0"]')!;
+
+    // 1. Open via quick bar Edit text, change words, then touch-tap blank plan space (no blur event).
+    touchTap(hitTarget, { pointerId: 20 });
+    const quickBar = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>("[data-selection-quick-bar]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    fireEvent.click(within(quickBar).getByRole("button", { name: "Edit text" }));
+
+    const touchEditor = await screen.findByRole("textbox", { name: "Edit text" });
+    fireEvent.change(touchEditor, { target: { value: "Saved by blank touch tap" } });
+
+    // Tapping inside the textarea must keep the editor open.
+    fireEvent.pointerDown(touchEditor, { pointerId: 21, pointerType: "touch", button: 0 });
+    expect(screen.queryByRole("textbox", { name: "Edit text" })).not.toBeNull();
+
+    // Tapping blank plan space commits and closes even when touch navigation prevents blur.
+    fireEvent.pointerDown(blankPlan, { pointerId: 22, pointerType: "touch", button: 0 });
+    fireEvent.pointerUp(blankPlan, { pointerId: 22, pointerType: "touch", button: 0 });
+
+    await waitFor(() => expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull());
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    expect(mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0].stroke.text.value).toBe(
+      "Saved by blank touch tap",
+    );
+
+    // 2. Open via mouse double-click, change words, then mouse-click blank plan space (and verify no double-commit if blur also fires).
+    mutateSavedAnnotationsAction.mockClear();
+    const hitAfterTouch = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${TEXT_ID}:0"]`);
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    fireEvent.doubleClick(hitAfterTouch);
+    const mouseEditor = await screen.findByRole("textbox", { name: "Edit text" });
+    fireEvent.change(mouseEditor, { target: { value: "Saved by blank mouse click" } });
+
+    fireEvent.pointerDown(blankPlan, { pointerId: 23, pointerType: "mouse", button: 0 });
+    fireEvent.blur(mouseEditor);
+    fireEvent.pointerUp(blankPlan, { pointerId: 23, pointerType: "mouse", button: 0 });
+
+    await waitFor(() => expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull());
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    expect(mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0].stroke.text.value).toBe(
+      "Saved by blank mouse click",
+    );
+  });
 });

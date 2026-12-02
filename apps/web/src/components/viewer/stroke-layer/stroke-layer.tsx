@@ -1775,10 +1775,27 @@ function PageStrokeOverlay({
     end: StrokePoint;
   } | null>(null);
   // Editing the words of a saved text box or callout (double-click, touch double-tap, or Edit text).
-  const [textEdit, setTextEdit] = useState<{
+  const [textEdit, setTextEditState] = useState<{
     annotationId: string;
     value: string;
   } | null>(null);
+  const textEditRef = useRef<{ annotationId: string; value: string } | null>(null);
+  const commitTextEditRef = useRef<() => void>(() => {});
+  const setTextEdit = useCallback(
+    (
+      next:
+        | { annotationId: string; value: string }
+        | null
+        | ((
+            current: { annotationId: string; value: string } | null,
+          ) => { annotationId: string; value: string } | null),
+    ) => {
+      const resolved = typeof next === "function" ? next(textEditRef.current) : next;
+      textEditRef.current = resolved;
+      setTextEditState(resolved);
+    },
+    [],
+  );
   const textEditAnnotationId = textEdit?.annotationId ?? null;
   useEffect(() => {
     if (!textEditAnnotationId) return;
@@ -1802,7 +1819,7 @@ function PageStrokeOverlay({
       onSelectAnnotation(annotation.id);
       setTextEdit({ annotationId: annotation.id, value: text.value });
     },
-    [canMutate, onSelectAnnotation],
+    [canMutate, onSelectAnnotation, setTextEdit],
   );
   // Touch browsers suppress synthetic dblclick when pointerdown prevents default
   // (as beginTransform does to drag a mark), so track clean touch taps here.
@@ -4053,16 +4070,17 @@ function PageStrokeOverlay({
     if (textDraftRef.current) commitTextDraftRef.current();
   }, [activeTool]);
   const commitTextEdit = useCallback(() => {
-    if (!textEdit) return;
+    const activeEdit = textEditRef.current;
+    if (!activeEdit) return;
     const editTextarea = textEditInputRef.current;
     const editOverflowHeightPx =
       editTextarea && editTextarea.scrollHeight > editTextarea.clientHeight
         ? editTextarea.scrollHeight + 4
         : 0;
     setTextEdit(null);
-    const annotation = annotations.find((candidate) => candidate.id === textEdit.annotationId);
+    const annotation = annotations.find((candidate) => candidate.id === activeEdit.annotationId);
     const stroke = annotation?.stroke as CanonicalAnnotationStroke | undefined;
-    const value = textEdit.value.trim();
+    const value = activeEdit.value.trim();
     if (!annotation || !stroke?.text || !value) return;
     if (pageRect.w <= 0 || pageRect.h <= 0) return;
     const ring = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0] : null;
@@ -4080,7 +4098,30 @@ function PageStrokeOverlay({
       ? { ...fitted, text: { ...fitted.text!, value } }
       : fitted;
     onUpdateAnnotation(annotation, next as AnnotationStroke);
-  }, [annotations, onUpdateAnnotation, pageRect.h, pageRect.w, textEdit]);
+  }, [annotations, onUpdateAnnotation, pageRect.h, pageRect.w, setTextEdit]);
+  useEffect(() => {
+    commitTextEditRef.current = commitTextEdit;
+  }, [commitTextEdit]);
+  // Commit on any outside press (matching textDraft) so tapping blank plan space
+  // still saves and closes even when touch navigation or marquee prevents blur.
+  useEffect(() => {
+    if (!textEditAnnotationId) return;
+    const onOutsidePointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target) return;
+      if (textEditInputRef.current?.contains(target)) return;
+      if (
+        target.closest(
+          '[data-tool-dock-popover], [data-annotation-color-trigger], [data-testid="viewer-tool-subrow"]',
+        )
+      ) {
+        return;
+      }
+      commitTextEditRef.current();
+    };
+    window.addEventListener("pointerdown", onOutsidePointerDown, true);
+    return () => window.removeEventListener("pointerdown", onOutsidePointerDown, true);
+  }, [textEditAnnotationId]);
 
   const editedAnnotation = textEdit
     ? annotations.find((candidate) => candidate.id === textEdit.annotationId) ?? null
