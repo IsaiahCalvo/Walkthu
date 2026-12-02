@@ -1,6 +1,6 @@
 "use client";
 
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { AudioRangeControls } from "./audio-range-controls";
 import { AudioCarousel, type AudioCarouselProps } from "./audio-carousel";
 import { MediaCarousel } from "./media-carousel";
@@ -14,6 +14,7 @@ import type { PendingPopupAudioPreview } from "./use-popup-audio-upload";
 
 export function PopupNotesTabPanel({
   content,
+  conflictBanner,
   dispatch,
   focusRequestId,
   imageUploadHandler,
@@ -29,14 +30,21 @@ export function PopupNotesTabPanel({
   | "onChange"
   | "toolbarLoadout"
   | "toolbarLoadoutLockedByUser"
->) {
+> & { conflictBanner?: ReactNode }) {
   return (
     <section
       role="tabpanel"
       aria-labelledby="popup-tab-notes"
-      className={`${POPUP_SECTION_CLASS} flex-1 min-h-0`}
+      className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 ${
+        conflictBanner ? "overflow-y-auto" : ""
+      }`.trim()}
     >
-      <div className={`${TIPTAP_EDITOR_COMPACT_MIN_H} h-full w-[215px] px-0 -mx-[10px]`}>
+      <div
+        className={`${TIPTAP_EDITOR_COMPACT_MIN_H} ${
+          conflictBanner ? "flex flex-col" : "h-full"
+        } w-[215px] px-0 -mx-[10px]`}
+      >
+        {conflictBanner}
         <DeferredTipTapEditor
           content={content}
           placeholder="Type notes for this node…"

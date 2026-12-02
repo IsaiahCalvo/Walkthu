@@ -45,6 +45,7 @@ export type RawNote = {
   walkthrough_id: string;
   input_kind: string;
   text: string | null;
+  version?: number | null;
   updated_at: string;
   created_during_recording_id: string | null;
 };
@@ -202,6 +203,7 @@ export function mapNotes(
     walkthrough_id: note.walkthrough_id,
     input_kind: note.input_kind,
     text: note.text,
+    ...(typeof note.version === "number" ? { version: note.version } : {}),
     updated_at: note.updated_at,
     created_during_recording_id: note.created_during_recording_id,
     createdDuringRecordingStartedAt: note.created_during_recording_id
