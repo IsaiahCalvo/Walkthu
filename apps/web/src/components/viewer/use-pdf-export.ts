@@ -79,6 +79,8 @@ export function resolveActivePdfFloor(
   };
 }
 
+type DownloadExportModule = typeof import("@/lib/pdf-export/download-export");
+
 const EXPORT_CHUNK_RETRY_DELAY_MS = 200;
 
 async function waitForRetryDelay(signal: AbortSignal, ms: number): Promise<void> {
@@ -98,22 +100,142 @@ async function waitForRetryDelay(signal: AbortSignal, ms: number): Promise<void>
   });
 }
 
-async function loadDownloadExportModule(signal: AbortSignal) {
+async function importDownloadExport(): Promise<DownloadExportModule> {
+  return await import("@/lib/pdf-export/download-export");
+}
+
+function sameOriginModuleUrl(raw: string, baseUrl: string): string | null {
   try {
-    return await import("@/lib/pdf-export/download-export");
-  } catch (firstError) {
-    if (signal.aborted) throw firstError;
-    await waitForRetryDelay(signal, EXPORT_CHUNK_RETRY_DELAY_MS);
-    try {
-      return await import("@/lib/pdf-export/download-export");
-    } catch (retryError) {
-      throw new PdfExportError(
-        "Could not load the PDF exporter. Reload the page and try again.",
-        { cause: retryError },
-      );
-    }
+    const base = new URL(baseUrl);
+    const resolved = new URL(raw, base);
+    if (resolved.origin !== base.origin) return null;
+    if (resolved.protocol !== "http:" && resolved.protocol !== "https:") return null;
+    resolved.search = "";
+    resolved.hash = "";
+    return resolved.href;
+  } catch {
+    return null;
   }
 }
+
+/**
+ * Resolves the built URL for `download-export` so retries can append a fresh
+ * query param. Browsers cache failed dynamic-import URLs in their module map
+ * for the lifetime of the document, so importing the same bare URL again never
+ * issues another network request.
+ */
+export function resolveDownloadExportRetryBaseUrl(
+  error: unknown,
+  importerSource: string,
+  baseUrl: string,
+): string | null {
+  const specifierMatch = importerSource.match(/import\(\s*["'`]([^"'`$]+)["'`]\s*\)/);
+  if (specifierMatch) {
+    const specifier = specifierMatch[1];
+    if (
+      specifier.startsWith("./") ||
+      specifier.startsWith("../") ||
+      specifier.startsWith("/") ||
+      /^https?:\/\//.test(specifier)
+    ) {
+      const resolved = sameOriginModuleUrl(specifier, baseUrl);
+      if (resolved) return resolved;
+    }
+  }
+
+  const message =
+    error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  const urlMatch = message.match(/https?:\/\/[^\s'")]+/);
+  if (urlMatch) {
+    const resolved = sameOriginModuleUrl(urlMatch[0], baseUrl);
+    if (resolved && /download-export/i.test(resolved)) return resolved;
+  }
+
+  return null;
+}
+
+function withRetryQuery(moduleUrl: string, attempt: number): string {
+  const url = new URL(moduleUrl);
+  url.searchParams.set("retry", String(attempt));
+  return url.href;
+}
+
+async function importModuleByUrl(url: string): Promise<DownloadExportModule> {
+  return (await import(/* @vite-ignore */ url)) as DownloadExportModule;
+}
+
+function isDownloadExportModule(value: unknown): value is DownloadExportModule {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as Partial<DownloadExportModule>).exportAndDownloadPdf === "function" &&
+    typeof (value as Partial<DownloadExportModule>).exportAndPrintPdf === "function" &&
+    typeof (value as Partial<DownloadExportModule>).buildAnnotatedPdfBlob === "function"
+  );
+}
+
+type DownloadExportLoaderDeps = {
+  importBase?: () => Promise<DownloadExportModule>;
+  importUrl?: (url: string) => Promise<DownloadExportModule>;
+  baseUrl?: string;
+  retryDelayMs?: number;
+};
+
+export function createDownloadExportLoader(deps: DownloadExportLoaderDeps = {}) {
+  const importBase = deps.importBase ?? importDownloadExport;
+  const importUrl = deps.importUrl ?? importModuleByUrl;
+  const retryDelayMs = deps.retryDelayMs ?? EXPORT_CHUNK_RETRY_DELAY_MS;
+  let cached: DownloadExportModule | null = null;
+  let baseFailed = false;
+  let retryBaseUrl: string | null = null;
+  let retryAttempt = 0;
+
+  async function tryRetryImport(error: unknown): Promise<DownloadExportModule> {
+    const baseUrl = deps.baseUrl ?? import.meta.url;
+    retryBaseUrl =
+      retryBaseUrl ??
+      resolveDownloadExportRetryBaseUrl(
+        error,
+        Function.prototype.toString.call(importBase),
+        baseUrl,
+      );
+    if (retryBaseUrl) {
+      retryAttempt += 1;
+      const loaded = await importUrl(withRetryQuery(retryBaseUrl, retryAttempt));
+      if (isDownloadExportModule(loaded)) return loaded;
+      throw new Error("Loaded module did not match the PDF exporter interface.");
+    }
+    return await importBase();
+  }
+
+  return async function loadDownloadExportModule(
+    signal: AbortSignal,
+  ): Promise<DownloadExportModule> {
+    if (cached) return cached;
+    try {
+      const loaded = baseFailed ? await tryRetryImport(null) : await importBase();
+      cached = loaded;
+      return loaded;
+    } catch (firstError) {
+      if (signal.aborted) throw firstError;
+      baseFailed = true;
+      await waitForRetryDelay(signal, retryDelayMs);
+      try {
+        const loaded = await tryRetryImport(firstError);
+        cached = loaded;
+        return loaded;
+      } catch (retryError) {
+        if (signal.aborted) throw retryError;
+        throw new PdfExportError(
+          "Could not load the PDF exporter. Reload the page and try again.",
+          { cause: retryError },
+        );
+      }
+    }
+  };
+}
+
+const loadDownloadExportModule = createDownloadExportLoader();
 
 export function usePdfExport({
   walkthroughId,

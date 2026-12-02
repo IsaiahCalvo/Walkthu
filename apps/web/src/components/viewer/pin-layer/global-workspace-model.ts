@@ -101,6 +101,7 @@ export function cueRecordsFromTranscriptEdit(input: {
     start_ms: cue.startMs,
     end_ms: cue.endMs,
     text: cue.text,
+    ...(cue.speaker ? { speaker: cue.speaker } : {}),
   }));
 }
 

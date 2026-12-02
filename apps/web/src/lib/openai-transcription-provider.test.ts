@@ -406,6 +406,33 @@ describe("alignWordsToTimes", () => {
     expect(out).toEqual([{ startMs: 0, endMs: 30000, text: "a b c d" }]);
   });
 
+  it("splits an oversized single sentence inside a 60 s segment so no cue stays minute-long", () => {
+    const firstSentence = `${Array.from({ length: 35 }, (_, i) => `word${i + 1}`).join(" ")}.`;
+    const secondSentence = "Check the south corner cable run now.";
+    const text = `${firstSentence} ${secondSentence}`;
+    const out = alignWordsToTimes(text, [{ startMs: 0, endMs: 60000, speaker: "A", text }]);
+
+    expect(out.length).toBeGreaterThanOrEqual(5);
+    expect(out[0].startMs).toBe(0);
+    expect(out[out.length - 1].endMs).toBe(60000);
+    for (const cue of out) {
+      expect(cue.endMs - cue.startMs).toBeLessThanOrEqual(15000);
+      expect(cue.speaker).toBe("A");
+    }
+    expect(out.map((cue) => cue.text).join(" ")).toBe(text);
+  });
+
+  it("keeps decimals like Door 4.2 intact and stays within the segment time bounds", () => {
+    const text = "Mount this on \u201cDoor 4.2\u201d. Check the run by the camera. Leave a spare cable.";
+    const out = alignWordsToTimes(text, [{ startMs: 0, endMs: 30000, speaker: "A", text }]);
+
+    expect(out).toEqual([
+      { startMs: 0, endMs: 10000, speaker: "A", text: "Mount this on \u201cDoor 4.2\u201d." },
+      { startMs: 10000, endMs: 22000, speaker: "A", text: "Check the run by the camera." },
+      { startMs: 22000, endMs: 30000, speaker: "A", text: "Leave a spare cable." },
+    ]);
+  });
+
   it("gives nothing when there are no times", () => {
     expect(alignWordsToTimes("Camera one.", [])).toEqual([]);
   });

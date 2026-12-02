@@ -363,6 +363,7 @@ export type TranscriptCueRecord = {
   start_ms: number;
   end_ms: number;
   text: string;
+  speaker?: string | null;
 };
 
 export type ActionItemRecord = {

@@ -192,6 +192,75 @@ describe("executeTranscriptionJob", () => {
     expect(cues[2].text).not.toMatch(/^Um/);
   });
 
+  it("carries speaker labels and overlapping cue bounds on all raw and cleaned saved cue rows", async () => {
+    const supabase = createTranscriptionSupabaseMock({
+      jobResult: makeJobRow({ status: "succeeded" }),
+      attemptResult: makeAttempt({ status: "succeeded" }),
+    });
+    await executeTranscriptionJob(
+      {
+        supabase,
+        job: makeJob({ status: "running", attempts: 1 }),
+        attemptId: "attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recording: { id: "recording-1", storage_path: "audio/source.webm", duration_ms: 17_000 },
+        effectiveMode: "cloud",
+        estimatedSeconds: 17,
+      },
+      {
+        now: () => new Date("2026-05-30T00:00:00Z"),
+        transcribeAudio: vi.fn(async () => ({
+          ok: true as const,
+          text: "First speaker long line. Second speaker interjects. Third speaker overlaps.",
+          provider: "cloud" as const,
+          providerName: "openai",
+          model: "gpt-transcribe",
+          segments: [
+            { startMs: 0, endMs: 12_000, speaker: "A", text: "First speaker long line." },
+            { startMs: 3_000, endMs: 11_000, speaker: "B", text: "Second speaker interjects." },
+            { startMs: 9_000, endMs: 17_000, speaker: "C", text: "Third speaker overlaps." },
+          ],
+        })),
+        generateMeetingIntelligence: vi.fn(async () => ({
+          provider: "fallback" as const,
+          model: null,
+          rawOutput: null,
+          insight: {
+            summary: "",
+            talkingPoints: [],
+            sections: [],
+            actionItems: [],
+            nextSteps: [],
+            documentJson: { type: "doc" as const, content: [] },
+          },
+        })),
+      },
+    );
+    const publish = (supabase.rpc as ReturnType<typeof vi.fn>).mock.calls.find(
+      ([name]) => name === "publish_transcription_job_outputs_with_cleanup",
+    );
+    const cues = (
+      publish?.[1] as {
+        p_cues: Array<{ startMs: number; endMs: number; text: string; speaker?: string }>;
+      }
+    ).p_cues;
+    expect(
+      cues.map((cue) => ({
+        startMs: cue.startMs,
+        endMs: cue.endMs,
+        speaker: cue.speaker,
+      })),
+    ).toEqual([
+      { startMs: 0, endMs: 12_000, speaker: "A" },
+      { startMs: 3_000, endMs: 11_000, speaker: "B" },
+      { startMs: 9_000, endMs: 17_000, speaker: "C" },
+      { startMs: 0, endMs: 12_000, speaker: "A" },
+      { startMs: 3_000, endMs: 11_000, speaker: "B" },
+      { startMs: 9_000, endMs: 17_000, speaker: "C" },
+    ]);
+  });
+
   it("publishes shared recording outputs through the canonical transaction", async () => {
     const supabase = createTranscriptionSupabaseMock({
       existingTranscripts: [{ id: "other-member-transcript" }],

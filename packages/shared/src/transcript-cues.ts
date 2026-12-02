@@ -2,6 +2,7 @@ export type TranscriptCue = {
   startMs: number;
   endMs: number;
   text: string;
+  speaker?: string;
 };
 
 export function textFromTranscriptCues(cues: TranscriptCue[]): string {
@@ -39,19 +40,20 @@ export function buildEvenTranscriptCues(input: {
 
 export function normalizeTranscriptCues(cues: TranscriptCue[]): TranscriptCue[] {
   return cues
-    .map((cue) => ({
-      startMs: Math.max(0, Math.round(Number(cue.startMs) || 0)),
-      endMs: Math.max(0, Math.round(Number(cue.endMs) || 0)),
-      text: cue.text.replace(/\s+/g, " ").trim(),
-    }))
+    .map((cue) => {
+      const startMs = Math.max(0, Math.round(Number(cue.startMs) || 0));
+      const endMs = Math.max(startMs + 250, Math.round(Number(cue.endMs) || 0));
+      const text = cue.text.replace(/\s+/g, " ").trim();
+      const speaker = typeof cue.speaker === "string" ? cue.speaker.trim() : "";
+      return {
+        startMs,
+        endMs,
+        text,
+        ...(speaker ? { speaker } : {}),
+      };
+    })
     .filter((cue) => cue.text.length > 0)
-    .sort((a, b) => a.startMs - b.startMs)
-    .map((cue, index, list) => {
-      const previous = list[index - 1];
-      const startMs = previous ? Math.max(cue.startMs, previous.endMs) : cue.startMs;
-      const endMs = Math.max(startMs + 250, cue.endMs);
-      return { ...cue, startMs, endMs };
-    });
+    .sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
 }
 
 function splitTranscriptSentences(text: string): string[] {

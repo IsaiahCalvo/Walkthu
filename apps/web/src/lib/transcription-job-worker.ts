@@ -267,6 +267,7 @@ export async function executeTranscriptionJob(
       startMs: cue.startMs,
       endMs: cue.endMs,
       text: cue.text,
+      ...(cue.speaker ? { speaker: cue.speaker } : {}),
     })),
     ...cleanedCues.map((cue, index) => ({
       transcriptId: output.cleanedTranscriptId,
@@ -274,6 +275,7 @@ export async function executeTranscriptionJob(
       startMs: cue.startMs,
       endMs: cue.endMs,
       text: cue.text,
+      ...(cue.speaker ? { speaker: cue.speaker } : {}),
     })),
   ];
 
@@ -481,6 +483,7 @@ async function publishTranscriptionOutputs(
       startMs: number;
       endMs: number;
       text: string;
+      speaker?: string;
     }>;
     cleanupApplications: ReturnType<
       typeof applyTranscriptCleanup
