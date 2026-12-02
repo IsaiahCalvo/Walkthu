@@ -12,7 +12,7 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock("@/app/actions/audio-actions", () => actions);
 
-import { uploadWalkthroughRecording } from "./walkthrough-audio";
+import { DIFFERENT_COPY_ON_SERVER, uploadWalkthroughRecording } from "./walkthrough-audio";
 
 const blob = new Blob(["sound"], { type: "audio/webm" });
 
@@ -58,16 +58,35 @@ describe("the last upload step", () => {
     ).resolves.toMatchObject({ ok: false, retryable: false });
   });
 
-  it("counts a take that already has its audio as uploaded", async () => {
+  it("counts a take that already has this same audio as uploaded", async () => {
     actions.createWalkthroughRecordingUploadUrlAction.mockResolvedValue({
       ok: false,
       reason: "Recording already has audio attached.",
       attachedStoragePath: "u/w/rec-1.webm",
+      attachedSizeBytes: blob.size,
     });
 
     await expect(
       uploadWalkthroughRecording({ recordingId: "rec-1", blob, mimeType: "audio/webm;codecs=opus" }),
     ).resolves.toEqual({ ok: true, storagePath: "u/w/rec-1.webm", sizeBytes: blob.size, mimeType: "audio/webm" });
     expect(actions.attachWalkthroughRecordingStoragePathAction).not.toHaveBeenCalled();
+  });
+
+  // Codex on PR 603: a longer take under the same id was dropped from the
+  // device because the server held a 16 KB copy.
+  it.each([
+    ["a different size", 16_000],
+    ["no known size", null],
+  ])("keeps the local take when the server copy has %s", async (_label, attachedSizeBytes) => {
+    actions.createWalkthroughRecordingUploadUrlAction.mockResolvedValue({
+      ok: false,
+      reason: "Recording already has audio attached.",
+      attachedStoragePath: "u/w/rec-1.webm",
+      attachedSizeBytes,
+    });
+
+    await expect(
+      uploadWalkthroughRecording({ recordingId: "rec-1", blob, mimeType: "audio/webm" }),
+    ).resolves.toEqual({ ok: false, reason: DIFFERENT_COPY_ON_SERVER, retryable: false });
   });
 });

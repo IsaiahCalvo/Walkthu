@@ -26,6 +26,10 @@ import {
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
 import { claimRecordingTab } from "@/lib/recording-tab-lock";
 import {
+  PENDING_RECORDING_UPLOADED_EVENT,
+  type PendingRecordingUploadedDetail,
+} from "@/lib/pending-recording-events";
+import {
   displayedRecordingLevel,
   elapsedRecordingMs,
   optimisticCompletedRecording,
@@ -219,6 +223,20 @@ export function RecordingToggle({
     void syncServerSteps();
   }
 
+  // Once a take kept on this device uploads, its "saved on this device" note
+  // is out of date (#598).
+  const keptTakeIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    function onUploaded(event: Event) {
+      const id = (event as CustomEvent<PendingRecordingUploadedDetail>).detail?.recordingId;
+      if (!id || id !== keptTakeIdRef.current) return;
+      keptTakeIdRef.current = null;
+      setError((current) => (current === KEPT_ON_DEVICE ? null : current));
+    }
+    window.addEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
+    return () => window.removeEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
+  }, []);
+
   const syncServerStepsRef = useRef(syncServerSteps);
   useEffect(() => {
     syncServerStepsRef.current = syncServerSteps;
@@ -261,6 +279,7 @@ export function RecordingToggle({
           // The note may not get out; ending again later is harmless.
           needsEnd: !offlineTake,
           create: offlineTake ? { pausedDurationMs: pausedSoFarMs() } : null,
+          pausedDurationMs: offlineTake ? null : pausedSoFarMs(),
           durationMs: null,
         }).catch(() => false);
       }
@@ -516,12 +535,19 @@ export function RecordingToggle({
       // A take with no row yet keeps it all on the device until it uploads.
       const ending = offlineTake
         ? Promise.resolve({ ok: false as const, reason: "There was no connection when it started." })
-        : syncServerSteps().then(() =>
-            endWalkthroughRecordingAction({
+        : syncServerSteps().then(() => {
+            // The end carries the device's paused total, so pauses the
+            // server never heard need not follow it; sent after the end
+            // they would only be refused (#571).
+            serverStepsRef.current = serverStepsRef.current.filter(
+              (step) => step.recordingId !== completedRecordingId,
+            );
+            return endWalkthroughRecordingAction({
               recordingId: completedRecordingId,
               endedAt: stoppedAt,
-            }).catch(() => UNREACHABLE),
-          );
+              ...(pausedDurationMs > 0 ? { pausedDurationMs } : {}),
+            }).catch(() => UNREACHABLE);
+          });
       const finished = finishing ? await finishing : null;
       // The recorder has stopped: let go of the mic now, not after the upload.
       if (finished) teardownMic();
@@ -556,11 +582,13 @@ export function RecordingToggle({
             endedAt: stoppedAt,
             needsEnd: !offlineTake && !endResult.ok,
             create: offlineTake ? { pausedDurationMs } : null,
+            pausedDurationMs: !offlineTake && !endResult.ok ? pausedDurationMs : null,
             durationMs: endResult.ok ? endResult.durationMs : null,
           });
           if (kept) {
             audioSafe = true;
             setErrorTone("info");
+            keptTakeIdRef.current = completedRecordingId;
             setError(KEPT_ON_DEVICE);
             // The connection may be back already, or the upload landed and
             // only its reply was lost: try at once, so the take joins the

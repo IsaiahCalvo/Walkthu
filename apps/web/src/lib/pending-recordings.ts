@@ -5,6 +5,7 @@ import {
   saveOfflineRecordingAction,
 } from "@/app/actions/audio-actions";
 import { uploadWalkthroughRecording } from "@/lib/walkthrough-audio";
+import { announcePendingRecordingUploaded } from "@/lib/pending-recording-events";
 
 /**
  * Walkthrough recordings kept on this device until they upload (KAL-684).
@@ -37,6 +38,11 @@ export type PendingRecording = {
    * Add it, already ended, before uploading.
    */
   create?: { pausedDurationMs: number } | null;
+  /**
+   * The paused time the device counted, sent with the end (#571), so a pause
+   * the server never heard still counts.
+   */
+  pausedDurationMs?: number | null;
   durationMs: number | null;
   savedAt: number;
   /** Set when the server refused it for good; it then waits for the user. */
@@ -316,6 +322,7 @@ async function flushOnce(
       const ended = await endRecording({
         recordingId: record.recordingId,
         endedAt: record.endedAt,
+        ...(record.pausedDurationMs ? { pausedDurationMs: record.pausedDurationMs } : {}),
       }).catch(() => null);
       if (!ended) break;
       if (!ended.ok) {
@@ -338,6 +345,7 @@ async function flushOnce(
       continue;
     }
     await dropPendingRecording(record.recordingId, env);
+    announcePendingRecordingUploaded(record.recordingId);
     uploaded.push({
       recordingId: record.recordingId,
       walkthroughId: record.walkthroughId,

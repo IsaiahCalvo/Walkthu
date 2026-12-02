@@ -305,6 +305,26 @@ function mimeToExt(mime: string): string {
   return "";
 }
 
+/** The size the finished upload of a recording was reserved at, if known. */
+async function attachedAudioSizeBytes(
+  recordingId: string,
+  ownerId: string,
+): Promise<number | null> {
+  try {
+    const { data } = await createSupabaseAdminClient()
+      .from("audio_upload_reservations")
+      .select("expected_size_bytes")
+      .eq("recording_id", recordingId)
+      .eq("owner_id", ownerId)
+      .eq("status", "finalized")
+      .maybeSingle();
+    const size = Number(data?.expected_size_bytes);
+    return Number.isFinite(size) && size > 0 ? size : null;
+  } catch {
+    return null;
+  }
+}
+
 export type CreateWalkthroughRecordingUploadUrlInput = {
   recordingId: string;
   mimeType: string;
@@ -320,7 +340,14 @@ export type CreateWalkthroughRecordingUploadUrlResult =
     }
   // `attachedStoragePath`: the take already has its audio. A retry after a
   // reply that never arrived lands here, and the upload is done (#598).
-  | { ok: false; reason: string; attachedStoragePath?: string };
+  // `attachedSizeBytes` is that copy's size (null if unknown), so the device
+  // can tell its own bytes from a different take's.
+  | {
+      ok: false;
+      reason: string;
+      attachedStoragePath?: string;
+      attachedSizeBytes?: number | null;
+    };
 
 export async function createWalkthroughRecordingUploadUrlAction(
   input: CreateWalkthroughRecordingUploadUrlInput,
@@ -395,6 +422,7 @@ export async function createWalkthroughRecordingUploadUrlAction(
       ok: false,
       reason: "Recording already has audio attached.",
       attachedStoragePath: rec.storage_path,
+      attachedSizeBytes: await attachedAudioSizeBytes(rec.id, user.id),
     };
   }
 
