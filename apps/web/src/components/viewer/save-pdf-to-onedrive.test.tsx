@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const exportActiveFloor = vi.fn();
 const saveToOneDrive = vi.fn();
@@ -30,6 +30,12 @@ const props = { walkthroughId: "w1", floors: [], activeFloorId: "f1", title: "Co
 const built = () => ({ blob: new Blob([new Uint8Array([37, 80, 68, 70])], { type: "application/pdf" }), fileName: "Level 2 (annotated).pdf" });
 
 describe("SavePdfToOneDrive", () => {
+  // The dialog loads on first use. Load it here, so the first test's wait
+  // for the dialog doesn't depend on how fast this machine imports it.
+  beforeAll(async () => {
+    await import("@/components/upload/onedrive-save-dialog");
+  });
+
   afterEach(() => {
     cleanup();
     exportActiveFloor.mockReset();
