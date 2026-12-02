@@ -104,6 +104,15 @@ export function getPopupObstacleRects(root?: ParentNode | null): PopupObstacle[]
     if (rect.width <= 0 || rect.height <= 0) continue;
     obstacles.push({ ...rectBoxFromDomRect(rect), side: "top" });
   }
+  // On a phone the notes and workspace button floats over the plan's top
+  // right corner, above the card, so the card keeps clear below it and its
+  // Close stays tappable (#587). It has no size where it is hidden.
+  const phoneToggles = root.querySelectorAll<HTMLElement>('[data-testid="phone-right-rail-toggle"]');
+  for (const toggle of phoneToggles) {
+    const rect = toggle.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    obstacles.push({ ...rectBoxFromDomRect(rect), side: "top" });
+  }
   return obstacles;
 }
 
