@@ -67,6 +67,7 @@ import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
+import { NodeChangeNotice } from "./node-change-notice";
 
 export type PinLayerProps = {
   walkthroughId: string;
@@ -340,6 +341,9 @@ export function PinLayer({
   // wrapper found in the DOM.
   return (
     <NotesLoadedContext.Provider value={notesLoaded}>
+      {!readonly && !isDeviceWalkthrough(walkthroughId) ? (
+        <NodeChangeNotice walkthroughId={walkthroughId} dispatch={dispatch} />
+      ) : null}
       <SelectedNodeToolbar
         walkthroughId={walkthroughId}
         node={!readonly && (activeTool === "select" || activeTool === "pan")

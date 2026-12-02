@@ -1,0 +1,158 @@
+// @vitest-environment jsdom
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const updateNodeAction = vi.fn();
+const deleteNodeAction = vi.fn();
+const restoreNodeAction = vi.fn();
+vi.mock("@/app/actions/node-actions", () => ({
+  updateNodeAction: (...args: unknown[]) => updateNodeAction(...args),
+  deleteNodeAction: (...args: unknown[]) => deleteNodeAction(...args),
+  restoreNodeAction: (...args: unknown[]) => restoreNodeAction(...args),
+}));
+
+import {
+  cancelQueuedDelete,
+  deleteNodeKeepingOffline,
+  flushPendingNodeChanges,
+  listPendingNodeChanges,
+  saveNodeChange,
+} from "./node-change-outbox";
+import { onNodeChangeRefused, type NodeChangeRefused } from "./node-change-refusals";
+
+const offline = () => Promise.reject(new TypeError("Failed to fetch"));
+
+let refused: NodeChangeRefused[];
+let stop: () => void;
+
+beforeEach(() => {
+  window.localStorage.clear();
+  vi.clearAllMocks();
+  refused = [];
+  stop = onNodeChangeRefused((event) => refused.push(event));
+});
+afterEach(() => {
+  stop();
+  vi.useRealTimers();
+});
+
+// #610: queued Node changes carried no version, so they replaced newer work.
+describe("a move kept offline", () => {
+  it("goes up with where the Node was, and the first spot is kept as later moves join", async () => {
+    updateNodeAction.mockImplementation(offline);
+    await saveNodeChange("w1", "n1", { xPct: 0.2, yPct: 0.3 }, { xPct: 0.5, yPct: 0.5 });
+    await saveNodeChange("w1", "n1", { xPct: 0.25, yPct: 0.35 }, { xPct: 0.2, yPct: 0.3 });
+    await flushPendingNodeChanges("w1");
+
+    updateNodeAction.mockReset();
+    updateNodeAction.mockResolvedValue({ ok: true, updatedAt: "now" });
+    expect(await flushPendingNodeChanges("w1")).toBe(1);
+    expect(updateNodeAction).toHaveBeenCalledWith({
+      nodeId: "n1",
+      xPct: 0.25,
+      yPct: 0.35,
+      expected: { xPct: 0.5, yPct: 0.5 },
+    });
+  });
+
+  it("gives way to a newer spot, says so, and still sends the rest of the change", async () => {
+    updateNodeAction.mockImplementation(offline);
+    await saveNodeChange("w1", "n1", { xPct: 0.2, yPct: 0.3 }, { xPct: 0.5, yPct: 0.5 });
+    await saveNodeChange("w1", "n1", { nodeTypeId: "cat-1" });
+    await flushPendingNodeChanges("w1");
+
+    updateNodeAction.mockReset();
+    const movedTo = { pageIndex: 0, xPct: 0.8, yPct: 0.9, floorId: "f1" };
+    updateNodeAction
+      .mockResolvedValueOnce({ ok: false, reason: "moved elsewhere", movedTo })
+      .mockResolvedValueOnce({ ok: true, updatedAt: "now" });
+    const onRefused = vi.fn();
+    await flushPendingNodeChanges("w1", { update: updateNodeAction, remove: deleteNodeAction, onRefused });
+
+    expect(onRefused).toHaveBeenCalledWith(expect.objectContaining({ nodeId: "n1" }), "moved elsewhere", { movedTo });
+    expect(refused).toEqual([expect.objectContaining({ walkthroughId: "w1", reason: "moved elsewhere", refusal: { movedTo } })]);
+    expect(updateNodeAction).toHaveBeenLastCalledWith({ nodeId: "n1", nodeTypeId: "cat-1" });
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+  });
+});
+
+describe("a delete kept offline", () => {
+  it("goes up with how long ago it was made, and a refusal is announced", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-02T15:00:00.000Z"));
+    deleteNodeAction.mockImplementation(offline);
+    await deleteNodeKeepingOffline("w1", "n1");
+    vi.setSystemTime(new Date("2026-12-02T15:05:00.000Z"));
+
+    deleteNodeAction.mockReset();
+    deleteNodeAction.mockResolvedValue({ ok: false, reason: "kept", changedSince: true });
+    await flushPendingNodeChanges("w1");
+
+    expect(deleteNodeAction).toHaveBeenCalledWith({ nodeId: "n1", queuedAgeMs: 5 * 60_000 });
+    expect(refused).toEqual([expect.objectContaining({ reason: "kept", refusal: { changedSince: true } })]);
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+  });
+});
+
+// #612: Undo while the delete was going up brought the Node back on screen
+// only; the delete landed and nothing asked for the Node back.
+describe("Undo while an offline delete is going up", () => {
+  async function deleteOnItsWay() {
+    deleteNodeAction.mockImplementation(offline);
+    await deleteNodeKeepingOffline("w1", "n1");
+    await flushPendingNodeChanges("w1");
+    deleteNodeAction.mockReset();
+    let land!: (value: unknown) => void;
+    deleteNodeAction.mockImplementation(() => new Promise((resolve) => (land = resolve)));
+    const flushing = flushPendingNodeChanges("w1");
+    await Promise.resolve();
+    expect(deleteNodeAction).toHaveBeenCalledTimes(1);
+    return { flushing, land: (value: unknown) => land(value) };
+  }
+
+  it("asks for the Node back once the delete lands", async () => {
+    restoreNodeAction.mockResolvedValue({ ok: true, updatedAt: "now" });
+    const { flushing, land } = await deleteOnItsWay();
+
+    expect(cancelQueuedDelete("w1", "n1")).toBe(true);
+    land({ ok: true });
+    await flushing;
+
+    expect(restoreNodeAction).toHaveBeenCalledWith({ nodeId: "n1" });
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+  });
+
+  it("keeps asking after a lost connection, and says so if the server refuses", async () => {
+    restoreNodeAction.mockImplementation(offline);
+    const { flushing, land } = await deleteOnItsWay();
+    cancelQueuedDelete("w1", "n1");
+    land({ ok: true });
+    await flushing;
+    expect(listPendingNodeChanges("w1")).toEqual([{ nodeId: "n1", fields: {} }]);
+
+    restoreNodeAction.mockReset();
+    restoreNodeAction.mockResolvedValue({ ok: false, reason: "Restore failed." });
+    await flushPendingNodeChanges("w1");
+
+    expect(restoreNodeAction).toHaveBeenCalledWith({ nodeId: "n1" });
+    expect(refused).toEqual([expect.objectContaining({ reason: "Restore failed.", refusal: { restore: true } })]);
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+  });
+
+  it("sends nothing more when the Node is deleted again before the Undo goes up", async () => {
+    restoreNodeAction.mockImplementation(offline);
+    const { flushing, land } = await deleteOnItsWay();
+    cancelQueuedDelete("w1", "n1");
+    land({ ok: true });
+    await flushing;
+
+    deleteNodeAction.mockReset();
+    expect(await deleteNodeKeepingOffline("w1", "n1")).toMatchObject({ ok: true, queued: true });
+    restoreNodeAction.mockReset();
+    await flushPendingNodeChanges("w1");
+
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+    expect(restoreNodeAction).not.toHaveBeenCalled();
+    expect(deleteNodeAction).not.toHaveBeenCalled();
+  });
+});
