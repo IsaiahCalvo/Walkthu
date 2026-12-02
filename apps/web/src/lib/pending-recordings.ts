@@ -43,6 +43,11 @@ export type PendingRecording = {
    * the server never heard still counts.
    */
   pausedDurationMs?: number | null;
+  /**
+   * The take's span on the device, Start to Stop, sent with the end when
+   * Start was slow to answer, so the length starts at the press.
+   */
+  spanMs?: number | null;
   durationMs: number | null;
   savedAt: number;
   /** Set when the server refused it for good; it then waits for the user. */
@@ -323,6 +328,7 @@ async function flushOnce(
         recordingId: record.recordingId,
         endedAt: record.endedAt,
         ...(record.pausedDurationMs ? { pausedDurationMs: record.pausedDurationMs } : {}),
+        ...(record.spanMs ? { spanMs: record.spanMs } : {}),
       }).catch(() => null);
       if (!ended) break;
       if (!ended.ok) {
