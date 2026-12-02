@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch } from "react";
 import { useRouter } from "next/navigation";
 import type { MeetingDocumentJson } from "@walkthrough/shared";
-import { updateMeetingNotesDocumentAction } from "@/app/actions/transcript-actions";
 import type {
   ActionItemRecord,
   TranscriptInsightRecord,
@@ -11,6 +10,7 @@ import type {
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-pager";
+import { useGlobalWorkspaceMeetingNotesEdit } from "./use-global-workspace-meeting-notes-edit";
 import {
   documentJsonForInsight,
   fallbackMeetingSections,
@@ -37,6 +37,7 @@ export type GlobalWorkspaceMeetingNotesTabProps = {
   onMeetingNotesSaved: (
     insight: TranscriptInsightRecord,
     documentJson: MeetingDocumentJson,
+    updatedAt?: string,
   ) => void;
 };
 
@@ -56,11 +57,6 @@ export function GlobalWorkspaceMeetingNotesTab({
 }: GlobalWorkspaceMeetingNotesTabProps) {
   const router = useRouter();
   const [copyState, setCopyState] = useState<CopyState>("idle");
-  const [editingMeetingNotes, setEditingMeetingNotes] = useState(false);
-  const [meetingNotesDraft, setMeetingNotesDraft] = useState<string | null>(null);
-  const [meetingNotesError, setMeetingNotesError] = useState<string | null>(null);
-  const [meetingNotesSaveStatus, setMeetingNotesSaveStatus] = useState<"idle" | "saved">("idle");
-  const [savingMeetingNotes, startMeetingNotesSave] = useTransition();
   const copyTimerRef = useRef<number | null>(null);
 
   const fallbackSections = useMemo(
@@ -94,6 +90,25 @@ export function GlobalWorkspaceMeetingNotesTab({
     [selectedInsight, meetingSections, selectedActionItems, transcriptText],
   );
 
+  const {
+    editingMeetingNotes,
+    meetingNotesDraft,
+    meetingNotesError,
+    meetingNotesCanRetry,
+    meetingNotesSaveStatus,
+    savingMeetingNotes,
+    onStartMeetingNotesEdit: startMeetingNotesEdit,
+    onCancelMeetingNotesEdit: cancelMeetingNotesEdit,
+    onMeetingNotesDraftChange: changeMeetingNotesDraft,
+    onSaveMeetingNotesEdit: saveMeetingNotesEdit,
+  } = useGlobalWorkspaceMeetingNotesEdit({
+    walkthroughId,
+    selectedInsight,
+    meetingDocumentJson,
+    onMeetingNotesSaved,
+    onSavedRefresh: () => router.refresh(),
+  });
+
   useEffect(() => {
     return () => {
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
@@ -110,53 +125,6 @@ export function GlobalWorkspaceMeetingNotesTab({
         if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
         copyTimerRef.current = window.setTimeout(() => setCopyState("idle"), 1600);
       });
-  }
-
-  function startMeetingNotesEdit() {
-    setMeetingNotesDraft(JSON.stringify(meetingDocumentJson));
-    setMeetingNotesError(null);
-    setMeetingNotesSaveStatus("idle");
-    setEditingMeetingNotes(true);
-  }
-
-  function cancelMeetingNotesEdit() {
-    setMeetingNotesDraft(JSON.stringify(meetingDocumentJson));
-    setMeetingNotesError(null);
-    setMeetingNotesSaveStatus("idle");
-    setEditingMeetingNotes(false);
-  }
-
-  function saveMeetingNotesEdit() {
-    if (!selectedInsight || !meetingNotesDraft) return;
-    let parsed: MeetingDocumentJson;
-    try {
-      const raw = JSON.parse(meetingNotesDraft) as unknown;
-      if (!raw || typeof raw !== "object" || (raw as Record<string, unknown>).type !== "doc") {
-        setMeetingNotesError("Meeting notes document is invalid.");
-        return;
-      }
-      parsed = raw as MeetingDocumentJson;
-    } catch {
-      setMeetingNotesError("Meeting notes document is invalid.");
-      return;
-    }
-    setMeetingNotesError(null);
-    startMeetingNotesSave(async () => {
-      const result = await updateMeetingNotesDocumentAction({
-        walkthroughId,
-        insightId: selectedInsight.id,
-        documentJson: parsed,
-      });
-      if (!result.ok) {
-        setMeetingNotesError(result.reason);
-        return;
-      }
-      onMeetingNotesSaved(selectedInsight, result.documentJson);
-      setMeetingNotesDraft(JSON.stringify(result.documentJson));
-      setMeetingNotesSaveStatus("saved");
-      setEditingMeetingNotes(false);
-      router.refresh();
-    });
   }
 
   return (
@@ -228,9 +196,21 @@ export function GlobalWorkspaceMeetingNotesTab({
             </div>
           </div>
           {meetingNotesError ? (
-            <p role="alert" className="rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-2 text-[12px] text-[var(--danger-text)]">
-              {meetingNotesError}
-            </p>
+            <div className="flex items-center justify-between gap-2 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-2">
+              <p role="alert" className="text-[12px] text-[var(--danger-text)]">
+                {meetingNotesError}
+              </p>
+              {meetingNotesCanRetry ? (
+                <button
+                  type="button"
+                  onClick={saveMeetingNotesEdit}
+                  disabled={savingMeetingNotes}
+                  className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Retry
+                </button>
+              ) : null}
+            </div>
           ) : null}
           {meetingNotesSaveStatus === "saved" ? (
             <p className="rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-2 text-[12px] text-[var(--text-muted)]">
@@ -243,11 +223,7 @@ export function GlobalWorkspaceMeetingNotesTab({
                 content={meetingNotesDraft}
                 placeholder="Edit the meeting notes document."
                 density="full"
-                onChange={(json) => {
-                  setMeetingNotesDraft(json);
-                  setMeetingNotesSaveStatus("idle");
-                  setMeetingNotesError(null);
-                }}
+                onChange={changeMeetingNotesDraft}
                 toolbarLoadout={toolbarLoadout}
                 toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
                 dispatch={dispatch}

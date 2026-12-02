@@ -328,6 +328,7 @@ export type TranscriptInsightRecord = {
   next_steps: string[];
   document_json: MeetingDocumentJson;
   created_at: string;
+  updated_at?: string;
   ai?: AiGeneratedOutputMetadata & {
     sourceTranscriptId: string | null;
     sourceTranscriptRevision: number | null;

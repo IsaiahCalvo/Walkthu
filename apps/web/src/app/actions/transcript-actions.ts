@@ -657,10 +657,15 @@ export type UpdateMeetingNotesDocumentInput = {
   walkthroughId: string;
   insightId: string;
   documentJson: MeetingDocumentJson;
+  expectedUpdatedAt?: string;
+  isRetry?: boolean;
 };
 export type UpdateMeetingNotesDocumentResult =
   | { ok: true; documentJson: MeetingDocumentJson; updatedAt: string }
-  | { ok: false; reason: string };
+  | { ok: false; reason: string; conflict?: boolean };
+
+const MEETING_NOTES_CONFLICT_REASON =
+  "Summary changed. Refresh and try again.";
 
 export async function updateMeetingNotesDocumentAction(
   input: UpdateMeetingNotesDocumentInput,
@@ -669,6 +674,16 @@ export async function updateMeetingNotesDocumentAction(
   const supabase = await createClient();
   if (!input.walkthroughId || !input.insightId) {
     return { ok: false, reason: "Missing meeting notes reference." };
+  }
+  const expectedUpdatedAt =
+    typeof input.expectedUpdatedAt === "string"
+      ? input.expectedUpdatedAt.trim()
+      : "";
+  if (
+    input.expectedUpdatedAt !== undefined &&
+    (!expectedUpdatedAt || !Number.isFinite(Date.parse(expectedUpdatedAt)))
+  ) {
+    return { ok: false, reason: "Invalid meeting notes version." };
   }
   if (!isMeetingDocumentJson(input.documentJson)) {
     return { ok: false, reason: "Meeting notes document is invalid." };
@@ -689,16 +704,33 @@ export async function updateMeetingNotesDocumentAction(
   if (!access) return { ok: false, reason: "Meeting notes not found." };
 
   const now = new Date().toISOString();
-  const { data, error } = await supabase
+  let updateQuery = supabase
     .from("transcript_insights")
     .update({ document_json: input.documentJson, updated_at: now })
     .eq("id", input.insightId)
     .eq("walkthrough_id", access.walkthroughId)
-    .is("deleted_at", null)
+    .is("deleted_at", null);
+  if (expectedUpdatedAt) {
+    updateQuery = updateQuery.eq("updated_at", expectedUpdatedAt);
+  }
+  const { data, error } = await updateQuery
     .select("document_json,updated_at")
     .maybeSingle();
-  if (error || !data) {
-    return { ok: false, reason: "Meeting notes not found." };
+  if (error) {
+    return { ok: false, reason: "Could not save meeting notes." };
+  }
+  if (!data) {
+    if (!expectedUpdatedAt) {
+      return { ok: false, reason: "Meeting notes not found." };
+    }
+    return reconcileOrConflictMeetingNotesEdit({
+      supabase,
+      walkthroughId: access.walkthroughId,
+      insightId: input.insightId,
+      expectedUpdatedAt,
+      documentJson: input.documentJson,
+      isRetry: input.isRetry === true,
+    });
   }
 
   revalidatePath(`/walkthroughs/${access.walkthroughId}`);
@@ -709,6 +741,92 @@ export async function updateMeetingNotesDocumentAction(
       : input.documentJson,
     updatedAt: data.updated_at ?? now,
   };
+}
+
+async function reconcileOrConflictMeetingNotesEdit(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  walkthroughId: string;
+  insightId: string;
+  expectedUpdatedAt: string;
+  documentJson: MeetingDocumentJson;
+  isRetry: boolean;
+}): Promise<UpdateMeetingNotesDocumentResult> {
+  const { data: latest, error: latestError } = await input.supabase
+    .from("transcript_insights")
+    .select("document_json,updated_at,superseded_at")
+    .eq("id", input.insightId)
+    .eq("walkthrough_id", input.walkthroughId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (latestError) {
+    return { ok: false, reason: "Could not save meeting notes." };
+  }
+  if (!latest) {
+    return { ok: false, reason: "Meeting notes not found." };
+  }
+
+  const latestUpdatedAt =
+    typeof latest.updated_at === "string" ? latest.updated_at : "";
+  const latestMs = Date.parse(latestUpdatedAt);
+  const expectedMs = Date.parse(input.expectedUpdatedAt);
+  if (
+    input.isRetry &&
+    latest.superseded_at == null &&
+    latestUpdatedAt &&
+    latestUpdatedAt !== input.expectedUpdatedAt &&
+    Number.isFinite(latestMs) &&
+    Number.isFinite(expectedMs) &&
+    latestMs >= expectedMs &&
+    isMeetingDocumentJson(latest.document_json) &&
+    canonicalJsonEqual(latest.document_json, input.documentJson)
+  ) {
+    revalidatePath(`/walkthroughs/${input.walkthroughId}`);
+    return {
+      ok: true,
+      documentJson: latest.document_json,
+      updatedAt: latestUpdatedAt,
+    };
+  }
+
+  return {
+    ok: false,
+    conflict: true,
+    reason: MEETING_NOTES_CONFLICT_REASON,
+  };
+}
+
+function canonicalJsonEqual(left: unknown, right: unknown): boolean {
+  if (left === right) return true;
+  if (
+    left === null ||
+    right === null ||
+    typeof left !== "object" ||
+    typeof right !== "object"
+  ) {
+    return false;
+  }
+  if (Array.isArray(left) || Array.isArray(right)) {
+    if (!Array.isArray(left) || !Array.isArray(right)) return false;
+    if (left.length !== right.length) return false;
+    for (let i = 0; i < left.length; i += 1) {
+      if (!canonicalJsonEqual(left[i], right[i])) return false;
+    }
+    return true;
+  }
+  const leftRecord = left as Record<string, unknown>;
+  const rightRecord = right as Record<string, unknown>;
+  const leftKeys = Object.keys(leftRecord).filter(
+    (key) => leftRecord[key] !== undefined,
+  );
+  const rightKeys = Object.keys(rightRecord).filter(
+    (key) => rightRecord[key] !== undefined,
+  );
+  if (leftKeys.length !== rightKeys.length) return false;
+  for (const key of leftKeys) {
+    if (!Object.prototype.hasOwnProperty.call(rightRecord, key)) return false;
+    if (!canonicalJsonEqual(leftRecord[key], rightRecord[key])) return false;
+  }
+  return true;
 }
 
 function isMeetingDocumentJson(raw: unknown): raw is MeetingDocumentJson {
