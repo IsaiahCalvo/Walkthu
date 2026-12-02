@@ -2,9 +2,14 @@
 // grey inside a thin line, 8px corners, 13px medium words, rising 8px as it
 // fades in. Only trouble carries a colour. An action is an underlined link.
 
-/** Where a toast sits: fixed, bottom centre, above floating chrome. */
+/**
+ * Where a toast sits: fixed, bottom centre, above floating chrome. It spans
+ * the screen less 12px each side and centres the toast in it: pinned at
+ * left 50%, a toast got only half a phone's width and wrapped a word a line.
+ * On a phone it sits above the 48px pinned tools bar instead of over it.
+ */
 export const TOAST_SPOT =
-  "pointer-events-none fixed bottom-6 left-1/2 z-[1000] flex -translate-x-1/2 flex-col items-center gap-2";
+  "pointer-events-none fixed inset-x-3 bottom-6 z-[1000] flex flex-col items-center gap-2 max-sm:bottom-[72px]";
 
 const TOAST_SHAPE =
   "pointer-events-auto flex max-w-[min(92vw,420px)] items-center gap-4 rounded-[8px] border px-3.5 py-[9px] text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[0_12px_30px_rgba(0,0,0,0.5)] [animation:wt-toast-in_var(--motion-toast)_var(--ease-out)]";
