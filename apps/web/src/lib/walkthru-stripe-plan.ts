@@ -119,7 +119,15 @@ export function planFromSubscriptions(
     };
   }
 
-  if (mine.length > 0 && mine.every((sub) => subscriptionAccess(sub.status) === "wait")) {
+  // Only a first payment still going through: change nothing yet. Unless the
+  // plan stored now came from a subscription no longer listed (cancelled):
+  // that plan has ended whatever the new checkout does.
+  const storedId = typeof current.stripe_subscription_id === "string" ? current.stripe_subscription_id : null;
+  if (
+    mine.length > 0 &&
+    mine.every((sub) => subscriptionAccess(sub.status) === "wait") &&
+    (!storedId || mine.some((sub) => sub.id === storedId))
+  ) {
     return null;
   }
   if (current.plan_source === "kalvoe_suite") return null;

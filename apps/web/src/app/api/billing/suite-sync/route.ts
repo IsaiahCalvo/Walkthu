@@ -78,8 +78,11 @@ export async function POST() {
     }
   }
 
+  // Only the plan keys: Supabase merges app_metadata key by key, so sending
+  // the rest from the read above would put back anything a webhook changed
+  // since.
   const { error: updateError } = await admin.auth.admin.updateUserById(user.id, {
-    app_metadata: { ...current, ...decision.patch },
+    app_metadata: decision.patch,
   });
   if (updateError) {
     return NextResponse.json({ ok: false, reason: "Could not update your plan." }, { status: 500 });
@@ -92,6 +95,17 @@ export async function POST() {
       return NextResponse.json({ ok: true, changed: true, plan: "walkthru", apps: status.apps });
     } catch (cause) {
       console.error("suite-sync: could not set the Walkthru plan from Stripe", cause);
+      if (decision.kind === "revoke") {
+        // Stripe says Walkthru is paid for, but its plan couldn't be saved.
+        // Keep the plan level the account had, no longer marked as a Kal Voe
+        // grant, so the suite never takes back what Walkthru's Stripe pays
+        // for. The webhook or the next sync saves the exact plan.
+        await undoRevoke(admin, user.id, current, { paidOnWalkthru: true });
+      }
+      return NextResponse.json(
+        { ok: false, changed: false, reason: "Could not save your plan. Try again shortly." },
+        { status: 503 },
+      );
     }
   }
   if (decision.kind === "revoke" && after !== "none") {
@@ -116,13 +130,23 @@ async function undoRevoke(
   admin: ReturnType<typeof createSupabaseAdminClient>,
   userId: string,
   before: Record<string, unknown>,
+  { paidOnWalkthru = false }: { paidOnWalkthru?: boolean } = {},
 ) {
   const { data, error } = await admin.auth.admin.getUserById(userId);
   if (error || !data.user) return;
   const now = (data.user.app_metadata ?? {}) as Record<string, unknown>;
+  // Still the Free plan this sync wrote. Supabase merges app_metadata key by
+  // key, so a subscription id a webhook saved in the gap can sit next to our
+  // Free plan: that must not stop the undo, or Free would be left behind.
   const stillOurRevoke =
-    (now.account_plan ?? "free") === "free" && (now.plan_source ?? null) === null && !now.stripe_subscription_id;
+    (now.account_plan ?? "free") === "free" &&
+    (now.billing_plan_id ?? "free") === "free" &&
+    (now.plan_source ?? null) === null;
   if (!stillOurRevoke) return;
-  const restored = Object.fromEntries(PLAN_KEYS.map((key) => [key, before[key] ?? null]));
+  const restored: Record<string, unknown> = Object.fromEntries(PLAN_KEYS.map((key) => [key, before[key] ?? null]));
+  // A Walkthru subscription (paid, or saved by a webhook meanwhile) means the
+  // plan is no longer the suite's to take back: a later webhook sets it from
+  // Stripe, and ends it if the subscription ends.
+  if (paidOnWalkthru || now.stripe_subscription_id) restored.plan_source = null;
   await admin.auth.admin.updateUserById(userId, { app_metadata: { ...now, ...restored } });
 }

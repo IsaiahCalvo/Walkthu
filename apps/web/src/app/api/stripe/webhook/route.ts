@@ -93,9 +93,13 @@ async function handleSubscriptionChanged(stripe: Stripe, event: Stripe.Subscript
     fresh = result.subscriptions.find((sub) => sub.id === event.id);
   }
 
-  const organizationId = organizationIdFromMetadata(event.metadata ?? undefined);
-  if (!organizationId) return;
+  // Which company it is comes from the fresh copy too. The event's copy only
+  // says whether a fetch is worth making when the list didn't have it (a
+  // cancelled subscription, or one with no user on it).
+  if (!fresh && !organizationIdFromMetadata(event.metadata ?? undefined)) return;
   fresh ??= summarizeSubscription(await stripe.subscriptions.retrieve(event.id));
+  const organizationId = organizationIdFromMetadata(fresh.metadata as Stripe.Metadata);
+  if (!organizationId) return;
   const access = subscriptionAccess(fresh.status);
   // A first payment still going through says nothing new about the
   // company; a late "incomplete" must not undo a finished checkout.
