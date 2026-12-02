@@ -132,7 +132,7 @@ describe("left Pages rail closes in one glide (KAL-865)", () => {
 
 describe("phone rails slide on the panel time (KAL-865)", () => {
   it("slides each rail in from its own edge and back out, transform only", () => {
-    const phone = globals.match(/@media \(width < 40rem\) \{\n  \[data-phone-rail[\s\S]*?\n\}/)?.[0] ?? "";
+    const phone = globals.match(/@media \(width < 40rem\) \{\n {2}\[data-phone-rail[\s\S]*?\n\}/)?.[0] ?? "";
     expect(phone).toContain('[data-phone-rail="left"][data-open="true"] {\n    animation: wt-rail-in-left var(--motion-panel) var(--ease-out);');
     expect(phone).toContain('[data-phone-rail="right"][data-open="true"] {\n    animation: wt-rail-in-right var(--motion-panel) var(--ease-out);');
     expect(phone).toContain("animation: wt-rail-out-left var(--motion-panel) var(--ease-out) forwards;");

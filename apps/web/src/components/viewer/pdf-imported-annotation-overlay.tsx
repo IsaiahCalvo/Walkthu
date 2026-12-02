@@ -21,7 +21,6 @@ import {
   dispatchWalkthroughEvent,
   isWalkthroughPdfAnnotationSelectionPayload,
 } from "@/lib/walkthrough-events";
-import { createPortal } from "react-dom";
 import type { ToolId } from "./viewer-toolbar";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { useSelectionMode } from "./selection/selection-mode";

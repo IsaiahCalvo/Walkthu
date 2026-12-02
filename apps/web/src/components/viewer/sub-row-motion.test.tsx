@@ -86,7 +86,7 @@ describe("tool settings row entry (KAL-865)", () => {
     expect(chromeCss).toMatch(/@keyframes wt-subrow-in \{\s*from \{\s*opacity: 0;\s*\}\s*\}/);
     expect(chromeCss).toMatch(/@keyframes wt-subrow-drop-in \{\s*from \{\s*translate: 0 -100%;\s*\}\s*\}/);
     expect(chromeCss).toMatch(/@keyframes wt-subrow-lift-out \{\s*to \{\s*translate: 0 -100%;\s*\}\s*\}/);
-    const phone = chromeCss.match(/@media \(max-width: 639px\) \{\n  \[data-testid="viewer-tool-subrow"\][\s\S]*?\n\}/)?.[0] ?? "";
+    const phone = chromeCss.match(/@media \(max-width: 639px\) \{\n {2}\[data-testid="viewer-tool-subrow"\][\s\S]*?\n\}/)?.[0] ?? "";
     expect(phone).toContain("animation-name: wt-subrow-drop-in;");
     expect(phone).toContain("animation: wt-subrow-lift-out var(--motion-panel) var(--ease-out) forwards;");
   });
