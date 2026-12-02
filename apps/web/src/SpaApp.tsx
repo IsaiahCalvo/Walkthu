@@ -171,7 +171,9 @@ function SpaShell() {
         <NightlyGate stableUrl={bootstrap?.stableUrl ?? null} />
       ) : user ? (
         <AppViewport>
-          <TabShellWrapper user={user}>{content}</TabShellWrapper>
+          <TabShellWrapper user={user} isNightly={isNightly}>
+            {content}
+          </TabShellWrapper>
         </AppViewport>
       ) : (
         <AppViewport>{content}</AppViewport>

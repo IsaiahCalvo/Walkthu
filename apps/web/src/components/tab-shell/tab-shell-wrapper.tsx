@@ -6,10 +6,11 @@ import { TabShellRouteGate } from "./tab-shell-route-gate";
 
 type Props = {
   user: CurrentUser;
+  isNightly?: boolean;
   children: React.ReactNode;
 };
 
-export function TabShellWrapper({ user, children }: Props) {
+export function TabShellWrapper({ user, isNightly, children }: Props) {
   // Transcription runs on this server, so only it knows whether it can.
   const transcriptionReady = {
     cloud: isCloudAiEnabled(process.env),
@@ -17,7 +18,9 @@ export function TabShellWrapper({ user, children }: Props) {
   };
   return (
     <TranscriptionReadyProvider value={transcriptionReady}>
-      <TabShellRouteGate user={user}>{children}</TabShellRouteGate>
+      <TabShellRouteGate user={user} isNightly={isNightly}>
+        {children}
+      </TabShellRouteGate>
     </TranscriptionReadyProvider>
   );
 }

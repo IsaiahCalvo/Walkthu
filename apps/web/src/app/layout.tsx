@@ -78,7 +78,9 @@ export default async function RootLayout({
           <NightlyGate stableUrl={process.env.WALKTHROUGH_STABLE_URL ?? null} />
         ) : user ? (
           <AppViewport>
-            <TabShellWrapper user={user}>{children}</TabShellWrapper>
+            <TabShellWrapper user={user} isNightly={isNightly}>
+              {children}
+            </TabShellWrapper>
           </AppViewport>
         ) : (
           // Signed-out pages (sign-in, invites, share links, Try) need the

@@ -11,6 +11,7 @@ const TabShell = dynamic(() =>
 
 type Props = {
   user: CurrentUser;
+  isNightly?: boolean;
   children: React.ReactNode;
 };
 
@@ -18,7 +19,7 @@ function isStandaloneRoute(pathname: string | null): boolean {
   return pathname?.startsWith("/dev/") ?? false;
 }
 
-export function TabShellRouteGate({ user, children }: Props) {
+export function TabShellRouteGate({ user, isNightly, children }: Props) {
   if (isStandaloneRoute(usePathname())) {
     return <>{children}</>;
   }
@@ -30,6 +31,7 @@ export function TabShellRouteGate({ user, children }: Props) {
       logTag="[shell:load-failed]"
     >
       <TabShell
+        isNightly={isNightly}
         user={{
           id: user.id,
           email: user.email ?? null,
