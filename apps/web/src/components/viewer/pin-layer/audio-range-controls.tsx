@@ -257,6 +257,17 @@ export function AudioRangeControls({
         </div>
       ) : null}
 
+      {/* Between walks with no range on this Node, the section said nothing
+          under its heading. */}
+      {!recordingId && !(pinRanges.length > 0 && recordingForRanges) ? (
+        <span
+          data-testid="audio-range-controls-none"
+          className="text-[11px] text-[var(--text-secondary)]"
+        >
+          Start a walkthrough to attach audio to this node.
+        </span>
+      ) : null}
+
       {error ? (
         <span
           role="alert"

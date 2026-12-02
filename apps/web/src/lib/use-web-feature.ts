@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FeatureFlagKey } from "@walkthrough/shared";
 import { isWebFeatureOn } from "@/lib/release-channel";
 
 /**
- * A Nightly flag for rendering. It reads false on the server and on the
- * first client render, then the real value, so hydration matches.
+ * A Nightly flag for rendering. The app renders in the browser only
+ * (createRoot, no server HTML), so the flag is read on the first render. A
+ * flag that turned on a frame later made its controls pop in and shove the
+ * rest: the phone tool row pushed the page down 48px, OneDrive pushed Upload
+ * aside.
  */
 export function useWebFeatureOn(key: FeatureFlagKey): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    queueMicrotask(() => setOn(isWebFeatureOn(key)));
-  }, [key]);
+  const [on] = useState(() => isWebFeatureOn(key));
   return on;
 }
