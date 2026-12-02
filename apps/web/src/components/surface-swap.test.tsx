@@ -13,11 +13,11 @@ import { layerPresence, useLayerFadeOver } from "./tab-shell/use-layer-fade-over
 const globals = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8");
 const source = (file: string) => readFileSync(path.resolve(__dirname, file), "utf8");
 
-type Doc = Document & { startViewTransition?: unknown };
+type Doc = { startViewTransition?: unknown };
 
 afterEach(() => {
   cleanup();
-  delete (document as Doc).startViewTransition;
+  delete (document as unknown as Doc).startViewTransition;
   document.documentElement.removeAttribute("data-surface-swap");
 });
 
@@ -30,7 +30,7 @@ describe("Home and Settings sections crossfade (KAL-865)", () => {
       finish = resolve;
     });
     const seen: (string | null)[] = [];
-    (document as Doc).startViewTransition = vi.fn((update: () => void) => {
+    (document as unknown as Doc).startViewTransition = vi.fn((update: () => void) => {
       seen.push(document.documentElement.getAttribute("data-surface-swap"));
       update();
       return { finished };
@@ -52,7 +52,7 @@ describe("Home and Settings sections crossfade (KAL-865)", () => {
 
     setReducedMotion(true);
     const start = vi.fn();
-    (document as Doc).startViewTransition = start;
+    (document as unknown as Doc).startViewTransition = start;
     expect(swapSurface("settings", update)).toBe(false);
     expect(start).not.toHaveBeenCalled();
     expect(update).toHaveBeenCalledTimes(2);
