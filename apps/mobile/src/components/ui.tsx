@@ -4,6 +4,7 @@ import {
   Easing,
   Keyboard,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -122,6 +123,7 @@ export function Sheet({
   children,
   footer,
   hideDone = false,
+  onExited,
 }: {
   visible: boolean;
   title: string;
@@ -130,6 +132,8 @@ export function Sheet({
   footer?: ReactNode;
   /** For a sheet whose footer already has Cancel, so Done would repeat it. */
   hideDone?: boolean;
+  /** Called once a sheet that was shown has slid all the way away. */
+  onExited?: () => void;
 }) {
   const { type } = useTheme();
   const styles = useStyles();
@@ -151,15 +155,26 @@ export function Sheet({
       hide.remove();
     };
   }, []);
+  const onExitedRef = useRef(onExited);
+  useEffect(() => {
+    onExitedRef.current = onExited;
+  });
+  const wasShown = useRef(false);
   useEffect(() => {
     if (visible) {
+      wasShown.current = true;
       setMounted(true);
       slide.setValue(0);
       Animated.timing(slide, { toValue: 1, duration: reduceMotion ? 0 : SHEET.openMs, easing: SHEET_EASE, useNativeDriver: true }).start();
       return;
     }
     Animated.timing(slide, { toValue: 0, duration: reduceMotion ? 0 : SHEET.closeMs, easing: SHEET_EASE, useNativeDriver: true }).start(({ finished }) => {
-      if (finished) setMounted(false);
+      if (!finished) return;
+      setMounted(false);
+      if (wasShown.current) {
+        wasShown.current = false;
+        onExitedRef.current?.();
+      }
     });
     // reduceMotion is read when a sheet opens or closes, not watched.
   }, [visible, slide]);
@@ -201,6 +216,38 @@ export function Sheet({
         </Animated.View>
       </KeyboardAvoidingView>
     </View>
+  );
+}
+
+/**
+ * A Sheet inside a native Modal, so it also covers the tab bar, as Survey's
+ * do. The Modal stays up until the sheet has slid away (Sheet's onExited),
+ * so closing plays the slide instead of the Modal vanishing with the sheet
+ * still in it. Anything that opens another Modal should wait for onExited:
+ * iOS will not present one Modal while another is still on screen.
+ */
+export function SheetModal({
+  visible,
+  onExited,
+  onRequestClose,
+  ...sheet
+}: Parameters<typeof Sheet>[0] & {
+  /** Android back; the sheet's own onClose when left out. */
+  onRequestClose?: () => void;
+}) {
+  const [held, setHeld] = useState(visible);
+  if (visible && !held) setHeld(true);
+  return (
+    <Modal visible={visible || held} transparent animationType="none" onRequestClose={onRequestClose ?? sheet.onClose}>
+      <Sheet
+        {...sheet}
+        visible={visible}
+        onExited={() => {
+          setHeld(false);
+          onExited?.();
+        }}
+      />
+    </Modal>
   );
 }
 

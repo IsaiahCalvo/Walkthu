@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -24,7 +23,8 @@ import { walkthroughNameProblem } from "@/storage/walkthroughName";
 import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
 import { fonts, radii, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { Button, Sheet } from "@/components/ui";
+import { Button, SheetModal } from "@/components/ui";
+import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
 import { ICON_STROKE, LIST_PANEL, SHEET, countLabel } from "@/phoneLayout";
 import { DashboardSyncStatus } from "./DashboardSyncStatus";
@@ -66,6 +66,10 @@ export function DashboardScreen({
   const [renameError, setRenameError] = useState<string | null>(null);
   const [savingName, setSavingName] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // A menu row's action runs once the menu has slid away, so the next sheet
+  // (Rename) never opens while the menu's Modal is still on screen.
+  const pendingMenuAction = useRef<(() => void) | null>(null);
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
     if (!notice) return;
@@ -163,11 +167,22 @@ export function DashboardScreen({
     [walkthroughs, search, sort, activeStatus],
   );
 
-  const menuActions = menuFor
+  // "Up to date." is the normal case and needs no banner.
+  const syncBanner = syncMessage === "Up to date." ? null : syncMessage;
+  // The banner and the name error glide in and out instead of shoving
+  // what follows them (native collapse time, lib/motion.ts).
+  useLayoutGlide(syncBanner ?? "", reduceMotion);
+  useLayoutGlide(renameError ? "rename-error" : "", reduceMotion);
+
+  // The menu keeps showing its walkthrough while it slides away.
+  const lastMenuFor = useRef<LocalWalkthrough | null>(null);
+  if (menuFor) lastMenuFor.current = menuFor;
+  const menuShown = menuFor ?? lastMenuFor.current;
+  const menuActions = menuShown
     ? [
-        { label: "Open", Icon: FolderOpen, run: () => onOpenWalkthrough(menuFor) },
-        { label: "Rename", Icon: PencilLine, run: () => startRename(menuFor) },
-        { label: "Copy link", Icon: Link, run: () => void copyLink(menuFor) },
+        { label: "Open", Icon: FolderOpen, run: () => onOpenWalkthrough(menuShown) },
+        { label: "Rename", Icon: PencilLine, run: () => startRename(menuShown) },
+        { label: "Copy link", Icon: Link, run: () => void copyLink(menuShown) },
         { label: "Refresh from the web", Icon: RefreshCw, run: () => void refresh() },
       ]
     : [];
@@ -192,8 +207,7 @@ export function DashboardScreen({
         />
       </HomeHeader>
 
-      {/* "Up to date." is the normal case and needs no banner. */}
-      <DashboardSyncStatus message={syncMessage === "Up to date." ? null : syncMessage} style={styles.syncMessage} />
+      <DashboardSyncStatus message={syncBanner} style={styles.syncMessage} />
 
       <ListPanel>
         <FlatList
@@ -275,80 +289,88 @@ export function DashboardScreen({
         </Text>
       ) : null}
 
-      {/* A native Modal so the sheet also covers the tab bar, as Survey's do. */}
-      <Modal visible={menuFor !== null} transparent animationType="none" onRequestClose={() => setMenuFor(null)}>
-        <Sheet visible={menuFor !== null} title={menuFor?.name ?? ""} onClose={() => setMenuFor(null)}>
-          {menuFor?.address ? <Text style={type.meta}>{menuFor.address}</Text> : null}
-          <View style={styles.menu}>
-            {menuActions.map(({ label, Icon, run }, index) => (
-              <Pressable
-                key={label}
-                accessibilityRole="button"
-                accessibilityLabel={label}
-                onPress={() => {
-                  setMenuFor(null);
-                  run();
-                }}
-                style={({ pressed }) => [styles.menuRow, index > 0 && styles.rowDivider, pressed && styles.pressed]}
-              >
-                <Icon size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
-                <Text style={styles.menuText}>{label}</Text>
-              </Pressable>
-            ))}
+      {/* In a native Modal so the sheet also covers the tab bar, as Survey's do. */}
+      <SheetModal
+        visible={menuFor !== null}
+        title={menuShown?.name ?? ""}
+        onClose={() => setMenuFor(null)}
+        onExited={() => {
+          const run = pendingMenuAction.current;
+          pendingMenuAction.current = null;
+          run?.();
+        }}
+      >
+        {menuShown?.address ? <Text style={type.meta}>{menuShown.address}</Text> : null}
+        <View style={styles.menu}>
+          {menuActions.map(({ label, Icon, run }, index) => (
+            <Pressable
+              key={label}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+              onPress={() => {
+                pendingMenuAction.current = run;
+                setMenuFor(null);
+              }}
+              style={({ pressed }) => [styles.menuRow, index > 0 && styles.rowDivider, pressed && styles.pressed]}
+            >
+              <Icon size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
+              <Text style={styles.menuText}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </SheetModal>
+
+      <SheetModal
+        visible={creating}
+        title="New document"
+        hideDone
+        onClose={() => { if (!savingName) setCreating(false); }}
+        footer={<View style={styles.renameActions}>
+          <Button label="Cancel" kind="quiet" disabled={savingName} onPress={() => setCreating(false)} />
+          <Button label="Create" kind="primary" disabled={savingName} onPress={() => void saveNewWalkthrough()} />
+        </View>}
+      >
+        <TextInput accessibilityLabel="Document name" placeholder="Document name"
+          placeholderTextColor={colors.inkMuted} value={draftName} onChangeText={setDraftName}
+          style={styles.nameInput} editable={!savingName} returnKeyType="done"
+          onSubmitEditing={() => void saveNewWalkthrough()} />
+        {renameError ? <Text accessibilityLiveRegion="polite" style={type.meta}>{renameError}</Text> : null}
+      </SheetModal>
+
+      {/* The sheet's own "Done" (and a tap outside) keeps the new name, as iOS
+          does; Cancel (and Android back) is the way out without saving. */}
+      <SheetModal
+        visible={renaming !== null}
+        onRequestClose={() => setRenaming(null)}
+        title="Rename document"
+        hideDone
+        onClose={() => void saveRename()}
+        footer={
+          <View style={styles.renameActions}>
+            <Button label="Cancel" kind="quiet" onPress={() => setRenaming(null)} />
+            <Button label="Save" kind="primary" disabled={savingName} onPress={() => void saveRename()} />
           </View>
-        </Sheet>
-      </Modal>
-
-      <Modal visible={creating} transparent animationType="none" onRequestClose={() => { if (!savingName) setCreating(false); }}>
-        <Sheet visible={creating} title="New document" hideDone onClose={() => { if (!savingName) setCreating(false); }}
-          footer={<View style={styles.renameActions}>
-            <Button label="Cancel" kind="quiet" disabled={savingName} onPress={() => setCreating(false)} />
-            <Button label="Create" kind="primary" disabled={savingName} onPress={() => void saveNewWalkthrough()} />
-          </View>}
-        >
-          <TextInput accessibilityLabel="Document name" placeholder="Document name"
-            placeholderTextColor={colors.inkMuted} value={draftName} onChangeText={setDraftName}
-            style={styles.nameInput} editable={!savingName} returnKeyType="done"
-            onSubmitEditing={() => void saveNewWalkthrough()} />
-          {renameError ? <Text accessibilityLiveRegion="polite" style={type.meta}>{renameError}</Text> : null}
-        </Sheet>
-      </Modal>
-
-      <Modal visible={renaming !== null} transparent animationType="none" onRequestClose={() => setRenaming(null)}>
-        {/* The sheet's own "Done" (and a tap outside) keeps the new name, as iOS
-            does; Cancel is the way out without saving. */}
-        <Sheet
-          visible={renaming !== null}
-          title="Rename document"
-          hideDone
-          onClose={() => void saveRename()}
-          footer={
-            <View style={styles.renameActions}>
-              <Button label="Cancel" kind="quiet" onPress={() => setRenaming(null)} />
-              <Button label="Save" kind="primary" disabled={savingName} onPress={() => void saveRename()} />
-            </View>
-          }
-        >
-          <TextInput
-            accessibilityLabel="Document name"
-            value={draftName}
-            onChangeText={(text) => {
-              setDraftName(text);
-              setRenameError(null);
-            }}
-            autoFocus
-            selectTextOnFocus
-            maxLength={240}
-            returnKeyType="done"
-            onSubmitEditing={() => void saveRename()}
-            style={styles.nameInput}
-            placeholderTextColor={colors.inkMuted}
-            keyboardAppearance={theme}
-          />
-          {renameError ? <Text style={styles.nameError}>{renameError}</Text> : null}
-          <Text style={type.meta}>Saved on this device. It syncs when the device is online.</Text>
-        </Sheet>
-      </Modal>
+        }
+      >
+        <TextInput
+          accessibilityLabel="Document name"
+          value={draftName}
+          onChangeText={(text) => {
+            setDraftName(text);
+            setRenameError(null);
+          }}
+          autoFocus
+          selectTextOnFocus
+          maxLength={240}
+          returnKeyType="done"
+          onSubmitEditing={() => void saveRename()}
+          style={styles.nameInput}
+          placeholderTextColor={colors.inkMuted}
+          keyboardAppearance={theme}
+        />
+        {renameError ? <Text style={styles.nameError}>{renameError}</Text> : null}
+        <Text style={type.meta}>Saved on this device. It syncs when the device is online.</Text>
+      </SheetModal>
     </View>
   );
 }
