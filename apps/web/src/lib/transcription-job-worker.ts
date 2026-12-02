@@ -138,14 +138,19 @@ export async function executeTranscriptionJob(
   dependencies: ExecuteTranscriptionJobDependencies = {},
 ): Promise<TranscriptionJobExecutionResult> {
   const transcribeAudio = dependencies.transcribeAudio ?? transcribeAudioWithStorage;
-  const transcription = await transcribeAudio({
-    supabase: input.supabase,
-    recordingId: input.recording.id,
-    walkthroughId: input.walkthroughId,
-    storagePath: input.recording.storage_path,
-    mode: input.effectiveMode,
-    expectedDurationMs: input.recording.duration_ms,
-  });
+  // Reuse provider output already obtained on an earlier attempt that failed
+  // during cleanup/storage/publish (#626), avoiding duplicate provider calls.
+  const cachedTranscription = extractCachedTranscription(input.job.result);
+  const transcription =
+    cachedTranscription ??
+    (await transcribeAudio({
+      supabase: input.supabase,
+      recordingId: input.recording.id,
+      walkthroughId: input.walkthroughId,
+      storagePath: input.recording.storage_path,
+      mode: input.effectiveMode,
+      expectedDurationMs: input.recording.duration_ms,
+    }));
   if (!transcription.ok) {
     return failJob(input, {
       reason: input.autoCloudUnavailableReason ?? transcription.reason,
@@ -165,6 +170,7 @@ export async function executeTranscriptionJob(
     return failJob(input, {
       reason: effectiveRules.reason,
       errorCode: "correction_load_failed",
+      cachedTranscription: transcription,
     });
   }
   let cleanup: ReturnType<typeof applyTranscriptCleanup>;
@@ -174,6 +180,7 @@ export async function executeTranscriptionJob(
     return failJob(input, {
       reason: "Transcript corrections are temporarily unavailable.",
       errorCode: "correction_load_failed",
+      cachedTranscription: transcription,
     });
   }
   const cleanedText = cleanTranscriptText(cleanup.text);
@@ -198,6 +205,7 @@ export async function executeTranscriptionJob(
     return failJob(input, {
       reason: rawUpload.error.message,
       errorCode: "storage_write_failed",
+      cachedTranscription: transcription,
     });
   }
 
@@ -216,6 +224,7 @@ export async function executeTranscriptionJob(
     return failJob(input, {
       reason: cleanedUpload.error.message,
       errorCode: "storage_write_failed",
+      cachedTranscription: transcription,
     });
   }
 
@@ -300,6 +309,7 @@ export async function executeTranscriptionJob(
     return failJob(input, {
       reason: "Transcription could not be published. Try again.",
       errorCode: "unknown",
+      cachedTranscription: transcription,
     });
   }
 
@@ -521,10 +531,70 @@ async function publishTranscriptionOutputs(
   return { ok: true };
 }
 
+type SuccessfulTranscriptionOutput = {
+  ok: true;
+  text: string;
+  provider: "offline" | "cloud";
+  model: string;
+  providerName?: string | null;
+  requestId?: string | null;
+  comparison?: TranscriptionProviderComparison | null;
+  segments?: TranscriptCue[];
+};
+
+function extractCachedTranscription(
+  result: Record<string, unknown> | null | undefined,
+): SuccessfulTranscriptionOutput | null {
+  const cached = result?.cachedTranscription;
+  if (!cached || typeof cached !== "object" || Array.isArray(cached)) return null;
+  const record = cached as Record<string, unknown>;
+  if (
+    typeof record.text !== "string" ||
+    !record.text.trim() ||
+    (record.provider !== "offline" && record.provider !== "cloud") ||
+    typeof record.model !== "string"
+  ) {
+    return null;
+  }
+  return {
+    ok: true,
+    text: record.text,
+    provider: record.provider,
+    model: record.model,
+    ...(typeof record.providerName === "string" || record.providerName === null
+      ? { providerName: record.providerName }
+      : {}),
+    ...(typeof record.requestId === "string" || record.requestId === null
+      ? { requestId: record.requestId }
+      : {}),
+    ...(Array.isArray(record.segments)
+      ? { segments: normalizeTranscriptCues(record.segments as TranscriptCue[]) }
+      : {}),
+  };
+}
+
 async function failJob(
   input: ExecuteTranscriptionJobInput,
-  failure: { reason: string; errorCode: string },
+  failure: {
+    reason: string;
+    errorCode: string;
+    cachedTranscription?: SuccessfulTranscriptionOutput;
+  },
 ): Promise<TranscriptionJobExecutionResult> {
+  const cached = failure.cachedTranscription
+    ? {
+        cachedTranscription: {
+          text: failure.cachedTranscription.text,
+          provider: failure.cachedTranscription.provider,
+          model: failure.cachedTranscription.model,
+          providerName: failure.cachedTranscription.providerName ?? null,
+          requestId: failure.cachedTranscription.requestId ?? null,
+          ...(failure.cachedTranscription.segments?.length
+            ? { segments: failure.cachedTranscription.segments }
+            : {}),
+        },
+      }
+    : undefined;
   await failAiJobAttempt({
     supabase: input.supabase,
     job: input.job,
@@ -532,6 +602,7 @@ async function failJob(
     ownerId: input.ownerId,
     errorCode: failure.errorCode,
     errorMessage: failure.reason,
+    ...(cached ? { result: cached } : {}),
   });
   return { ok: false, reason: failure.reason };
 }

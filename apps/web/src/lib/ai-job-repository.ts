@@ -246,6 +246,8 @@ export type FailAiJobAttemptInput = {
   errorMessage: unknown;
   retryRunAfter?: string | Date | null;
   providerRequestId?: string | null;
+  /** Optional provider output snapshot retained on retryable failures (#626). */
+  result?: Record<string, unknown> | null;
   /** Ignored for failed attempts because attempt rows are client-readable. */
   metadata?: Record<string, unknown> | null;
 };
@@ -257,10 +259,12 @@ export type FinishAiJobAttemptResult =
 export function buildAiJobIdempotencyKey(
   input: BuildAiJobIdempotencyKeyInput,
 ): string {
+  // Key by walkthrough, surface, source version, target, and provider — NOT
+  // ownerId (#628) — so two editors on a shared walkthrough share one job per
+  // recording version and output type while owner_id stays on the row.
   const hash = createHash("sha256")
     .update(
       JSON.stringify({
-        ownerId: input.ownerId,
         organizationId: input.organizationId ?? null,
         walkthroughId: input.walkthroughId,
         surface: input.surface,
@@ -296,7 +300,7 @@ export async function enqueueAiJob(
     input.idempotencyKey ?? buildAiJobIdempotencyKey(input);
 
   const existing = await findReusableAiJob(input.supabase, {
-    ownerId: input.ownerId,
+    walkthroughId: input.walkthroughId,
     surface: input.surface,
     idempotencyKey,
   });
@@ -311,7 +315,7 @@ export async function enqueueAiJob(
   }
 
   const raced = await findReusableAiJob(input.supabase, {
-    ownerId: input.ownerId,
+    walkthroughId: input.walkthroughId,
     surface: input.surface,
     idempotencyKey,
   });
@@ -477,6 +481,7 @@ export async function failAiJobAttempt(
     errorCode: failure.errorCode,
     errorMessage: failure.errorMessage,
     providerRequestId: input.providerRequestId,
+    ...(retryable && input.result !== undefined ? { result: input.result } : {}),
   });
   if (!job.ok) return job;
 
@@ -495,14 +500,14 @@ export function getAiJobRetryRunAfter(
 async function findReusableAiJob(
   supabase: SupabaseLike,
   input: {
-    ownerId: string;
+    walkthroughId: string;
     surface: AiJobSurface;
     idempotencyKey: string;
   },
 ): Promise<{ ok: true; job: AiJobRecord | null } | { ok: false; reason: string }> {
   const query = supabase.from("ai_jobs").select(AI_JOB_SELECT) as QueryBuilder;
   const { data, error } = await query
-    .eq("owner_id", input.ownerId)
+    .eq("walkthrough_id", input.walkthroughId)
     .eq("surface", input.surface)
     .eq("idempotency_key", input.idempotencyKey)
     .in("status", [...AI_JOB_REUSABLE_STATUSES])
