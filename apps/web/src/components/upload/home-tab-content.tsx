@@ -820,6 +820,7 @@ export function HomeTabContent({
               <DeferredTemplatesPanel
                 templates={templates}
                 accountPlan={user.accountPlan}
+                userId={user.id}
                 onUpgradeClick={openUpgradeSettings}
               />
             </DynamicLoadErrorBoundary>

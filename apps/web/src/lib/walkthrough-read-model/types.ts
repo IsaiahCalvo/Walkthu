@@ -248,6 +248,8 @@ export type TemplateRecord = {
   id: string;
   name: string;
   description: string | null;
+  /** Who made it; the Free plan's template limit counts only one's own (#609). */
+  owner_id?: string | null;
   nodeTypes: NodeTypeRecord[];
 };
 

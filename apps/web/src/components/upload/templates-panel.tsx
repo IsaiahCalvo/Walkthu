@@ -32,6 +32,8 @@ import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/sk
 type Props = {
   templates: TemplateRecord[];
   accountPlan?: AccountPlan;
+  /** The signed-in person; a template someone else owns doesn't count toward the limit. */
+  userId?: string;
   onUpgradeClick?: () => void;
 };
 
@@ -40,6 +42,7 @@ export { resolveNodeGlyph } from "./templates/template-node-appearance";
 export function TemplatesPanel({
   templates: savedTemplates,
   accountPlan,
+  userId,
   onUpgradeClick,
 }: Props) {
   const router = useRouter();
@@ -206,7 +209,12 @@ export function TemplatesPanel({
   };
 
   const templateLimit = accountPlan ? planConfigFor(accountPlan).templateLimit : null;
-  const atTemplateLimit = templateLimit !== null && templates.length >= templateLimit;
+  // The server counts only templates this person owns. One made here this
+  // session carries no owner yet, and is theirs.
+  const ownTemplateCount = templates.filter(
+    (template) => !template.owner_id || !userId || template.owner_id === userId,
+  ).length;
+  const atTemplateLimit = templateLimit !== null && ownTemplateCount >= templateLimit;
   const handleUpgradeClick = () => {
     if (onUpgradeClick) {
       onUpgradeClick();

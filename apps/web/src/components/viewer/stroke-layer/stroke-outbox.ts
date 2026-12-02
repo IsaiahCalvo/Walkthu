@@ -136,11 +136,14 @@ async function flushOnce(
   env: FlushMarksEnv,
 ): Promise<{ sent: number; stopped: boolean }> {
   let sent = 0;
+  // A mark whose drop didn't stick (storage full) would come back first
+  // every time; stop rather than send it again and again.
+  const handled = new Set<string>();
   while (true) {
     const [mark] = readAll(walkthroughId);
     if (!mark) return { sent, stopped: false };
-    // Deleted on this device since the run started.
-    if (!isPendingMarkId(walkthroughId, mark.tempId)) continue;
+    if (handled.has(mark.tempId)) return { sent, stopped: true };
+    handled.add(mark.tempId);
     const result = await orUnreachable(env.create(mark.input));
     if (isUnreachable(result)) return { sent, stopped: true };
     if (!result.ok && isRetryableMarkSaveReason(result.reason)) {
@@ -276,9 +279,12 @@ async function flushChangesOnce(
   env: FlushMarkChangesEnv,
 ): Promise<{ sent: number; stopped: boolean }> {
   let sent = 0;
+  const handled = new Set<string>();
   while (true) {
     const [change] = readChanges(walkthroughId);
     if (!change) return { sent, stopped: false };
+    if (handled.has(change.mutationId)) return { sent, stopped: true };
+    handled.add(change.mutationId);
     const result = await orUnreachable(
       env.mutate({ walkthroughId, mutationId: change.mutationId, operations: change.operations }),
     );

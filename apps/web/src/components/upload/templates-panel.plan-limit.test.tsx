@@ -114,6 +114,32 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
     expect(screen.queryByRole("button", { name: "Create" })).toBeNull();
   });
 
+  it("doesn't count a template someone else owns toward the Free limit", () => {
+    render(
+      <TemplatesPanel
+        templates={[{ ...makeTemplate("tpl-co", "Company T"), owner_id: "someone-else" }]}
+        accountPlan="free"
+        userId="me"
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: /New template/i })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Upgrade to Pro/i })).toBeNull();
+  });
+
+  it("counts the person's own template toward the Free limit", () => {
+    render(
+      <TemplatesPanel
+        templates={[{ ...makeTemplate("tpl-mine", "Mine"), owner_id: "me" }]}
+        accountPlan="free"
+        userId="me"
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: /New template/i })).toBeNull();
+    expect(screen.getByRole("button", { name: /Upgrade to Pro/i })).toBeTruthy();
+  });
+
   it("closes the Create form and offers Upgrade to Pro if the server rejects with the Free limit", async () => {
     const onUpgradeClick = vi.fn();
     mockCreateTemplateAction.mockResolvedValueOnce({
