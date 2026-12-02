@@ -22,9 +22,6 @@ export function RealMediaSlide({
 }) {
   const isImage = item.kind === "photo";
   const isVideo = item.kind === "video";
-  // The app's own dialog: the box drawn inside the thumbnail wrapped
-  // "Delete this photo?" onto three lines and its red button said "Confirm".
-  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const mediaNode = (
     <>
@@ -54,7 +51,7 @@ export function RealMediaSlide({
     <div key={item.id} className="group relative">
       <WalkthroughSessionBadge
         startedAt={item.createdDuringRecordingStartedAt}
-        className="absolute right-5 top-0.5 z-10"
+        className="absolute right-5 top-0.5 z-10 [@media(hover:none)]:right-7 [:root[data-input-kind=touch]_&]:right-7"
       />
       {onItemClick ? (
         <button
@@ -69,29 +66,43 @@ export function RealMediaSlide({
         mediaNode
       )}
 
-      {onDelete ? (
-        <button
-          type="button"
-          aria-label="Remove item"
-          title="Remove"
-          onClick={() => {
-            void confirm({
-              title: `Delete this ${isVideo ? "video" : "photo"}?`,
-              message: "It is removed from this Node for everyone.",
-              confirmLabel: "Delete",
-              danger: true,
-            }).then((ok) => {
-              if (ok) onDelete?.();
-            });
-          }}
-          className={CAROUSEL_THUMB_DELETE_X_CLASS}
-        >
-          &times;
-        </button>
-      ) : null}
-
-      {confirmDialog}
+      {onDelete ? <MediaRemoveButton isVideo={isVideo} onDelete={onDelete} /> : null}
     </div>
+  );
+}
+
+function MediaRemoveButton({
+  isVideo,
+  onDelete,
+}: {
+  isVideo: boolean;
+  onDelete: () => void;
+}) {
+  // The app's own dialog: the box drawn inside the thumbnail wrapped
+  // "Delete this photo?" onto three lines and its red button said "Confirm".
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Remove item"
+        title="Remove"
+        onClick={() => {
+          void confirm({
+            title: `Delete this ${isVideo ? "video" : "photo"}?`,
+            message: "It is removed from this Node for everyone.",
+            confirmLabel: "Delete",
+            danger: true,
+          }).then((ok) => {
+            if (ok) onDelete();
+          });
+        }}
+        className={CAROUSEL_THUMB_DELETE_X_CLASS}
+      >
+        &times;
+      </button>
+      {confirmDialog}
+    </>
   );
 }
 
@@ -100,11 +111,16 @@ export function PendingMediaSlide({
   thumbClass,
   onRetry,
   onDismiss,
+  onOpenSaved,
+  onDeleteSaved,
 }: {
   entry: PendingMediaUpload;
   thumbClass: string;
   onRetry?: (localId: string) => void;
   onDismiss?: (localId: string) => void;
+  /** Once the file is saved, the preview opens and removes it like a saved item (#586). */
+  onOpenSaved?: () => void;
+  onDeleteSaved?: () => void;
 }) {
   const isUploading = entry.status === "uploading";
   const isUploaded = entry.status === "uploaded";
@@ -127,41 +143,61 @@ export function PendingMediaSlide({
     </span>
   ) : null;
 
+  const thumb = (
+    <div
+      className={`${thumbClass} flex flex-col items-center justify-center gap-1 px-1 text-center`}
+    >
+      {(isUploading || isUploaded || isWaiting) &&
+      entry.file &&
+      (isPendingImage || isPendingVideo) ? (
+        <PendingMediaPreview
+          key={`${entry.localId}:${entry.file.name}:${entry.file.size}:${entry.file.lastModified}`}
+          file={entry.file}
+          kind={entry.kind}
+          thumbClass={thumbClass}
+          fallback={pendingFallback}
+          controls={!(isUploaded && onOpenSaved)}
+        />
+      ) : pendingFallback ? (
+        pendingFallback
+      ) : (
+        <>
+          <span
+            aria-hidden="true"
+            className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--destructive)] text-[12px] font-semibold text-[var(--on-destructive)]"
+          >
+            !
+          </span>
+          <span className="line-clamp-2 break-all text-[10px] leading-tight text-[var(--danger-text)]">
+            {entry.error ?? "Upload failed"}
+          </span>
+        </>
+      )}
+    </div>
+  );
+
   return (
     <div
       className="group relative"
       data-testid="media-pending-slide"
       data-upload-status={entry.status}
     >
-      <div
-        className={`${thumbClass} flex flex-col items-center justify-center gap-1 px-1 text-center`}
-      >
-        {(isUploading || isUploaded || isWaiting) &&
-        entry.file &&
-        (isPendingImage || isPendingVideo) ? (
-          <PendingMediaPreview
-            key={`${entry.localId}:${entry.file.name}:${entry.file.size}:${entry.file.lastModified}`}
-            file={entry.file}
-            kind={entry.kind}
-            thumbClass={thumbClass}
-            fallback={pendingFallback}
-          />
-        ) : pendingFallback ? (
-          pendingFallback
-        ) : (
-          <>
-            <span
-              aria-hidden="true"
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--destructive)] text-[12px] font-semibold text-[var(--on-destructive)]"
-            >
-              !
-            </span>
-            <span className="line-clamp-2 break-all text-[10px] leading-tight text-[var(--danger-text)]">
-              {entry.error ?? "Upload failed"}
-            </span>
-          </>
-        )}
-      </div>
+      {isUploaded && onOpenSaved ? (
+        <button
+          type="button"
+          onClick={onOpenSaved}
+          aria-label={isPendingVideo ? "Open video" : "Open photo"}
+          className="block cursor-zoom-in border-0 bg-transparent p-0"
+        >
+          {thumb}
+        </button>
+      ) : (
+        thumb
+      )}
+
+      {isUploaded && onDeleteSaved ? (
+        <MediaRemoveButton isVideo={isPendingVideo} onDelete={onDeleteSaved} />
+      ) : null}
 
       {isWaiting && (
         <div className="mt-1 flex flex-col items-center gap-1" data-testid="media-pending-waiting">
@@ -214,11 +250,13 @@ function PendingMediaPreview({
   kind,
   thumbClass,
   fallback,
+  controls = true,
 }: {
   file: File;
   kind: PendingMediaUpload["kind"];
   thumbClass: string;
   fallback: ReactNode;
+  controls?: boolean;
 }) {
   const [previewFailed, setPreviewFailed] = useState(false);
   const localUrl = useMemo(() => {
@@ -256,7 +294,7 @@ function PendingMediaPreview({
       className={thumbClass}
       muted
       playsInline
-      controls
+      controls={controls}
       preload="metadata"
       onError={() => setPreviewFailed(true)}
     />

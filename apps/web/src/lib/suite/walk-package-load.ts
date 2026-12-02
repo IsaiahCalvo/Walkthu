@@ -25,7 +25,7 @@ export async function loadWalkPackageInput(
   supabase: SupabaseServerClient,
   walkthroughId: string,
 ): Promise<Omit<WalkPackageZipInput, "exportedAt"> | null> {
-  const [walkResult, floorsResult, nodesResult, suite] = await Promise.all([
+  const [walkResult, floorsResult, nodesResult, suite, mediaResult] = await Promise.all([
     supabase
       .from("walkthroughs")
       .select("id,name,address,page_order")
@@ -45,6 +45,13 @@ export async function loadWalkPackageInput(
       .is("deleted_at", null)
       .order("updated_at", { ascending: true }),
     loadSuiteFields({ supabase, walkthroughId }),
+    supabase
+      .from("media_assets")
+      .select("id,node_id,kind,captured_at_ms,storage_path")
+      .eq("walkthrough_id", walkthroughId)
+      .is("deleted_at", null)
+      .in("kind", ["photo", "video"])
+      .order("captured_at_ms", { ascending: true }),
   ]);
   const walk = walkResult.data as { id: string; name: string; address: string | null; page_order: unknown } | null;
   if (walkResult.error || !walk) return null;
@@ -63,6 +70,22 @@ export async function loadWalkPackageInput(
     nodes: nodes.map((node) => ({ ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null })),
     categories,
     pageLocations: suite.pageLocations,
+    // A walk whose media can't be read still sends its pages and devices,
+    // and the file says the photos and videos are missing.
+    mediaUnreadable: Boolean(mediaResult.error),
+    media: mediaResult.error
+      ? []
+      : (
+          (mediaResult.data as
+            | { id: string; node_id: string | null; kind: "photo" | "video"; captured_at_ms: number; storage_path: string }[]
+            | null) ?? []
+        ).flatMap((row) => row.node_id ? [{
+          id: row.id,
+          nodeId: row.node_id,
+          kind: row.kind,
+          capturedAtMs: Number(row.captured_at_ms),
+          storagePath: row.storage_path,
+        }] : []),
     download: async (storagePath) => {
       const { data, error } = await downloadStorageBlobViaR2({
         bucket: supabase.storage.from(BUCKET),

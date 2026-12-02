@@ -12,6 +12,7 @@ import {
   walkPageId,
   type KvjobPackage,
   type WalkPackageCategoryInput,
+  type WalkPackageMediaInput,
   type WalkPackageNodeInput,
   type WalkPackagePageInput,
   type WalkPackagePageLocation,
@@ -23,8 +24,18 @@ import {
  * drawing goes as uploaded (the walk's marks are not drawn on it); the nodes
  * travel as items. A PNG or JPEG plan becomes a one-page PDF the size of the
  * picture; any other picture (HEIC, WebP) goes as it is. Either way the file
- * says so in `notes`.
+ * says so in `notes`. The photos and videos of the nodes that travel go in
+ * `media/` (#585).
  */
+
+/** A saved photo or video on a node. */
+export type WalkPackageZipMedia = {
+  id: string;
+  nodeId: string;
+  kind: "photo" | "video";
+  capturedAtMs: number;
+  storagePath: string;
+};
 
 export type WalkPackageFloorAsset = {
   id: string;
@@ -51,7 +62,11 @@ export type WalkPackageZipInput = {
   nodes: readonly WalkPackageNodeInput[];
   categories: readonly WalkPackageCategoryInput[];
   pageLocations: readonly WalkPackagePageLocation[];
-  /** A floor file's bytes by its storage path, or null when it can't be read. */
+  /** Node photos and videos, oldest first. */
+  media?: readonly WalkPackageZipMedia[];
+  /** The list of photos and videos itself could not be read; the file says so. */
+  mediaUnreadable?: boolean;
+  /** A floor or media file's bytes by its storage path, or null when it can't be read. */
   download: (storagePath: string) => Promise<Uint8Array | null>;
   exportedAt?: string;
 };
@@ -193,6 +208,14 @@ async function onePagePdf(
 
 type Left = { plainNodes: number; noPage: number };
 
+/** The media file's ending, from its storage path. */
+function mediaExtension(storagePath: string, kind: WalkPackageZipMedia["kind"]): string {
+  const name = storagePath.split("/").pop() ?? "";
+  const dot = name.lastIndexOf(".");
+  const ext = dot > 0 ? name.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, "") : "";
+  return ext || (kind === "video" ? "mp4" : "jpg");
+}
+
 /** The `.kvjob` file's bytes and its package. */
 export async function writeWalkPackageZip(
   input: WalkPackageZipInput,
@@ -254,15 +277,38 @@ async function buildWalkPackageZip(
       notes.push(`${pageId} ("${page.floorName}") ${page.source.note}`);
     }
   }
-  const built = buildWalkPackage({
+  const base = {
     walk: input.walk,
     pages,
     nodes: input.nodes,
     categories: input.categories,
     pageLocations: input.pageLocations,
-    notes,
     exportedAt: input.exportedAt ?? new Date().toISOString(),
-  });
+  };
+  // Only the nodes that travel as items take their media along.
+  const itemNodeIds = new Set(
+    buildWalkPackage({ ...base, notes: [] }).package.items.map((item) => item.source.nativeId),
+  );
+  const media: WalkPackageMediaInput[] = [];
+  let unreadMedia = 0;
+  for (const entry of input.media ?? []) {
+    if (!itemNodeIds.has(entry.nodeId)) continue;
+    const bytes = await input.download(entry.storagePath);
+    if (!bytes) {
+      unreadMedia += 1;
+      continue;
+    }
+    const fileExtension = mediaExtension(entry.storagePath, entry.kind);
+    media.push({ id: entry.id, nodeId: entry.nodeId, kind: entry.kind, capturedAtMs: entry.capturedAtMs, fileExtension });
+    files.push({ path: `media/${entry.id}.${fileExtension}`, bytes });
+  }
+  if (input.mediaUnreadable) {
+    notes.push("The walk's photos and videos could not be read, so none are in this file. They stay in Walkthru.");
+  }
+  if (unreadMedia) {
+    notes.push(`${unreadMedia} ${unreadMedia === 1 ? "photo or video" : "photos or videos"} could not be read, so ${unreadMedia === 1 ? "it is" : "they are"} left out. ${unreadMedia === 1 ? "It stays" : "They stay"} in Walkthru.`);
+  }
+  const built = buildWalkPackage({ ...base, media, notes });
   const zip = new JSZip();
   zip.file("package.json", JSON.stringify(built.package, null, 1));
   zip.file("library.json", JSON.stringify(built.library, null, 1));
