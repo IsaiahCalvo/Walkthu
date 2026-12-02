@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   formatRestoreTimeLeft,
   type AudioTranscriptionStatus,
@@ -78,6 +79,11 @@ export function GlobalWorkspaceAudioTab({
   onTranscriptCuesChange,
   onTranscriptViewChange,
 }: GlobalWorkspaceAudioTabProps) {
+  // A clicked transcript line moves the player to it (#567).
+  const [seekRequest, setSeekRequest] = useState<{ ms: number } | null>(null);
+  const canSeek =
+    Boolean(audioUrl && recordingId) &&
+    (!visibleTranscriptRecord?.recording_id || visibleTranscriptRecord.recording_id === recordingId);
   return (
     <div className="flex flex-col gap-3 p-3">
       {completedRecordings.length > 0 ? (
@@ -149,6 +155,7 @@ export function GlobalWorkspaceAudioTab({
             src={audioUrl}
             seedKey={recordingId}
             onTimeUpdateMs={onAudioTimeUpdate}
+            seekRequest={seekRequest}
           />
         ) : (
           // Plain words, not a box: a framed box here read as a text field.
@@ -315,6 +322,7 @@ export function GlobalWorkspaceAudioTab({
             currentMs={audioCurrentMs}
             editing={editingTranscriptId === visibleTranscriptRecord?.id}
             onChange={onTranscriptCuesChange}
+            onSeek={canSeek ? (ms) => setSeekRequest({ ms }) : undefined}
           />
         ) : (
           <p className="text-[13px] text-[var(--text-secondary)]">

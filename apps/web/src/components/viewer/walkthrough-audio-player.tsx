@@ -10,6 +10,8 @@ import { formatDuration } from "./pin-layer/audio-recorder";
 // recording playback matches the per-pin look.
 
 const WAVE_BARS = 44;
+// Arrow keys on the waveform move this far; Page Up/Down move a tenth.
+const KEY_STEP_MS = 5_000;
 const PLAYBACK_RATES = [0.5, 1, 1.5, 2] as const;
 type PlaybackRate = (typeof PLAYBACK_RATES)[number];
 
@@ -33,12 +35,16 @@ export type WalkthroughAudioPlayerProps = {
   // good fit (one envelope per recording).
   seedKey: string;
   onTimeUpdateMs?: (currentMs: number) => void;
+  // A request from outside (a transcript line) to move playback. A new object
+  // each time, so the same line clicked twice still seeks.
+  seekRequest?: { ms: number } | null;
 };
 
 export function WalkthroughAudioPlayer({
   src,
   seedKey,
   onTimeUpdateMs,
+  seekRequest,
 }: WalkthroughAudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -139,15 +145,56 @@ export function WalkthroughAudioPlayer({
     setDurationMs(Math.floor(audio.duration * 1000));
   }
 
+  function seekToMs(ms: number) {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+    const seconds = Math.max(0, dur > 0 ? Math.min(dur, ms / 1000) : ms / 1000);
+    audio.currentTime = seconds;
+    const nowMs = Math.floor(seconds * 1000);
+    setProgress(dur > 0 ? seconds / dur : 0);
+    setCurrentMs(nowMs);
+    onTimeUpdateMs?.(nowMs);
+  }
+
+  const seekRef = useRef(seekToMs);
+  useEffect(() => {
+    seekRef.current = seekToMs;
+  });
+  useEffect(() => {
+    if (seekRequest) seekRef.current(seekRequest.ms);
+  }, [seekRequest]);
+
   function handleScrubClick(e: React.MouseEvent<HTMLDivElement>) {
     const audio = audioRef.current;
     if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    audio.currentTime = ratio * audio.duration;
-    setProgress(ratio);
-    setCurrentMs(Math.floor(audio.currentTime * 1000));
-    onTimeUpdateMs?.(Math.floor(audio.currentTime * 1000));
+    seekToMs(ratio * audio.duration * 1000);
+  }
+
+  function handleScrubKey(e: React.KeyboardEvent<HTMLDivElement>) {
+    const audio = audioRef.current;
+    if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
+    const durMs = audio.duration * 1000;
+    const nowMs = audio.currentTime * 1000;
+    const next =
+      e.key === "ArrowRight" || e.key === "ArrowUp"
+        ? nowMs + KEY_STEP_MS
+        : e.key === "ArrowLeft" || e.key === "ArrowDown"
+          ? nowMs - KEY_STEP_MS
+          : e.key === "PageUp"
+            ? nowMs + durMs / 10
+            : e.key === "PageDown"
+              ? nowMs - durMs / 10
+              : e.key === "Home"
+                ? 0
+                : e.key === "End"
+                  ? durMs
+                  : null;
+    if (next === null) return;
+    e.preventDefault();
+    seekToMs(next);
   }
 
   function chooseRate(next: PlaybackRate) {
@@ -177,11 +224,13 @@ export function WalkthroughAudioPlayer({
         </span>
         <div
           onClick={handleScrubClick}
+          onKeyDown={handleScrubKey}
           role="slider"
           aria-label="Audio scrubber"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
+          aria-valuetext={`${elapsedLabel} of ${totalLabel}`}
           tabIndex={0}
           className="flex h-7 flex-1 cursor-pointer items-center gap-[2px]"
         >

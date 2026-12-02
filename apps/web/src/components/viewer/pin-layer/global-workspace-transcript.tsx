@@ -8,11 +8,14 @@ export function TimedTranscript({
   currentMs,
   editing,
   onChange,
+  onSeek,
 }: {
   cues: TranscriptCue[];
   currentMs: number;
   editing: boolean;
   onChange: (cues: TranscriptCue[]) => void;
+  /** Move playback to a line's start when it is clicked. */
+  onSeek?: (ms: number) => void;
 }) {
   const activeIndex = cues.findIndex(
     (cue) => currentMs >= cue.startMs && currentMs < cue.endMs,
@@ -48,6 +51,7 @@ export function TimedTranscript({
         <button
           key={`${cue.startMs}-${index}`}
           type="button"
+          onClick={onSeek ? () => onSeek(cue.startMs) : undefined}
           className={`rounded-md px-2 py-1 text-left transition-colors ${
             index === activeIndex
               ? "bg-[var(--accent)] text-[var(--on-accent)]"
