@@ -264,7 +264,7 @@ export function Popup({
   // chosen yet (e.g. content reopen).
   const effectiveTab: PopupTab =
     activeTab ?? pickDefaultTab({ hasMedia, hasAudio, hasNotes });
-  const tabBodyClass = "h-[168px] overflow-hidden flex flex-col";
+  const tabBodyClass = "h-[168px] min-h-0 overflow-hidden flex flex-col";
 
   function selectPopupTab(next: PopupTab) {
     dispatch({ type: "FRESH_NODE_CONSUMED" });
