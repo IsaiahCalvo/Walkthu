@@ -518,6 +518,7 @@ export function RecordingToggle({
           mimeType: "audio/webm",
           context: audioContextRef.current,
           source: micSourceRef.current,
+          offline,
         })
         .catch(() => undefined);
       for (const [chunk, seq] of earlyChunks) {

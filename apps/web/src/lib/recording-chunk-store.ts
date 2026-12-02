@@ -23,6 +23,11 @@ export type ChunkTake = {
   levelProfile: RecordingLevelProfile | null;
   /** Last write, ms since epoch. A live tab writes every second. */
   updatedAt: number;
+  /**
+   * Start couldn't reach the server, so the take has no row yet (#571).
+   * Recovery has the outbox add the row instead of ending one (#627).
+   */
+  offline?: boolean;
 };
 
 type StoredChunk = { recordingId: string; seq: number; bytes: ArrayBuffer; type: string };

@@ -52,6 +52,7 @@ type LiveTake = {
   pausedTotalMs: number;
   pauseStartedAt: number | null;
   mimeType: string;
+  offline: boolean;
 };
 
 const UNREACHABLE = {
@@ -69,6 +70,7 @@ function takeRecord(take: LiveTake, updatedAt = Date.now()): ChunkTake {
     pauseSpans: take.pauses,
     levelProfile: take.meter ? { stepMs: 1000, levels: take.meter.levels() } : null,
     updatedAt,
+    ...(take.offline ? { offline: true } : {}),
   };
 }
 
@@ -103,6 +105,9 @@ async function recoverAbandonedTakes(
     if (audio) {
       const existing = pending.find((item) => item.recordingId === take.recordingId);
       if (!existing || existing.blob.size < audio.size) {
+        // A take started offline has no row to end: the outbox adds it,
+        // already ended, with the pauses the device counted (#627).
+        const pausedDurationMs = take.pauseSpans.reduce((sum, span) => sum + span.ms, 0);
         const kept = await keepPendingRecording({
           recordingId: take.recordingId,
           walkthroughId,
@@ -110,7 +115,8 @@ async function recoverAbandonedTakes(
           mimeType: audio.type || take.mimeType,
           startedAt: take.startedAt,
           endedAt: new Date(take.updatedAt).toISOString(),
-          needsEnd: true,
+          needsEnd: !take.offline,
+          create: take.offline ? { pausedDurationMs } : null,
           durationMs: null,
         }).catch(() => false);
         if (!kept) continue;
@@ -200,6 +206,8 @@ export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolea
       mimeType: string;
       context: AudioContext | null;
       source: MediaStreamAudioSourceNode | null;
+      /** Start couldn't reach the server: the take has no row yet. */
+      offline?: boolean;
     }): Promise<((chunk: Blob, seq: number) => void) | undefined> => {
       if (!enabled) return undefined;
       const take: LiveTake = {
@@ -212,6 +220,7 @@ export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolea
         pausedTotalMs: 0,
         pauseStartedAt: null,
         mimeType: input.mimeType,
+        offline: input.offline === true,
       };
       takeRef.current = take;
       if (input.context && input.source) {
