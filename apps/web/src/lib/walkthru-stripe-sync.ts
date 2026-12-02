@@ -55,48 +55,93 @@ async function listAll<T extends { id: string }>(
   throw new Error(`Stripe list ran past ${MAX_PAGES} pages.`);
 }
 
-/** The user's Stripe customers: the ids we know, plus any found by email. */
-export async function findUserCustomers(
+/** At most this many subscription lists run at once, so a buyer with many customers can't stall a webhook. */
+const PARALLEL_LISTS = 4;
+
+/**
+ * A customer, with its current (not cancelled) subscriptions when Stripe sent
+ * them along. Only the first 10 come inline; past that, has_more is set.
+ */
+type UserCustomer = { id: string; subscriptions?: Page<Stripe.Subscription> | null };
+
+/**
+ * The user's Stripe customers: the ids we know, plus any found by email. A
+ * checkout made with customer_email makes a new customer each time, so the
+ * email search also brings each customer's current subscriptions in the same
+ * call: one Stripe call covers them all, however many there are.
+ */
+async function findCustomersWithSubscriptions(
   stripe: Stripe,
   { email, customerIds }: { email?: string | null; customerIds: Array<string | null | undefined> },
-): Promise<string[]> {
-  const customers = new Set(
-    customerIds.filter((id): id is string => typeof id === "string" && id.length > 0),
-  );
+): Promise<UserCustomer[]> {
+  const found = new Map<string, UserCustomer>();
   if (email) {
-    // A checkout made with customer_email makes a new customer each time.
-    const found = await listAll((startingAfter) =>
-      stripe.customers.list({ email, limit: 100, ...(startingAfter ? { starting_after: startingAfter } : {}) }),
+    const customers = await listAll((startingAfter) =>
+      stripe.customers.list({
+        email,
+        limit: 100,
+        expand: ["data.subscriptions"],
+        ...(startingAfter ? { starting_after: startingAfter } : {}),
+      }),
     );
-    for (const customer of found) customers.add(customer.id);
+    for (const customer of customers) found.set(customer.id, customer as UserCustomer);
   }
-  return [...customers];
+  for (const id of customerIds) {
+    if (typeof id === "string" && id.length > 0 && !found.has(id)) found.set(id, { id });
+  }
+  return [...found.values()];
+}
+
+export async function findUserCustomers(
+  stripe: Stripe,
+  options: { email?: string | null; customerIds: Array<string | null | undefined> },
+): Promise<string[]> {
+  return (await findCustomersWithSubscriptions(stripe, options)).map((customer) => customer.id);
+}
+
+/** Runs fn over items with at most `limit` at once, keeping their order. */
+async function mapBounded<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await fn(items[index]);
+    }
+  });
+  await Promise.all(workers);
+  return results;
 }
 
 /**
- * Every subscription of these customers that belongs to the user. List calls
- * read Stripe's own records, so a subscription made a moment ago is already
- * there (search would lag).
+ * Every current subscription of these customers that belongs to the user.
+ * Cancelled ones are left out: they never give a plan, and an account's
+ * history of them grows without end, which would push a full list past the
+ * page cap. List calls read Stripe's own records, so a subscription made a
+ * moment ago is already there (search would lag).
  */
 export async function listCustomerSubscriptions(
   stripe: Stripe,
   userId: string,
-  customers: string[],
+  customers: Array<string | UserCustomer>,
 ): Promise<SubscriptionSummary[]> {
-  const subscriptions: SubscriptionSummary[] = [];
-  for (const customer of customers) {
-    const all = await listAll((startingAfter) =>
+  const lists = await mapBounded(customers, PARALLEL_LISTS, async (entry) => {
+    const customer = typeof entry === "string" ? { id: entry } : entry;
+    const inline = customer.subscriptions;
+    if (inline && Array.isArray(inline.data) && !inline.has_more) return inline.data;
+    return listAll((startingAfter) =>
       stripe.subscriptions.list({
-        customer,
-        status: "all",
+        customer: customer.id,
         limit: 100,
         ...(startingAfter ? { starting_after: startingAfter } : {}),
       }),
     );
-    for (const sub of all) {
-      const summary = summarizeSubscription(sub);
-      if (summary.metadata.supabase_user_id === userId) subscriptions.push(summary);
-    }
+  });
+  const subscriptions: SubscriptionSummary[] = [];
+  for (const sub of lists.flat()) {
+    const summary = summarizeSubscription(sub);
+    if (summary.metadata.supabase_user_id === userId) subscriptions.push(summary);
   }
   return subscriptions;
 }
@@ -106,7 +151,7 @@ export async function listUserSubscriptions(
   userId: string,
   options: { email?: string | null; customerIds: Array<string | null | undefined> },
 ): Promise<SubscriptionSummary[]> {
-  return listCustomerSubscriptions(stripe, userId, await findUserCustomers(stripe, options));
+  return listCustomerSubscriptions(stripe, userId, await findCustomersWithSubscriptions(stripe, options));
 }
 
 export type ReconcileResult = {
@@ -147,23 +192,25 @@ export async function reconcileUserPlan(
   { stripe = getStripe(), extraCustomerIds = [] }: { stripe?: Stripe; extraCustomerIds?: Array<string | null | undefined> } = {},
 ): Promise<ReconcileResult> {
   const admin = createSupabaseAdminClient();
-  const first = await readAccount(userId);
-  const customers = await findUserCustomers(stripe, {
-    email: first.email,
-    customerIds: [...extraCustomerIds, first.meta.stripe_customer_id as string | undefined],
-  });
-
   let changed = false;
   let lastPatch: UserPlanPatch | null = null;
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
+    // Customers are found again each round: a checkout running meanwhile
+    // (a company plan, say) can make a new one, and a round that missed it
+    // would save an older plan as if it were current.
+    const { email, meta: current } = await readAccount(userId);
+    const customers = await findCustomersWithSubscriptions(stripe, {
+      email,
+      customerIds: [...extraCustomerIds, current.stripe_customer_id as string | undefined],
+    });
     const subscriptions = await listCustomerSubscriptions(stripe, userId, customers);
-    const { meta: current } = await readAccount(userId);
-    const patch = pendingPatch(userId, subscriptions, current);
+    const { meta: latest } = await readAccount(userId);
+    const patch = pendingPatch(userId, subscriptions, latest);
     if (!patch) {
-      return { changed, patch: lastPatch ?? planFromSubscriptions(userId, subscriptions, current), subscriptions };
+      return { changed, patch: lastPatch ?? planFromSubscriptions(userId, subscriptions, latest), subscriptions };
     }
     const { error } = await admin.auth.admin.updateUserById(userId, {
-      app_metadata: { ...current, ...patch, plan_source: null },
+      app_metadata: { ...latest, ...patch, plan_source: null },
     });
     if (error) throw new Error(error.message);
     changed = true;
