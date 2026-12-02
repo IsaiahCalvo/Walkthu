@@ -127,7 +127,7 @@ export function rowsFromPublicShareBundle(
   if (!row?.walkthrough) return null;
 
   return {
-    rows: {
+    rows: withoutHiddenPages({
       walkthrough: row.walkthrough,
       floors: asArray(row.floors),
       nodes: asArray(row.nodes),
@@ -140,7 +140,7 @@ export function rowsFromPublicShareBundle(
       ...(row.annotations !== undefined
         ? { annotations: asArray(row.annotations) }
         : {}),
-    },
+    }),
     linkMeta: {
       createdAt: row.link_created_at,
       expiresAt: row.link_expires_at,
@@ -148,13 +148,56 @@ export function rowsFromPublicShareBundle(
   };
 }
 
+function pageKey(floorId: unknown, pageIndex: unknown): string | null {
+  if (typeof floorId !== "string") return null;
+  const numeric = Number(pageIndex ?? 0);
+  const index = Number.isInteger(numeric) && numeric >= 0 ? numeric : 0;
+  return `${floorId.toLowerCase()}:${index}`;
+}
+
+/**
+ * A page deleted in Pages stays in the walkthrough as `hidden: true` so Undo
+ * can bring it back. A share leaves it out entirely: its Nodes, their notes
+ * and media, and its imported PDF edits. Every share path (page, page data,
+ * asset route) reads rows through here, so the asset route can't serve a
+ * deleted page's photo even when the database still returns it.
+ */
+export function withoutHiddenPages(rows: PublicShareRows): PublicShareRows {
+  const hiddenPageKeys = new Set(
+    (parsePageOrder(rows.walkthrough.page_order) ?? [])
+      .filter((page) => page.hidden === true)
+      .map((page) => pageKey(page.floorId, page.pageIndex)),
+  );
+  if (hiddenPageKeys.size === 0) return rows;
+
+  const droppedNodeIds = new Set<string>();
+  const nodes = (rows.nodes ?? []).filter((node) => {
+    if (!hiddenPageKeys.has(pageKey(node.floor_id, node.page_index))) return true;
+    droppedNodeIds.add(node.id.toLowerCase());
+    return false;
+  });
+  const onDroppedNode = (nodeId: string | null) =>
+    nodeId !== null && droppedNodeIds.has(nodeId.toLowerCase());
+
+  return {
+    ...rows,
+    nodes,
+    mediaAssets: (rows.mediaAssets ?? []).filter((media) => !onDroppedNode(media.node_id)),
+    notes: (rows.notes ?? []).filter((note) => !onDroppedNode(note.node_id)),
+    importedPdfAnnotationEdits: (rows.importedPdfAnnotationEdits ?? []).filter(
+      (edit) => !hiddenPageKeys.has(pageKey(edit.floor_id, edit.page_index)),
+    ),
+  };
+}
+
 export async function assemblePublicShareDetails({
-  rows,
+  rows: bundleRows,
   signer,
 }: {
   rows: PublicShareRows;
   signer: Pick<StorageUrlSigner, "signedMediaUrl">;
 }): Promise<WalkthroughDetails> {
+  const rows = withoutHiddenPages(bundleRows);
   const recordingsList: AudioRecordingRecord[] = [];
   const recordingStartedAtById = recordingStartedAtMap(recordingsList);
   const nodes = mapNodes(toRawNodes(rows.nodes), recordingStartedAtById);
