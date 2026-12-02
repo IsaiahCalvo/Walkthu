@@ -52,6 +52,12 @@ type ServerStep = { kind: "pause" | "resume"; recordingId: string; at: string };
 const KEPT_ON_DEVICE =
   "The recording is saved on this device. It uploads when the connection is back.";
 
+// A Start that answers this late has audio from well before the row's start,
+// so Stop sends the device's own span with the end (Codex on PR 606).
+const SLOW_START_MS = 500;
+// Less than this caught before a refused Start is not worth keeping.
+const MIN_KEPT_START_MS = 1_000;
+
 type Props = {
   walkthroughId: string;
   activeRecordingId: string | null;
@@ -108,6 +114,8 @@ export function RecordingToggle({
   // records on the device and gets its row when it uploads.
   const offlineTakeRef = useRef(false);
   const serverStepsRef = useRef<ServerStep[]>([]);
+  // How long Start took to answer; see SLOW_START_MS.
+  const startLagMsRef = useRef(0);
   const serverSyncRef = useRef<Promise<boolean> | null>(null);
   // The take this screen started. An open recording this screen did not
   // start is another screen's: this one has no mic on it, so its Pause and
@@ -180,6 +188,13 @@ export function RecordingToggle({
   function pausedSoFarMs(): number {
     const openPause = pauseStartedAtMsRef.current;
     return pausedAccumMsRef.current + (openPause === null ? 0 : Date.now() - openPause);
+  }
+
+  /** The take's span from the press of Start, when Start was slow; else null. */
+  function slowStartSpanMs(stoppedAtMs: number): number | null {
+    const pressedAtMs = startedAtMsRef.current;
+    if (pressedAtMs === null || startLagMsRef.current < SLOW_START_MS) return null;
+    return Math.max(0, stoppedAtMs - pressedAtMs);
   }
 
   // Sends the pauses and resumes the server hasn't heard yet, in order.
@@ -280,6 +295,7 @@ export function RecordingToggle({
           needsEnd: !offlineTake,
           create: offlineTake ? { pausedDurationMs: pausedSoFarMs() } : null,
           pausedDurationMs: offlineTake ? null : pausedSoFarMs(),
+          spanMs: offlineTake ? null : slowStartSpanMs(Date.parse(endedAt)),
           durationMs: null,
         }).catch(() => false);
       }
@@ -400,16 +416,72 @@ export function RecordingToggle({
         return;
       }
 
+      // Record from the press, not from the server's answer (#604): a slow
+      // Start left the first seconds of the walk out. The take's id comes
+      // with the answer; the id made here only names a take with no row
+      // yet. Chunks wait until the device copy (several devices) is ready.
+      const pressedAtMs = Date.now();
+      const deviceTakeId = crypto.randomUUID();
+      const earlyChunks: Array<[Blob, number]> = [];
+      let passChunk: ((chunk: Blob, seq: number) => void) | null = null;
+      let recorder: WalkthroughRecorderHandle | null = null;
+      try {
+        recorder = startWalkthroughRecorder({
+          stream,
+          recordingId: deviceTakeId,
+          onChunk: (chunk, seq) => {
+            if (passChunk) passChunk(chunk, seq);
+            else earlyChunks.push([chunk, seq]);
+          },
+        });
+      } catch (e) {
+        // MediaRecorder unsupported (very old browser) — keep the lifecycle
+        // working anyway so the user gets the visual indicator and
+        // session-tracking. We just won't have audio bytes.
+        console.warn("[recording-toggle] MediaRecorder unavailable", e);
+      }
+      // Codex on PR 606: a refused Start threw away the seconds the mic had
+      // caught. They are kept as a take that didn't upload, with Save to
+      // device in the Audio tab, or saved to downloads if the device can't
+      // keep them. A second or less is let go.
+      const keepCaught = async (reason: string): Promise<string> => {
+        if (!recorder) return "";
+        const caughtMs = Date.now() - pressedAtMs;
+        const finished = await recorder.finish().catch(() => null);
+        if (!finished?.ok || finished.blob.size === 0 || caughtMs < MIN_KEPT_START_MS) return "";
+        const endedAt = new Date().toISOString();
+        const kept = await keepPendingRecording({
+          recordingId: deviceTakeId,
+          walkthroughId,
+          blob: finished.blob,
+          mimeType: finished.mimeType,
+          startedAt: new Date(pressedAtMs).toISOString(),
+          endedAt,
+          needsEnd: false,
+          create: { pausedDurationMs: 0 },
+          pausedDurationMs: null,
+          durationMs: null,
+          refusedReason: reason,
+        }).catch(() => false);
+        if (kept) return " What the mic caught is kept in the Audio tab.";
+        const saved = saveRecordingToDevice(
+          finished.blob,
+          pendingRecordingFileName({ endedAt, mimeType: finished.mimeType }),
+        );
+        return saved ? " What the mic caught was saved to your downloads." : "";
+      };
+
       const started = await deviceRecording.start();
       // The server handed back a take that was already open: another screen
       // is recording it. A second mic here would race that take's upload and
       // could replace it (#597), so this screen shows it as recording
       // elsewhere instead.
       if (started.ok && started.existingStartedAt) {
+        const caught = await keepCaught("This walk was already recording on another screen.");
         releaseTab();
         teardownMic();
         setErrorTone("info");
-        setError("This walk is already recording on another screen.");
+        setError(`This walk is already recording on another screen.${caught}`);
         onActiveRecordingChange(started.recordingId);
         onActiveRecordingPausedChange(activeRecordingPausedAt !== null);
         return;
@@ -418,12 +490,14 @@ export function RecordingToggle({
       // its row, already ended, when it uploads.
       const offline = !started.ok && started.offline === true;
       if (!started.ok && !offline) {
-        setError(started.reason);
+        const caught = await keepCaught(started.reason);
+        setError(`${started.reason}${caught}`);
         releaseTab();
         teardownMic();
         return;
       }
-      const result = started.ok ? started : { recordingId: crypto.randomUUID() };
+      const result = started.ok ? started : { recordingId: deviceTakeId };
+      startLagMsRef.current = Date.now() - pressedAtMs;
       offlineTakeRef.current = offline;
       serverStepsRef.current = [];
       if (offline) {
@@ -436,28 +510,28 @@ export function RecordingToggle({
       const onChunk = await deviceRecording
         .beginTake({
           recordingId: result.recordingId,
-          startedAt: new Date().toISOString(),
+          startedAt: new Date(pressedAtMs).toISOString(),
           mimeType: "audio/webm",
           context: audioContextRef.current,
           source: micSourceRef.current,
         })
         .catch(() => undefined);
+      for (const [chunk, seq] of earlyChunks) {
+        try {
+          onChunk?.(chunk, seq);
+        } catch {
+          // Keeping a copy is best effort; the take itself is in memory.
+        }
+      }
+      earlyChunks.length = 0;
+      passChunk = onChunk ?? (() => {});
 
-      try {
-        recorderRef.current = startWalkthroughRecorder({
-          stream,
-          recordingId: result.recordingId,
-          onChunk,
-        });
+      if (recorder) {
+        recorderRef.current = recorder;
         liveRecordingIdRef.current = result.recordingId;
-      } catch (e) {
-        // MediaRecorder unsupported (very old browser) — keep the lifecycle
-        // working anyway so the user gets the visual indicator and
-        // session-tracking. We just won't have audio bytes.
-        console.warn("[recording-toggle] MediaRecorder unavailable", e);
       }
 
-      const nowMs = Date.now();
+      const nowMs = pressedAtMs;
       startedAtRef.current = new Date(nowMs).toISOString();
       startedAtMsRef.current = nowMs;
       pausedAccumMsRef.current = 0;
@@ -517,10 +591,12 @@ export function RecordingToggle({
     // (a transition's updates wait for the whole save to finish).
     const recHandle = recorderRef.current;
     recorderRef.current = null;
-    const stoppedAt = new Date().toISOString();
+    const stoppedAtMs = Date.now();
+    const stoppedAt = new Date(stoppedAtMs).toISOString();
     const offlineTake = offlineTakeRef.current;
     offlineTakeRef.current = false;
     const pausedDurationMs = pausedSoFarMs();
+    const spanMs = slowStartSpanMs(stoppedAtMs);
     const finishing = recHandle
       ?.finish()
       .catch(() => ({ ok: false as const, reason: "The recorder stopped unexpectedly." }));
@@ -546,6 +622,7 @@ export function RecordingToggle({
               recordingId: completedRecordingId,
               endedAt: stoppedAt,
               ...(pausedDurationMs > 0 ? { pausedDurationMs } : {}),
+              ...(spanMs ? { spanMs } : {}),
             }).catch(() => UNREACHABLE);
           });
       const finished = finishing ? await finishing : null;
@@ -583,6 +660,7 @@ export function RecordingToggle({
             needsEnd: !offlineTake && !endResult.ok,
             create: offlineTake ? { pausedDurationMs } : null,
             pausedDurationMs: !offlineTake && !endResult.ok ? pausedDurationMs : null,
+            spanMs: !offlineTake && !endResult.ok ? spanMs : null,
             durationMs: endResult.ok ? endResult.durationMs : null,
           });
           if (kept) {

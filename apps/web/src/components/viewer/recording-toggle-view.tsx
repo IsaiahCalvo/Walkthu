@@ -180,7 +180,10 @@ export function RecordingToggleView({
                 <div
                   role={errorTone === "info" ? "status" : "alert"}
                   onClick={onDismissError}
-                  className={`viewer-editorial fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+96px)] z-[120] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12px] leading-5 shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
+                  // Clear of the 44px toggles in the plan's top corners
+                  // (floor rail left, notes and workspace right), so a long
+                  // note never covers them (#614).
+                  className={`viewer-editorial fixed inset-x-[60px] top-[calc(env(safe-area-inset-top,0px)+96px)] z-[120] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12px] leading-5 shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
                 >
                   {error}
                 </div>,
