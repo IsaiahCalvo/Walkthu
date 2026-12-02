@@ -19,12 +19,9 @@ export function AppearanceSection({ user }: { user: SettingsUser }) {
   function handleSave() {
     setSaveError(null);
     startSaveTransition(async () => {
+      // Only this page's setting; the name and the rest stay as saved (#565).
       const result = await updateAccountSettingsAction({
-        displayName: user.displayName ?? "",
-        preferences: {
-          ...initialPrefs,
-          nodeToolbarVisibleCount: visibleCount,
-        },
+        preferences: { nodeToolbarVisibleCount: visibleCount },
       });
       if (!result.ok) {
         setSaveError(result.reason);
