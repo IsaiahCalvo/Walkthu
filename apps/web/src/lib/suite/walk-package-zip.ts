@@ -208,6 +208,12 @@ async function onePagePdf(
 
 type Left = { plainNodes: number; noPage: number };
 
+/**
+ * Photos and videos the file goes without (#607): "all" when the walk's media
+ * list could not be read, else how many files could not be read.
+ */
+export type MediaLeftOut = number | "all";
+
 /** The media file's ending, from its storage path. */
 function mediaExtension(storagePath: string, kind: WalkPackageZipMedia["kind"]): string {
   const name = storagePath.split("/").pop() ?? "";
@@ -219,10 +225,10 @@ function mediaExtension(storagePath: string, kind: WalkPackageZipMedia["kind"]):
 /** The `.kvjob` file's bytes and its package. */
 export async function writeWalkPackageZip(
   input: WalkPackageZipInput,
-): Promise<{ bytes: Uint8Array; package: KvjobPackage; left: Left }> {
+): Promise<{ bytes: Uint8Array; package: KvjobPackage; left: Left; mediaLeftOut: MediaLeftOut }> {
   const built = await buildWalkPackageZip(input);
   const bytes = await built.zip.generateAsync(ZIP_OPTIONS);
-  return { bytes, package: built.package, left: built.left };
+  return { bytes, package: built.package, left: built.left, mediaLeftOut: built.mediaLeftOut };
 }
 
 /**
@@ -231,7 +237,7 @@ export async function writeWalkPackageZip(
  */
 export async function streamWalkPackageZip(
   input: WalkPackageZipInput,
-): Promise<{ stream: ReadableStream<Uint8Array>; package: KvjobPackage; left: Left }> {
+): Promise<{ stream: ReadableStream<Uint8Array>; package: KvjobPackage; left: Left; mediaLeftOut: MediaLeftOut }> {
   const built = await buildWalkPackageZip(input);
   const source = built.zip.generateInternalStream(ZIP_OPTIONS);
   const stream = new ReadableStream<Uint8Array>({
@@ -246,14 +252,14 @@ export async function streamWalkPackageZip(
       source.pause();
     },
   });
-  return { stream, package: built.package, left: built.left };
+  return { stream, package: built.package, left: built.left, mediaLeftOut: built.mediaLeftOut };
 }
 
 const ZIP_OPTIONS = { type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 6 } } as const;
 
 async function buildWalkPackageZip(
   input: WalkPackageZipInput,
-): Promise<{ zip: JSZip; package: KvjobPackage; left: Left }> {
+): Promise<{ zip: JSZip; package: KvjobPackage; left: Left; mediaLeftOut: MediaLeftOut }> {
   const notes: string[] = [];
   const planned = await planPages(input, notes);
   const turns = pageRotations(planned, input.pageOrder ?? []);
@@ -314,5 +320,10 @@ async function buildWalkPackageZip(
   zip.file("library.json", JSON.stringify(built.library, null, 1));
   // No folder entries: the zip holds only the files, as Plot writes it.
   for (const file of files) zip.file(file.path, file.bytes, { createFolders: false });
-  return { zip, package: built.package, left: built.left };
+  return {
+    zip,
+    package: built.package,
+    left: built.left,
+    mediaLeftOut: input.mediaUnreadable ? "all" : unreadMedia,
+  };
 }
