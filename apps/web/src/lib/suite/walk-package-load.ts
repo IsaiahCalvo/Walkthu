@@ -70,7 +70,9 @@ export async function loadWalkPackageInput(
     nodes: nodes.map((node) => ({ ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null })),
     categories,
     pageLocations: suite.pageLocations,
-    // A walk whose media can't be read still sends its pages and devices.
+    // A walk whose media can't be read still sends its pages and devices,
+    // and the file says the photos and videos are missing.
+    mediaUnreadable: Boolean(mediaResult.error),
     media: mediaResult.error
       ? []
       : (

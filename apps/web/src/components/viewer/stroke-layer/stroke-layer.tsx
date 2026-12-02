@@ -366,7 +366,7 @@ import {
 import { drawReadout } from "@/lib/measure/draw-readout";
 import { compactLiveStroke, pointerSamples, sampleStrokePoints } from "./stroke-sampling";
 import { withDrawnOpacity } from "../suite-opacity";
-import { isEraserTap, nodeUnderPoint } from "./eraser-node-tap";
+import { createEraserNodeTap, isEraserTap, nodeUnderPoint } from "./eraser-node-tap";
 
 const TOUCH_TAP_MAX_DURATION_MS = 350;
 const TOUCH_DOUBLE_TAP_MS = 400;
@@ -1935,6 +1935,8 @@ function PageStrokeOverlay({
   const partialEraserActive = isEraserTool && eraserMode === "partial";
   const fullEraserActive = isEraserTool && eraserMode === "entire";
   const [eraserTrail, setEraserTrail] = useState<StrokePoint[] | null>(null);
+  const [eraserNodeTap] = useState(() => createEraserNodeTap());
+  useEffect(() => () => eraserNodeTap.cancel(), [eraserNodeTap]);
   const fullEraseDragRef = useRef<{
     points: StrokePoint[];
     hitIds: Set<string>;
@@ -3600,8 +3602,11 @@ function PageStrokeOverlay({
         } else if (isEraserTap(fullEraseDrag.startClient, e.clientX, e.clientY)) {
           // This layer sits over the Nodes while the eraser is on, so a tap
           // that erased no mark goes to the Node under it, which asks before
-          // deleting (#583).
-          nodeUnderPoint(e.clientX, e.clientY)?.click();
+          // deleting (#583). It is passed on with the tap's own click, not
+          // here: on touch that click comes after pointer-up and is aimed
+          // afresh, so a dialog opened now would take it on its buttons.
+          const node = nodeUnderPoint(e.clientX, e.clientY);
+          if (node) eraserNodeTap.hold(node);
         }
         return;
       }
@@ -3874,6 +3879,7 @@ function PageStrokeOverlay({
       penStyle.hatch,
       hatchOn,
       suiteMatch,
+      eraserNodeTap,
     ],
   );
 
@@ -4890,13 +4896,10 @@ function PageStrokeOverlay({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
-        onClick={
-          isSelectTool
-            ? (e) => {
-                if (e.target === e.currentTarget) onClearSelection();
-              }
-            : undefined
-        }
+        onClick={(e) => {
+          if (eraserNodeTap.passOn()) return;
+          if (isSelectTool && e.target === e.currentTarget) onClearSelection();
+        }}
         // touch-action: none so the browser doesn't treat the pen-drag as
         // a scroll/pan gesture on touch devices.
         // (CSS touch-action; the inline style key uses kebab via a stringly

@@ -64,6 +64,8 @@ export type WalkPackageZipInput = {
   pageLocations: readonly WalkPackagePageLocation[];
   /** Node photos and videos, oldest first. */
   media?: readonly WalkPackageZipMedia[];
+  /** The list of photos and videos itself could not be read; the file says so. */
+  mediaUnreadable?: boolean;
   /** A floor or media file's bytes by its storage path, or null when it can't be read. */
   download: (storagePath: string) => Promise<Uint8Array | null>;
   exportedAt?: string;
@@ -299,6 +301,9 @@ async function buildWalkPackageZip(
     const fileExtension = mediaExtension(entry.storagePath, entry.kind);
     media.push({ id: entry.id, nodeId: entry.nodeId, kind: entry.kind, capturedAtMs: entry.capturedAtMs, fileExtension });
     files.push({ path: `media/${entry.id}.${fileExtension}`, bytes });
+  }
+  if (input.mediaUnreadable) {
+    notes.push("The walk's photos and videos could not be read, so none are in this file. They stay in Walkthru.");
   }
   if (unreadMedia) {
     notes.push(`${unreadMedia} ${unreadMedia === 1 ? "photo or video" : "photos or videos"} could not be read, so ${unreadMedia === 1 ? "it is" : "they are"} left out. ${unreadMedia === 1 ? "It stays" : "They stay"} in Walkthru.`);

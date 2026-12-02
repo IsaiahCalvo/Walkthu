@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
 import { getStrokeStyleStore } from "./stroke-style-store";
+import { ERASER_TAP_CLICK_WAIT_MS } from "./eraser-node-tap";
 
 vi.mock("@/app/actions/annotation-actions", () => ({
   createAnnotationAction: vi.fn(),
@@ -88,11 +89,32 @@ describe("Full Eraser over a Node (#583)", () => {
     return { svg, nodeClick };
   }
 
-  it("sends a tap that erased no mark to the Node under it", async () => {
+  it("sends a tap that erased no mark to the Node under it, with the tap's click", async () => {
     const { svg, nodeClick } = await renderEraserOverNode();
     fireEvent.pointerDown(svg, { pointerId: 3, clientX: 200, clientY: 150 });
     fireEvent.pointerUp(svg, { pointerId: 3, clientX: 202, clientY: 151 });
+    // Codex on PR 601: opened at pointer-up, the delete dialog took the
+    // touch tap's own click on its buttons. The Node waits for that click.
+    expect(nodeClick).not.toHaveBeenCalled();
+    fireEvent.click(svg, { clientX: 202, clientY: 151 });
     expect(nodeClick).toHaveBeenCalledTimes(1);
+    // The next click is the user's own again.
+    fireEvent.click(svg, { clientX: 202, clientY: 151 });
+    expect(nodeClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("still opens the Node when the tap's click never comes", async () => {
+    const { svg, nodeClick } = await renderEraserOverNode();
+    vi.useFakeTimers();
+    try {
+      fireEvent.pointerDown(svg, { pointerId: 3, clientX: 200, clientY: 150 });
+      fireEvent.pointerUp(svg, { pointerId: 3, clientX: 202, clientY: 151 });
+      expect(nodeClick).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(ERASER_TAP_CLICK_WAIT_MS);
+      expect(nodeClick).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("leaves the Node alone when the eraser is swiped across it", async () => {

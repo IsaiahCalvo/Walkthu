@@ -80,4 +80,22 @@ describe("Send to Plot carries a device's photos and videos (#585)", () => {
     expect(zip.file("media/m-video.mp4")).toBeNull();
     expect(pkg.notes.join(" ")).toContain("1 photo or video could not be read");
   });
+
+  // Codex on PR 601: with the media list unreadable (a 503), the file went
+  // out with every photo dropped and no word about it.
+  it("says so when the list of photos and videos could not be read", async () => {
+    const { pkg } = await open(
+      (await writeWalkPackageZip(input({ media: [], mediaUnreadable: true }))).bytes,
+    );
+
+    expect(pkg.media ?? []).toEqual([]);
+    expect(pkg.notes).toContain(
+      "The walk's photos and videos could not be read, so none are in this file. They stay in Walkthru.",
+    );
+  });
+
+  it("adds no such word when the list was read", async () => {
+    const { pkg } = await open((await writeWalkPackageZip(input())).bytes);
+    expect((pkg.notes ?? []).join(" ")).not.toContain("photos and videos could not be read");
+  });
 });
