@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type Dispatch } from "react";
+import { createPortal } from "react-dom";
 import { TOAST, TOAST_ACTION, TOAST_ERROR, TOAST_SPOT } from "@/components/toast-look";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { deleteNodeKeepingOffline, saveNodeChange } from "./node-change-outbox";
@@ -39,8 +40,11 @@ export function NodeChangeNotice({
     [dispatch, walkthroughId],
   );
 
-  if (!notice) return null;
-  return (
+  if (!notice || typeof document === "undefined") return null;
+  // On the body, as Walkthru's other toasts: the pin layer sits inside the
+  // zoomed page, whose transform made "fixed" follow the page, so the notice
+  // landed below the visible plan where no pointer could reach it.
+  return createPortal(
     <div className={TOAST_SPOT}>
       <div role="status" data-testid="node-change-notice" className={notice.trouble ? TOAST_ERROR : TOAST}>
         <span>{notice.text}</span>
@@ -58,7 +62,8 @@ export function NodeChangeNotice({
           ×
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
