@@ -85,6 +85,7 @@ import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
 import {
   runRecordingStartOnce,
+  runRecordingStopOnce,
   startMasterAudioRecording,
 } from "./audioRecordingStartup";
 import { audioSyncMessage } from "./audioSyncMessage";
@@ -182,6 +183,9 @@ export function CaptureScreen({
   const [lastRecordingId, setLastRecordingId] = useState<string | null>(null);
   const [startingRecording, setStartingRecording] = useState(false);
   const recordingStartInFlightRef = useRef(false);
+  // A quick double tap on Stop must not keep the take twice (#602).
+  const [stoppingRecording, setStoppingRecording] = useState(false);
+  const recordingStopInFlightRef = useRef(false);
   const insets = useSafeAreaInsets();
   const [tool, setTool] = useState<"select" | "node">("select");
   const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | null>(null);
@@ -297,45 +301,15 @@ export function CaptureScreen({
   }
 
   async function stopRecording() {
-    const recordingStartedAt = startedAt;
-    const recorderDurationMs = recorder.getStatus().durationMillis;
-    await recorder.stop();
-    const uri = recorder.uri;
-    const endedAtMs = Date.now();
-    setStartedAt(null);
-    setRecordingNotice(null);
-
-    if (!uri || recordingStartedAt === null) {
-      Alert.alert("The recorder did not produce a master audio file.");
-      return;
-    }
-
-    const durationMs = Math.max(
-      0,
-      Math.round(
-        recorderDurationMs > 0
-          ? recorderDurationMs
-          : endedAtMs - recordingStartedAt,
-      ),
+    // Only the stop and the local keep sit behind the guard; the upload
+    // below can wait on the network and must not hold the button.
+    const stopped = await runRecordingStopOnce(
+      recordingStopInFlightRef,
+      stopAndKeepRecording,
+      setStoppingRecording,
     );
-    setElapsedMs(durationMs);
-
-    let capture: Awaited<ReturnType<typeof persistMasterAudioCapture>>;
-    try {
-      capture = await persistMasterAudioCapture({
-        ownerId: session.user.id,
-        walkthroughId: walkthrough.id,
-        sourceUri: uri,
-        durationMs,
-        startedAt: new Date(recordingStartedAt).toISOString(),
-        endedAt: new Date(endedAtMs).toISOString(),
-      });
-    } catch (error) {
-      const failure = masterAudioCaptureFailureCopy(error);
-      setSyncMessage(failure.status);
-      Alert.alert(failure.alert);
-      return;
-    }
+    if (!stopped.executed || !stopped.result) return;
+    const { capture, durationMs } = stopped.result;
 
     setLastRecordingId(capture.recordingId);
     if (MULTI_DEVICE_RECORDING) {
@@ -362,6 +336,51 @@ export function CaptureScreen({
     setSyncMessage(
       audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
     );
+  }
+
+  async function stopAndKeepRecording(): Promise<{
+    capture: Awaited<ReturnType<typeof persistMasterAudioCapture>>;
+    durationMs: number;
+  } | null> {
+    const recordingStartedAt = startedAt;
+    const recorderDurationMs = recorder.getStatus().durationMillis;
+    await recorder.stop();
+    const uri = recorder.uri;
+    const endedAtMs = Date.now();
+    setStartedAt(null);
+    setRecordingNotice(null);
+
+    if (!uri || recordingStartedAt === null) {
+      Alert.alert("The recorder did not produce a master audio file.");
+      return null;
+    }
+
+    const durationMs = Math.max(
+      0,
+      Math.round(
+        recorderDurationMs > 0
+          ? recorderDurationMs
+          : endedAtMs - recordingStartedAt,
+      ),
+    );
+    setElapsedMs(durationMs);
+
+    try {
+      const capture = await persistMasterAudioCapture({
+        ownerId: session.user.id,
+        walkthroughId: walkthrough.id,
+        sourceUri: uri,
+        durationMs,
+        startedAt: new Date(recordingStartedAt).toISOString(),
+        endedAt: new Date(endedAtMs).toISOString(),
+      });
+      return { capture, durationMs };
+    } catch (error) {
+      const failure = masterAudioCaptureFailureCopy(error);
+      setSyncMessage(failure.status);
+      Alert.alert(failure.alert);
+      return null;
+    }
   }
 
   async function addNodeAt(xPct: number, yPct: number) {
@@ -794,18 +813,24 @@ export function CaptureScreen({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={recording ? "Stop recording" : "Start recording"}
-          disabled={startingRecording}
+          disabled={startingRecording || stoppingRecording}
           onPress={recording ? stopRecording : startRecording}
           style={({ pressed }) => [
             styles.recordPill,
             recording && styles.recordPillOn,
             pressed && (recording ? styles.recordPillOnPressed : styles.pressed),
-            startingRecording && styles.dim,
+            (startingRecording || stoppingRecording) && styles.dim,
           ]}
         >
           <View style={[styles.recordDot, recording && styles.recordDotOn]} />
           <Text style={styles.recordText}>
-            {recording ? `${formatElapsed(elapsedMs)}  Stop` : startingRecording ? "Starting…" : "Record"}
+            {stoppingRecording
+              ? "Stopping…"
+              : recording
+                ? `${formatElapsed(elapsedMs)}  Stop`
+                : startingRecording
+                  ? "Starting…"
+                  : "Record"}
           </Text>
         </Pressable>
 

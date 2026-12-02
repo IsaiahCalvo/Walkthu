@@ -53,6 +53,12 @@ export async function runRecordingStartOnce<T>(
   }
 }
 
+/**
+ * Stop takes the same one-at-a-time guard as Start: a second tap while the
+ * first stop is still keeping the take does nothing (#602).
+ */
+export const runRecordingStopOnce = runRecordingStartOnce;
+
 const RECORDING_START_FAILED_ALERT =
   "Recording could not start. Check microphone access and try again.";
 
