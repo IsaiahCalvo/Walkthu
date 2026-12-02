@@ -3,6 +3,7 @@
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import {
   endWalkthroughRecordingAction,
   pauseWalkthroughRecordingAction,
@@ -103,8 +104,14 @@ export function RecordingToggle({
   const offlineTakeRef = useRef(false);
   const serverStepsRef = useRef<ServerStep[]>([]);
   const serverSyncRef = useRef<Promise<boolean> | null>(null);
+  // The take this screen started. An open recording this screen did not
+  // start is another screen's: this one has no mic on it, so its Pause and
+  // Stop would cut that take short (#596). It shows as recording elsewhere.
+  const [ownTakeId, setOwnTakeId] = useState<string | null>(null);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
-  const isRecording = activeRecordingId !== null;
+  const elsewhere = activeRecordingId !== null && activeRecordingId !== ownTakeId;
+  const isRecording = activeRecordingId !== null && !elsewhere;
   const isPaused = isRecording && activeRecordingPausedAt !== null;
   const displayedLevel = displayedRecordingLevel({ micLevel, isPaused });
 
@@ -406,13 +413,14 @@ export function RecordingToggle({
       pausedAccumMsRef.current = 0;
       pauseStartedAtMsRef.current = null;
       setElapsedMs(0);
+      setOwnTakeId(result.recordingId);
       onActiveRecordingChange(result.recordingId);
       onActiveRecordingPausedChange(false);
     });
   }
 
   function handlePause() {
-    if (!activeRecordingId) return;
+    if (!activeRecordingId || elsewhere) return;
     setError(null);
     setErrorTone("danger");
     // The mic pauses at the press, online or not (#571).
@@ -428,7 +436,7 @@ export function RecordingToggle({
   }
 
   function handleResume() {
-    if (!activeRecordingId) return;
+    if (!activeRecordingId || elsewhere) return;
     setError(null);
     setErrorTone("danger");
     // The mic resumes at the press, online or not (#571).
@@ -447,7 +455,7 @@ export function RecordingToggle({
   }
 
   function handleStop() {
-    if (!activeRecordingId) return;
+    if (!activeRecordingId || elsewhere) return;
     setError(null);
     setErrorTone("danger");
     const completedRecordingId = activeRecordingId;
@@ -467,6 +475,7 @@ export function RecordingToggle({
       ?.finish()
       .catch(() => ({ ok: false as const, reason: "The recorder stopped unexpectedly." }));
     if (recHandle) setIsUploading(true);
+    setOwnTakeId(null);
     onActiveRecordingChange(null);
     onActiveRecordingPausedChange(false);
     startTransition(async () => {
@@ -573,9 +582,40 @@ export function RecordingToggle({
     });
   }
 
+  // For a take whose screen died (a crash, a flat battery): ending it from
+  // here is the way out, after saying what it costs.
+  function handleEndElsewhere() {
+    const recordingId = activeRecordingId;
+    if (!recordingId || !elsewhere) return;
+    void confirm({
+      title: "End the recording on the other screen?",
+      message:
+        "Only do this if that screen stopped or was closed. Anything it records after now won't be part of the take.",
+      confirmLabel: "End recording",
+      danger: true,
+    }).then((ok) => {
+      if (!ok) return;
+      setError(null);
+      setErrorTone("danger");
+      startTransition(async () => {
+        const result = await endWalkthroughRecordingAction({ recordingId }).catch(() => UNREACHABLE);
+        if (!result.ok) {
+          setError(result.reason);
+          return;
+        }
+        onActiveRecordingChange(null);
+        onActiveRecordingPausedChange(false);
+      });
+    });
+  }
+
   return (
+    <>
+    {confirmDialog}
     <RecordingToggleView
       isRecording={isRecording}
+      recordingElsewhere={elsewhere}
+      onEndElsewhere={handleEndElsewhere}
       isPaused={isPaused}
       displayedLevel={displayedLevel}
       elapsedMs={elapsedMs}
@@ -590,5 +630,6 @@ export function RecordingToggle({
       onStop={handleStop}
       onDismissError={() => setError(null)}
     />
+    </>
   );
 }

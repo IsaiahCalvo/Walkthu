@@ -4,6 +4,8 @@ import { formatElapsed } from "./recording-toggle-model";
 
 export function RecordingToggleView({
   isRecording,
+  recordingElsewhere = false,
+  onEndElsewhere,
   isPaused,
   displayedLevel,
   elapsedMs,
@@ -19,6 +21,9 @@ export function RecordingToggleView({
   onDismissError,
 }: {
   isRecording: boolean;
+  /** An open take another screen is making: no Start, Pause or Stop here (#596). */
+  recordingElsewhere?: boolean;
+  onEndElsewhere?: () => void;
   isPaused: boolean;
   displayedLevel: number;
   elapsedMs: number;
@@ -88,7 +93,31 @@ export function RecordingToggleView({
         </span>
       ) : null}
 
-      {!isRecording ? (
+      {recordingElsewhere ? (
+        <>
+          <span
+            data-testid="recording-elsewhere"
+            className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]"
+          >
+            <span
+              aria-hidden="true"
+              className="inline-block h-2 w-2 rounded-full bg-[var(--destructive)] opacity-70"
+            />
+            <span className="max-sm:hidden">Recording on another screen</span>
+            <span className="sm:hidden">Recording elsewhere</span>
+          </span>
+          {onEndElsewhere ? (
+            <button
+              type="button"
+              onClick={onEndElsewhere}
+              disabled={isPending}
+              className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60 max-sm:min-h-[44px] pointer-coarse:min-h-[44px]"
+            >
+              End it
+            </button>
+          ) : null}
+        </>
+      ) : !isRecording ? (
         <button
           type="button"
           onClick={onStart}
