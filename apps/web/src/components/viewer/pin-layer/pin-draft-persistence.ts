@@ -42,14 +42,74 @@ export function isRestoredDraft(key: string): boolean {
   return !writtenThisVisit.has(key) && readDraft(key) !== null;
 }
 
+export function draftBaseVersionKey(key: string): string {
+  return `${key}:baseVersion`;
+}
+
+/**
+ * Read the server note version a local draft was edited from (Walkthru #579).
+ * Returns undefined when no base version was recorded (or on SSR/storage errors).
+ */
+export function readDraftBaseVersion(key: string): number | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const raw = window.localStorage.getItem(draftBaseVersionKey(key));
+    if (raw === null || !/^\d+$/.test(raw)) return undefined;
+    return Number(raw);
+  } catch {
+    return undefined;
+  }
+}
+
+export function writeDraftBaseVersion(key: string, version: number): void {
+  if (typeof window === "undefined") return;
+  if (!Number.isInteger(version) || version < 0) return;
+  try {
+    window.localStorage.setItem(draftBaseVersionKey(key), String(version));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function clearDraftBaseVersion(key: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(draftBaseVersionKey(key));
+  } catch {
+    /* ignore */
+  }
+}
+
+export type WriteDraftOptions = {
+  /** Server note version this draft was edited from. Kept stable across subsequent edits unless forceBaseVersion is set. */
+  baseVersion?: number;
+  /** Replace an already-stored base version (e.g. after resolving a conflict or advancing an overlapping save). */
+  forceBaseVersion?: boolean;
+};
+
 /**
  * Write a draft to localStorage. Silently logs on failure in dev (quota exceeded, etc.).
  */
-export function writeDraft(key: string, value: string): void {
+export function writeDraft(
+  key: string,
+  value: string,
+  options?: WriteDraftOptions,
+): void {
   if (typeof window === "undefined") return;
   writtenThisVisit.add(key);
   try {
     window.localStorage.setItem(key, value);
+    if (
+      typeof options?.baseVersion === "number" &&
+      Number.isInteger(options.baseVersion) &&
+      options.baseVersion >= 0 &&
+      (options.forceBaseVersion || readDraftBaseVersion(key) === undefined)
+    ) {
+      window.localStorage.setItem(
+        draftBaseVersionKey(key),
+        String(options.baseVersion),
+      );
+    }
   } catch (e) {
     if (process.env.NODE_ENV !== "production") {
       console.warn("[draft-persistence] localStorage write failed", e);
@@ -64,6 +124,7 @@ export function clearDraft(key: string): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(key);
+    window.localStorage.removeItem(draftBaseVersionKey(key));
   } catch {
     /* ignore */
   }
