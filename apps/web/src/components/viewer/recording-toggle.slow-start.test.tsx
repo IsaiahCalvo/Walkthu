@@ -85,13 +85,6 @@ async function press(name: string | RegExp) {
   });
 }
 
-async function startRecording() {
-  render(<Harness />);
-  await act(async () => {
-    fireEvent.click(screen.getAllByRole("button")[0]!);
-  });
-}
-
 const offline = () => Promise.reject(new TypeError("Failed to fetch"));
 
 beforeEach(() => {
