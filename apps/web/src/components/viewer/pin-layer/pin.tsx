@@ -249,12 +249,13 @@ export function Pin({
       clearInlineStyles(newXPct, newYPct);
 
       // Offline (KAL-688): the move is kept on this device and sent later.
-      const result = await saveNodeChange(viewerWalkthroughId, pinId, {
-        xPct: newXPct,
-        yPct: newYPct,
-        pageIndex,
-        floorId,
-      });
+      const result = await saveNodeChange(
+        viewerWalkthroughId,
+        pinId,
+        { xPct: newXPct, yPct: newYPct, pageIndex, floorId },
+        // Where it was, so a move kept offline can't land on a newer one (#610).
+        { xPct, yPct },
+      );
       if (result.ok && viewerWalkthroughId) {
         recordNodeHistory(
           nodeUpdateCommand(
