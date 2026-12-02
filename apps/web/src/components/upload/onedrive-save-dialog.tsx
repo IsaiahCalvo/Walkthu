@@ -22,6 +22,7 @@ import {
   connectMicrosoft,
   isDriveError,
   microsoftStatus,
+  stopSaveWith,
   SAVE_FOLDER,
   saveToOneDrive,
   type DriveListing,
@@ -101,6 +102,9 @@ export function OneDriveSaveDialog({
   const here = trail[trail.length - 1]!;
 
   const onCloseRef = useRef(onClose);
+  // Closing the dialog, by Cancel, Escape or the scrim, stops a save under way.
+  const saveAbortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => saveAbortRef.current?.abort(), []);
   useEffect(() => {
     onCloseRef.current = onClose;
   });
@@ -178,7 +182,12 @@ export function OneDriveSaveDialog({
     }
     setNameError(null);
     setView({ kind: "saving" });
+    const controller = new AbortController();
+    saveAbortRef.current = controller;
+    stopSaveWith(bytes, controller.signal);
     const saved = await saveToOneDrive(createClient(), { name: fileName, bytes, folder: here.folder });
+    // Cancelled (or the dialog closed) while saving: say nothing more.
+    if (controller.signal.aborted) return;
     if (isDriveError(saved)) {
       setView({ kind: "error", error: saved.error, reconnect: saved.code === "reconnect" || saved.code === "not_connected" });
       return;
