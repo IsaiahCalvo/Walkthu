@@ -24,6 +24,7 @@ import {
   saveRecordingToDevice,
 } from "@/lib/pending-recordings";
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
+import { claimRecordingTab } from "@/lib/recording-tab-lock";
 import {
   displayedRecordingLevel,
   elapsedRecordingMs,
@@ -108,6 +109,13 @@ export function RecordingToggle({
   // start is another screen's: this one has no mic on it, so its Pause and
   // Stop would cut that take short (#596). It shows as recording elsewhere.
   const [ownTakeId, setOwnTakeId] = useState<string | null>(null);
+  // Held while this tab records, so another tab on this device can't start
+  // a second take of the same walk (#597).
+  const releaseTabRef = useRef<(() => void) | null>(null);
+  function releaseTab() {
+    releaseTabRef.current?.();
+    releaseTabRef.current = null;
+  }
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const elsewhere = activeRecordingId !== null && activeRecordingId !== ownTakeId;
@@ -267,6 +275,8 @@ export function RecordingToggle({
       window.removeEventListener("pagehide", endLiveRecordingOnLeave);
       endLiveRecordingOnLeave();
       teardownMic();
+      releaseTabRef.current?.();
+      releaseTabRef.current = null;
     };
   }, []);
 
@@ -354,10 +364,17 @@ export function RecordingToggle({
     setError(null);
     setErrorTone("danger");
     startTransition(async () => {
+      const release = await claimRecordingTab(walkthroughId);
+      if (!release) {
+        setError("This walk is already recording in another tab. Stop it there first.");
+        return;
+      }
+      releaseTabRef.current = release;
       // Open the mic FIRST — if the user denies permission we don't want a
       // dangling DB row marked active with no audio source.
       const stream = await openMicStream();
       if (!stream) {
+        releaseTab();
         setError(
           "Microphone access blocked. Allow it in your browser settings to record.",
         );
@@ -365,11 +382,25 @@ export function RecordingToggle({
       }
 
       const started = await deviceRecording.start();
+      // The server handed back a take that was already open: another screen
+      // is recording it. A second mic here would race that take's upload and
+      // could replace it (#597), so this screen shows it as recording
+      // elsewhere instead.
+      if (started.ok && started.existingStartedAt) {
+        releaseTab();
+        teardownMic();
+        setErrorTone("info");
+        setError("This walk is already recording on another screen.");
+        onActiveRecordingChange(started.recordingId);
+        onActiveRecordingPausedChange(activeRecordingPausedAt !== null);
+        return;
+      }
       // No connection: record on the device anyway (#571). The take gets
       // its row, already ended, when it uploads.
       const offline = !started.ok && started.offline === true;
       if (!started.ok && !offline) {
         setError(started.reason);
+        releaseTab();
         teardownMic();
         return;
       }
@@ -476,6 +507,7 @@ export function RecordingToggle({
       .catch(() => ({ ok: false as const, reason: "The recorder stopped unexpectedly." }));
     if (recHandle) setIsUploading(true);
     setOwnTakeId(null);
+    releaseTab();
     onActiveRecordingChange(null);
     onActiveRecordingPausedChange(false);
     startTransition(async () => {

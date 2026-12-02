@@ -173,6 +173,13 @@ export async function keepPendingRecording(
     // where some older ones (Safari) failed to keep a Blob.
     const { blob, ...rest } = record;
     const bytes = await blob.arrayBuffer();
+    // A take only grows. A shorter copy under the same id is another
+    // screen's or an earlier snapshot, and must not replace the longer one
+    // (#597): keep what is there.
+    const existing = await withStore(env, "readonly", (store) =>
+      store.get(record.recordingId) as IDBRequest<StoredRecording | undefined>,
+    ).catch(() => undefined);
+    if (existing && existing.bytes.byteLength > bytes.byteLength) return true;
     const stored: StoredRecording = {
       refusedReason: null,
       ...rest,

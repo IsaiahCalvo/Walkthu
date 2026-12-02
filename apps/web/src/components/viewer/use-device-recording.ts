@@ -34,7 +34,9 @@ import { isWebFeatureOn } from "@/lib/release-channel";
 // every call here acts as the one-device app did.
 
 type StartResult =
-  | { ok: true; recordingId: string }
+  // `existingStartedAt`: the server handed back a take that was already
+  // open, which another screen is recording (#597).
+  | { ok: true; recordingId: string; existingStartedAt?: string }
   // `offline`: the server could not be reached at all (#571), so the take
   // can still record on the device.
   | { ok: false; reason: string; offline?: true };

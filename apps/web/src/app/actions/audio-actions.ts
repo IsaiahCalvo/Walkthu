@@ -44,19 +44,23 @@ import { createClient } from "@/utils/supabase/server";
 
 export type StartWalkthroughRecordingInput = { walkthroughId: string };
 export type StartWalkthroughRecordingResult =
-  { ok: true; recordingId: string } | { ok: false; reason: string };
+  // `existingStartedAt` is set only when the take was already open: the
+  // person's other screen is recording it, and a second mic must not join
+  // it (#597).
+  | { ok: true; recordingId: string; existingStartedAt?: string }
+  | { ok: false; reason: string };
 
 const ACTIVE_RECORDING_CONFLICT_REASON =
   "Another collaborator is currently recording this walkthrough.";
 
 function resolveActiveRecording(
-  recording: { id: string; owner_id: string },
+  recording: { id: string; owner_id: string; started_at?: string },
   userId: string,
 ): StartWalkthroughRecordingResult {
   if (recording.owner_id !== userId) {
     return { ok: false, reason: ACTIVE_RECORDING_CONFLICT_REASON };
   }
-  return { ok: true, recordingId: recording.id };
+  return { ok: true, recordingId: recording.id, existingStartedAt: recording.started_at };
 }
 
 export async function startWalkthroughRecordingAction(
