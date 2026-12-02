@@ -15,9 +15,13 @@ import {
 export function TemplatesPanelHeader({
   templateCount,
   onCreateClick,
+  atTemplateLimit = false,
+  onUpgradeClick,
 }: {
   templateCount: number;
   onCreateClick: () => void;
+  atTemplateLimit?: boolean;
+  onUpgradeClick?: () => void;
 }) {
   // Survey's page head (KAL-789): the title and its count, and the page's one
   // coral action on the right.
@@ -26,15 +30,27 @@ export function TemplatesPanelHeader({
       <div className="min-w-0">
         <h1 className={PAGE_TITLE}>Templates</h1>
         <p className={`mt-2 ${PAGE_COUNT}`}>
-          {templateCount} template{templateCount === 1 ? "" : "s"} · reusable sets of Categories
+          {atTemplateLimit
+            ? `${templateCount} template${templateCount === 1 ? "" : "s"} · Free plan limit reached`
+            : `${templateCount} template${templateCount === 1 ? "" : "s"} · reusable sets of Categories`}
         </p>
       </div>
-      <button type="button" onClick={onCreateClick} className={BUTTON_PRIMARY}>
-        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-          <path d="M8 3v10M3 8h10" />
-        </svg>
-        New template
-      </button>
+      {atTemplateLimit ? (
+        <button
+          type="button"
+          onClick={onUpgradeClick}
+          className={BUTTON_PRIMARY}
+        >
+          Upgrade to Pro
+        </button>
+      ) : (
+        <button type="button" onClick={onCreateClick} className={BUTTON_PRIMARY}>
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <path d="M8 3v10M3 8h10" />
+          </svg>
+          New template
+        </button>
+      )}
     </header>
   );
 }
@@ -106,6 +122,7 @@ export function TemplateListSidebar({
   onToggleTemplate,
   onSelectAll,
   onDuplicateSelected,
+  duplicateDisabled = false,
   onShareSelected,
   onDeleteSelected,
 }: {
@@ -119,6 +136,7 @@ export function TemplateListSidebar({
   onToggleTemplate?: (id: string) => void;
   onSelectAll?: () => void;
   onDuplicateSelected?: () => void;
+  duplicateDisabled?: boolean;
   onShareSelected?: () => void;
   onDeleteSelected?: () => void;
 }) {
@@ -141,7 +159,7 @@ export function TemplateListSidebar({
               </ToolbarButton>
               <ToolbarButton onClick={onSelectAll}>All</ToolbarButton>
               <ToolbarButton
-                disabled={selectedCount === 0}
+                disabled={selectedCount === 0 || duplicateDisabled}
                 onClick={onDuplicateSelected}
               >
                 Duplicate

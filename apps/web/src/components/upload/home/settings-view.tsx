@@ -19,18 +19,27 @@ import { PAGE_CARD, PAGE_COUNT, PAGE_TITLE, PICK_OFF, PICK_ON } from "./home-con
 // Names and order follow Survey's Settings: General first (Profile,
 // Appearance, then the account itself), the app's own tool settings next,
 // Subscription after them.
-type SettingsSection = "general" | "nodes" | "capture" | "subscription";
+export type SettingsSection = "general" | "nodes" | "capture" | "subscription";
 
 export function SettingsView({
   user,
   workspace,
+  section: controlledSection,
+  onSectionChange,
   onWorkspaceChanged,
 }: {
   user: SettingsUser;
   workspace: OrganizationWorkspace | null;
+  section?: SettingsSection;
+  onSectionChange?: (section: SettingsSection) => void;
   onWorkspaceChanged?: () => Promise<void> | void;
 }) {
-  const [section, setSection] = useState<SettingsSection>("general");
+  const [internalSection, setInternalSection] = useState<SettingsSection>("general");
+  const section = controlledSection ?? internalSection;
+  const setSection = (next: SettingsSection) => {
+    setInternalSection(next);
+    onSectionChange?.(next);
+  };
 
   const sections: Array<{ id: SettingsSection; label: string }> = [
     { id: "general", label: "General" },
