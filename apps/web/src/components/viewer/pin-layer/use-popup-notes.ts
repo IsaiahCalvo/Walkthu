@@ -9,8 +9,19 @@ import {
 } from "react";
 import { upsertNodeNotesAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
+import {
+  draftKey,
+  readDraft,
+  readDraftBaseVersion,
+  writeDraft,
+} from "./pin-draft-persistence";
 import { enqueueNoteSave } from "./note-save-queue";
+import {
+  applyNoteSaveResult,
+  getNoteConflict,
+  resolveNoteBaseVersion,
+} from "./note-conflict-store";
+import { useNoteConflictResolution } from "./use-note-conflict-resolution";
 import type { PinLayerAction } from "./pin-state";
 import { isNotesEmpty } from "./smart-delete-behavior";
 
@@ -18,6 +29,7 @@ export const POPUP_NOTES_DEBOUNCE_MS = 750;
 
 type NodeNotesSource = {
   text: string | null;
+  version?: number;
 };
 
 type UsePopupNotesArgs = {
@@ -25,6 +37,7 @@ type UsePopupNotesArgs = {
   nodeId: string;
   notes: NodeNotesSource | null;
   recentNoteText?: string | null;
+  notesLoaded?: boolean;
   dispatch: Dispatch<PinLayerAction>;
 };
 
@@ -33,6 +46,7 @@ export function usePopupNotes({
   nodeId,
   notes,
   recentNoteText,
+  notesLoaded,
   dispatch,
 }: UsePopupNotesArgs) {
   const notesKey = draftKey.node(walkthroughId, nodeId, "notes");
@@ -49,20 +63,33 @@ export function usePopupNotes({
     setSyncedSource(initialContent);
     if (content === syncedSource) setContent(initialContent);
   }
+  const contentRef = useRef(content);
+  contentRef.current = content;
+  const noteVersionRef = useRef(notes?.version);
+  noteVersionRef.current = notes?.version;
+  const notesLoadedRef = useRef(notesLoaded);
+  notesLoadedRef.current = notesLoaded;
   const [focusRequestId, setFocusRequestId] = useState(0);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const cancelPendingDebounce = useCallback(() => {
+    if (debounceTimer.current) {
+      clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     return () => {
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+      cancelPendingDebounce();
     };
-  }, []);
+  }, [cancelPendingDebounce]);
 
   const requestFocus = useCallback(() => {
     setFocusRequestId((value) => value + 1);
   }, []);
 
-  const handleNotesChange = useCallback(
+  const syncNoteCount = useCallback(
     (json: string) => {
       const hasNotesNow = !isNotesEmpty(json);
       if (hasNotesNow !== noteCountedRef.current) {
@@ -74,25 +101,107 @@ export function usePopupNotes({
           delta: hasNotesNow ? 1 : -1,
         });
       }
+    },
+    [nodeId, walkthroughId],
+  );
+
+  const handleOptimistic = useCallback(
+    (text: string) => {
+      syncNoteCount(text);
+      dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: nodeId, text });
+    },
+    [dispatch, nodeId, syncNoteCount],
+  );
+
+  const emitSaved = useCallback(() => {
+    dispatchWalkthroughEvent("walkthrough.notes.saved", {
+      walkthroughId,
+      scope: "node",
+      id: nodeId,
+    });
+  }, [nodeId, walkthroughId]);
+
+  const saveNodeNote = useCallback(
+    ({ text, expectedVersion }: { text: string; expectedVersion: number }) =>
+      upsertNodeNotesAction({ nodeId, text, expectedVersion }),
+    [nodeId],
+  );
+
+  const {
+    conflict,
+    resolvingConflict,
+    conflictActionError,
+    handleKeepBoth,
+    handleSaveMyDraft,
+    handleDiscardMyDraft,
+  } = useNoteConflictResolution({
+    draftStorageKey: notesKey,
+    getCurrentContent: () => contentRef.current,
+    setContent,
+    onOptimistic: handleOptimistic,
+    onSaved: emitSaved,
+    saveNote: saveNodeNote,
+    cancelPendingDebounce,
+  });
+
+  const handleNotesChange = useCallback(
+    (json: string) => {
+      syncNoteCount(json);
       setContent(json);
-      writeDraft(notesKey, json);
+      const baseVersion = resolveNoteBaseVersion(
+        notesKey,
+        noteVersionRef.current,
+        notesLoadedRef.current,
+      );
+      writeDraft(
+        notesKey,
+        json,
+        baseVersion !== undefined ? { baseVersion } : undefined,
+      );
       dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: nodeId, text: json });
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+      cancelPendingDebounce();
+      if (getNoteConflict(notesKey)) {
+        return;
+      }
       debounceTimer.current = setTimeout(() => {
         void enqueueNoteSave(notesKey, async () => {
-          const result = await upsertNodeNotesAction({ nodeId, text: json });
-          if (result.ok && readDraft(notesKey) === json) {
-            clearDraft(notesKey);
-            dispatchWalkthroughEvent("walkthrough.notes.saved", {
-              walkthroughId,
-              scope: "node",
-              id: nodeId,
+          if (getNoteConflict(notesKey)) return;
+          const expectedVersion =
+            readDraftBaseVersion(notesKey) ??
+            resolveNoteBaseVersion(
+              notesKey,
+              noteVersionRef.current,
+              notesLoadedRef.current,
+            );
+          try {
+            const result = await upsertNodeNotesAction({
+              nodeId,
+              text: json,
+              ...(expectedVersion !== undefined ? { expectedVersion } : {}),
             });
+            const outcome = applyNoteSaveResult({
+              key: notesKey,
+              sentText: json,
+              sentExpectedVersion: expectedVersion,
+              result,
+            });
+            if (outcome.clearedDraft) {
+              emitSaved();
+            }
+          } catch {
+            // Keep the local draft and base version for reconnect resend.
           }
         });
       }, POPUP_NOTES_DEBOUNCE_MS);
     },
-    [dispatch, nodeId, notesKey, walkthroughId],
+    [
+      cancelPendingDebounce,
+      dispatch,
+      emitSaved,
+      nodeId,
+      notesKey,
+      syncNoteCount,
+    ],
   );
 
   return {
@@ -101,5 +210,11 @@ export function usePopupNotes({
     handleNotesChange,
     hasExistingNotes,
     requestFocus,
+    conflict,
+    resolvingConflict,
+    conflictActionError,
+    handleKeepBoth,
+    handleSaveMyDraft,
+    handleDiscardMyDraft,
   };
 }

@@ -24,9 +24,11 @@ type SettingsSection = "general" | "nodes" | "capture" | "subscription";
 export function SettingsView({
   user,
   workspace,
+  onWorkspaceChanged,
 }: {
   user: SettingsUser;
   workspace: OrganizationWorkspace | null;
+  onWorkspaceChanged?: () => Promise<void> | void;
 }) {
   const [section, setSection] = useState<SettingsSection>("general");
 
@@ -83,7 +85,11 @@ export function SettingsView({
           ) : section === "nodes" ? (
             <AppearanceSection user={user} />
           ) : section === "subscription" ? (
-            <ManageAccountSection user={user} workspace={workspace} />
+            <ManageAccountSection
+              user={user}
+              workspace={workspace}
+              onWorkspaceChanged={onWorkspaceChanged}
+            />
           ) : (
             <CaptureAudioSection user={user} />
           )}

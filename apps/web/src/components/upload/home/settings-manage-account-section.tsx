@@ -21,9 +21,11 @@ import {
 export function ManageAccountSection({
   user,
   workspace,
+  onWorkspaceChanged,
 }: {
   user: SettingsUser;
   workspace: OrganizationWorkspace | null;
+  onWorkspaceChanged?: () => Promise<void> | void;
 }) {
   const [pending, startBillingTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -148,6 +150,7 @@ export function ManageAccountSection({
           workspace={workspace}
           pending={pending}
           onOpenBilling={() => openBillingEndpoint("portal")}
+          onWorkspaceChanged={onWorkspaceChanged}
         />
       ) : null}
 

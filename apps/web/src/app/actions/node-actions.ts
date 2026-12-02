@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { NODE_LOCATION_MAX, normalizeSuiteText } from "@walkthrough/shared";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import { requireUser } from "@/lib/auth";
+import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 import { assertSafeTipTapContentJsonString } from "@/lib/tiptap-content-security";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
@@ -452,13 +453,99 @@ export async function restoreNodeAction(input: {
   return { ok: true, updatedAt: data.updated_at };
 }
 
+const NOTE_VERSION_CONFLICT_REASON =
+  "Notes changed in another session. Review both versions to merge.";
+
+export type NoteConflictPayload = {
+  currentText: string;
+  currentVersion: number;
+  currentUpdatedAt: string;
+};
+
 export type UpsertNodeNotesInput = {
   nodeId: string;
   text: string;
   inputKind?: "typed" | "stylus";
+  expectedVersion?: number;
 };
 export type UpsertNodeNotesResult =
-  { ok: true; updatedAt: string } | { ok: false; reason: string };
+  | { ok: true; updatedAt: string; version?: number }
+  | { ok: false; reason: string; conflict?: NoteConflictPayload };
+
+function parseNoteVersion(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
+    return value;
+  }
+  if (typeof value === "string" && /^\d+$/.test(value)) {
+    return Number(value);
+  }
+  return undefined;
+}
+
+function isValidExpectedVersion(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function isNoteVersionConflictError(
+  error: { code?: unknown; message?: unknown } | null | undefined,
+): boolean {
+  return (
+    isRevisionConflictCode(error?.code) ||
+    (typeof error?.message === "string" &&
+      error.message.includes("note version conflict"))
+  );
+}
+
+async function resolveNoteVersionConflict(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  walkthroughId: string;
+  nodeId: string | null;
+  text: string;
+  dbInputKind: "typed" | "freehand";
+  expectedVersion?: number;
+}): Promise<UpsertNodeNotesResult> {
+  let query = input.supabase
+    .from("notes")
+    .select("text, version, updated_at, input_kind")
+    .eq("walkthrough_id", input.walkthroughId)
+    .is("deleted_at", null);
+
+  if (input.nodeId) {
+    query = query.eq("node_id", input.nodeId);
+  } else {
+    query = query.is("node_id", null).is("floor_id", null);
+  }
+
+  const { data: latestNote } = await query.maybeSingle();
+  const currentVersion = parseNoteVersion(latestNote?.version) ?? 0;
+  const currentText = typeof latestNote?.text === "string" ? latestNote.text : "";
+  const currentUpdatedAt =
+    typeof latestNote?.updated_at === "string" ? latestNote.updated_at : "";
+
+  if (
+    latestNote &&
+    typeof input.expectedVersion === "number" &&
+    currentVersion > input.expectedVersion &&
+    currentText === input.text &&
+    latestNote.input_kind === input.dbInputKind
+  ) {
+    return {
+      ok: true,
+      updatedAt: currentUpdatedAt || new Date().toISOString(),
+      version: currentVersion,
+    };
+  }
+
+  return {
+    ok: false,
+    reason: NOTE_VERSION_CONFLICT_REASON,
+    conflict: {
+      currentText,
+      currentVersion,
+      currentUpdatedAt,
+    },
+  };
+}
 
 export async function upsertNodeNotesAction(
   input: UpsertNodeNotesInput,
@@ -473,6 +560,12 @@ export async function upsertNodeNotesAction(
     return { ok: false, reason: "Notes too large (max 1 MB)." };
   if (input.inputKind && !["typed", "stylus"].includes(input.inputKind))
     return { ok: false, reason: "Invalid note input type." };
+  if (
+    input.expectedVersion !== undefined &&
+    !isValidExpectedVersion(input.expectedVersion)
+  ) {
+    return { ok: false, reason: "Invalid note version." };
+  }
   const contentSecurity = assertSafeTipTapContentJsonString(input.text);
   if (!contentSecurity.ok) return contentSecurity;
 
@@ -497,31 +590,55 @@ export async function upsertNodeNotesAction(
     supabase,
     access.walkthroughId,
   );
+  const dbInputKind = input.inputKind === "stylus" ? "freehand" : "typed";
   const adminSupabase = createSupabaseAdminClient();
+  const rpcArgs: Record<string, unknown> = {
+    p_actor_id: user.id,
+    p_walkthrough_id: access.walkthroughId,
+    p_node_id: input.nodeId,
+    p_text: input.text,
+    p_input_kind: dbInputKind,
+    p_created_during_recording_id: activeRecording?.id ?? null,
+    p_client_id: randomUUID(),
+  };
+  if (input.expectedVersion !== undefined) {
+    rpcArgs.p_expected_version = input.expectedVersion;
+  }
   const { data, error } = await adminSupabase.rpc(
     "upsert_walkthrough_note_content",
-    {
-      p_actor_id: user.id,
-      p_walkthrough_id: access.walkthroughId,
-      p_node_id: input.nodeId,
-      p_text: input.text,
-      p_input_kind: input.inputKind === "stylus" ? "freehand" : "typed",
-      p_created_during_recording_id: activeRecording?.id ?? null,
-      p_client_id: randomUUID(),
-    },
+    rpcArgs,
   );
   const row = Array.isArray(data) ? data[0] : data;
-  if (error || !row) return { ok: false, reason: "Could not save notes." };
+  if (error || !row) {
+    if (isNoteVersionConflictError(error)) {
+      return resolveNoteVersionConflict({
+        supabase,
+        walkthroughId: access.walkthroughId,
+        nodeId: input.nodeId,
+        text: input.text,
+        dbInputKind,
+        expectedVersion: input.expectedVersion,
+      });
+    }
+    return { ok: false, reason: "Could not save notes." };
+  }
+  const version = parseNoteVersion(row.version);
   // No revalidate — notes UI is local; debounced auto-save shouldn't bounce the page.
-  return { ok: true, updatedAt: String(row.updated_at) };
+  return {
+    ok: true,
+    updatedAt: String(row.updated_at),
+    ...(version !== undefined ? { version } : {}),
+  };
 }
 
 export type UpsertWalkthroughNotesInput = {
   walkthroughId: string;
   text: string;
+  expectedVersion?: number;
 };
 export type UpsertWalkthroughNotesResult =
-  { ok: true; updatedAt: string } | { ok: false; reason: string };
+  | { ok: true; updatedAt: string; version?: number }
+  | { ok: false; reason: string; conflict?: NoteConflictPayload };
 
 export async function upsertWalkthroughNotesAction(
   input: UpsertWalkthroughNotesInput,
@@ -535,6 +652,12 @@ export async function upsertWalkthroughNotesAction(
     return { ok: false, reason: "Notes must be a string." };
   if (input.text.length > 1_000_000)
     return { ok: false, reason: "Notes too large (max 1 MB)." };
+  if (
+    input.expectedVersion !== undefined &&
+    !isValidExpectedVersion(input.expectedVersion)
+  ) {
+    return { ok: false, reason: "Invalid note version." };
+  }
   const contentSecurity = assertSafeTipTapContentJsonString(input.text);
   if (!contentSecurity.ok) return contentSecurity;
 
@@ -551,20 +674,41 @@ export async function upsertWalkthroughNotesAction(
     access.walkthroughId,
   );
   const adminSupabase = createSupabaseAdminClient();
+  const rpcArgs: Record<string, unknown> = {
+    p_actor_id: user.id,
+    p_walkthrough_id: access.walkthroughId,
+    p_node_id: null,
+    p_text: input.text,
+    p_input_kind: "typed",
+    p_created_during_recording_id: activeRecording?.id ?? null,
+    p_client_id: randomUUID(),
+  };
+  if (input.expectedVersion !== undefined) {
+    rpcArgs.p_expected_version = input.expectedVersion;
+  }
   const { data, error } = await adminSupabase.rpc(
     "upsert_walkthrough_note_content",
-    {
-      p_actor_id: user.id,
-      p_walkthrough_id: access.walkthroughId,
-      p_node_id: null,
-      p_text: input.text,
-      p_input_kind: "typed",
-      p_created_during_recording_id: activeRecording?.id ?? null,
-      p_client_id: randomUUID(),
-    },
+    rpcArgs,
   );
   const row = Array.isArray(data) ? data[0] : data;
-  if (error || !row) return { ok: false, reason: "Could not save notes." };
+  if (error || !row) {
+    if (isNoteVersionConflictError(error)) {
+      return resolveNoteVersionConflict({
+        supabase,
+        walkthroughId: access.walkthroughId,
+        nodeId: null,
+        text: input.text,
+        dbInputKind: "typed",
+        expectedVersion: input.expectedVersion,
+      });
+    }
+    return { ok: false, reason: "Could not save notes." };
+  }
+  const version = parseNoteVersion(row.version);
   // No revalidate — walkthrough-notes drawer is local; debounced auto-save shouldn't bounce the page.
-  return { ok: true, updatedAt: String(row.updated_at) };
+  return {
+    ok: true,
+    updatedAt: String(row.updated_at),
+    ...(version !== undefined ? { version } : {}),
+  };
 }

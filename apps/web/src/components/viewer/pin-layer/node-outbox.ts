@@ -1,7 +1,14 @@
 import type { CreateNodeInput, CreateNodeResult } from "@/app/actions/node-actions";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { dropPendingNodeChange } from "./node-change-outbox";
-import { clearDraft, draftKey, readDraft, writeDraft, type FieldKey } from "./pin-draft-persistence";
+import {
+  clearDraft,
+  draftKey,
+  readDraft,
+  readDraftBaseVersion,
+  writeDraft,
+  type FieldKey,
+} from "./pin-draft-persistence";
 
 /**
  * Nodes placed with no connection (KAL-687).
@@ -103,8 +110,15 @@ export function moveNodeDrafts(walkthroughId: string, fromId: string, toId: stri
     const from = draftKey.node(walkthroughId, fromId, field);
     const value = readDraft(from);
     if (value === null) continue;
+    const baseVersion = readDraftBaseVersion(from);
     const to = draftKey.node(walkthroughId, toId, field);
-    if (readDraft(to) === null) writeDraft(to, value);
+    if (readDraft(to) === null) {
+      writeDraft(
+        to,
+        value,
+        baseVersion !== undefined ? { baseVersion } : undefined,
+      );
+    }
     clearDraft(from);
   }
 }

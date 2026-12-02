@@ -460,14 +460,24 @@ export async function updateTemplateAction(input: {
   }
   if (Object.keys(patch).length === 0) return { ok: true };
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("templates")
     .update(patch)
     .eq("id", input.templateId)
     .eq("owner_id", user.id)
-    .is("deleted_at", null);
+    .is("deleted_at", null)
+    .select("id");
 
   if (error) return { ok: false, reason: error.message };
+  if (!data || data.length === 0) {
+    return {
+      ok: false,
+      reason:
+        input.name !== undefined && input.description === undefined
+          ? "Only the template owner can rename this template."
+          : "Only the template owner can edit this template.",
+    };
+  }
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -620,7 +630,7 @@ export async function createTemplateNodeTypeAction(input: {
 
   const { data: template, error: templateErr } = await supabase
     .from("templates")
-    .select("id")
+    .select("id,organization_id")
     .eq("id", input.templateId)
     .eq("owner_id", user.id)
     .is("deleted_at", null)
@@ -657,10 +667,14 @@ export async function createTemplateNodeTypeAction(input: {
   }
   const sortOrder = (existingRows[0]?.sort_order ?? -1) + 1;
 
+  const templateOrganizationId =
+    (template as { organization_id?: string | null }).organization_id ?? null;
+
   const { data, error } = await supabase
     .from("node_types")
     .insert({
       owner_id: user.id,
+      organization_id: templateOrganizationId,
       template_id: input.templateId,
       walkthrough_id: null,
       client_id: randomUUID(),

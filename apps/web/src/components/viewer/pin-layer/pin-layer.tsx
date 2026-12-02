@@ -407,6 +407,7 @@ export function PinLayer({
             freshFocus={state.freshNodeId === pinId}
             dispatch={dispatch}
             notes={nodeNotes[pinId] ?? null}
+            notesLoaded={notesLoaded}
             recentNoteText={recentText}
             nodeMedia={effectiveNodeMedia[pinId] ?? []}
             nodeAudio={effectiveNodeAudio[pinId] ?? []}
@@ -492,6 +493,7 @@ export function PinLayer({
         }
         node={sidebarNode}
         notes={state.sidebarPinId ? (nodeNotes[state.sidebarPinId] ?? null) : null}
+        notesLoaded={notesLoaded}
         nodeMedia={state.sidebarPinId ? (effectiveNodeMedia[state.sidebarPinId] ?? []) : []}
         pendingMediaUploads={
           state.sidebarPinId ? (state.pendingMediaUploads.get(state.sidebarPinId) ?? []) : []
@@ -513,6 +515,7 @@ export function PinLayer({
         walkthroughId={walkthroughId}
         open={state.drawerOpen}
         notes={walkthroughNotes}
+        notesLoaded={notesLoaded}
         globalMedia={globalMedia}
         recentText={state.recentWalkthroughNoteText}
         dispatch={dispatch}

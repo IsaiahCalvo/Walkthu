@@ -1,12 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type Dispatch } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Dispatch } from "react";
 import { createPortal } from "react-dom";
 import { upsertWalkthroughNotesAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NoteRecord } from "@/lib/walkthroughs";
-import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
+import {
+  draftKey,
+  readDraft,
+  readDraftBaseVersion,
+  writeDraft,
+} from "./pin-draft-persistence";
 import { enqueueNoteSave } from "./note-save-queue";
+import {
+  applyNoteSaveResult,
+  getNoteConflict,
+  resolveNoteBaseVersion,
+} from "./note-conflict-store";
+import { NoteConflictBanner } from "./note-conflict-banner";
+import { useNoteConflictResolution } from "./use-note-conflict-resolution";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import { isNotesEmpty } from "./smart-delete-behavior";
@@ -62,6 +74,7 @@ export type NotesDrawerProps = {
   open: boolean;
   /** Walkthrough-wide notes row, with nodeId/floorId both null. */
   notes: NoteRecord | null;
+  notesLoaded?: boolean;
   /**
    * Plan 03-09: in-session cached text from PinLayer state. Preferred over
    * `notes.text` so close+reopen retains current-session edits even though
@@ -78,6 +91,7 @@ export function NotesDrawer({
   walkthroughId,
   open,
   notes,
+  notesLoaded,
   recentText,
   dispatch,
   toolbarLoadout,
@@ -92,6 +106,12 @@ export function NotesDrawer({
     const chosen = draft ?? sessionText ?? dbText ?? null;
     return chosen;
   });
+  const contentRef = useRef(content);
+  contentRef.current = content;
+  const noteVersionRef = useRef(notes?.version);
+  noteVersionRef.current = notes?.version;
+  const notesLoadedRef = useRef(notesLoaded);
+  notesLoadedRef.current = notesLoaded;
   const noteCountedRef = useRef(
     !isNotesEmpty(readDraft(drawerKey) ?? recentText ?? notes?.text ?? null),
   );
@@ -103,42 +123,122 @@ export function NotesDrawer({
 
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  function handleChange(json: string) {
-    const hasNotesNow = !isNotesEmpty(json);
-    if (hasNotesNow !== noteCountedRef.current) {
-      noteCountedRef.current = hasNotesNow;
-      dispatchWalkthroughEvent("walkthrough.notes.changed", {
-        walkthroughId,
-        scope: "walkthrough",
-        id: walkthroughId,
-        delta: hasNotesNow ? 1 : -1,
-      });
+  const cancelPendingDebounce = useCallback(() => {
+    if (debounceTimer.current) {
+      clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
     }
+  }, []);
+
+  const syncNoteCount = useCallback(
+    (json: string) => {
+      const hasNotesNow = !isNotesEmpty(json);
+      if (hasNotesNow !== noteCountedRef.current) {
+        noteCountedRef.current = hasNotesNow;
+        dispatchWalkthroughEvent("walkthrough.notes.changed", {
+          walkthroughId,
+          scope: "walkthrough",
+          id: walkthroughId,
+          delta: hasNotesNow ? 1 : -1,
+        });
+      }
+    },
+    [walkthroughId],
+  );
+
+  const emitSaved = useCallback(() => {
+    dispatchWalkthroughEvent("walkthrough.notes.saved", {
+      walkthroughId,
+      scope: "walkthrough",
+      id: walkthroughId,
+    });
+  }, [walkthroughId]);
+
+  const handleOptimistic = useCallback(
+    (text: string) => {
+      syncNoteCount(text);
+      dispatch({ type: "WALKTHROUGH_NOTES_OPTIMISTIC", text });
+    },
+    [dispatch, syncNoteCount],
+  );
+
+  const saveWalkthroughNote = useCallback(
+    ({ text, expectedVersion }: { text: string; expectedVersion: number }) =>
+      upsertWalkthroughNotesAction({ walkthroughId, text, expectedVersion }),
+    [walkthroughId],
+  );
+
+  const {
+    conflict,
+    resolvingConflict,
+    conflictActionError,
+    handleKeepBoth,
+    handleSaveMyDraft,
+    handleDiscardMyDraft,
+  } = useNoteConflictResolution({
+    draftStorageKey: drawerKey,
+    getCurrentContent: () => contentRef.current,
+    setContent,
+    onOptimistic: handleOptimistic,
+    onSaved: emitSaved,
+    saveNote: saveWalkthroughNote,
+    cancelPendingDebounce,
+  });
+
+  function handleChange(json: string) {
+    syncNoteCount(json);
     setContent(json);
-    writeDraft(drawerKey, json);
+    const baseVersion = resolveNoteBaseVersion(
+      drawerKey,
+      noteVersionRef.current,
+      notesLoadedRef.current,
+    );
+    writeDraft(
+      drawerKey,
+      json,
+      baseVersion !== undefined ? { baseVersion } : undefined,
+    );
     // Plan 03-09: cache in PinLayer state so the chevron-collapse + chevron-expand
     // cycle (which unmounts the inner TipTap editor) retains edits even before
     // the debounced save fires.
     dispatch({ type: "WALKTHROUGH_NOTES_OPTIMISTIC", text: json });
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    cancelPendingDebounce();
+    if (getNoteConflict(drawerKey)) return;
     debounceTimer.current = setTimeout(() => {
       void enqueueNoteSave(drawerKey, async () => {
-        const result = await upsertWalkthroughNotesAction({ walkthroughId, text: json });
-        if (result.ok && readDraft(drawerKey) === json) {
-          clearDraft(drawerKey);
-          dispatchWalkthroughEvent("walkthrough.notes.saved", {
+        if (getNoteConflict(drawerKey)) return;
+        const expectedVersion =
+          readDraftBaseVersion(drawerKey) ??
+          resolveNoteBaseVersion(
+            drawerKey,
+            noteVersionRef.current,
+            notesLoadedRef.current,
+          );
+        try {
+          const result = await upsertWalkthroughNotesAction({
             walkthroughId,
-            scope: "walkthrough",
-            id: walkthroughId,
+            text: json,
+            ...(expectedVersion !== undefined ? { expectedVersion } : {}),
           });
+          const outcome = applyNoteSaveResult({
+            key: drawerKey,
+            sentText: json,
+            sentExpectedVersion: expectedVersion,
+            result,
+          });
+          if (outcome.clearedDraft) {
+            emitSaved();
+          }
+        } catch {
+          // Keep the local draft and base version for reconnect resend.
         }
       });
     }, NOTES_DEBOUNCE_MS);
   }
 
   useEffect(() => () => {
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-  }, []);
+    cancelPendingDebounce();
+  }, [cancelPendingDebounce]);
 
   useEffect(() => {
     document.documentElement.style.setProperty(
@@ -171,6 +271,16 @@ export function NotesDrawer({
 
       {open && (
         <div className={DRAWER_BODY_CLASS}>
+          {conflict ? (
+            <NoteConflictBanner
+              conflict={conflict}
+              busy={resolvingConflict}
+              error={conflictActionError}
+              onKeepBoth={handleKeepBoth}
+              onSaveMyDraft={handleSaveMyDraft}
+              onDiscardMyDraft={handleDiscardMyDraft}
+            />
+          ) : null}
           {/* D-14 / Phase 03.5-04: walkthrough-scoped drawer has no nodeId
               (RESEARCH §B Risk #2 / A1). Image insert is deferred — we
               omit imageUploadHandler entirely, which causes:

@@ -44,6 +44,7 @@ import { usePopupFloatingPosition } from "./use-popup-floating-position";
 import { usePopupMediaUpload } from "./use-popup-media-upload";
 import { usePopupAudioUpload } from "./use-popup-audio-upload";
 import { usePopupNotes } from "./use-popup-notes";
+import { NoteConflictBanner } from "./note-conflict-banner";
 
 export {
   computeStage,
@@ -60,6 +61,7 @@ export type PopupProps = {
   dispatch: Dispatch<PinLayerAction>;
   /** Per-pin notes — used to decide Add notes button vs editor (D-25). */
   notes: NoteRecord | null;
+  notesLoaded?: boolean;
   /**
    * Plan 03-09: in-session cached note text (PinLayer state.recentNoteText).
    * Preferred over `notes.text` so close+reopen retains current-session edits
@@ -108,6 +110,7 @@ export function Popup({
   freshFocus,
   dispatch,
   notes,
+  notesLoaded,
   recentNoteText,
   nodeMedia,
   nodeAudio,
@@ -141,11 +144,18 @@ export function Popup({
     handleNotesChange,
     hasExistingNotes,
     requestFocus: requestNotesFocus,
+    conflict: notesConflict = null,
+    resolvingConflict: resolvingNotesConflict = false,
+    conflictActionError: notesConflictError = null,
+    handleKeepBoth: handleKeepBothNotes,
+    handleSaveMyDraft: handleSaveMyNotesDraft,
+    handleDiscardMyDraft: handleDiscardMyNotesDraft,
   } = usePopupNotes({
     walkthroughId,
     nodeId: node.id,
     notes,
     recentNoteText,
+    notesLoaded,
     dispatch,
   });
 
@@ -367,6 +377,19 @@ export function Popup({
                 {effectiveTab === "notes" && (
                   <PopupNotesTabPanel
                     content={notesContent}
+                    conflictBanner={
+                      notesConflict ? (
+                        <NoteConflictBanner
+                          conflict={notesConflict}
+                          busy={resolvingNotesConflict}
+                          error={notesConflictError}
+                          density="compact"
+                          onKeepBoth={handleKeepBothNotes}
+                          onSaveMyDraft={handleSaveMyNotesDraft}
+                          onDiscardMyDraft={handleDiscardMyNotesDraft}
+                        />
+                      ) : null
+                    }
                     onChange={handleNotesChange}
                     focusRequestId={notesFocusRequestId}
                     toolbarLoadout={toolbarLoadout}

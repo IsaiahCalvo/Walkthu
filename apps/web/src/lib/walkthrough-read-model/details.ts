@@ -124,7 +124,7 @@ export async function getWalkthroughDetails(
     ? supabase
         .from("notes")
         .select(
-          "id,node_id,floor_id,walkthrough_id,input_kind,text,updated_at,created_during_recording_id",
+          "id,node_id,floor_id,walkthrough_id,input_kind,text,version,updated_at,created_during_recording_id",
         )
         .eq("walkthrough_id", walkthroughId)
         .is("deleted_at", null)

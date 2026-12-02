@@ -12,6 +12,7 @@ import {
   isValidInviteEmail,
   normalizeInviteEmail,
   normalizeOrganizationRole,
+  resolveAcceptedOrganizationRole,
   seatAvailability,
   type OrganizationRole,
 } from "@/lib/organizations";
@@ -189,25 +190,36 @@ async function requireOrganizationRole(input: {
 async function assertOrganizationSeatAvailable(
   supabase: ReturnType<typeof createSupabaseAdminClient>,
   organizationId: string,
+  options?: { excludeInviteId?: string },
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
-  const [{ data: organization, error: orgErr }, { count: activeMembers, error: memberErr }, { count: pendingInvites, error: inviteErr }] =
-    await Promise.all([
-      supabase
-        .from("organizations")
-        .select("seat_count")
-        .eq("id", organizationId)
-        .maybeSingle(),
-      supabase
-        .from("organization_members")
-        .select("id", { count: "exact", head: true })
-        .eq("organization_id", organizationId)
-        .eq("status", "active"),
-      supabase
-        .from("organization_invites")
-        .select("id", { count: "exact", head: true })
-        .eq("organization_id", organizationId)
-        .eq("status", "pending"),
-    ]);
+  let pendingInvitesQuery = supabase
+    .from("organization_invites")
+    .select("id", { count: "exact", head: true })
+    .eq("organization_id", organizationId)
+    .eq("status", "pending");
+  if (options?.excludeInviteId) {
+    pendingInvitesQuery = pendingInvitesQuery.neq(
+      "id",
+      options.excludeInviteId,
+    );
+  }
+  const [
+    { data: organization, error: orgErr },
+    { count: activeMembers, error: memberErr },
+    { count: pendingInvites, error: inviteErr },
+  ] = await Promise.all([
+    supabase
+      .from("organizations")
+      .select("seat_count")
+      .eq("id", organizationId)
+      .maybeSingle(),
+    supabase
+      .from("organization_members")
+      .select("id", { count: "exact", head: true })
+      .eq("organization_id", organizationId)
+      .eq("status", "active"),
+    pendingInvitesQuery,
+  ]);
   if (orgErr) return { ok: false, reason: orgErr.message };
   if (memberErr) return { ok: false, reason: memberErr.message };
   if (inviteErr) return { ok: false, reason: inviteErr.message };
@@ -251,6 +263,34 @@ export async function inviteOrganizationMemberAction(input: {
     .maybeSingle();
   if (organizationError) return { ok: false, reason: organizationError.message };
   if (!organization) return { ok: false, reason: "Workspace not found." };
+
+  if (user.email && normalizeInviteEmail(user.email) === email) {
+    return {
+      ok: false,
+      reason: "That email is already a member of this workspace.",
+    };
+  }
+  const { data: activeMembers, error: activeMembersError } = await supabase
+    .from("organization_members")
+    .select("id,email")
+    .eq("organization_id", input.organizationId)
+    .eq("status", "active");
+  if (activeMembersError) {
+    return { ok: false, reason: activeMembersError.message };
+  }
+  const alreadyMember = (
+    (activeMembers as Array<{ id: string; email: string | null }> | null) ?? []
+  ).some(
+    (member) =>
+      typeof member.email === "string" &&
+      normalizeInviteEmail(member.email) === email,
+  );
+  if (alreadyMember) {
+    return {
+      ok: false,
+      reason: "That email is already a member of this workspace.",
+    };
+  }
 
   const seatCheck = await assertOrganizationSeatAvailable(supabase, input.organizationId);
   if (!seatCheck.ok) return seatCheck;
@@ -387,34 +427,73 @@ export async function acceptOrganizationInviteAction(
     return { ok: false, reason: "This invite was sent to a different email." };
   }
 
-  const seatCheck = await assertOrganizationSeatAvailable(
-    supabase,
-    invite.organization_id,
-  );
-  if (!seatCheck.ok) return seatCheck;
+  const { data: existingMember, error: existingMemberErr } = await supabase
+    .from("organization_members")
+    .select("id,role,status")
+    .eq("organization_id", invite.organization_id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (existingMemberErr) return { ok: false, reason: existingMemberErr.message };
 
-  const { error: memberErr } = await supabase.from("organization_members").upsert(
-    {
-      organization_id: invite.organization_id,
-      user_id: user.id,
-      email: user.email,
-      role: invite.role === "admin" ? "admin" : "member",
-      status: "active",
-      joined_at: new Date().toISOString(),
-      removed_at: null,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "organization_id,user_id" },
-  );
-  if (memberErr) return { ok: false, reason: memberErr.message };
+  const invitedRole: Exclude<OrganizationRole, "owner"> =
+    invite.role === "admin" ? "admin" : "member";
+  const isActiveMember = existingMember?.status === "active";
+  const existingRole = existingMember
+    ? normalizeOrganizationRole(existingMember.role)
+    : null;
+  const nextRole = isActiveMember
+    ? resolveAcceptedOrganizationRole(existingRole, invitedRole)
+    : existingRole === "owner"
+      ? "owner"
+      : invitedRole;
+
+  if (!isActiveMember) {
+    const seatCheck = await assertOrganizationSeatAvailable(
+      supabase,
+      invite.organization_id,
+      { excludeInviteId: invite.id },
+    );
+    if (!seatCheck.ok) return seatCheck;
+  }
+
+  const now = new Date().toISOString();
+  if (isActiveMember) {
+    if (nextRole !== existingRole) {
+      const { error: memberErr } = await supabase
+        .from("organization_members")
+        .update({
+          role: nextRole,
+          email: user.email,
+          updated_at: now,
+        })
+        .eq("id", existingMember.id)
+        .eq("organization_id", invite.organization_id);
+      if (memberErr) return { ok: false, reason: memberErr.message };
+    }
+  } else {
+    const { error: memberErr } = await supabase.from("organization_members").upsert(
+      {
+        organization_id: invite.organization_id,
+        user_id: user.id,
+        email: user.email,
+        role: nextRole,
+        status: "active",
+        joined_at: now,
+        removed_at: null,
+        updated_at: now,
+      },
+      { onConflict: "organization_id,user_id" },
+    );
+    if (memberErr) return { ok: false, reason: memberErr.message };
+  }
 
   const { error: inviteUpdateErr } = await supabase
     .from("organization_invites")
     .update({
       status: "accepted",
       accepted_by: user.id,
-      accepted_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      accepted_at: now,
+      updated_at: now,
     })
     .eq("id", invite.id);
   if (inviteUpdateErr) return { ok: false, reason: inviteUpdateErr.message };
