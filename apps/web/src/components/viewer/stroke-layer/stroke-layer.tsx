@@ -65,6 +65,7 @@ import { isWebFeatureOn } from "@/lib/release-channel";
 import { PropertiesPanel } from "../properties-panel/properties-panel";
 import {
   PROPERTIES_APPLY_EVENT,
+  propertiesPanelFits,
   setPropertiesPanelOpen,
   type PropertiesApplyDetail,
 } from "../properties-panel/properties-panel-store";
@@ -4563,7 +4564,7 @@ function PageStrokeOverlay({
         },
         ...arrangeMenuItems(menuTargets, onMarkCommand),
         ...(comment ? ["separator" as const, { label: "Comment", icon: "comment" as const, onSelect: comment }] : []),
-        ...(isWebFeatureOn("properties-panel")
+        ...(isWebFeatureOn("properties-panel") && propertiesPanelFits()
           ? ([
               "separator",
               {
@@ -6397,7 +6398,9 @@ function PageStrokeOverlay({
           onDuplicate={() => onMarkCommand("duplicate", [selectedAnnotation])}
           onDelete={() => onMarkCommand("delete", [selectedAnnotation])}
           onProperties={
-            isWebFeatureOn("properties-panel") ? () => setPropertiesPanelOpen(true) : undefined
+            isWebFeatureOn("properties-panel") && propertiesPanelFits()
+              ? () => setPropertiesPanelOpen(true)
+              : undefined
           }
           onMore={(point) => openCanvasMenu(point, selectedAnnotation.id)}
         />
