@@ -1,6 +1,7 @@
 import { isLiveRecording } from "@/lib/stale-recordings";
 import { parsePageOrder } from "@/lib/page-order";
 import { createClient } from "@/utils/supabase/server";
+import { resolveWalkthroughAccess } from "@/lib/walkthrough-access";
 import { loadAudioRanges } from "./details-audio";
 import { loadImportedPdfAnnotationEditsByAssetPage } from "./details-annotations";
 import {
@@ -87,6 +88,12 @@ export async function getWalkthroughDetails(
   const detailLevel = options.detailLevel ?? "full";
   const includeSecondary = detailLevel === "full";
   const supabase = await createClient();
+  // An email invite (#645) is tied to the account on its first open, so an
+  // Editor invite can write. Best effort: a failure leaves read access.
+  await claimWalkthroughInvites(supabase);
+  const accessPromise = resolveWalkthroughAccess({ supabase, walkthroughId }).catch(
+    () => null,
+  );
   const walkthroughPromise = supabase
     .from("walkthroughs")
     .select("id,name,address,status,updated_at,owner_id,page_order,page_order_revision")
@@ -392,8 +399,16 @@ export async function getWalkthroughDetails(
 
   const { page_order: rawPageOrder, page_order_revision: rawPageOrderRevision, ...walkthroughSummary } =
     walkthrough as typeof walkthrough & { page_order?: unknown; page_order_revision?: unknown };
+  const access = await accessPromise;
   return {
     ...walkthroughSummary,
+    // A Viewer invite opens the walk read-only; an Editor invite edits but
+    // doesn't share (#645).
+    ...(access && access.canRead && !access.canWrite
+      ? { viewerAccess: "view" as const }
+      : access?.actorRole === "editor"
+        ? { viewerAccess: "edit" as const }
+        : {}),
     pageOrder: parsePageOrder(rawPageOrder) ?? [],
     pageOrderRevision:
       typeof rawPageOrderRevision === "number" && Number.isSafeInteger(rawPageOrderRevision)
@@ -449,4 +464,15 @@ async function withDeviceFields(
     const extra = fields.get(recording.id);
     return extra ? { ...recording, ...extra } : recording;
   });
+}
+
+async function claimWalkthroughInvites(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+): Promise<void> {
+  try {
+    const { error } = await supabase.rpc("claim_my_walkthrough_shares");
+    if (error) console.warn("[walkthrough-details] invite claim failed", error.message);
+  } catch (error) {
+    console.warn("[walkthrough-details] invite claim failed", error);
+  }
 }

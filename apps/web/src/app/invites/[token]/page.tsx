@@ -16,6 +16,10 @@ export const metadata: Metadata = {
 const buttonClassName =
   "inline-flex h-10 items-center rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)]";
 
+// A quiet second button; the shared state rules give it hover and press.
+const ghostButtonClassName =
+  "inline-flex h-10 items-center rounded-md border border-[var(--edge)] px-4 text-[13px] font-semibold text-[var(--text-primary)]";
+
 export default async function InvitePage({
   params,
   searchParams,
@@ -46,7 +50,7 @@ export default async function InvitePage({
         <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
           {user
             ? "Accept to join the Company that invited you. It only works for the email the invite went to."
-            : "Sign in with the email the invite went to. You'll come back here to accept."}
+            : "Sign in, or make a free account, with the email the invite went to. You'll come back here to accept."}
         </p>
         {user?.email ? (
           <p className="mt-3 text-[13px] text-[var(--text-secondary)]">
@@ -69,12 +73,22 @@ export default async function InvitePage({
           </form>
         ) : (
           // A plain GET form, so this is a real button with the shared looks.
-          <form action="/auth" method="get" className="mt-6">
-            <input type="hidden" name="next" value={invitePath} />
-            <button type="submit" className={buttonClassName}>
-              Sign in to accept
-            </button>
-          </form>
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <form action="/auth" method="get">
+              <input type="hidden" name="next" value={invitePath} />
+              <button type="submit" className={buttonClassName}>
+                Sign in to accept
+              </button>
+            </form>
+            {/* No account yet: make one with the invited email, then come back. */}
+            <form action="/auth" method="get">
+              <input type="hidden" name="view" value="create" />
+              <input type="hidden" name="next" value={invitePath} />
+              <button type="submit" className={ghostButtonClassName}>
+                Create account
+              </button>
+            </form>
+          </div>
         )}
       </section>
     </main>
