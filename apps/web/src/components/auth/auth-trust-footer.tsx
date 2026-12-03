@@ -9,19 +9,25 @@ import {
 const FOOTER_LINK =
   "text-[var(--ink-soft)] underline underline-offset-2 transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--accent)]";
 
-export function AuthTrustFooter() {
+export function AuthTrustFooter({ suiteLinks = false }: { suiteLinks?: boolean } = {}) {
   return (
     <footer className="mt-6 border-t border-[var(--rule)] pt-4 text-center text-[12px] leading-[1.6] text-[var(--ink-muted)]">
       <nav
         aria-label="Legal and company"
         className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
       >
-        <Link href="/privacy" className={FOOTER_LINK}>
+        <Link href={suiteLinks ? `${KAL_VOE_SUITE_URL}/privacy` : "/privacy"} className={FOOTER_LINK}>
           Privacy Policy
         </Link>
-        <Link href="/terms" className={FOOTER_LINK}>
+        <Link href={suiteLinks ? `${KAL_VOE_SUITE_URL}/terms` : "/terms"} className={FOOTER_LINK}>
           Terms of Service
         </Link>
+        <a href={`${KAL_VOE_SUITE_URL}/pricing`} className={FOOTER_LINK}>
+          Pricing
+        </a>
+        <a href={`${KAL_VOE_SUITE_URL}/docs/walkthru`} className={FOOTER_LINK}>
+          Docs
+        </a>
         <a
           href={KAL_VOE_SUITE_URL}
           target="_blank"
@@ -39,4 +45,8 @@ export function AuthTrustFooter() {
       </p>
     </footer>
   );
+}
+
+export function SuiteAuthTrustFooter() {
+  return <AuthTrustFooter suiteLinks />;
 }

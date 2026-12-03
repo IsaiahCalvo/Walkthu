@@ -105,6 +105,9 @@
   left: 50%;
   z-index: 200;
   width: 208px;
+  max-height: calc(100dvh - 104px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 4px;
   transform: translateX(-50%);
   border: 1px solid var(--border-1);
@@ -123,6 +126,12 @@
 .phone-header-pages__menu[data-leaving] {
   pointer-events: none;
   animation: phone-header-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone-header-pages__menu,
+  .phone-header-pages__menu[data-leaving] {
+    animation: none;
+  }
 }
 @keyframes phone-header-menu-in {
   from {

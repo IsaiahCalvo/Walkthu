@@ -140,7 +140,7 @@ export function GlobalWorkspaceRail({
       <div
         className={`flex h-full w-12 shrink-0 flex-col border-l border-[var(--rule)] bg-[var(--bg-chrome)] ${SIDE_STRIP_SHORT_SCREEN}`}
       >
-        <div className={SIDE_STRIP_TABS}>
+        <div className={`${SIDE_STRIP_TABS} shrink-0`}>
           {TABS.map((tab) => {
             const isOpen = open && activeTab === tab.id;
             return (
@@ -164,7 +164,7 @@ export function GlobalWorkspaceRail({
           })}
         </div>
         {railControls ? (
-          <div className="mt-auto border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-2">
+          <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-2">
             {/* Survey keeps the zoom and page controls in the strip, open or not. */}
             {cloneElement(railControls, { railOpen: false })}
           </div>

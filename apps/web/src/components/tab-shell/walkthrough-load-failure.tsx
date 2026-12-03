@@ -5,9 +5,8 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /**
- * The compact notice sits in the viewer's own area, under the tool bar rows
- * and inside the rails, so nothing covers it and it covers nothing (#651).
- * Until the viewer has mounted it sits inline, under one tool bar row.
+ * Anchor the compact notice to the plan below the main toolbar.
+ * The fallback stays below the loading viewer's toolbar skeleton.
  */
 function InViewerArea({ children }: { children: ReactNode }) {
   const [area, setArea] = useState<HTMLElement | null>(null);
@@ -60,7 +59,7 @@ export function WalkthroughLoadFailure({
       data-load-failure={compact ? "compact" : undefined}
       className={
         compact
-          ? "absolute right-[calc(var(--notes-rail-width,48px)+12px)] top-3 z-50 max-w-sm rounded border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 py-3 shadow-lg max-sm:left-3 max-sm:right-3 max-sm:top-16 max-sm:max-w-none"
+          ? "absolute right-[calc(var(--notes-rail-width,48px)+12px)] top-16 z-50 max-w-sm rounded border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 py-3 shadow-lg max-sm:left-3 max-sm:right-3 max-sm:top-16 max-sm:max-w-none"
           : "flex h-full items-center justify-center bg-[var(--bg-canvas)] px-6"
       }
     >
