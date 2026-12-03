@@ -1,5 +1,7 @@
 import "server-only";
 
+import { getInFlightReservedCloudSeconds } from "./cloud-transcription-quota";
+
 export type PaidAiMode = "auto" | "offline" | "cloud";
 export type PaidAiFeature = "cloud_transcription" | "meeting_notes" | "tts";
 
@@ -34,6 +36,8 @@ export type AssertPaidAiUsageAllowedInput = {
   feature: PaidAiFeature;
   mode: PaidAiMode;
   requestedSeconds?: number | null;
+  /** Seconds already held by this request's active reservation to avoid double-counting. */
+  alreadyReservedSeconds?: number | null;
   requestedCharacters?: number | null;
   env?: Record<string, string | undefined>;
   now?: Date;
@@ -135,7 +139,12 @@ export async function assertPaidAiUsageAllowed(
     (sum, row) => sum + Number(row.quantity ?? 0),
     0,
   );
-  if (usedSeconds + requestedSeconds > dailySecondsLimit) {
+  const reservedElsewhereSeconds = Math.max(
+    0,
+    getInFlightReservedCloudSeconds(input.ownerId, now) -
+      Math.max(0, Math.ceil(input.alreadyReservedSeconds ?? 0)),
+  );
+  if (usedSeconds + reservedElsewhereSeconds + requestedSeconds > dailySecondsLimit) {
     return {
       ok: false,
       reason: "Daily cloud transcription safety limit reached. Try again later.",

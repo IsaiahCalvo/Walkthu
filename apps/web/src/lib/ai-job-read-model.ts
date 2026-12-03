@@ -8,6 +8,10 @@ import {
   type AiJobStatus,
   type AiJobSurface,
 } from "./ai-job-lifecycle";
+import {
+  DEFAULT_AI_JOB_LEASE_SECONDS,
+  evaluateReusedAiJob,
+} from "./ai-job-recovery";
 
 const AI_JOB_STATUS_SELECT = [
   "id",
@@ -25,6 +29,7 @@ const AI_JOB_STATUS_SELECT = [
   "attempts",
   "max_attempts",
   "run_after",
+  "locked_at",
   "started_at",
   "completed_at",
   "canceled_at",
@@ -66,6 +71,7 @@ export type AiJobReadModelItem = {
   attempts: number;
   maxAttempts: number;
   runAfter: string;
+  lockedAt?: string | null;
   startedAt: string | null;
   completedAt: string | null;
   canceledAt: string | null;
@@ -83,6 +89,8 @@ export type AiJobReadModelItem = {
     meetingNotesId?: string;
     ttsAssetId?: string;
   };
+  /** True when a queued, due retrying, or expired-lease running job can be retried from the UI. */
+  isRecoverable?: boolean;
   presentation: AiJobPresentation;
 };
 
@@ -132,7 +140,7 @@ export async function loadAiJobsForWalkthrough(
 
   return {
     ok: true,
-    jobs: (data ?? []).map(mapAiJobStatusRow),
+    jobs: (data ?? []).map((row) => mapAiJobStatusRow(row)),
   };
 }
 
@@ -166,7 +174,10 @@ export function parseAiJobSearchParams(
   };
 }
 
-export function mapAiJobStatusRow(row: AiJobStatusRow): AiJobReadModelItem {
+export function mapAiJobStatusRow(
+  row: AiJobStatusRow,
+  now = new Date(),
+): AiJobReadModelItem {
   const error = safeAiJobError(row);
   const outputFreshness = hasResultIds(row.result) ? "current" : "missing";
   const presentation = getAiJobPresentation({
@@ -179,6 +190,23 @@ export function mapAiJobStatusRow(row: AiJobStatusRow): AiJobReadModelItem {
     },
     outputFreshness,
   });
+  const lockedAt = row.locked_at ?? null;
+  const isRecoverable = presentation.isActive
+    ? (() => {
+        const recovery = evaluateReusedAiJob(
+          {
+            status: row.status,
+            attempts: row.attempts,
+            maxAttempts: row.max_attempts,
+            runAfter: row.run_after,
+            lockedAt,
+          },
+          now,
+          DEFAULT_AI_JOB_LEASE_SECONDS,
+        );
+        return recovery === "claimable" || recovery === "exhausted";
+      })()
+    : false;
 
   return {
     id: row.id,
@@ -202,6 +230,7 @@ export function mapAiJobStatusRow(row: AiJobStatusRow): AiJobReadModelItem {
     attempts: row.attempts,
     maxAttempts: row.max_attempts,
     runAfter: row.run_after,
+    lockedAt,
     startedAt: row.started_at,
     completedAt: row.completed_at,
     canceledAt: row.canceled_at,
@@ -209,6 +238,7 @@ export function mapAiJobStatusRow(row: AiJobStatusRow): AiJobReadModelItem {
     updatedAt: row.updated_at,
     error,
     resultIds: safeResultIds(row.result),
+    isRecoverable,
     presentation,
   };
 }
@@ -315,6 +345,7 @@ export type AiJobStatusRow = {
   attempts: number;
   max_attempts: number;
   run_after: string;
+  locked_at?: string | null;
   started_at: string | null;
   completed_at: string | null;
   canceled_at: string | null;

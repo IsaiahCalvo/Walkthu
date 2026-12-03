@@ -13,6 +13,7 @@ import {
   failAiJobAttempt,
   type AiJobRecord,
 } from "@/lib/ai-job-repository";
+import type { CloudMinutesReservation } from "@/lib/cloud-transcription-quota";
 import {
   assertPaidAiTextUsageAllowed,
   isCloudAiEnabled,
@@ -45,6 +46,7 @@ export type ExecuteTranscriptionJobInput = {
   effectiveMode: TranscriptionMode;
   estimatedSeconds: number;
   autoCloudUnavailableReason?: string | null;
+  cloudMinutesReservation?: CloudMinutesReservation | null;
 };
 
 export type TranscriptionJobExecutionResult =
@@ -116,7 +118,11 @@ export type ExecuteTranscriptionJobDependencies = {
     rawOutput: unknown;
   }>;
   now?: () => Date;
+  /** How often the lease is renewed while the provider works. */
+  leaseHeartbeatMs?: number;
 };
+
+const DEFAULT_LEASE_HEARTBEAT_MS = 60_000;
 
 type TranscriptionProviderComparison = {
   providerName: string;
@@ -138,14 +144,34 @@ export async function executeTranscriptionJob(
   dependencies: ExecuteTranscriptionJobDependencies = {},
 ): Promise<TranscriptionJobExecutionResult> {
   const transcribeAudio = dependencies.transcribeAudio ?? transcribeAudioWithStorage;
-  const transcription = await transcribeAudio({
-    supabase: input.supabase,
-    recordingId: input.recording.id,
-    walkthroughId: input.walkthroughId,
-    storagePath: input.recording.storage_path,
-    mode: input.effectiveMode,
-    expectedDurationMs: input.recording.duration_ms,
-  });
+  // Reuse provider output already obtained on an earlier attempt (including a
+  // prior terminal failed job for the same recording version & output type)
+  // that failed during cleanup/storage/publish (#626), avoiding duplicate calls.
+  const directCached = extractCachedTranscription(input.job.result);
+  const cachedTranscription =
+    (directCached && cachedOutputFitsMode(directCached, input.effectiveMode)
+      ? directCached
+      : null) ??
+    (await findCachedTranscriptionFromPriorFailedJob(
+      input.supabase,
+      input.job,
+      input.effectiveMode,
+    ));
+  const transcription =
+    cachedTranscription ??
+    (await withLeaseHeartbeat(
+      () => verifyActiveAttemptLease(input.supabase, input.job, input.attemptId),
+      dependencies.leaseHeartbeatMs ?? DEFAULT_LEASE_HEARTBEAT_MS,
+      () =>
+        transcribeAudio({
+          supabase: input.supabase,
+          recordingId: input.recording.id,
+          walkthroughId: input.walkthroughId,
+          storagePath: input.recording.storage_path,
+          mode: input.effectiveMode,
+          expectedDurationMs: input.recording.duration_ms,
+        }),
+    ));
   if (!transcription.ok) {
     return failJob(input, {
       reason: input.autoCloudUnavailableReason ?? transcription.reason,
@@ -165,6 +191,7 @@ export async function executeTranscriptionJob(
     return failJob(input, {
       reason: effectiveRules.reason,
       errorCode: "correction_load_failed",
+      cachedTranscription: transcription,
     });
   }
   let cleanup: ReturnType<typeof applyTranscriptCleanup>;
@@ -174,14 +201,30 @@ export async function executeTranscriptionJob(
     return failJob(input, {
       reason: "Transcript corrections are temporarily unavailable.",
       errorCode: "correction_load_failed",
+      cachedTranscription: transcription,
     });
   }
   const cleanedText = cleanTranscriptText(cleanup.text);
+
+  // Fence stale reclaimed attempts before uploading blobs or touching job state.
+  const leaseStillActive = await verifyActiveAttemptLease(
+    input.supabase,
+    input.job,
+    input.attemptId,
+  );
+  if (!leaseStillActive) {
+    return {
+      ok: false,
+      reason: "Transcription attempt was superseded by a newer attempt.",
+    };
+  }
+
   const output = buildTranscriptionJobOutputIdentity({
     ownerId: input.ownerId,
     walkthroughId: input.walkthroughId,
     recordingId: input.recording.id,
     jobId: input.job.id,
+    attemptId: input.attemptId,
   });
 
   const rawUpload = await input.supabase.storage
@@ -198,6 +241,7 @@ export async function executeTranscriptionJob(
     return failJob(input, {
       reason: rawUpload.error.message,
       errorCode: "storage_write_failed",
+      cachedTranscription: transcription,
     });
   }
 
@@ -216,6 +260,7 @@ export async function executeTranscriptionJob(
     return failJob(input, {
       reason: cleanedUpload.error.message,
       errorCode: "storage_write_failed",
+      cachedTranscription: transcription,
     });
   }
 
@@ -300,35 +345,85 @@ export async function executeTranscriptionJob(
     return failJob(input, {
       reason: "Transcription could not be published. Try again.",
       errorCode: "unknown",
+      cachedTranscription: transcription,
     });
   }
 
   if (transcription.provider === "cloud") {
-    const billing = await recordBillingUsageEvent({
-      supabase: input.supabase,
-      userId: input.ownerId,
-      organizationId: input.job.organizationId,
-      feature: "cloud_transcription",
-      quantity: input.estimatedSeconds,
-      unit: "seconds",
-      sourceId: input.recording.id,
-      sourceTable: "audio_recordings",
-      aiJobId: input.job.id,
-      providerName:
-        transcription.providerName ?? input.job.provider.name ?? transcription.provider,
-      providerModel: transcription.model,
-      providerProfile: input.effectiveMode,
-      providerRequestId: transcription.requestId ?? input.job.provider.requestId,
-      metadata: {
-        walkthroughId: input.walkthroughId,
-        recordingId: input.recording.id,
-        transcriptionModel: transcription.model,
-        transcriptionProvider: transcription.provider,
-        transcriptionProviderName: transcription.providerName ?? null,
-      },
-    });
-    if (!billing.ok) {
-      console.warn("[billing_usage_events] insert failed", billing.reason);
+    const providerName =
+      transcription.providerName ?? input.job.provider.name ?? transcription.provider;
+    const providerRequestId = transcription.requestId ?? input.job.provider.requestId;
+    const billingMetadata = {
+      walkthroughId: input.walkthroughId,
+      recordingId: input.recording.id,
+      transcriptionModel: transcription.model,
+      transcriptionProvider: transcription.provider,
+      transcriptionProviderName: transcription.providerName ?? null,
+    };
+
+    let usageRecorded = false;
+    if (input.cloudMinutesReservation?.reservationId) {
+      const usagePayload = {
+        organizationId: input.job.organizationId,
+        sourceId: input.recording.id,
+        sourceTable: "audio_recordings",
+        providerName,
+        providerModel: transcription.model,
+        providerProfile: input.effectiveMode,
+        providerRequestId,
+        metadata: billingMetadata,
+      };
+      let settled = await input.cloudMinutesReservation.settle(
+        input.estimatedSeconds,
+        input.job.id,
+        usagePayload,
+      );
+      if (!settled.ok) {
+        settled = await input.cloudMinutesReservation.settle(
+          input.estimatedSeconds,
+          input.job.id,
+          usagePayload,
+        );
+      }
+      if (settled.ok) {
+        usageRecorded = settled.usageRecordedInRpc;
+      } else {
+        console.warn("[cloud_transcription_quota] atomic settle failed", {
+          jobId: input.job.id,
+          reason: settled.reason,
+        });
+      }
+    }
+
+    if (!usageRecorded) {
+      const billing = await recordBillingUsageEvent({
+        supabase: input.supabase,
+        userId: input.ownerId,
+        organizationId: input.job.organizationId,
+        feature: "cloud_transcription",
+        quantity: input.estimatedSeconds,
+        unit: "seconds",
+        sourceId: input.recording.id,
+        sourceTable: "audio_recordings",
+        aiJobId: input.job.id,
+        providerName,
+        providerModel: transcription.model,
+        providerProfile: input.effectiveMode,
+        providerRequestId,
+        metadata: billingMetadata,
+      });
+      if (!billing.ok) {
+        console.warn("[billing_usage_events] insert failed", billing.reason);
+      } else if (
+        input.cloudMinutesReservation &&
+        !input.cloudMinutesReservation.reservationId &&
+        !input.cloudMinutesReservation.isSettled()
+      ) {
+        await input.cloudMinutesReservation.settle(
+          input.estimatedSeconds,
+          input.job.id,
+        );
+      }
     }
   }
 
@@ -433,17 +528,22 @@ export function buildTranscriptionJobOutputIdentity(input: {
   walkthroughId: string;
   recordingId: string;
   jobId: string;
+  attemptId?: string | null;
 }) {
   const rawTranscriptId = stableUuid(`${input.jobId}:raw`);
   const cleanedTranscriptId = stableUuid(`${input.jobId}:cleaned`);
   const basePath = `${input.ownerId}/walkthroughs/${input.walkthroughId}/transcripts/${input.recordingId}/${input.jobId}`;
+  const attemptSegment = input.attemptId ? safePathPart(input.attemptId) : null;
+  const attemptPrefix = attemptSegment ? `${attemptSegment}-` : "";
 
   return {
     rawTranscriptId,
     cleanedTranscriptId,
-    rawPath: `${basePath}/${rawTranscriptId}-raw.txt`,
-    cleanedPath: `${basePath}/${cleanedTranscriptId}-cleaned.txt`,
-    comparisonBasePath: `${basePath}/provider-comparisons`,
+    rawPath: `${basePath}/${attemptPrefix}${rawTranscriptId}-raw.txt`,
+    cleanedPath: `${basePath}/${attemptPrefix}${cleanedTranscriptId}-cleaned.txt`,
+    comparisonBasePath: attemptSegment
+      ? `${basePath}/${attemptSegment}/provider-comparisons`
+      : `${basePath}/provider-comparisons`,
   };
 }
 
@@ -521,10 +621,213 @@ async function publishTranscriptionOutputs(
   return { ok: true };
 }
 
+type SuccessfulTranscriptionOutput = {
+  ok: true;
+  text: string;
+  provider: "offline" | "cloud";
+  model: string;
+  providerName?: string | null;
+  requestId?: string | null;
+  comparison?: TranscriptionProviderComparison | null;
+  segments?: TranscriptCue[];
+};
+
+// A cloud provider call can outlast the 300 s lease. Renewing it while the
+// call runs keeps another request from reclaiming a live job (and calling the
+// provider twice), and lets a lapsed lease mean the attempt is really dead.
+async function withLeaseHeartbeat<T>(
+  renew: () => Promise<boolean>,
+  intervalMs: number,
+  task: () => Promise<T>,
+): Promise<T> {
+  const timer = setInterval(() => {
+    void renew().catch(() => false);
+  }, Math.max(1_000, intervalMs));
+  try {
+    return await task();
+  } finally {
+    clearInterval(timer);
+  }
+}
+
+async function verifyActiveAttemptLease(
+  supabase: TranscriptionJobSupabase,
+  job: AiJobRecord,
+  attemptId: string,
+): Promise<boolean> {
+  if (typeof supabase.rpc !== "function") return true;
+  try {
+    const call = supabase.rpc("renew_ai_job_lease", {
+      p_job_id: job.id,
+      p_attempt_id: attemptId,
+      p_worker_id: job.lockedBy ?? null,
+    }) as
+      | PromiseLike<{ data?: unknown; error?: { code?: string; message?: string } | null }>
+      | {
+          maybeSingle?: () => PromiseLike<{
+            data?: unknown;
+            error?: { code?: string; message?: string } | null;
+          }>;
+        }
+      | undefined;
+    if (!call) return true;
+    const response =
+      typeof (call as { maybeSingle?: unknown }).maybeSingle === "function"
+        ? await (
+            call as {
+              maybeSingle: () => PromiseLike<{
+                data?: unknown;
+                error?: { code?: string; message?: string } | null;
+              }>;
+            }
+          ).maybeSingle()
+        : await (call as PromiseLike<{
+            data?: unknown;
+            error?: { code?: string; message?: string } | null;
+          }>);
+    if (response?.error) {
+      const code = response.error.code ?? "";
+      const message = (response.error.message ?? "").toLowerCase();
+      if (
+        code === "42883" ||
+        code === "PGRST202" ||
+        message.includes("could not find the function") ||
+        message.includes("does not exist")
+      ) {
+        return true;
+      }
+      return false;
+    }
+    if (response?.data === false) return false;
+    if (
+      response?.data &&
+      typeof response.data === "object" &&
+      ("active" in response.data || "ok" in response.data)
+    ) {
+      const record = response.data as { active?: unknown; ok?: unknown };
+      if (record.active === false || record.ok === false) return false;
+    }
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+async function findCachedTranscriptionFromPriorFailedJob(
+  supabase: TranscriptionJobSupabase,
+  job: AiJobRecord,
+  effectiveMode: TranscriptionMode,
+): Promise<SuccessfulTranscriptionOutput | null> {
+  if (job.surface !== "transcription" || !job.source.hash) return null;
+  try {
+    let query = supabase
+      .from("ai_jobs")
+      .select("id,result")
+      .eq("walkthrough_id", job.walkthroughId)
+      .eq("surface", "transcription")
+      .eq("source_table", job.source.table)
+      .eq("source_id", job.source.id)
+      .eq("source_hash", job.source.hash)
+      .eq("status", "failed");
+    if (job.target.kind) {
+      query = query.eq("target_kind", job.target.kind);
+    }
+    if (typeof query.neq === "function") {
+      query = query.neq("id", job.id);
+    }
+    const ordered = query as TranscriptionJobQueryBuilder & {
+      order?: (col: string, opts: { ascending: boolean }) => unknown;
+      limit?: (n: number) => PromiseLike<{ data: unknown; error: unknown }>;
+    };
+    const withOrder =
+      typeof ordered.order === "function"
+        ? (ordered.order("created_at", { ascending: false }) as typeof ordered)
+        : ordered;
+    const response =
+      typeof withOrder.limit === "function"
+        ? await withOrder.limit(5)
+        : await withOrder;
+    if (response?.error || !Array.isArray(response?.data)) return null;
+    for (const row of response.data) {
+      if (!row || typeof row !== "object") continue;
+      const cached = extractCachedTranscription(
+        (row as { result?: Record<string, unknown> | null }).result,
+      );
+      if (!cached) continue;
+      if (!cachedOutputFitsMode(cached, effectiveMode)) continue;
+      return cached;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// Cloud output is billed against the cloud quota, so only a cloud-capable run
+// (which holds a quota reservation or has no cap) may reuse it. Offline, and
+// Auto after it fell back to Offline, run the offline model instead.
+function cachedOutputFitsMode(
+  cached: SuccessfulTranscriptionOutput,
+  effectiveMode: TranscriptionMode,
+): boolean {
+  if (effectiveMode === "cloud") return cached.provider === "cloud";
+  if (effectiveMode === "offline") return cached.provider === "offline";
+  return true;
+}
+
+function extractCachedTranscription(
+  result: Record<string, unknown> | null | undefined,
+): SuccessfulTranscriptionOutput | null {
+  const cached = result?.cachedTranscription;
+  if (!cached || typeof cached !== "object" || Array.isArray(cached)) return null;
+  const record = cached as Record<string, unknown>;
+  if (
+    typeof record.text !== "string" ||
+    !record.text.trim() ||
+    (record.provider !== "offline" && record.provider !== "cloud") ||
+    typeof record.model !== "string"
+  ) {
+    return null;
+  }
+  return {
+    ok: true,
+    text: record.text,
+    provider: record.provider,
+    model: record.model,
+    ...(typeof record.providerName === "string" || record.providerName === null
+      ? { providerName: record.providerName }
+      : {}),
+    ...(typeof record.requestId === "string" || record.requestId === null
+      ? { requestId: record.requestId }
+      : {}),
+    ...(Array.isArray(record.segments)
+      ? { segments: normalizeTranscriptCues(record.segments as TranscriptCue[]) }
+      : {}),
+  };
+}
+
 async function failJob(
   input: ExecuteTranscriptionJobInput,
-  failure: { reason: string; errorCode: string },
+  failure: {
+    reason: string;
+    errorCode: string;
+    cachedTranscription?: SuccessfulTranscriptionOutput;
+  },
 ): Promise<TranscriptionJobExecutionResult> {
+  const cached = failure.cachedTranscription
+    ? {
+        cachedTranscription: {
+          text: failure.cachedTranscription.text,
+          provider: failure.cachedTranscription.provider,
+          model: failure.cachedTranscription.model,
+          providerName: failure.cachedTranscription.providerName ?? null,
+          requestId: failure.cachedTranscription.requestId ?? null,
+          ...(failure.cachedTranscription.segments?.length
+            ? { segments: failure.cachedTranscription.segments }
+            : {}),
+        },
+      }
+    : undefined;
   await failAiJobAttempt({
     supabase: input.supabase,
     job: input.job,
@@ -532,6 +835,7 @@ async function failJob(
     ownerId: input.ownerId,
     errorCode: failure.errorCode,
     errorMessage: failure.reason,
+    ...(cached ? { result: cached } : {}),
   });
   return { ok: false, reason: failure.reason };
 }

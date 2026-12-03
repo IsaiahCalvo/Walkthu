@@ -79,9 +79,11 @@ export function useGlobalWorkspaceTranscription({
   const fetchSequenceRef = useRef(0);
   const activeJobIdRef = useRef<string | null>(null);
   const refreshRef = useRef(refresh);
+  const jobIsRecoverable = transcriptionJob?.isRecoverable === true;
   const status = audioStatusFromAiJob(transcriptionJob, localStatus);
   const activeJobDisablesTranscription =
-    transcriptionJob?.presentation.disablesPrimaryAction ?? false;
+    !jobIsRecoverable &&
+    (transcriptionJob?.presentation.disablesPrimaryAction ?? false);
   const transcriptionJobMessage = messageForAiJob(transcriptionJob);
   const durableTranscriptionError = errorForAiJob(transcriptionJob);
   const transcriptionButtonLabel = buttonLabelForAiJob(transcriptionJob);
@@ -296,7 +298,7 @@ function audioStatusFromAiJob(
 ): AudioTranscriptionStatus {
   if (!job) return fallback;
 
-  if (job.presentation.isActive) {
+  if (job.presentation.isActive && job.isRecoverable !== true) {
     return "transcribing";
   }
 
@@ -320,6 +322,13 @@ function messageForAiJob(job: AiJobReadModelItem | null): string | null {
 
   if (state === "failed" || state === "complete" || state === "not_requested") {
     return null;
+  }
+
+  if (job.isRecoverable === true) {
+    if (job.error) {
+      return `${job.presentation.label}: ${job.error.message}`;
+    }
+    return `${job.presentation.label}. Select Retry transcription to continue.`;
   }
 
   if (state === "retrying" && job.error) {
@@ -346,6 +355,7 @@ function errorForAiJob(job: AiJobReadModelItem | null): string | null {
 }
 
 function buttonLabelForAiJob(job: AiJobReadModelItem | null): string | null {
+  if (job?.isRecoverable === true) return "Retry transcription";
   return job?.presentation.isActive === true ? job.presentation.label : null;
 }
 
