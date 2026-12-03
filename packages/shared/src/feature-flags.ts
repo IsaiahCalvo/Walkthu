@@ -7,6 +7,7 @@
 //   beta    - unfinished. Nightly only (owner 2026-11-12: experimental things
 //             like "you are here" go in a nightly build, as Survey does).
 //   rollout - ready for stable. On where its env var says so, on both copies.
+//             A rollout flag with defaultOn is on everywhere unless turned off.
 // How work moves from nightly to stable: docs/release-channels.md.
 
 export type ReleaseChannel = "stable" | "nightly";
@@ -34,25 +35,30 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   "dark-pages": Object.freeze({
     label: "Dark pages: show drawings light on dark, easier on the eyes at night",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "page-grid": Object.freeze({
     label: "Page grid: draw a light grid over every page, fine, normal or wide",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "laser-pointer": Object.freeze({
     label:
       "Laser pointer: a glowing line that follows the pen, mouse or finger and fades away; never saved",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "align-marks": Object.freeze({
     label: "Align and space picked marks (mark menu)",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "properties-panel": Object.freeze({
     label:
       "Properties panel: a card with typed X, Y, W, H and Turn for the picked marks (mark menu > Properties)",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "hatch-fill": Object.freeze({
     label: "Hatch fill: a line pattern inside rectangles, ellipses and polygons (fill menu)",
@@ -66,7 +72,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   layers: Object.freeze({
     label: "Layers tab in the side panel: put marks on layers, hide a layer, fade the page",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "insert-image": Object.freeze({
     label: "Image button in the toolbar, and paste a picture onto a page as a mark",
@@ -75,22 +82,26 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   "group-marks": Object.freeze({
     label: "Group / Ungroup in the mark menu: a click on any member picks the whole group",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "page-spreads": Object.freeze({
     label:
       "Page view in the fit menu: Single, Double or Cover (pages side by side, like an open book)",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "guest-edit-links": Object.freeze({
     label:
       "Guest edit links in Share: someone with no seat opens one walkthrough and changes it like a team member, until the link ends",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   onedrive: Object.freeze({
     label:
       "OneDrive and SharePoint: open a plan from OneDrive, SharePoint or Teams, save the node list there, and keep a live Excel node list in step, with the Microsoft sign-in on your Kal Voe account",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "multi-device-recording": Object.freeze({
     label:
@@ -100,22 +111,26 @@ export const FEATURE_FLAGS = Object.freeze({
   "view-strip": Object.freeze({
     label:
       "View button on the right rail: Page grid, Dark pages and the other view tools slide out in one row beside it, as in Survey",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "sync-status": Object.freeze({
     label:
       "Sync status at the foot of the left rail: Saved, Saving, or Offline with how many changes wait on this device",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   ruler: Object.freeze({
     label:
       "Ruler: a straight edge over the pages; pen and highlighter lines drawn along it come out straight",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "suite-match": Object.freeze({
     label:
       "Match Survey: smoother pen, Survey's selection handles, page and fit back on the right rail, and opacity menus for pen, highlighter and shapes",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
 } satisfies Record<string, FeatureFlag>);
 
