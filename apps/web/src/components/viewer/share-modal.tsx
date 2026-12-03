@@ -15,8 +15,8 @@ import {
   type ShareModalSection,
 } from "./share-modal-model";
 import { withLocalEndOfDay } from "./share-expiry-day";
+import { InviteSection } from "./invite-section";
 import {
-  InviteSection,
   PublicLinksSection,
   ShareTabStrip,
 } from "./share-modal-sections";
@@ -157,7 +157,9 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         <div className="min-w-0">
           <h2 className={DIALOG_TITLE}>Share walkthrough</h2>
           <p className={DIALOG_SUB}>
-            {guestLinksOn ? "Send a view link or let a guest edit." : "Send a view link."}
+            {guestLinksOn
+              ? "Send a view link, invite people by email, or let a guest edit."
+              : "Send a view link or invite people by email."}
           </p>
         </div>
         <DialogCloseButton onClick={onClose} label="Close share dialog" />
@@ -168,6 +170,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
           section={section}
           onSectionChange={setSection}
           guestLinksOn={guestLinksOn}
+          invitesOn
         />
       </div>
 
@@ -192,7 +195,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         ) : section === "guest-edit" && guestLinksOn ? (
           <GuestLinksSection walkthroughId={walkthroughId} open={open} />
         ) : (
-          <InviteSection walkthroughId={walkthroughId} />
+          <InviteSection walkthroughId={walkthroughId} open={open} />
         )}
       </div>
 

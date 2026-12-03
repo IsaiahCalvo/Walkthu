@@ -41,6 +41,8 @@ export type WalkthroughSummary = {
 
 export type WalkthroughDetails = WalkthroughSummary & {
   detailLevel?: "initial" | "full";
+  /** "view" when the signed-in person reaches the walk through a Viewer invite (#645). */
+  viewerAccess?: "view" | "edit";
   /** Page display order and deleted pages (lib/page-order.ts). */
   pageOrder?: PageOrderReference[];
   pageOrderRevision?: number;

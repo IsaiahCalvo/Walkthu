@@ -16,7 +16,7 @@ import {
   seatAvailability,
   type OrganizationRole,
 } from "@/lib/organizations";
-import { sendOrganizationInviteEmail } from "@/lib/email-server";
+import { sendCompanyInviteEmail } from "@/lib/company-invite-mail";
 import {
   deletePreparedSupabaseAccount,
   type AccountDeletionResult,
@@ -305,7 +305,7 @@ export async function inviteOrganizationMemberAction(input: {
   if (!seatCheck.ok) return seatCheck;
 
   const token = createInviteToken();
-  const { error } = await supabase.from("organization_invites").upsert(
+  const { data: inviteRow, error } = await supabase.from("organization_invites").upsert(
     {
       organization_id: input.organizationId,
       invited_email: email,
@@ -319,14 +319,17 @@ export async function inviteOrganizationMemberAction(input: {
       updated_at: new Date().toISOString(),
     },
     { onConflict: "organization_id,invited_email" },
-  );
+  ).select("id").maybeSingle();
   if (error) return { ok: false, reason: error.message };
   const invitePath = `/invites/${token}`;
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
-  const emailResult = await sendOrganizationInviteEmail({
+  const emailResult = await sendCompanyInviteEmail({
+    inviteId: typeof inviteRow?.id === "string" ? inviteRow.id : null,
     to: email,
     organizationName: organization.name,
     inviteUrl: `${appUrl}${invitePath}`,
+    inviterName: user.displayName?.trim() || user.email || "Someone",
+    role: input.role === "admin" ? "an admin" : "a member",
   });
   revalidatePath("/");
   return {
@@ -406,6 +409,37 @@ export async function removeOrganizationMemberAction(input: {
     .eq("id", input.memberId)
     .eq("organization_id", input.organizationId);
   if (error) return { ok: false, reason: error.message };
+  revalidatePath("/");
+  return { ok: true };
+}
+
+// Cancel a pending Company invite: its link stops working at once. The row
+// stays, marked revoked, so nothing is lost and the email can be invited
+// again later.
+export async function cancelOrganizationInviteAction(input: {
+  organizationId: string;
+  inviteId: string;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const user = await requireUser();
+  const actor = await requireOrganizationRole({
+    organizationId: input.organizationId,
+    userId: user.id,
+  });
+  if (!actor.ok) return { ok: false, reason: actor.reason };
+  if (!canManageWorkspace(actor.role)) {
+    return { ok: false, reason: "Only workspace owners and admins can cancel invites." };
+  }
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("organization_invites")
+    .update({ status: "revoked", updated_at: new Date().toISOString() })
+    .eq("id", input.inviteId)
+    .eq("organization_id", input.organizationId)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+  if (error) return { ok: false, reason: error.message };
+  if (!data) return { ok: false, reason: "That invite was already used or cancelled." };
   revalidatePath("/");
   return { ok: true };
 }
