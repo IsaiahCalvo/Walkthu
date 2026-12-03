@@ -6,6 +6,7 @@ import { AudioCarousel } from "./audio-carousel";
 import { AudioRangeControls } from "./audio-range-controls";
 import { MediaCarousel } from "./media-carousel";
 import { MediaLightbox } from "./media-lightbox";
+import { NodeTitleInput } from "./node-title-input";
 import {
   SIDEBAR_BODY_CLASS,
   SIDEBAR_CLOSED_CLASS,
@@ -183,11 +184,11 @@ export function PinSidebarPanel({
       {showInner && node && (
         <>
           <header className={SIDEBAR_HEAD_CLASS}>
-            <input
+            <NodeTitleInput
               ref={titleRef}
               data-testid="sidebar-title"
               value={titleVal}
-              onChange={(event) => onTitleChange(event.target.value)}
+              onValueChange={onTitleChange}
               onBlur={onTitleBlur}
               onFocus={onTitleFocus}
               onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {

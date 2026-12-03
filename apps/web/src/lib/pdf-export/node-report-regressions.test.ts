@@ -1,0 +1,131 @@
+import {
+  degrees,
+  decodePDFRawStream,
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFNumber,
+  PDFRawStream,
+  PDFString,
+  StandardFonts,
+} from "pdf-lib";
+import { describe, expect, it, vi } from "vitest";
+import { bakeAnnotationsIntoPdf } from "./bake-annotations";
+import { fetchConfirmedFloorNodeSnapshot, mapFloorNodesToExportAnnotations, type FloorExportNodeRecord } from "./node-snapshot";
+import type { PdfSnapshotFetch } from "./snapshot-stream";
+
+const WALK = "00000000-0000-4000-8000-000000000010";
+const FLOOR = "00000000-0000-4000-8000-000000000020";
+const NODE = "00000000-0000-4000-8000-000000000030";
+const OTHER = "00000000-0000-4000-8000-000000000040";
+
+function node(overrides: Partial<FloorExportNodeRecord> = {}): FloorExportNodeRecord {
+  return {
+    id: NODE, walkthroughId: WALK, floorId: FLOOR, pageIndex: 0,
+    title: "Lobby Door", xPct: 0.35, yPct: 0.45, categoryName: null,
+    color: "#2563EB", building: null, wing: null, floorLabel: null, location: null,
+    ...overrides,
+  };
+}
+
+function pdfCommands(stream: PDFRawStream) {
+  return new TextDecoder().decode(decodePDFRawStream(stream).decode());
+}
+
+function paintedText(stream: unknown) {
+  if (!(stream instanceof PDFRawStream)) throw new Error("Expected a PDF content stream");
+  return Array.from(pdfCommands(stream).matchAll(/<([\da-f]+)>\s*Tj/gi), ([, value]) =>
+    value!.match(/../g)!.map((pair) => pair.toLowerCase() === "85" ? "…" : String.fromCharCode(parseInt(pair, 16))).join(""),
+  );
+}
+
+async function bake(nodes: FloorExportNodeRecord[], rotation = 0) {
+  const source = await PDFDocument.create();
+  source.addPage([612, 792]).setRotation(degrees(rotation));
+  const bytes = await bakeAnnotationsIntoPdf(await source.save(), mapFloorNodesToExportAnnotations(nodes, FLOOR));
+  return PDFDocument.load(bytes as Uint8Array);
+}
+
+describe("Download PDF Node notes (#663)", () => {
+  it("reads only this plan's Nodes' latest saved notes and prints CSV-style text after the plan", async () => {
+    const plain = 'Check strike & hinge - café "ok" <i>x</i>';
+    const nextLine = "Line two & <u>three</u>";
+    const fetchImpl = vi.fn<PdfSnapshotFetch>(async (url) => {
+      if (url.pathname.endsWith("/nodes")) {
+        return Response.json([{
+          id: NODE, walkthrough_id: WALK, floor_id: FLOOR,
+          page_index: 0, title: "Lobby Door", x_pct: 0.35, y_pct: 0.45,
+        }]);
+      }
+      if (url.pathname.endsWith("/notes")) {
+        expect(url.searchParams.get("walkthrough_id")).toBe(`eq.${WALK}`);
+        expect(url.searchParams.get("node_id")).toBe(`in.(${NODE})`);
+        expect(url.searchParams.get("deleted_at")).toBe("is.null");
+        expect(url.searchParams.get("order")).toMatch(/^updated_at.desc/);
+        return Response.json([
+          { node_id: NODE, text: JSON.stringify({ type: "doc", content: [plain, nextLine].map((text) => ({
+            type: "paragraph", content: [{ type: "text", text }],
+          })) }) },
+          { node_id: NODE, text: "stale copy" },
+          { node_id: OTHER, text: "unrelated note" },
+        ]);
+      }
+      return Response.json([]);
+    });
+    const nodes = await fetchConfirmedFloorNodeSnapshot({
+      transport: { supabaseUrl: "https://example.invalid", publishableKey: "pub", accessToken: "auth", fetchImpl },
+      walkthroughId: WALK, floorId: FLOOR, signal: new AbortController().signal, includeNotes: true,
+    });
+
+    const doc = await bake(nodes);
+    expect(doc.getPageCount()).toBe(2);
+    const stream = doc.getPage(1).node.Contents() as PDFArray;
+    const text = stream.asArray().flatMap((ref) => paintedText(doc.context.lookup(ref)));
+    expect(text).toEqual(["Node notes", "Page 1 | Lobby Door", plain, nextLine]);
+  });
+
+  it("continues long notes on new pages without losing their last line", async () => {
+    const doc = await bake([node({ note: `${"Check door frame\n".repeat(75)}End of note` })]);
+    expect(doc.getPageCount()).toBe(3);
+    const stream = doc.getPage(2).node.Contents() as PDFArray;
+    const text = stream.asArray().flatMap((ref) => paintedText(doc.context.lookup(ref)));
+    expect(text.at(-1)).toBe("End of note");
+    expect((await bake([node()])).getPageCount()).toBe(1);
+  });
+});
+
+describe("PDF Node label placement (#658)", () => {
+  it.each([0, 90])("fits both long lines and keeps nearby pins and labels clear on a %s° page", async (rotation) => {
+    const title = 'LongNode-Ünï_&_"Q"_<tag>_'.repeat(10).slice(0, 190);
+    const location = "Mechanical room ".repeat(9).slice(0, 120).trim();
+    const doc = await bake([
+      node({ title, location, xPct: 0.35, yPct: 0.45 }),
+      node({ id: OTHER, title: "Camera", location: "Hall", xPct: 0.40, yPct: 0.45 }),
+    ], rotation);
+    const page = doc.getPage(0);
+    const annots = page.node.lookup(PDFName.of("Annots"), PDFArray).asArray()
+      .map((ref) => doc.context.lookup(ref, PDFDict));
+    const [firstPin, firstLabel, secondPin, secondLabel] = annots as [PDFDict, PDFDict, PDFDict, PDFDict];
+    const rect = (dict: PDFDict) => dict.lookup(PDFName.of("Rect"), PDFArray).asArray()
+      .map((part) => (part as PDFNumber).asNumber());
+    const intersects = ([a, b, c, d]: number[], [x, y, r, t]: number[]) =>
+      a! < r! && c! > x! && b! < t! && d! > y!;
+    for (const label of [firstLabel, secondLabel]) {
+      expect(intersects(rect(label), rect(firstPin))).toBe(false);
+      expect(intersects(rect(label), rect(secondPin))).toBe(false);
+    }
+    expect(intersects(rect(firstLabel), rect(secondLabel))).toBe(false);
+    const contents = firstLabel.lookup(PDFName.of("Contents")) as PDFString | PDFHexString;
+    expect(contents.decodeText()).toBe(`${title}\n${location}`);
+    const stream = firstLabel.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N"));
+    const lines = paintedText(stream);
+    expect(lines).toEqual([expect.stringMatching(/^LongNode.*…$/u), expect.stringMatching(/^Mechanical room.*…$/u)]);
+    const box = rect(firstLabel);
+    const width = rotation === 0 ? box[2]! - box[0]! : box[3]! - box[1]!;
+    expect(width).toBeLessThanOrEqual(220);
+    expect(doc.embedStandardFont(StandardFonts.HelveticaBold).widthOfTextAtSize(lines[0]!, 8.5)).toBeLessThan(width);
+    expect(doc.embedStandardFont(StandardFonts.Helvetica).widthOfTextAtSize(lines[1]!, 8.5 * 0.86)).toBeLessThan(width);
+  });
+});

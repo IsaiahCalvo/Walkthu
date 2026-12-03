@@ -66,21 +66,15 @@ function registerCanvasImage(
   );
 }
 
-/** Measures node label lines with browser fonts (including color emoji) when OffscreenCanvas is available. */
-export function measureNodeLabelLines(
-  lines: readonly string[],
-  titleFontPt: number,
-  subFontPt: number,
-): number[] | null {
+/** Match the browser font used by the Node label and notes appearances. */
+export function createNodeTextMeasurer() {
   if (typeof OffscreenCanvas === "undefined") return null;
-  const canvas = new OffscreenCanvas(1, 1);
-  const paint = canvas.getContext("2d");
+  const paint = new OffscreenCanvas(1, 1).getContext("2d");
   if (!paint) return null;
-  return lines.map((line, index) => {
-    const size = index === 0 ? titleFontPt : subFontPt;
-    paint.font = `${index === 0 ? "bold " : ""}${size}px ${NODE_EXPORT_FONT_FAMILY}`;
-    return paint.measureText(line).width;
-  });
+  return (text: string, size: number, bold: boolean) => {
+    paint.font = `${bold ? "bold " : ""}${size}px ${NODE_EXPORT_FONT_FAMILY}`;
+    return paint.measureText(text).width;
+  };
 }
 
 /** Paints a multi-line Node label (title + optional location) with browser fonts so emoji and non-WinAnsi scripts render cleanly in PDFs. */
@@ -97,6 +91,7 @@ export function unicodeNodeLabelImage(
     padY: number;
     titleColor: string;
     subColor: string;
+    titleBold?: boolean;
   },
 ): PDFRef | null {
   if (typeof OffscreenCanvas === "undefined") return null;
@@ -111,6 +106,7 @@ export function unicodeNodeLabelImage(
     padY,
     titleColor,
     subColor,
+    titleBold = true,
   } = params;
   const scale = Math.min(3, 2048 / Math.max(1, widthPt, heightPt));
   const width = Math.max(1, Math.ceil(widthPt * scale));
@@ -123,7 +119,7 @@ export function unicodeNodeLabelImage(
   paint.textAlign = "left";
   for (let index = 0; index < lines.length; index++) {
     const size = index === 0 ? titleFontPt : subFontPt;
-    paint.font = `${index === 0 ? "bold " : ""}${size}px ${NODE_EXPORT_FONT_FAMILY}`;
+    paint.font = `${index === 0 && titleBold ? "bold " : ""}${size}px ${NODE_EXPORT_FONT_FAMILY}`;
     paint.fillStyle = index === 0 ? titleColor : subColor;
     const baselineY = padY + index * lineHeightPt + size * 0.88;
     paint.fillText(lines[index]!, padX, baselineY, Math.max(1, widthPt - padX * 2));

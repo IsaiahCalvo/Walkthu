@@ -1,3 +1,4 @@
+import { noteToPlainText } from "@/lib/node-list-export";
 import type {
   ExportAnnotation,
   ExportAnnotationsByPage,
@@ -34,6 +35,7 @@ export type FloorExportNodeRecord = {
   wing: string | null;
   floorLabel: string | null;
   location: string | null;
+  note?: string;
 };
 
 type RawNodeTypeRow = {
@@ -145,12 +147,14 @@ export async function fetchConfirmedFloorNodeSnapshot({
   floorId,
   signal,
   byteBudget,
+  includeNotes = false,
 }: {
   transport: PdfExportSnapshotTransport;
   walkthroughId: string;
   floorId: string;
   signal: AbortSignal;
   byteBudget?: PdfExportSnapshotByteBudget;
+  includeNotes?: boolean;
 }): Promise<FloorExportNodeRecord[]> {
   if (!isUuid(walkthroughId) || !isUuid(floorId)) {
     throw new PdfExportError("The active PDF identity is invalid.");
@@ -286,7 +290,50 @@ export async function fetchConfirmedFloorNodeSnapshot({
       location: cleanText(row.location),
     });
   }
+  if (includeNotes && snapshot.length > 0) {
+    const notes = await fetchFloorNodeNotes(transport, walkthroughId, snapshot, signal, activeBudget);
+    for (const node of snapshot) {
+      const note = notes.get(node.id);
+      if (note) node.note = note;
+    }
+  }
   return snapshot;
+}
+
+async function fetchFloorNodeNotes(
+  transport: PdfExportSnapshotTransport,
+  walkthroughId: string,
+  nodes: readonly FloorExportNodeRecord[],
+  signal: AbortSignal,
+  byteBudget: PdfExportSnapshotByteBudget,
+) {
+  const notes = new Map<string, string>();
+  // A Node note's floor_id can be null. Scope by the actual exported Node
+  // IDs, in batches small enough to fit in a PostgREST URL.
+  for (let index = 0; index < nodes.length; index += 100) {
+    const ids = new Set(nodes.slice(index, index + 100).map((node) => node.id));
+    const url = new URL("/rest/v1/notes", transport.supabaseUrl);
+    url.searchParams.set("select", "node_id,text");
+    url.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
+    url.searchParams.set("node_id", `in.(${[...ids].join(",")})`);
+    url.searchParams.set("deleted_at", "is.null");
+    url.searchParams.set("order", "updated_at.desc,id.desc");
+    const rows = await fetchBoundedPdfSnapshotRows({
+      url,
+      accessToken: transport.accessToken,
+      publishableKey: transport.publishableKey,
+      dbSchema: transport.dbSchema,
+      signal,
+      byteBudget,
+      fetchImpl: transport.fetchImpl,
+      failureMessage: "Could not load Node notes for this PDF.",
+    });
+    for (const row of rows) {
+      if (!isRecord(row) || typeof row.node_id !== "string" || !ids.has(row.node_id) || notes.has(row.node_id)) continue;
+      notes.set(row.node_id, noteToPlainText({ text: typeof row.text === "string" ? row.text : "" }));
+    }
+  }
+  return notes;
 }
 
 export function formatNodeExportLabel(node: Pick<
@@ -386,6 +433,7 @@ export function mapFloorNodesToExportAnnotations(
       },
       nodeLabel: {
         anchor: { xPct: node.xPct, yPct: node.yPct },
+        ...(node.note ? { note: { title: node.title, text: node.note } } : {}),
       },
     };
 

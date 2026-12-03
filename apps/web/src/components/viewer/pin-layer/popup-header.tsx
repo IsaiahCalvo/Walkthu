@@ -1,4 +1,5 @@
 "use client";
+import { NodeTitleInput } from "./node-title-input";
 import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
 import {
   POPUP_HEAD_CLASS,
@@ -69,10 +70,10 @@ export function PopupHeader({
       lastSeenInitial: initialTitle,
       // A new Node gets its real id while its Tag is being typed: keep what
       // is in the box, as the stand-in's draft holds it, not the new id's.
-      name: titleFocused ? titleState.name : draft ?? initialTitle,
+      name: titleFocused ? titleState.name : sameTitleDraft ? initialTitle : draft ?? initialTitle,
       focusedPreviousTitle:
         titleFocused && sameTitleDraft ? titleState.lastSeenInitial : null,
-      showDraftIndicator: draft !== null && isRestoredDraft(titleKey),
+      showDraftIndicator: !sameTitleDraft && draft !== null && isRestoredDraft(titleKey),
     });
   }
   const name = titleState.name;
@@ -91,8 +92,7 @@ export function PopupHeader({
     return () => clearTimeout(t);
   }, [showDraftIndicator]);
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const v = e.target.value;
+  function handleChange(v: string) {
     setTitleState((current) => ({
       ...current,
       name: v,
@@ -232,11 +232,11 @@ export function PopupHeader({
         >
           <ExpandMenuIcon />
         </button>
-        <input
+        <NodeTitleInput
           ref={inputRef}
           data-testid="popup-title"
           value={name}
-          onChange={handleChange}
+          onValueChange={handleChange}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           placeholder="Untitled node"
@@ -248,7 +248,8 @@ export function PopupHeader({
           }}
           disabled={pending}
           aria-label="Tag"
-          className={`${POPUP_TITLE_INPUT_CLASS} order-[1] pl-2`}
+          orderClassName="order-[1]"
+          className={`${POPUP_TITLE_INPUT_CLASS} pl-2`}
         />
       </header>
       {showDraftIndicator && (

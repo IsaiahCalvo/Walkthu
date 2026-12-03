@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { Spinner } from "@/components/spinner";
 import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "@/lib/suite/kvjob-media-left-out";
+import { fileNameFrom, saveBlob } from "./export-download";
+import { KVJOB_NODES_LEFT_OUT_HEADER, nodesLeftOutWarning } from "@/lib/suite/kvjob-nodes-left-out";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+
+export { fileNameFrom } from "./export-download";
 
 type State =
   | { kind: "idle" }
@@ -25,7 +29,7 @@ export function SendToPlotMenuItem({
   title: string;
   /**
    * Runs once the file has been handed to the browser (the menu closes). Not
-   * when photos or videos were left out: the menu stays open to say so.
+   * when Nodes or media were left out: the menu stays open to say so.
    */
   onDone?: () => void;
 }) {
@@ -46,7 +50,10 @@ export function SendToPlotMenuItem({
       }
       const blob = await response.blob();
       saveBlob(blob, fileNameFrom(response.headers.get("content-disposition")) ?? `${title.trim() || "Walkthrough"}.kvjob`);
-      const warning = mediaLeftOutWarning(response.headers.get(KVJOB_MEDIA_LEFT_OUT_HEADER));
+      const warning = [
+        nodesLeftOutWarning(response.headers.get(KVJOB_NODES_LEFT_OUT_HEADER)),
+        mediaLeftOutWarning(response.headers.get(KVJOB_MEDIA_LEFT_OUT_HEADER)),
+      ].filter(Boolean).join(" ");
       if (warning) {
         setState({ kind: "warn", text: warning });
         return;
@@ -85,32 +92,6 @@ export function SendToPlotMenuItem({
       ) : null}
     </div>
   );
-}
-
-/** The name the server picked, from `filename*=UTF-8''…` or `filename="…"`. */
-export function fileNameFrom(disposition: string | null): string | null {
-  if (!disposition) return null;
-  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
-  if (encoded) {
-    try {
-      return decodeURIComponent(encoded.trim());
-    } catch {
-      // Fall through to the plain name.
-    }
-  }
-  return /filename="([^"]+)"/i.exec(disposition)?.[1] ?? null;
-}
-
-function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  // The browser has the file once the click has run.
-  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
 function PlotIcon({ className }: { className?: string }) {

@@ -29,7 +29,7 @@ import {
 // It holds the Transform boxes (X Y W H in page points, and Turn); colour,
 // width and fill stay in the tool bar's style row, as now. Every change is
 // the stroke layer's own save, so it syncs and undoes like a drag.
-// Desktop and tablet only: Survey has no panel on a phone.
+// On a narrow screen the same fields open in a bottom sheet.
 
 const FIELDS: ReadonlyArray<{ field: keyof TransformRead; label: string; title: string }> = [
   { field: "x", label: "X", title: "Left edge, points from the page's left" },
@@ -83,7 +83,7 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
       role="complementary"
       aria-label="Properties"
       data-testid="properties-panel"
-      className="fixed right-[calc(var(--notes-rail-width,48px)+16px)] transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)] top-28 z-[85] hidden w-[260px] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-xs text-[var(--text-secondary)] shadow-[0_12px_30px_rgba(0,0,0,0.45)] md:block"
+      className="fixed inset-x-0 bottom-0 z-[85] max-h-[65dvh] overflow-y-auto rounded-t-lg border border-[var(--border-2)] bg-[var(--bg-elev-2)] pb-[env(safe-area-inset-bottom)] text-xs text-[var(--text-secondary)] shadow-[var(--shadow-float)] md:left-auto md:bottom-auto md:top-28 md:w-[260px] md:rounded-md md:pb-0 md:right-[calc(var(--notes-rail-width,48px)+16px)] transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)]"
     >
       <header className="flex items-start justify-between gap-2 border-b border-[var(--border-2)] px-3 py-2">
         <div>
@@ -97,7 +97,7 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
           aria-label="Close properties"
           title="Close properties"
           onClick={() => setPropertiesPanelOpen(false)}
-          className="grid h-6 w-6 place-items-center rounded hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+          className="grid size-9 shrink-0 place-items-center md:size-6 rounded hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M6 6l12 12M18 6 6 18" />

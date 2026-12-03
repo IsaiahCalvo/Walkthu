@@ -327,6 +327,7 @@ export function usePdfExport({
             byteBudget,
           });
           const nodes = await fetchConfirmedFloorNodeSnapshot({
+            includeNotes: true,
             transport,
             walkthroughId,
             floorId: target.floorId,

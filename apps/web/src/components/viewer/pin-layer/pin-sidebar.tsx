@@ -93,6 +93,7 @@ export function PinSidebar({
   const titleKey = node ? draftKey.node(walkthroughId, node.id, "title") : null;
   const recordNodeHistory = useRecordNodeHistory();
   const titleBaseline = useTitleEditBaseline(node?.title ?? "");
+  const titleEdited = useRef(false);
   const notesKey = node ? draftKey.node(walkthroughId, node.id, "notes") : null;
 
   const initialNotesContent = node
@@ -100,6 +101,7 @@ export function PinSidebar({
     : null;
   const [sidebarState, setSidebarState] = useState(() => ({
     lastSeenNodeId: node?.id ?? null,
+    syncedTitle: node?.title ?? "",
     titleVal: node?.title ?? "",
     notesContent: initialNotesContent,
     noteCounted: !isNotesEmpty(initialNotesContent),
@@ -114,10 +116,18 @@ export function PinSidebar({
     // Flush state for the new node without a render cycle via "derived state from props" pattern.
     setSidebarState({
       lastSeenNodeId: currentNodeId,
+      syncedTitle: node?.title ?? "",
       titleVal: node?.title ?? "",
       notesContent: initialNotesContent,
       noteCounted: !isNotesEmpty(initialNotesContent),
       syncedSource: initialNotesContent,
+    });
+  } else if ((node?.title ?? "") !== sidebarState.syncedTitle) {
+    const title = node?.title ?? "";
+    setSidebarState({
+      ...sidebarState,
+      syncedTitle: title,
+      titleVal: title,
     });
   } else if (initialNotesContent !== sidebarState.syncedSource) {
     // The saved note landed after the sidebar opened. Show it unless the
@@ -235,7 +245,8 @@ export function PinSidebar({
 
   function handleTitleBlur() {
     const baseline = titleBaseline.take();
-    if (!node || !titleKey) return;
+    if (!node || !titleKey || !titleEdited.current) return;
+    titleEdited.current = false;
     const trimmed = titleVal.trim();
     const nodeId = node.id;
     if (trimmed === baseline.trim()) {
@@ -346,6 +357,7 @@ export function PinSidebar({
   }
 
   function handleTitleChange(value: string) {
+    titleEdited.current = true;
     setSidebarState((current) => ({ ...current, titleVal: value }));
     if (titleKey) writeDraft(titleKey, value);
     if (node) dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: node.id, title: value });
@@ -464,7 +476,10 @@ export function PinSidebar({
       lightboxIndex={lightboxIndex}
       onTitleChange={handleTitleChange}
       onTitleBlur={handleTitleBlur}
-      onTitleFocus={titleBaseline.begin}
+      onTitleFocus={() => {
+        titleEdited.current = false;
+        titleBaseline.begin();
+      }}
       onFilesSelected={onFilesSelected}
       onCloseSidebar={handleCloseSidebar}
       onMediaItemClick={setLightboxIndex}

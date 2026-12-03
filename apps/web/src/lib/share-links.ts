@@ -23,14 +23,14 @@ export function expiryPolicyToTimestamp(policy: ExpiryPolicy): string | null {
   // Custom: the app sends an exact instant (the end of the picked day on the
   // person's device). A bare "YYYY-MM-DD" from an older copy means the end of
   // that day, not its UTC midnight, which is already past for most of it (#646).
-  const raw = /^\d{4}-\d{2}-\d{2}$/.test(policy.customExpiresAt)
-    ? `${policy.customExpiresAt}T23:59:59.999Z`
-    : policy.customExpiresAt;
+  const dayOnly = /^\d{4}-\d{2}-\d{2}$/.test(policy.customExpiresAt);
+  const raw = dayOnly ? `${policy.customExpiresAt}T23:59:59.999Z` : policy.customExpiresAt;
   const t = Date.parse(raw);
   if (!Number.isFinite(t)) return null;
-  if (t <= Date.now()) return null;
-  if (t > Date.now() + MAX_SHARE_LINK_EXPIRY_MS) return null;
-  return new Date(t).toISOString();
+  const now = Date.now();
+  if (t <= now || t > now + MAX_SHARE_LINK_EXPIRY_MS) return null;
+  const expiresAt = new Date(t).toISOString();
+  return dayOnly && expiresAt !== raw ? null : expiresAt;
 }
 
 /**

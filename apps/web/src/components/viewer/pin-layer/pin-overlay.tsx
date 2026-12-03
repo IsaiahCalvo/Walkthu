@@ -108,6 +108,7 @@ type MarqueeDragState = {
   endX: number;
   endY: number;
   pointerId: number | null;
+  pointerType: string;
   input: "pointer" | "mouse";
   active: boolean;
   selectionMode: MarqueeSelectionMode;
@@ -775,6 +776,7 @@ function PinOverlayComponent({
       endX: start.x,
       endY: start.y,
       pointerId,
+      pointerType,
       input,
       active: false,
       selectionMode: selection.mode === "lasso" ? (intent.altHeld ? "subtract" : intent.shiftHeld ? "add" : "replace") : selectionMode,
@@ -838,9 +840,17 @@ function PinOverlayComponent({
     return activeMarquee;
   }
 
+  function cancelMarqueePointer(overlay: HTMLDivElement, pointerId: number) {
+    const drag = marqueeDragRef.current;
+    if (drag?.input !== "pointer" || drag.pointerId !== pointerId) return;
+    marqueeDragRef.current = null;
+    setMarquee(null);
+    if (overlay.hasPointerCapture?.(pointerId)) overlay.releasePointerCapture(pointerId);
+  }
+
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
     if (!ownsActiveViewer) return;
-    if (e.button !== 0) return;
+    if (e.button !== 0 || (e.pointerType === "touch" && !e.isPrimary)) return;
     if (suppressNextOverlayClickRef.current) {
       suppressNextOverlayClickRef.current = false;
       return;
@@ -917,6 +927,13 @@ function PinOverlayComponent({
       onPointerDown={(e) => {
         if (!ownsActiveViewer) return;
         if (e.button !== 0) return;
+        if (lassoByFinger && e.pointerType === "touch" && !e.isPrimary) {
+          const drag = marqueeDragRef.current;
+          if (drag?.pointerType === "touch" && drag.pointerId !== null) {
+            cancelMarqueePointer(e.currentTarget, drag.pointerId);
+          }
+          return;
+        }
         if (maybeSelectImportedPdfAnnotationFromOverlayClick(e)) return;
         if (isPlaceMode) {
           if ((e.target as Element).closest("[data-pin-id]")) return;
@@ -957,7 +974,8 @@ function PinOverlayComponent({
           clientY: sample.clientY,
         });
       }}
-      onPointerCancel={() => { marqueeDragRef.current = null; setMarquee(null); }}
+      onPointerCancel={(e) => cancelMarqueePointer(e.currentTarget, e.pointerId)}
+      onLostPointerCapture={(e) => cancelMarqueePointer(e.currentTarget, e.pointerId)}
       onMouseDown={(e) => {
         if (!ownsActiveViewer) return;
         if (e.button !== 0 || marqueeDragRef.current || isPlaceMode) return;
