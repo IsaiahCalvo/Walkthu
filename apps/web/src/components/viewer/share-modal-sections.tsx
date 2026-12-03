@@ -14,14 +14,20 @@ export function ShareTabStrip({
   section,
   onSectionChange,
   guestLinksOn = false,
+  invitesOn = false,
 }: {
   section: ShareModalSection;
   onSectionChange: (section: ShareModalSection) => void;
   guestLinksOn?: boolean;
+  /**
+   * Invite by email stays hidden until it works end to end (#645): today it
+   * sends no email and the invitee gets an editor whose every change fails.
+   */
+  invitesOn?: boolean;
 }) {
   const tabs: ReadonlyArray<readonly [ShareModalSection, string]> = [
     ["public-link", "Public link"],
-    ["invite", "Invite by email"],
+    ...(invitesOn ? ([["invite", "Invite by email"]] as const) : []),
     ...(guestLinksOn ? ([["guest-edit", "Guest edit"]] as const) : []),
   ];
   return (
