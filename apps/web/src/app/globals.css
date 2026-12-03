@@ -915,6 +915,76 @@ html[data-focus-ring="pointer"]
   }
 }
 
+/* Tab strip glide (components/tab-shell/tab-strip-flip.ts): a tab that got
+   narrower when a tab opened keeps the room it lost for the glide with a
+   strip of its own fill (same background and top edge, its right edge drawn
+   where its old edge was). The strip folds away to its left (scaleX, a Web
+   Animation on this pseudo-element) while the neighbour slides up to it, so
+   no gap opens. The tab's close button rides above it. */
+[data-tab-filling]::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: 0;
+  left: 100%;
+  width: calc(var(--tab-flip-fill, 0px) + 1px);
+  box-sizing: border-box;
+  background: inherit;
+  border-top: inherit;
+  border-right: 1px solid var(--border-1);
+  transform-origin: left center;
+  pointer-events: none;
+}
+[data-tab-filling] > button {
+  position: relative;
+  z-index: 1;
+}
+
+/* Phone side rails (floor-rail.tsx, global-workspace-rail.tsx): the open
+   rail floats over the plan, so it slides in from its own edge and slides
+   back out on the panel time, keeping its open width while it goes. It is
+   hidden (display: none) only once it is off screen. Reduce motion makes
+   both 0ms. */
+@keyframes wt-rail-in-left {
+  from {
+    translate: -100% 0;
+  }
+}
+@keyframes wt-rail-out-left {
+  to {
+    translate: -100% 0;
+  }
+}
+@keyframes wt-rail-in-right {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes wt-rail-out-right {
+  to {
+    translate: 100% 0;
+  }
+}
+@media (width < 40rem) {
+  [data-phone-rail="left"][data-open="true"] {
+    animation: wt-rail-in-left var(--motion-panel) var(--ease-out);
+  }
+  [data-phone-rail="right"][data-open="true"] {
+    animation: wt-rail-in-right var(--motion-panel) var(--ease-out);
+  }
+  [data-phone-rail="left"][data-leaving] {
+    animation: wt-rail-out-left var(--motion-panel) var(--ease-out) forwards;
+  }
+  [data-phone-rail="right"][data-leaving] {
+    animation: wt-rail-out-right var(--motion-panel) var(--ease-out) forwards;
+  }
+  [data-phone-rail][data-leaving] {
+    width: min(368px, 100vw) !important;
+    transition: none !important;
+    pointer-events: none;
+  }
+}
+
 /* The one spinner (components/spinner.tsx), Survey's ring. */
 .app-spinner {
   display: inline-block;
@@ -1132,6 +1202,49 @@ select {
   }
 }
 
+/* ...and sinks 8px as it fades out, faster, on the ease-in curve. A note
+   that hangs from the top (data-toast-motion="down") drops in and lifts
+   out instead. components/toast-stack.tsx keeps a leaving toast drawn for
+   the exit; it takes no clicks while it goes. */
+@keyframes wt-toast-out {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes wt-toast-in-down {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes wt-toast-out-down {
+  to {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+[data-toast-motion] {
+  animation: wt-toast-in var(--motion-toast) var(--ease-out);
+}
+[data-toast-motion="down"] {
+  animation-name: wt-toast-in-down;
+}
+[data-toast-motion][data-leaving] {
+  animation: wt-toast-out var(--motion-toast-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+[data-toast-motion="down"][data-leaving] {
+  animation-name: wt-toast-out-down;
+}
+/* Phones: the viewer's toast stack stands clear of the bottom tool bar, as
+   Survey's marks-hidden chip does. */
+@media (max-width: 639px) {
+  [data-toast-stack] {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+  }
+}
+
 /* A rail row (the View strip) slides 8px out from the rail and fades in,
    and back on the way out (SUITE-RULES Motion, menu). */
 @keyframes wt-strip-in {
@@ -1173,6 +1286,70 @@ select {
     opacity: 0;
     scale: 0.98;
   }
+}
+
+/* ...and leave on the exit time, faster, on the ease-in curve: the card
+   fades and shrinks back to 0.98 over its fading scrim. A leaving dialog
+   takes no clicks (components/use-dialog-exit.ts sets data-leaving). */
+@keyframes wt-scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes wt-dialog-out {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+dialog[data-leaving] {
+  animation: wt-dialog-out var(--motion-dialog-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+dialog[data-leaving]::backdrop {
+  animation: wt-scrim-out var(--motion-dialog-exit) var(--ease-in) forwards;
+}
+
+/* A menu that drops from its button slides 8px down from it and fades in,
+   and goes back up the same way, faster, when it closes (SUITE-RULES
+   Motion, menu). Give the menu data-menu-motion; "up" for one that opens
+   upward. While it leaves it takes no clicks. */
+@keyframes wt-menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes wt-menu-out {
+  to {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes wt-menu-in-up {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes wt-menu-out-up {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+[data-menu-motion] {
+  animation: wt-menu-in var(--motion-menu) var(--ease-out);
+}
+[data-menu-motion="up"] {
+  animation-name: wt-menu-in-up;
+}
+[data-menu-motion][data-leaving] {
+  animation: wt-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+[data-menu-motion="up"][data-leaving] {
+  animation-name: wt-menu-out-up;
 }
 
 /* The opening bar and its caption live in components/skeleton/skeleton.css

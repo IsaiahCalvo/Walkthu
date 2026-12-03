@@ -2,6 +2,7 @@
 
 // The placement and selected-node bars share category tiles and their order.
 
+import { leavingProps, useExitPresence } from "./use-exit-presence";
 import {
   useEffect,
   useMemo,
@@ -98,6 +99,8 @@ export function NodeDock({
     [categoryNodeTypes, visibleTileLimit],
   );
   const [overflowOpen, setOverflowOpen] = useState(false);
+  // The overflow menu goes back the way it came on the menu exit time.
+  const [overflowShown, overflowLeaving] = useExitPresence(overflowOpen);
   const dockRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -243,15 +246,18 @@ export function NodeDock({
       ))}
 
       <div className="relative flex">
-        {overflowOpen && overflowCategories.length > 0 ? (
+        {overflowShown && overflowCategories.length > 0 ? (
           <>
-            <DismissBarrier active insideRefs={[menuRef, moreRef]} onDismiss={() => setOverflowOpen(false)} menu />
+            {overflowOpen ? (
+              <DismissBarrier active insideRefs={[menuRef, moreRef]} onDismiss={() => setOverflowOpen(false)} menu />
+            ) : null}
             <AnchoredLayer anchorRef={moreRef} align="center">
               {(side) => (
                 <div
                   ref={menuRef}
-                  role="group"
-                  aria-label="More node categories"
+                  role={overflowLeaving ? undefined : "group"}
+                  aria-label={overflowLeaving ? undefined : "More node categories"}
+                  {...leavingProps(overflowLeaving)}
                   data-side={side}
                   className="chrome-menu gap-0.5"
                   style={{

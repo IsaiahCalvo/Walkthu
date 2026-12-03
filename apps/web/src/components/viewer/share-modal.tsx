@@ -31,6 +31,7 @@ import {
 import { GuestLinksSection } from "./guest-links-section";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { orUnreachable } from "@/lib/server-reach";
+import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 
 type Props = {
   walkthroughId: string;
@@ -51,15 +52,8 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
   const guestLinksOn = useWebFeatureOn("guest-edit-links");
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
+  // showModal, and a close that fades out on the dialog exit time.
+  useNativeDialogPresence(dialogRef, open);
 
   useEffect(() => {
     if (!open) return;

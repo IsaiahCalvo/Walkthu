@@ -21,6 +21,7 @@ import { ACCEPT_AUDIO, audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
 import { Spinner } from "@/components/spinner";
 import type { PinLayerAction } from "./pin-state";
 import { showUploadedAudio } from "./show-uploaded-audio";
+import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 
 export { ACCEPT_AUDIO };
 
@@ -163,13 +164,8 @@ export function AudioAttachModal({
   // Which card's upload is running, so its spinner shows there.
   const [busyCard, setBusyCard] = useState<"record" | "file">("file");
 
-  // showModal / close lifecycle — mirrors share-modal.tsx pattern.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    else if (!open && dialog.open) dialog.close();
-  }, [open]);
+  // showModal, and a close that fades out on the dialog exit time.
+  useNativeDialogPresence(dialogRef, open);
 
   // Recording elapsed-time ticker (250ms interval).
   useEffect(() => {

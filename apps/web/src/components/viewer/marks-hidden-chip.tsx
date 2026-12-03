@@ -1,6 +1,7 @@
 "use client";
 
-import { TOAST, TOAST_ACTION, TOAST_SPOT } from "@/components/toast-look";
+import { TOAST, TOAST_ACTION } from "@/components/toast-look";
+import { StackedToast } from "@/components/toast-stack";
 import { setMarksHidden, useMarksHidden } from "./marks-hidden";
 import "./marks-hidden.css";
 
@@ -10,15 +11,16 @@ import "./marks-hidden.css";
 
 export function MarksHiddenChip() {
   const hidden = useMarksHidden();
-  if (!hidden) return null;
+  // One row of the viewer's toast stack: it fades in and out instead of
+  // cutting, and never covers another toast (toast-stack.tsx).
   return (
-    <div className={`${TOAST_SPOT} marks-hidden-chip-spot`}>
+    <StackedToast show={hidden}>
       <div role="status" data-marks-hidden-chip="" className={TOAST}>
         <span>Marks hidden</span>
         <button type="button" onClick={() => setMarksHidden(false)} className={TOAST_ACTION}>
           Show
         </button>
       </div>
-    </div>
+    </StackedToast>
   );
 }

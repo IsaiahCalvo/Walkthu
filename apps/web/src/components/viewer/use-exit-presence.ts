@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 /** --motion-menu-exit: a menu or card leaves a little faster than it came. */
 export const MENU_EXIT_MS = 80;
+/** --motion-panel: a side panel slides out on the time it slid in on. */
+export const PANEL_EXIT_MS = 200;
 
 /**
  * Keeps a closed menu on screen for its exit animation, then drops it.
@@ -23,4 +25,14 @@ export function useExitPresence(open: boolean, exitMs = MENU_EXIT_MS): [boolean,
     return () => window.clearTimeout(timer);
   }, [leaving, exitMs]);
   return [open || leaving, leaving];
+}
+
+/**
+ * What a leaving menu or card carries while it plays its exit: the
+ * data-leaving hook for its exit animation, and it is hidden from assistive
+ * tech and takes no focus or clicks, so it is already "closed" to everything
+ * but the eye.
+ */
+export function leavingProps(leaving: boolean) {
+  return leaving ? ({ "data-leaving": "", "aria-hidden": true, inert: true } as const) : {};
 }

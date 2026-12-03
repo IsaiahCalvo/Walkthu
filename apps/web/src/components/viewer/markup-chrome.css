@@ -159,6 +159,17 @@
   animation-name: chrome-menu-in-up;
 }
 
+/* A closing menu goes back the way it came, faster, on the ease-in curve
+   (SUITE-RULES Motion, menu exit), and takes no clicks while it goes. */
+.chrome-menu[data-leaving] {
+  animation: chrome-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+
+.chrome-menu[data-side="top"][data-leaving] {
+  animation-name: chrome-menu-out-up;
+}
+
 .chrome-menu__option {
   width: 100%;
   min-height: var(--chrome-menu-row-h);
@@ -389,6 +400,14 @@
 @keyframes chrome-menu-in-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
+}
+
+@keyframes chrome-menu-out {
+  to { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes chrome-menu-out-up {
+  to { opacity: 0; transform: translateY(8px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1106,17 +1125,47 @@
 
 
 
-/* Phone: the tool options row lies over the top of the plan, where the two
-   floating corner buttons (pages, notes) sit. While it shows, they glide
-   down below it so they never cover an option and stay tappable (#518,
-   #519, #520). Transform only, the panel time. */
+/* The tool options row lies over the top of the plan, so it never pushes the
+   plan. On the desktop it fades in where it sits (and fades out in place:
+   useLeavingRow). On a phone it drops in from under the header and slides
+   back up when it goes (use-sub-row-exit-ghost.ts); the two floating corner
+   buttons (pages, notes) glide down below it on the same frame and the same
+   time, so they never cover an option and stay tappable (#518, #519, #520).
+   They follow the live row only, so they start back up the moment it starts
+   to leave. Transform and opacity only, the panel time. */
+[data-testid="viewer-tool-subrow"] {
+  animation: wt-subrow-in var(--motion-panel) var(--ease-out);
+}
+@keyframes wt-subrow-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wt-subrow-drop-in {
+  from {
+    translate: 0 -100%;
+  }
+}
+@keyframes wt-subrow-lift-out {
+  to {
+    translate: 0 -100%;
+  }
+}
 @media (max-width: 639px) {
+  [data-testid="viewer-tool-subrow"] {
+    animation-name: wt-subrow-drop-in;
+  }
+
+  [data-subrow-ghost] {
+    animation: wt-subrow-lift-out var(--motion-panel) var(--ease-out) forwards;
+  }
+
   [data-testid="phone-left-rail-toggle"],
   [data-testid="phone-right-rail-toggle"] {
     transition: transform var(--motion-panel) var(--ease-out);
   }
 
-  [data-testid="walkthrough-viewer"]:has([data-testid="viewer-tool-subrow-slot"]:not(:empty))
+  [data-testid="walkthrough-viewer"]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"])
     :is([data-testid="phone-left-rail-toggle"], [data-testid="phone-right-rail-toggle"]) {
     transform: translateY(48px);
   }

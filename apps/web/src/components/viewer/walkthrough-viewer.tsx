@@ -712,17 +712,19 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               </div>
 
               {/* On a phone the slot stays rail-wide and the open panel floats
-                  left over the drawing, so the slot must not clip it there. */}
+                  left over the drawing, so the slot must not clip it there.
+                  It resizes on the rail's own glide: a slot that jumped to
+                  the closed width would cut the closing panel off at once. */}
               <div
                 id={notesRailRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)] max-sm:overflow-visible"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] max-sm:overflow-visible"
               />
               {/* Portal target for the per-pin sidebar. It sits left of the
                   right rail: under the rail its close button could not be
                   reached (iPad, no Escape key). */}
               <div
                 id={pinSidebarRootId}
-                className="pointer-events-none absolute inset-y-0 right-[var(--notes-rail-width,0px)] z-[80] max-sm:inset-x-0 max-sm:right-0"
+                className="pointer-events-none absolute inset-y-0 right-[var(--notes-rail-width,0px)] z-[80] transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)] max-sm:inset-x-0 max-sm:right-0"
               />
             </div>
           </div>

@@ -5,6 +5,7 @@ import { useDarkPages } from "./dark-pages";
 import { setMarksHidden, useMarksHidden } from "./marks-hidden";
 import { PAGE_GRID_SIZES, usePageGrid } from "./page-grid";
 import { usePhoneWidth } from "./use-phone-width";
+import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { useViewerMode } from "./viewer-mode";
 import {
   FIT_OPTIONS,
@@ -94,6 +95,8 @@ function PhoneHeaderPagesBody({
   const page = Math.min(Math.max(activePageNumber, 1), count);
   const [editing, setEditing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // The menu slides back up and fades on the menu exit time when it closes.
+  const [menuShown, menuLeaving] = useExitPresence(menuOpen);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   // Enter commits and closes the field; the blur that may follow must not
@@ -215,8 +218,13 @@ function PhoneHeaderPagesBody({
           <Chevron direction="down" />
         </button>
 
-        {menuOpen ? (
-          <div data-testid="phone-header-zoom-menu" className="phone-header-pages__menu">
+        {menuShown ? (
+          <div
+            data-testid={menuLeaving ? undefined : "phone-header-zoom-menu"}
+            data-menu-motion=""
+            {...leavingProps(menuLeaving)}
+            className="phone-header-pages__menu"
+          >
             <div role="group" aria-label="Zoom level" className="phone-header-pages__steppers">
               <button type="button" aria-label="Zoom out" disabled={percent <= MIN_ZOOM_PERCENT} onClick={onZoomOut}>
                 <svg aria-hidden="true" viewBox="0 0 16 16" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">

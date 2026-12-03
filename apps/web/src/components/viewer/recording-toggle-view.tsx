@@ -164,33 +164,33 @@ export function RecordingToggleView({
       )}
 
       {error ? (
-        <>
-          <span
-            role={errorTone === "info" ? "status" : "alert"}
-            className={`text-[12px] max-sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
-          >
-            {error}
-          </span>
-          {/* In the bar on a phone this line pushed every tool off screen,
-              so there it is a note under the bar; a tap puts it away. It
-              goes on the body because the bar scrolls and would clip it. */}
-          {typeof document === "undefined"
-            ? null
-            : createPortal(
-                <div
-                  role={errorTone === "info" ? "status" : "alert"}
-                  onClick={onDismissError}
-                  // Clear of the 44px toggles in the plan's top corners
-                  // (floor rail left, notes and workspace right), so a long
-                  // note never covers them (#614).
-                  className={`viewer-editorial fixed inset-x-[60px] top-[calc(env(safe-area-inset-top,0px)+96px)] z-[120] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12px] leading-5 shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
-                >
-                  {error}
-                </div>,
-                document.body,
-              )}
-        </>
+        <span
+          role={errorTone === "info" ? "status" : "alert"}
+          className={`text-[12px] max-sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
+        >
+          {error}
+        </span>
       ) : null}
+      {/* In the bar on a phone this line pushed every tool off screen,
+          so there it is a note under the bar; a tap puts it away. It
+          goes on the body because the bar scrolls and would clip it. It
+          drops in on the toast time (globals.css, data-toast-motion). */}
+      {error && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              role={errorTone === "info" ? "status" : "alert"}
+              data-toast-motion="down"
+              onClick={onDismissError}
+              // Clear of the 44px toggles in the plan's top corners
+              // (floor rail left, notes and workspace right), so a long
+              // note never covers them (#614).
+              className={`viewer-editorial fixed inset-x-[60px] top-[calc(env(safe-area-inset-top,0px)+96px)] z-[120] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12px] leading-5 shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
+            >
+              {error}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

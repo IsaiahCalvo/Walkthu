@@ -134,6 +134,10 @@ export function HomeTabContent({
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [shareTargetId, setShareTargetId] = useState<string | null>(null);
+  // The share dialog stays mounted for its fade out after it closes; this
+  // keeps the walkthrough it was for while it goes.
+  const [shareDialogId, setShareDialogId] = useState<string | null>(null);
+  if (shareTargetId && shareTargetId !== shareDialogId) setShareDialogId(shareTargetId);
   const [renameTarget, setRenameTarget] = useState<Walkthrough | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<
@@ -878,10 +882,10 @@ export function HomeTabContent({
         />
       ) : null}
 
-      {shareTargetId ? (
+      {shareDialogId ? (
         <ShareModal
-          walkthroughId={shareTargetId}
-          open
+          walkthroughId={shareDialogId}
+          open={shareTargetId !== null}
           onClose={() => setShareTargetId(null)}
         />
       ) : null}

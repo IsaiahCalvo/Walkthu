@@ -1,5 +1,6 @@
 "use client";
 
+import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { useEffect, useRef, useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { PdfExportButton } from "./pdf-export-button";
@@ -35,6 +36,8 @@ export function ViewerShareMenu({
   activeFloorId,
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  // The menu slides back up and fades on the menu exit time when it closes.
+  const [menuShown, menuLeaving] = useExitPresence(menuOpen);
   const [shareOpen, setShareOpen] = useState(false);
   // A guest from a guest edit link edits but never shares.
   const guestSession = useGuestSession();
@@ -71,11 +74,13 @@ export function ViewerShareMenu({
   return (
     <>
       <div ref={rootRef} className="relative flex">
-        {menuOpen ? (
+        {menuShown ? (
           <div
-            role="menu"
-            aria-label="Share or export"
+            role={menuLeaving ? undefined : "menu"}
+            aria-label={menuLeaving ? undefined : "Share or export"}
             data-rail-menu=""
+            data-menu-motion=""
+            {...leavingProps(menuLeaving)}
             // Opens down from the top bar, right edges lined up, as Survey's
             // export menu does. A short screen scrolls the menu, not the page.
             className="absolute right-0 top-full z-[90] mt-2 max-h-[calc(100dvh-64px)] w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"

@@ -8,6 +8,7 @@
  * settings look the same wherever they show.
  */
 
+import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { pagePxToPt, ptToPagePx } from "./markup-units";
 import {
   useCallback,
@@ -253,6 +254,8 @@ export function PillMenu({
   children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  // The menu goes back the way it came on the menu exit time.
+  const [shown, leaving] = useExitPresence(open);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -269,15 +272,16 @@ export function PillMenu({
         testId={testId}
         onToggle={() => setOpen((next) => !next)}
       />
-      {open ? (
+      {shown ? (
         <>
-          <DismissBarrier active insideRefs={[menuRef, buttonRef]} onDismiss={close} menu />
+          {open ? <DismissBarrier active insideRefs={[menuRef, buttonRef]} onDismiss={close} menu /> : null}
           <AnchoredLayer anchorRef={buttonRef}>
             {(side) => (
               <div
                 ref={menuRef}
-                role="listbox"
-                aria-label={label}
+                role={leaving ? undefined : "listbox"}
+                aria-label={leaving ? undefined : label}
+                {...leavingProps(leaving)}
                 className="chrome-menu"
                 data-side={side}
                 data-size-card={sizeCard ? "true" : undefined}
@@ -806,6 +810,8 @@ export function ColourCluster({
   onChange: (change: ColourChange) => void;
 }) {
   const [open, setOpen] = useState(false);
+  // The picker slides in from its swatch and back on the menu times.
+  const [pickerShown, pickerLeaving] = useExitPresence(open);
   const [tab, setTab] = useState<"fill" | "border">(() => (hasFill ? "fill" : "border"));
   const anchorRef = useRef<HTMLSpanElement | null>(null);
   const filled = Boolean(fillColor && fillColor !== "none");
@@ -850,8 +856,17 @@ export function ColourCluster({
           }}
         />
       )}
-      {open ? (
-        <AnchoredLayer anchorRef={anchorRef} align="center" gap={10} dataAttrs={{ "data-annotation-color-picker": "" }}>
+      {pickerShown ? (
+        <AnchoredLayer
+          anchorRef={anchorRef}
+          align="center"
+          gap={10}
+          dataAttrs={{
+            "data-annotation-color-picker": "",
+            "data-menu-motion": "",
+            ...(pickerLeaving ? { "data-leaving": "", "aria-hidden": "true" } : null),
+          }}
+        >
           {() => (
             <>
               <ColourPreviewCard

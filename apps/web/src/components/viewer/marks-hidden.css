@@ -6,9 +6,6 @@ html[data-marks-hidden] [data-pdf-imported-annotation-layer] {
   visibility: hidden !important;
 }
 
-/* Phones: the chip stands clear of the bottom tool bar, as Survey's does. */
-@media (max-width: 639px) {
-  .marks-hidden-chip-spot {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
-  }
-}
+/* Phones: the chip stands clear of the bottom tool bar, as Survey's does:
+   it is a row of the viewer's toast stack, which does that for every toast
+   (globals.css, [data-toast-stack]). */
