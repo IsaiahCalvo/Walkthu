@@ -124,10 +124,18 @@ export function PinSidebar({
     });
   } else if ((node?.title ?? "") !== sidebarState.syncedTitle) {
     const title = node?.title ?? "";
+    // The viewer echoes each keystroke in node.title. Use the title from
+    // before editing began to tell whether the input has an unsaved change.
+    const previousTitle = titleBaseline.peek() ?? sidebarState.syncedTitle;
+    const untouched = !titleEdited.current || sidebarState.titleVal === previousTitle;
+    if (untouched) {
+      titleEdited.current = false;
+      titleBaseline.take();
+    }
     setSidebarState({
       ...sidebarState,
       syncedTitle: title,
-      titleVal: title,
+      titleVal: untouched ? title : sidebarState.titleVal,
     });
   } else if (initialNotesContent !== sidebarState.syncedSource) {
     // The saved note landed after the sidebar opened. Show it unless the
@@ -262,6 +270,9 @@ export function PinSidebar({
       dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
       return;
     }
+    if (node.title !== titleVal) {
+      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: trimmed });
+    }
     startTitleSave(async () => {
       // Through the Node outbox (KAL-684 / #377): keeps offline renames on
       // this device and sends them automatically once back online.
@@ -357,9 +368,13 @@ export function PinSidebar({
   }
 
   function handleTitleChange(value: string) {
+    titleBaseline.begin();
     titleEdited.current = true;
     setSidebarState((current) => ({ ...current, titleVal: value }));
-    if (titleKey) writeDraft(titleKey, value);
+    if (titleKey) {
+      if (value === titleBaseline.peek()) clearDraft(titleKey);
+      else writeDraft(titleKey, value);
+    }
     if (node) dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: node.id, title: value });
   }
 

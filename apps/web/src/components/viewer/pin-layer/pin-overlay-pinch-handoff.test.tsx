@@ -21,13 +21,18 @@ afterEach(() => {
 it("hands a live finger lasso to the canvas for pinch and pan without changing the selection (#652)", () => {
   localStorage.setItem("lastSelectMode", "lasso");
   const dispatch = vi.fn();
+  const selectedNode = {
+    id: "node-1", floor_id: "floor-1", title: "Lobby",
+    pageIndex: 0, xPct: 0.5, yPct: 0.5, updated_at: "2026-12-01T00:00:00Z",
+  };
   render(
     <div data-testid="viewport">
       <ViewerActiveStateProvider value={{ walkthroughId: "walk-1", isActive: true }}>
         <SelectionModeProvider activeTool="select" isActive onSelectTool={() => {}}>
-          <PinOverlay walkthroughId="walk-1" floorId="floor-1" pageIndex={0} nodes={[]}
-            overlayState={{ activeTool: "select", dragPinId: null, openPopupIds: new Set(),
-              optimisticPositions: new Map(), playbackHighlightedNodeId: null, selectedPinIds: new Set() }}
+          <PinOverlay walkthroughId="walk-1" floorId="floor-1" pageIndex={0} nodes={[selectedNode]}
+            overlayState={{ activeTool: "select", dragPinId: null, openPopupIds: new Set([selectedNode.id]),
+              optimisticPositions: new Map(), playbackHighlightedNodeId: null,
+              selectedPinIds: new Set([selectedNode.id]) }}
             dispatch={dispatch} onPinMount={vi.fn()} />
         </SelectionModeProvider>
       </ViewerActiveStateProvider>
@@ -73,9 +78,18 @@ it("hands a live finger lasso to the canvas for pinch and pan without changing t
     touch("touchmove", [point(1, 120, 140), point(2, 320, 140)]);
     act(() => frames.splice(0).forEach((callback) => callback(0)));
     expect(transform).toEqual({ scale: 2, tx: -180, ty: -80 });
-    fireEvent.pointerUp(overlay, { pointerType: "touch", isPrimary: true, pointerId: 1, button: 0 });
-    touch("touchend", [point(2, 320, 140)], [point(1, 120, 140)]);
+    touch("touchend", [point(1, 120, 140)], [point(2, 320, 140)]);
+    touch("touchend", [], [point(1, 120, 140)]);
+    fireEvent.pointerUp(overlay, { pointerType: "touch", isPrimary: true, pointerId: 1, button: 0, clientX: 120, clientY: 140 });
     expect(dispatch).not.toHaveBeenCalled();
+
+    const press = { pointerType: "touch", isPrimary: true, button: 0, clientX: 100, clientY: 100 };
+    fireEvent.pointerDown(overlay, { ...press, pointerId: 3 });
+    fireEvent.pointerCancel(overlay, { ...press, pointerId: 3 });
+    fireEvent.pointerDown(overlay, { ...press, pointerId: 4 });
+    fireEvent.pointerUp(overlay, { ...press, pointerId: 4 });
+    expect(dispatch).toHaveBeenNthCalledWith(1, { type: "PIN_DESELECTED" });
+    expect(dispatch).toHaveBeenNthCalledWith(2, { type: "POPUPS_ALL_CLOSED" });
   } finally {
     dispose();
   }

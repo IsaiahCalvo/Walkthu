@@ -844,6 +844,7 @@ function PinOverlayComponent({
     const drag = marqueeDragRef.current;
     if (drag?.input !== "pointer" || drag.pointerId !== pointerId) return;
     marqueeDragRef.current = null;
+    suppressNextOverlayClickRef.current = true;
     setMarquee(null);
     if (overlay.hasPointerCapture?.(pointerId)) overlay.releasePointerCapture(pointerId);
   }
@@ -934,6 +935,7 @@ function PinOverlayComponent({
           }
           return;
         }
+        suppressNextOverlayClickRef.current = false;
         if (maybeSelectImportedPdfAnnotationFromOverlayClick(e)) return;
         if (isPlaceMode) {
           if ((e.target as Element).closest("[data-pin-id]")) return;
