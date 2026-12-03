@@ -3,7 +3,16 @@ import "server-only";
 import type { createClient } from "@/utils/supabase/server";
 
 // "guest": a live guest edit link (reads and writes, never manages).
-export type WalkthroughActorRole = "owner" | "admin" | "member" | "guest" | null;
+// "editor" / "viewer": an email invite (#645). An editor writes, a viewer
+// only reads; neither manages.
+export type WalkthroughActorRole =
+  | "owner"
+  | "admin"
+  | "member"
+  | "guest"
+  | "editor"
+  | "viewer"
+  | null;
 
 export type WalkthroughAccess = {
   walkthroughId: string;
@@ -29,7 +38,9 @@ export type WalkthroughAccessSupabase = {
     select: (columns: string) => unknown;
   };
   rpc?: (
-    fn: "current_user_walkthrough_guest_role",
+    fn:
+      | "current_user_walkthrough_guest_role"
+      | "current_user_walkthrough_share_role",
     args: { p_walkthrough_id: string },
   ) => PromiseLike<{ data: unknown; error: QueryError | null }>;
 };
@@ -98,16 +109,17 @@ export async function resolveWalkthroughAccess(input: {
       ? membership.role
       : null;
     const actorRole =
-      memberRole ?? (await guestRole(input.supabase, walkthrough.id));
-    const isActiveMember = actorRole !== null;
+      memberRole ??
+      (await guestRole(input.supabase, walkthrough.id)) ??
+      (await inviteRole(input.supabase, walkthrough.id));
     return {
       walkthroughId: walkthrough.id,
       ownerId: walkthrough.owner_id,
       organizationId: walkthrough.organization_id,
       actorId,
       actorRole,
-      canRead: isActiveMember,
-      canWrite: isActiveMember,
+      canRead: actorRole !== null,
+      canWrite: actorRole !== null && actorRole !== "viewer",
       canManage: actorRole === "owner" || actorRole === "admin",
     };
   }
@@ -116,7 +128,8 @@ export async function resolveWalkthroughAccess(input: {
     walkthrough.organization_id === null && walkthrough.owner_id === actorId;
   const actorRole: WalkthroughActorRole = isPersonalOwner
     ? "owner"
-    : await guestRole(input.supabase, walkthrough.id);
+    : ((await guestRole(input.supabase, walkthrough.id)) ??
+      (await inviteRole(input.supabase, walkthrough.id)));
 
   return {
     walkthroughId: walkthrough.id,
@@ -125,7 +138,7 @@ export async function resolveWalkthroughAccess(input: {
     actorId,
     actorRole,
     canRead: actorRole !== null,
-    canWrite: actorRole !== null,
+    canWrite: actorRole !== null && actorRole !== "viewer",
     canManage: isPersonalOwner,
   };
 }
@@ -143,6 +156,26 @@ async function guestRole(
   );
   if (error) throw new Error("Could not resolve walkthrough access.");
   return data === "editor" ? "guest" : null;
+}
+
+// An email invite (#645): "editor" needs the invite claimed by the signed-in
+// account (the details load claims it); otherwise the invited email reads.
+async function inviteRole(
+  supabase: WalkthroughAccessSupabase,
+  walkthroughId: string,
+): Promise<"editor" | "viewer" | null> {
+  if (!supabase.rpc) return null;
+  const { data, error } = await supabase.rpc(
+    "current_user_walkthrough_share_role",
+    { p_walkthrough_id: walkthroughId },
+  );
+  // Fail closed to "no invite" rather than blocking every other kind of
+  // access, e.g. before the database half of invites is live.
+  if (error) {
+    console.warn("[walkthrough-access] invite role lookup failed", error.message);
+    return null;
+  }
+  return data === "editor" || data === "viewer" ? data : null;
 }
 
 function isOrganizationRole(

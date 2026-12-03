@@ -1,4 +1,4 @@
-import { inviteViewerAction, type ShareLinkRecord } from "@/app/actions/share-actions";
+import type { ShareLinkRecord } from "@/app/actions/share-actions";
 import { formatExpiryLabel } from "@/lib/share-links";
 import type { ExpiryChoice, ShareModalSection } from "./share-modal-model";
 import { customExpiryDayRange } from "./share-expiry-day";
@@ -19,10 +19,7 @@ export function ShareTabStrip({
   section: ShareModalSection;
   onSectionChange: (section: ShareModalSection) => void;
   guestLinksOn?: boolean;
-  /**
-   * Invite by email stays hidden until it works end to end (#645): today it
-   * sends no email and the invitee gets an editor whose every change fails.
-   */
+  /** Invite by email (#645): an emailed link that opens as Viewer or Editor. */
   invitesOn?: boolean;
 }) {
   const tabs: ReadonlyArray<readonly [ShareModalSection, string]> = [
@@ -245,30 +242,4 @@ function ShareLinkRow({
 
 function shareLinkDisplayValue(link: ShareLinkRecord): string {
   return link.url ?? `Stored link ${link.tokenPrefix ?? "hidden"}...`;
-}
-
-export function InviteSection({ walkthroughId }: { walkthroughId: string }) {
-  return (
-    <section className="mt-4">
-      <h3 className={DIALOG_SECTION}>
-        Invite by email
-      </h3>
-      <form action={inviteViewerAction} className="mt-2 flex items-center gap-2">
-        <input type="hidden" name="walkthroughId" value={walkthroughId} />
-        <input
-          name="inviteeEmail"
-          type="email"
-          required
-          placeholder="name@example.com"
-          className={`${DIALOG_INPUT} flex-1`}
-        />
-        <button
-          type="submit"
-          className={buttonClass("primary", "md")}
-        >
-          Send invite
-        </button>
-      </form>
-    </section>
-  );
 }
