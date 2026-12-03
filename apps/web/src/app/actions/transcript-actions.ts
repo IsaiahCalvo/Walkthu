@@ -229,30 +229,32 @@ export async function transcribeWalkthroughAudioAction(
         };
       }
 
-      // Someone else's job appeared between the lookup and the enqueue: move
-      // the billing to that owner before anything runs.
-      const jobOwnerId = enqueue.job.ownerId ?? user.id;
-      if (jobOwnerId !== billingOwnerId) {
-        if (billing.reservation) {
-          await billing.reservation.release();
-          billing = { ...billing, reservation: null };
-        }
-        billingOwnerId = jobOwnerId;
-        const moved = await setUpCloudBilling({
-          requestedMode,
-          cloudPossible,
-          ownerId: billingOwnerId,
-          user,
-          userSupabase: supabase,
-          adminSupabase: getAdminSupabase,
-          estimatedSeconds,
-          aiJobId: enqueue.job.id,
-          jobMetadata: enqueue.job.metadata,
-        });
-        if (!moved.ok) return moved;
-        billing = moved;
-      }
       // action === "claimable": fall through to claim & run the stuck job (#626).
+    }
+
+    // The job that runs may not be the one the lookup found: someone else's
+    // job appeared before the enqueue, or the looked-up job ended and the
+    // enqueue made a new one for this user. Bill the owner of the job that runs.
+    const jobOwnerId = enqueue.job.ownerId ?? user.id;
+    if (jobOwnerId !== billingOwnerId) {
+      if (billing.reservation) {
+        await billing.reservation.release();
+        billing = { ...billing, reservation: null };
+      }
+      billingOwnerId = jobOwnerId;
+      const moved = await setUpCloudBilling({
+        requestedMode,
+        cloudPossible,
+        ownerId: billingOwnerId,
+        user,
+        userSupabase: supabase,
+        adminSupabase: getAdminSupabase,
+        estimatedSeconds,
+        aiJobId: enqueue.job.id,
+        jobMetadata: enqueue.job.metadata,
+      });
+      if (!moved.ok) return moved;
+      billing = moved;
     }
     const claimed = await claimAiJob({
       supabase: aiSupabase,

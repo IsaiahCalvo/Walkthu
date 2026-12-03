@@ -118,7 +118,11 @@ export type ExecuteTranscriptionJobDependencies = {
     rawOutput: unknown;
   }>;
   now?: () => Date;
+  /** How often the lease is renewed while the provider works. */
+  leaseHeartbeatMs?: number;
 };
+
+const DEFAULT_LEASE_HEARTBEAT_MS = 60_000;
 
 type TranscriptionProviderComparison = {
   providerName: string;
@@ -155,14 +159,19 @@ export async function executeTranscriptionJob(
     ));
   const transcription =
     cachedTranscription ??
-    (await transcribeAudio({
-      supabase: input.supabase,
-      recordingId: input.recording.id,
-      walkthroughId: input.walkthroughId,
-      storagePath: input.recording.storage_path,
-      mode: input.effectiveMode,
-      expectedDurationMs: input.recording.duration_ms,
-    }));
+    (await withLeaseHeartbeat(
+      () => verifyActiveAttemptLease(input.supabase, input.job, input.attemptId),
+      dependencies.leaseHeartbeatMs ?? DEFAULT_LEASE_HEARTBEAT_MS,
+      () =>
+        transcribeAudio({
+          supabase: input.supabase,
+          recordingId: input.recording.id,
+          walkthroughId: input.walkthroughId,
+          storagePath: input.recording.storage_path,
+          mode: input.effectiveMode,
+          expectedDurationMs: input.recording.duration_ms,
+        }),
+    ));
   if (!transcription.ok) {
     return failJob(input, {
       reason: input.autoCloudUnavailableReason ?? transcription.reason,
@@ -622,6 +631,24 @@ type SuccessfulTranscriptionOutput = {
   comparison?: TranscriptionProviderComparison | null;
   segments?: TranscriptCue[];
 };
+
+// A cloud provider call can outlast the 300 s lease. Renewing it while the
+// call runs keeps another request from reclaiming a live job (and calling the
+// provider twice), and lets a lapsed lease mean the attempt is really dead.
+async function withLeaseHeartbeat<T>(
+  renew: () => Promise<boolean>,
+  intervalMs: number,
+  task: () => Promise<T>,
+): Promise<T> {
+  const timer = setInterval(() => {
+    void renew().catch(() => false);
+  }, Math.max(1_000, intervalMs));
+  try {
+    return await task();
+  } finally {
+    clearInterval(timer);
+  }
+}
 
 async function verifyActiveAttemptLease(
   supabase: TranscriptionJobSupabase,

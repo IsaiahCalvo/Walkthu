@@ -578,7 +578,8 @@ describe("PR 637 Codex recheck 2 (Postgres / schema walkthru)", () => {
     // The job finishes, but neither settlement nor the fallback insert landed.
     await db.query(
       `update walkthru.ai_jobs set status = 'succeeded', completed_at = now(),
-         locked_at = null, locked_by = null where id = $1`,
+         locked_at = null, locked_by = null,
+         result = '{"transcriptionProvider":"cloud"}'::jsonb where id = $1`,
       [JOB],
     );
     await db.query(
@@ -653,5 +654,134 @@ describe("PR 637 Codex recheck 2 (Postgres / schema walkthru)", () => {
     expect(grantees).not.toContain("authenticated");
     expect(grantees).not.toContain("anon");
     expect(grantees).not.toContain("PUBLIC");
+  });
+});
+
+describe("PR 640 review (Postgres / schema walkthru)", () => {
+  const JOB_A = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1";
+  const JOB_B = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2";
+
+  async function runningJob(db: PGlite, id: string, owner: string, key: string) {
+    await db.query(
+      `insert into walkthru.ai_jobs (
+         id, owner_id, walkthrough_id, surface, status, idempotency_key,
+         source_table, source_id, source_hash, target_kind, max_attempts
+       ) values ($1, $2, $3, 'transcription', 'queued', $4,
+         'audio_recordings', $5, $4, 'raw_and_cleaned', 3)`,
+      [id, owner, WALK_1, key, REC_1],
+    );
+    const claim = await db.query<{ attempt: { id: string } }>(
+      `select * from walkthru.claim_ai_job('worker', $1, 300)`,
+      [id],
+    );
+    return claim.rows[0]!.attempt.id;
+  }
+
+  async function reserve(db: PGlite, owner: string, seconds: number) {
+    const { rows } = await db.query<{ ok: boolean; reservation_id: string | null }>(
+      `select * from walkthru.reserve_cloud_transcription_minutes($1, $2, 3600, null, null, 900)`,
+      [owner, seconds],
+    );
+    return rows[0]!;
+  }
+
+  async function usageFor(db: PGlite, owner: string) {
+    const { rows } = await db.query<{ n: number; total: number }>(
+      `select count(*)::int as n, coalesce(sum(quantity), 0)::int as total
+       from walkthru.billing_usage_events
+       where owner_id = $1 and feature = 'cloud_transcription'`,
+      [owner],
+    );
+    return rows[0]!;
+  }
+
+  it("does not bill cloud minutes for a job that finished offline when its hold expires", async () => {
+    const db = await createWalkthruDb();
+    await db.exec(migrationSql());
+    const attempt = await runningJob(db, JOB_A, OWNER_A, "k-offline");
+    const hold = await reserve(db, OWNER_A, 1800);
+    await db.query(`select walkthru.attach_cloud_transcription_reservation_job($1, $2, $3)`, [
+      hold.reservation_id,
+      JOB_A,
+      attempt,
+    ]);
+    // Auto fell back to offline; the action's release never ran.
+    await db.query(
+      `update walkthru.ai_jobs set status = 'succeeded', completed_at = now(),
+         locked_at = null, locked_by = null,
+         result = '{"transcriptionProvider":"offline"}'::jsonb where id = $1`,
+      [JOB_A],
+    );
+    await db.query(
+      `update walkthru.cloud_transcription_minute_reservations
+       set expires_at = now() - interval '1 minute' where id = $1`,
+      [hold.reservation_id],
+    );
+    await reserve(db, OWNER_A, 1);
+    expect(await usageFor(db, OWNER_A)).toEqual({ n: 0, total: 0 });
+    const { rows } = await db.query<{ status: string }>(
+      `select status from walkthru.cloud_transcription_minute_reservations where id = $1`,
+      [hold.reservation_id],
+    );
+    expect(rows[0]?.status).toBe("released");
+  });
+
+  it("never attaches or settles one account's hold against another account's job", async () => {
+    const db = await createWalkthruDb();
+    await db.exec(migrationSql());
+    const attemptB = await runningJob(db, JOB_B, OWNER_B, "k-owner-b");
+    const holdA = await reserve(db, OWNER_A, 60);
+
+    const attached = await db.query<{ ok: boolean }>(
+      `select walkthru.attach_cloud_transcription_reservation_job($1, $2, $3) as ok`,
+      [holdA.reservation_id, JOB_B, attemptB],
+    );
+    expect(attached.rows[0]?.ok).toBe(false);
+
+    const settled = await db.query<{ ok: boolean; settled: boolean }>(
+      `select * from walkthru.settle_cloud_transcription_minutes(
+         $1, 60, $2, null, $3, 'audio_recordings', 'deepgram', 'nova-3', 'cloud', null, '{}'::jsonb)`,
+      [holdA.reservation_id, JOB_B, REC_1],
+    );
+    expect(settled.rows[0]).toMatchObject({ ok: false, settled: false });
+    expect(await usageFor(db, OWNER_A)).toEqual({ n: 0, total: 0 });
+  });
+
+  it("stops counting an expired hold once its running job's lease has lapsed, but keeps a live one", async () => {
+    const db = await createWalkthruDb();
+    await db.exec(migrationSql());
+    await db.query(
+      `insert into walkthru.billing_usage_events (owner_id, feature, quantity, unit)
+       values ($1, 'cloud_transcription', 3000, 'seconds')`,
+      [OWNER_A],
+    );
+    const attempt = await runningJob(db, JOB_A, OWNER_A, "k-lease");
+    const hold = await reserve(db, OWNER_A, 600);
+    await db.query(`select walkthru.attach_cloud_transcription_reservation_job($1, $2, $3)`, [
+      hold.reservation_id,
+      JOB_A,
+      attempt,
+    ]);
+    await db.query(
+      `update walkthru.cloud_transcription_minute_reservations
+       set expires_at = now() - interval '1 minute' where id = $1`,
+      [hold.reservation_id],
+    );
+
+    // Lease still live (renewed by the heartbeat): 3000 used + 600 held is full.
+    expect((await reserve(db, OWNER_A, 1)).ok).toBe(false);
+
+    // The worker died mid-call: the lease lapses and the hold stops counting.
+    await db.query(
+      `update walkthru.ai_jobs set locked_at = now() - interval '10 minutes' where id = $1`,
+      [JOB_A],
+    );
+    const after = await reserve(db, OWNER_A, 500);
+    expect(after.ok).toBe(true);
+    const { rows } = await db.query<{ status: string }>(
+      `select status from walkthru.cloud_transcription_minute_reservations where id = $1`,
+      [hold.reservation_id],
+    );
+    expect(rows[0]?.status).toBe("released");
   });
 });
