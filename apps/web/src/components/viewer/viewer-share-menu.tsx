@@ -13,7 +13,7 @@ import { useFloorSaveBack } from "./use-floor-save-back";
 import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
 import { useNodeSheetSync } from "./use-node-sheet-sync";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
-import { useIsDeviceFile } from "./viewer-mode";
+import { useIsDeviceFile, useViewerMode } from "./viewer-mode";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 
 type Props = {
@@ -38,6 +38,8 @@ export function ViewerShareMenu({
   const [shareOpen, setShareOpen] = useState(false);
   // A guest from a guest edit link edits but never shares.
   const guestSession = useGuestSession();
+  // So does someone here through an Editor invite (#645).
+  const editInvite = useViewerMode().editInvite === true;
   // A PDF opened with no account: Download and Print work, sharing asks
   // for an account, and there are no nodes to list.
   const deviceFile = useIsDeviceFile();
@@ -80,7 +82,7 @@ export function ViewerShareMenu({
             // export menu does. A short screen scrolls the menu, not the page.
             className="absolute right-0 top-full z-[90] mt-2 max-h-[calc(100dvh-64px)] w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"
           >
-            {guestSession ? null : (
+            {guestSession || editInvite ? null : (
               <button
                 type="button"
                 role="menuitem"

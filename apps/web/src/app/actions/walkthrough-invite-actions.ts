@@ -1,0 +1,268 @@
+"use server";
+
+// Share > Invite by email (#645). Only someone who manages the walk (the
+// personal owner, or a Company owner or admin) sees or changes its invites.
+// Removing an invite marks it removed; the row stays, so nothing is lost.
+
+import { requireUser } from "@/lib/auth";
+import { sendSuiteMail } from "@/lib/suite-mail";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
+import {
+  INVITE_ROW_COLUMNS,
+  inviteFromRow,
+  inviteRoleLabel,
+  isInviteRole,
+  isValidInviteEmail,
+  normalizeInviteEmail,
+  resendWaitMs,
+  type WalkthroughInvite,
+  type WalkthroughInviteRole,
+  type WalkthroughInviteRow,
+} from "@/lib/walkthrough-invites";
+import { createClient } from "@/utils/supabase/server";
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+type Fail = { ok: false; reason: string };
+
+export type ListWalkthroughInvitesResult =
+  { ok: true; invites: WalkthroughInvite[] } | Fail;
+
+export type InviteToWalkthroughResult =
+  | { ok: true; invite: WalkthroughInvite; emailSent: boolean; emailNote: string | null }
+  | Fail;
+
+export type ResendWalkthroughInviteResult =
+  { ok: true; invite: WalkthroughInvite } | Fail;
+
+export type WalkthroughInviteChangeResult =
+  { ok: true; invite: WalkthroughInvite } | Fail;
+
+export type RemoveWalkthroughInviteResult = { ok: true } | Fail;
+
+const NOT_FOUND: Fail = { ok: false, reason: "Walkthrough not found." };
+const INVITE_GONE: Fail = { ok: false, reason: "That invite was removed." };
+
+async function managed(supabase: Supabase, userId: string, walkthroughId: string) {
+  if (!walkthroughId) return null;
+  return authorizeWalkthroughAction({
+    supabase,
+    userId,
+    walkthroughId,
+    permission: "manage",
+  });
+}
+
+export async function listWalkthroughInvitesAction(input: {
+  walkthroughId: string;
+}): Promise<ListWalkthroughInvitesResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const access = await managed(supabase, user.id, input.walkthroughId);
+  if (!access) return NOT_FOUND;
+
+  const { data, error } = await supabase
+    .from("walkthrough_shares")
+    .select(INVITE_ROW_COLUMNS)
+    .eq("walkthrough_id", access.walkthroughId)
+    .is("revoked_at", null)
+    .order("created_at", { ascending: true });
+  if (error) {
+    console.warn("[invites:list] failed", error.message);
+    return { ok: false, reason: "Couldn't load invites. Try again." };
+  }
+  return {
+    ok: true,
+    invites: ((data as WalkthroughInviteRow[] | null) ?? []).map(inviteFromRow),
+  };
+}
+
+export async function inviteToWalkthroughAction(input: {
+  walkthroughId: string;
+  email: string;
+  role: WalkthroughInviteRole;
+}): Promise<InviteToWalkthroughResult> {
+  const user = await requireUser();
+  const email = normalizeInviteEmail(String(input.email ?? ""));
+  if (!isValidInviteEmail(email)) {
+    return { ok: false, reason: "Enter a full email address, like name@example.com." };
+  }
+  if (!isInviteRole(input.role)) return { ok: false, reason: "Pick Viewer or Editor." };
+  if (user.email && normalizeInviteEmail(user.email) === email) {
+    return { ok: false, reason: "That's your own email. You already have this walk." };
+  }
+
+  const supabase = await createClient();
+  const access = await managed(supabase, user.id, input.walkthroughId);
+  if (!access) return NOT_FOUND;
+
+  const { data: rows, error: lookupError } = await supabase
+    .from("walkthrough_shares")
+    .select(`${INVITE_ROW_COLUMNS}, revoked_at`)
+    .eq("walkthrough_id", access.walkthroughId);
+  if (lookupError) {
+    console.warn("[invites:create] lookup failed", lookupError.message);
+    return { ok: false, reason: "Couldn't send the invite. Try again." };
+  }
+  type Row = WalkthroughInviteRow & { revoked_at: string | null };
+  const existing = ((rows as Row[] | null) ?? []).find(
+    (row) => normalizeInviteEmail(row.invitee_email) === email,
+  );
+  if (existing && !existing.revoked_at) {
+    return { ok: false, reason: `${email} is already invited. Use Resend to email them again.` };
+  }
+
+  const write = existing
+    ? supabase
+        .from("walkthrough_shares")
+        .update({ role: input.role, revoked_at: null, updated_at: new Date().toISOString() })
+        .eq("id", existing.id)
+        .select(INVITE_ROW_COLUMNS)
+        .single()
+    : supabase
+        .from("walkthrough_shares")
+        .insert({
+          walkthrough_id: access.walkthroughId,
+          owner_id: user.id,
+          invitee_email: email,
+          role: input.role,
+        })
+        .select(INVITE_ROW_COLUMNS)
+        .single();
+  const { data: saved, error: writeError } = await write;
+  if (writeError || !saved) {
+    console.warn("[invites:create] write failed", writeError?.message);
+    return { ok: false, reason: "Couldn't send the invite. Try again." };
+  }
+
+  const row = saved as WalkthroughInviteRow;
+  const sent = await emailInvite(supabase, user, access.walkthroughId, row);
+  return {
+    ok: true,
+    invite: inviteFromRow(sent.row),
+    emailSent: sent.sent,
+    emailNote: sent.sent
+      ? null
+      : `${email} can open the walk once they sign in with this email, but ${lowerFirst(sent.reason)}`,
+  };
+}
+
+export async function resendWalkthroughInviteAction(input: {
+  inviteId: string;
+}): Promise<ResendWalkthroughInviteResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const loaded = await loadManagedInvite(supabase, user.id, input.inviteId);
+  if (!loaded.ok) return loaded;
+
+  const wait = resendWaitMs(loaded.row.last_sent_at);
+  if (wait > 0) {
+    return {
+      ok: false,
+      reason: `Sent a moment ago. You can resend in ${Math.ceil(wait / 1000)} seconds.`,
+    };
+  }
+  const sent = await emailInvite(supabase, user, loaded.walkthroughId, loaded.row);
+  if (!sent.sent) return { ok: false, reason: sent.reason };
+  return { ok: true, invite: inviteFromRow(sent.row) };
+}
+
+export async function changeWalkthroughInviteRoleAction(input: {
+  inviteId: string;
+  role: WalkthroughInviteRole;
+}): Promise<WalkthroughInviteChangeResult> {
+  const user = await requireUser();
+  if (!isInviteRole(input.role)) return { ok: false, reason: "Pick Viewer or Editor." };
+  const supabase = await createClient();
+  const loaded = await loadManagedInvite(supabase, user.id, input.inviteId);
+  if (!loaded.ok) return loaded;
+
+  const { data, error } = await supabase
+    .from("walkthrough_shares")
+    .update({ role: input.role, updated_at: new Date().toISOString() })
+    .eq("id", loaded.row.id)
+    .is("revoked_at", null)
+    .select(INVITE_ROW_COLUMNS)
+    .maybeSingle();
+  if (error) return { ok: false, reason: "Couldn't change the access. Try again." };
+  if (!data) return INVITE_GONE;
+  return { ok: true, invite: inviteFromRow(data as WalkthroughInviteRow) };
+}
+
+export async function removeWalkthroughInviteAction(input: {
+  inviteId: string;
+}): Promise<RemoveWalkthroughInviteResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const loaded = await loadManagedInvite(supabase, user.id, input.inviteId);
+  if (!loaded.ok) return loaded;
+
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from("walkthrough_shares")
+    .update({ revoked_at: now, updated_at: now })
+    .eq("id", loaded.row.id);
+  if (error) return { ok: false, reason: "Couldn't remove the invite. Try again." };
+  return { ok: true };
+}
+
+async function loadManagedInvite(
+  supabase: Supabase,
+  userId: string,
+  inviteId: string,
+): Promise<{ ok: true; row: WalkthroughInviteRow; walkthroughId: string } | Fail> {
+  if (!inviteId) return INVITE_GONE;
+  const { data, error } = await supabase
+    .from("walkthrough_shares")
+    .select(`${INVITE_ROW_COLUMNS}, walkthrough_id, revoked_at`)
+    .eq("id", inviteId)
+    .maybeSingle();
+  const row = data as (WalkthroughInviteRow & { walkthrough_id: string; revoked_at: string | null }) | null;
+  if (error || !row || row.revoked_at) return INVITE_GONE;
+  const access = await managed(supabase, userId, row.walkthrough_id);
+  if (!access) return INVITE_GONE;
+  return { ok: true, row, walkthroughId: access.walkthroughId };
+}
+
+async function emailInvite(
+  supabase: Supabase,
+  user: { email: string | null; displayName: string | null },
+  walkthroughId: string,
+  row: WalkthroughInviteRow,
+): Promise<{ sent: true; row: WalkthroughInviteRow } | { sent: false; reason: string; row: WalkthroughInviteRow }> {
+  const base = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/+$/, "");
+  if (!base) return { sent: false, reason: "The app address isn't set up.", row };
+
+  const { data: walk } = await supabase
+    .from("walkthroughs")
+    .select("name")
+    .eq("id", walkthroughId)
+    .maybeSingle();
+  const walkthroughName = (walk as { name?: string | null } | null)?.name?.trim() || "a walk";
+  const inviterName = user.displayName?.trim() || user.email || "Someone";
+  const role = inviteRoleLabel(row.role === "editor" ? "editor" : "viewer");
+
+  const result = await sendSuiteMail(supabase, {
+    to: row.invitee_email,
+    subject: `${inviterName} shared ${walkthroughName} with you on Walkthru`,
+    template: "walkthru-invite",
+    data: {
+      inviterName,
+      walkthroughName,
+      role,
+      inviteUrl: `${base}/walkthroughs/${walkthroughId}`,
+    },
+  });
+  if (!result.sent) return { sent: false, reason: result.reason, row };
+
+  const { data: updated } = await supabase
+    .from("walkthrough_shares")
+    .update({ last_sent_at: new Date().toISOString(), send_count: (row.send_count ?? 0) + 1 })
+    .eq("id", row.id)
+    .select(INVITE_ROW_COLUMNS)
+    .maybeSingle();
+  return { sent: true, row: (updated as WalkthroughInviteRow | null) ?? row };
+}
+
+function lowerFirst(text: string): string {
+  return text ? text[0].toLowerCase() + text.slice(1) : text;
+}

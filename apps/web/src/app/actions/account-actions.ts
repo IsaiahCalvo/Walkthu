@@ -16,7 +16,7 @@ import {
   seatAvailability,
   type OrganizationRole,
 } from "@/lib/organizations";
-import { sendOrganizationInviteEmail } from "@/lib/email-server";
+import { sendCompanyInviteEmail } from "@/lib/company-invite-mail";
 import {
   deletePreparedSupabaseAccount,
   type AccountDeletionResult,
@@ -323,10 +323,12 @@ export async function inviteOrganizationMemberAction(input: {
   if (error) return { ok: false, reason: error.message };
   const invitePath = `/invites/${token}`;
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
-  const emailResult = await sendOrganizationInviteEmail({
+  const emailResult = await sendCompanyInviteEmail({
     to: email,
     organizationName: organization.name,
     inviteUrl: `${appUrl}${invitePath}`,
+    inviterName: user.displayName?.trim() || user.email || "Someone",
+    role: input.role === "admin" ? "an admin" : "a member",
   });
   revalidatePath("/");
   return {

@@ -210,10 +210,14 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   accountPlan = "free",
   transcriptionMode = "auto",
   nodeToolbarVisibleCount = 8,
-  mode = "edit",
+  mode: modeProp = "edit",
   shareCreatedAt = null,
   shareExpiresAt = null,
 }: Props) {
+  // A walk shared with a Viewer invite (#645) opens read-only.
+  const viewOnlyInvite = initialData.viewerAccess === "view";
+  const mode: ViewerMode = viewOnlyInvite ? "readonly" : modeProp;
+  const editInvite = initialData.viewerAccess === "edit";
   const initialViewerSession = useInitialViewerSession(initialData.id);
   const name = initialData.name;
   // A PDF opened with no account: marks and pages work, nodes need an account.
@@ -478,8 +482,15 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   });
 
   const viewerMode = useMemo(
-    () => ({ mode, shareCreatedAt, shareExpiresAt, deviceFile }),
-    [deviceFile, mode, shareCreatedAt, shareExpiresAt],
+    () => ({
+      mode,
+      shareCreatedAt,
+      shareExpiresAt,
+      deviceFile,
+      invite: viewOnlyInvite,
+      editInvite,
+    }),
+    [deviceFile, editInvite, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
   );
 
   return (

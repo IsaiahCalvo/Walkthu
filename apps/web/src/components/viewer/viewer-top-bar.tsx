@@ -30,7 +30,7 @@ export function ViewerTopBar({
   onActiveRecordingPausedChange,
   onRecordingCompleted,
 }: Props) {
-  const { mode, shareCreatedAt, shareExpiresAt } = useViewerMode();
+  const { mode, shareCreatedAt, shareExpiresAt, invite } = useViewerMode();
   const isReadonly = mode === "readonly";
   return (
     <div
@@ -57,6 +57,12 @@ export function ViewerTopBar({
             <rect x="5" y="11" width="14" height="9" rx="2" />
             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
           </svg>
+          {invite ? (
+            <span>
+              View only
+              <span className="max-sm:hidden">. Ask the owner if you need to edit.</span>
+            </span>
+          ) : (
           <span>
             Read-only<span className="max-sm:hidden"> share view</span>
             {/* The dates don't fit a phone's bar; they would push it wide. */}
@@ -69,6 +75,7 @@ export function ViewerTopBar({
                 : ""}
             </span>
           </span>
+          )}
         </div>
       ) : (
         <div className="flex items-center gap-1">
