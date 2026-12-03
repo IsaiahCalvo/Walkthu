@@ -126,12 +126,23 @@ export function TabStrip({
     const strip = scroller.current;
     const active = strip?.querySelector<HTMLElement>('[data-active="true"]');
     if (!strip || !active) return;
-    const left = active.offsetLeft;
-    const right = left + active.offsetWidth;
-    if (left < strip.scrollLeft) strip.scrollLeft = left;
-    else if (right > strip.scrollLeft + strip.clientWidth)
-      strip.scrollLeft = right - strip.clientWidth;
-  }, [state.activeIndex, state.tabs]);
+    const reveal = () => {
+      const left = active.offsetLeft;
+      const right = left + active.offsetWidth;
+      if (left < strip.scrollLeft) strip.scrollLeft = left;
+      else if (right > strip.scrollLeft + strip.clientWidth)
+        strip.scrollLeft = right - strip.clientWidth;
+    };
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+    // The active tab can still grow, or the strip shrink, after this runs (the
+    // font loads, the account menu fills in). Keep the active tab whole in
+    // view then too, so the Nightly badge never sits over its end (#642).
+    const observer = new ResizeObserver(reveal);
+    observer.observe(strip);
+    observer.observe(active);
+    return () => observer.disconnect();
+  }, [state.activeIndex, state.tabs, compactHome]);
 
   function finishReorder({ active, over }: DragEndEvent) {
     if (over && active.id !== over.id) {
