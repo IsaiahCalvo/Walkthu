@@ -412,6 +412,37 @@ export async function removeOrganizationMemberAction(input: {
   return { ok: true };
 }
 
+// Cancel a pending Company invite: its link stops working at once. The row
+// stays, marked revoked, so nothing is lost and the email can be invited
+// again later.
+export async function cancelOrganizationInviteAction(input: {
+  organizationId: string;
+  inviteId: string;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const user = await requireUser();
+  const actor = await requireOrganizationRole({
+    organizationId: input.organizationId,
+    userId: user.id,
+  });
+  if (!actor.ok) return { ok: false, reason: actor.reason };
+  if (!canManageWorkspace(actor.role)) {
+    return { ok: false, reason: "Only workspace owners and admins can cancel invites." };
+  }
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("organization_invites")
+    .update({ status: "revoked", updated_at: new Date().toISOString() })
+    .eq("id", input.inviteId)
+    .eq("organization_id", input.organizationId)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+  if (error) return { ok: false, reason: error.message };
+  if (!data) return { ok: false, reason: "That invite was already used or cancelled." };
+  revalidatePath("/");
+  return { ok: true };
+}
+
 export async function acceptOrganizationInviteAction(
   token: string,
 ): Promise<{ ok: true; organizationName: string } | { ok: false; reason: string }> {

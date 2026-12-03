@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
+  cancelOrganizationInviteAction,
   inviteOrganizationMemberAction,
   removeOrganizationMemberAction,
   updateOrganizationMemberRoleAction,
@@ -57,8 +58,8 @@ export function EnterpriseWorkspaceSection({
       setInviteLink(absoluteInviteUrl);
       setMessage(
         result.emailSent
-          ? `Invite emailed to ${result.email}.`
-          : `Invite ready for ${result.email}. ${result.emailReason ?? "Email is not configured yet."}`,
+          ? `Invite emailed to ${result.email}. Any earlier link to them no longer works.`
+          : `No email was sent: ${result.emailReason ?? "email isn't set up yet."} Copy the link below and send it to ${result.email} yourself.`,
       );
       await onWorkspaceChanged?.();
       router.refresh();
@@ -74,6 +75,21 @@ export function EnterpriseWorkspaceSection({
       });
       setMessage(result.ok ? "Role updated." : result.reason);
       if (result.ok) {
+        await onWorkspaceChanged?.();
+        router.refresh();
+      }
+    });
+  }
+
+  function cancelInvite(inviteId: string, email: string) {
+    startTeamTransition(async () => {
+      const result = await cancelOrganizationInviteAction({
+        organizationId: workspace.id,
+        inviteId,
+      });
+      setMessage(result.ok ? `Invite to ${email} cancelled. Its link no longer works.` : result.reason);
+      if (result.ok) {
+        setInviteLink(null);
         await onWorkspaceChanged?.();
         router.refresh();
       }
@@ -244,13 +260,24 @@ export function EnterpriseWorkspaceSection({
             {workspace.invites.length > 0 ? (
               <div className="flex flex-col gap-1">
                 {workspace.invites.map((invite) => (
-                  <span
+                  <div
                     key={invite.id}
-                    className="text-[12px]"
+                    data-testid="company-invite-pending"
+                    className="flex items-center gap-2 text-[12px]"
                     style={{ color: "var(--ink-muted)" }}
                   >
-                    Pending: {invite.email} / {invite.role}
-                  </span>
+                    <span className="min-w-0 flex-1 truncate">
+                      Pending: {invite.email} / {invite.role}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => cancelInvite(invite.id, invite.email)}
+                      disabled={teamPending}
+                      className={buttonClass("ghost", "md")}
+                    >
+                      Cancel invite
+                    </button>
+                  </div>
                 ))}
               </div>
             ) : null}
