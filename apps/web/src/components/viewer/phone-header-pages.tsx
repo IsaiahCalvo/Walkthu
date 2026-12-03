@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDarkPages } from "./dark-pages";
 import { setMarksHidden, useMarksHidden } from "./marks-hidden";
 import { PAGE_GRID_SIZES, usePageGrid } from "./page-grid";
 import { usePhoneWidth } from "./use-phone-width";
-import { leavingProps, useExitPresence } from "./use-exit-presence";
+import { leavingProps } from "./use-exit-presence";
 import { useViewerMode } from "./viewer-mode";
 import {
   FIT_OPTIONS,
@@ -95,8 +95,29 @@ function PhoneHeaderPagesBody({
   const page = Math.min(Math.max(activePageNumber, 1), count);
   const [editing, setEditing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  // The menu slides back up and fades on the menu exit time when it closes.
-  const [menuShown, menuLeaving] = useExitPresence(menuOpen);
+  // The menu drops 8px from the bar and back, on the menu times (#653). It
+  // stays for its exit only while that animation runs: none runs under
+  // Reduce motion, so it goes at once.
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [menuWasOpen, setMenuWasOpen] = useState(menuOpen);
+  const [menuLeaving, setMenuLeaving] = useState(false);
+  if (menuOpen !== menuWasOpen) {
+    setMenuWasOpen(menuOpen);
+    setMenuLeaving(!menuOpen);
+  }
+  const menuShown = menuOpen || menuLeaving;
+  useLayoutEffect(() => {
+    if (!menuLeaving) return;
+    const menu = menuRef.current;
+    const running = typeof menu?.getAnimations === "function" && menu.getAnimations().length > 0;
+    if (!running) {
+      setMenuLeaving(false);
+      return;
+    }
+    // In case animationend never comes (the tab hidden mid-exit).
+    const timer = window.setTimeout(() => setMenuLeaving(false), 250);
+    return () => window.clearTimeout(timer);
+  }, [menuLeaving]);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   // Enter commits and closes the field; the blur that may follow must not
@@ -220,10 +241,13 @@ function PhoneHeaderPagesBody({
 
         {menuShown ? (
           <div
-            data-testid={menuLeaving ? undefined : "phone-header-zoom-menu"}
-            data-menu-motion=""
-            {...leavingProps(menuLeaving)}
+            data-testid="phone-header-zoom-menu"
             className="phone-header-pages__menu"
+            ref={menuRef}
+            {...leavingProps(menuLeaving)}
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget && menuLeaving) setMenuLeaving(false);
+            }}
           >
             <div role="group" aria-label="Zoom level" className="phone-header-pages__steppers">
               <button type="button" aria-label="Zoom out" disabled={percent <= MIN_ZOOM_PERCENT} onClick={onZoomOut}>

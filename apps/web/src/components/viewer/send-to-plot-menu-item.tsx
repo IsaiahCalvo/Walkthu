@@ -2,9 +2,14 @@
 
 import { useState } from "react";
 import { Spinner } from "@/components/spinner";
+import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "@/lib/suite/kvjob-media-left-out";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 
-type State = { kind: "idle" } | { kind: "busy" } | { kind: "error"; text: string };
+type State =
+  | { kind: "idle" }
+  | { kind: "busy" }
+  | { kind: "error"; text: string }
+  | { kind: "warn"; text: string };
 
 /**
  * Send to Plot (KAL-616, Nightly flag `suite`): downloads the walk as a
@@ -18,7 +23,10 @@ export function SendToPlotMenuItem({
 }: {
   walkthroughId: string;
   title: string;
-  /** Runs once the file has been handed to the browser (the menu closes). */
+  /**
+   * Runs once the file has been handed to the browser (the menu closes). Not
+   * when photos or videos were left out: the menu stays open to say so.
+   */
   onDone?: () => void;
 }) {
   const on = useWebFeatureOn("suite");
@@ -38,6 +46,11 @@ export function SendToPlotMenuItem({
       }
       const blob = await response.blob();
       saveBlob(blob, fileNameFrom(response.headers.get("content-disposition")) ?? `${title.trim() || "Walkthrough"}.kvjob`);
+      const warning = mediaLeftOutWarning(response.headers.get(KVJOB_MEDIA_LEFT_OUT_HEADER));
+      if (warning) {
+        setState({ kind: "warn", text: warning });
+        return;
+      }
       setState({ kind: "idle" });
       onDone?.();
     } catch {
@@ -62,6 +75,11 @@ export function SendToPlotMenuItem({
       </button>
       {state.kind === "error" ? (
         <p role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">
+          {state.text}
+        </p>
+      ) : null}
+      {state.kind === "warn" ? (
+        <p role="status" data-testid="send-to-plot-warning" className="max-w-[260px] px-2.5 pb-1 text-[var(--warn)]">
           {state.text}
         </p>
       ) : null}

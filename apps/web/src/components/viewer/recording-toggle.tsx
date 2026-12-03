@@ -23,6 +23,10 @@ import {
   requestPendingRecordingsRetry,
   saveRecordingToDevice,
 } from "@/lib/pending-recordings";
+import {
+  dropPendingRecordingCopy,
+  holdPendingRecording,
+} from "@/lib/pending-recordings-store";
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
 import { claimRecordingTab } from "@/lib/recording-tab-lock";
 import {
@@ -419,7 +423,7 @@ export function RecordingToggle({
       // Record from the press, not from the server's answer (#604): a slow
       // Start left the first seconds of the walk out. The take's id comes
       // with the answer; the id made here only names a take with no row
-      // yet. Chunks wait until the device copy (several devices) is ready.
+      // yet. Chunks wait until the device copy is ready.
       const pressedAtMs = Date.now();
       const deviceTakeId = crypto.randomUUID();
       const earlyChunks: Array<[Blob, number]> = [];
@@ -505,8 +509,8 @@ export function RecordingToggle({
         setError("No connection. Recording on this device. It uploads when the connection is back.");
       }
 
-      // With several devices on, the audio is kept on this device as it
-      // records, so a dead battery or a crash doesn't lose the take.
+      // Back up offline takes as they record so a tab close or crash keeps
+      // the saved audio. Nightly also backs up multi-device takes.
       const onChunk = await deviceRecording
         .beginTake({
           recordingId: result.recordingId,
@@ -514,6 +518,7 @@ export function RecordingToggle({
           mimeType: "audio/webm",
           context: audioContextRef.current,
           source: micSourceRef.current,
+          offline,
         })
         .catch(() => undefined);
       for (const [chunk, seq] of earlyChunks) {
@@ -628,6 +633,30 @@ export function RecordingToggle({
       const finished = finishing ? await finishing : null;
       // The recorder has stopped: let go of the mic now, not after the upload.
       if (finished) teardownMic();
+      // #623: the take goes in the outbox before any wait on the server, so
+      // a reload or a closed tab during "Saving" keeps it; it uploads the next
+      // time the walkthrough opens. This tab's outbox leaves it alone until
+      // the save below is done, and the copy goes once the server has it.
+      const keptBytes = recHandle && finished?.ok ? finished.blob.size : null;
+      const releaseHold = keptBytes !== null ? holdPendingRecording(completedRecordingId) : null;
+      const keptEarly =
+        recHandle && finished?.ok
+          ? await keepPendingRecording({
+              recordingId: completedRecordingId,
+              walkthroughId,
+              blob: finished.blob,
+              mimeType: finished.mimeType,
+              startedAt,
+              endedAt: stoppedAt,
+              // Ending again after a save that did end it is harmless.
+              needsEnd: !offlineTake,
+              create: offlineTake ? { pausedDurationMs } : null,
+              pausedDurationMs: offlineTake ? null : pausedDurationMs,
+              spanMs: offlineTake ? null : spanMs,
+              durationMs: null,
+            })
+          : false;
+      let retryOutbox = false;
       const endResult = await ending;
 
       let storagePath: string | null = null;
@@ -644,13 +673,18 @@ export function RecordingToggle({
           if (uploaded.ok) {
             storagePath = uploaded.storagePath;
             audioSafe = true;
+            if (keptEarly && keptBytes !== null) {
+              await dropPendingRecordingCopy(completedRecordingId, undefined, {
+                ifByteLength: keptBytes,
+              });
+            }
           }
           else keepReason = uploaded.reason;
         }
         if (finished.ok && keepReason !== null) {
           // KAL-684: never throw the audio away. Keep it on this device; it
           // uploads by itself once the server can be reached.
-          const kept = await keepPendingRecording({
+          const updated = await keepPendingRecording({
             recordingId: completedRecordingId,
             walkthroughId,
             blob: finished.blob,
@@ -663,6 +697,9 @@ export function RecordingToggle({
             spanMs: !offlineTake && !endResult.ok ? spanMs : null,
             durationMs: endResult.ok ? endResult.durationMs : null,
           });
+          // The early copy is safe too: it only asks the outbox to end the
+          // take again, which is harmless.
+          const kept = updated || keptEarly;
           if (kept) {
             audioSafe = true;
             setErrorTone("info");
@@ -671,7 +708,7 @@ export function RecordingToggle({
             // The connection may be back already, or the upload landed and
             // only its reply was lost: try at once, so the take joins the
             // Audio tab without a reload (#598).
-            requestPendingRecordingsRetry();
+            retryOutbox = true;
           } else {
             const saved = saveRecordingToDevice(
               finished.blob,
@@ -690,6 +727,8 @@ export function RecordingToggle({
       } else if (!endResult.ok) {
         setError(endResult.reason);
       }
+      releaseHold?.();
+      if (retryOutbox) requestPendingRecordingsRetry();
       void deviceRecording.finishTake(completedRecordingId, audioSafe);
 
       teardownMic();

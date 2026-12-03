@@ -3,6 +3,12 @@
 import { randomUUID } from "node:crypto";
 import { NODE_LOCATION_MAX, normalizeSuiteText } from "@walkthrough/shared";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
+import {
+  NODE_CHANGED_SINCE_DELETE_REASON,
+  NODE_MOVED_ELSEWHERE_REASON,
+  nodeMovedSince,
+  type NodePlace,
+} from "@/lib/node-change-conflict";
 import { requireUser } from "@/lib/auth";
 import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 import { assertSafeTipTapContentJsonString } from "@/lib/tiptap-content-security";
@@ -233,9 +239,17 @@ export type UpdateNodeInput = {
   nodeTypeId?: string | null;
   /** Room or area (KAL-587). Blank clears it. */
   location?: string | null;
+  /**
+   * Where this device last saw the Node (#610). Sent with a move kept
+   * offline: when the Node is no longer there, it was moved on another
+   * device meanwhile, and the move is refused instead of replacing that.
+   */
+  expected?: NodePlace;
 };
+
 export type UpdateNodeResult =
-  { ok: true; updatedAt: string } | { ok: false; reason: string };
+  | { ok: true; updatedAt: string }
+  | { ok: false; reason: string; movedTo?: Required<NodePlace> };
 
 export async function updateNodeAction(
   input: UpdateNodeInput,
@@ -245,7 +259,7 @@ export async function updateNodeAction(
 
   const { data: existingNode, error: lookupError } = await supabase
     .from("nodes")
-    .select("walkthrough_id")
+    .select("walkthrough_id, page_index, x_pct, y_pct, floor_id")
     .eq("id", input.nodeId)
     .is("deleted_at", null)
     .maybeSingle();
@@ -259,6 +273,21 @@ export async function updateNodeAction(
     permission: "write",
   });
   if (!access) return { ok: false, reason: "Node not found." };
+  if (input.expected) {
+    const current = existingNode;
+    if (nodeMovedSince(input.expected, current)) {
+      return {
+        ok: false,
+        reason: NODE_MOVED_ELSEWHERE_REASON,
+        movedTo: {
+          pageIndex: current.page_index,
+          xPct: Number(current.x_pct),
+          yPct: Number(current.y_pct),
+          floorId: current.floor_id,
+        },
+      };
+    }
+  }
 
   const patch: Record<string, unknown> = {};
   if (typeof input.title === "string") {
@@ -336,10 +365,22 @@ export async function updateNodeAction(
   return { ok: true, updatedAt: data.updated_at };
 }
 
-export type DeleteNodeResult = { ok: true } | { ok: false; reason: string };
+export type DeleteNodeResult =
+  | { ok: true }
+  | { ok: false; reason: string; changedSince?: true };
+
+// A delete kept offline longer than this is checked against the last month.
+const MAX_QUEUED_DELETE_AGE_MS = 30 * 24 * 60 * 60_000;
 
 export async function deleteNodeAction(input: {
   nodeId: string;
+  /**
+   * How long ago, by the device's own clock, a delete kept offline was made
+   * (#610). The age, not the time, so a device clock that is off doesn't
+   * matter. A note, photo, video or audio link of the Node changed since
+   * then means work this delete never saw: the Node is kept.
+   */
+  queuedAgeMs?: number;
 }): Promise<DeleteNodeResult> {
   const user = await requireUser();
   const supabase = await createClient();
@@ -360,6 +401,25 @@ export async function deleteNodeAction(input: {
     permission: "write",
   });
   if (!access) return { ok: false, reason: "Node not found." };
+
+  if (typeof input.queuedAgeMs === "number" && Number.isFinite(input.queuedAgeMs)) {
+    const ageMs = Math.min(Math.max(0, input.queuedAgeMs), MAX_QUEUED_DELETE_AGE_MS);
+    const madeAt = new Date(Date.now() - ageMs).toISOString();
+    for (const table of ["notes", "media_assets", "audio_ranges"] as const) {
+      const { data: newer, error: newerErr } = await supabase
+        .from(table)
+        .select("id")
+        .eq("node_id", input.nodeId)
+        .eq("walkthrough_id", access.walkthroughId)
+        .is("deleted_at", null)
+        .gt("updated_at", madeAt)
+        .limit(1);
+      if (newerErr) return { ok: false, reason: newerErr.message };
+      if (newer && newer.length > 0) {
+        return { ok: false, reason: NODE_CHANGED_SINCE_DELETE_REASON, changedSince: true };
+      }
+    }
+  }
 
   // Keep node and dependent tombstones for offline replay identity.
   const now = new Date().toISOString();

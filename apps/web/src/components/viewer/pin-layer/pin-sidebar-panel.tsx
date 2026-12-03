@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useEffect, useRef } from "react";
 import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, ReactNode, RefObject } from "react";
 import { AudioCarousel } from "./audio-carousel";
 import { AudioRangeControls } from "./audio-range-controls";
@@ -95,18 +96,88 @@ export function PinSidebarPanel({
   onNotesChange,
 }: PinSidebarPanelProps) {
   const showInner = open && node !== null;
+  const nodeId = node?.id ?? null;
+  const asideRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const pendingFocus = useRef<{ frame: number | null; timer: number | null }>({
+    frame: null,
+    timer: null,
+  });
+
+  // Expand menu unmounts with the pop-up, so focus would fall to the page
+  // (#616). It moves into the panel: to the Tag field for a keyboard user, to
+  // the panel itself after a press, so a finger doesn't raise the keyboard.
+  useEffect(() => {
+    if (!open || !nodeId) return;
+    const keyboard = document.documentElement.dataset.focusRing === "keyboard";
+    (keyboard ? titleRef.current : asideRef.current)?.focus({ preventScroll: true });
+  }, [open, nodeId]);
+
+  // Closing goes back to the Node's pop-up; focus goes back to its Expand
+  // menu when it was in the panel.
+  const closeSidebar = useCallback(() => {
+    const hadFocus = Boolean(asideRef.current?.contains(document.activeElement));
+    onCloseSidebar();
+    if (!hadFocus || !nodeId) return;
+    const focusExpand = () => {
+      const button = [...document.querySelectorAll<HTMLElement>('[data-testid="pin-popup"]')]
+        .find((popup) => popup.dataset.pinId === nodeId)
+        ?.querySelector<HTMLElement>('[data-testid="popup-expand"]');
+      button?.focus({ preventScroll: true });
+      return Boolean(button);
+    };
+    pendingFocus.current.frame = window.requestAnimationFrame(() => {
+      if (!focusExpand()) pendingFocus.current.timer = window.setTimeout(focusExpand, 50);
+    });
+  }, [nodeId, onCloseSidebar]);
+
+  // A focus still waiting when the panel unmounts would land on whatever is
+  // on screen by then.
+  useEffect(() => {
+    const pending = pendingFocus.current;
+    return () => {
+      if (pending.frame !== null) window.cancelAnimationFrame(pending.frame);
+      if (pending.timer !== null) window.clearTimeout(pending.timer);
+    };
+  }, []);
+
+  // Escape closes the panel as it closes the pop-up (#615). A menu or list
+  // open inside it takes the key first; so does the photo viewer.
+  useEffect(() => {
+    if (!open || !nodeId || lightboxIndex !== null) return;
+    function onKeyDown(event: globalThis.KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+      if (asideRef.current?.querySelector('[role="menu"], [role="listbox"]')) return;
+      event.preventDefault();
+      closeSidebar();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [closeSidebar, lightboxIndex, nodeId, open]);
 
   return (
     <aside
+      ref={asideRef}
+      tabIndex={-1}
       data-testid="pin-sidebar"
       data-open={open}
-      className={`${SIDEBAR_OUTER_CLASS} ${open ? SIDEBAR_OPEN_CLASS : SIDEBAR_CLOSED_CLASS}`}
+      className={`${SIDEBAR_OUTER_CLASS} ${open ? SIDEBAR_OPEN_CLASS : SIDEBAR_CLOSED_CLASS} outline-none`}
       aria-hidden={!open}
     >
       {showInner && node && (
         <>
           <header className={SIDEBAR_HEAD_CLASS}>
             <input
+              ref={titleRef}
               data-testid="sidebar-title"
               value={titleVal}
               onChange={(event) => onTitleChange(event.target.value)}
@@ -124,7 +195,7 @@ export function PinSidebarPanel({
               type="button"
               aria-label="Close sidebar"
               title="Close"
-              onClick={onCloseSidebar}
+              onClick={closeSidebar}
               className={SIDEBAR_HEAD_BTN_CLASS}
             >
               ×

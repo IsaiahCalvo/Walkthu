@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { NODE_LOCATION_MAX, formatSuiteLocation } from "@walkthrough/shared";
 import { saveNodeChange } from "./node-change-outbox";
+import { currentLocation, rememberSavedLocation } from "./node-location-overrides";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NodeRecord } from "@/lib/walkthroughs";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
@@ -23,7 +24,8 @@ export type NodeSuiteRowProps = {
  * Location, plus the Building, Wing and Floor it takes from its page.
  */
 export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
-  const saved = node.location ?? "";
+  const fromList = node.location ?? "";
+  const [saved] = useState(() => currentLocation(walkthroughId, node.id, fromList));
   const [value, setValue] = useState(saved);
   const [lastSaved, setLastSaved] = useState(saved);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +50,7 @@ export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
       }
       setError(null);
       setLastSaved(next);
+      rememberSavedLocation(walkthroughId, node.id, fromList, next);
       dispatchWalkthroughEvent("walkthrough.node.updated", {
         walkthroughId,
         nodeId: node.id,

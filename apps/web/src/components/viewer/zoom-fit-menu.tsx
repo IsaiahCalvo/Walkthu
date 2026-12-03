@@ -13,6 +13,7 @@ import { isWebFeatureOn } from "@/lib/release-channel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useViewerMode } from "./viewer-mode";
 import { ViewCardBody } from "./view-card";
+import { useExitPresence } from "./use-exit-presence";
 import { viewCardHeight, viewCardWidth } from "./view-card-layout";
 import { PAGE_SPREADS, setPageSpread, usePageSpreadSetting } from "./page-spread";
 import {
@@ -59,7 +60,10 @@ export function ZoomFitMenu({
   const fitButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
-  const activeMenuStyle = fitOpen && placement === "rail" ? menuStyle : null;
+  // The card slides 8px out of the side it opens from and back, on the menu
+  // times (SUITE-RULES Motion; Survey's View card moves too, #649).
+  const [menuShown, menuLeaving] = useExitPresence(fitOpen);
+  const activeMenuStyle = menuShown && placement === "rail" ? menuStyle : null;
   const selectedFitMode = getSelectedFitMode(zoomMode);
   const fitHandlers: Record<FitMode, () => void> = {
     "fit-page": onFitPage,
@@ -127,12 +131,19 @@ export function ZoomFitMenu({
       ref={menuRef}
       className={`relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-9 items-center"}`}
     >
-      {fitOpen ? (
+      {menuShown ? (
         <div
           data-testid="fit-menu"
+          data-leaving={menuLeaving ? "" : undefined}
           role={viewCard ? "dialog" : undefined}
           aria-label={viewCard ? "View" : undefined}
-          className="absolute z-[200] rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)]"
+          className={`absolute z-[200] rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)] ${
+            menuLeaving
+              ? `pointer-events-none ${railOpen ? "[animation:wt-card-out-up_var(--motion-menu-exit)_var(--ease-in)_forwards]" : "[animation:wt-strip-out_var(--motion-menu-exit)_var(--ease-in)_forwards]"}`
+              : railOpen
+                ? "[animation:wt-card-in-up_var(--motion-menu)_var(--ease-out)]"
+                : "[animation:wt-strip-in_var(--motion-menu)_var(--ease-out)]"
+          }`}
           style={
             activeMenuStyle ??
             (railOpen

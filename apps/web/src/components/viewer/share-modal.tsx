@@ -14,6 +14,7 @@ import {
   type ExpiryChoice,
   type ShareModalSection,
 } from "./share-modal-model";
+import { withLocalEndOfDay } from "./share-expiry-day";
 import {
   InviteSection,
   PublicLinksSection,
@@ -76,7 +77,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
   function handleCreate() {
     setError(null);
     setCopyFeedback(null);
-    const policy = buildExpiryPolicy(expiryChoice, customExpiry);
+    const policy = withLocalEndOfDay(buildExpiryPolicy(expiryChoice, customExpiry));
     if (!policy) {
       setError("Pick a custom expiry date.");
       return;
@@ -156,7 +157,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         <div className="min-w-0">
           <h2 className={DIALOG_TITLE}>Share walkthrough</h2>
           <p className={DIALOG_SUB}>
-            Send a view link, invite people, or let a guest edit.
+            {guestLinksOn ? "Send a view link or let a guest edit." : "Send a view link."}
           </p>
         </div>
         <DialogCloseButton onClick={onClose} label="Close share dialog" />

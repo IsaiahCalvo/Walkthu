@@ -6,6 +6,20 @@ import {
 } from "@/app/actions/audio-actions";
 import { uploadWalkthroughRecording } from "@/lib/walkthrough-audio";
 import { announcePendingRecordingUploaded } from "@/lib/pending-recording-events";
+import {
+  changed,
+  dropPendingRecordingCopy,
+  isHeldByStop,
+  withStore,
+  type StoredRecordingBytes,
+} from "@/lib/pending-recordings-store";
+
+export {
+  PENDING_RECORDINGS_DB_NAME,
+  holdPendingRecording,
+  pendingRecordingsVersion,
+  subscribePendingRecordings,
+} from "@/lib/pending-recordings-store";
 
 /**
  * Walkthrough recordings kept on this device until they upload (KAL-684).
@@ -54,7 +68,7 @@ export type PendingRecording = {
   refusedReason?: string | null;
 };
 
-type StoredRecording = Omit<PendingRecording, "blob"> & { bytes: ArrayBuffer };
+type StoredRecording = Omit<PendingRecording, "blob"> & StoredRecordingBytes;
 
 export type UploadedPendingRecording = {
   recordingId: string;
@@ -73,74 +87,6 @@ export type PendingRecordingsEnv = {
   upload?: typeof uploadWalkthroughRecording;
 };
 
-export const PENDING_RECORDINGS_DB_NAME = "walkthru-pending-recordings";
-const DB_VERSION = 1;
-const STORE = "recordings";
-
-const dbPromises = new WeakMap<IDBFactory, Promise<IDBDatabase | null>>();
-
-function resolveFactory(env?: PendingRecordingsEnv): IDBFactory | null {
-  if (env && "indexedDb" in env) return env.indexedDb ?? null;
-  try {
-    return typeof indexedDB === "undefined" ? null : indexedDB;
-  } catch {
-    return null;
-  }
-}
-
-function requestResult<T>(request: IDBRequest<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function openDb(env?: PendingRecordingsEnv): Promise<IDBDatabase | null> {
-  const factory = resolveFactory(env);
-  if (!factory) return Promise.resolve(null);
-  const known = dbPromises.get(factory);
-  if (known) return known;
-  const promise = new Promise<IDBDatabase | null>((resolve) => {
-    let request: IDBOpenDBRequest;
-    try {
-      request = factory.open(PENDING_RECORDINGS_DB_NAME, DB_VERSION);
-    } catch {
-      resolve(null);
-      return;
-    }
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(STORE)) {
-        const store = db.createObjectStore(STORE, { keyPath: "recordingId" });
-        store.createIndex("walkthroughId", "walkthroughId", { unique: false });
-      }
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => resolve(null);
-    request.onblocked = () => resolve(null);
-  });
-  dbPromises.set(factory, promise);
-  return promise;
-}
-
-async function withStore<T>(
-  env: PendingRecordingsEnv | undefined,
-  mode: IDBTransactionMode,
-  run: (store: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> {
-  const db = await openDb(env);
-  if (!db) throw new Error("This device can't keep recordings.");
-  const tx = db.transaction(STORE, mode);
-  const done = new Promise<void>((resolve, reject) => {
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error);
-  });
-  const result = await requestResult(run(tx.objectStore(STORE)));
-  await done;
-  return result;
-}
-
 /** Asks the open viewer to try the kept recordings again now. */
 export const PENDING_RECORDINGS_RETRY_EVENT = "walkthrough:retry-pending-recordings";
 
@@ -148,28 +94,6 @@ export function requestPendingRecordingsRetry() {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event(PENDING_RECORDINGS_RETRY_EVENT));
   }
-}
-
-// ---- Who is listening (the Audio tab) ----
-
-const listeners = new Set<() => void>();
-let version = 0;
-
-function changed() {
-  version += 1;
-  for (const listener of listeners) listener();
-}
-
-export function subscribePendingRecordings(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-/** Changes whenever the kept recordings change, for useSyncExternalStore. */
-export function pendingRecordingsVersion(): number {
-  return version;
 }
 
 // ---- Keeping and reading ----
@@ -235,17 +159,17 @@ export async function countPendingRecordings(
   }
 }
 
-/** Forgets a kept recording (after it uploaded, or once the user saved it as a file). */
+/**
+ * Forgets a kept recording (after it uploaded, or once the user saved it as a
+ * file). With `ifByteLength`, only a copy of that size goes: a longer copy
+ * another screen kept under the same id stays (#597).
+ */
 export async function dropPendingRecording(
   recordingId: string,
   env?: PendingRecordingsEnv,
+  options?: { ifByteLength?: number },
 ): Promise<void> {
-  try {
-    await withStore(env, "readwrite", (store) => store.delete(recordingId));
-    changed();
-  } catch {
-    // Nothing kept, nothing to forget.
-  }
+  await dropPendingRecordingCopy(recordingId, env, options);
 }
 
 /**
@@ -300,7 +224,7 @@ async function flushOnce(
   const upload = env?.upload ?? uploadWalkthroughRecording;
   const uploaded: UploadedPendingRecording[] = [];
   for (const kept of await listPendingRecordings(walkthroughId, env)) {
-    if (kept.refusedReason) continue;
+    if (kept.refusedReason || isHeldByStop(kept.recordingId)) continue;
     const record = { ...kept };
 
     if (record.create) {

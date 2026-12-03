@@ -20,8 +20,13 @@ export function expiryPolicyToTimestamp(policy: ExpiryPolicy): string | null {
   if (policy === "30d") {
     return new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   }
-  // Custom — caller passes a parseable ISO string. Validate cheaply.
-  const t = Date.parse(policy.customExpiresAt);
+  // Custom: the app sends an exact instant (the end of the picked day on the
+  // person's device). A bare "YYYY-MM-DD" from an older copy means the end of
+  // that day, not its UTC midnight, which is already past for most of it (#646).
+  const raw = /^\d{4}-\d{2}-\d{2}$/.test(policy.customExpiresAt)
+    ? `${policy.customExpiresAt}T23:59:59.999Z`
+    : policy.customExpiresAt;
+  const t = Date.parse(raw);
   if (!Number.isFinite(t)) return null;
   if (t <= Date.now()) return null;
   if (t > Date.now() + MAX_SHARE_LINK_EXPIRY_MS) return null;

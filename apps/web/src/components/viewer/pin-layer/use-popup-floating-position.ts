@@ -7,6 +7,7 @@ import {
   flip,
   offset,
   shift,
+  size,
   useFloating,
   type Middleware,
   type Placement,
@@ -52,6 +53,9 @@ export const POPUP_PLACEMENT: Placement = "top";
 export const POPUP_FALLBACK_PLACEMENTS: Placement[] = ["bottom", "right", "left"];
 export const POPUP_VIEWPORT_MARGIN = 10;
 export const POPUP_OBSTACLE_GAP = 8;
+// The card never caps itself shorter than its head, Category and tab rows.
+export const POPUP_MIN_MAX_HEIGHT = 160;
+export const POPUP_MAX_HEIGHT_VAR = "--popup-max-h";
 
 export type RectBox = {
   left: number;
@@ -127,12 +131,15 @@ export function computePopupBoundaryPadding({
   obstacles,
   margin = POPUP_VIEWPORT_MARGIN,
   obstacleGap = POPUP_OBSTACLE_GAP,
+  squeeze = true,
 }: {
   viewport: RectBox | null;
   floating: { width: number; height: number };
   obstacles: readonly PopupObstacle[];
   margin?: number;
   obstacleGap?: number;
+  /** false for the height cap: it needs the true room, not room bent to fit. */
+  squeeze?: boolean;
 }): { top: number; right: number; bottom: number; left: number } {
   let top = margin;
   let right = margin;
@@ -165,6 +172,8 @@ export function computePopupBoundaryPadding({
       top = Math.max(top, obs.bottom - viewport.top + obstacleGap);
     }
   }
+
+  if (!squeeze) return { top, right, bottom, left };
 
   // Never squeeze the safe box narrower or shorter than the floating card
   // itself, so Floating UI never oscillates on ultra-narrow viewports.
@@ -203,20 +212,23 @@ export function popupPlacementMiddleware({
   arrowElement,
   getObstacles,
   getViewportRect,
+  scale = 1,
 }: {
   gap: number;
   boundary?: HTMLElement;
   arrowElement?: SVGSVGElement | null;
   getObstacles?: () => readonly PopupObstacle[];
   getViewportRect?: () => RectBox | null;
+  /** The card's CSS scale, so its cap is set in its own unscaled pixels. */
+  scale?: number;
 }): Middleware[] {
-  const resolvePadding = (floating: { width: number; height: number }) => {
+  const resolvePadding = (floating: { width: number; height: number }, squeeze = true) => {
     const obstacles = getObstacles?.() ?? [];
     if (obstacles.length === 0) return POPUP_VIEWPORT_MARGIN;
     const viewport =
       getViewportRect?.() ??
       (boundary ? rectBoxFromDomRect(boundary.getBoundingClientRect()) : null);
-    return computePopupBoundaryPadding({ viewport, floating, obstacles });
+    return computePopupBoundaryPadding({ viewport, floating, obstacles, squeeze });
   };
 
   return [
@@ -238,6 +250,20 @@ export function popupPlacementMiddleware({
     shift((state) => ({
       padding: resolvePadding(state.rects.floating),
       boundary,
+    })),
+    // On a short screen (a phone held sideways, a small phone) no side had
+    // room for the full card: its head slid under the tool options row and
+    // its Notes tab under the pinned tools bar. The card is capped to the room
+    // on its side, and its tab body gives up the height (popup-styles.ts).
+    size((state) => ({
+      padding: resolvePadding(state.rects.floating, false),
+      boundary,
+      apply({ availableHeight, elements }) {
+        const style = (elements.floating as HTMLElement | undefined)?.style;
+        if (!style || typeof style.setProperty !== "function") return;
+        const cap = Math.max(POPUP_MIN_MAX_HEIGHT, Math.floor(availableHeight / Math.max(scale, 0.01)));
+        style.setProperty(POPUP_MAX_HEIGHT_VAR, `${cap}px`);
+      },
     })),
     ...(arrowElement ? [arrow({ element: arrowElement })] : []),
   ];
@@ -318,6 +344,7 @@ export function usePopupFloatingPosition({
       gap: pinGapPx,
       boundary,
       arrowElement,
+      scale: popupScale,
       getObstacles: () => getPopupObstacleRects(portalScope),
       getViewportRect: () =>
         boundary
@@ -333,7 +360,7 @@ export function usePopupFloatingPosition({
               }
             : null,
     });
-  }, [arrowElement, pinElement, pinGapPx, portalRoot]);
+  }, [arrowElement, pinElement, pinGapPx, popupScale, portalRoot]);
 
   const { refs, floatingStyles, context, placement } = useFloating({
     open: true,

@@ -18,7 +18,7 @@ import { SearchPanel } from "./floor-rail-search-panel";
 import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
-import { isPhoneWidth } from "./use-phone-width";
+import { isPhoneWidth, usePhoneWidth } from "./use-phone-width";
 import { useViewerMode } from "./viewer-mode";
 import { SyncStatusRailFoot } from "./sync-status-rail";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
@@ -97,6 +97,7 @@ export function FloorRail({
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
   const [headActions, setHeadActions] = useState<HTMLDivElement | null>(null);
+  const isPhone = usePhoneWidth();
   // A plan file added from the Pages panel reloads the page; open that panel
   // again so the new pages show where they were added (Walkthu #358).
   useEffect(() => {
@@ -155,11 +156,14 @@ export function FloorRail({
     // would leave the sheet a sliver). Open, it also sits above the pinned
     // tools bar (z-75), which would otherwise cover the strip's footer tools.
     // So does an open share menu, which on a small phone reaches over that bar.
+    // On a phone it stays above the right rail's corner button (z-90)
+    // until it slides out, so that button cannot cover the close button.
     <div
       data-testid="floor-rail-slot"
       className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
-        isCollapsed ? "w-12 max-sm:w-0" : "w-[368px] max-sm:z-[80] max-sm:w-0"
-      } ${panelLeaving ? "max-sm:z-[80]" : ""}`}
+        isCollapsed ? "w-12 max-sm:w-0" : "w-[368px] max-sm:w-0"
+      }`}
+      style={isPhone && panelShown ? { zIndex: 91 } : undefined}
     >
     {toggleShown ? (
       <button
