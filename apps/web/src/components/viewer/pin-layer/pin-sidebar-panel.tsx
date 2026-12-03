@@ -99,6 +99,10 @@ export function PinSidebarPanel({
   const nodeId = node?.id ?? null;
   const asideRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
+  const pendingFocus = useRef<{ frame: number | null; timer: number | null }>({
+    frame: null,
+    timer: null,
+  });
 
   // Expand menu unmounts with the pop-up, so focus would fall to the page
   // (#616). It moves into the panel: to the Tag field for a keyboard user, to
@@ -122,10 +126,20 @@ export function PinSidebarPanel({
       button?.focus({ preventScroll: true });
       return Boolean(button);
     };
-    window.requestAnimationFrame(() => {
-      if (!focusExpand()) window.setTimeout(focusExpand, 50);
+    pendingFocus.current.frame = window.requestAnimationFrame(() => {
+      if (!focusExpand()) pendingFocus.current.timer = window.setTimeout(focusExpand, 50);
     });
   }, [nodeId, onCloseSidebar]);
+
+  // A focus still waiting when the panel unmounts would land on whatever is
+  // on screen by then.
+  useEffect(() => {
+    const pending = pendingFocus.current;
+    return () => {
+      if (pending.frame !== null) window.cancelAnimationFrame(pending.frame);
+      if (pending.timer !== null) window.clearTimeout(pending.timer);
+    };
+  }, []);
 
   // Escape closes the panel as it closes the pop-up (#615). A menu or list
   // open inside it takes the key first; so does the photo viewer.
