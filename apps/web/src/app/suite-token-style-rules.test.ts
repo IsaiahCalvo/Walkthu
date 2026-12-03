@@ -118,7 +118,6 @@ describe("suite style token rules (PR 622 regressions)", () => {
     const tileActiveMatch = markupChromeCss.match(/\.pen-types__tile:active\s*\{([^}]*)\}/);
     expect(tileActiveMatch, ".pen-types__tile:active rule").not.toBeNull();
     expect(tileActiveMatch![1]).toContain("background: var(--state-pressed);");
-    expect(tileActiveMatch![1]).toContain("transition-duration: 0s;");
   });
 
   it("AppHeader bar uses the panel colour (#1c1c1e) token at :root, not the ground colour (#131315)", () => {

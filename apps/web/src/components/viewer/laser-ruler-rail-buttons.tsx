@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { LaserPointerLayer } from "./laser-pointer-layer";
+import { LASER_COLOR } from "./laser-trail";
 import { RulerLayer } from "./ruler-layer";
 import { setRulerOn, toggleRuler, useRulerOn } from "./ruler";
 import { useViewerActiveState } from "./viewer-active-state";
@@ -93,7 +94,8 @@ export function LaserRulerRailButtons() {
           aria-pressed={laserOn}
           title={laserOn ? "Put the laser down (Esc)" : "Laser pointer"}
           onClick={() => setLocalLaserOn((on) => !on)}
-          className={`${BUTTON} ${laserOn ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`}
+          className={`${BUTTON} ${laserOn ? "text-[var(--laser-color)]" : "text-[var(--text-secondary)]"}`}
+          style={laserOn ? ({ "--laser-color": LASER_COLOR } as CSSProperties) : undefined}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             <circle cx="12" cy="12" r="3" fill={laserOn ? "currentColor" : "none"} />

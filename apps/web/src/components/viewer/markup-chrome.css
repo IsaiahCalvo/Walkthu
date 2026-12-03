@@ -700,7 +700,7 @@
 
 /* Nightly "suite-match", as Survey styles.css (Drawboard canvas audit): a
    frame grabber, the rotate dot, a polygon corner and the "+" grow to 1.1x
-   over 100ms while the pointer is on them (pad included) or pressing them.
+   over 150ms while the pointer is on them (pad included) or pressing them.
    The CSS scale property composes with a pill's rotate. */
 .selection-handle-hit[data-suite-handle] {
   transition: scale var(--motion-state) var(--ease-state);
@@ -952,7 +952,6 @@
 }
 .pen-types__tile:active {
   background: var(--state-pressed);
-  transition-duration: 0s;
 }
 .pen-types__disc {
   display: inline-flex;
