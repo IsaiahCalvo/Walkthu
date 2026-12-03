@@ -63,7 +63,8 @@
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "react-pdf": "^10.4.1",
-    "stripe": "^22.1.0"
+    "stripe": "^22.1.0",
+    "zod": "3.25.76"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.14",
