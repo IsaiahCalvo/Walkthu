@@ -76,10 +76,15 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
     if (!enabled()) return;
     const changed = Array.from(event.changedTouches ?? event.targetTouches);
     const touchesAfterAdd = [...points(event), ...changed.filter((t) => !owned.has(t.identifier))];
-    if (touchesAfterAdd.length === 1 && isInteractiveTouchTarget(event.target)) {
+    // A first finger the canvas left alone (on a control, or a no-pan tool
+    // such as a lasso) still counts when a second one lands: the two pinch.
+    const down = Array.from(event.touches ?? []).filter(
+      (touch) => touch.target instanceof Node && host.contains(touch.target),
+    );
+    if (Math.max(touchesAfterAdd.length, down.length) === 1 && isInteractiveTouchTarget(event.target)) {
       return;
     }
-    for (const touch of changed) owned.add(touch.identifier);
+    for (const touch of down.length >= 2 ? down : changed) owned.add(touch.identifier);
     const touches = points(event);
     if (touches.length >= 2) {
       beginPinch();

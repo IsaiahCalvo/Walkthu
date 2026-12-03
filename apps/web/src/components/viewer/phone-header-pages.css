@@ -115,6 +115,28 @@
   letter-spacing: 0;
 }
 
+/* Drops 8px from the bar and fades in, and back on the way out (SUITE-RULES
+   Motion, menu; Survey's phone View card). Reduce motion sets both times to 0. */
+.phone-header-pages__menu {
+  animation: phone-header-menu-in var(--motion-menu) var(--ease-out);
+}
+.phone-header-pages__menu[data-leaving] {
+  pointer-events: none;
+  animation: phone-header-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
+}
+@keyframes phone-header-menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes phone-header-menu-out {
+  to {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
 .phone-header-pages__steppers {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
