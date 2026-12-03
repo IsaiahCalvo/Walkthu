@@ -24,7 +24,7 @@ function hasBlockingEscapeOverlay(): boolean {
     BLOCKING_ESCAPE_OVERLAY_SELECTOR,
   );
   for (const overlay of overlays) {
-    if (!overlay.closest("[hidden]")) return true;
+    if (!overlay.closest('[hidden], [inert], [aria-hidden="true"]')) return true;
   }
   return false;
 }

@@ -321,6 +321,14 @@ body {
    Companion file: components/viewer/pin-layer/tiptap-editor-styles.ts
    ──────────────────────────────────────────────────────────────────────── */
 
+.ProseMirror > .is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--text-on-surface-quiet);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
 /* D-09 tables */
 .ProseMirror table {
   border-collapse: collapse;
@@ -1242,6 +1250,25 @@ select {
 @media (max-width: 639px) {
   [data-toast-stack] {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+  }
+}
+
+[data-popup-portal] > [data-load-failure="compact"] {
+  top: calc(12px + var(--viewer-notice-subrow, 0px));
+}
+[data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) {
+  --viewer-notice-subrow: 36px;
+}
+
+@media (pointer: coarse), (max-width: 639px) {
+  [data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) {
+    --viewer-notice-subrow: 48px;
+  }
+}
+
+@media (max-width: 639px) {
+  [data-popup-portal] > [data-load-failure="compact"] {
+    top: calc(64px + var(--viewer-notice-subrow, 0px));
   }
 }
 

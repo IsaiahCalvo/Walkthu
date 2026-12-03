@@ -198,7 +198,7 @@ export function FloorRail({
       <div
         className={`flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${SIDE_STRIP_SHORT_SCREEN}`}
       >
-        <div className={SIDE_STRIP_TABS}>
+        <div className={`${SIDE_STRIP_TABS} shrink-0`}>
           {railTabs.map((tab) => {
             const isOpen = !isCollapsed && activeTab === tab.id;
             return (
@@ -218,7 +218,7 @@ export function FloorRail({
           })}
         </div>
         {footerAction || syncStatusOn ? (
-          <div className="mt-auto border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1">
+          <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1">
             {footerAction}
             {/* Nightly "sync-status": Survey's sync status at the rail's foot. */}
             {syncStatusOn ? (

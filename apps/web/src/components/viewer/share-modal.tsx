@@ -162,7 +162,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
               : "Send a view link or invite people by email."}
           </p>
         </div>
-        <DialogCloseButton onClick={onClose} label="Close share dialog" />
+        <DialogCloseButton onClick={onClose} label="Close share dialog" touchTarget />
       </div>
 
       <div className="px-[18px]">

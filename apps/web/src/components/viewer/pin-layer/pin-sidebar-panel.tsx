@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, ReactNode, RefObject } from "react";
 import { AudioCarousel } from "./audio-carousel";
 import { AudioRangeControls } from "./audio-range-controls";
@@ -107,8 +107,8 @@ export function PinSidebarPanel({
   // Expand menu unmounts with the pop-up, so focus would fall to the page
   // (#616). It moves into the panel: to the Tag field for a keyboard user, to
   // the panel itself after a press, so a finger doesn't raise the keyboard.
-  useEffect(() => {
-    if (!open || !nodeId) return;
+  useLayoutEffect(() => {
+    if (!open || !nodeId || asideRef.current?.closest('[aria-hidden="true"]')) return;
     const keyboard = document.documentElement.dataset.focusRing === "keyboard";
     (keyboard ? titleRef.current : asideRef.current)?.focus({ preventScroll: true });
   }, [open, nodeId]);
@@ -116,11 +116,14 @@ export function PinSidebarPanel({
   // Closing goes back to the Node's pop-up; focus goes back to its Expand
   // menu when it was in the panel.
   const closeSidebar = useCallback(() => {
-    const hadFocus = Boolean(asideRef.current?.contains(document.activeElement));
+    const aside = asideRef.current;
+    const hadFocus = aside?.contains(document.activeElement);
+    const viewer = aside?.closest('[data-testid="walkthrough-viewer"]') ?? document;
     onCloseSidebar();
     if (!hadFocus || !nodeId) return;
     const focusExpand = () => {
-      const button = [...document.querySelectorAll<HTMLElement>('[data-testid="pin-popup"]')]
+      if (aside?.parentElement?.closest('[aria-hidden="true"]')) return true;
+      const button = [...viewer.querySelectorAll<HTMLElement>('[data-testid="pin-popup"]')]
         .find((popup) => popup.dataset.pinId === nodeId)
         ?.querySelector<HTMLElement>('[data-testid="popup-expand"]');
       button?.focus({ preventScroll: true });
@@ -156,7 +159,10 @@ export function PinSidebarPanel({
       ) {
         return;
       }
-      if (asideRef.current?.querySelector('[role="menu"], [role="listbox"]')) return;
+      const aside = asideRef.current;
+      if (!aside || aside.closest('[aria-hidden="true"]')) return;
+      if (aside.querySelector('[role="menu"], [role="listbox"]')) return;
+      if (document.querySelector('dialog[open], [role="alertdialog"]:not([aria-hidden="true"])')) return;
       event.preventDefault();
       closeSidebar();
     }
@@ -172,6 +178,7 @@ export function PinSidebarPanel({
       data-open={open}
       className={`${SIDEBAR_OUTER_CLASS} ${open ? SIDEBAR_OPEN_CLASS : SIDEBAR_CLOSED_CLASS} outline-none`}
       aria-hidden={!open}
+      inert={!open || undefined}
     >
       {showInner && node && (
         <>

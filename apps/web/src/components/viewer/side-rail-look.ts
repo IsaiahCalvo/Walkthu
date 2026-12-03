@@ -29,4 +29,4 @@ export const SIDE_PANEL_CLOSE =
 
 /** A short screen (a small phone, or one held sideways) scrolls the strip. */
 export const SIDE_STRIP_SHORT_SCREEN =
-  "[@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:overflow-x-hidden [@media(max-height:640px)]:[scrollbar-width:none] [@media(max-height:640px)]:[&::-webkit-scrollbar]:hidden";
+  "min-h-0 max-h-full [@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:overflow-x-hidden [@media(max-height:640px)]:overscroll-y-contain [@media(max-height:640px)]:touch-pan-y";

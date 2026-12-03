@@ -120,6 +120,7 @@ function PhoneHeaderPagesBody({
   }, [menuLeaving]);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   // Enter commits and closes the field; the blur that may follow must not
   // commit a second time.
   const committedRef = useRef(false);
@@ -152,7 +153,11 @@ function PhoneHeaderPagesBody({
       setMenuOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      if (menuRef.current?.contains(document.activeElement)) {
+        menuButtonRef.current?.focus();
+      }
       setMenuOpen(false);
     };
     window.addEventListener("pointerdown", onPointerDown);
@@ -227,6 +232,7 @@ function PhoneHeaderPagesBody({
         )}
         <button
           type="button"
+          ref={menuButtonRef}
           className="phone-header-pages__chevron"
           aria-label="Zoom and fit options"
           aria-haspopup="true"
