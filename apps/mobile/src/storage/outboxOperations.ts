@@ -19,7 +19,7 @@ type SharedOutboxEntity = OutboxEntry["entity"];
 
 export type MobileOutboxEntity = Extract<
   SharedOutboxEntity,
-  "walkthrough" | "nodes" | "noteBlock" | "mediaAsset" | "audioRecording"
+  "walkthrough" | "nodes" | "noteBlock" | "mediaAsset" | "audioRecording" | "audioRange"
 >;
 export type MobileQueuedOutboxEntry = Extract<
   OutboxEntry,
@@ -308,6 +308,18 @@ const NOTE_INSERT_FIELDS = [
   "drawing_path",
 ] as const;
 
+const AUDIO_RANGE_INSERT_FIELDS = [
+  "id",
+  "owner_id",
+  "walkthrough_id",
+  "recording_id",
+  "node_id",
+  "media_asset_id",
+  "start_ms",
+  "end_ms",
+  "duration_ms",
+] as const;
+
 const NODE_MUTABLE_FIELDS = [
   "title",
   "page_index",
@@ -340,6 +352,12 @@ function insertPayloadForEntity(
     const picked = pickPresent(payload, NOTE_INSERT_FIELDS);
     validateRevisionInsertIdentity(picked);
     validateCanonicalNoteInsert(picked);
+    return picked;
+  }
+  if (entity === "audioRange") {
+    const picked = pickPresent(payload, AUDIO_RANGE_INSERT_FIELDS);
+    validateRevisionInsertIdentity(picked);
+    validateCanonicalAudioRangeInsert(picked);
     return picked;
   }
 
@@ -419,6 +437,41 @@ function validateCanonicalNoteInsert(payload: Record<string, unknown>) {
     throw createOutboxReplayError(
       "malformed_payload",
       "Outbox payload has an invalid canonical note insert.",
+    );
+  }
+}
+
+function validateCanonicalAudioRangeInsert(payload: Record<string, unknown>) {
+  const valid =
+    typeof payload.id === "string" &&
+    payload.id.trim().length > 0 &&
+    typeof payload.owner_id === "string" &&
+    typeof payload.walkthrough_id === "string" &&
+    typeof payload.recording_id === "string" &&
+    payload.recording_id.trim().length > 0 &&
+    payload.recording_id !== "master" &&
+    typeof payload.start_ms === "number" &&
+    Number.isInteger(payload.start_ms) &&
+    payload.start_ms >= 0 &&
+    (payload.end_ms === null ||
+      (typeof payload.end_ms === "number" &&
+        Number.isInteger(payload.end_ms) &&
+        payload.end_ms >= payload.start_ms)) &&
+    (!hasOwnKey(payload, "duration_ms") ||
+      payload.duration_ms === null ||
+      (typeof payload.duration_ms === "number" &&
+        Number.isInteger(payload.duration_ms) &&
+        payload.duration_ms >= 0)) &&
+    (!hasOwnKey(payload, "node_id") ||
+      payload.node_id === null ||
+      typeof payload.node_id === "string") &&
+    (!hasOwnKey(payload, "media_asset_id") ||
+      payload.media_asset_id === null ||
+      typeof payload.media_asset_id === "string");
+  if (!valid) {
+    throw createOutboxReplayError(
+      "malformed_payload",
+      "Outbox payload has an invalid canonical audio range insert.",
     );
   }
 }
