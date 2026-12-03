@@ -17,7 +17,7 @@
 --
 -- Live Walkthru runs on Survey's database in schema `walkthru`; the live
 -- copy of this file is Survey's
--- `supabase/migrations/20261203060000_walkthru_walkthrough_invites.sql`.
+-- `supabase/migrations/20261203100000_walkthru_walkthrough_invites.sql`.
 begin;
 
 do $walkthrough_invites$
