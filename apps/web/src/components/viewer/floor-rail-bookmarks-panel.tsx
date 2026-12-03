@@ -121,7 +121,7 @@ export function BookmarksPanel({
 
       <div className="relative flex-1 overflow-y-auto p-[6px] app-scrollbar">
         <style>{`
-          .bookmark-tree-item { animation: bookmark-tree-row-in 180ms ease-out both; }
+          .bookmark-tree-item { animation: bookmark-tree-row-in var(--motion-state) var(--ease-state) both; }
           @keyframes bookmark-tree-row-in {
             from { opacity: 0; transform: translateY(-3px); }
             to { opacity: 1; transform: translateY(0); }

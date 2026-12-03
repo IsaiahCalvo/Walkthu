@@ -12,7 +12,7 @@
 // lets Floating UI re-anchor during the pill-to-card width change instead of
 // snapping. Corners stay per stage so the empty pill can stay round.
 export const POPUP_CARD_CLASS =
-  "z-10 bg-[var(--surface-card)] border border-[var(--divider-on-surface)] shadow-[var(--shadow-float)] text-[var(--text-on-surface)] overflow-hidden transition-[width] duration-150";
+  "z-10 bg-[var(--surface-card)] border border-[var(--divider-on-surface)] shadow-[var(--shadow-float)] text-[var(--text-on-surface)] overflow-hidden transition-[width] duration-[var(--motion-state)] ease-[var(--ease-state)]";
 
 // Per-stage width and corners. The card stages share one width so typing
 // never reflows it; only the empty pill is narrower and fully round.

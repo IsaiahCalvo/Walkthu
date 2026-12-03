@@ -190,7 +190,7 @@ export function TemplateAppearanceEditor({
               ) : (
                 <div className="flex min-w-0 items-center gap-1 max-sm:items-start">
                   <div
-                    className={`rename-target block min-w-0 flex-1 origin-left cursor-text truncate border-b border-transparent p-0 pb-[2px] text-[13px] font-semibold leading-tight transition-[transform,color,border-color] duration-150 max-sm:overflow-visible max-sm:whitespace-normal max-sm:break-words max-sm:[text-overflow:clip] ${
+                    className={`rename-target block min-w-0 flex-1 origin-left cursor-text truncate border-b border-transparent p-0 pb-[2px] text-[13px] font-semibold leading-tight transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] max-sm:overflow-visible max-sm:whitespace-normal max-sm:break-words max-sm:[text-overflow:clip] ${
                       selectedType ? "hover:border-[var(--edge)]" : ""
                     }`}
                     style={{ color: "var(--ink)" }}

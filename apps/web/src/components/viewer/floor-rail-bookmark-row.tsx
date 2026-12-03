@@ -199,7 +199,7 @@ export function BookmarkRow({
           className="flex h-[18px] w-4 shrink-0 items-center justify-center rounded text-[var(--text-muted)] disabled:text-transparent"
         >
           <span
-            className="flex transition-transform duration-200"
+            className="flex transition-transform duration-[var(--motion-panel)] ease-[var(--ease-out)]"
             style={{ transform: isExpanded ? "rotate(90deg)" : "rotate(0deg)" }}
           >
             <RailIcon name="chevronRight" size={11} color="currentColor" />

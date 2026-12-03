@@ -1,7 +1,7 @@
 // NotesDrawer right rail styles.
 
 export const DRAWER_OUTER_CLASS =
-  "pointer-events-auto absolute inset-y-0 right-0 z-[50] flex flex-col overflow-hidden border-l border-[var(--border-1)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out";
+  "pointer-events-auto absolute inset-y-0 right-0 z-[50] flex flex-col overflow-hidden border-l border-[var(--border-1)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)]";
 
 export const DRAWER_OPEN_CLASS = "w-[300px]";
 export const DRAWER_CLOSED_CLASS = "w-[82px]";
