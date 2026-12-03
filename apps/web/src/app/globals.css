@@ -1161,6 +1161,21 @@ select {
   }
 }
 
+/* A card that opens above its button (the View card on an open rail)
+   rises 8px into place. */
+@keyframes wt-card-in-up {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes wt-card-out-up {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
 /* A dialog and its scrim fade in; the card grows from 0.98 (SUITE-RULES
    Motion). components/dialog-look.ts puts these on every dialog. */
 @keyframes wt-scrim-in {
