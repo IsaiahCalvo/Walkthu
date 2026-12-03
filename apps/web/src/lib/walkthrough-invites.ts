@@ -1,6 +1,8 @@
 // Share > Invite by email (#645). An invite is a `walkthrough_shares` row:
 // one email, Viewer or Editor. The person opens the walk once they sign in
-// with that email; the first open ties the invite to their account.
+// with that email; the first open ties the invite to their account. An
+// invite nobody has opened ends after 7 days (as in Survey); sending it again
+// gives it 7 more. Once opened, access lasts until the owner removes it.
 
 export type WalkthroughInviteRole = "viewer" | "editor";
 
@@ -8,11 +10,13 @@ export type WalkthroughInvite = {
   id: string;
   email: string;
   role: WalkthroughInviteRole;
-  /** "joined" once the person has opened the walk signed in with the email. */
-  state: "invited" | "joined";
+  /** "joined" once the person has opened the walk signed in with the email;
+   * "expired" when nobody opened it in time. */
+  state: "invited" | "joined" | "expired";
   lastSentAt: string | null;
   sendCount: number;
   joinedAt: string | null;
+  expiresAt: string | null;
   createdAt: string;
 };
 
@@ -23,11 +27,19 @@ export type WalkthroughInviteRow = {
   last_sent_at: string | null;
   send_count: number | null;
   accepted_at: string | null;
+  expires_at?: string | null;
   created_at: string;
 };
 
 export const INVITE_ROW_COLUMNS =
-  "id, invitee_email, role, last_sent_at, send_count, accepted_at, created_at";
+  "id, invitee_email, role, last_sent_at, send_count, accepted_at, expires_at, created_at";
+
+/** An invite nobody has opened lasts this long from its last send. */
+export const INVITE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function inviteExpiryFrom(now = Date.now()): string {
+  return new Date(now + INVITE_LIFETIME_MS).toISOString();
+}
 
 /** A second email to the same person waits this long. */
 export const RESEND_COOLDOWN_MS = 60_000;
@@ -46,15 +58,18 @@ export function isInviteRole(value: unknown): value is WalkthroughInviteRole {
   return value === "viewer" || value === "editor";
 }
 
-export function inviteFromRow(row: WalkthroughInviteRow): WalkthroughInvite {
+export function inviteFromRow(row: WalkthroughInviteRow, now = Date.now()): WalkthroughInvite {
+  const expiresAt = row.expires_at ?? null;
+  const ended = expiresAt !== null && Date.parse(expiresAt) <= now;
   return {
     id: row.id,
     email: row.invitee_email,
     role: row.role === "editor" ? "editor" : "viewer",
-    state: row.accepted_at ? "joined" : "invited",
+    state: row.accepted_at ? "joined" : ended ? "expired" : "invited",
     lastSentAt: row.last_sent_at,
     sendCount: row.send_count ?? 0,
     joinedAt: row.accepted_at,
+    expiresAt,
     createdAt: row.created_at,
   };
 }
@@ -74,6 +89,7 @@ export function inviteRoleLabel(role: WalkthroughInviteRole): string {
 /** The line under an invite: "Joined", or when it was last sent. */
 export function inviteStatusLine(invite: WalkthroughInvite, now = Date.now()): string {
   if (invite.state === "joined") return "Joined";
+  if (invite.state === "expired") return "Invite ended. Resend it to give them 7 more days.";
   if (!invite.lastSentAt) return "Invited, email not sent";
   return `Invited, sent ${timeAgo(invite.lastSentAt, now)}`;
 }

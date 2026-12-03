@@ -13,6 +13,7 @@ vi.mock("@/utils/supabase/server", () => ({
 import { sendCompanyInviteEmail } from "./company-invite-mail";
 
 const input = {
+  inviteId: "inv-1",
   to: "new@company.test",
   organizationName: "Kal Voe",
   inviteUrl: "https://walkthru.tools/invites/tok",
@@ -34,7 +35,7 @@ describe("Company invite email", () => {
       body: expect.objectContaining({
         to: "new@company.test",
         template: "walkthru-company-invite",
-        data: expect.objectContaining({ companyName: "Kal Voe", inviteUrl: input.inviteUrl }),
+        data: expect.objectContaining({ inviteId: "inv-1", companyName: "Kal Voe", inviteUrl: input.inviteUrl }),
       }),
     });
   });
@@ -42,6 +43,12 @@ describe("Company invite email", () => {
   it("keeps the direct path when it sends", async () => {
     direct.mockResolvedValue({ ok: true, sent: true });
     await expect(sendCompanyInviteEmail(input)).resolves.toMatchObject({ sent: true });
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing through Survey without the invite's id", async () => {
+    direct.mockResolvedValue({ ok: true, sent: false, reason: "BREVO_API_KEY is not configured." });
+    await expect(sendCompanyInviteEmail({ ...input, inviteId: null })).resolves.toMatchObject({ sent: false });
     expect(invoke).not.toHaveBeenCalled();
   });
 

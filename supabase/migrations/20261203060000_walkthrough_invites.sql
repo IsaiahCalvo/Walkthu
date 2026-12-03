@@ -35,7 +35,19 @@ begin
   alter table public.walkthrough_shares
     add column if not exists last_sent_at timestamptz,
     add column if not exists send_count integer not null default 0,
-    add column if not exists accepted_at timestamptz;
+    add column if not exists accepted_at timestamptz,
+    add column if not exists expires_at timestamptz;
+
+  -- An invite nobody has opened ends after 7 days; sending it again renews
+  -- it. Open invites already on file get a fresh 7 days.
+  alter table public.walkthrough_shares
+    alter column expires_at set default (now() + interval '7 days');
+  update public.walkthrough_shares
+  set expires_at = now() + interval '7 days'
+  where expires_at is null
+    and revoked_at is null
+    and invitee_user_id is null
+    and accepted_at is null;
 
   alter table public.walkthrough_shares
     drop constraint if exists walkthrough_shares_role_check;
@@ -205,8 +217,11 @@ begin
       updated_at = now()
   where s.revoked_at is null
     and lower(s.invitee_email::text) = v_email
-    and (s.invitee_user_id is null
-      or (s.invitee_user_id = v_user_id and s.accepted_at is null));
+    and (
+      (s.invitee_user_id is null
+        and coalesce(s.expires_at, '-infinity'::timestamptz) > now())
+      or (s.invitee_user_id = v_user_id and s.accepted_at is null)
+    );
   get diagnostics v_count = row_count;
   return v_count;
 end;
@@ -237,12 +252,46 @@ as $fn$
     and auth.uid() is not null
     and (
       s.invitee_user_id = auth.uid()
-      or lower(s.invitee_email::text) = lower(auth.jwt() ->> 'email')
+      or (
+        s.invitee_user_id is null
+        and lower(s.invitee_email::text) = lower(auth.jwt() ->> 'email')
+        and coalesce(s.expires_at, '-infinity'::timestamptz) > now()
+      )
     );
 $fn$;
 
 revoke all on function public.current_user_walkthrough_share_role(uuid) from public, anon;
 grant execute on function public.current_user_walkthrough_share_role(uuid) to authenticated;
+
+-- Read access through an invite: a claimed invite, or an open one to the
+-- caller's email that has not ended.
+create or replace function private.current_user_has_active_walkthrough_share(
+  p_walkthrough_id uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $fn$
+  select (select auth.uid()) is not null
+    and exists (
+      select 1
+      from public.walkthrough_shares s
+      join public.walkthroughs w on w.id = s.walkthrough_id
+      where s.walkthrough_id = p_walkthrough_id
+        and w.deleted_at is null
+        and s.revoked_at is null
+        and (
+          s.invitee_user_id = (select auth.uid())
+          or (
+            s.invitee_user_id is null
+            and lower(s.invitee_email::text) = lower((select auth.jwt() ->> 'email'))
+            and coalesce(s.expires_at, '-infinity'::timestamptz) > now()
+          )
+        )
+    );
+$fn$;
 
 comment on function public.claim_my_walkthrough_shares() is
   'Walkthru invites: ties live invites sent to the caller''s confirmed email to their account.';

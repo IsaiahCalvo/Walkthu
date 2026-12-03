@@ -36,6 +36,14 @@ describe("walkthrough invites", () => {
     ).toBe("Joined");
   });
 
+  it("an unopened invite ends at its expiry; an opened one never does", () => {
+    const ended = { ...row, expires_at: "2026-12-03T11:00:00Z" };
+    expect(inviteFromRow(ended, NOW).state).toBe("expired");
+    expect(inviteStatusLine(inviteFromRow(ended, NOW), NOW)).toContain("Invite ended");
+    expect(inviteFromRow({ ...ended, accepted_at: "2026-12-02T00:00:00Z" }, NOW).state).toBe("joined");
+    expect(inviteFromRow({ ...row, expires_at: "2026-12-10T12:00:00Z" }, NOW).state).toBe("invited");
+  });
+
   it("reads an unknown role as Viewer, never Editor", () => {
     expect(inviteFromRow({ ...row, role: "owner" }).role).toBe("viewer");
   });

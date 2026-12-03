@@ -143,13 +143,18 @@ describe("Invite by email", () => {
       owner_id: "user-1",
       invitee_email: "friend@example.com",
       role: "editor",
+      expires_at: expect.any(String),
     });
+    // Unopened invites end after 7 days.
+    const expires = Date.parse(String((insert?.args[0] as { expires_at: string }).expires_at));
+    expect(Math.round((expires - Date.now()) / 86_400_000)).toBe(7);
     expect(fake.state.invoke).toHaveBeenCalledWith("send-email", {
       body: {
         to: "friend@example.com",
         subject: "Dana shared Collier NYC with you on Walkthru",
         template: "walkthru-invite",
         data: {
+          inviteId: "inv-1",
           inviterName: "Dana",
           walkthroughName: "Collier NYC",
           role: "Editor",
@@ -202,7 +207,12 @@ describe("Invite by email", () => {
     expect(result.ok).toBe(true);
     expect(fake.state.calls.some((c) => c.op === "insert")).toBe(false);
     const revive = fake.state.calls.find((c) => c.op === "update");
-    expect(revive?.args[0]).toMatchObject({ role: "viewer", revoked_at: null });
+    expect(revive?.args[0]).toMatchObject({
+      role: "viewer",
+      revoked_at: null,
+      accepted_at: null,
+      expires_at: expect.any(String),
+    });
   });
 
   it("waits a minute before sending the same invite again", async () => {

@@ -3,12 +3,14 @@
 // Share > Invite by email (#645). Only someone who manages the walk (the
 // personal owner, or a Company owner or admin) sees or changes its invites.
 // Removing an invite marks it removed; the row stays, so nothing is lost.
+// An invite nobody has opened ends 7 days after it was last sent.
 
 import { requireUser } from "@/lib/auth";
 import { sendSuiteMail } from "@/lib/suite-mail";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import {
   INVITE_ROW_COLUMNS,
+  inviteExpiryFrom,
   inviteFromRow,
   inviteRoleLabel,
   isInviteRole,
@@ -114,7 +116,15 @@ export async function inviteToWalkthroughAction(input: {
   const write = existing
     ? supabase
         .from("walkthrough_shares")
-        .update({ role: input.role, revoked_at: null, updated_at: new Date().toISOString() })
+        .update({
+          role: input.role,
+          revoked_at: null,
+          // A new invite to the same person: unopened again, with 7 days.
+          accepted_at: null,
+          invitee_user_id: null,
+          expires_at: inviteExpiryFrom(),
+          updated_at: new Date().toISOString(),
+        })
         .eq("id", existing.id)
         .select(INVITE_ROW_COLUMNS)
         .single()
@@ -125,6 +135,7 @@ export async function inviteToWalkthroughAction(input: {
           owner_id: user.id,
           invitee_email: email,
           role: input.role,
+          expires_at: inviteExpiryFrom(),
         })
         .select(INVITE_ROW_COLUMNS)
         .single();
@@ -245,7 +256,10 @@ async function emailInvite(
     to: row.invitee_email,
     subject: `${inviterName} shared ${walkthroughName} with you on Walkthru`,
     template: "walkthru-invite",
+    // Survey rebuilds the walk's name, access and link from this invite, and
+    // only sends for someone who manages the walk.
     data: {
+      inviteId: row.id,
       inviterName,
       walkthroughName,
       role,
@@ -256,7 +270,12 @@ async function emailInvite(
 
   const { data: updated } = await supabase
     .from("walkthrough_shares")
-    .update({ last_sent_at: new Date().toISOString(), send_count: (row.send_count ?? 0) + 1 })
+    .update({
+      last_sent_at: new Date().toISOString(),
+      send_count: (row.send_count ?? 0) + 1,
+      // Each send gives an unopened invite 7 more days.
+      ...(row.accepted_at ? {} : { expires_at: inviteExpiryFrom() }),
+    })
     .eq("id", row.id)
     .select(INVITE_ROW_COLUMNS)
     .maybeSingle();

@@ -232,7 +232,7 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
                   <option value="viewer">Can view</option>
                   <option value="editor">Can edit</option>
                 </select>
-                {invite.state === "invited" ? (
+                {invite.state !== "joined" ? (
                   <button
                     type="button"
                     onClick={() => resend(invite)}

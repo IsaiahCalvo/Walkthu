@@ -305,7 +305,7 @@ export async function inviteOrganizationMemberAction(input: {
   if (!seatCheck.ok) return seatCheck;
 
   const token = createInviteToken();
-  const { error } = await supabase.from("organization_invites").upsert(
+  const { data: inviteRow, error } = await supabase.from("organization_invites").upsert(
     {
       organization_id: input.organizationId,
       invited_email: email,
@@ -319,11 +319,12 @@ export async function inviteOrganizationMemberAction(input: {
       updated_at: new Date().toISOString(),
     },
     { onConflict: "organization_id,invited_email" },
-  );
+  ).select("id").maybeSingle();
   if (error) return { ok: false, reason: error.message };
   const invitePath = `/invites/${token}`;
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
   const emailResult = await sendCompanyInviteEmail({
+    inviteId: typeof inviteRow?.id === "string" ? inviteRow.id : null,
     to: email,
     organizationName: organization.name,
     inviteUrl: `${appUrl}${invitePath}`,
