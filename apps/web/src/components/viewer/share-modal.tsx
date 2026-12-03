@@ -14,6 +14,7 @@ import {
   type ExpiryChoice,
   type ShareModalSection,
 } from "./share-modal-model";
+import { withLocalEndOfDay } from "./share-expiry-day";
 import {
   InviteSection,
   PublicLinksSection,
@@ -82,7 +83,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
   function handleCreate() {
     setError(null);
     setCopyFeedback(null);
-    const policy = buildExpiryPolicy(expiryChoice, customExpiry);
+    const policy = withLocalEndOfDay(buildExpiryPolicy(expiryChoice, customExpiry));
     if (!policy) {
       setError("Pick a custom expiry date.");
       return;

@@ -1,6 +1,7 @@
 import { inviteViewerAction, type ShareLinkRecord } from "@/app/actions/share-actions";
 import { formatExpiryLabel } from "@/lib/share-links";
 import type { ExpiryChoice, ShareModalSection } from "./share-modal-model";
+import { customExpiryDayRange } from "./share-expiry-day";
 import { PICK_OFF, PICK_ON } from "../upload/home/home-control-classes";
 import {
   DIALOG_INPUT,
@@ -94,12 +95,13 @@ export function PublicLinksSection({
           >
             <option value="7d">Expires in 7 days</option>
             <option value="30d">Expires in 30 days</option>
-            <option value="never">Never expires</option>
             <option value="custom">Custom date…</option>
           </select>
           {expiryChoice === "custom" ? (
             <input
               type="date"
+              aria-label="Expiry date"
+              {...customExpiryDayRange()}
               value={customExpiry}
               onChange={(e) => onCustomExpiryChange(e.target.value)}
               className={`${DIALOG_INPUT} h-[30px] w-auto text-[12px]`}
