@@ -5,6 +5,7 @@ import {
   type TranscriptionReady,
 } from "@/lib/transcription-ready";
 import { TranscriptionReadyProvider } from "@/components/transcription-ready-context";
+import { WebMcpMount } from "@/components/agent/webmcp-mount";
 import { TabShellRouteGate } from "./tab-shell-route-gate";
 
 type Props = {
@@ -27,6 +28,7 @@ export function TabShellWrapper({ user, isNightly, transcriptionReady: given, ch
   };
   return (
     <TranscriptionReadyProvider value={transcriptionReady}>
+      {user.isGuest ? null : <WebMcpMount key={user.id} />}
       <TabShellRouteGate user={user} isNightly={isNightly}>
         {children}
       </TabShellRouteGate>
