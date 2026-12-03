@@ -1,0 +1,12 @@
+Walkthru Nightly, Share or export menu, each item double-clicked (two quick clicks).
+Number of files the browser saved for ONE double-click (Playwright download events, Dec 3 2026 ET):
+
+Walk "Edge-1203 empty" (no nodes), 8:09-8:10 AM:
+  Send to Plot (.kvjob)   -> 1 file
+  Download node list      -> 2 files  (both "Edge-1203 empty - nodes.csv", saved at 08:09:59)
+  Download PDF            -> 1 file
+
+Walk with 3-4 nodes, 8:26 AM:
+  Download node list      -> 2 files  (run 1)
+  Download node list      -> 2 files  (run 2)
+  Send to Plot (.kvjob)   -> 1 file
