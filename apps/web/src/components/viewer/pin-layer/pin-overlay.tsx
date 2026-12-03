@@ -891,9 +891,15 @@ function PinOverlayComponent({
     }
   }
 
+  const lassoByFinger =
+    ownsActiveViewer && overlayState.activeTool === "select" && selection.mode === "lasso" && !isPlaceMode;
+
   return (
     <div
       data-testid="pin-overlay"
+      // A finger drawing a lasso must not also pan the page under it, or the
+      // loop shrinks to a line and picks nothing. Two fingers still zoom.
+      data-no-pan={lassoByFinger ? "" : undefined}
       className={`${PIN_OVERLAY_CLASS} ${cursorClass}`.trim()}
       style={{
         pointerEvents: ownsActiveViewer ? "auto" : "none",

@@ -39,6 +39,8 @@ import {
 
 const OFFLINE_MARK_NOTE =
   "No connection. The mark is kept on this device and saves when the connection is back.";
+const PENDING_MARK_TIMEOUT_NOTE = "Saving that stroke timed out. Try again.";
+const PENDING_CHANGE_TIMEOUT_NOTE = "Saving that stroke change timed out. Try again.";
 import {
   useAnnotationMutationGate,
   type AnnotationMutationGate,
@@ -587,6 +589,11 @@ export function useStrokeAnnotationActions({
       }
     }
     let cancelled = false;
+    const retryPendingFlush = async () => {
+      if (cancelled) return;
+      setMutationError(null);
+      await flush();
+    };
     const flushChanges = () =>
       flushPendingMarkChanges(walkthroughId, {
         mutate: (input) => mutateSavedAnnotationsAction(input),
@@ -603,6 +610,15 @@ export function useStrokeAnnotationActions({
             }
           });
         },
+        onRetryableFailure: (change, reason) => {
+          console.warn("[draw:canvas:pending-change-timed-out]", { mutationId: change.mutationId, reason });
+          if (cancelled) return;
+          retryRef.current = retryPendingFlush;
+          setMutationError({
+            message: PENDING_CHANGE_TIMEOUT_NOTE,
+            retryable: true,
+          });
+        },
         onRefused: (change, reason) => {
           console.warn("[draw:canvas:pending-change-refused]", { mutationId: change.mutationId, reason });
           if (cancelled) return;
@@ -613,8 +629,9 @@ export function useStrokeAnnotationActions({
           });
         },
       });
-    const flush = () => {
-      void flushPendingMarks(walkthroughId, {
+    const flush = (): Promise<void> => {
+      let markTimedOut = false;
+      return flushPendingMarks(walkthroughId, {
         create: createAnnotationAction,
         onSaved: (mark, saved) => {
           if (cancelled) return;
@@ -626,26 +643,47 @@ export function useStrokeAnnotationActions({
           }
           replaceOptimisticAnnotation(mark.tempId, real);
         },
+        onRetryableFailure: (mark, reason) => {
+          markTimedOut = true;
+          console.warn("[draw:canvas:pending-mark-timed-out]", { tempId: mark.tempId, reason });
+          if (cancelled) return;
+          retryRef.current = retryPendingFlush;
+          setMutationError({
+            message: PENDING_MARK_TIMEOUT_NOTE,
+            retryable: true,
+          });
+        },
         onRefused: (mark, reason) => {
           console.warn("[draw:canvas:pending-mark-refused]", { tempId: mark.tempId, reason });
           if (!cancelled) removeOptimisticAnnotation(mark.tempId);
         },
       })
         .then(async (sent) => {
+          if (cancelled || markTimedOut || listPendingMarks(walkthroughId).length > 0) return;
           const changed = await flushChanges();
           if (cancelled || sent + changed === 0) return;
           if (listPendingMarks(walkthroughId).length > 0 || listPendingMarkChanges(walkthroughId).length > 0) return;
-          setMutationError((current) => (current?.message === OFFLINE_MARK_NOTE ? null : current));
+          if (retryRef.current === retryPendingFlush) retryRef.current = null;
+          setMutationError((current) =>
+            current?.message === OFFLINE_MARK_NOTE ||
+            current?.message === PENDING_MARK_TIMEOUT_NOTE ||
+            current?.message === PENDING_CHANGE_TIMEOUT_NOTE
+              ? null
+              : current,
+          );
         })
         .catch(() => undefined);
     };
-    flushRef.current = flush;
-    flush();
-    window.addEventListener("online", flush);
+    const triggerFlush = () => {
+      void flush();
+    };
+    flushRef.current = triggerFlush;
+    triggerFlush();
+    window.addEventListener("online", triggerFlush);
     return () => {
       cancelled = true;
       flushRef.current = () => {};
-      window.removeEventListener("online", flush);
+      window.removeEventListener("online", triggerFlush);
     };
   }, [
     addOptimisticAnnotation,

@@ -1,6 +1,7 @@
 import { inviteViewerAction, type ShareLinkRecord } from "@/app/actions/share-actions";
 import { formatExpiryLabel } from "@/lib/share-links";
 import type { ExpiryChoice, ShareModalSection } from "./share-modal-model";
+import { customExpiryDayRange } from "./share-expiry-day";
 import { PICK_OFF, PICK_ON } from "../upload/home/home-control-classes";
 import {
   DIALOG_INPUT,
@@ -13,14 +14,20 @@ export function ShareTabStrip({
   section,
   onSectionChange,
   guestLinksOn = false,
+  invitesOn = false,
 }: {
   section: ShareModalSection;
   onSectionChange: (section: ShareModalSection) => void;
   guestLinksOn?: boolean;
+  /**
+   * Invite by email stays hidden until it works end to end (#645): today it
+   * sends no email and the invitee gets an editor whose every change fails.
+   */
+  invitesOn?: boolean;
 }) {
   const tabs: ReadonlyArray<readonly [ShareModalSection, string]> = [
     ["public-link", "Public link"],
-    ["invite", "Invite by email"],
+    ...(invitesOn ? ([["invite", "Invite by email"]] as const) : []),
     ...(guestLinksOn ? ([["guest-edit", "Guest edit"]] as const) : []),
   ];
   return (
@@ -94,12 +101,13 @@ export function PublicLinksSection({
           >
             <option value="7d">Expires in 7 days</option>
             <option value="30d">Expires in 30 days</option>
-            <option value="never">Never expires</option>
             <option value="custom">Custom date…</option>
           </select>
           {expiryChoice === "custom" ? (
             <input
               type="date"
+              aria-label="Expiry date"
+              {...customExpiryDayRange()}
               value={customExpiry}
               onChange={(e) => onCustomExpiryChange(e.target.value)}
               className={`${DIALOG_INPUT} h-[30px] w-auto text-[12px]`}

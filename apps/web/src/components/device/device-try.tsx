@@ -33,6 +33,7 @@ import {
 } from "@/lib/device-walkthrough/store";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { SignInLink } from "./sign-in-link";
+import { TOAST, TOAST_SPOT } from "@/components/toast-look";
 import {
   PAGE_CARD,
   PAGE_COUNT,
@@ -294,13 +295,13 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
           </DynamicLoadErrorBoundary>
         </div>
         {notice ? (
-          <div
-            role="status"
-            data-testid="account-needed"
-            className="pointer-events-auto fixed bottom-6 left-1/2 z-[200] flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-4 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-4 py-2.5 text-[13px] text-[var(--text-primary)] shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
-          >
-            <span>{notice}</span>
-            <SignInLink className="shrink-0 rounded font-semibold text-[var(--accent)] hover:underline active:text-[var(--accent-pressed)]" />
+          // Walkthru's one toast spot and look: pinned at left 50% it got half
+          // a phone's width, wrapped a word a line and covered the tool bar.
+          <div className={TOAST_SPOT}>
+            <div role="status" data-testid="account-needed" className={TOAST}>
+              <span>{notice}</span>
+              <SignInLink className="shrink-0 rounded font-semibold text-[var(--accent)] hover:underline active:text-[var(--accent-pressed)]" />
+            </div>
           </div>
         ) : null}
       </div>

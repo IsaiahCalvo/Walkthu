@@ -84,30 +84,72 @@ export function isPendingMarkId(walkthroughId: string, annotationId: string) {
 
 export type SavedMark = Extract<CreateAnnotationResult, { ok: true }>["annotation"];
 
+/**
+ * A timeout (the 18s server give-up, 20s client give-up, 504, or DB statement
+ * timeout) may still land in the database. Keep the queued item so a retry
+ * replays the same annotationId / mutationId idempotently instead of dropping
+ * the mark or sending later edits with a stale revision (#611).
+ */
+export function isRetryableMarkSaveReason(reason: string | null | undefined): boolean {
+  if (!reason) return false;
+  return /timed?\s*out|statement timeout|etimedout|504|gateway/i.test(reason);
+}
+
 export type FlushMarksEnv = {
   create: (input: CreateAnnotationInput) => Promise<CreateAnnotationResult>;
   onSaved: (mark: PendingMark, saved: SavedMark) => void;
   onRefused: (mark: PendingMark, reason: string) => void;
+  onRetryableFailure?: (mark: PendingMark, reason: string) => void;
 };
 
 const running = new Map<string, Promise<number>>();
+const rerunMarks = new Set<string>();
 
 /** Sends every pending mark of a walkthrough, oldest first. Resolves with how many landed. */
 export function flushPendingMarks(walkthroughId: string, env: FlushMarksEnv): Promise<number> {
   const current = running.get(walkthroughId);
-  if (current) return current;
-  const run = flushOnce(walkthroughId, env).finally(() => running.delete(walkthroughId));
+  if (current) {
+    rerunMarks.add(walkthroughId);
+    return current;
+  }
+  const run = (async () => {
+    let total = 0;
+    try {
+      do {
+        rerunMarks.delete(walkthroughId);
+        const { sent, stopped } = await flushOnce(walkthroughId, env);
+        total += sent;
+        if (stopped) break;
+      } while (rerunMarks.has(walkthroughId) || readAll(walkthroughId).length > 0);
+      return total;
+    } finally {
+      rerunMarks.delete(walkthroughId);
+      running.delete(walkthroughId);
+    }
+  })();
   running.set(walkthroughId, run);
   return run;
 }
 
-async function flushOnce(walkthroughId: string, env: FlushMarksEnv): Promise<number> {
+async function flushOnce(
+  walkthroughId: string,
+  env: FlushMarksEnv,
+): Promise<{ sent: number; stopped: boolean }> {
   let sent = 0;
-  for (const mark of readAll(walkthroughId)) {
-    // Deleted on this device since the run started.
-    if (!isPendingMarkId(walkthroughId, mark.tempId)) continue;
+  // A mark whose drop didn't stick (storage full) would come back first
+  // every time; stop rather than send it again and again.
+  const handled = new Set<string>();
+  while (true) {
+    const [mark] = readAll(walkthroughId);
+    if (!mark) return { sent, stopped: false };
+    if (handled.has(mark.tempId)) return { sent, stopped: true };
+    handled.add(mark.tempId);
     const result = await orUnreachable(env.create(mark.input));
-    if (isUnreachable(result)) break;
+    if (isUnreachable(result)) return { sent, stopped: true };
+    if (!result.ok && isRetryableMarkSaveReason(result.reason)) {
+      env.onRetryableFailure?.(mark, result.reason);
+      return { sent, stopped: true };
+    }
     dropPendingMark(walkthroughId, mark.tempId);
     if (result.ok) {
       env.onSaved(mark, result.annotation);
@@ -116,7 +158,6 @@ async function flushOnce(walkthroughId: string, env: FlushMarksEnv): Promise<num
       env.onRefused(mark, result.reason);
     }
   }
-  return sent;
 }
 
 /**
@@ -201,26 +242,57 @@ export type FlushMarkChangesEnv = {
   mutate: (input: { walkthroughId: string; mutationId: string; operations: unknown[] }) => Promise<MutateResult>;
   onSaved: (change: PendingMarkChange, rows: Extract<MutateResult, { ok: true }>["annotations"]) => void;
   onRefused: (change: PendingMarkChange, reason: string) => void;
+  onRetryableFailure?: (change: PendingMarkChange, reason: string) => void;
 };
 
 const runningChanges = new Map<string, Promise<number>>();
+const rerunChanges = new Set<string>();
 
 /** Sends every waiting mark edit of a walkthrough, in the order they were made. */
 export function flushPendingMarkChanges(walkthroughId: string, env: FlushMarkChangesEnv): Promise<number> {
   const current = runningChanges.get(walkthroughId);
-  if (current) return current;
-  const run = flushChangesOnce(walkthroughId, env).finally(() => runningChanges.delete(walkthroughId));
+  if (current) {
+    rerunChanges.add(walkthroughId);
+    return current;
+  }
+  const run = (async () => {
+    let total = 0;
+    try {
+      do {
+        rerunChanges.delete(walkthroughId);
+        const { sent, stopped } = await flushChangesOnce(walkthroughId, env);
+        total += sent;
+        if (stopped) break;
+      } while (rerunChanges.has(walkthroughId) || readChanges(walkthroughId).length > 0);
+      return total;
+    } finally {
+      rerunChanges.delete(walkthroughId);
+      runningChanges.delete(walkthroughId);
+    }
+  })();
   runningChanges.set(walkthroughId, run);
   return run;
 }
 
-async function flushChangesOnce(walkthroughId: string, env: FlushMarkChangesEnv): Promise<number> {
+async function flushChangesOnce(
+  walkthroughId: string,
+  env: FlushMarkChangesEnv,
+): Promise<{ sent: number; stopped: boolean }> {
   let sent = 0;
-  for (const change of readChanges(walkthroughId)) {
+  const handled = new Set<string>();
+  while (true) {
+    const [change] = readChanges(walkthroughId);
+    if (!change) return { sent, stopped: false };
+    if (handled.has(change.mutationId)) return { sent, stopped: true };
+    handled.add(change.mutationId);
     const result = await orUnreachable(
       env.mutate({ walkthroughId, mutationId: change.mutationId, operations: change.operations }),
     );
-    if (isUnreachable(result)) break;
+    if (isUnreachable(result)) return { sent, stopped: true };
+    if (!result.ok && isRetryableMarkSaveReason(result.reason)) {
+      env.onRetryableFailure?.(change, result.reason);
+      return { sent, stopped: true };
+    }
     dropPendingMarkChange(walkthroughId, change.mutationId);
     if (result.ok) {
       env.onSaved(change, result.annotations);
@@ -229,5 +301,4 @@ async function flushChangesOnce(walkthroughId: string, env: FlushMarkChangesEnv)
       env.onRefused(change, result.reason);
     }
   }
-  return sent;
 }

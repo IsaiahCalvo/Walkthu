@@ -121,6 +121,10 @@ function categoryPatch(fields: CategoryFields): Partial<NodeTypeRecord> {
   return patch;
 }
 
+export function isTemplateLimitError(reason: string | null): boolean {
+  return Boolean(reason && /limited to \d+ template/i.test(reason));
+}
+
 function keepLiveIds(prev: string[], liveIds: Set<string>) {
   const next = prev.filter((id) => liveIds.has(id));
   return next.length === prev.length ? prev : next;
@@ -455,6 +459,11 @@ export function useTemplateEditorActions({
       const result = await orUnreachable(createTemplateAction({ name: createdName }));
       if (!result.ok) {
         setError(result.reason);
+        if (isTemplateLimitError(result.reason)) {
+          setCreating(false);
+          setNewName("");
+          refreshEverywhere();
+        }
         return;
       }
       console.log("[templates] created", { id: result.templateId });

@@ -49,7 +49,7 @@ import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
-import { SettingsView } from "./home/settings-view";
+import { SettingsView, type SettingsSection } from "./home/settings-view";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
@@ -79,6 +79,18 @@ const homeSurface: CSSProperties = {
 
 function parseHomeSection(value: string | null | undefined): HomeSection | null {
   if (value === "settings" || value === "templates" || value === "home") {
+    return value;
+  }
+  return null;
+}
+
+function parseSettingsSection(value: string | null | undefined): SettingsSection | null {
+  if (
+    value === "general" ||
+    value === "nodes" ||
+    value === "capture" ||
+    value === "subscription"
+  ) {
     return value;
   }
   return null;
@@ -170,6 +182,9 @@ export function HomeTabContent({
   const [homeSection, setHomeSection] = useState<HomeSection>(() => {
     return parseHomeSection(searchParams?.get("section")) ?? "home";
   });
+  const [settingsSection, setSettingsSection] = useState<SettingsSection>(() => {
+    return parseSettingsSection(searchParams?.get("tab")) ?? "general";
+  });
   const [hasOpenedTemplates, setHasOpenedTemplates] = useState(
     () => parseHomeSection(searchParams?.get("section")) === "templates",
   );
@@ -178,8 +193,11 @@ export function HomeTabContent({
     const rawSection = searchParams?.get("section");
     const next = rawSection === null ? "home" : parseHomeSection(rawSection);
     if (!next) return;
+    const requestedSettingsTab =
+      next === "settings" ? parseSettingsSection(searchParams?.get("tab")) : null;
     return deferStateSync(() => {
       setHomeSection(next);
+      if (requestedSettingsTab) setSettingsSection(requestedSettingsTab);
       if (next === "templates") setHasOpenedTemplates(true);
       if (next !== "home") {
         setSearchQuery("");
@@ -201,8 +219,22 @@ export function HomeTabContent({
     } else {
       params.set("section", next);
     }
+    if (next !== "settings") {
+      params.delete("tab");
+    }
     const query = params.toString();
     router.replace?.(query ? `/?${query}` : "/", { scroll: false });
+  }
+
+  function openUpgradeSettings() {
+    setSettingsSection("subscription");
+    setHomeSection("settings");
+    setSearchQuery("");
+    setStatusFilter("all");
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    params.set("section", "settings");
+    params.set("tab", "subscription");
+    router.replace?.(`/?${params.toString()}`, { scroll: false });
   }
 
   const mountedRef = useRef(true);
@@ -789,7 +821,12 @@ export function HomeTabContent({
               message="Templates failed to load. Try it again."
               logTag="[templates:load-failed]"
             >
-              <DeferredTemplatesPanel templates={templates} />
+              <DeferredTemplatesPanel
+                templates={templates}
+                accountPlan={user.accountPlan}
+                userId={user.id}
+                onUpgradeClick={openUpgradeSettings}
+              />
             </DynamicLoadErrorBoundary>
           </main>
         </div>
@@ -803,6 +840,8 @@ export function HomeTabContent({
           <SettingsView
             user={user}
             workspace={workspace}
+            section={settingsSection}
+            onSectionChange={setSettingsSection}
             onWorkspaceChanged={refreshWorkspace}
           />
         </main>

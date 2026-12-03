@@ -27,6 +27,16 @@ function subscribe(listener: () => void) {
   };
 }
 
+/**
+ * The panel shows from 768px up (md), as Survey's, which has no panel on a
+ * phone. Below that, the quick bar and the mark menu leave Properties out,
+ * so no button does nothing (#650).
+ */
+export function propertiesPanelFits(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
+  return !window.matchMedia("(max-width: 767px)").matches;
+}
+
 export function usePropertiesPanelOpen(): boolean {
   return useSyncExternalStore(subscribe, isPropertiesPanelOpen, () => false);
 }

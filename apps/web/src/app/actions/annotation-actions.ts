@@ -366,7 +366,7 @@ function mutationErrorReason(error: unknown): string {
   if (code === "22023") return "Invalid annotation mutation.";
   if (
     code === "57014" ||
-    /statement timeout|timed out|504|gateway timeout/i.test(message)
+    /statement timeout|timed?\s*out|etimedout|504|gateway timeout/i.test(message)
   ) {
     return SERVER_ANNOTATION_TIMEOUT_REASON;
   }

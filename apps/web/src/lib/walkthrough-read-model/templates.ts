@@ -11,7 +11,7 @@ export async function getTemplates(): Promise<TemplateRecord[]> {
   ] = await Promise.all([
     supabase
       .from("templates")
-      .select("id,name,description")
+      .select("id,name,description,owner_id")
       .is("deleted_at", null)
       .order("created_at", { ascending: true }),
     supabase

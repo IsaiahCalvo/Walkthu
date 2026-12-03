@@ -147,6 +147,15 @@ export function TabStrip({
     flip.current.before = null;
     revealActiveTab(strip);
     playTabFlip(strip, before);
+
+    const active = strip?.querySelector<HTMLElement>('[data-active="true"]');
+    if (!strip || !active || typeof ResizeObserver === "undefined") return;
+    // Fonts and account controls can change the tab's available space after
+    // the initial reveal, so keep it visible when either size changes.
+    const observer = new ResizeObserver(() => revealActiveTab(strip));
+    observer.observe(strip);
+    observer.observe(active);
+    return () => observer.disconnect();
   }, [tabSetKey]);
 
   // A wheel or a swipe takes the strip over: the glide gives way at once.
