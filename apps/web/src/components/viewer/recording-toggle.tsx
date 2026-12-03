@@ -423,7 +423,7 @@ export function RecordingToggle({
       // Record from the press, not from the server's answer (#604): a slow
       // Start left the first seconds of the walk out. The take's id comes
       // with the answer; the id made here only names a take with no row
-      // yet. Chunks wait until the device copy (several devices) is ready.
+      // yet. Chunks wait until the device copy is ready.
       const pressedAtMs = Date.now();
       const deviceTakeId = crypto.randomUUID();
       const earlyChunks: Array<[Blob, number]> = [];
@@ -509,8 +509,8 @@ export function RecordingToggle({
         setError("No connection. Recording on this device. It uploads when the connection is back.");
       }
 
-      // With several devices on, the audio is kept on this device as it
-      // records, so a dead battery or a crash doesn't lose the take.
+      // Back up offline takes as they record so a tab close or crash keeps
+      // the saved audio. Nightly also backs up multi-device takes.
       const onChunk = await deviceRecording
         .beginTake({
           recordingId: result.recordingId,

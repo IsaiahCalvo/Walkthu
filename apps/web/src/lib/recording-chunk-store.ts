@@ -3,8 +3,8 @@
 import type { RecordingLevelProfile, RecordingPauseSpan } from "@walkthrough/shared";
 
 /**
- * Audio kept on this device WHILE a walkthrough records (Nightly flag
- * `multi-device-recording`), not only at Stop. A battery that dies, a crash
+ * Audio kept on this device during offline or Nightly multi-device
+ * recording. A battery that dies, a crash
  * or a closed laptop then loses at most the last second or two: the next time
  * the walkthrough opens on this device, the take is put back together and
  * handed to the upload outbox (pending-recordings.ts, KAL-684).

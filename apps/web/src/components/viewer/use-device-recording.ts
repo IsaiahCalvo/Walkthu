@@ -16,6 +16,7 @@ import {
   requestPendingRecordingsRetry,
 } from "@/lib/pending-recordings";
 import {
+  LIVE_TAKE_GRACE_MS,
   abandonedTakes,
   appendTakeChunk,
   dropChunkTake,
@@ -25,13 +26,11 @@ import {
   type ChunkTake,
 } from "@/lib/recording-chunk-store";
 import { recordingDevice, type RecordingDevice } from "@/lib/recording-device";
+import { claimRecordingTab } from "@/lib/recording-tab-lock";
 import { isWebFeatureOn } from "@/lib/release-channel";
 
-// The parts of "record one walk on several devices" that live in the
-// browser (Nightly flag `multi-device-recording`): which device this is,
-// which other devices are recording the walk, the audio kept on the device
-// every second, the pauses and the voice loudness trace. With the flag off
-// every call here acts as the one-device app did.
+// Offline takes are backed up as they record on both release channels.
+// Device details, other devices' takes and server traces are Nightly features.
 
 type StartResult =
   // `existingStartedAt`: the server handed back a take that was already
@@ -91,13 +90,10 @@ async function sendTrace(take: ChunkTake): Promise<boolean> {
  */
 async function recoverAbandonedTakes(
   walkthroughId: string,
-  liveRecordingId: string | null,
-): Promise<number> {
-  const takes = abandonedTakes(await listChunkTakes(walkthroughId), {
-    liveRecordingId,
-    now: Date.now(),
-  });
-  if (takes.length === 0) return 0;
+  takes: readonly ChunkTake[],
+  multiDevice: boolean,
+): Promise<void> {
+  if (takes.length === 0) return;
   const pending = await listPendingRecordings(walkthroughId).catch(() => []);
   let moved = 0;
   for (const take of takes) {
@@ -123,16 +119,14 @@ async function recoverAbandonedTakes(
       }
       moved += 1;
     }
-    if (await sendTrace(take)) {
-      await dropChunkTake(take.recordingId);
-    } else {
-      // Keep the trace for next time; the audio is in the outbox now.
-      await dropChunkTake(take.recordingId);
+    const traced = !multiDevice || (await sendTrace(take));
+    await dropChunkTake(take.recordingId);
+    // Keep Nightly trace data for a later retry once the row exists.
+    if (!traced) {
       await saveChunkTake(take);
     }
   }
   if (moved > 0) requestPendingRecordingsRetry();
-  return moved;
 }
 
 export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolean) {
@@ -181,9 +175,39 @@ export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolea
 
   // Takes a dead tab left behind go to the upload outbox on open.
   useEffect(() => {
-    if (!enabled) return;
-    void recoverAbandonedTakes(walkthroughId, takeRef.current?.recordingId ?? null);
-  }, [enabled, walkthroughId]);
+    if (!enabledForWalk) return;
+    let cancelled = false;
+    let retry: number | undefined;
+
+    const recover = async (allowRetry: boolean) => {
+      const stored = await listChunkTakes(walkthroughId);
+      if (cancelled) return;
+      const liveRecordingId = takeRef.current?.recordingId ?? null;
+      const takes = stored.filter((take) =>
+        take.recordingId !== liveRecordingId && (enabled || take.offline),
+      );
+      const abandoned = abandonedTakes(takes, { liveRecordingId, now: Date.now() });
+      if (allowRetry && abandoned.length < takes.length) {
+        // A quick reopen can happen before the last chunk is old enough.
+        retry = window.setTimeout(() => void recover(false), LIVE_TAKE_GRACE_MS + 1);
+      }
+      if (abandoned.length === 0) return;
+      // Stable tabs share the recording lock, including while paused.
+      const release = enabled ? undefined : await claimRecordingTab(walkthroughId);
+      if (release === null) return;
+      try {
+        if (!cancelled) await recoverAbandonedTakes(walkthroughId, abandoned, enabled);
+      } finally {
+        release?.();
+      }
+    };
+
+    void recover(!enabled);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(retry);
+    };
+  }, [enabled, enabledForWalk, walkthroughId]);
 
   const start = useCallback(async (): Promise<StartResult> => {
     if (!enabled || !device) {
@@ -209,7 +233,7 @@ export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolea
       /** Start couldn't reach the server: the take has no row yet. */
       offline?: boolean;
     }): Promise<((chunk: Blob, seq: number) => void) | undefined> => {
-      if (!enabled) return undefined;
+      if (!enabledForWalk || (!enabled && !input.offline)) return undefined;
       const take: LiveTake = {
         recordingId: input.recordingId,
         walkthroughId,
@@ -223,7 +247,7 @@ export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolea
         offline: input.offline === true,
       };
       takeRef.current = take;
-      if (input.context && input.source) {
+      if (enabled && input.context && input.source) {
         take.meter = await startLevelMeter(input.context, input.source).catch(() => null);
       }
       await saveChunkTake(takeRecord(take));
@@ -236,7 +260,7 @@ export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolea
         if (saves % 10 === 0) void saveChunkTake(takeRecord(take));
       };
     },
-    [enabled, walkthroughId],
+    [enabled, enabledForWalk, walkthroughId],
   );
 
   const pause = useCallback(() => {
@@ -270,7 +294,7 @@ export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolea
     resume();
     take.meter?.stop();
     const record = takeRecord(take);
-    const traced = await sendTrace(record);
+    const traced = !enabled || (await sendTrace(record));
     if (audioSafe) {
       await dropChunkTake(recordingId);
       if (!traced) await saveChunkTake(record);
@@ -278,7 +302,7 @@ export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolea
       await saveChunkTake(record);
     }
     void refreshOtherDevices();
-  }, [refreshOtherDevices, resume]);
+  }, [enabled, refreshOtherDevices, resume]);
 
   return {
     enabled,
