@@ -15,6 +15,7 @@ import {
 export type UserPlanPatch = {
   account_plan: AccountPlan;
   billing_plan_id: BillingPlanId;
+  plan_source?: null;
   stripe_customer_id?: string;
   stripe_subscription_id?: string | null;
   cloud_transcription_minutes?: number | null;
@@ -114,6 +115,7 @@ export function planFromSubscriptions(
   if (chosen) {
     return {
       ...planPatchFromMetadata(chosen.metadata),
+      plan_source: null,
       ...(chosen.customer ? { stripe_customer_id: chosen.customer } : {}),
       stripe_subscription_id: chosen.id,
     };
