@@ -97,6 +97,19 @@ describe("Download PDF Node notes (#663)", () => {
 });
 
 describe("PDF Node label placement (#658)", () => {
+  it("fits a long label even when its letter pairs would normally be kerned", async () => {
+    const doc = await bake([node({ title: "AV".repeat(100) })]);
+    const label = doc.getPage(0).node.lookup(PDFName.of("Annots"), PDFArray).lookup(1, PDFDict);
+    const stream = label.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N"));
+    const [text] = paintedText(stream);
+    const rect = label.lookup(PDFName.of("Rect"), PDFArray);
+    const boxWidth = rect.lookup(2, PDFNumber).asNumber() - rect.lookup(0, PDFNumber).asNumber();
+    const font = doc.embedStandardFont(StandardFonts.HelveticaBold);
+    const glyphAdvances = Array.from(text!).reduce((sum, char) => sum + font.widthOfTextAtSize(char, 8.5), 0);
+    expect(text).toMatch(/^AV.*…$/u);
+    expect(glyphAdvances).toBeLessThanOrEqual(boxWidth - 2 * 8.5 * 0.55 + 0.001);
+  });
+
   it.each([0, 90])("fits both long lines and keeps nearby pins and labels clear on a %s° page", async (rotation) => {
     const title = 'LongNode-Ünï_&_"Q"_<tag>_'.repeat(10).slice(0, 190);
     const location = "Mechanical room ".repeat(9).slice(0, 120).trim();

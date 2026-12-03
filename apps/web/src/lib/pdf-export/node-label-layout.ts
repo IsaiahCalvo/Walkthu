@@ -1,3 +1,4 @@
+import type { PDFFont } from "pdf-lib";
 import type { PctPoint } from "./coordinate-space";
 
 type Size = { widthPt: number; heightPt: number };
@@ -94,4 +95,23 @@ export function ellipsizeNodeLabel(
     else high = mid - 1;
   }
   return parts.slice(0, low).join("").trimEnd() + ellipsis;
+}
+
+
+// A PDF Tj operator advances by each glyph's width without applying kerning.
+// Measuring whole strings with pdf-lib includes kerning and can undercount.
+export function measureStandardPdfText(font: PDFFont, size: number) {
+  const widths = new Map<string, number>();
+  return (text: string) => {
+    let width = 0;
+    for (const char of text) {
+      let advance = widths.get(char);
+      if (advance === undefined) {
+        advance = font.widthOfTextAtSize(char, size);
+        widths.set(char, advance);
+      }
+      width += advance;
+    }
+    return width;
+  };
 }

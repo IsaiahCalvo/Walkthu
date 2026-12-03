@@ -9,6 +9,7 @@ import {
   type PDFPage,
 } from "pdf-lib";
 import { PdfExportError, throwIfPdfExportAborted } from "./errors";
+import { measureStandardPdfText } from "./node-label-layout";
 import { PDF_EXPORT_LIMITS } from "./limits";
 import { createNodeTextMeasurer, unicodeNodeLabelImage } from "./unicode-text-appearance";
 
@@ -56,6 +57,8 @@ export function appendNodeNotes(
   const ordered = [...notes].sort((first, second) => pageNumbers.get(first.planPage)! - pageNumbers.get(second.planPage)!);
   const regular = doc.embedStandardFont(StandardFonts.Helvetica);
   const bold = doc.embedStandardFont(StandardFonts.HelveticaBold);
+  const regularWidth = measureStandardPdfText(regular, 10);
+  const boldWidth = measureStandardPdfText(bold, 12);
   const supported = new Set(regular.getCharacterSet());
   const isNative = (text: string) => Array.from(text).every((char) => supported.has(char.codePointAt(0)!));
   const safeText = (text: string) => Array.from(text, (char) => supported.has(char.codePointAt(0)!) ? char : "?").join("");
@@ -78,10 +81,11 @@ export function appendNodeNotes(
   function printLines(value: string, heading: boolean) {
     const size = heading ? 12 : 10;
     const font = heading ? bold : regular;
+    const nativeWidth = heading ? boldWidth : regularWidth;
     const measure = (text: string) => {
-      if (isNative(text)) return font.widthOfTextAtSize(text, size);
+      if (isNative(text)) return nativeWidth(text);
       browserMeasure ??= createNodeTextMeasurer();
-      return browserMeasure?.(text, size, heading) ?? font.widthOfTextAtSize(safeText(text), size);
+      return browserMeasure?.(text, size, heading) ?? nativeWidth(safeText(text));
     };
     for (const line of wrapLines(value, measure)) {
       if (y < MARGIN) nextPage();

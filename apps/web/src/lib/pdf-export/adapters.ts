@@ -19,7 +19,7 @@ import type { CloudCommand } from "@/vendor/survey-cloud/pdfAnnotationAppearance
 import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { variableWidthPolygon } from "@/lib/markup-geometry/pen-types";
 import { PDFHexString, PDFName } from "pdf-lib";
-import { createNodeLabelLayout, ellipsizeNodeLabel, nodePinDiameterPt } from "./node-label-layout";
+import { createNodeLabelLayout, ellipsizeNodeLabel, measureStandardPdfText, nodePinDiameterPt } from "./node-label-layout";
 import {
   getStandardTextFont,
   layoutFreeTextCommands,
@@ -943,13 +943,11 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
     const browserMeasure = visibleLines.some((line) => Array.from(line).some((char) => !supported.has(char.codePointAt(0)!)))
       ? createNodeTextMeasurer()
       : null;
-    const measure = (text: string, index: number) => {
-      const font = index === 0 ? titleFont : subFont;
-      const size = index === 0 ? titleFontPt : subFontPt;
-      return browserMeasure
-        ? browserMeasure(text, size, index === 0)
-        : font.widthOfTextAtSize(text, size);
-    };
+    const titleWidth = measureStandardPdfText(titleFont, titleFontPt);
+    const subWidth = measureStandardPdfText(subFont, subFontPt);
+    const measure = (text: string, index: number) => browserMeasure
+      ? browserMeasure(text, index === 0 ? titleFontPt : subFontPt, index === 0)
+      : (index === 0 ? titleWidth : subWidth)(text);
     const nativeText = (line: string) => Array.from(line, (char) => supported.has(char.codePointAt(0)!) ? char : "?").join("");
     const lines = visibleLines.map((line, index) => {
       const paintable = browserMeasure ? line : nativeText(line);
