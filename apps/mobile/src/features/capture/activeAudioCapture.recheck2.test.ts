@@ -254,12 +254,8 @@ describe("PR #638 Codex recheck 2", () => {
     expect(ended).toMatchObject({ stillLive: true, result: { ok: false, reason: "stop_failed" } });
     expect(isLive()).toBe(true);
 
-    // After sign-out no screen shows this take, so the app-wide bar must.
-    const snapshot = controller.getSnapshot();
-    expect(orphanedActiveTake(snapshot, { sessionUserId: null, walkthroughId: null })?.recordingId).toBe(recordingId);
-    expect(orphanedActiveTake(snapshot, { sessionUserId: "owner-2", walkthroughId })).not.toBeNull();
-    expect(orphanedActiveTake(snapshot, { sessionUserId: ownerId, walkthroughId: "walk-2" })).not.toBeNull();
-    expect(orphanedActiveTake(snapshot, { sessionUserId: ownerId, walkthroughId })).toBeNull();
+    // After sign-out no screen shows a Stop for this take, so the app-wide bar must.
+    expect(orphanedActiveTake(controller.getSnapshot())?.recordingId).toBe(recordingId);
   });
 
   it("Recheck finding 2: a sign-out whose retry succeeds saves the take and leaves nothing on", async () => {
@@ -276,6 +272,62 @@ describe("PR #638 Codex recheck 2", () => {
     const ended = await controller.endTakeForPrincipalChange();
     expect(ended).toMatchObject({ stillLive: false, result: { ok: true } });
     expect((await listOutboxOperations({ ownerId })).map((row) => row.id)).toContain(uploadId);
-    expect(orphanedActiveTake(controller.getSnapshot(), { sessionUserId: null, walkthroughId: null })).toBeNull();
+    expect(orphanedActiveTake(controller.getSnapshot())).toBeNull();
+  });
+});
+
+describe("PR #638 Codex recheck 3", () => {
+  it("shows the Stop bar exactly while no screen shows its own Stop for the live take", async () => {
+    const { controller, start } = setupCapture();
+    await start();
+    // Nobody claims it: another walk, the camera, or the signed-out screen.
+    expect(orphanedActiveTake(controller.getSnapshot())?.recordingId).toBe(recordingId);
+
+    // The owning capture screen shows its Stop pill.
+    const release = controller.claimStopControl(recordingId);
+    expect(orphanedActiveTake(controller.getSnapshot())).toBeNull();
+
+    // A second mount (remount race) keeps it claimed until both let go.
+    const releaseAgain = controller.claimStopControl(recordingId);
+    release();
+    release();
+    expect(orphanedActiveTake(controller.getSnapshot())).toBeNull();
+    releaseAgain();
+    expect(orphanedActiveTake(controller.getSnapshot())?.recordingId).toBe(recordingId);
+
+    // A claim for some other take does not hide this one.
+    const releaseOther = controller.claimStopControl("another-take");
+    expect(orphanedActiveTake(controller.getSnapshot())?.recordingId).toBe(recordingId);
+    releaseOther();
+  });
+
+  it("keeps a confirmed-finished take when a later status read throws", async () => {
+    const { controller, recorder, start, setLive } = setupCapture();
+    await start();
+    const realStatus = recorder.getStatus;
+    let reads = 0;
+    recorder.stop.mockImplementationOnce(async () => {
+      setLive(false);
+      // After Stop: the first read confirms the end, the next one throws.
+      recorder.getStatus = () => {
+        reads += 1;
+        if (reads === 1) return realStatus();
+        throw new Error("status unavailable");
+      };
+      throw new Error("Native stop rejected after finishing");
+    });
+
+    const stopped = await controller.stopAndKeep();
+
+    expect(stopped).toMatchObject({
+      executed: true,
+      result: { ok: true, capture: { recordingId, localPath: file.localPath }, durationMs: 12_000 },
+    });
+    expect(mocks.copy).toHaveBeenCalledWith(
+      expect.objectContaining({ recordingId, sourceUri: sourcePath }),
+    );
+    expect((await listOutboxOperations({ ownerId })).map((row) => row.id)).toContain(uploadId);
+    expect(await listAudioCaptureIntents(ownerId)).toEqual([]);
+    expect(controller.getSnapshot().active).toBeNull();
   });
 });

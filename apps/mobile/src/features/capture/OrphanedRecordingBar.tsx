@@ -6,17 +6,12 @@ import { makeStyles } from "@/appearance";
 import { activeAudioCapture, orphanedActiveTake } from "./activeAudioCapture";
 
 /**
- * Shown on any screen while a take is still recording but the capture screen
- * that owns its Stop control is gone (sign-out or account change while Stop
- * failed). Stopping here saves the take for its owner.
+ * Shown while a take is still recording and no screen shows a Stop for it
+ * (sign-out or account change while Stop failed, another walk or the camera
+ * is open). Stopping here saves the take for its owner. AppShell renders one
+ * at the top of every screen; full-screen modals render their own.
  */
-export function OrphanedRecordingBar({
-  sessionUserId,
-  walkthroughId,
-}: {
-  sessionUserId: string | null;
-  walkthroughId: string | null;
-}) {
+export function OrphanedRecordingBar() {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [snapshot, setSnapshot] = useState(() => activeAudioCapture.getSnapshot());
@@ -27,7 +22,7 @@ export function OrphanedRecordingBar({
       }),
     [],
   );
-  const take = orphanedActiveTake(snapshot, { sessionUserId, walkthroughId });
+  const take = orphanedActiveTake(snapshot);
   if (!take) return null;
 
   async function stop() {

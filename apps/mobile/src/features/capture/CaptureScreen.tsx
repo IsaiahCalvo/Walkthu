@@ -85,6 +85,7 @@ import { CameraCapture } from "./CameraCapture";
 import { CategoryChips, DEFAULT_NODE_RING } from "./CategoryChips";
 import { PlanView } from "./PlanView";
 import { PageCard } from "./PageCard";
+import { OrphanedRecordingBar } from "./OrphanedRecordingBar";
 import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
 import {
@@ -211,6 +212,13 @@ export function CaptureScreen({
   const [planFocus, setPlanFocus] = useState<{ nodeId: string; key: number } | null>(null);
 
   const recording = activeRecording !== null;
+  const activeRecordingId = activeRecording?.recordingId ?? null;
+  // This screen's Stop pill covers its own take; any other live take gets
+  // the app-wide Stop bar.
+  useEffect(() => {
+    if (!activeRecordingId) return;
+    return activeAudioCapture.claimStopControl(activeRecordingId);
+  }, [activeRecordingId]);
 
   useEffect(() => {
     void bootstrap();
@@ -1195,6 +1203,7 @@ export function CaptureScreen({
       </Sheet>
 
       <Modal visible={cameraOpen} animationType="slide">
+        <OrphanedRecordingBar />
         <CameraCapture onCapture={handleCameraCapture} onClose={() => setCameraOpen(false)} />
       </Modal>
     </View>

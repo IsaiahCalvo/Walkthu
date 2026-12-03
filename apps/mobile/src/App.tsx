@@ -133,10 +133,7 @@ function AppShell() {
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
-      <OrphanedRecordingBar
-        sessionUserId={session?.user.id ?? null}
-        walkthroughId={activeWalkthrough?.id ?? null}
-      />
+      <OrphanedRecordingBar />
       {!session ? (
         <AuthScreen />
       ) : activeWalkthrough ? (

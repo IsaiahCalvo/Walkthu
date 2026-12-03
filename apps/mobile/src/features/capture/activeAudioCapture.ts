@@ -43,6 +43,8 @@ export type ActiveAudioCaptureSnapshot = {
   active: ActiveRecordingSession | null;
   starting: boolean;
   stopping: boolean;
+  /** Recording ids that a mounted screen currently shows its own Stop for. */
+  stopShownFor: readonly string[];
 };
 
 export type StopAndKeepResult =
@@ -114,6 +116,7 @@ export function createActiveAudioCaptureController(
   const startInFlightRef = { current: false };
   const stopInFlightRef = { current: false };
   const listeners = new Set<() => void>();
+  const stopClaims = new Map<string, number>();
 
   const emit = () => {
     for (const listener of listeners) {
@@ -125,6 +128,7 @@ export function createActiveAudioCaptureController(
     active,
     starting,
     stopping,
+    stopShownFor: [...stopClaims.keys()],
   });
 
   const journalProvisional = async (
@@ -327,8 +331,20 @@ export function createActiveAudioCaptureController(
           // A Stop that rejects after the recording has ended still leaves the
           // only copy in the recorder's cache file, so keep it like a clean stop.
           if (captureStopped) {
-            const uri = current.recorder.uri;
-            const statusAfterStop = current.recorder.getStatus();
+            // The recorder has confirmed the take ended. A later status read
+            // that throws must not lose it: fall back to what is known.
+            let uri: string | null = null;
+            try {
+              uri = current.recorder.uri;
+            } catch {
+              uri = null;
+            }
+            let statusAfterStop: { durationMillis?: number } = {};
+            try {
+              statusAfterStop = current.recorder.getStatus();
+            } catch {
+              statusAfterStop = {};
+            }
             const endedAtMs = deps.now();
 
             active = null;
@@ -510,6 +526,23 @@ export function createActiveAudioCaptureController(
         listeners.delete(listener);
       };
     },
+    /**
+     * A screen that shows its own Stop for this take claims it while that
+     * Stop is on screen; any take nobody claims gets the app-wide Stop bar.
+     */
+    claimStopControl(recordingId: string) {
+      stopClaims.set(recordingId, (stopClaims.get(recordingId) ?? 0) + 1);
+      emit();
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        const left = (stopClaims.get(recordingId) ?? 1) - 1;
+        if (left <= 0) stopClaims.delete(recordingId);
+        else stopClaims.set(recordingId, left);
+        emit();
+      };
+    },
     recordMeteringSample(sample: { atMs: number; level: number }) {
       active?.levelSamples.push(sample);
     },
@@ -531,18 +564,15 @@ function isRecorderLive(recorder: ActiveRecordingRecorder): boolean {
 }
 
 /**
- * The take that is still recording but has no capture screen showing its
- * Stop control (its owner signed out, or another walk is open).
+ * The take that is still recording while no screen shows a Stop for it
+ * (its owner signed out, another walk or the camera is open).
  */
 export function orphanedActiveTake(
   snapshot: ActiveAudioCaptureSnapshot,
-  shown: { sessionUserId: string | null; walkthroughId: string | null },
 ): ActiveRecordingSession | null {
   const take = snapshot.active;
   if (!take) return null;
-  const screenShowsIt =
-    shown.sessionUserId === take.ownerId && shown.walkthroughId === take.walkthroughId;
-  return screenShowsIt ? null : take;
+  return snapshot.stopShownFor.includes(take.recordingId) ? null : take;
 }
 
 export const activeAudioCapture = createActiveAudioCaptureController();
