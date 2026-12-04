@@ -1,9 +1,10 @@
-import { AgentError, authenticateAgent } from "@/lib/agent/auth";
+import { AgentError, authenticateAgent, hashAgentToken } from "@/lib/agent/auth";
 import { executeAgentTool } from "@/lib/agent/dispatch";
 import {
-  agentHeaders, agentOptions, isObject, PROTOCOL_VERSIONS, readAgentJson, rejectOrigin,
+  agentHeaders, agentOptions, isObject, PROTOCOL_VERSIONS, readAgentToolJson, rejectOrigin,
 } from "@/lib/agent/http";
 import { resourceMetadataUrl } from "@/lib/agent/oauth-resource";
+import { limitMcpRequest, mcpIpKey } from "@/lib/agent/rate-limit";
 import { agentTools, isAgentToolName, isReadTool, toolResult } from "@/lib/agent/tools";
 
 const serverInfo = { name: "walkthru", version: "1.0.0" };
@@ -18,6 +19,11 @@ export function GET(request: Request) {
     rejectOrigin(request);
   } catch {
     return Response.json({ error: "Origin is not allowed." }, { status: 403, headers });
+  }
+  const retryAfter = limitMcpRequest(mcpIpKey(request), 60);
+  if (retryAfter) {
+    headers.set("Retry-After", String(retryAfter));
+    return Response.json({ error: "Too many MCP requests." }, { status: 429, headers });
   }
   const accept = request.headers.get("Accept") ?? "";
   if (accept.split(",").some((value) => value.split(";")[0]?.trim() === "text/event-stream")) {
@@ -37,10 +43,24 @@ export async function POST(request: Request) {
   const failure = (code: number, message: string, status = 200) =>
     Response.json({ jsonrpc: "2.0", id, error: { code, message } }, { status, headers });
 
+  const ipKey = mcpIpKey(request);
+  const limited = (retryAfter: number) => {
+    headers.set("Retry-After", String(retryAfter));
+    return failure(-32000, "Too many MCP requests.", 429);
+  };
+
+  let authenticated = false;
   try {
     rejectOrigin(request);
+    const authorization = request.headers.get("Authorization");
+    const ipRetry = limitMcpRequest(ipKey, 60, false);
+    if (ipRetry) return limited(ipRetry);
     const actor = await authenticateAgent(request);
-    const raw = await readAgentJson(request);
+    authenticated = true;
+    const tokenRetry = limitMcpRequest(`token:${await hashAgentToken(authorization!.slice(7))}`, 120);
+    if (tokenRetry) return limited(tokenRetry);
+    const raw = await readAgentToolJson(request, (value) => isObject(value) && value.method === "tools/call" &&
+      isObject(value.params) && value.params.name === "walkthru_upload_recording");
     if (!isObject(raw) || raw.jsonrpc !== "2.0" || typeof raw.method !== "string" ||
         (Object.hasOwn(raw, "id") && typeof raw.id !== "string" && typeof raw.id !== "number")) {
       return failure(-32600, "Invalid JSON-RPC request.", 400);
@@ -98,7 +118,11 @@ export async function POST(request: Request) {
       return failure(-32700, "Invalid JSON.", 400);
     }
     if (error instanceof AgentError) {
-      if (error.status === 401) headers.set("WWW-Authenticate", challenge);
+      if (!authenticated && error.status === 401) {
+        const retryAfter = limitMcpRequest(ipKey, 60);
+        if (retryAfter) return limited(retryAfter);
+        headers.set("WWW-Authenticate", challenge);
+      }
       return failure(-32000, error.message, error.status);
     }
     return failure(-32603, "Internal error.", 500);

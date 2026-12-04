@@ -20,6 +20,7 @@ export async function findReusableTranscriptionJob(
     sourceId: string;
     sourceHash: string;
     targetKind: string;
+    ownerId?: string;
   },
 ): Promise<Pick<AiJobRecord, "id" | "ownerId" | "metadata"> | null> {
   try {
@@ -35,9 +36,9 @@ export async function findReusableTranscriptionJob(
       limit: (count: number) => Query;
       maybeSingle: () => PromiseLike<{ data: unknown; error: unknown }>;
     };
-    const query = client.from("ai_jobs") as Query;
+    const query = (client.from("ai_jobs") as Query).select("id, owner_id, metadata");
+    if (input.ownerId) query.eq("owner_id", input.ownerId);
     const { data, error } = await query
-      .select("id, owner_id, metadata")
       .eq("walkthrough_id", input.walkthroughId)
       .eq("surface", "transcription")
       .eq("source_table", input.sourceTable)

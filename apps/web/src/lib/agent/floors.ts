@@ -52,7 +52,7 @@ export async function loadFloorPageCounts(actor: AgentActor, walkthroughId: stri
   return counts;
 }
 
-function decodeFile(base64: string, maxBytes: number, fileName: string, mimeType: string) {
+export function decodeFile(base64: string, maxBytes: number, fileName: string, mimeType: string) {
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 !== 0) {
     throw new AgentError(400, "Provide standard padded base64 without a data URL prefix.");
   }

@@ -5,6 +5,9 @@ import { handleServerRequest } from "@/server/api-router";
 import { hashAgentToken } from "./auth";
 import { isOwnedPackageStoragePath } from "@/lib/suite/walk-package-load";
 import { KVJOB_NODES_LEFT_OUT_HEADER } from "@/lib/suite/kvjob-nodes-left-out";
+import * as audioAuthorization from "@/lib/audio-upload-authorization";
+import * as audioFinalization from "@/lib/audio-upload-finalization";
+import * as transcription from "@/lib/transcribe-authorized-recording";
 import { agentTools, MAX_AGENT_PLAN_BYTES } from "./tools";
 
 const ORIGIN = "https://walkthru.kalvoe.com";
@@ -69,6 +72,7 @@ describe("Pages agent API", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
@@ -91,7 +95,7 @@ describe("Pages agent API", () => {
     expect(await notify.text()).toBe("");
     const list = await rpc("tools/list");
     expect((await list.json()).result.tools).toEqual(agentTools);
-    expect(agentTools).toHaveLength(18);
+    expect(agentTools).toHaveLength(22);
     expect(agentTools.find(({ name }) => name === "walkthru_list_nodes")?.inputSchema.required).toEqual(["walkthroughId"]);
   });
 
@@ -490,7 +494,10 @@ describe("Pages agent API", () => {
     };
     const descriptor = await rpc("tools/call", { name: "walkthru_export_kvjob", arguments: { walkthroughId: WALK } }, SAT);
     const result = await descriptor.json();
-    expect(JSON.parse(result.result.content[0].text).uncategorizedNodesLeftOut).toBe(1);
+    expect(JSON.parse(result.result.content[0].text)).toMatchObject({
+      uncategorizedNodesLeftOut: 1,
+      uncategorizedNodes: [{ id: ACTOR, floorId: FLOOR, title: "Node 1" }],
+    });
 
     const response = await serve(appRequest(`/api/agent/walkthroughs/${WALK}/kvjob`, "GET", undefined, SAT, {
       Origin: "https://allowed.example",
@@ -511,11 +518,164 @@ describe("Pages agent API", () => {
     const body = await response.json();
     expect(body).toHaveProperty("result.content");
     expect(JSON.parse(body.result.content[0].text)).toEqual({
-      downloadUrl: `${ORIGIN}/api/agent/walkthroughs/${WALK}/kvjob`, fileName: "Office.kvjob", uncategorizedNodesLeftOut: 0,
+      downloadUrl: `${ORIGIN}/api/agent/walkthroughs/${WALK}/kvjob`, fileName: "Office.kvjob", uncategorizedNodesLeftOut: 0, uncategorizedNodes: [],
     });
     const download = await serve(appRequest(`/api/agent/walkthroughs/${WALK}/kvjob`));
     expect(download.status).toBe(401);
   });
+  it("caps preflight details while counting omitted nodes across pages", async () => {
+    const nodes = Array.from({ length: 203 }, (_, index) => ({
+      id: String(index).padStart(3, "0"), floor_id: FLOOR, title: `Node ${index}`, node_type_id: null,
+    }));
+    databaseResponse = (url) => {
+      if (!url.pathname.endsWith("/nodes")) return undefined;
+      expect(url.searchParams.get("owner_id")).toBe(`eq.${ACTOR}`);
+      const offset = Number(url.searchParams.get("offset"));
+      return Response.json(nodes.slice(offset, offset + Number(url.searchParams.get("limit"))));
+    };
+    const value = await toolValue(await callTool("walkthru_export_kvjob", { walkthroughId: WALK }));
+    expect(value.uncategorizedNodesLeftOut).toBe(203);
+    expect(value.uncategorizedNodes).toHaveLength(100);
+    expect(value.uncategorizedNodes[99]).toEqual({ id: "099", floorId: FLOOR, title: "Node 99" });
+  });
+
+  const recordingArgs = { walkthroughId: WALK, recordingId: FLOOR };
+  const uploadArgs = {
+    walkthroughId: WALK, nodeId: FLOOR, durationMs: 250, mimeType: "audio/wav",
+    base64: Buffer.from("RIFFxxxxWAVE").toString("base64"),
+  };
+
+  async function callTool(name: string, args: unknown, token = SAT) {
+    return rpc("tools/call", { name, arguments: args }, token);
+  }
+
+  async function toolValue(response: Response) {
+    const body = await response.json();
+    expect(body.result.isError, body.result.content[0].text).toBeUndefined();
+    return JSON.parse(body.result.content[0].text);
+  }
+
+  it("reads owned recordings, transcript segments and structured meeting output with a read token", async () => {
+    const path = `${ACTOR}/walkthroughs/${WALK}/transcripts/cleaned.txt`;
+    databaseResponse = (url, init) => {
+      if (url.pathname.startsWith("/storage/v1/object/sign/") && init?.method === "POST") {
+        return Response.json({ signedURL: url.pathname.slice("/storage/v1".length) + "?token=test" });
+      }
+      if (url.pathname.endsWith(path)) return new Response("Review the quote.");
+      const table = url.pathname.split("/").at(-1);
+      const rows: Record<string, unknown[]> = {
+        audio_recordings: [{ id: FLOOR, duration_ms: 250, created_at: "2026-12-01" }],
+        ai_jobs: [{ id: COMPANY, status: "succeeded", source_id: FLOOR }],
+        audio_ranges: [{ node_id: FOREIGN }],
+        transcripts: [{ id: FOREIGN, kind: "cleaned", storage_path: path }],
+        transcript_cues: [{ start_ms: 0, end_ms: 250, text: "Review the quote." }],
+        transcript_insights: [{ summary: "Quote review", next_steps: ["Review the quote"] }],
+        action_items: [{ id: COMPANY, title: "Review the quote", status: "open" }],
+      };
+      if (!table || !rows[table]) return undefined;
+      expect(url.searchParams.get("owner_id")).toBe(`eq.${ACTOR}`);
+      expect(url.searchParams.get("walkthrough_id")).toBe(`eq.${WALK}`);
+      return Response.json(rows[table]);
+    };
+    expect(await toolValue(await callTool("walkthru_list_recordings", { walkthroughId: WALK }))).toMatchObject({
+      items: [{ id: FLOOR, duration_ms: 250, created_at: "2026-12-01", transcriptionStatus: "succeeded", nodeIds: [FOREIGN] }],
+      nextOffset: null,
+    });
+    expect(await toolValue(await callTool("walkthru_get_transcript_and_actions", recordingArgs))).toMatchObject({
+      transcriptionStatus: "succeeded",
+      transcript: { text: "Review the quote.", segments: [{ startMs: 0, endMs: 250, text: "Review the quote." }] },
+      meetingIntelligence: { summary: "Quote review", nextSteps: ["Review the quote"] },
+      actionItems: [{ title: "Review the quote", status: "open" }],
+    });
+  });
+
+  it.each([
+    ["walkthru_upload_recording", uploadArgs],
+    ["walkthru_start_transcription", recordingArgs],
+  ])("rejects read-only tokens for %s on both agent routes", async (name, args) => {
+    const mcp = await callTool(name, args);
+    expect(mcp.status).toBe(403);
+    expect(await mcp.json()).toMatchObject({ error: { data: { error: "insufficient_scope", scope: "write" } } });
+    const web = await serve(appRequest("/api/agent/tools", "POST", { name, arguments: args }, SAT));
+    expect(web.status).toBe(403);
+    expect(await web.json()).toMatchObject({ code: "insufficient_scope" });
+    expect(upstream.mock.calls.some(([input]) => String(input).includes("/rest/v1/walkthroughs"))).toBe(false);
+  });
+
+  it.each([
+    ["walkthru_list_recordings", { walkthroughId: WALK }],
+    ["walkthru_get_transcript_and_actions", recordingArgs],
+    ["walkthru_upload_recording", uploadArgs],
+    ["walkthru_start_transcription", recordingArgs],
+  ])("denies foreign walkthroughs for %s even with a write token", async (name, args) => {
+    link!.scopes = ["read", "write"];
+    databaseResponse = (url) => {
+      if (!url.pathname.endsWith("/walkthroughs")) return undefined;
+      expect(url.searchParams.get("owner_id")).toBe(`eq.${ACTOR}`);
+      return Response.json([]);
+    };
+    const response = await callTool(name, args);
+    expect(await response.json()).toMatchObject({ result: { isError: true, content: [{ text: "Walkthrough not found." }] } });
+    expect(upstream.mock.calls.some(([input]) => /audio_recordings|storage\/v1|ai_jobs/.test(String(input)))).toBe(false);
+  });
+
+  it("validates audio bytes, uses the audio upload pipeline and links an owned node", async () => {
+    link!.scopes = ["read", "write"];
+    const authorize = vi.spyOn(audioAuthorization, "authorizeMobileAudioUpload").mockResolvedValue({
+      ok: true, storagePath: "staging", uploadRequired: true, uploadToken: "test", signedUploadUrl: "https://database.example", reservationExpiresAt: null,
+    });
+    const finalize = vi.spyOn(audioFinalization, "finalizeMobileAudioUpload").mockResolvedValue({
+      ok: true, idempotent: false, storagePath: "final", sizeBytes: 12, mimeType: "audio/wav", authorizationMode: "reserved",
+    });
+    databaseResponse = (url, init) => {
+      if (url.pathname.endsWith("/nodes")) return Response.json([{ id: FLOOR }]);
+      if (url.pathname.includes("/storage/v1/object/upload/sign/")) return Response.json({ Key: "staging" });
+      if (url.pathname.endsWith("/audio_ranges") && init?.method === "POST") return new Response(null, { status: 201 });
+      return undefined;
+    };
+    const invalid = await callTool("walkthru_upload_recording", { ...uploadArgs, base64: "dGV4dA==" });
+    expect(await invalid.json()).toMatchObject({ result: { isError: true } });
+    expect(authorize).not.toHaveBeenCalled();
+    // Exercise the larger upload envelope with valid WAV magic bytes.
+    const base64 = Buffer.concat([Buffer.from("RIFFxxxxWAVE"), Buffer.alloc(65_536)]).toString("base64");
+    const result = await toolValue(await callTool("walkthru_upload_recording", { ...uploadArgs, base64 }));
+    expect(result).toEqual({ recordingId: expect.any(String), nodeId: FLOOR });
+    expect(authorize).toHaveBeenCalledWith(expect.objectContaining({ userId: ACTOR, recordingId: result.recordingId }), expect.anything());
+    expect(finalize).toHaveBeenCalledWith(expect.objectContaining({ userId: ACTOR }), expect.anything());
+    expect(query("nodes").url.searchParams.get("owner_id")).toBe(`eq.${ACTOR}`);
+    expect(JSON.parse(String(query("audio_ranges").init?.body))).toMatchObject({ owner_id: ACTOR, recording_id: result.recordingId, node_id: FLOOR });
+  });
+
+  it("returns the transcription job on repeat and rejects a foreign recording in an owned walkthrough", async () => {
+    link!.scopes = ["read", "write"];
+    const rejected = await callTool("walkthru_start_transcription", recordingArgs);
+    expect(await rejected.json()).toMatchObject({ result: { isError: true, content: [{ text: "Recording not found." }] } });
+    expect(query("audio_recordings").url.searchParams.get("owner_id")).toBe(`eq.${ACTOR}`);
+    const run = vi.spyOn(transcription, "transcribeAuthorizedRecording").mockResolvedValue({
+      ok: false, reason: "Transcription is already in progress.", aiJobStatus: "running", aiJobId: COMPANY,
+    });
+    expect(await toolValue(await callTool("walkthru_start_transcription", recordingArgs))).toEqual({ jobId: COMPANY, status: "running" });
+    expect(run).toHaveBeenCalledWith(recordingArgs, expect.objectContaining({ id: ACTOR }), expect.anything(), expect.objectContaining({ walkthroughId: WALK }), true);
+  });
+
+  it("rate limits valid tokens and unauthenticated IPs and lets the window expire", async () => {
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 11, 10));
+    const ping = (token?: string, ip = "192.0.2.9") => serve(appRequest("/api/mcp", "POST", {
+      jsonrpc: "2.0", id: 7, method: "ping",
+    }, token, { "CF-Connecting-IP": ip }));
+    const token = `sat_${"b".repeat(64)}`;
+    for (let i = 0; i < 120; i++) expect((await ping(token)).status).toBe(200);
+    const tokenLimit = await ping(token, "192.0.2.10");
+    expect(tokenLimit.status).toBe(429);
+    expect(tokenLimit.headers.get("Retry-After")).toBe("60");
+    expect((await ping(JWT)).status).toBe(200);
+    for (let i = 0; i < 60; i++) expect((await ping()).status).toBe(401);
+    expect((await ping("bogus")).status).toBe(429);
+    expect((await ping(undefined, "192.0.2.10")).status).toBe(401);
+    clock.mockReturnValue(Date.UTC(2026, 11, 10) + 60_000);
+    expect((await ping(token)).status).toBe(200);
+  });
+
 });
 
 describe("privileged package storage access", () => {
@@ -533,4 +693,5 @@ describe("privileged package storage access", () => {
       expect(isOwnedPackageStoragePath(path, ACTOR, WALK)).toBe(false);
     }
   });
+
 });
