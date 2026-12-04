@@ -1,19 +1,9 @@
-// Browser safety settings sent with every page and API answer, matching the
-// site-wide set Survey sends (Survey vercel.json). Kept deliberately small:
-//   - no framing by other sites (clickjacking), no MIME sniffing,
-//   - referrer trimmed to the origin when leaving the site,
-//   - HTTPS only for a year,
-//   - camera and microphone for this site only (photos, audio capture);
-//     location and motion sensors for this site only ("you are here"),
-//   - no plugins, and <base> cannot point elsewhere.
-// A full script/connect allow list is left out on purpose: Next's inline
-// scripts, Supabase, Stripe and R2 would all need entries, and a missed one
-// breaks the app silently.
+// Inline styles support canvas and overlay positioning. HTTPS images and media support linked note content.
 export const SECURITY_HEADERS: ReadonlyArray<{ key: string; value: string }> = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
   {
     key: "Permissions-Policy",
     value:
@@ -21,6 +11,20 @@ export const SECURITY_HEADERS: ReadonlyArray<{ key: string; value: string }> = [
   },
   {
     key: "Content-Security-Policy",
-    value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'wasm-unsafe-eval' 'sha256-6LNwciwDyBEUPxeVN+nVQzombkP8heSzM8TkB9DCA2A=' https://challenges.cloudflare.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' data: blob: https:",
+      "connect-src 'self' blob: data: https://cvamwtpsuvxvjdnotbeg.supabase.co wss://cvamwtpsuvxvjdnotbeg.supabase.co https://*.r2.cloudflarestorage.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.livefilestore.com https://*.microsoftpersonalcontent.com https://api.onedrive.com https://challenges.cloudflare.com",
+      "frame-src 'self' blob: https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com",
+      "worker-src 'self' blob:",
+      "form-action 'self' https://cvamwtpsuvxvjdnotbeg.supabase.co https://accounts.google.com https://login.microsoftonline.com https://checkout.stripe.com https://billing.stripe.com",
+      "frame-ancestors 'none'",
+      "object-src 'none'",
+      "base-uri 'self'",
+    ].join("; "),
   },
 ];

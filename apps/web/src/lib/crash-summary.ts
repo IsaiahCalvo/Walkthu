@@ -1,5 +1,5 @@
 import "server-only";
-import { parseBrevoSender } from "./email-server";
+import { kalVoeEmailFrom, parseBrevoSender } from "./email-server";
 
 export type ClientErrorRow = {
   kind: string;
@@ -75,7 +75,7 @@ export async function sendOwnerEmail(
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ sent: boolean; reason?: string }> {
   const apiKey = env.BREVO_API_KEY?.trim();
-  const from = (env.ALERT_EMAIL_FROM ?? env.INVITE_EMAIL_FROM)?.trim();
+  const from = kalVoeEmailFrom(env) ?? (env.ALERT_EMAIL_FROM ?? env.INVITE_EMAIL_FROM)?.trim();
   const to = env.ALERT_EMAIL_TO?.trim();
   if (!apiKey || !from || !to) {
     return { sent: false, reason: "BREVO_API_KEY, ALERT_EMAIL_TO or a from address is missing." };

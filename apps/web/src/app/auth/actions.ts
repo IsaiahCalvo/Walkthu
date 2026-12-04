@@ -31,6 +31,7 @@ import { SIGN_IN_EMAIL_COOKIE } from "@/lib/sign-in-email-cookie";
 import { createClient } from "@/utils/supabase/server";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CAPTCHA_FAILED_MESSAGE = "The security check failed. Complete it again and retry.";
 const INVALID_EMAIL_MESSAGE = "Enter a valid email address.";
 const SIGN_IN_ERROR_MESSAGE = SIGN_IN_INVALID_CREDENTIALS_MESSAGE;
 const SIGN_UP_RESULT_MESSAGE =
@@ -61,6 +62,11 @@ function authPage(error: string, next: string, view?: "create" | "forgot"): stri
   if (view) parts.unshift(`view=${view}`);
   if (next !== "/") parts.push(`next=${encodeURIComponent(next)}`);
   return `/auth?${parts.join("&")}`;
+}
+
+function captchaOptions(formData: FormData): { captchaToken?: string } {
+  const token = formData.get("cf-turnstile-response");
+  return typeof token === "string" && token.trim() ? { captchaToken: token.trim() } : {};
 }
 
 async function rememberSignInEmail(email: string) {
@@ -100,10 +106,13 @@ export async function signInAction(formData: FormData) {
     redirect(companySignInPage(domain, companySignInRequiredMessage(domain), next));
   }
 
+  const captcha = captchaOptions(formData);
   let signInFailure: unknown = null;
   try {
     const { error } = await withAuthTimeout(
-      supabase.auth.signInWithPassword({ email, password }),
+      supabase.auth.signInWithPassword({
+        email, password, ...(captcha.captchaToken ? { options: captcha } : {}),
+      }),
       AUTH_REQUEST_TIMEOUT_MS,
     );
     if (error) signInFailure = error;
@@ -113,7 +122,10 @@ export async function signInAction(formData: FormData) {
 
   if (signInFailure) {
     await rememberSignInEmail(email);
-    redirect(authPage(signInErrorMessage(signInFailure), next));
+    const message = authErrorCode(signInFailure) === "captcha_failed"
+      ? CAPTCHA_FAILED_MESSAGE
+      : signInErrorMessage(signInFailure);
+    redirect(authPage(message, next));
   }
 
   const sessionNeedsCompany = await withAuthTimeout(
@@ -192,12 +204,13 @@ export async function signUpAction(formData: FormData) {
 
   const supabase = await createClient();
 
-  let refused = false;
+  let rejectedCode: unknown;
   try {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
+        ...captchaOptions(formData),
         emailRedirectTo: authCallbackUrl(
           requestOrigin(await headers()),
           next === "/" ? undefined : next,
@@ -207,7 +220,7 @@ export async function signUpAction(formData: FormData) {
         },
       },
     });
-    refused = isWeakPasswordError(error);
+    rejectedCode = authErrorCode(error);
     if (data.session) {
       await supabase.auth.signOut({ scope: "local" });
     }
@@ -216,15 +229,17 @@ export async function signUpAction(formData: FormData) {
     // requests so the action cannot be used to enumerate registered emails.
   }
 
-  if (refused) {
+  if (rejectedCode === "captcha_failed") {
+    redirect(authPage(CAPTCHA_FAILED_MESSAGE, next, "create"));
+  }
+  if (rejectedCode === "weak_password") {
     redirect(authPage(PASSWORD_REFUSED_MESSAGE, next, "create"));
   }
   redirect(authPage(SIGN_UP_RESULT_MESSAGE, next));
 }
 
-function isWeakPasswordError(error: unknown): boolean {
-  const code = (error as { code?: unknown } | null)?.code;
-  return code === "weak_password";
+function authErrorCode(error: unknown): unknown {
+  return (error as { code?: unknown } | null)?.code;
 }
 
 export async function requestPasswordResetAction(formData: FormData) {
@@ -238,19 +253,25 @@ export async function requestPasswordResetAction(formData: FormData) {
     );
   }
 
+  let rejectedCode: unknown;
   try {
     const supabase = await createClient();
-    await supabase.auth.resetPasswordForEmail(email, {
+    const result = await supabase.auth.resetPasswordForEmail(email, {
+      ...captchaOptions(formData),
       redirectTo: authCallbackUrl(
         requestOrigin(await headers()),
         UPDATE_PASSWORD_PATH,
       ),
     });
+    rejectedCode = authErrorCode(result?.error);
   } catch {
     // Same answer whether or not the email has an account, so the form cannot
     // be used to find out who has signed up.
   }
 
+  if (rejectedCode === "captcha_failed") {
+    redirect(authPage(CAPTCHA_FAILED_MESSAGE, nextFrom(formData), "forgot"));
+  }
   redirect(`/auth?error=${encodeURIComponent(RESET_REQUEST_MESSAGE)}`);
 }
 
@@ -273,7 +294,7 @@ export async function updatePasswordAction(formData: FormData) {
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
-    const message = isWeakPasswordError(error)
+    const message = authErrorCode(error) === "weak_password"
       ? PASSWORD_REFUSED_MESSAGE
       : PASSWORD_UPDATE_FAILED_MESSAGE;
     redirect(`${UPDATE_PASSWORD_PATH}?error=${encodeURIComponent(message)}`);

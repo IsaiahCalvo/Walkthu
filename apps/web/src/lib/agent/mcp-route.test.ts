@@ -95,6 +95,39 @@ describe("Pages agent API", () => {
     expect(agentTools.find(({ name }) => name === "walkthru_list_nodes")?.inputSchema.required).toEqual(["walkthroughId"]);
   });
 
+  it.each(["walkthru.kalvoe.com", "walkthru.tools"])("serves public resource metadata on %s", async (host) => {
+    const origin = `https://${host}`;
+    for (const suffix of ["/api/mcp", "/mcp"]) {
+      const result = await serve(new Request(`${origin}/.well-known/oauth-protected-resource${suffix}`));
+      expect(result.status).toBe(200);
+      expect(result.headers.get("Access-Control-Allow-Origin")).toBe("*");
+      expect(await result.json()).toEqual({
+        resource: `${origin}/api/mcp`,
+        authorization_servers: ["https://cvamwtpsuvxvjdnotbeg.supabase.co/auth/v1"],
+        bearer_methods_supported: ["header"],
+        scopes_supported: ["read", "write"],
+      });
+    }
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it("asks a read-only SAT to reconnect with write approval", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "configured");
+    const read = await rpc("tools/call", { name: "walkthru_whoami" }, SAT);
+    expect(read.status).toBe(200);
+    const write = await rpc("tools/call", { name: "walkthru_create_template", arguments: { name: "Denied" } }, SAT);
+    expect(write.status).toBe(403);
+    expect(write.headers.get("WWW-Authenticate")).toContain('error="insufficient_scope", scope="write"');
+    expect(await write.json()).toMatchObject({
+      id: 7,
+      error: {
+        message: expect.stringContaining("approve write access"),
+        data: { error: "insufficient_scope", scope: "write" },
+      },
+    });
+    expect(upstream.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+  });
+
   it("applies the Origin allowlist and excludes cookies from remote MCP", async () => {
     const blocked = await serve(appRequest("/api/mcp", "OPTIONS", undefined, undefined, { Origin: "https://blocked.example" }));
     expect(blocked.status).toBe(403);
@@ -103,7 +136,9 @@ describe("Pages agent API", () => {
     expect(allowed.headers.get("Access-Control-Allow-Origin")).toBe("https://allowed.example");
     const unauthenticated = await serve(appRequest("/api/mcp", "POST", { jsonrpc: "2.0", id: 1, method: "tools/list" }));
     expect(unauthenticated.status).toBe(401);
-    expect(unauthenticated.headers.get("WWW-Authenticate")).toContain("Bearer");
+    expect(unauthenticated.headers.get("WWW-Authenticate")).toBe(
+      `Bearer resource_metadata="${ORIGIN}/.well-known/oauth-protected-resource/api/mcp"`,
+    );
     const crossSiteCookie = await serve(appRequest("/api/agent/tools", "POST", { name: "walkthru_whoami" }, undefined, {
       Origin: "https://allowed.example", "X-Walkthru-WebMCP": "1", Cookie: "session=test",
     }));

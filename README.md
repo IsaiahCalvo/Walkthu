@@ -47,13 +47,17 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 # Optional: sign-in buttons to show, once switched on in Supabase Auth.
 # See docs/SIGN-IN.md.
 AUTH_OAUTH_PROVIDERS=
+# Optional public Turnstile key. Configure the matching secret in Supabase Auth.
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 ```
 
 Enterprise invite emails are optional. If these are missing, the app still
 creates invite links in the workspace admin page:
 
 ```bash
-RESEND_API_KEY=...
+BREVO_API_KEY=...
+# Set after Brevo verifies the sender. Takes precedence for invites, mentions, and alerts.
+KALVOE_EMAIL_FROM=
 INVITE_EMAIL_FROM="Walkthrough <invites@yourdomain.com>"
 ```
 
