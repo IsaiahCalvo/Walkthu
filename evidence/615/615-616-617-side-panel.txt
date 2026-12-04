@@ -1,0 +1,5 @@
+Walkthru Nightly 999f132, desktop 1280x800, made-up walk Verify-1203r.
+Open a Node pop-up, press Expand (keyboard Enter on the button):
+- #616 focus after opening: document.activeElement = the Node side panel itself (aside data-testid pin-sidebar), inside the panel.
+- #617 computed transition-duration of the side panel: 0.2s (200 ms).
+- #615 press Escape: the side panel closes (see screenshots 2).

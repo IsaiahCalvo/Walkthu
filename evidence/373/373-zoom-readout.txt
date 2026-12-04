@@ -1,0 +1,4 @@
+Walkthru Nightly 999f132, desktop 1280x800, made-up walk "Verify-1203r"
+Each + / - click: readout and page width (px) read after each step
+start 94% 944 | + 113% 1133 | + 136% 1360 | + 163% 1632 | - 136% 1360 | - 113% 1133 | - 94% 944
+The readout matches the plan width on every step (no one-step lag).
