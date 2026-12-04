@@ -194,12 +194,14 @@ export function CaptureScreen({
   const [uploading, setUploading] = useState(false);
   const [pdfPlan, setPdfPlan] = useState<SelectedPlan | null>(null);
   const uploadLock = useRef(false);
+  const pendingPreview = useRef<SelectedPlan | null>(null);
   const [callout, setCallout] = useState("");
   const annotations = usePlanMarks(session.user.id, walkthrough.id, floorId, pageIndex, (error) => {
     setSyncMessage(error instanceof Error ? error.message : "Couldn’t save the mark.");
   });
 
   function finishUpload() {
+    pendingPreview.current = null;
     uploadLock.current = false;
     setUploading(false);
     setPdfPlan(null);
@@ -237,6 +239,7 @@ export function CaptureScreen({
       const plan = await pickPlan();
       if (!plan) return finishUpload();
       if (plan.mediaType === "application/pdf") {
+        pendingPreview.current = plan;
         setPdfPlan(plan);
       } else {
         await completePlanUpload(plan);
@@ -1028,9 +1031,12 @@ export function CaptureScreen({
       </View>
 
       {pdfPlan ? <PdfPlanPreview plan={pdfPlan} onReady={(preview) => {
+        if (pendingPreview.current !== pdfPlan) return;
+        pendingPreview.current = null;
         setPdfPlan(null);
         void completePlanUpload(pdfPlan, preview);
       }} onError={() => {
+        if (pendingPreview.current !== pdfPlan) return;
         finishUpload();
         Alert.alert("Floor plan upload", "Couldn’t prepare the PDF preview.");
       }} /> : null}
