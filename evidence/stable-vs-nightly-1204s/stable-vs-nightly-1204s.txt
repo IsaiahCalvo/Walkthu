@@ -1,0 +1,19 @@
+Stable vs Nightly, Dec 4 2026 about 12:05-12:30 PM ET. Made-up data only.
+Builds: Walkthru Nightly f413fdb (PR #677, deployed ~10:26 AM ET; 5aaef35 or later). Walkthru Stable: no build id visible, Cloudflare. Plot Stable and Nightly: same app build 8f44aae (the ?nightly=1 switch only adds the Nightly row at the foot of the Menu).
+
+Walkthru signed-out, Stable (walkthru.tools) vs Nightly, 1280x800 and 390x844 (viewport resized in the same session):
+- Landing, /auth (sign-in look), /auth?view=create, /try, /try with a PDF open: text and layout identical. Only difference: the thin NIGHTLY strip/tag at the top. Pixel diff outside the top 20 px (13 px at 390): none.
+- No sideways scroll on any of them at 390. Same small footer links (19 px high) on both.
+- Footer links (Privacy, Terms, Pricing, Docs, About) point to kalvoe.com on both.
+- /try editor, same steps on both (zoom 85/102/122%, page next/previous, pen stroke, undo/redo, Annotations panel, Search "Lobby", Share menu: Share walkthrough / Download PDF / Print, Download PDF, Files list): identical results; the downloaded PDF text is byte-identical (same md5).
+- Console: Stable logs "Executing inline script violates the following Content Security Policy directive" on every page; Nightly logs no errors. (Stable-only, not a Nightly problem; not filed.)
+
+Walkthru Nightly signed in (existing session), new walk "SvN-1204" (3-page made-up PDF):
+- Upload, per-page Building/Wing/Floor, Nodes in Camera/Door/Intercom with Location and notes, photo, Undo/Redo, Search / Bookmarks / Annotations / Comments / Layers panels, Share menu (Share walkthrough dialog opened, no link made), Download PDF (includes Node notes page), Download node list (CSV correct), Send to Plot (.kvjob), Home search / Draft-Ready filter / list-grid / Duplicate / Rename / Delete (copy), Templates, Settings: all worked.
+- 390x844: Home, walk, Node card and Share menu fit, no sideways scroll; Node markers are 7 px wide at Fit page (same as before; not filed).
+
+Plot Stable (?nightly=0) vs Nightly (?nightly=1), fresh browser, 1280x800 and 390x844: identical (same demo job, same Menu items, same 21 Pages); only the Nightly row/"Turn off" at the foot of the Menu differs (by design). No sideways scroll at 390.
+
+Nightly broke that Stable gets right: nothing found.
+Fixed on Nightly, still on Stable: nothing visible signed-out (Stable now has the same toolbar and layout as Nightly). Stable cannot be signed in, so signed-in features were not compared.
+Survey Nightly: skipped, the Vercel login page is still in front.
