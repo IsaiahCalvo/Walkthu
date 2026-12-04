@@ -1,0 +1,21 @@
+Chain-1204 chain check (made-up job), Dec 4 2026. Walkthru Nightly 5aaef35, Plot Nightly 8f44aae.
+
+Source .kvjob (Walkthru) vs Plot "Export for Survey" .kvjob
+
+Pages:
+  P01 Quokka Hall/East/Level 1  ->  B02 Quokka Hall/East/1  "B02 Chain-1204, page 1 — Level 1"
+  P02 Quokka Hall/East/Level 2  ->  B03 Quokka Hall/East/2  "B03 Chain-1204, page 2 — Level 2"
+  P03 Quokka Hall/West/Roof  ->  B04 Quokka Hall/West/R  "B04 Chain-1204, page 3 — Roof"
+
+Devices (tag | category -> Plot block | page | location | building/wing/floor): all 8 match
+  Lobby Cam | Camera -> Bullet camera | P01->B02 | Lobby ceiling, north corner | Quokka Hall/East/floor Level 1->1 | pos 0.3,0.45 -> 0.3193,0.45227 | OK
+  Server Door | Door -> D | P01->B02 | Server room, east wall | Quokka Hall/East/floor Level 1->1 | pos 0.7,0.45 -> 0.63902,0.45227 | OK
+  Hall Intercom | Intercom -> IC | P01->B02 | Corridor, by the stair door | Quokka Hall/East/floor Level 1->1 | pos 0.45,0.6999 -> 0.4392,0.69081 | OK
+  Office Cam | Camera -> Bullet camera | P02->B03 | Open office, west window | Quokka Hall/East/floor Level 2->2 | pos 0.23,0.38 -> 0.26335,0.38545 | OK
+  Meeting Door | Door -> D | P02->B03 | Meeting room entrance | Quokka Hall/East/floor Level 2->2 | pos 0.62,0.4 -> 0.57508,0.40455 | OK
+  Break Intercom | Intercom -> IC | P02->B03 | Break room, by the fridge | Quokka Hall/East/floor Level 2->2 | pos 0.45,0.6399 -> 0.4392,0.63354 | OK
+  Roof Cam | Camera -> Bullet camera | P03->B04 | Plant deck, north rail | Quokka Hall/West/floor Roof->R | pos 0.27,0.45 -> 0.29532,0.45227 | OK
+  Stair Door | Door -> D | P03->B04 | Stair head door | Quokka Hall/West/floor Roof->R | pos 0.64,0.4 -> 0.59107,0.40455 | OK
+
+All 8 devices matched on tag, shared id, page, location, building and wing: True
+Source also carried: 1 pen mark, 4 photos, 8 notes. Plot import review said: "1 Walkthru mark stays in Walkthru" and "4 photos and notes stay in Walkthru" (known). Plot export has annotations [] and media [] (known).
