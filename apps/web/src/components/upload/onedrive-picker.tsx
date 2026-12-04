@@ -135,7 +135,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
     if (view.kind !== "connecting") void load({ folder: "" }, "OneDrive");
   }
 
-  const row = "flex min-h-9 w-full cursor-pointer items-center gap-2.5 border-b px-[18px] py-2 text-left text-[13px] [&>svg]:h-3.5 [&>svg]:w-3.5";
+  const row = "flex min-h-9 w-full cursor-pointer pointer-coarse:min-h-11 items-center gap-2.5 border-b px-[18px] py-2 text-left text-[13px] [&>svg]:h-3.5 [&>svg]:w-3.5";
   const head = "border-b px-[18px] pb-1.5 pt-3 text-[11px] font-semibold";
   const atTop = view.kind === "list" && !view.search && view.folder === "";
   const fileRow = (f: DriveFile, keyPrefix = "") => (
@@ -177,7 +177,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
               </p>
             ) : null}
           </div>
-          <DialogCloseButton onClick={onClose} />
+          <DialogCloseButton onClick={onClose} touchTarget />
         </div>
 
         {view.kind === "checking" || view.kind === "busy" ? (

@@ -32,6 +32,17 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("Invite by email", () => {
+  it("gives both the address field and access picker 44px touch targets", async () => {
+    actions.listWalkthroughInvitesAction.mockResolvedValue({ ok: true, invites: [invite()] });
+    render(<InviteSection walkthroughId="wt-1" open />);
+    await screen.findByText("friend@example.com");
+
+    expect(screen.getByLabelText("Email address").classList).toContain("pointer-coarse:min-h-11");
+    for (const select of screen.getAllByRole("combobox")) {
+      expect(select.classList).toContain("pointer-coarse:min-h-11");
+    }
+  });
+
   it("shows placeholder rows, then each invite with its state", async () => {
     let resolve: (value: unknown) => void = () => {};
     actions.listWalkthroughInvitesAction.mockReturnValue(new Promise((r) => (resolve = r)));

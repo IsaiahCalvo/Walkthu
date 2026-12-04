@@ -45,6 +45,13 @@ describe("PopupPillHead", () => {
     window.localStorage.clear();
   });
 
+  it("gives the Node pill plus button a 44px touch target", () => {
+    renderPill();
+    const plus = screen.getByRole("button", { name: "Add notes" });
+    expect(plus.classList).toContain("pointer-coarse:h-11");
+    expect(plus.classList).toContain("pointer-coarse:w-11");
+  });
+
   it("opens notes from the plus button", () => {
     const props = renderPill();
 

@@ -153,7 +153,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
       }}
       className={SHARE_MODAL_CLASS}
     >
-      <div className={DIALOG_HEAD}>
+      <div className={`${DIALOG_HEAD} shrink-0`}>
         <div className="min-w-0">
           <h2 className={DIALOG_TITLE}>Share walkthrough</h2>
           <p className={DIALOG_SUB}>
@@ -165,7 +165,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         <DialogCloseButton onClick={onClose} label="Close share dialog" touchTarget />
       </div>
 
-      <div className="px-[18px]">
+      <div className="shrink-0 px-[18px]">
         <ShareTabStrip
           section={section}
           onSectionChange={setSection}
@@ -174,7 +174,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         />
       </div>
 
-      <div className="max-h-[min(60vh,520px)] overflow-y-auto px-[18px] pb-[18px]">
+      <div className="min-h-0 flex-1 overflow-y-auto px-[18px] pb-[18px]">
         {section === "public-link" ? (
           <PublicLinksSection
             active={active}
@@ -199,7 +199,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         )}
       </div>
 
-      <div className={DIALOG_FOOT}>
+      <div className={`${DIALOG_FOOT} shrink-0`}>
         <button type="button" onClick={onClose} className={buttonClass("ghost")}>
           Done
         </button>

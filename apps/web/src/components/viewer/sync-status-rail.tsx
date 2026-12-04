@@ -52,15 +52,17 @@ export function SyncStatusControl({
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
       setOpen(false);
       refs.domReference.current?.focus();
     };
     document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("keydown", onKeyDown);
+    // Let the details card claim Escape before the Node card's bubble listener.
+    document.addEventListener("keydown", onKeyDown, true);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keydown", onKeyDown, true);
     };
   }, [open, refs.domReference]);
 
@@ -146,7 +148,7 @@ function DetailsCard({
             onClose();
             onRetry();
           }}
-          className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full p-0 text-[var(--text-2)]"
+          className="grid h-7 w-7 shrink-0 cursor-pointer pointer-coarse:h-11 pointer-coarse:w-11 place-items-center rounded-full p-0 text-[var(--text-2)]"
         >
           <RetryIcon />
         </button>

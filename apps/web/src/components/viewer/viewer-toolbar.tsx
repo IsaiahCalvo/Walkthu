@@ -699,7 +699,7 @@ export function ViewerToolbar({
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
       <div className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 max-sm:h-12 max-sm:gap-1 max-sm:px-1.5 pointer-coarse:h-12">
-        <div className="flex items-center">
+        <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
               walkthroughId={activeViewer.walkthroughId}
@@ -904,7 +904,7 @@ export function ViewerToolbar({
           </div>
         </div>
 
-        <div className="flex items-center justify-end">{actions}</div>
+        <div className="viewer-toolbar-actions flex items-center justify-end">{actions}</div>
       </div>
 
       {subRowPortalTarget === undefined

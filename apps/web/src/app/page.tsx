@@ -94,6 +94,9 @@ export default async function Home() {
           <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
             Ask the person who shared it for a new link.
           </p>
+          <Link href="/auth" className={`${AUTH_PRIMARY} pointer-coarse:min-h-11`}>
+            Sign in
+          </Link>
         </section>
       </main>
     );

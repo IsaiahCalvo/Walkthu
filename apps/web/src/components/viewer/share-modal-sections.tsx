@@ -41,7 +41,7 @@ export function ShareTabStrip({
           aria-selected={section === id}
           onClick={() => onSectionChange(id)}
           data-active={section === id}
-          className={`h-7 px-2.5 text-[12px] ${
+          className={`h-7 px-2.5 text-[12px] pointer-coarse:min-h-11 ${
             section === id ? `${PICK_ON} font-semibold` : PICK_OFF
           } ${i < tabs.length - 1 ? "border-r border-[var(--rule-strong)]" : ""}`}
         >

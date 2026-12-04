@@ -281,7 +281,7 @@ export function TipTapEditor({
   // don't sit flush against the focus underline border per 03.5-09 polish.
   const layoutClass =
     density === "full"
-      ? "flex h-full flex-col cursor-text"
+      ? "flex h-full min-h-0 flex-1 flex-col cursor-text"
       : "flex h-full min-h-0 flex-col cursor-text py-[6px]";
 
   return (
@@ -308,7 +308,7 @@ export function TipTapEditor({
         editor={editor}
         className={
           density === "full"
-            ? "min-h-full flex-1"
+            ? "min-h-0 flex-1"
             : "min-h-0 flex-1 overflow-y-auto app-scrollbar notes-scrollbar"
         }
       />
