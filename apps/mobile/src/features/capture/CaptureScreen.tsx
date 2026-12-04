@@ -958,7 +958,7 @@ export function CaptureScreen({
         </Pressable>
       ) : null}
       <View style={styles.body}>
-        <ScrollView style={styles.rail} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={drawTray}>
+        <ScrollView style={styles.rail} contentContainerStyle={styles.railContent}>
           <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => { setTool("select"); setDrawTray(false); }}>
             <MousePointer2 size={18} color={tool === "select" ? colors.accent : colors.ink} strokeWidth={1.75} />
             <Text style={styles.railLabel}>Select</Text>
@@ -972,16 +972,6 @@ export function CaptureScreen({
             <PencilLine size={18} color={drawTool ? colors.accent : colors.ink} />
             <Text style={styles.railLabel}>Draw</Text>
           </IconButton>
-          {/* Expanding Draw inside the rail keeps the plan's size and zoom. */}
-          {drawTray ? (["pen", "line", "arrow", "callout", "eraser"] as const).map((entry) => {
-            const label = entry[0]!.toUpperCase() + entry.slice(1);
-            return (
-              <IconButton key={entry} style={styles.railButton} label={label}
-                active={entry === tool} onPress={() => setTool(entry)}>
-                <Text style={[styles.railLabel, entry === tool && { color: colors.accent }]}>{label}</Text>
-              </IconButton>
-            );
-          }) : null}
           <IconButton style={styles.railButton} label="Capture menu" onPress={() => setSheet("menu")}>
             <Ellipsis size={18} color={colors.ink} />
           </IconButton>
@@ -1020,6 +1010,20 @@ export function CaptureScreen({
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={sheet === "node" ? planFocus : null}
         />
+        {drawTray ? (
+          <ScrollView horizontal style={styles.drawOptions} contentContainerStyle={styles.drawOptionsContent}
+            showsHorizontalScrollIndicator={false}>
+            {(["pen", "line", "arrow", "callout", "eraser"] as const).map((entry) => {
+              const label = entry[0]!.toUpperCase() + entry.slice(1);
+              return (
+                <IconButton key={entry} style={styles.railButton} label={label}
+                  active={entry === tool} onPress={() => setTool(entry)}>
+                  <Text style={[styles.drawOptionLabel, entry === tool && { color: colors.accent }]}>{label}</Text>
+                </IconButton>
+              );
+            })}
+          </ScrollView>
+        ) : null}
         {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
         {lastMove ? (
           <View style={[styles.notice, styles.undoNotice]}>
@@ -1516,6 +1520,19 @@ const useStyles = makeStyles((colors) => ({
   railContent: { alignItems: "center", gap: 4, paddingVertical: 8 },
   railButton: { minWidth: 44, minHeight: 44 },
   railLabel: { fontFamily: fonts.medium, fontSize: 10, color: colors.ink },
+  drawOptions: {
+    position: "absolute",
+    top: 0,
+    left: 46,
+    right: 0,
+    height: 49,
+    zIndex: 2,
+    backgroundColor: colors.paper,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
+  },
+  drawOptionsContent: { flexGrow: 1, flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 4 },
+  drawOptionLabel: { fontFamily: fonts.medium, fontSize: 12, color: colors.ink },
   railRule: { width: 24, height: StyleSheet.hairlineWidth, backgroundColor: colors.ruleStrong, marginVertical: 4 },
   notice: {
     position: "absolute",
