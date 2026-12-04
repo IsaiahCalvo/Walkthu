@@ -304,3 +304,22 @@ it("a finished checkout sets the plan from the subscription Stripe holds", async
     plan_source: null,
   });
 });
+
+it.each([
+  ["checkout.session.completed", "unpaid", false],
+  ["checkout.session.completed", "paid", true],
+  ["checkout.session.completed", "no_payment_required", true],
+  ["checkout.session.async_payment_succeeded", "paid", true],
+])("handles Company checkout %s with payment status %s", async (type, payment_status, activates) => {
+  await deliver({
+    object: "event",
+    type,
+    data: { object: {
+      object: "checkout.session", client_reference_id: "user-1", customer: "cus_1",
+      subscription: "sub_org", metadata: enterprise, payment_status,
+    } },
+  });
+  expect(state.orgUpdates).toEqual(activates
+    ? [expect.objectContaining({ billing_status: "active", stripe_subscription_id: "sub_org" })]
+    : []);
+});

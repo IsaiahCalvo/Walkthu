@@ -2,6 +2,7 @@ import "server-only";
 
 import { AgentError, type AgentActor } from "./auth";
 import * as templates from "./templates";
+import { addFloorFromBase64 } from "./floors";
 import * as walkthroughs from "./walkthroughs";
 import { agentToolSchemas, isReadTool, type AgentToolName, type ToolInput } from "./tools";
 
@@ -23,10 +24,12 @@ const handlers: { [T in AgentToolName]: Handler<T> } = {
   walkthru_list_walkthroughs: walkthroughs.listWalkthroughs,
   walkthru_get_walkthrough: walkthroughs.getWalkthrough,
   walkthru_create_walkthrough: walkthroughs.createWalkthrough,
+  walkthru_add_floor: addFloorFromBase64,
   walkthru_list_nodes: walkthroughs.listNodes,
   walkthru_create_node: walkthroughs.createNode,
   walkthru_update_node: walkthroughs.updateNode,
   walkthru_delete_node: walkthroughs.deleteNode,
+  walkthru_upsert_node_note: walkthroughs.upsertNodeNote,
   walkthru_export_kvjob: walkthroughs.exportKvjob,
 };
 

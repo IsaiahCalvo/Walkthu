@@ -41,6 +41,7 @@ export type WalkPackageNodeInput = {
   wing?: string | null;
   floorLabel?: string | null;
   location?: string | null;
+  notes?: readonly string[];
 };
 
 export type WalkPackageCategoryInput = {
@@ -115,6 +116,7 @@ export type KvjobItem = {
   readonly floor?: string;
   readonly location?: string;
   readonly mediaIds: readonly string[];
+  readonly notes?: readonly string[];
   readonly source: Source & { readonly version: 1 };
 };
 
@@ -159,6 +161,10 @@ export const KVJOB_VERSION = 1;
 
 const text = (value: string | null | undefined): string | undefined =>
   typeof value === "string" && value.trim() ? value.trim() : undefined;
+
+export function packageCategoryName(category: WalkPackageCategoryInput | undefined) {
+  return text(category?.name);
+}
 
 const unit = (value: number): number =>
   Number.isFinite(value) ? Math.min(1, Math.max(0, Number(value.toFixed(5)))) : 0;
@@ -227,7 +233,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
   let noPage = 0;
   for (const node of input.nodes) {
     const category = node.nodeTypeId ? categoryById.get(node.nodeTypeId) : undefined;
-    const categoryName = text(category?.name);
+    const categoryName = packageCategoryName(category);
     if (!category || !categoryName) {
       plainNodes += 1;
       continue;
@@ -368,6 +374,7 @@ function itemOf(
   const wing = text(node.wing) ?? page.wing;
   const floor = text(node.floorLabel) ?? page.floor;
   const location = text(node.location);
+  const notes = (node.notes ?? []).map((note) => note.trim()).filter(Boolean);
   return {
     // The database sets the shared id the first time a node has a Category;
     // until then the node's own id is its shared id (SUITE-RULES).
@@ -381,6 +388,7 @@ function itemOf(
     ...(floor ? { floor } : {}),
     ...(location ? { location } : {}),
     mediaIds,
+    ...(notes.length ? { notes } : {}),
     source: { app: "walkthru", nativeId: node.id, version: 1 },
   };
 }

@@ -1,10 +1,12 @@
 import "server-only";
 
+import { noteToPlainText } from "@/lib/node-list-export";
 import { parsePageOrder } from "@/lib/page-order";
 import { downloadStorageBlobViaR2, validStoragePath } from "@/lib/r2/r2-reads";
 import { mapNodes, type RawNode } from "@/lib/walkthrough-read-model/details-mappers";
 import { loadSuiteFields, withSuiteFields } from "@/lib/walkthrough-read-model/suite-fields";
 import type { createClient } from "@/utils/supabase/server";
+import { packageCategoryName } from "./walk-package";
 import type { WalkPackageFloor, WalkPackageZipInput } from "./walk-package-zip";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -42,7 +44,10 @@ export async function loadWalkPackageInput(
       .select(NODE_SELECT)
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
-      .order("updated_at", { ascending: true });
+      .order("updated_at", { ascending: true }).order("id");
+  const notesQuery = supabase.from("notes").select("id,node_id,text")
+    .eq("walkthrough_id", walkthroughId).is("deleted_at", null).not("node_id", "is", null)
+    .order("updated_at", { ascending: true }).order("id");
   const mediaQuery = supabase
       .from("media_assets")
       .select("id,node_id,kind,captured_at_ms,storage_path")
@@ -59,15 +64,25 @@ export async function loadWalkPackageInput(
       .eq("floor_assets.walkthrough_id", walkthroughId);
     nodesQuery.eq("owner_id", ownerId);
     mediaQuery.eq("owner_id", ownerId);
+    notesQuery.eq("owner_id", ownerId);
   }
-  const [walkResult, floorsResult, nodesResult, suite, mediaResult] = await Promise.all([
+  const [walkResult, floorsResult, nodesResult, suite, mediaResult, notesResult] = await Promise.all([
     walkQuery.maybeSingle(), floorsQuery, nodesQuery,
-    loadSuiteFields({ supabase, walkthroughId, ownerId }), mediaQuery,
+    loadSuiteFields({ supabase, walkthroughId, ownerId }), mediaQuery, notesQuery,
   ]);
   const walk = walkResult.data as { id: string; name: string; address: string | null; page_order: unknown } | null;
   if (walkResult.error || !walk) return null;
   if (floorsResult.error || nodesResult.error) {
     throw new Error("The walk's pages or nodes could not be read.");
+  }
+  if (notesResult.error) throw new Error("The walk's node notes could not be read.");
+  const notesByNodeId = new Map<string, string[]>();
+  for (const row of notesResult.data ?? []) {
+    const note = noteToPlainText(row);
+    if (!note) continue;
+    const notes = notesByNodeId.get(row.node_id) ?? [];
+    notes.push(note);
+    notesByNodeId.set(row.node_id, notes);
   }
   const nodes = withSuiteFields(mapNodes((nodesResult.data as RawNode[] | null) ?? [], new Map()), suite.nodeFields);
   const categories = await loadCategories(
@@ -79,7 +94,10 @@ export async function loadWalkPackageInput(
     walk: { id: walk.id, name: walk.name, address: walk.address },
     floors: (floorsResult.data as WalkPackageFloor[] | null) ?? [],
     pageOrder: parsePageOrder(walk.page_order),
-    nodes: nodes.map((node) => ({ ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null })),
+    nodes: nodes.map((node) => ({
+      ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null,
+      notes: notesByNodeId.get(node.id),
+    })),
     categories,
     pageLocations: suite.pageLocations,
     // A walk whose media can't be read still sends its pages and devices,
@@ -107,6 +125,24 @@ export async function loadWalkPackageInput(
       return error || !data ? null : new Uint8Array(await data.arrayBuffer());
     },
   };
+}
+
+/** Uses the same Category eligibility as the zip without reading file bytes. */
+export async function countUncategorizedPackageNodes(
+  supabase: SupabaseServerClient,
+  walkthroughId: string,
+  ownerId?: string,
+) {
+  const query = supabase.from("nodes").select("node_type_id")
+    .eq("walkthrough_id", walkthroughId).is("deleted_at", null)
+    .order("updated_at", { ascending: true }).order("id");
+  if (ownerId) query.eq("owner_id", ownerId);
+  const { data, error } = await query;
+  if (error) throw new Error("The walk's nodes could not be read.");
+  const ids = (data ?? []).map((row) => row.node_type_id as string | null);
+  const categories = await loadCategories(supabase, [...new Set(ids.filter((id) => id !== null))], ownerId);
+  const eligible = new Set(categories.filter(packageCategoryName).map((category) => category.id));
+  return ids.filter((id) => !id || !eligible.has(id)).length;
 }
 
 /**
@@ -145,7 +181,8 @@ async function loadCategories(
 export function isOwnedPackageStoragePath(path: string, ownerId: string, walkthroughId: string) {
   try {
     const decoded = decodeURIComponent(path);
-    return path.startsWith(`${ownerId}/${walkthroughId}/`) &&
+    return (path.startsWith(`${ownerId}/${walkthroughId}/`) ||
+      path.startsWith(`${ownerId}/walkthroughs/${walkthroughId}/`)) &&
       validStoragePath(path) && validStoragePath(decoded) &&
       decoded.split("/").length === path.split("/").length;
   } catch {

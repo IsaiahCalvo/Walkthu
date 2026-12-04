@@ -1,13 +1,12 @@
+import type { NodePlace } from "@/lib/node-change-conflict";
 import type { AnnotationHistoryCommand } from "../stroke-layer/annotation-history";
 
 /**
  * Undo/redo steps for nodes. Each side of a command lists the operations to
  * run; the two sides line up by index so a half-applied step can be put back.
  */
-export type NodeHistoryFields = {
+export type NodeHistoryFields = NodePlace & {
   title?: string;
-  xPct?: number;
-  yPct?: number;
   nodeTypeId?: string | null;
 };
 
@@ -56,8 +55,11 @@ export function nodeUpdateCommand(
   for (const key of Object.keys(after) as Array<keyof NodeHistoryFields>) {
     if (after[key] === undefined) continue;
     const previous = before[key];
-    if (previous === undefined || previous === after[key]) continue;
-    changed = true;
+    if (previous === undefined) continue;
+    const differs = previous !== after[key];
+    if (!differs && !((after.floorId || after.pageIndex !== undefined) &&
+      (key === "xPct" || key === "yPct" || key === "floorId" || key === "pageIndex"))) continue;
+    changed ||= differs;
     (undoFields as Record<string, unknown>)[key] = previous;
     (redoFields as Record<string, unknown>)[key] = after[key];
   }

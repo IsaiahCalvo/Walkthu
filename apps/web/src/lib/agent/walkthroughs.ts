@@ -7,7 +7,10 @@ import {
   FLOOR_COLUMNS, NODE_COLUMNS, WALK_COLUMNS, type FloorRow, type NodeRow, type WalkRow,
 } from "./data";
 import type { ToolInput } from "./tools";
-import { isWebFeatureOn } from "@/lib/release-channel";
+import { loadFloorPageCounts } from "./floors";
+import { countUncategorizedPackageNodes } from "@/lib/suite/walk-package-load";
+import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { plainTextToNoteDoc } from "@/lib/node-sheet-sync";
 import { walkPackageFileName } from "@/lib/suite/walk-package";
 
 export async function listWalkthroughs(actor: AgentActor, { limit, offset }: ToolInput<"walkthru_list_walkthroughs">) {
@@ -24,7 +27,11 @@ export async function getWalkthrough(actor: AgentActor, { walkthroughId }: ToolI
   const query = actor.db.from("floors").select(FLOOR_COLUMNS).eq("walkthrough_id", row.id).is("deleted_at", null);
   if (actor.credential === "shared") query.eq("owner_id", actor.userId);
   const floors = data(await query.order("level_index").order("id").overrideTypes<FloorRow[], { merge: false }>());
-  return { walkthrough: walk(row), floors: (floors ?? []).map(floor) };
+  const pageCounts = await loadFloorPageCounts(actor, row.id, floors ?? []);
+  return {
+    walkthrough: walk(row),
+    floors: (floors ?? []).map((entry) => ({ ...floor(entry), pageCount: pageCounts.get(entry.id) ?? 0 })),
+  };
 }
 
 export async function createWalkthrough(actor: AgentActor, input: ToolInput<"walkthru_create_walkthrough">) {
@@ -81,15 +88,30 @@ export async function createNode(actor: AgentActor, input: ToolInput<"walkthru_c
     if (existing) return { node: node(existing) };
   }
   await checkNodeReferences(actor, row, input.floorId, input.nodeTypeId);
-  const procedure = actor.credential === "shared" ? "agent_create_owned_node" : "create_node_with_auto_name";
-  const { error } = await actor.db.rpc(procedure, {
+  const shared = actor.credential === "shared";
+  const procedure = input.location !== undefined ? "agent_create_node_at_location"
+    : shared ? "agent_create_owned_node" : "create_node_with_auto_name";
+  const { data: inserted, error } = await actor.db.rpc(procedure, {
     p_walkthrough_id: row.id, p_floor_id: input.floorId, p_owner_id: actor.userId, p_client_id: clientId,
     p_page_index: input.pageIndex, p_x_pct: input.xPct, p_y_pct: input.yPct,
     p_node_type_id: input.nodeTypeId ?? null,
+    ...(input.location !== undefined ? { p_location: input.location || null } : {}),
   });
-  if (error?.code !== "23505") checkDatabaseError(error);
+  const checkInsertError = () => {
+    if (shared && error?.message) {
+      const status = error.code === "23505" ? 409 : error.code === "42501" ? 403 : 503;
+      throw new AgentError(status, error.message);
+    }
+    checkDatabaseError(error);
+  };
+  if (error?.code !== "23505") checkInsertError();
   const created = await getCreatedNode(actor, row.id, clientId);
-  if (!created && error) checkDatabaseError(error);
+  if (!created) {
+    checkInsertError();
+    if (shared && inserted === false) {
+      throw new AgentError(403, "The walkthrough, floor, or Category is no longer available.");
+    }
+  }
   return { node: node(found(created, "Node")) };
 }
 
@@ -116,12 +138,35 @@ export async function deleteNode(actor: AgentActor, input: ToolInput<"walkthru_d
   return { deleted: true };
 }
 
-export async function exportKvjob(actor: AgentActor, input: ToolInput<"walkthru_export_kvjob">, origin: string) {
-  if (!isWebFeatureOn("suite")) throw new AgentError(404, "Job export is available in Walkthru Nightly.");
+export async function upsertNodeNote(actor: AgentActor, input: ToolInput<"walkthru_upsert_node_note">) {
   const row = await authorizedWalk(actor, input.walkthroughId);
-  const route = actor.credential === "session" ? "/api/walkthroughs" : "/api/agent/walkthroughs";
+  const query = actor.db.from("nodes").select("id").eq("id", input.nodeId)
+    .eq("walkthrough_id", row.id).is("deleted_at", null);
+  const shared = actor.credential === "shared";
+  if (shared) query.eq("owner_id", actor.userId);
+  found(data(await query.maybeSingle()), "Node");
+  const result = await createSupabaseAdminClient().rpc(
+    shared ? "agent_upsert_owned_node_note" : "upsert_walkthrough_note_content",
+    {
+      p_actor_id: actor.userId, p_walkthrough_id: row.id, p_node_id: input.nodeId,
+      p_text: plainTextToNoteDoc(input.text), p_input_kind: "typed",
+      p_created_during_recording_id: null, p_client_id: crypto.randomUUID(),
+      ...(input.expectedVersion !== undefined ? { p_expected_version: input.expectedVersion } : {}),
+    },
+  );
+  if (result.error?.code === "PT409") throw new AgentError(409, "The note changed. Read its current version before retrying.");
+  const note = found(data(result)?.[0] ?? null, "Note");
+  return { noteId: note.note_id, updatedAt: note.updated_at, version: note.version };
+}
+
+export async function exportKvjob(actor: AgentActor, input: ToolInput<"walkthru_export_kvjob">, origin: string) {
+  const row = await authorizedWalk(actor, input.walkthroughId);
+  const uncategorizedNodesLeftOut = await countUncategorizedPackageNodes(
+    actor.db, row.id, actor.credential === "shared" ? actor.userId : undefined,
+  );
   return {
-    downloadUrl: new URL(`${route}/${row.id}/kvjob`, origin).href,
+    downloadUrl: new URL(`/api/agent/walkthroughs/${row.id}/kvjob`, origin).href,
     fileName: walkPackageFileName(row.name),
+    uncategorizedNodesLeftOut,
   };
 }

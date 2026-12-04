@@ -1,6 +1,7 @@
 import * as accountRoute from "@/app/api/account/route";
 import * as agentTemplatesRoute from "@/app/api/agent/templates/route";
 import * as agentToolsRoute from "@/app/api/agent/tools/route";
+import * as agentFloorsRoute from "@/app/api/agent/walkthroughs/[walkthroughId]/floors/route";
 import * as agentKvjobRoute from "@/app/api/agent/walkthroughs/[walkthroughId]/kvjob/route";
 import * as mcpRoute from "@/app/api/mcp/route";
 import * as billingCheckoutRoute from "@/app/api/billing/checkout/route";
@@ -34,7 +35,7 @@ import * as transcriptTextRoute from "@/app/api/walkthroughs/[id]/transcripts/[t
 import * as workspaceRoute from "@/app/api/workspace/route";
 import * as authCallbackRoute from "@/app/auth/callback/route";
 import manifest from "@/app/manifest";
-import { categoryCollection, categoryItem, nodeCollection, nodeItem, templateItem, walkthroughCollection, walkthroughItem } from "@/lib/agent/rest";
+import { categoryCollection, categoryItem, nodeCollection, nodeItem, nodeNote, templateItem, walkthroughCollection, walkthroughItem } from "@/lib/agent/rest";
 import {
   isStorageSignedUrlProxyPath,
   STORAGE_SIGNED_URL_PROXY_PREFIX,
@@ -99,6 +100,8 @@ const API_ROUTES: RouteEntry[] = [
   compileRoute("/api/agent/walkthroughs/[walkthroughId]", walkthroughItem),
   compileRoute("/api/agent/walkthroughs/[walkthroughId]/nodes", nodeCollection),
   compileRoute("/api/agent/walkthroughs/[walkthroughId]/nodes/[nodeId]", nodeItem),
+  compileRoute("/api/agent/walkthroughs/[walkthroughId]/floors", agentFloorsRoute),
+  compileRoute("/api/agent/walkthroughs/[walkthroughId]/nodes/[nodeId]/note", nodeNote),
   compileRoute("/api/agent/walkthroughs/[walkthroughId]/kvjob", agentKvjobRoute),
   compileRoute("/api/billing/checkout", billingCheckoutRoute),
   compileRoute("/api/billing/portal", billingPortalRoute),

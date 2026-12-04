@@ -6,6 +6,10 @@ const migration = readFileSync(new URL(
   "../../../../../supabase/migrations/20261203211618_kal_869_walkthru_agent_api.sql",
   import.meta.url,
 ), "utf8");
+const writeToolsMigration = readFileSync(new URL(
+  "../../../../../supabase/migrations/20261204010100_walkthru_agent_write_tools.sql",
+  import.meta.url,
+), "utf8");
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const [actor, other, company, walk, floor, otherFloor, template, category, otherNode] =
   Array.from({ length: 9 }, (_, index) => id(index + 1));
@@ -110,4 +114,29 @@ describe("agent database migration", () => {
     )).rows).toEqual([{ deleted: false }]);
     await db.exec("reset role");
   });
+  it("creates a node and Location atomically in the shared schema", async () => {
+    await db.exec(`
+      alter table walkthru.nodes add column location text check (length(location) <= 200);
+      create schema storage;
+      create table storage.objects (bucket_id text, name text, metadata jsonb);
+    `);
+    await db.exec(writeToolsMigration);
+    await db.exec(writeToolsMigration);
+
+    await db.exec("set role service_role");
+    try {
+      const insert = async (clientId: string, location: string) => db.query(
+        "select walkthru.agent_create_node_at_location($1, $2, $3, $4, 0, 0.2, 0.5, $5, $6) as created",
+        [walk, floor, actor, clientId, category, location],
+      );
+      await expect(insert("too-long-location", "x".repeat(201))).rejects.toMatchObject({ code: "23514" });
+      expect((await db.query("select id from walkthru.nodes where client_id = 'too-long-location'")).rows).toEqual([]);
+      expect((await insert("new-location", "North wall")).rows).toEqual([{ created: true }]);
+      expect((await db.query("select location from walkthru.nodes where client_id = 'new-location'")).rows)
+        .toEqual([{ location: "North wall" }]);
+    } finally {
+      await db.exec("reset role");
+    }
+  });
+
 });
