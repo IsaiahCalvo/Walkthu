@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { accountPlanFromMetadata, type AccountPlan } from "@/lib/account-plan";
+import { accountPlanFromMetadata, billingPlanIdFromMetadata, type BillingPlanId, type AccountPlan } from "@/lib/account-plan";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { isBlockedFromNightly } from "@/lib/release-channel";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
@@ -17,6 +17,7 @@ export type AgentActor = {
   db: Awaited<ReturnType<typeof createClient>>;
   userId: string;
   accountPlan: AccountPlan;
+  billingPlanId: BillingPlanId;
   credential: "session" | "jwt" | "shared";
   canWrite: boolean;
 };
@@ -94,7 +95,8 @@ export async function authenticateAgent(request: Request, allowSession = false):
   if (isBlockedFromNightly({ email: user.email, accountPlan }, process.env)) {
     throw new AgentError(403, "This account does not have access to Walkthru Nightly.");
   }
-  return { db, credential, userId: user.id, accountPlan, canWrite };
+  const billingPlanId = billingPlanIdFromMetadata({}, user.email_confirmed_at ? user.email : null, process.env, user.app_metadata);
+  return { db, credential, userId: user.id, accountPlan, billingPlanId, canWrite };
 }
 
 export function isBrowserSessionRequest(request: Request) {

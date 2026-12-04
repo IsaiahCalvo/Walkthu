@@ -33,6 +33,10 @@ export const agentFloorMetadata = z.strictObject({
   name: z.string().trim().min(1).max(200),
   levelIndex: z.number().int().min(-1_000_000).max(1_000_000).default(0),
 });
+export const MAX_AGENT_AUDIO_BYTES = 4 * 1024 * 1024;
+export const MAX_AGENT_AUDIO_JSON_BYTES = Math.ceil(MAX_AGENT_AUDIO_BYTES / 3) * 4 + 4096;
+const recordingId = { ...walkthroughId, recordingId: entityId };
+
 const categoryReference = { nodeTypeId: entityId.nullable().optional() };
 
 export const agentToolSchemas = {
@@ -88,6 +92,18 @@ export const agentToolSchemas = {
     text: z.string().max(32_000),
     expectedVersion: z.number().int().min(0).max(2147483647).optional(),
   }),
+  walkthru_list_recordings: z.strictObject({ ...walkthroughId, ...page }),
+  walkthru_get_transcript_and_actions: z.strictObject(recordingId),
+  walkthru_upload_recording: z.strictObject({
+    ...walkthroughId,
+    nodeId: entityId.optional(),
+    mimeType: z.enum(["audio/mp4", "audio/x-m4a", "audio/aac", "audio/mpeg", "audio/wav", "audio/webm"]),
+    durationMs: z.number().int().min(1).max(86_400_000),
+    base64: z.string().min(1).max(Math.ceil(MAX_AGENT_AUDIO_BYTES / 3) * 4),
+  }),
+  walkthru_start_transcription: z.strictObject({
+    ...recordingId, mode: z.enum(["auto", "offline", "cloud"]).optional(),
+  }),
   walkthru_export_kvjob: z.strictObject(walkthroughId),
 };
 
@@ -112,7 +128,11 @@ const toolDetails = {
   walkthru_update_node: ["Edit a node's title, floor, position, Category or Location.", "update"],
   walkthru_delete_node: ["Delete a node and its attached notes and media from the walkthrough.", "delete"],
   walkthru_upsert_node_note: ["Create or replace a node's typed note. Pass expectedVersion to guard against concurrent edits.", "update"],
-  walkthru_export_kvjob: ["Get an authenticated .kvjob download URL and the number of nodes left out because they have no Category.", "read"],
+  walkthru_list_recordings: ["List owned audio recordings and transcription status.", "read"],
+  walkthru_get_transcript_and_actions: ["Read a recording's transcript, meeting summary, next steps and action items.", "read"],
+  walkthru_upload_recording: ["Upload up to 4 MiB of base64 audio to a walkthrough, optionally linked to a node.", "create"],
+  walkthru_start_transcription: ["Run transcription and meeting notes for an uploaded recording.", "create"],
+  walkthru_export_kvjob: ["Get an authenticated .kvjob download URL and a list and count of nodes left out because they have no Category.", "read"],
 } satisfies Record<AgentToolName, [string, "read" | "create" | "update" | "delete"]>;
 
 export function isAgentToolName(value: unknown): value is AgentToolName {

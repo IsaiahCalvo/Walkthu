@@ -3,6 +3,7 @@ import "server-only";
 import { KVJOB_MEDIA_LEFT_OUT_HEADER } from "@/lib/suite/kvjob-media-left-out";
 import { KVJOB_NODES_LEFT_OUT_HEADER } from "@/lib/suite/kvjob-nodes-left-out";
 import { AgentError } from "./auth";
+import { MAX_AGENT_AUDIO_JSON_BYTES } from "./tools";
 
 export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const MAX_BODY_BYTES = 65_536;
@@ -18,7 +19,7 @@ export function agentHeaders(request: Request) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type, MCP-Protocol-Version, X-Walkthru-WebMCP");
-    headers.set("Access-Control-Expose-Headers", `Content-Disposition, WWW-Authenticate, ${KVJOB_MEDIA_LEFT_OUT_HEADER}, ${KVJOB_NODES_LEFT_OUT_HEADER}`);
+    headers.set("Access-Control-Expose-Headers", `Content-Disposition, WWW-Authenticate, Retry-After, ${KVJOB_MEDIA_LEFT_OUT_HEADER}, ${KVJOB_NODES_LEFT_OUT_HEADER}`);
   }
   return headers;
 }
@@ -70,17 +71,28 @@ export async function readAgentJson(
   request: Request,
   maxBytes = MAX_BODY_BYTES,
   limitMessage = "JSON body exceeds 64 KiB.",
+  allowLargeBody?: (value: unknown) => boolean,
 ): Promise<unknown> {
   if (request.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
     throw new AgentError(415, "Content-Type must be application/json.");
   }
   if (!request.body) throw new SyntaxError("Missing JSON body.");
   const body = await readAgentBody(request, maxBytes, limitMessage);
+  let value: unknown;
   try {
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await body.arrayBuffer()));
+    value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await body.arrayBuffer()));
   } catch {
+    if (allowLargeBody && body.size > MAX_BODY_BYTES) throw new AgentError(413, "JSON body exceeds 64 KiB.");
     throw new SyntaxError("Invalid UTF-8 JSON body.");
   }
+  if (allowLargeBody && body.size > MAX_BODY_BYTES && !allowLargeBody(value)) {
+    throw new AgentError(413, "JSON body exceeds 64 KiB.");
+  }
+  return value;
+}
+
+export function readAgentToolJson(request: Request, isAudioUpload: (value: unknown) => boolean) {
+  return readAgentJson(request, MAX_AGENT_AUDIO_JSON_BYTES, "Tool request exceeds the audio upload limit.", isAudioUpload);
 }
 
 export function agentErrorResponse(request: Request, error: unknown) {

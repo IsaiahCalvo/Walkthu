@@ -128,21 +128,33 @@ export async function loadWalkPackageInput(
 }
 
 /** Uses the same Category eligibility as the zip without reading file bytes. */
-export async function countUncategorizedPackageNodes(
+export async function loadUncategorizedPackageNodes(
   supabase: SupabaseServerClient,
   walkthroughId: string,
   ownerId?: string,
 ) {
-  const query = supabase.from("nodes").select("node_type_id")
-    .eq("walkthrough_id", walkthroughId).is("deleted_at", null)
-    .order("updated_at", { ascending: true }).order("id");
-  if (ownerId) query.eq("owner_id", ownerId);
-  const { data, error } = await query;
-  if (error) throw new Error("The walk's nodes could not be read.");
-  const ids = (data ?? []).map((row) => row.node_type_id as string | null);
-  const categories = await loadCategories(supabase, [...new Set(ids.filter((id) => id !== null))], ownerId);
-  const eligible = new Set(categories.filter(packageCategoryName).map((category) => category.id));
-  return ids.filter((id) => !id || !eligible.has(id)).length;
+  const limit = 100;
+  const pageSize = 200;
+  const nodes: { id: string; floorId: string; title: string | null }[] = [];
+  let count = 0;
+  for (let offset = 0; ; offset += pageSize) {
+    const query = supabase.from("nodes").select("id,floor_id,title,node_type_id")
+      .eq("walkthrough_id", walkthroughId).is("deleted_at", null).order("id")
+      .range(offset, offset + pageSize - 1);
+    if (ownerId) query.eq("owner_id", ownerId);
+    const { data, error } = await query;
+    if (error) throw new Error("The walk's nodes could not be read.");
+    const rows = data ?? [];
+    const ids = [...new Set(rows.flatMap((row) => row.node_type_id ? [row.node_type_id as string] : []))];
+    const categories = await loadCategories(supabase, ids, ownerId);
+    const eligible = new Set(categories.filter(packageCategoryName).map((category) => category.id));
+    for (const row of rows) {
+      if (eligible.has(row.node_type_id)) continue;
+      count++;
+      if (nodes.length < limit) nodes.push({ id: row.id, floorId: row.floor_id, title: row.title });
+    }
+    if (rows.length < pageSize) return { count, nodes };
+  }
 }
 
 /**

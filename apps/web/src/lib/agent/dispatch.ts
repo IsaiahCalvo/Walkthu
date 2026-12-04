@@ -1,6 +1,7 @@
 import "server-only";
 
 import { AgentError, type AgentActor } from "./auth";
+import * as recordings from "./recordings";
 import * as templates from "./templates";
 import { addFloorFromBase64 } from "./floors";
 import * as walkthroughs from "./walkthroughs";
@@ -30,6 +31,10 @@ const handlers: { [T in AgentToolName]: Handler<T> } = {
   walkthru_update_node: walkthroughs.updateNode,
   walkthru_delete_node: walkthroughs.deleteNode,
   walkthru_upsert_node_note: walkthroughs.upsertNodeNote,
+  walkthru_list_recordings: recordings.listRecordings,
+  walkthru_get_transcript_and_actions: recordings.getTranscriptAndActions,
+  walkthru_upload_recording: recordings.uploadRecording,
+  walkthru_start_transcription: recordings.startTranscription,
   walkthru_export_kvjob: walkthroughs.exportKvjob,
 };
 

@@ -8,7 +8,7 @@ import {
 } from "./data";
 import type { ToolInput } from "./tools";
 import { loadFloorPageCounts } from "./floors";
-import { countUncategorizedPackageNodes } from "@/lib/suite/walk-package-load";
+import { loadUncategorizedPackageNodes } from "@/lib/suite/walk-package-load";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { plainTextToNoteDoc } from "@/lib/node-sheet-sync";
 import { walkPackageFileName } from "@/lib/suite/walk-package";
@@ -161,12 +161,13 @@ export async function upsertNodeNote(actor: AgentActor, input: ToolInput<"walkth
 
 export async function exportKvjob(actor: AgentActor, input: ToolInput<"walkthru_export_kvjob">, origin: string) {
   const row = await authorizedWalk(actor, input.walkthroughId);
-  const uncategorizedNodesLeftOut = await countUncategorizedPackageNodes(
+  const { count, nodes } = await loadUncategorizedPackageNodes(
     actor.db, row.id, actor.credential === "shared" ? actor.userId : undefined,
   );
   return {
     downloadUrl: new URL(`/api/agent/walkthroughs/${row.id}/kvjob`, origin).href,
     fileName: walkPackageFileName(row.name),
-    uncategorizedNodesLeftOut,
+    uncategorizedNodesLeftOut: count,
+    uncategorizedNodes: nodes,
   };
 }
