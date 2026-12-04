@@ -1,11 +1,12 @@
 // Guest edit links (Nightly, flag "guest-edit-links"), after Survey's guest
 // links. Browser-safe helpers; the database functions do the real checks.
 //
-// The secret rides in the address's #fragment (/guest#<secret>), so it never
+// The secret rides in the address's #fragment (/guest#token=<secret>), so it never
 // reaches a server log or a Referer header.
 
 export const GUEST_LINK_PATH = "/guest";
 export const GUEST_NAME_MAX = 60;
+export const DEFAULT_GUEST_LINK_EXPIRY = "1 day";
 
 /** How long a link works. The database knows exactly these words. */
 export const GUEST_LINK_EXPIRY_CHOICES = [
@@ -29,13 +30,24 @@ export function isGuestLinkToken(value: unknown): value is string {
 }
 
 export function guestLinkUrl(origin: string, token: string): string {
-  return `${origin.replace(/\/+$/, "")}${GUEST_LINK_PATH}#${token}`;
+  return `${origin.replace(/\/+$/, "")}${GUEST_LINK_PATH}#token=${token}`;
 }
 
 /** The secret from a page address's #fragment, or null. */
 export function guestTokenFromHash(hash: string | null | undefined): string | null {
-  const value = (hash ?? "").replace(/^#/, "").trim().toLowerCase();
+  const value = (hash ?? "").replace(/^#?(?:token=)?/, "").trim().toLowerCase();
   return isGuestLinkToken(value) ? value : null;
+}
+
+export function readGuestLink(location: URL, history: Pick<History, "replaceState">) {
+  const fragmentToken = guestTokenFromHash(location.hash);
+  if (!location.searchParams.has("token")) return fragmentToken;
+
+  const token = fragmentToken ?? guestTokenFromHash(location.searchParams.get("token"));
+  location.searchParams.delete("token");
+  if (token) location.hash = `token=${token}`;
+  history.replaceState(null, "", location);
+  return token;
 }
 
 /** A name others will see: no control characters, trimmed, 1 to 60 long. */

@@ -79,6 +79,7 @@ beforeAll(async () => {
   await db.exec(ledger);
   await db.exec(migration);
   await db.exec(migration); // a second run changes nothing
+  await db.exec(read("20261204030100_guest_link_redemption_cap.sql"));
   await db.exec(`
     insert into auth.users values ('${OWNER}','o@x'),('${ADMIN}','a@x'),('${MEMBER}','m@x'),('${GUEST}',null),('${STRANGER}','s@x');
     insert into public.profiles(id) select id from auth.users;
@@ -176,6 +177,9 @@ describe("KAL-610 guest edit links in the database", () => {
     await as(STRANGER);
     await db.query("select * from public.redeem_walkthrough_guest_link($1, 'Sam')", [second.token]);
     expect(await can("user_can_write_walkthrough", STRANGER, W2)).toBe(true);
+    await as(GUEST, true);
+    await refused("select * from public.redeem_walkthrough_guest_link($1, 'Gus')", [second.token]);
+    await as(STRANGER);
     await db.query("update public.walkthrough_guest_links set expires_at = now() - interval '1 minute' where id = $1", [second.id]);
     expect(await can("user_can_write_walkthrough", STRANGER, W2)).toBe(false);
   });

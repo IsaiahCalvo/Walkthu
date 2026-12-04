@@ -14,6 +14,7 @@ import {
 import {
   GUEST_LINK_EXPIRY_CHOICES,
   guestLinkUrl,
+  DEFAULT_GUEST_LINK_EXPIRY,
   isGuestLinkLive,
   type GuestEditLinkRecord,
   type GuestLinkExpiry,
@@ -31,7 +32,7 @@ const HEADING = DIALOG_SECTION;
 
 export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: string; open: boolean }) {
   const [links, setLinks] = useState<GuestEditLinkRecord[]>([]);
-  const [expiresIn, setExpiresIn] = useState<GuestLinkExpiry>("1 week");
+  const [expiresIn, setExpiresIn] = useState<GuestLinkExpiry>(DEFAULT_GUEST_LINK_EXPIRY);
   const [fresh, setFresh] = useState<{ id: string; url: string } | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { cleanGuestName, GUEST_NAME_MAX, guestTokenFromHash } from "@/lib/guest-links";
+import { cleanGuestName, GUEST_NAME_MAX, guestTokenFromHash, guestLinkUrl, readGuestLink } from "@/lib/guest-links";
 import { createClient } from "@/utils/supabase/client";
 
 type Redeemed = { walkthrough_id: string };
@@ -42,10 +42,10 @@ export function GuestJoin() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let found = guestTokenFromHash(window.location.hash);
+    let found = readGuestLink(new URL(window.location.href), window.history);
     if (!found) {
       found = takeStashedToken();
-      if (found) window.history.replaceState(null, "", `/guest#${found}`);
+      if (found) window.history.replaceState(null, "", guestLinkUrl("", found));
     }
     let live = true;
     void createClient()

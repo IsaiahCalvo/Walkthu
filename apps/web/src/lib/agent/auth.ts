@@ -18,7 +18,7 @@ export type AgentActor = {
   userId: string;
   accountPlan: AccountPlan;
   billingPlanId: BillingPlanId;
-  credential: "session" | "jwt" | "shared";
+  credential: "session" | "jwt" | "shared" | "shared-jwt";
   canWrite: boolean;
 };
 
@@ -27,6 +27,7 @@ type SharedLink = {
   status: string;
   token_expires_at: string | null;
   scopes: string[];
+  allowed_apps?: string[] | null;
 };
 
 export async function hashAgentToken(token: string) {
@@ -36,6 +37,43 @@ export async function hashAgentToken(token: string) {
 
 function invalidCredentials(): never {
   throw new AgentError(401, "A valid Walkthru or Kal Voe bearer token is required.");
+}
+
+async function authenticateUserJwt(token: string) {
+  const { url, publishableKey, dbSchema } = getPublicSupabaseEnv("Walkthru agent API");
+  const userResult = await createSupabaseClient(url, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  }).auth.getUser(token);
+  const db = createSupabaseClient(url, publishableKey, {
+    accessToken: async () => token,
+    db: { schema: dbSchema },
+  });
+  return { db, userResult };
+}
+
+async function exchangeSharedToken(token: string): Promise<string | null> {
+  const url = process.env.KALVOE_AGENT_AUTH_URL;
+  if (!url && (process.env.NODE_ENV === "test" || process.env.NODE_ENV === "development")) return null;
+  const key = process.env.KALVOE_SUITE_KEY;
+  if (!url || !key) throw new AgentError(503, "Kal Voe agent authentication is unavailable.");
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-kalvoe-suite-key": key },
+      body: JSON.stringify({ action: "exchange", token, app: "walkthru" }),
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (response.ok) {
+      const { user_jwt: jwt } = await response.json();
+      if (typeof jwt === "string" && jwt) return jwt;
+    }
+  } catch {
+    // Fail closed if an exchange was configured but could not complete.
+  }
+  throw new AgentError(503, "Kal Voe agent authentication is unavailable.");
 }
 
 export async function authenticateAgent(request: Request, allowSession = false): Promise<AgentActor> {
@@ -50,11 +88,12 @@ export async function authenticateAgent(request: Request, allowSession = false):
   if (token?.startsWith("sat_")) {
     if (!/^sat_[0-9a-f]{64}$/.test(token)) return invalidCredentials();
     credential = "shared";
-    db = createSupabaseAdminClient();
-    const { data: link, error } = await db
+    const admin = createSupabaseAdminClient();
+    const { data: link, error } = await admin
       .schema("public")
       .from("agent_tokens")
-      .select("user_id,status,token_expires_at,scopes")
+      // Older issuer schemas lack allowed_apps. A wildcard permits both schemas.
+      .select("*")
       .eq("token_hash", await hashAgentToken(token))
       .eq("status", "approved")
       .gt("token_expires_at", new Date().toISOString())
@@ -65,20 +104,23 @@ export async function authenticateAgent(request: Request, allowSession = false):
         !Array.isArray(link.scopes) || !link.scopes.includes("read")) {
       return invalidCredentials();
     }
+    if (link.allowed_apps != null &&
+        (!Array.isArray(link.allowed_apps) || !link.allowed_apps.includes("walkthru"))) {
+      throw new AgentError(403, "invalid_audience");
+    }
     canWrite = link.scopes.includes("write");
-    userResult = await db.auth.admin.getUserById(link.user_id);
+    const userJwt = await exchangeSharedToken(token);
+    if (userJwt) {
+      credential = "shared-jwt";
+      ({ db, userResult } = await authenticateUserJwt(userJwt));
+      if (userResult.data.user?.id !== link.user_id) return invalidCredentials();
+    } else {
+      db = admin;
+      userResult = await admin.auth.admin.getUserById(link.user_id);
+    }
   } else if (token) {
     credential = "jwt";
-    const { url, publishableKey, dbSchema } = getPublicSupabaseEnv("Walkthru agent API");
-    db = createSupabaseClient(url, publishableKey, {
-      accessToken: async () => token,
-      db: { schema: dbSchema },
-    });
-    // An accessToken client attaches the bearer to PostgREST, while a normal
-    // Auth client checks that same JWT with Supabase Auth.
-    userResult = await createSupabaseClient(url, publishableKey, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    }).auth.getUser(token);
+    ({ db, userResult } = await authenticateUserJwt(token));
   } else {
     if (!allowSession || !isBrowserSessionRequest(request)) return invalidCredentials();
     credential = "session";
