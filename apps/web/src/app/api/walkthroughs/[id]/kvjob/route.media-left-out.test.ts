@@ -1,3 +1,4 @@
+import { query, type QueryFixtures } from "./query-fixture";
 import { PDFDocument } from "pdf-lib";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
@@ -8,34 +9,13 @@ vi.mock("@/lib/auth", () => ({ getCurrentUser: () => getCurrentUser() }));
 const suiteOn = vi.fn(() => true);
 vi.mock("@/lib/release-channel", () => ({ isWebFeatureOn: () => suiteOn() }));
 
-type Result = { data: unknown; error: unknown };
-const tables: Record<string, Result | ((columns: string) => Result)> = {};
-
-/** A Supabase query that answers with its table's rows, whatever the filters. */
-function query(table: string) {
-  let columns = "";
-  const answer = (): Result => {
-    const entry = tables[table];
-    return typeof entry === "function" ? entry(columns) : (entry ?? { data: [], error: null });
-  };
-  const chain: Record<string, unknown> = {
-    select: (picked: string) => ((columns = picked), chain),
-    eq: () => chain,
-    is: () => chain,
-    in: () => chain,
-    order: () => chain,
-    maybeSingle: async () => answer(),
-    then: (resolve: (value: Result) => unknown, reject: (reason: unknown) => unknown) =>
-      Promise.resolve(answer()).then(resolve, reject),
-  };
-  return chain;
-}
+const tables: QueryFixtures = {};
 
 let pdfBytes: Uint8Array;
 const download = vi.fn(async (path: string) => ({ path, data: new Blob([pdfBytes as BlobPart]), error: null }));
 vi.mock("@/utils/supabase/server", () => ({
   createClient: vi.fn(async () => ({
-    from: (table: string) => query(table),
+    from: (table: string) => query(tables, table),
     storage: { from: () => ({ download }) },
   })),
 }));
