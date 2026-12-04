@@ -1,3 +1,7 @@
+import { scheduleOnRN } from "react-native-worklets";
+import { Button } from "@/components/ui";
+import { PlanMarks } from "./PlanMarks";
+import { markPoint, makeStroke, type DrawTool, type MarkPoint, type PlanMark } from "./marks";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -21,6 +25,7 @@ import { boundPlan, dropSpot, fitPage, zoomAt } from "./planGeometry";
 const NODE = 22;
 
 export function PlanView({
+  marks = [], drawTool, onDraw, onUpload, uploading,
   floorId,
   pageIndex,
   nodes,
@@ -33,6 +38,11 @@ export function PlanView({
   onMoveNode,
   focus = null,
 }: {
+  marks?: PlanMark[];
+  drawTool?: DrawTool;
+  onDraw?: (points: MarkPoint[], width: number, height: number) => void;
+  onUpload?: () => void;
+  uploading?: boolean;
   floorId: string | null;
   pageIndex: number;
   nodes: readonly LocalNode[];
@@ -57,6 +67,10 @@ export function PlanView({
   const transform = useSharedValue({ scale: 1, x: 0, y: 0 });
   const pinchStart = useSharedValue({ scale: 1, x: 0, y: 0, focalX: 0, focalY: 0 });
   const panStart = useSharedValue({ x: 0, y: 0 });
+  const twoFingerStart = useSharedValue({ x: 0, y: 0 });
+  const drawPath = useSharedValue<MarkPoint[]>([]);
+  const cancelled = useSharedValue(false);
+  const [preview, setPreview] = useState<MarkPoint[]>([]);
   const pinching = useSharedValue(false);
   const [dragging, setDragging] = useState(false);
   const focusedKey = useRef<number | null>(null);
@@ -65,6 +79,7 @@ export function PlanView({
   useEffect(() => {
     let live = true;
     setDragging(false);
+    setPreview([]);
     if (!floorId) return;
     setLoading(true);
     setUri(null);
@@ -130,9 +145,11 @@ export function PlanView({
   }));
 
   const pinch = usePinchGesture({
-    enabled: Boolean(page) && !dragging,
+    enabled: Boolean(page),
     onActivate: (event) => {
       pinching.value = true;
+      cancelled.value = true;
+      scheduleOnRN(setPreview, []);
       pinchStart.value = { ...transform.value, focalX: event.focalX, focalY: event.focalY };
     },
     onUpdate: (event) => {
@@ -148,7 +165,7 @@ export function PlanView({
   });
 
   const pan = usePanGesture({
-    enabled: Boolean(page) && !dragging,
+    enabled: Boolean(page) && !dragging && !drawTool,
     maxPointers: 1,
     minDistance: 8,
     onActivate: () => {
@@ -164,8 +181,30 @@ export function PlanView({
     },
   });
 
+  const twoFingerPan = usePanGesture({
+    enabled: Boolean(page),
+    minPointers: 2,
+    maxPointers: 2,
+    averageTouches: true,
+    onActivate: (event) => {
+      cancelled.value = true;
+      twoFingerStart.value = { x: event.translationX, y: event.translationY };
+    },
+    onUpdate: (event) => {
+      const previous = twoFingerStart.value;
+      twoFingerStart.value = { x: event.translationX, y: event.translationY };
+      if (pinching.value || event.numberOfPointers !== 2) return;
+      const current = transform.value;
+      transform.value = boundPlan({
+        ...current,
+        x: current.x + event.translationX - previous.x,
+        y: current.y + event.translationY - previous.y,
+      }, pageSize, box);
+    },
+  });
+
   const doubleTap = useTapGesture({
-    enabled: Boolean(page) && !dragging && !placingPins,
+    enabled: Boolean(page) && !dragging && !placingPins && !drawTool,
     numberOfTaps: 2,
     onActivate: (event) => {
       const current = transform.value;
@@ -173,12 +212,61 @@ export function PlanView({
       transform.value = withTiming(boundPlan(next, pageSize, box));
     },
   });
-  const gestures = useSimultaneousGestures(pinch, pan, doubleTap);
+  function normalized(x: number, y: number) {
+    "worklet";
+    const { x: left, y: top, scale } = transform.value;
+    return markPoint((x - left) / (pageSize.width * scale), (y - top) / (pageSize.height * scale));
+  }
+
+  const drawing = usePanGesture({
+    enabled: Boolean(page) && Boolean(drawTool) && !loading,
+    maxPointers: 1,
+    minDistance: 0,
+    onTouchesDown: (event) => {
+      if (event.numberOfTouches > 1) {
+        cancelled.value = true;
+        scheduleOnRN(setPreview, []);
+      }
+    },
+    onActivate: ({ x, y }) => {
+      cancelled.value = pinching.value;
+      const current = transform.value;
+      if (x < current.x || y < current.y || x > current.x + pageSize.width * current.scale ||
+          y > current.y + pageSize.height * current.scale) cancelled.value = true;
+      drawPath.value = [normalized(x, y)];
+    },
+    onUpdate: (event) => {
+      if (cancelled.value || event.numberOfPointers !== 1) return;
+      const point = normalized(event.x, event.y);
+      const path = drawPath.value;
+      if (drawTool === "pen" || drawTool === "eraser") {
+        if (path.length >= 2000) return;
+        drawPath.value = [...path, point];
+      } else {
+        drawPath.value = [path[0]!, point];
+      }
+      if (drawTool !== "eraser") scheduleOnRN(setPreview, drawPath.value);
+    },
+    onDeactivate: (event) => {
+      if (!event.canceled && !cancelled.value && onDraw) {
+        const scale = transform.value.scale;
+        scheduleOnRN(onDraw, drawPath.value, pageSize.width * scale, pageSize.height * scale);
+      }
+    },
+    onFinalize: () => {
+      drawPath.value = [];
+      scheduleOnRN(setPreview, []);
+    },
+  });
+  const gestures = useSimultaneousGestures(pinch, pan, twoFingerPan, doubleTap, drawing);
+  const strokes = marks.map((mark) => mark.stroke);
+  if (drawTool && drawTool !== "eraser" && preview.length > 1) strokes.push(makeStroke(drawTool, preview));
 
   return (
     <View style={styles.canvas} onLayout={onLayout}>
       {!floorId ? (
-        <Text style={styles.message}>This walkthrough has no plan yet. Add one on the web, then pull down on the list.</Text>
+        <Button label={uploading ? "Uploading…" : "Upload Floor Plan (PDF or Image)"} kind="primary"
+          disabled={uploading || !onUpload} onPress={() => onUpload?.()} />
       ) : loading ? (
         <ActivityIndicator color={colors.inkMuted} />
       ) : !page ? (
@@ -192,6 +280,7 @@ export function PlanView({
           <View style={StyleSheet.absoluteFill} collapsable={false}>
             <Animated.View style={[styles.positionedPage, animatedPage]}>
               <Pressable
+                disabled={Boolean(drawTool)}
                 onPress={(event) => {
                   const { locationX, locationY } = event.nativeEvent;
                   onTapPage(
@@ -202,6 +291,8 @@ export function PlanView({
                 style={[styles.page, { width: page.width, height: page.height }]}
               >
                 <Image source={{ uri: uri! }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
+                <PlanMarks strokes={strokes} width={page.width} height={page.height} />
+                <View pointerEvents={drawTool ? "none" : "box-none"} style={StyleSheet.absoluteFill}>
                 {nodes.map((node) => (
                   <NodeMarker
                     key={node.id}
@@ -215,6 +306,7 @@ export function PlanView({
                     onMove={(xPct, yPct) => onMoveNode(node, xPct, yPct)}
                   />
                 ))}
+                </View>
               </Pressable>
             </Animated.View>
           </View>

@@ -496,6 +496,20 @@ describe("Pages agent API", () => {
       .toBeLessThan(calls.findIndex((url) => url.includes("finalize_existing_floor_pdf_upload_scaffold")));
   });
 
+  it("rejects unsigned and mislabeled native multipart floor uploads before writing", async () => {
+    const request = (token?: string) => {
+      const form = new FormData();
+      form.append("name", "Level 1");
+      form.append("file", new File(["not a PNG"], "floor.png", { type: "image/png" }));
+      return new Request(`${ORIGIN}/api/agent/walkthroughs/${WALK}/floors`, {
+        method: "POST", body: form, headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+    };
+    expect((await serve(request())).status).toBe(401);
+    expect((await serve(request(JWT))).status).toBe(400);
+    expect(upstream.mock.calls.some(([input]) => String(input).includes("_existing_floor_upload_scaffold"))).toBe(false);
+  });
+
   it("accepts a 10 MiB multipart plan and rejects a larger file before writing", async () => {
     const path = `/api/agent/walkthroughs/${WALK}/floors`;
     const pngHeader = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
