@@ -75,6 +75,23 @@ describe("auth actions", () => {
     vi.unstubAllEnvs();
   });
 
+  it("passes the human verification token to each password-based auth request", async () => {
+    const form = credentials("person@example.com", "Cider-Cloud-62-Mittens!");
+    form.set("cf-turnstile-response", "challenge-token");
+    await captureRedirect(signInAction(form));
+    expect(signInWithPasswordMock).toHaveBeenCalledWith(expect.objectContaining({
+      options: { captchaToken: "challenge-token" },
+    }));
+    await captureRedirect(signUpAction(form));
+    expect(signUpMock).toHaveBeenCalledWith(expect.objectContaining({
+      options: expect.objectContaining({ captchaToken: "challenge-token" }),
+    }));
+    await captureRedirect(requestPasswordResetAction(form));
+    expect(resetPasswordForEmailMock).toHaveBeenCalledWith("person@example.com", expect.objectContaining({
+      captchaToken: "challenge-token",
+    }));
+  });
+
   it("steers a password sign-in to company sign-in when the company asks for it", async () => {
     rpcMock.mockImplementation(async (fn: string) => ({
       data: fn === "sso_required_for_email",

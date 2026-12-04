@@ -1,5 +1,7 @@
 "use client";
 
+import { TURNSTILE_FIELD, TurnstileWidget, turnstileSiteKey } from "@/components/auth/turnstile-widget";
+
 import React, { useEffect, useState } from "react";
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
@@ -280,6 +282,7 @@ export function AuthRoute({
   const isCompanyView = view === "company";
   const oauthProviders =
     bootstrapOAuthProviders ?? serverOAuthProviders ?? enabledOAuthProviders();
+  const [challengeAttempt, setChallengeAttempt] = useState(0);
   const displayError = submitError ?? error;
   const errorBox = displayError ? (
     <p role="alert" className={AUTH_ERROR}>
@@ -299,10 +302,16 @@ export function AuthRoute({
       action: (formData: FormData) => Promise<void>,
       networkFallback: string,
       serviceFallback: string,
+      humanCheck = false,
     ) =>
     async (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       if (busy) return;
+      const formData = new FormData(event.currentTarget);
+      if (humanCheck && turnstileSiteKey && !formData.get(TURNSTILE_FIELD)) {
+        setSubmitError("Complete the security check and try again.");
+        return;
+      }
       setSubmitError(null);
       setBusy(true);
       try {
@@ -310,7 +319,6 @@ export function AuthRoute({
           | HTMLButtonElement
           | HTMLInputElement
           | null;
-        const formData = new FormData(event.currentTarget);
         if (submitter?.name) {
           formData.set(submitter.name, submitter.value);
         }
@@ -319,6 +327,7 @@ export function AuthRoute({
         console.error("[auth] Form action failed:", caught);
         setSubmitError(formatAuthActionError(caught, networkFallback, serviceFallback));
       } finally {
+        if (humanCheck) setChallengeAttempt((attempt) => attempt + 1);
         setBusy(false);
       }
     };
@@ -341,6 +350,7 @@ export function AuthRoute({
               requestPasswordResetAction,
               "Could not send a reset link right now. Check your connection and try again.",
               "Could not send a reset link right now. The sign-in service is unavailable—please try again in a moment.",
+              true,
             )}
             className={AUTH_CARD}
           >
@@ -361,6 +371,7 @@ export function AuthRoute({
               placeholder="you@example.com"
               className={AUTH_INPUT}
             />
+            <TurnstileWidget key={challengeAttempt} />
             <button disabled={busy} className={AUTH_PRIMARY}>
               Send reset link
             </button>
@@ -407,6 +418,7 @@ export function AuthRoute({
                   signUpAction,
                   "Could not create your account right now. Check your connection and try again.",
                   "Could not create your account right now. The sign-in service is unavailable—please try again in a moment.",
+                  true,
                 )}
               >
                 {nextField}
@@ -441,6 +453,7 @@ export function AuthRoute({
                   inputClassName={AUTH_INPUT}
                   labelClassName={AUTH_LABEL}
                 />
+                <TurnstileWidget key={challengeAttempt} />
                 <button disabled={busy} className={AUTH_PRIMARY}>
                   Create account
                 </button>
@@ -451,6 +464,7 @@ export function AuthRoute({
                   signInAction,
                   "Could not sign in right now. Check your connection and try again.",
                   "Could not sign in right now. The sign-in service is unavailable—please try again in a moment.",
+                  true,
                 )}
               >
                 {nextField}
@@ -482,6 +496,7 @@ export function AuthRoute({
                   autoComplete="current-password"
                   className={AUTH_INPUT}
                 />
+                <TurnstileWidget key={challengeAttempt} />
                 <button disabled={busy} className={AUTH_PRIMARY}>
                   Sign in
                 </button>

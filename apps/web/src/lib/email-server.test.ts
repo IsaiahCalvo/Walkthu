@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  kalVoeEmailFrom,
   parseBrevoSender,
   sendCommentMentionEmail,
   sendOrganizationInviteEmail,
@@ -19,6 +20,16 @@ describe("sendOrganizationInviteEmail", () => {
     expect(parseBrevoSender("invites@example.com")).toEqual({
       email: "invites@example.com",
     });
+  });
+
+  it("formats the shared sender with the Walkthru display name", () => {
+    for (const from of [" noreply@kalvoe.com ", "Old Name <noreply@kalvoe.com>"]) {
+      expect(parseBrevoSender(kalVoeEmailFrom({ KALVOE_EMAIL_FROM: from })!)).toEqual({
+        name: "Kal Voe — Walkthru",
+        email: "noreply@kalvoe.com",
+      });
+    }
+    expect(kalVoeEmailFrom({ KALVOE_EMAIL_FROM: " " })).toBeUndefined();
   });
 
   it("does not block invite creation when Brevo is not configured", async () => {

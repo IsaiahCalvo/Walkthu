@@ -3,7 +3,8 @@ import { executeAgentTool } from "@/lib/agent/dispatch";
 import {
   agentHeaders, agentOptions, isObject, PROTOCOL_VERSIONS, readAgentJson, rejectOrigin,
 } from "@/lib/agent/http";
-import { agentTools, isAgentToolName, toolResult } from "@/lib/agent/tools";
+import { resourceMetadataUrl } from "@/lib/agent/oauth-resource";
+import { agentTools, isAgentToolName, isReadTool, toolResult } from "@/lib/agent/tools";
 
 const serverInfo = { name: "walkthru", version: "1.0.0" };
 const capabilities = { tools: {} };
@@ -30,6 +31,7 @@ export function GET(request: Request) {
 
 export async function POST(request: Request) {
   const headers = agentHeaders(request);
+  const challenge = `Bearer resource_metadata="${resourceMetadataUrl(request)}"`;
   let id: string | number | null = null;
   const result = (value: unknown) => Response.json({ jsonrpc: "2.0", id, result: value }, { headers });
   const failure = (code: number, message: string, status = 200) =>
@@ -72,6 +74,14 @@ export async function POST(request: Request) {
         if (!isObject(params) || !isAgentToolName(params.name)) {
           return failure(-32602, "Unknown or missing tool name.");
         }
+        if (!actor.canWrite && !isReadTool(params.name)) {
+          const message = "This token has read access only. Reconnect Walkthru and approve write access.";
+          headers.set("WWW-Authenticate", `${challenge}, error="insufficient_scope", scope="write", error_description="${message}"`);
+          return Response.json({
+            jsonrpc: "2.0", id,
+            error: { code: -32000, message, data: { error: "insufficient_scope", scope: "write" } },
+          }, { status: 403, headers });
+        }
         try {
           return result(toolResult(await executeAgentTool(
             actor, params.name, params.arguments === undefined ? {} : params.arguments, new URL(request.url).origin,
@@ -88,7 +98,7 @@ export async function POST(request: Request) {
       return failure(-32700, "Invalid JSON.", 400);
     }
     if (error instanceof AgentError) {
-      if (error.status === 401) headers.set("WWW-Authenticate", 'Bearer realm="Walkthru"');
+      if (error.status === 401) headers.set("WWW-Authenticate", challenge);
       return failure(-32000, error.message, error.status);
     }
     return failure(-32603, "Internal error.", 500);

@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SECURITY_HEADERS } from "./security-headers";
 
@@ -7,10 +9,9 @@ describe("security headers", () => {
   it("blocks framing, sniffing and plugins, and forces HTTPS", () => {
     expect(header("X-Frame-Options")).toBe("DENY");
     expect(header("X-Content-Type-Options")).toBe("nosniff");
-    expect(header("Strict-Transport-Security")).toMatch(/max-age=31536000/);
-    expect(header("Content-Security-Policy")).toBe(
-      "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
-    );
+    expect(header("Strict-Transport-Security")).toBe("max-age=31536000; includeSubDomains");
+    expect(header("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
+    expect(header("Content-Security-Policy")).toContain("frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
   });
 
   it("keeps camera, microphone and sensors working for Walkthru itself", () => {
@@ -20,7 +21,29 @@ describe("security headers", () => {
     }
   });
 
-  it("does not restrict scripts or connections (would break Next, Supabase, Stripe, R2)", () => {
-    expect(header("Content-Security-Policy")).not.toMatch(/script-src|connect-src|default-src/);
+  it("limits scripts, connections, frames and workers to the required sources", () => {
+    const csp = header("Content-Security-Policy")!;
+    const directives = new Map(csp.split("; ").map((line) => {
+      const [name, ...sources] = line.split(" ");
+      return [name, sources] as const;
+    }));
+    expect(directives.get("default-src")).toEqual(["'self'"]);
+    const callbackHtml = readFileSync("public/google-connected.html", "utf8");
+    const callbackScript = callbackHtml.match(/<script>([\s\S]*?)<\/script>/)![1];
+    const callbackHash = createHash("sha256").update(callbackScript).digest("base64");
+    expect(directives.get("script-src")).toEqual([
+      "'self'", "'wasm-unsafe-eval'", `'sha256-${callbackHash}'`, "https://challenges.cloudflare.com",
+    ]);
+    expect(directives.get("connect-src")).toContain("wss://cvamwtpsuvxvjdnotbeg.supabase.co");
+    expect(directives.get("connect-src")).toContain("https://*.r2.cloudflarestorage.com");
+    expect(directives.get("frame-src")).toContain("https://challenges.cloudflare.com");
+    expect(directives.get("worker-src")).toEqual(["'self'", "blob:"]);
+    for (const name of ["style-src", "img-src", "media-src", "form-action"]) {
+      expect(directives.get(name)).toContain("'self'");
+    }
+    const staticHeaders = readFileSync("public/_headers", "utf8");
+    for (const { key, value } of SECURITY_HEADERS) {
+      expect(staticHeaders).toContain(`  ${key}: ${value}\n`);
+    }
   });
 });

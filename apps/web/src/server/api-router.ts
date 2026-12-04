@@ -1,3 +1,4 @@
+import * as mcpMetadata from "@/lib/agent/oauth-resource";
 import * as accountRoute from "@/app/api/account/route";
 import * as agentTemplatesRoute from "@/app/api/agent/templates/route";
 import * as agentToolsRoute from "@/app/api/agent/tools/route";
@@ -91,6 +92,8 @@ const API_ROUTES: RouteEntry[] = [
   compileRoute("/auth/callback", authCallbackRoute),
   compileRoute("/api/account", accountRoute),
   compileRoute("/api/mcp", mcpRoute),
+  compileRoute(mcpMetadata.MCP_METADATA_PATH, mcpMetadata),
+  compileRoute(mcpMetadata.MCP_METADATA_ALIAS, mcpMetadata),
   compileRoute("/api/agent/tools", agentToolsRoute),
   compileRoute("/api/agent/templates", agentTemplatesRoute),
   compileRoute("/api/agent/templates/[templateId]", templateItem),
@@ -191,6 +194,8 @@ async function proxySignedStorageRequest(
 export function isServerHandledPath(pathname: string): boolean {
   return (
     pathname.startsWith("/api/") ||
+    pathname === mcpMetadata.MCP_METADATA_PATH ||
+    pathname === mcpMetadata.MCP_METADATA_ALIAS ||
     pathname === "/auth/callback" ||
     pathname === "/manifest.webmanifest" ||
     pathname.startsWith(STORAGE_SIGNED_URL_PROXY_PREFIX)

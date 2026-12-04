@@ -38,6 +38,8 @@ test("Build Output API v3 config routes server paths to /api/router before files
     "/api/_page-data/bootstrap",
     "/api/_actions/app%2Fauth%2Factions/signInAction",
     "/api/workspace",
+    "/.well-known/oauth-protected-resource/api/mcp",
+    "/.well-known/oauth-protected-resource/mcp",
     "/auth/callback",
     "/manifest.webmanifest",
     "/storage/v1/object/sign/walkthrough-assets/org/plan.pdf",
