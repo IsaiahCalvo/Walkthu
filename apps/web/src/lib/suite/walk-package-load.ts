@@ -6,7 +6,7 @@ import { downloadStorageBlobViaR2, validStoragePath } from "@/lib/r2/r2-reads";
 import { mapNodes, type RawNode } from "@/lib/walkthrough-read-model/details-mappers";
 import { loadSuiteFields, withSuiteFields } from "@/lib/walkthrough-read-model/suite-fields";
 import type { createClient } from "@/utils/supabase/server";
-import { packageCategoryName } from "./walk-package";
+import { packageCategoryName, type WalkPackageMark } from "./walk-package";
 import type { WalkPackageFloor, WalkPackageZipInput } from "./walk-package-zip";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -85,11 +85,14 @@ export async function loadWalkPackageInput(
     notesByNodeId.set(row.node_id, notes);
   }
   const nodes = withSuiteFields(mapNodes((nodesResult.data as RawNode[] | null) ?? [], new Map()), suite.nodeFields);
-  const categories = await loadCategories(
-    supabase,
-    [...new Set(nodes.map((node) => node.nodeTypeId).filter((id): id is string => Boolean(id)))],
-    ownerId,
-  );
+  const [categories, marks] = await Promise.all([
+    loadCategories(
+      supabase,
+      [...new Set(nodes.map((node) => node.nodeTypeId).filter((id): id is string => Boolean(id)))],
+      ownerId,
+    ),
+    loadPackageMarks(supabase, walkthroughId, ownerId),
+  ]);
   return {
     walk: { id: walk.id, name: walk.name, address: walk.address },
     floors: (floorsResult.data as WalkPackageFloor[] | null) ?? [],
@@ -99,6 +102,7 @@ export async function loadWalkPackageInput(
       notes: notesByNodeId.get(node.id),
     })),
     categories,
+    marks,
     pageLocations: suite.pageLocations,
     // A walk whose media can't be read still sends its pages and devices,
     // and the file says the photos and videos are missing.
@@ -125,6 +129,23 @@ export async function loadWalkPackageInput(
       return error || !data ? null : new Uint8Array(await data.arrayBuffer());
     },
   };
+}
+
+async function loadPackageMarks(supabase: SupabaseServerClient, walkthroughId: string, ownerId?: string) {
+  const marks: WalkPackageMark[] = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const query = supabase.from("annotations")
+      .select("id,floor_id,page_index,stroke,created_at,deleted_at")
+      .eq("walkthrough_id", walkthroughId).is("deleted_at", null)
+      .order("created_at").order("id").range(offset, offset + pageSize - 1);
+    if (ownerId) query.eq("owner_id", ownerId);
+    const { data, error } = await query;
+    if (error) throw new Error("The walk's drawn marks could not be read.");
+    const rows = (data ?? []) as WalkPackageMark[];
+    marks.push(...rows);
+    if (rows.length < pageSize) return marks;
+  }
 }
 
 /** Uses the same Category eligibility as the zip without reading file bytes. */

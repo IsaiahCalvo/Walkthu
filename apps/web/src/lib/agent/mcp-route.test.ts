@@ -575,6 +575,11 @@ describe("Pages agent API", () => {
       if (url.pathname === "/rest/v1/notes") return Response.json([
         { id: WALK, node_id: FOREIGN, text: '{"type":"doc","content":[{"type":"text","text":"Install on north wall"}]}' },
       ]);
+      if (url.pathname === "/rest/v1/annotations") return Response.json([{
+        id: "mark-1", floor_id: FLOOR, page_index: 0, deleted_at: null,
+        created_at: "2026-12-01T00:00:00Z",
+        stroke: { color: "#112233", points: [{ xPct: 0.25, yPct: 0.5 }, { xPct: 0.5, yPct: 0.75 }] },
+      }]);
       if (url.pathname.endsWith(planPath)) return new Response(new Uint8Array(plan));
       if (url.pathname.endsWith(photoPath)) return new Response(photo);
       return undefined;
@@ -596,6 +601,13 @@ describe("Pages agent API", () => {
     const manifest = JSON.parse(await zip.file("package.json")!.async("string"));
     expect(manifest.items).toEqual([expect.objectContaining({ notes: ["Install on north wall"], mediaIds: [FOREIGN] })]);
     expect(await zip.file(`media/${FOREIGN}.jpg`)!.async("uint8array")).toEqual(photo);
+    expect(manifest.annotations).toEqual([{
+      kind: "markup", id: "mark-1", pageId: "P01", shape: "pen", color: "#112233",
+      points: [{ x: 0.25, y: 0.5 }, { x: 0.5, y: 0.75 }], createdAt: "2026-12-01T00:00:00Z",
+    }]);
+    expect(query("annotations").url.searchParams.get("owner_id")).toBe(`eq.${ACTOR}`);
+    expect(query("annotations").url.searchParams.get("walkthrough_id")).toBe(`eq.${WALK}`);
+    expect(query("annotations").url.searchParams.get("deleted_at")).toBe("is.null");
     expect(query("notes").url.searchParams.get("owner_id")).toBe(`eq.${ACTOR}`);
   });
 

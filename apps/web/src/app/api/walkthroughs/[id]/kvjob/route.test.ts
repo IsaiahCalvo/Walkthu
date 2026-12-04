@@ -88,6 +88,37 @@ describe("Send to Plot download", () => {
     expect(zip.file("pages/P01.pdf")).not.toBeNull();
   });
 
+  it("exports active drawn marks with their saved IDs and page fractions", async () => {
+    const mark = {
+      id: "drawn-mark",
+      floor_id: "f1",
+      page_index: 0,
+      created_at: "2026-12-01T00:00:00Z",
+      deleted_at: null,
+      stroke: {
+        shape: { kind: "arrow" },
+        color: "#112233",
+        points: [{ xPct: 0.123456, yPct: 0.25 }, { xPct: 1, yPct: 0.75 }],
+      },
+    };
+    tables.annotations = {
+      data: [mark, { ...mark, id: "deleted-mark", deleted_at: mark.created_at }],
+      error: null,
+    };
+    try {
+      const response = await GET(new Request("http://localhost/x"), { params });
+      expect(response.status).toBe(200);
+      const zip = await JSZip.loadAsync(await response.arrayBuffer());
+      const pkg = JSON.parse(await zip.file("package.json")!.async("string"));
+      expect(pkg.annotations).toEqual([{
+        kind: "markup", id: mark.id, pageId: "P01", shape: "arrow", color: "#112233",
+        createdAt: mark.created_at, points: [{ x: 0.123456, y: 0.25 }, { x: 1, y: 0.75 }],
+      }]);
+    } finally {
+      delete tables.annotations;
+    }
+  });
+
   it("is not there without the suite flag", async () => {
     suiteOn.mockReturnValue(false);
     expect((await GET(new Request("http://localhost/x"), { params })).status).toBe(404);

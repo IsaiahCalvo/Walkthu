@@ -1,3 +1,5 @@
+import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+
 /**
  * A walk as the suite's job package (KAL-616): the `package.json` and
  * `library.json` of a `.kvjob` file Plot opens. The format is `kalvoe.job`
@@ -68,10 +70,33 @@ export type WalkPackageMediaInput = {
   fileExtension: string;
 };
 
+export type WalkPackageMark = {
+  id: string;
+  floor_id: string | null;
+  page_index: number;
+  stroke: CanonicalAnnotationStroke;
+  created_at: string;
+  deleted_at: string | null;
+  author?: string;
+};
+
+type KvjobMarkup = {
+  kind: "markup";
+  id: string;
+  pageId: string;
+  shape: "line" | "arrow" | "polyline" | "polygon" | "pen" | "rectangle" | "ellipse" | "cloud" | "text" | "callout";
+  points: { x: number; y: number }[];
+  text?: string;
+  color?: string;
+  author?: string;
+  createdAt: string;
+};
+
 export type WalkPackageInput = {
   walk: { id: string; name: string; address?: string | null };
   /** Pages in display order, deleted pages left out. */
   pages: readonly WalkPackagePageInput[];
+  marks?: readonly WalkPackageMark[];
   nodes: readonly WalkPackageNodeInput[];
   categories: readonly WalkPackageCategoryInput[];
   pageLocations?: readonly WalkPackagePageLocation[];
@@ -151,7 +176,7 @@ export type KvjobPackage = {
   };
   readonly pages: readonly KvjobPage[];
   readonly items: readonly KvjobItem[];
-  readonly annotations: readonly never[];
+  readonly annotations: readonly KvjobMarkup[];
   readonly media: readonly KvjobMedia[];
   readonly notes?: readonly string[];
 };
@@ -208,6 +233,45 @@ function pagesOf(input: WalkPackageInput): KvjobPage[] {
       source: { app: "walkthru", nativeId: pageKey(page.floorId, page.pageIndex) },
     };
   });
+}
+
+function packageMarkup(mark: WalkPackageMark, pageId: string): KvjobMarkup | undefined {
+  const stroke = mark.stroke;
+  if (!stroke || !Array.isArray(stroke.points) || stroke.pageScale || stroke.image) return;
+  let shape: KvjobMarkup["shape"] = "pen";
+  let points = stroke.points;
+  const words = stroke.text?.value?.trim();
+  if (stroke.text) {
+    if (!words) return;
+    const origin = points[0];
+    if (!origin) return;
+    const leader = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[1] : undefined;
+    if (stroke.text.kind === "callout" && leader && leader.length >= 2) {
+      shape = "callout";
+      points = [...leader.slice(0, 2), origin];
+    } else {
+      shape = "text";
+      points = [origin];
+    }
+  } else if (stroke.shape) {
+    const kind = stroke.shape.kind;
+    shape = kind === "rect" ? "rectangle" : kind;
+    if (stroke.lineStyle === "cloud") shape = "cloud";
+  }
+  if (points.length < (shape === "text" ? 1 : shape === "polygon" ? 3 : 2)) return;
+  if (points.some((point) => !Number.isFinite(point?.xPct) || !Number.isFinite(point?.yPct))) return;
+  const clamp = (value: number) => Math.max(0, Math.min(1, value));
+  return {
+    kind: "markup",
+    id: mark.id,
+    pageId,
+    shape,
+    points: points.map(({ xPct, yPct }) => ({ x: clamp(xPct), y: clamp(yPct) })),
+    text: words,
+    color: stroke.color,
+    author: mark.author,
+    createdAt: mark.created_at,
+  };
 }
 
 /** The package, its library and what it left out (plain nodes, nodes on deleted pages). */
@@ -284,7 +348,12 @@ export function buildWalkPackage(input: WalkPackageInput): {
     },
     pages,
     items,
-    annotations: [],
+    annotations: (input.marks ?? []).flatMap((mark) => {
+      if (mark.deleted_at || !mark.floor_id) return [];
+      const page = pageByKey.get(pageKey(mark.floor_id, mark.page_index));
+      const annotation = page && packageMarkup(mark, page.pageId);
+      return annotation ? [annotation] : [];
+    }),
     media: media.map(({ nodeId: _nodeId, ...entry }) => entry),
     ...(notes.length ? { notes } : {}),
   };

@@ -13,6 +13,7 @@ import {
   type KvjobPackage,
   type WalkPackageCategoryInput,
   type WalkPackageMediaInput,
+  type WalkPackageMark,
   type WalkPackageNodeInput,
   type WalkPackagePageInput,
   type WalkPackagePageLocation,
@@ -60,6 +61,7 @@ export type WalkPackageZipInput = {
   floors: readonly WalkPackageFloor[];
   pageOrder: readonly PageOrderReference[] | null;
   nodes: readonly WalkPackageNodeInput[];
+  marks?: readonly WalkPackageMark[];
   categories: readonly WalkPackageCategoryInput[];
   pageLocations: readonly WalkPackagePageLocation[];
   /** Node photos and videos, oldest first. */
@@ -287,6 +289,7 @@ async function buildWalkPackageZip(
     walk: input.walk,
     pages,
     nodes: input.nodes,
+    marks: input.marks,
     categories: input.categories,
     pageLocations: input.pageLocations,
     exportedAt: input.exportedAt ?? new Date().toISOString(),
