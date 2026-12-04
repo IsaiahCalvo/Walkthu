@@ -107,6 +107,7 @@ export function Sheet({
   visible,
   title,
   onClose,
+  onDone = onClose,
   children,
   footer,
   hideDone = false,
@@ -114,6 +115,7 @@ export function Sheet({
   visible: boolean;
   title: string;
   onClose: () => void;
+  onDone?: () => void;
   children: ReactNode;
   footer?: ReactNode;
   /** For a sheet whose footer already has Cancel, so Done would repeat it. */
@@ -176,7 +178,7 @@ export function Sheet({
               {shown.current.title}
             </Text>
             {hideDone ? null : (
-              <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button">
+              <Pressable onPress={onDone} hitSlop={10} accessibilityRole="button">
                 <Text style={styles.sheetDone}>Done</Text>
               </Pressable>
             )}

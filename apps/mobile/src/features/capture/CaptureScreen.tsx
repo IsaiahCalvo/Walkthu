@@ -264,6 +264,8 @@ export function CaptureScreen({
     };
   }, [floorId, planRevision]);
   const [noteText, setNoteText] = useState("");
+  const noteWriteInFlight = useRef(false);
+  const [savingNote, setSavingNote] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [pullFailures, setPullFailures] = useState<string[]>([]);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
@@ -523,28 +525,44 @@ export function CaptureScreen({
     await reloadLocalContent();
   }
 
-  async function saveNote() {
-    if (!noteText.trim()) return;
-
-    if (selectedNoteId) {
-      await updateNote({
-        id: selectedNoteId,
-        ownerId: session.user.id,
-        walkthroughId: walkthrough.id,
-        text: noteText.trim(),
-      });
-    } else {
-      await createNote({
-        ownerId: session.user.id,
-        walkthroughId: walkthrough.id,
-        nodeId: selectedNodeId,
-        text: noteText.trim(),
-      });
+  async function saveNote(closeAfterSave = false) {
+    const text = noteText.trim();
+    if (!text || noteWriteInFlight.current) return;
+    noteWriteInFlight.current = true;
+    setSavingNote(true);
+    try {
+      if (selectedNoteId) {
+        await updateNote({ id: selectedNoteId, ownerId: session.user.id, walkthroughId: walkthrough.id, text });
+      } else {
+        await createNote({ ownerId: session.user.id, walkthroughId: walkthrough.id, nodeId: selectedNodeId, text });
+      }
+      cancelNoteEditing();
+      Keyboard.dismiss();
+      if (closeAfterSave) setSheet(null);
+    } catch {
+      Alert.alert("Couldn’t save note", "Your draft is still here. Try saving it again.");
+      return;
+    } finally {
+      noteWriteInFlight.current = false;
+      setSavingNote(false);
     }
-    setSelectedNoteId(null);
-    setNoteText("");
+    try {
+      await reloadLocalContent();
+    } catch {
+      setSyncMessage("Note saved on this phone. Pull to refresh the list.");
+    }
+  }
+
+  function closeNotes() {
+    if (noteWriteInFlight.current) return;
+    cancelNoteEditing();
     Keyboard.dismiss();
-    await reloadLocalContent();
+    setSheet(null);
+  }
+
+  function hasUnsavedNote() {
+    const text = noteText.trim();
+    return Boolean(text && text !== notes.find((note) => note.id === selectedNoteId)?.text.trim());
   }
 
   async function setSelectedNodeCategory(nodeTypeId: string | null) {
@@ -1202,8 +1220,16 @@ export function CaptureScreen({
         visible={sheet === "notes"}
         title={selectedNoteId ? "Edit note" : selectedNode ? `Notes · ${selectedNode.title}` : "Notes"}
         onClose={() => {
-          cancelNoteEditing();
-          setSheet(null);
+          if (noteWriteInFlight.current) return;
+          if (!hasUnsavedNote()) return closeNotes();
+          Alert.alert("Discard draft?", "Your changes to this note will be lost.", [
+            { text: "Keep editing", style: "cancel" },
+            { text: "Discard", style: "destructive", onPress: closeNotes },
+          ]);
+        }}
+        onDone={() => {
+          if (hasUnsavedNote()) void saveNote(true);
+          else closeNotes();
         }}
         footer={
           <>
@@ -1211,7 +1237,7 @@ export function CaptureScreen({
               label={selectedNoteId ? "Save" : "Add note"}
               kind="primary"
               onPress={() => void saveNote()}
-              disabled={!noteText.trim()}
+              disabled={savingNote || !noteText.trim()}
               style={styles.grow}
             />
             <IconButton label="Paste" onPress={() => void pasteNoteText()}>
@@ -1230,6 +1256,7 @@ export function CaptureScreen({
       >
         <TextInput
           multiline
+          editable={!savingNote}
           value={noteText}
           onChangeText={setNoteText}
           placeholder={selectedNode ? `A note for ${selectedNode.title}` : "A note for the whole walkthrough"}
