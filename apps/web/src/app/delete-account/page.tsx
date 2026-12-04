@@ -25,6 +25,13 @@ export default function DeleteAccountPage() {
         permanent and removes your sign-in for both apps.
       </p>
 
+      <h2>Cancel a paid plan first</h2>
+      <p>
+        If you have a paid plan, cancel it in <strong>Settings → Subscription</strong>{" "}
+        before deleting your account. Deletion removes your access to Settings.
+        If you can’t sign in, ask us to help cancel your plan when you email us.
+      </p>
+
       <h2>Request deletion by email</h2>
       <p>
         <a href={`mailto:${LEGAL_CONTACT_EMAIL}?subject=Delete%20my%20Walkthru%20account`}>

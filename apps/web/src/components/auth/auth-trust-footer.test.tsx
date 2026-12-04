@@ -108,6 +108,8 @@ describe("Walkthru landing and auth trust links (#365)", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Delete your Walkthru account" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Cancel a paid plan first" })).toBeInTheDocument();
+    expect(screen.getByText("Settings → Subscription")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Email us to request deletion" })).toHaveAttribute(
       "href",
       `mailto:${LEGAL_CONTACT_EMAIL}?subject=Delete%20my%20Walkthru%20account`,
