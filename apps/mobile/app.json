@@ -9,6 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
+      "runtimeVersion": "walkthrough-native-media-2",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Walkthrough records master audio during site visits.",
         "NSCameraUsageDescription": "Walkthrough captures photos and muted videos during site visits.",
