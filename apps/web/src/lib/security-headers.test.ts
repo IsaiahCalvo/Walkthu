@@ -36,6 +36,14 @@ describe("security headers", () => {
     ]);
     expect(directives.get("connect-src")).toContain("wss://cvamwtpsuvxvjdnotbeg.supabase.co");
     expect(directives.get("connect-src")).toContain("https://*.r2.cloudflarestorage.com");
+    expect(directives.get("connect-src")).toEqual(expect.arrayContaining([
+      "https://graph.microsoft.com",
+      "https://*.sharepoint.com",
+      "https://*.1drv.com",
+      "https://*.livefilestore.com",
+      "https://*.microsoftpersonalcontent.com",
+      "https://api.onedrive.com",
+    ]));
     expect(directives.get("frame-src")).toContain("https://challenges.cloudflare.com");
     expect(directives.get("worker-src")).toEqual(["'self'", "blob:"]);
     for (const name of ["style-src", "img-src", "media-src", "form-action"]) {
