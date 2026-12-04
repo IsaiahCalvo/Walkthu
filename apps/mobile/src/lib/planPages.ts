@@ -3,6 +3,7 @@ export type RasterRow = {
   id: string;
   storage_path: string;
   source_asset_id: string | null;
+  updated_at?: string;
   original_filename?: string | null;
 };
 
@@ -20,13 +21,23 @@ export function pickRaster(rows: readonly RasterRow[], activeAssetId: string | n
   );
 }
 
-export type PlanPage = { id: string; storage_path: string; page: number };
+export type PlanPage = { id: string; storage_path: string; page: number; updated_at?: string };
+
+export function planCacheFilename(entry: PlanPage): string {
+  if (!entry.updated_at) return `${entry.id}.jpg`;
+  let pathHash = 0;
+  for (const character of entry.storage_path) {
+    pathHash = (Math.imul(pathHash, 31) + character.codePointAt(0)!) >>> 0;
+  }
+  const revision = entry.updated_at.replace(/[^a-zA-Z0-9]/g, "");
+  return `${entry.id}-${revision}-${pathHash.toString(36)}.jpg`;
+}
 
 /** The pictures of one drawing's pages, in page order. `page` counts from 0. */
 export function pagesFor(rows: readonly RasterRow[], activeAssetId: string | null): PlanPage[] {
   const first = pickRaster(rows, activeAssetId);
   if (!first) return [];
-  const pages: PlanPage[] = [{ id: first.id, storage_path: first.storage_path, page: 0 }];
+  const pages: PlanPage[] = [{ id: first.id, storage_path: first.storage_path, page: 0, ...(first.updated_at && { updated_at: first.updated_at }) }];
   const seen = new Set([0]);
   for (const row of rows) {
     const match = /^page-(\d+)\.jpg$/.exec(row.original_filename ?? "");
@@ -35,7 +46,7 @@ export function pagesFor(rows: readonly RasterRow[], activeAssetId: string | nul
     // Rows come newest first, so the newest picture of a page wins.
     if (page < 1 || seen.has(page)) continue;
     seen.add(page);
-    pages.push({ id: row.id, storage_path: row.storage_path, page });
+    pages.push({ id: row.id, storage_path: row.storage_path, page, ...(row.updated_at && { updated_at: row.updated_at }) });
   }
   return pages.sort((a, b) => a.page - b.page);
 }

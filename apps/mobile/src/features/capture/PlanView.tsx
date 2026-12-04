@@ -3,30 +3,23 @@ import {
   ActivityIndicator,
   Image,
   PanResponder,
-  Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
   type LayoutChangeEvent,
-  type ScrollViewInstance,
 } from "react-native";
+import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { DEFAULT_NODE_RING, nodeTypeColor } from "./CategoryChips";
-import { dropSpot, fitPage, focusRect } from "./planGeometry";
+import { boundPlan, dropSpot, fitPage, zoomAt } from "./planGeometry";
 
 const NODE = 22;
 
-/**
- * One page of the plan with the walkthrough's nodes on it. Pinch to zoom
- * (iOS). A tap on the page reports where it landed, as a share of the page's
- * width and height, so a node lands exactly under the finger. A node is
- * dragged by pressing on it and moving; a press without a move opens it.
- */
 export function PlanView({
   floorId,
   pageIndex,
@@ -34,6 +27,8 @@ export function PlanView({
   nodeTypes,
   selectedNodeId,
   onTapPage,
+  placingPins = false,
+  revision = 0,
   onTapNode,
   onMoveNode,
   focus = null,
@@ -43,6 +38,8 @@ export function PlanView({
   nodes: readonly LocalNode[];
   nodeTypes: readonly LocalNodeType[];
   selectedNodeId: string | null;
+  revision?: number;
+  placingPins?: boolean;
   onTapPage: (xPct: number, yPct: number) => void;
   onTapNode: (node: LocalNode) => void;
   onMoveNode: (node: LocalNode, xPct: number, yPct: number) => void;
@@ -57,16 +54,13 @@ export function PlanView({
   const [aspect, setAspect] = useState<number | null>(null);
   const [loading, setLoading] = useState(Boolean(floorId));
   const [box, setBox] = useState({ width: 0, height: 0 });
-  // The ScrollView's pinch zoom: a finger moving 10 points on screen moves
-  // 10 / zoom points across the page.
-  const zoom = useRef(1);
+  const transform = useSharedValue({ scale: 1, x: 0, y: 0 });
+  const pinchStart = useSharedValue({ scale: 1, x: 0, y: 0, focalX: 0, focalY: 0 });
+  const panStart = useSharedValue({ x: 0, y: 0 });
+  const pinching = useSharedValue(false);
   const [dragging, setDragging] = useState(false);
-  const scroller = useRef<ScrollViewInstance>(null);
   const focusedKey = useRef<number | null>(null);
-  const scrollState = useRef({ x: 0, y: 0, maxY: 0 });
-  // The view before a found Node was zoomed to, so closing its sheet puts the
-  // plan back where the user left it instead of leaving it zoomed past the page.
-  const viewBeforeFocus = useRef<{ zoom: number; x: number; y: number } | null>(null);
+  const viewBeforeFocus = useRef<{ scale: number; x: number; y: number } | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -94,7 +88,7 @@ export function PlanView({
     return () => {
       live = false;
     };
-  }, [floorId, pageIndex]);
+  }, [floorId, pageIndex, revision]);
 
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -103,45 +97,82 @@ export function PlanView({
 
   const page = uri && aspect && box.width > 0 ? fitPage(box, aspect, 12) : null;
   const focusNode = focus ? nodes.find((node) => node.id === focus.nodeId) ?? null : null;
-  // Room below the page while a found Node is in focus, so one near the
-  // bottom edge can still scroll up clear of the sheet.
-  const focusInset = focus && page ? Math.round(box.height * 0.45) : 0;
-
   useEffect(() => {
-    if (!focus || !focusNode || !page || loading || uriPage !== pageIndex || focusedKey.current === focus.key) return;
-    focusedKey.current = focus.key;
-    if (!viewBeforeFocus.current) viewBeforeFocus.current = { zoom: zoom.current, ...scrollState.current };
-    const rect = focusRect({ x: focusNode.x, y: focusNode.y }, page, box, Math.max(zoom.current, 2));
-    // zoomToRect is iOS only; elsewhere the plan stays as it is.
-    if (Platform.OS === "ios") scroller.current?.scrollResponderZoomTo({ ...rect, animated: true });
-  }, [focus, focusNode, page, box, loading, uriPage, pageIndex]);
-
-  // When the sheet closes the room below goes; bring the plan back inside its edges.
-  const hadInset = useRef(false);
-  useEffect(() => {
-    if (focusInset > 0) {
-      hadInset.current = true;
-      return;
-    }
-    if (!hadInset.current) return;
-    hadInset.current = false;
-    const before = viewBeforeFocus.current;
+    transform.value = { scale: 1, x: (box.width - (page?.width ?? 0)) / 2, y: (box.height - (page?.height ?? 0)) / 2 };
+    focusedKey.current = null;
     viewBeforeFocus.current = null;
-    if (before && Platform.OS === "ios" && box.width > 0) {
-      // zoomToRect takes unzoomed content points; offsets are zoomed ones.
-      const scale = Math.max(before.zoom, 1);
-      scroller.current?.scrollResponderZoomTo({
-        x: before.x / scale,
-        y: before.y / scale,
-        width: box.width / scale,
-        height: box.height / scale,
-        animated: true,
-      });
+  }, [floorId, pageIndex, box.width, box.height, page?.width, page?.height, transform]);
+
+  useEffect(() => {
+    if (!focus) {
+      if (viewBeforeFocus.current) transform.value = withTiming(viewBeforeFocus.current);
+      viewBeforeFocus.current = null;
+      focusedKey.current = null;
       return;
     }
-    const { x, y, maxY } = scrollState.current;
-    if (y > maxY) scroller.current?.scrollTo({ x, y: maxY, animated: true });
-  }, [focusInset, box]);
+    if (!focusNode || !page || loading || uriPage !== pageIndex || focusedKey.current === focus.key) return;
+    focusedKey.current = focus.key;
+    viewBeforeFocus.current ??= transform.value;
+    const scale = Math.max(transform.value.scale, 2);
+    transform.value = withTiming({
+      scale,
+      x: box.width / 2 - page.width * (focusNode.x / 100) * scale,
+      y: box.height * 0.28 - page.height * (focusNode.y / 100) * scale,
+    });
+  }, [focus, focusNode, page, box, loading, uriPage, pageIndex, transform]);
+
+  const pageSize = { width: page?.width ?? 0, height: page?.height ?? 0 };
+  const centered = { x: (box.width - (page?.width ?? 0)) / 2, y: (box.height - (page?.height ?? 0)) / 2 };
+  const animatedPage = useAnimatedStyle(() => ({
+    transformOrigin: "top left",
+    transform: [{ translateX: transform.value.x }, { translateY: transform.value.y }, { scale: transform.value.scale }],
+  }));
+
+  const pinch = usePinchGesture({
+    enabled: Boolean(page) && !dragging,
+    onActivate: (event) => {
+      pinching.value = true;
+      pinchStart.value = { ...transform.value, focalX: event.focalX, focalY: event.focalY };
+    },
+    onUpdate: (event) => {
+      const start = pinchStart.value;
+      const next = zoomAt(start, { x: start.focalX, y: start.focalY }, start.scale * event.scale);
+      transform.value = boundPlan({
+        ...next,
+        x: next.x + event.focalX - start.focalX,
+        y: next.y + event.focalY - start.focalY,
+      }, pageSize, box);
+    },
+    onFinalize: () => { pinching.value = false; },
+  });
+
+  const pan = usePanGesture({
+    enabled: Boolean(page) && !dragging,
+    maxPointers: 1,
+    minDistance: 8,
+    onActivate: () => {
+      panStart.value = transform.value;
+    },
+    onUpdate: (event) => {
+      if (pinching.value || event.numberOfPointers !== 1) return;
+      transform.value = boundPlan({
+        scale: transform.value.scale,
+        x: panStart.value.x + event.translationX,
+        y: panStart.value.y + event.translationY,
+      }, pageSize, box);
+    },
+  });
+
+  const doubleTap = useTapGesture({
+    enabled: Boolean(page) && !dragging && !placingPins,
+    numberOfTaps: 2,
+    onActivate: (event) => {
+      const current = transform.value;
+      const next = current.scale > 1 ? { ...centered, scale: 1 } : zoomAt(current, event, 2);
+      transform.value = withTiming(boundPlan(next, pageSize, box));
+    },
+  });
+  const gestures = useSimultaneousGestures(pinch, pan, doubleTap);
 
   return (
     <View style={styles.canvas} onLayout={onLayout}>
@@ -156,56 +187,37 @@ export function PlanView({
             : "No plan picture on this phone yet. Open this walkthrough once with signal to bring it down."}
         </Text>
       ) : (
-        <ScrollView
-          ref={scroller}
-          style={StyleSheet.absoluteFill}
-          contentInset={{ bottom: focusInset }}
-          contentContainerStyle={styles.zoomContent}
-          maximumZoomScale={5}
-          minimumZoomScale={1}
-          scrollEnabled={!dragging}
-          pinchGestureEnabled={!dragging}
-          scrollEventThrottle={16}
-          onScroll={(event) => {
-            const { zoomScale, contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-            zoom.current = zoomScale || 1;
-            scrollState.current = {
-              x: contentOffset.x,
-              y: contentOffset.y,
-              maxY: Math.max(contentSize.height - layoutMeasurement.height, 0),
-            };
-          }}
-          bouncesZoom
-          centerContent
-          showsHorizontalScrollIndicator={false}
-          showsVerticalScrollIndicator={false}
-        >
-          <Pressable
-            onPress={(event) => {
-              const { locationX, locationY } = event.nativeEvent;
-              onTapPage(
-                Math.min(Math.max(locationX / page.width, 0), 1),
-                Math.min(Math.max(locationY / page.height, 0), 1),
-              );
-            }}
-            style={[styles.page, { width: page.width, height: page.height }]}
-          >
-            <Image source={{ uri: uri! }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
-            {nodes.map((node) => (
-              <NodeMarker
-                key={node.id}
-                node={node}
-                page={page}
-                ring={nodeTypeColor(nodeTypes, node.node_type_id) ?? DEFAULT_NODE_RING}
-                selected={node.id === selectedNodeId}
-                zoom={zoom}
-                onDragging={setDragging}
-                onTap={() => onTapNode(node)}
-                onMove={(xPct, yPct) => onMoveNode(node, xPct, yPct)}
-              />
-            ))}
-          </Pressable>
-        </ScrollView>
+        <GestureDetector gesture={gestures}>
+          <View style={StyleSheet.absoluteFill} collapsable={false}>
+            <Animated.View style={[styles.positionedPage, animatedPage]}>
+              <Pressable
+                onPress={(event) => {
+                  const { locationX, locationY } = event.nativeEvent;
+                  onTapPage(
+                    Math.min(Math.max(locationX / page.width, 0), 1),
+                    Math.min(Math.max(locationY / page.height, 0), 1),
+                  );
+                }}
+                style={[styles.page, { width: page.width, height: page.height }]}
+              >
+                <Image source={{ uri: uri! }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
+                {nodes.map((node) => (
+                  <NodeMarker
+                    key={node.id}
+                    node={node}
+                    page={page}
+                    ring={nodeTypeColor(nodeTypes, node.node_type_id) ?? DEFAULT_NODE_RING}
+                    selected={node.id === selectedNodeId}
+                    zoom={transform}
+                    onDragging={setDragging}
+                    onTap={() => onTapNode(node)}
+                    onMove={(xPct, yPct) => onMoveNode(node, xPct, yPct)}
+                  />
+                ))}
+              </Pressable>
+            </Animated.View>
+          </View>
+        </GestureDetector>
       )}
     </View>
   );
@@ -228,7 +240,7 @@ function NodeMarker({
   page: { width: number; height: number };
   ring: string;
   selected: boolean;
-  zoom: { current: number };
+  zoom: { value: { scale: number } };
   onDragging: (dragging: boolean) => void;
   onTap: () => void;
   onMove: (xPct: number, yPct: number) => void;
@@ -249,7 +261,7 @@ function NodeMarker({
 
   const responder = useMemo(() => {
     const toPage = (dx: number, dy: number) => {
-      const scale = zoom.current || 1;
+      const scale = zoom.value.scale || 1;
       return { dx: dx / scale, dy: dy / scale };
     };
     const end = () => {
@@ -274,7 +286,7 @@ function NodeMarker({
         }
         if (holdTimer.current) clearTimeout(holdTimer.current);
         holdTimer.current = setTimeout(() => setOffset(null), 1500);
-        const spot = dropSpot(current, size, gesture, zoom.current);
+        const spot = dropSpot(current, size, gesture, zoom.value.scale);
         move(spot.xPct, spot.yPct);
       },
       onPanResponderTerminate: end,
@@ -309,7 +321,7 @@ function NodeMarker({
 
 const useStyles = makeStyles((colors) => ({
   canvas: { flex: 1, backgroundColor: colors.paperDeep, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  zoomContent: { flexGrow: 1, alignItems: "center", justifyContent: "center" },
+  positionedPage: { position: "absolute", top: 0, left: 0 },
   page: { backgroundColor: colors.pageWhite },
   message: { maxWidth: 280, textAlign: "center", fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.inkMuted },
   nodeWrap: { position: "absolute", width: 100, alignItems: "center" },

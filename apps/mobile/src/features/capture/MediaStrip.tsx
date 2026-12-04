@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { VideoView, useVideoPlayer } from "expo-video";
 import { StatusBar } from "expo-status-bar";
 import { ImageOff, Play, X } from "lucide-react-native";
 import type { LocalMediaAsset } from "@/storage/localDatabase";
@@ -9,11 +10,6 @@ import { makeStyles, useTheme } from "@/appearance";
 
 const TILE = 76;
 
-/**
- * The photos and videos taken on this phone for one Node, newest first. A tap
- * on a photo opens it full screen. The phone has no video player, so a video
- * shows as a tile only.
- */
 export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -34,7 +30,7 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
               key={item.id}
               accessibilityRole="button"
               accessibilityLabel={gone ? `${label}, not on this phone` : label}
-              disabled={item.kind !== "photo" || gone}
+              disabled={gone}
               onPress={() => setViewing(item)}
               style={styles.tile}
             >
@@ -69,7 +65,9 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
         <View style={styles.viewer}>
           {/* The viewer is black in both modes, so the clock and battery stay white over it. */}
           {viewing ? <StatusBar style="light" /> : null}
-          {viewing ? (
+          {viewing?.kind === "video" ? (
+            <ClipPlayer uri={viewing.local_path} />
+          ) : viewing ? (
             <Image
               source={{ uri: viewing.local_path }}
               style={styles.viewerImage}
@@ -79,7 +77,7 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
           ) : null}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Close photo"
+            accessibilityLabel="Close viewer"
             onPress={() => setViewing(null)}
             hitSlop={10}
             style={({ pressed }) => [styles.close, { top: insets.top + 8 }, pressed && styles.closePressed]}
@@ -90,6 +88,12 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
       </Modal>
     </>
   );
+}
+
+function ClipPlayer({ uri }: { uri: string }) {
+  const styles = useStyles();
+  const player = useVideoPlayer(uri);
+  return <VideoView player={player} nativeControls contentFit="contain" style={styles.viewerImage} />;
 }
 
 const useStyles = makeStyles((colors) => ({
@@ -107,13 +111,13 @@ const useStyles = makeStyles((colors) => ({
   tileText: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkMuted },
   // The photo viewer is black in both modes, like the camera.
   viewer: { flex: 1, backgroundColor: "#000000", alignItems: "center", justifyContent: "center" },
-  viewerImage: { width: "100%", height: "100%" },
+  viewerImage: { width: "100%" as const, height: "100%" as const },
   close: {
     position: "absolute",
     right: 12,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#ffffff1f",

@@ -1,3 +1,5 @@
+import { launchImageLibraryAsync } from "expo-image-picker";
+import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -52,6 +54,7 @@ import type {
   LocalMediaAsset,
 } from "@/storage/localDatabase";
 import {
+  countPendingUploads,
   createAudioRange,
   createMediaAsset,
   createNode,
@@ -176,6 +179,9 @@ export function CaptureScreen({
   const trackerOn = isMobileFeatureOn("you-are-here");
   const [pageIndex, setPageIndex] = useState(0);
   const [pictureCount, setPictureCount] = useState(0);
+  const [planRevision, setPlanRevision] = useState(0);
+  const [planCoverage, setPlanCoverage] = useState<{ cached: number; total: number } | null>(null);
+  const [pendingUploads, setPendingUploads] = useState<number | null>(null);
   const floorId = walkthrough.default_floor_id;
   useEffect(() => {
     if (!floorId) return;
@@ -183,14 +189,17 @@ export function CaptureScreen({
     void planPageCount(floorId).then((count) => {
       if (live) setPictureCount(count);
       // Bring the other pages down now, so they are here when the signal is gone.
-      void savePlanPagesForOffline(floorId);
+      void savePlanPagesForOffline(floorId).then((coverage) => {
+        if (live) setPlanCoverage(coverage);
+      });
     });
     return () => {
       live = false;
     };
-  }, [floorId]);
+  }, [floorId, planRevision]);
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [pullFailures, setPullFailures] = useState<string[]>([]);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [lastMove, setLastMove] = useState<{ nodeId: string; tag: string; xPct: number; yPct: number; at: number } | null>(null);
 
@@ -285,25 +294,22 @@ export function CaptureScreen({
     setNodeTypes(await listNodeTypes(walkthrough.id, session.user.id));
     setNotes(await listNotes(walkthrough.id, session.user.id));
     setMedia(await listMediaAssets(walkthrough.id, session.user.id));
+    setPendingUploads(await countPendingUploads(session.user.id));
   }
 
   /** Pulls Categories and web edits down; offline, the phone copy stands. */
   async function refreshFromServer() {
-    try {
-      await refreshWalkthroughNodes({
-        userId: session.user.id,
-        walkthroughId: walkthrough.id,
-      });
-    } catch {
-      return;
-    }
+    const identity = { userId: session.user.id, walkthroughId: walkthrough.id };
+    const [nodesResult, photosResult] = await Promise.allSettled([
+      refreshWalkthroughNodes(identity),
+      refreshWalkthroughPhotos(identity),
+    ]);
+    if (!mountedRef.current) return;
+    setPullFailures([
+      ...(nodesResult.status === "rejected" ? ["nodes"] : []),
+      ...(photosResult.status === "rejected" ? ["photos"] : []),
+    ]);
     await reloadLocalContent();
-    // Photos can be slow to come down, so the plan and Nodes don't wait on them.
-    void refreshWalkthroughPhotos({ userId: session.user.id, walkthroughId: walkthrough.id })
-      .then(async (result) => {
-        if (result.saved > 0) setMedia(await listMediaAssets(walkthrough.id, session.user.id));
-      })
-      .catch(() => undefined);
   }
 
   function reportStopFailure(outcome: Extract<StopAndKeepResult, { ok: false }>) {
@@ -609,6 +615,26 @@ export function CaptureScreen({
     setNoteText(await Clipboard.getStringAsync());
   }
 
+  function chooseMediaSource() {
+    Alert.alert("Add media", undefined, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Camera", onPress: () => setCameraOpen(true) },
+      { text: "Photo library", onPress: () => void pickPhoto() },
+    ]);
+  }
+
+  async function pickPhoto() {
+    try {
+      const result = await launchImageLibraryAsync({ mediaTypes: ["images"] });
+      const photo = result.assets?.[0];
+      if (!photo) return;
+      const jpeg = await manipulateAsync(photo.uri, [], { format: SaveFormat.JPEG, compress: 0.85 });
+      await handleCameraCapture({ uri: jpeg.uri, kind: "photo" });
+    } catch (error) {
+      Alert.alert("Couldn’t add photo", error instanceof Error ? error.message : "Try choosing the photo again.");
+    }
+  }
+
   async function handleCameraCapture(input: { uri: string; kind: "photo" | "video" }) {
     const recordingSnapshot = activeRecording
       ? (() => {
@@ -679,10 +705,13 @@ export function CaptureScreen({
 
     setCameraOpen(false);
     setMedia(await listMediaAssets(walkthrough.id, session.user.id));
+    setPendingUploads(await countPendingUploads(session.user.id));
   }
 
   async function runSync() {
     const result = await syncOutbox(session.user.id);
+    setPendingUploads(await countPendingUploads(session.user.id));
+    setPlanRevision((previous) => previous + 1);
     if (result.outcome !== "offline" && result.outcome !== "aborted") {
       await refreshFromServer();
     }
@@ -765,7 +794,7 @@ export function CaptureScreen({
   }
 
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, { paddingLeft: insets.left, paddingRight: insets.right }]}>
       <View style={[styles.topBar, { paddingTop: insets.top + 4 }]}>
         <IconButton
           label="Back to walkthroughs"
@@ -820,16 +849,35 @@ export function CaptureScreen({
         </IconButton>
       </View>
 
+      {pullFailures.length > 0 || planCoverage?.total || pendingUploads ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLiveRegion="polite"
+          onPress={() => void runSync()}
+          style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12 }}
+        >
+          <Text style={styles.noticeText}>
+            {[
+              planCoverage?.total ? `${planCoverage.cached}/${planCoverage.total} plan pages saved` : null,
+              pendingUploads ? `${pendingUploads} uploads queued for this account` : null,
+              pullFailures.length ? `Couldn’t refresh ${pullFailures.join(" or ")}. Showing saved data` : null,
+              "Retry",
+            ].filter(Boolean).join(" · ")}
+          </Text>
+        </Pressable>
+      ) : null}
       <View style={styles.body}>
         <View style={styles.rail}>
           <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => setTool("select")}>
             <MousePointer2 size={18} color={tool === "select" ? colors.accent : colors.ink} strokeWidth={1.75} />
+            <Text style={styles.railLabel}>Select</Text>
           </IconButton>
           <IconButton style={styles.railButton} label="Place nodes" active={tool === "node"} onPress={() => setTool("node")}>
             <CirclePlus size={19} color={tool === "node" ? colors.accent : colors.ink} strokeWidth={1.75} />
+            <Text style={styles.railLabel}>Pin</Text>
           </IconButton>
           <View style={styles.railRule} />
-          <IconButton style={styles.railButton} label="Photo or video" onPress={() => setCameraOpen(true)}>
+          <IconButton style={styles.railButton} label="Photo or video" onPress={chooseMediaSource}>
             <Camera size={18} color={colors.ink} strokeWidth={1.75} />
           </IconButton>
           <IconButton style={styles.railButton} label="Notes" onPress={openNotes}>
@@ -846,6 +894,8 @@ export function CaptureScreen({
           nodeTypes={nodeTypes}
           selectedNodeId={selectedNodeId}
           onTapPage={tapPage}
+          placingPins={tool === "node"}
+          revision={planRevision}
           onTapNode={tapNode}
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={sheet === "node" ? planFocus : null}
@@ -938,7 +988,7 @@ export function CaptureScreen({
         }}
         footer={
           <>
-            <Button label="Photo" onPress={() => setCameraOpen(true)} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />
+            <Button label="Add media" onPress={chooseMediaSource} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />
             <Button label="Note" onPress={() => setSheet("notes")} icon={<StickyNote size={16} color={colors.ink} />} style={styles.grow} />
             <Button label="Delete" kind="danger" onPress={confirmDeleteSelectedNode} style={styles.grow} />
           </>
@@ -1265,7 +1315,8 @@ const useStyles = makeStyles((colors) => ({
     borderRightWidth: StyleSheet.hairlineWidth,
     borderColor: colors.ruleStrong,
   },
-  railButton: { minWidth: 36, minHeight: 36 },
+  railButton: { minWidth: 44, minHeight: 44 },
+  railLabel: { fontFamily: fonts.medium, fontSize: 10, color: colors.ink },
   railRule: { width: 24, height: StyleSheet.hairlineWidth, backgroundColor: colors.ruleStrong, marginVertical: 4 },
   notice: {
     position: "absolute",

@@ -3,7 +3,7 @@
     "name": "Walkthrough",
     "slug": "walkthrough",
     "version": "0.2.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/app-icon-1024.png",
     "scheme": "walkthrough",
     "userInterfaceStyle": "automatic",
@@ -13,10 +13,10 @@
         "NSMicrophoneUsageDescription": "Walkthrough records master audio during site visits.",
         "NSCameraUsageDescription": "Walkthrough captures photos and muted videos during site visits.",
         "UIBackgroundModes": [
-          "audio",
           "audio"
         ],
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "Walkthrough lets you attach photos from your library to site visits."
       },
       "bundleIdentifier": "com.kalvoe.walkthrough",
       "appleTeamId": "T3KR4X5869"
@@ -27,15 +27,20 @@
         "android.permission.CAMERA",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MICROPHONE",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.DOWNLOAD_WITHOUT_NOTIFICATION",
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ],
-      "package": "com.anonymous.walkthrough"
+      "package": "com.kalvoe.walkthrough",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/app-icon-1024.png",
+        "backgroundColor": "#ffffff"
+      },
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "plugins": [
       [
@@ -53,6 +58,14 @@
         }
       ],
       "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Walkthrough lets you attach photos from your library to site visits.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
       "./plugins/withIosBuildFixes"
     ],
     "extra": {
@@ -61,9 +74,7 @@
       }
     },
     "owner": "isaiahcalvo",
-    "runtimeVersion": {
-      "policy": "sdkVersion"
-    },
+    "runtimeVersion": "walkthrough-native-media-1",
     "updates": {
       "url": "https://u.expo.dev/37099fcd-5298-4641-ad9f-a5002e64c4de",
       "requestHeaders": {
@@ -71,6 +82,9 @@
       },
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
+    },
+    "splash": {
+      "backgroundColor": "#ffffff"
     }
   }
 }

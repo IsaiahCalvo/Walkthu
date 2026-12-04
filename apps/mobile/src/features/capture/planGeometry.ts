@@ -46,3 +46,33 @@ export function focusRect(
   const nodeY = (box.height - page.height) / 2 + (spot.y / 100) * page.height;
   return { x: nodeX - width / 2, y: nodeY - height * fromTop, width, height };
 }
+
+export function zoomAt(
+  current: { scale: number; x: number; y: number },
+  focal: { x: number; y: number },
+  requestedScale: number,
+) {
+  "worklet";
+  const scale = Math.min(5, Math.max(1, requestedScale));
+  const ratio = scale / current.scale;
+  return {
+    scale,
+    x: focal.x - (focal.x - current.x) * ratio,
+    y: focal.y - (focal.y - current.y) * ratio,
+  };
+}
+
+export function boundPlan(
+  transform: { scale: number; x: number; y: number },
+  page: { width: number; height: number },
+  viewport: { width: number; height: number },
+) {
+  "worklet";
+  const freeX = viewport.width - page.width * transform.scale;
+  const freeY = viewport.height - page.height * transform.scale;
+  return {
+    scale: transform.scale,
+    x: freeX >= 0 ? freeX / 2 : Math.min(0, Math.max(freeX, transform.x)),
+    y: freeY >= 0 ? freeY / 2 : Math.min(0, Math.max(freeY, transform.y)),
+  };
+}

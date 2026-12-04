@@ -1,0 +1,22 @@
+import { createRequire } from "node:module";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const require = createRequire(import.meta.url);
+const { expo: config } = require("./app.json");
+const configure = require("./app.config.js");
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("native app identity", () => {
+  it.each([
+    ["production", "com.kalvoe.walkthrough"],
+    ["nightly", "com.kalvoe.walkthrough.nightly"],
+  ])("matches iOS and Android in %s", (channel, bundleId) => {
+    vi.stubEnv("EXPO_PUBLIC_RELEASE_CHANNEL", channel);
+    const result = configure({ config });
+    expect(result.android.package).toBe(bundleId);
+    expect(result.ios.bundleIdentifier).toBe(bundleId);
+    expect(result.ios.infoPlist.UIBackgroundModes.filter((mode: string) => mode === "audio")).toEqual(["audio"]);
+    expect(result.orientation).toBe("default");
+  });
+});
