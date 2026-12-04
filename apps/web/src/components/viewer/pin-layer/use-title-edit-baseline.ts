@@ -13,10 +13,11 @@ export function useTitleEditBaseline(currentTitle: string) {
   const begin = useCallback(() => {
     if (baselineRef.current === null) baselineRef.current = currentTitle;
   }, [currentTitle]);
+  const peek = useCallback(() => baselineRef.current, []);
   const take = useCallback(() => {
     const baseline = baselineRef.current ?? currentTitle;
     baselineRef.current = null;
     return baseline;
   }, [currentTitle]);
-  return { begin, take };
+  return { begin, peek, take };
 }

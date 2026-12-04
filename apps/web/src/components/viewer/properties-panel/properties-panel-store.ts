@@ -2,39 +2,42 @@
 
 import { useSyncExternalStore } from "react";
 
-// Open or closed, shared by the mark menu (opens it) and the panel. Defaults
-// to open so selecting a mark automatically shows the right-hand inspector,
-// matching Survey (#441); PropertiesPanel still renders nothing with no mark
-// picked and stays closed once dismissed until reopened. Not saved.
-
-let open = true;
+// Desktop shows the inspector on selection. The phone sheet opens on request
+// so tapping a mark never covers the canvas by itself.
+const PHONE_QUERY = "(max-width: 767px)";
+let desktopOpen = true;
+let phoneOpen = false;
 const listeners = new Set<() => void>();
 
+function mediaQuery(query: string) {
+  return typeof window === "undefined" || typeof window.matchMedia !== "function"
+    ? null
+    : window.matchMedia(query);
+}
+
+export function propertiesPanelFits(): boolean {
+  return !mediaQuery(PHONE_QUERY)?.matches;
+}
+
 export function isPropertiesPanelOpen(): boolean {
-  return open;
+  return propertiesPanelFits() ? desktopOpen : phoneOpen;
 }
 
 export function setPropertiesPanelOpen(next: boolean) {
-  if (open === next) return;
-  open = next;
+  if (isPropertiesPanelOpen() === next) return;
+  if (propertiesPanelFits()) desktopOpen = next;
+  else phoneOpen = next;
   for (const listener of listeners) listener();
 }
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
+  const query = mediaQuery(PHONE_QUERY);
+  query?.addEventListener?.("change", listener);
   return () => {
     listeners.delete(listener);
+    query?.removeEventListener?.("change", listener);
   };
-}
-
-/**
- * The panel shows from 768px up (md), as Survey's, which has no panel on a
- * phone. Below that, the quick bar and the mark menu leave Properties out,
- * so no button does nothing (#650).
- */
-export function propertiesPanelFits(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
-  return !window.matchMedia("(max-width: 767px)").matches;
 }
 
 export function usePropertiesPanelOpen(): boolean {

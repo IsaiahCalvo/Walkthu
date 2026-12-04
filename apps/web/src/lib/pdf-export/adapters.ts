@@ -19,6 +19,7 @@ import type { CloudCommand } from "@/vendor/survey-cloud/pdfAnnotationAppearance
 import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { variableWidthPolygon } from "@/lib/markup-geometry/pen-types";
 import { PDFHexString, PDFName } from "pdf-lib";
+import { createNodeLabelLayout, ellipsizeNodeLabel, measureStandardPdfText, nodePinDiameterPt } from "./node-label-layout";
 import {
   getStandardTextFont,
   layoutFreeTextCommands,
@@ -28,7 +29,7 @@ import {
 import {
   canEncodeWinAnsi,
   firstGrapheme,
-  measureNodeLabelLines,
+  createNodeTextMeasurer,
   unicodeNodeLabelImage,
   unicodePinBadgeImage,
 } from "./unicode-text-appearance";
@@ -82,6 +83,7 @@ export type AdapterContext = {
   userUnit: number;
   /** Embedded pictures, by annotation id (Images on a page). */
   images?: ReadonlyMap<string, PDFRef>;
+  placeNodeLabel?: ReturnType<typeof createNodeLabelLayout>;
 };
 
 type Adapter<T extends ExportAnnotation> = (
@@ -525,11 +527,6 @@ export const adaptSquare: Adapter<ExportSquare> = (annotation, ctx) => {
   return registerAnnotationDict(pdfDoc, dict);
 };
 
-function nodePinDiameterPt(display: { widthPt: number; heightPt: number }): number {
-  const shortSide = Math.min(display.widthPt, display.heightPt);
-  return Math.min(22, Math.max(14, shortSide * 0.011));
-}
-
 function displayBasisInPdf(
   media: MediaBoxSize,
   rotation: PageRotation,
@@ -923,51 +920,44 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
     const display = displaySizeForPage(media, rotation);
     if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
 
-    const lines = annotation.value
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
-    if (lines.length === 0) return null;
+    const sourceLines = annotation.value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    if (sourceLines.length === 0) return null;
 
     const shortSide = Math.min(display.widthPt, display.heightPt);
-    const titleFontPt = Math.min(11, Math.max(8.5, shortSide * 0.0062));
+    const titleFontPt = Math.min(11, Math.max(8.5, shortSide * 0.0062), shortSide * 0.2);
     const subFontPt = titleFontPt * 0.86;
     const lineHeight = titleFontPt * 1.28;
     const padX = titleFontPt * 0.55;
     const padY = titleFontPt * 0.36;
-    const pinRadiusPt = nodePinDiameterPt(display) / 2;
-    const gapPt = 4;
-    const marginPt = 4;
+    const margin = Math.min(4, shortSide * 0.1);
+    const maxBoxW = Math.min(220, Math.max(40, display.widthPt * 0.3), display.widthPt - margin * 2);
+    const maxLines = Math.max(1, Math.floor((display.heightPt - margin * 2 - padY * 2) / lineHeight));
+    const visibleLines = sourceLines.slice(0, Math.min(2, maxLines));
+    if (sourceLines.length > visibleLines.length) {
+      visibleLines[visibleLines.length - 1] = sourceLines.slice(visibleLines.length - 1).join(" ");
+    }
 
-    const needsUnicode = lines.some((line) => !canEncodeWinAnsi(line));
-    const measuredWidths = needsUnicode
-      ? measureNodeLabelLines(lines, titleFontPt, subFontPt)
+    const titleFont = getStandardTextFont({ ...annotation, format: { bold: true } }, ctx);
+    const subFont = getStandardTextFont({ ...annotation, format: {} }, ctx);
+    const supported = new Set(titleFont.getCharacterSet());
+    const browserMeasure = visibleLines.some((line) => Array.from(line).some((char) => !supported.has(char.codePointAt(0)!)))
+      ? createNodeTextMeasurer()
       : null;
-    const lineWidths = lines.map((line, index) => {
-      if (measuredWidths && Number.isFinite(measuredWidths[index])) {
-        return measuredWidths[index]! * (index === 0 ? 1.04 : 1);
-      }
-      return index === 0
-        ? helveticaWidth(line, titleFontPt) * 1.08
-        : helveticaWidth(line, subFontPt);
+    const titleWidth = measureStandardPdfText(titleFont, titleFontPt);
+    const subWidth = measureStandardPdfText(subFont, subFontPt);
+    const measure = (text: string, index: number) => browserMeasure
+      ? browserMeasure(text, index === 0 ? titleFontPt : subFontPt, index === 0)
+      : (index === 0 ? titleWidth : subWidth)(text);
+    const nativeText = (line: string) => Array.from(line, (char) => supported.has(char.codePointAt(0)!) ? char : "?").join("");
+    const lines = visibleLines.map((line, index) => {
+      const paintable = browserMeasure ? line : nativeText(line);
+      return ellipsizeNodeLabel(paintable, maxBoxW - padX * 2, (value) => measure(value, index));
     });
-    const maxLineWidth = Math.max(...lineWidths);
-    const boxW = Math.min(
-      Math.max(titleFontPt * 5, display.widthPt * 0.38),
-      Math.max(titleFontPt * 4, maxLineWidth + padX * 2),
-    );
+    const boxW = Math.min(maxBoxW, Math.max(titleFontPt * 4, Math.max(...lines.map(measure)) + padX * 2));
     const boxH = lines.length * lineHeight + padY * 2;
-
-    const ax = annotation.nodeLabel.anchor.xPct * display.widthPt;
-    const ay = annotation.nodeLabel.anchor.yPct * display.heightPt;
-    const preferRight = ax + pinRadiusPt + gapPt + boxW <= display.widthPt - marginPt;
-    const left = preferRight
-      ? ax + pinRadiusPt + gapPt
-      : Math.max(marginPt, ax - pinRadiusPt - gapPt - boxW);
-    const top = Math.min(
-      Math.max(marginPt, ay - boxH / 2),
-      Math.max(marginPt, display.heightPt - boxH - marginPt),
-    );
+    const anchor = annotation.nodeLabel.anchor;
+    const place = ctx.placeNodeLabel ?? createNodeLabelLayout(display, [anchor]);
+    const { x: left, y: top } = place(anchor, boxW, boxH);
 
     const { toPdf, u, v } = displayBasisInPdf(media, rotation, display);
     const corners = [
@@ -992,7 +982,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
     const local = (pt: { x: number; y: number }) =>
       `${pdfNumberToken(pt.x - rect.x1)} ${pdfNumberToken(pt.y - rect.y1)}`;
 
-    const unicodeImage = needsUnicode
+    const unicodeImage = browserMeasure
       ? unicodeNodeLabelImage(pdfDoc, {
           lines,
           widthPt: boxW,
@@ -1032,7 +1022,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
             `/${fontName} ${pdfNumberToken(size)} Tf`,
             `${rgb.map(pdfNumberToken).join(" ")} rg`,
             `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${local(origin)} Tm`,
-            `${winAnsiHex(line)} Tj`,
+            `${(index === 0 ? titleFont : subFont).encodeText(nativeText(line))} Tj`,
             "ET",
           ].join("\n");
         });
@@ -1071,20 +1061,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
           ...(unicodeImage
             ? { XObject: { Glyphs: unicodeImage } }
             : {
-                Font: {
-                  HelvB: {
-                    Type: "Font",
-                    Subtype: "Type1",
-                    BaseFont: "Helvetica-Bold",
-                    Encoding: "WinAnsiEncoding",
-                  },
-                  Helv: {
-                    Type: "Font",
-                    Subtype: "Type1",
-                    BaseFont: "Helvetica",
-                    Encoding: "WinAnsiEncoding",
-                  },
-                },
+                Font: { HelvB: titleFont.ref, Helv: subFont.ref },
               }),
         },
       }),

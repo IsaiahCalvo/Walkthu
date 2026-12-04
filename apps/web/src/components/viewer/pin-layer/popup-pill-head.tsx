@@ -1,10 +1,10 @@
 "use client";
 
+import { NodeTitleInput } from "./node-title-input";
 import {
   useRef,
   useState,
   useTransition,
-  type ChangeEvent,
   type Dispatch,
   type KeyboardEvent,
 } from "react";
@@ -63,15 +63,14 @@ export function PopupPillHead({
       name:
         titleFocused && sameTitleDraft
           ? titleState.name
-          : readDraft(titleKey) ?? initialTitle,
+          : sameTitleDraft ? initialTitle : readDraft(titleKey) ?? initialTitle,
       focusedPreviousTitle:
         titleFocused && sameTitleDraft ? titleState.lastSeenInitial : null,
     });
   }
   const name = titleState.name;
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const value = event.target.value;
+  function handleChange(value: string) {
     setTitleState((current) => ({
       ...current,
       name: value,
@@ -166,11 +165,11 @@ export function PopupPillHead({
 
   return (
     <div className={POPUP_PILL_HEAD_CLASS}>
-      <input
+      <NodeTitleInput
         ref={inputRef}
         data-testid="popup-title"
         value={name}
-        onChange={handleChange}
+        onValueChange={handleChange}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         placeholder="Untitled node"
