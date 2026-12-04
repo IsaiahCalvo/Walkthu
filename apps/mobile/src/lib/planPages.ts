@@ -24,13 +24,14 @@ export function pickRaster(rows: readonly RasterRow[], activeAssetId: string | n
 export type PlanPage = { id: string; storage_path: string; page: number; updated_at?: string };
 
 export function planCacheFilename(entry: PlanPage): string {
-  if (!entry.updated_at) return `${entry.id}.jpg`;
+  const id = entry.id.replace(/[^a-zA-Z0-9_-]/g, "_");
+  if (!entry.updated_at) return `${id}.jpg`;
   let pathHash = 0;
   for (const character of entry.storage_path) {
     pathHash = (Math.imul(pathHash, 31) + character.codePointAt(0)!) >>> 0;
   }
   const revision = entry.updated_at.replace(/[^a-zA-Z0-9]/g, "");
-  return `${entry.id}-${revision}-${pathHash.toString(36)}.jpg`;
+  return `${id}-${revision}-${pathHash.toString(36)}.jpg`;
 }
 
 /** The pictures of one drawing's pages, in page order. `page` counts from 0. */

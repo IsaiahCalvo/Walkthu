@@ -54,7 +54,7 @@ export function zoomAt(
 ) {
   "worklet";
   const scale = Math.min(5, Math.max(1, requestedScale));
-  const ratio = scale / current.scale;
+  const ratio = scale / (current.scale > 0 ? current.scale : 1);
   return {
     scale,
     x: focal.x - (focal.x - current.x) * ratio,

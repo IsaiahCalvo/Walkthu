@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { VideoView, useVideoPlayer } from "expo-video";
+import { createVideoPlayer, VideoView, type VideoPlayer } from "expo-video";
 import { StatusBar } from "expo-status-bar";
 import { ImageOff, Play, X } from "lucide-react-native";
 import type { LocalMediaAsset } from "@/storage/localDatabase";
@@ -15,7 +15,35 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [viewing, setViewing] = useState<LocalMediaAsset | null>(null);
+  const activePlayer = useRef<VideoPlayer | null>(null);
   const [missing, setMissing] = useState<Set<string>>(new Set());
+
+  function disposePlayer() {
+    const player = activePlayer.current;
+    if (!player) return;
+    activePlayer.current = null;
+    try {
+      player.pause();
+    } finally {
+      player.release();
+    }
+  }
+
+  useEffect(() => disposePlayer, []);
+
+  function openViewer(item: LocalMediaAsset) {
+    disposePlayer();
+    if (item.kind === "video") activePlayer.current = createVideoPlayer(item.local_path);
+    setViewing(item);
+  }
+
+  function closeViewer() {
+    try {
+      disposePlayer();
+    } finally {
+      setViewing(null);
+    }
+  }
 
   const markMissing = (id: string) => setMissing((prev) => new Set(prev).add(id));
 
@@ -31,7 +59,7 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
               accessibilityRole="button"
               accessibilityLabel={gone ? `${label}, not on this phone` : label}
               disabled={gone}
-              onPress={() => setViewing(item)}
+              onPress={() => openViewer(item)}
               style={styles.tile}
             >
               {({ pressed }) => (
@@ -61,12 +89,14 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
         })}
       </ScrollView>
 
-      <Modal visible={Boolean(viewing)} animationType="fade" onRequestClose={() => setViewing(null)}>
+      <Modal visible={Boolean(viewing)} animationType="fade" onRequestClose={closeViewer}>
         <View style={styles.viewer}>
           {/* The viewer is black in both modes, so the clock and battery stay white over it. */}
           {viewing ? <StatusBar style="light" /> : null}
           {viewing?.kind === "video" ? (
-            <ClipPlayer uri={viewing.local_path} />
+            activePlayer.current ? (
+              <VideoView player={activePlayer.current} nativeControls contentFit="contain" style={styles.viewerImage} />
+            ) : null
           ) : viewing ? (
             <Image
               source={{ uri: viewing.local_path }}
@@ -78,7 +108,7 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close viewer"
-            onPress={() => setViewing(null)}
+            onPress={closeViewer}
             hitSlop={10}
             style={({ pressed }) => [styles.close, { top: insets.top + 8 }, pressed && styles.closePressed]}
           >
@@ -88,12 +118,6 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
       </Modal>
     </>
   );
-}
-
-function ClipPlayer({ uri }: { uri: string }) {
-  const styles = useStyles();
-  const player = useVideoPlayer(uri);
-  return <VideoView player={player} nativeControls contentFit="contain" style={styles.viewerImage} />;
 }
 
 const useStyles = makeStyles((colors) => ({

@@ -14,3 +14,8 @@ describe("plan viewport transform", () => {
       .toEqual({ scale: 5, x: 100, y: -200 });
   });
 });
+
+it.each([0, -1])("uses a unit scale when the starting scale is %s", (scale) => {
+  expect(zoomAt({ x: 20, y: 10, scale }, { x: 100, y: 70 }, 2))
+    .toEqual({ x: -60, y: -50, scale: 2 });
+});

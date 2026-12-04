@@ -14,3 +14,8 @@ describe("plan raster cache", () => {
     expect(planCacheFilename(next)).not.toBe(planCacheFilename(first));
   });
 });
+
+it.each([undefined, "2026-12-04T10:00:00Z"])("keeps raster IDs inside the cache folder at revision %s", (updated_at) => {
+  const name = planCacheFilename({ id: "../other\\page%2F", page: 0, storage_path: "page.jpg", updated_at });
+  expect(name).toMatch(/^[A-Za-z0-9_-]+\.jpg$/);
+});

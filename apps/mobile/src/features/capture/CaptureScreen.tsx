@@ -1,3 +1,4 @@
+import { hasCaptureSyncIssue } from "./captureSyncStatus";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -5,7 +6,6 @@ import {
   Alert,
   AppState,
   Keyboard,
-  Modal,
   PermissionsAndroid,
   Platform,
   Pressable,
@@ -88,7 +88,6 @@ import { CameraCapture } from "./CameraCapture";
 import { CategoryChips, DEFAULT_NODE_RING } from "./CategoryChips";
 import { PlanView } from "./PlanView";
 import { PageCard } from "./PageCard";
-import { OrphanedRecordingBar } from "./OrphanedRecordingBar";
 import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
 import {
@@ -849,7 +848,7 @@ export function CaptureScreen({
         </IconButton>
       </View>
 
-      {pullFailures.length > 0 || planCoverage?.total || pendingUploads ? (
+      {hasCaptureSyncIssue(pullFailures.length, pendingUploads, planCoverage) ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLiveRegion="polite"
@@ -1252,10 +1251,9 @@ export function CaptureScreen({
         )}
       </Sheet>
 
-      <Modal visible={cameraOpen} animationType="slide">
-        <OrphanedRecordingBar />
+      {cameraOpen ? (
         <CameraCapture onCapture={handleCameraCapture} onClose={() => setCameraOpen(false)} />
-      </Modal>
+      ) : null}
     </View>
   );
 }

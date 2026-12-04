@@ -64,6 +64,7 @@ export function PlanView({
 
   useEffect(() => {
     let live = true;
+    setDragging(false);
     if (!floorId) return;
     setLoading(true);
     setUri(null);
@@ -254,9 +255,11 @@ function NodeMarker({
   useEffect(() => {
     setOffset(null);
   }, [node.x, node.y]);
+  const dragActive = useRef(false);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (holdTimer.current) clearTimeout(holdTimer.current);
+    if (dragActive.current) latest.current.onDragging(false);
   }, []);
 
   const responder = useMemo(() => {
@@ -266,18 +269,23 @@ function NodeMarker({
     };
     const end = () => {
       setOffset(null);
+      dragActive.current = false;
       latest.current.onDragging(false);
     };
     return PanResponder.create({
       // Claim the touch at once so the plan does not start to pan under it.
       onStartShouldSetPanResponder: () => true,
-      onPanResponderGrant: () => latest.current.onDragging(true),
+      onPanResponderGrant: () => {
+        dragActive.current = true;
+        latest.current.onDragging(true);
+      },
       onPanResponderMove: (_event, gesture) => {
         if (Math.hypot(gesture.dx, gesture.dy) < DRAG_SLOP) return;
         setOffset(toPage(gesture.dx, gesture.dy));
       },
       onPanResponderRelease: (_event, gesture) => {
         const { node: current, page: size, onTap: tap, onMove: move } = latest.current;
+        dragActive.current = false;
         latest.current.onDragging(false);
         if (Math.hypot(gesture.dx, gesture.dy) < DRAG_SLOP) {
           setOffset(null);
