@@ -220,7 +220,7 @@ export function OneDriveSaveDialog({
   const listed = view.kind === "list";
   // The folder to go back to is the one that failed: offer OneDrive's top instead.
   const stuck = view.kind === "error" && !view.reconnect && view.failed === here.folder && here.folder !== "";
-  const row = "flex h-9 w-full cursor-pointer items-center gap-2.5 border-b px-[18px] text-left text-[13px] [&_svg]:h-3.5 [&_svg]:w-3.5";
+  const row = "flex min-h-9 w-full cursor-pointer pointer-coarse:min-h-11 items-center gap-2.5 border-b px-[18px] text-left text-[13px] [&_svg]:h-3.5 [&_svg]:w-3.5";
 
   return createPortal(
     <div
@@ -241,7 +241,7 @@ export function OneDriveSaveDialog({
             <p className={DIALOG_TITLE}>{heading}</p>
             {email ? <p className={`${DIALOG_SUB} truncate`}>{email}</p> : null}
           </div>
-          <DialogCloseButton onClick={onClose} />
+          <DialogCloseButton onClick={onClose} touchTarget />
         </div>
 
         <label className="block border-b border-[var(--rule)] px-[18px] pb-3">

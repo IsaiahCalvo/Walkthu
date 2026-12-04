@@ -18,7 +18,7 @@ export function NodeTitleInput({
   const limitId = useId();
   const atLimit = value.length >= MAX_NODE_TITLE_LENGTH;
   return (
-    <div className={`flex min-w-0 flex-1 items-center gap-1 ${orderClassName ?? ""}`}>
+    <div className={`flex min-w-0 flex-1 items-center gap-1 rounded focus-within:ring-2 focus-within:ring-[var(--focus)] ${orderClassName ?? ""}`}>
       <input
         {...props}
         className={className}

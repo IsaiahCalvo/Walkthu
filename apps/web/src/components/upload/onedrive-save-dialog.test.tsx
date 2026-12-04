@@ -57,6 +57,18 @@ describe("OneDriveSaveDialog", () => {
     expect(readSavePlace()).toEqual({ folder: "site:b!t:01T", title: "Team site" });
   });
 
+  it("gives the close button and folder rows 44px touch targets", async () => {
+    open();
+    await screen.findByText("Save in Walkthru");
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(close.classList).toContain("pointer-coarse:h-11");
+    expect(close.classList).toContain("pointer-coarse:w-11");
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    for (const name of ["Jobs", "Team site"]) {
+      expect((await screen.findByRole("button", { name })).classList).toContain("pointer-coarse:min-h-11");
+    }
+  });
+
   it("opens a pasted SharePoint folder link, and turns away a file link", async () => {
     open();
     await screen.findByText("Save in Walkthru");

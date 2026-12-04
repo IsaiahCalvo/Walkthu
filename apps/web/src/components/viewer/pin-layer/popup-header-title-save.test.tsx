@@ -43,6 +43,15 @@ function Harness() {
 }
 
 describe("PopupHeader title save", () => {
+  it("gives the Node card Close and Expand buttons 44px touch targets", () => {
+    render(<Harness />);
+    for (const name of ["Close popup", "Expand menu"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button.classList).toContain("pointer-coarse:h-11");
+      expect(button.classList).toContain("pointer-coarse:w-11");
+    }
+  });
+
   it("saves a typed title even though the title updates on every keystroke", async () => {
     render(<Harness />);
     const input = screen.getByTestId("popup-title");

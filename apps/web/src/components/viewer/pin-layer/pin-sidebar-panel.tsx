@@ -18,7 +18,6 @@ import {
   SIDEBAR_SECTION_EYEBROW_CLASS,
   SIDEBAR_TITLE_INPUT_CLASS,
 } from "./pin-sidebar-styles";
-import { TIPTAP_EDITOR_FULL_MIN_H } from "./tiptap-editor-styles";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import type { ImageUploadHandler } from "./tiptap-image-upload";
 import type { PendingMediaUpload, PinLayerAction, ToolbarLoadout } from "./pin-state";
@@ -31,7 +30,7 @@ import type {
 
 // Shared hover and press come from globals.css (no own hover fill here).
 const SIDEBAR_ADD_BTN_CLASS =
-  "flex h-8 flex-1 items-center justify-center rounded-md border border-[var(--divider-on-surface)] px-2 text-[12px] text-[var(--text-on-surface)]";
+  "flex h-8 flex-1 items-center pointer-coarse:min-h-11 justify-center rounded-md border border-[var(--divider-on-surface)] px-2 text-[12px] text-[var(--text-on-surface)]";
 
 type PinSidebarPanelProps = {
   open: boolean;
@@ -285,10 +284,10 @@ export function PinSidebarPanel({
               />
             </section>
 
-            <section className={SIDEBAR_SECTION_CLASS}>
+            <section className={`${SIDEBAR_SECTION_CLASS} flex-1`}>
               <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>NOTES</h3>
               {notesConflictBanner}
-              <div className={TIPTAP_EDITOR_FULL_MIN_H}>
+              <div className="flex flex-1 flex-col">
                 <DeferredTipTapEditor
                   content={notesContent}
                   placeholder="Type notes for this node…"

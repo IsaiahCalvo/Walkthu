@@ -90,6 +90,33 @@ describe("SyncStatusControl", () => {
     expect(button.getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("claims Escape before an already-open Node card and restores focus", () => {
+    const nodeClose = vi.fn();
+    const nodeKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) nodeClose();
+    };
+    document.addEventListener("keydown", nodeKeyDown);
+    try {
+      render(<SyncStatusControl status={syncStatusView({ online: false, waiting: 0 })} onRetry={vi.fn()} />);
+      const button = screen.getByRole("button", { name: /^Offline\./ });
+      fireEvent.click(button);
+      const retry = screen.getByRole("button", { name: "Retry now" });
+      expect(retry.classList).toContain("pointer-coarse:h-11");
+      expect(retry.classList).toContain("pointer-coarse:w-11");
+      retry.focus();
+
+      expect(fireEvent.keyDown(retry, { key: "Escape" })).toBe(false);
+      expect(button.getAttribute("aria-expanded")).toBe("false");
+      expect(document.activeElement).toBe(button);
+      expect(nodeClose).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(button, { key: "Escape" });
+      expect(nodeClose).toHaveBeenCalledTimes(1);
+    } finally {
+      document.removeEventListener("keydown", nodeKeyDown);
+    }
+  });
+
   it("opens the details card when Up to date is clicked and supports Retry now and Escape (#414)", () => {
     const onRetry = vi.fn();
     render(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0 })} onRetry={onRetry} />);
