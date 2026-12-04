@@ -45,10 +45,16 @@ export async function getTemplate(actor: AgentActor, { templateId }: ToolInput<"
 }
 
 export async function createTemplate(actor: AgentActor, input: ToolInput<"walkthru_create_template">) {
+  if (input.organizationId && !(await companyIds(actor)).includes(input.organizationId)) {
+    throw new AgentError(404, "Company not found.");
+  }
   await checkCreationQuota(actor, "templates", planConfigFor(actor.accountPlan).templateLimit);
 
   const result = await actor.db.from("templates")
-    .insert({ owner_id: actor.userId, name: input.name, description: input.description || null })
+    .insert({
+      owner_id: actor.userId, organization_id: input.organizationId ?? null,
+      name: input.name, description: input.description || null,
+    })
     .select(TEMPLATE_COLUMNS).single<TemplateRow>();
   return { template: template(found(data(result), "Template")) };
 }

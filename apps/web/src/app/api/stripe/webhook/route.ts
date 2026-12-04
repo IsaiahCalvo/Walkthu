@@ -37,7 +37,7 @@ async function handleCheckoutCompleted(stripe: Stripe, session: Stripe.Checkout.
   if (!userId) return;
 
   const organizationId = organizationIdFromMetadata(session.metadata ?? undefined);
-  if (organizationId) {
+  if (organizationId && (session.payment_status === "paid" || session.payment_status === "no_payment_required")) {
     const supabase = createSupabaseAdminClient();
     const customerId = typeof session.customer === "string" ? session.customer : null;
     const subscriptionId =
@@ -152,7 +152,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (event.type === "checkout.session.completed") {
+    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       await handleCheckoutCompleted(stripe, event.data.object);
     } else if (
       event.type === "customer.subscription.created" ||

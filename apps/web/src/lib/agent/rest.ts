@@ -84,3 +84,8 @@ export const nodeItem = {
   DELETE: handle("DELETE", "walkthru_delete_node"),
   OPTIONS: agentOptions,
 };
+
+export const nodeNote = {
+  POST: handle("POST", "walkthru_upsert_node_note"),
+  OPTIONS: agentOptions,
+};

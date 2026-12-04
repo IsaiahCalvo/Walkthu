@@ -25,8 +25,16 @@ describe("browser WebMCP", () => {
     const result = { content: [{ type: "text", text: "result" }] };
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(Response.json(result));
     const cleanup = mountWith(modern, legacy, fetchImpl);
-    expect(modern.registerTool).toHaveBeenCalledTimes(16);
-    expect(legacy.registerTool).toHaveBeenCalledTimes(16);
+    expect(modern.registerTool).toHaveBeenCalledTimes(18);
+    expect(legacy.registerTool).toHaveBeenCalledTimes(18);
+    for (const name of ["walkthru_add_floor", "walkthru_upsert_node_note"]) {
+      for (const surface of [modern, legacy]) {
+        expect(surface.registerTool).toHaveBeenCalledWith(
+          expect.objectContaining({ name, annotations: expect.objectContaining({ readOnlyHint: false }) }),
+          expect.any(Object),
+        );
+      }
+    }
 
     const registered = modern.registerTool.mock.calls.find(([tool]) => tool.name === "walkthru_whoami");
     if (!registered) throw new Error("Missing whoami");
@@ -39,8 +47,8 @@ describe("browser WebMCP", () => {
     }));
     cleanup?.();
     expect(registered[1]?.signal.aborted).toBe(true);
-    expect(modern.unregisterTool).toHaveBeenCalledTimes(16);
-    expect(legacy.unregisterTool).toHaveBeenCalledTimes(16);
+    expect(modern.unregisterTool).toHaveBeenCalledTimes(18);
+    expect(legacy.unregisterTool).toHaveBeenCalledTimes(18);
   });
 
   it("deduplicates a shared context and honors the opt-out before and after registration", async () => {
@@ -51,7 +59,7 @@ describe("browser WebMCP", () => {
     expect(alias.registerTool).not.toHaveBeenCalled();
     localStorage.removeItem("walkthru.webmcp");
     const cleanup = mountWith(alias, alias, fetchImpl);
-    expect(alias.registerTool).toHaveBeenCalledTimes(16);
+    expect(alias.registerTool).toHaveBeenCalledTimes(18);
     localStorage.setItem("walkthru.webmcp", "off");
     expect(await alias.registerTool.mock.calls[0][0].execute({})).toMatchObject({ isError: true });
     expect(fetchImpl).not.toHaveBeenCalled();

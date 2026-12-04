@@ -1,8 +1,11 @@
+import JSZip from "jszip";
+import { PDFDocument } from "pdf-lib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleServerRequest } from "@/server/api-router";
 import { hashAgentToken } from "./auth";
 import { isOwnedPackageStoragePath } from "@/lib/suite/walk-package-load";
-import { agentTools } from "./tools";
+import { KVJOB_NODES_LEFT_OUT_HEADER } from "@/lib/suite/kvjob-nodes-left-out";
+import { agentTools, MAX_AGENT_PLAN_BYTES } from "./tools";
 
 const ORIGIN = "https://walkthru.kalvoe.com";
 const ACTOR = "11111111-1111-4111-8111-111111111111";
@@ -88,7 +91,7 @@ describe("Pages agent API", () => {
     expect(await notify.text()).toBe("");
     const list = await rpc("tools/list");
     expect((await list.json()).result.tools).toEqual(agentTools);
-    expect(agentTools).toHaveLength(16);
+    expect(agentTools).toHaveLength(18);
     expect(agentTools.find(({ name }) => name === "walkthru_list_nodes")?.inputSchema.required).toEqual(["walkthroughId"]);
   });
 
@@ -135,12 +138,12 @@ describe("Pages agent API", () => {
       return undefined;
     };
     const response = await serve(appRequest(`/api/agent/templates/${WALK}/categories`, "POST", {
-      name: "  Camera ", color: "#EEFF00", icon: "camera",
+      name: "  Camera ", color: "#EEFF00", icon: "CA",
       fields: { indoor: { type: "boolean" } }, defaults: { indoor: true },
     }, JWT));
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ category: {
-      id: FLOOR, name: "Camera", color: "#eeff00", icon: "camera",
+      id: FLOOR, name: "Camera", color: "#eeff00", icon: "CA",
       ownerId: ACTOR, templateId: WALK, fields: { indoor: { type: "boolean" } }, defaults: { indoor: true },
     } });
     expect(query("templates").url.searchParams.get("owner_id")).toBe(`eq.${ACTOR}`);
@@ -228,14 +231,252 @@ describe("Pages agent API", () => {
     expect(upstream.mock.calls.some(([input]) => String(input).includes("/rpc/"))).toBe(false);
   });
 
-  it("keeps authenticated download links free of credentials", async () => {
-    vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", "nightly");
-    vi.stubEnv("WALKTHROUGH_NIGHTLY_TESTER_EMAILS", "user@example.com");
+  it("validates the glyph length before a Category write", async () => {
+    const response = await serve(appRequest(`/api/agent/templates/${WALK}/categories`, "POST", {
+      name: "Camera", icon: "camera",
+    }, JWT));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: expect.stringMatching(/glyph.*at most 2/i) });
+    expect(upstream.mock.calls.some(([input]) => String(input).includes("/rest/v1/node_types"))).toBe(false);
+  });
+
+  it("creates a company template only for an active member", async () => {
+    databaseResponse = (url, init) => url.pathname === "/rest/v1/templates" && init?.method === "POST"
+      ? Response.json({ id: FLOOR, ...JSON.parse(String(init.body)) }) : undefined;
+    const denied = await serve(appRequest("/api/agent/templates", "POST", { name: "Camera", organizationId: FOREIGN }, JWT));
+    expect(denied.status).toBe(404);
+    expect(upstream.mock.calls.some(([input]) => String(input).includes("/rest/v1/templates"))).toBe(false);
+    const created = await serve(appRequest("/api/agent/templates", "POST", { name: "Camera", organizationId: COMPANY }, JWT));
+    expect(created.status).toBe(201);
+    expect(await created.json()).toMatchObject({ template: { organizationId: COMPANY, ownerId: ACTOR } });
+  });
+
+  it("writes a node's Location at creation and returns owned insert errors", async () => {
+    link!.scopes = ["read", "write"];
+    const args = { floorId: FLOOR, pageIndex: 0, xPct: 0.2, yPct: 0.3, location: " North wall " };
+    const path = `/api/agent/walkthroughs/${WALK}/nodes`;
+    databaseResponse = (url) => {
+      if (url.pathname === "/rest/v1/floors") return Response.json([{ id: FLOOR }]);
+      if (url.pathname === "/rest/v1/rpc/agent_create_node_at_location") return Response.json(true);
+      if (url.pathname === "/rest/v1/nodes") return Response.json([{ id: FOREIGN, location: "North wall" }]);
+      return undefined;
+    };
+    const created = await serve(appRequest(path, "POST", args, SAT));
+    expect(created.status).toBe(201);
+    expect(await created.json()).toMatchObject({ node: { location: "North wall" } });
+    const insert = query("rpc/agent_create_node_at_location");
+    expect(JSON.parse(String(insert.init?.body))).toMatchObject({ p_location: "North wall", p_owner_id: ACTOR });
+    const previous = databaseResponse;
+    databaseResponse = (url, init) => url.pathname === "/rest/v1/rpc/agent_create_owned_node"
+      ? Response.json({ code: "23505", message: "duplicate node title" }, { status: 409 })
+      : url.pathname === "/rest/v1/nodes" ? Response.json([]) : previous(url, init);
+    const rejected = await serve(appRequest(path, "POST", { ...args, location: undefined }, SAT));
+    expect(rejected.status).toBe(409);
+    expect(await rejected.json()).toEqual({ error: "duplicate node title" });
+  });
+
+  it("upserts plain text through the node note RPC and reports a version conflict", async () => {
+    const path = `/api/agent/walkthroughs/${WALK}/nodes/${FLOOR}/note`;
+    databaseResponse = (url) => {
+      if (url.pathname === "/rest/v1/nodes") return Response.json([{ id: FLOOR }]);
+      if (url.pathname === "/rest/v1/rpc/upsert_walkthrough_note_content") {
+        return Response.json([{ note_id: FOREIGN, updated_at: "now", version: 2 }]);
+      }
+      return undefined;
+    };
+    const readonly = await serve(appRequest(path, "POST", { text: "Denied" }, SAT));
+    expect(readonly.status).toBe(403);
+    const response = await serve(appRequest(path, "POST", { text: "Verify\nLabel", expectedVersion: 1 }, JWT));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ noteId: FOREIGN, updatedAt: "now", version: 2 });
+    const args = JSON.parse(String(query("rpc/upsert_walkthrough_note_content").init?.body));
+    expect(args).toMatchObject({ p_actor_id: ACTOR, p_walkthrough_id: WALK, p_node_id: FLOOR, p_expected_version: 1 });
+    expect(JSON.parse(args.p_text)).toMatchObject({ content: [
+      { type: "paragraph", content: [{ text: "Verify" }] },
+      { type: "paragraph", content: [{ text: "Label" }] },
+    ] });
+    const previous = databaseResponse;
+    databaseResponse = (url, init) => url.pathname === "/rest/v1/rpc/upsert_walkthrough_note_content"
+      ? Response.json({ code: "PT409", message: "note version conflict" }, { status: 409 }) : previous(url, init);
+    const conflict = await serve(appRequest(path, "POST", { text: "Stale", expectedVersion: 1 }, JWT));
+    expect(conflict.status).toBe(409);
+  });
+
+  it("adds a PDF through MCP and returns the source PDF page count on get", async () => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage();
+    pdf.addPage();
+    const plan = await pdf.save();
+    const storagePath = `${ACTOR}/${WALK}/source/${FOREIGN}/v1/plan.pdf`;
+    databaseResponse = (url, init) => {
+      if (url.pathname.endsWith("/rpc/get_walkthrough_storage_usage_bytes")) return Response.json(0);
+      if (url.pathname.endsWith("/rpc/create_existing_floor_upload_scaffold") ||
+          url.pathname.endsWith("/rpc/finalize_existing_floor_upload_scaffold")) return Response.json(true);
+      if (url.pathname === "/rest/v1/floors") return Response.json([{ id: FLOOR, active_asset_id: FOREIGN }]);
+      if (url.pathname === "/rest/v1/floor_assets") return Response.json([{ id: FOREIGN, floor_id: FLOOR, storage_path: storagePath, format: "pdf" }]);
+      if (url.pathname.startsWith("/storage/v1/object/sign/") && init?.method === "POST") {
+        return Response.json({ signedURL: `/object/sign/walkthrough-assets/${storagePath}?token=test` });
+      }
+      if (url.pathname.startsWith("/storage/v1/object")) {
+        return init?.method === "POST" ? Response.json({ Key: storagePath })
+          : new Response(new Uint8Array(plan), { headers: { "Content-Type": "application/pdf" } });
+      }
+      return undefined;
+    };
+    const created = await rpc("tools/call", { name: "walkthru_add_floor", arguments: {
+      walkthroughId: WALK, name: "Level 1", levelIndex: 1,
+      fileName: "floor.pdf", mimeType: "application/pdf", base64: Buffer.from(plan).toString("base64"),
+    } });
+    const result = await created.json();
+    expect(JSON.parse(result.result.content[0].text)).toEqual({ floorId: expect.any(String), pageCount: 2 });
+    expect(JSON.parse(String(query("rpc/create_existing_floor_upload_scaffold").init?.body)))
+      .toMatchObject({ p_name: "Level 1", p_level_index: 1, p_format: "pdf" });
+    const response = await serve(appRequest(`/api/agent/walkthroughs/${WALK}`, "GET", undefined, JWT));
+    expect(await response.json()).toMatchObject({ floors: [{ id: FLOOR, pageCount: 2 }] });
+  });
+
+  it("validates and attests a PDF preview before activating the floor", async () => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage();
+    const plan = await pdf.save();
+    const preview = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x10, 0x00, 0x10,
+      0x03, 0x01, 0x11, 0x00, 0xff, 0xd9,
+    ]);
+    const token = "f".repeat(64);
+    databaseResponse = (url, init) => {
+      if (url.pathname.endsWith("/rpc/get_walkthrough_storage_usage_bytes")) return Response.json(0);
+      if (url.pathname.endsWith("/rpc/get_pdf_first_page_preview_storage_version_token")) {
+        return Response.json([{ storage_version_token: token }]);
+      }
+      if (url.pathname.endsWith("/rpc/attest_pdf_first_page_preview_version") ||
+          url.pathname.includes("_existing_floor_pdf_upload_scaffold")) return Response.json(true);
+      if (url.pathname.startsWith("/storage/v1/object")) {
+        if (init?.method === "POST") return Response.json({ Key: "stored" });
+        return new Response(preview, { headers: { "Content-Type": "image/jpeg" } });
+      }
+      return undefined;
+    };
+    const response = await serve(appRequest(`/api/agent/walkthroughs/${WALK}/floors`, "POST", {
+      name: "Level 1", fileName: "plan.pdf", mimeType: "application/pdf",
+      base64: Buffer.from(plan).toString("base64"), previewBase64: Buffer.from(preview).toString("base64"),
+    }, JWT));
+    expect(response.status).toBe(201);
+    expect(JSON.parse(String(query("rpc/attest_pdf_first_page_preview_version").init?.body))).toMatchObject({
+      p_width: 16, p_height: 16, p_byte_size: preview.length, p_storage_version_token: token,
+    });
+    const calls = upstream.mock.calls.map(([input]) => String(input));
+    expect(calls.findIndex((url) => url.includes("attest_pdf_first_page_preview_version")))
+      .toBeLessThan(calls.findIndex((url) => url.includes("finalize_existing_floor_pdf_upload_scaffold")));
+  });
+
+  it("accepts a 10 MiB multipart plan and rejects a larger file before writing", async () => {
+    const path = `/api/agent/walkthroughs/${WALK}/floors`;
+    const pngHeader = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+    const pngRequest = (size: number, token = JWT) => {
+      const form = new FormData();
+      const bytes = new Uint8Array(size);
+      bytes.set(pngHeader);
+      form.append("name", "Level 1");
+      form.append("file", new File([bytes], "plan.png", { type: "image/png" }));
+      return new Request(ORIGIN + path, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+    };
+    databaseResponse = (url) => {
+      if (url.pathname.endsWith("/rpc/get_walkthrough_storage_usage_bytes")) return Response.json(0);
+      if (url.pathname.includes("_existing_floor_upload_scaffold")) return Response.json(true);
+      if (url.pathname.startsWith("/storage/v1/object")) return Response.json({ Key: "stored" });
+      return undefined;
+    };
+    const denied = await serve(pngRequest(64, SAT));
+    expect(denied.status).toBe(403);
+    const oversized = await serve(pngRequest(MAX_AGENT_PLAN_BYTES + 1));
+    expect(oversized.status).toBe(413);
+    expect(upstream.mock.calls.some(([input]) => String(input).includes("_existing_floor_upload_scaffold"))).toBe(false);
+    const response = await serve(pngRequest(MAX_AGENT_PLAN_BYTES));
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ floorId: expect.any(String), pageCount: 1 });
+
+    const base64 = Buffer.concat([Buffer.from(pngHeader), Buffer.alloc(64 * 1024)]).toString("base64");
+    const args = { name: "Level 2", fileName: "plan.png", mimeType: "image/png", base64 };
+    const mcp = await rpc("tools/call", { name: "walkthru_add_floor", arguments: { ...args, walkthroughId: WALK } });
+    expect(mcp.status).toBe(413);
+    const json = await serve(appRequest(path, "POST", args, JWT));
+    expect(json.status).toBe(201);
+    expect(await json.json()).toEqual({ floorId: expect.any(String), pageCount: 1 });
+  });
+
+  it("rolls back a floor scaffold after a failed object upload", async () => {
+    databaseResponse = (url) => {
+      if (url.pathname.endsWith("/rpc/get_walkthrough_storage_usage_bytes")) return Response.json(0);
+      if (url.pathname.endsWith("/rpc/create_existing_floor_upload_scaffold")) return Response.json(true);
+      if (url.pathname.endsWith("/rpc/rollback_existing_floor_upload")) return Response.json([]);
+      if (url.pathname.startsWith("/storage/v1/object")) return Response.json({ message: "storage unavailable" }, { status: 503 });
+      return undefined;
+    };
+    const response = await serve(appRequest(`/api/agent/walkthroughs/${WALK}/floors`, "POST", {
+      name: "Level 1", fileName: "plan.png", mimeType: "image/png", base64: "iVBORw0KGgo=",
+    }, JWT));
+    expect(response.status).toBe(503);
+    const scaffold = JSON.parse(String(query("rpc/create_existing_floor_upload_scaffold").init?.body));
+    expect(JSON.parse(String(query("rpc/rollback_existing_floor_upload").init?.body))).toMatchObject({
+      p_floor_id: scaffold.p_floor_id, p_asset_id: scaffold.p_asset_id, p_actor_id: ACTOR,
+    });
+    expect(upstream.mock.calls.some(([input]) => String(input).includes("finalize_existing_floor"))).toBe(false);
+  });
+
+  it("exports an owned photo and typed note from a stable shared-token download", async () => {
+    vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", "stable");
+    const pdf = await PDFDocument.create();
+    pdf.addPage();
+    const plan = await pdf.save();
+    const photoPath = `${ACTOR}/walkthroughs/${WALK}/nodes/${FOREIGN}/photo.jpg`;
+    const planPath = `${ACTOR}/${WALK}/source/${FLOOR}/v1/plan.pdf`;
+    const photo = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+    const categorized = { id: FOREIGN, floor_id: FLOOR, node_type_id: COMPANY, page_index: 0, x_pct: 0.4, y_pct: 0.5, title: "Node 1" };
+    databaseResponse = (url, init) => {
+      if (url.pathname.startsWith("/storage/v1/object/sign/") && init?.method === "POST") {
+        return Response.json({ signedURL: url.pathname.slice("/storage/v1".length) + "?token=test" });
+      }
+      if (url.pathname === "/rest/v1/floors") return Response.json([{
+        id: FLOOR, name: "Floor 1", level_index: 0, active_asset_id: FLOOR,
+        floor_assets: [{ id: FLOOR, kind: "source", format: "pdf", storage_path: planPath }],
+      }]);
+      if (url.pathname === "/rest/v1/nodes") return Response.json([categorized, { ...categorized, id: ACTOR, node_type_id: null }]);
+      if (url.pathname === "/rest/v1/node_types") return Response.json([{ id: COMPANY, name: "Camera" }]);
+      if (url.pathname === "/rest/v1/media_assets") return Response.json([
+        { id: FOREIGN, node_id: FOREIGN, kind: "photo", captured_at_ms: 0, storage_path: photoPath },
+      ]);
+      if (url.pathname === "/rest/v1/notes") return Response.json([
+        { id: WALK, node_id: FOREIGN, text: '{"type":"doc","content":[{"type":"text","text":"Install on north wall"}]}' },
+      ]);
+      if (url.pathname.endsWith(planPath)) return new Response(new Uint8Array(plan));
+      if (url.pathname.endsWith(photoPath)) return new Response(photo);
+      return undefined;
+    };
+    const descriptor = await rpc("tools/call", { name: "walkthru_export_kvjob", arguments: { walkthroughId: WALK } }, SAT);
+    const result = await descriptor.json();
+    expect(JSON.parse(result.result.content[0].text).uncategorizedNodesLeftOut).toBe(1);
+
+    const response = await serve(appRequest(`/api/agent/walkthroughs/${WALK}/kvjob`, "GET", undefined, SAT, {
+      Origin: "https://allowed.example",
+    }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get(KVJOB_NODES_LEFT_OUT_HEADER)).toBe("1");
+    expect(response.headers.get("Access-Control-Expose-Headers")).toContain(KVJOB_NODES_LEFT_OUT_HEADER);
+    const zip = await JSZip.loadAsync(await response.arrayBuffer());
+    const manifest = JSON.parse(await zip.file("package.json")!.async("string"));
+    expect(manifest.items).toEqual([expect.objectContaining({ notes: ["Install on north wall"], mediaIds: [FOREIGN] })]);
+    expect(await zip.file(`media/${FOREIGN}.jpg`)!.async("uint8array")).toEqual(photo);
+    expect(query("notes").url.searchParams.get("owner_id")).toBe(`eq.${ACTOR}`);
+  });
+
+  it("keeps stable authenticated download links free of credentials", async () => {
+    vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", "stable");
     const response = await rpc("tools/call", { name: "walkthru_export_kvjob", arguments: { walkthroughId: WALK } });
     const body = await response.json();
     expect(body).toHaveProperty("result.content");
     expect(JSON.parse(body.result.content[0].text)).toEqual({
-      downloadUrl: `${ORIGIN}/api/agent/walkthroughs/${WALK}/kvjob`, fileName: "Office.kvjob",
+      downloadUrl: `${ORIGIN}/api/agent/walkthroughs/${WALK}/kvjob`, fileName: "Office.kvjob", uncategorizedNodesLeftOut: 0,
     });
     const download = await serve(appRequest(`/api/agent/walkthroughs/${WALK}/kvjob`));
     expect(download.status).toBe(401);
@@ -246,7 +487,11 @@ describe("privileged package storage access", () => {
   it("requires the owner's exact walk prefix and rejects encoded traversal", () => {
     const prefix = `${ACTOR}/${WALK}/`;
     expect(isOwnedPackageStoragePath(prefix + "source/asset/v1/Level%201.pdf", ACTOR, WALK)).toBe(true);
+    const mediaPrefix = `${ACTOR}/walkthroughs/${WALK}/`;
+    expect(isOwnedPackageStoragePath(mediaPrefix + `nodes/${FLOOR}/photo.jpg`, ACTOR, WALK)).toBe(true);
     for (const path of [
+      mediaPrefix + "%2e%2e/secret.pdf", mediaPrefix + "folder%2fsecret.pdf",
+      `${ACTOR}/walkthroughs/${FOREIGN}/nodes/photo.jpg`,
       prefix + "%2e%2e/secret.pdf", prefix + "folder%2fsecret.pdf", prefix + "folder/%5Csecret.pdf",
       `${FOREIGN}/${WALK}/file.pdf`, `${ACTOR}/${FOREIGN}/file.pdf`,
     ]) {

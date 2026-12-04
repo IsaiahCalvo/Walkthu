@@ -261,8 +261,8 @@ export function Pin({
           nodeUpdateCommand(
             viewerWalkthroughId,
             pinId,
-            { xPct, yPct },
-            { xPct: newXPct, yPct: newYPct },
+            { xPct, yPct, pageIndex, floorId },
+            { xPct: newXPct, yPct: newYPct, pageIndex, floorId },
           ),
         );
       }

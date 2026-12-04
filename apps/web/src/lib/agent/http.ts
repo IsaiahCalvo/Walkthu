@@ -1,6 +1,7 @@
 import "server-only";
 
 import { KVJOB_MEDIA_LEFT_OUT_HEADER } from "@/lib/suite/kvjob-media-left-out";
+import { KVJOB_NODES_LEFT_OUT_HEADER } from "@/lib/suite/kvjob-nodes-left-out";
 import { AgentError } from "./auth";
 
 export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -17,7 +18,7 @@ export function agentHeaders(request: Request) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type, MCP-Protocol-Version, X-Walkthru-WebMCP");
-    headers.set("Access-Control-Expose-Headers", `Content-Disposition, WWW-Authenticate, ${KVJOB_MEDIA_LEFT_OUT_HEADER}`);
+    headers.set("Access-Control-Expose-Headers", `Content-Disposition, WWW-Authenticate, ${KVJOB_MEDIA_LEFT_OUT_HEADER}, ${KVJOB_NODES_LEFT_OUT_HEADER}`);
   }
   return headers;
 }
@@ -39,34 +40,46 @@ export function agentOptions(request: Request) {
   return new Response(null, { status: isAllowedOrigin(request) ? 204 : 403, headers });
 }
 
-export async function readAgentJson(request: Request): Promise<unknown> {
-  if (request.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
-    throw new AgentError(415, "Content-Type must be application/json.");
+/** Cap actual bytes even when Content-Length is missing or wrong. */
+export async function readAgentBody(request: Request, maxBytes: number, limitMessage: string) {
+  if (Number(request.headers.get("Content-Length")) > maxBytes) {
+    throw new AgentError(413, limitMessage);
   }
-  if (!request.body) throw new SyntaxError("Missing JSON body.");
+  if (!request.body) throw new AgentError(400, "Missing request body.");
   const reader = request.body.getReader();
-  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
   let size = 0;
-  let json = "";
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_BODY_BYTES) {
-        await reader.cancel();
-        throw new AgentError(413, "JSON body exceeds 64 KiB.");
+      if (size > maxBytes) {
+        void reader.cancel().catch(() => {});
+        throw new AgentError(413, limitMessage);
       }
-      json += decoder.decode(value, { stream: true });
+      chunks.push(new Uint8Array(value));
     }
-    return JSON.parse(json + decoder.decode());
-  } catch (error) {
-    if (error instanceof TypeError) {
-      throw new SyntaxError("Invalid UTF-8 JSON body.");
-    }
-    throw error;
   } finally {
     reader.releaseLock();
+  }
+  return new Blob(chunks);
+}
+
+export async function readAgentJson(
+  request: Request,
+  maxBytes = MAX_BODY_BYTES,
+  limitMessage = "JSON body exceeds 64 KiB.",
+): Promise<unknown> {
+  if (request.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
+    throw new AgentError(415, "Content-Type must be application/json.");
+  }
+  if (!request.body) throw new SyntaxError("Missing JSON body.");
+  const body = await readAgentBody(request, maxBytes, limitMessage);
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await body.arrayBuffer()));
+  } catch {
+    throw new SyntaxError("Invalid UTF-8 JSON body.");
   }
 }
 

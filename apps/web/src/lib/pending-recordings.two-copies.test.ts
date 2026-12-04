@@ -68,3 +68,36 @@ describe("two copies of one take on this device (#597)", () => {
     expect(kept?.refusedReason).toBe("Nope.");
   });
 });
+
+describe("flushing a take while another screen recovers it", () => {
+  const long = new Blob(["the full recovered take"], { type: "audio/webm" });
+  const sent = { ok: true, storagePath: "rec/a.webm", sizeBytes: 5, mimeType: "audio/webm" };
+
+  it("re-reads the longer take before starting the upload", async () => {
+    const { env, upload, endRecording } = setup();
+    await keepPendingRecording(record("a", { needsEnd: true }), env);
+    endRecording.mockImplementation(async () => {
+      await keepPendingRecording(record("a", { blob: long }), env);
+      return { ok: true, durationMs: 600_000 };
+    });
+    upload.mockResolvedValue(sent);
+
+    expect(await flushPendingRecordings("walk-1", env)).toHaveLength(1);
+    expect(upload).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ blob: expect.objectContaining({ size: long.size }) }));
+    expect(await listPendingRecordings("walk-1", env)).toEqual([]);
+  });
+
+  it("keeps the longer take when it arrives during upload", async () => {
+    const { env, upload } = setup();
+    await keepPendingRecording(record("a"), env);
+    upload.mockImplementation(async () => {
+      await keepPendingRecording(record("a", { blob: long }), env);
+      return sent;
+    });
+
+    expect(await flushPendingRecordings("walk-1", env)).toHaveLength(1);
+    expect(await listPendingRecordings("walk-1", env)).toEqual([
+      expect.objectContaining({ blob: expect.objectContaining({ size: long.size }) }),
+    ]);
+  });
+});

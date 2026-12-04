@@ -20,6 +20,10 @@ import {
 } from "./node-change-outbox";
 import { onNodeChangeRefused, type NodeChangeRefused } from "./node-change-refusals";
 
+import { nodeMovedSince } from "@/lib/node-change-conflict";
+import { nodeUpdateCommand } from "./node-history";
+import { replayNodeHistoryCommand } from "./use-node-history";
+
 const offline = () => Promise.reject(new TypeError("Failed to fetch"));
 
 let refused: NodeChangeRefused[];
@@ -53,6 +57,32 @@ describe("a move kept offline", () => {
       yPct: 0.35,
       expected: { xPct: 0.5, yPct: 0.5 },
     });
+  });
+
+  it.each(["undo", "redo"] as const)("keeps a newer remote move when an offline %s reconnects", async (direction) => {
+    const before = { xPct: 0.2, yPct: 0.3, floorId: "f1", pageIndex: 1 };
+    const after = { ...before, xPct: 0.5 };
+    const base = direction === "undo" ? after : before;
+    const command = nodeUpdateCommand("w1", "n1", before, after)!;
+    updateNodeAction.mockImplementation(offline);
+    expect(await replayNodeHistoryCommand(direction, command, vi.fn())).toBe(true);
+
+    const remote = { page_index: 2, floor_id: "f2", x_pct: 0.8, y_pct: 0.9 };
+    updateNodeAction.mockImplementation(({ expected, xPct, yPct }) => {
+      if (expected && nodeMovedSince(expected, remote)) {
+        return Promise.resolve({
+          ok: false, reason: "moved elsewhere",
+          movedTo: { xPct: remote.x_pct, yPct: remote.y_pct, floorId: remote.floor_id, pageIndex: remote.page_index },
+        });
+      }
+      remote.x_pct = xPct;
+      remote.y_pct = yPct;
+      return Promise.resolve({ ok: true, updatedAt: "now" });
+    });
+    expect(await flushPendingNodeChanges("w1")).toBe(0);
+    expect(updateNodeAction).toHaveBeenLastCalledWith(expect.objectContaining({ expected: base }));
+    expect(remote).toEqual({ page_index: 2, floor_id: "f2", x_pct: 0.8, y_pct: 0.9 });
+    expect(refused).toHaveLength(1);
   });
 
   it("gives way to a newer spot, says so, and still sends the rest of the change", async () => {

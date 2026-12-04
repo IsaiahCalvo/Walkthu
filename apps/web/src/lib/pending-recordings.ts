@@ -108,21 +108,26 @@ export async function keepPendingRecording(
     // where some older ones (Safari) failed to keep a Blob.
     const { blob, ...rest } = record;
     const bytes = await blob.arrayBuffer();
-    // A take only grows. A shorter copy under the same id is another
-    // screen's or an earlier snapshot, and must not replace the longer one
-    // (#597): keep what is there.
-    const existing = await withStore(env, "readonly", (store) =>
-      store.get(record.recordingId) as IDBRequest<StoredRecording | undefined>,
-    ).catch(() => undefined);
-    if (existing && existing.bytes.byteLength > bytes.byteLength) return true;
+    // Compare and write in one transaction so concurrent screens keep the
+    // longest take regardless of which write reaches IndexedDB last.
     const stored: StoredRecording = {
       refusedReason: null,
       ...rest,
       bytes,
       savedAt: record.savedAt ?? Date.now(),
     };
-    await withStore(env, "readwrite", (store) => store.put(stored));
-    changed();
+    let saved = false;
+    await withStore(env, "readwrite", (store) => {
+      const request = store.get(record.recordingId) as IDBRequest<StoredRecording | undefined>;
+      request.addEventListener("success", () => {
+        if (!request.result || request.result.bytes.byteLength <= bytes.byteLength) {
+          store.put(stored);
+          saved = true;
+        }
+      });
+      return request;
+    });
+    if (saved) changed();
     return true;
   } catch {
     return false;
@@ -264,17 +269,29 @@ async function flushOnce(
       await keepPendingRecording(record, env);
     }
 
+    const latest = await withStore(env, "readonly", (store) =>
+      store.get(record.recordingId) as IDBRequest<StoredRecording | undefined>,
+    ).catch(() => undefined);
+    if (!latest || latest.refusedReason || isHeldByStop(record.recordingId)) continue;
+    if (latest.bytes.byteLength > record.blob.size) {
+      record.blob = new Blob([latest.bytes], { type: latest.mimeType });
+      record.mimeType = latest.mimeType;
+    }
+
     const result = await upload({
       recordingId: record.recordingId,
       blob: record.blob,
       mimeType: record.mimeType,
     });
     if (!result.ok) {
-      if (result.retryable) break;
+      if (result.retryable) {
+        if (latest.bytes.byteLength > kept.blob.size) await keepPendingRecording(record, env);
+        break;
+      }
       await keepPendingRecording({ ...record, refusedReason: result.reason }, env);
       continue;
     }
-    await dropPendingRecording(record.recordingId, env);
+    await dropPendingRecording(record.recordingId, env, { ifByteLength: record.blob.size });
     announcePendingRecordingUploaded(record.recordingId);
     uploaded.push({
       recordingId: record.recordingId,

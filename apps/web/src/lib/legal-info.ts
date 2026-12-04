@@ -6,6 +6,17 @@ export const LEGAL_COMPANY_NAME = `${SUITE_NAME} LLC`;
 export const LEGAL_COMPANY_LOCATION = "New Jersey, United States";
 export const LEGAL_CONTACT_EMAIL = "isaiahcalvo123@gmail.com";
 export const LEGAL_EFFECTIVE_DATE = "November 2, 2026";
-export const WALKTHRU_APP_DOMAIN = "walkthru.tools";
-export const WALKTHRU_APP_URL = `https://${WALKTHRU_APP_DOMAIN}`;
+function walkthruOrigin(value: string | undefined): URL {
+  try {
+    const url = new URL(value?.trim() ?? "");
+    if (url.protocol === "https:" || url.protocol === "http:") return url;
+  } catch {
+    // Missing or invalid config uses the public Walkthru origin.
+  }
+  return new URL("https://walkthru.kalvoe.com");
+}
+
+const appUrl = walkthruOrigin(process.env.NEXT_PUBLIC_APP_URL);
+export const WALKTHRU_APP_DOMAIN = appUrl.host;
+export const WALKTHRU_APP_URL = appUrl.origin;
 export const KAL_VOE_SUITE_URL = "https://kalvoe.com";
