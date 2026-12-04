@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Linking, Modal, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import type { Session } from "@supabase/supabase-js";
@@ -81,6 +81,14 @@ export function SettingsTab({ session }: { session: Session }) {
     ]);
   }
 
+  async function openLegalPage(path: "/privacy" | "/terms") {
+    try {
+      await Linking.openURL(`https://walkthru.kalvoe.com${path}`);
+    } catch {
+      Alert.alert("Couldn’t open the page", "Check your connection and try again.");
+    }
+  }
+
   const version = Constants.expoConfig?.version ?? "";
   const channel = mobileReleaseChannel();
 
@@ -112,6 +120,11 @@ export function SettingsTab({ session }: { session: Session }) {
           <WalkthroughLogo size={24} color={colors.ink} />
         </View>
         <Row label="Version" value={`${version}${channel === "stable" ? "" : ` · ${channel}`}`} last />
+      </View>
+
+      <View style={styles.legalLinks}>
+        <Button label="Privacy Policy" kind="quiet" onPress={() => void openLegalPage("/privacy")} />
+        <Button label="Terms of Service" kind="quiet" onPress={() => void openLegalPage("/terms")} />
       </View>
 
       <Button label="Sign out" kind="danger" onPress={signOut} style={styles.signOut} />
@@ -193,6 +206,7 @@ const useStyles = makeStyles((colors) => ({
   },
   rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
   rowValue: { flexShrink: 1, color: colors.ink, fontFamily: fonts.medium },
+  legalLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   signOut: { marginTop: 8 },
   deleteActions: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
   deleteInput: {

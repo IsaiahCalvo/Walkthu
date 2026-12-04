@@ -12,7 +12,7 @@ import {
 
 type LegalDocumentShellProps = {
   title: string;
-  currentPath: "/privacy" | "/terms";
+  currentPath: "/privacy" | "/terms" | "/delete-account";
   children: ReactNode;
 };
 
@@ -53,6 +53,13 @@ export function LegalDocumentShell({
             >
               Terms of Service
             </Link>
+            <Link
+              href="/delete-account"
+              aria-current={currentPath === "/delete-account" ? "page" : undefined}
+              className={NAV_LINK}
+            >
+              Delete account
+            </Link>
           </nav>
         </header>
 
@@ -60,10 +67,12 @@ export function LegalDocumentShell({
           <h1 className="text-[28px] font-bold leading-[1.2] text-[var(--ink)]">
             {title}
           </h1>
-          <p className="text-[14px] text-[var(--ink-muted)]">
-            Walkthru ({WALKTHRU_APP_DOMAIN}) &middot; Effective{" "}
-            {LEGAL_EFFECTIVE_DATE} &middot; Last updated {LEGAL_EFFECTIVE_DATE}
-          </p>
+          {currentPath !== "/delete-account" && (
+            <p className="text-[14px] text-[var(--ink-muted)]">
+              Walkthru ({WALKTHRU_APP_DOMAIN}) &middot; Effective{" "}
+              {LEGAL_EFFECTIVE_DATE} &middot; Last updated {LEGAL_EFFECTIVE_DATE}
+            </p>
+          )}
           {children}
         </article>
 

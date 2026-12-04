@@ -19,6 +19,7 @@ import {
   usePathname,
   useRouterLocation,
 } from "@/lib/web-runtime/navigation";
+import DeleteAccountPage from "@/app/delete-account/page";
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
 import {
@@ -73,6 +74,9 @@ function RouteSwitch({
   }
   if (pathname === "/privacy" || pathname === "/privacy/") {
     return <PrivacyPage />;
+  }
+  if (pathname === "/delete-account" || pathname === "/delete-account/") {
+    return <DeleteAccountPage />;
   }
   if (pathname === "/terms" || pathname === "/terms/") {
     return <TermsPage />;
