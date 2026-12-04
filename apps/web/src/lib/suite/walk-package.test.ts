@@ -1,3 +1,5 @@
+import { makeStroke } from "../../../../mobile/src/features/capture/marks";
+import { normalizeAnnotationStroke } from "../annotation-mutation";
 import { describe, expect, it } from "vitest";
 import {
   buildWalkPackage,
@@ -41,6 +43,24 @@ function sampleWalk(overrides: Partial<WalkPackageInput> = {}): WalkPackageInput
 }
 
 describe("buildWalkPackage", () => {
+  it("exports native mark strokes using the web save and package contracts", () => {
+    const points = [{ xPct: 0.2, yPct: 0.3 }, { xPct: 0.6, yPct: 0.8 }];
+    const created_at = "2026-11-17T12:00:00Z";
+    const rows = (["pen", "line", "arrow", "callout"] as const).map((shape) => {
+      const stroke = normalizeAnnotationStroke(makeStroke(shape, points, "Check this"));
+      if (!stroke.ok) throw new Error(`Invalid native ${shape} stroke`);
+      return { id: shape, floor_id: "f1", page_index: 0, created_at, deleted_at: null, stroke: stroke.value };
+    });
+    const { package: pkg } = buildWalkPackage(sampleWalk({
+      marks: [...rows, { ...rows[0]!, id: "erased", deleted_at: created_at }],
+    }));
+    expect(pkg.annotations.map(({ shape }) => shape)).toEqual(["pen", "line", "arrow", "callout"]);
+    expect(pkg.annotations[2]).toMatchObject({
+      id: "arrow", pageId: "P01", color: "#ba4f2c", points: [{ x: 0.2, y: 0.3 }, { x: 0.6, y: 0.8 }],
+    });
+    expect(pkg.annotations[3]).toMatchObject({ id: "callout", text: "Check this" });
+  });
+
   it("maps saved shapes and callout leaders to Plot markup on the matching page", () => {
     const points = [{ xPct: 0.2, yPct: 0.3 }, { xPct: 0.6, yPct: 0.8 }];
     const leader = [{ xPct: 0.1, yPct: 0.9 }, { xPct: 0.15, yPct: 0.5 }, points[0]!];

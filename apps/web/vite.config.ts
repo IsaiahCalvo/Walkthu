@@ -52,6 +52,10 @@ export default defineConfig(({ mode }) => {
       sourcemap: false,
       manifest: true,
       rollupOptions: {
+        input: {
+          app: path.join(webRoot, "index.html"),
+          mobilePlanPreview: path.join(webRoot, "mobile-plan-preview.html"),
+        },
         output: {
           manualChunks(id) {
             if (id.includes("node_modules/@embedpdf/")) return "vendor-embedpdf";

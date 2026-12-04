@@ -1,3 +1,8 @@
+import { PdfPlanPreview } from "./PdfPlanPreview";
+import { pickPlan, uploadPlan, type SelectedPlan } from "./planUpload";
+import { usePlanMarks } from "./usePlanMarks";
+import { supabase } from "@/lib/supabase";
+import type { DrawTool } from "./marks";
 import { hasCaptureSyncIssue } from "./captureSyncStatus";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
@@ -18,9 +23,11 @@ import {
 } from "react-native";
 import { AudioModule, setAudioModeAsync } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Camera,
+  Ellipsis,
+  PencilLine,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -68,6 +75,7 @@ import {
   listNotes,
   updateNode,
   updateNote,
+  cacheFirstFloor,
 } from "@/storage/localDatabase";
 import {
   copyIntoWalkthroughMedia,
@@ -181,7 +189,66 @@ export function CaptureScreen({
   const [planRevision, setPlanRevision] = useState(0);
   const [planCoverage, setPlanCoverage] = useState<{ cached: number; total: number } | null>(null);
   const [pendingUploads, setPendingUploads] = useState<number | null>(null);
-  const floorId = walkthrough.default_floor_id;
+  const [floorId, setFloorId] = useState(walkthrough.default_floor_id);
+  const [floors, setFloors] = useState<{ id: string; name: string }[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [pdfPlan, setPdfPlan] = useState<SelectedPlan | null>(null);
+  const uploadLock = useRef(false);
+  const pendingPreview = useRef<SelectedPlan | null>(null);
+  const [callout, setCallout] = useState("");
+  const annotations = usePlanMarks(session.user.id, walkthrough.id, floorId, pageIndex, (error) => {
+    setSyncMessage(error instanceof Error ? error.message : "Couldn’t save the mark.");
+  });
+
+  function finishUpload() {
+    pendingPreview.current = null;
+    uploadLock.current = false;
+    setUploading(false);
+    setPdfPlan(null);
+  }
+
+  async function loadFloors() {
+    const { data, error } = await supabase.from("floors").select("id,name")
+      .eq("walkthrough_id", walkthrough.id).is("deleted_at", null).order("level_index").order("id");
+    if (!error) setFloors(data ?? []);
+  }
+
+  async function completePlanUpload(plan: SelectedPlan, preview?: string) {
+    try {
+      await syncOutbox(session.user.id);
+      const id = await uploadPlan(walkthrough.id, session.user.id, plan, preview);
+      await cacheFirstFloor(walkthrough.id, session.user.id, id);
+      setFloorId(id);
+      void loadFloors();
+      setPageIndex(0);
+      setPictureCount(0);
+      setPlanRevision((revision) => revision + 1);
+    } catch (error) {
+      Alert.alert("Floor plan upload", error instanceof Error ? error.message : "Couldn’t upload the floor plan.");
+    } finally {
+      finishUpload();
+    }
+  }
+
+  async function startPlanUpload() {
+    if (uploadLock.current) return;
+    uploadLock.current = true;
+    setUploading(true);
+    setSheet(null);
+    try {
+      const plan = await pickPlan();
+      if (!plan) return finishUpload();
+      if (plan.mediaType === "application/pdf") {
+        pendingPreview.current = plan;
+        setPdfPlan(plan);
+      } else {
+        await completePlanUpload(plan);
+      }
+    } catch (error) {
+      finishUpload();
+      Alert.alert("Floor plan upload", error instanceof Error ? error.message : "Couldn’t open the floor plan.");
+    }
+  }
   useEffect(() => {
     if (!floorId) return;
     let live = true;
@@ -213,8 +280,10 @@ export function CaptureScreen({
   // A quick double tap on Stop must not keep the take twice (#602).
   const stoppingRecording = captureSnapshot.stopping;
   const insets = useSafeAreaInsets();
-  const [tool, setTool] = useState<"select" | "node">("select");
-  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | null>(null);
+  const [tool, setTool] = useState<"select" | "node" | DrawTool>("select");
+  const [drawTray, setDrawTray] = useState(false);
+  const drawTool = tool === "select" || tool === "node" ? undefined : tool;
+  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | "menu" | null>(null);
   const [nodeSearch, setNodeSearch] = useState("");
   const [nodeCategory, setNodeCategory] = useState<CategoryFilter>("all");
   const [planFocus, setPlanFocus] = useState<{ nodeId: string; key: number } | null>(null);
@@ -286,6 +355,7 @@ export function CaptureScreen({
     await writeWalkthroughManifest(walkthrough.id, walkthrough);
     await reloadLocalContent();
     await refreshFromServer();
+    void loadFloors();
   }
 
   async function reloadLocalContent() {
@@ -299,13 +369,15 @@ export function CaptureScreen({
   /** Pulls Categories and web edits down; offline, the phone copy stands. */
   async function refreshFromServer() {
     const identity = { userId: session.user.id, walkthroughId: walkthrough.id };
-    const [nodesResult, photosResult] = await Promise.allSettled([
+    const [nodesResult, photosResult, marksResult] = await Promise.allSettled([
       refreshWalkthroughNodes(identity),
       refreshWalkthroughPhotos(identity),
+      annotations.refresh(),
     ]);
     if (!mountedRef.current) return;
     setPullFailures([
       ...(nodesResult.status === "rejected" ? ["nodes"] : []),
+      ...(marksResult.status === "rejected" ? ["marks"] : []),
       ...(photosResult.status === "rejected" ? ["photos"] : []),
     ]);
     await reloadLocalContent();
@@ -432,14 +504,14 @@ export function CaptureScreen({
   }
 
   async function addNodeAt(xPct: number, yPct: number) {
-    if (!walkthrough.default_floor_id) {
+    if (!floorId) {
       Alert.alert("This walkthrough has no plan yet. Add one on the web, then pull down on the list.");
       return;
     }
     const id = await createNode({
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
-      floorId: walkthrough.default_floor_id,
+      floorId: floorId,
       title: nextNodeTitle(nodes),
       pageIndex,
       xPct,
@@ -736,7 +808,7 @@ export function CaptureScreen({
   }
 
   const pageNodes = nodes.filter(
-    (node) => node.page_index === pageIndex && (!node.floor_id || node.floor_id === walkthrough.default_floor_id),
+    (node) => node.page_index === pageIndex && (!node.floor_id || node.floor_id === floorId),
   );
   const pageCount = pageCountFor(pictureCount, nodes);
   const otherPageNodes = nodes.length - pageNodes.length;
@@ -760,11 +832,11 @@ export function CaptureScreen({
 
   const mediaCount = (nodeId: string) => media.filter((item) => item.node_id === nodeId).length;
   const noteCount = (nodeId: string) => notes.filter((note) => note.node_id === nodeId).length;
-  const categoryCounts = nodeCategoryCounts(nodes, nodeTypes, walkthrough.default_floor_id);
+  const categoryCounts = nodeCategoryCounts(nodes, nodeTypes, floorId);
   // A Category with no Nodes left falls back to all, so the list never sits empty for no reason.
   const activeNodeCategory =
     nodeCategory === "all" || categoryCounts.some((row) => row.id === nodeCategory) ? nodeCategory : "all";
-  const nodeRows = nodeListRows(nodes, nodeTypes, walkthrough.default_floor_id, nodeSearch, activeNodeCategory);
+  const nodeRows = nodeListRows(nodes, nodeTypes, floorId, nodeSearch, activeNodeCategory);
 
   function openNodeList() {
     setNodeSearch("");
@@ -793,7 +865,7 @@ export function CaptureScreen({
   }
 
   return (
-    <View style={[styles.screen, { paddingLeft: insets.left, paddingRight: insets.right }]}>
+    <SafeAreaView edges={["left", "right"]} style={styles.screen}>
       <View style={[styles.topBar, { paddingTop: insets.top + 4 }]}>
         <IconButton
           label="Back to walkthroughs"
@@ -866,14 +938,22 @@ export function CaptureScreen({
         </Pressable>
       ) : null}
       <View style={styles.body}>
-        <View style={styles.rail}>
-          <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => setTool("select")}>
+        <ScrollView style={styles.rail} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
+          <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => { setTool("select"); setDrawTray(false); }}>
             <MousePointer2 size={18} color={tool === "select" ? colors.accent : colors.ink} strokeWidth={1.75} />
             <Text style={styles.railLabel}>Select</Text>
           </IconButton>
-          <IconButton style={styles.railButton} label="Place nodes" active={tool === "node"} onPress={() => setTool("node")}>
+          <IconButton style={styles.railButton} label="Place nodes" active={tool === "node"} onPress={() => { setTool("node"); setDrawTray(false); }}>
             <CirclePlus size={19} color={tool === "node" ? colors.accent : colors.ink} strokeWidth={1.75} />
             <Text style={styles.railLabel}>Pin</Text>
+          </IconButton>
+          <IconButton style={styles.railButton} label="Draw" active={Boolean(drawTool)}
+            onPress={() => { setDrawTray(!drawTray); setTool(drawTray ? "select" : "pen"); }}>
+            <PencilLine size={18} color={drawTool ? colors.accent : colors.ink} />
+            <Text style={styles.railLabel}>Draw</Text>
+          </IconButton>
+          <IconButton style={styles.railButton} label="Capture menu" onPress={() => setSheet("menu")}>
+            <Ellipsis size={18} color={colors.ink} />
           </IconButton>
           <View style={styles.railRule} />
           <IconButton style={styles.railButton} label="Photo or video" onPress={chooseMediaSource}>
@@ -885,9 +965,32 @@ export function CaptureScreen({
           <IconButton style={styles.railButton} label="All nodes" active={sheet === "nodes"} onPress={openNodeList}>
             <List size={18} color={sheet === "nodes" ? colors.accent : colors.ink} strokeWidth={1.75} />
           </IconButton>
-        </View>
+        </ScrollView>
+        <View style={styles.grow}>
+          {drawTray ? <ScrollView horizontal style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled">
+            {(["pen", "line", "arrow", "callout", "eraser"] as const).map((entry) =>
+              <IconButton key={entry} label={entry} active={entry === tool} onPress={() => setTool(entry)}>
+                <Text style={[styles.railLabel, entry === tool && { color: colors.accent }]}>
+                  {entry[0]!.toUpperCase() + entry.slice(1)}
+                </Text>
+              </IconButton>
+            )}
+            <IconButton label="Undo annotation" disabled={!annotations.history.undo.length}
+              onPress={() => annotations.restoreHistory("undo")}><Text style={styles.railLabel}>Undo</Text></IconButton>
+            <IconButton label="Redo annotation" disabled={!annotations.history.redo.length}
+              onPress={() => annotations.restoreHistory("redo")}><Text style={styles.railLabel}>Redo</Text></IconButton>
+          </ScrollView> : null}
         <PlanView
-          floorId={walkthrough.default_floor_id}
+          key={`${floorId}:${pageIndex}`}
+          uploading={uploading}
+          onUpload={() => void startPlanUpload()}
+          drawTool={drawTool}
+          marks={annotations.visible}
+          onDraw={(points, width, height) => {
+            if (drawTool) annotations.draw(drawTool, points, width, height);
+            if (drawTool === "callout") setCallout("");
+          }}
+          floorId={floorId}
           pageIndex={pageIndex}
           nodes={pageNodes}
           nodeTypes={nodeTypes}
@@ -899,6 +1002,7 @@ export function CaptureScreen({
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={sheet === "node" ? planFocus : null}
         />
+        </View>
         {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
         {lastMove ? (
           <View style={[styles.notice, styles.undoNotice]}>
@@ -925,6 +1029,41 @@ export function CaptureScreen({
           </View>
         ) : null}
       </View>
+
+      {pdfPlan ? <PdfPlanPreview plan={pdfPlan} onReady={(preview) => {
+        if (pendingPreview.current !== pdfPlan) return;
+        pendingPreview.current = null;
+        setPdfPlan(null);
+        void completePlanUpload(pdfPlan, preview);
+      }} onError={() => {
+        if (pendingPreview.current !== pdfPlan) return;
+        finishUpload();
+        Alert.alert("Floor plan upload", "Couldn’t prepare the PDF preview.");
+      }} /> : null}
+
+      <Sheet visible={sheet === "menu"} title="Capture" onClose={() => setSheet(null)}>
+        <Button label="Upload Floor Plan (PDF or Image)" kind="primary" disabled={uploading}
+          onPress={() => void startPlanUpload()} />
+        {floors.length > 1 ? <SectionLabel>Floor plans</SectionLabel> : null}
+        {floors.length > 1 ? floors.map((floor) => (
+          <Button key={floor.id} label={floor.name} disabled={floor.id === floorId} onPress={() => {
+            setFloorId(floor.id);
+            setPageIndex(0);
+            setPictureCount(0);
+            setSheet(null);
+          }} />
+        )) : null}
+      </Sheet>
+      <Sheet visible={annotations.draft !== null} title="Callout" onClose={() => annotations.setDraft(null)}
+        footer={<Button label="Add callout" kind="primary" disabled={!callout.trim()} onPress={() => {
+          if (!annotations.draft) return;
+          annotations.create("callout", annotations.draft, callout.trim());
+          annotations.setDraft(null);
+        }} />}>
+        <TextInput accessibilityLabel="Callout text" value={callout} onChangeText={setCallout}
+          multiline maxLength={4000} autoFocus placeholder="Callout text" placeholderTextColor={colors.inkMuted}
+          style={{ minHeight: 64, color: colors.ink }} />
+      </Sheet>
 
       {trackerOn ? <TrackerCard walkthroughId={walkthrough.id} recording={recording} /> : null}
 
@@ -1124,7 +1263,7 @@ export function CaptureScreen({
         })}
       </Sheet>
 
-      <Sheet visible={sheet === "nodes"} title={`Nodes · ${nodeListRows(nodes, nodeTypes, walkthrough.default_floor_id).length}`} onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === "nodes"} title={`Nodes · ${nodeListRows(nodes, nodeTypes, floorId).length}`} onClose={() => setSheet(null)}>
         <TextInput
           value={nodeSearch}
           onChangeText={setNodeSearch}
@@ -1216,15 +1355,15 @@ export function CaptureScreen({
       </Sheet>
 
       <Sheet visible={sheet === "pages"} title={`Pages · ${pageCount}`} onClose={() => setSheet(null)}>
-        {walkthrough.default_floor_id ? (
+        {floorId ? (
           <View style={styles.pageGrid}>
             {Array.from({ length: pageCount }, (_, index) => (
               <PageCard
                 key={index}
-                floorId={walkthrough.default_floor_id!}
+                floorId={floorId!}
                 pageIndex={index}
                 width={Math.floor((screenWidth - 32 - 10) / 2)}
-                nodes={nodesOnPage(nodes, walkthrough.default_floor_id, index)}
+                nodes={nodesOnPage(nodes, floorId, index)}
                 nodeTypes={nodeTypes}
                 current={index === pageIndex}
                 onPress={() => goToPage(index)}
@@ -1254,7 +1393,7 @@ export function CaptureScreen({
       {cameraOpen ? (
         <CameraCapture onCapture={handleCameraCapture} onClose={() => setCameraOpen(false)} />
       ) : null}
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -1306,13 +1445,13 @@ const useStyles = makeStyles((colors) => ({
   // Survey's phone rail: narrow, on the panel colour, beside the darker ground the plan sits on.
   rail: {
     width: 46,
-    alignItems: "center",
-    gap: 4,
-    paddingTop: 8,
+    flexGrow: 0,
+    flexShrink: 0,
     backgroundColor: colors.paper,
     borderRightWidth: StyleSheet.hairlineWidth,
     borderColor: colors.ruleStrong,
   },
+  railContent: { alignItems: "center", gap: 4, paddingVertical: 8 },
   railButton: { minWidth: 44, minHeight: 44 },
   railLabel: { fontFamily: fonts.medium, fontSize: 10, color: colors.ink },
   railRule: { width: 24, height: StyleSheet.hairlineWidth, backgroundColor: colors.ruleStrong, marginVertical: 4 },

@@ -60,10 +60,18 @@ async function remotePages(floorId: string): Promise<PlanPage[]> {
     .order("updated_at", { ascending: false })
     .limit(400);
   if (error) throw error;
-  return pagesFor(
+  const pages = pagesFor(
     (rows ?? []) as RasterRow[],
     (floor as { active_asset_id?: string | null } | null)?.active_asset_id ?? null,
   );
+  if (pages.length || !floor?.active_asset_id) return pages;
+  const { data: source, error: sourceError } = await supabase.from("floor_assets")
+    .select("id, storage_path, format, updated_at")
+    .eq("id", floor.active_asset_id).eq("floor_id", floorId).is("deleted_at", null).maybeSingle();
+  if (sourceError) throw sourceError;
+  return source && ["png", "jpg", "jpeg", "webp"].includes(source.format)
+    ? [{ id: source.id, storage_path: source.storage_path, updated_at: source.updated_at, page: 0 }]
+    : [];
 }
 
 async function download(floorId: string, entry: PlanPage): Promise<string | null> {

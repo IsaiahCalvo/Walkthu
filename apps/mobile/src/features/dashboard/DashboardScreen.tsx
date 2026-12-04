@@ -17,6 +17,7 @@ import { ArrowDownUp, EllipsisVertical, FolderOpen, Link, PencilLine, RefreshCw,
 import type { Session } from "@supabase/supabase-js";
 import {
   initializeLocalDatabase,
+  createWalkthrough,
   listCachedWalkthroughs,
   renameWalkthrough,
   type LocalWalkthrough,
@@ -56,6 +57,7 @@ export function DashboardScreen({
   const [sort, setSort] = useState<WalkthroughSort>("edited");
   const [status, setStatus] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<LocalWalkthrough | null>(null);
+  const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<LocalWalkthrough | null>(null);
   const [draftName, setDraftName] = useState("");
   const [renameError, setRenameError] = useState<string | null>(null);
@@ -108,6 +110,22 @@ export function DashboardScreen({
     }
   }
 
+  async function saveNewWalkthrough() {
+    if (savingName) return;
+    setSavingName(true);
+    try {
+      const walkthrough = await createWalkthrough({ ownerId: session.user.id, name: draftName });
+      setWalkthroughs((current) => [walkthrough, ...current]);
+      setCreating(false);
+      onOpenWalkthrough(walkthrough);
+      void syncOutbox(session.user.id).catch(() => undefined);
+    } catch (error) {
+      setRenameError(error instanceof Error ? error.message : "Couldn’t create the walkthrough.");
+    } finally {
+      setSavingName(false);
+    }
+  }
+
   async function refresh() {
     setLoading(true);
     try {
@@ -154,6 +172,12 @@ export function DashboardScreen({
         </Text>
       </View>
 
+      <Button label="+ New Walkthrough" kind="primary" onPress={() => {
+        setDraftName("");
+        setRenameError(null);
+        setCreating(true);
+      }} />
+
       <View style={styles.tools}>
         <View style={styles.search}>
           <Search size={16} color={colors.inkMuted} strokeWidth={1.75} />
@@ -192,7 +216,7 @@ export function DashboardScreen({
             {loading && walkthroughs.length === 0 ? <ActivityIndicator color={colors.inkMuted} /> : null}
             {!loading && walkthroughs.length === 0 ? (
               <Text style={styles.empty}>
-                Start a walkthrough on the web at walkthru.tools, then pull down here to bring it onto this phone.
+                Create a walkthrough to get started.
               </Text>
             ) : null}
             {statusChips.length > 1 ? (
@@ -279,6 +303,21 @@ export function DashboardScreen({
               </Pressable>
             ))}
           </View>
+        </Sheet>
+      </Modal>
+
+      <Modal visible={creating} transparent animationType="none" onRequestClose={() => { if (!savingName) setCreating(false); }}>
+        <Sheet visible={creating} title="New walkthrough" hideDone onClose={() => { if (!savingName) setCreating(false); }}
+          footer={<View style={styles.renameActions}>
+            <Button label="Cancel" kind="quiet" disabled={savingName} onPress={() => setCreating(false)} />
+            <Button label="Create" kind="primary" disabled={savingName} onPress={() => void saveNewWalkthrough()} />
+          </View>}
+        >
+          <TextInput accessibilityLabel="Walkthrough name" placeholder="Walkthrough name"
+            placeholderTextColor={colors.inkMuted} value={draftName} onChangeText={setDraftName}
+            style={styles.nameInput} editable={!savingName} returnKeyType="done"
+            onSubmitEditing={() => void saveNewWalkthrough()} />
+          {renameError ? <Text accessibilityLiveRegion="polite" style={type.meta}>{renameError}</Text> : null}
         </Sheet>
       </Modal>
 

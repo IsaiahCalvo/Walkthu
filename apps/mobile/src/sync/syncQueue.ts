@@ -322,6 +322,19 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
     try {
       await ownerGuard.assertActive();
       const payload = parseQueuedPayload(operation.payload);
+      if (operation.entity === "annotation") {
+        const mutation = payload as { mutationId: string; walkthrough_id: string; operation: Record<string, unknown> };
+        const { error } = await replayClient.rpc("mutate_saved_annotations", {
+          p_walkthrough_id: mutation.walkthrough_id,
+          p_mutation_id: mutation.mutationId,
+          p_operations: [mutation.operation],
+        });
+        await ownerGuard.assertActive();
+        if (error) throw error;
+        await markOutboxSynced(operation.id);
+        synced += 1;
+        continue;
+      }
       const plan = buildOutboxReplayPlan({
         entity: operation.entity,
         entityId: operation.entity_id,
@@ -545,7 +558,7 @@ async function replayOutboxPlan(
         .from(plan.table)
         .upsert(plan.payload, {
           onConflict: "id",
-          ...(protectsExistingRow ? { ignoreDuplicates: true } : {}),
+          ...(protectsExistingRow || plan.entity === "walkthrough" ? { ignoreDuplicates: true } : {}),
         });
       if (result.error) return { error: result.error };
       if (!identity || !isRevisionedEntity(plan.entity)) {

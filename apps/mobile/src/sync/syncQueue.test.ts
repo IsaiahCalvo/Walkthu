@@ -68,6 +68,7 @@ const mocks = vi.hoisted(() => {
     replaceCachedWalkthroughAccess: vi.fn(),
     getLocalAudioRecording: vi.fn(),
     from: vi.fn(),
+    rpc: vi.fn(),
     tableApi,
     storageFrom: vi.fn(),
     storageBucket,
@@ -276,9 +277,11 @@ beforeEach(() => {
   mocks.storageBucket.list.mockReset().mockResolvedValue({ data: [], error: null });
   mocks.authGetSession.mockReset().mockImplementation(currentSessionResult);
   mocks.authRefreshSession.mockReset().mockImplementation(currentSessionResult);
+  mocks.rpc.mockReset().mockResolvedValue({ error: null });
   mocks.createReplayClient.mockReset().mockReturnValue({
     from: mocks.from,
     storage: { from: mocks.storageFrom },
+    rpc: mocks.rpc,
   });
   mocks.resumableUpload.mockReset().mockResolvedValue(undefined);
   mocks.authorizeAudioUpload.mockReset().mockImplementation(async (input) => ({
@@ -425,6 +428,33 @@ describe("mobile remote walkthrough cache", () => {
 });
 
 describe("mobile sync outbox replay", () => {
+  it("replays a new walkthrough online without overwriting a prior replay", async () => {
+    const payload = { id: "new-walk", owner_id: "owner-1", name: "West wing", client_id: "new-walk", status: "draft" };
+    mocks.from.mockReturnValue(mocks.tableApi);
+    mocks.listOutboxOperations.mockResolvedValue([queuedOperation({
+      entity: "walkthrough", entity_id: payload.id, operation: "insert", payload: JSON.stringify(payload),
+    })]);
+    expect(await syncOutbox("owner-1")).toMatchObject({ synced: 1, failed: 0 });
+    expect(mocks.from).toHaveBeenCalledWith("walkthroughs");
+    expect(mocks.tableApi.upsert).toHaveBeenCalledWith(payload, { onConflict: "id", ignoreDuplicates: true });
+  });
+
+  it("replays eraser, undo and redo through revisioned soft-delete and restore", async () => {
+    const operations = (["delete", "restore", "delete"] as const).map((type, index) => ({
+      type, annotationId: "mark", expectedRevision: index + 1,
+    }));
+    mocks.listOutboxOperations.mockResolvedValue(operations.map((operation, index) => queuedOperation({
+      id: `edit-${index}`, entity: "annotation", entity_id: "mark", operation: "insert",
+      payload: JSON.stringify({ id: "mark", mutationId: `mutation-${index}`, walkthrough_id: "walk", operation }),
+    })));
+    expect(await syncOutbox("owner-1")).toMatchObject({ synced: 3, failed: 0 });
+    expect(mocks.rpc.mock.calls).toEqual(operations.map((operation, index) => [
+      "mutate_saved_annotations", {
+        p_walkthrough_id: "walk", p_mutation_id: `mutation-${index}`, p_operations: [operation],
+      },
+    ]));
+  });
+
   it("routes audio recording deletes through the authenticated server boundary", async () => {
     const id = "818d69cc-10d0-45bb-a47a-b447a52c26b4";
     mocks.listOutboxOperations.mockResolvedValue([

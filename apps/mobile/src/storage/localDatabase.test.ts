@@ -60,6 +60,22 @@ beforeEach(() => {
   sqliteMock.openDatabaseAsync.mockReset().mockResolvedValue(sqliteMock.db);
 });
 
+it("stores a draft and its replay row in one transaction while offline", async () => {
+  const { createWalkthrough, replaceCachedWalkthroughAccess } = await importLocalDatabase();
+  const walk = await createWalkthrough({ name: "  West wing  ", ownerId: "owner" });
+  expect(walk).toMatchObject({ name: "West wing", status: "draft", default_floor_id: null });
+  expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
+    expect.stringContaining("insert into walkthrough_cache_access"), ["owner", walk.id],
+  );
+  const insert = sqliteMock.db.runAsync.mock.calls.find(([sql]) => String(sql).includes("insert into outbox ("));
+  expect(insert?.[1]).toEqual(expect.arrayContaining(["owner", "walkthrough", walk.id, "insert"]));
+  expect(JSON.parse(insert?.[1][6])).toMatchObject({ id: walk.id, client_id: walk.id, owner_id: "owner" });
+  await replaceCachedWalkthroughAccess("owner", []);
+  expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
+    expect.stringContaining("entity = 'walkthrough' and operation = 'insert'"), ["owner"],
+  );
+});
+
 describe("mobile local outbox database", () => {
   it("migrates legacy outbox rows to versioned recovery columns", async () => {
     sqliteMock.db.getAllAsync.mockResolvedValue(legacyOutboxColumns);
@@ -678,7 +694,7 @@ describe("mobile local outbox database", () => {
     expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
       1,
-      "delete from walkthrough_cache_access where user_id = ?",
+      expect.stringContaining("delete from walkthrough_cache_access where user_id = ?"),
       ["user-1"],
     );
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(

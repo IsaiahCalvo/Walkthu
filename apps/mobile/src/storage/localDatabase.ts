@@ -1,3 +1,4 @@
+import type { PlanMark } from "@/features/capture/marks";
 import * as SQLite from "expo-sqlite";
 import type {
   OutboxFailureCode,
@@ -239,6 +240,13 @@ async function initializeLocalDatabaseOnce() {
       default_floor_id text
     );
 
+    create table if not exists plan_marks (
+      user_id text not null,
+      id text not null,
+      walkthrough_id text not null,
+      body text not null,
+      primary key (user_id, id)
+    );
     create table if not exists walkthrough_cache_access (
       user_id text not null,
       walkthrough_id text not null,
@@ -773,7 +781,13 @@ export async function replaceCachedWalkthroughAccess(
   const uniqueIds = [...new Set(walkthroughIds)];
   await runInLocalTransaction(db, async (transaction) => {
     await transaction.runAsync(
-      "delete from walkthrough_cache_access where user_id = ?",
+      `delete from walkthrough_cache_access where user_id = ?
+       and not exists (
+         select 1 from outbox
+         where owner_id = walkthrough_cache_access.user_id
+           and entity = 'walkthrough' and operation = 'insert'
+           and entity_id = walkthrough_cache_access.walkthrough_id
+       )`,
       [userId],
     );
     for (const walkthroughId of uniqueIds) {
@@ -813,6 +827,39 @@ export async function replaceCachedWalkthroughAccess(
       [message, "payload_mismatch", message, userId, userId],
     );
   });
+}
+
+export async function createWalkthrough(input: { ownerId: string; name: string }) {
+  const name = checkWalkthroughName(input.name);
+  if (name === null) throw new Error(walkthroughNameProblem(input.name) ?? "Enter a name.");
+  const walkthrough: LocalWalkthrough = {
+    id: createUuid(),
+    owner_id: input.ownerId,
+    name,
+    address: null,
+    status: "draft",
+    updated_at: new Date().toISOString(),
+    default_floor_id: null,
+  };
+  const db = await database();
+  await runInLocalTransaction(db, async (transaction) => {
+    await transaction.runAsync(
+      "insert into walkthroughs (id, owner_id, name, status, updated_at) values (?, ?, ?, ?, ?)",
+      [walkthrough.id, walkthrough.owner_id, name, walkthrough.status, walkthrough.updated_at],
+    );
+    await transaction.runAsync(
+      "insert into walkthrough_cache_access (user_id, walkthrough_id) values (?, ?)",
+      [input.ownerId, walkthrough.id],
+    );
+    await enqueueOperationWithDatabase(transaction, "walkthrough", walkthrough.id, "insert", {
+      id: walkthrough.id,
+      owner_id: input.ownerId,
+      name,
+      client_id: walkthrough.id,
+      status: walkthrough.status,
+    }, input.ownerId);
+  });
+  return walkthrough;
 }
 
 /**
@@ -869,6 +916,17 @@ export async function renameWalkthrough(input: {
   });
 }
 
+export async function cacheFirstFloor(walkthroughId: string, userId: string, floorId: string) {
+  const db = await database();
+  await db.runAsync(
+    `update walkthroughs set default_floor_id = ?
+     where id = ? and default_floor_id is null and exists (
+       select 1 from walkthrough_cache_access where walkthrough_id = ? and user_id = ?
+     )`,
+    [floorId, walkthroughId, walkthroughId, userId],
+  );
+}
+
 export async function listCachedWalkthroughs(userId: string) {
   const db = await database();
   return db.getAllAsync<LocalWalkthrough>(
@@ -879,6 +937,43 @@ export async function listCachedWalkthroughs(userId: string) {
      order by w.updated_at desc`,
     [userId],
   );
+}
+
+export async function listPlanMarks(userId: string, walkthroughId: string) {
+  const db = await database();
+  const rows = await db.getAllAsync<{ body: string }>(
+    "select body from plan_marks where user_id = ? and walkthrough_id = ?",
+    [userId, walkthroughId],
+  );
+  return rows.map(({ body }) => JSON.parse(body) as PlanMark);
+}
+
+export async function storePlanMarks(userId: string, marks: PlanMark[], edit?: "create" | "delete" | "restore") {
+  const db = await database();
+  await runInLocalTransaction(db, async (transaction) => {
+    for (const mark of marks) {
+      if (!edit) {
+        const pending = await transaction.getFirstAsync(
+          "select id from outbox where owner_id = ? and entity = 'annotation' and entity_id = ?",
+          [userId, mark.id],
+        );
+        if (pending) continue;
+      }
+      await transaction.runAsync(
+        `insert into plan_marks (user_id, id, walkthrough_id, body) values (?, ?, ?, ?)
+         on conflict(user_id, id) do update set body = excluded.body`,
+        [userId, mark.id, mark.walkthrough_id, JSON.stringify(mark)],
+      );
+      if (edit) {
+        const operation = edit === "create"
+          ? { type: edit, annotationId: mark.id, floorId: mark.floor_id, pageIndex: mark.page_index, kind: "pen", stroke: mark.stroke }
+          : { type: edit, annotationId: mark.id, expectedRevision: mark.version - 1 };
+        await enqueueOperationWithDatabase(transaction, "annotation", mark.id, "insert", {
+          id: mark.id, mutationId: createUuid(), walkthrough_id: mark.walkthrough_id, operation,
+        }, userId);
+      }
+    }
+  });
 }
 
 export async function listNodes(walkthroughId: string, userId: string) {
@@ -2041,12 +2136,12 @@ export async function enqueueOperation<Entity extends MobileOutboxEntity>(
 }
 
 async function enqueueOperationWithDatabase<
-  Entity extends MobileOutboxEntity,
+  Entity extends MobileOutboxEntity | "annotation",
 >(
   db: SQLite.SQLiteDatabase,
   entity: Entity,
   entityId: string,
-  operation: MobileQueuedOutboxAction<Entity>,
+  operation: LocalOutboxAction,
   payload: unknown,
   ownerId: string,
 ) {
@@ -2106,6 +2201,12 @@ const OUTBOX_CAUSALITY_SQL = `not exists (
                 and candidate.entity in ('noteBlock', 'notes')
               )
             )
+          )
+          or (
+            blocker.entity = 'walkthrough'
+            and blocker.operation = 'insert'
+            and json_valid(candidate.payload)
+            and json_extract(candidate.payload, '$.walkthrough_id') = blocker.entity_id
           )
           or (
             blocker.entity = 'nodes'
