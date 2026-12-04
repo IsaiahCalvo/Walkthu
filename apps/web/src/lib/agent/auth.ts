@@ -3,6 +3,7 @@ import "server-only";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { accountPlanFromMetadata, billingPlanIdFromMetadata, type BillingPlanId, type AccountPlan } from "@/lib/account-plan";
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { suiteApi } from "@/lib/kalvoe-suite";
 import { isBlockedFromNightly } from "@/lib/release-channel";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/utils/supabase/server";
@@ -51,29 +52,44 @@ async function authenticateUserJwt(token: string) {
   return { db, userResult };
 }
 
-async function exchangeSharedToken(token: string): Promise<string | null> {
-  const url = process.env.KALVOE_AGENT_AUTH_URL;
-  if (!url && (process.env.NODE_ENV === "test" || process.env.NODE_ENV === "development")) return null;
+async function exchangeSharedToken(token: string, userId: string) {
+  const override = process.env.KALVOE_AGENT_AUTH_URL;
   const key = process.env.KALVOE_SUITE_KEY;
-  if (!url || !key) throw new AgentError(503, "Kal Voe agent authentication is unavailable.");
+  if (!override && !key && (process.env.NODE_ENV === "test" || process.env.NODE_ENV === "development")) {
+    return null;
+  }
+  const unavailable = () => new AgentError(503, "Kal Voe agent authentication is unavailable.");
+  if (!key) throw unavailable();
 
+  let response: Response;
+  let grant;
   try {
-    const response = await fetch(url, {
+    response = await fetch(override || `${suiteApi()}/suite-entitlement/exchange`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-kalvoe-suite-key": key },
-      body: JSON.stringify({ action: "exchange", token, app: "walkthru" }),
+      body: JSON.stringify({ token, app: "walkthru" }),
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
-    if (response.ok) {
-      const { user_jwt: jwt } = await response.json();
-      if (typeof jwt === "string" && jwt) return jwt;
-    }
+    grant = await response.json();
   } catch {
-    // Fail closed if an exchange was configured but could not complete.
+    throw unavailable();
   }
-  throw new AgentError(503, "Kal Voe agent authentication is unavailable.");
+  if (response.status === 401 && grant?.error === "invalid_token") return invalidCredentials();
+  if (response.status === 403) {
+    throw new AgentError(403, grant?.error === "invalid_audience" ? "invalid_audience" : "Walkthru access denied.");
+  }
+  if (response.status !== 200 || typeof grant?.jwt !== "string" || !grant.jwt.trim() ||
+      (grant.access !== "read" && grant.access !== "write")) {
+    throw unavailable();
+  }
+  if (grant.userId !== userId) return invalidCredentials();
+  if (grant.allowedApps !== undefined &&
+      (!Array.isArray(grant.allowedApps) || !grant.allowedApps.includes("walkthru"))) {
+    throw new AgentError(403, "invalid_audience");
+  }
+  return { jwt: grant.jwt, canWrite: grant.access === "write" };
 }
 
 export async function authenticateAgent(request: Request, allowSession = false): Promise<AgentActor> {
@@ -109,10 +125,11 @@ export async function authenticateAgent(request: Request, allowSession = false):
       throw new AgentError(403, "invalid_audience");
     }
     canWrite = link.scopes.includes("write");
-    const userJwt = await exchangeSharedToken(token);
-    if (userJwt) {
+    const grant = await exchangeSharedToken(token, link.user_id);
+    if (grant) {
       credential = "shared-jwt";
-      ({ db, userResult } = await authenticateUserJwt(userJwt));
+      canWrite = canWrite && grant.canWrite;
+      ({ db, userResult } = await authenticateUserJwt(grant.jwt));
       if (userResult.data.user?.id !== link.user_id) return invalidCredentials();
     } else {
       db = admin;

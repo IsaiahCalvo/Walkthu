@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const read = (name: string) => readFileSync(join(repoRoot, "supabase/migrations", name), "utf8");
 const migration = read("20261116090000_kal_610_guest_edit_links.sql");
+const capMigration = read("20261204030100_guest_link_redemption_cap.sql");
 const ledger = /create or replace function private\.resolve_walkthrough_storage_identity\([\s\S]*?\n\$\$;/.exec(
   read("20260712022000_audio_upload_quota_reservations.sql"),
 )![0];
@@ -79,7 +80,7 @@ beforeAll(async () => {
   await db.exec(ledger);
   await db.exec(migration);
   await db.exec(migration); // a second run changes nothing
-  await db.exec(read("20261204030100_guest_link_redemption_cap.sql"));
+  await db.exec(capMigration);
   await db.exec(`
     insert into auth.users values ('${OWNER}','o@x'),('${ADMIN}','a@x'),('${MEMBER}','m@x'),('${GUEST}',null),('${STRANGER}','s@x');
     insert into public.profiles(id) select id from auth.users;
@@ -184,3 +185,52 @@ describe("KAL-610 guest edit links in the database", () => {
     expect(await can("user_can_write_walkthrough", STRANGER, W2)).toBe(false);
   });
 });
+
+it.each(["public", "walkthru"])("reapplies the cap migration and enforces new defaults in %s", async (schema) => {
+  const fixture = (sql: string) => schema === "public" ? sql : sql
+    .replace(/\bpublic\./g, "walkthru.")
+    .replace(/\bprivate\./g, "walkthru_private.")
+    .replace(/(search_path = [^\n]*|grant usage on schema [^\n]*)/gi, (line) =>
+      line.replace(/\bpublic\b/g, "walkthru").replace(/\bprivate\b/g, "walkthru_private"))
+    .replace("create schema private;", "create schema walkthru_private;");
+  const database = new PGlite();
+  try {
+    if (schema === "walkthru") await database.exec("create schema walkthru");
+    await database.exec(fixture(FIXTURE));
+    await database.exec(fixture(ledger));
+    await database.exec(fixture(migration));
+    await database.exec(`
+      insert into auth.users values ('${OWNER}','o@x'), ('${GUEST}',null), ('${STRANGER}','s@x');
+      insert into ${schema}.profiles(id) select id from auth.users;
+      insert into ${schema}.walkthroughs(id,name,owner_id) values ('${W1}','W1','${OWNER}');
+      select set_config('t.uid', '${OWNER}', false);
+      select * from ${schema}.create_walkthrough_guest_link('${W1}', '1 week');
+    `);
+    await database.exec(capMigration);
+    const { rows: [made] } = await database.query<{ token: string; id: string; hours: number }>(`
+      select token, id, round(extract(epoch from expires_at - now()) / 3600)::int as hours
+      from ${schema}.create_walkthrough_guest_link($1)
+    `, [W1]);
+    expect(made.hours).toBe(24);
+    await database.exec(capMigration);
+    const caps = await database.query<{ max_guests: number }>(
+      `select max_guests from ${schema}.walkthrough_guest_links order by max_guests`,
+    );
+    expect(caps.rows.map((row) => row.max_guests)).toEqual([1, 50]);
+
+    await database.exec(`
+      set role authenticated;
+      select set_config('t.uid', '${GUEST}', false);
+      select set_config('t.jwt', '{"is_anonymous":true}', false);
+    `);
+    const redeem = `select * from ${schema}.redeem_walkthrough_guest_link($1, 'Guest')`;
+    await database.query(redeem, [made.token]);
+    await database.query(redeem, [made.token]);
+    await database.query("select set_config('t.uid', $1, false)", [STRANGER]);
+    await expect(database.query(redeem, [made.token])).rejects.toThrow("This guest link is full");
+    await database.exec("set role anon");
+    await expect(database.query(redeem, [made.token])).rejects.toThrow("permission denied");
+  } finally {
+    await database.close();
+  }
+}, 30_000);

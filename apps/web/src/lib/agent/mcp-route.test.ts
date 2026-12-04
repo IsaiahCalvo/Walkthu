@@ -18,6 +18,9 @@ const FLOOR = "44444444-4444-4444-8444-444444444444";
 const COMPANY = "55555555-5555-4555-8555-555555555555";
 const SAT = `sat_${"a".repeat(64)}`;
 const JWT = "signed.user.jwt";
+const SUITE_EXCHANGE = "https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/suite-entitlement/exchange";
+const TEST_EXCHANGE = "https://issuer.example/functions/v1/suite-entitlement/exchange";
+const OVERRIDE_EXCHANGE = "https://override.example/suite-entitlement/exchange";
 const authUser = { id: ACTOR, role: "authenticated", app_metadata: {}, email: "user@example.com" };
 
 function appRequest(path: string, method = "GET", body?: unknown, token?: string, extra?: HeadersInit) {
@@ -40,12 +43,18 @@ function rpc(method: string, params?: unknown, token = JWT) {
 describe("Pages agent API", () => {
   let upstream: ReturnType<typeof vi.fn<typeof fetch>>;
   let link: Record<string, unknown> | null;
+  let exchangeResponse: () => Response;
   let databaseResponse: (url: URL, init?: RequestInit) => Response | undefined;
 
   beforeEach(() => {
     databaseResponse = () => undefined;
+    exchangeResponse = () => Response.json({
+      userId: ACTOR, access: "read", allowedApps: ["walkthru"], jwt: JWT, expiresIn: 300,
+    });
     link = { user_id: ACTOR, status: "approved", scopes: ["read"], token_expires_at: "2099-12-01T12:00:00Z" };
     vi.stubEnv("KALVOE_AGENT_AUTH_URL", undefined);
+    vi.stubEnv("KALVOE_SUITE_API_URL", undefined);
+    vi.stubEnv("KALVOE_SUITE_KEY", undefined);
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://database.example");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test-publishable-key");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_DB_SCHEMA", "walkthru");
@@ -54,10 +63,12 @@ describe("Pages agent API", () => {
     upstream = vi.fn<typeof fetch>(async (input, init) => {
       const url = new URL(String(input));
       const auth = new Headers(init?.headers).get("Authorization");
-      if (url.href === "https://issuer.example/agent-auth") {
+      if ([SUITE_EXCHANGE, TEST_EXCHANGE, OVERRIDE_EXCHANGE].includes(url.href)) {
+        expect(url.pathname).toMatch(/\/suite-entitlement\/exchange$/);
+        expect(init?.method).toBe("POST");
         expect(new Headers(init?.headers).get("x-kalvoe-suite-key")).toBe("test-suite-key");
-        expect(JSON.parse(String(init?.body))).toEqual({ action: "exchange", token: SAT, app: "walkthru" });
-        return Response.json({ user_jwt: JWT });
+        expect(JSON.parse(String(init?.body))).toEqual({ token: SAT, app: "walkthru" });
+        return exchangeResponse();
       }
       if (url.pathname === "/auth/v1/user") {
         return auth === `Bearer ${JWT}` ? Response.json(authUser) : Response.json({}, { status: 401 });
@@ -244,8 +255,13 @@ describe("Pages agent API", () => {
     expect(upstream.mock.calls).toHaveLength(1);
   });
 
-  it("uses the exchanged JWT for company walkthrough and node queries", async () => {
-    vi.stubEnv("KALVOE_AGENT_AUTH_URL", "https://issuer.example/agent-auth");
+  it.each([
+    { suiteBase: undefined, override: undefined, expected: SUITE_EXCHANGE },
+    { suiteBase: "https://issuer.example/functions/v1///", override: undefined, expected: TEST_EXCHANGE },
+    { suiteBase: "https://issuer.example/functions/v1", override: OVERRIDE_EXCHANGE, expected: OVERRIDE_EXCHANGE },
+  ])("uses the exchanged JWT for company queries via $expected", async ({ suiteBase, override, expected }) => {
+    vi.stubEnv("KALVOE_SUITE_API_URL", suiteBase);
+    vi.stubEnv("KALVOE_AGENT_AUTH_URL", override);
     vi.stubEnv("KALVOE_SUITE_KEY", "test-suite-key");
     link = { ...link, allowed_apps: ["walkthru"] };
     databaseResponse = (url) => url.pathname === "/rest/v1/walkthroughs"
@@ -253,6 +269,7 @@ describe("Pages agent API", () => {
       : undefined;
     const response = await rpc("tools/call", { name: "walkthru_list_nodes", arguments: { walkthroughId: WALK } }, SAT);
     expect(await response.json()).toMatchObject({ result: { content: [{ text: '{"items":[],"nextOffset":null}' }] } });
+    expect(upstream.mock.calls.some(([input]) => String(input) === expected)).toBe(true);
     for (const table of ["organization_members", "walkthroughs", "nodes"]) {
       expect(query(table).headers.get("Authorization")).toBe(`Bearer ${JWT}`);
     }
@@ -262,12 +279,35 @@ describe("Pages agent API", () => {
   });
 
   it("fails closed when the exchanged JWT belongs to another user", async () => {
-    vi.stubEnv("KALVOE_AGENT_AUTH_URL", "https://issuer.example/agent-auth");
     vi.stubEnv("KALVOE_SUITE_KEY", "test-suite-key");
     link = { ...link, user_id: FOREIGN, allowed_apps: ["walkthru"] };
+    exchangeResponse = () => Response.json({
+      userId: FOREIGN, access: "read", allowedApps: ["walkthru"], jwt: JWT, expiresIn: 300,
+    });
     const response = await rpc("tools/list", undefined, SAT);
     expect(response.status).toBe(401);
     expect(upstream.mock.calls).toHaveLength(3);
+  });
+
+  it.each([
+    { userId: FOREIGN, allowedApps: ["walkthru"], status: 401 },
+    { userId: ACTOR, allowedApps: ["survey"], status: 403 },
+  ])("rejects an issuer grant with an invalid subject or audience", async ({ userId, allowedApps, status }) => {
+    vi.stubEnv("KALVOE_SUITE_KEY", "test-suite-key");
+    exchangeResponse = () => Response.json({ userId, access: "read", allowedApps, jwt: JWT, expiresIn: 300 });
+    expect((await rpc("tools/list", undefined, SAT)).status).toBe(status);
+    expect(upstream.mock.calls).toHaveLength(2);
+  });
+
+  it.each([
+    { error: "invalid_token", status: 401 },
+    { error: "invalid_audience", status: 403 },
+    { error: "exchange_unavailable", status: 503 },
+  ])("fails closed when Survey returns $error", async ({ error, status }) => {
+    vi.stubEnv("KALVOE_SUITE_KEY", "test-suite-key");
+    exchangeResponse = () => Response.json({ error }, { status });
+    expect((await rpc("tools/list", undefined, SAT)).status).toBe(status);
+    expect(upstream.mock.calls).toHaveLength(2);
   });
 
   it("requires an exchange in production", async () => {
