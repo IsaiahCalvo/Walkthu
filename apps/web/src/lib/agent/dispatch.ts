@@ -12,7 +12,7 @@ type Handler<T extends AgentToolName> = (actor: AgentActor, input: ToolInput<T>,
 const handlers: { [T in AgentToolName]: Handler<T> } = {
   walkthru_whoami: (actor) => ({
     userId: actor.userId,
-    authentication: actor.credential,
+    authentication: actor.credential === "shared-jwt" ? "shared" : actor.credential,
     scopes: actor.canWrite ? ["read", "write"] : ["read"],
   }),
   walkthru_list_templates: templates.listTemplates,

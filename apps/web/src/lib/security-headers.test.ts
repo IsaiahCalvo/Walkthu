@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { onRequest } from "../../functions/[[path]]";
 import { SECURITY_HEADERS } from "./security-headers";
 
 const header = (key: string) => SECURITY_HEADERS.find((h) => h.key === key)?.value;
@@ -12,6 +13,16 @@ describe("security headers", () => {
     expect(header("Strict-Transport-Security")).toBe("max-age=31536000; includeSubDomains");
     expect(header("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
     expect(header("Content-Security-Policy")).toContain("frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+  });
+
+  it.each(["/guest", "/guest/"])("sets no-referrer on the guest page at %s", async (path) => {
+    const response = await onRequest({
+      request: new Request(`https://walkthru.example${path}?token=legacy`),
+      env: {},
+      next: async () => new Response("Guest page"),
+      waitUntil: () => {},
+    });
+    expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
   });
 
   it("keeps camera, microphone and sensors working for Walkthru itself", () => {

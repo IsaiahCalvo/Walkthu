@@ -3,6 +3,7 @@ import "server-only";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { accountPlanFromMetadata, billingPlanIdFromMetadata, type BillingPlanId, type AccountPlan } from "@/lib/account-plan";
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { suiteApi } from "@/lib/kalvoe-suite";
 import { isBlockedFromNightly } from "@/lib/release-channel";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/utils/supabase/server";
@@ -18,7 +19,7 @@ export type AgentActor = {
   userId: string;
   accountPlan: AccountPlan;
   billingPlanId: BillingPlanId;
-  credential: "session" | "jwt" | "shared";
+  credential: "session" | "jwt" | "shared" | "shared-jwt";
   canWrite: boolean;
 };
 
@@ -27,6 +28,7 @@ type SharedLink = {
   status: string;
   token_expires_at: string | null;
   scopes: string[];
+  allowed_apps?: string[] | null;
 };
 
 export async function hashAgentToken(token: string) {
@@ -36,6 +38,58 @@ export async function hashAgentToken(token: string) {
 
 function invalidCredentials(): never {
   throw new AgentError(401, "A valid Walkthru or Kal Voe bearer token is required.");
+}
+
+async function authenticateUserJwt(token: string) {
+  const { url, publishableKey, dbSchema } = getPublicSupabaseEnv("Walkthru agent API");
+  const userResult = await createSupabaseClient(url, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  }).auth.getUser(token);
+  const db = createSupabaseClient(url, publishableKey, {
+    accessToken: async () => token,
+    db: { schema: dbSchema },
+  });
+  return { db, userResult };
+}
+
+async function exchangeSharedToken(token: string, userId: string) {
+  const override = process.env.KALVOE_AGENT_AUTH_URL;
+  const key = process.env.KALVOE_SUITE_KEY;
+  if (!override && !key && (process.env.NODE_ENV === "test" || process.env.NODE_ENV === "development")) {
+    return null;
+  }
+  const unavailable = () => new AgentError(503, "Kal Voe agent authentication is unavailable.");
+  if (!key) throw unavailable();
+
+  let response: Response;
+  let grant;
+  try {
+    response = await fetch(override || `${suiteApi()}/suite-entitlement/exchange`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-kalvoe-suite-key": key },
+      body: JSON.stringify({ token, app: "walkthru" }),
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+    });
+    grant = await response.json();
+  } catch {
+    throw unavailable();
+  }
+  if (response.status === 401 && grant?.error === "invalid_token") return invalidCredentials();
+  if (response.status === 403) {
+    throw new AgentError(403, grant?.error === "invalid_audience" ? "invalid_audience" : "Walkthru access denied.");
+  }
+  if (response.status !== 200 || typeof grant?.jwt !== "string" || !grant.jwt.trim() ||
+      (grant.access !== "read" && grant.access !== "write")) {
+    throw unavailable();
+  }
+  if (grant.userId !== userId) return invalidCredentials();
+  if (grant.allowedApps !== undefined &&
+      (!Array.isArray(grant.allowedApps) || !grant.allowedApps.includes("walkthru"))) {
+    throw new AgentError(403, "invalid_audience");
+  }
+  return { jwt: grant.jwt, canWrite: grant.access === "write" };
 }
 
 export async function authenticateAgent(request: Request, allowSession = false): Promise<AgentActor> {
@@ -50,11 +104,12 @@ export async function authenticateAgent(request: Request, allowSession = false):
   if (token?.startsWith("sat_")) {
     if (!/^sat_[0-9a-f]{64}$/.test(token)) return invalidCredentials();
     credential = "shared";
-    db = createSupabaseAdminClient();
-    const { data: link, error } = await db
+    const admin = createSupabaseAdminClient();
+    const { data: link, error } = await admin
       .schema("public")
       .from("agent_tokens")
-      .select("user_id,status,token_expires_at,scopes")
+      // Older issuer schemas lack allowed_apps. A wildcard permits both schemas.
+      .select("*")
       .eq("token_hash", await hashAgentToken(token))
       .eq("status", "approved")
       .gt("token_expires_at", new Date().toISOString())
@@ -65,20 +120,24 @@ export async function authenticateAgent(request: Request, allowSession = false):
         !Array.isArray(link.scopes) || !link.scopes.includes("read")) {
       return invalidCredentials();
     }
+    if (link.allowed_apps != null &&
+        (!Array.isArray(link.allowed_apps) || !link.allowed_apps.includes("walkthru"))) {
+      throw new AgentError(403, "invalid_audience");
+    }
     canWrite = link.scopes.includes("write");
-    userResult = await db.auth.admin.getUserById(link.user_id);
+    const grant = await exchangeSharedToken(token, link.user_id);
+    if (grant) {
+      credential = "shared-jwt";
+      canWrite = canWrite && grant.canWrite;
+      ({ db, userResult } = await authenticateUserJwt(grant.jwt));
+      if (userResult.data.user?.id !== link.user_id) return invalidCredentials();
+    } else {
+      db = admin;
+      userResult = await admin.auth.admin.getUserById(link.user_id);
+    }
   } else if (token) {
     credential = "jwt";
-    const { url, publishableKey, dbSchema } = getPublicSupabaseEnv("Walkthru agent API");
-    db = createSupabaseClient(url, publishableKey, {
-      accessToken: async () => token,
-      db: { schema: dbSchema },
-    });
-    // An accessToken client attaches the bearer to PostgREST, while a normal
-    // Auth client checks that same JWT with Supabase Auth.
-    userResult = await createSupabaseClient(url, publishableKey, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    }).auth.getUser(token);
+    ({ db, userResult } = await authenticateUserJwt(token));
   } else {
     if (!allowSession || !isBrowserSessionRequest(request)) return invalidCredentials();
     credential = "session";

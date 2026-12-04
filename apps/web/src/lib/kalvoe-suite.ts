@@ -26,7 +26,7 @@ export type SuitePlanPatch =
   | { kind: "revoke"; patch: Record<string, unknown> }
   | { kind: "none" };
 
-function suiteApi(env: Record<string, string | undefined> = process.env) {
+export function suiteApi(env: Record<string, string | undefined> = process.env) {
   return (env.KALVOE_SUITE_API_URL || DEFAULT_SUITE_API).replace(/\/+$/, "");
 }
 

@@ -51,7 +51,7 @@ describe("GuestLinksSection", () => {
     });
     expect(actions.createGuestEditLinkAction).toHaveBeenCalledWith({ walkthroughId: "w-1", expiresIn: "1 day" });
     const field = (await screen.findByLabelText("New guest link")) as HTMLInputElement;
-    expect(field.value).toBe(`${window.location.origin}/guest#${token}`);
+    expect(field.value).toBe(`${window.location.origin}/guest#token=${token}`);
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(field.value);
   });
 

@@ -21,6 +21,16 @@ test("vercel.json delegates builds to npm run build:vercel without static output
   assert.equal(vercelJson.rewrites, undefined);
 });
 
+test("guest paths override the default referrer policy before filesystem routing", () => {
+  for (const pathname of ["/guest", "/guest/"]) {
+    const routes = createBuildOutputConfig().routes;
+    const headers = routes.slice(0, routes.findIndex((route) => route.handle === "filesystem"))
+      .filter((route) => route.headers && new RegExp(route.src).test(pathname))
+      .reduce((result, route) => ({ ...result, ...route.headers }), {});
+    assert.equal(headers["Referrer-Policy"], "no-referrer");
+  }
+});
+
 test("Build Output API v3 config routes server paths to /api/router before filesystem and SPA fallback", () => {
   const config = createBuildOutputConfig();
   assert.equal(config.version, 3);

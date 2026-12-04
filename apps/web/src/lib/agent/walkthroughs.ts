@@ -14,10 +14,10 @@ import { plainTextToNoteDoc } from "@/lib/node-sheet-sync";
 import { walkPackageFileName } from "@/lib/suite/walk-package";
 
 export async function listWalkthroughs(actor: AgentActor, { limit, offset }: ToolInput<"walkthru_list_walkthroughs">) {
-  const shared = actor.credential === "shared";
+  const ownerPinned = actor.credential === "shared";
   const query = actor.db.from("walkthroughs").select(WALK_COLUMNS).is("deleted_at", null);
-  if (shared) query.eq("owner_id", actor.userId);
-  const rows = data(await query.or(companyFilter(actor, await companyIds(actor), shared ? "owned" : "member"))
+  if (ownerPinned) query.eq("owner_id", actor.userId);
+  const rows = data(await query.or(companyFilter(actor, await companyIds(actor), ownerPinned ? "owned" : "member"))
     .order("id").range(offset, offset + limit).overrideTypes<WalkRow[], { merge: false }>());
   return pageResult((rows ?? []).map(walk), limit, offset);
 }
@@ -57,11 +57,11 @@ export async function listNodes(actor: AgentActor, input: ToolInput<"walkthru_li
 }
 
 async function checkNodeReferences(actor: AgentActor, walk: WalkRow, floorId?: string, nodeTypeId?: string | null) {
-  const shared = actor.credential === "shared";
+  const ownerPinned = actor.credential === "shared";
   if (floorId) {
     const query = actor.db.from("floors").select("id").eq("id", floorId)
       .eq("walkthrough_id", walk.id).is("deleted_at", null);
-    if (shared) query.eq("owner_id", actor.userId);
+    if (ownerPinned) query.eq("owner_id", actor.userId);
     found(data(await query.maybeSingle()), "Floor");
   }
   if (nodeTypeId) {
@@ -70,7 +70,7 @@ async function checkNodeReferences(actor: AgentActor, walk: WalkRow, floorId?: s
     const query = actor.db.from("node_types").select("id").eq("id", nodeTypeId)
       .is("deleted_at", null).or(`${personal}${company}`)
       .or(`walkthrough_id.is.null,walkthrough_id.eq.${walk.id}`);
-    if (shared) query.eq("owner_id", actor.userId);
+    if (ownerPinned) query.eq("owner_id", actor.userId);
     found(data(await query.maybeSingle()), "Category");
   }
 }
@@ -88,9 +88,9 @@ export async function createNode(actor: AgentActor, input: ToolInput<"walkthru_c
     if (existing) return { node: node(existing) };
   }
   await checkNodeReferences(actor, row, input.floorId, input.nodeTypeId);
-  const shared = actor.credential === "shared";
+  const ownerPinned = actor.credential === "shared";
   const procedure = input.location !== undefined ? "agent_create_node_at_location"
-    : shared ? "agent_create_owned_node" : "create_node_with_auto_name";
+    : ownerPinned ? "agent_create_owned_node" : "create_node_with_auto_name";
   const { data: inserted, error } = await actor.db.rpc(procedure, {
     p_walkthrough_id: row.id, p_floor_id: input.floorId, p_owner_id: actor.userId, p_client_id: clientId,
     p_page_index: input.pageIndex, p_x_pct: input.xPct, p_y_pct: input.yPct,
@@ -98,7 +98,7 @@ export async function createNode(actor: AgentActor, input: ToolInput<"walkthru_c
     ...(input.location !== undefined ? { p_location: input.location || null } : {}),
   });
   const checkInsertError = () => {
-    if (shared && error?.message) {
+    if (ownerPinned && error?.message) {
       const status = error.code === "23505" ? 409 : error.code === "42501" ? 403 : 503;
       throw new AgentError(status, error.message);
     }
@@ -108,7 +108,7 @@ export async function createNode(actor: AgentActor, input: ToolInput<"walkthru_c
   const created = await getCreatedNode(actor, row.id, clientId);
   if (!created) {
     checkInsertError();
-    if (shared && inserted === false) {
+    if (ownerPinned && inserted === false) {
       throw new AgentError(403, "The walkthrough, floor, or Category is no longer available.");
     }
   }
@@ -142,11 +142,11 @@ export async function upsertNodeNote(actor: AgentActor, input: ToolInput<"walkth
   const row = await authorizedWalk(actor, input.walkthroughId);
   const query = actor.db.from("nodes").select("id").eq("id", input.nodeId)
     .eq("walkthrough_id", row.id).is("deleted_at", null);
-  const shared = actor.credential === "shared";
-  if (shared) query.eq("owner_id", actor.userId);
+  const ownerPinned = actor.credential === "shared";
+  if (ownerPinned) query.eq("owner_id", actor.userId);
   found(data(await query.maybeSingle()), "Node");
   const result = await createSupabaseAdminClient().rpc(
-    shared ? "agent_upsert_owned_node_note" : "upsert_walkthrough_note_content",
+    ownerPinned ? "agent_upsert_owned_node_note" : "upsert_walkthrough_note_content",
     {
       p_actor_id: actor.userId, p_walkthrough_id: row.id, p_node_id: input.nodeId,
       p_text: plainTextToNoteDoc(input.text), p_input_kind: "typed",

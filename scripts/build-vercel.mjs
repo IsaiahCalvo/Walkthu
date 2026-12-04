@@ -27,6 +27,11 @@ export function createBuildOutputConfig() {
         continue: true,
       },
       {
+        src: "^/guest/?$",
+        headers: { "Referrer-Policy": "no-referrer" },
+        continue: true,
+      },
+      {
         src: "^/(?:api(?:/.*)?|\\.well-known/oauth-protected-resource/(?:api/)?mcp)$",
         dest: "/api/router",
       },

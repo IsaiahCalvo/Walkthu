@@ -146,10 +146,10 @@ export function companyFilter(actor: AgentActor, ids: string[], mode: "owned" | 
 }
 
 export async function authorizedWalk(actor: AgentActor, walkthroughId: string) {
-  const shared = actor.credential === "shared";
+  const ownerPinned = actor.credential === "shared";
   const query = actor.db.from("walkthroughs").select(WALK_COLUMNS).eq("id", walkthroughId).is("deleted_at", null);
-  if (shared) query.eq("owner_id", actor.userId);
-  const result = await query.or(companyFilter(actor, await companyIds(actor), shared ? "owned" : "member"))
+  if (ownerPinned) query.eq("owner_id", actor.userId);
+  const result = await query.or(companyFilter(actor, await companyIds(actor), ownerPinned ? "owned" : "member"))
     .maybeSingle<WalkRow>();
   return found(data(result), "Walkthrough");
 }

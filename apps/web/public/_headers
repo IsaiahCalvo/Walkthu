@@ -8,3 +8,11 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/guest
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+
+/guest/
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
