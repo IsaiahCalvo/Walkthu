@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Modal,
   Pressable,
   RefreshControl,
@@ -181,73 +182,74 @@ export function DashboardScreen({
       {/* "Up to date." is the normal case and needs no banner. */}
       <DashboardSyncStatus message={syncMessage === "Up to date." ? null : syncMessage} style={styles.syncMessage} />
 
-      <ScrollView
+      <FlatList
+        data={shown}
+        keyExtractor={(walkthrough) => walkthrough.id}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.inkMuted} />}
         contentContainerStyle={styles.listWrap}
-      >
-        {loading && walkthroughs.length === 0 ? <ActivityIndicator color={colors.inkMuted} /> : null}
-        {!loading && walkthroughs.length === 0 ? (
-          <Text style={styles.empty}>
-            Start a walkthrough on the web at walkthru.tools, then pull down here to bring it onto this phone.
-          </Text>
-        ) : null}
-        {statusChips.length > 1 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-            {[{ status: null as string | null, label: "All", count: walkthroughs.length }, ...statusChips].map((chip) => {
-              const selected = chip.status === activeStatus;
-              return (
-                <Pressable
-                  key={chip.status ?? "all"}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  accessibilityLabel={`${chip.label}, ${chip.count}`}
-                  onPress={() => setStatus(chip.status)}
-                  style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.pressed]}
-                >
-                  <Text style={styles.chipText}>{chip.label}</Text>
-                  <Text style={styles.chipCount}>{chip.count}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        ) : null}
-        {shown.length > 0 ? (
-          <View style={styles.list}>
-            {shown.map((walkthrough, index) => (
-              <View key={walkthrough.id} style={[styles.row, index > 0 && styles.rowDivider]}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`More for ${walkthrough.name}`}
-                  hitSlop={{ top: 12, bottom: 12, left: 8, right: 4 }}
-                  onPress={() => setMenuFor(walkthrough)}
-                  style={({ pressed }) => [styles.dots, pressed && styles.pressed]}
-                >
-                  <EllipsisVertical size={16} color={colors.inkMuted} />
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => onOpenWalkthrough(walkthrough)}
-                  style={({ pressed }) => [styles.rowMain, pressed && styles.rowPressed]}
-                >
-                  <View style={styles.rowText}>
-                    <Text style={styles.rowTitle} numberOfLines={1}>
-                      {walkthrough.name}
-                    </Text>
-                    <Text style={type.meta} numberOfLines={1}>
-                      {[walkthrough.address, formatEdited(walkthrough.updated_at)].filter(Boolean).join(" · ")}
-                    </Text>
-                    <Text style={[type.label, styles.state]}>{walkthroughStatusLabel(walkthrough.status)}</Text>
-                  </View>
-                  <PlanThumb floorId={walkthrough.default_floor_id} />
-                </Pressable>
+        ListHeaderComponent={(
+          <>
+            {loading && walkthroughs.length === 0 ? <ActivityIndicator color={colors.inkMuted} /> : null}
+            {!loading && walkthroughs.length === 0 ? (
+              <Text style={styles.empty}>
+                Start a walkthrough on the web at walkthru.tools, then pull down here to bring it onto this phone.
+              </Text>
+            ) : null}
+            {statusChips.length > 1 ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+                {[{ status: null as string | null, label: "All", count: walkthroughs.length }, ...statusChips].map((chip) => {
+                  const selected = chip.status === activeStatus;
+                  return (
+                    <Pressable
+                      key={chip.status ?? "all"}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected }}
+                      accessibilityLabel={`${chip.label}, ${chip.count}`}
+                      onPress={() => setStatus(chip.status)}
+                      style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.pressed]}
+                    >
+                      <Text style={styles.chipText}>{chip.label}</Text>
+                      <Text style={styles.chipCount}>{chip.count}</Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            ) : null}
+          </>
+        )}
+        renderItem={({ item: walkthrough, index }) => (
+          <View style={[styles.row, index > 0 && styles.rowDivider]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`More for ${walkthrough.name}`}
+              hitSlop={{ top: 12, bottom: 12, left: 8, right: 4 }}
+              onPress={() => setMenuFor(walkthrough)}
+              style={({ pressed }) => [styles.dots, pressed && styles.pressed]}
+            >
+              <EllipsisVertical size={16} color={colors.inkMuted} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => onOpenWalkthrough(walkthrough)}
+              style={({ pressed }) => [styles.rowMain, pressed && styles.rowPressed]}
+            >
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle} numberOfLines={1}>
+                  {walkthrough.name}
+                </Text>
+                <Text style={type.meta} numberOfLines={1}>
+                  {[walkthrough.address, formatEdited(walkthrough.updated_at)].filter(Boolean).join(" · ")}
+                </Text>
+                <Text style={[type.label, styles.state]}>{walkthroughStatusLabel(walkthrough.status)}</Text>
               </View>
-            ))}
+              <PlanThumb floorId={walkthrough.default_floor_id} />
+            </Pressable>
           </View>
-        ) : null}
-        {!loading && walkthroughs.length > 0 && shown.length === 0 ? (
+        )}
+        ListEmptyComponent={!loading && walkthroughs.length > 0 ? (
           <Text style={styles.empty}>No walkthrough matches “{search.trim()}”.</Text>
-        ) : null}
-      </ScrollView>
+        ) : undefined}
+      />
 
       {/* Floats over the list so the rows don't jump while it shows. */}
       {notice ? (
@@ -394,16 +396,9 @@ const useStyles = makeStyles((colors) => ({
   chipSelected: { borderColor: colors.accent, backgroundColor: colors.accentTint },
   chipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
   chipCount: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
-  list: {
-    borderWidth: 1,
-    borderColor: colors.rule,
-    borderRadius: radius,
-    backgroundColor: colors.paper,
-    overflow: "hidden",
-  },
-  row: { flexDirection: "row", alignItems: "stretch" },
+  row: { flexDirection: "row", alignItems: "stretch", backgroundColor: colors.paper },
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.ruleStrong },
-  dots: { width: 28, alignItems: "center", justifyContent: "center" },
+  dots: { width: 44, alignItems: "center", justifyContent: "center" },
   rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 9, paddingRight: 12 },
   rowTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
   rowPressed: { backgroundColor: colors.pressed },

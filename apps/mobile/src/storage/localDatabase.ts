@@ -2133,6 +2133,15 @@ const OUTBOX_CAUSALITY_SQL = `not exists (
     )
 )`;
 
+export async function countPendingUploads(ownerId: string) {
+  const db = await database();
+  const row = await db.getFirstAsync<{ count: number }>(
+    "select count(*) as count from outbox where owner_id = ? and operation = 'upload' and state in ('pending', 'retrying')",
+    [ownerId],
+  );
+  return row?.count ?? 0;
+}
+
 export async function listOutboxOperations(options: {
   ownerId: string;
   limit?: number;

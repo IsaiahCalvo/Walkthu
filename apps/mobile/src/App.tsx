@@ -1,3 +1,4 @@
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Platform, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
@@ -131,36 +132,38 @@ function AppShell() {
   }
 
   return (
-    <SafeAreaProvider>
-      <StatusBar style="light" />
-      <OrphanedRecordingBar />
-      {!session ? (
-        <AuthScreen />
-      ) : activeWalkthrough ? (
-        <CaptureScreen
-          session={session}
-          walkthrough={activeWalkthrough}
-          onClose={() => setActiveWalkthrough(null)}
-        />
-      ) : (
-        <View style={styles.home}>
+    <GestureHandlerRootView style={styles.home}>
+      <SafeAreaProvider>
+        <StatusBar style="light" />
+        <OrphanedRecordingBar />
+        {!session ? (
+          <AuthScreen />
+        ) : activeWalkthrough ? (
+          <CaptureScreen
+            session={session}
+            walkthrough={activeWalkthrough}
+            onClose={() => setActiveWalkthrough(null)}
+          />
+        ) : (
           <View style={styles.home}>
-            {tab === "walkthroughs" ? (
-              <DashboardScreen
-                key={session.user.id}
-                session={session}
-                onOpenWalkthrough={setActiveWalkthrough}
-              />
-            ) : tab === "templates" ? (
-              <TemplatesTab userId={session.user.id} />
-            ) : (
-              <SettingsTab session={session} />
-            )}
+            <View style={styles.home}>
+              {tab === "walkthroughs" ? (
+                <DashboardScreen
+                  key={session.user.id}
+                  session={session}
+                  onOpenWalkthrough={setActiveWalkthrough}
+                />
+              ) : tab === "templates" ? (
+                <TemplatesTab userId={session.user.id} />
+              ) : (
+                <SettingsTab session={session} />
+              )}
+            </View>
+            <TabBar tab={tab} onChange={setTab} />
           </View>
-          <TabBar tab={tab} onChange={setTab} />
-        </View>
-      )}
-    </SafeAreaProvider>
+        )}
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
