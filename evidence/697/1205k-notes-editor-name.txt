@@ -1,0 +1,6 @@
+axe-core rule: aria-input-field-name (impact: serious) on the Node card (and the same on the walkthrough Notes panel)
+Element: <div contenteditable="true" role="textbox" translate="no" class="tiptap ProseMirror prose-sm max-w-none focus:
+Message: aria-label attribute does not exist or is empty
+The editor is a contenteditable div with role="textbox" and no aria-label / aria-labelledby, so a screen reader announces just "edit text" with no purpose.
+Seen in: walk viewer > Notes (right rail) and Node card > Add notes.
+Walkthru Nightly f413fdb, Chrome desktop 1280x800, Dec 5 2026.
