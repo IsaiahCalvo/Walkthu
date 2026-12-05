@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { plotProjectUrl } from "@walkthrough/shared";
+import { plotProjectUrl, plotWalkUrl } from "@walkthrough/shared";
 import { BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_TITLE } from "./home-control-classes";
 
 type Entry = { id: string; name: string };
@@ -71,10 +71,10 @@ export function ProjectsPanel() {
       {entries.length > 0 ? (
         <ul className={`${PAGE_CARD} divide-y divide-[var(--rule)]`}>
           {entries.map((entry) => (
-            <li key={entry.id}>
+            <li key={entry.id} className={project ? "flex items-center" : ""}>
               {project ? (
                 <Link
-                  className={ITEM}
+                  className={`${ITEM} min-w-0 flex-1`}
                   href={`/survey-projects/${encodeURIComponent(project.id)}/walks/${encodeURIComponent(entry.id)}`}
                 >{entry.name}</Link>
               ) : (
@@ -82,6 +82,8 @@ export function ProjectsPanel() {
                   {entry.name}
                 </button>
               )}
+              {project ? <a href={plotWalkUrl(project.id, entry.id)} className={`${BUTTON} mr-2 shrink-0`}
+                aria-label={`Send ${entry.name} to Plot`}>Send to Plot</a> : null}
             </li>
           ))}
         </ul>

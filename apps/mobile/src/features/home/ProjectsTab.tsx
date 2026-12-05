@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { plotProjectUrl } from "@walkthrough/shared";
+import { plotProjectUrl, plotWalkUrl } from "@walkthrough/shared";
 import { makeStyles, useTheme } from "@/appearance";
 import { mobileAppUrl } from "@/lib/env";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
@@ -92,6 +92,16 @@ export function ProjectsTab() {
     });
   }
 
+  function sendToPlot(projectId: string, walkId: string) {
+    const link = new URL(plotWalkUrl(projectId, walkId));
+    // Metro can send the QA simulator to a local Plot checkout.
+    const qaOrigin = __DEV__ && process.env.EXPO_PUBLIC_PLOT_QA_ORIGIN;
+    const target = qaOrigin ? new URL(`/${link.search}`, qaOrigin).href : link.href;
+    void Linking.openURL(target).catch(() => {
+      setError("Could not send the walkthrough to Plot.");
+    });
+  }
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 10 }]}>
       {project ? (
@@ -115,12 +125,18 @@ export function ProjectsTab() {
           <Text style={type.meta}>{project ? "No walkthroughs are linked to this project yet." : "No projects yet."}</Text>
         ) : null}
         {page?.entries.map((entry) => (
-          <Pressable key={entry.id} accessibilityRole={project ? "link" : "button"}
-            onPress={() => project ? openWalk(project.id, entry.id) : selectProject(entry)}
-            style={styles.row}>
-            <Text style={type.body}>{entry.name}</Text>
-            {project ? <Text style={type.meta}>Open in browser</Text> : null}
-          </Pressable>
+          <View key={entry.id}>
+            <Pressable accessibilityRole={project ? "link" : "button"}
+              onPress={() => project ? openWalk(project.id, entry.id) : selectProject(entry)}
+              style={styles.row}>
+              <Text style={type.body}>{entry.name}</Text>
+              {project ? <Text style={type.meta}>Open in browser</Text> : null}
+            </Pressable>
+            {project ? <Pressable accessibilityRole="link" accessibilityLabel={`Send ${entry.name} to Plot`}
+              onPress={() => sendToPlot(project.id, entry.id)} style={styles.row}>
+              <Text style={type.body}>Send to Plot</Text>
+            </Pressable> : null}
+          </View>
         ))}
         {!project && page && (offset > 0 || page.hasNext) ? (
           <View style={styles.pages}>
