@@ -1,0 +1,13 @@
+Node card keyboard order, 1280x800, Select tool, walk "A11y-1205" with Node "Tpl Node":
+1. Focus the Node on the plan (it is a role=button, aria-label "Node Tpl Node") and press Enter -> the Node card opens.
+   Keyboard focus stays on the Node (document.activeElement is still the Node).
+2. Press Tab repeatedly. Order of the stops after the Node:
+ 1 Move pinned tools   2 Use pinned Pen...   3 Pin the tool in use   4 Open tool set settings
+ 5 Notes   6 Media   7 Audio   8 Summary   (right rail)
+ 9 Zoom out   10 Zoom in   11 Edit page number   12 Next page   13 View   (page/zoom column)
+14 Close popup   15 Expand menu
+16 Tag (the first field of the card)
+17 Category   18 Location (room or area)   19 Add notes   20 Add audio   21 Add media
+22 <body> (focus leaves the card)
+So the first card field is the 16th Tab stop after pressing Enter on the Node.
+Walkthru Nightly f413fdb.
