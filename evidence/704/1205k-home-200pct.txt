@@ -1,0 +1,7 @@
+Home (Walkthroughs list) at 200% browser zoom on a 1280x800 window = 640x400 CSS px (set the window to 640x400 CSS px; layout is still the desktop one, the phone layout starts below 640):
+Page content is 686 px wide inside a 640 px box with overflow hidden. Controls cut off by the right edge:
+ Select (x 599-668), Upload (x 580-668), Grid view (x 643-667), and every row's "More actions for <walk>" button (x 641-669).
+The Name column collapses: walk names are not shown in the rows and the "Status" header is drawn on top of the "Name" header.
+The row menu (Rename, Duplicate, Share, Delete) is therefore not reachable with the mouse at this zoom; the buttons can still be focused with the keyboard.
+Settings and Templates and the viewer toolbar fit at the same size.
+Walkthru Nightly f413fdb.
