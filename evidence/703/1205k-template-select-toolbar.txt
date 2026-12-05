@@ -1,0 +1,6 @@
+Templates > open a template > Categories "Select" (1280x800, 100% zoom):
+Toolbar buttons and their x-range (right edge of the toolbar box is x=711):
+ Done 465-508 | All 512-540 | Duplicate 544-609 | Copy/Move 613-690 | Share (cut off, starts about x=700) | Delete (not visible)
+The toolbar box is overflow-x:auto with scrollWidth 283 vs clientWidth 246 (37 px hidden) and shows no scrollbar.
+Delete only appears after focusing it with the keyboard (Tab scrolls it into view), then it opens "Delete this Category?".
+Walkthru Nightly f413fdb.
