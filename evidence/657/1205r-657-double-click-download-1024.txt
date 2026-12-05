@@ -1,0 +1,3 @@
+Walkthru Nightly f413fdb, Chrome on Linux, 1024x720, made-up walk Verify-1205r.
+Double-clicked "Download node list" once. Files saved: 1
+Verify-1205r - nodes.csv
