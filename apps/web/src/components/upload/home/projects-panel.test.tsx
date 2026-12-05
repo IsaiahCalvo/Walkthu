@@ -25,6 +25,8 @@ it("opens the walkthrough under the original shared project ID", async () => {
 
   fireEvent.click(await screen.findByRole("button", { name: "School fit-out" }));
   const walk = await screen.findByRole("link", { name: "Level one site walk" });
+  const plot = screen.getByRole("link", { name: "Open in Plot" });
   expect(walk.getAttribute("href")).toBe(`/survey-projects/${projectId}/walks/${walkId}`);
+  expect(plot.getAttribute("href")).toBe(`https://plot.kalvoe.com/?project=${projectId}`);
   expect(fetch.mock.calls[1][0]).toBe(`/api/suite/projects?project=${projectId}`);
 });

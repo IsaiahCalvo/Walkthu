@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { plotProjectUrl } from "@walkthrough/shared";
 import { BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_TITLE } from "./home-control-classes";
 
 type Entry = { id: string; name: string };
@@ -45,13 +46,14 @@ export function ProjectsPanel() {
 
   return (
     <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
-      <header className="mb-4 flex min-w-0 items-center gap-3">
+      <header className="mb-4 flex min-w-0 flex-wrap items-center gap-3">
         {project ? (
           <button type="button" className={BUTTON} onClick={() => setProject(null)}>
             All projects
           </button>
         ) : null}
         <h1 className={`${PAGE_TITLE} break-words`}>{project?.name ?? "Projects"}</h1>
+        {project ? <a className={`${BUTTON} ml-auto`} href={plotProjectUrl(project.id)}>Open in Plot</a> : null}
       </header>
       {!current ? <p role="status" className={PAGE_COUNT}>Loading…</p> : null}
       {current && "error" in current ? (

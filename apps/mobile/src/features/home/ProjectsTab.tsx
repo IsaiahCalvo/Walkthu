@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { plotProjectUrl } from "@walkthrough/shared";
 import { makeStyles, useTheme } from "@/appearance";
 import { mobileAppUrl } from "@/lib/env";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
@@ -85,6 +86,12 @@ export function ProjectsTab() {
     });
   }
 
+  function openInPlot(projectId: string) {
+    void Linking.openURL(plotProjectUrl(projectId)).catch(() => {
+      setError("Could not open the project in Plot.");
+    });
+  }
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 10 }]}>
       {project ? (
@@ -93,6 +100,11 @@ export function ProjectsTab() {
         </Pressable>
       ) : null}
       <Text style={[type.screenTitle, styles.title]}>{project?.name ?? "Projects"}</Text>
+      {project ? (
+        <Pressable accessibilityRole="link" onPress={() => openInPlot(project.id)} style={styles.row}>
+          <Text style={type.body}>Open in Plot</Text>
+        </Pressable>
+      ) : null}
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={!page && !error} tintColor={colors.inkMuted}
