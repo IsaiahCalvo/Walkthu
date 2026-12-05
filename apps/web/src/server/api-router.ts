@@ -17,6 +17,7 @@ import * as internalAudioCleanupRoute from "@/app/api/internal/audio-cleanup/rou
 import * as internalCrashSummaryRoute from "@/app/api/internal/crash-summary/route";
 import * as sharedTokenAssetRoute from "@/app/api/shared/[token]/asset/route";
 import * as stripeWebhookRoute from "@/app/api/stripe/webhook/route";
+import * as suiteProjectsRoute from "@/app/api/suite/projects/route";
 import * as walkthroughsHomeRoute from "@/app/api/walkthroughs/home/route";
 import * as walkthroughAiJobsRoute from "@/app/api/walkthroughs/[id]/ai-jobs/route";
 import * as walkthroughAnnotationsAllRoute from "@/app/api/walkthroughs/[id]/annotations/all/route";
@@ -118,6 +119,7 @@ const API_ROUTES: RouteEntry[] = [
   compileRoute("/api/internal/crash-summary", internalCrashSummaryRoute),
   compileRoute("/api/shared/[token]/asset", sharedTokenAssetRoute),
   compileRoute("/api/stripe/webhook", stripeWebhookRoute),
+  compileRoute("/api/suite/projects", suiteProjectsRoute),
   compileRoute("/api/walkthroughs/home", walkthroughsHomeRoute),
   compileRoute("/api/walkthroughs/[id]/ai-jobs", walkthroughAiJobsRoute),
   compileRoute("/api/walkthroughs/[id]/annotations/all", walkthroughAnnotationsAllRoute),

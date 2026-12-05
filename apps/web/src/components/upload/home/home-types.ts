@@ -31,4 +31,4 @@ export type SettingsUser = {
   billingPlanId: BillingPlanId;
 };
 
-export type HomeSection = "home" | "templates" | "settings";
+export type HomeSection = "home" | "projects" | "templates" | "settings";
