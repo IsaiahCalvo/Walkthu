@@ -1,0 +1,5 @@
+axe-core rule: color-contrast (impact: serious)
+Element: <span role="note" data-testid="nightly-tab-badge" aria-label="Walkthru Nightly: te..." class="pointer-events-n
+Message: Element has insufficient color contrast of 4.23 (foreground color: #ffffff, background color: #8b5cf6, font size: 7.5pt (10px), font weight:
+Seen on: Home, Settings, Templates and the viewer (the badge is in the top bar on every screen).
+Walkthru Nightly f413fdb, Chrome desktop 1280x800, Dec 5 2026.
