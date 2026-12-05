@@ -1,0 +1,9 @@
+Walkthru Nightly f413fdb, phone 360x780 (touch emulation).
+Phone View menu opacity per animation frame after a tap (ms, opacity), on change only:
+35138 | 0
+35163 | 0.422196
+35178 | 0.701137
+35196 | 0.872104
+35212 | 0.96094
+35228 | 0.995036
+35245 | 1

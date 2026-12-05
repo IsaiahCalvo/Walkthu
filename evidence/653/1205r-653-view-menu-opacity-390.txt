@@ -1,0 +1,9 @@
+Walkthru Nightly f413fdb, phone 390x844 (touch emulation).
+Phone View menu (Zoom and fit options) opacity/transform per animation frame after a tap (ms, opacity, transform), on change only:
+183436 | 0 | matrix(1, 0, 0, 1, -104, 0)
+183453 | 0.422072 | matrix(1, 0, 0, 1, -104, 0)
+183469 | 0.70238 | matrix(1, 0, 0, 1, -104, 0)
+183486 | 0.872059 | matrix(1, 0, 0, 1, -104, 0)
+183503 | 0.961263 | matrix(1, 0, 0, 1, -104, 0)
+183519 | 0.994942 | matrix(1, 0, 0, 1, -104, 0)
+183536 | 1 | matrix(1, 0, 0, 1, -104, 0)
