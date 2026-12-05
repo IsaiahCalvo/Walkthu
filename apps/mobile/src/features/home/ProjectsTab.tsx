@@ -79,7 +79,7 @@ export function ProjectsTab() {
     const path = `/survey-projects/${encodeURIComponent(projectId)}/walks/${encodeURIComponent(walkId)}`;
     // Project links use the same release channel as the Projects tab.
     const origin = mobileReleaseChannel() === "nightly"
-      ? "https://walkthu-nightly.vercel.app"
+      ? "https://walkthru-nightly.kalvoe.com"
       : mobileAppUrl();
     void Linking.openURL(new URL(path, origin).toString()).catch(() => {
       setError("Could not open the walkthrough in your browser.");
