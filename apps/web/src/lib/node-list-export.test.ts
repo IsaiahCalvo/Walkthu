@@ -60,6 +60,38 @@ function input(overrides: Partial<NodeListInput> = {}): NodeListInput {
 }
 
 describe("buildNodeListRows", () => {
+  it("omits a deleted sheet and uses its display number after Undo", () => {
+    const data = input();
+    data.floors[1].active_asset_id = "current";
+    data.nodes[1].pageIndex = 1_000_001;
+    const added = {
+      floorId: "f1",
+      assetId: "current",
+      pageIndex: 1_000_001,
+      sourcePageIndex: 0,
+      blank: true as const,
+    };
+    const first = { floorId: "f1", assetId: "current", pageIndex: 0 };
+    expect(buildNodeListRows({
+      ...data,
+      pageOrder: [first, { ...added, hidden: true }],
+    }).map((row) => row[0])).toEqual(["Door", "Camera 2"]);
+
+    const restored = buildNodeListRows({ ...data, pageOrder: [first, added] });
+    expect(restored.map((row) => row[0])).toEqual(["Door", "Camera 1", "Camera 2"]);
+    expect(restored[1][3]).toBe("2");
+  });
+
+  it("keeps a node when the hidden page belongs to a replaced file", () => {
+    const data = input();
+    data.floors[1].active_asset_id = "current";
+    const rows = buildNodeListRows({
+      ...data,
+      pageOrder: [{ floorId: "f1", assetId: "replaced", pageIndex: 0, hidden: true }],
+    });
+    expect(rows.map((row) => row[0])).toEqual(["Door", "Camera 1", "Camera 2"]);
+  });
+
   it("orders by floor level, then page, then name", () => {
     expect(buildNodeListRows(input()).map((row) => row[0])).toEqual([
       "Door",

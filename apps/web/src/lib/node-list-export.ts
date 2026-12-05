@@ -5,6 +5,7 @@ import type {
   TranscriptCueRecord,
   WalkthroughDetails,
 } from "@/lib/walkthrough-read-model/types";
+import { pageOrderKey } from "@/lib/page-order";
 
 /**
  * The node list a design engineer takes into Plot: one row per node with
@@ -38,7 +39,7 @@ const MAX_CELL_CHARS = 4_000;
 
 export type NodeListInput = Pick<
   WalkthroughDetails,
-  "floors" | "nodes" | "nodeTypes" | "nodeMedia" | "nodeAudio" | "nodeNotes" | "audioRanges"
+  "floors" | "nodes" | "nodeTypes" | "nodeMedia" | "nodeAudio" | "nodeNotes" | "audioRanges" | "pageOrder"
 > & {
   /** Current walkthrough name; used for the Plan column on single-plan walks after rename (#376). */
   walkthroughName?: string;
@@ -106,8 +107,18 @@ export function buildNodeListRows(input: NodeListInput): string[][] {
   const floorOrder = new Map(
     [...input.floors]
       .sort((a, b) => a.level_index - b.level_index)
-      .map((floor, index) => [floor.id, { index, name: singlePlanName || floor.name }]),
+      .map((floor, index) => [floor.id, {
+        index,
+        name: singlePlanName || floor.name,
+        assetId: floor.active_asset_id,
+      }]),
   );
+  const pages = new Map<string, number | null>();
+  let sheetNumber = 0;
+  for (const page of input.pageOrder ?? []) {
+    if (floorOrder.get(page.floorId)?.assetId !== page.assetId) continue;
+    pages.set(pageOrderKey(page), page.hidden ? null : ++sheetNumber);
+  }
   const typeNames = new Map(input.nodeTypes.map((type) => [type.id, type.name]));
   const rangesByNode = new Map<string, AudioRangeRecord[]>();
   for (const range of input.audioRanges) {
@@ -118,19 +129,24 @@ export function buildNodeListRows(input: NodeListInput): string[][] {
   const cues = [...input.transcriptCues].sort((a, b) => a.start_ms - b.start_ms);
 
   const nodes = input.nodes
-    .map((node, order) => ({ node, order }))
+    .map((node, order) => ({
+      node,
+      order,
+      sheet: pages.get(pageOrderKey({ floorId: node.floor_id, pageIndex: node.pageIndex })),
+    }))
+    .filter(({ sheet }) => sheet !== null)
     .sort((a, b) => {
       const floorA = floorOrder.get(a.node.floor_id)?.index ?? Number.MAX_SAFE_INTEGER;
       const floorB = floorOrder.get(b.node.floor_id)?.index ?? Number.MAX_SAFE_INTEGER;
       return (
         floorA - floorB ||
-        a.node.pageIndex - b.node.pageIndex ||
+        (a.sheet ?? a.node.pageIndex + 1) - (b.sheet ?? b.node.pageIndex + 1) ||
         byName.compare(a.node.title, b.node.title) ||
         a.order - b.order
       );
     });
 
-  return nodes.map(({ node }) => {
+  return nodes.map(({ node, sheet }) => {
     const ranges = [...(rangesByNode.get(node.id) ?? [])].sort(
       (a, b) => a.start_ms - b.start_ms,
     );
@@ -146,7 +162,7 @@ export function buildNodeListRows(input: NodeListInput): string[][] {
       node.title,
       (node.nodeTypeId && typeNames.get(node.nodeTypeId)) || "",
       floorOrder.get(node.floor_id)?.name ?? "",
-      String(node.pageIndex + 1),
+      String(sheet ?? node.pageIndex + 1),
       node.building ?? "",
       node.wing ?? "",
       node.floorLabel ?? "",

@@ -65,6 +65,7 @@ export async function GET(
   const csv = buildNodeListCsv({
     walkthroughName: details.name,
     floors: details.floors,
+    pageOrder: details.pageOrder,
     nodes: details.nodes,
     nodeTypes: details.nodeTypes,
     nodeMedia: details.nodeMedia,
