@@ -1,0 +1,11 @@
+Walkthru Nightly f413fdb, Chrome on Linux, 1280x800.
+Node side panel (aside) computed styles after Expand menu on a Node card:
+[
+ {
+  "w": 380,
+  "dur": "0.2s",
+  "prop": "transform, translate, scale, rotate",
+  "anim": "0s",
+  "fn": "cubic-bezier(0.33, 1, 0.68, 1)"
+ }
+]
