@@ -1,26 +1,31 @@
 import type { ComponentType } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FileText, LayoutTemplate, Settings } from "lucide-react-native";
+import { FileText, Folder, LayoutTemplate, Settings } from "lucide-react-native";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 
-export type HomeTab = "walkthroughs" | "templates" | "settings";
+export type HomeTab = "walkthroughs" | "projects" | "templates" | "settings";
 
 const TABS: Array<{ id: HomeTab; label: string; Icon: ComponentType<{ size?: number; color?: string; strokeWidth?: number }> }> = [
   { id: "walkthroughs", label: "Walkthroughs", Icon: FileText },
+  { id: "projects", label: "Projects", Icon: Folder },
   { id: "templates", label: "Templates", Icon: LayoutTemplate },
   { id: "settings", label: "Settings", Icon: Settings },
 ];
 
-/** The bottom bar Survey's phone app uses, with the same three places as Walkthru's desktop sidebar. */
-export function TabBar({ tab, onChange }: { tab: HomeTab; onChange: (tab: HomeTab) => void }) {
+/** The phone bottom bar uses the same destinations as the desktop sidebar. */
+export function TabBar({ tab, onChange, projectsEnabled = false }: {
+  tab: HomeTab;
+  onChange: (tab: HomeTab) => void;
+  projectsEnabled?: boolean;
+}) {
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom - 8, 6) }]} accessibilityRole="tablist">
-      {TABS.map(({ id, label, Icon }) => {
+      {TABS.filter(({ id }) => id !== "projects" || projectsEnabled).map(({ id, label, Icon }) => {
         const active = id === tab;
         return (
           <Pressable

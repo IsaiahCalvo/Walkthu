@@ -27,10 +27,12 @@ import { OrphanedRecordingBar } from "@/features/capture/OrphanedRecordingBar";
 import { startSyncCoordinatorController } from "@/sync/syncCoordinator";
 import { TabBar, type HomeTab } from "@/features/shell/TabBar";
 import { TemplatesTab } from "@/features/home/TemplatesTab";
+import { ProjectsTab } from "@/features/home/ProjectsTab";
 import { SettingsTab } from "@/features/home/SettingsTab";
 import { AppearanceProvider, makeStyles } from "@/appearance";
 
 const MULTI_DEVICE_RECORDING = isMobileFeatureOn("multi-device-recording");
+const SUITE_PROJECTS = isMobileFeatureOn("suite");
 
 export default function App() {
   return (
@@ -153,13 +155,15 @@ function AppShell() {
                   session={session}
                   onOpenWalkthrough={setActiveWalkthrough}
                 />
+              ) : tab === "projects" ? (
+                <ProjectsTab key={session.user.id} />
               ) : tab === "templates" ? (
                 <TemplatesTab userId={session.user.id} />
               ) : (
                 <SettingsTab session={session} />
               )}
             </View>
-            <TabBar tab={tab} onChange={setTab} />
+            <TabBar tab={tab} onChange={setTab} projectsEnabled={SUITE_PROJECTS} />
           </View>
         )}
       </SafeAreaProvider>
