@@ -1,0 +1,5 @@
+axe-core rule: meta-viewport (impact: moderate)
+Message: maximum-scale=1 on <meta> tag disables zooming on mobile devices
+Element: <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, ...">
+Seen by axe on: Home (walk list), Settings, Templates, the walk viewer, the Node card and the Share dialog (same <meta> on every screen).
+Walthru Nightly f413fdb, Chrome desktop 1280x800, Dec 5 2026.
