@@ -1,0 +1,6 @@
+axe-core rule: label (impact: critical) on Templates > a category
+Element: <input maxlength="2" class="w-12 rounded-[6px] border bg-transparent px-2 py-1.5 text-center font-mono text-[1
+Message: Element does not have an implicit (wrapped) <label>
+The box under "Glyph or icon" (the 1-2 character glyph, e.g. "C") has no label and no aria-label.
+Seen with an existing template and with a template made for this test ("A11y1205 Tpl", since deleted).
+Walkthru Nightly f413fdb, Chrome desktop 1280x800, Dec 5 2026.
