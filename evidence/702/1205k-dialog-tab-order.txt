@@ -1,0 +1,19 @@
+Home dialogs, keyboard only, 1280x800 (focus classified IN or OUT of the dialog element):
+RENAME ("Rename walkthrough", role=dialog aria-modal=true) - opened from More actions > Rename...
+  start: input "Walkthrough name" [IN]
+  Tab 1: Cancel [IN]
+  Tab 2: Save [IN]
+  Tab 3: <body> [OUT]
+  Tab 4: Home tab [OUT]
+  Tab 5: Verify-1205r (another walk's tab) [OUT]
+DELETE CONFIRM ("Delete \u201cA11y-1205 renamed (Copy)\u201d?", role=alertdialog aria-modal=true)
+  start: Delete [IN]
+  Tab 1: <body> [OUT]
+  Tab 2: Home tab [OUT]
+  Tab 3: Verify-1205r tab [OUT]
+  Tab 4: Close Verify-1205r [OUT]
+  Tab 5: A11y-1205 renamed (tab) [OUT]
+  Shift+Tab from there goes back through the tab bar.
+Escape closes either dialog while focus is still inside it; once Tab has moved focus out to the page behind, Escape no longer closes the Delete confirm.
+By contrast the Share walkthrough dialog (a native <dialog>) keeps Tab inside it.
+Walkthru Nightly f413fdb.
