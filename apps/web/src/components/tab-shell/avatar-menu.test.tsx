@@ -25,7 +25,7 @@ describe("AvatarMenu", () => {
     render(<AvatarMenu user={user} />);
     fireEvent.click(screen.getByRole("button", { name: "User menu" }));
     const link = screen.getByRole("menuitem", { name: /Open Survey/ });
-    expect(link.getAttribute("href")).toBe("https://surveytool-nightly.vercel.app");
+    expect(link.getAttribute("href")).toBe("https://survey-nightly.kalvoe.com");
   });
 
   it("hides the Survey link while the suite flag is off", () => {
