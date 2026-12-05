@@ -86,4 +86,9 @@ describe("Node pop-up on a short screen", () => {
     expect(POPUP_CARD_STAGE_CLASS.full).toContain("flex-col");
     expect(POPUP_BODY_CLASS).toContain("min-h-0");
   });
+
+  it("keeps a scrollable notes body in a short landscape card", () => {
+    expect(POPUP_CARD_STAGE_CLASS.full).toContain("[@media(max-height:500px)]:overflow-y-auto");
+    expect(POPUP_BODY_CLASS).toContain("[@media(max-height:500px)]:shrink-0");
+  });
 });

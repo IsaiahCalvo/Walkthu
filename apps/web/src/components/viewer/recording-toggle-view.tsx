@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { WalkthroughWave } from "./walkthrough-wave";
 import { formatElapsed } from "./recording-toggle-model";
 
@@ -171,22 +172,21 @@ export function RecordingToggleView({
           {error}
         </span>
       ) : null}
-      {/* In the bar on a phone this line pushed every tool off screen,
-          so there it is a note under the bar; a tap puts it away. It
-          goes on the body because the bar scrolls and would clip it. It
-          drops in on the toast time (globals.css, data-toast-motion). */}
+      {/* The phone toolbar scrolls, so keep the notice in the body portal. */}
       {error && typeof document !== "undefined"
         ? createPortal(
             <div
               role={errorTone === "info" ? "status" : "alert"}
-              data-toast-motion="down"
-              onClick={onDismissError}
-              // Clear of the 44px toggles in the plan's top corners
-              // (floor rail left, notes and workspace right), so a long
-              // note never covers them (#614).
-              className={`viewer-editorial fixed inset-x-[60px] top-[calc(env(safe-area-inset-top,0px)+96px)] z-[120] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12px] leading-5 shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
+              data-toast-motion="up"
+              className={`viewer-editorial pointer-events-none fixed inset-x-[60px] bottom-[calc(env(safe-area-inset-bottom,0px)+68px)] z-[120] flex items-center gap-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] pl-3 pr-1 text-[12px] leading-5 shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
             >
-              {error}
+              <span className="flex-1 py-2">{error}</span>
+              {onDismissError ? (
+                <button type="button" aria-label="Dismiss recording notice" onClick={onDismissError}
+                  className="pointer-events-auto grid size-11 shrink-0 place-items-center rounded-md">
+                  <X aria-hidden="true" size={16} />
+                </button>
+              ) : null}
             </div>,
             document.body,
           )

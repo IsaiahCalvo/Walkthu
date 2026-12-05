@@ -23,7 +23,7 @@ export const POPUP_CARD_STAGE_CLASS: Record<
   "compact-pill": "w-[160px] rounded-full",
   "compact-mid": "w-[220px] rounded-[8px]",
   // Capped to the room on the card's side (use-popup-floating-position.ts).
-  "full": "w-[220px] rounded-[8px] flex flex-col max-h-[var(--popup-max-h,none)]",
+  "full": "w-[220px] rounded-[8px] flex flex-col max-h-[var(--popup-max-h,none)] [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:overscroll-contain",
 };
 
 // Phase 03.5-06: stage-1 inline minimal header. Bypasses <PopupHeader> so
@@ -55,7 +55,7 @@ export const POPUP_BTN_GHOST_CLASS =
 // min-h-0: when the card is capped, the body (and its tab body) gives up the
 // height, not the head and Category rows.
 export const POPUP_BODY_CLASS =
-  "flex min-h-0 flex-col";
+  "flex min-h-0 flex-col [@media(max-height:500px)]:shrink-0";
 
 // 03.5-09 polish round 6: tighter section + smaller eyebrow.
 // gap-2 → gap-1, px-3 py-3 → px-2 py-1.5; eyebrow 12 → 10px, tighter tracking.
