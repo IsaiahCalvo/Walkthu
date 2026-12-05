@@ -1,0 +1,8 @@
+Account menu (User menu button, top right), keyboard only, 1280x800:
+1. Focus "User menu", press Enter -> menu opens (aria-expanded=true), 3 menu items: Settings, Open Survey, Sign out.
+   Keyboard focus stays on the "User menu" button (no item is focused).
+2. Press ArrowDown -> focus stays on "User menu" (nothing moves).
+3. Press Escape -> menu stays open: aria-expanded is still true and all 3 menu items are still visible; focus stays on "User menu".
+4. Only a click on the button (or an item) closes it.
+Compare: the Home row menu (More actions for <walk>) moves focus into the menu on Enter and Escape closes it.
+Walkthru Nightly f413fdb.
