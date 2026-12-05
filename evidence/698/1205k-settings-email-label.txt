@@ -1,0 +1,6 @@
+axe-core rule: label (impact: critical) on Settings > General
+Element: <input readonly type="email" class="h-[34px] w-full max-..."> (the value is the signed-in address; left out here)
+Message: Element does not have an implicit (wrapped) <label>
+The visible "Email" label is not tied to the input (no for/id, no aria-label). The accessibility tree names the box with its own value instead of "Email".
+The Display name box next to it has no label either; it is only named by its placeholder "Your name".
+Walkthru Nightly f413fdb, Chrome desktop 1280x800, Dec 5 2026.
