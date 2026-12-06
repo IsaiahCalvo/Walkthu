@@ -58,6 +58,7 @@ import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { dropPendingNode, keepPendingNode, removePendingNodeRecord } from "./node-outbox";
 import { confirmPlacedNode } from "./confirm-placed-node";
+import { shouldGuardPlacedNodeTap, swallowTapClickOnPlacedNode } from "./placed-node-tap-click";
 import type { PageLocationFields } from "./page-location-fields";
 
 export type PinOverlayProps = {
@@ -288,6 +289,9 @@ function PinOverlayComponent({
   const isMarqueeActive = ownsActiveViewer && marquee !== null;
   const isPanMode = overlayState.activeTool === "pan";
   const suppressNextOverlayClickRef = useRef(false);
+  const disarmPlacedNodeTapRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => disarmPlacedNodeTapRef.current?.(), []);
 
   useEffect(() => {
     if (ownsActiveViewer) return;
@@ -345,10 +349,10 @@ function PinOverlayComponent({
     return `optimistic-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   }
 
-  function placeNodeAt(clientX: number, clientY: number) {
+  function placeNodeAt(clientX: number, clientY: number): boolean {
     const coord = tapToCanonical(clientX, clientY);
-    if (!coord) return;
-    if (coord.floorId !== floorId || coord.pageIndex !== pageIndex) return;
+    if (!coord) return false;
+    if (coord.floorId !== floorId || coord.pageIndex !== pageIndex) return false;
 
     const wrapper = document.querySelector<HTMLElement>(
       `[data-page-key="${CSS.escape(`${floorId}:${pageIndex}`)}"]`,
@@ -458,6 +462,7 @@ function PinOverlayComponent({
         nodeId: tempId,
       });
     });
+    return true;
   }
 
   function overlayLocalSize(overlay: HTMLElement, overlayRect: ScreenRect) {
@@ -941,7 +946,14 @@ function PinOverlayComponent({
           if ((e.target as Element).closest("[data-pin-id]")) return;
           e.preventDefault();
           e.stopPropagation();
-          placeNodeAt(e.clientX, e.clientY);
+          disarmPlacedNodeTapRef.current?.();
+          disarmPlacedNodeTapRef.current = null;
+          if (placeNodeAt(e.clientX, e.clientY) && shouldGuardPlacedNodeTap(e.pointerType)) {
+            disarmPlacedNodeTapRef.current = swallowTapClickOnPlacedNode({
+              clientX: e.clientX,
+              clientY: e.clientY,
+            });
+          }
           return;
         }
         if (e.pointerType === "touch" && selection.mode !== "lasso") {
