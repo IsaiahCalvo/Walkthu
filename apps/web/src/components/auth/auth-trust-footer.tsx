@@ -22,6 +22,9 @@ export function AuthTrustFooter({ suiteLinks = false }: { suiteLinks?: boolean }
         <Link href={suiteLinks ? `${KAL_VOE_SUITE_URL}/terms` : "/terms"} className={FOOTER_LINK}>
           Terms of Service
         </Link>
+        <Link href="/delete-account" className={FOOTER_LINK}>
+          Delete account
+        </Link>
         <a href={`${KAL_VOE_SUITE_URL}/pricing`} className={FOOTER_LINK}>
           Pricing
         </a>

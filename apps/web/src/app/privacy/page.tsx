@@ -122,8 +122,10 @@ export default function PrivacyPage() {
       <h2>Export and deletion</h2>
       <p>
         You can export your walkthroughs or delete your account yourself in
-        Settings. When you delete your account and confirm, we remove your
-        profile and the walkthroughs you own from live storage right away.
+        Settings. See <Link href="/delete-account">how to request deletion</Link>{" "}
+        if you can’t sign in or no longer have the app. When you delete your
+        account and confirm, we remove your profile and the walkthroughs you
+        own from live storage right away.
         Copies can stay in backups for up to 7 days for the database and up to 6
         weeks for stored files before expiring; we use backups only to recover
         from a failure. We keep billing records as long as tax and accounting

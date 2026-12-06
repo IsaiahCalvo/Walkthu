@@ -3,6 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthTrustFooter } from "./auth-trust-footer";
+import DeleteAccountPage, { metadata as deleteMetadata } from "@/app/delete-account/page";
 import PrivacyPage, { metadata as privacyMetadata } from "@/app/privacy/page";
 import TermsPage, { metadata as termsMetadata } from "@/app/terms/page";
 import {
@@ -68,6 +69,10 @@ describe("Walkthru landing and auth trust links (#365)", () => {
       "href",
       "/terms",
     );
+    expect(screen.getByRole("link", { name: "Delete account" })).toHaveAttribute(
+      "href",
+      "/delete-account",
+    );
     expect(screen.getByRole("link", { name: "About Kal Voe" })).toHaveAttribute(
       "href",
       KAL_VOE_SUITE_URL,
@@ -95,6 +100,21 @@ describe("Walkthru landing and auth trust links (#365)", () => {
     expect(
       screen.getAllByRole("link", { name: LEGAL_CONTACT_EMAIL }).length,
     ).toBeGreaterThan(0);
+  });
+
+  it("lets a signed-out visitor request deletion without the app", () => {
+    render(<DeleteAccountPage />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Delete your Walkthru account" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Cancel a paid plan first" })).toBeInTheDocument();
+    expect(screen.getByText("Settings → Subscription")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Email us to request deletion" })).toHaveAttribute(
+      "href",
+      `mailto:${LEGAL_CONTACT_EMAIL}?subject=Delete%20my%20Walkthru%20account`,
+    );
+    expect(deleteMetadata.openGraph?.url).toBe(`${WALKTHRU_APP_URL}/delete-account`);
   });
 
   it("renders the /terms page with Kal Voe LLC wording and metadata", () => {
@@ -162,6 +182,10 @@ describe("Walkthru landing and auth trust links (#365)", () => {
     expect(
       screen.getAllByRole("link", { name: "Terms of Service" }).length,
     ).toBeGreaterThanOrEqual(2);
+    expect(screen.getByRole("link", { name: "Delete account" })).toHaveAttribute(
+      "href",
+      "/delete-account",
+    );
     expect(screen.getByRole("link", { name: "About Kal Voe" })).toHaveAttribute(
       "href",
       KAL_VOE_SUITE_URL,
