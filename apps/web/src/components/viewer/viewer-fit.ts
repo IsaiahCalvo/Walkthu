@@ -90,17 +90,22 @@ export function findFitPageRect(
   const pages = [...layer.querySelectorAll<HTMLElement>("[data-page-key]")];
   if (pages.length === 0) return null;
   const viewportRect = viewport.getBoundingClientRect();
+  const midX = viewportRect.left + viewportRect.width / 2;
   const midY = viewportRect.top + viewportRect.height / 2;
+  const layout = layer.querySelector<HTMLElement>("[data-page-spread]");
+  const across = layout?.dataset.pageScroll === "across";
   let page =
     (activePageKey &&
-      pages.find((candidate) => candidate.dataset.pageKey === activePageKey)) ||
+      pages.find((candidate) => candidate.dataset.pageKey === activePageKey && candidate.style.display !== "none")) ||
     null;
   if (!page) {
     let best = Infinity;
     for (const candidate of pages) {
+      if (candidate.style.display === "none") continue;
       const rect = candidate.getBoundingClientRect();
-      const distance =
-        midY < rect.top ? rect.top - midY : midY > rect.bottom ? midY - rect.bottom : 0;
+      const distance = across
+        ? Math.abs((rect.left + rect.right) / 2 - midX)
+        : midY < rect.top ? rect.top - midY : midY > rect.bottom ? midY - rect.bottom : 0;
       if (distance < best) {
         best = distance;
         page = candidate;
@@ -117,14 +122,14 @@ export function findFitPageRect(
       : scale;
   let rect: { left: number; top: number; right: number; bottom: number } =
     page.getBoundingClientRect();
-  // Double and Cover page views (Nightly) fit the whole row: the pages that
-  // share this page's top.
-  const spread = layer.querySelector<HTMLElement>("[data-page-spread]")?.dataset.pageSpread;
+  // Fit the row in Down mode and the column in Across mode.
+  const spread = layout?.dataset.pageSpread;
   if (wholeRow && spread && spread !== "single") {
-    const top = rect.top;
+    const { top, left } = rect;
     for (const candidate of pages) {
       const other = candidate.getBoundingClientRect();
-      if (other.width <= 0 || Math.abs(other.top - top) > 1) continue;
+      const sameGroup = across ? Math.abs(other.left - left) <= 1 : Math.abs(other.top - top) <= 1;
+      if (other.width <= 0 || !sameGroup) continue;
       rect = {
         left: Math.min(rect.left, other.left),
         top: Math.min(rect.top, other.top),

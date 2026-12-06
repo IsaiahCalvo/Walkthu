@@ -9,6 +9,11 @@ vi.mock("@/lib/release-channel", () => ({
 }));
 vi.mock("@/app/actions/account-actions", () => ({ saveCustomStampsAction: vi.fn() }));
 
+import { publishMarkups, resetMarkupsStore } from "./markups/markups-store";
+import { mapSourceAnnotation } from "@/lib/pdf-export/annotation-mapping";
+import { shapeFill } from "./stroke-layer/shape-decor";
+import { strokeWithOpacity, withDrawnOpacity } from "./suite-opacity";
+import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { AnnotationToolDock } from "./annotation-tool-dock";
 import { OpacityPill } from "./markup-style-controls";
@@ -36,33 +41,51 @@ function openPill(name: RegExp) {
 afterEach(() => {
   cleanup();
   flags.clear();
+  resetMarkupsStore();
 });
 
+function slideTo(percent: number, min = 5) {
+  const slider = screen.getByRole("slider");
+  vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, width: 100 - min } as DOMRect);
+  const pointer = { button: 0, pointerId: 1, clientX: percent - min };
+  fireEvent.pointerDown(slider, pointer);
+  fireEvent.pointerUp(slider, pointer);
+}
+
 describe("OpacityPill", () => {
-  it("shows the percent and Survey's five picks, checked on the current one", () => {
+  it("previews each pointer move and commits once on release", () => {
     const onChange = vi.fn();
-    render(<OpacityPill value={1} color="#ff0000" onChange={onChange} />);
-    const pill = screen.getByRole("button", { name: "Opacity: 100%" });
-    expect(pill.getAttribute("data-tip")).toBe("Opacity");
-    expect(pill.getAttribute("title")).toBeNull();
-    fireEvent.click(pill);
-    const options = screen.getAllByRole("option");
-    expect(options.map((option) => option.textContent)).toEqual(["100%", "75%", "50%", "25%", "10%"]);
-    expect(options[0]!.getAttribute("aria-selected")).toBe("true");
-    fireEvent.click(screen.getByRole("option", { name: "50%" }));
-    expect(onChange).toHaveBeenCalledWith(0.5);
-    expect(screen.queryByRole("listbox")).toBeNull();
+    const onPreview = vi.fn();
+    render(<OpacityPill value={1} color="#ff0000" onChange={onChange} onPreview={onPreview} />);
+    openPill(/^Opacity: 100%$/);
+    const dialog = screen.getByRole("dialog", { name: "Opacity" });
+    const slider = screen.getByRole("slider");
+    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 10, width: 95 } as DOMRect);
+    fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 30 });
+    fireEvent.pointerMove(slider, { pointerId: 1, clientX: 68 });
+    expect(dialog.textContent).toContain("63%");
+    expect(slider.getAttribute("aria-valuenow")).toBe("63");
+    expect(onPreview.mock.calls).toEqual([[0.25], [0.63]]);
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.pointerUp(slider, { pointerId: 1, clientX: 68 });
+    expect(onChange.mock.calls).toEqual([[0.63]]);
+    expect(onPreview).toHaveBeenLastCalledWith(null);
   });
 
-  it("puts a slider value that is no pick at the top, checked, and a repeat pick changes nothing", () => {
+  it("uses one-percent keys, Shift steps, bounds, and restores focus on Escape", () => {
     const onChange = vi.fn();
     render(<OpacityPill kind="fill" value={0.63} color="#00ff00" onChange={onChange} />);
     openPill(/^Fill opacity: 63%$/);
-    const options = screen.getAllByRole("option");
-    expect(options.map((option) => option.textContent)).toEqual(["63%", "100%", "75%", "50%", "25%", "10%"]);
-    expect(options.filter((option) => option.getAttribute("aria-selected") === "true")).toHaveLength(1);
-    fireEvent.click(options[0]!);
-    expect(onChange).not.toHaveBeenCalled();
+    const slider = screen.getByRole("slider");
+    expect(slider.getAttribute("aria-valuetext")).toBe("63%");
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    fireEvent.keyDown(slider, { key: "ArrowDown", shiftKey: true });
+    fireEvent.keyDown(slider, { key: "Home" });
+    fireEvent.keyDown(slider, { key: "End" });
+    expect(onChange.mock.calls).toEqual([[0.64], [0.53], [0], [1]]);
+    fireEvent.keyDown(slider, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Fill opacity: 63%" }));
   });
 });
 
@@ -89,8 +112,17 @@ describe("armed tool opacity pills (suite-match)", () => {
     const opacity = screen.getByTestId("markup-opacity-pill-opacity");
     expect(width.nextElementSibling).toBe(opacity);
     openPill(/^Opacity: 100%$/);
-    fireEvent.click(screen.getByRole("option", { name: "50%" }));
-    expect(getStrokeStyleStore().getState().pen.opacity).toBe(0.5);
+    const slider = screen.getByRole("slider");
+    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, width: 95 } as DOMRect);
+    const before = window.localStorage.getItem("walkthrough.viewer.strokeStyles.v1");
+    fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 0 });
+    expect(getStrokeStyleStore().getState().pen.opacity).toBe(0.05);
+    expect(window.localStorage.getItem("walkthrough.viewer.strokeStyles.v1")).toBe(before);
+    fireEvent.pointerCancel(slider, { pointerId: 1 });
+    expect(getStrokeStyleStore().getState().pen.opacity).toBe(1);
+    slideTo(5);
+    expect(getStrokeStyleStore().getState().pen.opacity).toBe(0.05);
+    expect(sanitizeStrokeStyleState(JSON.parse(window.localStorage.getItem("walkthrough.viewer.strokeStyles.v1")!)).pen.opacity).toBe(0.05);
   });
 
   it("sets the highlighter's opacity", async () => {
@@ -98,7 +130,7 @@ describe("armed tool opacity pills (suite-match)", () => {
     render(<AnnotationToolDock activeTool="highlighter" />);
     await settle();
     openPill(/^Opacity: 50%$/);
-    fireEvent.click(screen.getByRole("option", { name: "25%" }));
+    slideTo(25);
     expect(getStrokeStyleStore().getState().highlighter.opacity).toBe(0.25);
   });
 
@@ -116,11 +148,12 @@ describe("armed tool opacity pills (suite-match)", () => {
     expect(border.nextElementSibling).toBe(screen.getByTestId("markup-opacity-pill-fill"));
 
     openPill(/^Fill opacity: 30%$/);
-    fireEvent.click(screen.getByRole("option", { name: "50%" }));
+    slideTo(50, 0);
     expect(store.getState().shapes["shape-rect"]).toMatchObject({ opacity: 1, fillOpacity: 0.5 });
 
+    fireEvent.keyDown(screen.getByRole("slider"), { key: "Escape" });
     openPill(/^Border opacity: 100%$/);
-    fireEvent.click(screen.getByRole("option", { name: "75%" }));
+    slideTo(75);
     expect(store.getState().shapes["shape-rect"]).toMatchObject({ opacity: 0.75, fillOpacity: 0.5 });
   });
 });
@@ -128,7 +161,12 @@ describe("armed tool opacity pills (suite-match)", () => {
 describe("selected mark opacity pills (suite-match)", () => {
   function renderSelected(selection: Parameters<typeof dispatchWalkthroughEvent<"walkthrough.stroke.selectionStyle.changed">>[1]["selection"]) {
     const listener = vi.fn();
-    const remove = addWalkthroughEventListener("walkthrough.stroke.style.requested", ({ detail }) => listener(detail));
+    const remove = addWalkthroughEventListener("walkthrough.stroke.opacity.commit", ({ detail }) => listener(detail));
+    const mark = { id: "mark-a", stroke: {
+      color: selection?.color, opacity: selection?.opacity,
+      ...(selection?.shapeKind ? { shape: { kind: selection.shapeKind, fillColor: selection.fillColor, fillOpacity: selection.fillOpacity } } : {}),
+    } } as AnnotationRecord;
+    publishMarkups("walk-a", { "f:0": [mark] }, new Set([mark.id]));
     render(
       <ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}>
         <ViewerToolbar activeTool="select" onToolChange={() => {}} />
@@ -155,9 +193,9 @@ describe("selected mark opacity pills (suite-match)", () => {
       screen.getByTestId("markup-opacity-pill-opacity"),
     );
     openPill(/^Opacity: 100%$/);
-    fireEvent.click(screen.getByRole("option", { name: "50%" }));
+    slideTo(50);
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(listener).toHaveBeenCalledWith({ walkthroughId: "walk-a", patch: { opacity: 0.5 } });
+    expect(listener).toHaveBeenCalledWith(expect.objectContaining({ walkthroughId: "walk-a", channel: "opacity", value: 0.5 }));
     remove();
   });
 
@@ -174,11 +212,12 @@ describe("selected mark opacity pills (suite-match)", () => {
     });
     await settle();
     openPill(/^Fill opacity: 30%$/);
-    fireEvent.click(screen.getByRole("option", { name: "50%" }));
-    expect(listener).toHaveBeenLastCalledWith({ walkthroughId: "walk-a", patch: { fillOpacity: 0.5 } });
+    slideTo(50, 0);
+    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ walkthroughId: "walk-a", channel: "fillOpacity", value: 0.5 }));
+    fireEvent.keyDown(screen.getByRole("slider"), { key: "Escape" });
     openPill(/^Border opacity: 100%$/);
-    fireEvent.click(screen.getByRole("option", { name: "10%" }));
-    expect(listener).toHaveBeenLastCalledWith({ walkthroughId: "walk-a", patch: { opacity: 0.1 } });
+    slideTo(10);
+    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ walkthroughId: "walk-a", channel: "opacity", value: 0.1 }));
     remove();
   });
 
@@ -223,6 +262,19 @@ describe("border and fill opacity data", () => {
     const fill = restyledStroke(rect, { fillOpacity: 0.75 });
     expect(fill.opacity).toBe(1);
     expect(fill.shape).toEqual({ kind: "rect", fillColor: "#00ff00", fillOpacity: 0.75 });
+  });
+
+  it("keeps the 5% border and transparent fill in draw, canvas paint, and PDF export", () => {
+    const drawn = withDrawnOpacity(rect, "shape-rect", 0.05, true);
+    const stroke = strokeWithOpacity(drawn, "fillOpacity", 0);
+    expect(stroke.opacity).toBe(0.05);
+    expect(shapeFill(stroke)).toEqual({ fill: "#00ff00", fillOpacity: 0 });
+    expect(mapSourceAnnotation({ id: "mark-a", kind: "pen", stroke: { ...stroke, geometry: rect.geometry } })).toEqual([
+      expect.objectContaining({ opacity: 0.05, fill: "#00ff00", fillOpacity: 0 }),
+    ]);
+    expect(strokeWithOpacity(stroke, "fillOpacity", 0.63).shape).toMatchObject({
+      fillColor: "#00ff00", fillOpacity: 0.63,
+    });
   });
 
   it("keeps a shape tool's fill opacity through the saved style", () => {

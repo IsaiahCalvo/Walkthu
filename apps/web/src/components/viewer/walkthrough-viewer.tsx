@@ -1,5 +1,7 @@
 "use client";
 
+import { spreadIndex, useGridColumnsSetting, usePageScroll, usePageSpread } from "./page-spread";
+
 import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
 import {
   memo,
@@ -316,6 +318,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     handleJumpToSearchResult,
     handleJumpToPagePoint,
     handlePageNumberChange,
+    stepPage,
     handlePagesLoaded,
     handleRendererReady,
   } = useViewerPageNavigation({
@@ -446,6 +449,26 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   // that change them do nothing; leaving the viewer shows them again.
   useMarksHiddenGuard(suiteMatch && isActive);
 
+  const pageSpread = usePageSpread();
+  const pageScroll = usePageScroll();
+  const gridCount = useGridColumnsSetting();
+  const layoutKey = `${pageSpread}:${pageScroll}:${pageSpread === "grid" ? gridCount : ""}`;
+  const fitKey = `${layoutKey}:${pageScroll === "paged" ? spreadIndex(pageSpread, (activeSheetEntry?.sheetNumber ?? 1) - 1) : ""}`;
+  const previousFitKey = useRef(fitKey);
+  useEffect(() => {
+    if (!isActive || fitKey === previousFitKey.current) return;
+    if (zoomMode === "custom") {
+      previousFitKey.current = fitKey;
+      return;
+    }
+    const fit = zoomMode === "fit-width" ? onFitWidth : zoomMode === "fit-height" ? onFitHeight : onFitPage;
+    const frame = requestAnimationFrame(() => {
+      previousFitKey.current = fitKey;
+      fit();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [fitKey, isActive, onFitHeight, onFitPage, onFitWidth, zoomMode]);
+
   useViewerWheelNavigation({
     viewportRef,
     transformRef,
@@ -459,6 +482,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     setZoomMode,
     notifyViewerInteraction,
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
+    stepPage: isActive ? stepPage : undefined,
   });
 
   useViewerTouchNavigation({
@@ -504,6 +528,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         saveOrder={pageOrder.saveOrder}
       />
       <PageOrderDisplayProvider
+        activePageKey={activePageKey}
         enabled={pageLayout.changed}
         visibleKeys={pageLayout.visibleKeys}
         hiddenKeys={pageLayout.hiddenKeys}

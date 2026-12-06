@@ -1,6 +1,23 @@
+import type { AnnotationRecord } from "@/lib/walkthroughs";
+
 // Nightly "suite-match": which marks get an opacity pill, and what it writes,
 // as Survey has it (Survey: src/utils/suiteOpacity.js suiteOpacityPills).
 // Pure rules, so they are unit tested apart from the bars.
+
+export const MIN_STROKE_OPACITY = 0.05;
+
+export type OpacityChannel = "opacity" | "fillOpacity";
+
+export function strokeWithOpacity(
+  stroke: AnnotationRecord["stroke"],
+  channel: OpacityChannel,
+  value: number,
+): AnnotationRecord["stroke"] {
+  if (stroke.locked || stroke.image || stroke.text || stroke.textMarkup || stroke.measure) return stroke;
+  if (channel === "opacity") return stroke.opacity === value ? stroke : { ...stroke, opacity: value };
+  if (!stroke.shape?.fillColor || !isVisiblePaint(stroke.shape.fillColor) || (stroke.shape.fillOpacity ?? 1) === value) return stroke;
+  return { ...stroke, shape: { ...stroke.shape, fillOpacity: value } };
+}
 
 /** Line and Arrow get one Opacity pill: the stroke's opacity. */
 export const LINE_OPACITY_TOOLS: ReadonlySet<string> = new Set(["shape-line", "shape-arrow"]);
@@ -40,13 +57,9 @@ function isVisiblePaint(value: string | undefined | null): boolean {
   );
 }
 
-/**
- * Whether a shape shows its Fill opacity pill: it has a fill colour and that
- * fill is not at 0%. Survey's rule (suiteOpacityPills hasFill), with
- * opacities here 0-1: a fill that rounds to 0% is no fill.
- */
+/** A fill with a saved colour can be restored even at 0%. */
 export function showsFillOpacity(fillColor: string | undefined | null, fillOpacity: number): boolean {
-  return isVisiblePaint(fillColor) && Number.isFinite(fillOpacity) && Math.round(fillOpacity * 100) > 0;
+  return isVisiblePaint(fillColor) && Number.isFinite(fillOpacity);
 }
 
 /**
@@ -62,6 +75,6 @@ export function withDrawnOpacity<T extends { opacity: number }>(
   suiteMatch: boolean,
 ): T {
   if (!suiteMatch || !DRAWN_OPACITY_TOOLS.has(tool)) return stroke;
-  if (typeof opacity !== "number" || !Number.isFinite(opacity) || opacity < 0.05 || opacity > 1) return stroke;
+  if (typeof opacity !== "number" || !Number.isFinite(opacity) || opacity < MIN_STROKE_OPACITY || opacity > 1) return stroke;
   return stroke.opacity === opacity ? stroke : { ...stroke, opacity };
 }

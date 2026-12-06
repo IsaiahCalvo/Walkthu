@@ -235,7 +235,7 @@ function ColorControl({
         if (change.fillColor !== undefined) {
           patch.fillColor = change.fillColor === "none" ? "none" : change.fillColor.toLowerCase();
         }
-        if (change.fillOpacity !== undefined) patch.fillOpacity = Math.max(0.05, change.fillOpacity);
+        if (change.fillOpacity !== undefined) patch.fillOpacity = change.fillOpacity;
         onChange(patch);
       }}
     />
@@ -998,26 +998,28 @@ export function ToolOpacityPills({
   tool,
   style,
   onChange,
+  onPreview,
 }: {
   tool: string;
   style: StrokeToolStyle;
+  onPreview?: (patch: Pick<Partial<StrokeToolStyle>, "opacity" | "fillOpacity"> | null) => void;
   onChange: (patch: Partial<StrokeToolStyle>) => void;
 }) {
   if (tool === "pen" || tool === "highlighter" || LINE_OPACITY_TOOLS.has(tool)) {
-    return <OpacityPill value={style.opacity} color={style.color} onChange={(opacity) => onChange({ opacity })} />;
+    return <OpacityPill value={style.opacity} color={style.color} onPreview={(opacity) => onPreview?.(opacity === null ? null : { opacity })} onChange={(opacity) => onChange({ opacity })} />;
   }
   if (!FILL_TOOLS.has(tool)) return null;
   const fillOpacity = style.fillOpacity ?? DEFAULT_FILL_OPACITY;
-  // Survey's rule: no Fill pill without a fill colour or with a 0% fill.
   const filled = showsFillOpacity(style.fillColor, fillOpacity);
   return (
     <>
-      <OpacityPill kind="border" value={style.opacity} color={style.color} onChange={(opacity) => onChange({ opacity })} />
+      <OpacityPill kind="border" value={style.opacity} color={style.color} onPreview={(opacity) => onPreview?.(opacity === null ? null : { opacity })} onChange={(opacity) => onChange({ opacity })} />
       {filled ? (
         <OpacityPill
           kind="fill"
           value={fillOpacity}
           color={style.fillColor!}
+          onPreview={(fillOpacity) => onPreview?.(fillOpacity === null ? null : { fillOpacity })}
           onChange={(fillOpacity) => onChange({ fillOpacity })}
         />
       ) : null}
@@ -1193,7 +1195,7 @@ export function AnnotationToolDock({
         max={kind === "text" ? 144 : undefined}
       />
       {suiteMatch ? (
-        <ToolOpacityPills tool={activeTool} style={style} onChange={change} />
+        <ToolOpacityPills key={activeTool} tool={activeTool} style={style} onChange={change} onPreview={(patch) => store.previewToolOpacity(activeTool, patch)} />
       ) : null}
       {isShapeTool(activeTool) || isPathTool(activeTool) || isMeasureTool(activeTool) ? (
         <StyleControl

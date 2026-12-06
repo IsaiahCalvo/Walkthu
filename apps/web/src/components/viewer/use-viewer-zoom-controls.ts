@@ -1,5 +1,6 @@
 "use client";
 
+import { getNavigationLayerSize } from "./viewer-dom-navigation";
 import {
   useCallback,
   type Dispatch,
@@ -178,6 +179,7 @@ export function useViewerZoomControls({
       const viewport = viewportRef.current;
       const layer = zoomLayerRef?.current ?? null;
       const prev = transformRef.current;
+      if (layer) layerNaturalRef.current = getNavigationLayerSize(layer, layerNaturalRef.current);
       const pageRect =
         viewport && layer
           ? findFitPageRect(viewport, layer, prev.scale, activePageKey)
