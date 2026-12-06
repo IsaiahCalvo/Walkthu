@@ -13,7 +13,7 @@ import { isWebFeatureOn } from "@/lib/release-channel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useViewerMode } from "./viewer-mode";
 import { ViewCardBody } from "./view-card";
-import { leavingProps, MENU_EXIT_MS, PANEL_EXIT_MS, useExitPresence } from "./use-exit-presence";
+import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { viewCardHeight, viewCardWidth } from "./view-card-layout";
 import { PAGE_SPREADS, setPageSpread, usePageSpreadSetting } from "./page-spread";
 import {
@@ -54,20 +54,17 @@ export function ZoomFitMenu({
   // plain fit list. Share links (not edit mode) keep the list.
   const { mode } = useViewerMode();
   const viewCard = useWebFeatureOn("view-strip") && mode === "edit";
-  // Nightly "suite-match": Survey's calm card, 320px (view-card-layout.ts).
+  // Nightly "suite-match": match the Survey View card.
   const calmCard = useWebFeatureOn("suite-match") && viewCard;
   const cardWidth = viewCardWidth(calmCard);
   const fitButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
   const desktopViewCard = placement === "rail" && viewCard;
-  const [menuShown, menuLeaving] = useExitPresence(
-    fitOpen,
-    desktopViewCard ? PANEL_EXIT_MS : MENU_EXIT_MS,
-  );
-  const panelMotion = menuLeaving
-    ? "pointer-events-none [animation:wt-strip-out_var(--motion-panel)_var(--ease-in)_forwards]"
-    : "[animation:wt-strip-in_var(--motion-panel)_var(--ease-out)]";
+  const [menuShown, menuLeaving] = useExitPresence(fitOpen);
+  const viewMotion = menuLeaving
+    ? "pointer-events-none [animation:wt-view-out_var(--motion-menu-exit)_var(--ease-in)_forwards]"
+    : "[animation:wt-view-in_var(--motion-menu)_var(--ease-out)]";
   const menuMotion = railOpen
     ? menuLeaving
       ? "pointer-events-none [animation:wt-card-out-up_var(--motion-menu-exit)_var(--ease-in)_forwards]"
@@ -150,7 +147,7 @@ export function ZoomFitMenu({
           {...(desktopViewCard ? leavingProps(menuLeaving) : { "data-leaving": menuLeaving ? "" : undefined })}
           role={viewCard ? "dialog" : undefined}
           aria-label={viewCard ? "View" : undefined}
-          className={`absolute z-[200] rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)] ${desktopViewCard ? panelMotion : menuMotion}`}
+          className={`absolute z-[200] rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)] ${desktopViewCard ? viewMotion : menuMotion}`}
           style={
             activeMenuStyle ??
             (railOpen
@@ -232,7 +229,7 @@ export function ZoomFitMenu({
         {railOpen ? (
           <>
             <FitIcon mode={selectedFitMode} />
-            <span>{getFitLabel(zoomMode)}</span>
+            <span>{viewCard ? "View" : getFitLabel(zoomMode)}</span>
           </>
         ) : null}
         <svg

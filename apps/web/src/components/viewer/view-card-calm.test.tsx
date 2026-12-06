@@ -49,9 +49,9 @@ describe("calm View card (Nightly suite-match)", () => {
     expect(dark.textContent).toBe("");
   });
 
-  it("flag on: a 320px card, each row its name over the chosen value, then its choices", async () => {
+  it("flag on: a 304px card, each row its name over the chosen value, then its choices", async () => {
     const card = await openCard();
-    expect(card.style.width).toBe("320px");
+    expect(card.style.width).toBe("304px");
     const body = screen.getByTestId("view-card");
     expect(body.getAttribute("data-calm")).toBe("true");
     expect(body.querySelector(".view-card-calm__head")?.textContent).toBe("View");
