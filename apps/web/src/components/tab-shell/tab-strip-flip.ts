@@ -73,17 +73,24 @@ export function cancelTabFlip(scroller: HTMLElement | null) {
 
 /**
  * The scrollLeft that shows the active tab whole, or null when it already
- * shows. Pure, so the rule is tested without a browser.
+ * shows. `leftInset` is the width pinned over the strip's left edge (the
+ * Home tab), which hides whatever scrolls under it. Pure, so the rule is
+ * tested without a browser.
  */
 export function revealScrollLeft(
   scrollLeft: number,
   clientWidth: number,
   tabLeft: number,
   tabWidth: number,
+  leftInset = 0,
 ): number | null {
   const right = tabLeft + tabWidth;
-  if (tabLeft < scrollLeft) return tabLeft;
-  if (right > scrollLeft + clientWidth) return right - clientWidth;
+  const visibleLeft = tabLeft - leftInset;
+  if (visibleLeft < scrollLeft) return Math.max(0, visibleLeft);
+  if (right > scrollLeft + clientWidth) {
+    // Too wide for the lane: show its start, where the name is.
+    return Math.max(0, Math.min(right - clientWidth, visibleLeft));
+  }
   return null;
 }
 
@@ -91,11 +98,13 @@ export function revealScrollLeft(
 export function revealActiveTab(scroller: HTMLElement | null) {
   const active = scroller?.querySelector<HTMLElement>('[data-active="true"]');
   if (!scroller || !active) return;
+  const home = scroller.querySelector<HTMLElement>("[data-testid='tab-pill-home']");
   const next = revealScrollLeft(
     scroller.scrollLeft,
     scroller.clientWidth,
     active.offsetLeft,
     active.offsetWidth,
+    home && home !== active ? home.offsetWidth : 0,
   );
   if (next !== null) scroller.scrollLeft = next;
 }

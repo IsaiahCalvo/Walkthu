@@ -196,4 +196,18 @@ describe("revealScrollLeft", () => {
     expect(revealScrollLeft(0, 600, 500, 200)).toBe(100);
     expect(revealScrollLeft(300, 600, 100, 200)).toBe(100);
   });
+
+  it("keeps the active tab clear of the pinned Home tab (#714)", () => {
+    // Home is 44px wide and pinned at the left; the strip is 248px wide.
+    // A tab scrolled under Home comes back out beside it, not behind it.
+    expect(revealScrollLeft(120, 248, 140, 136, 44)).toBe(96);
+    // A tab already clear of Home stays put.
+    expect(revealScrollLeft(50, 248, 140, 136, 44)).toBeNull();
+    // Past the right edge: scroll only as far as its end.
+    expect(revealScrollLeft(0, 248, 140, 136, 44)).toBe(28);
+    // The first tab after Home scrolls the strip all the way back.
+    expect(revealScrollLeft(30, 248, 44, 136, 44)).toBe(0);
+    // Wider than the lane beside Home: its start (the name) shows.
+    expect(revealScrollLeft(0, 248, 300, 280, 44)).toBe(256);
+  });
 });
