@@ -497,7 +497,7 @@ function BaseScalePage({
         height: outerHeight,
         position: viewRotation ? "absolute" : "relative",
         // The raster stays at the paper size. Selected PDF grabbers may cross its edge.
-        overflow: importedAnnotationOverlayEnabled && pdfAnnotations.some(
+        overflow: ENABLE_IMPORTED_PDF_ANNOTATION_OVERLAY && pdfAnnotations.some(
           ({ id }) => id === selectedPdfAnnotationId || selectedPdfAnnotationIds.has(id),
         ) ? "visible" : "hidden",
         ...(viewRotation
