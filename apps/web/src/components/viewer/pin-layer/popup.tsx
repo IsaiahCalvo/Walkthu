@@ -52,6 +52,7 @@ export {
   type PopupStage,
   type PopupTab,
 } from "./popup-model";
+import { escapeAlreadyHandled } from "./editor-escape";
 
 export type PopupProps = {
   walkthroughId: string;
@@ -186,7 +187,7 @@ export function Popup({
     function onKeyDown(event: KeyboardEvent) {
       if (
         event.key !== "Escape" ||
-        event.defaultPrevented ||
+        escapeAlreadyHandled(event) ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||

@@ -27,6 +27,7 @@ import type {
   MediaRecord,
   NodeRecord,
 } from "@/lib/walkthroughs";
+import { escapeAlreadyHandled } from "./editor-escape";
 
 // Shared hover and press come from globals.css (no own hover fill here).
 const SIDEBAR_ADD_BTN_CLASS =
@@ -151,7 +152,7 @@ export function PinSidebarPanel({
     function onKeyDown(event: globalThis.KeyboardEvent) {
       if (
         event.key !== "Escape" ||
-        event.defaultPrevented ||
+        escapeAlreadyHandled(event) ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||
