@@ -166,6 +166,31 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(screen.getByRole("button", { name: "Custom color" })).toBeTruthy();
   });
 
+  it("writes 0% fill opacity and keeps the selected fill color", () => {
+    mockMatchMedia(false);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(240);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(180);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.getAttribute("data-testid") === "viewer-viewport") {
+        return new DOMRect(0, 0, 1024, 768);
+      }
+      if (this.getAttribute("data-testid") === "mark-frame") return new DOMRect(150, 180, 100, 80);
+      return new DOMRect(100, 278, 240, 48);
+    });
+    const onStyle = vi.fn();
+    render(
+      <Harness
+        mark={{ ...penMark, tool: "shape-rect", fillable: true, fillColor: "#00ff00", fillOpacity: 0.5 }}
+        onStyle={onStyle}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Border and fill colors" }));
+    fireEvent.keyDown(screen.getByRole("slider", { name: "Opacity" }), { key: "Home" });
+    expect(onStyle).toHaveBeenLastCalledWith({ fillColor: "#00ff00", fillOpacity: 0 });
+  });
+
   it("clamps .selection-quick-bar width with touch scrolling and preserves 44px phone targets in CSS", () => {
     expect(quickBarCss).toMatch(/\.selection-quick-bar \{[^}]*max-width: calc\(100vw - 20px\);/s);
     expect(quickBarCss).toMatch(/\.selection-quick-bar \{[^}]*overflow-x: auto;/s);

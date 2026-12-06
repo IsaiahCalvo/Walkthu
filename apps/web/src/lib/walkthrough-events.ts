@@ -3,7 +3,7 @@ import type { PenType } from "@/lib/markup-geometry/pen-types";
 import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { UserPreferences } from "@/lib/user-preferences";
-import type { AudioRangeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
+import type { AnnotationRecord, AudioRangeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 
 type WalkthroughNodeStatDeltaPayload = {
   walkthroughId?: string;
@@ -192,6 +192,17 @@ export type WalkthroughBrowserEventPayloads = {
     walkthroughId: string;
     pageKey: string;
     at?: { xPct: number; yPct: number } | null;
+  };
+  "walkthrough.stroke.opacity.preview": {
+    walkthroughId: string;
+    channel: "opacity" | "fillOpacity";
+    value: number | null;
+  };
+  "walkthrough.stroke.opacity.commit": {
+    walkthroughId: string;
+    channel: "opacity" | "fillOpacity";
+    value: number;
+    annotations: readonly AnnotationRecord[];
   };
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;

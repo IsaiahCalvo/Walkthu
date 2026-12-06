@@ -3,6 +3,7 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
@@ -106,6 +107,45 @@ describe("useStrokeAnnotationActions", () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+  });
+
+  it("saves one mutation and records one history step after a multi-mark opacity preview", async () => {
+    const annotations = [annotation(), annotation(secondAnnotationId)];
+    const onSavedMutationConfirmed = vi.fn();
+    const state = callbacks();
+    mutateSavedAnnotationsAction.mockResolvedValue({
+      ok: true,
+      annotations: annotations.map((mark) => ({
+        id: mark.id,
+        revision: 6,
+        updatedAt: mark.updated_at,
+        stroke: { ...mark.stroke, opacity: 0.05 },
+      })),
+    });
+    renderHook(() => useStrokeAnnotationActions({ walkthroughId, ...state, onSavedMutationConfirmed }), {
+      wrapper: ({ children }) => wrapper({ children }),
+    });
+    act(() => {
+      for (const value of [0.5, 0.23, 0.05]) {
+        dispatchWalkthroughEvent("walkthrough.stroke.opacity.preview", { walkthroughId, channel: "opacity", value });
+      }
+    });
+    expect(mutateSavedAnnotationsAction).not.toHaveBeenCalled();
+    await act(async () => {
+      dispatchWalkthroughEvent("walkthrough.stroke.opacity.commit", {
+        walkthroughId, channel: "opacity", value: 0.05, annotations,
+      });
+    });
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledOnce();
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledWith(expect.objectContaining({
+      operations: annotations.map((mark) => expect.objectContaining({
+        annotationId: mark.id,
+        expectedRevision: 5,
+        stroke: expect.objectContaining({ color: "#000000", opacity: 0.05 }),
+      })),
+    }));
+    expect(onSavedMutationConfirmed).toHaveBeenCalledOnce();
+    expect(onSavedMutationConfirmed.mock.calls[0]?.[0]).toHaveLength(2);
   });
 
   it("fails closed when the exact cached viewer is missing or inactive", async () => {

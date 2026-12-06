@@ -3,7 +3,7 @@ import {
   VIEW_CARD_CALM_WIDTH,
   VIEW_CARD_WIDTH,
   VIEW_TOOL_COLUMNS,
-  viewCardHeight,
+  VIEW_CARD_VIEWPORT_INSET,
   viewCardWidth,
   viewToolWord,
 } from "./view-card-layout";
@@ -30,9 +30,7 @@ describe("calm View card layout (Nightly suite-match)", () => {
     expect(VIEW_CARD_WIDTH).toBe(248);
   });
 
-  it("keeps the old heights with the flag off and adds a calm row's 44px", () => {
-    expect(viewCardHeight()).toBe(128);
-    expect(viewCardHeight({ spreads: true })).toBe(164);
-    expect(viewCardHeight({ calm: true, spreads: true }) - viewCardHeight({ calm: true })).toBe(3 * 38);
+  it("sets aside 72px when the viewport caps the View card width", () => {
+    expect(VIEW_CARD_VIEWPORT_INSET).toBe(72);
   });
 });

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { PageOrderReference, PageRotationDegrees } from "@/lib/page-order";
-import { usePageScroll, usePageSpread, type PageScroll, type PageSpread } from "./page-spread";
+import { spreadIndex, usePageScroll, usePageSpread, type PageScroll, type PageSpread } from "./page-spread";
 
 /**
  * How the canvas lays pages out when the salesperson has moved or deleted
@@ -26,6 +26,7 @@ type PageOrderDisplay = {
   spread: PageSpread;
   /** Nightly suite-match: Down (top to bottom) or Across (one row). */
   scroll: PageScroll;
+  activeIndex?: number;
 };
 
 export type AddedPage = {
@@ -55,6 +56,7 @@ const NATURAL: PageOrderDisplay = {
 const PageOrderDisplayContext = createContext<PageOrderDisplay>(NATURAL);
 
 export function PageOrderDisplayProvider({
+  activePageKey,
   visibleKeys,
   hiddenKeys,
   enabled,
@@ -63,6 +65,7 @@ export function PageOrderDisplayProvider({
   addedPages = NO_ADDED_PAGES,
   children,
 }: {
+  activePageKey?: string | null;
   visibleKeys: readonly string[];
   hiddenKeys: ReadonlySet<string>;
   enabled: boolean;
@@ -84,9 +87,10 @@ export function PageOrderDisplayProvider({
             addedPages,
             spread,
             scroll,
+            activeIndex: activePageKey ? Math.max(0, visibleKeys.indexOf(activePageKey)) : 0,
           }
         : { ...NATURAL, order },
-    [addedPages, enabled, hiddenKeys, order, rotations, scroll, spread, visibleKeys],
+    [activePageKey, addedPages, enabled, hiddenKeys, order, rotations, scroll, spread, visibleKeys],
   );
   return (
     <PageOrderDisplayContext.Provider value={value}>
@@ -103,10 +107,18 @@ export function usePageOrderDisplay(): PageOrderDisplay {
 export function pageOrderStyle(
   display: PageOrderDisplay,
   pageKey: string,
-): { order?: number; display?: "none"; gridColumnStart?: number } {
+): { order?: number; display?: "none"; gridColumnStart?: number; gridRowStart?: number } {
   if (!display.positions) return {};
   if (display.hidden.has(pageKey)) return { display: "none" };
   const order = display.positions.get(pageKey);
+  if (order === undefined) return {};
+  if (display.scroll === "paged" && spreadIndex(display.spread, order) !== spreadIndex(display.spread, display.activeIndex ?? 0)) {
+    return { display: "none" };
+  }
+  if (display.scroll === "across" && (display.spread === "double" || display.spread === "cover")) {
+    const slot = order + (display.spread === "cover" ? 1 : 0);
+    return { order, gridRowStart: (slot % 2) + 1, gridColumnStart: spreadIndex(display.spread, order) + 1 };
+  }
   // Cover view: the first page sits alone on the right, like a book's cover.
   if (display.spread === "cover" && order === 0) return { order, gridColumnStart: 2 };
   return { order };

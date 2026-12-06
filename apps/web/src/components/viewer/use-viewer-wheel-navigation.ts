@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from "react";
+import { useEffect, useRef, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from "react";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import type { ZoomMode } from "./zoom-controls";
 import {
@@ -52,6 +52,7 @@ type UseViewerWheelNavigationArgs = {
   setZoomMode: Dispatch<SetStateAction<ZoomMode>>;
   notifyViewerInteraction: () => void;
   debugLogs?: boolean;
+  stepPage?: (direction: number) => void;
 };
 
 function roundMetric(value: number): number {
@@ -71,7 +72,10 @@ export function useViewerWheelNavigation({
   setZoomMode,
   notifyViewerInteraction,
   debugLogs = false,
+  stepPage,
 }: UseViewerWheelNavigationArgs) {
+  const stepPageRef = useRef(stepPage);
+  stepPageRef.current = stepPage;
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -258,6 +262,7 @@ export function useViewerWheelNavigation({
       });
     };
 
+    let lastPagingWheel = -Infinity;
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.metaKey) {
         event.preventDefault();
@@ -292,6 +297,13 @@ export function useViewerWheelNavigation({
       }
 
       event.preventDefault();
+      if (!event.shiftKey && stepPageRef.current && el.querySelector('[data-page-scroll="paged"]')) {
+        const now = performance.now();
+        const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+        if (delta !== 0 && now - lastPagingWheel > 180) stepPageRef.current(Math.sign(delta));
+        lastPagingWheel = now;
+        return;
+      }
       notifyViewerInteraction();
       const wheelDeltaX = normalizeWheelDelta(
         event.deltaX,

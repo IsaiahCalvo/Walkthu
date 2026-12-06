@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { ViewerActiveStateProvider } from "../viewer-active-state";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
 
@@ -66,6 +68,29 @@ describe("useStrokeAnnotationState", () => {
     cleanup();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("feeds preview opacity to the canvas only for the picked marks and restores it on cancel", () => {
+    const walkthroughId = "walkthrough-1";
+    const annotations = [annotationRecord(), annotationRecord({ id: "server-2" }), annotationRecord({ id: "server-3" })];
+    const { result } = renderHook(() => useStrokeAnnotationState({ [PAGE.pageKey]: annotations }, { walkthroughId }), {
+      wrapper: ({ children }) => (
+        <ViewerActiveStateProvider value={{ isActive: true, walkthroughId }}>{children}</ViewerActiveStateProvider>
+      ),
+    });
+    act(() => {
+      result.current.selectAnnotation("server-1");
+      result.current.changeSelection("server-2", "add");
+    });
+    const preview = (value: number | null) => act(() => dispatchWalkthroughEvent("walkthrough.stroke.opacity.preview", {
+      walkthroughId, channel: "opacity", value,
+    }));
+    const values = () => result.current.effectiveByPage[PAGE.pageKey]?.map((mark) => mark.stroke.opacity);
+    preview(0.63);
+    expect(values()).toEqual([0.63, 0.63, 1]);
+    expect(annotations.map((mark) => mark.stroke.opacity)).toEqual([1, 1, 1]);
+    preview(null);
+    expect(values()).toEqual([1, 1, 1]);
   });
 
   it("caches page annotation requests", async () => {

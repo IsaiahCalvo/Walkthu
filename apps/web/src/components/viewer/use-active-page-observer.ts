@@ -41,6 +41,7 @@ export function chooseActivePageKey(
 
 export function useActivePageObserver({
   initialActivePageKey,
+  paged = false,
   isEmpty,
   pdfPageCounts,
   floors,
@@ -48,6 +49,7 @@ export function useActivePageObserver({
   zoomLayerRef,
 }: {
   initialActivePageKey: string | null;
+  paged?: boolean;
   isEmpty: boolean;
   pdfPageCounts: Record<string, number>;
   floors: FloorRecord[];
@@ -61,7 +63,7 @@ export function useActivePageObserver({
   useEffect(() => {
     const viewport = viewportRef.current;
     const layer = zoomLayerRef.current;
-    if (!viewport || !layer || isEmpty) return;
+    if (!viewport || !layer || isEmpty || paged) return;
 
     const visible = new Map<string, { ratio: number; top: number }>();
     const chooseActive = () => {
@@ -94,7 +96,7 @@ export function useActivePageObserver({
     const nodes = layer.querySelectorAll<HTMLElement>("[data-page-key]");
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
-  }, [floors, isEmpty, pdfPageCounts, viewportRef, zoomLayerRef]);
+  }, [floors, isEmpty, paged, pdfPageCounts, viewportRef, zoomLayerRef]);
 
   return { activePageKey, setActivePageKey };
 }

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, renderHook } from "@testing-library/react";
+import { act, cleanup, fireEvent, renderHook, waitFor } from "@testing-library/react";
 import type { Dispatch, SetStateAction } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import type { PdfPageGeometryPreparationResult } from "./use-pdf-page-geometry";
+import { resetPageSpread, setPageScroll, setPageSpread } from "./page-spread";
 import { useViewerPageNavigation } from "./use-viewer-page-navigation";
 import type { ViewerTransform } from "./viewer-transform";
 import type { ZoomMode } from "./zoom-controls";
@@ -17,6 +18,8 @@ const mocks = vi.hoisted(() => ({
   preparePdfFloor: vi.fn(),
   handleRendererReady: vi.fn(),
 }));
+
+vi.mock("@/lib/release-channel", () => ({ isWebFeatureOn: () => true }));
 
 vi.mock("./use-active-page-observer", () => ({
   useActivePageObserver: () => ({
@@ -305,7 +308,19 @@ describe("useViewerPageNavigation", () => {
   afterEach(() => {
     cleanup();
     document.body.replaceChildren();
+    window.localStorage.clear();
+    resetPageSpread();
     vi.clearAllMocks();
+  });
+
+  it("steps a full spread with Page Down and keeps direct page jumps", async () => {
+    setPageSpread("double");
+    setPageScroll("paged");
+    const { result } = renderNavigationHarness({ offsets: { 1: 0, 2: 800 }, layerHeight: { current: 1_600 } });
+    fireEvent.keyDown(document.body, { key: "PageDown" });
+    await waitFor(() => expect(mocks.setActivePageKey).toHaveBeenCalledWith("floor-1:2"));
+    await act(() => result.current.handlePageNumberChange(2));
+    expect(mocks.setActivePageKey).toHaveBeenLastCalledWith("floor-1:1");
   });
 
   it("waits for exact mixed-page geometry before measuring an immediate page 20 jump", async () => {

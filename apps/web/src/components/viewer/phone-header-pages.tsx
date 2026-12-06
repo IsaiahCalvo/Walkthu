@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { usePageScroll, usePageSpread, spreadIndex } from "./page-spread";
+import { ViewCardBody } from "./view-card";
 import { useDarkPages } from "./dark-pages";
 import { setMarksHidden, useMarksHidden } from "./marks-hidden";
 import { PAGE_GRID_SIZES, usePageGrid } from "./page-grid";
@@ -34,7 +37,7 @@ type Props = {
   pageCount: number;
   scale: number;
   zoomMode: ZoomMode;
-  onPageNumberChange: (pageNumber: number) => void;
+  onPageNumberChange: (pageNumber: number, step?: boolean) => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFitPage: () => void;
@@ -129,6 +132,12 @@ function PhoneHeaderPagesBody({
   const [darkPagesEnabled, darkPagesOn, toggleDarkPages] = useDarkPages();
   const [pageGridEnabled, pageGridSize, choosePageGrid] = usePageGrid();
   const showViewTools = mode === "edit";
+  const viewStrip = useWebFeatureOn("view-strip");
+  const spreadsEnabled = useWebFeatureOn("page-spreads");
+  const showViewCard = showViewTools && viewStrip;
+  const paged = usePageScroll() === "paged";
+  const spread = usePageSpread();
+  const step = (delta: number) => paged ? onPageNumberChange(page + delta, true) : onPageNumberChange(page + delta);
   // Survey's phone keeps Hide marks in its menu (the phone has no right
   // rail); the "Marks hidden · Show" note over the page brings them back.
   const allMarksHidden = useMarksHidden();
@@ -184,8 +193,8 @@ function PhoneHeaderPagesBody({
         type="button"
         className="phone-header-pages__nav"
         aria-label="Previous page"
-        disabled={page <= 1}
-        onClick={() => onPageNumberChange(page - 1)}
+        disabled={paged ? spreadIndex(spread, page - 1) === 0 : page <= 1}
+        onClick={() => step(-1)}
       >
         <Chevron direction="back" />
       </button>
@@ -234,8 +243,9 @@ function PhoneHeaderPagesBody({
           type="button"
           ref={menuButtonRef}
           className="phone-header-pages__chevron"
-          aria-label="Zoom and fit options"
-          aria-haspopup="true"
+          aria-label={showViewCard ? "View" : "Zoom and fit options"}
+          data-tip={showViewCard ? "View" : undefined}
+          aria-haspopup={showViewCard ? "dialog" : true}
           aria-expanded={menuOpen}
           onClick={() => {
             setEditing(false);
@@ -249,6 +259,10 @@ function PhoneHeaderPagesBody({
           <div
             data-testid="phone-header-zoom-menu"
             className="phone-header-pages__menu"
+            data-view={showViewCard || undefined}
+            style={showViewCard ? { "--phone-header-view-top": `${(rootRef.current?.getBoundingClientRect().bottom ?? 40) + 8}px` } as CSSProperties : undefined}
+            role={showViewCard && !menuLeaving ? "dialog" : undefined}
+            aria-label={showViewCard ? "View" : undefined}
             ref={menuRef}
             {...leavingProps(menuLeaving)}
             onAnimationEnd={(event) => {
@@ -268,6 +282,9 @@ function PhoneHeaderPagesBody({
                 </svg>
               </button>
             </div>
+            {showViewCard ? (
+              <ViewCardBody zoomMode={zoomMode} fitHandlers={fitHandlers} spreadsEnabled={spreadsEnabled} spread="single" phone />
+            ) : <>
             <div role="listbox" aria-label="Zoom and fit mode" className="phone-header-pages__rows">
               {FIT_OPTIONS.map((option) => {
                 const on = zoomMode === option.id;
@@ -344,6 +361,7 @@ function PhoneHeaderPagesBody({
                 <span>{allMarksHidden ? "Show marks" : "Hide marks"}</span>
               </button>
             </div>
+            </>}
           </div>
         ) : null}
       </div>
@@ -352,8 +370,8 @@ function PhoneHeaderPagesBody({
         type="button"
         className="phone-header-pages__nav"
         aria-label="Next page"
-        disabled={page >= count}
-        onClick={() => onPageNumberChange(page + 1)}
+        disabled={paged ? spreadIndex(spread, page - 1) === spreadIndex(spread, count - 1) : page >= count}
+        onClick={() => step(1)}
       >
         <Chevron direction="forward" />
       </button>

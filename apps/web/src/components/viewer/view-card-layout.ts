@@ -44,10 +44,4 @@ export function viewCardWidth(calm = false): number {
   return calm ? VIEW_CARD_CALM_WIDTH : VIEW_CARD_WIDTH;
 }
 
-/** Natural card height for placing it beside the rail. */
-export function viewCardHeight({ calm = false, spreads = false }: { calm?: boolean; spreads?: boolean } = {}): number {
-  if (!calm) return 128 + (spreads ? 36 : 0);
-  const rows = spreads ? 4 : 1;
-  const rowsBlock = 6 + rows * 32 + (rows - 1) * 6 + 8;
-  return 2 + 20 + 18 + rowsBlock + 1 + 6 + 36;
-}
+export const VIEW_CARD_VIEWPORT_INSET = 72;
