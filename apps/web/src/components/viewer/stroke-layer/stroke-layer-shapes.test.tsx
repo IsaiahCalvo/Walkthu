@@ -8,6 +8,7 @@ import { registerTextPage, resetTextPages } from "../text-highlight/page-text-re
 import { useMarkupsSnapshot } from "../markups/markups-store";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
+import type { CanonicalAnnotationMutation } from "@/lib/annotation-mutation";
 import { ViewerHistoryProvider } from "../viewer-history";
 import { ViewerToolbar } from "../viewer-toolbar";
 
@@ -178,13 +179,22 @@ describe("StrokeLayer shapes", () => {
       const pendingPaint = () => document.querySelector(`[data-annotation-id="${pendingId}"]`)?.getAttribute("d");
       expect(pendingPaint()).toContain("M 120 110");
       expect(mutateSavedAnnotationsAction).not.toHaveBeenCalled();
-      if (nextPick !== "refused") vi.mocked(mutateSavedAnnotationsAction).mockImplementationOnce(async ({ operations, mutationId }) => ({
-        ok: true, mutationId,
-        annotations: operations.map((op) => ({
-          id: op.annotationId, revision: 2, updatedAt: existing.updated_at, deletedAt: null,
-          stroke: op.type === "update" ? op.stroke : undefined,
-        })),
-      }));
+      if (nextPick !== "refused") {
+        vi.mocked(mutateSavedAnnotationsAction).mockImplementationOnce(async (request) => {
+          const { operations, mutationId } = request as CanonicalAnnotationMutation;
+          return {
+            ok: true,
+            mutationId,
+            annotations: operations.map((op) => ({
+              id: op.annotationId,
+              revision: 2,
+              updatedAt: existing.updated_at,
+              deletedAt: null,
+              stroke: op.type === "update" ? op.stroke : undefined,
+            })),
+          };
+        });
+      }
       if (nextPick === "other") {
         fireEvent.pointerDown(document.querySelector(`[data-stroke-hit-segment^="${existing.id}"]`)!, {
           pointerId: 4, button: 0, clientX: 400, clientY: 300,
