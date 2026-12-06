@@ -22,6 +22,8 @@ export const ANNOTATION_MUTATION_LIMITS = {
   maxJsonBytes: 512 * 1024,
   maxColorLength: 16,
   maxWidthPx: 200,
+  /** Text and callout boxes; the database holds the same limit. */
+  maxTextLength: 4_000,
   maxPageIndex: 2_147_483_647,
   maxRevision: 2_147_483_647,
   maxExpectedRevision: 2_147_483_646,
@@ -762,7 +764,7 @@ export function normalizeAnnotationStroke(
       (value.text.kind !== "text" && value.text.kind !== "callout" && value.text.kind !== "stamp") ||
       typeof value.text.value !== "string" ||
       value.text.value.trim().length === 0 ||
-      value.text.value.length > 4_000 ||
+      value.text.value.length > ANNOTATION_MUTATION_LIMITS.maxTextLength ||
       !Number.isFinite(value.text.fontSizePx) ||
       Number(value.text.fontSizePx) < 6 ||
       Number(value.text.fontSizePx) > 200 ||
