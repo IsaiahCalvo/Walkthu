@@ -1287,6 +1287,15 @@ select {
   }
 }
 
+/* The desktop View card fades beside the rail. */
+@keyframes wt-view-in {
+  from { opacity: 0; }
+}
+
+@keyframes wt-view-out {
+  to { opacity: 0; }
+}
+
 /* A card that opens out of the left rail (sync status) slides 8px from it. */
 @keyframes wt-card-in-left {
   from {
