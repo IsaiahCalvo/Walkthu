@@ -916,7 +916,7 @@ export function ColourCluster({
 
   const apply = (hex: string, alpha: number) => {
     if (onFillTab) {
-      if (alpha <= 0) onChange({ fillColor: "none" });
+      if (alpha <= 0 && !filled) onChange({ fillColor: "none" });
       else onChange({ fillColor: hex, fillOpacity: alpha });
       return;
     }
