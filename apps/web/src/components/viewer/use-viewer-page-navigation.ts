@@ -1,3 +1,5 @@
+import { flushSync } from "react-dom";
+import { usePageScroll, usePageSpread, spreadIndex, spreadStart } from "./page-spread";
 import { isAddedPageIndex } from "@/lib/page-order";
 import type { PageOrderReference } from "@/lib/page-order";
 import {
@@ -85,6 +87,15 @@ function hasExactCurrentGeometry(
   );
 }
 
+const PAGE_STEP_KEYS: Partial<Record<string, number>> = {
+  ArrowDown: 1,
+  ArrowRight: 1,
+  PageDown: 1,
+  ArrowUp: -1,
+  ArrowLeft: -1,
+  PageUp: -1,
+};
+
 const NO_PAGE_ORDER: readonly PageOrderReference[] = [];
 
 type UseViewerPageNavigationOptions = {
@@ -124,6 +135,8 @@ export function useViewerPageNavigation({
   setZoomMode,
   notifyViewerInteraction,
 }: UseViewerPageNavigationOptions) {
+  const pageScroll = usePageScroll();
+  const spread = usePageSpread();
   const {
     handleRendererReady,
     capturePdfRenderer,
@@ -158,6 +171,7 @@ export function useViewerPageNavigation({
   }, [floors]);
   const { activePageKey, setActivePageKey } = useActivePageObserver({
     initialActivePageKey,
+    paged: pageScroll === "paged",
     isEmpty,
     pdfPageCounts,
     floors,
@@ -168,6 +182,11 @@ export function useViewerPageNavigation({
     () => getActiveSheetEntry(sheetEntries, activePageKey),
     [activePageKey, sheetEntries],
   );
+  useEffect(() => {
+    if (pageScroll !== "paged" || !activeSheetEntry) return;
+    const key = `${activeSheetEntry.floorId}:${activeSheetEntry.pageIndex}`;
+    if (key !== activePageKey) setActivePageKey(key);
+  }, [activePageKey, activeSheetEntry, pageScroll, setActivePageKey]);
   const pageJumpAbortRef = useRef<AbortController | null>(null);
   const currentFloorDocumentSignature = floorDocumentSignature(floors);
   const floorDocumentSignatureRef = useRef(currentFloorDocumentSignature);
@@ -326,10 +345,10 @@ export function useViewerPageNavigation({
       const viewport = viewportRef.current;
       if (!layer || !viewport) return false;
       const target =
-        (document.querySelector(
+        (layer.querySelector(
           `[data-page-key="${floorId}:${pageIndex}"]`,
         ) as HTMLElement | null) ??
-        (document.querySelector(
+        (layer.querySelector(
           `[data-testid="asset-canvas"][data-floor-id="${floorId}"]`,
         ) as HTMLElement | null);
       if (!target) return false;
@@ -344,6 +363,9 @@ export function useViewerPageNavigation({
 
       if (!isCurrentPageJump({ ...request, snapshots })) return false;
 
+      if (pageScroll === "paged") {
+        flushSync(() => setActivePageKey(`${floorId}:${pageIndex}`));
+      }
       const offset = getElementOffsetWithinLayer(target, layer);
       const layerSize = getNavigationLayerSize(layer, layerNaturalRef.current);
       layerNaturalRef.current = layerSize;
@@ -373,6 +395,7 @@ export function useViewerPageNavigation({
       isCurrentPageJump,
       notifyViewerInteraction,
       prepareGeometryForJump,
+      pageScroll,
       setActivePageKey,
       setTransform,
       transformRef,
@@ -405,7 +428,7 @@ export function useViewerPageNavigation({
 
       const layer = zoomLayerRef.current;
       const viewport = viewportRef.current;
-      const target = document.querySelector(
+      const target = layer?.querySelector(
         `[data-page-key="${result.sheetKey}"]`,
       ) as HTMLElement | null;
       if (!layer || !viewport || !target) {
@@ -424,6 +447,7 @@ export function useViewerPageNavigation({
 
       if (!isCurrentPageJump({ ...request, snapshots })) return;
 
+      if (pageScroll === "paged") flushSync(() => setActivePageKey(result.sheetKey));
       const layerSize = getNavigationLayerSize(layer, layerNaturalRef.current);
       layerNaturalRef.current = layerSize;
 
@@ -446,6 +470,7 @@ export function useViewerPageNavigation({
       activePdfDocuments,
       beginPageJump,
       handleJump,
+      pageScroll,
       isCurrentPageJump,
       layerNaturalRef,
       prepareGeometryForJump,
@@ -471,10 +496,10 @@ export function useViewerPageNavigation({
       const layer = zoomLayerRef.current;
       const viewport = viewportRef.current;
       const sheetKey = `${floorId}:${pageIndex}`;
-      const target = document.querySelector(
+      const target = layer?.querySelector(
         `[data-page-key="${sheetKey}"]`,
       ) as HTMLElement | null;
-      if (!layer || !viewport || !target || target.offsetWidth === 0) {
+      if (!layer || !viewport || !target || (pageScroll !== "paged" && target.offsetWidth === 0)) {
         return handleJump(floorId, pageIndex);
       }
       const targetPdfDocument = activePdfDocuments.get(floorId);
@@ -484,6 +509,7 @@ export function useViewerPageNavigation({
       ) {
         return false;
       }
+      if (pageScroll === "paged") flushSync(() => setActivePageKey(sheetKey));
       const layerSize = getNavigationLayerSize(layer, layerNaturalRef.current);
       layerNaturalRef.current = layerSize;
       const next = transformForSearchResult({
@@ -508,6 +534,7 @@ export function useViewerPageNavigation({
       activePdfDocuments,
       beginPageJump,
       handleJump,
+      pageScroll,
       isCurrentPageJump,
       layerNaturalRef,
       prepareGeometryForJump,
@@ -527,6 +554,32 @@ export function useViewerPageNavigation({
     [handleJump, sheetEntries],
   );
 
+  const stepPage = useCallback((delta: number) => {
+    const index = (activeSheetEntry?.sheetNumber ?? 1) - 1;
+    const group = spreadIndex(spread, index) + delta;
+    if (group < 0) return;
+    return handlePageNumberChange(spreadStart(spread, group) + 1);
+  }, [activeSheetEntry, handlePageNumberChange, spread]);
+  const displayedPage = activeSheetEntry?.sheetNumber ?? 1;
+  const handlePageStepOrJump = useCallback((page: number, step?: boolean) => {
+    if (pageScroll === "paged" && step) return stepPage(Math.sign(page - displayedPage));
+    return handlePageNumberChange(page);
+  }, [displayedPage, handlePageNumberChange, pageScroll, stepPage]);
+
+  useEffect(() => {
+    if (!isActive || pageScroll !== "paged") return;
+    const keydown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey ||
+        (event.target instanceof Element && event.target.closest('input, textarea, select, button, [contenteditable], [role="dialog"]'))) return;
+      const direction = PAGE_STEP_KEYS[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      void stepPage(direction);
+    };
+    document.addEventListener("keydown", keydown);
+    return () => document.removeEventListener("keydown", keydown);
+  }, [isActive, pageScroll, stepPage]);
+
   return {
     activePageKey,
     activeSheetEntry,
@@ -540,7 +593,8 @@ export function useViewerPageNavigation({
     handleJump,
     handleJumpToSearchResult,
     handleJumpToPagePoint,
-    handlePageNumberChange,
+    handlePageNumberChange: handlePageStepOrJump,
+    stepPage,
     handlePagesLoaded,
     handleRendererReady,
   };

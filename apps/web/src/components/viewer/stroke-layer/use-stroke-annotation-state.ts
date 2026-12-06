@@ -1,5 +1,6 @@
 "use client";
 
+import { strokeWithOpacity, type OpacityChannel } from "../suite-opacity";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -59,6 +60,20 @@ export function useStrokeAnnotationState(
   const [selectedAnnotationIds, setSelectedAnnotationIds] = useState<
     ReadonlySet<string>
   >(new Set());
+
+  const [opacityPreview, setOpacityPreview] = useState<{
+    channel: OpacityChannel;
+    value: number;
+    ids: ReadonlySet<string>;
+  } | null>(null);
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    return addWalkthroughEventListener("walkthrough.stroke.opacity.preview", ({ detail }) => {
+      if (detail.walkthroughId !== walkthroughId) return;
+      const { channel, value } = detail;
+      setOpacityPreview(value === null ? null : { channel, value, ids: selectedAnnotationIds });
+    });
+  }, [ownsActiveViewer, selectedAnnotationIds, walkthroughId]);
 
   const addOptimisticAnnotation = useCallback(
     (annotation: AnnotationRecord) => {
@@ -340,30 +355,44 @@ export function useStrokeAnnotationState(
   );
 
   // A stored page scale is sheet metadata. Keep it out of pick, paint and markup lists.
-  const { effectiveByPage, scaleRecords } = useMemo(() => {
-    const effectiveByPage: Record<string, AnnotationRecord[]> = {};
+  const { committedByPage, scaleRecords } = useMemo(() => {
+    const committedByPage: Record<string, AnnotationRecord[]> = {};
     const scaleRecords: Record<string, AnnotationRecord> = {};
     for (const [page, rows] of Object.entries(recordsByPage)) {
-      effectiveByPage[page] = rows.filter((row) => {
+      committedByPage[page] = rows.filter((row) => {
         if (!row.stroke.pageScale) return true;
         if (!scaleRecords[page] || row.updated_at >= scaleRecords[page].updated_at) scaleRecords[page] = row;
         return false;
       });
     }
-    return { effectiveByPage, scaleRecords };
+    return { committedByPage, scaleRecords };
   }, [recordsByPage]);
 
+  const effectiveByPage = useMemo(() => {
+    if (!ownsActiveViewer || opacityPreview?.ids !== selectedAnnotationIds) return committedByPage;
+    const next = { ...committedByPage };
+    for (const [page, rows] of Object.entries(committedByPage)) {
+      if (!rows.some((row) => opacityPreview.ids.has(row.id))) continue;
+      next[page] = rows.map((row) => {
+        if (!opacityPreview.ids.has(row.id)) return row;
+        const stroke = strokeWithOpacity(row.stroke, opacityPreview.channel, opacityPreview.value);
+        return stroke === row.stroke ? row : { ...row, stroke };
+      });
+    }
+    return next;
+  }, [opacityPreview, ownsActiveViewer, committedByPage, selectedAnnotationIds]);
+
   useEffect(() => {
-    effectiveByPageRef.current = effectiveByPage;
-  }, [effectiveByPage]);
+    effectiveByPageRef.current = committedByPage;
+  }, [committedByPage]);
 
   useEffect(() => {
     if (!walkthroughId || !ownsActiveViewer) return;
     dispatchWalkthroughEvent("walkthrough.annotations.available.changed", {
       walkthroughId,
-      annotationIds: annotationIdsForAvailableEvent(effectiveByPage),
+      annotationIds: annotationIdsForAvailableEvent(committedByPage),
     });
-  }, [effectiveByPage, ownsActiveViewer, walkthroughId]);
+  }, [committedByPage, ownsActiveViewer, walkthroughId]);
 
   return {
     effectiveByPage,

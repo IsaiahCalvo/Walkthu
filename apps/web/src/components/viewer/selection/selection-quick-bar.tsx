@@ -354,7 +354,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
                     if (change.color) patch.color = change.color.toLowerCase();
                     if (change.opacity !== undefined) patch.opacity = change.opacity;
                     if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
-                    if (change.fillOpacity !== undefined) patch.fillOpacity = Math.max(0.05, change.fillOpacity);
+                    if (change.fillOpacity !== undefined) patch.fillOpacity = change.fillOpacity;
                     onStyle(patch);
                   }}
                 />

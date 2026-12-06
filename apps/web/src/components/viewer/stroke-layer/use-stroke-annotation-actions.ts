@@ -1,5 +1,7 @@
 "use client";
 
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
+import { MIN_STROKE_OPACITY, strokeWithOpacity } from "../suite-opacity";
 import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
@@ -572,6 +574,20 @@ export function useStrokeAnnotationActions({
       walkthroughId,
     ],
   );
+
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    return addWalkthroughEventListener("walkthrough.stroke.opacity.commit", ({ detail }) => {
+      const { channel, value, annotations } = detail;
+      if (detail.walkthroughId !== walkthroughId || !Number.isFinite(value) ||
+        value < (channel === "opacity" ? MIN_STROKE_OPACITY : 0) || value > 1) return;
+      const changes = annotations.flatMap((annotation) => {
+        const stroke = strokeWithOpacity(annotation.stroke, channel, value);
+        return stroke === annotation.stroke ? [] : [{ annotation, stroke }];
+      });
+      if (changes.length) void commitSavedStrokeMutation(changes, cryptoRandomUuid());
+    });
+  }, [commitSavedStrokeMutation, ownsActiveViewer, walkthroughId]);
 
   /** Marks drawn offline and not saved yet are simply taken off this device. */
   const dropUnsavedMarks = useCallback(

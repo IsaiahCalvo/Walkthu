@@ -101,19 +101,15 @@ export function usePageSpread(): PageSpread {
 // count from the page count (the square root, rounded up: 10 pages, 4
 // across), whatever the window or zoom. Survey starts at 3.
 //
-// Scroll: Down runs the pages top to bottom, as before; Across runs every
-// page left to right in one row. Across needs Single, as Survey has it (its
-// other views turned on their side are a flag of their own there). Survey's
-// third choice, Page by page, is not here yet. Both kept on this device.
-
 export const GRID_COLUMN_CHOICES = [2, 3, 4, 5, 6] as const;
 export type GridColumns = "auto" | (typeof GRID_COLUMN_CHOICES)[number];
 export const DEFAULT_GRID_COLUMNS: GridColumns = 3;
 
-export type PageScroll = "down" | "across";
+export type PageScroll = "down" | "across" | "paged";
 export const PAGE_SCROLLS: ReadonlyArray<{ id: PageScroll; label: string }> = [
   { id: "down", label: "Down" },
   { id: "across", label: "Across" },
+  { id: "paged", label: "Page by page" },
 ];
 
 const COLUMNS_KEY = "walkthrough.gridColumns";
@@ -126,7 +122,7 @@ export function normalizeGridColumns(value: unknown): GridColumns {
 }
 
 export function normalizePageScroll(value: unknown): PageScroll {
-  return value === "across" ? "across" : "down";
+  return value === "across" || value === "paged" ? value : "down";
 }
 
 /** Auto's column count for this many shown pages. */
@@ -196,11 +192,25 @@ export function usePageScrollSetting(): PageScroll {
   return useSyncExternalStore(subscribe, getPageScroll, () => "down");
 }
 
-/** What the canvas scrolls now: Across only with Single, never on a phone. */
+export function effectivePageScroll(spread: PageSpread, scroll: PageScroll): PageScroll {
+  return spread === "grid" && scroll === "paged" ? "down" : scroll;
+}
+
+export function spreadIndex(spread: PageSpread, index: number): number {
+  if (spread === "double") return Math.floor(index / 2);
+  if (spread === "cover") return Math.floor((index + 1) / 2);
+  return index;
+}
+
+export function spreadStart(spread: PageSpread, group: number): number {
+  if (spread === "double") return group * 2;
+  if (spread === "cover") return Math.max(0, group * 2 - 1);
+  return group;
+}
 export function usePageScroll(): PageScroll {
   return useSyncExternalStore(
     subscribe,
-    () => (isPhone() || getPageSpread() !== "single" ? "down" : getPageScroll()),
+    () => effectivePageScroll(isPhone() ? "single" : getPageSpread(), getPageScroll()),
     () => "down",
   );
 }
@@ -208,7 +218,8 @@ export function usePageScroll(): PageScroll {
 /** The canvas wrapper's layout classes. Grid sets its column count inline.
  * Across keeps data-page-spread "single", so a fit still fits one page. */
 export function pageLayoutClass(spread: PageSpread, scroll: PageScroll): string {
-  if (spread === "grid") return "grid items-start justify-center gap-6";
+  if (spread === "grid") return scroll === "across" ? "grid auto-cols-max items-start gap-6" : "grid items-start justify-center gap-6";
+  if (scroll === "across" && spread !== "single") return "grid auto-cols-max items-start gap-6";
   if (spread !== "single") return "grid grid-cols-[repeat(2,max-content)] items-start justify-center gap-6";
   return scroll === "across" ? "flex flex-row items-start gap-6" : "flex flex-col items-center gap-6";
 }

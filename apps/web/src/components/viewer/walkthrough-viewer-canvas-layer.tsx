@@ -125,7 +125,9 @@ export function WalkthroughViewerCanvasLayer({
             className={pageLayoutClass(pageOrder.spread, pageOrder.scroll)}
             style={
               pageOrder.spread === "grid"
-                ? { gridTemplateColumns: `repeat(${gridColumns}, max-content)` }
+                ? pageOrder.scroll === "across"
+                  ? { gridTemplateRows: `repeat(${gridColumns}, max-content)`, gridAutoFlow: "column" }
+                  : { gridTemplateColumns: `repeat(${gridColumns}, max-content)` }
                 : undefined
             }
           >

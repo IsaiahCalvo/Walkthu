@@ -27,6 +27,9 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  flags.delete("view-strip");
+  flags.delete("suite-match");
+  flags.delete("page-spreads");
   delete document.documentElement.dataset.pageGrid;
   delete document.documentElement.dataset.darkPages;
 });
@@ -54,6 +57,24 @@ function setup(overrides: Partial<Parameters<typeof PhoneHeaderPages>[0]> = {}, 
 }
 
 describe("phone header page and fit (Nightly suite-match)", () => {
+  it("opens the phone View dialog below the header with Snapping and no spread chooser", async () => {
+    flags.add("view-strip").add("suite-match").add("page-spreads");
+    const props = setup();
+    await act(async () => {});
+    const trigger = screen.getByRole("button", { name: "View" });
+    fireEvent.click(trigger);
+    const view = screen.getByRole("dialog", { name: "View" });
+    expect(view.getAttribute("data-view")).toBe("true");
+    expect(within(view).queryByRole("radiogroup", { name: "Pages" })).toBeNull();
+    expect(within(view).getByRole("radio", { name: "Page by page" })).toBeTruthy();
+    const snap = within(view).getByRole("switch", { name: "Snapping" });
+    expect(snap.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(snap);
+    expect(snap.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(within(view).getByRole("radio", { name: "Fit height" }));
+    expect(props.onFitHeight).toHaveBeenCalledOnce();
+  });
+
   it("shows only on a phone", () => {
     phone = false;
     setup();

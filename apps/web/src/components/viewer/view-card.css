@@ -1,20 +1,8 @@
-/* Nightly "suite-match": the calmer View card (view-card.tsx,
-   CalmViewCardBody), Survey's ViewStripMenu.css `.view-drawer[data-calm]`
-   in Walkthru's tokens. Same rows, same choices, same order as the
-   "view-strip" card; only the spacing and the words change:
-   - one 12px rhythm: 12px padding, 12px between rows, 12px over the foot;
-   - every row the same two columns: a 72px name column (the name over its
-     chosen value), then the choices filling the rest;
-   - the foot is a 5-column grid of equal cells, each an 18px icon over one
-     short word (view-card-layout.ts); the full name is the tooltip.
-   Only new class names; nothing here touches another rule. The card's host
-   (zoom-fit-menu.tsx, document-view-pill.tsx) is 320px wide with 4px
-   padding, so the body adds 8px to make Survey's 12px. */
-
+/* Compact View card, with the same rows and controls as Survey. */
 .view-card-calm {
   display: flex;
   flex-direction: column;
-  padding: 8px;
+  padding: 8px 10px;
   color: var(--text-1);
   font-family: var(--font-ui);
   text-align: left;
@@ -29,14 +17,14 @@
 .view-card-calm__rows {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 12px 0;
+  gap: 6px;
+  padding: 6px 0 8px;
 }
 
 .view-card-calm__row {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
-  column-gap: 12px;
+  column-gap: 8px;
   align-items: center;
 }
 
@@ -106,7 +94,7 @@
 }
 
 @media (hover: hover) {
-  .view-card-calm__cell:not([aria-pressed="true"]):not([aria-disabled="true"]):hover {
+  .view-card-calm__cell:not([aria-checked="true"]):not([aria-disabled="true"]):hover {
     background: var(--surface-3);
     color: var(--text-1);
   }
@@ -114,7 +102,7 @@
 
 /* Chosen: the selected fill with a hairline, the word in the accent, as
    Survey's chosen cell. */
-.view-card-calm__cell[aria-pressed="true"] {
+.view-card-calm__cell[aria-checked="true"] {
   background: var(--surface-3);
   box-shadow: inset 0 0 0 1px var(--border);
   color: var(--accent);
@@ -151,15 +139,12 @@
   display: none;
 }
 
-/* Survey's five equal cells (a fifth of the row less the gaps, 55.6px at
-   320px). Walkthru has two of Survey's five tools (view-card-layout.ts), so
-   the cells keep Survey's size and the row centres them, rather than leaving
-   three empty cells on the right. */
+/* Each tool gets one fifth of the available width after gaps. */
 .view-card-calm__tools {
   display: flex;
   justify-content: center;
   gap: 4px;
-  padding-top: 12px;
+  padding-top: 6px;
 }
 
 .view-card-calm__cell-wrap {
@@ -173,10 +158,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   width: 100%;
   min-width: 0;
-  height: 48px;
+  height: 36px;
   padding: 0 2px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -234,4 +219,8 @@
   .view-card-calm__tool {
     height: 52px;
   }
+}
+
+.view-card-calm__tools[data-phone] {
+  flex-wrap: wrap;
 }

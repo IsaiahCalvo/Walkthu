@@ -238,3 +238,13 @@
   outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
+
+
+.phone-header-pages__menu[data-view] {
+  position: fixed;
+  top: var(--phone-header-view-top, 48px);
+  left: 50%;
+  width: min(400px, calc(100vw - 16px));
+  max-height: calc(100dvh - var(--phone-header-view-top, 48px) - 72px);
+  padding: 0;
+}

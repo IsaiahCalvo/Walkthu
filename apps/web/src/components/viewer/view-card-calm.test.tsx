@@ -49,23 +49,23 @@ describe("calm View card (Nightly suite-match)", () => {
     expect(dark.textContent).toBe("");
   });
 
-  it("flag on: a 320px card, each row its name over the chosen value, then its choices", async () => {
+  it("flag on: a 304px card, each row its name over the chosen value, then its choices", async () => {
     const card = await openCard();
-    expect(card.style.width).toBe("320px");
+    expect(card.style.width).toBe("304px");
     const body = screen.getByTestId("view-card");
     expect(body.getAttribute("data-calm")).toBe("true");
     expect(body.querySelector(".view-card-calm__head")?.textContent).toBe("View");
 
-    const fit = screen.getByRole("group", { name: "Fit" });
+    const fit = screen.getByRole("radiogroup", { name: "Fit" });
     expect(fit.className).toContain("view-card-calm__row");
     expect(fit.querySelector(".view-card-calm__value")?.textContent).toBe("Page");
-    const fitCells = within(fit).getAllByRole("button");
+    const fitCells = within(fit).getAllByRole("radio");
     expect(fitCells.map((b) => b.getAttribute("aria-label"))).toEqual(["Fit page", "Fit width", "Fit height"]);
     expect((fit.querySelector(".view-card-calm__seg") as HTMLElement).style.getPropertyValue("--cells")).toBe("3");
 
-    const pages = screen.getByRole("group", { name: "Pages" });
+    const pages = screen.getByRole("radiogroup", { name: "Pages" });
     expect(pages.querySelector(".view-card-calm__value")?.textContent).toBe("Single");
-    const pageCells = within(pages).getAllByRole("button");
+    const pageCells = within(pages).getAllByRole("radio");
     expect(pageCells.map((b) => b.getAttribute("aria-label"))).toEqual(["Single", "Double", "Cover", "Grid"]);
 
     // Survey's pictures, not words; each one's name is its tooltip.
@@ -77,48 +77,42 @@ describe("calm View card (Nightly suite-match)", () => {
     }
   });
 
-  it("flag on: Survey's Columns and Scroll rows, always there, greyed out where they can't apply", async () => {
+  it("allows Across for spreads and Grid, labels horizontal Grid Rows, and skips disabled paging", async () => {
     await openCard();
-    const columns = screen.getByRole("group", { name: "Columns" });
-    const scroll = screen.getByRole("group", { name: "Scroll" });
-    const columnCells = within(columns).getAllByRole("button");
-    expect(columnCells.map((b) => b.textContent)).toEqual(["Auto", "2", "3", "4", "5", "6"]);
-    expect(columnCells[0].getAttribute("aria-label")).toBe("Columns from the page count");
-    expect(within(scroll).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
-      "Down",
-      "Across",
-    ]);
-
-    // Single: Columns is greyed out and does nothing; Across can be picked.
+    const columns = screen.getByRole("radiogroup", { name: "Columns" });
+    const scroll = screen.getByRole("radiogroup", { name: "Scroll" });
+    expect(within(columns).getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["Auto", "2", "3", "4", "5", "6"]);
     expect(columns.getAttribute("aria-disabled")).toBe("true");
-    expect(columns.querySelector(".view-card-calm__value")?.textContent).toBe("Grid only");
-    fireEvent.click(within(columns).getByRole("button", { name: "5 columns" }));
-    expect(window.localStorage.getItem("walkthrough.gridColumns")).toBeNull();
-    fireEvent.click(within(scroll).getByRole("button", { name: "Across" }));
-    expect(scroll.querySelector(".view-card-calm__value")?.textContent).toBe("Across");
-    expect(window.localStorage.getItem("walkthrough.pageScroll")).toBe("across");
-
-    // Grid: Columns comes alive (3 across to start, as Survey), Across greys out.
-    fireEvent.click(screen.getByRole("button", { name: "Grid" }));
-    expect(columns.hasAttribute("aria-disabled")).toBe(false);
-    expect(columns.querySelector(".view-card-calm__value")?.textContent).toBe("3 across");
-    fireEvent.click(within(columns).getByRole("button", { name: "Columns from the page count" }));
-    expect(columns.querySelector(".view-card-calm__value")?.textContent).toBe("Auto");
+    const down = within(scroll).getByRole("radio", { name: "Down" });
+    const across = within(scroll).getByRole("radio", { name: "Across" });
+    const paged = within(scroll).getByRole("radio", { name: "Page by page" });
+    fireEvent.click(screen.getByRole("radio", { name: "Double" }));
+    fireEvent.keyDown(down, { key: "ArrowRight" });
+    expect(across.getAttribute("aria-checked")).toBe("true");
+    expect(document.activeElement).toBe(across);
+    fireEvent.keyDown(across, { key: "ArrowRight" });
+    expect(paged.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(screen.getByRole("radio", { name: "Grid" }));
+    expect(paged).toHaveProperty("disabled", true);
+    expect(down.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(across);
+    const rows = screen.getByRole("radiogroup", { name: "Rows" });
+    expect(rows.textContent).toContain("3 down");
+    fireEvent.click(within(rows).getByRole("radio", { name: "Rows from the page count" }));
     expect(window.localStorage.getItem("walkthrough.gridColumns")).toBe("auto");
-    const across = within(scroll).getByRole("button", { name: "Across" });
-    expect(across.getAttribute("aria-disabled")).toBe("true");
-    expect(scroll.querySelector(".view-card-calm__value")?.textContent).toBe("Down");
-    expect(within(scroll).getByRole("button", { name: "Down" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(across, { key: "ArrowRight" });
+    expect(down.getAttribute("aria-checked")).toBe("true");
+    expect(document.activeElement).toBe(down);
   });
 
   it("flag on: every control still works, and the card stays open", async () => {
     await openCard();
-    fireEvent.click(screen.getByRole("button", { name: "Fit width" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Fit width" }));
     expect(fits.onFitWidth).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Double" }));
-    expect(screen.getByRole("button", { name: "Double" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("radio", { name: "Double" }));
+    expect(screen.getByRole("radio", { name: "Double" }).getAttribute("aria-checked")).toBe("true");
     expect(
-      screen.getByRole("group", { name: "Pages" }).querySelector(".view-card-calm__value")?.textContent,
+      screen.getByRole("radiogroup", { name: "Pages" }).querySelector(".view-card-calm__value")?.textContent,
     ).toBe("Double");
     expect(screen.getByRole("button", { name: "View" }).getAttribute("aria-expanded")).toBe("true");
 

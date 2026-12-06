@@ -3,11 +3,11 @@
 import "@testing-library/jest-dom/vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PhoneHeaderPages } from "./phone-header-pages";
 import { ZoomFitMenu } from "./zoom-fit-menu";
-import { PANEL_EXIT_MS } from "./use-exit-presence";
+import { MENU_EXIT_MS } from "./use-exit-presence";
 import { GlobalWorkspaceRail } from "./pin-layer/global-workspace-rail";
 import { TipTapEditor } from "./pin-layer/tiptap-editor";
 import { ShareModal } from "./share-modal";
@@ -78,25 +78,25 @@ describe("Walkthru viewer polish", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("keeps the desktop rail View card mounted for the slide out and makes it inert", () => {
+  it("keeps the desktop rail View card mounted for the fade out and makes it inert", () => {
     vi.useFakeTimers();
     render(<ZoomFitMenu placement="rail" railOpen={false} zoomMode="fit-page" {...fitActions} />);
     const trigger = screen.getByRole("button", { name: "View" });
     fireEvent.click(trigger);
 
     const card = screen.getByRole("dialog", { name: "View" });
-    expect(card.className).toContain("wt-strip-in_var(--motion-panel)");
+    expect(card.className).toContain("wt-view-in_var(--motion-menu)");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(trigger).toHaveFocus();
     expect(card).toHaveAttribute("inert");
-    expect(card.className).toContain("wt-strip-out_var(--motion-panel)");
-    act(() => vi.advanceTimersByTime(PANEL_EXIT_MS - 1));
+    expect(card.className).toContain("wt-view-out_var(--motion-menu-exit)");
+    act(() => vi.advanceTimersByTime(MENU_EXIT_MS - 1));
     expect(card).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1));
     expect(card).not.toBeInTheDocument();
   });
 
-  it("returns keyboard focus from the phone zoom menu to its chevron on Escape", () => {
+  it("returns keyboard focus from the phone View dialog to its chevron on Escape", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: query.includes("max-width: 639px"),
       addEventListener: vi.fn(),
@@ -114,9 +114,10 @@ describe("Walkthru viewer polish", () => {
         {...fitActions}
       />,
     );
-    const trigger = screen.getByRole("button", { name: "Zoom and fit options" });
+    const trigger = screen.getByRole("button", { name: "View" });
     fireEvent.click(trigger);
-    const zoomIn = screen.getByRole("button", { name: "Zoom in" });
+    const dialog = screen.getByRole("dialog", { name: "View" });
+    const zoomIn = within(dialog).getByRole("button", { name: "Zoom in" });
     zoomIn.focus();
     fireEvent.keyDown(zoomIn, { key: "Escape" });
     expect(trigger).toHaveFocus();

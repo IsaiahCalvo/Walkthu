@@ -225,39 +225,6 @@
   line-height: 0;
 }
 
-/* An opacity row's sample: the mark's colour at that opacity over a
-   checkerboard of paper colours (user ink, not chrome), as the colour
-   picker's see-through swatch draws it. */
-.opacity-swatch {
-  position: relative;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  overflow: hidden;
-  border-radius: 3px;
-  background-color: #ffffff;
-  background-image:
-    linear-gradient(45deg, #cfcfcf 25%, transparent 25%),
-    linear-gradient(-45deg, #cfcfcf 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #cfcfcf 75%),
-    linear-gradient(-45deg, transparent 75%, #cfcfcf 75%);
-  background-size: 6px 6px;
-  background-position: 0 0, 0 3px, 3px -3px, -3px 0;
-}
-
-.opacity-swatch > span,
-.opacity-swatch::after {
-  position: absolute;
-  inset: 0;
-}
-
-/* The edge sits over the colour so a pale ink still shows its square. */
-.opacity-swatch::after {
-  content: "";
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--border);
-}
-
 .chrome-menu__separator {
   height: 1px;
   margin: 4px 2px;
@@ -636,6 +603,17 @@
   background: var(--accent-bg);
   border-color: var(--accent);
 }
+@media (pointer: fine) {
+  .endings { gap: 4px; min-width: 0; padding: 2px; }
+  .endings__switch { padding: 1px; }
+  .endings__side { min-width: 38px; height: 22px; padding: 0 5px; }
+  .endings__row, .endings__grid { grid-template-columns: repeat(5, 30px) 24px; gap: 3px; }
+  .endings__grid { grid-template-columns: repeat(5, 30px); }
+  .endings__tile, .endings__more { width: 30px; height: 26px; }
+  .endings__tile > svg { width: 24px; }
+  .endings__more { width: 24px; }
+}
+
 .endings__tile:focus-visible,
 .endings__more:focus-visible,
 .endings__side:focus-visible {
@@ -1210,4 +1188,50 @@
   .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) .viewer-tool-row-scroller {
     grid-column: 2 / -1;
   }
+}
+
+.chrome-menu.chrome-opacity-dialog {
+  width: min(220px, calc(100vw - 16px));
+  padding: 10px 12px;
+}
+
+.chrome-opacity-dialog__heading {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.chrome-opacity-slider {
+  display: grid;
+  align-items: center;
+  height: 32px;
+  margin: 0 7px;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.chrome-opacity-slider__track {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, transparent, var(--opacity-ink)), var(--bg-elev-3);
+}
+
+.chrome-opacity-slider__track::after {
+  position: absolute;
+  top: 50%;
+  left: var(--opacity-progress);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--text-primary);
+  border-radius: 50%;
+  background: var(--bg-elev-1);
+  transform: translate(-50%, -50%);
+  content: "";
+}
+
+.chrome-opacity-slider:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }

@@ -10,14 +10,13 @@ vi.mock("@/lib/release-channel", () => ({
 vi.mock("@/app/actions/account-actions", () => ({ saveCustomStampsAction: vi.fn() }));
 
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { publishMarkups, resetMarkupsStore } from "./markups/markups-store";
+import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { ToolOpacityPills } from "./annotation-tool-dock";
 import { DEFAULT_STROKE_STYLE_STATE } from "./stroke-layer/stroke-style-store";
 import { showsFillOpacity } from "./suite-opacity";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerToolbar } from "./viewer-toolbar";
-
-// Nightly "suite-match": the Fill opacity pill follows Survey's rule
-// (suiteOpacityPills hasFill): a fill colour that paints, at more than 0%.
 
 async function settle() {
   await act(async () => {
@@ -28,6 +27,7 @@ async function settle() {
 afterEach(() => {
   cleanup();
   flags.clear();
+  resetMarkupsStore();
 });
 
 describe("showsFillOpacity", () => {
@@ -37,15 +37,15 @@ describe("showsFillOpacity", () => {
     expect(showsFillOpacity("#00ff00", 1)).toBe(true);
   });
 
-  it("is off with no fill colour, a see-through one, or a 0% fill", () => {
+  it("is off with no fill colour, or a transparent colour", () => {
     expect(showsFillOpacity(undefined, 0.3)).toBe(false);
     expect(showsFillOpacity("none", 0.3)).toBe(false);
     expect(showsFillOpacity("transparent", 1)).toBe(false);
     expect(showsFillOpacity("rgba(0, 0, 0, 0)", 1)).toBe(false);
     expect(showsFillOpacity("", 1)).toBe(false);
-    expect(showsFillOpacity("#00ff00", 0)).toBe(false);
+    expect(showsFillOpacity("#00ff00", 0)).toBe(true);
     // Rounds to 0% in the pill, as Survey's opacityPercent does.
-    expect(showsFillOpacity("#00ff00", 0.004)).toBe(false);
+    expect(showsFillOpacity("#00ff00", 0.004)).toBe(true);
     expect(showsFillOpacity("#00ff00", Number.NaN)).toBe(false);
   });
 });
@@ -53,12 +53,12 @@ describe("showsFillOpacity", () => {
 describe("Fill opacity pill (suite-match)", () => {
   const rectStyle = DEFAULT_STROKE_STYLE_STATE.shapes["shape-rect"];
 
-  it("hides the armed shape's Fill pill at 0%, and shows it above", () => {
+  it("keeps the armed shape's Fill pill at 0%", () => {
     const { rerender } = render(
       <ToolOpacityPills tool="shape-rect" style={{ ...rectStyle, fillColor: "#00ff00", fillOpacity: 0 }} onChange={() => {}} />,
     );
     expect(screen.getByTestId("markup-opacity-pill-border")).toBeTruthy();
-    expect(screen.queryByTestId("markup-opacity-pill-fill")).toBeNull();
+    expect(screen.getByRole("button", { name: "Fill opacity: 0%" })).toBeTruthy();
     rerender(
       <ToolOpacityPills tool="shape-rect" style={{ ...rectStyle, fillColor: "transparent", fillOpacity: 1 }} onChange={() => {}} />,
     );
@@ -74,8 +74,10 @@ describe("Fill opacity pill (suite-match)", () => {
     expect(screen.getByRole("button", { name: /^Fill opacity: 30%$/ })).toBeTruthy();
   });
 
-  it("hides a picked shape's Fill pill when its fill is at 0%", async () => {
+  it("keeps a picked shape's Fill pill at 0%", async () => {
     flags.add("suite-match");
+    const mark = { id: "mark-a", stroke: { color: "#ff0000", opacity: 1, shape: { kind: "rect", fillColor: "#00ff00", fillOpacity: 0 } } } as AnnotationRecord;
+    publishMarkups("walk-a", { "f:0": [mark] }, new Set([mark.id]));
     render(
       <ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}>
         <ViewerToolbar activeTool="select" onToolChange={() => {}} />
@@ -97,6 +99,6 @@ describe("Fill opacity pill (suite-match)", () => {
     });
     await settle();
     expect(screen.getByTestId("markup-opacity-pill-border")).toBeTruthy();
-    expect(screen.queryByTestId("markup-opacity-pill-fill")).toBeNull();
+    expect(screen.getByRole("button", { name: "Fill opacity: 0%" })).toBeTruthy();
   });
 });
