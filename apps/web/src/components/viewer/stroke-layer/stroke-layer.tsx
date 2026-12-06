@@ -5774,6 +5774,7 @@ function PageStrokeOverlay({
               aria-label="Edit text"
               data-text-edit={textEdit.annotationId}
               value={textEdit.value}
+              maxLength={ANNOTATION_MUTATION_LIMITS.maxTextLength}
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) =>
@@ -5859,6 +5860,7 @@ function PageStrokeOverlay({
             data-text-draft=""
             aria-label={textDraft.kind === "callout" ? "Callout text" : "Text annotation"}
             value={textDraft.value}
+            maxLength={ANNOTATION_MUTATION_LIMITS.maxTextLength}
             placeholder="Type text…"
             onPointerDown={(event) => event.stopPropagation()}
             onMouseDown={(event) => event.stopPropagation()}
