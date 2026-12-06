@@ -135,9 +135,11 @@ export function useStrokeAnnotationActions({
       remappedMarksRef.current.set(tempId, real);
       const edited = pendingEditsRef.current.get(tempId) ?? storedEdit;
       pendingEditsRef.current.delete(tempId);
-      replaceOptimisticAnnotation(tempId, real, edited);
       if (edited) {
+        replaceOptimisticAnnotation(tempId, real, edited);
         void commitSavedRef.current([{ annotation: real, stroke: edited }], cryptoRandomUuid(), null, tempId);
+      } else {
+        replaceOptimisticAnnotation(tempId, real);
       }
     },
     [replaceOptimisticAnnotation],
