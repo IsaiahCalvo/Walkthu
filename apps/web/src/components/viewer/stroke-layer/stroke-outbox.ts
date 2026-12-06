@@ -19,6 +19,7 @@ export type PendingMark = {
   tempId: string;
   input: CreateAnnotationInput & { annotationId: string; mutationId: string };
   record: AnnotationRecord;
+  editedStroke?: AnnotationRecord["stroke"];
 };
 
 const KEY_PREFIX = "walkthru:pending-marks:";

@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { strokeHitRegions } from "./stroke-transform-interaction";
+import { Path2D, StrokeCap, StrokeJoin, createCanvas } from "@napi-rs/canvas";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
+import { findHitAnnotationIdAtPoint } from "./stroke-transform-interaction";
+import { strokeHitPaths } from "./stroke-hit-paths";
 
-describe("strokeHitRegions", () => {
+describe("strokeHitPaths", () => {
   it("makes each text highlight band pickable across its whole area", () => {
     const points = [
       { xPct: 0.1, yPct: 0.1 },
@@ -10,7 +13,7 @@ describe("strokeHitRegions", () => {
       { xPct: 0.1, yPct: 0.2 },
       { xPct: 0.1, yPct: 0.1 },
     ];
-    const regions = strokeHitRegions(
+    const regions = strokeHitPaths(
       {
         points,
         geometry: { type: "centerline", segments: [points] },
@@ -35,13 +38,12 @@ describe("strokeHitRegions", () => {
       1,
     );
     expect(regions).toHaveLength(1);
-    expect(regions[0]).toMatchObject({ index: 0, left: 100, top: 50, angleDeg: 0 });
-    expect(regions[0]!.width).toBeCloseTo(200, 6);
-    expect(regions[0]!.height).toBeCloseTo(10, 6);
+    expect(regions[0]).toMatchObject({ fill: "nonzero", bounds: { left: 100, top: 50, right: 300 } });
+    expect(regions[0]?.bounds.bottom).toBeCloseTo(60);
   });
 
   it("creates disjoint targets for every centerline segment", () => {
-    const regions = strokeHitRegions(
+    const regions = strokeHitPaths(
       {
         points: [
           { xPct: 0.1, yPct: 0.1 },
@@ -68,8 +70,8 @@ describe("strokeHitRegions", () => {
       100,
       1,
     );
-    expect(regions).toHaveLength(2);
-    expect(regions.map((region) => region.left)).toEqual([10, 80]);
+    expect(regions).toHaveLength(1);
+    expect(regions[0]?.d).toEqual("M 10 10 L 20 10 M 80 80 L 90 80");
   });
 
   it("includes every outline and hole edge without false bridges", () => {
@@ -79,7 +81,7 @@ describe("strokeHitRegions", () => {
       { xPct: 0.2, yPct: 0.2 },
       { xPct: 0.1, yPct: 0.2 },
     ];
-    const regions = strokeHitRegions(
+    const regions = strokeHitPaths(
       {
         points: square,
         geometry: { type: "outline", polygons: [[square, square]] },
@@ -91,9 +93,90 @@ describe("strokeHitRegions", () => {
       100,
       1,
     );
-    expect(regions).toHaveLength(8);
-    expect(regions.map((region) => region.index)).toEqual([
-      0, 1, 2, 3, 4, 5, 6, 7,
-    ]);
+    expect(regions).toHaveLength(1);
+    expect(regions[0]?.fill).toBe("evenodd");
+    expect(regions[0]?.d.match(/M/g)).toHaveLength(2);
+  });
+});
+
+describe("painted hit paths", () => {
+  const points = [{ xPct: 0.1, yPct: 0.1 }, { xPct: 0.5, yPct: 0.1 }, { xPct: 0.5, yPct: 0.5 }];
+  const ink: CanonicalAnnotationStroke = { points, color: "#000", opacity: 1, widthPx: 12 };
+
+  beforeAll(() => {
+    const canvas = createCanvas(1, 1).getContext("2d");
+    const context = {
+      lineWidth: 0,
+      lineCap: "",
+      lineJoin: "",
+      isPointInPath: (path: Path2D, x: number, y: number, fill: CanvasFillRule) =>
+        canvas.isPointInPath(path, x, y, fill),
+      isPointInStroke(path: Path2D, x: number, y: number) {
+        const rim = new Path2D(path).stroke({
+          width: this.lineWidth,
+          cap: this.lineCap === "round" ? StrokeCap.Round : StrokeCap.Butt,
+          join: this.lineJoin === "round" ? StrokeJoin.Round : StrokeJoin.Bevel,
+        });
+        return canvas.isPointInPath(rim, x, y);
+      },
+    };
+    vi.stubGlobal("Path2D", Path2D);
+    vi.stubGlobal("document", { createElement: () => ({ getContext: () => context }) });
+  });
+
+  afterAll(() => vi.unstubAllGlobals());
+
+  const pick = (stroke: CanonicalAnnotationStroke, x: number, y: number, pointerType = "mouse") =>
+    findHitAnnotationIdAtPoint({
+      annotations: [{ id: "mark", stroke }], x, y,
+      pageWidth: 1000, pageHeight: 1000, screenToLocal: 1, pointerType,
+    });
+
+  it("rounds caps and joins and adds device slop to the actual width", () => {
+    expect(pick(ink, 91, 100)).toBe("mark");
+    expect(pick(ink, 507, 93)).toBe("mark");
+    expect(pick(ink, 400, 110.5)).toBeNull();
+    expect(pick(ink, 400, 111, "pen")).toBe("mark");
+    expect(pick(ink, 400, 116, "pen")).toBeNull();
+    expect(pick(ink, 400, 116, "touch")).toBe("mark");
+  });
+
+  it("hits a filled arrow wing and the expanded contour of pressure ink", () => {
+    const line = { ...ink, points: points.slice(0, 2) };
+    expect(pick(line, 490, 116)).toBeNull();
+    expect(pick({ ...line, shape: { kind: "line", arrowheadStyle: "solidTriangle" } }, 490, 116)).toBe("mark");
+    expect(pick({ ...line, penWidths: [4, 4] }, 300, 120)).toBe("mark");
+  });
+
+  it("picks cloud scallops and filled bodies while keeping hollow centers clear", () => {
+    const ring = [...points, { xPct: 0.1, yPct: 0.5 }, points[0]!];
+    const cloud: CanonicalAnnotationStroke = {
+      ...ink, points: ring, widthPx: 2,
+      geometry: { type: "centerline", segments: [ring] },
+      lineStyle: "cloud", shape: { kind: "rect" },
+    };
+    const path = strokeHitPaths(cloud, 1000, 1000)[0]!;
+    const curve = path.d.match(/C ([^ ]+) ([^ ]+) ([^ ]+) ([^ ]+) ([^ ]+) ([^ ]+)/);
+    expect(curve).not.toBeNull();
+    const crown = Array.from({ length: 440 }, (_, offset) => 80 + offset)
+      .find((x) => pick(cloud, x, 93) === "mark");
+    expect(crown).toBeDefined();
+    expect(pick(cloud, 300, 300)).toBeNull();
+    expect(pick({ ...cloud, shape: { kind: "rect", fillColor: "#ff0000" } }, 300, 300)).toBe("mark");
+  });
+
+  it("fills erased outlines with even-odd holes and a padded rim", () => {
+    const rect = (a: number, b: number) => [
+      { xPct: a, yPct: a }, { xPct: b, yPct: a },
+      { xPct: b, yPct: b }, { xPct: a, yPct: b },
+    ];
+    const outline: CanonicalAnnotationStroke = {
+      ...ink, points: rect(0.1, 0.5),
+      geometry: { type: "outline", polygons: [[rect(0.1, 0.5), rect(0.2, 0.4)]] },
+    };
+    expect(pick(outline, 150, 150)).toBe("mark");
+    expect(pick(outline, 300, 300)).toBeNull();
+    expect(pick(outline, 202, 300)).toBe("mark");
+    expect(pick(outline, 95, 300)).toBeNull();
   });
 });

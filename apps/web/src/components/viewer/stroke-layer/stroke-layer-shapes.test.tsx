@@ -172,9 +172,19 @@ describe("StrokeLayer shapes", () => {
       const handles = document.querySelectorAll("[data-selection-handle]");
       expect(handles).toHaveLength(3);
       fireEvent.pointerDown(handles[0]!, { pointerId: 3, button: 0, clientX: 100, clientY: 100 });
-      fireEvent.pointerMove(handles[0]!, { pointerId: 3, clientX: 120, clientY: 110 });
-      fireEvent.pointerUp(handles[0]!, { pointerId: 3, clientX: 120, clientY: 110 });
+      fireEvent.pointerMove(svg, { pointerId: 3, clientX: 120, clientY: 110 });
+      expect(document.querySelector("[data-stroke-selection]")?.getAttribute("data-selection-gesture")).toBe("true");
+      fireEvent.pointerUp(svg, { pointerId: 3, clientX: 120, clientY: 110 });
+      const pendingPaint = () => document.querySelector(`[data-annotation-id="${pendingId}"]`)?.getAttribute("d");
+      expect(pendingPaint()).toContain("M 120 110");
       expect(mutateSavedAnnotationsAction).not.toHaveBeenCalled();
+      if (nextPick !== "refused") vi.mocked(mutateSavedAnnotationsAction).mockImplementationOnce(async ({ operations, mutationId }) => ({
+        ok: true, mutationId,
+        annotations: operations.map((op) => ({
+          id: op.annotationId, revision: 2, updatedAt: existing.updated_at, deletedAt: null,
+          stroke: op.type === "update" ? op.stroke : undefined,
+        })),
+      }));
       if (nextPick === "other") {
         fireEvent.pointerDown(document.querySelector(`[data-stroke-hit-segment^="${existing.id}"]`)!, {
           pointerId: 4, button: 0, clientX: 400, clientY: 300,
@@ -197,7 +207,20 @@ describe("StrokeLayer shapes", () => {
       } else {
         expect(picks.current.selectedIds).toEqual(new Set(nextPick === "other" ? [existing.id] : []));
       }
-      expect(mutateSavedAnnotationsAction).not.toHaveBeenCalled();
+      if (nextPick === "refused") {
+        expect(mutateSavedAnnotationsAction).not.toHaveBeenCalled();
+      } else {
+        await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+        expect(mutateSavedAnnotationsAction).toHaveBeenCalledWith(expect.objectContaining({
+          operations: [expect.objectContaining({
+            type: "update", annotationId: input.annotationId, expectedRevision: 1,
+            stroke: expect.objectContaining({
+              points: expect.any(Array),
+            }),
+          })],
+        }));
+        expect(document.querySelector(`[data-annotation-id="${input.annotationId}"]`)?.getAttribute("d")).toContain("M 120 110");
+      }
     },
   );
 
