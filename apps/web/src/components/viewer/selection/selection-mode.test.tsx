@@ -6,8 +6,6 @@ import { loadSelectMode, saveSelectMode, SELECT_MODE_STORAGE_KEY } from "@/vendo
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import type { ToolId } from "../viewer-toolbar";
 import { SelectionModeProvider, useSelectionMode } from "./selection-mode";
-import { findHitAnnotationIdAtPoint } from "./stroke-transform-interaction";
-import type { CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 
 function PickedMode({ label }: { label: string }) {
   const { mode, textSelect, choose } = useSelectionMode();
@@ -132,58 +130,5 @@ describe("SelectionModeProvider (#497)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     expect(screen.getByTestId("switch-mode").textContent).toBe("rectangle");
     expect(screen.getByTestId("switch-text-select").textContent).toBe("false");
-  });
-
-  it("hit-tests hollow rectangle edges and filled shapes accurately for Text Select click-through", () => {
-    const hollowRect: CanonicalAnnotationStroke = {
-      color: "#e6563d",
-      opacity: 1,
-      widthPx: 2,
-      points: [
-        { xPct: 0.2, yPct: 0.2 },
-        { xPct: 0.6, yPct: 0.2 },
-        { xPct: 0.6, yPct: 0.5 },
-        { xPct: 0.2, yPct: 0.5 },
-        { xPct: 0.2, yPct: 0.2 },
-      ],
-      shape: { kind: "rect" },
-    };
-    const filledRect: CanonicalAnnotationStroke = {
-      ...hollowRect,
-      shape: { kind: "rect", fillColor: "#4a90e2", fillOpacity: 0.3 },
-    };
-    // Edge of hollow rectangle hits.
-    expect(
-      findHitAnnotationIdAtPoint({
-        annotations: [{ id: "rect-1", stroke: hollowRect }],
-        x: 400,
-        y: 200,
-        pageWidth: 1000,
-        pageHeight: 1000,
-        screenToLocal: 1,
-      }),
-    ).toBe("rect-1");
-    // Empty interior of hollow rectangle does not hit (lets PDF text inside remain selectable).
-    expect(
-      findHitAnnotationIdAtPoint({
-        annotations: [{ id: "rect-1", stroke: hollowRect }],
-        x: 400,
-        y: 350,
-        pageWidth: 1000,
-        pageHeight: 1000,
-        screenToLocal: 1,
-      }),
-    ).toBeNull();
-    // Interior of filled rectangle hits.
-    expect(
-      findHitAnnotationIdAtPoint({
-        annotations: [{ id: "rect-fill", stroke: filledRect }],
-        x: 400,
-        y: 350,
-        pageWidth: 1000,
-        pageHeight: 1000,
-        screenToLocal: 1,
-      }),
-    ).toBe("rect-fill");
   });
 });

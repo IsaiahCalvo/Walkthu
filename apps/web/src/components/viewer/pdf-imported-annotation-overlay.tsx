@@ -588,7 +588,7 @@ export function PdfImportedAnnotationOverlay({
   function moveDrag(e: ReactPointerEvent<Element>) {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
-    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 0.5) return;
+    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) <= 3) return;
     setCapturedHandle(drag.mode);
     suppressNextLayerClickRef.current = true;
     if (drag.mode === "rotate") {
@@ -640,7 +640,7 @@ export function PdfImportedAnnotationOverlay({
     if (e.type === "pointercancel") {
       replaceAnnotation(drag.startAnnotation);
     } else if (
-      Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) >= 0.5 &&
+      Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 3 &&
       importedAnnotationGeometryChanged(
         drag.startAnnotation,
         drag.previewAnnotation,
@@ -673,8 +673,8 @@ export function PdfImportedAnnotationOverlay({
         height,
         pointerEvents: "none",
         zIndex: 60,
-        overflow: "hidden",
-        contain: "layout style paint",
+        overflow: "visible",
+        contain: "layout style",
       }}
       onContextMenuCapture={event => {
         if (!canEdit || !(event.target instanceof Element)) return;

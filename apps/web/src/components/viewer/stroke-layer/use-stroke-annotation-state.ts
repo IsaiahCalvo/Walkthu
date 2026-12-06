@@ -87,13 +87,20 @@ export function useStrokeAnnotationState(
   );
 
   const replaceOptimisticAnnotation = useCallback(
-    (tempId: string, annotation: AnnotationRecord) => {
+    (tempId: string, annotation: AnnotationRecord, edited?: AnnotationRecord["stroke"]) => {
       setOptimisticAdded((prev) => {
         const next = new Map(prev);
         next.delete(tempId);
         next.set(annotation.id, annotation);
         return next;
       });
+      if (edited) {
+        setOptimisticUpdated((current) => new Map(current).set(annotation.id, {
+          stroke: edited,
+          revision: annotation.revision,
+          updated_at: annotation.updated_at,
+        }));
+      }
       setSelectedAnnotationIds((current) => current.has(tempId)
         ? new Set(Array.from(current, (id) => id === tempId ? annotation.id : id))
         : current);

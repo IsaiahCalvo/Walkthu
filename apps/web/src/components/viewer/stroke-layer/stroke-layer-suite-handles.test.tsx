@@ -50,7 +50,7 @@ const penMark = (id: string) =>
   ]);
 
 // A 1000 x 500 page drawn at one point per px (see the mocked rect).
-function layer(annotations: AnnotationRecord[]) {
+function layer(annotations: AnnotationRecord[], activeTool: "select" | "pan" = "select") {
   return (
     <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
       <div data-testid="viewer-viewport">
@@ -59,7 +59,7 @@ function layer(annotations: AnnotationRecord[]) {
           walkthroughId="walkthrough-1"
           floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
           pageCount={{ "floor-1": 1 }}
-          activeTool="select"
+          activeTool={activeTool}
           annotationsByPage={{ "floor-1:0": annotations }}
         />
       </div>
@@ -135,15 +135,45 @@ describe("StrokeLayer selection chrome (Nightly suite-match)", () => {
     expect(Number(rect.getAttribute("x"))).toBeCloseTo(96);
   });
 
-  it("hides the frame and grabbers while the mark is held, and brings them back on release", async () => {
+  it("keeps chrome on a stationary press and hides it only during a drag", async () => {
     await pick([penMark(A)], A);
     fireEvent.pointerDown(hitOf(A), { pointerId: 2, button: 0, clientX: 150, clientY: 80 });
-    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")!.getAttribute("opacity")).toBe("0"));
+    const frame = () => document.querySelector("[data-stroke-selection]")!;
+    expect(frame().getAttribute("opacity")).toBeNull();
+    expect(handle("tl")!.style.opacity).toBe("");
+    fireEvent.pointerMove(hitOf(A), { pointerId: 2, clientX: 152, clientY: 80 });
+    expect(frame().getAttribute("opacity")).toBeNull();
+    fireEvent.pointerMove(hitOf(A), { pointerId: 2, clientX: 157, clientY: 80 });
+    expect(frame().getAttribute("opacity")).toBe("0");
     expect(handle("tl")!.style.opacity).toBe("0");
     expect(handle("rotate")!.style.opacity).toBe("0");
     fireEvent.pointerUp(hitOf(A), { pointerId: 2, clientX: 150, clientY: 80 });
     await waitFor(() => expect(document.querySelector("[data-stroke-selection]")!.getAttribute("opacity")).toBeNull());
     expect(handle("tl")!.style.opacity).toBe("");
+  });
+
+  it("shows the Pan cursor and glow without starting a mark drag", async () => {
+    vi.stubGlobal("Path2D", class {});
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      isPointInPath: () => false,
+      isPointInStroke: () => true,
+    } as unknown as CanvasRenderingContext2D);
+    render(layer([penMark(A)], "pan"));
+    const svg = await waitFor(() => {
+      const found = document.querySelector("[data-stroke-layer-page]");
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    const page = svg.parentElement!;
+    fireEvent.pointerMove(page, { pointerId: 1, pointerType: "mouse", clientX: 150, clientY: 80, buttons: 0 });
+    expect(page.style.cursor).toBe("pointer");
+    expect(svg.querySelector("[data-mark-hover-glow]")).not.toBeNull();
+    expect(hitOf(A)).toBeNull();
+    expect(fireEvent.pointerDown(page, { pointerId: 1, button: 0, clientX: 150, clientY: 80 })).toBe(true);
+    fireEvent.pointerMove(page, { pointerId: 1, pointerType: "mouse", clientX: 210, clientY: 80, buttons: 1 });
+    fireEvent.pointerUp(page, { pointerId: 1, button: 0, clientX: 210, clientY: 80 });
+    expect(svg.querySelector("[data-mark-hover-glow]")).toBeNull();
+    expect(svg.querySelector("[data-stroke-selection]")).toBeNull();
   });
 
   it("puts one 0.6 frame round a group pick, with Survey's group grabbers on it", async () => {
@@ -288,12 +318,12 @@ describe("StrokeLayer selection chrome (Nightly suite-match)", () => {
     expect(document.querySelector("[data-modifier-move-zone]")).toBeNull();
   });
 
-  it("keeps today's chrome with the flag off", async () => {
+  it("uses Survey handle sizing with the flag off", async () => {
     window.localStorage.setItem("walkthrough.flag.suite-match", "0");
     await pick([rectMark(A, 0.1, 0.1, 0.3, 0.3)], A);
     expect(frameRect().getAttribute("stroke")).toBe("#4a90e2");
-    expect(handle("tl")!.style.borderWidth).toBe("1.5px");
-    expect(handle("tl")!.hasAttribute("data-suite-handle")).toBe(false);
+    expect(handle("tl")!.style.borderWidth).toBe("1px");
+    expect(handle("tl")!.hasAttribute("data-suite-handle")).toBe(true);
   });
 });
 
