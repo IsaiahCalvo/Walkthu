@@ -693,10 +693,11 @@ export function OpacityPill({
                   onLostPointerCapture={cancel}
                   onKeyDown={(event) => {
                     const step = event.shiftKey ? 10 : 1;
-                    const next = {
+                    const values: Partial<Record<string, number>> = {
                       ArrowLeft: shown - step, ArrowDown: shown - step,
                       ArrowRight: shown + step, ArrowUp: shown + step, Home: min, End: 100,
-                    }[event.key];
+                    };
+                    const next = values[event.key];
                     if (next === undefined) return;
                     event.preventDefault();
                     event.stopPropagation();

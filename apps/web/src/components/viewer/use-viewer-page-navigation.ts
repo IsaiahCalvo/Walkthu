@@ -87,6 +87,15 @@ function hasExactCurrentGeometry(
   );
 }
 
+const PAGE_STEP_KEYS: Partial<Record<string, number>> = {
+  ArrowDown: 1,
+  ArrowRight: 1,
+  PageDown: 1,
+  ArrowUp: -1,
+  ArrowLeft: -1,
+  PageUp: -1,
+};
+
 const NO_PAGE_ORDER: readonly PageOrderReference[] = [];
 
 type UseViewerPageNavigationOptions = {
@@ -562,7 +571,7 @@ export function useViewerPageNavigation({
     const keydown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey ||
         (event.target instanceof Element && event.target.closest('input, textarea, select, button, [contenteditable], [role="dialog"]'))) return;
-      const direction = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[event.key];
+      const direction = PAGE_STEP_KEYS[event.key];
       if (!direction) return;
       event.preventDefault();
       void stepPage(direction);
