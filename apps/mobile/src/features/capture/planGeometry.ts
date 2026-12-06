@@ -1,3 +1,10 @@
+export const PLAN_MIN_ZOOM = 1;
+export const PLAN_MAX_ZOOM = 5;
+export const PLAN_GAP = 12;
+const TOOLBAR_ZOOM_STEP = 1.2;
+
+export type PlanZoomAction = "in" | "out" | "fit-page" | "fit-width" | "fit-height";
+
 /** The largest page of this shape that fits the box, leaving `gap` on every side. */
 export function fitPage(box: { width: number; height: number }, aspect: number, gap = 0) {
   const width = Math.max(box.width - gap * 2, 1);
@@ -53,7 +60,7 @@ export function zoomAt(
   requestedScale: number,
 ) {
   "worklet";
-  const scale = Math.min(5, Math.max(1, requestedScale));
+  const scale = Math.min(PLAN_MAX_ZOOM, Math.max(PLAN_MIN_ZOOM, requestedScale));
   const ratio = scale / (current.scale > 0 ? current.scale : 1);
   return {
     scale,
@@ -75,4 +82,24 @@ export function boundPlan(
     x: freeX >= 0 ? freeX / 2 : Math.min(0, Math.max(freeX, transform.x)),
     y: freeY >= 0 ? freeY / 2 : Math.min(0, Math.max(freeY, transform.y)),
   };
+}
+
+/** Apply a toolbar step at the center or fit the page to the selected dimension. */
+export function zoomFromToolbar(
+  action: PlanZoomAction,
+  current: { scale: number; x: number; y: number },
+  zoomTarget: number,
+  page: { width: number; height: number },
+  viewport: { width: number; height: number },
+) {
+  const scales = {
+    in: zoomTarget * TOOLBAR_ZOOM_STEP,
+    out: zoomTarget / TOOLBAR_ZOOM_STEP,
+    "fit-page": PLAN_MIN_ZOOM,
+    "fit-width": (viewport.width - PLAN_GAP * 2) / page.width,
+    "fit-height": (viewport.height - PLAN_GAP * 2) / page.height,
+  };
+  const center = { x: viewport.width / 2, y: viewport.height / 2 };
+  const next = zoomAt(current, center, scales[action]);
+  return boundPlan(next, page, viewport);
 }

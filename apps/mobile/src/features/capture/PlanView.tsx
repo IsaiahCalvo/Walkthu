@@ -2,7 +2,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { Button } from "@/components/ui";
 import { PlanMarks } from "./PlanMarks";
 import { markPoint, makeStroke, type DrawTool, type MarkPoint, type PlanMark } from "./marks";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -14,18 +14,22 @@ import {
   type LayoutChangeEvent,
 } from "react-native";
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { DEFAULT_NODE_RING, nodeTypeColor } from "./CategoryChips";
-import { boundPlan, dropSpot, fitPage, zoomAt } from "./planGeometry";
+import { boundPlan, dropSpot, fitPage, PLAN_GAP, PLAN_MIN_ZOOM, zoomAt, zoomFromToolbar, type PlanZoomAction } from "./planGeometry";
 
 const NODE = 22;
+const TOOLBAR_ZOOM_TIMING = { duration: 230, easing: Easing.bezier(0.33, 1, 0.68, 1) };
+
+export type PlanViewControls = { zoom: (action: PlanZoomAction) => void };
 
 export function PlanView({
   marks = [], drawTool, onDraw, onUpload, uploading,
+  controlsRef, onZoomChange,
   floorId,
   pageIndex,
   nodes,
@@ -43,6 +47,8 @@ export function PlanView({
   onDraw?: (points: MarkPoint[], width: number, height: number) => void;
   onUpload?: () => void;
   uploading?: boolean;
+  controlsRef?: Ref<PlanViewControls>;
+  onZoomChange?: (scale: number | null) => void;
   floorId: string | null;
   pageIndex: number;
   nodes: readonly LocalNode[];
@@ -65,6 +71,11 @@ export function PlanView({
   const [loading, setLoading] = useState(Boolean(floorId));
   const [box, setBox] = useState({ width: 0, height: 0 });
   const transform = useSharedValue({ scale: 1, x: 0, y: 0 });
+  const zoomTarget = useRef(PLAN_MIN_ZOOM);
+  const publishZoom = useCallback((scale: number | null) => {
+    zoomTarget.current = scale ?? PLAN_MIN_ZOOM;
+    onZoomChange?.(scale);
+  }, [onZoomChange]);
   const pinchStart = useSharedValue({ scale: 1, x: 0, y: 0, focalX: 0, focalY: 0 });
   const panStart = useSharedValue({ x: 0, y: 0 });
   const twoFingerStart = useSharedValue({ x: 0, y: 0 });
@@ -111,17 +122,21 @@ export function PlanView({
     setBox({ width, height });
   };
 
-  const page = uri && aspect && box.width > 0 ? fitPage(box, aspect, 12) : null;
+  const page = !loading && uri && aspect && box.width > 0 && box.height > 0 ? fitPage(box, aspect, PLAN_GAP) : null;
   const focusNode = focus ? nodes.find((node) => node.id === focus.nodeId) ?? null : null;
   useEffect(() => {
     transform.value = { scale: 1, x: (box.width - (page?.width ?? 0)) / 2, y: (box.height - (page?.height ?? 0)) / 2 };
+    publishZoom(page ? PLAN_MIN_ZOOM : null);
     focusedKey.current = null;
     viewBeforeFocus.current = null;
-  }, [floorId, pageIndex, box.width, box.height, page?.width, page?.height, transform]);
+  }, [floorId, pageIndex, box.width, box.height, page?.width, page?.height, transform, publishZoom]);
 
   useEffect(() => {
     if (!focus) {
-      if (viewBeforeFocus.current) transform.value = withTiming(viewBeforeFocus.current);
+      if (viewBeforeFocus.current) {
+        transform.value = withTiming(viewBeforeFocus.current);
+        publishZoom(viewBeforeFocus.current.scale);
+      }
       viewBeforeFocus.current = null;
       focusedKey.current = null;
       return;
@@ -135,7 +150,17 @@ export function PlanView({
       x: box.width / 2 - page.width * (focusNode.x / 100) * scale,
       y: box.height * 0.28 - page.height * (focusNode.y / 100) * scale,
     });
-  }, [focus, focusNode, page, box, loading, uriPage, pageIndex, transform]);
+    publishZoom(scale);
+  }, [focus, focusNode, page, box, loading, uriPage, pageIndex, transform, publishZoom]);
+
+  useImperativeHandle(controlsRef, () => ({
+    zoom(action) {
+      if (!page) return;
+      const next = zoomFromToolbar(action, transform.value, zoomTarget.current, page, box);
+      transform.value = withTiming(next, TOOLBAR_ZOOM_TIMING);
+      publishZoom(next.scale);
+    },
+  }), [page, box, transform, publishZoom]);
 
   const pageSize = { width: page?.width ?? 0, height: page?.height ?? 0 };
   const centered = { x: (box.width - (page?.width ?? 0)) / 2, y: (box.height - (page?.height ?? 0)) / 2 };
@@ -161,6 +186,7 @@ export function PlanView({
         y: next.y + event.focalY - start.focalY,
       }, pageSize, box);
     },
+    onDeactivate: () => scheduleOnRN(publishZoom, transform.value.scale),
     onFinalize: () => { pinching.value = false; },
   });
 
@@ -210,6 +236,7 @@ export function PlanView({
       const current = transform.value;
       const next = current.scale > 1 ? { ...centered, scale: 1 } : zoomAt(current, event, 2);
       transform.value = withTiming(boundPlan(next, pageSize, box));
+      scheduleOnRN(publishZoom, next.scale);
     },
   });
   function normalized(x: number, y: number) {

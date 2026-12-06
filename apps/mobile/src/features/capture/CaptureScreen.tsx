@@ -35,11 +35,17 @@ import {
   ClipboardPaste,
   List,
   Copy,
+  Minus,
   MessageSquareText,
   MousePointer2,
+  Plus,
+  Redo2,
   RefreshCw,
+  Scan,
   StickyNote,
   Trash2,
+  Undo2,
+  X,
 } from "lucide-react-native";
 import { Button, IconButton, SectionLabel, Sheet } from "@/components/ui";
 import { fonts, radius } from "@/theme";
@@ -94,7 +100,8 @@ import { pageCountFor } from "@/lib/planPages";
 import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
 import { CategoryChips, DEFAULT_NODE_RING } from "./CategoryChips";
-import { PlanView } from "./PlanView";
+import { PlanView, type PlanViewControls } from "./PlanView";
+import { PLAN_MAX_ZOOM, PLAN_MIN_ZOOM } from "./planGeometry";
 import { PageCard } from "./PageCard";
 import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
@@ -190,6 +197,8 @@ export function CaptureScreen({
   const [planCoverage, setPlanCoverage] = useState<{ cached: number; total: number } | null>(null);
   const [pendingUploads, setPendingUploads] = useState<number | null>(null);
   const [floorId, setFloorId] = useState(walkthrough.default_floor_id);
+  const planControls = useRef<PlanViewControls>(null);
+  const [zoomScale, setZoomScale] = useState<number | null>(null);
   const [floors, setFloors] = useState<{ id: string; name: string }[]>([]);
   const [uploading, setUploading] = useState(false);
   const [pdfPlan, setPdfPlan] = useState<SelectedPlan | null>(null);
@@ -283,7 +292,7 @@ export function CaptureScreen({
   const [tool, setTool] = useState<"select" | "node" | DrawTool>("select");
   const [drawTray, setDrawTray] = useState(false);
   const drawTool = tool === "select" || tool === "node" ? undefined : tool;
-  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | "menu" | null>(null);
+  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | "menu" | "view" | null>(null);
   const [nodeSearch, setNodeSearch] = useState("");
   const [nodeCategory, setNodeCategory] = useState<CategoryFilter>("all");
   const [planFocus, setPlanFocus] = useState<{ nodeId: string; key: number } | null>(null);
@@ -915,9 +924,20 @@ export function CaptureScreen({
             </IconButton>
           </View>
         ) : null}
-        <IconButton label="Sync now" onPress={() => void runSync()}>
-          <RefreshCw size={19} color={colors.ink} strokeWidth={1.75} />
-        </IconButton>
+        <View style={styles.pageNav}>
+          <IconButton label="View" style={styles.railButton} disabled={zoomScale === null}
+            active={sheet === "view"} onPress={() => setSheet(sheet === "view" ? null : "view")}>
+            <Scan size={19} color={colors.ink} strokeWidth={1.75} />
+          </IconButton>
+          <IconButton label="Undo annotation" style={styles.railButton} disabled={!annotations.history.undo.length}
+            onPress={() => annotations.restoreHistory("undo")}>
+            <Undo2 size={19} color={colors.ink} strokeWidth={1.75} />
+          </IconButton>
+          <IconButton label="Redo annotation" style={styles.railButton} disabled={!annotations.history.redo.length}
+            onPress={() => annotations.restoreHistory("redo")}>
+            <Redo2 size={19} color={colors.ink} strokeWidth={1.75} />
+          </IconButton>
+        </View>
       </View>
 
       {hasCaptureSyncIssue(pullFailures.length, pendingUploads, planCoverage) ? (
@@ -938,7 +958,7 @@ export function CaptureScreen({
         </Pressable>
       ) : null}
       <View style={styles.body}>
-        <ScrollView style={styles.rail} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
+        <ScrollView style={styles.rail} contentContainerStyle={styles.railContent}>
           <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => { setTool("select"); setDrawTray(false); }}>
             <MousePointer2 size={18} color={tool === "select" ? colors.accent : colors.ink} strokeWidth={1.75} />
             <Text style={styles.railLabel}>Select</Text>
@@ -966,22 +986,10 @@ export function CaptureScreen({
             <List size={18} color={sheet === "nodes" ? colors.accent : colors.ink} strokeWidth={1.75} />
           </IconButton>
         </ScrollView>
-        <View style={styles.grow}>
-          {drawTray ? <ScrollView horizontal style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled">
-            {(["pen", "line", "arrow", "callout", "eraser"] as const).map((entry) =>
-              <IconButton key={entry} label={entry} active={entry === tool} onPress={() => setTool(entry)}>
-                <Text style={[styles.railLabel, entry === tool && { color: colors.accent }]}>
-                  {entry[0]!.toUpperCase() + entry.slice(1)}
-                </Text>
-              </IconButton>
-            )}
-            <IconButton label="Undo annotation" disabled={!annotations.history.undo.length}
-              onPress={() => annotations.restoreHistory("undo")}><Text style={styles.railLabel}>Undo</Text></IconButton>
-            <IconButton label="Redo annotation" disabled={!annotations.history.redo.length}
-              onPress={() => annotations.restoreHistory("redo")}><Text style={styles.railLabel}>Redo</Text></IconButton>
-          </ScrollView> : null}
         <PlanView
           key={`${floorId}:${pageIndex}`}
+          controlsRef={planControls}
+          onZoomChange={setZoomScale}
           uploading={uploading}
           onUpload={() => void startPlanUpload()}
           drawTool={drawTool}
@@ -1002,7 +1010,20 @@ export function CaptureScreen({
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={sheet === "node" ? planFocus : null}
         />
-        </View>
+        {drawTray ? (
+          <ScrollView horizontal style={styles.drawOptions} contentContainerStyle={styles.drawOptionsContent}
+            showsHorizontalScrollIndicator={false}>
+            {(["pen", "line", "arrow", "callout", "eraser"] as const).map((entry) => {
+              const label = entry[0]!.toUpperCase() + entry.slice(1);
+              return (
+                <IconButton key={entry} style={styles.railButton} label={label}
+                  active={entry === tool} onPress={() => setTool(entry)}>
+                  <Text style={[styles.drawOptionLabel, entry === tool && { color: colors.accent }]}>{label}</Text>
+                </IconButton>
+              );
+            })}
+          </ScrollView>
+        ) : null}
         {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
         {lastMove ? (
           <View style={[styles.notice, styles.undoNotice]}>
@@ -1028,6 +1049,35 @@ export function CaptureScreen({
             </Text>
           </View>
         ) : null}
+        {sheet === "view" && zoomScale !== null ? (
+          <View style={styles.viewLayer}>
+            <Pressable style={StyleSheet.absoluteFill} onPress={() => setSheet(null)} accessible={false} />
+            <View accessibilityViewIsModal style={styles.viewCard}>
+              <View style={styles.viewRow}>
+                <Text style={[styles.title, styles.grow]}>View</Text>
+                <IconButton label="Close view options" style={styles.railButton} onPress={() => setSheet(null)}>
+                  <X size={18} color={colors.ink} strokeWidth={1.75} />
+                </IconButton>
+              </View>
+              <View style={styles.viewRow}>
+                <IconButton label="Zoom out" style={styles.railButton} disabled={zoomScale <= PLAN_MIN_ZOOM}
+                  onPress={() => planControls.current?.zoom("out")}>
+                  <Minus size={18} color={colors.ink} strokeWidth={1.75} />
+                </IconButton>
+                <Text accessibilityLiveRegion="polite" style={styles.pageText}>{Math.round(zoomScale * 100)}%</Text>
+                <IconButton label="Zoom in" style={styles.railButton} disabled={zoomScale >= PLAN_MAX_ZOOM}
+                  onPress={() => planControls.current?.zoom("in")}>
+                  <Plus size={18} color={colors.ink} strokeWidth={1.75} />
+                </IconButton>
+              </View>
+              <View style={styles.viewRow}>
+                <Button label="Fit page" kind="quiet" onPress={() => planControls.current?.zoom("fit-page")} />
+                <Button label="Fit width" kind="quiet" onPress={() => planControls.current?.zoom("fit-width")} />
+                <Button label="Fit height" kind="quiet" onPress={() => planControls.current?.zoom("fit-height")} />
+              </View>
+            </View>
+          </View>
+        ) : null}
       </View>
 
       {pdfPlan ? <PdfPlanPreview plan={pdfPlan} onReady={(preview) => {
@@ -1044,6 +1094,8 @@ export function CaptureScreen({
       <Sheet visible={sheet === "menu"} title="Capture" onClose={() => setSheet(null)}>
         <Button label="Upload Floor Plan (PDF or Image)" kind="primary" disabled={uploading}
           onPress={() => void startPlanUpload()} />
+        <Button label="Sync now" onPress={() => { setSheet(null); void runSync(); }}
+          icon={<RefreshCw size={18} color={colors.ink} strokeWidth={1.75} />} />
         {floors.length > 1 ? <SectionLabel>Floor plans</SectionLabel> : null}
         {floors.length > 1 ? floors.map((floor) => (
           <Button key={floor.id} label={floor.name} disabled={floor.id === floorId} onPress={() => {
@@ -1442,6 +1494,20 @@ const useStyles = makeStyles((colors) => ({
   title: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
   subtitle: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkMuted, marginTop: 1 },
   body: { flex: 1, flexDirection: "row" },
+  viewLayer: { ...StyleSheet.absoluteFill, zIndex: 3, elevation: 3 },
+  viewCard: {
+    alignSelf: "flex-end",
+    marginTop: 4,
+    marginRight: 6,
+    minWidth: 188,
+    paddingHorizontal: 8,
+    paddingBottom: 8,
+    borderWidth: 1,
+    borderColor: colors.ruleStrong,
+    borderRadius: 8,
+    backgroundColor: colors.paper,
+  },
+  viewRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: 4 },
   // Survey's phone rail: narrow, on the panel colour, beside the darker ground the plan sits on.
   rail: {
     width: 46,
@@ -1454,6 +1520,19 @@ const useStyles = makeStyles((colors) => ({
   railContent: { alignItems: "center", gap: 4, paddingVertical: 8 },
   railButton: { minWidth: 44, minHeight: 44 },
   railLabel: { fontFamily: fonts.medium, fontSize: 10, color: colors.ink },
+  drawOptions: {
+    position: "absolute",
+    top: 0,
+    left: 46,
+    right: 0,
+    height: 49,
+    zIndex: 2,
+    backgroundColor: colors.paper,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
+  },
+  drawOptionsContent: { flexGrow: 1, flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 4 },
+  drawOptionLabel: { fontFamily: fonts.medium, fontSize: 12, color: colors.ink },
   railRule: { width: 24, height: StyleSheet.hairlineWidth, backgroundColor: colors.ruleStrong, marginVertical: 4 },
   notice: {
     position: "absolute",
