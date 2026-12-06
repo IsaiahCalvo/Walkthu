@@ -1968,7 +1968,7 @@ function PageStrokeOverlay({
     (points: ReadonlyArray<StrokePoint>, hitSet: Set<string>) => {
       if (pageRect.w <= 0 || pageRect.h <= 0) return;
       const svg = svgRef.current;
-      const scale = svg ? screenToLocalScale(svg) : visualScreenToLocalScale;
+      const scale = (svg && screenToLocalScale(svg)) || visualScreenToLocalScale;
       const localRadius = eraserRadiusPx * scale;
       const bounds = strokePointBounds(points);
       if (!bounds) return;

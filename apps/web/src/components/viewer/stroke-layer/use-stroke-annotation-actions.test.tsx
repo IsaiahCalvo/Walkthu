@@ -7,6 +7,7 @@ import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { useStrokeAnnotationActions } from "./use-stroke-annotation-actions";
+import { useAnnotationMutationGate } from "./use-annotation-mutation-gate";
 import { shapeDraftStroke } from "./shape-geometry";
 
 const mutateSavedAnnotationsAction = vi.fn();
@@ -96,6 +97,62 @@ function renderActions(state = callbacks()) {
   };
 }
 
+function deferredResponse() {
+  let resolve!: (value: unknown) => void;
+  const promise = new Promise<unknown>((finish) => { resolve = finish; });
+  return { promise, resolve };
+}
+
+const latest: AnnotationStroke = {
+  ...previous,
+  points: [{ xPct: 0.4, yPct: 0.4 }],
+  geometry: {
+    type: "centerline",
+    segments: [[{ xPct: 0.4, yPct: 0.4 }]],
+  },
+};
+
+function savedRow(stroke: AnnotationStroke, revision: number) {
+  return {
+    id: annotationId,
+    stroke,
+    revision,
+    updatedAt: "2026-07-14T00:00:02.000Z",
+    deletedAt: null,
+  };
+}
+
+async function beginCreateWithEdit() {
+  const state = callbacks();
+  const { result } = renderHook(() => {
+    const gate = useAnnotationMutationGate();
+    return { gate, ...useStrokeAnnotationActions({ walkthroughId, mutationGate: gate, ...state }) };
+  }, { wrapper: ({ children }) => wrapper({ children }) });
+  const response = deferredResponse();
+  createAnnotationAction.mockReturnValueOnce(response.promise);
+  let saving!: Promise<boolean>;
+  act(() => {
+    saving = result.current.handleStrokeFinalized({
+      pageKey: `${floorId}:0`,
+      floorId,
+      pageIndex: 0,
+      kind: "pen",
+      points: previous.points,
+      pointerId: 1,
+    });
+  });
+  const optimistic = state.addOptimisticAnnotation.mock.calls[0]![0] as AnnotationRecord;
+  await act(() => result.current.handleStrokeUpdated(optimistic, next));
+  const finishCreate = () => act(async () => {
+    response.resolve({
+      ok: true,
+      annotation: { ...savedRow(previous, 1), walkthroughId, floorId, pageIndex: 0, kind: "pen" },
+    });
+    await saving;
+  });
+  return { state, result, finishCreate };
+}
+
 describe("useStrokeAnnotationActions", () => {
   beforeEach(() => {
     vi.spyOn(console, "log").mockImplementation(() => {});
@@ -106,6 +163,72 @@ describe("useStrokeAnnotationActions", () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+  });
+
+  it("waits for another release when a competing waiter wins the gate", async () => {
+    const { result, state, finishCreate } = await beginCreateWithEdit();
+    const { gate } = result.current;
+    const compete = () => {
+      const unsubscribe = gate.onRelease!(() => {
+        unsubscribe();
+        expect(gate.tryAcquire()).toBe(true);
+      });
+    };
+    mutateSavedAnnotationsAction.mockResolvedValueOnce({
+      ok: true, annotations: [savedRow(latest, 2)],
+    });
+
+    compete();
+    await finishCreate();
+    compete();
+    await act(async () => gate.release());
+    expect(gate.isBusy()).toBe(true);
+    expect(mutateSavedAnnotationsAction).not.toHaveBeenCalled();
+
+    const real = state.replaceOptimisticAnnotation.mock.calls[0]![1] as AnnotationRecord;
+    await act(() => result.current.handleStrokeUpdated(real, latest));
+    await act(async () => gate.release());
+
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1);
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledWith(expect.objectContaining({
+      operations: [{ type: "update", annotationId, expectedRevision: 1, stroke: latest }],
+    }));
+    expect(result.current.mutationError).toBeNull();
+  });
+
+  it("paints and saves the latest real-ID edit after the first replay finishes", async () => {
+    const { result, state, finishCreate } = await beginCreateWithEdit();
+    const firstSave = deferredResponse();
+    mutateSavedAnnotationsAction.mockReturnValueOnce(firstSave.promise).mockResolvedValueOnce({
+      ok: true, annotations: [savedRow(latest, 3)],
+    });
+
+    await finishCreate();
+    expect(result.current.gate.isBusy()).toBe(true);
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledWith(expect.objectContaining({
+      operations: [{ type: "update", annotationId, expectedRevision: 1, stroke: next }],
+    }));
+    const real = state.replaceOptimisticAnnotation.mock.calls[0]![1] as AnnotationRecord;
+    await act(() => result.current.handleStrokeUpdated(real, previous));
+    await act(() => result.current.handleStrokeUpdated(real, latest));
+    expect(state.setAnnotationPatch).toHaveBeenLastCalledWith(annotationId, expect.objectContaining({
+      stroke: latest,
+    }));
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1);
+    expect(result.current.mutationError).toBeNull();
+    state.setAnnotationPatch.mockClear();
+
+    await act(async () => {
+      firstSave.resolve({ ok: true, annotations: [savedRow(next, 2)] });
+    });
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(2);
+    expect(mutateSavedAnnotationsAction).toHaveBeenLastCalledWith(expect.objectContaining({
+      operations: [{ type: "update", annotationId, expectedRevision: 2, stroke: latest }],
+    }));
+    expect(state.setAnnotationPatch.mock.calls.map(([, patch]) => patch.stroke)).toEqual([
+      latest, latest, latest,
+    ]);
+    expect(result.current.mutationError).toBeNull();
   });
 
   it("fails closed when the exact cached viewer is missing or inactive", async () => {
