@@ -295,4 +295,4 @@ Contracts drafted under `audit-notes/contracts/` (notes only). Grammar-v2 8/48 c
 
 ## Watch 2 probe 18 (2026-12-07T09:50Z)
 
-`master` still `e2712a0f`. Spend $0. OpenAI hint prompt 700 chars: short D-xxx all 59 fit; realistic long titles **31/55** in the prompt, 24 dropped from Door D-216. Cloud notes 120k: 15 min OK, **3 h at 150 wpm ≈ 162k refused**, then fallback Summary. See `ai-harness/results/watch2-walkthru-payload.md`.
+`master` still `e2712a0f`. Spend $0. OpenAI hint prompt 700 chars: short D-xxx all 59 fit; realistic long titles **31/55** in the prompt, 24 dropped from Door D-216. Cloud notes 120k: 15 min OK, **3 h at 150 wpm ≈ 162k refused**, then fallback Summary. Filed [#859](https://github.com/IsaiahCalvo/Walkthu/issues/859). Comment on #857 (700-char OpenAI drop). See `ai-harness/results/watch2-walkthru-payload.md`.
