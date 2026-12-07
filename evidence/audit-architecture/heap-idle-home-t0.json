@@ -1,0 +1,32 @@
+{
+  "t": "2026-12-07T05:01:04.066Z",
+  "elapsedSec": 1,
+  "label": "t0",
+  "puppeteer": {
+    "JSHeapUsedSize": 4034236,
+    "JSHeapTotalSize": 7077888,
+    "Nodes": 307,
+    "JSEventListeners": 178,
+    "LayoutCount": 5,
+    "RecalcStyleCount": 6
+  },
+  "cdp": {
+    "JSHeapUsedSize": 4038872,
+    "Nodes": 307,
+    "JSEventListeners": 178,
+    "Documents": 4
+  },
+  "page": {
+    "jsHeapUsed": 5708391,
+    "jsHeapTotal": 8750459,
+    "jsHeapLimit": 4395630592,
+    "nodes": 70,
+    "title": "Walkthru",
+    "path": "/"
+  },
+  "net": {
+    "req": 16,
+    "fail": 0,
+    "bootstrap": 1
+  }
+}
