@@ -25,6 +25,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 3 | Plot CLI + stdio MCP (25 tools, `job new`, cloud error) | HTTP MCP for Plot (does not exist) |
 | 4 | Cross-app naming, auth, and handoff | Mobile, headed WebMCP, kvjob round trip |
 | 5 | Mobile inventory; headed Chrome WebMCP; single-disk Walkthru → Plot → Survey → Plot field return; timings; recheck of own issues | Voice agent vs HTTP MCP on a real document; whether `destructiveHint` confuses clients |
+| 6 | Full human-vs-agent matrix; scripted agent session per app; auth/error harvest; Plot CLI 1 s profile; closed-issue recheck | Voice on a signed-in Survey document; production Plot WebMCP without the DEV gate |
 
 ---
 
@@ -104,7 +105,8 @@ Legend: **Yes** = agent can do it on a first-class CLI/MCP/REST tool. **Via run*
 | Duplicate a walk | No | No | No | No | |
 | Export PDF / node-list CSV | No | No | No | No | |
 | Download / send `.kvjob` | No | Export URL | Export URL | GET kvjob | No in-app “Send to Plot/Survey” for agents |
-| Billing / settings | No | No | No | No | |
+| Billing / settings / company invites | No | No | No | No | Filed #807. Phone Settings UI is #784, not agent. |
+| Page rail: rotate/duplicate page, comments, bookmarks, layers | No | No | No | No | Filed #805 |
 
 ### Plot
 
@@ -119,6 +121,7 @@ Legend: **Yes** = agent can do it on a first-class CLI/MCP/REST tool. **Via run*
 | Apply field-return `.kvjob` | Yes | Yes | No | | |
 | Cloud job list/pull/push | Via token | No (browser omits) | No | | No auth.md |
 | Tool settings / job templates | No | No | No | REST only | |
+| Share job / invite a person | No | No | No | No | Cloud pull/push is not invite. Filed #776 |
 | Map / aerial | No | No | No | `/api/map/*` | |
 | Draw walls/shapes | Partial | Via act | No | | Pointer UX is human |
 | Delete job folder | FS | No | No | Demo only | |
@@ -137,6 +140,7 @@ Legend: **Yes** = agent can do it on a first-class CLI/MCP/REST tool. **Via run*
 | Find on plan / OCR / add all | No | Yes | No | |
 | Templates / create project / upload PDF | No | Yes (`survey_*`) | Yes (unprefixed) | |
 | Import `.kvjob` / return to Plot | No | Yes | Yes | Preview-then-confirm is good |
+| Share / invite / hub rename-duplicate-archive | No | No | No | Filed #2156. Item rename/move is #2114 |
 | Excel workbook export | No | No | CSV text only | auth.md: person-only |
 | Pen / highlighter / eraser / tape / counter / symbols | No | No | No | `agentTools: []` |
 | Text notes / shapes / callouts / highlights | No | Flag `annotation-agent` | No | Off by default |
@@ -177,7 +181,7 @@ An agent can walk **tags, notes, and location** across apps with Plot’s CLI. I
 
 ### Recheck of our own issues (pass 5)
 
-Searched closed `[Audit-Agent]` / `[Audit-CrossApp]` on Walkthu, Plot, and Survey. **None of the 16 pass-1 issues are closed.** Nothing to reopen. Commented new evidence on still-open #743, #753, #2109, #745, #2114.
+Searched closed `[Audit-Agent]` / `[Audit-CrossApp]` on Walkthu, Plot, and Survey. **None of the 16 pass-1 issues are closed.** Pass 6 search: still none of ours closed (Plot #32 is stale branches; Survey closed hits are Tester issues). Nothing to reopen. Commented new evidence on still-open #743, #753, #2109, #745, #2114, and pass 6 on #748, #749, #753, #764.
 
 Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations`/`media`. Our Walkthru-shaped package had 1 annotation + 1 media; Plot export kept them. Did not reopen #1596.
 
@@ -193,6 +197,9 @@ Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations
 - https://github.com/IsaiahCalvo/Walkthu/issues/753 — three apps, three agent interfaces (high, CrossApp)
 - https://github.com/IsaiahCalvo/Walkthu/issues/798 — importer rejects `sourceApp: "walkthru"` (high, CrossApp)
 - https://github.com/IsaiahCalvo/Walkthu/issues/799 — phone + guest have no WebMCP; only floor REST (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/805 — page rail (pages, comments, bookmarks, layers) (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/806 — bad tokens 500; MCP vs REST envelopes (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/807 — settings, billing, company invites (high)
 
 ### Plot
 
@@ -200,7 +207,8 @@ Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations
 - https://github.com/IsaiahCalvo/Plot/issues/745 — production WebMCP cannot run the full CLI (high)
 - https://github.com/IsaiahCalvo/Plot/issues/747 — agent guide missing four CLI commands (medium)
 - https://github.com/IsaiahCalvo/Plot/issues/746 — tool settings and job templates have no CLI (medium)
-- https://github.com/IsaiahCalvo/Plot/issues/764 — every CLI process ~1 s even when warm (medium, Arch)
+- https://github.com/IsaiahCalvo/Plot/issues/764 — every CLI process ~1 s even when warm (medium, Arch). Pass 6: bundle on, compile cache disabled by env, local API 9 ms
+- https://github.com/IsaiahCalvo/Plot/issues/776 — no share/invite command (high)
 
 ### Survey
 
@@ -209,6 +217,8 @@ Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations
 - https://github.com/IsaiahCalvo/Survey/issues/2114 — remote MCP missing photo/open/rename/move (high)
 - https://github.com/IsaiahCalvo/Survey/issues/2112 — Excel and several markup tools human-only (medium)
 - https://github.com/IsaiahCalvo/Survey/issues/2152 — Capacitor / WKWebView never registers WebMCP (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2155 — HTTP MCP 401 is `sign_in_required`; WebMCP swallows errors (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2156 — no share/invite/hub file tools (high)
 
 ---
 
@@ -238,6 +248,9 @@ Walkthru (`qa-evidence`):
 - https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/walkthru-07-mcp-unauth-401.png
 - https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/walkthru-08-headed-landing.png
 - https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/roundtrip-report.json
+- https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/walkthru-10-auth-500-and-envelopes.png
+- https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/suite-02-missing-action-groups.png
+- https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/pass3-report.json
 
 Plot:
 
@@ -245,6 +258,8 @@ Plot:
 - https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/06-headed-webmcp-22-tools.png
 - https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/07-kvjob-roundtrip.png
 - https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/more-timings.json
+- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/10-cli-profile-and-session.png
+- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/pass3-report.json
 
 Survey:
 
@@ -252,6 +267,8 @@ Survey:
 - https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-agent/survey-05-capacitor-no-webmcp.png
 - https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-agent/survey-06-jobLeftOut-1-media-file.png
 - https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-agent/survey-07-headed-editor.png
+- https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-agent/survey-09-handoff-and-auth.png
+- https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-agent/pass3-report.json
 
 ---
 
@@ -304,7 +321,48 @@ Did not: sign in to walkthru.kalvoe.com, survey.kalvoe.com, or Plot nightly; did
 
 ---
 
-## 7. Still uncovered / next pass
+## 7. Pass 6 (this pass)
+
+Closed `[Audit-Agent]` / `[Audit-CrossApp]`: still none of ours. Did not reopen Plot #32 or Survey Tester issues.
+
+### Scripted sessions (agent surfaces only, made-up Pass3 School)
+
+| App | Surface | Result | ms |
+| --- | --- | --- | --- |
+| Walkthru | `POST /api/mcp` initialize, no token | 401, sentence + JSON-RPC | 12 |
+| Walkthru | MCP+WebMCP tests | 53 passed | 3000 (tests 539) |
+| Plot | `job new` | ok, 4 sheets | 1075 |
+| Plot | `device add --block Camera` | no such Block; lists Verkada CD43… | 901 |
+| Plot | `device add --block "Verkada CD43" --at 12,8 --location "Main lobby"` | C-1-01 + Typical N1 | 1103 |
+| Plot | `device list` | one device | 1316 |
+| Plot | `job export-kvjob` | 7 pages, 1 item | 1538 |
+| Plot | `share invite` | no command | 848 |
+| Plot | local `POST /api/agent/run` jobs | ok | 9 |
+| Survey | `POST /mcp` local Vite | 404 | 8 |
+| Survey | `GET /mcp` local Vite | 200 SPA HTML | 16 |
+| Survey | `openJobFile` + `jobToWalk` of Plot export | sourceApp=plot, tag C-1-01 | 38 |
+
+Walkthru cannot create a project on this VM without a real token (captcha). Plot CLI completed create → content → export. Survey imported that `.kvjob` in-process (hosted `/mcp` not called; no live sign-in).
+
+### Auth / errors
+
+Plot is the bar: unknown command `{ok:false,error:"Plot has no command \"notacommand\". Run plot help."}` on CLI and on the local API as **422**. Missing body **400** with a sentence. Stable.
+
+Walkthru no-token MCP **401** is a clear sentence in 12 ms. Junk JWT on REST is **500**. MCP vs REST `WWW-Authenticate` strings differ. `invalid_audience` is a bare code. Filed #806.
+
+Survey HTTP MCP 401 is `{error:"sign_in_required"}`. WebMCP unsigned is a sentence. Workspace WebMCP then hides edge errors. Filed #2155.
+
+### Plot CLI ~1 s
+
+The one-file bundle (24.63 MB, 1372 inputs) is on. Manifest hash is cheap (25–33 ms). `node --check` of the bundle is 403 ms. Warm `plot help` is 813–1031 ms. `enableCompileCache` returns status 3: **Disabled by `NODE_DISABLE_COMPILE_CACHE`**, so the 0.6 s claim does not apply here. The running app’s `/api/agent/run` does the same command in 9 ms.
+
+Fix: keep a long-lived `plot mcp` / local API for agents; split the bundle so help does not load typical-gen and fonts; treat compile cache as optional. Commented on #764.
+
+### New missing-action issues
+
+Did not refile photos (#747), walk share/PDF/CSV (#749), Plot templates (#746), Survey Excel/markup (#2112), Survey item rename (#2114).
+
+## 8. Still uncovered / next pass
 
 - Voice agent vs HTTP MCP on a real signed-in document (needs local Survey stack + leased test account)
 - Whether `destructiveHint` on Walkthru updates confuses clients (low)
