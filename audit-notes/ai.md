@@ -422,3 +422,5 @@ Gold / small+Survey / tiny unhinted walks. Fallback **10 / 9 / 8**. 1.5B invents
 ### (d) $50 pocket
 
 Today **45 users**. Local STT → **5617**. Rules notes → unlimited. Diarize-on would add **$4.80/mo**. Caching Walkthru notes is already one call per walk.
+
+Cloud Summary-on-real-STT still parked (no OpenAI key). Survey local Talk 20-turn (15:42Z) is $0 and does not change the $50 pocket.
