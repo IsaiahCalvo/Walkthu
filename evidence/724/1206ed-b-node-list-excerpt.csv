@@ -1,0 +1,18 @@
+Run,Node (name in the node list),Page,X (%),Y (%)
+1 (about 8 clicks a second),Node 3,1,20.0,12.0
+1 (about 8 clicks a second),Node 3,1,14.0,12.0
+1 (about 8 clicks a second),Node 3,1,8.0,12.0
+1 (about 8 clicks a second),Node 6,1,32.0,12.0
+1 (about 8 clicks a second),Node 6,1,26.0,12.0
+1 (about 8 clicks a second),Node 8,1,38.0,12.0
+1 (about 8 clicks a second),Node 9,1,44.0,12.0
+2 (about 3 clicks a second),Node 118,3,10.0,30.0
+2 (about 3 clicks a second),Node 119,3,17.0,30.0
+2 (about 3 clicks a second),Node 120,3,24.0,30.0
+2 (about 3 clicks a second),Node 121,3,31.0,30.0
+2 (about 3 clicks a second),Node 122,3,38.0,30.0
+2 (about 3 clicks a second),Node 123,3,52.0,30.0
+2 (about 3 clicks a second),Node 123,3,45.0,30.0
+2 (about 3 clicks a second),Node 125,3,59.0,30.0
+2 (about 3 clicks a second),Node 126,3,66.0,30.0
+2 (about 3 clicks a second),Node 127,3,73.0,30.0
