@@ -392,6 +392,14 @@ Recheck (code, no Expo device this pass):
 
 New baseline `e2712a0f`.
 
+## Pass 28 — idle probe (master still e2712a0f)
+
+- Audio **Play** works: `currentTime` 1.47 of 2.46 s, Pause appears, waveform at 00:01. Pause returns Play.
+- Share menu: Share walkthrough, Download PDF, Print, Download node list, Send to Plot, Send to Survey, Download job file (.kvjob).
+- **Download PDF** `Collier lobby walk (annotated).pdf` in **253 ms**, 13 314 bytes, PDF 1.7, **2 pages**, annotations present.
+
+No new issue. Playback leftover from pass 26 is closed.
+
 ## Next
 
 - Watch `origin/master` for 3 hours.
