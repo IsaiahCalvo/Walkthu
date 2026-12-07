@@ -402,3 +402,7 @@ Walkthru STT: one POST, credit settle 0 on fail, `errorCode: unknown`. User sees
 Typical OpenAI Walkthru user/month **$1.09** (12×20 min STT) → **45 users** on the $50 pocket. After local STT: **$0.009** notes → 5617. After rules notes: $0. Survey pocket is Live: $6.80 typical / 22 users today, $0.05 after replacement map. Comment on [#843](https://github.com/IsaiahCalvo/Walkthu/issues/843).
 
 Probes 3–4 parked (no Groq/OpenAI in env).
+
+### Timer 14:50Z — SHA-stable idle
+
+`master` still `e2712a0f`. No Groq/OpenAI in env. Did not start Summary-on-real-STT. Spend **$0.00**.
