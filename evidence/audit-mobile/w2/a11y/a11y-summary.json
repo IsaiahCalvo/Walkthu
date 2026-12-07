@@ -1,0 +1,456 @@
+{
+  "elapsedMs": 8145,
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "walkthruWeb": {
+    "note": "Walkthru Next web not listening locally (only Expo :8099 + mock :54521). Native UI measured via Expo web."
+  },
+  "survey": {
+    "home": {
+      "tally": {
+        "total": 11,
+        "iconOnly": 3,
+        "unlabeledIcons": [],
+        "under44Icons": [
+          {
+            "name": "More",
+            "w": 44,
+            "h": 36,
+            "x": 15,
+            "y": 123,
+            "unlabeled": false
+          },
+          {
+            "name": "More",
+            "w": 44,
+            "h": 36,
+            "x": 15,
+            "y": 194,
+            "unlabeled": false
+          }
+        ],
+        "labeledIcons": [
+          "Select",
+          "More",
+          "More"
+        ]
+      }
+    },
+    "plan": {
+      "tally": {
+        "total": 36,
+        "iconOnly": 22,
+        "unlabeledIcons": [
+          {
+            "x": 97,
+            "y": 81,
+            "w": 104,
+            "h": 44
+          },
+          {
+            "x": 97,
+            "y": 257,
+            "w": 104,
+            "h": 44
+          }
+        ],
+        "under44Icons": [
+          {
+            "name": "Zoom out",
+            "w": 28,
+            "h": 28,
+            "x": 97,
+            "y": 46,
+            "unlabeled": false
+          },
+          {
+            "name": "Zoom in",
+            "w": 28,
+            "h": 28,
+            "x": 173,
+            "y": 46,
+            "unlabeled": false
+          },
+          {
+            "name": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 171,
+            "unlabeled": false
+          },
+          {
+            "name": "Text",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 237,
+            "unlabeled": false
+          },
+          {
+            "name": "Measure",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 270,
+            "unlabeled": false
+          },
+          {
+            "name": "Insert",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 303,
+            "unlabeled": false
+          },
+          {
+            "name": "More document options",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 662,
+            "unlabeled": false
+          },
+          {
+            "name": "History",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 719,
+            "unlabeled": false
+          },
+          {
+            "name": "More",
+            "w": 44,
+            "h": 36,
+            "x": 51,
+            "y": 170,
+            "unlabeled": false
+          },
+          {
+            "name": "More",
+            "w": 44,
+            "h": 36,
+            "x": 51,
+            "y": 241,
+            "unlabeled": false
+          },
+          {
+            "name": "Dismiss banner",
+            "w": 36,
+            "h": 36,
+            "x": 337,
+            "y": 56,
+            "unlabeled": false
+          },
+          {
+            "name": "Open spaces",
+            "w": 30,
+            "h": 30,
+            "x": 20,
+            "y": 806,
+            "unlabeled": false
+          },
+          {
+            "name": "Open survey",
+            "w": 30,
+            "h": 30,
+            "x": 340,
+            "y": 806,
+            "unlabeled": false
+          }
+        ],
+        "labeledIcons": [
+          "Back to documents",
+          "Previous page",
+          "Zoom and fit options",
+          "Zoom out",
+          "Zoom in",
+          "Next page",
+          "Undo",
+          "Redo",
+          "Share or export",
+          "Draw",
+          "Text",
+          "Measure",
+          "Insert",
+          "More document options",
+          "History",
+          "More",
+          "More",
+          "Dismiss banner",
+          "Open spaces",
+          "Open survey"
+        ]
+      }
+    }
+  },
+  "walkthruExpo": {
+    "home": {
+      "tally": {
+        "total": 8,
+        "iconOnly": 1,
+        "unlabeledIcons": [],
+        "under44Icons": [
+          {
+            "name": "More for Cedar Studio QA",
+            "w": 36,
+            "h": 70,
+            "x": 11,
+            "y": 148,
+            "unlabeled": false
+          }
+        ],
+        "labeledIcons": [
+          "More for Cedar Studio QA"
+        ]
+      }
+    },
+    "plan": {
+      "tally": {
+        "total": 18,
+        "iconOnly": 15,
+        "unlabeledIcons": [],
+        "under44Icons": [
+          {
+            "name": "Previous page",
+            "w": 28,
+            "h": 44,
+            "x": 67,
+            "y": 0,
+            "unlabeled": false
+          },
+          {
+            "name": "Page 1 of 1. Show all pages",
+            "w": 112,
+            "h": 28,
+            "x": 95,
+            "y": 8,
+            "unlabeled": false
+          },
+          {
+            "name": "Next page",
+            "w": 28,
+            "h": 44,
+            "x": 207,
+            "y": 0,
+            "unlabeled": false
+          },
+          {
+            "name": "Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 52,
+            "unlabeled": false
+          },
+          {
+            "name": "Place nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 85,
+            "unlabeled": false
+          },
+          {
+            "name": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 118,
+            "unlabeled": false
+          },
+          {
+            "name": "Photo or video",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 161,
+            "unlabeled": false
+          },
+          {
+            "name": "Notes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 194,
+            "unlabeled": false
+          },
+          {
+            "name": "All nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 227,
+            "unlabeled": false
+          },
+          {
+            "name": "Capture menu",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 707,
+            "unlabeled": false
+          },
+          {
+            "name": "Notes, 0",
+            "w": 30,
+            "h": 30,
+            "x": 10,
+            "y": 804,
+            "unlabeled": false
+          }
+        ],
+        "labeledIcons": [
+          "Back to documents",
+          "Previous page",
+          "Page 1 of 1. Show all pages",
+          "Next page",
+          "Undo markup",
+          "Redo markup",
+          "Sync now",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Notes, 0"
+        ]
+      }
+    }
+  },
+  "surveyMeasureIcons": [
+    {
+      "name": "Back to documents",
+      "unlabeled": false,
+      "w": 44,
+      "h": 44,
+      "x": 0,
+      "y": 1
+    },
+    {
+      "name": "Previous page",
+      "unlabeled": false,
+      "w": 44,
+      "h": 44,
+      "x": 49,
+      "y": 1
+    },
+    {
+      "name": "Draw",
+      "unlabeled": false,
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 171
+    },
+    {
+      "name": "Text",
+      "unlabeled": false,
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 237
+    },
+    {
+      "name": "Measure",
+      "unlabeled": false,
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 270
+    },
+    {
+      "name": "Insert",
+      "unlabeled": false,
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 303
+    },
+    {
+      "name": "Page scale",
+      "unlabeled": false,
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 352
+    },
+    {
+      "name": "Length",
+      "unlabeled": false,
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 384
+    },
+    {
+      "name": "Perimeter",
+      "unlabeled": false,
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 416
+    },
+    {
+      "name": "Area",
+      "unlabeled": false,
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 448
+    },
+    {
+      "name": "More document options",
+      "unlabeled": false,
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 662
+    },
+    {
+      "name": "History",
+      "unlabeled": false,
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 719
+    },
+    {
+      "name": "Red",
+      "unlabeled": false,
+      "w": 22,
+      "h": 22,
+      "x": 31,
+      "y": 54
+    },
+    {
+      "name": "More",
+      "unlabeled": false,
+      "w": 44,
+      "h": 36,
+      "x": 51,
+      "y": 170
+    },
+    {
+      "name": "More",
+      "unlabeled": false,
+      "w": 44,
+      "h": 36,
+      "x": 51,
+      "y": 241
+    },
+    {
+      "name": "Open spaces",
+      "unlabeled": false,
+      "w": 30,
+      "h": 30,
+      "x": 20,
+      "y": 806
+    }
+  ]
+}
