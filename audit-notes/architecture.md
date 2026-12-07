@@ -633,6 +633,23 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/d5d0d474904f22b05676d01fd2
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/bb810b288181572a08b4c9b99824d37af6ca786d/evidence/audit-architecture/watch-39.md
 
+### Watch window 4 close (16:51 UTC)
+
+3-hour slice ended. Recurring cycle timer unsubscribed. No new probe on close.
+
+- `origin/master` is **`01bd22ac`** (#881, 16:25 UTC) after `519a930a` (#879). Live Pages `app-qw5rubXU.js`.
+- Closed with live proof: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) hashed worker **1y / 70 ms**; [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) missing `/assets` is **404 no-store**.
+- Nightly **0** of `01bd22ac` or `519a930a`. Git deploys still **disabled**; last READY `qa-evidence` `75961e30`. #817 stays open.
+- #811 still draft 04:41. Leftover `walkthrough` still **CANCELED** (`exit 0`) on later qa-evidence and a mobile-polish branch; **0** of `01bd22ac`.
+- New this window: [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs asset-urls **~15 / hour**. #864 promoted to top-15 row 15 (cmaps now 200 but Function **439–489 ms**, `LiberationSans` 404).
+- Top-15: dropped closed #812; rows 4–14 shifted; #864 is 15. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 31–39 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture
+
+## Watch window 5 (24/7, 3-hour slices)
+
+Started 2026-12-07 ~16:51 UTC. Recurring 20 min. First tick rechecks master/Nightly, then one new architecture probe. #812 and #835 are closed. #864 is row 15.
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
