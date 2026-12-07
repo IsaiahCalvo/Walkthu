@@ -2,93 +2,71 @@
 
 Branch: `audit/mobile`. Notes only. No product code. No PR.
 
-Pass date: 7 Dec 2026. Auditor. Walkthru `master` `ea1562ff`. Survey cloned at `main` `ae1e379`.
+Pass 1: 7 Dec 2026. Walkthru `master` `ea1562ff`. Survey `main` `ae1e379`.
+Pass 2: 7 Dec 2026. Real screens. KAL-906 still **not merged**.
 
-## What ran
+## What ran (pass 2)
 
-- Walkthru `npm run test:mobile`: 52 files, 330 passed.
-- Walkthru `npx expo start --web`: blocked — no `react-native-web` in the app. Not added.
-- No Android emulator (`ANDROID_HOME` empty). No iOS simulator on Linux.
-- Survey Expo shell was not pointed at production. Live/Nightly sign-in is forbidden.
-- Survey local Vite was not started: bootstrap writes the live Supabase URL into `.env`.
-- Survey `npm install --ignore-scripts` then 47 phone chrome/rail/five-group tests passed (`mobilePhoneChrome`, `toolGroupsFive`, `mobilePhoneSizing`, `mobileRailFitsEveryState`, `mobileUiAccessibilityContracts`, `mobileDockTouchTarget`, `mobileSurveyRail`, `mobileHeaderGeometry`).
-- Evidence: reconstructions from source, on `qa-evidence` under `evidence/audit-mobile/`.
+- **Survey local stack:** `scripts/e2e-local-supabase.mjs` on ports 544xx. Vite `--mode e2e --host 127.0.0.1 --port 5199`. `.env.e2e` pointed at `127.0.0.1:54421`, never the live URL. Playwright aborted non-local hosts.
+- **Survey captures:** 390×844, 430×932, 844×390. Touch, pinch (CDP `synthesizePinchGesture`), pen stroke, rectangle handles. Gesture video recorded.
+- **Walkthru:** still no Android SDK. Throwaway local branch `audit/mobile-expo-web-local` (**never pushed**) added `react-native-web` and native stubs. Loopback mock API on `127.0.0.1:54521`. Expo web on `127.0.0.1:8099`. Same Playwright sizes. Camera/SQLite/audio stubbed; screens are the real `AuthScreen`, `DashboardScreen`, `TabBar`, `SettingsTab`, `TemplatesTab`, `ProjectsTab`, `CaptureScreen`, `PlanView`.
+- Android emulator: `ANDROID_HOME` empty, no `sdkmanager`. Not installed (would be a large paid-looking download; Expo web was the allowed fallback).
+
+## Timings (this VM, Chromium device emulation)
+
+| App | Size | Cold start | Plan open | Pinch FPS |
+| --- | --- | --- | --- | --- |
+| Survey `/mobile` | 390×844 | 3631 ms | 2472 ms | 22.4 |
+| Survey `/mobile` | 430×932 | 2648 ms | 2364 ms | 32.9 |
+| Survey `/mobile` | 844×390 | 2104 ms | 2438 ms | 28.8 |
+| Walkthru Expo web | 390×844 | 1891 ms | 1398 ms | 39.3 |
+| Walkthru Expo web | 430×932 | 1760 ms | 1402 ms | 39.5 |
+| Walkthru Expo web | 844×390 | 1831 ms | 1373 ms | 39.8 |
+
+Not phone-CPU numbers. Walkthru Expo web `hasZoomPercent` was false on every size.
+
+## Recheck
+
+- Closed `[Audit-Mobile]` on Walkthru: none.
+- Closed `[Audit-Mobile]` / audit on Survey: #2145 closed as not planned (dup of #2125). No reopen.
+- **KAL-906 / PR 732:** still open **draft**, In Review, **not merged**. Real screens still show the pre-906 layout (Walkthroughs title, Settings tab, labelled rail, full-width New). Do not re-file layout.
 
 ## Already owned (do not re-file)
 
 | Item | Where |
 | --- | --- |
-| Phone layout should follow Survey (tabs, radii, Documents, Settings in avatar, 36px rail) | Linear KAL-906, Walkthru PR 732 (draft, In Review) |
-| Keep zoom while switching iPhone markup tools | KAL-881, PR 680 |
-| Floor plan upload from Files | KAL-887, PR 686 |
-| Every PDF page after a phone upload | KAL-890 (Todo) |
-| Sync a walk created on the phone | KAL-889, PR 687 |
+| Phone layout should follow Survey | Linear KAL-906, Walkthru PR 732 (draft) |
+| Keep zoom while switching iPhone markup tools | KAL-881 |
+| Floor plan upload from Files | KAL-887 |
+| Every PDF page after a phone upload | KAL-890 |
+| Sync a walk created on the phone | KAL-889 |
 | Sign in with Apple | KAL-882 |
-| Web-in-browser phone bugs (tap targets, viewport zoom, Node card) | GitHub tester-report issues; those are the **web** app at phone width, not Expo |
+| Web-in-browser phone bugs | GitHub tester-report issues (web at phone width) |
+| Landscape Survey chrome | Survey #2131–#2134 |
 
-## Architecture (the big gap)
+## Screen / gesture table (pass 2, real pictures)
 
-Walkthru’s phone app is a **native Expo rewrite** (`apps/mobile`). Survey’s shipping phone app is the **web app at `/mobile` inside a WebView** (`mobile-expo/App.tsx`), plus a Capacitor shell, plus an unwired Expo Go prototype (`mobile-expo-go`).
+Full table: `evidence/audit-mobile/pass2/comparison.md` on `qa-evidence` (`75961e30`).
 
-Isaiah’s rule (desktops nearly the same ⇒ phones should be too) cannot hold while Walkthru reimplements every screen. Survey gets desktop markup, pinch, and suite transfers for free. Walkthru’s native app has a short tool list, a “Pin” label, Settings with three sections, and no send-to-Survey.
-
-**Recommendation:** put both phones on Survey’s model — one shared web `/mobile` viewer in a thin native shell — or extract a shared `packages/mobile-ui` that both native apps import. Do not keep a third Expo Go prototype.
-
-## Screen coverage (Walkthru Expo)
-
-| Screen | File | Status |
+| Area | Mark | Issue |
 | --- | --- | --- |
-| Sign-in | `AuthScreen.tsx` | Compared. Google/Microsoft only; email behind 5 taps. |
-| Walkthroughs | `DashboardScreen.tsx` | Compared. Layout owned by KAL-906. |
-| Projects | `ProjectsTab.tsx` | Compared. Opens walks in the **browser**. Plot is a URL. No Survey send. Suite flag. |
-| Templates | `TemplatesTab.tsx` | Read-only. “Edit on the web.” |
-| Settings | `SettingsTab.tsx` | Account, Sync, About only. |
-| Plan / capture | `CaptureScreen.tsx` | Draw: pen, line, arrow, callout, eraser. Rail label **Pin**. Camera + silent video. Master audio. Pinch/pan/double-tap in `PlanView.tsx`. |
-| Camera | `CameraCapture.tsx` | Photo + muted video (120s). |
+| Sign-in | different | #790 |
+| Nav / home | different | KAL-906 |
+| Projects | different | #787 |
+| Templates | different | #789 |
+| Settings | different | #784 |
+| Account menu | missing on Walkthru | KAL-906 |
+| Draw tools | different | #786 |
+| Pin label | different | #785 |
+| Handles | missing on Walkthru | #786 |
+| Polygon | missing on Walkthru | #786 / Survey #2146 |
+| Pinch | same idea, Walkthru has no % | #802 |
+| Hand-off | missing Send to Survey | #787 |
+| Architecture | different (native vs WebView) | #788 |
 
-## Screen coverage (Survey phone)
+## Issues filed (pass 1, comments with real shots on pass 2)
 
-| Screen | File | Status |
-| --- | --- | --- |
-| Shell | `mobile-expo/App.tsx` | WebView of `/mobile`. Default URL is production — not opened. |
-| Hub tabs | `HubShell.jsx` | Documents, Projects, Templates. Settings in avatar. |
-| Viewer | `MobilePdfViewerChrome.jsx` | Full desktop tool groups. Polygon/polyline comment: not tuned for touch. |
-| Auth | `AuthModal.jsx` | Email/password on screen. Google native in Expo. Microsoft flagged. Store apps hide OAuth. |
-| Settings | `AccountSettings.jsx` | Same sections as desktop. |
-| Prototype | `mobile-expo-go/` | Mock data, not wired to sync. |
+Walkthru: #786 #785 #784 #787 #788 #790 #789 #791 #802
+Survey: #2146 (polygon). #2145 closed.
 
-## Data hand-off
-
-- Walkthru phone → web: outbox to shared Supabase (`walkthru` schema). This path exists.
-- Walkthru phone → Plot: `plotWalkUrl` / `plotProjectUrl` in the browser. No `.kvjob`.
-- Walkthru phone → Survey: **missing**.
-- Shared id: not written on the phone; trigger after sync if the Node has a Category.
-- Survey phone → Plot/Walkthru: same as web (WebView).
-
-## Next (if runtime remains)
-
-- Local Survey Vite at `/mobile` with a **mock** backend (not the live URL bootstrap writes).
-- Re-check KAL-906 after it merges, then drop layout notes.
-- Landscape Survey issues #2131–#2134 are already filed by another auditor.
-
-## Issues filed this pass
-
-Walkthru:
-- https://github.com/IsaiahCalvo/Walkthu/issues/786 — draw tools subset (high)
-- https://github.com/IsaiahCalvo/Walkthu/issues/785 — Node labeled Pin (medium)
-- https://github.com/IsaiahCalvo/Walkthu/issues/784 — Settings sections (medium)
-- https://github.com/IsaiahCalvo/Walkthu/issues/787 — suite hand-off (high)
-- https://github.com/IsaiahCalvo/Walkthu/issues/788 — native rewrite vs Survey WebView (high)
-- https://github.com/IsaiahCalvo/Walkthu/issues/790 — sign-in differs (medium)
-- https://github.com/IsaiahCalvo/Walkthu/issues/789 — Templates read-only (medium)
-- https://github.com/IsaiahCalvo/Walkthu/issues/791 — silent camera video (low)
-- https://github.com/IsaiahCalvo/Walkthu/issues/802 — pinch but no zoom percent / plus / minus (medium)
-
-Survey:
-- https://github.com/IsaiahCalvo/Survey/issues/2146 — polygon/polyline touch finish (medium)
-- https://github.com/IsaiahCalvo/Survey/issues/2145 — closed as duplicate of #2125
-- Comment on #2125: Walkthru is a fourth (native) path; local Expo hits live Survey
-
-Comment on Walkthru PR 732 (KAL-906): layout-only; remaining gaps filed above.
-
-Evidence: Walkthru `qa-evidence` `a4a12693`; Survey `qa-evidence` `ebad4f45` / `a90cf377`.
+Evidence pass 2: Walkthru `qa-evidence` `75961e30`.
