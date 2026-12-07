@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState, type Dispatch } from "react";
+import { useCallback, useEffect, useMemo, useState, type Dispatch } from "react";
 import {
   FloatingPortal,
   FloatingArrow,
@@ -44,6 +44,7 @@ import { usePopupFloatingPosition } from "./use-popup-floating-position";
 import { usePopupMediaUpload } from "./use-popup-media-upload";
 import { usePopupAudioUpload } from "./use-popup-audio-upload";
 import { usePopupNotes } from "./use-popup-notes";
+import { usePopupGlide } from "./use-popup-glide";
 import { NoteConflictBanner } from "./note-conflict-banner";
 
 export {
@@ -266,6 +267,14 @@ export function Popup({
   const effectiveTab: PopupTab =
     activeTab ?? pickDefaultTab({ hasMedia, hasAudio, hasNotes });
   const tabBodyClass = "h-[168px] min-h-0 overflow-hidden flex flex-col";
+  const setGlideCardRef = usePopupGlide(stage, popupScale, portalRoot);
+  const setCardRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setFloatingRef(node);
+      setGlideCardRef(node);
+    },
+    [setFloatingRef, setGlideCardRef],
+  );
 
   function selectPopupTab(next: PopupTab) {
     dispatch({ type: "FRESH_NODE_CONSUMED" });
@@ -282,7 +291,7 @@ export function Popup({
   return (
     <FloatingPortal root={portalRoot}>
       <div
-        ref={setFloatingRef}
+        ref={setCardRef}
         style={{
           ...floatingStyles,
           transform: `${floatingStyles.transform ?? ""} scale(${popupScale})`.trim(),

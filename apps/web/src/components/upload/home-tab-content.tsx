@@ -55,6 +55,7 @@ import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
 import { filterHomeWalkthroughs, type HomeStatusFilter } from "./home/walkthrough-status";
+import { swapSurface } from "@/lib/surface-swap";
 
 // Walkthroughs deleted from Home in this session. A Home list that arrives
 // later from a cache (the router's or the tab shell's) can still name one;
@@ -212,12 +213,17 @@ export function HomeTabContent({
   }, [requestedHomeSection, searchParams]);
 
   function selectHomeSection(next: HomeSection) {
-    if (next === "templates") setHasOpenedTemplates(true);
-    if (next !== "home") {
-      setSearchQuery("");
-      setStatusFilter("all");
-    }
-    setHomeSection(next);
+    // The new section fades in over the old one (lib/surface-swap.ts).
+    const apply = () => {
+      if (next === "templates") setHasOpenedTemplates(true);
+      if (next !== "home") {
+        setSearchQuery("");
+        setStatusFilter("all");
+      }
+      setHomeSection(next);
+    };
+    if (next === homeSection) apply();
+    else swapSurface("home", apply);
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     if (next !== "projects") {
       params.delete("project");
@@ -828,6 +834,8 @@ export function HomeTabContent({
       {hasOpenedTemplates ? (
         <div
           className="min-h-0 flex-1"
+          data-surface="home"
+          data-surface-current={homeSection === "templates" ? "" : undefined}
           style={{ display: homeSection === "templates" ? "block" : "none" }}
           aria-hidden={homeSection === "templates" ? undefined : true}
         >
@@ -849,6 +857,8 @@ export function HomeTabContent({
       ) : null}
       <div
         className="min-h-full flex-1"
+        data-surface="home"
+        data-surface-current={homeSection === "settings" ? "" : undefined}
         style={{ display: homeSection === "settings" ? "block" : "none" }}
         aria-hidden={homeSection === "settings" ? undefined : true}
       >
@@ -864,6 +874,8 @@ export function HomeTabContent({
       </div>
       <div
         className="min-h-0 flex-1"
+        data-surface="home"
+        data-surface-current={homeSection === "home" ? "" : undefined}
         style={{ display: homeSection === "home" ? "flex" : "none" }}
         aria-hidden={homeSection === "home" ? undefined : true}
       >

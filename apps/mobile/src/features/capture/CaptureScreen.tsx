@@ -44,8 +44,9 @@ import {
   Undo2,
 } from "lucide-react-native";
 import { Button, IconButton, SectionLabel, Sheet } from "@/components/ui";
+import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { fonts, radii, radius } from "@/theme";
-import { ICON_STROKE, VIEWER, pagePillLabel } from "@/phoneLayout";
+import { ICON_STROKE, SHEET, VIEWER, pagePillLabel } from "@/phoneLayout";
 import { makeStyles, useTheme } from "@/appearance";
 import type { Session } from "@supabase/supabase-js";
 import {
@@ -841,6 +842,39 @@ export function CaptureScreen({
     nodeCategory === "all" || categoryCounts.some((row) => row.id === nodeCategory) ? nodeCategory : "all";
   const nodeRows = nodeListRows(nodes, nodeTypes, floorId, nodeSearch, activeNodeCategory);
 
+  // The plan keeps its room below a found Node until the Node sheet has slid
+  // away, so the view is restored after the sheet, not under it mid-slide.
+  const nodeSheetUp = sheet === "node" && Boolean(selectedNode);
+  const [nodeSheetWasUp, setNodeSheetWasUp] = useState(nodeSheetUp);
+  const [nodeSheetLeaving, setNodeSheetLeaving] = useState(false);
+  if (nodeSheetUp !== nodeSheetWasUp) {
+    setNodeSheetWasUp(nodeSheetUp);
+    setNodeSheetLeaving(!nodeSheetUp);
+  }
+  useEffect(() => {
+    if (!nodeSheetLeaving) return;
+    // In case the slide never reports its end (it was cut short).
+    const timer = setTimeout(() => setNodeSheetLeaving(false), SHEET.closeMs + 200);
+    return () => clearTimeout(timer);
+  }, [nodeSheetLeaving]);
+
+  // Inside an open sheet, a first or last photo or note, a late place row, or
+  // a changed count glides the rows and the sheet's top edge to their new
+  // places instead of jumping (native collapse time, lib/motion.ts).
+  const reduceMotion = useReduceMotion();
+  const sheetShape =
+    sheet === "node"
+      ? [
+          selectedNodeId,
+          selectedMedia.length > 0,
+          selectedNotes.length,
+          Boolean(suiteOn && selectedNode && nodePlaceLine(selectedNode)),
+        ].join(":")
+      : sheet === "nodes"
+        ? [nodeRows.length, categoryCounts.length > 1].join(":")
+        : "";
+  useLayoutGlide(sheetShape, reduceMotion, sheet ?? "");
+
   function openNodeList() {
     setNodeSearch("");
     setSheet("nodes");
@@ -1013,7 +1047,7 @@ export function CaptureScreen({
           revision={planRevision}
           onTapNode={tapNode}
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
-          focus={sheet === "node" ? planFocus : null}
+          focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
         />
         </View>
         {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
@@ -1140,7 +1174,8 @@ export function CaptureScreen({
       </View>
 
       <Sheet
-        visible={sheet === "node" && Boolean(selectedNode)}
+        visible={nodeSheetUp}
+        onExited={() => setNodeSheetLeaving(false)}
         title={selectedNode ? selectedNode.title : "Node"}
         onClose={() => {
           void renameSelectedNode();

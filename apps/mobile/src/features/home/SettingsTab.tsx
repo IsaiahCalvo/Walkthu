@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { ChevronLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
@@ -7,7 +7,8 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { syncOutbox } from "@/sync/syncQueue";
-import { Button, SectionLabel, Sheet } from "@/components/ui";
+import { Button, SectionLabel, SheetModal } from "@/components/ui";
+import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { confirmsAccountEmail, deleteMobileAccount } from "@/sync/accountDeletion";
 import { StoreLegalLinks } from "@/components/StoreLegalLinks";
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
@@ -34,6 +35,11 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
   const [deleteTyped, setDeleteTyped] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  // Sync feedback and the delete error glide in instead of shoving what
+  // follows (native collapse time, lib/motion.ts).
+  const reduceMotion = useReduceMotion();
+  useLayoutGlide(syncText ?? "", reduceMotion);
+  useLayoutGlide(deleteError ? "delete-error" : "", reduceMotion);
   const email = session.user.email ?? "";
   const deleteConfirmed = confirmsAccountEmail(deleteTyped, email);
 
@@ -140,48 +146,46 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
       <Button label="Sign out" kind="danger" onPress={signOut} style={styles.signOut} />
       <Button label="Delete account" kind="quiet" onPress={openDelete} />
 
-      <Modal visible={deleteOpen} transparent animationType="none" onRequestClose={() => setDeleteOpen(false)}>
-        <Sheet
-          visible={deleteOpen}
-          title="Delete account"
-          hideDone
-          onClose={() => setDeleteOpen(false)}
-          footer={
-            <View style={styles.deleteActions}>
-              <Button label="Cancel" kind="quiet" onPress={() => setDeleteOpen(false)} />
-              <Button
-                label={deleting ? "Deleting…" : "Delete account"}
-                kind="danger"
-                disabled={!deleteConfirmed || deleting}
-                onPress={() => void deleteAccount()}
-              />
-            </View>
-          }
-        >
-          <Text style={type.body}>
-            This deletes the account {email ? `${email} ` : ""}for good, with the walkthroughs and files it owns. It is
-            the same account you use for Survey, so you can no longer sign in there either. Changes on this device that
-            have not synced are lost too. This can't be undone.
-          </Text>
-          <Text style={type.meta}>Type {email || "your email"} to confirm.</Text>
-          <TextInput
-            accessibilityLabel="Type your email to confirm"
-            value={deleteTyped}
-            onChangeText={(text) => {
-              setDeleteTyped(text);
-              setDeleteError(null);
-            }}
-            placeholder="Your email"
-            placeholderTextColor={colors.inkMuted}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="email-address"
-            keyboardAppearance={theme}
-            style={styles.deleteInput}
-          />
-          {deleteError ? <Text style={styles.deleteError}>{deleteError}</Text> : null}
-        </Sheet>
-      </Modal>
+      <SheetModal
+        visible={deleteOpen}
+        title="Delete account"
+        hideDone
+        onClose={() => setDeleteOpen(false)}
+        footer={
+          <View style={styles.deleteActions}>
+            <Button label="Cancel" kind="quiet" onPress={() => setDeleteOpen(false)} />
+            <Button
+              label={deleting ? "Deleting…" : "Delete account"}
+              kind="danger"
+              disabled={!deleteConfirmed || deleting}
+              onPress={() => void deleteAccount()}
+            />
+          </View>
+        }
+      >
+        <Text style={type.body}>
+          This deletes the account {email ? `${email} ` : ""}for good, with the walkthroughs and files it owns. It is
+          the same account you use for Survey, so you can no longer sign in there either. Changes on this device that
+          have not synced are lost too. This can't be undone.
+        </Text>
+        <Text style={type.meta}>Type {email || "your email"} to confirm.</Text>
+        <TextInput
+          accessibilityLabel="Type your email to confirm"
+          value={deleteTyped}
+          onChangeText={(text) => {
+            setDeleteTyped(text);
+            setDeleteError(null);
+          }}
+          placeholder="Your email"
+          placeholderTextColor={colors.inkMuted}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          keyboardAppearance={theme}
+          style={styles.deleteInput}
+        />
+        {deleteError ? <Text style={styles.deleteError}>{deleteError}</Text> : null}
+      </SheetModal>
       </ScrollView>
     </View>
   );

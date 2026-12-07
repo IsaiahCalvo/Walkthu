@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getViewerPerfSnapshot } from "../viewer/viewer-perf-telemetry";
+import { MOTION_MS } from "@/lib/motion";
+import { useExitPresence } from "../viewer/use-exit-presence";
 
 // Plan 02-08 FIX 2 — Ctrl+Shift+L log capture.
 //
@@ -421,10 +423,16 @@ export default function DevLogger() {
     };
   }, []);
 
+  // The toast rises in and, when its time is up, sinks and fades out on the
+  // shared toast times before it closes (globals.css, [data-toast-motion]),
+  // still showing its last words. Reduce motion makes both 0ms.
+  const [toastShown, toastLeaving] = useExitPresence(toast !== null, MOTION_MS.toastExit);
+  const lastToast = useRef<string | null>(null);
+  if (toast !== null) lastToast.current = toast;
   useEffect(() => {
     const dialog = toastDialogRef.current;
     if (!dialog) return;
-    if (toast) {
+    if (toastShown) {
       if (!dialog.open) {
         try {
           dialog.show();
@@ -435,12 +443,14 @@ export default function DevLogger() {
       return;
     }
     if (dialog.open) dialog.close();
-  }, [toast]);
+  }, [toastShown]);
 
   return (
     <dialog
       ref={toastDialogRef}
       data-testid="dev-logger-toast"
+      data-toast-motion=""
+      data-leaving={toastLeaving ? "" : undefined}
       aria-live="polite"
       style={{
         position: "fixed",
@@ -462,7 +472,7 @@ export default function DevLogger() {
         pointerEvents: "none",
       }}
     >
-      {toast}
+      {toast ?? (toastLeaving ? lastToast.current : null)}
     </dialog>
   );
 }
