@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI watch 2 — Walkthru STT hints</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 1100px; margin: 24px auto; color: #111; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 13px; }
+  th { background: #f4f4f4; }
+  .bad { color: #b00; font-weight: 600; }
+</style>
+<h1>Walkthru STT hints</h1>
+<p>Dropped bare numbers: <b>117, 4.2, 12</b>. Deepgram, AssemblyAI, and local whisper do not get the prompt.</p>
+<table>
+  <tr><th>Engine</th><th>Hints?</th></tr>
+  <tr><td>OpenAI gpt-transcribe</td><td class="">yes</td></tr>
+  <tr><td>Deepgram nova-3</td><td class="bad">no</td></tr>
+  <tr><td>AssemblyAI universal-2</td><td class="bad">no</td></tr>
+  <tr><td>local whisper.cpp</td><td class="bad">no</td></tr>
+</table>

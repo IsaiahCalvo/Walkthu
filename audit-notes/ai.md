@@ -271,3 +271,15 @@ Latency: rule Summary **6 ms**. Cloud notes still 60 s, no stream (Ollama none, 
 Injection: unchanged. Model-set `confirm: true` still deletes (#2184). Walkthru Summary still has no tools.
 
 Failure UX: unchanged. Empty JSON still #837. All-fail copy still #836. Cap copy honest. Recording kept.
+
+## Watch 2 probe 7 — STT robustness (2026-12-07T09:20Z)
+
+`master` still `e2712a0f`. Spend $0. No live STT.
+
+`walkWordHints` on a typical walk keeps `D-117`, `Door 4.2`, `Room 12`, `Von Duprin 99`; drops bare `117` / `4.2` / `12`. OpenAI is the only engine that receives `hintPrompt`. Deepgram listen body is raw audio. AssemblyAI transcript JSON has no `word_boost`. Local whisper.cpp `buildWhisperArgs` has no `--prompt`; the worker sets `hints=[]` when `mode === "offline"`. Manufacturers only if they are already a Node title.
+
+See `ai-harness/results/watch2-walkthru-stt.md` and `contracts/walkthru-stt.json`. Same manufacturer list as Survey #2205: `contracts/manufacturer-hints.json`.
+
+## Watch 2 probes 8–11
+
+Contracts drafted under `audit-notes/contracts/` (notes only). Grammar-v2 8/48 classified on Survey (`watch2-grammar-misses.md`). Offline: chunk store keeps the take except the last 1–2 s; Transcribe waits. Cost: `paid-ai-guard` is server-side; same session cannot skip it; no org $ cap (#843); in-flight seconds are process-local (#839).
