@@ -311,10 +311,16 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-10.md
 
-### Next probes if master still quiet
+### Watch-window close (07:52 UTC)
 
-- Hosted `EXPLAIN ANALYZE` of storage RLS (needs live Postgres; PGlite is not that).
-- Physical-phone Expo startup.
+3-hour watch ended. Recurring cycle timer unsubscribed. No new probe.
+
+- `origin/master` still `e2712a0f`. Only commit since cycle 1 (`ea1562ff`) is #732 phone layout. It did not land a #759–#821 saving. #804 lucide/Geist got worse (27→30 icons, 5→6 font files), not better.
+- Nightly still **0** deployments for `e2712a0f` (~2.6 h). Latest READY still `qa-evidence`. #817 stays open. Cloudflare Pages did ship that SHA at 05:14.
+- #811 still open (04:41); no `vite.config` / `pages.tsx` change.
+- New this window: [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) (missing `/assets` cached as HTML for a year). Top-15 table above is unchanged — that is the list to work.
+
+Evidence: cycles 1–10 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture
 
 ## Do not do
 
