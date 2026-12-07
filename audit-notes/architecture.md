@@ -262,6 +262,16 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-5.md
 
+### Cycle 6 (06:20 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still no that SHA (~1.3 h). #811 still open.
+- Probe: GitHub Actions on the #732 master push + #811 Home files vs #761.
+  - `verify` `47754507771` on `e2712a0f`: **4 s**, failure. `supabase-advisor` **3 s**, failure. Same as pass 6. Comment: [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818#issuecomment-7473710923).
+  - [#811](https://github.com/IsaiahCalvo/Walkthu/pull/811): 23 Home UI files; no `vite.config` / `SpaApp` / `pages.tsx` change; PDF thumb stays dynamic import. Should not worsen unused JS. Comment: [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761#issuecomment-7473710964).
+- No new issue.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-6.md
+
 ### Next probes if master still quiet
 
 - Hosted `EXPLAIN ANALYZE` of storage RLS (needs live Postgres; PGlite is not that).
