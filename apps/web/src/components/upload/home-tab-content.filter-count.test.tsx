@@ -132,7 +132,7 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     expect(sidebarCount()).toBe("3");
   });
 
-  it("shows 0 in both heading and sidebar badge when Draft filter matches no walkthroughs", () => {
+  it("shows 0 in both heading and sidebar badge when Draft filter matches no documents", () => {
     renderHome([
       walkthrough({ id: "w1", name: "Pass28 Wing A", status: "field-ready" }),
       walkthrough({ id: "w2", name: "Building B", status: "field-ready" }),
@@ -158,7 +158,8 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("1");
 
     // Navigating away to Settings resets the sidebar badge back to total
-    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Settings / Account" }));
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
 
     // Returning to Documents stays unfiltered and consistent with the badge

@@ -114,11 +114,12 @@ export async function checkCreationQuota(
   actor: AgentActor, table: "templates" | "walkthroughs", limit: number | null,
 ) {
   if (limit === null) return;
-  const { count, error } = await actor.db.from(table).select("id", { count: "exact", head: true })
+  const query = actor.db.from(table).select("id", { count: "exact", head: true })
     .eq("owner_id", actor.userId).is("deleted_at", null);
+  const { count, error } = await (table === "walkthroughs" ? query.is("archived_at", null) : query);
   checkDatabaseError(error);
   if ((count ?? 0) >= limit) {
-    throw new AgentError(409, `This account can have up to ${limit} active ${table}.`);
+    throw new AgentError(409, `This account can have up to ${limit} active ${table === "walkthroughs" ? "documents" : "templates"}.`);
   }
 }
 

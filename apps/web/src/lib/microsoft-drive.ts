@@ -31,7 +31,8 @@ export type DriveListing = {
 };
 export type DriveAnswer<T> = T | { error: string; code?: string };
 
-type FunctionsClient = {
+export type DriveProvider = "msgraph" | "google";
+export type FunctionsClient = {
   functions: {
     invoke: (
       name: string,
@@ -92,9 +93,11 @@ async function fetchDrive(
   }
 }
 
-async function errorOf(error: unknown): Promise<{ error: string; code?: string }> {
+async function errorOf(error: unknown, provider: DriveProvider): Promise<{ error: string; code?: string }> {
   const err = error as { name?: string; context?: Response };
-  const friendly = driveHttpError(err?.context?.status);
+  const google = provider === "google";
+  const offline = google ? "Could not reach Google Drive. Check your connection." : OFFLINE;
+  const friendly = google ? undefined : driveHttpError(err?.context?.status);
   try {
     const body = (await err?.context?.json?.()) as { error?: unknown; code?: unknown } | undefined;
     if (body && typeof body.error === "string") {
@@ -105,8 +108,8 @@ async function errorOf(error: unknown): Promise<{ error: string; code?: string }
   } catch {
     // Not JSON.
   }
-  if (err?.name === "FunctionsFetchError" || !err?.context) return { error: OFFLINE };
-  return friendly ?? { error: SERVER_TROUBLE };
+  if (err?.name === "FunctionsFetchError" || !err?.context) return { error: offline };
+  return friendly ?? { error: google ? "Google Drive hit a problem. Try again in a moment." : SERVER_TROUBLE };
 }
 
 export async function driveCall<T>(
@@ -114,15 +117,16 @@ export async function driveCall<T>(
   action: string,
   body: Record<string, unknown> = {},
 ): Promise<DriveAnswer<T>> {
+  const provider = body.provider === "google" ? "google" : "msgraph";
   try {
-    const readOnly = ["status", "driveBrowse", "driveOpen", "driveSites", "driveSiteLibraries"].includes(action);
+    const readOnly = ["status", "driveBrowse", "driveOpen", "drivePickerToken", "driveSites", "driveSiteLibraries"].includes(action);
     for (let attempt = 0; ; attempt += 1) {
       const { data, error } = await client.functions.invoke(DRIVE_FUNCTION, { body: { action, ...body } });
       if (!error) return (data ?? {}) as T;
-      if (!readOnly || !(await waitToRetry((error as { context?: Response }).context, attempt))) return errorOf(error);
+      if (!readOnly || !(await waitToRetry((error as { context?: Response }).context, attempt))) return errorOf(error, provider);
     }
   } catch {
-    return { error: OFFLINE };
+    return { error: provider === "google" ? "Could not reach Google Drive. Check your connection." : OFFLINE };
   }
 }
 
@@ -138,13 +142,15 @@ export function parentFolder(folder: string): string | null {
   return end === -1 ? "" : folder.slice(0, end);
 }
 
-export function readClaim(since: number, storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): string | null {
+export function readClaim(
+  since: number, storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage, provider: DriveProvider = "msgraph",
+): string | null {
   try {
     const raw = storage?.getItem(CLAIM_KEY);
     const c = raw ? (JSON.parse(raw) as { provider?: unknown; code?: unknown; at?: unknown }) : null;
     if (
       c &&
-      c.provider === "msgraph" &&
+      c.provider === provider &&
       typeof c.code === "string" &&
       typeof c.at === "number" &&
       c.at >= since - 1000 &&
@@ -171,9 +177,11 @@ export function forgetClaim(storage: Pick<Storage, "removeItem"> | undefined = g
 // Survey. Write it before forgetClaim.
 export const CLAIM_RESULT_KEY = "survey-sheet-sync-claim-result";
 
-export function tellClaimResult(ok: boolean, storage: Pick<Storage, "setItem"> | undefined = globalThis.localStorage) {
+export function tellClaimResult(
+  ok: boolean, storage: Pick<Storage, "setItem"> | undefined = globalThis.localStorage, provider: DriveProvider = "msgraph",
+) {
   try {
-    storage?.setItem(CLAIM_RESULT_KEY, JSON.stringify({ provider: "msgraph", ok, at: Date.now() }));
+    storage?.setItem(CLAIM_RESULT_KEY, JSON.stringify({ provider, ok, at: Date.now() }));
   } catch {
     // The page falls back to "go back to Walkthru".
   }
@@ -189,49 +197,73 @@ export async function claimMicrosoftCode(
   return { ok: true };
 }
 
-type Status = { microsoft?: { connected?: boolean; email?: string | null } };
+type Connection = { connected?: boolean; email?: string | null };
+type Status = { microsoft?: Connection; google?: Connection };
 
-export async function microsoftStatus(client: FunctionsClient) {
-  const res = await driveCall<Status>(client, "status");
+export async function driveConnectionStatus(client: FunctionsClient, provider: DriveProvider) {
+  const res = await driveCall<Status>(client, "status", provider === "google" ? { provider } : {});
   if (isDriveError(res)) return res;
-  return { connected: Boolean(res.microsoft?.connected), email: res.microsoft?.email ?? null };
+  const connection = provider === "google" ? res.google : res.microsoft;
+  return { connected: Boolean(connection?.connected), email: connection?.email ?? null };
 }
+
+export const microsoftStatus = (client: FunctionsClient) => driveConnectionStatus(client, "msgraph");
 
 const CONNECT_POLL_MS = 2000;
 // As long as the sign-in code works, so the finish page and this tab end together.
 const CONNECT_FOR_MS = CLAIM_FRESH_MS;
 
 /**
- * Microsoft's consent page in a new tab. It comes back to this site's finish
+ * The provider's consent page in a new tab. It comes back to this site's finish
  * page, which leaves a code that this tab sends to the server.
  */
-export async function connectMicrosoft(
+export async function connectDrive(
   client: FunctionsClient,
+  provider: DriveProvider,
   {
     open = (url: string) => window.open(url, "_blank", "noopener"),
     origin = window.location.origin,
     sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
     now = () => Date.now(),
+    cancelled: wasCancelled = (): boolean => false,
   } = {},
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const res = await driveCall<{ url?: string }>(client, "connect", { appOrigin: origin, provider: "msgraph", client: "web" });
+  const company = provider === "google" ? "Google" : "Microsoft";
+  const cancelled = { ok: false, error: `${company} sign-in was closed. Try again.` } as const;
+  const res = await driveCall<{ url?: string }>(client, "connect", { appOrigin: origin, provider, client: "web" });
+  if (wasCancelled()) return cancelled;
   if (isDriveError(res)) return { ok: false, error: res.error };
-  if (!res.url) return { ok: false, error: "Could not start Microsoft sign-in." };
+  if (!res.url) return { ok: false, error: `Could not start ${company} sign-in.` };
   const started = now();
   open(res.url);
   while (now() < started + CONNECT_FOR_MS) {
     await sleep(CONNECT_POLL_MS);
-    const code = readClaim(started);
+    if (wasCancelled()) return cancelled;
+    const code = readClaim(started, undefined, provider);
     if (code) {
-      const claimed = await driveCall(client, "claim", { provider: "msgraph", code });
-      tellClaimResult(!isDriveError(claimed));
+      const claimed = await driveCall(client, "claim", { provider, code });
+      tellClaimResult(!isDriveError(claimed), undefined, provider);
       forgetClaim();
       if (isDriveError(claimed)) return { ok: false, error: claimed.error };
+      if (provider === "google") return { ok: true };
     }
-    const status = await microsoftStatus(client);
+    if (provider === "google") {
+      try {
+        const result = JSON.parse(localStorage.getItem(CLAIM_RESULT_KEY) || "null");
+        if (result?.provider === provider && result.at >= started && result.cancelled === true) {
+          return { ok: false, error: "Google sign-in did not finish. Try again." };
+        }
+      } catch { /* Storage off. */ }
+      continue;
+    }
+    const status = await driveConnectionStatus(client, provider);
     if (!isDriveError(status) && status.connected) return { ok: true };
   }
-  return { ok: false, error: "Microsoft sign-in did not finish. Try again." };
+  return { ok: false, error: `${company} sign-in did not finish. Try again.` };
+}
+
+export function connectMicrosoft(client: FunctionsClient, options?: Parameters<typeof connectDrive>[2]) {
+  return connectDrive(client, "msgraph", options);
 }
 
 export const SHAREPOINT_SITES = "sharepoint:";

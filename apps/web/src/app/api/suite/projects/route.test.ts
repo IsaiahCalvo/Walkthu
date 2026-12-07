@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => {
   const filter = {
     eq: vi.fn().mockReturnThis(), is: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(), not: vi.fn(),
     insert: vi.fn().mockReturnThis(), update: vi.fn().mockReturnThis(),
     range: vi.fn(), maybeSingle: vi.fn(),
   };
@@ -23,6 +24,7 @@ beforeEach(() => {
   mocks.user.mockResolvedValue({ id: "user-1", accountPlan: "pro" });
   mocks.schema.mockReturnValue({ rpc: mocks.rpc, from: mocks.from });
   mocks.from.mockReturnValue(mocks.filter);
+  mocks.filter.not.mockResolvedValue({ data: [] });
   mocks.filter.maybeSingle.mockResolvedValue({ data: { name: "School fit-out", role: "editor" } });
 });
 
@@ -40,7 +42,7 @@ it("loads project assets without exposing extra data", async () => {
       plot_jobs: [{ id, name: "Drawing" }],
     },
     error: null,
-  });
+  }).mockReturnValueOnce({ eq: async () => ({ data: [{ id, name: "Drawing", file_key: "private/key" }] }) });
   const response = await GET(new Request(url + "?project=" + id));
   expect(mocks.schema).toHaveBeenCalledWith("public");
   expect(mocks.rpc).toHaveBeenCalledWith("suite_list_project_assets", { p_project_id: id });
@@ -49,7 +51,7 @@ it("loads project assets without exposing extra data", async () => {
     project: { id, name: "School fit-out", role: "editor" },
     walks: [{ id, name: "Site survey" }],
     documents: [{ id, name: "Level 1" }],
-    drawings: [{ id, name: "Drawing" }],
+    drawings: [{ id, name: "Drawing", hasCloudFile: true }],
   });
 });
 
@@ -81,11 +83,79 @@ it("lists the signed-in user's projects a page at a time", async () => {
 });
 
 it("requires edit permission to create a walkthrough in a shared project", async () => {
-  mocks.rpc.mockResolvedValueOnce({ data: false });
-  const response = await POST(new Request(url, {
+  mocks.rpc.mockResolvedValueOnce({ error: { code: "PT403", message: "Project edit access is required" } });
+  const response = await POST(newProjectWalkRequest());
+  expect(response.status).toBe(403);
+  await expect(response.json()).resolves.toEqual({ error: "You need edit access to this project." });
+  expect(mocks.from).not.toHaveBeenCalled();
+});
+
+function newProjectWalkRequest() {
+  return new Request(url, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ op: "new-walk", projectId: id }),
-  }));
-  expect(response.status).toBe(403);
+  });
+}
+
+it("returns the walkthrough only after the shared catalog creates and links it", async () => {
+  const walkthroughId = "00000000-0000-4000-8000-000000000012";
+  mocks.rpc.mockResolvedValueOnce({ data: walkthroughId });
+  const response = await POST(newProjectWalkRequest());
+  expect(response.status).toBe(200);
+  await expect(response.json()).resolves.toEqual({ id: walkthroughId });
+  expect(mocks.schema).toHaveBeenCalledWith("public");
+  expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("create_project_walkthrough", {
+    p_project_id: id,
+    p_active_walkthrough_limit: null,
+  });
   expect(mocks.from).not.toHaveBeenCalled();
+});
+
+it("keeps the plan limit and explains when it blocks creation", async () => {
+  mocks.user.mockResolvedValueOnce({ id: "user-1", accountPlan: "free" });
+  mocks.rpc.mockResolvedValueOnce({ error: { code: "PT409" } });
+  const response = await POST(newProjectWalkRequest());
+  expect(response.status).toBe(409);
+  await expect(response.json()).resolves.toEqual({ error: "Your plan allows 2 active documents." });
+  expect(mocks.rpc).toHaveBeenCalledWith("create_project_walkthrough", {
+    p_project_id: id,
+    p_active_walkthrough_limit: 2,
+  });
+});
+
+it("logs the database failure and returns a safe message", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    mocks.rpc.mockResolvedValueOnce({ error: { code: "23503", message: "project_walkthroughs foreign key failed" } });
+    const response = await POST(newProjectWalkRequest());
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toEqual({ error: "Could not create and link the walkthrough. Try again." });
+    expect(log).toHaveBeenCalledWith("[suite/projects] create_project_walkthrough failed", {
+      projectId: id, code: "23503", message: "project_walkthroughs foreign key failed",
+    });
+  } finally {
+    log.mockRestore();
+  }
+});
+
+it("can create a free-plan unlinked document once a document is archived", async () => {
+  mocks.user.mockResolvedValue({ id: "user-1", accountPlan: "free" });
+  const rows = [{ archived_at: null }, { archived_at: null as string | null }];
+  mocks.filter.is.mockImplementation((column: string) => column === "archived_at"
+    ? Promise.resolve({ count: rows.filter((row) => row.archived_at === null).length })
+    : mocks.filter);
+  mocks.filter.insert.mockResolvedValue({ error: null });
+  const create = () => POST(new Request(url, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ op: "new-walk" }),
+  }));
+
+  const full = await create();
+  expect(full.status).toBe(409);
+  await expect(full.json()).resolves.toEqual({ error: "Your plan allows 2 active documents." });
+  rows[1].archived_at = "2026-12-07";
+  expect((await create()).status).toBe(200);
+  expect(mocks.filter.is).toHaveBeenCalledWith("deleted_at", null);
+  expect(mocks.filter.is).toHaveBeenCalledWith("archived_at", null);
+  expect(mocks.rpc).not.toHaveBeenCalled();
 });

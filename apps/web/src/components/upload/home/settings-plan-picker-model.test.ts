@@ -23,10 +23,10 @@ describe("settings plan picker model", () => {
 
   it("uses exact neutral feature rows for every visible plan", () => {
     expect(planTierFeatures("free")).toEqual([
-      "Limits: 2 walks / 1 template",
+      "Limits: 2 active documents / 1 template",
       "Transcription: Cloud access depends on account; server-local when configured",
       "Storage: 2 GB",
-      "Create walkthroughs",
+      "Create documents",
       "Floor plans and images",
       "Default node placement",
       "Photos, video, notes, audio",
@@ -37,7 +37,7 @@ describe("settings plan picker model", () => {
       "Limits: Unlimited personal",
       "Transcription: Cloud access depends on account; server-local when configured",
       "Storage: 100 GB",
-      "Unlimited walkthroughs",
+      "Unlimited documents",
       "Templates + node styles",
       "Transcription access by account configuration",
       "Transcript + summary",

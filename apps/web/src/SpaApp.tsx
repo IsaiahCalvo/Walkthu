@@ -109,6 +109,9 @@ function RouteSwitch({
     return <InviteRoute token={decodeURIComponent(inviteMatch[1])} user={user} />;
   }
 
+  const projectMatch = /^\/survey-projects\/([^/]+)\/?$/.exec(pathname);
+  if (projectMatch) return <HomeRoute user={user} bootstrapped={bootstrapped} projectId={decodeURIComponent(projectMatch[1])} />;
+
   const projectWalkMatch =
     /^\/survey-projects\/([^/]+)\/walks\/([^/]+)\/?$/.exec(pathname);
   if (projectWalkMatch) {

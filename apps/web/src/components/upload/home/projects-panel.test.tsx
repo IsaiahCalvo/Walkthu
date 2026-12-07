@@ -8,9 +8,12 @@ vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn(async (
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
-it("opens the walkthrough under the original shared project ID", async () => {
+it.each(["stable", "nightly"] as const)("opens project documents from the %s channel under the original project ID", async (channel) => {
+  vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", channel);
+  const nightly = channel === "nightly";
   const projectId = "00000000-0000-4000-8000-000000000011";
   const walkId = "00000000-0000-4000-8000-000000000022";
   const fetch = vi.fn()
@@ -22,21 +25,37 @@ it("opens the walkthrough under the original shared project ID", async () => {
     .mockResolvedValueOnce(Response.json({
       walks: [{ id: walkId, name: "Level one site walk" }],
       documents: [{ id: walkId, name: "Survey PDF", transferId: walkId }],
-      drawings: [{ id: walkId, name: "Plot plan" }],
+      drawings: [{ id: walkId, name: "Plot plan", hasCloudFile: true }, { id: "local", name: "Local plan", hasCloudFile: false }],
     }));
   vi.stubGlobal("fetch", fetch);
-  render(<ProjectsPanel />);
+  render(<ProjectsPanel onFile={vi.fn()} />);
 
   fireEvent.click(await screen.findByRole("button", { name: "School fit-out" }));
   const walk = await screen.findByRole("link", { name: "Level one site walk" });
-  const plot = screen.getByRole("link", { name: "Open in Plot" });
+  const detail = within(screen.getByTestId("project-detail"));
+  expect(detail.getByRole("link", { name: "Project details" }).getAttribute("href"))
+    .toBe(`/survey-projects/${projectId}`);
+  expect(detail.getByRole("button", { name: "New / Import in project" })).toBeTruthy();
+  expect(detail.getByRole("button", { name: "Share / Members" })).toBeTruthy();
+  const plotRow = within(screen.getByText("Plot plan").closest("li")!);
+  const plot = plotRow.getByRole("link", { name: "Open in Plot" });
   expect(walk.getAttribute("href")).toBe(`/survey-projects/${projectId}/walks/${walkId}`);
-  expect(plot.getAttribute("href")).toBe(`https://plot.kalvoe.com/?project=${projectId}&job=${walkId}`);
+  expect(plot.getAttribute("href")).toBe(`https://plot.kalvoe.com/?nightly=${nightly ? "1" : "0"}&project=${projectId}&job=${walkId}`);
   expect(screen.getByRole("link", { name: "Open in Survey" }).getAttribute("href"))
-    .toBe(`https://survey.kalvoe.com/?project=${projectId}&doc=${walkId}`);
-  expect(screen.getByRole("link", { name: "Import to Walkthru" }).getAttribute("href"))
+    .toBe(`https://${nightly ? "survey-nightly" : "survey"}.kalvoe.com/?project=${projectId}&doc=${walkId}`);
+  expect(within(screen.getByRole("region", { name: "Survey documents" })).getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
     .toBe(`/import?project=${projectId}&transfer=${walkId}`);
+  expect(plotRow.getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
+    .toBe(`/import?project=${projectId}&plotJob=${walkId}`);
+  const local = within(screen.getByText("Local plan").closest("li")!);
+  expect(local.getByText("Saved locally in Plot — open in Plot to sync")).toBeTruthy();
+  expect(local.queryByRole("link", { name: "Import into Walkthru" })).toBeNull();
   expect(fetch.mock.calls[1][0]).toBe(`/api/suite/projects?project=${projectId}`);
+
+  fireEvent.change(detail.getByRole("searchbox", { name: "Search documents" }), { target: { value: "Plot plan" } });
+  expect(detail.queryByText("Local plan")).toBeNull();
+  expect(detail.queryByText("Level one site walk")).toBeNull();
+  expect(detail.getByRole("link", { name: "Open in Plot" })).toBeTruthy();
 });
 
 const projectA = { id: "00000000-0000-4000-8000-0000000000a1", name: "School fit-out" };
@@ -66,7 +85,7 @@ describe("Projects in two panes, as Survey's (KAL-907)", () => {
     expect(await within(detail).findByRole("heading", { name: "School fit-out" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "School fit-out" }).getAttribute("aria-current")).toBe("true");
     expect(screen.getByTestId("projects-count").textContent).toBe("2 projects");
-    expect(within(detail).getByRole("button", { name: "New Walkthrough in Project" })).toBeTruthy();
+    expect(within(detail).getByRole("button", { name: "New document in project" })).toBeTruthy();
     expect(await within(detail).findByRole("link", { name: "Level one walk" })).toBeTruthy();
     for (const title of ["Documents", "Survey documents", "Plot drawings"]) {
       expect(within(detail).getByRole("region", { name: title })).toBeTruthy();
@@ -76,13 +95,12 @@ describe("Projects in two panes, as Survey's (KAL-907)", () => {
   it("shows the project picked from the list", async () => {
     const fetch = routeFetch();
     vi.stubGlobal("fetch", fetch);
-    render(<ProjectsPanel />);
+    render(<ProjectsPanel onFile={vi.fn()} />);
     fireEvent.click(await screen.findByRole("button", { name: "Hospital wing" }));
     const detail = screen.getByTestId("project-detail");
     expect(within(detail).getByRole("heading", { name: "Hospital wing" })).toBeTruthy();
     expect(await within(detail).findByRole("link", { name: "Wing walk" })).toBeTruthy();
-    // A viewer can't add a walkthrough to it.
-    expect(within(detail).queryByRole("button", { name: "New Walkthrough in Project" })).toBeNull();
+    expect(within(detail).queryByRole("button", { name: "New / Import in project" })).toBeNull();
     expect(fetch).toHaveBeenCalledWith(`/api/suite/projects?project=${projectB.id}`, expect.anything());
   });
 
@@ -138,7 +156,7 @@ describe("Projects opened from a link (?project=, ?doc=)", () => {
     expect(fetch).toHaveBeenCalledWith("/api/suite/projects?project=project-55", expect.anything());
     expect((await within(detail).findByText("Level 2")).closest("li")?.getAttribute("aria-current")).toBe("true");
     expect(within(detail).getByText("Level 1").closest("li")?.hasAttribute("aria-current")).toBe(false);
-    expect(within(detail).queryByRole("button", { name: "New Walkthrough in Project" })).toBeNull();
+    expect(within(detail).queryByRole("button", { name: "New document in project" })).toBeNull();
   });
 
   it("removes linked project and document parameters when returning to all projects", async () => {

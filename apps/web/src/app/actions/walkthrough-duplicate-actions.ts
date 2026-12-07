@@ -138,12 +138,13 @@ export async function duplicateWalkthroughAction(input: {
       .from("walkthroughs")
       .select("id", { count: "exact", head: true })
       .eq("owner_id", user.id)
-      .is("deleted_at", null);
+      .is("deleted_at", null)
+      .is("archived_at", null);
     if (error) return { ok: false, reason: FAILED };
     if ((count ?? 0) >= limit) {
       return {
         ok: false,
-        reason: `Free accounts are limited to ${limit} active walkthroughs. Upgrade to Pro for unlimited walkthroughs.`,
+        reason: `Free accounts are limited to ${limit} active documents. Upgrade to Pro for unlimited documents.`,
       };
     }
   }

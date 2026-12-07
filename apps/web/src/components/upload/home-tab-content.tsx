@@ -49,6 +49,11 @@ import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
+import { setDocumentArchived } from "@/app/actions/document-archive-actions";
+import { linkProjectWalk, newProjectWalk } from "@/lib/suite/project-client";
+import { ArchivePanel } from "./home/archive-panel";
+import { DocumentSendDialog } from "./home/document-send-dialog";
+import { NewDocumentPicker } from "./home/new-document-picker";
 import { ProjectsPanel } from "./home/projects-panel";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
@@ -82,7 +87,7 @@ const homeSurface: CSSProperties = {
 function parseHomeSection(
   value: string | null | undefined,
 ): HomeSection | null {
-  if (value === "projects" || value === "settings" || value === "templates" || value === "home") {
+  if (value === "projects" || value === "settings" || value === "templates" || value === "home" || value === "archive") {
     return value;
   }
   return null;
@@ -117,6 +122,7 @@ export function HomeTabContent({
   initialWalkthroughPageInfo,
   templates,
   initialWorkspace,
+  routeProjectId,
 }: {
   initialUpdatedAtReferenceTimeMs: number;
   user: SettingsUser;
@@ -124,7 +130,11 @@ export function HomeTabContent({
   initialWalkthroughPageInfo: WalkthroughListPageInfo;
   templates: TemplateRecord[];
   initialWorkspace: OrganizationWorkspace | null;
+  routeProjectId?: string;
 }) {
+  const [sendTarget, setSendTarget] = useState<{ document: Walkthrough; app: "survey" | "plot" } | null>(null);
+  const [picker, setPicker] = useState<"new" | "storage" | null>(null);
+  const [uploadProjectId, setUploadProjectId] = useState<string>();
   const [selected, setSelected] = useState<File | null>(null);
   const [phase, setPhase] = useState<
     "idle" | "in-flight" | "opening" | "error"
@@ -183,10 +193,10 @@ export function HomeTabContent({
   }
 
   const searchParams = useSearchParams();
-  const linkedProjectId = searchParams?.get("project") || null;
+  const linkedProjectId = routeProjectId ?? (searchParams?.get("project") || null);
   const linkedDocId = searchParams?.get("doc") || null;
-  const requestedHomeSection = parseHomeSection(searchParams?.get("section"))
-    ?? (linkedProjectId ? "projects" : "home");
+  const requestedHomeSection = routeProjectId ? "projects" : (parseHomeSection(searchParams?.get("section"))
+    ?? (linkedProjectId ? "projects" : "home"));
   const [homeSection, setHomeSection] = useState<HomeSection>(() => {
     return requestedHomeSection;
   });
@@ -501,15 +511,43 @@ export function HomeTabContent({
     dispatchQueuedWalkthroughOpen({ walkthroughId: id, name });
   }
 
-  async function handleUpload(file: File) {
+  async function handleUpload(file: File, projectId?: string) {
+    setUploadProjectId(projectId);
     console.log("[home] upload:start", { name: file.name, size: file.size });
     setSelected(file);
     setPhase("in-flight");
     setPercent(0);
     setErrorMessage(null);
 
+    if (/\.kvjob$/i.test(file.name)) {
+      try {
+        const { importLocalWalkthrough } = await import("@/lib/suite/import-walkthrough");
+        const id = await importLocalWalkthrough(file, user.id, projectId);
+        homeStaleRef.current = true;
+        openWalkthroughTab(id, deriveWalkthroughName({ fileName: file.name }));
+        setPhase("idle");
+        setSelected(null);
+      } catch (error) {
+        setPhase("error");
+        setErrorMessage(error instanceof Error ? error.message : "Could not import the job package.");
+      }
+      return;
+    }
+
+    let plan = file;
+    if (/\.xls[xm]$/i.test(file.name)) {
+      try {
+        const { excelReferencePdf } = await import("@/lib/excel-reference-pdf");
+        plan = await excelReferencePdf(file);
+      } catch (error) {
+        setPhase("error");
+        setErrorMessage(error instanceof Error ? error.message : "Could not open the Excel workbook.");
+        return;
+      }
+    }
+
     const result = await uploadAndCreateWalkthrough({
-      file,
+      file: plan,
       onProgress: (p) => setPercent(p.percent),
     }).catch(() => ({
       ok: false as const,
@@ -525,6 +563,14 @@ export function HomeTabContent({
       setPhase("error");
       setErrorMessage(result.reason);
       return;
+    }
+
+    if (projectId) {
+      try {
+        await linkProjectWalk(projectId, result.walkthroughId);
+      } catch {
+        setActionNotice({ kind: "error", text: "The document was uploaded to Home. Could not link it to this project." });
+      }
     }
 
     const driveSource = driveSourceOf(file);
@@ -641,6 +687,15 @@ export function HomeTabContent({
       setRenameTarget(walkthrough);
     } else if (action === "duplicate") {
       void handleDuplicate(walkthrough);
+    } else if (action === "send-survey" || action === "send-plot") {
+      setSendTarget({ document: walkthrough, app: action === "send-survey" ? "survey" : "plot" });
+    } else if (action === "archive") {
+      void setDocumentArchived(walkthrough.id, true).then((result) => {
+        if (!result.ok) throw new Error("Archive update failed.");
+        setVisibleWalkthroughs((rows) => rows.filter(({ id }) => id !== walkthrough.id));
+        setSearchState(null);
+        router.refresh();
+      }).catch(() => setActionNotice({ kind: "error", text: "Could not archive the document. You must own it." }));
     } else if (action === "delete") {
       void confirm({
         title: `Delete \u201c${walkthrough.name}\u201d?`,
@@ -820,6 +875,8 @@ export function HomeTabContent({
       <EditorialSidebar
         section={homeSection}
         onChange={selectHomeSection}
+        user={user}
+        onStorage={() => setPicker("storage")}
         templateCount={templates.length}
         walkthroughCount={sidebarWalkthroughCount}
       />
@@ -829,7 +886,26 @@ export function HomeTabContent({
         initialProjectId={linkedProjectId}
         initialDocumentId={linkedDocId}
         editableWalkIds={visibleWalkthroughs.map(({ id }) => id)}
+        onFile={(file, projectId) => { void handleUpload(file, projectId); }}
+        uploadError={errorMessage}
+        onRetry={() => { if (selected) void handleUpload(selected, uploadProjectId); }}
       /> : null}
+
+      {homeSection === "archive" && <ArchivePanel onRestore={() => router.refresh()} />}
+      {picker && <NewDocumentPicker
+        storageOnly={picker === "storage"}
+        onClose={() => setPicker(null)}
+        onFile={(file, projectId) => {
+          selectHomeSection("home");
+          void handleUpload(file, projectId);
+        }}
+        onNewDocument={async () => {
+          const { id } = await newProjectWalk();
+          homeStaleRef.current = true;
+          openWalkthroughTab(id, "Untitled document");
+        }}
+        onProjectCreated={(project) => router.push(`/survey-projects/${project.id}`)}
+      />}
 
       {hasOpenedTemplates ? (
         <div
@@ -880,6 +956,7 @@ export function HomeTabContent({
         aria-hidden={homeSection === "home" ? undefined : true}
       >
         <HomeIndex
+          userId={user.id}
           initialUpdatedAtReferenceTimeMs={initialUpdatedAtReferenceTimeMs}
           walkthroughs={visibleWalkthroughs}
           searchResults={displayedSearchResults}
@@ -913,6 +990,7 @@ export function HomeTabContent({
           loadMoreWalkthroughsError={loadMoreWalkthroughsError}
           onLoadMoreWalkthroughs={handleLoadMoreWalkthroughs}
           onJumpToTemplates={() => selectHomeSection("templates")}
+          onNewImport={() => setPicker("new")}
           onUpload={(f) => {
             startTransition(() => {
               void handleUpload(f);
@@ -925,7 +1003,7 @@ export function HomeTabContent({
             setPhase("idle");
             if (selected) {
               startTransition(() => {
-                void handleUpload(selected);
+                void handleUpload(selected, uploadProjectId);
               });
             }
           }}
@@ -940,6 +1018,7 @@ export function HomeTabContent({
         />
       ) : null}
 
+      {sendTarget && <DocumentSendDialog document={sendTarget.document} app={sendTarget.app} onClose={() => setSendTarget(null)} />}
       {confirmDialog}
       {renameTarget ? (
         <RenameWalkthroughDialog

@@ -4,7 +4,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, type ReactNode } from "re
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 
-export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "delete";
+export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "delete" | "archive" | "send-survey" | "send-plot";
 
 export type WalkthroughCardMenuState = {
   walkthroughId: string;
@@ -70,6 +70,21 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
     ),
   },
   {
+    action: "send-survey",
+    label: "Send to Survey",
+    icon: <svg {...ICON}><path d="M3 8h9M8 4l4 4-4 4" /></svg>,
+  },
+  {
+    action: "send-plot",
+    label: "Send to Plot",
+    icon: <svg {...ICON}><path d="M3 8h9M8 4l4 4-4 4" /></svg>,
+  },
+  {
+    action: "archive",
+    label: "Archive",
+    icon: <svg {...ICON} viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7V12L15 14" /></svg>,
+  },
+  {
     action: "delete",
     label: "Delete…",
     danger: true,
@@ -85,12 +100,14 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
 export function WalkthroughCardMenu({
   menu,
   canDelete = true,
+  canArchive = canDelete,
   onAction,
   onClose,
 }: {
   menu: WalkthroughCardMenuState;
   /** False greys out Delete: this person may not delete the walkthrough. */
   canDelete?: boolean;
+  canArchive?: boolean;
   onAction: (action: WalkthroughCardAction, walkthroughId: string) => void;
   onClose: () => void;
 }) {
@@ -149,7 +166,7 @@ export function WalkthroughCardMenu({
             // A walkthrough this person can't delete keeps its Delete row,
             // dimmed with no hover or press (suite rules, Disabled), and the
             // tooltip says why, so the confirm box never opens for nothing.
-            const off = item.action === "delete" && !canDelete;
+            const off = item.action === "delete" ? !canDelete : item.action === "archive" && !canArchive;
             const ink = off ? "var(--disabled-ink)" : item.danger ? "var(--danger-text)" : "var(--ink)";
             const iconInk = off ? "var(--disabled-ink)" : item.danger ? "var(--danger-text)" : "var(--ink-muted)";
             return (
@@ -157,7 +174,7 @@ export function WalkthroughCardMenu({
             type="button"
             role="menuitem"
             aria-disabled={off || undefined}
-            data-tip={off ? WALKTHROUGH_DELETE_NOT_ALLOWED : undefined}
+            data-tip={off ? (item.action === "archive" ? "Only the document owner can archive it." : WALKTHROUGH_DELETE_NOT_ALLOWED) : undefined}
             data-tip-side={off ? "left" : undefined}
             data-danger={item.danger ? "true" : undefined}
             onClick={() => {

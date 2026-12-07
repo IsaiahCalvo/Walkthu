@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe("HomeIndex", () => {
-  it("renders and triggers the load-more control for paged walkthroughs", () => {
+  it("renders and triggers the load-more control for paged documents", () => {
     const onLoadMoreWalkthroughs = vi.fn();
 
     render(
@@ -172,7 +172,7 @@ describe("HomeIndex", () => {
     expect(onUpload).not.toHaveBeenCalled();
   });
 
-  it("shows the first-walkthrough empty state in the list's card before any walkthrough", () => {
+  it("shows the first-walkthrough empty state in the list's card before any document", () => {
     const onJumpToTemplates = vi.fn();
     render(<HomeIndex {...baseProps()} walkthroughs={[]} onJumpToTemplates={onJumpToTemplates} />);
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("No documents yet");

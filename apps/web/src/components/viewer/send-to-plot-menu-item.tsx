@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/spinner";
 import { BUTTON } from "@/components/upload/home/home-control-classes";
 import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "@/lib/suite/kvjob-media-left-out";
@@ -15,10 +15,11 @@ export { fileNameFrom } from "./export-download";
 const ROW = "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress";
 type Target = "plot" | "survey";
 
-export function SendToPlotMenuItem({ walkthroughId, title, onDone }: {
+export function SendToPlotMenuItem({ walkthroughId, title, onDone, initialTarget }: {
   walkthroughId: string;
   title: string;
   onDone?: () => void;
+  initialTarget?: Target;
 }) {
   const [target, setTarget] = useState<Target | null>(null);
   const [projects, setProjects] = useState<ProjectList | null>(null);
@@ -31,7 +32,7 @@ export function SendToPlotMenuItem({ walkthroughId, title, onDone }: {
   const download = useRef<{ blob: Blob; name: string; warning: string } | null>(null);
   const editable = projects?.projects.filter(({ role }) => role === "editor" || role === "owner") ?? [];
 
-  async function loadProjects(app: Target, offset = 0) {
+  const loadProjects = useCallback(async (app: Target, offset = 0) => {
     setTarget(app);
     setError("");
     setOpenUrl("");
@@ -50,7 +51,11 @@ export function SendToPlotMenuItem({ walkthroughId, title, onDone }: {
     } finally {
       setBusy(false);
     }
-  }
+  }, [walkthroughId]);
+
+  useEffect(() => {
+    if (initialTarget) void Promise.resolve().then(() => loadProjects(initialTarget));
+  }, [initialTarget, loadProjects]);
 
   async function send(app: Target | null) {
     // Reserve the tab during the click so browsers allow navigation after the upload.

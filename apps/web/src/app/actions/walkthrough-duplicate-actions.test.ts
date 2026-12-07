@@ -29,21 +29,26 @@ const tables: Record<string, unknown> = {
   media_assets: [],
 };
 
-function userClient(rpcResult: { data: unknown; error: unknown }) {
+function userClient(rpcResult: { data: unknown; error: unknown }, documents: { archived_at: string | null }[] = []) {
   const inserts: Array<{ table: string; row: Record<string, unknown> }> = [];
   const rpc = vi.fn(async (_name: string, args: { p_plan: { walkthroughId: string } }) =>
     rpcResult.data === "ECHO" ? { data: args.p_plan.walkthroughId, error: null } : rpcResult,
   );
   const from = (table: string) => {
     const builder: Record<string, unknown> = {};
-    for (const name of ["select", "eq", "is", "in", "not"]) builder[name] = () => builder;
+    let activeOnly = false;
+    for (const name of ["select", "eq", "in", "not"]) builder[name] = () => builder;
+    builder.is = (column: string, value: unknown) => {
+      if (column === "archived_at" && value === null) activeOnly = true;
+      return builder;
+    };
     builder.maybeSingle = async () => ({ data: tables[table], error: null });
     builder.insert = async (row: Record<string, unknown>) => {
       inserts.push({ table, row });
       return { error: null };
     };
     builder.then = (resolve: (value: unknown) => unknown) =>
-      resolve({ data: tables[table], error: null, count: 0 });
+      resolve({ data: tables[table], error: null, count: activeOnly ? documents.filter((row) => !row.archived_at).length : documents.length });
     return builder;
   };
   return { client: { from, rpc }, inserts, rpc };
@@ -105,6 +110,20 @@ describe("duplicateWalkthroughAction", () => {
     expect(user.rpc).toHaveBeenCalledWith("duplicate_walkthrough", expect.objectContaining({ p_source_walkthrough_id: sourceId }));
     expect(assertWalkthroughStorageAvailable).toHaveBeenCalledWith(expect.objectContaining({ additionalBytes: 1000 }));
     expect(admin.removed).toEqual([]);
+  });
+
+  it("can duplicate on the free plan after archiving a document", async () => {
+    vi.mocked(requireUser).mockResolvedValue({ id: userId, accountPlan: "free" } as never);
+    const documents = [{ archived_at: null }, { archived_at: null as string | null }];
+    const user = userClient({ data: "ECHO", error: null }, documents);
+    vi.mocked(createClient).mockResolvedValue(user.client as never);
+    vi.mocked(createSupabaseAdminClient).mockReturnValue(adminClient().client as never);
+    const duplicate = () => duplicateWalkthroughAction({ walkthroughId: sourceId });
+
+    await expect(duplicate()).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("2 active documents") });
+    expect(user.inserts).toHaveLength(0);
+    documents[1].archived_at = "2026-12-07";
+    await expect(duplicate()).resolves.toMatchObject({ ok: true });
   });
 
   it("removes the copied files and the empty copy when the fill fails", async () => {
