@@ -68,10 +68,12 @@ Signed-in Home, live sharing, recording, templates, billing: still blocked (no l
 | Sign in / create / forgot / company | done | no live accounts |
 | Privacy / Terms | done | local pages render |
 | /try file picker | done | duplicate Open a PDF |
-| /try viewer: tools, rails, pages, search | done | Search, pages, stamp hint, highlighter, arrow, callout, layers |
+| /try viewer: tools, rails, pages, search | done | Highlighter, arrow, callout, ellipse, polygon, polyline, eraser, laser |
 | /try measure scale | done | Preset dialog OK; calibrate flow unguided (#780) |
 | Keyboard shortcuts | done | `?` opens list; clips mid-row (#782) |
 | /try share / export | done | Download PDF saved annotated file. Print clicked (no dialog in headless). |
+| /try insert image / stamps | done | Image places; Stamp stays on (#801). Picker clips (#800). |
+| Keyboard shortcuts | done | `?` opens list; clips mid-row (#782) |
 | Home (signed in) | blocked | needs local auth |
 | Nodes, media, audio, templates | blocked | /try toasts for nodes; signed-in cards untested |
 | Share / guests / company | blocked | /try share asks for account |
