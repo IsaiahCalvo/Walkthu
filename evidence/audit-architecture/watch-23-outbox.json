@@ -1,0 +1,55 @@
+{
+  "measuredAt": "2026-12-07T11:20:39.546Z",
+  "origin": "http://127.0.0.1:4173",
+  "key": "walkthru:pending-nodes:walk-audit-816",
+  "nPerTab": 40,
+  "expected": 80,
+  "raceMs": 146,
+  "raceTabCounts": [
+    53,
+    53
+  ],
+  "afterRace": {
+    "length": 53,
+    "fromA": 33,
+    "fromB": 20,
+    "dropped": 27,
+    "sameInBothTabs": true,
+    "idsSample": [
+      "B-0",
+      "B-1",
+      "B-2",
+      "B-3",
+      "B-4",
+      "B-5",
+      "B-6",
+      "A-7",
+      "A-8",
+      "A-9",
+      "A-10",
+      "A-11"
+    ]
+  },
+  "sequential": {
+    "length": 80,
+    "expected": 80
+  },
+  "locks": {
+    "tabA": {
+      "supported": true,
+      "held": 0,
+      "pending": 0
+    },
+    "tabB": {
+      "supported": true,
+      "held": 0,
+      "pending": 0
+    },
+    "recordingIfAvailable": {
+      "firstTabHeld": true,
+      "secondTabGotLock": false,
+      "secondBlocked": true
+    }
+  },
+  "verdict": "last-write-wins dropped 27 of 80 pending Nodes"
+}
