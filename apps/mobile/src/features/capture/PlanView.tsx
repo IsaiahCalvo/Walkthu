@@ -1,4 +1,4 @@
-import { scheduleOnRN } from "react-native-worklets";
+import { createMarkupPointerGuard } from "./stylus-palm-guard";
 import { Button } from "@/components/ui";
 import { PlanMarks } from "./PlanMarks";
 import { markPoint, makeStroke, type DrawTool, type MarkPoint, type PlanMark } from "./marks";
@@ -12,6 +12,7 @@ import {
   Text,
   View,
   type LayoutChangeEvent,
+  type PointerEvent,
 } from "react-native";
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -68,8 +69,8 @@ export function PlanView({
   const pinchStart = useSharedValue({ scale: 1, x: 0, y: 0, focalX: 0, focalY: 0 });
   const panStart = useSharedValue({ x: 0, y: 0 });
   const twoFingerStart = useSharedValue({ x: 0, y: 0 });
-  const drawPath = useSharedValue<MarkPoint[]>([]);
-  const cancelled = useSharedValue(false);
+  const drawPath = useRef<MarkPoint[]>([]);
+  const [pointerGuard] = useState(() => createMarkupPointerGuard());
   const [preview, setPreview] = useState<MarkPoint[]>([]);
   const pinching = useSharedValue(false);
   const [dragging, setDragging] = useState(false);
@@ -145,11 +146,9 @@ export function PlanView({
   }));
 
   const pinch = usePinchGesture({
-    enabled: Boolean(page),
+    enabled: Boolean(page) && !drawTool,
     onActivate: (event) => {
       pinching.value = true;
-      cancelled.value = true;
-      scheduleOnRN(setPreview, []);
       pinchStart.value = { ...transform.value, focalX: event.focalX, focalY: event.focalY };
     },
     onUpdate: (event) => {
@@ -182,12 +181,11 @@ export function PlanView({
   });
 
   const twoFingerPan = usePanGesture({
-    enabled: Boolean(page),
+    enabled: Boolean(page) && !drawTool,
     minPointers: 2,
     maxPointers: 2,
     averageTouches: true,
     onActivate: (event) => {
-      cancelled.value = true;
       twoFingerStart.value = { x: event.translationX, y: event.translationY };
     },
     onUpdate: (event) => {
@@ -212,53 +210,57 @@ export function PlanView({
       transform.value = withTiming(boundPlan(next, pageSize, box));
     },
   });
-  function normalized(x: number, y: number) {
-    "worklet";
-    const { x: left, y: top, scale } = transform.value;
-    return markPoint((x - left) / (pageSize.width * scale), (y - top) / (pageSize.height * scale));
+  useEffect(() => {
+    pointerGuard.reset();
+    drawPath.current = [];
+    setPreview([]);
+  }, [pointerGuard, floorId, pageIndex, drawTool, loading]);
+
+  function pointOnPlan(event: PointerEvent, requireInside = false) {
+    const { offsetX, offsetY } = event.nativeEvent;
+    const current = transform.get();
+    const x = (offsetX - current.x) / (pageSize.width * current.scale);
+    const y = (offsetY - current.y) / (pageSize.height * current.scale);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    if (requireInside && (x < 0 || y < 0 || x > 1 || y > 1)) return null;
+    return markPoint(x, y);
   }
 
-  const drawing = usePanGesture({
-    enabled: Boolean(page) && Boolean(drawTool) && !loading,
-    maxPointers: 1,
-    minDistance: 0,
-    onTouchesDown: (event) => {
-      if (event.numberOfTouches > 1) {
-        cancelled.value = true;
-        scheduleOnRN(setPreview, []);
-      }
-    },
-    onActivate: ({ x, y }) => {
-      cancelled.value = pinching.value;
-      const current = transform.value;
-      if (x < current.x || y < current.y || x > current.x + pageSize.width * current.scale ||
-          y > current.y + pageSize.height * current.scale) cancelled.value = true;
-      drawPath.value = [normalized(x, y)];
-    },
-    onUpdate: (event) => {
-      if (cancelled.value || event.numberOfPointers !== 1) return;
-      const point = normalized(event.x, event.y);
-      const path = drawPath.value;
-      if (drawTool === "pen" || drawTool === "eraser") {
-        if (path.length >= 2000) return;
-        drawPath.value = [...path, point];
-      } else {
-        drawPath.value = [path[0]!, point];
-      }
-      if (drawTool !== "eraser") scheduleOnRN(setPreview, drawPath.value);
-    },
-    onDeactivate: (event) => {
-      if (!event.canceled && !cancelled.value && onDraw) {
-        const scale = transform.value.scale;
-        scheduleOnRN(onDraw, drawPath.value, pageSize.width * scale, pageSize.height * scale);
-      }
-    },
-    onFinalize: () => {
-      drawPath.value = [];
-      scheduleOnRN(setPreview, []);
-    },
-  });
-  const gestures = useSimultaneousGestures(pinch, pan, twoFingerPan, doubleTap, drawing);
+  function startMarkup(event: PointerEvent) {
+    const contact = event.nativeEvent;
+    if (contact.button > 0) return;
+    const result = pointerGuard.down(contact);
+    if (result === "ignore") return;
+    const point = result === "cancel" ? null : pointOnPlan(event, true);
+    drawPath.current = point ? [point] : [];
+    setPreview([]);
+  }
+
+  function moveMarkup(event: PointerEvent) {
+    const path = drawPath.current;
+    if (!pointerGuard.owns(event.nativeEvent.pointerId) || !path.length || path.length >= 2000) return;
+    const point = pointOnPlan(event);
+    if (!point) return;
+    if (drawTool === "pen" || drawTool === "eraser") {
+      drawPath.current = [...path, point];
+    } else {
+      drawPath.current = [path[0]!, point];
+    }
+    if (drawTool !== "eraser") setPreview(drawPath.current);
+  }
+
+  function finishMarkup(event: PointerEvent, cancelled = false) {
+    if (!pointerGuard.end(event.nativeEvent.pointerId)) return;
+    const path = drawPath.current;
+    drawPath.current = [];
+    setPreview([]);
+    if (!cancelled && path.length) {
+      const scale = transform.get().scale;
+      onDraw?.(path, pageSize.width * scale, pageSize.height * scale);
+    }
+  }
+
+  const gestures = useSimultaneousGestures(pinch, pan, twoFingerPan, doubleTap);
   const strokes = marks.map((mark) => mark.stroke);
   if (drawTool && drawTool !== "eraser" && preview.length > 1) strokes.push(makeStroke(drawTool, preview));
 
@@ -309,6 +311,17 @@ export function PlanView({
                 </View>
               </Pressable>
             </Animated.View>
+            {drawTool ? (
+              <View
+                collapsable={false}
+                style={StyleSheet.absoluteFill}
+                onPointerDown={startMarkup}
+                onPointerMove={moveMarkup}
+                onPointerUp={finishMarkup}
+                onPointerCancel={(event) => finishMarkup(event, true)}
+                onPointerLeave={(event) => finishMarkup(event, true)}
+              />
+            ) : null}
           </View>
         </GestureDetector>
       )}

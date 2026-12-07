@@ -7,6 +7,8 @@ type Options = {
   maxScale: number;
   canNavigate?: () => boolean;
   canPan?: () => boolean;
+  rejectTouch?: (contact: { width?: number; height?: number }) => boolean;
+  onPenStart?: (event: PointerEvent) => void;
   onPinchStart?: () => void;
 };
 
@@ -72,14 +74,18 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
         typeof (target as Element).closest === "function" &&
         (target as Element).closest("button, input, a, textarea, select, [data-no-pan], [data-pin-id]"),
     );
+  const acceptsTouch = (touch: Touch) =>
+    (!options.onPenStart || (touch as Touch & { touchType?: string }).touchType !== "stylus") &&
+    !options.rejectTouch?.({ width: touch.radiusX * 2, height: touch.radiusY * 2 });
   const down = (event: TouchEvent) => {
     if (!enabled()) return;
-    const changed = Array.from(event.changedTouches ?? event.targetTouches);
+    const changed = Array.from(event.changedTouches ?? event.targetTouches).filter(acceptsTouch);
+    if (!changed.length) return;
     const touchesAfterAdd = [...points(event), ...changed.filter((t) => !owned.has(t.identifier))];
     // A first finger the canvas left alone (on a control, or a no-pan tool
     // such as a lasso) still counts when a second one lands: the two pinch.
     const down = Array.from(event.touches ?? []).filter(
-      (touch) => touch.target instanceof Node && host.contains(touch.target),
+      (touch) => acceptsTouch(touch) && touch.target instanceof Node && host.contains(touch.target),
     );
     if (Math.max(touchesAfterAdd.length, down.length) === 1 && isInteractiveTouchTarget(event.target)) {
       return;
@@ -127,7 +133,25 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
     else if (start?.ids.some(id => !remaining.has(id))) rebase(touches);
   };
   const pointerDown = (event: PointerEvent) => {
+    if (event.pointerType === "pen") {
+      options.onPenStart?.(event);
+      if (options.onPenStart && page.PointerEvent) {
+        // A palm may land before the pen. Cancel any edit it already started.
+        for (const active of [...pointers.values()]) {
+          active.target?.dispatchEvent(new page.PointerEvent("pointercancel", {
+            pointerType: "touch", pointerId: active.pointerId, bubbles: true,
+          }));
+        }
+        reset();
+      }
+      return;
+    }
     if (event.pointerType !== "touch" || !enabled()) return;
+    if (options.rejectTouch?.(event)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
     if (event.isPrimary && !pointers.has(event.pointerId)) reset();
     if (pointers.size) beginPinch();
     pointers.set(event.pointerId, event);

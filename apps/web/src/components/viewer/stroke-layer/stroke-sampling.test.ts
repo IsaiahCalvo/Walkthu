@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { penWidthFactors } from "@/lib/markup-geometry/pen-types";
 import {
   COMPACT_DISTANCE_PX,
   MAX_STROKE_POINTS,
@@ -57,6 +58,19 @@ describe("sampleStrokePoints", () => {
       { xPct: 0.12, yPct: 0.11 },
     ]);
     expect(penSamples.map((s) => s.t)).toEqual([1, 2, 3]);
+  });
+
+  it("keeps coalesced pressure and tilt and uses both for Pro ink width", () => {
+    const first = { ...sample(5, 5), pressure: 0.05, tiltX: 0, tiltY: 0 };
+    const second = { ...sample(25, 5), pressure: 0.5, tiltX: 36, tiltY: 48 };
+    const events = pointerSamples({ ...second, getCoalescedEvents: () => [first, second] });
+    const { penSamples } = sampleStrokePoints(events, toPercent, undefined, 100, 100, true);
+    expect(penSamples).toEqual([
+      { t: 1, k: "pen", p: 0.05, tilt: 0 },
+      { t: 1, k: "pen", p: 0.5, tilt: 60 },
+    ]);
+    expect(penWidthFactors(penSamples.map((input, index) => ({ ...input, x: index * 20, y: 0 })), "pro"))
+      .toEqual([0.5, 1.3]);
   });
 
   it("drops samples under 0.2 page px from the last kept point", () => {
