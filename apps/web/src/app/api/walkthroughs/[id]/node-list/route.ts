@@ -4,6 +4,8 @@ import {
   nodeListFileName,
   type NodeListInput,
 } from "@/lib/node-list-export";
+import { buildNodeListXlsx } from "@/lib/node-list-xlsx";
+import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
 import { getWalkthroughDetails } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/server";
 
@@ -44,10 +46,9 @@ async function loadCuesForRanges(
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   ctx: { params: Params },
 ): Promise<Response> {
-  // A download must not save the sign-in page as a .csv file.
   if (!(await getCurrentUser())) {
     return new Response("Sign in to download the node list.", {
       status: 401,
@@ -62,7 +63,8 @@ export async function GET(
       headers: { "Cache-Control": "private, no-store" },
     });
   }
-  const csv = buildNodeListCsv({
+  const excel = new URL(request.url).searchParams.get("format") === "xlsx";
+  const input: NodeListInput = {
     walkthroughName: details.name,
     floors: details.floors,
     nodes: details.nodes,
@@ -72,11 +74,11 @@ export async function GET(
     nodeNotes: details.nodeNotes,
     audioRanges: details.audioRanges,
     transcriptCues: await loadCuesForRanges(id, details),
-  });
-  const fileName = nodeListFileName(details.name);
-  return new Response(csv, {
+  };
+  const fileName = nodeListFileName(details.name).replace(/\.csv$/, excel ? ".xlsx" : ".csv");
+  return new Response(excel ? await buildNodeListXlsx(input) : buildNodeListCsv(input), {
     headers: {
-      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Type": excel ? XLSX_CONTENT_TYPE : "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${fileName.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
       "Cache-Control": "private, no-store",
     },

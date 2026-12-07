@@ -73,7 +73,7 @@ export function SavePdfToOneDrive({
       ) : null}
       {picking ? (
         <OneDriveSaveDialog
-          heading="Save PDF to OneDrive"
+          heading="Save PDF to OneDrive or SharePoint"
           defaultName={state.name}
           bytes={state.bytes}
           onSaved={(saved) => setState({ kind: "done", ...saved })}

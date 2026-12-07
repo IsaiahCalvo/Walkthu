@@ -4,6 +4,7 @@ import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { nodeListFileName } from "@/lib/node-list-export";
+import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
 import { Spinner } from "@/components/spinner";
 import { fileNameFrom, saveBlob } from "./export-download";
 import { PdfExportButton } from "./pdf-export-button";
@@ -48,22 +49,24 @@ export function ViewerShareMenu({
   const csvUrl = `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list`;
 
   async function downloadNodeList(event: MouseEvent<HTMLAnchorElement>) {
+    const url = event.currentTarget.href;
+    const excel = new URL(url).searchParams.get("format") === "xlsx";
     event.preventDefault();
     if (!menuOpen || csvPending.current) return;
     csvPending.current = true;
     setCsvBusy(true);
     setCsvError(null);
     try {
-      const response = await fetch(csvUrl, { cache: "no-store" });
+      const response = await fetch(excel ? `${csvUrl}?format=xlsx` : csvUrl, { cache: "no-store" });
       if (response.status === 401) {
         setCsvError("Sign in to download the node list.");
         return;
       }
-      if (!response.ok || !response.headers.get("content-type")?.startsWith("text/csv")) {
+      if (!response.ok || !response.headers.get("content-type")?.startsWith(excel ? XLSX_CONTENT_TYPE : "text/csv")) {
         throw new Error("Node list download failed");
       }
       const filename = fileNameFrom(response.headers.get("content-disposition"));
-      saveBlob(await response.blob(), filename ?? nodeListFileName(title));
+      saveBlob(await response.blob(), filename ?? nodeListFileName(title).replace(/\.csv$/, excel ? ".xlsx" : ".csv"));
       setMenuOpen(false);
     } catch {
       setCsvError("Could not download the node list. Try again.");
@@ -163,6 +166,17 @@ export function ViewerShareMenu({
             {deviceFile ? null : <SaveBackToOneDrive saveBack={saveBack} />}
             {deviceFile ? null : (
               <div>
+                <a
+                  role="menuitem"
+                  href={`${csvUrl}?format=xlsx`}
+                  download
+                  aria-disabled={csvBusy}
+                  onClick={downloadNodeList}
+                  className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
+                >
+                  <ListIcon className="h-4 w-4" />
+                  Download Excel (.xlsx)
+                </a>
                 <a
                   role="menuitem"
                   href={csvUrl}

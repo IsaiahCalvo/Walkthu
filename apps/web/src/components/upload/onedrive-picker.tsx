@@ -26,6 +26,7 @@ import {
   type DriveFile,
   type DriveListing,
 } from "@/lib/microsoft-drive";
+import { DriveViews, placeInView, type DriveView } from "./drive-views";
 import { MicrosoftCodeBox } from "./microsoft-code-box";
 
 type View =
@@ -34,7 +35,7 @@ type View =
   | { kind: "connecting" }
   | { kind: "list"; listing: DriveListing; folder: string; title: string; search?: string }
   | { kind: "busy"; text: string }
-  | { kind: "error"; error: string; reconnect?: boolean };
+  | { kind: "error"; error: string; reconnect?: boolean; resume?: string };
 
 /**
  * Open a plan PDF from OneDrive, SharePoint or Teams. Uses the Microsoft
@@ -43,6 +44,9 @@ type View =
  */
 export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) => void; onClose: () => void }) {
   const [view, setView] = useState<View>({ kind: "checking" });
+  const [scope, setScope] = useState<DriveView>("all");
+  const [filter, setFilter] = useState("");
+  const [folderTitles, setFolderTitles] = useState<Record<string, string>>({ "": "My OneDrive" });
   const [search, setSearch] = useState("");
   const [link, setLink] = useState("");
   const [email, setEmail] = useState<string | null>(null);
@@ -71,10 +75,11 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
   }, []);
 
   const load = useCallback(async (request: { folder?: string; search?: string; folderLink?: string }, title: string) => {
+    setFilter("");
     setView({ kind: "busy", text: request.search ? "Searching…" : "Opening…" });
     const res = await browseDrive(createClient(), request);
     if (isDriveError(res)) {
-      setView({ kind: "error", error: res.error, reconnect: res.code === "reconnect" || res.code === "not_connected" });
+      setView({ kind: "error", error: res.error, reconnect: res.code === "reconnect" || res.code === "not_connected", resume: request.folder ? parentFolder(request.folder) ?? "" : undefined });
       return;
     }
     if (res.file) {
@@ -82,6 +87,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
       return;
     }
     const folder = res.folder ?? request.folder ?? "";
+    if (folder) setFolderTitles((titles) => ({ ...titles, [folder]: res.name || titles[folder] || title }));
     setView({ kind: "list", listing: res, folder, title: res.name || title, search: request.search });
   }, [pick]);
 
@@ -138,6 +144,18 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
   const row = "flex min-h-9 w-full cursor-pointer pointer-coarse:min-h-11 items-center gap-2.5 border-b px-[18px] py-2 text-left text-[13px] [&>svg]:h-3.5 [&>svg]:w-3.5";
   const head = "border-b px-[18px] pb-1.5 pt-3 text-[11px] font-semibold";
   const atTop = view.kind === "list" && !view.search && view.folder === "";
+  const matches = (name: string) => name.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase());
+  const places = view.kind === "list" ? view.listing.places.filter((place) => matches(place.name) && (!atTop || placeInView(place, scope))) : [];
+  const folders = view.kind === "list" && (!atTop || scope === "all" || scope === "mine") ? view.listing.folders.filter(matches) : [];
+  const files = view.kind === "list" && (!atTop || scope === "all" || scope === "mine") ? view.listing.files.filter((file) => matches(file.name)) : [];
+  const showRecent = atTop && scope === "all" && !filter && Boolean(recent?.length);
+  const breadcrumbs: string[] = [];
+  if (view.kind === "list" && !view.search) {
+    for (let folder: string | null = view.folder; folder !== null; folder = parentFolder(folder)) {
+      breadcrumbs.unshift(folder);
+    }
+  }
+
   const fileRow = (f: DriveFile, keyPrefix = "") => (
     <button key={keyPrefix + f.itemId} type="button" className={row} style={{ borderColor: "var(--rule)" }} onClick={() => void pick(f)}>
       <FileIcon />
@@ -223,10 +241,10 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
             </p>
             <button
               type="button"
-              onClick={() => (view.reconnect ? void connect() : void load({ folder: "" }, "OneDrive"))}
+              onClick={() => (view.reconnect ? void connect() : void load({ folder: view.resume ?? "" }, folderTitles[view.resume ?? ""] ?? "OneDrive"))}
               className={`mt-4 ${buttonClass("primary", "md")}`}
             >
-              {view.reconnect ? "Connect Microsoft again" : "Try again"}
+              {view.reconnect ? "Connect Microsoft again" : view.resume !== undefined ? "Back to parent folder" : "Try again"}
             </button>
             {view.reconnect ? <MicrosoftCodeBox onDone={codeDone} /> : null}
           </div>
@@ -253,8 +271,13 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
                 Search
               </button>
             </form>
-            {/* At the top with Recent showing, the list's own headings name the place. */}
-            {atTop && recent?.length ? null : (
+            {atTop ? <DriveViews view={scope} onChange={(next) => { setScope(next); setFilter(""); }} /> : null}
+            {!view.search ? (
+              <input value={filter} onChange={(event) => setFilter(event.target.value)}
+                aria-label="Filter this location" placeholder="Filter this location"
+                className={`${DIALOG_INPUT} mx-[18px] mb-2`} />
+            ) : null}
+            {showRecent ? null : (
               <div className="flex h-9 items-center gap-2 px-[18px] text-[12px]" style={{ color: "var(--ink-muted)" }}>
                 {view.search || parentFolder(view.folder) !== null ? (
                   <button
@@ -265,28 +288,39 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
                     Back
                   </button>
                 ) : null}
-                <span className="truncate">{view.title}</span>
+                {view.search ? <span className="truncate">{view.title}</span> : (
+                  <nav aria-label="Folder path" className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap">
+                    {breadcrumbs.map((folder) => {
+                      const label = folderTitles[folder] ?? folder.split("/").at(-1);
+                      return folder === view.folder ? <span key={folder} aria-current="location">{label}</span> : (
+                        <button type="button" key={folder} className="underline" onClick={() => void load({ folder }, label ?? "Folder")}>
+                          {label} <span aria-hidden="true">›</span>
+                        </button>
+                      );
+                    })}
+                  </nav>
+                )}
               </div>
             )}
             <div className="min-h-0 flex-1 overflow-y-auto border-t" style={{ borderColor: "var(--rule)" }}>
-              {atTop && recent?.length ? (
+              {showRecent ? (
                 <>
                   <p className={head} style={{ borderColor: "var(--rule)", color: "var(--ink-muted)" }}>
                     Recent
                   </p>
-                  {recent.map((f) => fileRow(f, "recent-"))}
+                  {recent?.map((f) => fileRow(f, "recent-"))}
                   <p className={head} style={{ borderColor: "var(--rule)", color: "var(--ink-muted)" }}>
                     {view.title}
                   </p>
                 </>
               ) : null}
-              {view.listing.places.map((p) => (
+              {places.map((p) => (
                 <button key={p.folder} type="button" className={row} style={{ borderColor: "var(--rule)" }} onClick={() => void load({ folder: p.folder }, p.name)}>
                   <LinkIcon />
                   <span className="truncate">{p.name}</span>
                 </button>
               ))}
-              {view.listing.folders.map((name) => (
+              {folders.map((name) => (
                 <button
                   key={name}
                   type="button"
@@ -298,10 +332,10 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
                   <span className="truncate">{name}</span>
                 </button>
               ))}
-              {view.listing.files.map((f) => fileRow(f))}
-              {!view.listing.places.length && !view.listing.folders.length && !view.listing.files.length ? (
+              {files.map((f) => fileRow(f))}
+              {!places.length && !folders.length && !files.length && !showRecent ? (
                 <p className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
-                  No folders or PDFs here.
+                  {filter ? "No matches in this location." : "No folders or PDFs here."}
                 </p>
               ) : null}
             </div>

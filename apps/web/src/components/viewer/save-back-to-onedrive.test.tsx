@@ -117,6 +117,22 @@ describe("SaveBackToOneDrive", () => {
     expect(floorDriveSettingsAction).toHaveBeenCalledWith("w1", "f1", { syncOff: true });
   });
 
+  it("offers only a copy when SharePoint locks the upload and links to the saved copy", async () => {
+    openFloorSaveBackAction.mockResolvedValue({ ok: true, uploadUrl: "https://up.example/locked" });
+    uploadInPieces.mockResolvedValue({ code: "locked", error: "The file is locked." });
+    saveToOneDrive.mockResolvedValue({ name: "Copy.pdf", webUrl: "https://onedrive.live.com/copy" });
+    floorDriveSettingsAction.mockResolvedValue({ ok: true, link: { ...link, syncOff: true } });
+    render(<Harness />);
+
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Save back to OneDrive" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save a copy" }));
+
+    expect(screen.queryByRole("button", { name: "Save over it" })).toBeNull();
+    expect((await screen.findByRole("link", { name: "Open in OneDrive" })).getAttribute("href"))
+      .toBe("https://onedrive.live.com/copy");
+    expect(floorSavedBackAction).not.toHaveBeenCalled();
+  });
+
   it("saves back on its own a few minutes after a change", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     openFloorSaveBackAction.mockResolvedValue({ ok: true, uploadUrl: "https://up.example/4" });

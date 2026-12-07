@@ -33,6 +33,16 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
   }, []);
   if (!link) return null;
 
+  let target = link.name;
+  if (link.webUrl) {
+    try {
+      const url = new URL(link.webUrl);
+      const path = url.searchParams.get("id") || decodeURIComponent(url.pathname);
+      if (path.endsWith("/" + link.name)) target = path.split("/").filter(Boolean).join(" › ");
+    } catch {
+      // Older links can lack a usable path.
+    }
+  }
   const busy = state.kind === "busy";
   const exportError = state.kind === "idle" && saveBack.exportStatus === "error" ? saveBack.exportError : null;
   const small =
@@ -56,11 +66,12 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
         {link.webUrl ? (
           <a
             href={link.webUrl}
+            title={target}
             target="_blank"
             rel="noreferrer"
             className="min-w-0 cursor-pointer truncate underline transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)]"
           >
-            {link.name}
+            {target}
           </a>
         ) : (
           <span className="min-w-0 truncate">{link.name}</span>
@@ -109,9 +120,9 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
         <div role="alert" className="grid gap-1 px-2.5 pb-1">
           <p className="text-[var(--warn)]">{state.text}</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void saveBack.saveOver(state.pdf)} className={small}>
+            {!state.locked ? <button type="button" onClick={() => void saveBack.saveOver(state.pdf)} className={small}>
               Save over it
-            </button>
+            </button> : null}
             <button type="button" onClick={() => void saveBack.saveCopy(state.pdf)} className={small}>
               Save a copy
             </button>
@@ -124,7 +135,17 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
       {/* While Connect waits it sees a typed code on its own; after it gave up, start again. */}
       {state.kind === "busy" && state.connecting ? <MicrosoftCodeBox onDone={() => undefined} /> : null}
       {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void saveBack.saveBack()} /> : null}
-      {state.kind === "done" ? <p className="px-2.5 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
+      {state.kind === "done" ? (
+        <div className="px-2.5 pb-1 text-[var(--text-muted)]" role="status">
+          <p>{state.text}</p>
+          {state.webUrl ? (
+            <a href={state.webUrl} target="_blank" rel="noreferrer" className="underline">
+              {/^https:\/\/[^/]+\.sharepoint\.com(?:[/:]|$)/i.test(state.webUrl)
+                ? "Open in SharePoint" : "Open in OneDrive"}
+            </a>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

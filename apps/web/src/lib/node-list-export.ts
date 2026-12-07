@@ -100,7 +100,10 @@ function clip(text: string) {
 // "Node 2" before "Node 10", and C-1-02 before C-1-10.
 const byName = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
-export function buildNodeListRows(input: NodeListInput): string[][] {
+export function buildNodeListRows(
+  input: NodeListInput,
+  mapRow: (node: NodeListInput["nodes"][number], row: string[], index: number) => string[] = (_, row) => row,
+): string[][] {
   const singlePlanName =
     input.floors.length === 1 ? input.walkthroughName?.trim() || "" : "";
   const floorOrder = new Map(
@@ -130,7 +133,7 @@ export function buildNodeListRows(input: NodeListInput): string[][] {
       );
     });
 
-  return nodes.map(({ node }) => {
+  return nodes.map(({ node }, index) => {
     const ranges = [...(rangesByNode.get(node.id) ?? [])].sort(
       (a, b) => a.start_ms - b.start_ms,
     );
@@ -142,7 +145,7 @@ export function buildNodeListRows(input: NodeListInput): string[][] {
       .filter(Boolean)
       .join(" ");
     const { photos, videos } = countKinds(input.nodeMedia[node.id]);
-    return [
+    return mapRow(node, [
       node.title,
       (node.nodeTypeId && typeNames.get(node.nodeTypeId)) || "",
       floorOrder.get(node.floor_id)?.name ?? "",
@@ -161,7 +164,7 @@ export function buildNodeListRows(input: NodeListInput): string[][] {
         .map((range) => `${formatClock(range.start_ms)}–${formatClock(rangeEnd(range))}`)
         .join("; "),
       clip(said),
-    ];
+    ], index);
   });
 }
 

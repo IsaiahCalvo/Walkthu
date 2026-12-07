@@ -74,11 +74,11 @@ describe("microsoft drive", () => {
       items.set(CLAIM_KEY, JSON.stringify({ provider: "msgraph", code: "ABCD-EFGH", at: Date.now() }));
       return null;
     });
-    const result = await connectMicrosoft(client, { open, origin: "https://walkthru.tools", sleep: async () => {} });
+    const result = await connectMicrosoft(client, { open, origin: "https://walkthru.kalvoe.com", sleep: async () => {} });
     vi.unstubAllGlobals();
     expect(result).toEqual({ ok: true });
     expect(open).toHaveBeenCalledWith("https://login.microsoftonline.com/x");
-    expect(client.calls[0]).toMatchObject({ action: "connect", appOrigin: "https://walkthru.tools", provider: "msgraph" });
+    expect(client.calls[0]).toMatchObject({ action: "connect", appOrigin: "https://walkthru.kalvoe.com", provider: "msgraph" });
     expect(client.calls.find((c) => c.action === "claim")).toMatchObject({ code: "ABCD-EFGH" });
     expect(items.has(CLAIM_KEY)).toBe(false);
   });
@@ -108,7 +108,7 @@ describe("microsoft drive", () => {
       items.set(CLAIM_KEY, JSON.stringify({ provider: "msgraph", code: "ABCD-EFGH", at: Date.now() }));
       return null;
     });
-    const result = await connectMicrosoft(client, { open, origin: "https://walkthru.tools", sleep: async () => {} });
+    const result = await connectMicrosoft(client, { open, origin: "https://walkthru.kalvoe.com", sleep: async () => {} });
     const told = JSON.parse(items.get(CLAIM_RESULT_KEY) ?? "null");
     vi.unstubAllGlobals();
     expect(result).toEqual({ ok: false, error: "That code belongs to another account." });
@@ -187,7 +187,29 @@ describe("saveToOneDrive", () => {
     const client = fakeClient({ driveCreate: { uploadUrl: "https://up.example/3" } });
     const fetchImpl = vi.fn(async () => new Response("", { status: 416 })) as unknown as typeof fetch;
     const saved = await saveToOneDrive(client, { name: "Plan.pdf", bytes: new Uint8Array(UPLOAD_PIECE_BYTES + 1) }, fetchImpl);
-    expect(saved).toEqual({ error: "OneDrive did not take the file (416)." });
+    expect(saved).toEqual({ error: "Microsoft 365 could not save the file. Try again." });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+it("honors Retry-After on a browse and leaves uncertain writes to the caller", async () => {
+  let attempt = 0;
+  const busy = () => ({ data: null, error: { context: new Response(null, { status: 503, headers: { "Retry-After": "0" } }) } });
+  const client = fakeClient({
+    driveBrowse: () => attempt++ === 0 ? busy() : { data: { folders: ["Documents"] }, error: null },
+    driveCreate: busy,
+  });
+  await expect(driveCall(client, "driveBrowse")).resolves.toEqual({ folders: ["Documents"] });
+  await expect(driveCall(client, "driveCreate")).resolves.toMatchObject({ code: "busy" });
+  expect(client.calls.map((call) => call.action)).toEqual(["driveBrowse", "driveBrowse", "driveCreate"]);
+});
+
+it("gives a reconnect message when the service rejects the session without JSON", async () => {
+  const client = fakeClient({
+    driveOpen: () => ({ data: null, error: { context: new Response(null, { status: 401 }) } }),
+  });
+  await expect(driveCall(client, "driveOpen")).resolves.toEqual({
+    code: "reconnect", error: "Connect Microsoft again to continue.",
   });
 });

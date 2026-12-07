@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { fileNameFrom } from "./export-download";
+import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
 import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 
@@ -14,12 +16,6 @@ type State =
   | { kind: "done"; name: string; webUrl: string | null; place: string }
   | { kind: "error"; text: string };
 
-/**
- * Save node list to OneDrive (Nightly flag `onedrive`): the same CSV as
- * Download node list, saved to a folder you pick in OneDrive, SharePoint or
- * Teams (KAL-759; OneDrive › Walkthru the first time) with the Microsoft
- * sign-in Survey already holds.
- */
 export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: string }) {
   const on = useWebFeatureOn("onedrive");
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -27,15 +23,16 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
 
   async function save() {
     setState({ kind: "busy", text: "Making the node list…" });
-    const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list`).catch(() => null);
-    if (!response?.ok) {
-      setState({ kind: "error", text: "Could not make the node list. Try again." });
-      return;
+    try {
+      const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list?format=xlsx`);
+      if (!response.ok || !response.headers.get("Content-Type")?.startsWith(XLSX_CONTENT_TYPE)) {
+        throw new Error("Excel export failed");
+      }
+      const name = fileNameFrom(response.headers.get("Content-Disposition")) ?? "Node list.xlsx";
+      setState({ kind: "picking", bytes: new Uint8Array(await response.arrayBuffer()), name });
+    } catch {
+      setState({ kind: "error", text: "Could not make the Excel file. Try again." });
     }
-    const disposition = response.headers.get("Content-Disposition") || "";
-    const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
-    const name = (encoded ? decodeURIComponent(encoded) : "Node list.csv").replace(/[\\/:*?"<>|]/g, "-");
-    setState({ kind: "picking", bytes: new Uint8Array(await response.arrayBuffer()), name });
   }
 
   return (
@@ -48,7 +45,7 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
         className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress disabled:opacity-60"
       >
         <CloudIcon className="h-4 w-4 shrink-0" />
-        Save node list to OneDrive
+        Save Excel (.xlsx) to OneDrive / SharePoint
       </button>
       {state.kind === "busy" ? <p className="px-2.5 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
       {state.kind === "error" ? (
@@ -58,7 +55,7 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
       ) : null}
       {state.kind === "picking" ? (
         <OneDriveSaveDialog
-          heading="Save node list to OneDrive"
+          heading="Save Excel (.xlsx) to OneDrive / SharePoint"
           defaultName={state.name}
           bytes={state.bytes}
           onSaved={(saved) => setState({ kind: "done", ...saved })}
