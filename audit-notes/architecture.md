@@ -4,8 +4,34 @@ Auditor pass on Walkthru (`IsaiahCalvo/Walkthu`). Notes only. No product-code PR
 
 - Branch: `audit/architecture`
 - Evidence: `qa-evidence` / `evidence/audit-architecture/`
-- Measured commit: `40c870b8` (`master`)
+- Measured commit: `40c870b8` (`master`; HEAD `ea1562ff` is favicon-only)
 - Date: 2026-12-07
+
+## Claude: work this list, in this order
+
+One row per job. Savings are measured (passes 1–7), not guesses. **S** = one file or config, **M** = a few files, **L** = design + rollout. Do **1 → 15**. Skip anything already merged; re-measure before closing.
+
+| Do | Issue | Saving (KiB / ms / $ / min) | Effort |
+| ---: | --- | --- | --- |
+| 1 | [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Drop unused `pdfium.wasm` from the deploy | **4,518 KiB raw / 2,079 KiB gzip** off every deploy and every walk that would revalidate it (`max-age=0`) | S |
+| 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | **~270 KiB gzip** off first visit; Lighthouse unused JS **416 KiB**; mobile 4G LCP **4.2 s** (desktop 0.9 s) | M |
+| 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
+| 4 | [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) Hash `pdf.worker.min.mjs` under `/assets` (immutable 1y) | **1,022 KiB** revalidate off every walk that starts PDF.js | S |
+| 5 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) Ship `manifest.webmanifest` as a static file | **1 Function / visit** (382 B JSON, today a Function with no Cache-Control). Pair with #820 | S |
+| 6 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | **~$2.3 → ~$0 / mo** (10 DAU) / **~$23 → ~$0.50** (100 DAU) Storage egress; **~1,500 KiB → ~20 KiB** per visible photo | M |
+| 7 | [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Raise/remove silent `max_rows`; page-scope details | **~2,042 KiB / 807 KiB gzip** off details JSON; **2,600 photos + 200 Nodes** no longer dropped. DB is already **1–5 ms** | M |
+| 8 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (27 icons, not 2,358) | **~1,598 KiB** unminified source; likely **300–800 KiB** off the 5.7 MiB Hermes file. Drop two unused Geist weights: **~182 KiB** fonts, **~50–150 ms** first paint | S |
+| 9 | [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Retry deleted-media purge in the 03:00 cron (raise the 50 cap) | Stops bulk photo delete holding **~5.4 GiB for 72 days**. 1-day undo grace stays. Everyday grace is cheap (~120 MiB at 10 DAU) | S |
+| 10 | [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Chunk asset-URL refresh; drop the 100-path cap | Large walks keep working. 3,600 photos currently **400** after T+5 min. **0 KiB**; correctness | S |
+| 11 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | One full Vite build per evidence push (15 READY in one morning). **0 KiB** product; Vercel minutes | S |
+| 12 | [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818) [#772](https://github.com/IsaiahCalvo/Walkthu/issues/772) Path-filter verify; drop advisor on PRs | **~2,600 min / month** GitHub Actions if billing returns (today every run dies in 3–4 s). Web-only PRs skip **53 mobile tests** | S |
+| 13 | [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Split the Pages Function so Stripe/pdf-lib are not in the manifest isolate | **~5,000 KiB raw / ~700–1,000 KiB gzip** off most Function cold starts. Local first hit **35 ms → ~2 ms** once small | M |
+| 14 | [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) Mount pin tooltips for the current page (or on hover) only | **~180 ms** of 4×-CPU commit (230 ms → ~10 ms); **1,000 → ~24** `useFloating` trees. CSS pan of 1,000 pins is already 60 fps | M |
+| 15 | [#816](https://github.com/IsaiahCalvo/Walkthu/issues/816) Lock the web Node outbox across tabs | Stops last-write-wins dropping an offline Node move. **0 KiB**; correctness. Related: #792 | M |
+
+Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
+
+Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts, #783 jsdom test time, #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project.
 
 ## Searched before filing
 
@@ -147,9 +173,9 @@ Filed: #819 purge 50/night, #820 Function bundle, #821 storage RLS. Comments on 
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/pass-7.md
 
-## Prioritized savings
+## Prioritized savings (historical, passes 1–7)
 
-Saving figures are from this pass plus pass 1–3. Effort: S = one file / config, M = a few files, L = design + rollout.
+**Claude: ignore this table. Use the top-15 at the top of this file.** Kept so older comments still match.
 
 | Pri | Fix | Saving | Effort | Issue |
 | ---: | --- | --- | --- | --- |
@@ -179,14 +205,29 @@ Saving figures are from this pass plus pass 1–3. Effort: S = one file / config
 
 What not to chase: Postgres scan time at 1,200 Nodes (**1.3 ms** with RLS, **0.55 ms** without). Empty `pdf-lib` page writes (**< 70 ms**). CSS pan of 1,000 pins (**60 fps**) once mounted. Cloudflare Functions $ at 10/100 DAU (**$0**; free 100k/day holds). Everyday 1-day photo-undo storage (~120 MiB at 10 DAU).
 
-## Next if more runtime
+## Watch mode (from 2026-12-07 ~04:50 UTC)
 
-- Hosted Supabase `max_rows` and live R2 hit-rate (dashboard; no sign-in this pass).
-- Hosted Supabase `EXPLAIN ANALYZE` of `current_user_can_read_walkthrough_storage_object` (PGlite is not Postgres; adding path indexes made PGlite slower).
-- Re-measure #812–#821 once a Claude fix PR lands on master after `bf66a7a`.
-- Physical-phone Expo startup trace.
-- Full viewer (PDF.js + stroke-layer + 1,000 pins) under CPU throttle.
-- Deeper Plot live-branch kvjob byte diff.
+Window: 3 hours. Each cycle: fetch `origin/master` + Nightly (`walkthu-nightly`) + open PRs. Re-measure only if a commit or PR touches #759–#821. Otherwise one new small probe. Audit only; no product PRs.
+
+### Cycle 1 (04:52 UTC)
+
+- `origin/master` still `ea1562ff` (favicon #731). No commit since `bf66a7a` that touches #759–#821.
+- Open PRs: none for audit-arch. Closest is [#811](https://github.com/IsaiahCalvo/Walkthu/pull/811) (KAL-907 Home like Survey) — watch if it lands; it can make #761 worse.
+- Nightly: latest READY is `qa-evidence` `6f4b8bae` (pass-7 evidence). Confirms #817 still open. No product SHA change.
+- Probe: Lighthouse 13.7 on `vite preview` of `apps/web/dist` (`40c870b8`). No sign-in.
+  - Desktop perf **99**, LCP **0.9 s**
+  - Mobile 4G perf **86**, LCP **4.2 s**, TTI **4.2 s**, unused JS **416 KiB**
+  - Google Fonts on the critical chain: CSS **1.3 KiB** + Geist woff2 **29.8 KiB**
+- No new issue. Comments on [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761#issuecomment-7472162548) and [#775](https://github.com/IsaiahCalvo/Walkthu/issues/775#issuecomment-7472162537). Favicon 404 on this `dist` is stale (#731 already on master).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-1.md
+
+### Next probes if master still quiet
+
+- Heap / JS heap over a 30-minute idle Home tab (or mocked walk if a local preview can stay up).
+- Hosted `max_rows` / live R2 hit-rate (dashboard; no sign-in).
+- Hosted `EXPLAIN ANALYZE` of storage RLS (PGlite is not Postgres).
+- Physical-phone Expo startup.
 
 ## Do not do
 
