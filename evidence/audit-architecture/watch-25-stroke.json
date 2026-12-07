@@ -1,0 +1,20 @@
+{
+  "measuredAt": "2026-12-07T12:00:40Z",
+  "commit": "40c870b8",
+  "master": "e2712a0f",
+  "strokeLayerTsx": {
+    "lines": 6858,
+    "bytes": 265901,
+    "PageStrokeOverlayLines": 4842,
+    "StrokeLayerFnLines": 1019
+  },
+  "folder": { "files": 85, "lines": 24568, "bytes": 887885 },
+  "distChunk": {
+    "file": "walkthrough-viewer-CgvA_V21.js",
+    "raw": 977589,
+    "gzip9": 286812,
+    "homePreload": false
+  },
+  "import": "walkthrough-viewer-canvas-layer.tsx static import of StrokeLayer",
+  "homeStillPreloads": ["vendor-editor-BYEsJdUD.js", "vendor-pdfjs-Be45Eedx.js"]
+}
