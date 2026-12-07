@@ -239,6 +239,19 @@ Evidence: `qa-evidence` `355a4bda` `evidence/audit-mobile/pass5/pinch/`.
 
 Already owned: Survey `#2170` (FPS), Walkthru `#802` (no chrome), Survey `#2110` (suite limits; phone is 5× not web 14×). New: Survey [#2232](https://github.com/IsaiahCalvo/Survey/issues/2232) percent stuck at 53%.
 
-Next tick: **probe 6** offline airplane mid-capture then reconnect.
+### Probe 6 DONE (~12:46 UTC) — airplane mid-capture, then reconnect
 
-Pending: 6 offline airplane, 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
+Evidence: `qa-evidence` `0893517b` `evidence/audit-mobile/pass5/offline/`. Playwright `context.setOffline` mid-stroke.
+
+| | Survey | Walkthru plan |
+| --- | --- | --- |
+| Online / mid-air / extra offline strokes | kept (+2 / +2 / +2 longPaths) | kept (+1 / +1 / +1) |
+| Reconnect | **0** lost, **0** dup | **0** lost, **0** dup |
+| Airplane banner | “Keep working… saved on this device” | **none** |
+| Reconnect banner | “You are back online. Your changes are syncing.” | **none** |
+
+`#611` (closed: slow reconnect throws away a mark) **not reproduced** — commented, not reopened. New: Walkthru [#863](https://github.com/IsaiahCalvo/Walkthu/issues/863) plan has no offline banner.
+
+Next tick: **probe 7** landscape and tablet 768 and 1024.
+
+Pending: 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
