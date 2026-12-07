@@ -1,0 +1,14 @@
+[
+  {
+    "status": 200,
+    "url": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fshare-actions/listShareLinksAction"
+  },
+  {
+    "status": 404,
+    "url": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fwalkthrough-invite-actions/listWalkthroughInvitesAction"
+  },
+  {
+    "status": 404,
+    "url": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fwalkthrough-invite-actions/listWalkthroughInvitesAction"
+  }
+]

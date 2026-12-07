@@ -1,0 +1,90 @@
+{
+  "summary": {
+    "totalFrames": 16,
+    "realtimeOpens": [
+      {
+        "t": 1796619890284,
+        "who": "owner",
+        "kind": "open",
+        "url": "ws://127.0.0.1:3000/?token=[redacted]"
+      },
+      {
+        "t": 1796619890683,
+        "who": "owner",
+        "kind": "open",
+        "url": "ws://127.0.0.1:3000/?token=[redacted]"
+      },
+      {
+        "t": 1796619890834,
+        "who": "member",
+        "kind": "open",
+        "url": "ws://127.0.0.1:3000/?token=[redacted]"
+      },
+      {
+        "t": 1796619891223,
+        "who": "member",
+        "kind": "open",
+        "url": "ws://127.0.0.1:3000/?token=[redacted]"
+      },
+      {
+        "t": 1796619891409,
+        "who": "owner",
+        "kind": "open",
+        "url": "ws://127.0.0.1:3000/?token=[redacted]"
+      },
+      {
+        "t": 1796619891531,
+        "who": "member",
+        "kind": "open",
+        "url": "ws://127.0.0.1:3000/?token=[redacted]"
+      },
+      {
+        "t": 1796619896702,
+        "who": "owner",
+        "kind": "open",
+        "url": "ws://127.0.0.1:54321/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0"
+      }
+    ],
+    "realtimeCloses": [],
+    "uniqueUrls": [
+      "ws://127.0.0.1:3000/?token=[redacted]",
+      "ws://127.0.0.1:54321/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0"
+    ],
+    "joinTopics": [
+      "[\"6\",\"6\",\"realtime:annotation-comments:7e93a045-50d3-496c-8ff3-cf23fe75345b:p0rrnxocsu\",\"phx_join\",{\"config\":{\"broadcast\":{\"ack\":false,\"self\":false},\"presence\":{\"key\":\"\",\"enabled\":false},\"postgres_changes\":[{\"event\":\"*\",\"schema\":\"public\",\"table\":\"annotation_comments\",\"filter\":\"walkthrough_id=eq.7e93a045-50d3-496c-8ff3-cf23fe75345b\"}],\"private\":false},\"access_token\":\"[redacted-jwt]\u2026"
+    ],
+    "recvHasNodes": false,
+    "recvHasComments": true,
+    "sentHasNodesTable": false,
+    "sentHasCommentsTable": true
+  },
+  "frames": [
+    {
+      "t": 1796619896702,
+      "who": "owner",
+      "kind": "open",
+      "url": "ws://127.0.0.1:54321/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0"
+    },
+    {
+      "t": 1796619896706,
+      "who": "owner",
+      "kind": "sent",
+      "url": "ws://127.0.0.1:54321/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0",
+      "data": "[\"6\",\"6\",\"realtime:annotation-comments:7e93a045-50d3-496c-8ff3-cf23fe75345b:p0rrnxocsu\",\"phx_join\",{\"config\":{\"broadcast\":{\"ack\":false,\"self\":false},\"presence\":{\"key\":\"\",\"enabled\":false},\"postgres_changes\":[{\"event\":\"*\",\"schema\":\"public\",\"table\":\"annotation_comments\",\"filter\":\"walkthrough_id=eq.7e93a045-50d3-496c-8ff3-cf23fe75345b\"}],\"private\":false},\"access_token\":\"[redacted-jwt]\u2026"
+    },
+    {
+      "t": 1796619896752,
+      "who": "owner",
+      "kind": "recv",
+      "url": "ws://127.0.0.1:54321/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0",
+      "data": "[\"6\",\"6\",\"realtime:annotation-comments:7e93a045-50d3-496c-8ff3-cf23fe75345b:p0rrnxocsu\",\"phx_reply\",{\"status\":\"ok\",\"response\":{\"postgres_changes\":[{\"id\":56937640,\"event\":\"*\",\"filter\":\"walkthrough_id=eq.7e93a045-50d3-496c-8ff3-cf23fe75345b\",\"schema\":\"public\",\"table\":\"annotation_comments\"}]}}]"
+    },
+    {
+      "t": 1796619898785,
+      "who": "owner",
+      "kind": "recv",
+      "url": "ws://127.0.0.1:54321/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0",
+      "data": "[\"6\",null,\"realtime:annotation-comments:7e93a045-50d3-496c-8ff3-cf23fe75345b:p0rrnxocsu\",\"system\",{\"message\":\"Subscribed to PostgreSQL\",\"status\":\"ok\",\"extension\":\"postgres_changes\",\"channel\":\"annotation-comments:7e93a045-50d3-496c-8ff3-cf23fe75345b:p0rrnxocsu\"}]"
+    }
+  ]
+}
