@@ -583,6 +583,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9a24c699c93b4910247d919648
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/ab60af70a6c982200b09c6c91aa26f39f66c0daa/evidence/audit-architecture/watch-33.md
 
+### Cycle 4 / watch-34 (15:00 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly **0** of that SHA; last READY `qa-evidence` `75961e30`. #811 still draft 04:41. Leftover `walkthrough` **CANCELED** on watch-33 `ab60af70`. Nothing in #759–#868 to close.
+- Walk open is **3 Pages Functions**: `details?level=initial` (prefetch or mount), `first-page-preview` (no `requireUser`, 300 KiB R2 through isolate), then `details?level=full` at 4 s. Live unsigned: initial 307 warm **414 ms**, full **568 ms**, preview 404 **312 ms**, vs static **55 ms**.
+- Do not close #769. Top-15 unchanged. Comment: [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7486096122).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/603fc6706cad6fccdcea5c5d2878c045de166f37/evidence/audit-architecture/watch-34.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
