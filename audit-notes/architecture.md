@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts, #783 jsdom test time, #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project, #835 missing `/assets` 404 (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor).
+Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom test time, #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project, #835 missing `/assets` 404 (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor).
 
 ## Searched before filing
 
@@ -395,6 +395,17 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 - No new issue. Comment: [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7477841580). Top-15 unchanged.
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-16.md
+
+### Cycle 7 / watch-17 (09:40 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. Latest READY still `qa-evidence` (`75961e30`). #811 still open (draft, 04:41). Nothing in #759–#839 to close.
+- All six window probes are done. Follow-on: Google Fonts bytes on Home (#775).
+  - Live Pages and local HTML still load Geist from Google. CSS **11.7 KiB**. English Home uses **two** latin woff2 files (**29.3 + 23.1 KiB**). **64 KiB** / **3** GETs after preconnect. All 11 unicode-range files **146 KiB**.
+  - Smaller than unused JS (#761). Still a third-party RTT on Fast 3G. Do not close. Comment: [#775](https://github.com/IsaiahCalvo/Walkthu/issues/775#issuecomment-7477974801).
+- 60-min sampler still running: at **14.5 min** idle, DOM **1,127** / listeners **997** / heap **9.58 MB** (flat vs t8). `PdfRenderer` keys on `storagePath` now, so signed-in URL refresh should not remount PDF.js. #432 stays closed. Harvest ~10:26.
+- No new issue. Top-15 unchanged. Follow-on #775 line updated with KiB.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-17.md
 
 ## Do not do
 
