@@ -172,8 +172,16 @@ Covered:
 - Add an image: 80×80 coral square appears on the plan. Stamp stays armed, so the next click places EXISTING. Filed #801.
 - Polyline: 3 clicks + Enter produced a single straight line, not two segments. Clicks may have missed the page; not filed.
 
+## Pass 10 — polyline, eraser labels, laser
+
+Covered:
+
+- Polyline with page-local clicks: L-shaped path in Lobby. Works (earlier single-line result was a missed click).
+- Eraser chips are **Full Eraser** and **Partial Eraser** (aria-label). Size 20 pt.
+- Laser pointer lives in **Draw tools** (sunburst). Tooltip “Laser pointer”. Drag draws a red trail that fades and is not saved. Works. Ruler still not on local `/try`.
+
 ## Next
 
-- Polyline with rails closed (cleaner repro); eraser mode labels; laser/ruler if flags can be turned on locally.
+- Ruler (flag may be off locally); remaining signed-in surfaces.
 - Signed-in Home, nodes, templates, share, settings — still blocked (no local auth).
 - Do not sign in to production or Nightly.
