@@ -1,0 +1,54 @@
+{
+  "format": "kalvoe.job",
+  "version": 1,
+  "sourceApp": "walkthru",
+  "exportedAt": "2026-12-07T04:42:58.454Z",
+  "job": {
+    "suiteJobId": "33333333-3333-4333-8333-333333333333",
+    "name": "Pass4 School",
+    "address": "12 Pass4 Lane",
+    "source": {
+      "app": "walkthru",
+      "nativeId": "33333333-3333-4333-8333-333333333333"
+    }
+  },
+  "pages": [
+    {
+      "pageId": "P01",
+      "file": "pages/P01.pdf",
+      "pageIndex": 0,
+      "widthPt": 595.28,
+      "heightPt": 841.89,
+      "title": "Level 1",
+      "source": {
+        "app": "walkthru",
+        "nativeId": "44444444-4444-4444-8444-444444444444:0"
+      }
+    }
+  ],
+  "items": [
+    {
+      "suiteId": "22222222-2222-4222-8222-222222222222",
+      "tag": "Camera 1",
+      "library": {
+        "categoryName": "Camera"
+      },
+      "pageId": "P01",
+      "position": {
+        "x": 0.2,
+        "y": 0.3
+      },
+      "mediaIds": [],
+      "notes": [
+        "Install on north wall"
+      ],
+      "source": {
+        "app": "walkthru",
+        "nativeId": "22222222-2222-4222-8222-222222222222",
+        "version": 1
+      }
+    }
+  ],
+  "annotations": [],
+  "media": []
+}

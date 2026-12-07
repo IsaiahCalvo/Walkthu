@@ -1,0 +1,567 @@
+{
+  "actor": {
+    "id": "11111111-1111-4111-8111-111111111111",
+    "email": "pass4-local@example.test",
+    "tokenKinds": [
+      "local-jwt",
+      "local-sat_"
+    ]
+  },
+  "catalog": [
+    {
+      "name": "walkthru_whoami",
+      "description": "Read the active Walkthru identity and its access scope.",
+      "required": [],
+      "properties": [],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_list_templates",
+      "description": "List templates you can access with pagination.",
+      "required": [],
+      "properties": [
+        "limit",
+        "offset"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_get_template",
+      "description": "Read a template and its Categories.",
+      "required": [
+        "templateId"
+      ],
+      "properties": [
+        "templateId"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_create_template",
+      "description": "Create a personal or company template.",
+      "required": [
+        "name"
+      ],
+      "properties": [
+        "name",
+        "description",
+        "organizationId"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_update_template",
+      "description": "Rename a template or change its description.",
+      "required": [
+        "templateId"
+      ],
+      "properties": [
+        "templateId",
+        "name",
+        "description"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_delete_template",
+      "description": "Delete a template. Its Categories remain in your library.",
+      "required": [
+        "templateId"
+      ],
+      "properties": [
+        "templateId"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_upsert_category",
+      "description": "Create or update a template Category. Icon sets its glyph. Fields and defaults are JSON objects.",
+      "required": [
+        "templateId",
+        "name"
+      ],
+      "properties": [
+        "templateId",
+        "categoryId",
+        "name",
+        "color",
+        "fillColor",
+        "icon",
+        "fields",
+        "defaults"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_delete_category",
+      "description": "Delete a Category from its template.",
+      "required": [
+        "templateId",
+        "categoryId"
+      ],
+      "properties": [
+        "templateId",
+        "categoryId"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_list_walkthroughs",
+      "description": "List walkthroughs you can access with pagination.",
+      "required": [],
+      "properties": [
+        "limit",
+        "offset"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_get_walkthrough",
+      "description": "Read a walkthrough and its floors. Use list_nodes to read its nodes.",
+      "required": [
+        "walkthroughId"
+      ],
+      "properties": [
+        "walkthroughId"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_create_walkthrough",
+      "description": "Create a walkthrough without a floor plan. Use walkthru_add_floor before placing nodes.",
+      "required": [
+        "name"
+      ],
+      "properties": [
+        "name",
+        "address",
+        "status",
+        "organizationId"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_add_floor",
+      "description": "Add a floor from a base64 PDF, PNG, JPEG or WebP. For files that exceed the 64 KiB MCP request limit, use the agent floors upload route.",
+      "required": [
+        "walkthroughId",
+        "name",
+        "fileName",
+        "mimeType",
+        "base64"
+      ],
+      "properties": [
+        "walkthroughId",
+        "name",
+        "levelIndex",
+        "fileName",
+        "mimeType",
+        "base64",
+        "previewBase64"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_list_nodes",
+      "description": "List a walkthrough's nodes with pagination and an optional floor filter.",
+      "required": [
+        "walkthroughId"
+      ],
+      "properties": [
+        "walkthroughId",
+        "limit",
+        "offset",
+        "floorId"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_create_node",
+      "description": "Place an automatically named node on a floor. Page indexes are zero-based and coordinates run from 0 to 1.",
+      "required": [
+        "walkthroughId",
+        "floorId",
+        "pageIndex",
+        "xPct",
+        "yPct"
+      ],
+      "properties": [
+        "walkthroughId",
+        "floorId",
+        "pageIndex",
+        "xPct",
+        "yPct",
+        "nodeTypeId",
+        "location",
+        "clientId"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_update_node",
+      "description": "Edit a node's title, floor, position, Category or Location.",
+      "required": [
+        "walkthroughId",
+        "nodeId"
+      ],
+      "properties": [
+        "walkthroughId",
+        "nodeId",
+        "floorId",
+        "pageIndex",
+        "xPct",
+        "yPct",
+        "nodeTypeId",
+        "title",
+        "location"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_delete_node",
+      "description": "Delete a node and its attached notes and media from the walkthrough.",
+      "required": [
+        "walkthroughId",
+        "nodeId"
+      ],
+      "properties": [
+        "walkthroughId",
+        "nodeId"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_upsert_node_note",
+      "description": "Create or replace a node's typed note. Pass expectedVersion to guard against concurrent edits.",
+      "required": [
+        "walkthroughId",
+        "nodeId",
+        "text"
+      ],
+      "properties": [
+        "walkthroughId",
+        "nodeId",
+        "text",
+        "expectedVersion"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_list_recordings",
+      "description": "List owned audio recordings and transcription status.",
+      "required": [
+        "walkthroughId"
+      ],
+      "properties": [
+        "walkthroughId",
+        "limit",
+        "offset"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_get_transcript_and_actions",
+      "description": "Read a recording's transcript, meeting summary, next steps and action items.",
+      "required": [
+        "walkthroughId",
+        "recordingId"
+      ],
+      "properties": [
+        "walkthroughId",
+        "recordingId"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_upload_recording",
+      "description": "Upload up to 4 MiB of base64 audio to a walkthrough, optionally linked to a node.",
+      "required": [
+        "walkthroughId",
+        "mimeType",
+        "durationMs",
+        "base64"
+      ],
+      "properties": [
+        "walkthroughId",
+        "nodeId",
+        "mimeType",
+        "durationMs",
+        "base64"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_start_transcription",
+      "description": "Run transcription and meeting notes for an uploaded recording.",
+      "required": [
+        "walkthroughId",
+        "recordingId"
+      ],
+      "properties": [
+        "walkthroughId",
+        "recordingId",
+        "mode"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "walkthru_export_kvjob",
+      "description": "Get an authenticated .kvjob download URL and a list and count of nodes left out because they have no Category.",
+      "required": [
+        "walkthroughId"
+      ],
+      "properties": [
+        "walkthroughId"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "timings": [
+    {
+      "step": "initialize",
+      "ms": 24,
+      "ok": true,
+      "detail": "2025-06-18"
+    },
+    {
+      "step": "tools/list",
+      "ms": 3,
+      "ok": true,
+      "detail": 22
+    },
+    {
+      "step": "whoami (local JWT)",
+      "ms": 4,
+      "ok": true,
+      "detail": {
+        "userId": "11111111-1111-4111-8111-111111111111",
+        "authentication": "jwt",
+        "scopes": [
+          "read",
+          "write"
+        ]
+      }
+    },
+    {
+      "step": "whoami (local sat_)",
+      "ms": 5,
+      "ok": true,
+      "detail": {
+        "userId": "11111111-1111-4111-8111-111111111111",
+        "authentication": "shared",
+        "scopes": [
+          "read",
+          "write"
+        ]
+      }
+    },
+    {
+      "step": "create_walkthrough",
+      "ms": 6,
+      "ok": true,
+      "detail": {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "ownerId": "11111111-1111-4111-8111-111111111111",
+        "clientId": "7c1fde5e-025b-495d-9340-29bb00c03428",
+        "version": 1,
+        "createdAt": "2026-12-07T04:40:00.000Z",
+        "updatedAt": "2026-12-07T04:40:00.000Z",
+        "deletedAt": null,
+        "name": "Pass4 School",
+        "address": "12 Pass4 Lane",
+        "status": "draft",
+        "organizationId": null
+      }
+    },
+    {
+      "step": "add_floor (PDF)",
+      "ms": 14,
+      "ok": true,
+      "detail": {
+        "floorId": "c6918836-5ada-412d-be56-cdf60deca833",
+        "pageCount": 1
+      }
+    },
+    {
+      "step": "create_node with nodeTypeId (Category lookup)",
+      "ms": 4,
+      "ok": false,
+      "detail": "Category not found."
+    },
+    {
+      "step": "create_node without Category",
+      "ms": 5,
+      "ok": true,
+      "detail": {
+        "node": {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ownerId": "11111111-1111-4111-8111-111111111111",
+          "clientId": "22222222-2222-4222-8222-222222222222",
+          "version": 1,
+          "createdAt": "2026-12-07T04:40:00.000Z",
+          "updatedAt": "2026-12-07T04:40:00.000Z",
+          "deletedAt": null,
+          "walkthroughId": "33333333-3333-4333-8333-333333333333",
+          "floorId": "44444444-4444-4444-8444-444444444444",
+          "nodeTypeId": null,
+          "title": "Camera 1",
+          "pageIndex": 0,
+          "xPct": 0.2,
+          "yPct": 0.3,
+          "suiteDeviceId": null,
+          "building": null,
+          "wing": null,
+          "floorLabel": null,
+          "location": "Main lobby"
+        }
+      }
+    },
+    {
+      "step": "add_photo (missing tool)",
+      "ms": 2,
+      "ok": false,
+      "detail": "Unknown or missing tool name."
+    },
+    {
+      "step": "upsert_node_note",
+      "ms": 3,
+      "ok": true,
+      "detail": {
+        "noteId": "22222222-2222-4222-8222-222222222222",
+        "updatedAt": "2026-12-07T04:40:00.000Z",
+        "version": 1
+      }
+    },
+    {
+      "step": "export_kvjob",
+      "ms": 3,
+      "ok": true,
+      "detail": {
+        "downloadUrl": "https://walkthru.kalvoe.com/api/agent/walkthroughs/33333333-3333-4333-8333-333333333333/kvjob",
+        "fileName": "Pass4 School.kvjob",
+        "uncategorizedNodesLeftOut": 0,
+        "uncategorizedNodes": []
+      }
+    },
+    {
+      "step": "download kvjob",
+      "ms": 22,
+      "ok": true,
+      "detail": {
+        "sourceApp": "walkthru",
+        "items": 1,
+        "pages": 1
+      }
+    }
+  ]
+}
