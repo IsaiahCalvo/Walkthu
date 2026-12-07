@@ -68,12 +68,14 @@ Signed-in Home, live sharing, recording, templates, billing: still blocked (no l
 | Sign in / create / forgot / company | done | no live accounts |
 | Privacy / Terms | done | local pages render |
 | /try file picker | done | duplicate Open a PDF |
-| /try viewer: tools, rails, pages, search | done | Highlighter, arrow, callout, ellipse, polygon, polyline, eraser, laser |
+| /try viewer: tools, rails, pages, search | done | Highlighter, arrow, callout, ellipse, polygon, polyline, eraser, laser, text, pan, select |
 | /try measure scale | done | Preset dialog OK; calibrate flow unguided (#780) |
 | Keyboard shortcuts | done | `?` opens list; clips mid-row (#782) |
 | /try share / export | done | Download PDF saved annotated file. Print clicked (no dialog in headless). |
 | /try insert image / stamps | done | Image places; Stamp stays on (#801). Picker clips (#800). |
-| Keyboard shortcuts | done | `?` opens list; clips mid-row (#782) |
+| /try View card / rotate / duplicate | done | Fit width/height, Double, Dark, Hide marks (#810), rotate, duplicate 1/3 |
+| /try Transform panel | done | Unitless PDF points (#808) |
+| Phone web zoom | done | Behind View chevron (#809) |
 | Home (signed in) | blocked | needs local auth |
 | Nodes, media, audio, templates | blocked | /try toasts for nodes; signed-in cards untested |
 | Share / guests / company | blocked | /try share asks for account |
@@ -91,6 +93,11 @@ Signed-in Home, live sharing, recording, templates, billing: still blocked (no l
 | Start recording on /try | 1 | toast |
 | Share on /try | 2 | Share icon + Share walkthrough; toast |
 | Download PDF on /try | 2 | Share icon + Download PDF; file named `(annotated).pdf` |
+| Place a text note | 2 | T then click; type; click away |
+| Fit page after zoom | 0 extra | Ctrl+0, or View → Fit page |
+| Rotate a page | 3 | Right-click, Rotate page, Rotate right |
+| Duplicate a page | 2 | Right-click, Duplicate page |
+| Phone zoom in/out | 2 | Chevron (View) then plus |
 
 ## Issues this run
 
@@ -116,8 +123,11 @@ New (label `audit`):
 - https://github.com/IsaiahCalvo/Walkthu/issues/782 [Audit-UI] Keyboard shortcuts list cuts off mid-row
 - https://github.com/IsaiahCalvo/Walkthu/issues/800 [Audit-UI] Stamp picker still cuts off the last review stamps
 - https://github.com/IsaiahCalvo/Walkthu/issues/801 [Audit-UX] Add an image leaves Stamp on
+- https://github.com/IsaiahCalvo/Walkthu/issues/808 [Audit-UX] Transform X/Y/W/H have no unit
+- https://github.com/IsaiahCalvo/Walkthu/issues/809 [Audit-Mobile] Phone web zoom is behind a View chevron
+- https://github.com/IsaiahCalvo/Walkthu/issues/810 [Audit-UX] View Hide hides marks, not chrome
 
-Comments (new facts only): #689, #695, #684, #678, #729, #757, #756, #490 (highlighter works on /try), #737 (390 still stacked), #771 (area + perimeter labels), #516 (stamp names readable; clip remains).
+Comments (new facts only): #689, #695, #684, #678, #729, #757, #756, #490 (highlighter works on /try), #737 (390 still stacked), #771 (area + perimeter labels), #516 (stamp names readable; clip remains), #735 (Try it visible at 844ls this pass), #745 (1400% on /try), #802 (web zoom is in View chevron).
 
 ## Pass 5 — scale, remaining markup tools, shortcuts (1440 / 1280 / 390 / 430 / 844ls)
 
@@ -202,7 +212,47 @@ Covered:
 - Landing at 1440, 1280, 430, 390, 844ls. Try it is on screen at 844×390 in this pass (commented on #735).
 - Create account at 430: live password checks (abc ticks small letter / no spaces / not name or email; 12+, capital, number, symbol stay unmet). No show-password remains #689.
 
+## Pass 14 — text box, zoom fit, pan (1440)
+
+Covered:
+
+- Text (T): click places a box, type “Field note: wet floor”, click away commits. Annotations lists **Text boxes** / that text. Works (1 click + type).
+- Zoom in to 201%, then Ctrl+0 **Fit page** back to 97%. Works.
+- Pan tool: drag moves the plan (Level 2 peeks in). Works. Pan has no letter key (Space hold also pans — pass 15).
+
+## Pass 15–16 — select, View card, rotate, layers, company, 430 rails, focus
+
+Covered:
+
+- Rectangle Select: drag selects the mark, handles + command bar (Border and fill colors, Line, Duplicate, Delete, Properties, More — hover tooltips work) + Transform card.
+- Space-hold pan works while a mark is selected.
+- View card (gear): Fit width (124%), Double (Level 1 | Level 2), Dark pages (inverts the PDF). Icon-only Fit/Pages have tooltips. Works. 1 click to open.
+- Right-click page: Paste / Insert page / Duplicate page / Rotate page / Delete page. Rotate right turns Level 1 90° and keeps the mark. Works.
+- Layers: PDF opacity chips + Default layer. Unchanged.
+- Zoom in until it stops: **1400%**. Commented on #745.
+- Company sign-in at 1440 and 390: copy is clear; did not continue to Entra.
+- 430 Notes / Media / Audio / Summary: honest “part of a walkthrough in an account” + Sign in. Panel covers the plan (#737).
+- 1280 text format bar: Helvetica / 16 pt / Box labeled; B I U and alignment stay icon-only (#684 class).
+- Keyboard: first Tab on landing is Sign in with a visible 2px ring (close-up). Contact also rings. No skip-to-content link (not filed; first control is the main action).
+
+## Pass 17 — phone zoom chrome (390 / 430)
+
+Covered:
+
+- Default phone viewer has no plus, minus, or percent on the plan.
+- Page pill `1 / 2` click highlights the number (jump), does not open zoom.
+- Chevron next to it is named **View**. One tap opens minus / 34% / plus, Fit, Dark, Hide.
+- Filed #809. Commented on #802 (native phone still has none).
+
+## Pass 18 — duplicate page, Hide, fit height
+
+Covered:
+
+- Duplicate page: 2 pages become **1/3**. Works (right-click + Duplicate page).
+- View **Hide**: toolbars stay; toast **Marks hidden  Show**. Label is only Hide. Filed #810.
+- Ctrl+2 Fit height: View card reads Height. Works.
+
 ## Next
 
 - Signed-in Home, nodes, templates, share, settings — still blocked (no local auth). Do not sign in to production or Nightly.
-- /try markup tools, shortcuts, measure, stamps, image insert, laser, ruler, 404, landing, and the five viewports are covered.
+- /try markup, View card, select, pan, text, rotate, duplicate, Hide, phone zoom, landing, and the five viewports are covered.
