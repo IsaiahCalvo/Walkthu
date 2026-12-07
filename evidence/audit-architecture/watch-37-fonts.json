@@ -1,0 +1,69 @@
+{
+  "measuredAt": "2026-12-07T16:00:34Z",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "cssUrl": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap",
+  "cssBytes": 11572,
+  "fontFaceCount": 32,
+  "uniqueWoff": 11,
+  "families": [
+    "Geist",
+    "Geist Mono"
+  ],
+  "weights": [
+    "400",
+    "500",
+    "600",
+    "700"
+  ],
+  "latinUnique": 2,
+  "latinBytes": 52528,
+  "allWoffBytes": 146868,
+  "cssPlusLatin": 64100,
+  "cssPlusAll": 158440,
+  "woff": [
+    {
+      "url": "gyByhwUxId8gMEwRGFWfOw.woff2",
+      "bytes": 7420
+    },
+    {
+      "url": "gyByhwUxId8gMEwSGFWfOw.woff2",
+      "bytes": 16512
+    },
+    {
+      "url": "gyByhwUxId8gMEwTGFWfOw.woff2",
+      "bytes": 8004
+    },
+    {
+      "url": "gyByhwUxId8gMEwYGFWfOw.woff2",
+      "bytes": 15084
+    },
+    {
+      "url": "gyByhwUxId8gMEwcGFU.woff2",
+      "bytes": 29400
+    },
+    {
+      "url": "or3nQ6H-1_WfwkMZI_qYFg08vz7ehw.woff2",
+      "bytes": 5812
+    },
+    {
+      "url": "or3nQ6H-1_WfwkMZI_qYFrMdmgPn.woff2",
+      "bytes": 12940
+    },
+    {
+      "url": "or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2",
+      "bytes": 23128
+    },
+    {
+      "url": "or3nQ6H-1_WfwkMZI_qYFrgdmgPn.woff2",
+      "bytes": 7696
+    },
+    {
+      "url": "or3nQ6H-1_WfwkMZI_qYFrkdmgPn.woff2",
+      "bytes": 14696
+    },
+    {
+      "url": "or3nQ6H-1_WfwkMZI_qYFrodmgPn.woff2",
+      "bytes": 6176
+    }
+  ]
+}
