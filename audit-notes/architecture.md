@@ -27,7 +27,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 12 | [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818) [#772](https://github.com/IsaiahCalvo/Walkthu/issues/772) Path-filter verify; drop advisor on PRs | **~2,600 min / month** GitHub Actions if billing returns (today every run dies in 3–4 s). Web-only PRs skip **53 mobile tests** | S |
 | 13 | [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Split the Pages Function so Stripe/pdf-lib are not in the manifest isolate | **~5,000 KiB raw / ~700–1,000 KiB gzip** off most Function cold starts. Local **35 ms → ~2 ms**. Live first **311 ms**, warm **37–415 ms** | M |
 | 14 | [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) Mount pin tooltips for the current page (or on hover) only | **~180 ms** of 4×-CPU commit (230 ms → ~10 ms); **1,000 → ~24** `useFloating` trees. CSS pan of 1,000 pins is already 60 fps | M |
-| 15 | [#816](https://github.com/IsaiahCalvo/Walkthu/issues/816) Lock the web Node outbox across tabs | Stops last-write-wins dropping an offline Node move. **0 KiB**; correctness. Related: #792 | M |
+| 15 | [#816](https://github.com/IsaiahCalvo/Walkthu/issues/816) Lock the web Node outbox across tabs | Stops last-write-wins dropping an offline Node move. Two-tab race **27 / 80** dropped; sequential **0**. Recording already has `navigator.locks`. **0 KiB** | M |
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
@@ -471,6 +471,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 - Comment: https://github.com/IsaiahCalvo/Walkthu/issues/783#issuecomment-7479994250
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-22.md
+
+### Cycle 3 / watch-23 (11:20 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. #811 still open (draft, 04:41). Nothing in #759–#839 to close.
+- #816 two-tab Node outbox: same `keepPendingNode` RMW as `node-outbox.ts`. Race **53 / 80** kept (**27 dropped**). Sequential **80 / 80**. Recording `navigator.locks` still blocks the second tab; Node outbox does not use it.
+- Do not close #816. Top-15 row 15 updated with **27 / 80**. Comment: https://github.com/IsaiahCalvo/Walkthu/issues/816#issuecomment-7480394233
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-23.md
 
 ## Do not do
 
