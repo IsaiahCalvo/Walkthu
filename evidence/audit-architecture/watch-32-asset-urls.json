@@ -1,0 +1,34 @@
+{
+  "measuredAt": "2026-12-07T14:20:51Z",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "static": {
+    "first": 159.4,
+    "warm_median": 49.5,
+    "all": [
+      159.4,
+      52.2,
+      46.9
+    ],
+    "http": 200
+  },
+  "asset_urls": {
+    "http": 307,
+    "size": 0,
+    "ct": "",
+    "cache": "",
+    "loc": "https://walkthru-ey6.pages.dev/auth",
+    "start": "",
+    "first": 264.0,
+    "warm_median": 106.3,
+    "warm_minmax": [
+      67.4,
+      298.6
+    ],
+    "all": [
+      264.0,
+      298.6,
+      106.3,
+      67.4
+    ]
+  }
+}
