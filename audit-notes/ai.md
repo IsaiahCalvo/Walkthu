@@ -406,3 +406,5 @@ Probes 3–4 parked (no Groq/OpenAI in env).
 ### Timer 14:50Z — SHA-stable idle
 
 `master` still `e2712a0f`. No Groq/OpenAI in env. Did not start Summary-on-real-STT. Spend **$0.00**.
+
+15:15Z: same SHAs, still no Groq/OpenAI in env. Idle. Spend **$0.00**.
