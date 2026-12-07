@@ -1,0 +1,86 @@
+[
+  {
+    "size": "390",
+    "app": "survey",
+    "screen": "home",
+    "under": 5,
+    "total": 12
+  },
+  {
+    "size": "390",
+    "app": "walkthru",
+    "screen": "home",
+    "under": 5,
+    "total": 9
+  },
+  {
+    "size": "390",
+    "app": "survey",
+    "screen": "projects",
+    "under": 5,
+    "total": 10
+  },
+  {
+    "size": "390",
+    "app": "walkthru",
+    "screen": "projects",
+    "under": 2,
+    "total": 6
+  },
+  {
+    "size": "390",
+    "app": "survey",
+    "screen": "plan",
+    "under": 21,
+    "total": 36
+  },
+  {
+    "size": "390",
+    "app": "walkthru",
+    "screen": "plan",
+    "under": 14,
+    "total": 18
+  },
+  {
+    "size": "430",
+    "app": "survey",
+    "screen": "home",
+    "under": 5,
+    "total": 12
+  },
+  {
+    "size": "430",
+    "app": "walkthru",
+    "screen": "home",
+    "under": 5,
+    "total": 9
+  },
+  {
+    "size": "430",
+    "app": "survey",
+    "screen": "projects",
+    "under": 5,
+    "total": 10
+  },
+  {
+    "size": "430",
+    "app": "walkthru",
+    "screen": "projects",
+    "under": 2,
+    "total": 6
+  },
+  {
+    "size": "430",
+    "app": "survey",
+    "screen": "plan",
+    "under": 21,
+    "total": 36
+  },
+  {
+    "size": "430",
+    "app": "walkthru",
+    "screen": "plan",
+    "under": 14,
+    "total": 18
+  }
+]

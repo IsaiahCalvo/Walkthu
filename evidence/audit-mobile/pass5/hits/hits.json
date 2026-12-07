@@ -1,0 +1,1676 @@
+{
+  "390": {
+    "survey": {
+      "home": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 298,
+          "y": 6,
+          "under44": false
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14,
+          "under44": true
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 130,
+          "h": 22,
+          "x": 43,
+          "y": 57,
+          "under44": true
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 191,
+          "y": 46,
+          "under44": false
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 300,
+          "y": 54,
+          "under44": true
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 106,
+          "under44": false
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123,
+          "under44": true
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 K",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 177,
+          "under44": false
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194,
+          "under44": true
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 0,
+          "y": 793,
+          "under44": false
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 130,
+          "y": 793,
+          "under44": false
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 260,
+          "y": 793,
+          "under44": false
+        }
+      ],
+      "projects": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 298,
+          "y": 6,
+          "under44": false
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14,
+          "under44": true
+        },
+        {
+          "label": "Search projects...",
+          "role": "INPUT",
+          "w": 212,
+          "h": 22,
+          "x": 43,
+          "y": 57,
+          "under44": true
+        },
+        {
+          "label": "New project",
+          "role": "BUTTON",
+          "w": 105,
+          "h": 28,
+          "x": 273,
+          "y": 54,
+          "under44": true
+        },
+        {
+          "label": "E2E Sample Project O E V 3",
+          "role": "button",
+          "w": 368,
+          "h": 64,
+          "x": 11,
+          "y": 106,
+          "under44": false
+        },
+        {
+          "label": "Drag to rearrange",
+          "role": "button",
+          "w": 24,
+          "h": 36,
+          "x": 23,
+          "y": 120,
+          "under44": true
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 333,
+          "y": 120,
+          "under44": true
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 0,
+          "y": 793,
+          "under44": false
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 130,
+          "y": 793,
+          "under44": false
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 260,
+          "y": 793,
+          "under44": false
+        }
+      ],
+      "plan": [
+        {
+          "label": "Back to documents",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 0,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Previous page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 49,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Jump to page",
+          "role": "BUTTON",
+          "w": 61,
+          "h": 44,
+          "x": 97,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Zoom and fit options",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 160,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Zoom out",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 97,
+          "y": 46,
+          "under44": true
+        },
+        {
+          "label": "Zoom in",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 173,
+          "y": 46,
+          "under44": true
+        },
+        {
+          "label": "(unlabeled button)",
+          "role": "option",
+          "w": 104,
+          "h": 44,
+          "x": 97,
+          "y": 81,
+          "under44": false
+        },
+        {
+          "label": "(unlabeled button)",
+          "role": "option",
+          "w": 104,
+          "h": 44,
+          "x": 97,
+          "y": 125,
+          "under44": false
+        },
+        {
+          "label": "(unlabeled button)",
+          "role": "option",
+          "w": 104,
+          "h": 44,
+          "x": 97,
+          "y": 169,
+          "under44": false
+        },
+        {
+          "label": "(unlabeled button)",
+          "role": "BUTTON",
+          "w": 104,
+          "h": 44,
+          "x": 97,
+          "y": 213,
+          "under44": false
+        },
+        {
+          "label": "(unlabeled button)",
+          "role": "BUTTON",
+          "w": 104,
+          "h": 44,
+          "x": 97,
+          "y": 257,
+          "under44": false
+        },
+        {
+          "label": "Next page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 205,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Undo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 253,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Redo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 297,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Share or export",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 346,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Pan",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 93,
+          "under44": true
+        },
+        {
+          "label": "Rectangle Select",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 126,
+          "under44": true
+        },
+        {
+          "label": "Draw",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 171,
+          "under44": true
+        },
+        {
+          "label": "Shapes",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 204,
+          "under44": true
+        },
+        {
+          "label": "Text",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 237,
+          "under44": true
+        },
+        {
+          "label": "Measure",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 270,
+          "under44": true
+        },
+        {
+          "label": "Insert",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 303,
+          "under44": true
+        },
+        {
+          "label": "More document options",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 662,
+          "under44": true
+        },
+        {
+          "label": "Sync error. Cloud backup is offline; changes are safe and retrying.",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 689,
+          "under44": true
+        },
+        {
+          "label": "History",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 719,
+          "under44": true
+        },
+        {
+          "label": "1 active user",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 752,
+          "under44": true
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+          "role": "button",
+          "w": 332,
+          "h": 70,
+          "x": 47,
+          "y": 153,
+          "under44": false
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 170,
+          "under44": true
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 K",
+          "role": "button",
+          "w": 332,
+          "h": 70,
+          "x": 47,
+          "y": 224,
+          "under44": false
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 241,
+          "under44": true
+        },
+        {
+          "label": "Open link https://claude.com/",
+          "role": "BUTTON",
+          "w": 117,
+          "h": 13,
+          "x": 88,
+          "y": 282,
+          "under44": true
+        },
+        {
+          "label": "name",
+          "role": "INPUT",
+          "w": 160,
+          "h": 15,
+          "x": 88,
+          "y": 347,
+          "under44": true
+        },
+        {
+          "label": "agree",
+          "role": "INPUT",
+          "w": 11,
+          "h": 11,
+          "x": 88,
+          "y": 393,
+          "under44": true
+        },
+        {
+          "label": "Open spaces",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 20,
+          "y": 806,
+          "under44": true
+        },
+        {
+          "label": "Open pages, search, and bookmarks",
+          "role": "BUTTON",
+          "w": 124,
+          "h": 30,
+          "x": 133,
+          "y": 806,
+          "under44": true
+        },
+        {
+          "label": "Open survey",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 340,
+          "y": 806,
+          "under44": true
+        }
+      ]
+    },
+    "walkthru": {
+      "home": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14,
+          "under44": true
+        },
+        {
+          "label": "Search documents",
+          "role": "INPUT",
+          "w": 163,
+          "h": 16,
+          "x": 33,
+          "y": 60,
+          "under44": true
+        },
+        {
+          "label": "Last edited",
+          "role": "button",
+          "w": 98,
+          "h": 28,
+          "x": 211,
+          "y": 54,
+          "under44": true
+        },
+        {
+          "label": "New",
+          "role": "button",
+          "w": 63,
+          "h": 28,
+          "x": 315,
+          "y": 54,
+          "under44": true
+        },
+        {
+          "label": "More for Cedar Studio QA",
+          "role": "button",
+          "w": 36,
+          "h": 70,
+          "x": 11,
+          "y": 148,
+          "under44": true
+        },
+        {
+          "label": "Cedar Studio QA In progress · Collier NYC · Dec 7, 2026",
+          "role": "button",
+          "w": 332,
+          "h": 70,
+          "x": 47,
+          "y": 148,
+          "under44": false
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 4,
+          "y": 793,
+          "under44": false
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 131,
+          "y": 793,
+          "under44": false
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 259,
+          "y": 793,
+          "under44": false
+        }
+      ],
+      "projects": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14,
+          "under44": true
+        },
+        {
+          "label": "Search projects",
+          "role": "INPUT",
+          "w": 329,
+          "h": 16,
+          "x": 40,
+          "y": 60,
+          "under44": true
+        },
+        {
+          "label": "Collier NYC Documents in this project",
+          "role": "button",
+          "w": 368,
+          "h": 64,
+          "x": 11,
+          "y": 106,
+          "under44": false
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 4,
+          "y": 793,
+          "under44": false
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 131,
+          "y": 793,
+          "under44": false
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 259,
+          "y": 793,
+          "under44": false
+        }
+      ],
+      "plan": [
+        {
+          "label": "Back to documents",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 2,
+          "y": 0,
+          "under44": false
+        },
+        {
+          "label": "Previous page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 67,
+          "y": 0,
+          "under44": true
+        },
+        {
+          "label": "Page 1 of 1. Show all pages",
+          "role": "button",
+          "w": 112,
+          "h": 28,
+          "x": 95,
+          "y": 8,
+          "under44": true
+        },
+        {
+          "label": "Next page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 207,
+          "y": 0,
+          "under44": true
+        },
+        {
+          "label": "Undo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 256,
+          "y": 0,
+          "under44": false
+        },
+        {
+          "label": "Redo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 300,
+          "y": 0,
+          "under44": false
+        },
+        {
+          "label": "Sync now",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 344,
+          "y": 0,
+          "under44": false
+        },
+        {
+          "label": "Select",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 52,
+          "under44": true
+        },
+        {
+          "label": "Place nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 85,
+          "under44": true
+        },
+        {
+          "label": "Draw",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 118,
+          "under44": true
+        },
+        {
+          "label": "Photo or video",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 161,
+          "under44": true
+        },
+        {
+          "label": "Notes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 194,
+          "under44": true
+        },
+        {
+          "label": "All nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 227,
+          "under44": true
+        },
+        {
+          "label": "Capture menu",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 707,
+          "under44": true
+        },
+        {
+          "label": "Node Lobby door",
+          "role": "button",
+          "w": 61,
+          "h": 40,
+          "x": 18,
+          "y": 259,
+          "under44": true
+        },
+        {
+          "label": "Notes, 0",
+          "role": "button",
+          "w": 30,
+          "h": 30,
+          "x": 10,
+          "y": 804,
+          "under44": true
+        },
+        {
+          "label": "Category for new nodes",
+          "role": "button",
+          "w": 132,
+          "h": 30,
+          "x": 129,
+          "y": 804,
+          "under44": true
+        },
+        {
+          "label": "Start recording",
+          "role": "button",
+          "w": 82,
+          "h": 30,
+          "x": 298,
+          "y": 804,
+          "under44": true
+        }
+      ]
+    }
+  },
+  "430": {
+    "survey": {
+      "home": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 338,
+          "y": 6,
+          "under44": false
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14,
+          "under44": true
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 170,
+          "h": 22,
+          "x": 43,
+          "y": 57,
+          "under44": true
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 231,
+          "y": 46,
+          "under44": false
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 340,
+          "y": 54,
+          "under44": true
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 106,
+          "under44": false
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123,
+          "under44": true
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 K",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 177,
+          "under44": false
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194,
+          "under44": true
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 0,
+          "y": 881,
+          "under44": false
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 143,
+          "y": 881,
+          "under44": false
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 287,
+          "y": 881,
+          "under44": false
+        }
+      ],
+      "projects": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 338,
+          "y": 6,
+          "under44": false
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14,
+          "under44": true
+        },
+        {
+          "label": "Search projects...",
+          "role": "INPUT",
+          "w": 252,
+          "h": 22,
+          "x": 43,
+          "y": 57,
+          "under44": true
+        },
+        {
+          "label": "New project",
+          "role": "BUTTON",
+          "w": 105,
+          "h": 28,
+          "x": 313,
+          "y": 54,
+          "under44": true
+        },
+        {
+          "label": "E2E Sample Project O E V 3",
+          "role": "button",
+          "w": 408,
+          "h": 64,
+          "x": 11,
+          "y": 106,
+          "under44": false
+        },
+        {
+          "label": "Drag to rearrange",
+          "role": "button",
+          "w": 24,
+          "h": 36,
+          "x": 23,
+          "y": 120,
+          "under44": true
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 373,
+          "y": 120,
+          "under44": true
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 0,
+          "y": 881,
+          "under44": false
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 143,
+          "y": 881,
+          "under44": false
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 287,
+          "y": 881,
+          "under44": false
+        }
+      ],
+      "plan": [
+        {
+          "label": "Back to documents",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 0,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Previous page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 62,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Jump to page",
+          "role": "BUTTON",
+          "w": 61,
+          "h": 44,
+          "x": 110,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Zoom and fit options",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 173,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Zoom out",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 110,
+          "y": 46,
+          "under44": true
+        },
+        {
+          "label": "Zoom in",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 186,
+          "y": 46,
+          "under44": true
+        },
+        {
+          "label": "(unlabeled button)",
+          "role": "option",
+          "w": 104,
+          "h": 44,
+          "x": 110,
+          "y": 81,
+          "under44": false
+        },
+        {
+          "label": "(unlabeled button)",
+          "role": "option",
+          "w": 104,
+          "h": 44,
+          "x": 110,
+          "y": 125,
+          "under44": false
+        },
+        {
+          "label": "(unlabeled button)",
+          "role": "option",
+          "w": 104,
+          "h": 44,
+          "x": 110,
+          "y": 169,
+          "under44": false
+        },
+        {
+          "label": "(unlabeled button)",
+          "role": "BUTTON",
+          "w": 104,
+          "h": 44,
+          "x": 110,
+          "y": 213,
+          "under44": false
+        },
+        {
+          "label": "(unlabeled button)",
+          "role": "BUTTON",
+          "w": 104,
+          "h": 44,
+          "x": 110,
+          "y": 257,
+          "under44": false
+        },
+        {
+          "label": "Next page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 218,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Undo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 280,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Redo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 324,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Share or export",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 386,
+          "y": 1,
+          "under44": false
+        },
+        {
+          "label": "Pan",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 93,
+          "under44": true
+        },
+        {
+          "label": "Rectangle Select",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 126,
+          "under44": true
+        },
+        {
+          "label": "Draw",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 171,
+          "under44": true
+        },
+        {
+          "label": "Shapes",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 204,
+          "under44": true
+        },
+        {
+          "label": "Text",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 237,
+          "under44": true
+        },
+        {
+          "label": "Measure",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 270,
+          "under44": true
+        },
+        {
+          "label": "Insert",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 303,
+          "under44": true
+        },
+        {
+          "label": "More document options",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 750,
+          "under44": true
+        },
+        {
+          "label": "Sync error. Cloud backup is offline; changes are safe and retrying.",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 777,
+          "under44": true
+        },
+        {
+          "label": "History",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 807,
+          "under44": true
+        },
+        {
+          "label": "1 active user",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 840,
+          "under44": true
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+          "role": "button",
+          "w": 372,
+          "h": 70,
+          "x": 47,
+          "y": 153,
+          "under44": false
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 170,
+          "under44": true
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 K",
+          "role": "button",
+          "w": 372,
+          "h": 70,
+          "x": 47,
+          "y": 224,
+          "under44": false
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 241,
+          "under44": true
+        },
+        {
+          "label": "Open link https://claude.com/",
+          "role": "BUTTON",
+          "w": 132,
+          "h": 14,
+          "x": 93,
+          "y": 309,
+          "under44": true
+        },
+        {
+          "label": "name",
+          "role": "INPUT",
+          "w": 180,
+          "h": 17,
+          "x": 93,
+          "y": 381,
+          "under44": true
+        },
+        {
+          "label": "agree",
+          "role": "INPUT",
+          "w": 13,
+          "h": 13,
+          "x": 93,
+          "y": 434,
+          "under44": true
+        },
+        {
+          "label": "Open spaces",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 20,
+          "y": 894,
+          "under44": true
+        },
+        {
+          "label": "Open pages, search, and bookmarks",
+          "role": "BUTTON",
+          "w": 124,
+          "h": 30,
+          "x": 153,
+          "y": 894,
+          "under44": true
+        },
+        {
+          "label": "Open survey",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 380,
+          "y": 894,
+          "under44": true
+        }
+      ]
+    },
+    "walkthru": {
+      "home": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14,
+          "under44": true
+        },
+        {
+          "label": "Search documents",
+          "role": "INPUT",
+          "w": 196,
+          "h": 16,
+          "x": 40,
+          "y": 60,
+          "under44": true
+        },
+        {
+          "label": "Last edited",
+          "role": "button",
+          "w": 98,
+          "h": 28,
+          "x": 251,
+          "y": 54,
+          "under44": true
+        },
+        {
+          "label": "New",
+          "role": "button",
+          "w": 63,
+          "h": 28,
+          "x": 355,
+          "y": 54,
+          "under44": true
+        },
+        {
+          "label": "More for Cedar Studio QA",
+          "role": "button",
+          "w": 36,
+          "h": 70,
+          "x": 11,
+          "y": 148,
+          "under44": true
+        },
+        {
+          "label": "Cedar Studio QA In progress · Collier NYC · Dec 7, 2026",
+          "role": "button",
+          "w": 372,
+          "h": 70,
+          "x": 47,
+          "y": 148,
+          "under44": false
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 4,
+          "y": 881,
+          "under44": false
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 145,
+          "y": 881,
+          "under44": false
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 285,
+          "y": 881,
+          "under44": false
+        }
+      ],
+      "projects": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14,
+          "under44": true
+        },
+        {
+          "label": "Search projects",
+          "role": "INPUT",
+          "w": 369,
+          "h": 16,
+          "x": 40,
+          "y": 60,
+          "under44": true
+        },
+        {
+          "label": "Collier NYC Documents in this project",
+          "role": "button",
+          "w": 408,
+          "h": 64,
+          "x": 11,
+          "y": 106,
+          "under44": false
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 4,
+          "y": 881,
+          "under44": false
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 145,
+          "y": 881,
+          "under44": false
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 285,
+          "y": 881,
+          "under44": false
+        }
+      ],
+      "plan": [
+        {
+          "label": "Back to documents",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 2,
+          "y": 0,
+          "under44": false
+        },
+        {
+          "label": "Previous page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 87,
+          "y": 0,
+          "under44": true
+        },
+        {
+          "label": "Page 1 of 1. Show all pages",
+          "role": "button",
+          "w": 112,
+          "h": 28,
+          "x": 115,
+          "y": 8,
+          "under44": true
+        },
+        {
+          "label": "Next page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 227,
+          "y": 0,
+          "under44": true
+        },
+        {
+          "label": "Undo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 296,
+          "y": 0,
+          "under44": false
+        },
+        {
+          "label": "Redo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 340,
+          "y": 0,
+          "under44": false
+        },
+        {
+          "label": "Sync now",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 384,
+          "y": 0,
+          "under44": false
+        },
+        {
+          "label": "Select",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 52,
+          "under44": true
+        },
+        {
+          "label": "Place nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 85,
+          "under44": true
+        },
+        {
+          "label": "Draw",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 118,
+          "under44": true
+        },
+        {
+          "label": "Photo or video",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 161,
+          "under44": true
+        },
+        {
+          "label": "Notes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 194,
+          "under44": true
+        },
+        {
+          "label": "All nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 227,
+          "under44": true
+        },
+        {
+          "label": "Capture menu",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 795,
+          "under44": true
+        },
+        {
+          "label": "Node Lobby door",
+          "role": "button",
+          "w": 61,
+          "h": 40,
+          "x": 19,
+          "y": 288,
+          "under44": true
+        },
+        {
+          "label": "Notes, 0",
+          "role": "button",
+          "w": 30,
+          "h": 30,
+          "x": 10,
+          "y": 892,
+          "under44": true
+        },
+        {
+          "label": "Category for new nodes",
+          "role": "button",
+          "w": 132,
+          "h": 30,
+          "x": 149,
+          "y": 892,
+          "under44": true
+        },
+        {
+          "label": "Start recording",
+          "role": "button",
+          "w": 82,
+          "h": 30,
+          "x": 338,
+          "y": 892,
+          "under44": true
+        }
+      ]
+    }
+  }
+}
