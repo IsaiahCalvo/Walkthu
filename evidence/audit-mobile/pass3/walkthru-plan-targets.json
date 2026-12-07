@@ -1,0 +1,279 @@
+{
+  "count": 13,
+  "small": [
+    {
+      "label": "Back to walkthroughs",
+      "w": 40,
+      "h": 40,
+      "x": 6,
+      "y": 4,
+      "small": true,
+      "inThumb": false
+    },
+    {
+      "label": "Sync now",
+      "w": 40,
+      "h": 40,
+      "x": 344,
+      "y": 4,
+      "small": true,
+      "inThumb": false
+    },
+    {
+      "label": "Node Lobby door",
+      "w": 60.5,
+      "h": 40,
+      "x": 28,
+      "y": 260,
+      "small": true,
+      "inThumb": false
+    },
+    {
+      "label": "Category for new nodes",
+      "w": 204,
+      "h": 40,
+      "x": 10,
+      "y": 796,
+      "small": true,
+      "inThumb": false
+    },
+    {
+      "label": "Start recording",
+      "w": 98.8,
+      "h": 40,
+      "x": 222,
+      "y": 796,
+      "small": true,
+      "inThumb": true
+    },
+    {
+      "label": "Notes",
+      "w": 51.2,
+      "h": 40,
+      "x": 329,
+      "y": 796,
+      "small": true,
+      "inThumb": true
+    }
+  ],
+  "outOfThumb": [
+    {
+      "label": "Back to walkthroughs",
+      "w": 40,
+      "h": 40,
+      "x": 6,
+      "y": 4,
+      "small": true,
+      "inThumb": false
+    },
+    {
+      "label": "Sync now",
+      "w": 40,
+      "h": 40,
+      "x": 344,
+      "y": 4,
+      "small": true,
+      "inThumb": false
+    },
+    {
+      "label": "Select",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 59,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Place nodes",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 107,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Draw",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 155,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Capture menu",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 203,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Photo or video",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 264,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Notes",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 312,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "All nodes",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 360,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Node Lobby door",
+      "w": 60.5,
+      "h": 40,
+      "x": 28,
+      "y": 260,
+      "small": true,
+      "inThumb": false
+    },
+    {
+      "label": "Category for new nodes",
+      "w": 204,
+      "h": 40,
+      "x": 10,
+      "y": 796,
+      "small": true,
+      "inThumb": false
+    }
+  ],
+  "items": [
+    {
+      "label": "Back to walkthroughs",
+      "w": 40,
+      "h": 40,
+      "x": 6,
+      "y": 4,
+      "small": true,
+      "inThumb": false
+    },
+    {
+      "label": "Sync now",
+      "w": 40,
+      "h": 40,
+      "x": 344,
+      "y": 4,
+      "small": true,
+      "inThumb": false
+    },
+    {
+      "label": "Select",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 59,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Place nodes",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 107,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Draw",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 155,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Capture menu",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 203,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Photo or video",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 264,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Notes",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 312,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "All nodes",
+      "w": 44,
+      "h": 44,
+      "x": 1,
+      "y": 360,
+      "small": false,
+      "inThumb": false
+    },
+    {
+      "label": "Node Lobby door",
+      "w": 60.5,
+      "h": 40,
+      "x": 28,
+      "y": 260,
+      "small": true,
+      "inThumb": false
+    },
+    {
+      "label": "Category for new nodes",
+      "w": 204,
+      "h": 40,
+      "x": 10,
+      "y": 796,
+      "small": true,
+      "inThumb": false
+    },
+    {
+      "label": "Start recording",
+      "w": 98.8,
+      "h": 40,
+      "x": 222,
+      "y": 796,
+      "small": true,
+      "inThumb": true
+    },
+    {
+      "label": "Notes",
+      "w": 51.2,
+      "h": 40,
+      "x": 329,
+      "y": 796,
+      "small": true,
+      "inThumb": true
+    }
+  ]
+}

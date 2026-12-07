@@ -1,0 +1,743 @@
+[
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "fps": 39.2,
+    "frames": 81,
+    "slowFramesGt33": 4,
+    "slowFramesGt50": 1,
+    "p95FrameMs": 33.3,
+    "meanFrameMs": 25.5,
+    "maxFrameMs": 650,
+    "pinchMs": 2057,
+    "longTasks": [
+      {
+        "start": 6062.899999999907,
+        "dur": 659,
+        "name": "self"
+      }
+    ],
+    "longTaskMs": 659,
+    "zoomEvents": [
+      {
+        "t": 6761.799999999814,
+        "kind": "pinch-start"
+      },
+      {
+        "t": 6762,
+        "kind": "zoom-start"
+      },
+      {
+        "t": 7381.600000000093,
+        "kind": "zoom-end"
+      }
+    ],
+    "before": {
+      "canvases": [
+        {
+          "w": 652,
+          "h": 843,
+          "cssW": 326,
+          "cssH": 422,
+          "mp": 0.5,
+          "cls": "survey-pdfjs-page-canvas"
+        },
+        {
+          "w": 0,
+          "h": 0,
+          "cssW": 0,
+          "cssH": 0,
+          "mp": 0,
+          "cls": "survey-pdfjs-detail-tile"
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "cssW": 326,
+          "cssH": 422,
+          "mp": 0,
+          "cls": ""
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "cssW": 0,
+          "cssH": 0,
+          "mp": 0,
+          "cls": ""
+        }
+      ],
+      "canvasCount": 4,
+      "canvasMp": 0.6,
+      "svgs": 53,
+      "paths": 128,
+      "nodes": 761,
+      "layers": [
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "DIV",
+          "cls": "pdfjsFormLayer annotationLayer"
+        },
+        {
+          "tag": "DIV",
+          "cls": "remote-cursor-layer"
+        }
+      ]
+    },
+    "after": {
+      "canvases": [
+        {
+          "w": 1530,
+          "h": 1980,
+          "cssW": 970,
+          "cssH": 1256,
+          "mp": 3,
+          "cls": "survey-pdfjs-page-canvas"
+        },
+        {
+          "w": 708,
+          "h": 1502,
+          "cssW": 354,
+          "cssH": 751,
+          "mp": 1.1,
+          "cls": "survey-pdfjs-detail-tile"
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "cssW": 970,
+          "cssH": 1256,
+          "mp": 0,
+          "cls": ""
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "cssW": 0,
+          "cssH": 0,
+          "mp": 0,
+          "cls": ""
+        }
+      ],
+      "canvasCount": 4,
+      "canvasMp": 4.2,
+      "svgs": 52,
+      "paths": 127,
+      "nodes": 759,
+      "layers": [
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "DIV",
+          "cls": "pdfjsFormLayer annotationLayer"
+        },
+        {
+          "tag": "DIV",
+          "cls": "remote-cursor-layer"
+        }
+      ]
+    },
+    "trace": {
+      "totalMs": 0,
+      "ranked": [],
+      "byName": {
+        "RecalculateStyle": {
+          "ms": 0,
+          "count": 0
+        },
+        "Layout": {
+          "ms": 0,
+          "count": 0
+        },
+        "UpdateLayoutTree": {
+          "ms": 0,
+          "count": 0
+        },
+        "Paint": {
+          "ms": 0,
+          "count": 0
+        },
+        "PaintImage": {
+          "ms": 0,
+          "count": 0
+        },
+        "CompositeLayers": {
+          "ms": 0,
+          "count": 0
+        },
+        "RasterTask": {
+          "ms": 0,
+          "count": 0
+        },
+        "GPUTask": {
+          "ms": 0,
+          "count": 0
+        },
+        "FunctionCall": {
+          "ms": 0,
+          "count": 0
+        },
+        "EvaluateScript": {
+          "ms": 0,
+          "count": 0
+        },
+        "v8.compile": {
+          "ms": 0,
+          "count": 0
+        },
+        "FireAnimationFrame": {
+          "ms": 0,
+          "count": 0
+        },
+        "EventDispatch": {
+          "ms": 0,
+          "count": 0
+        },
+        "HitTest": {
+          "ms": 0,
+          "count": 0
+        },
+        "UpdateLayerTree": {
+          "ms": 0,
+          "count": 0
+        },
+        "Commit": {
+          "ms": 0,
+          "count": 0
+        },
+        "PrePaint": {
+          "ms": 0,
+          "count": 0
+        },
+        "PaintSetup": {
+          "ms": 0,
+          "count": 0
+        },
+        "Layerize": {
+          "ms": 0,
+          "count": 0
+        },
+        "DrawFrame": {
+          "ms": 0,
+          "count": 0
+        },
+        "BeginMainThreadFrame": {
+          "ms": 0,
+          "count": 0
+        },
+        "RunTask": {
+          "ms": 0,
+          "count": 0
+        },
+        "ParseHTML": {
+          "ms": 0,
+          "count": 0
+        },
+        "ScheduleStyleRecalculation": {
+          "ms": 0,
+          "count": 0
+        }
+      },
+      "eventCount": 0
+    }
+  },
+  {
+    "viewport": {
+      "width": 430,
+      "height": 932
+    },
+    "fps": 33.2,
+    "frames": 77,
+    "slowFramesGt33": 8,
+    "slowFramesGt50": 2,
+    "p95FrameMs": 33.4,
+    "meanFrameMs": 30.1,
+    "maxFrameMs": 883.2,
+    "pinchMs": 2304,
+    "longTasks": [
+      {
+        "start": 4901,
+        "dur": 884,
+        "name": "self"
+      },
+      {
+        "start": 6450.799999999814,
+        "dur": 53,
+        "name": "self"
+      }
+    ],
+    "longTaskMs": 937,
+    "zoomEvents": [
+      {
+        "t": 5874.699999999721,
+        "kind": "pinch-start"
+      },
+      {
+        "t": 5875,
+        "kind": "zoom-start"
+      },
+      {
+        "t": 6454.5999999996275,
+        "kind": "zoom-end"
+      }
+    ],
+    "before": {
+      "canvases": [
+        {
+          "w": 732,
+          "h": 947,
+          "cssW": 366,
+          "cssH": 474,
+          "mp": 0.7,
+          "cls": "survey-pdfjs-page-canvas"
+        },
+        {
+          "w": 0,
+          "h": 0,
+          "cssW": 0,
+          "cssH": 0,
+          "mp": 0,
+          "cls": "survey-pdfjs-detail-tile"
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "cssW": 366,
+          "cssH": 474,
+          "mp": 0,
+          "cls": ""
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "cssW": 0,
+          "cssH": 0,
+          "mp": 0,
+          "cls": ""
+        }
+      ],
+      "canvasCount": 4,
+      "canvasMp": 0.8,
+      "svgs": 53,
+      "paths": 128,
+      "nodes": 761,
+      "layers": [
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "DIV",
+          "cls": "pdfjsFormLayer annotationLayer"
+        },
+        {
+          "tag": "DIV",
+          "cls": "remote-cursor-layer"
+        }
+      ]
+    },
+    "after": {
+      "canvases": [
+        {
+          "w": 1530,
+          "h": 1980,
+          "cssW": 1089,
+          "cssH": 1410,
+          "mp": 3,
+          "cls": "survey-pdfjs-page-canvas"
+        },
+        {
+          "w": 788,
+          "h": 1678,
+          "cssW": 394,
+          "cssH": 839,
+          "mp": 1.3,
+          "cls": "survey-pdfjs-detail-tile"
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "cssW": 1089,
+          "cssH": 1410,
+          "mp": 0,
+          "cls": ""
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "cssW": 0,
+          "cssH": 0,
+          "mp": 0,
+          "cls": ""
+        }
+      ],
+      "canvasCount": 4,
+      "canvasMp": 4.4,
+      "svgs": 52,
+      "paths": 127,
+      "nodes": 759,
+      "layers": [
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "swipe-row__layer"
+        },
+        {
+          "tag": "DIV",
+          "cls": "pdfjsFormLayer annotationLayer"
+        },
+        {
+          "tag": "DIV",
+          "cls": "remote-cursor-layer"
+        }
+      ]
+    },
+    "trace": {
+      "totalMs": 8076,
+      "ranked": [
+        {
+          "name": "RunTask",
+          "ms": 2085.5,
+          "count": 3238
+        },
+        {
+          "name": "FunctionCall",
+          "ms": 1299,
+          "count": 1532
+        },
+        {
+          "name": "V8.HandleInterrupts",
+          "ms": 995.1,
+          "count": 127
+        },
+        {
+          "name": "V8.StackGuard",
+          "ms": 994.5,
+          "count": 121
+        },
+        {
+          "name": "V8.InvokeApiInterruptCallbacks",
+          "ms": 985.8,
+          "count": 12
+        },
+        {
+          "name": "FireAnimationFrame",
+          "ms": 911.7,
+          "count": 97
+        },
+        {
+          "name": "RasterTask",
+          "ms": 189.3,
+          "count": 738
+        },
+        {
+          "name": "RunMicrotasks",
+          "ms": 139.4,
+          "count": 131
+        },
+        {
+          "name": "Commit",
+          "ms": 118,
+          "count": 154
+        },
+        {
+          "name": "EventDispatch",
+          "ms": 115.7,
+          "count": 146
+        },
+        {
+          "name": "v8.compileModule",
+          "ms": 66.9,
+          "count": 3
+        },
+        {
+          "name": "HandlePostMessage",
+          "ms": 61.8,
+          "count": 23
+        },
+        {
+          "name": "v8.evaluateModule",
+          "ms": 18.8,
+          "count": 3
+        },
+        {
+          "name": "TimerFire",
+          "ms": 16.9,
+          "count": 36
+        },
+        {
+          "name": "UpdateLayoutTree",
+          "ms": 13.1,
+          "count": 41
+        },
+        {
+          "name": "Layerize",
+          "ms": 11.4,
+          "count": 52
+        },
+        {
+          "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+          "ms": 8.6,
+          "count": 7
+        },
+        {
+          "name": "V8.BytecodeBudgetInterrupt",
+          "ms": 5.9,
+          "count": 527
+        },
+        {
+          "name": "MinorGC",
+          "ms": 5,
+          "count": 3
+        },
+        {
+          "name": "V8.GC_SCAVENGER",
+          "ms": 4.8,
+          "count": 3
+        },
+        {
+          "name": "PrePaint",
+          "ms": 4.7,
+          "count": 56
+        },
+        {
+          "name": "V8.GC_SCAVENGER_SCAVENGE",
+          "ms": 4.7,
+          "count": 3
+        },
+        {
+          "name": "Paint",
+          "ms": 4.7,
+          "count": 65
+        },
+        {
+          "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+          "ms": 3.5,
+          "count": 3
+        },
+        {
+          "name": "UserTiming::Measure",
+          "ms": 2.6,
+          "count": 345
+        }
+      ],
+      "byName": {
+        "RecalculateStyle": {
+          "ms": 0,
+          "count": 0
+        },
+        "Layout": {
+          "ms": 1,
+          "count": 5
+        },
+        "UpdateLayoutTree": {
+          "ms": 13.1,
+          "count": 41
+        },
+        "Paint": {
+          "ms": 4.7,
+          "count": 65
+        },
+        "PaintImage": {
+          "ms": 0,
+          "count": 0
+        },
+        "CompositeLayers": {
+          "ms": 0,
+          "count": 0
+        },
+        "RasterTask": {
+          "ms": 189.3,
+          "count": 738
+        },
+        "GPUTask": {
+          "ms": 0,
+          "count": 0
+        },
+        "FunctionCall": {
+          "ms": 1299,
+          "count": 1532
+        },
+        "EvaluateScript": {
+          "ms": 0,
+          "count": 0
+        },
+        "v8.compile": {
+          "ms": 0,
+          "count": 0
+        },
+        "FireAnimationFrame": {
+          "ms": 911.7,
+          "count": 97
+        },
+        "EventDispatch": {
+          "ms": 115.7,
+          "count": 146
+        },
+        "HitTest": {
+          "ms": 0.9,
+          "count": 5
+        },
+        "UpdateLayerTree": {
+          "ms": 0,
+          "count": 0
+        },
+        "Commit": {
+          "ms": 118,
+          "count": 154
+        },
+        "PrePaint": {
+          "ms": 4.7,
+          "count": 56
+        },
+        "PaintSetup": {
+          "ms": 0,
+          "count": 0
+        },
+        "Layerize": {
+          "ms": 11.4,
+          "count": 52
+        },
+        "DrawFrame": {
+          "ms": 0,
+          "count": 35
+        },
+        "BeginMainThreadFrame": {
+          "ms": 0,
+          "count": 52
+        },
+        "RunTask": {
+          "ms": 2085.5,
+          "count": 3238
+        },
+        "ParseHTML": {
+          "ms": 0,
+          "count": 0
+        },
+        "ScheduleStyleRecalculation": {
+          "ms": 0,
+          "count": 41
+        }
+      },
+      "eventCount": 14637
+    }
+  }
+]

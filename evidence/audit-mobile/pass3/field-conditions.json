@@ -1,0 +1,1540 @@
+{
+  "survey": {
+    "signinTargets": {
+      "count": 21,
+      "smallCount": 15,
+      "small": [
+        {
+          "label": "Sign in",
+          "w": 66.4,
+          "h": 28,
+          "x": 312,
+          "y": 14
+        },
+        {
+          "label": "INPUT",
+          "w": 129.9,
+          "h": 22.4,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Upload",
+          "w": 78.1,
+          "h": 28,
+          "x": 300,
+          "y": 54
+        },
+        {
+          "label": "Try a sample drawing",
+          "w": 135.4,
+          "h": 28,
+          "x": 127,
+          "y": 304
+        },
+        {
+          "label": "Close",
+          "w": 43.7,
+          "h": 43.7,
+          "x": 337,
+          "y": 10
+        },
+        {
+          "label": "INPUT",
+          "w": 347.9,
+          "h": 43.7,
+          "x": 21,
+          "y": 106
+        },
+        {
+          "label": "INPUT",
+          "w": 347.9,
+          "h": 43.7,
+          "x": 21,
+          "y": 194
+        },
+        {
+          "label": "Forgot password?",
+          "w": 107.4,
+          "h": 43.7,
+          "x": 266,
+          "y": 150
+        },
+        {
+          "label": "Sign in",
+          "w": 347.9,
+          "h": 43.7,
+          "x": 21,
+          "y": 257
+        },
+        {
+          "label": "Continue with Google",
+          "w": 347.9,
+          "h": 43.7,
+          "x": 21,
+          "y": 342
+        },
+        {
+          "label": "Terms of Service",
+          "w": 91.6,
+          "h": 43.7,
+          "x": 272,
+          "y": 393
+        },
+        {
+          "label": "Privacy Policy",
+          "w": 75.3,
+          "h": 43.7,
+          "x": 168,
+          "y": 437
+        },
+        {
+          "label": "Sign in with company SSO",
+          "w": 175.9,
+          "h": 43.7,
+          "x": 107,
+          "y": 481
+        },
+        {
+          "label": "Create an account",
+          "w": 112.7,
+          "h": 43.7,
+          "x": 208,
+          "y": 541
+        },
+        {
+          "label": "Continue without an account",
+          "w": 177.7,
+          "h": 43.7,
+          "x": 106,
+          "y": 585
+        }
+      ],
+      "outOfThumbCount": 16,
+      "outOfThumb": [
+        {
+          "label": "Select",
+          "w": 44,
+          "h": 44,
+          "x": 260,
+          "y": 6
+        },
+        {
+          "label": "Sign in",
+          "w": 66.4,
+          "h": 28,
+          "x": 312,
+          "y": 14
+        },
+        {
+          "label": "INPUT",
+          "w": 129.9,
+          "h": 22.4,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "w": 101,
+          "h": 44,
+          "x": 191,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "w": 78.1,
+          "h": 28,
+          "x": 300,
+          "y": 54
+        },
+        {
+          "label": "Upload PDF",
+          "w": 98,
+          "h": 44,
+          "x": 146,
+          "y": 250
+        },
+        {
+          "label": "Try a sample drawing",
+          "w": 135.4,
+          "h": 28,
+          "x": 127,
+          "y": 304
+        },
+        {
+          "label": "Documents",
+          "w": 130,
+          "h": 48,
+          "x": 0,
+          "y": 793
+        },
+        {
+          "label": "Close",
+          "w": 43.7,
+          "h": 43.7,
+          "x": 337,
+          "y": 10
+        },
+        {
+          "label": "INPUT",
+          "w": 347.9,
+          "h": 43.7,
+          "x": 21,
+          "y": 106
+        },
+        {
+          "label": "INPUT",
+          "w": 347.9,
+          "h": 43.7,
+          "x": 21,
+          "y": 194
+        },
+        {
+          "label": "Forgot password?",
+          "w": 107.4,
+          "h": 43.7,
+          "x": 266,
+          "y": 150
+        },
+        {
+          "label": "Sign in",
+          "w": 347.9,
+          "h": 43.7,
+          "x": 21,
+          "y": 257
+        },
+        {
+          "label": "Continue with Google",
+          "w": 347.9,
+          "h": 43.7,
+          "x": 21,
+          "y": 342
+        },
+        {
+          "label": "Terms of Service",
+          "w": 91.6,
+          "h": 43.7,
+          "x": 272,
+          "y": 393
+        },
+        {
+          "label": "Privacy Policy",
+          "w": 75.3,
+          "h": 43.7,
+          "x": 168,
+          "y": 437
+        }
+      ]
+    },
+    "homeTargets": {
+      "count": 5,
+      "smallCount": 1,
+      "small": [
+        {
+          "label": "Open account menu",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14
+        }
+      ],
+      "outOfThumbCount": 3,
+      "outOfThumb": [
+        {
+          "label": "mobile-header-select-button section-icon-btn hub-loading-metric-cell hub-loading",
+          "w": 44,
+          "h": 44,
+          "x": 298,
+          "y": 6
+        },
+        {
+          "label": "Open account menu",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14
+        },
+        {
+          "label": "Documents",
+          "w": 130,
+          "h": 48,
+          "x": 0,
+          "y": 793
+        }
+      ]
+    },
+    "viewerTargets": {
+      "count": 31,
+      "smallCount": 21,
+      "small": [
+        {
+          "label": "Pan",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 93
+        },
+        {
+          "label": "Rectangle Select",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 126
+        },
+        {
+          "label": "Draw",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 171
+        },
+        {
+          "label": "Shapes",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 204
+        },
+        {
+          "label": "Text",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 237
+        },
+        {
+          "label": "Measure",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 270
+        },
+        {
+          "label": "Insert",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 303
+        },
+        {
+          "label": "More document options",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 662
+        },
+        {
+          "label": "Sync error. Cloud backup is offline; changes are safe and retrying.",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 689
+        },
+        {
+          "label": "History",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 719
+        },
+        {
+          "label": "1 active user",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 752
+        },
+        {
+          "label": "More",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 170
+        },
+        {
+          "label": "More",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 241
+        },
+        {
+          "label": "Retry now",
+          "w": 77.4,
+          "h": 43.5,
+          "x": 252,
+          "y": 60
+        },
+        {
+          "label": "Dismiss banner",
+          "w": 36,
+          "h": 36,
+          "x": 337,
+          "y": 64
+        },
+        {
+          "label": "Open link https://claude.com/",
+          "w": 117.2,
+          "h": 12.8,
+          "x": 88,
+          "y": 282
+        },
+        {
+          "label": "INPUT",
+          "w": 160.3,
+          "h": 15.4,
+          "x": 88,
+          "y": 347
+        },
+        {
+          "label": "on",
+          "w": 11.2,
+          "h": 11.2,
+          "x": 88,
+          "y": 393
+        },
+        {
+          "label": "Open spaces",
+          "w": 30,
+          "h": 30,
+          "x": 20,
+          "y": 806
+        },
+        {
+          "label": "Open pages, search, and bookmarks",
+          "w": 124,
+          "h": 30,
+          "x": 133,
+          "y": 806
+        },
+        {
+          "label": "Open survey",
+          "w": 30,
+          "h": 30,
+          "x": 340,
+          "y": 806
+        }
+      ],
+      "outOfThumbCount": 29,
+      "outOfThumb": [
+        {
+          "label": "Back to documents",
+          "w": 44,
+          "h": 44,
+          "x": 0,
+          "y": 1
+        },
+        {
+          "label": "Previous page",
+          "w": 44,
+          "h": 44,
+          "x": 49,
+          "y": 1
+        },
+        {
+          "label": "Jump to page",
+          "w": 61,
+          "h": 44,
+          "x": 97,
+          "y": 1
+        },
+        {
+          "label": "Zoom and fit options",
+          "w": 44,
+          "h": 44,
+          "x": 160,
+          "y": 1
+        },
+        {
+          "label": "Next page",
+          "w": 44,
+          "h": 44,
+          "x": 205,
+          "y": 1
+        },
+        {
+          "label": "Undo",
+          "w": 44,
+          "h": 44,
+          "x": 253,
+          "y": 1
+        },
+        {
+          "label": "Redo",
+          "w": 44,
+          "h": 44,
+          "x": 297,
+          "y": 1
+        },
+        {
+          "label": "Share or export",
+          "w": 44,
+          "h": 44,
+          "x": 346,
+          "y": 1
+        },
+        {
+          "label": "Pan",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 93
+        },
+        {
+          "label": "Rectangle Select",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 126
+        },
+        {
+          "label": "Draw",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 171
+        },
+        {
+          "label": "Shapes",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 204
+        },
+        {
+          "label": "Text",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 237
+        },
+        {
+          "label": "Measure",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 270
+        },
+        {
+          "label": "Insert",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 303
+        },
+        {
+          "label": "More document options",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 662
+        },
+        {
+          "label": "Sync error. Cloud backup is offline; changes are safe and retrying.",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 689
+        },
+        {
+          "label": "History",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 719
+        },
+        {
+          "label": "1 active user",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 752
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+          "w": 332,
+          "h": 70,
+          "x": 47,
+          "y": 153
+        }
+      ]
+    },
+    "drawTargets": {
+      "count": 31,
+      "smallCount": 21,
+      "small": [
+        {
+          "label": "Pan",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 93
+        },
+        {
+          "label": "Rectangle Select",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 126
+        },
+        {
+          "label": "Draw",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 171
+        },
+        {
+          "label": "Shapes",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 204
+        },
+        {
+          "label": "Text",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 237
+        },
+        {
+          "label": "Measure",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 270
+        },
+        {
+          "label": "Insert",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 303
+        },
+        {
+          "label": "More document options",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 662
+        },
+        {
+          "label": "Sync error. Cloud backup is offline; changes are safe and retrying.",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 689
+        },
+        {
+          "label": "History",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 719
+        },
+        {
+          "label": "1 active user",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 752
+        },
+        {
+          "label": "More",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 170
+        },
+        {
+          "label": "More",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 241
+        },
+        {
+          "label": "Retry now",
+          "w": 77.4,
+          "h": 43.5,
+          "x": 252,
+          "y": 60
+        },
+        {
+          "label": "Dismiss banner",
+          "w": 36,
+          "h": 36,
+          "x": 337,
+          "y": 64
+        },
+        {
+          "label": "Open link https://claude.com/",
+          "w": 117.2,
+          "h": 12.8,
+          "x": 88,
+          "y": 282
+        },
+        {
+          "label": "INPUT",
+          "w": 160.3,
+          "h": 15.4,
+          "x": 88,
+          "y": 347
+        },
+        {
+          "label": "on",
+          "w": 11.2,
+          "h": 11.2,
+          "x": 88,
+          "y": 393
+        },
+        {
+          "label": "Open spaces",
+          "w": 30,
+          "h": 30,
+          "x": 20,
+          "y": 806
+        },
+        {
+          "label": "Open pages, search, and bookmarks",
+          "w": 124,
+          "h": 30,
+          "x": 133,
+          "y": 806
+        },
+        {
+          "label": "Open survey",
+          "w": 30,
+          "h": 30,
+          "x": 340,
+          "y": 806
+        }
+      ],
+      "outOfThumbCount": 29,
+      "outOfThumb": [
+        {
+          "label": "Back to documents",
+          "w": 44,
+          "h": 44,
+          "x": 0,
+          "y": 1
+        },
+        {
+          "label": "Previous page",
+          "w": 44,
+          "h": 44,
+          "x": 49,
+          "y": 1
+        },
+        {
+          "label": "Jump to page",
+          "w": 61,
+          "h": 44,
+          "x": 97,
+          "y": 1
+        },
+        {
+          "label": "Zoom and fit options",
+          "w": 44,
+          "h": 44,
+          "x": 160,
+          "y": 1
+        },
+        {
+          "label": "Next page",
+          "w": 44,
+          "h": 44,
+          "x": 205,
+          "y": 1
+        },
+        {
+          "label": "Undo",
+          "w": 44,
+          "h": 44,
+          "x": 253,
+          "y": 1
+        },
+        {
+          "label": "Redo",
+          "w": 44,
+          "h": 44,
+          "x": 297,
+          "y": 1
+        },
+        {
+          "label": "Share or export",
+          "w": 44,
+          "h": 44,
+          "x": 346,
+          "y": 1
+        },
+        {
+          "label": "Pan",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 93
+        },
+        {
+          "label": "Rectangle Select",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 126
+        },
+        {
+          "label": "Draw",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 171
+        },
+        {
+          "label": "Shapes",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 204
+        },
+        {
+          "label": "Text",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 237
+        },
+        {
+          "label": "Measure",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 270
+        },
+        {
+          "label": "Insert",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 303
+        },
+        {
+          "label": "More document options",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 662
+        },
+        {
+          "label": "Sync error. Cloud backup is offline; changes are safe and retrying.",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 689
+        },
+        {
+          "label": "History",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 719
+        },
+        {
+          "label": "1 active user",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 752
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+          "w": 332,
+          "h": 70,
+          "x": 47,
+          "y": 153
+        }
+      ]
+    },
+    "signinContrast": {
+      "belowAA": 0,
+      "belowLargeAA": 0,
+      "worst": [],
+      "body": {
+        "tag": "BODY",
+        "text": "Documents 0 files Sign in Last edited Up",
+        "fg": [
+          255,
+          255,
+          255
+        ],
+        "bg": [
+          19,
+          19,
+          21
+        ],
+        "ratio": 18.56,
+        "size": 16,
+        "weight": "400"
+      }
+    },
+    "homeContrast": {
+      "belowAA": 1,
+      "belowLargeAA": 1,
+      "worst": [
+        {
+          "tag": "SPAN",
+          "text": "0 files",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            13,
+            15,
+            20
+          ],
+          "ratio": 1.1,
+          "size": 11,
+          "weight": "400"
+        }
+      ],
+      "body": {
+        "tag": "BODY",
+        "text": "Documents 0 files OO Loading documents… ",
+        "fg": [
+          255,
+          255,
+          255
+        ],
+        "bg": [
+          19,
+          19,
+          21
+        ],
+        "ratio": 18.56,
+        "size": 16,
+        "weight": "400"
+      }
+    },
+    "viewerContrast": {
+      "belowAA": 1,
+      "belowLargeAA": 1,
+      "worst": [
+        {
+          "tag": "BUTTON",
+          "text": "Open link https://claude.com/",
+          "fg": [
+            255,
+            255,
+            255
+          ],
+          "bg": [
+            255,
+            255,
+            255
+          ],
+          "ratio": 1,
+          "size": 13.3333,
+          "weight": "400"
+        }
+      ],
+      "body": {
+        "tag": "BODY",
+        "text": "1 / 1 OO E2E Sample Drawing.pdf E2E Samp",
+        "fg": [
+          255,
+          255,
+          255
+        ],
+        "bg": [
+          19,
+          19,
+          21
+        ],
+        "ratio": 18.56,
+        "size": 16,
+        "weight": "400"
+      }
+    },
+    "offline": {
+      "banner": [
+        "Offline · Pro",
+        "Offline · Pro",
+        "Live sync is offline",
+        "You are offline. Keep working: your changes are saved on this device and sync when you are back online."
+      ],
+      "afterOnline": [
+        "Live sync is offline",
+        "Trying to reconnect · Stay on this page to keep your edits queued"
+      ]
+    },
+    "afterBackgroundUrl": "http://127.0.0.1:5199/mobile?mobileNav=tabs",
+    "afterBackgroundHasCanvas": 4
+  },
+  "walkthru": {
+    "signinTargets": {
+      "count": 3,
+      "smallCount": 1,
+      "small": [
+        {
+          "label": "Walkthrough",
+          "w": 342,
+          "h": 30,
+          "x": 24,
+          "y": 24
+        }
+      ],
+      "outOfThumbCount": 1,
+      "outOfThumb": [
+        {
+          "label": "Walkthrough",
+          "w": 342,
+          "h": 30,
+          "x": 24,
+          "y": 24
+        }
+      ]
+    },
+    "homeTargets": {
+      "count": 9,
+      "smallCount": 3,
+      "small": [
+        {
+          "label": "+ New Walkthrough",
+          "w": 390,
+          "h": 40,
+          "x": 0,
+          "y": 41
+        },
+        {
+          "label": "css-textinput-11aywtz r-placeholderTextColor-6taxm2 r-color-17zkyrq r-flex-13awg",
+          "w": 191,
+          "h": 18,
+          "x": 50,
+          "y": 101
+        },
+        {
+          "label": "Sort: Last edited",
+          "w": 114.2,
+          "h": 34,
+          "x": 260,
+          "y": 93
+        }
+      ],
+      "outOfThumbCount": 6,
+      "outOfThumb": [
+        {
+          "label": "+ New Walkthrough",
+          "w": 390,
+          "h": 40,
+          "x": 0,
+          "y": 41
+        },
+        {
+          "label": "css-textinput-11aywtz r-placeholderTextColor-6taxm2 r-color-17zkyrq r-flex-13awg",
+          "w": 191,
+          "h": 18,
+          "x": 50,
+          "y": 101
+        },
+        {
+          "label": "Sort: Last edited",
+          "w": 114.2,
+          "h": 34,
+          "x": 260,
+          "y": 93
+        },
+        {
+          "label": "More for Cedar Studio QA",
+          "w": 44,
+          "h": 78,
+          "x": 16,
+          "y": 192
+        },
+        {
+          "label": "Cedar Studio QA Collier NYC · Dec 7, 2026 IN PROGRESS",
+          "w": 314,
+          "h": 78,
+          "x": 60,
+          "y": 192
+        },
+        {
+          "label": "Walkthroughs",
+          "w": 91.5,
+          "h": 56,
+          "x": 6,
+          "y": 782
+        }
+      ]
+    },
+    "captureTargets": {
+      "count": 9,
+      "smallCount": 3,
+      "small": [
+        {
+          "label": "+ New Walkthrough",
+          "w": 390,
+          "h": 40,
+          "x": 0,
+          "y": 41
+        },
+        {
+          "label": "css-textinput-11aywtz r-placeholderTextColor-6taxm2 r-color-17zkyrq r-flex-13awg",
+          "w": 191,
+          "h": 18,
+          "x": 50,
+          "y": 101
+        },
+        {
+          "label": "Sort: Last edited",
+          "w": 114.2,
+          "h": 34,
+          "x": 260,
+          "y": 93
+        }
+      ],
+      "outOfThumbCount": 6,
+      "outOfThumb": [
+        {
+          "label": "+ New Walkthrough",
+          "w": 390,
+          "h": 40,
+          "x": 0,
+          "y": 41
+        },
+        {
+          "label": "css-textinput-11aywtz r-placeholderTextColor-6taxm2 r-color-17zkyrq r-flex-13awg",
+          "w": 191,
+          "h": 18,
+          "x": 50,
+          "y": 101
+        },
+        {
+          "label": "Sort: Last edited",
+          "w": 114.2,
+          "h": 34,
+          "x": 260,
+          "y": 93
+        },
+        {
+          "label": "More for Cedar Studio QA",
+          "w": 44,
+          "h": 78,
+          "x": 16,
+          "y": 192
+        },
+        {
+          "label": "Cedar Studio QA Collier NYC · Dec 7, 2026 IN PROGRESS",
+          "w": 314,
+          "h": 78,
+          "x": 60,
+          "y": 192
+        },
+        {
+          "label": "Walkthroughs",
+          "w": 91.5,
+          "h": 56,
+          "x": 6,
+          "y": 782
+        }
+      ]
+    },
+    "signinContrast": {
+      "belowAA": 3,
+      "belowLargeAA": 3,
+      "worst": [
+        {
+          "tag": "BODY",
+          "text": "Walkthrough Walk the site. Drop nodes as",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            0,
+            0,
+            0
+          ],
+          "ratio": 1,
+          "size": 16,
+          "weight": "400"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Continue with Google",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "size": 13.3333,
+          "weight": "400"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Continue with Microsoft",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "size": 13.3333,
+          "weight": "400"
+        }
+      ],
+      "body": {
+        "tag": "BODY",
+        "text": "Walkthrough Walk the site. Drop nodes as",
+        "fg": [
+          0,
+          0,
+          0
+        ],
+        "bg": [
+          0,
+          0,
+          0
+        ],
+        "ratio": 1,
+        "size": 16,
+        "weight": "400"
+      }
+    },
+    "homeContrast": {
+      "belowAA": 8,
+      "belowLargeAA": 8,
+      "worst": [
+        {
+          "tag": "BODY",
+          "text": "Walkthroughs 1 walkthrough + New Walkthr",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            0,
+            0,
+            0
+          ],
+          "ratio": 1,
+          "size": 16,
+          "weight": "400"
+        },
+        {
+          "tag": "DIV",
+          "text": "Projects",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            19,
+            19,
+            21
+          ],
+          "ratio": 1.13,
+          "size": 16,
+          "weight": "400"
+        },
+        {
+          "tag": "DIV",
+          "text": "Templates",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            19,
+            19,
+            21
+          ],
+          "ratio": 1.13,
+          "size": 16,
+          "weight": "400"
+        },
+        {
+          "tag": "DIV",
+          "text": "Settings",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            19,
+            19,
+            21
+          ],
+          "ratio": 1.13,
+          "size": 16,
+          "weight": "400"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Last edited",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "size": 13.3333,
+          "weight": "400"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "More for Cedar Studio QA",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "size": 13.3333,
+          "weight": "400"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Cedar Studio QA Collier NYC · Dec 7, 202",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "size": 13.3333,
+          "weight": "400"
+        },
+        {
+          "tag": "DIV",
+          "text": "Walkthroughs",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            44,
+            44,
+            47
+          ],
+          "ratio": 1.51,
+          "size": 16,
+          "weight": "400"
+        }
+      ],
+      "body": {
+        "tag": "BODY",
+        "text": "Walkthroughs 1 walkthrough + New Walkthr",
+        "fg": [
+          0,
+          0,
+          0
+        ],
+        "bg": [
+          0,
+          0,
+          0
+        ],
+        "ratio": 1,
+        "size": 16,
+        "weight": "400"
+      }
+    },
+    "captureContrast": {
+      "belowAA": 8,
+      "belowLargeAA": 8,
+      "worst": [
+        {
+          "tag": "BODY",
+          "text": "Walkthroughs 1 walkthrough + New Walkthr",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            0,
+            0,
+            0
+          ],
+          "ratio": 1,
+          "size": 16,
+          "weight": "400"
+        },
+        {
+          "tag": "DIV",
+          "text": "Projects",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            19,
+            19,
+            21
+          ],
+          "ratio": 1.13,
+          "size": 16,
+          "weight": "400"
+        },
+        {
+          "tag": "DIV",
+          "text": "Templates",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            19,
+            19,
+            21
+          ],
+          "ratio": 1.13,
+          "size": 16,
+          "weight": "400"
+        },
+        {
+          "tag": "DIV",
+          "text": "Settings",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            19,
+            19,
+            21
+          ],
+          "ratio": 1.13,
+          "size": 16,
+          "weight": "400"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Last edited",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "size": 13.3333,
+          "weight": "400"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "More for Cedar Studio QA",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "size": 13.3333,
+          "weight": "400"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Cedar Studio QA Collier NYC · Dec 7, 202",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "size": 13.3333,
+          "weight": "400"
+        },
+        {
+          "tag": "DIV",
+          "text": "Walkthroughs",
+          "fg": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            44,
+            44,
+            47
+          ],
+          "ratio": 1.51,
+          "size": 16,
+          "weight": "400"
+        }
+      ],
+      "body": {
+        "tag": "BODY",
+        "text": "Walkthroughs 1 walkthrough + New Walkthr",
+        "fg": [
+          0,
+          0,
+          0
+        ],
+        "bg": [
+          0,
+          0,
+          0
+        ],
+        "ratio": 1,
+        "size": 16,
+        "weight": "400"
+      }
+    },
+    "offlineBanner": [
+      "Offline. Local capture remains queued."
+    ],
+    "afterBackgroundUrl": "http://127.0.0.1:8099/?auditSession=1"
+  }
+}
