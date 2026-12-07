@@ -43,8 +43,60 @@ Issues filed (label `audit`):
 - **Voice commands:** still not built. When they are, use a grammar, not a chat model.
 - **TTS:** not shipped. If it is, device speech is enough.
 
+## Pass 2 (no live key)
+
+Tester is covering live AI on Walkthru Nightly. This pass scored the shared construction phrase set offline (Survey `audit-notes/ai-harness/`, 48 lines + 6 EdAcc clips, ffmpeg generator/hammer mix). No Walkthru product change.
+
+### Phrase set vs Walkthru cleanup / Summary
+
+Gold transcripts, no cloud STT:
+
+- “The reader is kind of loose at 310H-R1409” → polished **drops “kind of”** (still #796).
+- “Like we said, Door 4.2 needs a closer” → polished **drops “Like”** (still #796).
+- `split(/(?<=[.!?])\s+/)` on “Follow up on Rev. A drawings” → **“Follow up on Rev.”** + **“A drawings”** (still #794).
+- The Audio cue splitter still keeps **“Door 4.2”** as one line (#569 stays closed).
+- Action items still only match at the **start** of a sentence: “Need to replace…” / “Follow up…” / “Confirm…” count; “We should check CAM-12 tomorrow” does not.
+
+A later live STT JSONL can be scored with Survey `harness.mjs --stt` (WER + tag accuracy). This VM has no key.
+
+### Mock timings
+
+| Stage | ms | Cap in code |
+| --- | --- | --- |
+| Queue insert (mock) | 10 | — |
+| Parse / filler regex | &lt;1 | sync |
+| Notes happy path (mock) | 16 | Gemini/OpenAI 60 s |
+| OpenAI STT | not run | 5 min |
+| Deepgram | not run | 2 min |
+| AssemblyAI | not run | 10 min |
+| Ollama notes | not run | **none** (#797) |
+
+Survey’s 30 s transcribe client timeout was measured at **30021 ms** with the mock server still running (Survey #2151). Walkthru cloud fetch already covers the body (#629 closed); Ollama still does not.
+
+### Cost vs ~$50 / month
+
+From `openai-transcription-provider.ts` and `OPENAI_TEXT_PRICES`:
+
+| | Per minute | One 15-min walk | 20 walks / month | vs $50 |
+| --- | --- | --- | --- | --- |
+| `gpt-transcribe` | $0.0045 | $0.0675 | **~$1.36** | 2.7% |
+| + timing pass (≤5 min only) | +$0.02 | $0.08 extra on a 4-min take | ~$3 if every take is short enough | 6.7% |
+| `gpt-6-luna` notes | — | ~$0.0006 | ~$0.01 | ~0 |
+| local whisper.cpp | $0 | $0 | $0 | 0 |
+| Minutes until $50 at default STT | — | — | **~11,100 min (~185 h)** | 100% |
+
+Cloud STT minutes are the Walkthru spender. Summary is cents. The timing pass is the only easy way to 4× a short take.
+
+Full tables: Survey `audit-notes/ai-harness/cost-model.md`.
+
+### Closed issues rechecked (not refiled)
+
+- #569 Door 4.2 on Audio: still held together. New facts live on #794 / #796.
+- #629 Summary body timeout: still in `billable-provider-fetch.ts`. Ollama still unbounded (#797).
+- #539 / #538 / #631: not reopened; even-spread clocks remain #793.
+
 ## What is next
 
-- If a key appears later: accents, generator noise, 20+ minute walks, “Door 4.2”, “310H-R1409”, “Rev. A”.
+- Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
 - Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
 - TTS is still a job with no speaker; leave until a playback UI exists.
