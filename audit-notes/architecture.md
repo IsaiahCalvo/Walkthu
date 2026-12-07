@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` still CANCELED (`exit 0`) on every evidence push, #835 missing `/assets` still 200 HTML + 1y immutable (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor), [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK CID plans blank (`cMapUrl` missing; 168 cmaps / **1,138 KiB** not shipped), #769 transcription poll **15 / min** Function (unsigned 307 warm **313 ms**). #866 is now row 5 with #759.
+Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` still CANCELED (`exit 0`) on every evidence push, #835 missing `/assets` still 200 HTML + 1y immutable (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor), [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK CID plans blank (`cMapUrl` missing; 168 cmaps / **1,138 KiB** not shipped), #769 transcription poll **15 / min** Function (unsigned 307 warm **313 ms**), [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs `asset-urls` **~15 / hour** (unsigned 307 warm **106 ms**). #866 is now row 5 with #759.
 
 ## Searched before filing
 
@@ -73,6 +73,7 @@ Medium:
 - [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840) Home search walks every walk in 100 sequential RPCs (watch 11)
 - [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853) Home list loads 1280 px / 300 KiB floor previews into 88×62 cards (watch 13)
 - [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK / CID floor plans render blank: no `cMapUrl` (watch 28)
+- [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) Idle PDF walk POSTs asset-urls ~15 / hour (watch 32)
 - [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) Signed-out bootstrap is still a Function (watch 30)
 - [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Unused 4.5 MiB `pdfium.wasm` in every deploy
 - [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763) Vercel still builds `master` after Pages cutover
@@ -565,6 +566,14 @@ Started 2026-12-07 ~13:51 UTC. Recurring 20 min. First tick rechecks master/Nigh
 - Do not close. Top-15 unchanged (follow-on). Comments: [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7484379612), [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763#issuecomment-7484379737).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/bf80d79404212b50d00d4fbd6c985334e7ab4ed5/evidence/audit-architecture/watch-31.md
+
+### Cycle 2 / watch-32 (14:20 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly **0** of that SHA; last READY `qa-evidence` `75961e30`. #811 still draft 04:41. Leftover `walkthrough` still **CANCELED** on watch-31 `bf80d794`. Nothing in #759–#866 to close.
+- PDF signed URLs TTL **5 min**, skew **60 s** → `POST /api/walkthroughs/{id}/asset-urls` about **15 / hour** on an idle PDF walk (photos ~12 / hour after T+5 min). Each POST: `requireUser` + 3 table reads. Live unsigned **307**, warm **106 ms** vs static **50 ms**. 100-path cap still 400s (#814). Viewer `key` is `storagePath` (no remount); uncached PDFs still error at TTL then reload.
+- New [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868). Top-15 unchanged (Function $ still $0 at listed DAU). Comments: [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814#issuecomment-7484955270), [#762](https://github.com/IsaiahCalvo/Walkthu/issues/762#issuecomment-7484955237).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9a24c699c93b4910247d91964800b21ce2cf9274/evidence/audit-architecture/watch-32.md
 
 ## Do not do
 
