@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Walkthru payload caps</title>
+<style>
+body{font:16px/1.45 -apple-system,Segoe UI,sans-serif;background:#131315;color:#e8e7e2;margin:0;padding:32px}
+h1{color:#fff;font-size:22px} table{border-collapse:collapse;max-width:920px} td,th{border:1px solid #333;padding:8px 10px;text-align:left}
+th{background:#1e1e22} .bad{color:#f0a0a0} .ok{color:#9fdfb0} .muted{color:#9a9a97}
+</style></head><body>
+<h1>Walkthru STT hint cap + Summary 120k</h1>
+<p class="muted">Spend $0. Copied product caps. No live OpenAI/Gemini.</p>
+<table>
+<tr><th>Walk</th><th>Hints listed</th><th>In OpenAI prompt (700)</th><th>Dropped</th></tr>
+<tr><td>54 short D-xxx + 5 categories</td><td>59</td><td class="ok">59</td><td>0</td></tr>
+<tr><td>Realistic long titles</td><td>55</td><td class="bad">31</td><td class="bad">24 (from Door D-216…)</td></tr>
+</table>
+<p>Deepgram / AssemblyAI / whisper still get none (#857). OpenAI also drops later long names.</p>
+<table>
+<tr><th>Speech</th><th>Chars at 150 wpm</th><th>Cloud notes 120k?</th></tr>
+<tr><td>15 min</td><td class="ok">13,500</td><td class="ok">under</td></tr>
+<tr><td>3 h (daily STT cap)</td><td class="bad">162,000</td><td class="bad">refused → fallback Summary</td></tr>
+</table>
+</body></html>
