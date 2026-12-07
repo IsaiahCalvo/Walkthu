@@ -1,3 +1,4 @@
+import JSZip from "jszip";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getWalkthroughDetails } from "@/lib/walkthroughs";
 import { GET } from "./route";
@@ -68,6 +69,21 @@ describe("node list download", () => {
     const text = await response.text();
     expect(text).toContain("Camera 1,,West Wing,1");
     expect(text).toContain("Here it is.");
+  });
+
+  it("returns an Excel attachment with the same authorized nodes and transcript", async () => {
+    getDetails.mockResolvedValue(details as never);
+    const response = await GET(new Request("http://localhost/x?format=xlsx"), {
+      params: Promise.resolve({ id: "w1" }),
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    expect(response.headers.get("content-disposition")).toContain("West Wing - nodes.xlsx");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    const workbook = await JSZip.loadAsync(await response.arrayBuffer());
+    const sheet = await workbook.file("xl/worksheets/sheet1.xml")!.async("string");
+    expect(sheet).toContain("Camera 1");
+    expect(sheet).toContain("Here it is.");
   });
 
   it("answers 404 for a walkthrough the user cannot see", async () => {

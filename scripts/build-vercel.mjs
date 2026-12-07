@@ -17,10 +17,21 @@ const SECURITY_HEADERS_MAP = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-6LNwciwDyBEUPxeVN+nVQzombkP8heSzM8TkB9DCA2A=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data: https://cvamwtpsuvxvjdnotbeg.supabase.co wss://cvamwtpsuvxvjdnotbeg.supabase.co https://*.r2.cloudflarestorage.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.livefilestore.com https://*.microsoftpersonalcontent.com https://api.onedrive.com https://challenges.cloudflare.com; frame-src 'self' blob: https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; form-action 'self' https://cvamwtpsuvxvjdnotbeg.supabase.co https://accounts.google.com https://login.microsoftonline.com https://checkout.stripe.com https://billing.stripe.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
 };
 
+const { "X-Frame-Options": frameOptions, ...TEAMS_HEADERS } = SECURITY_HEADERS_MAP;
+TEAMS_HEADERS["Content-Security-Policy"] = TEAMS_HEADERS["Content-Security-Policy"].replace(
+  "frame-ancestors 'none'",
+  "frame-ancestors https://teams.microsoft.com https://*.teams.microsoft.com https://*.skype.com",
+);
+
 export function createBuildOutputConfig() {
   return {
     version: 3,
     routes: [
+      {
+        src: "^/teams/?$",
+        headers: TEAMS_HEADERS,
+        dest: "/index.html",
+      },
       {
         src: "/(.*)",
         headers: SECURITY_HEADERS_MAP,

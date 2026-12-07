@@ -104,14 +104,14 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <select
-            aria-label="Link works for"
+            aria-label="Expiry"
             value={expiresIn}
             onChange={(e) => setExpiresIn(e.target.value as GuestLinkExpiry)}
             className={DIALOG_SELECT}
           >
             {GUEST_LINK_EXPIRY_CHOICES.map((choice) => (
               <option key={choice} value={choice}>
-                Works for {choice}
+                Expires in {choice}
               </option>
             ))}
           </select>
@@ -121,7 +121,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
             disabled={busy}
             className={buttonClass("primary")}
           >
-            Make link
+            Create link
           </button>
         </div>
         {fresh ? (

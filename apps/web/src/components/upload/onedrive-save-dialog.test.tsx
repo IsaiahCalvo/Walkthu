@@ -57,6 +57,37 @@ describe("OneDriveSaveDialog", () => {
     expect(readSavePlace()).toEqual({ folder: "site:b!t:01T", title: "Team site" });
   });
 
+  it("filters SharePoint sites and opens the site's document library", async () => {
+    browseDrive.mockImplementation(async (_client, request) => {
+      if (request.folder === "") return {
+        folders: ["Personal"], files: [],
+        places: [{ name: "A shared folder", folder: "shared:folder", kind: "shared" }],
+      };
+      if (request.folder === "sharepoint:") return {
+        folders: [], files: [],
+        places: [
+          { name: "Operations", folder: "sharepoint:/operations", kind: "sites" },
+          { name: "Engineering", folder: "sharepoint:/engineering", kind: "sites" },
+        ],
+      };
+      if (request.folder === "sharepoint:/engineering") return {
+        folders: [], files: [], places: [{ name: "Project Documents", folder: "site:drive:library" }],
+      };
+      return { folders: [], files: [], places: [] };
+    });
+    render(<OneDriveSaveDialog heading="Save Excel" defaultName="Nodes.xlsx" bytes={new Uint8Array([1])}
+      onSaved={vi.fn()} onClose={vi.fn()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Back" }));
+    fireEvent.click(await screen.findByRole("button", { name: "SharePoint Sites" }));
+    expect(screen.queryByRole("button", { name: "A shared folder" })).toBeNull();
+    fireEvent.change(await screen.findByLabelText("Filter folders and sites"), { target: { value: "engineering" } });
+    expect(screen.queryByRole("button", { name: "Operations" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Engineering" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Project Documents" }));
+    expect(await screen.findByText("Save in Project Documents")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Folder path" }).textContent).toContain("Engineering");
+  });
+
   it("gives the close button and folder rows 44px touch targets", async () => {
     open();
     await screen.findByText("Save in Walkthru");

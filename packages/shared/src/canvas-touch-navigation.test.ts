@@ -8,7 +8,7 @@ const disposals: (() => void)[] = [];
 let sequence = 0;
 const paint = () => { const current = [...frames.values()]; frames.clear(); current.forEach(callback => callback(0)); };
 
-function fixture(canPan = false) {
+function fixture(canPan = false, rejectTouch?: (contact: { width?: number }) => boolean) {
   const host = document.createElement("div");
   document.body.append(host);
   host.getBoundingClientRect = () => ({ left: 50, top: 100, width: 600, height: 500 } as DOMRect);
@@ -19,7 +19,7 @@ function fixture(canPan = false) {
   const dispose = installCanvasTouchNavigation(host, {
     getTransform: () => transform, applyTransform: apply,
     minScale: .25, maxScale: 4, canPan: () => canPan,
-    canNavigate: () => active, onPinchStart: cancel,
+    canNavigate: () => active, onPinchStart: cancel, rejectTouch,
   });
   disposals.push(dispose);
   const point = (identifier: number, clientX: number, clientY = 350) => ({ identifier, clientX, clientY, target: host } as Touch);
@@ -76,6 +76,18 @@ describe("canvas touch navigation", () => {
     pan.send("touchstart", [pan.point(1, 300)]);
     pan.send("touchmove", [pan.point(1, 400, 400)]); paint();
     expect(pan.get()).toEqual({ tx: -200, ty: -150, scale: 1 });
+  });
+
+  it("keeps a rejected palm out of pan and pinch while a finger pans", () => {
+    const f = fixture(true, ({ width }) => (width ?? 0) > 30);
+    const finger = f.point(1, 300);
+    const palm = { ...f.point(2, 400), radiusX: 20 } as Touch;
+    f.send("touchstart", [finger]);
+    f.send("touchstart", [finger, palm], [palm]);
+    f.send("touchmove", [f.point(1, 400), palm]);
+    paint();
+    expect(f.get()).toEqual({ tx: -200, ty: -200, scale: 1 });
+    expect(f.cancel).not.toHaveBeenCalled();
   });
 
   it("does not turn a remaining finger into a new pan or edit", () => {

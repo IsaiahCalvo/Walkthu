@@ -95,11 +95,14 @@ export function AssetTable({
   entries,
   emptyText = "None linked yet.",
   render,
+  selectedId = null,
 }: {
   title: string;
   entries: ProjectAsset[];
   emptyText?: string;
   render: (entry: ProjectAsset) => ReactNode;
+  /** A row a link named (?doc=), shown in the selected fill. */
+  selectedId?: string | null;
 }) {
   return (
     <section aria-label={title} className="min-w-0">
@@ -113,7 +116,16 @@ export function AssetTable({
             <span>Name</span>
           </div>
           <ul className="divide-y divide-[var(--rule)] border-y" style={{ borderColor: "var(--rule)" }}>
-            {entries.map((entry) => <li key={entry.id}>{render(entry)}</li>)}
+            {entries.map((entry) => (
+              <li
+                key={entry.id}
+                id={entry.id === selectedId ? `project-doc-${entry.id}` : undefined}
+                aria-current={entry.id === selectedId ? "true" : undefined}
+                className={entry.id === selectedId ? "bg-[var(--bg-elev-3)]" : undefined}
+              >
+                {render(entry)}
+              </li>
+            ))}
           </ul>
         </>
       ) : (

@@ -113,3 +113,48 @@ describe("Projects in two panes, as Survey's (KAL-907)", () => {
     expect(screen.getByTestId("project-detail").className).toContain("max-md:hidden");
   });
 });
+
+describe("Projects opened from a link (?project=, ?doc=)", () => {
+  const linked = { id: "project-55", name: "P12", role: "viewer" };
+
+  function linkedFetch() {
+    return vi.fn((path: string) => {
+      if (path.startsWith("/api/suite/projects?offset=")) {
+        return Promise.resolve(Response.json({ projects: [linked], nextOffset: null, previousOffset: null }));
+      }
+      return Promise.resolve(Response.json({
+        project: linked, walks: [], drawings: [],
+        documents: [{ id: "doc-1", name: "Level 1" }, { id: "doc-2", name: "Level 2" }],
+      }));
+    });
+  }
+
+  it("loads a linked project directly and marks the named Survey document", async () => {
+    const fetch = linkedFetch();
+    vi.stubGlobal("fetch", fetch);
+    render(<ProjectsPanel initialProjectId={linked.id} initialDocumentId="doc-2" />);
+    const detail = screen.getByTestId("project-detail");
+    expect(await within(detail).findByRole("heading", { name: "P12" })).toBeTruthy();
+    expect(fetch).toHaveBeenCalledWith("/api/suite/projects?project=project-55", expect.anything());
+    expect((await within(detail).findByText("Level 2")).closest("li")?.getAttribute("aria-current")).toBe("true");
+    expect(within(detail).getByText("Level 1").closest("li")?.hasAttribute("aria-current")).toBe(false);
+    expect(within(detail).queryByRole("button", { name: "New Walkthrough in Project" })).toBeNull();
+  });
+
+  it("removes linked project and document parameters when returning to all projects", async () => {
+    const originalUrl = window.location.href;
+    window.history.replaceState(null, "", "/?project=project-55&doc=doc-2&keep=1#top");
+    vi.stubGlobal("fetch", linkedFetch());
+    try {
+      render(<ProjectsPanel initialProjectId={linked.id} initialDocumentId="doc-2" />);
+      const detail = screen.getByTestId("project-detail");
+      await within(detail).findByRole("heading", { name: "P12" });
+      fireEvent.click(within(detail).getByRole("button", { name: "All projects" }));
+      expect(await screen.findByRole("button", { name: "P12" })).toBeTruthy();
+      expect(window.location.search).toBe("?keep=1&section=projects");
+      expect(window.location.hash).toBe("#top");
+    } finally {
+      window.history.replaceState(null, "", originalUrl);
+    }
+  });
+});

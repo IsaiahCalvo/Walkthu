@@ -125,6 +125,16 @@ export async function putSignedUploads(
 const UNREACHABLE_REASON =
   "Couldn\u2019t reach Walkthru to save this plan. Check your connection and try again.";
 
+async function convertVisioUpload(file: File): Promise<{ file: File } | { error: string }> {
+  if (!/\.vsdx$/i.test(file.name)) return { file } as const;
+  try {
+    const { importVisioFloor } = await import("./visio-import");
+    return { file: await importVisioFloor(file) } as const;
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Could not read the Visio drawing." } as const;
+  }
+}
+
 export async function uploadAndCreateWalkthrough({
   file,
   onProgress,
@@ -133,6 +143,9 @@ export async function uploadAndCreateWalkthrough({
   onProgress: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
   // Pre-upload validation (D-08 — fast-fail before any network).
+  const converted = await convertVisioUpload(file);
+  if ("error" in converted) return { ok: false, reason: converted.error, code: "unsupported_format" };
+  file = converted.file;
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
 
   if (ext === "svg") {
@@ -296,6 +309,9 @@ export async function uploadFloorPlanToWalkthrough({
   file: File;
   onProgress: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
+  const converted = await convertVisioUpload(file);
+  if ("error" in converted) return { ok: false, reason: converted.error, code: "unsupported_format" };
+  file = converted.file;
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   if (
     !SUPPORTED_EXTENSIONS.includes(ext as (typeof SUPPORTED_EXTENSIONS)[number])

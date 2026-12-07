@@ -8,11 +8,17 @@ import { HomeTabContent } from "./home-tab-content";
 const navMocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   replace: vi.fn(),
+  search: new URLSearchParams("section=settings"),
 }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: navMocks.refresh, replace: navMocks.replace }),
-  useSearchParams: () => new URLSearchParams("section=settings"),
+  useSearchParams: () => navMocks.search,
+}));
+vi.mock("./home/projects-panel", () => ({
+  ProjectsPanel: ({ initialProjectId, initialDocumentId }: {
+    initialProjectId: string; initialDocumentId: string;
+  }) => <div>Project {initialProjectId}, document {initialDocumentId}</div>,
 }));
 vi.mock("./home/settings-view", () => ({
   SettingsView: () => <div>Settings content</div>,
@@ -46,6 +52,25 @@ vi.mock("@/lib/walkthrough-events", () => ({
 describe("HomeTabContent settings layout", () => {
   afterEach(() => {
     cleanup();
+    navMocks.search = new URLSearchParams("section=settings");
+  });
+
+  it("opens the Projects hub for a cross-app project and document link", () => {
+    navMocks.search = new URLSearchParams("project=p12&doc=pdf-2");
+    render(
+      <HomeTabContent
+        initialUpdatedAtReferenceTimeMs={0}
+        user={{
+          id: "user-1", email: null, verifiedDeletionEmail: null, displayName: null,
+          preferences: DEFAULT_USER_PREFERENCES, accountPlan: "free", billingPlanId: "free",
+        }}
+        walkthroughs={[]}
+        initialWalkthroughPageInfo={{ hasNextPage: false, nextCursor: null }}
+        templates={[]}
+        initialWorkspace={null}
+      />,
+    );
+    expect(screen.getByText("Project p12, document pdf-2")).toBeTruthy();
   });
 
   it("keeps outer-page scrolling and forwards the server reference time", () => {

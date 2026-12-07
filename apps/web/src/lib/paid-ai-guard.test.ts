@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 import {
   assertPaidAiUsageAllowed,
   assertPaidAiTextUsageAllowed,
+  getDailyCloudTranscriptionQuota,
   isCloudAiEnabled,
   type PaidAiGuardSupabase,
 } from "./paid-ai-guard";
@@ -263,3 +264,11 @@ function makeGuardQuery(result: {
   };
   return query;
 }
+
+it("reads the same rolling daily allowance for the Settings meter and the guard", async () => {
+  const supabase = createGuardSupabaseMock({ cloudTranscriptionUsageRows: [{ quantity: 600 }] });
+  await expect(getDailyCloudTranscriptionQuota({
+    supabase, ownerId: "owner-1", now: new Date("2026-12-07T12:00:00Z"),
+    env: { WALKTHROUGH_AI_MAX_CLOUD_TRANSCRIPTION_SECONDS_PER_DAY: "3600" },
+  })).resolves.toEqual({ ok: true, limitSeconds: 3600, availableSeconds: 3000 });
+});

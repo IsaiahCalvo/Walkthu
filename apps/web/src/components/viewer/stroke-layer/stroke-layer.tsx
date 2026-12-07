@@ -356,15 +356,11 @@ import {
   smoothTrailPath,
   trailWidths,
 } from "./eraser-look";
-import {
-  SMART_INK_HOLD_MS,
-  SMART_INK_STILL_PX,
-  fitStroke,
-  fittedPreviewPoints,
-  type SmartInkFit,
-} from "@/lib/markup-geometry/smart-ink";
+import { HOLD_TO_SHAPE_MS, HOLD_TO_SHAPE_STILL_PX, fitHeldStroke, heldShapePreview, type HeldShape } from "./hold-to-shape";
+import { useDrawInputSettings } from "./draw-input-settings";
+import { isPalmContact } from "./stylus-palm-rejection";
 import { drawReadout } from "@/lib/measure/draw-readout";
-import { compactLiveStroke, pointerSamples, sampleStrokePoints } from "./stroke-sampling";
+import { compactLiveStroke, livePenSample, pointerSamples, sampleStrokePoints } from "./stroke-sampling";
 import { withDrawnOpacity } from "../suite-opacity";
 import { createEraserNodeTap, isEraserTap, nodeUnderPoint } from "./eraser-node-tap";
 
@@ -1948,10 +1944,12 @@ function PageStrokeOverlay({
     startClient: { x: number; y: number };
   } | null>(null);
   const [fullEraseHitIds, setFullEraseHitIds] = useState<ReadonlySet<string>>(() => new Set());
-  const [smartInkFit, setSmartInkFit] = useState<SmartInkFit | null>(null);
-  const smartInkFitRef = useRef<SmartInkFit | null>(null);
+  const { stylusOnly, holdToShape } = useDrawInputSettings();
+  const [smartInkFit, setSmartInkFit] = useState<HeldShape | null>(null);
+  const smartInkFitRef = useRef<HeldShape | null>(null);
   const smartInkTimerRef = useRef<number | null>(null);
   const smartInkAnchorRef = useRef<{ x: number; y: number } | null>(null);
+  const smartInkInterruptedRef = useRef(false);
   const clearSmartInk = useCallback(() => {
     if (smartInkTimerRef.current !== null) {
       window.clearTimeout(smartInkTimerRef.current);
@@ -1961,9 +1959,17 @@ function PageStrokeOverlay({
     smartInkFitRef.current = null;
     setSmartInkFit(null);
   }, []);
-  useEffect(() => () => {
-    if (smartInkTimerRef.current !== null) window.clearTimeout(smartInkTimerRef.current);
-  }, []);
+  useEffect(() => {
+    function interruptSmartInk() {
+      smartInkInterruptedRef.current = true;
+      clearSmartInk();
+    }
+    window.addEventListener("blur", interruptSmartInk);
+    return () => {
+      window.removeEventListener("blur", interruptSmartInk);
+      interruptSmartInk();
+    };
+  }, [activeTool, clearSmartInk]);
   const hitTestFullEraser = useCallback(
     (points: ReadonlyArray<StrokePoint>, hitSet: Set<string>) => {
       if (pageRect.w <= 0 || pageRect.h <= 0) return;
@@ -2949,6 +2955,7 @@ function PageStrokeOverlay({
     (e: ReactPointerEvent<SVGSVGElement>) => {
       clearTouchTextTap();
       if (!canMutate) return;
+      if (e.pointerType === "touch" && (stylusOnly || isPalmContact(e))) return;
       if (partialEraserActive) {
         const point = eventToPercent(e);
         if (!point) return;
@@ -3097,6 +3104,7 @@ function PageStrokeOverlay({
         /* setPointerCapture can throw on some browsers; ignore. */
       }
       pointCounterRef.current = 0;
+      smartInkInterruptedRef.current = false;
       if (isShapeToolActive) {
         setShapeConstrain(e.shiftKey);
         console.log("[draw:canvas:shape-start]", {
@@ -3122,7 +3130,9 @@ function PageStrokeOverlay({
         startXPct: point.xPct,
         startYPct: point.yPct,
       });
-      const activePenType = activeTool === "pen" ? (penStyle.penType ?? "basic") : undefined;
+      const activePenType = activeTool === "pen"
+        ? (penStyle.penType ?? (e.pointerType === "pen" ? "pro" : "basic"))
+        : undefined;
       onStrokeStart({
         pageKey,
         floorId,
@@ -3133,13 +3143,7 @@ function PageStrokeOverlay({
         ...(activePenType && activePenType !== "basic"
           ? {
               penType: activePenType,
-              penSamples: [
-                {
-                  t: Number.isFinite(e.timeStamp) && e.timeStamp > 0 ? e.timeStamp : performance.now(),
-                  p: e.pressure,
-                  k: e.pointerType,
-                },
-              ],
+              penSamples: [livePenSample(e.nativeEvent)],
             }
           : {}),
       });
@@ -3147,6 +3151,7 @@ function PageStrokeOverlay({
     [
       activeTool,
       canMutate,
+      stylusOnly,
       commitPathDraft,
       eventToPercent,
       eventToStrokePercent,
@@ -3459,29 +3464,23 @@ function PageStrokeOverlay({
         onStrokePoint(point, e.pointerId);
         return;
       }
-      // Behind suite-match, take every coalesced sample of this move, as
-      // Survey does, so a quick curve keeps its shape.
-      let addedPoints: StrokePoint[] = [point];
-      if (suiteMatch && onStrokePoints) {
+      const samples = pointerSamples(e.nativeEvent);
+      if (onStrokePoints) {
         const edge = rulerEdgeRef.current;
         const sampled = sampleStrokePoints(
-          pointerSamples(e.nativeEvent),
+          samples,
           (x, y) => {
             const at = edge ? projectOntoEdge(edge, x, y) : { x, y };
             return clientToPercent(at.x, at.y);
           },
-          activeLiveStroke.points[activeLiveStroke.points.length - 1],
+          activeLiveStroke.points.at(-1),
           pageRect.w,
           pageRect.h,
           Boolean(activeLiveStroke.penSamples),
         );
-        if (sampled.points.length === 0) return;
-        addedPoints = sampled.points;
-        onStrokePoints(
-          sampled.points,
-          e.pointerId,
-          activeLiveStroke.penSamples ? sampled.penSamples : undefined,
-        );
+        onStrokePoints(sampled.points, e.pointerId, sampled.penSamples);
+      } else {
+        onStrokePoint(point, e.pointerId, activeLiveStroke.penSamples ? livePenSample(e.nativeEvent) : undefined);
       }
       pointCounterRef.current += 1;
       if (pointCounterRef.current % POINT_LOG_EVERY_N === 0) {
@@ -3492,42 +3491,22 @@ function PageStrokeOverlay({
           pageKey,
         });
       }
-      if (!(suiteMatch && onStrokePoints)) onStrokePoint(
-        point,
-        e.pointerId,
-        activeLiveStroke.penSamples
-          ? {
-              t: Number.isFinite(e.timeStamp) && e.timeStamp > 0 ? e.timeStamp : performance.now(),
-              p: e.pressure,
-              k: e.pointerType,
-            }
-          : undefined,
-      );
-      if (pageRect.w > 0 && pageRect.h > 0) {
+      if (holdToShape && !smartInkInterruptedRef.current && !rulerEdgeRef.current && pageRect.w > 0 && pageRect.h > 0) {
         const anchor = smartInkAnchorRef.current;
-        const movedPx = anchor
-          ? Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y)
-          : Infinity;
-        if (movedPx > SMART_INK_STILL_PX) {
-          if (smartInkTimerRef.current !== null) {
-            window.clearTimeout(smartInkTimerRef.current);
-          }
-          if (smartInkFitRef.current) {
-            smartInkFitRef.current = null;
-            setSmartInkFit(null);
-          }
+        if (!anchor || samples.some((sample) =>
+          Math.hypot(sample.clientX - anchor.x, sample.clientY - anchor.y) >= HOLD_TO_SHAPE_STILL_PX
+        )) {
+          clearSmartInk();
           smartInkAnchorRef.current = { x: e.clientX, y: e.clientY };
-          const snapshotPoints = [...activeLiveStroke.points, ...addedPoints];
-          const isHighlighter = activeLiveStroke.kind === "highlighter";
-          const w = pageRect.w;
-          const h = pageRect.h;
           smartInkTimerRef.current = window.setTimeout(() => {
             smartInkTimerRef.current = null;
-            const pagePts = snapshotPoints.map((pt) => ({ x: pt.xPct * w, y: pt.yPct * h }));
-            const fit = fitStroke(pagePts, { lineOnly: isHighlighter });
+            const current = liveStrokeRef.current;
+            if (!current || current.pointerId !== e.pointerId || current.pageKey !== pageKey) return;
+            const points = current.points.map((pt) => ({ x: pt.xPct * pageRect.w, y: pt.yPct * pageRect.h }));
+            const fit = fitHeldStroke(points);
             smartInkFitRef.current = fit;
             setSmartInkFit(fit);
-          }, SMART_INK_HOLD_MS);
+          }, HOLD_TO_SHAPE_MS);
         }
       }
     },
@@ -3546,7 +3525,8 @@ function PageStrokeOverlay({
       pathDraft,
       pageSizePt,
       previewPartialErase,
-      suiteMatch,
+      holdToShape,
+      clearSmartInk,
       transformSession,
       transformDragging,
       visualScreenToLocalScale,
@@ -3767,7 +3747,10 @@ function PageStrokeOverlay({
       } catch {
         /* ignore */
       }
-      const snappedFit = smartInkFitRef.current;
+      const anchor = smartInkAnchorRef.current;
+      const snappedFit = holdToShape && anchor &&
+        Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) < HOLD_TO_SHAPE_STILL_PX
+        ? smartInkFitRef.current : null;
       clearSmartInk();
       if (activeLiveStroke.shapeTool) {
         const end = eventToPercent(e);
@@ -3815,33 +3798,34 @@ function PageStrokeOverlay({
         return;
       }
       if (snappedFit && pageRect.w > 0 && pageRect.h > 0) {
-        const tool: ShapeToolId =
-          snappedFit.kind === "line"
-            ? "shape-line"
-            : snappedFit.kind === "rect"
-              ? "shape-rect"
-              : "shape-ellipse";
-        const baseStyle =
-          activeLiveStroke.kind === "highlighter"
-            ? { ...HIGHLIGHTER_DEFAULT, ...highlighterStyle }
-            : penStyle;
+        const baseStyle = activeLiveStroke.kind === "highlighter"
+          ? { ...HIGHLIGHTER_DEFAULT, ...highlighterStyle }
+          : penStyle;
+        const toPercent = (point: { x: number; y: number }) => ({
+          xPct: point.x / pageRect.w, yPct: point.y / pageRect.h,
+        });
         onStrokeEnd(e.pointerId, (stroke) => {
-          const shapeStroke = shapeDraftStroke({
-            tool,
-            start: { xPct: snappedFit.start.x / pageRect.w, yPct: snappedFit.start.y / pageRect.h },
-            end: { xPct: snappedFit.end.x / pageRect.w, yPct: snappedFit.end.y / pageRect.h },
-            constrain: false,
-            pageWidth: pageRect.w,
-            pageHeight: pageRect.h,
-            color: baseStyle.color,
-            widthPx: baseStyle.widthPx,
-            lineStyle: "solid",
-          });
+          const style = { color: baseStyle.color, widthPx: baseStyle.widthPx, lineStyle: "solid" } as const;
+          const shapeStroke = snappedFit.kind === "triangle"
+            ? pathDraftStroke({
+                draft: { tool: "shape-polygon", points: snappedFit.vertices.map(toPercent) },
+                frame: { width: pageRect.w, height: pageRect.h },
+                ...style,
+              })
+            : shapeDraftStroke({
+                tool: ({ line: "shape-line", arrow: "shape-arrow", rect: "shape-rect", ellipse: "shape-ellipse" } as const)[snappedFit.kind],
+                start: toPercent(snappedFit.start),
+                end: toPercent(snappedFit.end),
+                constrain: false,
+                pageWidth: pageRect.w,
+                pageHeight: pageRect.h,
+                ...style,
+              });
           if (!shapeStroke) return stroke;
           const withOpacity =
             activeLiveStroke.kind === "highlighter"
               ? { ...shapeStroke, opacity: highlighterStyle.opacity ?? HIGHLIGHTER_DEFAULT.opacity }
-              : shapeStroke;
+              : { ...shapeStroke, opacity: penStyle.opacity ?? 1 };
           return { ...stroke, points: withOpacity.points, shapeStroke: withOpacity };
         });
         return;
@@ -3849,7 +3833,7 @@ function PageStrokeOverlay({
       if (activeLiveStroke.kind === "pen" && (activeLiveStroke.penType === "pro" || activeLiveStroke.penType === "calligraphy")) {
         onStrokeEnd(e.pointerId, (rawStroke) => {
           if (rawStroke.points.length === 0) return null;
-          const stroke = suiteMatch ? compactLiveStroke(rawStroke, pageRect.w, pageRect.h) : rawStroke;
+          const stroke = compactLiveStroke(rawStroke, pageRect.w, pageRect.h);
           const samples = stroke.points.map((pt, index) => ({
             x: pt.xPct * pageRect.w,
             y: pt.yPct * pageRect.h,
@@ -3862,15 +3846,12 @@ function PageStrokeOverlay({
         });
         return;
       }
-      if (suiteMatch) {
-        onStrokeEnd(e.pointerId, (stroke) => compactLiveStroke(stroke, pageRect.w, pageRect.h));
-        return;
-      }
-      onStrokeEnd(e.pointerId);
+      onStrokeEnd(e.pointerId, (stroke) => compactLiveStroke(stroke, pageRect.w, pageRect.h));
     },
     [
       beginTextEdit,
       clearSmartInk,
+      holdToShape,
       floorId,
       highlighterStyle,
       textStyle.widthPx,
@@ -5456,7 +5437,7 @@ function PageStrokeOverlay({
                     : null;
                 })()
               : null;
-          const snappedPoints = !liveStroke.shapeTool && smartInkFit ? fittedPreviewPoints(smartInkFit) : null;
+          const snappedPoints = !liveStroke.shapeTool && holdToShape && smartInkFit ? heldShapePreview(smartInkFit) : null;
           if (snappedPoints && snappedPoints.length >= 2) {
             const snappedD = `M ${snappedPoints.map((pt) => `${pt.x} ${pt.y}`).join(" L ")}`;
             return (

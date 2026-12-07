@@ -85,6 +85,25 @@ describe("SaveBackToOneDrive", () => {
     expect(floorSavedBackAction).toHaveBeenCalledWith("w1", "f1", { eTag: "etag-2", cTag: "ctag-2", name: "Level 2 plan.pdf", webUrl: undefined });
   });
 
+  it.each(["javascript:alert(1)", "http://od.example/plan"])(
+    "shows the file and save status without links for %s",
+    async (webUrl) => {
+      const unsafeLink = { ...link, webUrl };
+      floorDriveStatusAction.mockResolvedValue({ ready: true, links: [unsafeLink] });
+      openFloorSaveBackAction.mockResolvedValue({ ok: true, uploadUrl: "https://up.example/1" });
+      uploadInPieces.mockResolvedValue({ name: link.name });
+      floorSavedBackAction.mockResolvedValue({ ok: true, link: { ...unsafeLink, lastSavedAt: new Date().toISOString() } });
+      const { container } = render(<Harness />);
+
+      expect(await screen.findByText(link.name)).toBeTruthy();
+      expect(container.querySelector("a[href]")).toBeNull();
+      fireEvent.click(screen.getByRole("menuitem", { name: "Save back to OneDrive" }));
+
+      expect(await screen.findByText("Saved back to Level 2 plan.pdf.")).toBeTruthy();
+      expect(container.querySelector("a[href]")).toBeNull();
+    },
+  );
+
   it("asks before saving over a file someone changed, and saves over it on request", async () => {
     openFloorSaveBackAction
       .mockResolvedValueOnce({ ok: false, code: "conflict", reason: "Someone changed Level 2 plan.pdf in OneDrive since Walkthru last saved it." })
@@ -115,6 +134,22 @@ describe("SaveBackToOneDrive", () => {
     ).toBeTruthy();
     expect(uploadInPieces).not.toHaveBeenCalled();
     expect(floorDriveSettingsAction).toHaveBeenCalledWith("w1", "f1", { syncOff: true });
+  });
+
+  it("offers only a copy when SharePoint locks the upload and links to the saved copy", async () => {
+    openFloorSaveBackAction.mockResolvedValue({ ok: true, uploadUrl: "https://up.example/locked" });
+    uploadInPieces.mockResolvedValue({ code: "locked", error: "The file is locked." });
+    saveToOneDrive.mockResolvedValue({ name: "Copy.pdf", webUrl: "https://onedrive.live.com/copy" });
+    floorDriveSettingsAction.mockResolvedValue({ ok: true, link: { ...link, syncOff: true } });
+    render(<Harness />);
+
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Save back to OneDrive" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save a copy" }));
+
+    expect(screen.queryByRole("button", { name: "Save over it" })).toBeNull();
+    expect((await screen.findByRole("link", { name: "Open in OneDrive" })).getAttribute("href"))
+      .toBe("https://onedrive.live.com/copy");
+    expect(floorSavedBackAction).not.toHaveBeenCalled();
   });
 
   it("saves back on its own a few minutes after a change", async () => {

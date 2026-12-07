@@ -6,14 +6,12 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Clipboard from "expo-clipboard";
-import { ArrowDownUp, EllipsisVertical, FolderOpen, Link, PencilLine, RefreshCw, Search } from "lucide-react-native";
+import { ArrowDownUp, EllipsisVertical, FileText, FolderOpen, Link, PencilLine, Plus, RefreshCw, Search } from "lucide-react-native";
 import type { Session } from "@supabase/supabase-js";
 import {
   initializeLocalDatabase,
@@ -24,9 +22,11 @@ import {
 } from "@/storage/localDatabase";
 import { walkthroughNameProblem } from "@/storage/walkthroughName";
 import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
-import { fonts, radius } from "@/theme";
+import { fonts, radii, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { Button, Sheet } from "@/components/ui";
+import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
+import { ICON_STROKE, LIST_PANEL, SHEET, countLabel } from "@/phoneLayout";
 import { DashboardSyncStatus } from "./DashboardSyncStatus";
 import { runDashboardRefresh } from "./dashboardRefresh";
 import { PlanThumb } from "./PlanThumb";
@@ -43,13 +43,16 @@ import {
 export function DashboardScreen({
   session,
   onOpenWalkthrough,
+  avatar,
+  onAvatar,
 }: {
   session: Session;
   onOpenWalkthrough: (walkthrough: LocalWalkthrough) => void;
+  avatar: string;
+  onAvatar: () => void;
 }) {
   const { colors, type, theme } = useTheme();
   const styles = useStyles();
-  const insets = useSafeAreaInsets();
   const [walkthroughs, setWalkthroughs] = useState<LocalWalkthrough[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
@@ -73,10 +76,16 @@ export function DashboardScreen({
   async function copyLink(walkthrough: LocalWalkthrough) {
     try {
       await Clipboard.setStringAsync(walkthroughWebLink(mobileAppUrl(), walkthrough.id));
-      setNotice("Link copied. It opens on the web for people who can see this walkthrough.");
+      setNotice("Link copied. It opens on the web for people who can see this document.");
     } catch {
       setNotice("The link couldn't be copied.");
     }
+  }
+
+  function startCreate() {
+    setDraftName("");
+    setRenameError(null);
+    setCreating(true);
   }
 
   function startRename(walkthrough: LocalWalkthrough) {
@@ -120,7 +129,7 @@ export function DashboardScreen({
       onOpenWalkthrough(walkthrough);
       void syncOutbox(session.user.id).catch(() => undefined);
     } catch (error) {
-      setRenameError(error instanceof Error ? error.message : "Couldn’t create the walkthrough.");
+      setRenameError(error instanceof Error ? error.message : "Couldn’t create the document.");
     } finally {
       setSavingName(false);
     }
@@ -164,116 +173,100 @@ export function DashboardScreen({
     : [];
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 10 }]}>
-      <View style={styles.titleRow}>
-        <Text style={type.screenTitle}>Walkthroughs</Text>
-        <Text style={styles.count}>
-          {walkthroughs.length} walkthrough{walkthroughs.length === 1 ? "" : "s"}
-        </Text>
-      </View>
-
-      <Button label="+ New Walkthrough" kind="primary" onPress={() => {
-        setDraftName("");
-        setRenameError(null);
-        setCreating(true);
-      }} />
-
-      <View style={styles.tools}>
-        <View style={styles.search}>
-          <Search size={16} color={colors.inkMuted} strokeWidth={1.75} />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search walkthroughs"
-            placeholderTextColor={colors.inkMuted}
-            style={styles.searchInput}
-            returnKeyType="search"
-            autoCorrect={false}
-            keyboardAppearance={theme}
-          />
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Sort: ${sort === "edited" ? "Last edited" : "Name"}`}
+    <View style={styles.screen}>
+      <HomeHeader title="Documents" count={countLabel(walkthroughs.length, "document")} avatar={avatar} onAvatar={onAvatar}>
+        <SearchField value={search} onChangeText={setSearch} placeholder="Search documents" />
+        <Button
+          size="compact"
+          label={sort === "edited" ? "Last edited" : "Name"}
+          icon={<ArrowDownUp size={11} color={colors.ink} strokeWidth={ICON_STROKE} />}
           onPress={() => setSort(sort === "edited" ? "name" : "edited")}
-          style={({ pressed }) => [styles.sort, pressed && styles.pressed]}
-        >
-          <ArrowDownUp size={14} color={colors.ink} strokeWidth={1.75} />
-          <Text style={styles.sortText}>{sort === "edited" ? "Last edited" : "Name"}</Text>
-        </Pressable>
-      </View>
+          style={styles.sort}
+        />
+        <Button
+          size="compact"
+          kind="primary"
+          label="New"
+          icon={<Plus size={11} color={colors.onAccent} strokeWidth={2} />}
+          onPress={startCreate}
+        />
+      </HomeHeader>
 
       {/* "Up to date." is the normal case and needs no banner. */}
       <DashboardSyncStatus message={syncMessage === "Up to date." ? null : syncMessage} style={styles.syncMessage} />
 
-      <FlatList
-        data={shown}
-        keyExtractor={(walkthrough) => walkthrough.id}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.inkMuted} />}
-        contentContainerStyle={styles.listWrap}
-        ListHeaderComponent={(
-          <>
-            {loading && walkthroughs.length === 0 ? <ActivityIndicator color={colors.inkMuted} /> : null}
-            {!loading && walkthroughs.length === 0 ? (
-              <Text style={styles.empty}>
-                Create a walkthrough to get started.
-              </Text>
-            ) : null}
-            {statusChips.length > 1 ? (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                {[{ status: null as string | null, label: "All", count: walkthroughs.length }, ...statusChips].map((chip) => {
-                  const selected = chip.status === activeStatus;
-                  return (
-                    <Pressable
-                      key={chip.status ?? "all"}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected }}
-                      accessibilityLabel={`${chip.label}, ${chip.count}`}
-                      onPress={() => setStatus(chip.status)}
-                      style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.pressed]}
-                    >
-                      <Text style={styles.chipText}>{chip.label}</Text>
-                      <Text style={styles.chipCount}>{chip.count}</Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            ) : null}
-          </>
-        )}
-        renderItem={({ item: walkthrough, index }) => (
-          <View style={[styles.row, index > 0 && styles.rowDivider]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`More for ${walkthrough.name}`}
-              hitSlop={{ top: 12, bottom: 12, left: 8, right: 4 }}
-              onPress={() => setMenuFor(walkthrough)}
-              style={({ pressed }) => [styles.dots, pressed && styles.pressed]}
-            >
-              <EllipsisVertical size={16} color={colors.inkMuted} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => onOpenWalkthrough(walkthrough)}
-              style={({ pressed }) => [styles.rowMain, pressed && styles.rowPressed]}
-            >
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle} numberOfLines={1}>
-                  {walkthrough.name}
-                </Text>
-                <Text style={type.meta} numberOfLines={1}>
-                  {[walkthrough.address, formatEdited(walkthrough.updated_at)].filter(Boolean).join(" · ")}
-                </Text>
-                <Text style={[type.label, styles.state]}>{walkthroughStatusLabel(walkthrough.status)}</Text>
-              </View>
-              <PlanThumb floorId={walkthrough.default_floor_id} />
-            </Pressable>
-          </View>
-        )}
-        ListEmptyComponent={!loading && walkthroughs.length > 0 ? (
-          <Text style={styles.empty}>No walkthrough matches “{search.trim()}”.</Text>
-        ) : undefined}
-      />
+      <ListPanel>
+        <FlatList
+          data={shown}
+          keyExtractor={(walkthrough) => walkthrough.id}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.inkMuted} />}
+          ListHeaderComponent={(
+            <>
+              {loading && walkthroughs.length === 0 ? <ActivityIndicator style={styles.loading} color={colors.inkMuted} /> : null}
+              {statusChips.length > 1 ? (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+                  {[{ status: null as string | null, label: "All", count: walkthroughs.length }, ...statusChips].map((chip) => {
+                    const selected = chip.status === activeStatus;
+                    return (
+                      <Pressable
+                        key={chip.status ?? "all"}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        accessibilityLabel={`${chip.label}, ${chip.count}`}
+                        hitSlop={8}
+                        onPress={() => setStatus(chip.status)}
+                        style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.pressed]}
+                      >
+                        <Text style={styles.chipText}>{chip.label}</Text>
+                        <Text style={styles.chipCount}>{chip.count}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              ) : null}
+            </>
+          )}
+          renderItem={({ item: walkthrough, index }) => (
+            <View style={[styles.row, (index > 0 || statusChips.length > 1) && styles.rowDivider]}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`More for ${walkthrough.name}`}
+                onPress={() => setMenuFor(walkthrough)}
+                style={({ pressed }) => [styles.dots, pressed && styles.pressed]}
+              >
+                <EllipsisVertical size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => onOpenWalkthrough(walkthrough)}
+                style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
+              >
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle} numberOfLines={1} ellipsizeMode="middle">
+                    {walkthrough.name}
+                  </Text>
+                  <Text style={styles.rowMeta} numberOfLines={1}>
+                    {[walkthroughStatusLabel(walkthrough.status), walkthrough.address, formatEdited(walkthrough.updated_at)]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </Text>
+                </View>
+                <PlanThumb floorId={walkthrough.default_floor_id} />
+              </Pressable>
+            </View>
+          )}
+          ListEmptyComponent={loading ? undefined : walkthroughs.length === 0 ? (
+            <EmptyState
+              Icon={FileText}
+              title="No documents yet"
+              text="Create a document to start placing nodes on a plan."
+              action={<Button size="compact" kind="primary" label="New document" onPress={startCreate} />}
+            />
+          ) : (
+            <EmptyState Icon={Search} title={`No document matches “${search.trim()}”`} text="Try another name or address." />
+          )}
+        />
+      </ListPanel>
 
       {/* Floats over the list so the rows don't jump while it shows. */}
       {notice ? (
@@ -298,7 +291,7 @@ export function DashboardScreen({
                 }}
                 style={({ pressed }) => [styles.menuRow, index > 0 && styles.rowDivider, pressed && styles.pressed]}
               >
-                <Icon size={18} color={colors.inkSoft} strokeWidth={1.75} />
+                <Icon size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
                 <Text style={styles.menuText}>{label}</Text>
               </Pressable>
             ))}
@@ -307,13 +300,13 @@ export function DashboardScreen({
       </Modal>
 
       <Modal visible={creating} transparent animationType="none" onRequestClose={() => { if (!savingName) setCreating(false); }}>
-        <Sheet visible={creating} title="New walkthrough" hideDone onClose={() => { if (!savingName) setCreating(false); }}
+        <Sheet visible={creating} title="New document" hideDone onClose={() => { if (!savingName) setCreating(false); }}
           footer={<View style={styles.renameActions}>
             <Button label="Cancel" kind="quiet" disabled={savingName} onPress={() => setCreating(false)} />
             <Button label="Create" kind="primary" disabled={savingName} onPress={() => void saveNewWalkthrough()} />
           </View>}
         >
-          <TextInput accessibilityLabel="Walkthrough name" placeholder="Walkthrough name"
+          <TextInput accessibilityLabel="Document name" placeholder="Document name"
             placeholderTextColor={colors.inkMuted} value={draftName} onChangeText={setDraftName}
             style={styles.nameInput} editable={!savingName} returnKeyType="done"
             onSubmitEditing={() => void saveNewWalkthrough()} />
@@ -326,7 +319,7 @@ export function DashboardScreen({
             does; Cancel is the way out without saving. */}
         <Sheet
           visible={renaming !== null}
-          title="Rename walkthrough"
+          title="Rename document"
           hideDone
           onClose={() => void saveRename()}
           footer={
@@ -337,7 +330,7 @@ export function DashboardScreen({
           }
         >
           <TextInput
-            accessibilityLabel="Walkthrough name"
+            accessibilityLabel="Document name"
             value={draftName}
             onChangeText={(text) => {
               setDraftName(text);
@@ -353,7 +346,7 @@ export function DashboardScreen({
             keyboardAppearance={theme}
           />
           {renameError ? <Text style={styles.nameError}>{renameError}</Text> : null}
-          <Text style={type.meta}>Saved on this phone now. It reaches the web when the phone is online.</Text>
+          <Text style={type.meta}>Saved on this device. It syncs when the device is online.</Text>
         </Sheet>
       </Modal>
     </View>
@@ -362,45 +355,19 @@ export function DashboardScreen({
 
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
-  titleRow: { flexDirection: "row", alignItems: "baseline", gap: 10, paddingHorizontal: 16 },
-  count: { fontFamily: fonts.medium, fontSize: 13, color: colors.inkSoft },
-  tools: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
-  search: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    height: 34,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: colors.edge,
-    borderRadius: radius,
-    backgroundColor: colors.paper,
-  },
-  searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.ink, paddingVertical: 0 },
-  sort: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    height: 34,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colors.edge,
-    borderRadius: radius,
-    backgroundColor: colors.paper,
-  },
-  sortText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
+  sort: { maxWidth: 112 },
   syncMessage: {
-    marginHorizontal: 16,
-    marginBottom: 10,
+    marginHorizontal: LIST_PANEL.marginHorizontal,
+    marginTop: LIST_PANEL.marginVertical,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    borderLeftWidth: 2,
-    borderColor: colors.accent,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: colors.rule,
     backgroundColor: colors.paper,
     color: colors.inkSoft,
-    fontFamily: fonts.regular,
-    fontSize: 13,
+    fontFamily: fonts.medium,
+    fontSize: 12,
   },
   toast: {
     position: "absolute",
@@ -409,70 +376,54 @@ const useStyles = makeStyles((colors) => ({
     bottom: 16,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: radius,
+    borderRadius: radii.card,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
+    borderColor: colors.rule,
     backgroundColor: colors.paperRaised,
     color: colors.ink,
-    fontFamily: fonts.regular,
+    fontFamily: fonts.medium,
     fontSize: 13,
     overflow: "hidden",
   },
-  listWrap: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
-  // The same chips as the Nodes list on the plan.
-  chipRow: { gap: 6 },
+  loading: { paddingVertical: 24 },
+  // Survey's chips: 28px, 600 12, 4px corners; chosen words sit on raised-2, never the accent.
+  chipRow: { gap: 6, paddingHorizontal: 10, paddingVertical: 8 },
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-    minHeight: 32,
-    paddingHorizontal: 11,
-    borderRadius: radius,
-    borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    backgroundColor: colors.paper,
-  },
-  chipSelected: { borderColor: colors.accent, backgroundColor: colors.accentTint },
-  chipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
-  chipCount: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
-  row: { flexDirection: "row", alignItems: "stretch", backgroundColor: colors.paper },
-  rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.ruleStrong },
-  dots: { width: 44, alignItems: "center", justifyContent: "center" },
-  rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 9, paddingRight: 12 },
-  rowTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
-  rowPressed: { backgroundColor: colors.pressed },
-  pressed: { backgroundColor: colors.pressed },
-  menu: {
+    gap: 6,
+    height: 28,
+    paddingHorizontal: 10,
+    borderRadius: radii.chip,
     borderWidth: 1,
     borderColor: colors.rule,
-    borderRadius: radius,
-    overflow: "hidden",
   },
-  menuRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingHorizontal: 14 },
-  menuText: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
+  chipSelected: { backgroundColor: colors.paperRaised2, borderColor: colors.paperRaised2 },
+  chipText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.ink },
+  chipCount: { fontFamily: fonts.mono, fontSize: 11, color: colors.inkMuted },
+  // Survey's document row: ⋯ on the left, the name and one meta line, the page on the right.
+  row: { flexDirection: "row", alignItems: "stretch", minHeight: LIST_PANEL.rowMinHeight },
+  rowDivider: { borderTopWidth: 1, borderColor: colors.rule },
+  dots: { width: 36, alignItems: "center", justifyContent: "center" },
+  rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, paddingRight: 10 },
+  rowText: { flex: 1, minWidth: 0 },
+  rowTitle: { fontFamily: fonts.bold, fontSize: LIST_PANEL.title, color: colors.ink },
+  rowMeta: { marginTop: 4, fontFamily: fonts.medium, fontSize: LIST_PANEL.meta, color: colors.inkMuted },
+  pressed: { backgroundColor: colors.pressed },
+  menu: { marginHorizontal: -SHEET.inset },
+  menuRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: SHEET.row, paddingHorizontal: SHEET.inset },
+  menuText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   nameInput: {
     height: 44,
     paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: colors.edge,
     borderRadius: radius,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.paperDeep,
     fontFamily: fonts.regular,
     fontSize: 16,
     color: colors.ink,
   },
   nameError: { fontFamily: fonts.regular, fontSize: 13, color: colors.dangerText },
   renameActions: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
-  rowText: { flex: 1, minWidth: 0, gap: 3 },
-  state: { marginTop: 2, color: colors.inkMuted },
-  empty: {
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: colors.ruleStrong,
-    borderRadius: radius,
-    padding: 18,
-    fontFamily: fonts.regular,
-    color: colors.inkMuted,
-    lineHeight: 21,
-  },
 }));

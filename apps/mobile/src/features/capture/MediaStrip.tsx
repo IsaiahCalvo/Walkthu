@@ -57,7 +57,7 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
             <Pressable
               key={item.id}
               accessibilityRole="button"
-              accessibilityLabel={gone ? `${label}, not on this phone` : label}
+              accessibilityLabel={gone ? `${label}, not on this device` : label}
               disabled={gone}
               onPress={() => openViewer(item)}
               style={styles.tile}
@@ -125,7 +125,7 @@ const useStyles = makeStyles((colors) => ({
   tile: {
     width: TILE,
     height: TILE,
-    borderRadius: 2,
+    borderRadius: 4,
     overflow: "hidden",
     backgroundColor: colors.paperRaised,
   },

@@ -37,7 +37,7 @@ describe("planSheetSync", () => {
     const plan = planSheetSync({ app: [appRow("a", { location: "Lobby" })], sheet: null, baseline: {} });
     expect(plan.writes).toEqual([]);
     expect(plan.rows).toEqual([["a", "Camera a", "Camera", "Level 1", "1", "", "", "", "Lobby", ""]]);
-    expect(plan.nextBaseline).toEqual({ a: { title: "Camera a", location: "Lobby", notes: "" } });
+    expect(plan.nextBaseline).toEqual({ a: { title: "Camera a", category: "Camera", location: "Lobby", notes: "" } });
   });
 
   it("brings in a cell changed only in Excel and keeps one changed only in Walkthru", () => {
@@ -105,7 +105,7 @@ describe("planSheetSync", () => {
       ["", "Typed in Excel"],
       ["", "A copied row"],
     ]);
-    expect(plan.nextBaseline).toEqual({ a: { title: "Camera a", location: "", notes: "" } });
+    expect(plan.nextBaseline).toEqual({ a: { title: "Camera a", category: "Camera", location: "", notes: "" } });
   });
 
   it("a node added since the last sync has no baseline, so Walkthru's values go in", () => {
@@ -188,4 +188,13 @@ describe("sheetMatches", () => {
     expect(sheetMatches([[...header, "Mine"], row], [row])).toBe(false);
     expect(sheetMatches(null, [row])).toBe(false);
   });
+});
+
+it("brings in a category edit only after the workbook has a category baseline", () => {
+  const app = [appRow("a")];
+  const sheet = readSheetRows(table([{ "Walkthru id": "a", Node: "Camera a", Category: "Door" }]));
+  const baseline = { a: { title: "Camera a", location: "", notes: "" } };
+  expect(planSheetSync({ app, sheet, baseline }).writes).toEqual([]);
+  expect(planSheetSync({ app, sheet, baseline: { a: { ...baseline.a, category: "Camera" } } }).writes)
+    .toEqual([{ nodeId: "a", field: "category", value: "Door" }]);
 });

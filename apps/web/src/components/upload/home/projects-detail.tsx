@@ -20,7 +20,9 @@ export function ProjectDetailBody({
   transfers,
   editableWalkIds,
   onRetry,
+  selectedDocumentId = null,
 }: {
+  selectedDocumentId?: string | null;
   project: ProjectEntry;
   detail: ProjectAssets | null;
   failed: boolean;
@@ -56,7 +58,7 @@ export function ProjectDetailBody({
           <span className="min-w-0 flex-1 truncate">{entry.name}</span>
         </Link>
       )} />
-      <AssetTable title="Survey documents" entries={detail.documents} render={(entry) => (
+      <AssetTable title="Survey documents" entries={detail.documents} selectedId={selectedDocumentId} render={(entry) => (
         <CrossAppRow entry={entry} app="Survey" project={project} transferId={matchingTransfer(entry, "survey")} />
       )} />
       <AssetTable title="Plot drawings" entries={detail.drawings} render={(entry) => (

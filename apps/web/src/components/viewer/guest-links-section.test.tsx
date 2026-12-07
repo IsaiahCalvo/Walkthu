@@ -45,9 +45,10 @@ describe("GuestLinksSection", () => {
     });
     render(<GuestLinksSection walkthroughId="w-1" open />);
     await waitFor(() => expect(actions.listGuestEditLinksAction).toHaveBeenCalled());
-    fireEvent.change(screen.getByLabelText("Link works for"), { target: { value: "1 day" } });
+    fireEvent.change(screen.getByLabelText("Expiry"), { target: { value: "1 day" } });
     await act(async () => {
-      fireEvent.click(screen.getByText("Make link"));
+      expect(screen.getByText("Expires in 1 day")).toBeTruthy();
+      fireEvent.click(screen.getByText("Create link"));
     });
     expect(actions.createGuestEditLinkAction).toHaveBeenCalledWith({ walkthroughId: "w-1", expiresIn: "1 day" });
     const field = (await screen.findByLabelText("New guest link")) as HTMLInputElement;

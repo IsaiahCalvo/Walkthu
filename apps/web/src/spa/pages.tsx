@@ -89,7 +89,7 @@ export function HomeRoute({
   user: CurrentUser | null;
   bootstrapped?: boolean;
 }) {
-  const { refreshNonce } = useRouterLocation();
+  const { refreshNonce, search } = useRouterLocation();
   const [state, setState] = useState<any>(
     !bootstrapped ? null : user ? null : { kind: "signed-out" },
   );
@@ -126,6 +126,8 @@ export function HomeRoute({
   if (!state) return bootstrapped ? <HomeSkeleton /> : <LoadingScreen />;
 
   if (state.kind === "signed-out") {
+    const next = new URLSearchParams(search).has("project")
+      ? encodeURIComponent(`/${search}`) : null;
     return (
       <main className={AUTH_PAGE}>
         <div className={AUTH_COLUMN}>
@@ -135,10 +137,10 @@ export function HomeRoute({
           <section className={AUTH_CARD}>
             <h1 className={AUTH_TITLE}>{WALKTHRU_TAGLINE}</h1>
             <p className={AUTH_SUB}>{WALKTHRU_INTRO}</p>
-            <Link href="/auth" className={AUTH_PRIMARY}>
+            <Link href={next ? `/auth?next=${next}` : "/auth"} className={AUTH_PRIMARY}>
               Sign in
             </Link>
-            <Link href="/auth?view=create" className={AUTH_PROVIDER}>
+            <Link href={next ? `/auth?view=create&next=${next}` : "/auth?view=create"} className={AUTH_PROVIDER}>
               Create account
             </Link>
             <div className={AUTH_FOOT}>

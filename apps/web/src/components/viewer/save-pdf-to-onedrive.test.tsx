@@ -55,7 +55,7 @@ describe("SavePdfToOneDrive", () => {
     render(<SavePdfToOneDrive {...props} />);
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Save PDF to OneDrive" }));
-    expect(await screen.findByRole("dialog", { name: "Save PDF to OneDrive" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Save PDF to OneDrive or SharePoint" })).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Collier" }));
     expect(await screen.findByText("Save in Collier")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Save here" }));

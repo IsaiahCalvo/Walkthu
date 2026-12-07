@@ -55,9 +55,9 @@ export function SettingsView({
   // right. Walkthru keeps it on Home, under its own page head.
   return (
     <div className="flex min-h-full w-full flex-col" style={{ background: "var(--paper-deep)" }}>
-      <header className="shrink-0 px-[18px] pb-3 pt-4 max-sm:px-3">
+      <header className="shrink-0 px-[18px] pb-3 pt-4 max-sm:px-3 max-sm:py-2">
         <h1 className={PAGE_TITLE}>Settings</h1>
-        <p className={`mt-2 ${PAGE_COUNT}`}>{currentLabel}</p>
+        <p className={`mt-2 max-sm:hidden ${PAGE_COUNT}`}>{currentLabel}</p>
       </header>
       <div
         className={`mx-2 mb-2 grid flex-1 grid-cols-[200px_minmax(0,1fr)] overflow-clip max-sm:mx-0 max-sm:mb-0 max-sm:grid-cols-1 max-sm:rounded-none max-sm:border-x-0 ${PAGE_CARD}`}
@@ -91,10 +91,9 @@ export function SettingsView({
         <main className="min-w-0 max-w-[760px] px-6 py-5 max-sm:px-4">
           <h2 className="sr-only">{currentLabel}</h2>
           {section === "general" ? (
-            <>
-              <AccountSection user={user} />
+            <AccountSection user={user}>
               <ConnectedSignInMethods />
-            </>
+            </AccountSection>
           ) : section === "nodes" ? (
             <AppearanceSection user={user} />
           ) : section === "subscription" ? (

@@ -47,7 +47,7 @@ function keepLive(walkthroughId: string, live: boolean): void {
 }
 
 export function syncSummaryLines(result: Extract<NodeSheetSyncResult, { ok: true }>, made: boolean): string[] {
-  if (made) return ["Made the workbook in OneDrive › Walkthru. Change Node, Location or Notes there, and they come back here."];
+  if (made) return ["Workbook linked. Edits to Node, Category, Location and Notes sync back to Walkthru."];
   const lines = [
     result.broughtIn === 0
       ? "Synced. Nothing new came in from Excel."
@@ -93,6 +93,7 @@ export type NodeSheetSync = {
   needsAttention: boolean;
   run: (make: boolean) => Promise<void>;
   stop: () => Promise<void>;
+  chooseDestination: (destination: { name: string; folder: string }) => Promise<{ name: string; webUrl: string | null } | { error: string; code?: string }>;
   setLive: (live: boolean) => void;
 };
 
@@ -243,7 +244,24 @@ export function useNodeSheetSync({ walkthroughId, enabled }: { walkthroughId: st
     [walkthroughId],
   );
 
-  return {
+  async function chooseDestination(destination: { name: string; folder: string }) {
+    if (running.current) return { error: "Wait for Excel sync to finish." };
+    running.current = true;
+    try {
+      const { linkNodeSheetAction } = await import("@/app/actions/node-sheet-actions");
+      const result = await linkNodeSheetAction(walkthroughId, destination);
+      if (!result.ok) return { error: result.reason, code: result.code };
+      setLink(result.link);
+      setState({ kind: "done", lines: syncSummaryLines(result, true) });
+      return result.link;
+    } catch {
+      return { error: "Could not create the live workbook." };
+    } finally {
+      running.current = false;
+    }
+  }
+
+  return { chooseDestination,
     link: on ? link : undefined,
     state,
     live,

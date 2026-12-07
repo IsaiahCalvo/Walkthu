@@ -36,9 +36,16 @@ export async function GET(request: Request): Promise<Response> {
 
   const db = (await createClient()).schema("public");
   if (projectId) {
+    const { data: member, error: memberError } = await db.rpc("plot_my_projects")
+      .eq("project_id", projectId).maybeSingle();
+    if (memberError) return fail(502);
+    if (!member) return fail(403);
+    const { name, role } = member as { name: string; role: string };
+    const project: ProjectEntry = { id: projectId, name, role };
     const result = await db.rpc("suite_list_project_assets", { p_project_id: projectId });
     if (!result.error) {
       return NextResponse.json({
+        project,
         walks: assets(result.data?.walkthroughs, "walkthrough_id"),
         documents: assets(result.data?.documents, "document_id"),
         drawings: assets(result.data?.plot_jobs, "job_id"),
@@ -54,6 +61,7 @@ export async function GET(request: Request): Promise<Response> {
     ]);
     if (walks.error || documents.error || drawings.error) return fail(502);
     return NextResponse.json({
+      project,
       walks: assets(walks.data, "walkthrough_id"),
       documents: assets(documents.data, "id"),
       drawings: assets(drawings.data, "id"),

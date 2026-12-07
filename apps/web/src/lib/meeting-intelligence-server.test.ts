@@ -10,7 +10,7 @@ import {
 
 describe("generateMeetingIntelligence", () => {
   it("uses qwen through the local Ollama endpoint when offline is selected", async () => {
-    const fetchImpl = vi.fn(async () => ({
+    const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) => ({
       ok: true,
       text: async () =>
         JSON.stringify({
@@ -38,6 +38,7 @@ describe("generateMeetingIntelligence", () => {
 
     const result = await generateMeetingIntelligence({
       transcript: "Call Lisa. Confirm coax type.",
+      walkNodes: ["D-117", "East stair", "Camera"],
       mode: "offline",
       fetchImpl,
       env: {
@@ -46,6 +47,14 @@ describe("generateMeetingIntelligence", () => {
       },
     });
 
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "http://localhost:11434/api/generate",
+      expect.objectContaining({ body: expect.stringContaining("D-117") }),
+    );
+    expect(fetchImpl).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ body: expect.stringContaining("only source for named equipment") }),
+    );
     expect(result.provider).toBe("offline");
     expect(result.model).toBe("qwen3:8b");
     expect(result.insight.actionItems[0]?.title).toBe("Call Lisa");

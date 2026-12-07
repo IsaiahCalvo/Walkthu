@@ -20,8 +20,19 @@ type Loaded<T> = { path: string; data: T } | { path: string; error: true };
  * card on the right, the first one picked to start. On a phone the list
  * drills in to one project, as Survey's phone does.
  */
-export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: string[] }) {
+export function ProjectsPanel({
+  editableWalkIds = [],
+  initialProjectId = null,
+  initialDocumentId = null,
+}: {
+  editableWalkIds?: string[];
+  /** A link's ?project=: that project opens at once, even on a phone. */
+  initialProjectId?: string | null;
+  /** A link's ?doc=: that Survey document is marked in it. */
+  initialDocumentId?: string | null;
+}) {
   const router = useRouter();
+  const [linkedProjectId, setLinkedProjectId] = useState(initialProjectId);
   const wide = useHomeWide();
   const [offset, setOffset] = useState(0);
   const [listAttempt, setListAttempt] = useState(0);
@@ -38,9 +49,12 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
   const listPath = `/api/suite/projects?offset=${offset}`;
   const list = listResult?.path === listPath && "data" in listResult ? listResult.data : null;
   const listFailed = listResult?.path === listPath && "error" in listResult;
-  // The desktop opens on the first project; the phone waits for a tap.
-  const project = picked ?? (wide ? list?.projects[0] ?? null : null);
-  const detailPath = project ? `/api/suite/projects?project=${encodeURIComponent(project.id)}` : null;
+  const linkedPath = !picked && linkedProjectId ? `/api/suite/projects?project=${encodeURIComponent(linkedProjectId)}` : null;
+  const linkedDetail = linkedPath && detailResult?.path === linkedPath && "data" in detailResult ? detailResult.data : null;
+  // A link opens its project; else the desktop opens on the first project and the phone waits for a tap.
+  const linkedEntry = linkedDetail && linkedProjectId ? linkedDetail.project ?? { id: linkedProjectId, name: "Project" } : null;
+  const project = picked ?? linkedEntry ?? (linkedProjectId ? null : wide ? list?.projects[0] ?? null : null);
+  const detailPath = linkedPath ?? (project ? `/api/suite/projects?project=${encodeURIComponent(project.id)}` : null);
 
   useEffect(() => load(listPath, setListResult), [listPath, listAttempt]);
   useEffect(() => (detailPath ? load(detailPath, setDetailResult) : undefined), [detailPath, detailAttempt]);
@@ -55,6 +69,12 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
 
   const detail = detailResult?.path === detailPath && "data" in detailResult ? detailResult.data : null;
   const detailFailed = detailResult?.path === detailPath && "error" in detailResult;
+  const activeDocument = linkedProjectId && !picked && detail?.documents.some(({ id }) => id === initialDocumentId)
+    ? initialDocumentId : null;
+  useEffect(() => {
+    if (!activeDocument) return;
+    document.getElementById(`project-doc-${activeDocument}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [activeDocument]);
   const shownTransfers = project && transfers?.projectId === project.id ? transfers.list : [];
   const needle = query.trim().toLowerCase();
   const shownProjects = list
@@ -91,6 +111,21 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
     setCreateError("");
   }
 
+  /** Back to the list: the link's ?project= and ?doc= leave the address, so a reload shows the list. */
+  function showAllProjects() {
+    setDrilled(false);
+    if (!linkedProjectId) return;
+    setLinkedProjectId(null);
+    setPicked(null);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("project") || url.searchParams.has("doc")) {
+      url.searchParams.delete("project");
+      url.searchParams.delete("doc");
+      url.searchParams.set("section", "projects");
+      router.replace(`${url.pathname}${url.search}${url.hash}`);
+    }
+  }
+
   const paging = list && (list.previousOffset !== null || list.nextOffset !== null) ? (
     <nav aria-label="Project pages" className="mt-2 flex shrink-0 gap-[5px] border-t pt-2" style={{ borderColor: "var(--rule)" }}>
       <button type="button" className={BUTTON} disabled={list.previousOffset === null}
@@ -100,7 +135,7 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
     </nav>
   ) : null;
 
-  const showDetailOnPhone = drilled && picked !== null;
+  const showDetailOnPhone = (drilled && picked !== null) || (!picked && Boolean(linkedProjectId));
 
   return (
     <main className="flex min-h-0 w-full min-w-0 flex-1 flex-col" style={{ background: "var(--paper-deep)" }}>
@@ -139,7 +174,7 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
           {project ? (
             <>
               <div className="flex shrink-0 flex-wrap items-center gap-3.5 border-b px-[18px] py-3.5" style={{ borderColor: "var(--rule)" }}>
-                <button type="button" className={`${BUTTON} md:hidden`} onClick={() => setDrilled(false)}>
+                <button type="button" className={`${BUTTON} ${linkedProjectId && !picked ? "" : "md:hidden"}`} onClick={showAllProjects}>
                   All projects
                 </button>
                 <h2 className="min-w-[160px] flex-1 truncate text-[22px] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink)]">
@@ -161,6 +196,7 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
                   failed={detailFailed}
                   transfers={shownTransfers}
                   editableWalkIds={editableWalkIds}
+                  selectedDocumentId={activeDocument}
                   onRetry={() => {
                     setDetailResult(null);
                     setDetailAttempt((value) => value + 1);
@@ -170,8 +206,16 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
             </>
           ) : list && total === 0 ? (
             <p className={`px-4 py-10 text-center ${PAGE_COUNT}`}>No projects yet.</p>
-          ) : !list && !listFailed ? (
+          ) : (!list && !listFailed) || (linkedProjectId && !detailFailed) ? (
             <div className="px-3.5 py-2.5"><DetailPlaceholder /></div>
+          ) : linkedProjectId && detailFailed ? (
+            <div role="alert" className="flex items-center gap-3 px-[18px] py-3">
+              <p className={PAGE_COUNT}>Could not load this project.</p>
+              <button type="button" className={BUTTON} onClick={() => {
+                setDetailResult(null);
+                setDetailAttempt((value) => value + 1);
+              }}>Try again</button>
+            </div>
           ) : null}
         </section>
       </div>

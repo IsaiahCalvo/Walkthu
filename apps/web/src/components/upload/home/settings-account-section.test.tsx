@@ -34,6 +34,22 @@ describe("AccountSection account deletion", () => {
     vi.clearAllMocks();
   });
 
+  it("shows save and discard only when the form differs from the saved settings", () => {
+    render(<AccountSection user={user}><p>Connected sign-in methods</p></AccountSection>);
+    const name = screen.getByDisplayValue("Owner");
+    expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
+    fireEvent.change(name, { target: { value: "Updated Owner" } });
+    const save = screen.getByRole("button", { name: "Save changes" });
+    expect(screen.getByText("Connected sign-in methods").compareDocumentPosition(save))
+      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    fireEvent.change(name, { target: { value: "Owner" } });
+    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
+    fireEvent.change(name, { target: { value: "Updated Owner" } });
+    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+    expect(screen.getByDisplayValue("Owner")).toBe(name);
+    expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
+  });
+
   it("requires the exact email and explains what happens to shared Company content", () => {
     render(<AccountSection user={user} />);
 

@@ -36,6 +36,7 @@ export function CategoryChips({
               key={choice.id ?? "none"}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
+              hitSlop={6}
               onPress={() => onSelect(choice.id)}
               style={({ pressed }) => [styles.chip, selected && styles.selectedChip, pressed && styles.pressedChip]}
             >
@@ -75,16 +76,16 @@ const useStyles = makeStyles((colors, type) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
-    minHeight: 36,
-    paddingHorizontal: 12,
-    borderRadius: 2,
+    // Survey's sheet chips: 4px corners, 600 12; a chosen one sits on raised-2, never the accent.
+    minHeight: 32,
+    paddingHorizontal: 10,
+    borderRadius: 4,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    backgroundColor: colors.paper,
+    borderColor: colors.rule,
   },
-  selectedChip: { borderColor: colors.accent, backgroundColor: colors.accentTint },
+  selectedChip: { borderColor: colors.paperRaised2, backgroundColor: colors.paperRaised2 },
   pressedChip: { backgroundColor: colors.pressed },
   swatch: { width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, backgroundColor: "#ffffff" },
-  chipText: { fontFamily: fonts.medium, fontSize: 13.5, color: colors.inkSoft },
+  chipText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.inkSoft },
   selectedChipText: { color: colors.ink },
 }));

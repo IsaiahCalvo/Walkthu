@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => {
     eq: vi.fn().mockReturnThis(), is: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
     insert: vi.fn().mockReturnThis(), update: vi.fn().mockReturnThis(),
-    range: vi.fn(),
+    range: vi.fn(), maybeSingle: vi.fn(),
   };
   return { user: vi.fn(), schema: vi.fn(), from: vi.fn(), rpc: vi.fn(), filter };
 });
@@ -23,6 +23,7 @@ beforeEach(() => {
   mocks.user.mockResolvedValue({ id: "user-1", accountPlan: "pro" });
   mocks.schema.mockReturnValue({ rpc: mocks.rpc, from: mocks.from });
   mocks.from.mockReturnValue(mocks.filter);
+  mocks.filter.maybeSingle.mockResolvedValue({ data: { name: "School fit-out", role: "editor" } });
 });
 
 it("does not query project data for guests", async () => {
@@ -32,7 +33,7 @@ it("does not query project data for guests", async () => {
 });
 
 it("loads project assets without exposing extra data", async () => {
-  mocks.rpc.mockResolvedValueOnce({
+  mocks.rpc.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({
     data: {
       walkthroughs: [{ id, name: "Site survey", address: "private detail" }],
       documents: [{ id, name: "Level 1" }],
@@ -45,6 +46,7 @@ it("loads project assets without exposing extra data", async () => {
   expect(mocks.rpc).toHaveBeenCalledWith("suite_list_project_assets", { p_project_id: id });
   expect(response.headers.get("cache-control")).toBe("private, no-store");
   await expect(response.json()).resolves.toEqual({
+    project: { id, name: "School fit-out", role: "editor" },
     walks: [{ id, name: "Site survey" }],
     documents: [{ id, name: "Level 1" }],
     drawings: [{ id, name: "Drawing" }],
@@ -52,7 +54,7 @@ it("loads project assets without exposing extra data", async () => {
 });
 
 it("uses older Walkthrough and Plot RPCs before the new assets RPC deploys", async () => {
-  mocks.rpc.mockResolvedValueOnce({ error: { code: "PGRST202" } })
+  mocks.rpc.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({ error: { code: "PGRST202" } })
     .mockResolvedValueOnce({ data: [{ walkthrough_id: id, name: "Walk" }] })
     .mockReturnValueOnce({ eq: async () => ({ data: [{ id, name: "Plot" }] }) });
   mocks.filter.is.mockResolvedValueOnce({ data: [{ id, name: "PDF" }] });
@@ -60,6 +62,7 @@ it("uses older Walkthrough and Plot RPCs before the new assets RPC deploys", asy
   expect(mocks.rpc).toHaveBeenCalledWith("list_project_walkthroughs", { p_project_id: id });
   expect(mocks.rpc).toHaveBeenCalledWith("plot_list_jobs");
   await expect(response.json()).resolves.toEqual({
+    project: { id, name: "School fit-out", role: "editor" },
     walks: [{ id, name: "Walk" }], documents: [{ id, name: "PDF" }], drawings: [{ id, name: "Plot" }],
   });
 });

@@ -171,7 +171,7 @@ describe("tracker log saved during the walk (C4)", () => {
     await bad.close();
     expect(bad.lostBytes).toBeGreaterThan(4000);
     expect(bad.allSaved).toBe(false);
-    expect(trackerSavedText(10, bad.allSaved)).toBe("Couldn't save all the tracker data on this phone.");
+    expect(trackerSavedText(10, bad.allSaved)).toBe("Couldn't save all the tracker data on this device.");
     expect(trackerSavedText(10, true)).toBe("Saved 10 motion samples with this walk");
   });
 });

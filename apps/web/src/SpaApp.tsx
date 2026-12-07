@@ -1,7 +1,7 @@
 "use client";
 
 import { getPublicSupabaseEnv } from "@/lib/env";
-import { browserAuthCookies } from "@/lib/supabase/kalvoe-shared-auth-storage";
+import { browserAuthCookies, usesSharedAuth, watchSharedAccount } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import React, { useEffect, useState } from "react";
 import { AppViewport } from "@/components/app-viewport";
 import type { TranscriptionReady } from "@/lib/transcription-ready";
@@ -21,6 +21,8 @@ import {
   usePathname,
   useRouterLocation,
 } from "@/lib/web-runtime/navigation";
+import { isTeamsRoute } from "@/lib/security-headers";
+import { TeamsRoute } from "@/spa/teams-route";
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
 import {
@@ -58,6 +60,8 @@ function RouteSwitch({
   oauthProviders?: OAuthProvider[];
 }) {
   const pathname = usePathname();
+
+  if (isTeamsRoute(pathname)) return <TeamsRoute user={user} bootstrapped={bootstrapped} />;
 
   if (pathname === "/" || pathname === "") {
     return <HomeRoute user={user} bootstrapped={bootstrapped} />;
@@ -131,8 +135,18 @@ function SpaShell() {
     const isNightly = webReleaseChannel() === "nightly";
     document.title = isNightly ? nightlyTitle("Walkthru") : "Walkthru";
 
+    let stopWatching: (() => void) | undefined;
     try {
-      browserAuthCookies(getPublicSupabaseEnv().url).getAll();
+      const { url } = getPublicSupabaseEnv();
+      browserAuthCookies(url).getAll();
+      if (usesSharedAuth(url, window.location.hostname)) {
+        stopWatching = watchSharedAccount(() => {
+          cancelled = true;
+          setBootstrap(null);
+          // Reset the tab shell and all account-scoped, in-memory caches.
+          window.location.reload();
+        });
+      }
     } catch {
       // The bootstrap route reports missing or invalid auth configuration.
     }
@@ -166,6 +180,7 @@ function SpaShell() {
 
     return () => {
       cancelled = true;
+      stopWatching?.();
     };
   }, [refreshNonce]);
 
@@ -189,6 +204,7 @@ function SpaShell() {
       ) : user ? (
         <AppViewport>
           <TabShellWrapper
+            key={user.id}
             user={user}
             isNightly={isNightly}
             transcriptionReady={bootstrap?.transcriptionReady ?? NO_TRANSCRIPTION}

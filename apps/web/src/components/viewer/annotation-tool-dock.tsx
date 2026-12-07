@@ -1,5 +1,6 @@
 "use client";
 
+import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-input-settings";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { PenTypeMenu } from "./pen-type-picker";
 import {
@@ -1030,6 +1031,33 @@ export function ToolOpacityPills({
 /** Survey's eraser sizes, from the ring's smallest to its largest. */
 const ERASER_SIZES = [8, 12, 16, 20, 24, 32, 48, 64, 80, 100, 128] as const;
 
+function DrawInputSettings({ placement }: { placement: NonNullable<AnnotationToolDockProps["placement"]> }) {
+  const settings = useDrawInputSettings();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(open, ref, () => setOpen(false));
+  return (
+    <div ref={ref} className="relative flex">
+      <button type="button" className="chrome-pill chrome-pill--auto" aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}>Draw settings</button>
+      {open ? (
+        <Popover placement={placement} className="grid w-[235px] gap-2 p-3">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={settings.stylusOnly}
+              onChange={(event) => setDrawInputSetting("stylusOnly", event.target.checked)} />
+            Apple Pencil / Stylus only
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={settings.holdToShape}
+              onChange={(event) => setDrawInputSetting("holdToShape", event.target.checked)} />
+            Hold to shape
+          </label>
+        </Popover>
+      ) : null}
+    </div>
+  );
+}
+
 export function AnnotationToolDock({
   activeTool,
   placement = "floating",
@@ -1179,6 +1207,7 @@ export function AnnotationToolDock({
           onPick={(penType) => change({ penType })}
         />
       ) : null}
+      {activeTool === "pen" || activeTool === "highlighter" ? <DrawInputSettings placement={placement} /> : null}
       {kind === "text" ? (
         <FontPill
           format={style.textFormat}
