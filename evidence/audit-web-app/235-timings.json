@@ -1,0 +1,291 @@
+{
+  "timings": [
+    {
+      "name": "sign-in",
+      "ms": 818,
+      "ok": true
+    },
+    {
+      "name": "open-walk",
+      "ms": 1990,
+      "ok": true
+    },
+    {
+      "name": "add-node",
+      "ms": 683,
+      "ok": true
+    },
+    {
+      "name": "undo-node",
+      "ms": 574,
+      "ok": true
+    },
+    {
+      "name": "redo-node",
+      "ms": 567,
+      "ok": true
+    },
+    {
+      "name": "reload-after-redo",
+      "ms": 1752,
+      "ok": true
+    },
+    {
+      "name": "pen-stroke",
+      "ms": 1258,
+      "ok": true
+    },
+    {
+      "name": "undo-stroke",
+      "ms": 421,
+      "ok": true
+    },
+    {
+      "name": "zoom-wheel",
+      "ms": 692,
+      "ok": true
+    },
+    {
+      "name": "zoom-keyboard-in",
+      "ms": 254,
+      "ok": true
+    },
+    {
+      "name": "zoom-fit-ctrl0",
+      "ms": 344,
+      "ok": true
+    },
+    {
+      "name": "zoom-pinch",
+      "ms": 497,
+      "ok": true
+    },
+    {
+      "name": "upload-photo",
+      "ms": 1513,
+      "ok": true
+    },
+    {
+      "name": "record-start",
+      "ms": 1831,
+      "ok": true
+    },
+    {
+      "name": "record-stop",
+      "ms": 2599,
+      "ok": true
+    },
+    {
+      "name": "transcribe",
+      "ms": 15003,
+      "ok": false,
+      "error": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Transcribe/i }).first()\n    - locator resolved to <button disabled type=\"button\" class=\"rounded-md border border-[var(--border-2)]"
+    },
+    {
+      "name": "download-csv",
+      "ms": 55,
+      "ok": true
+    },
+    {
+      "name": "download-pdf",
+      "ms": 530,
+      "ok": true
+    },
+    {
+      "name": "zoom-fit-ctrl0-end",
+      "ms": 1,
+      "ok": true
+    }
+  ],
+  "undo": {
+    "beforeNodeUndo": {
+      "undoDisabled": false,
+      "redoDisabled": true
+    },
+    "afterNodeUndo": {
+      "undoDisabled": true,
+      "redoDisabled": false,
+      "pinsBeforeUndo": 103,
+      "pinsAfterUndo": 101
+    },
+    "afterNodeRedo": {
+      "pinsAfterRedo": 102,
+      "redoDisabled": true
+    },
+    "afterReload": {
+      "undoDisabled": true,
+      "redoDisabled": true,
+      "pins": 102
+    },
+    "afterStrokeUndo": {
+      "undoDisabled": true,
+      "redoDisabled": false
+    }
+  },
+  "zoom": {
+    "before": {
+      "liveLabel": null,
+      "percentText": "98",
+      "transform": "translateX(0px)"
+    },
+    "cursor": {
+      "x": 875.1000793457032,
+      "y": 404.6
+    },
+    "afterWheel": {
+      "liveLabel": null,
+      "percentText": "98",
+      "transform": "translateX(0px)",
+      "fps": {
+        "samples": 42,
+        "avgMs": 16.5,
+        "fps": 61,
+        "at": {
+          "x": 875.1000793457032,
+          "y": 404.6
+        }
+      },
+      "beforePoint": {
+        "tag": "DIV",
+        "id": "",
+        "className": "absolute inset-0 cursor-default pointer-events-auto"
+      }
+    },
+    "afterKeyboardIn": {
+      "liveLabel": null,
+      "percentText": "98",
+      "transform": "translateX(0px)"
+    },
+    "afterFit": {
+      "liveLabel": null,
+      "percentText": "98",
+      "transform": "translateX(0px)"
+    },
+    "afterPinch": {
+      "liveLabel": null,
+      "percentText": "98",
+      "transform": "translateX(0px)"
+    }
+  },
+  "pens": {
+    "idleFps": {
+      "samples": 54,
+      "avgMs": 16.6,
+      "fps": 60
+    },
+    "handles": []
+  },
+  "a11y": {
+    "tabStops": 28,
+    "unnamedCount": 1,
+    "unnamedSample": [
+      {
+        "tag": "INPUT",
+        "aria": "",
+        "text": "",
+        "outline": "2px none rgba(210, 209, 204, 0.7)",
+        "ring": "none",
+        "w": 240,
+        "h": 28
+      }
+    ],
+    "noRingCount": 0,
+    "noRingSample": [],
+    "contrast": [
+      {
+        "aria": "Undo",
+        "color": "rgb(92, 92, 90)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 3.13
+      },
+      {
+        "aria": "Redo",
+        "color": "rgb(92, 92, 90)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 3.13
+      },
+      {
+        "aria": "Pan tool",
+        "color": "rgb(210, 209, 204)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 13.73
+      },
+      {
+        "aria": "Select tool",
+        "color": "rgb(224, 122, 94)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 7.11
+      },
+      {
+        "aria": "Node tool",
+        "color": "rgb(210, 209, 204)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 13.73
+      },
+      {
+        "aria": "Draw tools",
+        "color": "rgb(210, 209, 204)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 13.73
+      },
+      {
+        "aria": "Shape tools",
+        "color": "rgb(210, 209, 204)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 13.73
+      },
+      {
+        "aria": "Text tools",
+        "color": "rgb(210, 209, 204)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 13.73
+      },
+      {
+        "aria": "Measure tools",
+        "color": "rgb(210, 209, 204)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 13.73
+      },
+      {
+        "aria": "Insert tools",
+        "color": "rgb(210, 209, 204)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 13.73
+      },
+      {
+        "aria": "Rectangle Select",
+        "color": "rgb(224, 122, 94)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 7.11
+      },
+      {
+        "aria": "Lasso Select",
+        "color": "rgb(210, 209, 204)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 13.73
+      },
+      {
+        "aria": "Text Select",
+        "color": "rgb(210, 209, 204)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 13.73
+      },
+      {
+        "aria": "Share or export",
+        "color": "rgb(210, 209, 204)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "ratio": 13.73
+      }
+    ]
+  },
+  "csv": {
+    "name": "Collier lobby walk - nodes.csv",
+    "bytes": 6191,
+    "lines": 104,
+    "head": "\ufeffNode,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said\r\nAudit pin 007,,Collier lobby walk,1,,,,,67.5,10.0,,0,0,0,,\r\nAudit pin 008,,Collier lobby walk,1,,,,,76.0,10.0,,0,0,0,,\r\nAudit pin 009,,Collier lobby walk,1,,,,,84.5,10.0,,0,0,0,,\r\nAudit pin 010,,Collier lobby walk,1,,,,,8.0,18.5,,0,0,0,,\r\nAudit pin 011,,Collier lobby wal"
+  },
+  "pdf": {
+    "name": "Collier lobby walk (annotated).pdf",
+    "bytes": 192074
+  }
+}

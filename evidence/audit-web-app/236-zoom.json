@@ -1,0 +1,57 @@
+{
+  "timings": [
+    {
+      "name": "open-walk-until-pdf-page",
+      "ms": 1001
+    },
+    {
+      "name": "open-walk-until-pdf-plus-200",
+      "ms": 1202
+    },
+    {
+      "name": "zoom-in-3-clicks",
+      "ms": 199
+    },
+    {
+      "name": "ctrl-wheel-10",
+      "ms": 511
+    }
+  ],
+  "zoom": {
+    "before": {
+      "percent": "100%"
+    },
+    "afterPlus": {
+      "percent": "100%"
+    },
+    "fitVisible": 0,
+    "afterFitMenu": {
+      "percent": "100%"
+    },
+    "cursor": {
+      "x": 926.8000854492187,
+      "y": 364.65
+    },
+    "afterCtrlWheel": {
+      "percent": "100%"
+    },
+    "elementUnderCursor": {
+      "id": "",
+      "tag": "DIV",
+      "x": 900.1298828125,
+      "y": 319.8487548828125,
+      "w": 141.1396484375,
+      "h": 141.1396484375
+    },
+    "afterKeyboard": {
+      "percent": "100%"
+    },
+    "afterCtrl0": {
+      "percent": "100%"
+    }
+  },
+  "pens": {
+    "handles": [],
+    "quickBar": null
+  }
+}
