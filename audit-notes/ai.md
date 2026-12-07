@@ -257,3 +257,7 @@ Until 11:36 UTC. Spend $0. Probe 1: same walk summary ×5. Unique summary string
 ## Watch 2 probe 2 (2026-12-07T09:00Z)
 
 Local swap: rule Summary already matches `MeetingIntelligence` keys ($0 vs $0.0007 gpt-6-luna). Cloud STT is the spender (#843); whisper.cpp can take words, not invented line times (#793). No 7B in this VM.
+
+## Watch 2 probe 3 (2026-12-07T09:10Z)
+
+Survey STT robustness only (Walkthru STT not re-run). Groq vs OpenAI quality blocked (no keys, $0). Survey filed [#2205](https://github.com/IsaiahCalvo/Survey/issues/2205): manufacturer names missing from Whisper hints (3/8 → 7/8). Walkthru already has a construction hint from node names; still no live brand WER here.
