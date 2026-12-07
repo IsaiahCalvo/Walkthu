@@ -1,0 +1,89 @@
+{
+  "survey": {
+    "stroke": {
+      "before": {
+        "paths": 132,
+        "canvases": 4,
+        "svgs": 57
+      },
+      "after": {
+        "paths": 138,
+        "canvases": 4,
+        "svgs": 59
+      },
+      "inked": true
+    },
+    "palm80": {
+      "before": {
+        "paths": 138,
+        "canvases": 4,
+        "svgs": 59
+      },
+      "after": {
+        "paths": 138,
+        "canvases": 4,
+        "svgs": 59
+      },
+      "inked": false
+    },
+    "rectangleVisible": true,
+    "handlesAfterDraw": [],
+    "resizeTarget": null,
+    "rotateTarget": null
+  },
+  "walkthru": {
+    "stroke": {
+      "before": {
+        "paths": 32,
+        "canvases": 0,
+        "svgs": 17
+      },
+      "after": {
+        "paths": 33,
+        "canvases": 0,
+        "svgs": 17
+      },
+      "inked": true
+    },
+    "palm80": {
+      "before": {
+        "paths": 33,
+        "canvases": 0,
+        "svgs": 17
+      },
+      "after": {
+        "paths": 34,
+        "canvases": 0,
+        "svgs": 17
+      },
+      "inked": true
+    },
+    "handlesAfterSelect": [],
+    "pressureStroke": {
+      "before": {
+        "paths": 34,
+        "canvases": 0,
+        "svgs": 17
+      },
+      "after": {
+        "paths": 35,
+        "canvases": 0,
+        "svgs": 17
+      }
+    }
+  },
+  "plot": {
+    "source": "IsaiahCalvo/Plot src/sheet/handles.ts (main)",
+    "HANDLE_PX": 7,
+    "ENDPOINT_PX": 11,
+    "EDGE_BAR_PX": {
+      "length": 24,
+      "thickness": 6
+    },
+    "ROTATE_R_PX": 5.5,
+    "ROTATE_GRAB_R_PX": 11,
+    "RING_PX": 1.5,
+    "ROTATE_ARM_PX": 36,
+    "note": "No 44 px touch pad in handles.ts. Rotate grab floor is 11 screen px. Corner painted 7 px. Live Plot not run (no local stack; do not sign in live)."
+  }
+}
