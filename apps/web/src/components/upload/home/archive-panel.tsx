@@ -46,7 +46,8 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
   const search = query.trim().toLowerCase();
   const visible = entries?.filter(({ name }) => name.toLowerCase().includes(search)) ?? [];
   return (
-    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[var(--paper-deep)] px-[18px] py-4">
+    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[var(--paper-deep)] px-[18px] py-4"
+      data-surface="home" data-surface-current="">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h1 className={PAGE_TITLE}>Archive</h1>
         <label className="relative w-56 max-sm:w-full">

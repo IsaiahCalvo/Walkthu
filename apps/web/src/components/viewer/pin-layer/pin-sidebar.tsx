@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
 import { createPortal } from "react-dom";
 import { usePhoneWidth } from "../use-phone-width";
+import { viewerScopeForId } from "../viewer-scope";
 import { createImageUploadHandler } from "./tiptap-image-upload";
 import { PinSidebarPanel } from "./pin-sidebar-panel";
 import {
@@ -438,22 +439,25 @@ export function PinSidebar({
     });
   }, [portalRootId]);
 
-  // 03.5-09 polish: drive --pin-sidebar-width on document.documentElement so
-  // the canvas viewport (right-[max(--notes-rail-width,--pin-sidebar-width)])
-  // and zoom-controls reflow when the sidebar opens, mirroring how
-  // notes-drawer pushes the canvas via --notes-rail-width.
+  // Drive --pin-sidebar-width so the canvas viewport
+  // (right-[calc(--notes-rail-width + --pin-sidebar-width)]) and the floating
+  // chrome make room while the sidebar slides in, on the same commit and the
+  // same --motion-panel glide. It lives on this viewer's own root
+  // (viewer-scope.ts), so another drawing tab never inherits it.
   // On a phone the sidebar covers the drawing rather than pushing it.
   const isPhone = usePhoneWidth();
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const scope = viewerScopeForId(portalRootId);
+    if (!scope) return;
     if (open && !isPhone) {
-      document.documentElement.style.setProperty("--pin-sidebar-width", "380px");
+      scope.style.setProperty("--pin-sidebar-width", "380px");
     } else {
-      document.documentElement.style.removeProperty("--pin-sidebar-width");
+      scope.style.removeProperty("--pin-sidebar-width");
     }
     return () => {
-      document.documentElement.style.removeProperty("--pin-sidebar-width");
+      scope.style.removeProperty("--pin-sidebar-width");
     };
-  }, [open, isPhone]);
+  }, [open, isPhone, portalRootId]);
 
   if (!portalTarget) return null;
   return createPortal(

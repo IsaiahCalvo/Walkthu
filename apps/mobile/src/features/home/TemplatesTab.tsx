@@ -5,6 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/lib/supabase";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
+import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
 import { ICON_STROKE, LIST_PANEL, SHEET, countLabel } from "@/phoneLayout";
 
@@ -48,6 +49,9 @@ export function TemplatesTab({ userId, avatar, onAvatar }: { userId: string; ava
   const [rows, setRows] = useState<TemplateRow[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [offline, setOffline] = useState(false);
+  // The offline line glides in and out instead of shoving the list.
+  const reduceMotion = useReduceMotion();
+  useLayoutGlide(offline ? "offline" : "", reduceMotion);
 
   async function refresh() {
     setLoading(true);

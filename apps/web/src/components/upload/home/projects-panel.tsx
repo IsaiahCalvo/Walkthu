@@ -175,7 +175,14 @@ export function ProjectsPanel({
   const shareOpen = project !== null && sharedProjectId === project.id;
 
   return (
-    <main className="flex min-h-0 w-full min-w-0 flex-1 flex-col" style={{ background: "var(--paper-deep)" }}>
+    // Home's section crossfade (lib/surface-swap.ts) fades this surface too;
+    // it only renders while Projects is the section on screen.
+    <main
+      className="flex min-h-0 w-full min-w-0 flex-1 flex-col"
+      style={{ background: "var(--paper-deep)" }}
+      data-surface="home"
+      data-surface-current=""
+    >
       {/* Survey's page head: a 20px title and its count, search on the right. */}
       <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:gap-3 max-sm:px-3">
         <div className="min-w-0">
