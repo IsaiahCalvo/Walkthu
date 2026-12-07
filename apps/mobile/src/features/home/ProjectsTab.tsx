@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import { ChevronLeft, ChevronRight, FileText, Folder } from "lucide-react-native";
+import { ChevronLeft, ChevronRight, FileText, Folder, Search } from "lucide-react-native";
 import { plotProjectUrl, plotWalkUrl } from "@walkthrough/shared";
 import { makeStyles, useTheme } from "@/appearance";
 import { fonts, radii } from "@/theme";
 import { Button } from "@/components/ui";
-import { EmptyState, HomeHeader, ListPanel } from "@/components/home";
+import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
 import { ICON_STROKE, LIST_PANEL, countLabel } from "@/phoneLayout";
 import { mobileAppUrl } from "@/lib/env";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
@@ -50,6 +50,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
   const [revision, refresh] = useState(0);
   const [page, setPage] = useState<Page | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -70,6 +71,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
 
   function selectProject(next: Entry | null) {
     resetPage();
+    setSearch("");
     setProject(next);
   }
 
@@ -105,13 +107,17 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
     });
   }
 
-  const entries = page?.entries ?? [];
+  const all = page?.entries ?? [];
+  const entries = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return query ? all.filter((entry) => entry.name.toLowerCase().includes(query)) : all;
+  }, [all, search]);
 
   return (
     <View style={styles.screen}>
       <HomeHeader
         title={project?.name ?? "Projects"}
-        count={page && !project && offset === 0 && !page.hasNext ? countLabel(entries.length, "project") : undefined}
+        count={page && !project && offset === 0 && !page.hasNext ? countLabel(all.length, "project") : undefined}
         avatar={avatar}
         onAvatar={onAvatar}
       >
@@ -131,7 +137,9 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
             <View style={styles.grow} />
             <Button size="compact" label="Open in Plot" onPress={() => openInPlot(project.id)} />
           </>
-        ) : null}
+        ) : (
+          <SearchField value={search} onChangeText={setSearch} placeholder="Search projects" />
+        )}
       </HomeHeader>
       <ListPanel>
         <ScrollView
@@ -139,7 +147,10 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
             onRefresh={() => { resetPage(); refresh((value) => value + 1); }} />}
         >
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-          {page && entries.length === 0 ? (
+          {page && all.length > 0 && entries.length === 0 ? (
+            <EmptyState Icon={Search} title={`No project matches “${search.trim()}”`} />
+          ) : null}
+          {page && all.length === 0 ? (
             project ? (
               <EmptyState Icon={FileText} title="No documents here yet" text="Documents linked to this project show here." />
             ) : (
@@ -153,9 +164,6 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
                 onPress={() => openWalk(project.id, entry.id)}
                 style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
               >
-                <View style={styles.tile}>
-                  <FileText size={18} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
-                </View>
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle} numberOfLines={1}>{entry.name}</Text>
                   <Text style={styles.rowMeta}>Opens in your browser</Text>
@@ -177,9 +185,6 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
               onPress={() => selectProject(entry)}
               style={({ pressed }) => [styles.row, styles.rowMain, index > 0 && styles.rowDivider, pressed && styles.pressed]}
             >
-              <View style={[styles.tile, styles.folderTile]}>
-                <Folder size={18} color={colors.accent} strokeWidth={ICON_STROKE} />
-              </View>
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle} numberOfLines={1}>{entry.name}</Text>
                 <Text style={styles.rowMeta}>Documents in this project</Text>
@@ -206,19 +211,10 @@ const useStyles = makeStyles((colors) => ({
   backPressed: { opacity: 0.7 },
   backText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.inkSoft },
   error: { padding: 10, fontFamily: fonts.medium, fontSize: 12, color: colors.dangerText },
-  // Survey's project row: 64px, a 40px folder tile, the name and one meta line.
+  // Survey's project row: 64px, the name in bold and one meta line.
   row: { minHeight: LIST_PANEL.rowMinHeight, flexDirection: "row", alignItems: "stretch" },
   rowDivider: { borderTopWidth: 1, borderColor: colors.rule },
   rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, paddingHorizontal: 10 },
-  tile: {
-    width: LIST_PANEL.folderTile,
-    height: LIST_PANEL.folderTile,
-    borderRadius: radii.card,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.paperRaised2,
-  },
-  folderTile: { backgroundColor: colors.accentTint },
   rowText: { flex: 1, minWidth: 0 },
   rowTitle: { fontFamily: fonts.bold, fontSize: LIST_PANEL.title, color: colors.ink },
   rowMeta: { marginTop: 4, fontFamily: fonts.medium, fontSize: LIST_PANEL.meta, color: colors.inkMuted },

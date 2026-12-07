@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import * as Clipboard from "expo-clipboard";
-import { ArrowDownUp, Ellipsis, FileText, FolderOpen, Link, PencilLine, Plus, RefreshCw, Search } from "lucide-react-native";
+import { ArrowDownUp, EllipsisVertical, FileText, FolderOpen, Link, PencilLine, Plus, RefreshCw, Search } from "lucide-react-native";
 import type { Session } from "@supabase/supabase-js";
 import {
   initializeLocalDatabase,
@@ -234,7 +234,7 @@ export function DashboardScreen({
                 onPress={() => setMenuFor(walkthrough)}
                 style={({ pressed }) => [styles.dots, pressed && styles.pressed]}
               >
-                <Ellipsis size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+                <EllipsisVertical size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
               </Pressable>
               <Pressable
                 accessibilityRole="button"

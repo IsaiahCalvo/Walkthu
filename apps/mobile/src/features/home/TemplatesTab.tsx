@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { RefreshControl, ScrollView, Text, View } from "react-native";
-import { LayoutTemplate, Search } from "lucide-react-native";
+import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { ChevronDown, ChevronRight, LayoutTemplate, Search } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/lib/supabase";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
-import { LIST_PANEL, SHEET, countLabel } from "@/phoneLayout";
+import { ICON_STROKE, LIST_PANEL, SHEET, countLabel } from "@/phoneLayout";
 
 type TemplateRow = { id: string; name: string; categories: Array<{ id: string; name: string; color: string | null }> };
 
@@ -44,6 +44,7 @@ export function TemplatesTab({ userId, avatar, onAvatar }: { userId: string; ava
   const { colors } = useTheme();
   const styles = useStyles();
   const [search, setSearch] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
   const [rows, setRows] = useState<TemplateRow[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [offline, setOffline] = useState(false);
@@ -100,24 +101,39 @@ export function TemplatesTab({ userId, avatar, onAvatar }: { userId: string; ava
           ) : rows && shown.length === 0 ? (
             <EmptyState Icon={Search} title={`No template matches “${search.trim()}”`} />
           ) : null}
-          {shown.map((template) => (
-            <View key={template.id}>
-              <View style={styles.templateHead}>
-                <Text style={styles.templateName} numberOfLines={1}>
-                  {template.name}
-                </Text>
-                <Text style={styles.meta}>{countLabel(template.categories.length, "category", "categories")}</Text>
+          {/* Survey's template row: the name and one meta line. A tap shows its
+              Categories here, since Templates are edited on the web. */}
+          {shown.map((template) => {
+            const expanded = open === template.id || Boolean(search.trim());
+            const Chevron = expanded ? ChevronDown : ChevronRight;
+            return (
+              <View key={template.id}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded }}
+                  accessibilityLabel={`${template.name}, ${countLabel(template.categories.length, "category", "categories")}`}
+                  onPress={() => setOpen(open === template.id ? null : template.id)}
+                  style={({ pressed }) => [styles.templateRow, pressed && styles.pressed]}
+                >
+                  <View style={styles.templateText}>
+                    <Text style={styles.templateName} numberOfLines={1}>
+                      {template.name}
+                    </Text>
+                    <Text style={styles.meta}>{countLabel(template.categories.length, "category", "categories")}</Text>
+                  </View>
+                  <Chevron size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+                </Pressable>
+                {expanded ? template.categories.map((category) => (
+                  <View key={category.id} style={styles.category}>
+                    <View style={[styles.swatch, { borderColor: category.color ?? colors.inkMuted }]} />
+                    <Text style={styles.categoryName} numberOfLines={1}>
+                      {category.name}
+                    </Text>
+                  </View>
+                )) : null}
               </View>
-              {template.categories.map((category) => (
-                <View key={category.id} style={styles.category}>
-                  <View style={[styles.swatch, { borderColor: category.color ?? colors.inkMuted }]} />
-                  <Text style={styles.categoryName} numberOfLines={1}>
-                    {category.name}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          ))}
+            );
+          })}
         </ScrollView>
       </ListPanel>
     </View>
@@ -127,25 +143,27 @@ export function TemplatesTab({ userId, avatar, onAvatar }: { userId: string; ava
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   lead: { paddingHorizontal: 10, paddingVertical: 10, fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.inkMuted },
-  // A Template's own row, then one 44px row per Category, all parted by hairlines.
-  templateHead: {
-    minHeight: SHEET.row,
+  // Survey's template row: 64px, the name in bold and one meta line, hairlines between.
+  templateRow: {
+    minHeight: LIST_PANEL.rowMinHeight,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
+    gap: 10,
     paddingHorizontal: 10,
     borderTopWidth: 1,
     borderColor: colors.rule,
   },
+  templateText: { flex: 1, minWidth: 0 },
+  pressed: { backgroundColor: colors.pressed },
   templateName: { flexShrink: 1, fontFamily: fonts.bold, fontSize: LIST_PANEL.title, color: colors.ink },
-  meta: { fontFamily: fonts.medium, fontSize: LIST_PANEL.meta, color: colors.inkMuted },
+  meta: { marginTop: 4, fontFamily: fonts.medium, fontSize: LIST_PANEL.meta, color: colors.inkMuted },
   category: {
     minHeight: SHEET.row,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    paddingHorizontal: 10,
+    paddingLeft: 22,
+    paddingRight: 10,
     borderTopWidth: 1,
     borderColor: colors.rule,
   },

@@ -4,6 +4,7 @@
 import type { ComponentType, ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Constants from "expo-constants";
 import { LogOut, Search, Settings } from "lucide-react-native";
 import { fonts, radii } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
@@ -175,6 +176,8 @@ export function AccountMenu({
             <Text style={[styles.menuText, danger && styles.menuDanger]}>{label}</Text>
           </Pressable>
         ))}
+        {/* Survey's menu ends on the app's name and version. */}
+        <Text style={styles.menuFoot}>Walkthru {Constants.expoConfig?.version ?? ""}</Text>
       </View>
     </Modal>
   );
@@ -283,5 +286,16 @@ const useStyles = makeStyles((colors) => ({
   menuRow: { minHeight: SHEET.row, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10 },
   menuText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
   menuDanger: { color: colors.dangerText },
+  menuFoot: {
+    marginTop: 5,
+    paddingHorizontal: 10,
+    paddingTop: 8,
+    paddingBottom: 3,
+    borderTopWidth: 1,
+    borderColor: colors.rule,
+    fontFamily: fonts.medium,
+    fontSize: 11,
+    color: colors.inkMuted,
+  },
   pressed: { backgroundColor: colors.pressed },
 }));

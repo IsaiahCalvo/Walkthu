@@ -26,7 +26,7 @@ import * as Clipboard from "expo-clipboard";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Camera,
-  Ellipsis,
+  EllipsisVertical,
   PencilLine,
   ChevronDown,
   ChevronLeft,
@@ -869,8 +869,8 @@ export function CaptureScreen({
 
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
-      {/* Survey's phone viewer header: Back and one action on the left, the
-          page pill in the middle, Undo and Redo on the right. No title. */}
+      {/* Survey's phone viewer header: Back, the page pill between its arrows,
+          Undo, Redo, then the one action (Survey's Share; Walkthru's Sync). No title. */}
       <View style={[styles.topBar, { paddingTop: insets.top }]}>
         <IconButton
           label="Back to documents"
@@ -879,9 +879,6 @@ export function CaptureScreen({
           style={styles.headerButton}
         >
           <ChevronLeft size={VIEWER.headerGlyph + 3} color={colors.ink} strokeWidth={ICON_STROKE} />
-        </IconButton>
-        <IconButton label="Sync now" onPress={() => void runSync()} style={styles.headerButton}>
-          <RefreshCw size={VIEWER.headerGlyph} color={colors.ink} strokeWidth={ICON_STROKE} />
         </IconButton>
         <View style={styles.pageNav}>
           <IconButton
@@ -900,7 +897,10 @@ export function CaptureScreen({
             style={({ pressed }) => [styles.pageButton, pressed && styles.pressed]}
           >
             <Text style={styles.pageText}>{pagePillLabel(pageIndex, pageCount)}</Text>
-            <ChevronDown size={12} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+            <View style={styles.pageDivider} />
+            <View style={styles.pageChevron}>
+              <ChevronDown size={12} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+            </View>
           </Pressable>
           <IconButton
             label="Next page"
@@ -918,6 +918,9 @@ export function CaptureScreen({
         <IconButton label="Redo markup" disabled={!annotations.history.redo.length}
           onPress={() => annotations.restoreHistory("redo")} style={styles.headerButton}>
           <Redo2 size={VIEWER.undoGlyph + 2} color={colors.ink} strokeWidth={ICON_STROKE} />
+        </IconButton>
+        <IconButton label="Sync now" onPress={() => void runSync()} style={styles.headerButton}>
+          <RefreshCw size={VIEWER.headerGlyph} color={colors.ink} strokeWidth={ICON_STROKE} />
         </IconButton>
       </View>
 
@@ -985,7 +988,7 @@ export function CaptureScreen({
           {/* Survey pins More at the foot of the rail. */}
           <View style={styles.railFoot}>
             <IconButton style={styles.railButton} label="Capture menu" active={sheet === "menu"} onPress={() => setSheet("menu")}>
-              <Ellipsis size={VIEWER.railGlyph} color={sheet === "menu" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+              <EllipsisVertical size={VIEWER.railGlyph} color={sheet === "menu" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
           </View>
         </View>
@@ -1438,15 +1441,16 @@ const useStyles = makeStyles((colors) => ({
     height: 28,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
     borderWidth: 1,
     borderColor: colors.rule,
     borderRadius: VIEWER.pagePillRadius,
     backgroundColor: colors.paper,
+    overflow: "hidden",
   },
+  pageDivider: { width: 1, alignSelf: "stretch", backgroundColor: colors.rule },
+  pageChevron: { width: 36, alignItems: "center", justifyContent: "center" },
   pageGrid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 10 },
-  pageText: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: -0.1, color: colors.ink, fontVariant: ["tabular-nums"] },
+  pageText: { flex: 1, textAlign: "center", fontFamily: fonts.semibold, fontSize: 11, letterSpacing: -0.1, color: colors.ink, fontVariant: ["tabular-nums"] },
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   topBar: {
     flexDirection: "row",
