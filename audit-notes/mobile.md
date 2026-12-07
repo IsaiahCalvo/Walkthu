@@ -461,7 +461,26 @@ Icons with **no accessible name** (visible chrome): **none**. Survey Select stil
 
 Comments `#2251` `#870` `#2168` `#823` `#2245`. No new issue.
 
-Next: **W3 probe 4** stylus / pen parity.
+### W3 probe 4 DONE (~18:10 UTC) — stylus / pen parity
+
+Evidence: Walkthru `qa-evidence` `1fe4c221` `evidence/audit-mobile/w3/pen/`. **268681 ms**. Guest path (no password). Walkthru Next.js desktop not listening; desk numbers from source + Survey Vite 1440.
+
+| | Survey `/mobile` 390 | Survey desk 1440 | Walkthru Expo web 390 |
+| --- | --- | --- | --- |
+| Tools | Pen, Highlighter 20 pt, Eraser | same | Pen, Line, Arrow, Callout, Eraser; **no Highlighter** (`#786`) |
+| Pen `pointerType:pen` force 0.85 | longPaths 69→70; then **Touch drawing: Pencil only** | visible red 3 pt zigzag | longPaths stayed 22 (mouse-as-pen); touch still inks (W3-1) |
+| Highlighter | settings 20 pt; path +0 (stroke in margin) | visible yellow 20 pt zigzag | button count **0** |
+| Eraser | 70→69 | 89→88 | no ink to erase |
+| Selection handles | no new rect (margin drag); sample circles 4.3 px | sample 11 circles ~10.5–12 px (`HANDLE_RADIUS` 5.5) | Select: **none** (`#786`) |
+| Hit pad (source) | touch 44 / pen 32 / mouse 20 | same file | no handles |
+| Pinch / zoom | zoomText null (menu closed) | 96% → 545% → 51% → 263% | no % (`#802`); pinch-in ok; pinch-out CDP Position; `zoomAt` **1–5** vs desk **14** vs Survey **4000%** (`#2110`) |
+| Time | 250350 ms | 12743 ms | 4910 ms |
+
+PR #884 (KAL-913 stylus overlay) merged to master 17:20; this Expo web throwaway still has no `createMarkupPointerGuard`. Not re-filed.
+
+Comments `#786` `#841` `#802` Survey `#2110`. No new issue.
+
+Next: **W3 probe 5** big 50+ page / 100 MB-class PDF.
 
 ### W2 window table (14:01–~16:57 UTC)
 
