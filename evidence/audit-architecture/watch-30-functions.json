@@ -1,0 +1,215 @@
+{
+  "measuredAt": "2026-12-07T13:40:21Z",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "paths": {
+    "/": {
+      "http": 200,
+      "size": 2650,
+      "ct": "text/html; charset=utf-8",
+      "cache": "public, max-age=0, must-revalidate",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta charset=\"UT",
+      "first": 50.3,
+      "warm_median": 49.2,
+      "warm_minmax": [
+        45.7,
+        69.4
+      ],
+      "all": [
+        50.3,
+        69.4,
+        49.2,
+        45.7
+      ]
+    },
+    "/manifest.webmanifest": {
+      "http": 200,
+      "size": 382,
+      "ct": "application/manifest+json; charset=utf-8",
+      "cache": "",
+      "start": "{\"name\":\"Walkthru\",\"short_name\":\"Walkthru\",\"description\":\"Walk the site with your plans. E",
+      "first": 456.4,
+      "warm_median": 302.6,
+      "warm_minmax": [
+        42.1,
+        305.7
+      ],
+      "all": [
+        456.4,
+        305.7,
+        42.1,
+        302.6
+      ]
+    },
+    "/auth/callback": {
+      "http": 307,
+      "size": 0,
+      "ct": "",
+      "cache": "",
+      "start": "",
+      "first": 268.4,
+      "warm_median": 75.5,
+      "warm_minmax": [
+        61.0,
+        510.6
+      ],
+      "all": [
+        268.4,
+        61.0,
+        510.6,
+        75.5
+      ]
+    },
+    "/api/_page-data/bootstrap": {
+      "http": 200,
+      "size": 201,
+      "ct": "application/json",
+      "cache": "",
+      "start": "{\"user\":null,\"blockedFromNightly\":false,\"stableUrl\":null,\"isNightly\":false,\"releaseChannel",
+      "first": 63.4,
+      "warm_median": 407.8,
+      "warm_minmax": [
+        317.4,
+        557.9
+      ],
+      "all": [
+        63.4,
+        407.8,
+        557.9,
+        317.4
+      ]
+    },
+    "/api/_page-data/auth-state": {
+      "http": 200,
+      "size": 53,
+      "ct": "application/json",
+      "cache": "",
+      "start": "{\"typedEmail\":\"\",\"oauthProviders\":[\"google\",\"azure\"]}",
+      "first": 458.4,
+      "warm_median": 60.5,
+      "warm_minmax": [
+        55.0,
+        315.8
+      ],
+      "all": [
+        458.4,
+        315.8,
+        60.5,
+        55.0
+      ]
+    },
+    "/api/_page-data/home": {
+      "http": 200,
+      "size": 21,
+      "ct": "application/json",
+      "cache": "",
+      "start": "{\"kind\":\"signed-out\"}",
+      "first": 462.2,
+      "warm_median": 278.6,
+      "warm_minmax": [
+        55.7,
+        290.3
+      ],
+      "all": [
+        462.2,
+        278.6,
+        55.7,
+        290.3
+      ]
+    },
+    "/api/walkthroughs/home": {
+      "http": 307,
+      "size": 0,
+      "ct": "",
+      "cache": "",
+      "start": "",
+      "first": 75.3,
+      "warm_median": 65.1,
+      "warm_minmax": [
+        48.9,
+        317.7
+      ],
+      "all": [
+        75.3,
+        317.7,
+        65.1,
+        48.9
+      ]
+    },
+    "/.well-known/oauth-protected-resource/mcp": {
+      "http": 200,
+      "size": 204,
+      "ct": "application/json",
+      "cache": "public, max-age=300",
+      "start": "{\"resource\":\"https://walkthru-ey6.pages.dev/api/mcp\",\"authorization_servers\":[\"https://cva",
+      "first": 50.9,
+      "warm_median": 62.6,
+      "warm_minmax": [
+        55.9,
+        434.7
+      ],
+      "all": [
+        50.9,
+        434.7,
+        62.6,
+        55.9
+      ]
+    },
+    "/.well-known/oauth-protected-resource/api/mcp": {
+      "http": 200,
+      "size": 204,
+      "ct": "application/json",
+      "cache": "public, max-age=300",
+      "start": "{\"resource\":\"https://walkthru-ey6.pages.dev/api/mcp\",\"authorization_servers\":[\"https://cva",
+      "first": 52.3,
+      "warm_median": 58.9,
+      "warm_minmax": [
+        52.3,
+        297.7
+      ],
+      "all": [
+        52.3,
+        58.9,
+        297.7,
+        52.3
+      ]
+    },
+    "/api/nope-audit-watch-30": {
+      "http": 404,
+      "size": 22,
+      "ct": "application/json",
+      "cache": "",
+      "start": "{\"error\":\"Not found.\"}",
+      "first": 55.4,
+      "warm_median": 55.5,
+      "warm_minmax": [
+        47.9,
+        55.6
+      ],
+      "all": [
+        55.4,
+        55.6,
+        55.5,
+        47.9
+      ]
+    },
+    "/favicon.ico": {
+      "http": 200,
+      "size": 750,
+      "ct": "image/vnd.microsoft.icon",
+      "cache": "public, max-age=0, must-revalidate",
+      "start": "\u0000\u0000\u0001\u0000\u0003\u0000\u0010\u0010\u0000\u0000\u0001\u0000 \u0000\ufffd\u0000\u0000\u00006\u0000\u0000\u0000  \u0000\u0000\u0001\u0000 \u0000\ufffd\u0000\u0000\u0000\ufffd\u0000\u0000\u000000\u0000\u0000\u0001\u0000 \u0000R\u0001\u0000\u0000\ufffd\u0001\u0000\u0000\ufffdPNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0010\u0000\u0000\u0000\u0010\b\u0006\u0000\u0000\u0000\u001f\ufffd\ufffda\u0000\u0000\u0000",
+      "first": 99.1,
+      "warm_median": 52.5,
+      "warm_minmax": [
+        51.7,
+        61.8
+      ],
+      "all": [
+        99.1,
+        52.5,
+        51.7,
+        61.8
+      ]
+    }
+  }
+}
