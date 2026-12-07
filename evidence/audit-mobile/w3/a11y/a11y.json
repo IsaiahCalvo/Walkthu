@@ -1,0 +1,761 @@
+{
+  "startedAt": "2026-12-07T17:45:49.708Z",
+  "survey": {
+    "home": {
+      "tally": {
+        "controls": 9,
+        "iconOnly": 1,
+        "unlabeledIcons": [],
+        "noName": [],
+        "namedIcons": [
+          "Select"
+        ],
+        "under44": [
+          {
+            "name": "Sign in",
+            "w": 66.4,
+            "h": 28,
+            "x": 312,
+            "y": 14
+          },
+          {
+            "name": "Upload",
+            "w": 78.1,
+            "h": 28,
+            "x": 300,
+            "y": 54
+          },
+          {
+            "name": "Try a sample drawing",
+            "w": 135.4,
+            "h": 28,
+            "x": 127,
+            "y": 304
+          }
+        ],
+        "axUnnamed": [
+          "error"
+        ],
+        "axNamedButtons": [],
+        "htmlFs": 16,
+        "bodyFs": 16
+      },
+      "lowContrast": []
+    },
+    "plan": {
+      "tally": {
+        "controls": 40,
+        "iconOnly": 25,
+        "unlabeledIcons": [
+          {
+            "x": 97,
+            "y": 81,
+            "w": 104,
+            "h": 44
+          },
+          {
+            "x": 97,
+            "y": 257,
+            "w": 104,
+            "h": 44
+          }
+        ],
+        "noName": [
+          {
+            "role": "option",
+            "w": 104,
+            "h": 44,
+            "x": 97,
+            "y": 81
+          },
+          {
+            "role": "option",
+            "w": 104,
+            "h": 44,
+            "x": 97,
+            "y": 125
+          },
+          {
+            "role": "option",
+            "w": 104,
+            "h": 44,
+            "x": 97,
+            "y": 169
+          },
+          {
+            "role": "BUTTON",
+            "w": 104,
+            "h": 44,
+            "x": 97,
+            "y": 213
+          },
+          {
+            "role": "BUTTON",
+            "w": 104,
+            "h": 44,
+            "x": 97,
+            "y": 257
+          }
+        ],
+        "namedIcons": [
+          "Back to documents",
+          "Previous page",
+          "Zoom and fit options",
+          "Zoom out",
+          "Zoom in",
+          "Next page",
+          "Undo",
+          "Redo",
+          "Share or export",
+          "Draw",
+          "Text",
+          "Measure",
+          "Insert",
+          "Pen",
+          "Eraser",
+          "More document options",
+          "History",
+          "Red",
+          "Custom color",
+          "More Pen settings",
+          "More",
+          "Open spaces",
+          "Open survey"
+        ],
+        "under44": [
+          {
+            "name": "Zoom out",
+            "w": 28,
+            "h": 28,
+            "x": 97,
+            "y": 46
+          },
+          {
+            "name": "Zoom in",
+            "w": 28,
+            "h": 28,
+            "x": 173,
+            "y": 46
+          },
+          {
+            "name": "Pan",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 93
+          },
+          {
+            "name": "Rectangle Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 126
+          },
+          {
+            "name": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 171
+          },
+          {
+            "name": "Shapes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 204
+          },
+          {
+            "name": "Text",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 237
+          },
+          {
+            "name": "Measure",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 270
+          },
+          {
+            "name": "Insert",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 303
+          },
+          {
+            "name": "Pen",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 352
+          },
+          {
+            "name": "Highlighter",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 384
+          },
+          {
+            "name": "Eraser",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 416
+          },
+          {
+            "name": "More document options",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 695
+          },
+          {
+            "name": "Only on this device. Only on this device: sign in and save it to your account to",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 722
+          },
+          {
+            "name": "History",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 752
+          },
+          {
+            "name": "Red",
+            "w": 22,
+            "h": 22,
+            "x": 79,
+            "y": 54
+          },
+          {
+            "name": "Blue",
+            "w": 22,
+            "h": 22,
+            "x": 105,
+            "y": 54
+          },
+          {
+            "name": "Black",
+            "w": 22,
+            "h": 22,
+            "x": 131,
+            "y": 54
+          },
+          {
+            "name": "Custom color",
+            "w": 22,
+            "h": 22,
+            "x": 157,
+            "y": 54
+          },
+          {
+            "name": "Line width: 3 pt",
+            "w": 72,
+            "h": 20,
+            "x": 198,
+            "y": 55
+          },
+          {
+            "name": "More Pen settings",
+            "w": 22,
+            "h": 20,
+            "x": 289,
+            "y": 55
+          },
+          {
+            "name": "Sign in",
+            "w": 55.1,
+            "h": 28,
+            "x": 303,
+            "y": 181
+          },
+          {
+            "name": "More",
+            "w": 44,
+            "h": 36,
+            "x": 51,
+            "y": 254
+          },
+          {
+            "name": "Open spaces",
+            "w": 30,
+            "h": 30,
+            "x": 20,
+            "y": 806
+          },
+          {
+            "name": "Open pages, search, and bookmarks",
+            "w": 124,
+            "h": 30,
+            "x": 133,
+            "y": 806
+          },
+          {
+            "name": "Open survey",
+            "w": 30,
+            "h": 30,
+            "x": 340,
+            "y": 806
+          }
+        ],
+        "axUnnamed": [
+          "error"
+        ],
+        "axNamedButtons": [],
+        "htmlFs": 16,
+        "bodyFs": 16
+      },
+      "lowContrast": []
+    },
+    "elapsedMs": 3830,
+    "scale200": {
+      "scaleMethod": "setEmulatedOSTextScale",
+      "htmlFs": 16,
+      "bodyFs": 16,
+      "titleSample": "Documents 0 files Sign in Last edited Upload No documents yet Upload a PDF to start marking it up. Upload PDF Try a sample drawing Documents Projects Templates"
+    }
+  },
+  "walkthru": {
+    "home": {
+      "tally": {
+        "controls": 8,
+        "iconOnly": 1,
+        "unlabeledIcons": [],
+        "noName": [],
+        "namedIcons": [
+          "More for Cedar Studio QA"
+        ],
+        "under44": [
+          {
+            "name": "Account",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14
+          },
+          {
+            "name": "Last edited",
+            "w": 98.2,
+            "h": 28,
+            "x": 211,
+            "y": 54
+          },
+          {
+            "name": "New",
+            "w": 62.5,
+            "h": 28,
+            "x": 315,
+            "y": 54
+          },
+          {
+            "name": "More for Cedar Studio QA",
+            "w": 36,
+            "h": 70,
+            "x": 11,
+            "y": 148
+          }
+        ],
+        "axUnnamed": [
+          "error"
+        ],
+        "axNamedButtons": [],
+        "htmlFs": 16,
+        "bodyFs": 16
+      },
+      "lowContrast": [
+        {
+          "text": "AL",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            44,
+            44,
+            47
+          ],
+          "ratio": 1.51,
+          "tag": "BUTTON",
+          "role": "button"
+        },
+        {
+          "text": "Last edited",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            19,
+            19,
+            21
+          ],
+          "ratio": 1.13,
+          "tag": "BUTTON",
+          "role": "button"
+        },
+        {
+          "text": "Documents",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            44,
+            44,
+            47
+          ],
+          "ratio": 1.51,
+          "tag": "DIV",
+          "role": "tab"
+        },
+        {
+          "text": "Projects",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            19,
+            19,
+            21
+          ],
+          "ratio": 1.13,
+          "tag": "DIV",
+          "role": "tab"
+        },
+        {
+          "text": "Templates",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            19,
+            19,
+            21
+          ],
+          "ratio": 1.13,
+          "tag": "DIV",
+          "role": "tab"
+        }
+      ]
+    },
+    "plan": {
+      "tally": {
+        "controls": 23,
+        "iconOnly": 15,
+        "unlabeledIcons": [],
+        "noName": [],
+        "namedIcons": [
+          "Back to documents",
+          "Previous page",
+          "Page 1 of 1. Show all pages",
+          "Next page",
+          "Undo markup",
+          "Redo markup",
+          "Sync now",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Notes, 0"
+        ],
+        "under44": [
+          {
+            "name": "Previous page",
+            "w": 28,
+            "h": 44,
+            "x": 67,
+            "y": 0
+          },
+          {
+            "name": "Page 1 of 1. Show all pages",
+            "w": 112,
+            "h": 28,
+            "x": 95,
+            "y": 8
+          },
+          {
+            "name": "Next page",
+            "w": 28,
+            "h": 44,
+            "x": 207,
+            "y": 0
+          },
+          {
+            "name": "pen",
+            "w": 36,
+            "h": 22,
+            "x": 8,
+            "y": 52
+          },
+          {
+            "name": "line",
+            "w": 37.5,
+            "h": 22,
+            "x": 48,
+            "y": 52
+          },
+          {
+            "name": "arrow",
+            "w": 46.5,
+            "h": 22,
+            "x": 90,
+            "y": 52
+          },
+          {
+            "name": "callout",
+            "w": 52.9,
+            "h": 22,
+            "x": 140,
+            "y": 52
+          },
+          {
+            "name": "eraser",
+            "w": 49.1,
+            "h": 22,
+            "x": 197,
+            "y": 52
+          },
+          {
+            "name": "Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 88
+          },
+          {
+            "name": "Place nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 121
+          },
+          {
+            "name": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 154
+          },
+          {
+            "name": "Photo or video",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 197
+          },
+          {
+            "name": "Notes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 230
+          },
+          {
+            "name": "All nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 263
+          },
+          {
+            "name": "Capture menu",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 707
+          },
+          {
+            "name": "Node Lobby door",
+            "w": 60.5,
+            "h": 40,
+            "x": 18,
+            "y": 277
+          },
+          {
+            "name": "Notes, 0",
+            "w": 30,
+            "h": 30,
+            "x": 10,
+            "y": 804
+          },
+          {
+            "name": "Category for new nodes",
+            "w": 132.1,
+            "h": 30,
+            "x": 129,
+            "y": 804
+          },
+          {
+            "name": "Start recording",
+            "w": 81.9,
+            "h": 30,
+            "x": 298,
+            "y": 804
+          }
+        ],
+        "axUnnamed": [
+          "error"
+        ],
+        "axNamedButtons": [],
+        "htmlFs": 16,
+        "bodyFs": 16
+      },
+      "lowContrast": [
+        {
+          "text": "1 / 1",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "tag": "BUTTON",
+          "role": "button"
+        },
+        {
+          "text": "Pen",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            44,
+            44,
+            47
+          ],
+          "ratio": 1.51,
+          "tag": "BUTTON",
+          "role": "button"
+        },
+        {
+          "text": "Line",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "tag": "BUTTON",
+          "role": "button"
+        },
+        {
+          "text": "Arrow",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "tag": "BUTTON",
+          "role": "button"
+        },
+        {
+          "text": "Callout",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "tag": "BUTTON",
+          "role": "button"
+        },
+        {
+          "text": "Eraser",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "tag": "BUTTON",
+          "role": "button"
+        },
+        {
+          "text": "No category",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "tag": "BUTTON",
+          "role": "button"
+        },
+        {
+          "text": "Record",
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "bg": [
+            28,
+            28,
+            30
+          ],
+          "ratio": 1.23,
+          "tag": "BUTTON",
+          "role": "button"
+        }
+      ]
+    },
+    "elapsedMs": 3052,
+    "scale200": {
+      "scaleMethod": "setEmulatedOSTextScale",
+      "htmlFs": 16,
+      "bodyFs": 16,
+      "titleSample": "Documents 1 document AL Last edited New Offline. Local capture remains queued. Cedar Studio QA In progress · Collier NYC · Dec 7, 2026 Documents Projects Templates"
+    }
+  },
+  "elapsedMs": 10522
+}
