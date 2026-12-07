@@ -2,7 +2,7 @@
 // @vitest-environment-options {"url":"https://walkthru.kalvoe.com/"}
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stringToBase64URL } from "@supabase/ssr";
-import { browserAuthCookies, readSharedAuth, sharedAuthWrites, sharedServerCookies, SHARED_AUTH_KEY, SHARED_ISSUER, usesSharedAuth } from "./kalvoe-shared-auth-storage";
+import { browserAuthCookies, readSharedAuth, sharedAuthWrites, sharedServerCookies, SHARED_AUTH_KEY, SHARED_ISSUER, usesSharedAuth, watchSharedAccount } from "./kalvoe-shared-auth-storage";
 
 const issuer = `https://${SHARED_ISSUER}`;
 const legacy = "sb-cvamwtpsuvxvjdnotbeg-auth-token";
@@ -90,4 +90,36 @@ describe("Kal Voe session cookies", () => {
     server.write([{ name: SHARED_AUTH_KEY, value: "", options: { maxAge: 0 } }], entries);
     expect(server.read(entries).some(({ name }) => name === SHARED_AUTH_KEY)).toBe(false);
   });
+});
+
+it.each(["sign out", "switch users"])("reconciles shared tabs on %s", (change) => {
+  const storage = browserAuthCookies(issuer);
+  function setAccount(id: string, token: string) {
+    storage.setAll([{ name: SHARED_AUTH_KEY, value: JSON.stringify({
+      user: { id }, access_token: token,
+    }), options: {} }]);
+  }
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+  setAccount("olive", "first");
+  const refresh = vi.fn();
+  const stop = watchSharedAccount(refresh);
+  try {
+    setAccount("olive", "refreshed");
+    window.dispatchEvent(new Event("focus"));
+    expect(refresh).not.toHaveBeenCalled();
+
+    if (change === "sign out") {
+      storage.setAll([{ name: SHARED_AUTH_KEY, value: "", options: { maxAge: 0 } }]);
+      document.dispatchEvent(new Event("visibilitychange"));
+    } else {
+      setAccount("vera", "new");
+      window.dispatchEvent(new Event("focus"));
+    }
+    expect(refresh).toHaveBeenCalledTimes(1);
+    window.dispatchEvent(new Event("focus"));
+    expect(refresh).toHaveBeenCalledTimes(1);
+  } finally {
+    stop();
+    vi.restoreAllMocks();
+  }
 });

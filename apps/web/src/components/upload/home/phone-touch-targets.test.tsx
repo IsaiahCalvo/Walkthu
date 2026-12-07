@@ -225,6 +225,11 @@ describe("Phone 44px touch targets (#411)", () => {
       </>,
     );
 
+    expect(screen.getByRole("button", { name: "All" }).parentElement?.classList)
+      .toContain("max-sm:overflow-x-auto");
+    expect(screen.getByTestId("walkthrough-card-more").parentElement?.parentElement?.classList)
+      .toContain("max-sm:px-3");
+
     const selectBtn = screen.getByTestId("select-mode-toggle");
     expect(selectBtn.className).toContain("pointer-coarse:min-h-[44px]");
     expect(selectBtn.className).toContain("max-md:min-h-[44px]");

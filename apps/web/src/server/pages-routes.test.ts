@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { onRequest } from "../../functions/[[path]]";
 import { isServerHandledPath } from "./api-router";
 
 // Cloudflare Pages runs functions/[[path]].ts only for paths listed in
@@ -48,12 +49,35 @@ describe("Cloudflare Pages _routes.json", () => {
   it.each([
     "/",
     "/walkthroughs/123",
-    "/assets/index-abc123.js",
-    "/pdf.worker.min.mjs",
     "/icon-192.png",
     "/embedpdf/pdfium.wasm",
   ])("serves %s as a static asset without the function", (pathname) => {
     expect(isServerHandledPath(pathname)).toBe(false);
     expect(invokesFunction(pathname)).toBe(false);
   });
+});
+
+it.each([
+  "/assets/index-stale.js", "/assets/pdf.worker-stale.mjs",
+  "/cmaps/missing.bcmap", "/standard_fonts/missing.pfb",
+])("keeps missing %s out of the SPA fallback and cache", async (pathname) => {
+  expect(invokesFunction(pathname)).toBe(true);
+  const response = await onRequest({
+    request: new Request(`https://walkthru.kalvoe.com${pathname}`), env: {}, waitUntil() {},
+    next: async () => new Response("<!doctype html>", { headers: { "Content-Type": "text/html" } }),
+  });
+  expect(response.status).toBe(404);
+  expect(response.headers.get("Cache-Control")).toBe("no-store");
+  expect(await response.text()).toBe("");
+});
+
+it("serves the hashed PDF worker with immutable caching", async () => {
+  const response = await onRequest({
+    request: new Request("https://walkthru.kalvoe.com/assets/pdf.worker-abc123.mjs"),
+    env: {}, waitUntil() {},
+    next: async () => new Response("worker", { headers: { "Content-Type": "text/javascript" } }),
+  });
+  expect(response.status).toBe(200);
+  expect(response.headers.get("Cache-Control")).toBe("public, max-age=31536000, immutable");
+  expect(await response.text()).toBe("worker");
 });

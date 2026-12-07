@@ -6,4 +6,4 @@ export type ProjectList = {
   nextOffset: number | null;
   linkedProjectId?: string;
 };
-export type ProjectAssets = { walks: ProjectAsset[]; documents: ProjectAsset[]; drawings: ProjectAsset[] };
+export type ProjectAssets = { project?: ProjectEntry; walks: ProjectAsset[]; documents: ProjectAsset[]; drawings: ProjectAsset[] };

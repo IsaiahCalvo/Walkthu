@@ -1,5 +1,6 @@
 "use client";
 
+import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
 import {
   useCallback,
   useEffect,
@@ -53,7 +54,7 @@ import {
 // CRITICAL — set in the SAME module as <Document/> mount per react-pdf v10 docs.
 // CRITICAL — public/-hosted path NOT bundler-resolved; sidesteps the Turbopack
 // worker bug (https://github.com/wojtekmaj/react-pdf/issues/1856).
-pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 /** Pages each side of the screen that get a preview made in idle time. */
 const PREVIEW_FILL_RADIUS = 12;
@@ -117,6 +118,7 @@ const PREPARED_PAGE_WINDOW_RELEASE_MS = 1_500;
 // non-linearized floor plans, making every network round trip block first paint.
 // A 512 KiB chunk still bounds any supplemental range requests.
 const PDF_DOCUMENT_RANGE_OPTIONS = {
+  ...pdfjsFontOptions,
   disableStream: false,
   disableAutoFetch: false,
   rangeChunkSize: 512 * 1024,

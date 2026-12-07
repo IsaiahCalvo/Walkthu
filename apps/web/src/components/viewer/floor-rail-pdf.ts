@@ -1,3 +1,4 @@
+import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
 import { loadCachedPdfBytesWithin } from "@/lib/device-cache/pdf-byte-cache";
 import { pagePreviewScale } from "./use-pdf-page-preview";
 import type { SearchRectangle, SheetEntry } from "./floor-rail-model";
@@ -245,7 +246,7 @@ export function resolveTextSegmentAdvance({
 function getPdfjs(): Promise<PdfjsModule> {
   if (!pdfjsPromise) {
     pdfjsPromise = import("react-pdf").then((mod) => {
-      mod.pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+      mod.pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
       pdfjsResolved = mod.pdfjs;
       return mod.pdfjs;
     });
@@ -486,8 +487,8 @@ async function loadPdfDocument(
           : Promise.resolve(null),
       ]);
       const task = cached
-        ? pdfjs.getDocument({ data: cached })
-        : pdfjs.getDocument(signedUrl);
+        ? pdfjs.getDocument({ ...pdfjsFontOptions, data: cached })
+        : pdfjs.getDocument({ ...pdfjsFontOptions, url: signedUrl });
       return task.promise as unknown as PdfDocumentLike;
     })();
     cache.set(cacheKey, promise);

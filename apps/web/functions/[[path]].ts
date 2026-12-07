@@ -40,5 +40,23 @@ export async function onRequest(context: PagesFunctionContext): Promise<Response
   // Static assets and SPA fallback (Cloudflare Pages serves dist/index.html
   // for non-file routes automatically).
   const assetRes = await context.next();
+  const hashed = url.pathname.startsWith("/assets/");
+  const pdfData = url.pathname.startsWith("/cmaps/") || url.pathname.startsWith("/standard_fonts/");
+  if (hashed || pdfData) {
+    if ((!assetRes.ok && assetRes.status !== 304) || assetRes.headers.get("Content-Type")?.includes("text/html")) {
+      return withSecurityHeaders(new Response(null, {
+        status: 404,
+        headers: { "Cache-Control": "no-store" },
+      }), url.pathname);
+    }
+    if (hashed) {
+      const headers = new Headers(assetRes.headers);
+      headers.set("Cache-Control", "public, max-age=31536000, immutable");
+      return withSecurityHeaders(new Response(assetRes.body, {
+        status: assetRes.status,
+        headers,
+      }), url.pathname);
+    }
+  }
   return withSecurityHeaders(assetRes, url.pathname);
 }

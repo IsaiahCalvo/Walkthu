@@ -40,28 +40,30 @@ export function SettingsActions({
           {error}
         </p>
       ) : null}
-      <div className="mt-4 flex flex-wrap items-center gap-[5px] border-t pt-4" style={{ borderColor: "var(--rule)" }}>
-        <span className="mr-auto whitespace-nowrap text-[12px] max-lg:basis-full" style={{ color: "var(--ink-quiet)" }}>
-          {settingsActionStatusLabel({ dirty, pending, savedAt })}
-        </span>
-        <button
-          type="button"
-          onClick={onDiscard}
-          disabled={!dirty || pending}
-          className={buttonClass("ghost", "md")}
-        >
-          Discard
-        </button>
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={!dirty || pending}
-          aria-busy={pending || undefined}
-          className={buttonClass("primary", "md")}
-        >
-          Save changes
-        </button>
-      </div>
+      {dirty ? (
+        <div className="mt-4 flex flex-wrap items-center gap-[5px] border-t pt-4" style={{ borderColor: "var(--rule)" }}>
+          <span className="mr-auto whitespace-nowrap text-[12px] max-lg:basis-full" style={{ color: "var(--ink-quiet)" }}>
+            {settingsActionStatusLabel({ dirty, pending, savedAt })}
+          </span>
+          <button
+            type="button"
+            onClick={onDiscard}
+            disabled={!dirty || pending}
+            className={buttonClass("ghost", "md")}
+          >
+            Discard
+          </button>
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={!dirty || pending}
+            aria-busy={pending || undefined}
+            className={buttonClass("primary", "md")}
+          >
+            Save changes
+          </button>
+        </div>
+      ) : null}
     </>
   );
 }
