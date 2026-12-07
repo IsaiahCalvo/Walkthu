@@ -1,0 +1,82 @@
+{
+  "engine": "PGlite",
+  "seedMs": 5651,
+  "counts": {
+    "walks": 200,
+    "nodes": 2400,
+    "photos": 4800,
+    "cues": 5000
+  },
+  "homeSearch": {
+    "calls": 2,
+    "rowsTouched": 201,
+    "wallMs": 5,
+    "note": "Mirrors list.ts MAX_SEARCH_SCAN_BATCHES=100 of 101-row RPC pages, JS-filter for q/status. No SQL name/address predicate."
+  },
+  "plans": [
+    {
+      "name": "Home RPC page (51 walks, counts nodes+photos)",
+      "planningTimeMs": 0.904,
+      "executionTimeMs": 3818.404,
+      "nodeType": "Nested Loop",
+      "actualRows": 51,
+      "actualTotalTimeMs": 3818.073
+    },
+    {
+      "name": "Home extra: floor_assets raster IN 50 source ids",
+      "planningTimeMs": 0.231,
+      "executionTimeMs": 0.234,
+      "nodeType": "Seq Scan",
+      "actualRows": 0,
+      "actualTotalTimeMs": 0.22
+    },
+    {
+      "name": "Home extra: walkthroughs page_order IN 50",
+      "planningTimeMs": 0.162,
+      "executionTimeMs": 0.295,
+      "nodeType": "Index Only Scan",
+      "actualRows": 50,
+      "actualTotalTimeMs": 0.276
+    },
+    {
+      "name": "Walk open: nodes unbounded (details.ts)",
+      "planningTimeMs": 0.085,
+      "executionTimeMs": 0.674,
+      "nodeType": "Index Scan",
+      "actualRows": 1200,
+      "actualTotalTimeMs": 0.479
+    },
+    {
+      "name": "Walk open: media unbounded",
+      "planningTimeMs": 0.124,
+      "executionTimeMs": 1.565,
+      "nodeType": "Index Scan",
+      "actualRows": 3600,
+      "actualTotalTimeMs": 1.024
+    },
+    {
+      "name": "Walk open: notes unbounded",
+      "planningTimeMs": 0.104,
+      "executionTimeMs": 0.736,
+      "nodeType": "Index Scan",
+      "actualRows": 1200,
+      "actualTotalTimeMs": 0.549
+    },
+    {
+      "name": "Nodes list CSV: transcript_cues cap 20000",
+      "planningTimeMs": 0.128,
+      "executionTimeMs": 6.158,
+      "nodeType": "Limit",
+      "actualRows": 5000,
+      "actualTotalTimeMs": 5.324
+    },
+    {
+      "name": "Walk open recommended: nodes one page",
+      "planningTimeMs": 0.088,
+      "executionTimeMs": 0.197,
+      "nodeType": "Index Scan",
+      "actualRows": 24,
+      "actualTotalTimeMs": 0.182
+    }
+  ]
+}
