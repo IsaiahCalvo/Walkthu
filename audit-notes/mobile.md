@@ -66,8 +66,8 @@ Full table: `evidence/audit-mobile/pass2/comparison.md` on `qa-evidence` (`75961
 
 ## Issues filed (pass 1, comments with real shots on pass 2)
 
-Walkthru: #786 #785 #784 #787 #788 #790 #789 #791 #802
-Survey: #2146 (polygon). #2145 closed.
+Walkthru: #786 #785 #784 #787 #788 #790 #789 #791 #802 **#823** (40 px New/Record)
+Survey: #2146 (polygon). #2145 closed. Pass 3: **#2170** pinch FPS, **#2168** 28 px rail, **#2169** sun wash.
 
 Evidence pass 2: Walkthru `qa-evidence` `75961e30`.
 
