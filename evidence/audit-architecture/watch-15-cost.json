@@ -1,0 +1,61 @@
+{
+  "measuredAt": "2026-12-07T09:00:00Z",
+  "productCommit": "40c870b8",
+  "master": "e2712a0f",
+  "assumptions": {
+    "walksPerDay": 1,
+    "homeLoadsPerDay": 2,
+    "audioMinutesPerWalk": 20,
+    "photosPerWalk": 8,
+    "photoMiB": 1.5,
+    "photoUrlChurnLoads": 7,
+    "days": 30,
+    "homePreviewCards": 50,
+    "cloudAi": true,
+    "openaiKeyPresent": true,
+    "dualPass": false,
+    "assemblyAiCompare": false
+  },
+  "prices": {
+    "openaiGptTranscribePerMin": 0.0045,
+    "openaiGpt4oMiniTranscribePerMin": 0.003,
+    "openaiDiarizeHoldPerMin": 0.02,
+    "deepgramNova3PaygoPerMin": 0.0048,
+    "notesGpt6LunaCentsPer3_4MinWalk": 0.06,
+    "cloudflareFunctionsFreePerDay": 100000,
+    "cloudflareWorkersPaid": { "subscriptionUsd": 5, "includedRequests": 10000000, "perMillionUsd": 0.3 },
+    "supabaseProUsd": 25,
+    "supabaseProEgressGb": 250,
+    "supabaseEgressPerGbUsd": 0.09,
+    "supabaseProStorageGb": 100,
+    "supabaseProRealtimeMessages": 5000000
+  },
+  "sources": {
+    "openai": "apps/web/src/lib/openai-transcription-provider.ts comments, checked 2026-12-01",
+    "deepgram": "https://deepgram.com/pricing 2026-12-07",
+    "cloudflare": "https://developers.cloudflare.com/workers/platform/pricing/ 2026-12-07",
+    "supabase": "https://supabase.com/pricing 2026-12-07",
+    "notesBench": "scripts/ai-bench/README.md 3.4 min walk"
+  },
+  "perUserMonth": {
+    "sttUsd": 2.7,
+    "notesUsd": 0.106,
+    "dualPassExtraUsdIfOn": 12,
+    "functions": 13800,
+    "photoEgressGb": 2.46,
+    "storageKeptGb": 0.36,
+    "realtimeMessages": 1440,
+    "variableUsdOnPro": 2.81
+  },
+  "functionsSplit": {
+    "transcriptionPoll": 9000,
+    "homePreviews": 3000,
+    "photoProxy": 1680,
+    "manifest": 90
+  },
+  "dau": {
+    "10": { "functionsPerDay": 4600, "egressGb": 24.6, "sttUsd": 27, "proFloorPerUserUsd": 2.5 },
+    "100": { "functionsPerDay": 46000, "egressGb": 246, "sttUsd": 270, "proFloorPerUserUsd": 0.25 },
+    "200": { "functionsPerDay": 92000, "note": "near Cloudflare Free 100k/day" }
+  }
+}
