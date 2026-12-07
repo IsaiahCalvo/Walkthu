@@ -38,6 +38,8 @@ High:
 - [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Node carousel serves full originals into 56–80px thumbs (pass 5)
 - [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Vercel Nightly builds every branch, including qa-evidence (pass 6)
 - [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818) verify.yml is 12.5 min per push/PR and currently billing-blocked (pass 6)
+- [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Deleted photo files purge 50 per night; cron does not retry (pass 7)
+- [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Pages Function bundle is 5.9 MiB / 1.13 MiB gzip (pass 7)
 
 Medium:
 
@@ -57,6 +59,7 @@ Medium:
 - [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) PDF.js worker 1.0 MiB revalidates (`max-age=0`) (pass 5)
 - [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Asset URL refresh 400s past 100 paths (pass 5)
 - [#816](https://github.com/IsaiahCalvo/Walkthu/issues/816) Two tabs can overwrite each other's offline Node queue (pass 6)
+- [#821](https://github.com/IsaiahCalvo/Walkthu/issues/821) Storage RLS looks up seven tables per signed path (pass 7)
 - [#779](https://github.com/IsaiahCalvo/Walkthu/issues/779) HEIC decoder is 1.4 MiB / 507 KiB gzip in the browser
 - [#783](https://github.com/IsaiahCalvo/Walkthu/issues/783) Web tests take 4.6 minutes, mostly jsdom startup
 - [#792](https://github.com/IsaiahCalvo/Walkthu/issues/792) Web has five ad-hoc outboxes; mobile uses the shared queue
@@ -132,6 +135,18 @@ Filed: #818 CI minutes, #817 Nightly all-branch builds, #816 two-tab queue clobb
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/pass-6.md
 
+## Pass 7 — done
+
+- RLS: KAL-326 still calls `current_user_can_read/write_walkthrough(walkthrough_id)` per row. PGlite 1,200-Node seed: nodes **1.28 ms** with helper vs **0.55 ms** without. Page filter **0.08 ms**. Table RLS is not the bottleneck.
+- Storage RLS helper does **seven `EXISTS`** by `storage_path` per signed object. `media_assets` / `floor_assets` have no path index. Client signing is one `createSignedUrls` batch.
+- Pages Function `dist-functions/index.js`: **5.9 MiB raw / 1.13 MiB gzip**, pdf-lib + Stripe. Local first `/manifest.webmanifest` **35.3 ms**, warm **~2.2 ms**. Cron Worker ~3 KiB.
+- Photo delete: 1-day grace, then **50 paths/night** and the 03:00 cron does **not** retry `deletedMedia`. 3,600 photos → **72 days** / ~5.4 GiB. Walk delete is 28 h then ledger drain (retried).
+- `origin/master` still `ea1562ff`. Nightly still READY on `qa-evidence`. No audit-arch fix PRs. Nothing reopened.
+
+Filed: #819 purge 50/night, #820 Function bundle, #821 storage RLS. Comments on #773, #762, #759, #817, #803.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/pass-7.md
+
 ## Prioritized savings
 
 Saving figures are from this pass plus pass 1–3. Effort: S = one file / config, M = a few files, L = design + rollout.
@@ -158,13 +173,17 @@ Saving figures are from this pass plus pass 1–3. Effort: S = one file / config
 | 18 | Cancel in-progress verify; drop advisor on PRs | **~2,600 min/month** of GitHub Actions if billing returns (now 3 s fail) | S | #818 #772 |
 | 19 | Nightly Vercel: master only, not `qa-evidence` | One full Vite build per evidence push (15 READY this morning) | S | #817 |
 | 20 | Outbox: lock or BroadcastChannel across tabs | Stops last-write-wins dropping an offline Node move | M | #816 #792 |
+| 21 | Split the Pages Function so Stripe/pdf-lib are not in the manifest isolate | **~5 MiB raw / ~0.7–1.0 MiB gzip** off most Function cold starts; local first hit 35 ms → ~2 ms once small | M | #820 #759 |
+| 22 | Retry deleted-media purge in the 03:00 cron (and raise the 50 cap) | Bulk photo delete stops holding **~5.4 GiB for 72 days**; 1-day grace stays | S | #819 |
+| 23 | Index `media_assets.storage_path` / parse walkthrough id in Storage RLS | 7 table probes × 3,466 signed photos → index seeks (or path parse). Table RLS itself is only **~0.7 ms** | M | #821 |
 
-What not to chase: Postgres scan time at 1,200 Nodes (**3 ms**). Empty `pdf-lib` page writes (**< 70 ms**). CSS pan of 1,000 pins (**60 fps**) once mounted. Cloudflare Functions $ at 10/100 DAU (**$0**; free 100k/day holds).
+What not to chase: Postgres scan time at 1,200 Nodes (**1.3 ms** with RLS, **0.55 ms** without). Empty `pdf-lib` page writes (**< 70 ms**). CSS pan of 1,000 pins (**60 fps**) once mounted. Cloudflare Functions $ at 10/100 DAU (**$0**; free 100k/day holds). Everyday 1-day photo-undo storage (~120 MiB at 10 DAU).
 
 ## Next if more runtime
 
 - Hosted Supabase `max_rows` and live R2 hit-rate (dashboard; no sign-in this pass).
-- Re-measure #812–#818 once a Claude fix PR lands on master after `bf66a7a`.
+- Hosted Supabase `EXPLAIN ANALYZE` of `current_user_can_read_walkthrough_storage_object` (PGlite is not Postgres; adding path indexes made PGlite slower).
+- Re-measure #812–#821 once a Claude fix PR lands on master after `bf66a7a`.
 - Physical-phone Expo startup trace.
 - Full viewer (PDF.js + stroke-layer + 1,000 pins) under CPU throttle.
 - Deeper Plot live-branch kvjob byte diff.
