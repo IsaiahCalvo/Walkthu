@@ -1,0 +1,28 @@
+{
+  "origin": "http://127.0.0.1:4173",
+  "pdfBytes": 1014,
+  "elapsedMs": 536,
+  "canvases": 1,
+  "hits": [
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:4173/pdf.worker.min.mjs",
+      "resourceType": "script"
+    },
+    {
+      "type": "response",
+      "url": "http://127.0.0.1:4173/pdf.worker.min.mjs",
+      "status": 200,
+      "contentType": "text/javascript",
+      "cache": "no-cache",
+      "size": 0
+    }
+  ],
+  "consoleLines": [
+    "error: Manifest: Line: 1, column: 1, Syntax error.",
+    "error: Manifest: Line: 1, column: 1, Syntax error.",
+    "warn: Warning: loadFont - translateFont failed: \"UnknownErrorException: Ensure that the `cMapUrl` and `cMapPacked` API parameters are provided.\".",
+    "warn: Warning: Error during font loading: Ensure that the `cMapUrl` and `cMapPacked` API parameters are provided."
+  ],
+  "warnings": null
+}

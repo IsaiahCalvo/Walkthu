@@ -1,0 +1,76 @@
+{
+  "measuredAt": "2026-12-07T13:03:19Z",
+  "inventory": {
+    "cmaps": 168,
+    "cmapBytes": 1165667,
+    "standardFonts": 16,
+    "standardFontBytes": 780306,
+    "distMaps": 0,
+    "distBcmap": 0
+  },
+  "live": {
+    "/pdf.worker.min.mjs": {
+      "http": 200,
+      "ttfb_ms": 120.6,
+      "total_ms": 148.1,
+      "size": 1046214,
+      "ctype": "application/javascript",
+      "cache": "public, max-age=0, must-revalidate",
+      "start": "/**\n * @licstart The following is the entire license notice for the\n * JavaScrip"
+    },
+    "/pdf.worker.min.mjs.map": {
+      "http": 200,
+      "ttfb_ms": 117.9,
+      "total_ms": 118.2,
+      "size": 2650,
+      "ctype": "text/html; charset=utf-8",
+      "cache": "public, max-age=0, must-revalidate",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+    },
+    "/assets/app-BQeNwd4v.js.map": {
+      "http": 200,
+      "ttfb_ms": 75.8,
+      "total_ms": 75.9,
+      "size": 2650,
+      "ctype": "text/html; charset=utf-8",
+      "cache": "public, max-age=31536000, immutable",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+    },
+    "/cmaps/Adobe-Japan1-0.bcmap": {
+      "http": 200,
+      "ttfb_ms": 150.3,
+      "total_ms": 150.4,
+      "size": 2650,
+      "ctype": "text/html; charset=utf-8",
+      "cache": "public, max-age=0, must-revalidate",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+    },
+    "/cmaps/UniJIS-UTF16-H.bcmap": {
+      "http": 200,
+      "ttfb_ms": 82.6,
+      "total_ms": 82.7,
+      "size": 2650,
+      "ctype": "text/html; charset=utf-8",
+      "cache": "public, max-age=0, must-revalidate",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+    },
+    "/standard_fonts/LiberationSans-Regular.ttf": {
+      "http": 200,
+      "ttfb_ms": 87.9,
+      "total_ms": 88.0,
+      "size": 2650,
+      "ctype": "text/html; charset=utf-8",
+      "cache": "public, max-age=0, must-revalidate",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+    },
+    "/wasm/openjpeg.wasm": {
+      "http": 200,
+      "ttfb_ms": 62.6,
+      "total_ms": 62.7,
+      "size": 2650,
+      "ctype": "text/html; charset=utf-8",
+      "cache": "public, max-age=0, must-revalidate",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+    }
+  }
+}
