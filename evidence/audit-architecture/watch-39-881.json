@@ -1,0 +1,64 @@
+{
+  "measuredAt": "2026-12-07T16:40:50Z",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "master": "01bd22ac",
+  "liveApp": "app-qw5rubXU.js",
+  "paths": {
+    "/assets/pdf.worker.min-qwK7q_zL.mjs": {
+      "http": 200,
+      "ttfb_ms": 69.9,
+      "size": 1046214,
+      "cache": "public, max-age=31536000, immutable",
+      "ct": "application/javascript",
+      "start": "/**\n * @licstart The following is the en"
+    },
+    "/pdf.worker.min.mjs": {
+      "http": 200,
+      "ttfb_ms": 77.1,
+      "size": 1046214,
+      "cache": "public, s-maxage=604800",
+      "ct": "application/javascript",
+      "start": "/**\n * @licstart The following is the en"
+    },
+    "/assets/missing-audit-watch-39-bbbbbbbb.js": {
+      "http": 404,
+      "ttfb_ms": 436.2,
+      "size": 0,
+      "cache": "no-store",
+      "ct": "",
+      "start": ""
+    },
+    "/cmaps/Adobe-Japan1-0.bcmap": {
+      "http": 200,
+      "ttfb_ms": 438.6,
+      "size": 225,
+      "cache": "public, max-age=0, must-revalidate",
+      "ct": "application/octet-stream",
+      "start": "\u0002\ufffdRCopyright 1990-2009 Adobe Systems Inc"
+    },
+    "/cmaps/Adobe-GB1-UCS2.bcmap": {
+      "http": 200,
+      "ttfb_ms": 488.6,
+      "size": 33974,
+      "cache": "public, max-age=0, must-revalidate",
+      "ct": "application/octet-stream",
+      "start": "\u0004\ufffdRCopyright 1990-2009 Adobe Systems Inc"
+    },
+    "/standard_fonts/LiberationSans-Regular.otf": {
+      "http": 404,
+      "ttfb_ms": 91.5,
+      "size": 0,
+      "cache": "no-store",
+      "ct": "",
+      "start": ""
+    },
+    "/embedpdf/pdfium.wasm": {
+      "http": 200,
+      "ttfb_ms": 80.8,
+      "size": 4626775,
+      "cache": "public, max-age=0, must-revalidate",
+      "ct": "application/wasm",
+      "start": "\u0000asm\u0001\u0000\u0000\u0000\u0001\ufffd\f\ufffd\u0001`\u0001\u007f\u0000`\u0001\u007f\u0001\u007f`\u0002\u007f\u007f\u0001\u007f`\u0002\u007f\u007f\u0000`\u0003\u007f\u007f\u007f\u0001\u007f"
+    }
+  }
+}
