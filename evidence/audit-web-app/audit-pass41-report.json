@@ -1,0 +1,79 @@
+{
+  "timings": [
+    {
+      "name": "edit-title",
+      "ms": 56
+    },
+    {
+      "name": "reload-after-title",
+      "ms": 1457
+    }
+  ],
+  "title": {
+    "inputs": [
+      {
+        "aria": "Choose the new version",
+        "name": null,
+        "ph": null,
+        "value": "",
+        "w": 0
+      },
+      {
+        "aria": "Choose a plan file to add",
+        "name": null,
+        "ph": null,
+        "value": "",
+        "w": 0
+      },
+      {
+        "aria": "Search text in PDF",
+        "name": null,
+        "ph": "Search text in PDF...",
+        "value": "",
+        "w": 0
+      },
+      {
+        "aria": "Search annotations",
+        "name": null,
+        "ph": "Search annotations",
+        "value": "",
+        "w": 0
+      },
+      {
+        "aria": null,
+        "name": null,
+        "ph": null,
+        "value": "",
+        "w": 0
+      },
+      {
+        "aria": "Tag",
+        "name": null,
+        "ph": "Untitled node",
+        "value": "Audit pin 061",
+        "w": 136
+      },
+      {
+        "aria": null,
+        "name": null,
+        "ph": null,
+        "value": "",
+        "w": 0
+      },
+      {
+        "aria": null,
+        "name": null,
+        "ph": null,
+        "value": "",
+        "w": 0
+      }
+    ],
+    "afterEditAria": 2,
+    "stillOld": 1,
+    "afterReloadNew": 1,
+    "afterReloadOld": 1
+  },
+  "search": {
+    "pdf": 1
+  }
+}
