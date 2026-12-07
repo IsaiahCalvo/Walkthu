@@ -1,0 +1,340 @@
+{
+  "desktop": {
+    "performance": 0.99,
+    "fcp": {
+      "score": 1,
+      "display": "0.4\u00a0s",
+      "numeric": 399.22839999999997
+    },
+    "lcp": {
+      "score": 0.96,
+      "display": "0.9\u00a0s",
+      "numeric": 892.8018
+    },
+    "tbt": {
+      "score": 1,
+      "display": "0\u00a0ms",
+      "numeric": 0
+    },
+    "si": {
+      "score": 1,
+      "display": "0.4\u00a0s",
+      "numeric": 420.1016198516728
+    },
+    "tti": {
+      "score": 1,
+      "display": "0.9\u00a0s",
+      "numeric": 892.8018
+    },
+    "cls": {
+      "score": 1,
+      "display": "0",
+      "numeric": 0
+    },
+    "bytes": {
+      "score": 1,
+      "display": "Total size was 547\u00a0KiB",
+      "numeric": 560005
+    },
+    "unusedJavascript": [
+      {
+        "url": "vendor-editor-BYEsJdUD.js",
+        "wastedBytes": 141984,
+        "totalBytes": 153717
+      },
+      {
+        "url": "vendor-pdfjs-Be45Eedx.js",
+        "wastedBytes": 118546,
+        "totalBytes": 123294
+      },
+      {
+        "url": "app-BkKO91N0.js",
+        "wastedBytes": 112522,
+        "totalBytes": 152579
+      },
+      {
+        "url": "vendor-supabase-CNgwye8v.js",
+        "wastedBytes": 53429,
+        "totalBytes": 55696
+      }
+    ],
+    "networkRequests": [
+      {
+        "status": 200,
+        "transfer": 1226,
+        "type": "Document",
+        "url": "http://127.0.0.1:4173/"
+      },
+      {
+        "status": 200,
+        "transfer": 1300,
+        "type": "Stylesheet",
+        "url": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+      },
+      {
+        "status": 200,
+        "transfer": 153007,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/app-BkKO91N0.js"
+      },
+      {
+        "status": 200,
+        "transfer": 991,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/rolldown-runtime-aKtaBQYM.js"
+      },
+      {
+        "status": 200,
+        "transfer": 1019,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/modulepreload-polyfill-Dezn_h7o.js"
+      },
+      {
+        "status": 200,
+        "transfer": 154315,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/vendor-editor-BYEsJdUD.js"
+      },
+      {
+        "status": 200,
+        "transfer": 123651,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/vendor-pdfjs-Be45Eedx.js"
+      },
+      {
+        "status": 200,
+        "transfer": 56150,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/vendor-supabase-CNgwye8v.js"
+      },
+      {
+        "status": 200,
+        "transfer": 9769,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/client-d11dY47l.js"
+      },
+      {
+        "status": 200,
+        "transfer": 2327,
+        "type": "Stylesheet",
+        "url": "http://127.0.0.1:4173/assets/vendor-pdfjs-rptWOpCb.css"
+      },
+      {
+        "status": 200,
+        "transfer": 23684,
+        "type": "Stylesheet",
+        "url": "http://127.0.0.1:4173/assets/app-B7L010ak.css"
+      },
+      {
+        "status": 200,
+        "transfer": 1226,
+        "type": "Manifest",
+        "url": "http://127.0.0.1:4173/manifest.webmanifest"
+      },
+      {
+        "status": 200,
+        "transfer": 29830,
+        "type": "Font",
+        "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFWNOITd.woff2"
+      },
+      {
+        "status": 200,
+        "transfer": 1226,
+        "type": "Fetch",
+        "url": "http://127.0.0.1:4173/api/_page-data/bootstrap"
+      },
+      {
+        "status": 404,
+        "transfer": 157,
+        "type": "Other",
+        "url": "http://127.0.0.1:4173/favicon.ico"
+      },
+      {
+        "status": 200,
+        "transfer": 127,
+        "type": "Manifest",
+        "url": "http://127.0.0.1:4173/manifest.webmanifest"
+      }
+    ],
+    "throttling": {
+      "rttMs": 40,
+      "throughputKbps": 10240,
+      "requestLatencyMs": 0,
+      "downloadThroughputKbps": 0,
+      "uploadThroughputKbps": 0,
+      "cpuSlowdownMultiplier": 1
+    },
+    "formFactor": "desktop"
+  },
+  "mobile": {
+    "performance": 0.86,
+    "fcp": {
+      "score": 0.97,
+      "display": "1.4\u00a0s",
+      "numeric": 1378.6733
+    },
+    "lcp": {
+      "score": 0.44,
+      "display": "4.2\u00a0s",
+      "numeric": 4216.446600000001
+    },
+    "tbt": {
+      "score": 1,
+      "display": "0\u00a0ms",
+      "numeric": 0
+    },
+    "si": {
+      "score": 1,
+      "display": "1.9\u00a0s",
+      "numeric": 1931.9064800000979
+    },
+    "tti": {
+      "score": 0.85,
+      "display": "4.2\u00a0s",
+      "numeric": 4216.446600000001
+    },
+    "cls": {
+      "score": 1,
+      "display": "0",
+      "numeric": 0
+    },
+    "bytes": {
+      "score": 1,
+      "display": "Total size was 547\u00a0KiB",
+      "numeric": 560005
+    },
+    "unusedJavascript": [
+      {
+        "url": "vendor-editor-BYEsJdUD.js",
+        "wastedBytes": 141984,
+        "totalBytes": 153717
+      },
+      {
+        "url": "vendor-pdfjs-Be45Eedx.js",
+        "wastedBytes": 118546,
+        "totalBytes": 123294
+      },
+      {
+        "url": "app-BkKO91N0.js",
+        "wastedBytes": 112522,
+        "totalBytes": 152579
+      },
+      {
+        "url": "vendor-supabase-CNgwye8v.js",
+        "wastedBytes": 53429,
+        "totalBytes": 55696
+      }
+    ],
+    "networkRequests": [
+      {
+        "status": 200,
+        "transfer": 1226,
+        "type": "Document",
+        "url": "http://127.0.0.1:4173/"
+      },
+      {
+        "status": 200,
+        "transfer": 1300,
+        "type": "Stylesheet",
+        "url": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+      },
+      {
+        "status": 200,
+        "transfer": 153007,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/app-BkKO91N0.js"
+      },
+      {
+        "status": 200,
+        "transfer": 991,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/rolldown-runtime-aKtaBQYM.js"
+      },
+      {
+        "status": 200,
+        "transfer": 1019,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/modulepreload-polyfill-Dezn_h7o.js"
+      },
+      {
+        "status": 200,
+        "transfer": 154315,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/vendor-editor-BYEsJdUD.js"
+      },
+      {
+        "status": 200,
+        "transfer": 123651,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/vendor-pdfjs-Be45Eedx.js"
+      },
+      {
+        "status": 200,
+        "transfer": 56150,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/vendor-supabase-CNgwye8v.js"
+      },
+      {
+        "status": 200,
+        "transfer": 9769,
+        "type": "Script",
+        "url": "http://127.0.0.1:4173/assets/client-d11dY47l.js"
+      },
+      {
+        "status": 200,
+        "transfer": 2327,
+        "type": "Stylesheet",
+        "url": "http://127.0.0.1:4173/assets/vendor-pdfjs-rptWOpCb.css"
+      },
+      {
+        "status": 200,
+        "transfer": 23684,
+        "type": "Stylesheet",
+        "url": "http://127.0.0.1:4173/assets/app-B7L010ak.css"
+      },
+      {
+        "status": 200,
+        "transfer": 1226,
+        "type": "Manifest",
+        "url": "http://127.0.0.1:4173/manifest.webmanifest"
+      },
+      {
+        "status": 200,
+        "transfer": 29830,
+        "type": "Font",
+        "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFWNOITd.woff2"
+      },
+      {
+        "status": 200,
+        "transfer": 1226,
+        "type": "Fetch",
+        "url": "http://127.0.0.1:4173/api/_page-data/bootstrap"
+      },
+      {
+        "status": 404,
+        "transfer": 157,
+        "type": "Other",
+        "url": "http://127.0.0.1:4173/favicon.ico"
+      },
+      {
+        "status": 200,
+        "transfer": 127,
+        "type": "Manifest",
+        "url": "http://127.0.0.1:4173/manifest.webmanifest"
+      }
+    ],
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "formFactor": "mobile"
+  },
+  "commit": "40c870b8",
+  "preview": "http://127.0.0.1:4173/",
+  "lighthouse": "13.7.0",
+  "note": "vite preview of apps/web/dist built from 40c870b8. origin/master ea1562ff is favicon-only and was not rebuilt into this dist. No sign-in."
+}
