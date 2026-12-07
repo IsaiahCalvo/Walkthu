@@ -140,6 +140,11 @@ New (label `audit`):
 - https://github.com/IsaiahCalvo/Walkthu/issues/808 [Audit-UX] Transform X/Y/W/H have no unit
 - https://github.com/IsaiahCalvo/Walkthu/issues/809 [Audit-Mobile] Phone web zoom is behind a View chevron
 - https://github.com/IsaiahCalvo/Walkthu/issues/810 [Audit-UX] View Hide hides marks, not chrome
+- https://github.com/IsaiahCalvo/Walkthu/issues/824 [Audit-UI] Settings Display name / Email not labelled
+- https://github.com/IsaiahCalvo/Walkthu/issues/825 [Audit-CrossApp] Projects could not load
+- https://github.com/IsaiahCalvo/Walkthu/issues/826 [Audit-Feature] No other-user presence on a walk
+- https://github.com/IsaiahCalvo/Walkthu/issues/827 [Audit-Feature] Second window misses live Nodes
+- https://github.com/IsaiahCalvo/Walkthu/issues/828 [Audit-Compare] Procore punch colors / published layers
 
 Comments (new facts only): #689, #695, #684, #678, #729, #757, #756, #490 (highlighter works on /try), #737 (390 still stacked), #771 (area + perimeter labels), #516 (stamp names readable; clip remains), #735 (Try it visible at 844ls this pass), #745 (1400% on /try), #802 (web zoom is in View chevron), #809 (844ls still shows zoom rail).
 
