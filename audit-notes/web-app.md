@@ -146,6 +146,7 @@ New (label `audit`):
 - https://github.com/IsaiahCalvo/Walkthu/issues/827 [Audit-Feature] Second window misses live Nodes
 - https://github.com/IsaiahCalvo/Walkthu/issues/828 [Audit-Compare] Procore punch colors / published layers
 - https://github.com/IsaiahCalvo/Walkthu/issues/829 [Audit-Feature] Invite actions 404 (missing from Vite action registry)
+- https://github.com/IsaiahCalvo/Walkthu/issues/831 [Audit-Feature] Guest edit on, anonymous sign-in off
 
 Comments (new facts only): #689, #695, #684, #678, #729, #757, #756, #490 (highlighter works on /try), #737 (390 still stacked), #771 (area + perimeter labels), #516 (stamp names readable; clip remains), #735 (Try it visible at 844ls this pass), #745 (1400% on /try), #802 (web zoom is in View chevron), #809 (844ls still shows zoom rail).
 
@@ -359,9 +360,23 @@ Evidence: `224-ws-frames.json` (JWT stripped), `224-owner-after-node.png`, `224-
 - Node **Add media** → coral PNG. Thumbnail `collier-node-photo.png` **1/1** on the Node card. Works.
 - Invite: `listShareLinksAction` 200; `listWalkthroughInvitesAction` **404**. Module missing from `SERVER_ACTION_MODULES`. Filed #829. Mailpit total **0**. Walkthrough invites use Survey `send-email`, not Auth SMTP.
 
+## Pass 27 — idle probe while master is still ea1562ff
+
+`origin/master` still `ea1562ff`. Rechecked `_realtime.tenants.jwt_secret` on the running official stack (`supabase_db_Walkthrough`): length **88**, no hyphen, prefix `iNjicxc4`. Publication still `public.annotation_comments` only. #827/#826 stay open.
+
+Share:
+
+- **Public link** Create link **~97 ms**. Unsigned window opens **Read-only share view** with Nodes. No Node tool. Works.
+- **Guest edit** tab is on (`guest-edit-links` defaultOn). Make link **~60 ms**. `/guest` join then: **Guest sign-in is not open right now.** Committed `supabase/config.toml` has `enable_anonymous_sign_ins = false`. Filed #831.
+- **Invite by email** still #829.
+
+Home **Duplicate**: toast **Could not duplicate the walkthrough.** Local public schema has no `duplicate_walkthrough` RPC (only `walkthru.duplicate_walkthrough` in skipped Survey-schema migration `20261115220000`). Treating as local stack, not a new product issue.
+
+Settings is `/?section=settings`, not `/settings`. Sessions lists **This browser / owner@walkthru.test / This device / Active now**.
+
 ## Watch
 
-Started a 3-hour watch on `origin/master` (baseline `ea1562ff`). Recheck open audit issues when it moves; small probe when it does not.
+3-hour watch on `origin/master` (baseline `ea1562ff`, started 2026-12-07 05:10 UTC). Recheck open audit issues when it moves; small probe when it does not.
 
 ## Next
 
