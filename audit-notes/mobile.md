@@ -341,4 +341,19 @@ Evidence: Walkthru `qa-evidence` `656891f3` `evidence/audit-mobile/w2/keyboard/`
 
 New: Walkthru [#871](https://github.com/IsaiahCalvo/Walkthu/issues/871) Notes under keyboard. Comments Survey `#2224`, Walkthru `#860`.
 
-Next: **W2 probe 4** slow network (Fast 3G + 400 ms RTT).
+### W2 probe 4 DONE (~15:16 UTC) — Fast 3G + 400 ms RTT + photo pending
+
+Evidence: Walkthru `qa-evidence` `8b980448` `evidence/audit-mobile/w2/slow/`. Survey `ec7707ec`. Cold pass **434760 ms**. Photo follow-up **26836 ms**. Chrome Fast 3G = 562.5 ms RTT, 1.6 Mbps / 750 kbps. Local Vite / Expo web (not production bundles).
+
+| Load | Survey `/mobile` | Walkthru Expo web |
+| --- | --- | --- |
+| Fast 3G unauth | blank **90 s**, never Welcome back | white 2 s (#865), auth usable ~4 s after DCL (~9 s) |
+| Fast 3G signed-in | blank **90 s**, never Documents search | white 2 s, Documents + Offline banner |
+| 400 ms RTT unauth | blank 2 s, Welcome back **51026 ms** | usable at **2 s** |
+| 400 ms RTT signed-in | Documents search **50591 ms** | usable at **2 s** |
+
+Photo then save: Survey Camera uses the native file picker (coarse pointer); picture lands on the page. Delayed POSTs showed **Live sync is offline**, not Saving…. Walkthru Photo or video: `Alert.alert` never painted on Expo web; `handleCameraCapture` has no `uploading` flag (floor plans do).
+
+New: Survey [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253) blank Fast 3G. Walkthru [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873) photo has no Saving state. Comments `#2139` `#865`.
+
+Next: **W2 probe 5** camera and photo flow parity.
