@@ -1,0 +1,156 @@
+# One mobile app — target spec
+
+7 Dec 2026. Pass 3. Notes only. No product code. No PR.
+
+This is the picture Claude should converge **both** Walkthru and Survey phones onto. Criterion for every row: a field tech in **gloves**, **one hand**, on a **ladder**, often in **sun**, often **offline**.
+
+Pictures live on Walkthru `qa-evidence`:
+
+- Pass 2 side-by-side: `evidence/audit-mobile/pass2/compare/`
+- Pass 3 field overlays: `evidence/audit-mobile/pass3/`
+
+Raw GitHub: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/
+
+KAL-906 / PR 732 currently copies Survey’s home chrome onto Walkthru. Where this spec disagrees, **this spec wins** for the field job. Say so on the PR rather than silently matching Survey’s 28 px avatar.
+
+## Chrome rules (both apps)
+
+1. **Hit box ≥ 44×44 CSS px**, prefer 48. Visual glyph can be smaller; the tappable box cannot.
+2. **Primary actions sit in the right-thumb zone:** the bottom 45% and right 65% of a 390×844 phone. Draw, Record, Pages, Sign in, New.
+3. **Dark paper in the sun.** Walkthru’s dark coral/ink stays readable under a bright-sun filter. Survey’s cream/gold home washes to grey.
+4. **Pinch stays near 40 FPS** (Walkthru Expo web on this VM). Live zoom is a CSS transform, not a React `setState` of the viewer tree. Keep Survey’s minus / **159%** / plus / Fit.
+5. **Offline means keep working.** Banner + local save + sync on reconnect. Both apps already do this; do not regress it.
+6. **Background mid-capture keeps the take.** Walkthru already stop-and-keeps when background recording is off (`#634`, closed). Survey flushes marks on `visibilitychange`. Do not discard.
+
+## Row by row
+
+Each row is the pass-2 comparison table. Winner = the behavior to ship in **both** apps.
+
+### Sign-in — Survey wins (email on screen), Walkthru wins (dark + big OAuth)
+
+![Sign-in](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/signin.png?raw=true)
+
+- **Why:** Gloves cannot hunt a 5-tap logo easter egg for email (`#790`). Survey’s full-width Sign in / Google / SSO is the form. Walkthru’s dark sheet and “saves on this phone” footer survive sun better than Survey’s washed cream dialog.
+- **Target:** Dark sheet. Email + password visible. 48× full-width Sign in. Google and Microsoft (and SSO) as 48× rows. Footer: work saves on this phone and syncs when there is signal.
+- **Sun:** Survey cream Sign in washes ([pass 3](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass3/survey-signin-sun.png?raw=true)). Walkthru white-on-dark still reads ([pass 3](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass3/walkthru-signin-sun.png?raw=true)).
+
+### Home list — Survey IA, Walkthru New + offline banner
+
+![Home](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/home.png?raw=true)
+
+- **Why:** Search + Last edited + fat rows are how you find today’s job with one thumb. Walkthru’s full-width **+ New Walkthrough** is the right shape for gloves (raise it from 40 px to 48). Keep Walkthru’s “Offline. Local capture remains queued.”
+- **Target:** Dark Documents/Walkthroughs list. Search. Sort. 48× full-width New. Offline banner under the search row. No 28 px avatar in the top-right.
+
+### Bottom nav — Walkthru wins
+
+![Home reach](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass3/walkthru-home-reach.png?raw=true)
+
+Survey’s Settings live behind a **28×28** avatar in the hard-reach corner ([Survey home reach](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass3/survey-home-reach.png?raw=true)). Walkthru’s Settings tab is 56 px tall in the thumb zone.
+
+- **Why:** A gloved right thumb on a ladder reaches the bottom-right, not a 28 px disc next to the status bar.
+- **Target:** Four labelled tabs, ≥48 px tall: list / Projects / Templates / Settings. This **overrides** KAL-906 copying Survey’s avatar Settings.
+
+### Projects — Survey list + Walkthru suite buttons
+
+![Projects](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/projects.png?raw=true)
+
+- **Why:** Survey’s cards + New project are easier in gloves. Walkthru already has Open in Plot / Open in browser / Send to Plot; add **Send to Survey**. Missing send is `#787`.
+- **Target:** Card rows. New project 48×. Plot + Survey + browser as labelled actions, not a tiny ⋮ only.
+
+### Templates — Survey wins
+
+![Templates](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/templates.png?raw=true)
+
+- **Why:** “Edit on the web” is useless on a ladder (`#789`). Survey’s editable list + New template is the job.
+- **Target:** Same template editor Survey `/mobile` already has.
+
+### Account menu — Survey contents, Walkthru placement
+
+![Account](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/account.png?raw=true)
+
+- **Why:** Archive / Settings / Sign out / build belong in the product. They do not belong on a 28 px avatar.
+- **Target:** Those items live under the Settings tab (thumb zone). Avatar optional and ≥44×44 if kept.
+
+### Settings — Survey sections + Walkthru Sync now
+
+![Settings](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/settings.png?raw=true)
+
+- **Why:** Survey has the real settings (profile, annotations, connected services, subscription, privacy). Walkthru’s **Sync now** and version string are what you need when signal comes back (`#784`).
+- **Target:** Survey sections on dark paper, plus a 48× Sync now.
+
+### Plan / viewer — Walkthru Record + labelled 44 px rail, Survey zoom/pages/share
+
+![Viewer](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/viewer.png?raw=true)
+
+![Walkthru plan reach](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass3/walkthru-plan-reach.png?raw=true)
+
+![Survey viewer reach](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass3/survey-viewer-reach.png?raw=true)
+
+- **Why:** Record is the job. Walkthru already puts **Record in the thumb zone**. Survey’s Draw/Pan/Shapes sit as **28×28** icons on the left, all in the hard-reach band. Walkthru’s Select / Pin / Draw are **44×44** and labelled.
+- **Target:** Bottom-right Record (48×). Labelled 44× rail (Walkthru). Survey page pill, share, undo, and zoom menu. Do not ship Survey’s 28 px icon rail.
+
+### Draw / pen — Survey tools, Walkthru hits
+
+![Draw](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/draw.png?raw=true)
+
+- **Why:** Survey has colour, width, groups, and a stroke that lands. Walkthru is coral-only but the labelled Pen/Line/Arrow/Callout/Eraser row is gloved-finger sized (`#786`).
+- **Target:** Survey tool set drawn with Walkthru-sized 44× labelled chips, not 28 px icons.
+
+### Shape handles — Survey wins
+
+![Handles](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/handles.png?raw=true)
+
+- **Why:** Walkthru has no rectangle, so no handles. On a ladder you need fat corner/edge handles, duplicate, and delete. Survey already has them.
+- **Target:** Survey handles, ≥44 px.
+
+### Polygon — Survey wins
+
+Walkthru is missing the tool (`#786` / Survey `#2146` for touch-finish).
+
+- **Target:** Survey polygon, with the `#2146` touch-finish fix.
+
+### Pinch-zoom — Walkthru FPS + Survey chrome
+
+![Zoom](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/zoom.png?raw=true)
+
+Videos: [Survey pinch](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/video-mp4/survey-390x844-gestures.mp4) · [Walkthru pinch](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/video-mp4/walkthru-390x844-gestures.mp4)
+
+| App | 390 | 430 | landscape |
+| --- | --- | --- | --- |
+| Survey `/mobile` | 22.4 FPS | 32.9 | 28.8 |
+| Walkthru Expo web | 39.3 | 39.5 | 39.8 |
+
+Pass-3 profile (430, Chrome trace): mean frame 30.1 ms, one **884 ms** long task at pinch start. Time goes to **JS** (`FunctionCall` 1299 ms, `FireAnimationFrame` 912 ms), not layout/paint (4.7 ms Paint, 1 ms Layout). `PdfjsViewerContainer` does `setLiveZoom` + `setLiveGestureFrame` (sometimes `flushSync`) every rAF. Raster is paused mid-pinch; compositor `RasterTask` is only 189 ms.
+
+- **Why:** A plan that hitch-stutters under two gloved fingers is unusable. Walkthru’s image transform stays near 40 FPS. Survey’s minus / 159% / plus / Fit is how you zoom with one hand (`#802` on Walkthru).
+- **Target:** Survey zoom menu on both. Pinch path = CSS `transform` only, no React tree render, ≥40 FPS on this VM, no 600+ ms hitch at pinch-start.
+
+### Landscape — keep Record and draw
+
+![Landscape](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/landscape.png?raw=true)
+
+- **Why:** A phone sideways on a plan still needs Record and 44 px tools. Survey landscape chrome is `#2131`–`#2134`.
+- **Target:** Same chrome as portrait, thumb-zone Record, no modal eating the sheet.
+
+### Suite hand-off — Walkthru buttons + Send to Survey
+
+![Handoff](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/handoff.png?raw=true)
+
+- **Why:** Field tech finishes a walk and sends it. Walkthru already has Open in Plot / Open in browser / Send to Plot. Missing **Send to Survey** is `#787`.
+- **Target:** Those three plus Send to Survey, 44× rows.
+
+## Architecture
+
+Walkthru native rewrite vs Survey `/mobile` in a WebView is `#788`. Field spec does not pick a shell. It picks **chrome and frame budget**. Shared `/mobile` is fine if pinch hits the FPS target and hits are 44 px.
+
+## Field conditions (pass 3, this VM)
+
+| Test | Survey `/mobile` | Walkthru Expo web | Spec |
+| --- | --- | --- | --- |
+| One-handed reach | Left 28 px rail + 28 px avatar in hard reach. Pages in thumb zone. | Labelled 44 px rail still left/hard. **Record in thumb zone.** Settings tab in thumb zone. | Record + Settings + New in thumb zone. Rail 44 px. |
+| Gloves 44 px | Viewer: 21 of 31 controls **under 44** (Draw/Pan/Shapes **28×28**). Avatar **28×28**. | Rail tools **44×44**. Record / New / Back **40** px tall. | All ≥44, prefer 48. |
+| Bright sun | Cream home/sign-in wash to grey. | Dark paper still reads. Record still visible. | Dark paper. |
+| Offline then reconnect | Banner “Live sync is offline” + keep working. After online: “Your changes are syncing.” Marks still there. | Banner “Offline. Local capture remains queued.” | Keep both copies. |
+| Background mid-capture | `Page.setWebLifecycleState` frozen→active: canvas still there (4 canvases), URL kept. | Plan still there after freeze. Native: AppState stop-and-keep (`#634` closed). Expo web has no mic. | Keep the take. |
+
+Not a real phone CPU, not a store build, not live sign-in.

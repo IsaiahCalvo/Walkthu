@@ -70,3 +70,36 @@ Walkthru: #786 #785 #784 #787 #788 #790 #789 #791 #802
 Survey: #2146 (polygon). #2145 closed.
 
 Evidence pass 2: Walkthru `qa-evidence` `75961e30`.
+
+## Pass 3 (7 Dec 2026)
+
+Audit only. No product PR. One-app spec: [`one-mobile-app.md`](one-mobile-app.md).
+
+### Pinch profile (Survey `/mobile`, local Vite)
+
+Not already filed (closest is Survey `#2121` mark-culling, which said it had no live FPS). Chrome trace on 430×932:
+
+- Pass-2 video FPS: 22.4 / 32.9 / 28.8 vs Walkthru ~39–40.
+- Pass-3 rAF: 390 = 39.2 FPS with a **650 ms** hitch; 430 = 33.2 FPS with an **884 ms** hitch at pinch-start.
+- Frame time is **JS**, not paint: `FunctionCall` 1299 ms, `FireAnimationFrame` 912 ms, `RasterTask` 189 ms, Paint 4.7 ms, Layout 1 ms.
+- Cause: `PdfjsViewerContainer` `setLiveZoom` + `setLiveGestureFrame` (and `flushSync` `paintLiveFrame`) every animation frame. 4 canvases, ~759 DOM nodes, 53 SVGs on the sample PDF.
+
+Video: `qa-evidence` `evidence/audit-mobile/pass2/video-mp4/survey-390x844-gestures.mp4`. Profile JSON: `evidence/audit-mobile/pass3/pinch-profile.json`.
+
+### Field conditions (390×844, Chromium, gloves = 44 px)
+
+| Test | Result |
+| --- | --- |
+| One-handed reach | Survey Draw/Pan/Shapes sit in the left hard-reach band at **28×28**. Walkthru Record and Settings tab sit in the right-thumb zone. |
+| Gloves | Survey viewer: 21/31 controls under 44 px. Walkthru rail is 44×44; Record/New/Back are 40 px tall. |
+| Bright sun | Survey cream home/sign-in wash out. Walkthru dark paper still reads. |
+| Offline → reconnect | Both keep working. Survey: “You are offline… saved on this device” then “Your changes are syncing.” Walkthru: “Offline. Local capture remains queued.” |
+| Background mid-capture | Survey freeze→active kept the PDF and marks. Walkthru plan kept. Native recording is AppState stop-and-keep (`#634` closed). No Android SDK, so no real mic/battery. |
+
+### Recheck
+
+- KAL-906 / PR 732: still **open draft**, not merged. Spec in `one-mobile-app.md` **overrides** copying Survey’s 28 px avatar Settings; keep a Settings tab in the thumb zone.
+- `#634` stays closed (AppState exists). Comment with the freeze recheck, do not reopen.
+- `#2145` stays closed.
+
+Evidence pass 3: `qa-evidence` `evidence/audit-mobile/pass3/`.
