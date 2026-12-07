@@ -174,7 +174,7 @@ Main since pass 3 is phone layout (`e2712a0f7`), not STT/Summary. Closed #569/#6
 - 429: “AI rate limit reached. Try again later.” / “Too many AI jobs are already running.”
 - Timeout: “The provider timed out. Retry in a moment.” Transcribe stays enabled; recording on disk.
 - Malformed job output: “The provider returned output we could not use.”
-- Malformed Summary JSON: still silent first-two-sentences — #794, not refiled.
+- Malformed Summary JSON: still silent first-two-sentences — #794, not refiled. Commented on #794. Survey copy gap is Survey #2182.
 
 Table and Survey-side copy gaps live on Survey `audit-notes/ai-harness/results/failure-modes.md`.
 
