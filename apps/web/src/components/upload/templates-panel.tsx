@@ -215,6 +215,12 @@ export function TemplatesPanel({
     (template) => !template.owner_id || !userId || template.owner_id === userId,
   ).length;
   const atTemplateLimit = templateLimit !== null && ownTemplateCount >= templateLimit;
+  // The page head's search narrows the list only; the open template stays.
+  const [templateQuery, setTemplateQuery] = useState("");
+  const templateNeedle = templateQuery.trim().toLowerCase();
+  const listedTemplates = templateNeedle
+    ? templates.filter((template) => template.name.toLowerCase().includes(templateNeedle))
+    : templates;
   const handleUpgradeClick = () => {
     if (onUpgradeClick) {
       onUpgradeClick();
@@ -239,14 +245,8 @@ export function TemplatesPanel({
       <TemplatesPanelHeader
         templateCount={templates.length}
         atTemplateLimit={atTemplateLimit}
-        onUpgradeClick={handleUpgradeClick}
-        onCreateClick={() => {
-          if (atTemplateLimit) {
-            handleUpgradeClick();
-            return;
-          }
-          setCreating(true);
-        }}
+        query={templateQuery}
+        onQueryChange={setTemplateQuery}
       />
 
       {error ? (
@@ -310,7 +310,17 @@ export function TemplatesPanel({
           its node's look sit in cards side by side on the ground. */}
       <div className="grid flex-1 items-start gap-2 px-2 pb-2 max-sm:px-0 lg:grid-cols-[260px_minmax(0,1fr)]">
         <TemplateListSidebar
-          templates={templates}
+          templates={listedTemplates}
+          searching={templateNeedle.length > 0}
+          atTemplateLimit={atTemplateLimit}
+          onUpgradeClick={handleUpgradeClick}
+          onCreateClick={() => {
+            if (atTemplateLimit) {
+              handleUpgradeClick();
+              return;
+            }
+            setCreating(true);
+          }}
           selectedTemplateId={selectedTemplateId}
           onSelectTemplate={handleSelectTemplate}
           selectMode={templateSelectMode}

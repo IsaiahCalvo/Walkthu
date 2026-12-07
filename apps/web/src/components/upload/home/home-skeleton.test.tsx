@@ -12,7 +12,7 @@ describe("HomeSkeleton (Survey's HubLoading, KAL-850)", () => {
   it("shows the real menu and title with still rows shaped like the list", () => {
     const { container } = render(<HomeSkeleton />);
     expect(screen.getByRole("navigation", { name: "Home navigation" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Walkthroughs" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Documents" })).toBeTruthy();
     expect(container.querySelectorAll(".h-\\[62px\\]")).toHaveLength(7);
     expect(container.querySelector(".animate-pulse")).toBeNull();
   });
