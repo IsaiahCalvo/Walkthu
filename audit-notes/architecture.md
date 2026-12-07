@@ -243,10 +243,18 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-3.md
 
+### Cycle 4 (05:40 UTC)
+
+- `origin/master` still `e2712a0f`. No new commit. Nothing else in #759–#821.
+- [#811](https://github.com/IsaiahCalvo/Walkthu/pull/811) still open (04:41).
+- Nightly: still **no** `e2712a0f` deployment (~40 min after merge). Production Nightly newest is `ea1562ff`. Latest READY overall is `qa-evidence`. Comment: [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817#issuecomment-7472984433).
+- Idle Home heap **finished 30 min**. After first GC: **3.36 → 3.38 MiB** (+17 KiB / 28 min ≈ **611 B/min**). Nodes 126, listeners 172, network frozen at 16 req / 1 bootstrap. No leak, no polling. Not filed.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-4.md
+
 ### Next probes if master still quiet
 
-- Finish the 30-minute idle Home heap (last sample T+14 min; done ~05:31).
-- Hosted `max_rows` / live R2 hit-rate (dashboard; no sign-in).
+- Hosted `max_rows` / live R2 hit-rate (public docs only; no dashboard sign-in).
 - Hosted `EXPLAIN ANALYZE` of storage RLS (PGlite is not Postgres).
 - Physical-phone Expo startup.
 
