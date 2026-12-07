@@ -376,7 +376,21 @@ Settings is `/?section=settings`, not `/settings`. Sessions lists **This browser
 
 ## Watch
 
-3-hour watch on `origin/master` (baseline `ea1562ff`, started 2026-12-07 05:10 UTC). Recheck open audit issues when it moves; small probe when it does not.
+3-hour watch on `origin/master` started 2026-12-07 05:10 UTC.
+
+At 05:22 UTC master moved `ea1562ff` → `e2712a0f` **KAL-906 Walkthru phone app: follow Survey's phone layout (#732)**. `apps/mobile` only.
+
+Recheck (code, no Expo device this pass):
+
+- #785 Pin label gone (glyph-only “Place nodes”). Not closed pending a screenshot.
+- #823 Back/Sync now 44×44; Record painted 30; Home New compact 28. Still open.
+- #802 still no native zoom plus/minus.
+- #784 Settings still Account/Sync/About.
+- #788 first Survey-layout pass; still a separate app.
+- #789 Templates still read-only on the phone.
+- #809 / #827 web: not in this commit.
+
+New baseline `e2712a0f`.
 
 ## Next
 
