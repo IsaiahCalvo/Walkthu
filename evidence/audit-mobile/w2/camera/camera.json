@@ -1,0 +1,67 @@
+{
+  "startedAt": "2026-12-07T15:41:20.331Z",
+  "survey": {
+    "phone12mp": {
+      "taps": [
+        "insert",
+        "camera"
+      ],
+      "prefersNative": true,
+      "insertVisible": true,
+      "cameraVisible": true,
+      "filechooser": true,
+      "placeMs": 97,
+      "after": "1 / 1 OO E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Live sync is offline Trying to reconnect Retry now Pages",
+      "placed": {
+        "dataUrlCount": 4,
+        "longestBytes": 482723,
+        "longestHead": "data:image/jpeg;base64,/9j/4AAQS"
+      }
+    },
+    "denied": {
+      "taps": [
+        "insert",
+        "camera"
+      ],
+      "dialog": "error",
+      "alert": "Live sync is offline\nTrying to reconnect\nRetry now",
+      "chooseFile": true,
+      "body": "1 / 1 OO E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Live sync is offline Trying to reconnect Retry now Take photo Survey is not allowed to use the camera. Allow it in the browser, or choose a file. Cancel Choose file Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree Pages"
+    },
+    "compress12mp": {
+      "ms": 246,
+      "natural": {
+        "width": 4032,
+        "height": 3024
+      },
+      "outPx": {
+        "width": 1200,
+        "height": 900
+      },
+      "quality": 0.72,
+      "dataUrlChars": 643631,
+      "approxBytes": 482723
+    }
+  },
+  "walkthru": {
+    "granted": {
+      "taps": [
+        "take-photo"
+      ],
+      "takeVisible": true,
+      "closeVisible": true,
+      "permissionText": false,
+      "takeMs": 1571,
+      "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record",
+      "railCamera": true
+    },
+    "denied": {
+      "permissionText": "Walkthru needs the camera to add photos and videos to nodes.",
+      "allow": true,
+      "close": true,
+      "takeVisible": false,
+      "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record Walkthru needs the camera to add photos and videos to nodes. Allow camera Close"
+    }
+  },
+  "elapsedMs": 18277
+}
