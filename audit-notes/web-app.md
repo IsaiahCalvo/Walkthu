@@ -68,7 +68,9 @@ Signed-in Home, live sharing, recording, templates, billing: still blocked (no l
 | Sign in / create / forgot / company | done | no live accounts |
 | Privacy / Terms | done | local pages render |
 | /try file picker | done | duplicate Open a PDF |
-| /try viewer: tools, rails, pages, search | done | Search, pages, stamp hint, measure line drawn |
+| /try viewer: tools, rails, pages, search | done | Search, pages, stamp hint, highlighter, arrow, callout, layers |
+| /try measure scale | done | Preset dialog OK; calibrate flow unguided (#780) |
+| Keyboard shortcuts | done | `?` opens list; clips mid-row (#782) |
 | /try share / export | done | Download PDF saved annotated file. Print clicked (no dialog in headless). |
 | Home (signed in) | blocked | needs local auth |
 | Nodes, media, audio, templates | blocked | /try toasts for nodes; signed-in cards untested |
@@ -107,11 +109,31 @@ New (label `audit`):
 - https://github.com/IsaiahCalvo/Walkthu/issues/758 [Audit-Compare] SiteCapture inspection templates
 - https://github.com/IsaiahCalvo/Walkthu/issues/771 [Audit-UI] Measure length label covers plan text
 - https://github.com/IsaiahCalvo/Walkthu/issues/776 [Audit-Feature] Cloud drag draws a line
+- https://github.com/IsaiahCalvo/Walkthu/issues/780 [Audit-UX] Calibrate with a line has no next-step instruction
+- https://github.com/IsaiahCalvo/Walkthu/issues/781 [Audit-Feature] Arrow marks listed as Line
+- https://github.com/IsaiahCalvo/Walkthu/issues/782 [Audit-UI] Keyboard shortcuts list cuts off mid-row
 
-Comments (new facts only): #689, #695, #684, #678, #729, #757, #756.
+Comments (new facts only): #689, #695, #684, #678, #729, #757, #756, #490 (highlighter works on /try), #737 (390 still stacked).
+
+## Pass 5 — scale, remaining markup tools, shortcuts (1440 / 1280 / 390 / 430 / 844ls)
+
+Covered:
+
+- Set scale dialog (preset 1/4" = 1' + Calibrate with a line). Dialog itself is clear.
+- Calibrate with a line: dialog and chip vanish, no “click two points” copy, drawn line reads “in (no scale)”, finish is a tiny checkmark. Filed #780.
+- Highlighter (H): yellow stroke draws on /try. Closed #490 not reproducing. List groups it correctly.
+- Arrow (A): draws with a head. Annotations list files it as Line. Filed #781.
+- Callout: “Need power here” with a leader appears while typing (not filed; Escape was used to leave the field).
+- Layers: PDF opacity chips + Default layer + honest “hidden layers left out of exports.” Add layer on phone still under 44px (#684).
+- Insert group: Add an image + Stamp. Stamp hint “Click the page to stamp” is good.
+- Keyboard shortcuts (`?`): 49 rows, ~1850px of content in a 640px card. First paint cuts Measure perimeter. No toolbar help button. Filed #782.
+- Pinned tools hover: “Pen · 3 pt” is readable. Screen-reader label still says “3 points” and `#ff0000` (not filed).
+- Phone 390 viewer: Sign in + Start still stacked (#737). Landscape 844 shortcuts card is taller than the screen.
+
+Works as labeled: Highlighter, Arrow draw, Stamp hint, Layers copy, Pages, Search (earlier pass).
 
 ## Next
 
-- Set scale calibration clicks; arrow/callout/highlighter with rails closed.
+- Measure area / perimeter / angle; Highlight text vs Highlighter; laser / ruler; insert image; Undo/Redo; Fit page (Ctrl+0).
 - Signed-in Home, nodes, templates, share, settings — still blocked (no local auth).
 - Do not sign in to production or Nightly.
