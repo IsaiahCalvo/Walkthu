@@ -9,7 +9,7 @@ Auditor pass on Walkthru (`IsaiahCalvo/Walkthu`). Notes only. No product-code PR
 
 ## Searched before filing
 
-- GitHub open + closed: no `[Audit-Arch]` issues, no `audit` label on existing issues (re-checked immediately before create).
+- GitHub open + closed: no `[Audit-Arch]` issues before create (re-checked immediately before the first batch).
 - Linear Walkthru: old completed audits (KAL-129, KAL-350, KAL-128 family). None open for these findings.
 - Survey cloned at `/tmp/Survey`. Plot cloned at `/agent/repos/Plot` (compared live branch `claude/gallant-brahmagupta-12ilw6`; local `main` is stale).
 
@@ -27,7 +27,7 @@ Auditor pass on Walkthru (`IsaiahCalvo/Walkthu`). Notes only. No product-code PR
 | Tests / CI | 716 web test files, `verify.yml`, hourly alerts, dead Next bundle tests |
 | Dead code | `pdfium.wasm` 4.5 MiB, Next starter SVGs, unused `app/dev` routes |
 
-## Issues filed this pass
+## Issues filed
 
 High:
 
@@ -49,18 +49,27 @@ Medium:
 - [#774](https://github.com/IsaiahCalvo/Walkthu/issues/774) Leftover Next.js pages and shims
 - [#772](https://github.com/IsaiahCalvo/Walkthu/issues/772) Every PR runs full verify including mobile
 - [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Details query loads every Node unbounded
+- [#779](https://github.com/IsaiahCalvo/Walkthu/issues/779) HEIC decoder is 1.4 MiB / 507 KiB gzip in the browser
+- [#783](https://github.com/IsaiahCalvo/Walkthu/issues/783) Web tests take 4.6 minutes, mostly jsdom startup
 
 Low:
 
 - [#775](https://github.com/IsaiahCalvo/Walkthu/issues/775) Google Fonts on every page (confirmed in `apps/web/index.html`)
 
-## Pass 2 — next measurements
+## Pass 2 — done
 
-- Browser / curl of local `vite preview` Home (no live sign-in): confirm whether `pdf.worker.min.mjs` is fetched on Home.
-- Wall clock of `npm run test:web` for CI minutes estimate.
-- HEIC decoder chunk size (lazy; may be a low issue if it is on a cold path).
-- Mobile vs web duplicated outbox / sync modules.
+- Local `vite preview`: Home HTML modulepreloads `vendor-editor` + `vendor-pdfjs`. `/pdf.worker.min.mjs` is not in the document. `/manifest.webmanifest` returns **HTML** (2,424 bytes).
+- `npm run test:web`: **277.3 s**, 714 files, 4,179 tests. Environment 233.9 s.
+- HEIC chunk: 1,427 KiB raw / 507 KiB gzip (lazy). Filed #779.
+- Viewer is already `dynamic()`-imported; Home cost is `manualChunks`. Commented on #761.
+- `detailLevel: initial` exists but nodes stay unbounded. Commented on #773.
+- 17 of 19 Next `page.tsx` files unused by `SpaApp.tsx`. Commented on #774.
+
+## Next if more runtime
+
+- Mobile vs web duplicated outbox (IndexedDB vs SQLite) — likely a change-cost issue, not a runtime one.
 - Query-plan numbers need a local or anonymized DB; do not use production.
+- Deeper Plot live-branch kvjob byte diff (local Plot `main` has no `kvjob` string; live branch did).
 
 ## Do not do
 
