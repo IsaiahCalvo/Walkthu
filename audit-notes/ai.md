@@ -253,3 +253,7 @@ Filed [#843](https://github.com/IsaiahCalvo/Walkthu/issues/843). See `ai-harness
 ## Watch 2 start (2026-12-07T08:36Z)
 
 Until 11:36 UTC. Spend $0. Probe 1: same walk summary ×5. Unique summary strings **5/5**, unique section-kind sets **3/5**, fallback identical. `sections[].kind` is a free string on the OpenAI json_schema. See Survey `audit-notes/ai-harness/results/watch2-determinism.md`.
+
+## Watch 2 probe 2 (2026-12-07T09:00Z)
+
+Local swap: rule Summary already matches `MeetingIntelligence` keys ($0 vs $0.0007 gpt-6-luna). Cloud STT is the spender (#843); whisper.cpp can take words, not invented line times (#793). No 7B in this VM.
