@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
 import { timeAgo } from "@/lib/time-ago";
+import { safeHttpsUrl } from "@/lib/safe-https-url";
+import dynamic from "next/dynamic";
 import type { NodeSheetSync } from "./use-node-sheet-sync";
+
+const SaveDialog = dynamic(() => import("@/components/upload/onedrive-save-dialog").then((module) => module.OneDriveSaveDialog), { ssr: false });
 
 export { syncSummaryLines } from "./use-node-sheet-sync";
 
@@ -19,8 +23,9 @@ function syncedAgo(at: string | null, now: number): string {
  * It keeps in step on its own while the walk is open (KAL-756); the work
  * lives in useNodeSheetSync, which stays on while the menu is shut.
  */
-export function SyncNodeListWithExcel({ sheet }: { sheet: NodeSheetSync }) {
+export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; title?: string }) {
   const { link, state, live } = sheet;
+  const [choose, setChoose] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const clock = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -29,6 +34,7 @@ export function SyncNodeListWithExcel({ sheet }: { sheet: NodeSheetSync }) {
 
   if (link === undefined) return null;
 
+  const workbookUrl = safeHttpsUrl(link?.webUrl);
   const busy = state.kind === "busy";
   const small =
     "shrink-0 cursor-pointer rounded px-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60";
@@ -41,11 +47,20 @@ export function SyncNodeListWithExcel({ sheet }: { sheet: NodeSheetSync }) {
         <SheetIcon className="h-4 w-4 shrink-0" />
         {link ? "Sync node list with Excel" : "Make a live Excel node list"}
       </button>
+      {!link && title ? (
+        <button type="button" role="menuitem" disabled={busy || choose} className={item} onClick={() => setChoose(true)}>
+          <SheetIcon className="h-4 w-4 shrink-0" /> Choose a location for live Excel
+        </button>
+      ) : null}
+      {choose && title ? (
+        <SaveDialog heading="Create a live Excel workbook" defaultName={`${title} - nodes.xlsx`}
+          saveFile={sheet.chooseDestination} onSaved={() => undefined} onClose={() => setChoose(false)} />
+      ) : null}
       {link ? (
         // Several short lines, as for Save back: the menu is narrow.
         <div className="grid gap-0.5 px-2.5 pb-1 text-[var(--text-muted)]">
-          {link.webUrl ? (
-            <a href={link.webUrl} target="_blank" rel="noreferrer" className="min-w-0 cursor-pointer truncate underline transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)]">
+          {workbookUrl ? (
+            <a href={workbookUrl} target="_blank" rel="noreferrer" className="min-w-0 cursor-pointer truncate underline transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)]">
               {link.name}
             </a>
           ) : (

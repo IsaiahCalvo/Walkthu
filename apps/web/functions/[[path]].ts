@@ -1,5 +1,5 @@
 import { legacyDomainRedirect } from "../src/lib/legacy-domain-redirect";
-import { SECURITY_HEADERS } from "../src/lib/security-headers";
+import { SECURITY_HEADERS, isTeamsRoute, teamsContentSecurityPolicy } from "../src/lib/security-headers";
 import { handleServerRequest, isServerHandledPath } from "../src/server/api-router";
 
 type PagesFunctionContext = {
@@ -12,7 +12,15 @@ type PagesFunctionContext = {
 function withSecurityHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers);
   for (const { key, value } of SECURITY_HEADERS) {
-    if (!headers.has(key)) headers.set(key, value);
+    if (key === "Content-Security-Policy") {
+      const policy = headers.get(key) ?? value;
+      headers.set(key, isTeamsRoute(pathname)
+        ? teamsContentSecurityPolicy(policy)
+        : policy.replace(/frame-ancestors[^;]*/, "frame-ancestors 'none'"));
+    } else if (key === "X-Frame-Options") {
+      if (isTeamsRoute(pathname)) headers.delete(key);
+      else headers.set(key, value);
+    } else if (!headers.has(key)) headers.set(key, value);
   }
   if (pathname === "/guest" || pathname === "/guest/") headers.set("Referrer-Policy", "no-referrer");
   return new Response(response.body, {

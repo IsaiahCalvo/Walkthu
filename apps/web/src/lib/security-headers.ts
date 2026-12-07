@@ -28,3 +28,13 @@ export const SECURITY_HEADERS: ReadonlyArray<{ key: string; value: string }> = [
     ].join("; "),
   },
 ];
+
+const TEAMS_ANCESTORS = "frame-ancestors https://teams.microsoft.com https://*.teams.microsoft.com https://*.skype.com";
+
+export function isTeamsRoute(pathname: string) {
+  return pathname === "/teams" || pathname === "/teams/";
+}
+
+export function teamsContentSecurityPolicy(value: string) {
+  return value.replace(/frame-ancestors[^;]*/, TEAMS_ANCESTORS);
+}

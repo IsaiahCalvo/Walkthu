@@ -142,3 +142,15 @@ test("buildVercelOutput produces a runnable Build Output API v3 bundle serving /
     rmSync(tmpOut, { recursive: true, force: true });
   }
 });
+
+test("only Teams routes can be embedded", () => {
+  const routes = createBuildOutputConfig().routes;
+  for (const pathname of ["/teams", "/teams/", "/teams/setup", "/teams-copy", "/"]) {
+    const route = routes.find((route) => route.headers && new RegExp(route.src).test(pathname));
+    const teams = pathname === "/teams" || pathname === "/teams/";
+    assert.equal(route.headers["X-Frame-Options"], teams ? undefined : "DENY");
+    assert.match(route.headers["Content-Security-Policy"], teams
+      ? /frame-ancestors https:\/\/teams\.microsoft\.com https:\/\/\*\.teams\.microsoft\.com https:\/\/\*\.skype\.com/
+      : /frame-ancestors 'none'/);
+  }
+});

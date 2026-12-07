@@ -66,3 +66,22 @@ describe("security headers", () => {
     }
   });
 });
+
+it.each(["/teams", "/teams/", "/teams/setup", "/teams-copy", "/"])("scopes Teams framing for %s", async (path) => {
+  const response = await onRequest({
+    request: new Request(`https://walkthru.example${path}`),
+    env: {},
+    next: async () => new Response("Walkthru", {
+      headers: {
+        "X-Frame-Options": "DENY",
+        "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'",
+      },
+    }),
+    waitUntil: () => {},
+  });
+  const teams = path === "/teams" || path === "/teams/";
+  expect(response.headers.get("X-Frame-Options")).toBe(teams ? null : "DENY");
+  expect(response.headers.get("Content-Security-Policy")).toContain(teams
+    ? "frame-ancestors https://teams.microsoft.com https://*.teams.microsoft.com https://*.skype.com"
+    : "frame-ancestors 'none'");
+});

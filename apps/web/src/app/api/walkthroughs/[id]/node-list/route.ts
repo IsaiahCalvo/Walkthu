@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/auth";
 import {
   buildNodeListCsv,
+  buildNodeListRows,
   nodeListFileName,
   type NodeListInput,
 } from "@/lib/node-list-export";
@@ -63,7 +64,8 @@ export async function GET(
       headers: { "Cache-Control": "private, no-store" },
     });
   }
-  const excel = new URL(request.url).searchParams.get("format") === "xlsx";
+  const format = new URL(request.url).searchParams.get("format");
+  const excel = format === "xlsx";
   const input: NodeListInput = {
     walkthroughName: details.name,
     floors: details.floors,
@@ -73,8 +75,14 @@ export async function GET(
     nodeAudio: details.nodeAudio,
     nodeNotes: details.nodeNotes,
     audioRanges: details.audioRanges,
-    transcriptCues: await loadCuesForRanges(id, details),
+    transcriptCues: format === "summary" ? [] : await loadCuesForRanges(id, details),
   };
+  if (format === "summary") {
+    const summaries = buildNodeListRows(input).map(([name, category, plan, page, , , , , , , notes]) => ({
+      name, category, plan, page, notes,
+    }));
+    return Response.json(summaries, { headers: { "Cache-Control": "private, no-store" } });
+  }
   const fileName = nodeListFileName(details.name).replace(/\.csv$/, excel ? ".xlsx" : ".csv");
   return new Response(excel ? await buildNodeListXlsx(input) : buildNodeListCsv(input), {
     headers: {

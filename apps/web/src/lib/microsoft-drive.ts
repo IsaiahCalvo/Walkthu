@@ -49,7 +49,7 @@ export function isDriveError(value: unknown): value is { error: string; code?: s
   return Boolean(value && typeof value === "object" && typeof (value as { error?: unknown }).error === "string");
 }
 
-function driveHttpError(status?: number): { error: string; code?: string } | undefined {
+export function driveHttpError(status?: number): { error: string; code?: string } | undefined {
   switch (status) {
     case 401: return { error: "Connect Microsoft again to continue.", code: "reconnect" };
     case 403: return { error: "Your Microsoft account does not have access to this location.", code: "read_only" };
@@ -115,7 +115,7 @@ export async function driveCall<T>(
   body: Record<string, unknown> = {},
 ): Promise<DriveAnswer<T>> {
   try {
-    const readOnly = ["status", "driveBrowse", "driveOpen"].includes(action);
+    const readOnly = ["status", "driveBrowse", "driveOpen", "driveSites", "driveSiteLibraries"].includes(action);
     for (let attempt = 0; ; attempt += 1) {
       const { data, error } = await client.functions.invoke(DRIVE_FUNCTION, { body: { action, ...body } });
       if (!error) return (data ?? {}) as T;
@@ -234,11 +234,32 @@ export async function connectMicrosoft(
   return { ok: false, error: "Microsoft sign-in did not finish. Try again." };
 }
 
-/** `recent` with an empty search lists the newest PDFs the sign-in reaches. */
+export const SHAREPOINT_SITES = "sharepoint:";
+export const isSharePointDirectory = (folder: string) => folder.startsWith(SHAREPOINT_SITES);
+
+/** `recent` with an empty search lists the newest plans the sign-in reaches. */
 export async function browseDrive(
   client: FunctionsClient,
-  request: { folder?: string; search?: string; folderLink?: string; recent?: boolean },
-) {
+  request: { folder?: string; search?: string; folderLink?: string; recent?: boolean; kind?: "plan" },
+): Promise<DriveAnswer<DriveListing>> {
+  if (!request.folderLink && request.folder === SHAREPOINT_SITES) {
+    const result = await driveCall<{ sites: { id: string; name: string }[] }>(
+      client, "driveSites", { search: request.search?.trim() || "*" },
+    );
+    if (isDriveError(result)) return result;
+    if (!Array.isArray(result.sites)) return { error: "SharePoint site browsing is unavailable. Open a SharePoint link to continue." };
+    return {
+      folder: SHAREPOINT_SITES, name: "SharePoint Sites", folders: [], files: [],
+      places: result.sites.map(({ id, name }): DrivePlace => ({ name, folder: SHAREPOINT_SITES + "/" + encodeURIComponent(id), kind: "sites" })),
+    };
+  }
+  if (!request.folderLink && request.folder && isSharePointDirectory(request.folder)) {
+    const siteId = decodeURIComponent(request.folder.slice(SHAREPOINT_SITES.length + 1));
+    const result = await driveCall<{ places: DrivePlace[] }>(client, "driveSiteLibraries", { siteId });
+    if (isDriveError(result)) return result;
+    if (!Array.isArray(result.places)) return { error: "Could not list the site's document libraries." };
+    return { folder: request.folder, folders: [], files: [], places: result.places };
+  }
   const result = await driveCall<Partial<DriveListing>>(client, "driveBrowse", request);
   if (isDriveError(result)) return result;
   return { ...result, folders: result.folders ?? [], places: result.places ?? [], files: result.files ?? [] };
@@ -253,6 +274,7 @@ export async function openDrivePdf(
   const opened = await driveCall<{ downloadUrl?: string; name?: string; eTag?: string | null; cTag?: string | null; webUrl?: string | null }>(client, "driveOpen", {
     driveId: file.driveId,
     itemId: file.itemId,
+    ...(/\.vsdx$/i.test(file.name) ? { kind: "vsdx" } : {}),
   });
   if (isDriveError(opened)) return opened;
   if (!opened.downloadUrl) return { error: "Microsoft did not give a download link for that file." };
@@ -261,6 +283,10 @@ export async function openDrivePdf(
     if (!response.ok) return driveHttpError(response.status) ?? { error: "Microsoft 365 could not download the file. Try opening it again." };
     const bytes = await response.arrayBuffer();
     const name = opened.name || file.name || "Plan.pdf";
+    if (/\.vsdx$/i.test(name)) {
+      // The converted PDF cannot be saved back over the original Visio package.
+      return new File([bytes], name, { type: "application/vnd.ms-visio.drawing" });
+    }
     const picked = new File([bytes], name, { type: "application/pdf" });
     rememberDriveSource(picked, {
       driveId: file.driveId,

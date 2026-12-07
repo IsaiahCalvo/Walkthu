@@ -1,0 +1,102 @@
+import PowerPoint from "pptxgenjs";
+
+export const PPTX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
+export type PlanSlide = { title: string; data: string; width: number; height: number };
+export type NodeSlide = { name: string; category: string; plan: string; page: string; notes: string };
+
+function xmlText(value: string) {
+  return value.replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "");
+}
+
+export async function buildPowerPoint(title: string, plans: PlanSlide[], nodes: NodeSlide[]) {
+  const deck = new PowerPoint();
+  deck.layout = "LAYOUT_WIDE";
+  deck.title = xmlText(title);
+  deck.author = "Walkthru";
+  const heading = (text: string) => {
+    const slide = deck.addSlide();
+    slide.addText(xmlText(text), { x: 0.5, y: 0.25, w: 12.33, h: 0.55, fontSize: 24, bold: true, fit: "shrink" });
+    return slide;
+  };
+  for (const plan of plans) {
+    const slide = heading(plan.title);
+    const scale = Math.min(12.33 / plan.width, 6.1 / plan.height);
+    const w = plan.width * scale;
+    const h = plan.height * scale;
+    slide.addImage({ data: plan.data, x: (13.33 - w) / 2, y: 1, w, h, altText: xmlText(plan.title) });
+  }
+  for (let start = 0; start < nodes.length; start += 5) {
+    const slide = heading(`${title} — Node summary`);
+    nodes.slice(start, start + 5).forEach((node, index) => {
+      const y = 1 + index * 1.2;
+      slide.addText(xmlText([node.name, node.category, node.plan, node.page && `Page ${node.page}`].filter(Boolean).join(" · ")),
+        { x: 0.5, y, w: 12.33, h: 0.32, fontSize: 15, bold: true, fit: "shrink" });
+      slide.addText(xmlText(node.notes), { x: 0.5, y: y + 0.33, w: 12.33, h: 0.78, fontSize: 12, fit: "shrink" });
+    });
+  }
+  if (!plans.length && !nodes.length) heading(title);
+  const output = await deck.write({ outputType: "arraybuffer", compression: true });
+  return new Uint8Array(output as ArrayBuffer);
+}
+
+export async function renderPowerPointPlan(pdf: Blob, title: string): Promise<PlanSlide[]> {
+  const { pdfjs } = await import("react-pdf");
+  const { pdfjsFontOptions, pdfWorkerUrl } = await import("./pdfjs-assets");
+  pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+  const task = pdfjs.getDocument({ ...pdfjsFontOptions, data: new Uint8Array(await pdf.arrayBuffer()) });
+  try {
+    const source = await task.promise;
+    const slides: PlanSlide[] = [];
+    for (let pageNumber = 1; pageNumber <= source.numPages; pageNumber++) {
+      const page = await source.getPage(pageNumber);
+      const natural = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: 1800 / Math.max(natural.width, natural.height) });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.ceil(viewport.width));
+      canvas.height = Math.max(1, Math.ceil(viewport.height));
+      await page.render({ canvas, viewport }).promise;
+      slides.push({ title: `${title} · Page ${pageNumber}`, data: canvas.toDataURL("image/jpeg", 0.85), width: canvas.width, height: canvas.height });
+      canvas.width = 0;
+      canvas.height = 0;
+      page.cleanup();
+    }
+    return slides;
+  } finally {
+    await task.destroy();
+  }
+}
+
+export async function renderPowerPointImage(url: string, title: string, heic: boolean): Promise<PlanSlide> {
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) throw new Error(`Could not open ${title}.`);
+  let source: HTMLCanvasElement | ImageBitmap;
+  if (heic) {
+    const { default: decode } = await import("heic-decode");
+    const decoded = await decode({ buffer: new Uint8Array(await response.arrayBuffer()) });
+    const canvas = document.createElement("canvas");
+    canvas.width = decoded.width;
+    canvas.height = decoded.height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas is unavailable.");
+    context.putImageData(new ImageData(new Uint8ClampedArray(decoded.data), decoded.width, decoded.height), 0, 0);
+    source = canvas;
+  } else {
+    source = await createImageBitmap(await response.blob());
+  }
+  try {
+    const scale = Math.min(1, 1800 / Math.max(source.width, source.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(source.width * scale));
+    canvas.height = Math.max(1, Math.round(source.height * scale));
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) throw new Error("Canvas is unavailable.");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return { title, data: canvas.toDataURL("image/jpeg", 0.85), width: canvas.width, height: canvas.height };
+  } finally {
+    if ("close" in source) source.close();
+    else { source.width = 0; source.height = 0; }
+  }
+}

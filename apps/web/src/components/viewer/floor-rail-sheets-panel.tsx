@@ -213,7 +213,7 @@ type MenuState = { key: string; x: number; y: number; touch?: boolean };
 const MENU_WIDTH = 200;
 // What a new plan upload takes (the same as Home's and the empty walk's).
 const PLAN_FILE_ACCEPT =
-  "application/pdf,image/png,image/jpeg,image/heic,image/heif,.pdf,.png,.jpg,.jpeg,.heic";
+  "application/pdf,image/png,image/jpeg,image/heic,image/heif,.vsdx,.pdf,.png,.jpg,.jpeg,.heic";
 
 function SheetPageMenu({
   menu,
