@@ -59,6 +59,7 @@ export type VisioPart = {
 };
 
 function targetPath(owner: string, target: string): string {
+  // eslint-disable-next-line no-control-regex -- Package paths must exclude ASCII control characters.
   if (!target || /[\\%:?#\x00-\x1f]/.test(target)) throw new Error("Invalid Visio package path.");
   const path = target.startsWith("/") ? [] : owner.split("/").slice(0, -1);
   for (const segment of target.replace(/^\//, "").split("/")) {

@@ -17,10 +17,3 @@ export function decodeXmlText(text: string): string {
     return ENTITIES[body.toLowerCase()] ?? whole;
   });
 }
-
-/** The local name: `svg:path` reads as `path`. */
-function localName(name: string): string {
-  const colon = name.indexOf(":");
-  return colon >= 0 && !name.startsWith("xml") ? name.slice(colon + 1) : name;
-}
-

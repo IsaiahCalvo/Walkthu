@@ -50,6 +50,7 @@ export function PowerPointMenuItems({ walkthroughId, title, floors, activeFloorI
         }
       }
       const bytes = await buildPowerPoint(title, plans, nodes);
+      // eslint-disable-next-line no-control-regex -- Remove characters Office filenames cannot contain.
       const name = `${title.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").trim() || "Walkthrough"}.pptx`;
       if (saveOnline) setDeck({ bytes, name });
       else {

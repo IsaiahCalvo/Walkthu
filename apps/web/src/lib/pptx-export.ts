@@ -6,6 +6,7 @@ export type PlanSlide = { title: string; data: string; width: number; height: nu
 export type NodeSlide = { name: string; category: string; plan: string; page: string; notes: string };
 
 function xmlText(value: string) {
+  // eslint-disable-next-line no-control-regex -- Apply the XML 1.0 character range.
   return value.replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "");
 }
 
