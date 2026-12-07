@@ -11,7 +11,9 @@ Pictures live on Walkthru `qa-evidence`:
 
 Raw GitHub: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/
 
-KAL-906 / PR 732 currently copies Survey’s home chrome onto Walkthru. Where this spec disagrees, **this spec wins** for the field job. Say so on the PR rather than silently matching Survey’s 28 px avatar.
+**Owner decision (7 Dec 2026, [PR 732 comment](https://github.com/IsaiahCalvo/Walkthu/pull/732#issuecomment-7472328456)):** on the phone, Settings opens from the avatar, as in Survey. PR 732 already does that and keeps Survey’s 28 px **+ New** in the header. That PR does not change for the field-reach notes.
+
+Field measurements still stand as separate issues (Walkthru `#823`, Survey `#2168`). They are not a reason to restack KAL-906.
 
 ## Chrome rules (both apps)
 
@@ -39,16 +41,15 @@ Each row is the pass-2 comparison table. Winner = the behavior to ship in **both
 ![Home](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/home.png?raw=true)
 
 - **Why:** Search + Last edited + fat rows are how you find today’s job with one thumb. Walkthru’s full-width **+ New Walkthrough** is the right shape for gloves (raise it from 40 px to 48). Keep Walkthru’s “Offline. Local capture remains queued.”
-- **Target:** Dark Documents/Walkthroughs list. Search. Sort. 48× full-width New. Offline banner under the search row. No 28 px avatar in the top-right.
+- **Target (owner, KAL-906):** Survey Documents IA on dark paper, **+ New** in the header (this PR’s 28 px chip), search, sort, offline banner.
+- **Field leftover:** raise that New chip to ≥44 px (`#823`). Do not restack PR 732 for it.
 
-### Bottom nav — Walkthru wins
+### Bottom nav — Survey avatar Settings (owner)
 
 ![Home reach](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass3/walkthru-home-reach.png?raw=true)
 
-Survey’s Settings live behind a **28×28** avatar in the hard-reach corner ([Survey home reach](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass3/survey-home-reach.png?raw=true)). Walkthru’s Settings tab is 56 px tall in the thumb zone.
-
-- **Why:** A gloved right thumb on a ladder reaches the bottom-right, not a 28 px disc next to the status bar.
-- **Target:** Four labelled tabs, ≥48 px tall: list / Projects / Templates / Settings. This **overrides** KAL-906 copying Survey’s avatar Settings.
+- **Ships:** three tabs (list / Projects / Templates). Settings opens from the avatar, same as Survey. Owner locked this on PR 732.
+- **Field leftover:** the avatar is **28×28** in the hard-reach corner ([Survey home reach](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass3/survey-home-reach.png?raw=true)). That is Survey `#2168` / Walkthru `#823` size work, not a KAL-906 layout fight.
 
 ### Projects — Survey list + Walkthru suite buttons
 
@@ -68,8 +69,8 @@ Survey’s Settings live behind a **28×28** avatar in the hard-reach corner ([S
 
 ![Account](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/account.png?raw=true)
 
-- **Why:** Archive / Settings / Sign out / build belong in the product. They do not belong on a 28 px avatar.
-- **Target:** Those items live under the Settings tab (thumb zone). Avatar optional and ≥44×44 if kept.
+- **Why:** Archive / Settings / Sign out / build belong in the product. Owner: they open from the avatar, as in Survey.
+- **Target:** Survey’s account menu from the avatar. Field leftover: make that avatar ≥44×44 (`#823` / Survey `#2168`).
 
 ### Settings — Survey sections + Walkthru Sync now
 

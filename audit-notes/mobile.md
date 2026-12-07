@@ -98,7 +98,7 @@ Video: `qa-evidence` `evidence/audit-mobile/pass2/video-mp4/survey-390x844-gestu
 
 ### Recheck
 
-- KAL-906 / PR 732: still **open draft**, not merged. Spec in `one-mobile-app.md` **overrides** copying Survey’s 28 px avatar Settings; keep a Settings tab in the thumb zone.
+- KAL-906 / PR 732: still **open draft**, not merged. **Owner (7 Dec, PR comment):** Settings from the avatar, as in Survey; keep Survey’s 28 px + New in the header; this PR does not change for field-reach notes. Spec updated to match. Size leftovers stay `#823` / Survey `#2168`.
 - `#634` stays closed (AppState exists). Comment with the freeze recheck, do not reopen.
 - `#2145` stays closed.
 
