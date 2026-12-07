@@ -33,3 +33,22 @@ it("exports styled cells as a workbook and uploads those bytes to a SharePoint l
   expect(upload).toHaveBeenCalledTimes(2);
   expect(upload).toHaveBeenLastCalledWith("https://upload.example/session", expect.objectContaining({ method: "PUT", body: bytes }));
 });
+
+it.each([
+  ["quotes", '"North" and \x27West\x27', '"North" and \x27West\x27'],
+  ["line breaks", "North\r\nWest\nEast", "North&#13;\nWest\nEast"],
+  ["control characters", "North\u0000\u000B\u001F\tWest", "North\tWest"],
+  ["literal Excel escapes", "North_x000D_West", "North_x005F_x000D_West"],
+])("writes %s safely in an inline text cell", async (_label, title, expected) => {
+  const bytes = await buildNodeListXlsx({
+    floors: [],
+    nodes: [{
+      id: "n1", floor_id: "f1", floorLabel: "L2", title, nodeTypeId: "camera",
+      pageIndex: 0, xPct: 0, yPct: 0, updated_at: "2026-12-07T00:00:00Z",
+    }],
+    nodeTypes: [], nodeMedia: {}, nodeAudio: {}, nodeNotes: {}, audioRanges: [], transcriptCues: [],
+  });
+  const zip = await JSZip.loadAsync(bytes);
+  const sheet = await zip.file("xl/worksheets/sheet1.xml")!.async("string");
+  expect(sheet).toContain('<c r="C2" s="2" t="inlineStr"><is><t xml:space="preserve">' + expected + "</t></is></c>");
+});

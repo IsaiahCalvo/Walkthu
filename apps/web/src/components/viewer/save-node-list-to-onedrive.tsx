@@ -1,5 +1,6 @@
 "use client";
 
+import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { useState } from "react";
 import { fileNameFrom } from "./export-download";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
@@ -35,6 +36,8 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
     }
   }
 
+  const savedUrl = state.kind === "done" ? safeHttpsUrl(state.webUrl) : null;
+
   return (
     <div className="text-xs">
       <button
@@ -65,8 +68,8 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
       {state.kind === "done" ? (
         <p className="px-2.5 pb-1 text-[var(--text-muted)]">
           Saved in {state.place} as{" "}
-          {state.webUrl ? (
-            <a href={state.webUrl} target="_blank" rel="noreferrer" className="underline">
+          {savedUrl ? (
+            <a href={savedUrl} target="_blank" rel="noreferrer" className="underline">
               {state.name}
             </a>
           ) : (

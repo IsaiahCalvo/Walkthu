@@ -1,5 +1,6 @@
 "use client";
 
+import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { useEffect, useState } from "react";
 import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
 import { timeAgo } from "@/lib/time-ago";
@@ -33,10 +34,11 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
   }, []);
   if (!link) return null;
 
+  const linkedUrl = safeHttpsUrl(link.webUrl);
   let target = link.name;
-  if (link.webUrl) {
+  if (linkedUrl) {
     try {
-      const url = new URL(link.webUrl);
+      const url = new URL(linkedUrl);
       const path = url.searchParams.get("id") || decodeURIComponent(url.pathname);
       if (path.endsWith("/" + link.name)) target = path.split("/").filter(Boolean).join(" › ");
     } catch {
@@ -47,6 +49,8 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
   const exportError = state.kind === "idle" && saveBack.exportStatus === "error" ? saveBack.exportError : null;
   const small =
     "shrink-0 cursor-pointer rounded px-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60";
+
+  const savedUrl = state.kind === "done" ? safeHttpsUrl(state.webUrl) : null;
 
   return (
     <div className="text-xs">
@@ -63,9 +67,9 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
       </button>
       {/* Several short lines, as for the live Excel list: the menu is narrow. */}
       <div className="grid gap-0.5 px-2.5 pb-1 text-[var(--text-muted)]">
-        {link.webUrl ? (
+        {linkedUrl ? (
           <a
-            href={link.webUrl}
+            href={linkedUrl}
             title={target}
             target="_blank"
             rel="noreferrer"
@@ -138,9 +142,9 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
       {state.kind === "done" ? (
         <div className="px-2.5 pb-1 text-[var(--text-muted)]" role="status">
           <p>{state.text}</p>
-          {state.webUrl ? (
-            <a href={state.webUrl} target="_blank" rel="noreferrer" className="underline">
-              {/^https:\/\/[^/]+\.sharepoint\.com(?:[/:]|$)/i.test(state.webUrl)
+          {savedUrl ? (
+            <a href={savedUrl} target="_blank" rel="noreferrer" className="underline">
+              {/^https:\/\/[^/]+\.sharepoint\.com(?:[/:]|$)/i.test(savedUrl)
                 ? "Open in SharePoint" : "Open in OneDrive"}
             </a>
           ) : null}

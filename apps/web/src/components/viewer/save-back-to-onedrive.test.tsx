@@ -85,6 +85,25 @@ describe("SaveBackToOneDrive", () => {
     expect(floorSavedBackAction).toHaveBeenCalledWith("w1", "f1", { eTag: "etag-2", cTag: "ctag-2", name: "Level 2 plan.pdf", webUrl: undefined });
   });
 
+  it.each(["javascript:alert(1)", "http://od.example/plan"])(
+    "shows the file and save status without links for %s",
+    async (webUrl) => {
+      const unsafeLink = { ...link, webUrl };
+      floorDriveStatusAction.mockResolvedValue({ ready: true, links: [unsafeLink] });
+      openFloorSaveBackAction.mockResolvedValue({ ok: true, uploadUrl: "https://up.example/1" });
+      uploadInPieces.mockResolvedValue({ name: link.name });
+      floorSavedBackAction.mockResolvedValue({ ok: true, link: { ...unsafeLink, lastSavedAt: new Date().toISOString() } });
+      const { container } = render(<Harness />);
+
+      expect(await screen.findByText(link.name)).toBeTruthy();
+      expect(container.querySelector("a[href]")).toBeNull();
+      fireEvent.click(screen.getByRole("menuitem", { name: "Save back to OneDrive" }));
+
+      expect(await screen.findByText("Saved back to Level 2 plan.pdf.")).toBeTruthy();
+      expect(container.querySelector("a[href]")).toBeNull();
+    },
+  );
+
   it("asks before saving over a file someone changed, and saves over it on request", async () => {
     openFloorSaveBackAction
       .mockResolvedValueOnce({ ok: false, code: "conflict", reason: "Someone changed Level 2 plan.pdf in OneDrive since Walkthru last saved it." })

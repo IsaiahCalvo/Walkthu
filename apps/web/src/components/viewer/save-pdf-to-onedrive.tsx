@@ -1,5 +1,6 @@
 "use client";
 
+import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import dynamic from "next/dynamic";
@@ -52,6 +53,8 @@ export function SavePdfToOneDrive({
   const exportError = state.kind === "idle" && pdf.status === "error" ? pdf.error : null;
   const picking = state.kind === "picking";
 
+  const savedUrl = state.kind === "done" ? safeHttpsUrl(state.webUrl) : null;
+
   return (
     <div className="text-xs">
       <button
@@ -83,8 +86,8 @@ export function SavePdfToOneDrive({
       {state.kind === "done" ? (
         <p className="px-2.5 pb-1 text-[var(--text-muted)]">
           Saved in {state.place} as{" "}
-          {state.webUrl ? (
-            <a href={state.webUrl} target="_blank" rel="noreferrer" className="break-all underline">
+          {savedUrl ? (
+            <a href={savedUrl} target="_blank" rel="noreferrer" className="break-all underline">
               {state.name}
             </a>
           ) : (
