@@ -8,6 +8,7 @@ Pictures live on Walkthru `qa-evidence`:
 
 - Pass 2 side-by-side: `evidence/audit-mobile/pass2/compare/`
 - Pass 3 field overlays: `evidence/audit-mobile/pass3/`
+- Pass 4 phone 390 + tablet 820: `evidence/audit-mobile/pass4/compare/` (`1e6bfde3`)
 
 Raw GitHub: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/
 
@@ -20,9 +21,12 @@ Field measurements still stand as separate issues (Walkthru `#823`, Survey `#216
 1. **Hit box ≥ 44×44 CSS px**, prefer 48. Visual glyph can be smaller; the tappable box cannot.
 2. **Primary actions sit in the right-thumb zone:** the bottom 45% and right 65% of a 390×844 phone. Draw, Record, Pages, Sign in, New.
 3. **Dark paper in the sun.** Walkthru’s dark coral/ink stays readable under a bright-sun filter. Survey’s cream/gold home washes to grey.
-4. **Pinch stays near 40 FPS** (Walkthru Expo web on this VM). Live zoom is a CSS transform, not a React `setState` of the viewer tree. Keep Survey’s minus / **159%** / plus / Fit.
+4. **Pinch stays near 40 FPS** unthrottled, and **does not fall to ~10 FPS** under 6× CPU (Walkthru Expo web stayed at 60; Survey hit 9.6 with a 683 ms hitch). Live zoom is a CSS transform, not a React `setState` of the viewer tree. Keep Survey’s minus / **159%** / plus / Fit.
 5. **Offline means keep working.** Banner + local save + sync on reconnect. Both apps already do this; do not regress it.
 6. **Background mid-capture keeps the take.** Walkthru already stop-and-keeps when background recording is off (`#634`, closed). Survey flushes marks on `visibilitychange`. Do not discard.
+7. **Tablet 820×1180 stays the phone product.** Documents / Projects / Templates, avatar Settings, Record in the thumb zone, hits ≥44. Do not switch `/mobile` to the desktop sidebar (Survey `#2191`). Do not leave Walkthru as a stretched 28 px phone (Walkthru `#842`).
+8. **Palm never inks.** Contact wider than 120 CSS px is rejected (Survey already). Walkthru inks it today (`#841`). A `pen` pointer may use pressure; a finger stays fixed width; live ink is smoothed.
+9. **`/mobile` is installable.** Linked manifest, `start_url` `/mobile`, real service worker, dark splash. Survey is missing the link and the worker (`#2192`). Walkthru native is a store app; Expo splash should not be white on a dark UI.
 
 ## Row by row
 
@@ -155,3 +159,55 @@ Walkthru native rewrite vs Survey `/mobile` in a WebView is `#788`. Field spec d
 | Background mid-capture | `Page.setWebLifecycleState` frozen→active: canvas still there (4 canvases), URL kept. | Plan still there after freeze. Native: AppState stop-and-keep (`#634` closed). Expo web has no mic. | Keep the take. |
 
 Not a real phone CPU, not a store build, not live sign-in.
+
+## Pass 4 — phone 390×844 and tablet 820×1180 (7 Dec, after KAL-906)
+
+Expo web worktree was merged to `e2712a0f` locally (never pushed). Phone chrome now matches Survey’s Documents / avatar / three tabs. Leftovers are size, tablet, ink, PWA, and pinch-under-load.
+
+### Phone pairs (Survey left, Walkthru right)
+
+| Row | Winner | Why | Picture |
+| --- | --- | --- | --- |
+| Home | **IA: both. Actions: Walkthru New + offline banner. Hits: neither (28 px).** | After #732 the list, search, Last edited, tabs, and avatar match. Survey’s primary is **Upload**; Walkthru’s is **+ New**. Field job is New. Avatar 28×28 both (`#823` / `#2168`). | [home-phone](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass4/compare/home-phone.png?raw=true) |
+| Bottom nav | **Both (owner).** | Documents / Projects / Templates. Settings from the avatar. Tabs already ≥44. | same |
+| Projects | **Survey New project + avatars; Walkthru needs that button.** | Survey has **+ New project** and member chips. Walkthru is a plain row with a chevron, no New (`#787`). | [projects-phone](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass4/compare/projects-phone.png?raw=true) |
+| Account menu | **Survey contents.** | Archive / Settings / Sign out / build. Walkthru has Settings + Sign out only. Owner: avatar placement. | [account-phone](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass4/compare/account-phone.png?raw=true) |
+| Plan / viewer | **Walkthru Record + Survey zoom/share. Rail: labelled 44 px (pass 3), not the shipped 28 px.** | #732 copied Survey’s 36 px unlabeled rail, so Walkthru Select/Draw/Photo are now **28×28** too. Record 30 px tall. Spec still wants 44 px labelled + Record. | [viewer-phone](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass4/compare/viewer-phone.png?raw=true) |
+| Draw / pen | **Survey palm + pressure + smoothing; Walkthru labelled strip.** | Palm 80 px radius: Survey no ink, Walkthru inks (`#841`). Pressure 0.8 ignored on Walkthru (always 3 px). Zigzag is a sawtooth. | [draw-phone](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass4/compare/draw-phone.png?raw=true) |
+| Keyboard (home search) | **Both for the field; tabs can hide.** | 346 px overlay (41% of screen). Search stays above. Bottom tabs sit under the keyboard on both. Survey viewer sets `--keyboard-inset`; the dock/Pages pill still sits in that band (intended: chrome does not ride up). | [keyboard-phone](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass4/compare/keyboard-phone.png?raw=true) |
+| Landscape | **Keep Record + draw; don’t let Worn tracker eat the sheet.** | Walkthru Record stays in the thumb zone sideways. The Worn tracker bar is extra chrome Survey does not have. | [landscape-phone](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass4/compare/landscape-phone.png?raw=true) |
+| Camera | **Survey Take / Retake / Insert dialog; Walkthru Camera + Photo library on the rail.** | Survey Camera lives in Insert (flag `image-camera`). Walkthru Photo or video is on the rail; the native `Alert` picker does not paint on Expo web, so retake timing was not measured here. Fake-camera JPEG ~15 KB. | [camera-phone](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass4/compare/camera-phone.png?raw=true) |
+| Gloves / hits | **Neither yet.** | Red boxes: Survey 5/12 home and 19/29 viewer under 44. Walkthru 5/9 and 15/20. Survey row ⋮ overlaps the document row. | [targets-phone](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass4/compare/targets-phone.png?raw=true) |
+
+### Tablet 820×1180 — this is the new split
+
+![Home tablet](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass4/compare/home-tablet.png?raw=true)
+
+![Viewer tablet](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass4/compare/viewer-tablet.png?raw=true)
+
+| Row | What Survey does | What Walkthru does | Spec winner |
+| --- | --- | --- | --- |
+| Home | Desktop sidebar, file table, preview, Open file. `phoneMedia: false`. | Stretched phone: Documents tabs, 28 px + New, offline banner. | **Phone chrome, 44 px hits.** Gloves on an iPad still need tabs and New, not a desktop table. Survey `#2191`, Walkthru `#842`. |
+| Viewer | Desktop toolbars, 112% zoom, comments rail. | Phone rail + Record + Worn tracker. | **Phone viewer + Record + Survey zoom percent.** |
+| Projects | Desktop. | Stretched phone list, no New project. | Phone list + Survey New project. |
+
+Owner note: Survey `layoutMode.js` says an iPad is a laptop for the **website**. The **phone product** (`/mobile`, Expo WebView, Walkthru native) should not follow that rule.
+
+### 6× CPU (same VM)
+
+| | Survey | Walkthru |
+| --- | --- | --- |
+| TTI | 3975 ms | 3680 ms |
+| Home scroll | 52.9 FPS | 60 FPS |
+| Pinch | **9.6 FPS, hitch 683 ms** | **60 FPS** |
+| Drawing scroll | 17.6 FPS | 60 FPS |
+
+Comment on Survey `#2170`. Target: Walkthru’s pinch path.
+
+### PWA / install
+
+Survey `manifest.json` exists but `index.html` never links it; `/sw.js` is HTML. `#2192`. Walkthru web has a Next manifest; Walkthru native is a store app with a **white** splash on a dark UI. Target: linked manifest, `start_url` `/mobile`, dark splash, real shell worker for Survey; native splash `#131315` for Walkthru.
+
+### Camera / keyboard caveats
+
+No Android SDK, no real Apple Pencil, no OS keyboard. Camera used Chrome fake device + a 15 KB JPEG. Walkthru `Alert.alert` source picker is invisible on Expo web. Treat native camera/retake timings as still open.

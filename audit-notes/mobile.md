@@ -123,3 +123,33 @@ Zero product delta since 05:12 merge. Walkthru `master` still `e2712a0f`. Survey
 | Walkthru #634 | closed | Stays closed. |
 
 No new issue comments this cycle (zero delta). Next 3-hour timer armed.
+
+## Pass 4 (7 Dec 2026, ~08:05 UTC)
+
+Nonstop probe, not a SHA recheck. Expo web throwaway merged to `e2712a0f` locally (never pushed). Evidence `qa-evidence` `1e6bfde3` `evidence/audit-mobile/pass4/`. Spec: [`one-mobile-app.md`](one-mobile-app.md).
+
+### Filed
+
+| Issue | What |
+| --- | --- |
+| Walkthru [#842](https://github.com/IsaiahCalvo/Walkthu/issues/842) | Tablet 820×1180 still phone chrome; Survey `/mobile` is desktop |
+| Walkthru [#841](https://github.com/IsaiahCalvo/Walkthu/issues/841) | Palm inks; pressure ignored; unsmoothed zigzags |
+| Survey [#2191](https://github.com/IsaiahCalvo/Survey/issues/2191) | `/mobile` on iPad-sized screen is the desktop app |
+| Survey [#2192](https://github.com/IsaiahCalvo/Survey/issues/2192) | Manifest never linked; `/sw.js` is HTML |
+
+Comments: `#2170` 6× pinch 9.6 vs 60 FPS; `#823` New/Record/rail now 28–30 px after 732; `#2168` 19/29 viewer hits under 44.
+
+### Probe table
+
+| Probe | Result |
+| --- | --- |
+| Parity 390 | Home chrome matches after 732. Upload vs New. Archive missing on Walkthru. Rail 28 px both. |
+| Parity 820 | Survey desktop sidebar. Walkthru stretched phone. |
+| Hits | Survey 5/12 home, 19/29 viewer under 44. Walkthru 5/9 and 15/20. ⋮ overlaps row on Survey. |
+| Pen | Survey rejects 80 px palm. Walkthru inks. Pressure 0.8 on both events; Walkthru width stays 3 px. |
+| Keyboard | Home search stays above a 346 px overlay. Tabs / Pages sit under it. |
+| Camera | Survey Insert→Camera visible; fake preview did not yield a blob this run. Walkthru rail camera; native Alert not on Expo web. |
+| 6× CPU | Survey pinch 9.6 FPS / 683 ms hitch. Walkthru 60. |
+| PWA | Survey no `rel=manifest`. Walkthru Expo web no manifest. |
+
+3-hour timer still armed. No product PR.
