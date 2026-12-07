@@ -1,0 +1,11 @@
+﻿Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said
+CAM-1-01,Camera,Chain-1207-B Harbor Point Academy,1,,,,Corridor C1 center,30.0,30.0,"Ceiling mount, 4MP dome
+Cover both exits",1,0,0,,
+CAM-1-02,Camera,Chain-1207-B Harbor Point Academy,1,,,,105 Gym,18.0,55.0,"Wall mount at 12 ft, cage",0,0,0,,
+D-101,Door,Chain-1207-B Harbor Point Academy,1,,,,Corridor C1 west exit,6.0,33.0,"Card reader + maglock
+REX needed",1,0,0,,
+D-102,Door,Chain-1207-B Harbor Point Academy,1,,,,Corridor C1 east exit,62.0,33.0,"Exit only, hold-open alarm",0,0,0,,
+IC-1-01,Intercom,Chain-1207-B Harbor Point Academy,1,,,,101 Main Office,15.0,20.0,Master station on desk,0,0,0,,
+CAM-2-01,Camera,Chain-1207-B Harbor Point Academy,2,,,,201 Library,20.0,25.0,Fisheye,0,0,0,,
+D-201,Door,Chain-1207-B Harbor Point Academy,2,,,,202 Science Lab,40.0,38.0,Lockdown button tie-in,1,0,0,,
+IC-2-01,Intercom,Chain-1207-B Harbor Point Academy,2,,,,205 IDF-2,48.0,62.0,Call box in hall,0,0,0,,
