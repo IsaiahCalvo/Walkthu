@@ -1,0 +1,143 @@
+{
+  "measuredAt": "2026-12-07T15:40:16Z",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "paths": {
+    "/": {
+      "http": 200,
+      "size": 2650,
+      "cache": "public, max-age=0, must-revalidate",
+      "ct": "text/html; charset=utf-8",
+      "etag": "\"0392d295600215351c6d9ce9e151c319\"",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c",
+      "looks_html": true,
+      "first": 54.3,
+      "warm_median": 48.3,
+      "all": [
+        54.3,
+        51.3,
+        45.3
+      ]
+    },
+    "/pdf.worker.min.mjs": {
+      "http": 200,
+      "size": 1046214,
+      "cache": "public, max-age=0, must-revalidate",
+      "ct": "application/javascript",
+      "etag": "\"47f557ddd7929f7731f2ec2329d54cd5\"",
+      "start": "/**\n * @licstart The following is the entire license notice for the\n * JavaScrip",
+      "looks_html": false,
+      "first": 115.0,
+      "warm_median": 78.2,
+      "all": [
+        115.0,
+        55.2,
+        101.2
+      ]
+    },
+    "/assets/vendor-pdfjs-Be45Eedx.js": {
+      "http": 200,
+      "size": 420336,
+      "cache": "public, max-age=31536000, immutable",
+      "ct": "application/javascript",
+      "etag": "\"f4a86f39791712f17fe923b04c4b089a\"",
+      "start": "import{i as e,n as t,t as n}from\"./rolldown-runtime-aKtaBQYM.js\";import{C as r,x",
+      "looks_html": false,
+      "first": 83.9,
+      "warm_median": 60.1,
+      "all": [
+        83.9,
+        65.2,
+        55.0
+      ]
+    },
+    "/assets/app-BQeNwd4v.js": {
+      "http": 200,
+      "size": 508951,
+      "cache": "public, max-age=31536000, immutable",
+      "ct": "application/javascript",
+      "etag": "\"8f4cf2f526073297babd0d643d32abce\"",
+      "start": "const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=[\"assets/client-6T5pOchS",
+      "looks_html": false,
+      "first": 64.2,
+      "warm_median": 69.0,
+      "all": [
+        64.2,
+        66.5,
+        71.5
+      ]
+    },
+    "/assets/missing-audit-watch-36-aaaaaaaa.js": {
+      "http": 200,
+      "size": 2650,
+      "cache": "public, max-age=31536000, immutable",
+      "ct": "text/html; charset=utf-8",
+      "etag": "\"0392d295600215351c6d9ce9e151c319\"",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c",
+      "looks_html": true,
+      "first": 68.6,
+      "warm_median": 90.2,
+      "all": [
+        68.6,
+        70.9,
+        109.5
+      ]
+    },
+    "/pdfium.wasm": {
+      "http": 200,
+      "size": 2650,
+      "cache": "public, max-age=0, must-revalidate",
+      "ct": "text/html; charset=utf-8",
+      "etag": "\"0392d295600215351c6d9ce9e151c319\"",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c",
+      "looks_html": true,
+      "first": 63.5,
+      "warm_median": 105.8,
+      "all": [
+        63.5,
+        71.3,
+        140.2
+      ]
+    },
+    "/cmaps/Adobe-GB1-UCS2": {
+      "http": 200,
+      "size": 2650,
+      "cache": "public, max-age=0, must-revalidate",
+      "ct": "text/html; charset=utf-8",
+      "etag": "\"0392d295600215351c6d9ce9e151c319\"",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c",
+      "looks_html": true,
+      "first": 99.8,
+      "warm_median": 51.0,
+      "all": [
+        99.8,
+        60.2,
+        41.8
+      ]
+    },
+    "/standard_fonts/LiberationSans-Regular.otf": {
+      "http": 200,
+      "size": 2650,
+      "cache": "public, max-age=0, must-revalidate",
+      "ct": "text/html; charset=utf-8",
+      "etag": "\"0392d295600215351c6d9ce9e151c319\"",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c",
+      "looks_html": true,
+      "first": 76.4,
+      "warm_median": 89.9,
+      "all": [
+        76.4,
+        70.4,
+        109.4
+      ]
+    },
+    "/embedpdf/pdfium.wasm": {
+      "http": 200,
+      "size": 4626775,
+      "cache": "public, max-age=0, must-revalidate",
+      "ct": "application/wasm",
+      "looks_html": false,
+      "note": "real wasm, not SPA HTML"
+    }
+  },
+  "pdfWorkerGzip9": 287697
+}
