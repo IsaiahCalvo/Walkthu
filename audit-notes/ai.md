@@ -224,9 +224,19 @@ When every provider fails: the job is tagged `unknown`, so Audio shows “The jo
 
 Filed [#837](https://github.com/IsaiahCalvo/Walkthu/issues/837) (empty JSON double bill) and [#836](https://github.com/IsaiahCalvo/Walkthu/issues/836) (all-fail copy is `unknown`). See `ai-harness/results/fallback-chain.md`.
 
+## Watch 8 (2026-12-07T07:45Z)
+
+`master` still `e2712a0f`. Probe: looping Transcribe vs paid-ai-guard.
+
+Failed jobs do not write `billing_usage_events`, are not reusable, and are not in the unique index. Clicking Transcribe after a fail inserts a **new** job. Ten empty-JSON fails on one recording: **8 jobs**, **0 daily seconds**, OpenAI hold settled **36 000 µ$**, stopped only by **8/hour**. The 3-hour daily cap never trips. A successful 3-hour job does trip it.
+
+Survey Talk: `monthly_cap_reached` is not retried. `busy_try_again` is retried twice against an atomic request reserve.
+
+See `ai-harness/results/paid-ai-guard.md`.
+
 ## What is next
 
-- Idle ticks: paid-ai-guard, cost model, latency, local-model swap, Survey STT robustness.
+- Idle ticks: cost model, latency, local-model swap, Survey STT robustness.
 - Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
 - Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
 - TTS is still a job with no speaker; leave until a playback UI exists.
