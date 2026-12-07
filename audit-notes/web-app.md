@@ -182,8 +182,20 @@ Covered:
 - Eraser chips are **Full Eraser** and **Partial Eraser** (aria-label). Size 20 pt.
 - Laser pointer lives in **Draw tools** (sunburst). Tooltip “Laser pointer”. Drag draws a red trail that fades and is not saved. Works. Ruler still not on local `/try`.
 
+## Pass 11 — ruler
+
+Covered:
+
+- Ruler is last in **Measure tools** (not Draw). Tooltip “Ruler”. One click drops a tick-marked straightedge with 0°, a close X, and a rotate handle. Dragging with Measure length still on draws a straight 1:1 line along it. Works as labeled.
+
+## Pass 12 — 404 and phone Files list
+
+Covered:
+
+- Unknown URL: “This page isn't here” / “The link may be old or mistyped.” / Go home. Clean at 1440 and 390. Works.
+- Phone 390 Files: leaves the viewer for the Try list. File row + Delete + one Open a PDF. Honest “only in this browser” copy. Duplicate empty-state Open a PDF remains #733.
+
 ## Next
 
-- Ruler (flag may be off locally); remaining signed-in surfaces.
-- Signed-in Home, nodes, templates, share, settings — still blocked (no local auth).
-- Do not sign in to production or Nightly.
+- Signed-in Home, nodes, templates, share, settings — still blocked (no local auth). Do not sign in to production or Nightly.
+- /try markup tools, shortcuts, measure, stamps, image insert, laser, ruler, 404, and the five viewports are covered.
