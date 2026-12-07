@@ -125,7 +125,7 @@ const useStyles = makeStyles((colors) => ({
   tile: {
     width: TILE,
     height: TILE,
-    borderRadius: 2,
+    borderRadius: 4,
     overflow: "hidden",
     backgroundColor: colors.paperRaised,
   },
