@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
 import { WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 
-// App Router file-based metadata: Next serves this at /manifest.webmanifest and
-// auto-injects <link rel="manifest">. The maskable PWA icons live in public/
-// (copied from walkthrough-logo-kit/png/icon-{192,512}.png).
+// Served at /manifest.webmanifest. The icons in public/ come from the suite's
+// one icon source (Survey brand/icons), pulled by scripts/sync-brand-icons.mjs.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Walkthru",
@@ -26,6 +25,12 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
+      },
+      {
+        src: "/icon-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
       },
     ],
   };

@@ -25,6 +25,10 @@ it("links and ships the Walkthru favicons", () => {
   const svg = parser.parseFromString(source, "image/svg+xml");
   expect(svg.documentElement.localName).toBe("svg");
   expect(svg.documentElement.namespaceURI).toBe("http://www.w3.org/2000/svg");
-  expect(svg.querySelector('circle[cx="80"][cy="80"][fill="#e07a5e"]')).not.toBeNull();
+  // The suite icon set (Survey brand/icons, KAL-915): light tile in a light
+  // browser, dark tile in a dark one, the coral centre in both.
+  expect(source).toContain("@media (prefers-color-scheme:dark)");
+  expect(svg.querySelector('circle[cx="512"][cy="512"][fill="#e07a5e"]')).not.toBeNull();
+  expect(svg.querySelector('circle[cx="512"][cy="512"][fill="#ba4f2c"]')).not.toBeNull();
   expect(source).toBe(read("src/app/icon.svg"));
 });
