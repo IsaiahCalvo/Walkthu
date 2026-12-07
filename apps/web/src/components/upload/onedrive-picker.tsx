@@ -16,6 +16,7 @@ import { createPortal } from "react-dom";
 import { createClient } from "@/utils/supabase/client";
 import {
   browseDrive,
+  SHAREPOINT_SITES,
   childFolder,
   connectMicrosoft,
   formatDriveSize,
@@ -77,7 +78,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
   const load = useCallback(async (request: { folder?: string; search?: string; folderLink?: string }, title: string) => {
     setFilter("");
     setView({ kind: "busy", text: request.search ? "Searching…" : "Opening…" });
-    const res = await browseDrive(createClient(), request);
+    const res = await browseDrive(createClient(), { ...request, kind: "plan" });
     if (isDriveError(res)) {
       setView({ kind: "error", error: res.error, reconnect: res.code === "reconnect" || res.code === "not_connected", resume: request.folder ? parentFolder(request.folder) ?? "" : undefined });
       return;
@@ -87,6 +88,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
       return;
     }
     const folder = res.folder ?? request.folder ?? "";
+    if (!folder) setScope((current) => current === "sites" ? "all" : current);
     if (folder) setFolderTitles((titles) => ({ ...titles, [folder]: res.name || titles[folder] || title }));
     setView({ kind: "list", listing: res, folder, title: res.name || title, search: request.search });
   }, [pick]);
@@ -143,6 +145,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
 
   const row = "flex min-h-9 w-full cursor-pointer pointer-coarse:min-h-11 items-center gap-2.5 border-b px-[18px] py-2 text-left text-[13px] [&>svg]:h-3.5 [&>svg]:w-3.5";
   const head = "border-b px-[18px] pb-1.5 pt-3 text-[11px] font-semibold";
+  const atSiteList = view.kind === "list" && view.folder === SHAREPOINT_SITES;
   const atTop = view.kind === "list" && !view.search && view.folder === "";
   const matches = (name: string) => name.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase());
   const places = view.kind === "list" ? view.listing.places.filter((place) => matches(place.name) && (!atTop || placeInView(place, scope))) : [];
@@ -257,21 +260,28 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
               onSubmit={(e) => {
                 e.preventDefault();
                 const text = search.trim();
-                if (text) void load({ search: text }, `Search: ${text}`);
+                if (atSiteList) void load({ folder: SHAREPOINT_SITES, search: text }, "SharePoint Sites");
+                else if (text) void load({ search: text }, `Search: ${text}`);
               }}
             >
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search PDFs in OneDrive, SharePoint and Teams"
-                aria-label="Search PDFs"
+                placeholder={atSiteList ? "Search SharePoint sites" : "Search plans in OneDrive, SharePoint and Teams"}
+                aria-label={atSiteList ? "Search SharePoint sites" : "Search PDFs"}
                 className={`${DIALOG_INPUT} flex-1`}
               />
               <button type="submit" className={buttonClass("ghost", "md")}>
                 Search
               </button>
             </form>
-            {atTop ? <DriveViews view={scope} onChange={(next) => { setScope(next); setFilter(""); }} /> : null}
+            {atTop || atSiteList ? <DriveViews view={atSiteList ? "sites" : scope} onChange={(next) => {
+              setScope(next);
+              setFilter("");
+              setSearch("");
+              if (next === "sites") void load({ folder: SHAREPOINT_SITES }, "SharePoint Sites");
+              else if (atSiteList) void load({ folder: "" }, "OneDrive");
+            }} /> : null}
             {!view.search ? (
               <input value={filter} onChange={(event) => setFilter(event.target.value)}
                 aria-label="Filter this location" placeholder="Filter this location"

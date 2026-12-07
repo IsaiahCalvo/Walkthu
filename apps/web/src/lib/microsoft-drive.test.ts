@@ -3,6 +3,8 @@ import {
   CLAIM_KEY,
   CLAIM_RESULT_KEY,
   browseDrive,
+  isDriveError,
+  SHAREPOINT_SITES,
   childFolder,
   claimMicrosoftCode,
   connectMicrosoft,
@@ -222,4 +224,24 @@ it("normalizes the deployed service's file-only search and opaque shared-folder 
     folders: [], places: [], files: [{ name: "Plan.pdf" }],
   });
   expect(parentFolder(childFolder("~drive~item", "Plans"))).toBe("~drive~item");
+});
+
+it("opens tenant SharePoint search results and uses the chosen library's drive token", async () => {
+  const client = fakeClient({
+    driveSites: { sites: [{ id: "contoso.sharepoint.com,a,b", name: "Projects" }] },
+    driveSiteLibraries: { places: [{ folder: "@b!drive:root", name: "Documents", kind: "sites" }] },
+    driveBrowse: { files: [{ name: "Plan.vsdx" }] },
+  });
+  const sites = await browseDrive(client, { folder: SHAREPOINT_SITES, search: "Projects" });
+  if (isDriveError(sites)) throw new Error(sites.error);
+  expect(sites.places[0]?.name).toBe("Projects");
+  const libraries = await browseDrive(client, { folder: sites.places[0]?.folder });
+  if (isDriveError(libraries)) throw new Error(libraries.error);
+  const items = await browseDrive(client, { folder: libraries.places[0]?.folder });
+  expect(items).toMatchObject({ files: [{ name: "Plan.vsdx" }] });
+  expect(client.calls).toEqual([
+    { action: "driveSites", search: "Projects" },
+    { action: "driveSiteLibraries", siteId: "contoso.sharepoint.com,a,b" },
+    { action: "driveBrowse", folder: "@b!drive:root" },
+  ]);
 });

@@ -21,6 +21,8 @@ import {
   usePathname,
   useRouterLocation,
 } from "@/lib/web-runtime/navigation";
+import { isTeamsRoute } from "@/lib/security-headers";
+import { TeamsRoute } from "@/spa/teams-route";
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
 import {
@@ -58,6 +60,8 @@ function RouteSwitch({
   oauthProviders?: OAuthProvider[];
 }) {
   const pathname = usePathname();
+
+  if (isTeamsRoute(pathname)) return <TeamsRoute user={user} bootstrapped={bootstrapped} />;
 
   if (pathname === "/" || pathname === "") {
     return <HomeRoute user={user} bootstrapped={bootstrapped} />;

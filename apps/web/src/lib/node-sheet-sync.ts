@@ -5,7 +5,7 @@
  *
  * Plain rules, no guessing (docs/suite/SUITE-RULES.md):
  * - A row belongs to a node only by the hidden Walkthru id in column A.
- * - Node, Location and Notes can be changed in Excel. Everything else comes
+ * - Node, Category, Location and Notes can be changed in Excel. Everything else comes
  *   from Walkthru every time.
  * - A cell that differs from the last sync was changed in Excel; a node value
  *   that differs from it was changed in Walkthru. Changed on one side only:
@@ -37,22 +37,24 @@ export const SHEET_COLUMNS = [
 export type SheetColumn = (typeof SHEET_COLUMNS)[number];
 
 /** What Excel can change, by the node's own field name. */
-export const EDITABLE_FIELDS = ["title", "location", "notes"] as const;
+export const EDITABLE_FIELDS = ["title", "location", "notes", "category"] as const;
 export type EditableField = (typeof EDITABLE_FIELDS)[number];
 
 const COLUMN_OF: Record<EditableField, SheetColumn> = {
   title: "Node",
+  category: "Category",
   location: "Location",
   notes: "Notes",
 };
 
 export const FIELD_LABEL: Record<EditableField, string> = {
   title: "Node",
+  category: "Category",
   location: "Location",
   notes: "Notes",
 };
 
-export type EditableValues = Record<EditableField, string>;
+export type EditableValues = Record<Exclude<EditableField, "category">, string> & { category?: string };
 
 /** One node as the workbook shows it. */
 export type AppSheetRow = EditableValues & {
@@ -100,7 +102,7 @@ export function cleanCell(value: unknown): string {
 }
 
 export function editableOf(row: AppSheetRow): EditableValues {
-  return { title: row.title, location: row.location, notes: row.notes };
+  return { title: row.title, location: row.location, notes: row.notes, category: row.category };
 }
 
 export function rowCells(row: AppSheetRow): string[] {
@@ -181,7 +183,7 @@ export function planSheetSync({
     const was = baseline[appRow.id];
     const inSheet = sheetById.get(appRow.id);
     for (const field of EDITABLE_FIELDS) {
-      if (!inSheet || !was || !editable.includes(field) || appRow.locked?.includes(field)) continue;
+      if (!inSheet || !was || was[field] === undefined || inSheet.cells[COLUMN_OF[field]] === undefined || !editable.includes(field) || appRow.locked?.includes(field)) continue;
       const excel = cleanCell(inSheet.cells[COLUMN_OF[field]]);
       const walkthru = cleanCell(appRow[field]);
       const before = cleanCell(was[field]);
@@ -321,7 +323,7 @@ export function withoutFailedWrites(app: AppSheetRow[], plan: SyncPlan, failed: 
     const values = nextBaseline[id];
     const appRow = byId.get(id);
     if (!values || !appRow) return cells;
-    return rowCells({ ...appRow, ...values });
+    return rowCells({ ...appRow, ...values, category: values.category ?? appRow.category });
   });
   return { ...plan, rows, nextBaseline, writes: plan.writes.filter((w) => !failed.includes(w)) };
 }

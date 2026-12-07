@@ -7,6 +7,7 @@ import { nodeListFileName } from "@/lib/node-list-export";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
 import { Spinner } from "@/components/spinner";
 import { fileNameFrom, saveBlob } from "./export-download";
+import { PowerPointMenuItems } from "./powerpoint-menu-items";
 import { PdfExportButton } from "./pdf-export-button";
 import { ShareModal } from "./share-modal";
 import { useGuestSession } from "@/lib/use-guest-session";
@@ -163,6 +164,7 @@ export function ViewerShareMenu({
                 title={title}
               />
             )}
+            {deviceFile ? null : <PowerPointMenuItems walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId} onDone={() => setMenuOpen(false)} />}
             {deviceFile ? null : <SaveBackToOneDrive saveBack={saveBack} />}
             {deviceFile ? null : (
               <div>
@@ -193,7 +195,7 @@ export function ViewerShareMenu({
               </div>
             )}
             {deviceFile ? null : <SaveNodeListToOneDrive walkthroughId={walkthroughId} />}
-            {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} />}
+            {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
             {deviceFile || guestSession || editInvite ? null : <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} />}
           </div>
         ) : null}

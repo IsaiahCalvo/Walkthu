@@ -61,13 +61,16 @@ describe("OneDriveSaveDialog", () => {
     browseDrive.mockImplementation(async (_client, request) => {
       if (request.folder === "") return {
         folders: ["Personal"], files: [],
+        places: [{ name: "A shared folder", folder: "shared:folder", kind: "shared" }],
+      };
+      if (request.folder === "sharepoint:") return {
+        folders: [], files: [],
         places: [
-          { name: "Operations", folder: "site:operations", kind: "sites" },
-          { name: "Engineering", folder: "site:engineering", kind: "sites" },
-          { name: "A shared folder", folder: "shared:folder", kind: "shared" },
+          { name: "Operations", folder: "sharepoint:/operations", kind: "sites" },
+          { name: "Engineering", folder: "sharepoint:/engineering", kind: "sites" },
         ],
       };
-      if (request.folder === "site:engineering") return {
+      if (request.folder === "sharepoint:/engineering") return {
         folders: [], files: [], places: [{ name: "Project Documents", folder: "site:drive:library" }],
       };
       return { folders: [], files: [], places: [] };
@@ -77,7 +80,7 @@ describe("OneDriveSaveDialog", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Back" }));
     fireEvent.click(await screen.findByRole("button", { name: "SharePoint Sites" }));
     expect(screen.queryByRole("button", { name: "A shared folder" })).toBeNull();
-    fireEvent.change(screen.getByLabelText("Filter folders and sites"), { target: { value: "engineering" } });
+    fireEvent.change(await screen.findByLabelText("Filter folders and sites"), { target: { value: "engineering" } });
     expect(screen.queryByRole("button", { name: "Operations" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Engineering" }));
     fireEvent.click(await screen.findByRole("button", { name: "Project Documents" }));
