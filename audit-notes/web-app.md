@@ -1,0 +1,98 @@
+# Walkthru web app audit notes
+
+Auditor: Grok (Cursor cloud agent) for Isaiah Calvo.
+App: Walkthru web, run locally in this VM. No production or Nightly sign-in.
+Branch: `audit/web-app` (notes only). Evidence on `qa-evidence` under `evidence/audit-web-app/`.
+
+## Pass log
+
+### Pass 0 — setup (2026-12-07)
+
+- Started from `origin/master` (`ea1562ff`).
+- No existing `[Audit-…]` issues. `audit` label created.
+- Local run: Vite SPA at http://localhost:3000. No Supabase in this VM, so signed-in Home, nodes, share, recording, and settings cannot be live-tested. `/try` and signed-out landing / auth / legal can.
+- Sample file: `/tmp/collier-test-site.pdf` (two-page made-up floor plan).
+
+### Pass 1 — signed-out landing, auth, empty /try (desktop 1440/1280, phone 390/430, landscape 844×390)
+
+Covered:
+
+- Landing: 1 click to `/try`. Sign in / Create account. Footer legal links.
+- Sign in, Create account, Forgot password (submit with made-up you@example.com), Company sign-in screen (did not continue to Entra).
+- Empty `/try` at all five sizes.
+- Upload PDF: auto-opens the viewer (0 extra clicks after Open a PDF). Good.
+
+Findings filed or commented:
+
+- Landscape 844×390 landing clips “Try it with no account”.
+- Landing always names Google and Microsoft; Sign in only shows email/password + company when OAuth is off.
+- Reset “success” lands on `/auth?error=` and uses the red error box. Comment on #689 plus a dedicated issue.
+- Two identical coral “Open a PDF” buttons on empty `/try`.
+- #695 still true locally (`user-scalable=no` in `apps/web/index.html`).
+- #689 still true: Forgot password ~238px below the password field at 390; no show-password on create.
+
+### Pass 2 — /try viewer tools, rails, share, bookmarks, search, phone viewer
+
+Covered at 1440, 1280, 390, 430, 844 landscape:
+
+- Toolbar hover: Select shows “Rectangle Select V”. Start has **no tooltip**.
+- Node / Start / Share walkthrough correctly toast that an account is required (good).
+- Pages rail: two thumbnails, jump to page 2 works.
+- Search: “Lobby” finds 1 of 1 and highlights on the plan (good, 2 clicks).
+- Bookmarks: Add Bookmark opens a form; page field is only `sr-only` labeled, so a filled “1” looks unlabeled; Create Bookmark and Add Bookmark are both coral.
+- Annotations list stayed empty (strokes may have hit overlapping rails in the script; not filed as a product bug).
+- Notes / Media / Audio / Summary on /try: same honest “part of an account” empty state.
+- Layers: PDF opacity chips + Default layer.
+- Share menu on /try: Share walkthrough, Download PDF, Print. Share walkthrough is first and only toasts.
+- Delete confirm names the file and says it cannot be undone (good).
+- Phone 390/430: annotations panel covers the plan; Sign in + Start both coral; CSV save control 32px (#684).
+- Phone landscape 844: chrome is crowded (format bar + rails + Sign in/Start).
+
+### Pass 3 — competitor compare (public pages, 2026)
+
+Walkthru’s own research (`.planning/research/FEATURES.md`) and public pages agree:
+
+- Fieldwire: tasks on drawings with assignee, due date, open/in-progress/verified. Walkthru Nodes are capture (category, tag, photos, notes, audio), not a punch workflow.
+- CompanyCam: every photo is GPS- and time-stamped. Walkthru does not show that on /try media (account-gated) and the research doc still lists GPS as deferred.
+- OpenSpace: 360 walk auto-mapped to the plan. Walkthru is 2D PDF + manual nodes. Different category; still more obvious for “walk the site.”
+- Bluebeam: Markup List with status, Tool Chest, calibrated measure, Studio live review, revision compare. Walkthru has tool sets, an annotations list, and measure, but no markup status/replies, no sheet compare, no live Studio.
+- SiteCapture / inspection apps: required-photo checklists. Walkthru Templates are category kits, not inspection forms.
+
+Signed-in Home, live sharing, recording, templates, billing: still blocked (no local auth). Do not use production.
+
+## Feature coverage checklist
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Landing (signed out) | done | 1440, 1280, 390, 430, 844ls |
+| Sign in / create / forgot / company | done | no live accounts |
+| Privacy / Terms | done | local pages render |
+| /try file picker | done | duplicate Open a PDF |
+| /try viewer: tools, rails, pages, search | done | measure/stamp/cloud not fully drawn |
+| /try share / export | partial | Share toast + menu; Download PDF / Print not clicked through |
+| Home (signed in) | blocked | needs local auth |
+| Nodes, media, audio, templates | blocked | /try toasts for nodes; signed-in cards untested |
+| Share / guests / company | blocked | /try share asks for account |
+| Settings / billing | blocked | |
+| Competitor compare | done | five [Audit-Compare] issues |
+
+## Click counts (signed out)
+
+| Goal | Clicks | Notes |
+| --- | --- | --- |
+| Landing → mark up a PDF | 2 | Try it (1) + Open a PDF (1); viewer auto-opens |
+| Landing → Sign in | 1 | |
+| Sign in → reset password | 2 | Forgot password is far from the field |
+| Place a Node on /try | 2 | Node tool + click; then a toast, no node |
+| Start recording on /try | 1 | toast |
+| Share on /try | 2 | Share icon + Share walkthrough; toast |
+
+## Issues this run
+
+See GitHub. Prefix `[Audit-…]`, label `audit`. Comments on #689, #695, #684.
+
+## Next
+
+- Finish Download PDF / Print / stamp / cloud / measure-with-scale on /try.
+- If a local mock auth appears, Home, nodes, templates, share, settings.
+- Do not sign in to production or Nightly.
