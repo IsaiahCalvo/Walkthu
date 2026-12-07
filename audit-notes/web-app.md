@@ -425,7 +425,69 @@ Download job file `.kvjob` in **180 ms**, 2906 bytes, `sourceApp: "walkthru"`, `
 
 `origin/master` stayed `e2712a0f` after the 05:22 KAL-906 move. No second product commit in the 3-hour window. Web issues #827/#826/#829/#831 unchanged by that native-only merge.
 
+## Watch 2 (2026-12-07 08:11–11:11 UTC)
+
+New 3-hour watch. Baseline `e2712a0f`. Timer `/tmp/audit-watch2.sh`, session `audit-watch2`. Vault testers only. No product code, no deploys.
+
+First tick (08:11–08:17): `origin/master` still `e2712a0f`. No fix claims to close. Ran probes 1–8.
+
+### Probe 1 — competitors (public docs/videos)
+
+| App | Walk / record / pin / report | Walkthru extra clicks / missing |
+| --- | --- | --- |
+| SafetyCulture (Mitti) | Template → Start inspection → required Qs + photo → Complete = branded report | Missing checklist, actions, due dates, branded report. Photo is 4 clicks. Filed #845 |
+| Fieldwire | Tap plan → one task card (assignee, due, photos) → PDF | No assign/due/status (#755). Photo +2 clicks. Commented |
+| OpenSpace | 360 camera walk, auto-map in ~15 min | Every room is Node+click (200 clicks / 100 rooms). Commented #754 |
+| Procore Observations | 7 steps to pin on a drawing; pin color = status | Walkthru is 2 clicks but no status color. Commented #828 |
+
+### Probe 2 — icon-only
+
+Desktop walk chrome is icon-only except coral **Start**. Close tab **17×17**. Tools **28×28**. Filed #847.
+
+### Probe 3 — pens / handles (Survey / Plot parity)
+
+| | Walkthru web | Survey (source comments) | Plot |
+| --- | --- | --- | --- |
+| Visual grabber | 12.5 px (`HANDLE_RADIUS` 5.5 + 1.5 ring) | same module | not on this VM |
+| Mouse hit pad | ≥20 px | same | — |
+| Pen pad | 32 px | same | — |
+| Touch pad | 44 px | same | — |
+| Stroke | red freehand on signed-in walk looks smooth (~61 FPS idle) | — | — |
+| Select stroke amid 100 pins | click hit a Node, handles empty | — | — |
+
+Did not file a handles-size miss (parity is copied from Survey). Dense-pin steal belongs with #844.
+
+### Probe 4 — zoom
+
+Plus → **169%** in 199 ms. Ctrl+= → **556%**. Ctrl+0 fits. Ctrl+wheel zooms to cursor; percent chip can stay **98%**. Plain wheel pans. Filed #849.
+
+### Probe 5 — undo/redo
+
+Place Node: Undo on. Undo removes it. Redo restores. Reload: **both disabled**, pin still there. Filed #846.
+
+### Probe 6 — 100-Node report
+
+Seeded 94 extra pins (audit only). Download PDF: 2 pages, overlapping labels, **no photos**, `/CreationDate` is the source PDF. CSV 102 rows, `Talked about at` empty. Filed #844.
+
+### Probe 7 — a11y
+
+Tab ×28 leaves the walk and shows Home. Undo contrast 3.13:1. Filed #848.
+
+### Probe 8 — slowness (>1 s)
+
+| Action | ms | Note |
+| --- | --- | --- |
+| Open walk → `#pdf-page-0` | **1001** | details initial ×2 + full. Commented #769 |
+| Add Node | <700 with wait | under 1 s product |
+| Upload photo | script wait | not flagged |
+| Record start/stop | UI wait | Transcribe disabled on purpose |
+| CSV | **55** | |
+| PDF | ~30–530 | includes 500 ms wait |
+
+No issue closed. #827/#826/#829/#831/#824/#825 unchanged (master did not move).
+
+Evidence: `qa-evidence` `e960b64d` `evidence/audit-web-app/235-*` and `236-*`.
+
 ## Next
 
-- Watch `origin/master` for 3 hours.
-- Playback click on the waveform triangle is still thin (control exists).
+- Keep watch2 until 11:11 UTC. Each tick: fetch master, recheck open issues only if SHA moved, else one new probe.
