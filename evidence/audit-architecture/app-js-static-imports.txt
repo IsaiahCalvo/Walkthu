@@ -1,0 +1,27 @@
+First lines of dist/assets/app-BkKO91N0.js after the 2026-12-07 Vite production build.
+
+The Home entry statically imports the TipTap chunk and the PDF.js chunk:
+
+  import { C as r, S as i, x as a } from "./vendor-editor-BYEsJdUD.js";
+  import { ... } from "./client-d11dY47l.js";
+  import { o as v } from "./vendor-pdfjs-Be45Eedx.js";
+
+Cause: apps/web/vite.config.ts manualChunks() puts @tiptap/prosemirror and
+pdfjs-dist/react-pdf into named chunks. Shared React exports landed in
+vendor-editor, so Home cannot start without downloading the notes editor.
+A small pdfjs export is imported by the entry, so Home also downloads PDF.js
+(410 KiB raw / 120 KiB gzip) before anyone opens a plan.
+
+vite.config.ts (excerpt):
+
+  manualChunks(id) {
+    if (id.includes("node_modules/@embedpdf/")) return "vendor-embedpdf";
+    if (id.includes("node_modules/pdfjs-dist/") || id.includes("node_modules/react-pdf/")) {
+      return "vendor-pdfjs";
+    }
+    if (id.includes("node_modules/pdf-lib/")) return "vendor-pdflib";
+    if (id.includes("node_modules/@tiptap/") || id.includes("node_modules/prosemirror")) {
+      return "vendor-editor";
+    }
+    ...
+  }

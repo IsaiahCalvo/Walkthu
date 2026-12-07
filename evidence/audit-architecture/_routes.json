@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "include": [
+    "/api/*",
+    "/.well-known/oauth-protected-resource/api/mcp",
+    "/.well-known/oauth-protected-resource/mcp",
+    "/auth/callback",
+    "/manifest.webmanifest",
+    "/storage/v1/object/sign/walkthrough-assets/*"
+  ],
+  "exclude": []
+}
+
+Source: apps/web/public/_routes.json on master 40c870b8.
+
+Anything in "include" is a Cloudflare Pages Function invocation, not a
+static file. /manifest.webmanifest is a few hundred bytes of JSON and is
+not written into dist/. /storage/... is every rewritten media URL.
