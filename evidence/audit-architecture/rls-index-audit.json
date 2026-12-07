@@ -1,0 +1,654 @@
+{
+  "live_policies": 99,
+  "helper_policy_count": 71,
+  "tables_with_helpers": [
+    "public.action_items",
+    "public.ai_job_attempts",
+    "public.ai_jobs",
+    "public.annotation_comments",
+    "public.annotations",
+    "public.audio_ranges",
+    "public.audio_recordings",
+    "public.billing_usage_events",
+    "public.drawing_history_events",
+    "public.floor_assets",
+    "public.floor_drive_links",
+    "public.floors",
+    "public.imported_pdf_annotation_edits",
+    "public.media_assets",
+    "public.movement_paths",
+    "public.node_sheet_links",
+    "public.node_types",
+    "public.nodes",
+    "public.note_links",
+    "public.notes",
+    "public.organization_invites",
+    "public.organization_members",
+    "public.organization_usage_events",
+    "public.organizations",
+    "public.page_locations",
+    "public.share_links",
+    "public.templates",
+    "public.transcript_cleanup_applications",
+    "public.transcript_cleanup_profiles",
+    "public.transcript_cleanup_rules",
+    "public.transcript_cues",
+    "public.transcript_insights",
+    "public.transcripts",
+    "public.tts_assets",
+    "public.walkthrough_guest_links",
+    "public.walkthrough_guests",
+    "public.walkthrough_shares",
+    "public.walkthroughs",
+    "storage.objects"
+  ],
+  "missing_filter_indexes": [
+    {
+      "table": "public.media_assets",
+      "cols": [
+        "storage_path"
+      ],
+      "why": "purge NOT EXISTS live row + storage object join"
+    },
+    {
+      "table": "public.media_assets",
+      "cols": [
+        "deleted_at"
+      ],
+      "why": "list_purgeable_deleted_media_paths scans deleted rows; active indexes exclude them"
+    },
+    {
+      "table": "public.floor_assets",
+      "cols": [
+        "storage_path"
+      ],
+      "why": "storage object referenced / walk ledger identity"
+    },
+    {
+      "table": "public.notes",
+      "cols": [
+        "drawing_path"
+      ],
+      "why": "drawing files looked up by path"
+    }
+  ],
+  "note": "Dynamic KAL-326 CREATE POLICY in a DO block is not in helper_policies; live child-table policies are *_canonical_* from that migration. missing_fk_indexes from the parser were noisy (CREATE TABLE spanning) and omitted.",
+  "helper_policies": [
+    {
+      "table": "public.organizations",
+      "name": "organizations_select_member",
+      "helpers": [
+        "is_org_member"
+      ],
+      "file": "20260504011655_enterprise_accounts_v1.sql"
+    },
+    {
+      "table": "public.organization_members",
+      "name": "organization_members_select_member",
+      "helpers": [
+        "is_org_member"
+      ],
+      "file": "20260504011655_enterprise_accounts_v1.sql"
+    },
+    {
+      "table": "public.organization_invites",
+      "name": "organization_invites_insert_admin",
+      "helpers": [
+        "can_manage_org"
+      ],
+      "file": "20260504011655_enterprise_accounts_v1.sql"
+    },
+    {
+      "table": "public.organization_usage_events",
+      "name": "organization_usage_events_select_member",
+      "helpers": [
+        "is_org_member"
+      ],
+      "file": "20260504011655_enterprise_accounts_v1.sql"
+    },
+    {
+      "table": "public.organization_usage_events",
+      "name": "organization_usage_events_insert_member",
+      "helpers": [
+        "is_org_member"
+      ],
+      "file": "20260504011655_enterprise_accounts_v1.sql"
+    },
+    {
+      "table": "public.templates",
+      "name": "templates_owner_or_org_all",
+      "helpers": [
+        "is_org_member"
+      ],
+      "file": "20260504011655_enterprise_accounts_v1.sql"
+    },
+    {
+      "table": "public.billing_usage_events",
+      "name": "billing_usage_events_select_owner_or_org",
+      "helpers": [
+        "is_org_member"
+      ],
+      "file": "20260504011655_enterprise_accounts_v1.sql"
+    },
+    {
+      "table": "public.billing_usage_events",
+      "name": "billing_usage_events_insert_owner_or_org",
+      "helpers": [
+        "is_org_member"
+      ],
+      "file": "20260504011655_enterprise_accounts_v1.sql"
+    },
+    {
+      "table": "public.organization_members",
+      "name": "organization_members_insert_admin",
+      "helpers": [
+        "can_manage_org"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.organization_members",
+      "name": "organization_members_update_admin",
+      "helpers": [
+        "can_manage_org"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.organization_invites",
+      "name": "organization_invites_update_admin",
+      "helpers": [
+        "can_manage_org"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.floors",
+      "name": "floors_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.floor_assets",
+      "name": "floor_assets_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.nodes",
+      "name": "nodes_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.notes",
+      "name": "notes_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.note_links",
+      "name": "note_links_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.media_assets",
+      "name": "media_assets_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.audio_ranges",
+      "name": "audio_ranges_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.transcripts",
+      "name": "transcripts_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.action_items",
+      "name": "action_items_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.movement_paths",
+      "name": "movement_paths_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.annotations",
+      "name": "annotations_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.transcript_cues",
+      "name": "transcript_cues_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.transcript_insights",
+      "name": "transcript_insights_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.tts_assets",
+      "name": "tts_assets_owner_or_org_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260603150000_harden_cross_tenant_rls.sql"
+    },
+    {
+      "table": "public.walkthroughs",
+      "name": "walkthroughs_canonical_read",
+      "helpers": [
+        "current_user_can_read_walkthrough"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "public.walkthroughs",
+      "name": "walkthroughs_canonical_update",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "public.walkthroughs",
+      "name": "walkthroughs_canonical_delete",
+      "helpers": [
+        "current_user_can_manage_walkthrough"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "public.annotations",
+      "name": "annotations_shared_select",
+      "helpers": [
+        "current_user_can_read_walkthrough"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "public.transcript_cues",
+      "name": "transcript_cues_shared_select",
+      "helpers": [
+        "current_user_can_read_walkthrough"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "public.tts_assets",
+      "name": "tts_assets_shared_select",
+      "helpers": [
+        "current_user_can_read_walkthrough"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "public.share_links",
+      "name": "share_links_manager_all",
+      "helpers": [
+        "current_user_can_manage_walkthrough"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "public.ai_jobs",
+      "name": "ai_jobs_walkthrough_writer_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "public.ai_job_attempts",
+      "name": "ai_job_attempts_walkthrough_writer_all",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "storage.objects",
+      "name": "walkthrough_assets_owner_insert",
+      "helpers": [
+        "current_user_can_write_walkthrough_storage_object"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "storage.objects",
+      "name": "walkthrough_assets_owner_select",
+      "helpers": [
+        "current_user_can_read_walkthrough_storage_object"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "storage.objects",
+      "name": "walkthrough_assets_shared_select",
+      "helpers": [
+        "current_user_can_read_walkthrough_storage_object"
+      ],
+      "file": "20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+    },
+    {
+      "table": "public.transcript_cleanup_profiles",
+      "name": "transcript_cleanup_profiles_read",
+      "helpers": [
+        "is_org_member"
+      ],
+      "file": "20260714134000_kal_37_transcript_cleanup_profiles.sql"
+    },
+    {
+      "table": "public.transcript_cleanup_rules",
+      "name": "transcript_cleanup_rules_read",
+      "helpers": [
+        "is_org_member"
+      ],
+      "file": "20260714134000_kal_37_transcript_cleanup_profiles.sql"
+    },
+    {
+      "table": "public.transcript_cleanup_applications",
+      "name": "transcript_cleanup_applications_read",
+      "helpers": [
+        "is_org_member"
+      ],
+      "file": "20260714134000_kal_37_transcript_cleanup_profiles.sql"
+    },
+    {
+      "table": "public.audio_recordings",
+      "name": "audio_recordings_canonical_read",
+      "helpers": [
+        "current_user_can_read_walkthrough",
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.audio_recordings",
+      "name": "audio_recordings_canonical_insert",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.audio_recordings",
+      "name": "audio_recordings_canonical_update",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.node_types",
+      "name": "node_types_canonical_read",
+      "helpers": [
+        "current_user_can_read_walkthrough",
+        "current_user_can_write_walkthrough",
+        "is_org_member"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.node_types",
+      "name": "node_types_canonical_insert",
+      "helpers": [
+        "current_user_can_write_walkthrough",
+        "is_org_member"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.node_types",
+      "name": "node_types_canonical_update",
+      "helpers": [
+        "current_user_can_write_walkthrough",
+        "is_org_member"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.node_types",
+      "name": "node_types_canonical_delete",
+      "helpers": [
+        "current_user_can_write_walkthrough",
+        "is_org_member"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.walkthrough_shares",
+      "name": "walkthrough_shares_canonical_read",
+      "helpers": [
+        "current_user_can_manage_walkthrough"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.walkthrough_shares",
+      "name": "walkthrough_shares_canonical_insert",
+      "helpers": [
+        "current_user_can_manage_walkthrough"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.walkthrough_shares",
+      "name": "walkthrough_shares_canonical_update",
+      "helpers": [
+        "current_user_can_manage_walkthrough"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.walkthrough_shares",
+      "name": "walkthrough_shares_canonical_delete",
+      "helpers": [
+        "current_user_can_manage_walkthrough"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.organization_invites",
+      "name": "organization_invites_select_admin_or_self",
+      "helpers": [
+        "can_manage_org"
+      ],
+      "file": "20260714150933_kal_326_consolidate_rls_performance_policies.sql"
+    },
+    {
+      "table": "public.imported_pdf_annotation_edits",
+      "name": "imported_pdf_annotation_edits_canonical_read",
+      "helpers": [
+        "current_user_can_read_walkthrough",
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20260714183404_kal_353_imported_pdf_annotation_edit_contract.sql"
+    },
+    {
+      "table": "storage.objects",
+      "name": "walkthrough_assets_owner_delete",
+      "helpers": [
+        "current_user_can_write_walkthrough_storage_object"
+      ],
+      "file": "20260715045624_kal_360_persisted_pdf_first_page_previews.sql"
+    },
+    {
+      "table": "storage.objects",
+      "name": "walkthrough_assets_collaborator_update",
+      "helpers": [
+        "current_user_can_write_walkthrough_storage_object"
+      ],
+      "file": "20260715045624_kal_360_persisted_pdf_first_page_previews.sql"
+    },
+    {
+      "table": "public.drawing_history_events",
+      "name": "drawing_history_read",
+      "helpers": [
+        "current_user_can_read_walkthrough"
+      ],
+      "file": "20261025190000_drawing_history.sql"
+    },
+    {
+      "table": "public.page_locations",
+      "name": "page_locations_read",
+      "helpers": [
+        "current_user_can_read_walkthrough",
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20261115180000_kal_586_587_suite_node_fields.sql"
+    },
+    {
+      "table": "public.page_locations",
+      "name": "page_locations_insert",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20261115180000_kal_586_587_suite_node_fields.sql"
+    },
+    {
+      "table": "public.page_locations",
+      "name": "page_locations_update",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20261115180000_kal_586_587_suite_node_fields.sql"
+    },
+    {
+      "table": "public.page_locations",
+      "name": "page_locations_delete",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20261115180000_kal_586_587_suite_node_fields.sql"
+    },
+    {
+      "table": "public.annotation_comments",
+      "name": "annotation_comments_select",
+      "helpers": [
+        "current_user_can_read_walkthrough"
+      ],
+      "file": "20261116070000_kal_610_annotation_comments.sql"
+    },
+    {
+      "table": "public.walkthrough_guest_links",
+      "name": "walkthrough_guest_links_manager_read",
+      "helpers": [
+        "current_user_can_manage_walkthrough"
+      ],
+      "file": "20261116090000_kal_610_guest_edit_links.sql"
+    },
+    {
+      "table": "public.walkthrough_guests",
+      "name": "walkthrough_guests_read",
+      "helpers": [
+        "current_user_can_manage_walkthrough"
+      ],
+      "file": "20261116090000_kal_610_guest_edit_links.sql"
+    },
+    {
+      "table": "public.node_sheet_links",
+      "name": "node_sheet_links_select",
+      "helpers": [
+        "current_user_can_read_walkthrough"
+      ],
+      "file": "20261117100000_kal_644_node_sheet_links.sql"
+    },
+    {
+      "table": "public.node_sheet_links",
+      "name": "node_sheet_links_insert",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20261117100000_kal_644_node_sheet_links.sql"
+    },
+    {
+      "table": "public.node_sheet_links",
+      "name": "node_sheet_links_update",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20261117100000_kal_644_node_sheet_links.sql"
+    },
+    {
+      "table": "public.node_sheet_links",
+      "name": "node_sheet_links_delete",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20261117100000_kal_644_node_sheet_links.sql"
+    },
+    {
+      "table": "public.floor_drive_links",
+      "name": "floor_drive_links_select",
+      "helpers": [
+        "current_user_can_read_walkthrough"
+      ],
+      "file": "20261117150000_kal_730_floor_drive_links.sql"
+    },
+    {
+      "table": "public.floor_drive_links",
+      "name": "floor_drive_links_insert",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20261117150000_kal_730_floor_drive_links.sql"
+    },
+    {
+      "table": "public.floor_drive_links",
+      "name": "floor_drive_links_update",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20261117150000_kal_730_floor_drive_links.sql"
+    },
+    {
+      "table": "public.floor_drive_links",
+      "name": "floor_drive_links_delete",
+      "helpers": [
+        "current_user_can_write_walkthrough"
+      ],
+      "file": "20261117150000_kal_730_floor_drive_links.sql"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "wrangler": "4.107.0",
+  "command": "wrangler pages functions build functions --outdir dist-functions --compatibility-date=2025-11-01 --compatibility-flags=nodejs_compat",
+  "pages_function": {
+    "file": "dist-functions/index.js",
+    "raw_bytes": 6103038,
+    "gzip9_bytes": 1130253,
+    "lines": 136602,
+    "needle_counts": {
+      "pdf-lib": 320,
+      "stripe": 909,
+      "exceljs": 16,
+      "jszip": 21,
+      "heic-decode": 0,
+      "@tiptap": 0
+    }
+  },
+  "cron_worker": {
+    "index_mjs_bytes": 596,
+    "runner_mjs_bytes": 2387,
+    "index_gzip9": 399,
+    "runner_gzip9": 1244
+  },
+  "local_pages_dev": {
+    "url": "http://127.0.0.1:8799",
+    "ready_on_s": 5,
+    "manifest_first_ms": 35.3,
+    "manifest_warm_n20_min_ms": 1.9,
+    "manifest_warm_n20_median_ms": 2.2,
+    "manifest_warm_n20_max_ms": 3.8,
+    "audio_cleanup_401_first_ms": 3.8,
+    "audio_cleanup_401_second_ms": 3.1,
+    "static_js_ms": 7.4,
+    "static_js_bytes": 146750
+  }
+}
