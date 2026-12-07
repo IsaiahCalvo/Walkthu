@@ -16,7 +16,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 1 | [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Drop unused `pdfium.wasm` from the deploy | **4,518 KiB raw / 2,079 KiB gzip** off every deploy and every walk that would revalidate it (`max-age=0`) | S |
 | 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | **~270 KiB gzip** off first visit; unused JS **417 KiB**; Slow 4G LCP **4.2 s**; Fast 3G 4× CPU TTI **8.5 s** local Home / **5.7 s** pages.dev / **5.1 s** `/try` (desktop 0.9 s) | M |
 | 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
-| 4 | [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) Hash `pdf.worker.min.mjs` under `/assets` (immutable 1y) | **1,022 KiB** revalidate off every walk that starts PDF.js | S |
+| 4 | [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) Hash `pdf.worker.min.mjs` under `/assets` (immutable 1y) | **1,022 KiB raw / 280 KiB gzip** revalidate off every walk that starts PDF.js (`max-age=0`) | S |
 | 5 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) Ship `manifest.webmanifest` as a static file | **1 Function / visit** (382 B JSON, today a Function with no Cache-Control). Pair with #820 | S |
 | 6 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | **~1,500 KiB → ~20 KiB** per visible photo. Pro **250 GB** egress include covers 10 DAU (~25 GB) and ~100 DAU (~246 GB) so **$0** there; over include **$0.09/GB** (~$0.22/user/mo originals). R2 reads **$0** | M |
 | 7 | [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Raise/remove silent `max_rows`; page-scope details | **~2,042 KiB / 807 KiB gzip** off details JSON; **2,600 photos + 200 Nodes** no longer dropped. DB is already **1–5 ms** | M |
@@ -424,6 +424,17 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 - No new issue. Top-15 unchanged.
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-19.md
+
+### Cycle 10 / watch-20 (10:36 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. Latest READY still `qa-evidence` (`75961e30`). #811 still open (draft, 04:41). Nothing in #759–#839 to close.
+- Follow-on after probe 6: walk-open PDF extra fetches on `/try`.
+  - `/pdf.worker.min.mjs` **1,046,214** raw. Live gzip **286,964** (**280 KiB**). `Cache-Control: public, max-age=0, must-revalidate`.
+  - No cmaps, no standard fonts, no `pdfium.wasm`, no source maps. `dist/` is 100 files / 11.9 MB.
+  - `/cmaps/*` on Pages is SPA HTML (2,650 B). Tiny PDF never requested it.
+- Do not close #812. Top-15 row 4 updated with gzip. Comment: https://github.com/IsaiahCalvo/Walkthu/issues/812#issuecomment-7479317545
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-20.md
 
 ## Do not do
 
