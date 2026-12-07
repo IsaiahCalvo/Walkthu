@@ -1,0 +1,3916 @@
+{
+  "390": {
+    "survey": {
+      "signin": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 260,
+          "y": 6
+        },
+        {
+          "label": "Sign in",
+          "role": "BUTTON",
+          "w": 66,
+          "h": 28,
+          "x": 312,
+          "y": 14
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 130,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 191,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 300,
+          "y": 54
+        },
+        {
+          "label": "Upload PDF",
+          "role": "BUTTON",
+          "w": 98,
+          "h": 44,
+          "x": 146,
+          "y": 250
+        },
+        {
+          "label": "Try a sample drawing",
+          "role": "BUTTON",
+          "w": 135,
+          "h": 28,
+          "x": 127,
+          "y": 304
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 0,
+          "y": 793
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 130,
+          "y": 793
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 260,
+          "y": 793
+        },
+        {
+          "label": "Close",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 338,
+          "y": 8
+        },
+        {
+          "label": "you@example.com",
+          "role": "INPUT",
+          "w": 350,
+          "h": 44,
+          "x": 20,
+          "y": 104
+        },
+        {
+          "label": "Forgot password?",
+          "role": "BUTTON",
+          "w": 108,
+          "h": 44,
+          "x": 266,
+          "y": 148
+        },
+        {
+          "label": "Sign in",
+          "role": "BUTTON",
+          "w": 350,
+          "h": 44,
+          "x": 20,
+          "y": 256
+        },
+        {
+          "label": "Continue with Google",
+          "role": "BUTTON",
+          "w": 350,
+          "h": 44,
+          "x": 20,
+          "y": 341
+        },
+        {
+          "label": "Terms of Service",
+          "role": "A",
+          "w": 92,
+          "h": 44,
+          "x": 273,
+          "y": 393
+        },
+        {
+          "label": "Privacy Policy",
+          "role": "A",
+          "w": 76,
+          "h": 44,
+          "x": 168,
+          "y": 437
+        },
+        {
+          "label": "Sign in with company SSO",
+          "role": "BUTTON",
+          "w": 177,
+          "h": 44,
+          "x": 107,
+          "y": 481
+        },
+        {
+          "label": "Create an account",
+          "role": "BUTTON",
+          "w": 113,
+          "h": 44,
+          "x": 208,
+          "y": 542
+        },
+        {
+          "label": "Continue without an account",
+          "role": "BUTTON",
+          "w": 179,
+          "h": 44,
+          "x": 106,
+          "y": 586
+        }
+      ],
+      "home": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 298,
+          "y": 6
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 130,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 191,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 300,
+          "y": 54
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 177
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 0,
+          "y": 793
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 130,
+          "y": 793
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 260,
+          "y": 793
+        }
+      ],
+      "projects": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 298,
+          "y": 6
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 130,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 191,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 300,
+          "y": 54
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 177
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 0,
+          "y": 793
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 130,
+          "y": 793
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 260,
+          "y": 793
+        }
+      ],
+      "templates": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 298,
+          "y": 6
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 130,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 191,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 300,
+          "y": 54
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 177
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 0,
+          "y": 793
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 130,
+          "y": 793
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 260,
+          "y": 793
+        }
+      ],
+      "account": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 298,
+          "y": 6
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14
+        },
+        {
+          "label": "Archive",
+          "role": "menuitem",
+          "w": 260,
+          "h": 44,
+          "x": 113,
+          "y": 112
+        },
+        {
+          "label": "Settings",
+          "role": "menuitem",
+          "w": 260,
+          "h": 44,
+          "x": 113,
+          "y": 156
+        },
+        {
+          "label": "Sign out",
+          "role": "menuitem",
+          "w": 260,
+          "h": 44,
+          "x": 113,
+          "y": 200
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 130,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 191,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 300,
+          "y": 54
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 177
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 0,
+          "y": 793
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 130,
+          "y": 793
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 260,
+          "y": 793
+        }
+      ],
+      "settings": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 298,
+          "y": 6
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 130,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 191,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 300,
+          "y": 54
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 368,
+          "h": 70,
+          "x": 11,
+          "y": 177
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 0,
+          "y": 793
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 130,
+          "y": 793
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 130,
+          "h": 48,
+          "x": 260,
+          "y": 793
+        },
+        {
+          "label": "Close",
+          "role": "BUTTON",
+          "w": 24,
+          "h": 24,
+          "x": 348,
+          "y": 14
+        },
+        {
+          "label": "General",
+          "role": "tab",
+          "w": 70,
+          "h": 48,
+          "x": 0,
+          "y": 53
+        },
+        {
+          "label": "Annotations",
+          "role": "tab",
+          "w": 96,
+          "h": 48,
+          "x": 70,
+          "y": 53
+        },
+        {
+          "label": "Connected services",
+          "role": "tab",
+          "w": 137,
+          "h": 48,
+          "x": 166,
+          "y": 53
+        },
+        {
+          "label": "Subscription",
+          "role": "tab",
+          "w": 97,
+          "h": 48,
+          "x": 303,
+          "y": 53
+        },
+        {
+          "label": "Crash reports",
+          "role": "tab",
+          "w": 104,
+          "h": 48,
+          "x": 400,
+          "y": 53
+        },
+        {
+          "label": "Privacy",
+          "role": "tab",
+          "w": 66,
+          "h": 48,
+          "x": 504,
+          "y": 53
+        },
+        {
+          "label": "Edit profile",
+          "role": "BUTTON",
+          "w": 87,
+          "h": 28,
+          "x": 279,
+          "y": 119
+        },
+        {
+          "label": "Download my data",
+          "role": "BUTTON",
+          "w": 132,
+          "h": 28,
+          "x": 234,
+          "y": 440
+        },
+        {
+          "label": "Sign out",
+          "role": "BUTTON",
+          "w": 73,
+          "h": 28,
+          "x": 293,
+          "y": 530
+        },
+        {
+          "label": "Delete account",
+          "role": "BUTTON",
+          "w": 116,
+          "h": 28,
+          "x": 250,
+          "y": 586
+        }
+      ],
+      "plan": [
+        {
+          "label": "Back to documents",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 0,
+          "y": 1
+        },
+        {
+          "label": "Previous page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 49,
+          "y": 1
+        },
+        {
+          "label": "Jump to page",
+          "role": "BUTTON",
+          "w": 61,
+          "h": 44,
+          "x": 97,
+          "y": 1
+        },
+        {
+          "label": "Zoom and fit options",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 160,
+          "y": 1
+        },
+        {
+          "label": "Zoom out",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 97,
+          "y": 46
+        },
+        {
+          "label": "Zoom in",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 173,
+          "y": 46
+        },
+        {
+          "label": "Next page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 205,
+          "y": 1
+        },
+        {
+          "label": "Undo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 253,
+          "y": 1
+        },
+        {
+          "label": "Redo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 297,
+          "y": 1
+        },
+        {
+          "label": "Share or export",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 346,
+          "y": 1
+        },
+        {
+          "label": "Pan",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 93
+        },
+        {
+          "label": "Rectangle Select",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 126
+        },
+        {
+          "label": "Draw",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 171
+        },
+        {
+          "label": "Shapes",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 204
+        },
+        {
+          "label": "Text",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 237
+        },
+        {
+          "label": "Measure",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 270
+        },
+        {
+          "label": "Insert",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 303
+        },
+        {
+          "label": "More document options",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 662
+        },
+        {
+          "label": "Sync error. Cloud backup is offline; changes are safe and re",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 689
+        },
+        {
+          "label": "History",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 719
+        },
+        {
+          "label": "1 active user",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 752
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 332,
+          "h": 70,
+          "x": 47,
+          "y": 153
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 170
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 332,
+          "h": 70,
+          "x": 47,
+          "y": 224
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 241
+        },
+        {
+          "label": "Open link https://claude.com/",
+          "role": "BUTTON",
+          "w": 117,
+          "h": 13,
+          "x": 88,
+          "y": 282
+        },
+        {
+          "label": "Open spaces",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 20,
+          "y": 806
+        },
+        {
+          "label": "Open pages, search, and bookmarks",
+          "role": "BUTTON",
+          "w": 124,
+          "h": 30,
+          "x": 133,
+          "y": 806
+        },
+        {
+          "label": "Open survey",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 340,
+          "y": 806
+        }
+      ],
+      "notes": [
+        {
+          "label": "Back to documents",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 0,
+          "y": 1
+        },
+        {
+          "label": "Previous page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 49,
+          "y": 1
+        },
+        {
+          "label": "Jump to page",
+          "role": "BUTTON",
+          "w": 61,
+          "h": 44,
+          "x": 97,
+          "y": 1
+        },
+        {
+          "label": "Zoom and fit options",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 160,
+          "y": 1
+        },
+        {
+          "label": "Zoom out",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 97,
+          "y": 46
+        },
+        {
+          "label": "Zoom in",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 173,
+          "y": 46
+        },
+        {
+          "label": "Next page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 205,
+          "y": 1
+        },
+        {
+          "label": "Undo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 253,
+          "y": 1
+        },
+        {
+          "label": "Redo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 297,
+          "y": 1
+        },
+        {
+          "label": "Share or export",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 346,
+          "y": 1
+        },
+        {
+          "label": "Pan",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 93
+        },
+        {
+          "label": "Rectangle Select",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 126
+        },
+        {
+          "label": "Draw",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 171
+        },
+        {
+          "label": "Shapes",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 204
+        },
+        {
+          "label": "Text",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 237
+        },
+        {
+          "label": "Measure",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 270
+        },
+        {
+          "label": "Insert",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 303
+        },
+        {
+          "label": "Text",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 352
+        },
+        {
+          "label": "Callout",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 384
+        },
+        {
+          "label": "More document options",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 662
+        },
+        {
+          "label": "Sync error. Cloud backup is offline; changes are safe and re",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 689
+        },
+        {
+          "label": "History",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 719
+        },
+        {
+          "label": "1 active user",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 752
+        },
+        {
+          "label": "Border and fill colors",
+          "role": "BUTTON",
+          "w": 22,
+          "h": 22,
+          "x": 53,
+          "y": 54
+        },
+        {
+          "label": "Line width: 1 pt",
+          "role": "BUTTON",
+          "w": 72,
+          "h": 20,
+          "x": 94,
+          "y": 55
+        },
+        {
+          "label": "Line style: Solid",
+          "role": "BUTTON",
+          "w": 92,
+          "h": 20,
+          "x": 170,
+          "y": 55
+        },
+        {
+          "label": "Text formatting",
+          "role": "BUTTON",
+          "w": 29,
+          "h": 20,
+          "x": 281,
+          "y": 55
+        },
+        {
+          "label": "More Text settings",
+          "role": "BUTTON",
+          "w": 22,
+          "h": 20,
+          "x": 315,
+          "y": 55
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 332,
+          "h": 70,
+          "x": 47,
+          "y": 153
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 170
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 332,
+          "h": 70,
+          "x": 47,
+          "y": 224
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 241
+        },
+        {
+          "label": "Open link https://claude.com/",
+          "role": "BUTTON",
+          "w": 117,
+          "h": 13,
+          "x": 88,
+          "y": 282
+        },
+        {
+          "label": "Open spaces",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 20,
+          "y": 806
+        },
+        {
+          "label": "Open pages, search, and bookmarks",
+          "role": "BUTTON",
+          "w": 124,
+          "h": 30,
+          "x": 133,
+          "y": 806
+        },
+        {
+          "label": "Open survey",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 340,
+          "y": 806
+        }
+      ],
+      "capture": {
+        "note": "Survey has no Record/capture dock; camera is Insert → Camera"
+      }
+    },
+    "walkthru": {
+      "signin": [
+        {
+          "label": "Continue with Google",
+          "role": "button",
+          "w": 342,
+          "h": 50,
+          "x": 24,
+          "y": 442
+        },
+        {
+          "label": "Continue with Microsoft",
+          "role": "button",
+          "w": 342,
+          "h": 50,
+          "x": 24,
+          "y": 502
+        }
+      ],
+      "home": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14
+        },
+        {
+          "label": "Search documents",
+          "role": "INPUT",
+          "w": 163,
+          "h": 16,
+          "x": 33,
+          "y": 60
+        },
+        {
+          "label": "Last edited",
+          "role": "button",
+          "w": 98,
+          "h": 28,
+          "x": 211,
+          "y": 54
+        },
+        {
+          "label": "New",
+          "role": "button",
+          "w": 63,
+          "h": 28,
+          "x": 315,
+          "y": 54
+        },
+        {
+          "label": "More for Cedar Studio QA",
+          "role": "button",
+          "w": 36,
+          "h": 70,
+          "x": 11,
+          "y": 148
+        },
+        {
+          "label": "Cedar Studio QA In progress · Collier NYC · Dec 7, 2026",
+          "role": "button",
+          "w": 332,
+          "h": 70,
+          "x": 47,
+          "y": 148
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 4,
+          "y": 793
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 131,
+          "y": 793
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 259,
+          "y": 793
+        }
+      ],
+      "projects": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14
+        },
+        {
+          "label": "Search projects",
+          "role": "INPUT",
+          "w": 329,
+          "h": 16,
+          "x": 40,
+          "y": 60
+        },
+        {
+          "label": "Collier NYC Documents in this project",
+          "role": "button",
+          "w": 368,
+          "h": 64,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 4,
+          "y": 793
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 131,
+          "y": 793
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 259,
+          "y": 793
+        }
+      ],
+      "templates": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14
+        },
+        {
+          "label": "Search templates",
+          "role": "INPUT",
+          "w": 329,
+          "h": 16,
+          "x": 40,
+          "y": 60
+        },
+        {
+          "label": "Doors, 1 category",
+          "role": "button",
+          "w": 368,
+          "h": 64,
+          "x": 11,
+          "y": 158
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 4,
+          "y": 793
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 131,
+          "y": 793
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 259,
+          "y": 793
+        }
+      ],
+      "account": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 350,
+          "y": 14
+        },
+        {
+          "label": "Search documents",
+          "role": "INPUT",
+          "w": 163,
+          "h": 16,
+          "x": 33,
+          "y": 60
+        },
+        {
+          "label": "Last edited",
+          "role": "button",
+          "w": 98,
+          "h": 28,
+          "x": 211,
+          "y": 54
+        },
+        {
+          "label": "New",
+          "role": "button",
+          "w": 63,
+          "h": 28,
+          "x": 315,
+          "y": 54
+        },
+        {
+          "label": "More for Cedar Studio QA",
+          "role": "button",
+          "w": 36,
+          "h": 70,
+          "x": 11,
+          "y": 148
+        },
+        {
+          "label": "Cedar Studio QA In progress · Collier NYC · Dec 7, 2026",
+          "role": "button",
+          "w": 332,
+          "h": 70,
+          "x": 47,
+          "y": 148
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 4,
+          "y": 793
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 131,
+          "y": 793
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 127,
+          "h": 48,
+          "x": 259,
+          "y": 793
+        },
+        {
+          "label": "Settings",
+          "role": "button",
+          "w": 268,
+          "h": 44,
+          "x": 109,
+          "y": 111
+        },
+        {
+          "label": "Sign out",
+          "role": "button",
+          "w": 268,
+          "h": 44,
+          "x": 109,
+          "y": 155
+        }
+      ],
+      "settings": [
+        {
+          "label": "Back to Home",
+          "role": "button",
+          "w": 24,
+          "h": 28,
+          "x": 12,
+          "y": 10
+        },
+        {
+          "label": "Sync now",
+          "role": "button",
+          "w": 328,
+          "h": 40,
+          "x": 31,
+          "y": 300
+        },
+        {
+          "label": "Sign out",
+          "role": "button",
+          "w": 358,
+          "h": 40,
+          "x": 16,
+          "y": 520
+        },
+        {
+          "label": "Delete account",
+          "role": "button",
+          "w": 358,
+          "h": 40,
+          "x": 16,
+          "y": 576
+        }
+      ],
+      "plan": [
+        {
+          "label": "Back to documents",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "label": "Previous page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 67,
+          "y": 0
+        },
+        {
+          "label": "Page 1 of 1. Show all pages",
+          "role": "button",
+          "w": 112,
+          "h": 28,
+          "x": 95,
+          "y": 8
+        },
+        {
+          "label": "Next page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 207,
+          "y": 0
+        },
+        {
+          "label": "Undo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 256,
+          "y": 0
+        },
+        {
+          "label": "Redo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 300,
+          "y": 0
+        },
+        {
+          "label": "Sync now",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 344,
+          "y": 0
+        },
+        {
+          "label": "Select",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 52
+        },
+        {
+          "label": "Place nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 85
+        },
+        {
+          "label": "Draw",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 118
+        },
+        {
+          "label": "Photo or video",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 161
+        },
+        {
+          "label": "Notes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 194
+        },
+        {
+          "label": "All nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 227
+        },
+        {
+          "label": "Capture menu",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 707
+        },
+        {
+          "label": "Node Lobby door",
+          "role": "button",
+          "w": 61,
+          "h": 40,
+          "x": 18,
+          "y": 259
+        },
+        {
+          "label": "Notes, 0",
+          "role": "button",
+          "w": 30,
+          "h": 30,
+          "x": 10,
+          "y": 804
+        },
+        {
+          "label": "Category for new nodes",
+          "role": "button",
+          "w": 132,
+          "h": 30,
+          "x": 129,
+          "y": 804
+        },
+        {
+          "label": "Start recording",
+          "role": "button",
+          "w": 82,
+          "h": 30,
+          "x": 298,
+          "y": 804
+        }
+      ],
+      "notes": [
+        {
+          "label": "Back to documents",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "label": "Previous page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 67,
+          "y": 0
+        },
+        {
+          "label": "Page 1 of 1. Show all pages",
+          "role": "button",
+          "w": 112,
+          "h": 28,
+          "x": 95,
+          "y": 8
+        },
+        {
+          "label": "Next page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 207,
+          "y": 0
+        },
+        {
+          "label": "Undo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 256,
+          "y": 0
+        },
+        {
+          "label": "Redo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 300,
+          "y": 0
+        },
+        {
+          "label": "Sync now",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 344,
+          "y": 0
+        },
+        {
+          "label": "Select",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 52
+        },
+        {
+          "label": "Place nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 85
+        },
+        {
+          "label": "Draw",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 118
+        },
+        {
+          "label": "Photo or video",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 161
+        },
+        {
+          "label": "Notes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 194
+        },
+        {
+          "label": "All nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 227
+        },
+        {
+          "label": "Capture menu",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 707
+        },
+        {
+          "label": "Node Lobby door",
+          "role": "button",
+          "w": 61,
+          "h": 40,
+          "x": 18,
+          "y": 259
+        },
+        {
+          "label": "Notes, 0",
+          "role": "button",
+          "w": 30,
+          "h": 30,
+          "x": 10,
+          "y": 804
+        },
+        {
+          "label": "Category for new nodes",
+          "role": "button",
+          "w": 132,
+          "h": 30,
+          "x": 129,
+          "y": 804
+        },
+        {
+          "label": "Start recording",
+          "role": "button",
+          "w": 82,
+          "h": 30,
+          "x": 298,
+          "y": 804
+        },
+        {
+          "label": "Done",
+          "role": "button",
+          "w": 32,
+          "h": 17,
+          "x": 342,
+          "y": 620
+        },
+        {
+          "label": "A note for the whole walkthrough",
+          "role": "TEXTAREA",
+          "w": 358,
+          "h": 96,
+          "x": 16,
+          "y": 667
+        },
+        {
+          "label": "Add note",
+          "role": "button",
+          "w": 262,
+          "h": 40,
+          "x": 16,
+          "y": 792
+        },
+        {
+          "label": "Paste",
+          "role": "button",
+          "w": 40,
+          "h": 40,
+          "x": 286,
+          "y": 792
+        },
+        {
+          "label": "Copy",
+          "role": "button",
+          "w": 40,
+          "h": 40,
+          "x": 334,
+          "y": 792
+        }
+      ],
+      "capture": {
+        "record": true,
+        "photo": true
+      }
+    }
+  },
+  "430": {
+    "survey": {
+      "signin": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 300,
+          "y": 6
+        },
+        {
+          "label": "Sign in",
+          "role": "BUTTON",
+          "w": 66,
+          "h": 28,
+          "x": 352,
+          "y": 14
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 170,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 231,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 340,
+          "y": 54
+        },
+        {
+          "label": "Upload PDF",
+          "role": "BUTTON",
+          "w": 98,
+          "h": 44,
+          "x": 166,
+          "y": 250
+        },
+        {
+          "label": "Try a sample drawing",
+          "role": "BUTTON",
+          "w": 135,
+          "h": 28,
+          "x": 147,
+          "y": 304
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 0,
+          "y": 881
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 143,
+          "y": 881
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 287,
+          "y": 881
+        },
+        {
+          "label": "Close",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 378,
+          "y": 8
+        },
+        {
+          "label": "you@example.com",
+          "role": "INPUT",
+          "w": 390,
+          "h": 44,
+          "x": 20,
+          "y": 104
+        },
+        {
+          "label": "Forgot password?",
+          "role": "BUTTON",
+          "w": 108,
+          "h": 44,
+          "x": 306,
+          "y": 148
+        },
+        {
+          "label": "Sign in",
+          "role": "BUTTON",
+          "w": 390,
+          "h": 44,
+          "x": 20,
+          "y": 256
+        },
+        {
+          "label": "Continue with Google",
+          "role": "BUTTON",
+          "w": 390,
+          "h": 44,
+          "x": 20,
+          "y": 341
+        },
+        {
+          "label": "Terms of Service",
+          "role": "A",
+          "w": 92,
+          "h": 44,
+          "x": 280,
+          "y": 393
+        },
+        {
+          "label": "Privacy Policy",
+          "role": "A",
+          "w": 76,
+          "h": 44,
+          "x": 176,
+          "y": 437
+        },
+        {
+          "label": "Sign in with company SSO",
+          "role": "BUTTON",
+          "w": 177,
+          "h": 44,
+          "x": 127,
+          "y": 481
+        },
+        {
+          "label": "Create an account",
+          "role": "BUTTON",
+          "w": 113,
+          "h": 44,
+          "x": 228,
+          "y": 542
+        },
+        {
+          "label": "Continue without an account",
+          "role": "BUTTON",
+          "w": 179,
+          "h": 44,
+          "x": 126,
+          "y": 586
+        }
+      ],
+      "home": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 338,
+          "y": 6
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 170,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 231,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 340,
+          "y": 54
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 177
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 0,
+          "y": 881
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 143,
+          "y": 881
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 287,
+          "y": 881
+        }
+      ],
+      "projects": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 338,
+          "y": 6
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 170,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 231,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 340,
+          "y": 54
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 177
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 0,
+          "y": 881
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 143,
+          "y": 881
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 287,
+          "y": 881
+        }
+      ],
+      "templates": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 338,
+          "y": 6
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 170,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 231,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 340,
+          "y": 54
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 177
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 0,
+          "y": 881
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 143,
+          "y": 881
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 287,
+          "y": 881
+        }
+      ],
+      "account": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 338,
+          "y": 6
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14
+        },
+        {
+          "label": "Archive",
+          "role": "menuitem",
+          "w": 260,
+          "h": 44,
+          "x": 153,
+          "y": 112
+        },
+        {
+          "label": "Settings",
+          "role": "menuitem",
+          "w": 260,
+          "h": 44,
+          "x": 153,
+          "y": 156
+        },
+        {
+          "label": "Sign out",
+          "role": "menuitem",
+          "w": 260,
+          "h": 44,
+          "x": 153,
+          "y": 200
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 170,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 231,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 340,
+          "y": 54
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 177
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 0,
+          "y": 881
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 143,
+          "y": 881
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 287,
+          "y": 881
+        }
+      ],
+      "settings": [
+        {
+          "label": "Select",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 338,
+          "y": 6
+        },
+        {
+          "label": "Open account menu",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14
+        },
+        {
+          "label": "Search documents...",
+          "role": "INPUT",
+          "w": 170,
+          "h": 22,
+          "x": 43,
+          "y": 57
+        },
+        {
+          "label": "Last edited",
+          "role": "BUTTON",
+          "w": 101,
+          "h": 44,
+          "x": 231,
+          "y": 46
+        },
+        {
+          "label": "Upload",
+          "role": "BUTTON",
+          "w": 78,
+          "h": 28,
+          "x": 340,
+          "y": 54
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 123
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 408,
+          "h": 70,
+          "x": 11,
+          "y": 177
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 15,
+          "y": 194
+        },
+        {
+          "label": "Documents",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 0,
+          "y": 881
+        },
+        {
+          "label": "Projects",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 143,
+          "y": 881
+        },
+        {
+          "label": "Templates",
+          "role": "BUTTON",
+          "w": 143,
+          "h": 48,
+          "x": 287,
+          "y": 881
+        },
+        {
+          "label": "Close",
+          "role": "BUTTON",
+          "w": 24,
+          "h": 24,
+          "x": 388,
+          "y": 14
+        },
+        {
+          "label": "General",
+          "role": "tab",
+          "w": 70,
+          "h": 48,
+          "x": 0,
+          "y": 53
+        },
+        {
+          "label": "Annotations",
+          "role": "tab",
+          "w": 96,
+          "h": 48,
+          "x": 70,
+          "y": 53
+        },
+        {
+          "label": "Connected services",
+          "role": "tab",
+          "w": 137,
+          "h": 48,
+          "x": 166,
+          "y": 53
+        },
+        {
+          "label": "Subscription",
+          "role": "tab",
+          "w": 97,
+          "h": 48,
+          "x": 303,
+          "y": 53
+        },
+        {
+          "label": "Crash reports",
+          "role": "tab",
+          "w": 104,
+          "h": 48,
+          "x": 400,
+          "y": 53
+        },
+        {
+          "label": "Privacy",
+          "role": "tab",
+          "w": 66,
+          "h": 48,
+          "x": 504,
+          "y": 53
+        },
+        {
+          "label": "Edit profile",
+          "role": "BUTTON",
+          "w": 87,
+          "h": 28,
+          "x": 319,
+          "y": 119
+        },
+        {
+          "label": "Download my data",
+          "role": "BUTTON",
+          "w": 132,
+          "h": 28,
+          "x": 274,
+          "y": 440
+        },
+        {
+          "label": "Sign out",
+          "role": "BUTTON",
+          "w": 73,
+          "h": 28,
+          "x": 333,
+          "y": 530
+        },
+        {
+          "label": "Delete account",
+          "role": "BUTTON",
+          "w": 116,
+          "h": 28,
+          "x": 290,
+          "y": 586
+        }
+      ],
+      "plan": [
+        {
+          "label": "Back to documents",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 0,
+          "y": 1
+        },
+        {
+          "label": "Previous page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 62,
+          "y": 1
+        },
+        {
+          "label": "Jump to page",
+          "role": "BUTTON",
+          "w": 61,
+          "h": 44,
+          "x": 110,
+          "y": 1
+        },
+        {
+          "label": "Zoom and fit options",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 173,
+          "y": 1
+        },
+        {
+          "label": "Zoom out",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 110,
+          "y": 46
+        },
+        {
+          "label": "Zoom in",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 186,
+          "y": 46
+        },
+        {
+          "label": "Next page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 218,
+          "y": 1
+        },
+        {
+          "label": "Undo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 280,
+          "y": 1
+        },
+        {
+          "label": "Redo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 324,
+          "y": 1
+        },
+        {
+          "label": "Share or export",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 386,
+          "y": 1
+        },
+        {
+          "label": "Pan",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 93
+        },
+        {
+          "label": "Rectangle Select",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 126
+        },
+        {
+          "label": "Draw",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 171
+        },
+        {
+          "label": "Shapes",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 204
+        },
+        {
+          "label": "Text",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 237
+        },
+        {
+          "label": "Measure",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 270
+        },
+        {
+          "label": "Insert",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 303
+        },
+        {
+          "label": "More document options",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 750
+        },
+        {
+          "label": "Sync error. Cloud backup is offline; changes are safe and re",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 777
+        },
+        {
+          "label": "History",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 807
+        },
+        {
+          "label": "1 active user",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 840
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 372,
+          "h": 70,
+          "x": 47,
+          "y": 153
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 170
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 372,
+          "h": 70,
+          "x": 47,
+          "y": 224
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 241
+        },
+        {
+          "label": "Open link https://claude.com/",
+          "role": "BUTTON",
+          "w": 132,
+          "h": 14,
+          "x": 93,
+          "y": 309
+        },
+        {
+          "label": "Open spaces",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 20,
+          "y": 894
+        },
+        {
+          "label": "Open pages, search, and bookmarks",
+          "role": "BUTTON",
+          "w": 124,
+          "h": 30,
+          "x": 153,
+          "y": 894
+        },
+        {
+          "label": "Open survey",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 380,
+          "y": 894
+        }
+      ],
+      "notes": [
+        {
+          "label": "Back to documents",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 0,
+          "y": 1
+        },
+        {
+          "label": "Previous page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 62,
+          "y": 1
+        },
+        {
+          "label": "Jump to page",
+          "role": "BUTTON",
+          "w": 61,
+          "h": 44,
+          "x": 110,
+          "y": 1
+        },
+        {
+          "label": "Zoom and fit options",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 173,
+          "y": 1
+        },
+        {
+          "label": "Zoom out",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 110,
+          "y": 46
+        },
+        {
+          "label": "Zoom in",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 186,
+          "y": 46
+        },
+        {
+          "label": "Next page",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 218,
+          "y": 1
+        },
+        {
+          "label": "Undo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 280,
+          "y": 1
+        },
+        {
+          "label": "Redo",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 324,
+          "y": 1
+        },
+        {
+          "label": "Share or export",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 44,
+          "x": 386,
+          "y": 1
+        },
+        {
+          "label": "Pan",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 93
+        },
+        {
+          "label": "Rectangle Select",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 126
+        },
+        {
+          "label": "Draw",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 171
+        },
+        {
+          "label": "Shapes",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 204
+        },
+        {
+          "label": "Text",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 237
+        },
+        {
+          "label": "Measure",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 270
+        },
+        {
+          "label": "Insert",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 303
+        },
+        {
+          "label": "Text",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 352
+        },
+        {
+          "label": "Callout",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 384
+        },
+        {
+          "label": "More document options",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 750
+        },
+        {
+          "label": "Sync error. Cloud backup is offline; changes are safe and re",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 777
+        },
+        {
+          "label": "History",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 807
+        },
+        {
+          "label": "1 active user",
+          "role": "BUTTON",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 840
+        },
+        {
+          "label": "Border and fill colors",
+          "role": "BUTTON",
+          "w": 22,
+          "h": 22,
+          "x": 73,
+          "y": 54
+        },
+        {
+          "label": "Line width: 1 pt",
+          "role": "BUTTON",
+          "w": 72,
+          "h": 20,
+          "x": 114,
+          "y": 55
+        },
+        {
+          "label": "Line style: Solid",
+          "role": "BUTTON",
+          "w": 92,
+          "h": 20,
+          "x": 190,
+          "y": 55
+        },
+        {
+          "label": "Text formatting",
+          "role": "BUTTON",
+          "w": 29,
+          "h": 20,
+          "x": 301,
+          "y": 55
+        },
+        {
+          "label": "More Text settings",
+          "role": "BUTTON",
+          "w": 22,
+          "h": 20,
+          "x": 335,
+          "y": 55
+        },
+        {
+          "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23",
+          "role": "button",
+          "w": 372,
+          "h": 70,
+          "x": 47,
+          "y": 153
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 170
+        },
+        {
+          "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 202",
+          "role": "button",
+          "w": 372,
+          "h": 70,
+          "x": 47,
+          "y": 224
+        },
+        {
+          "label": "More",
+          "role": "BUTTON",
+          "w": 44,
+          "h": 36,
+          "x": 51,
+          "y": 241
+        },
+        {
+          "label": "Retry now",
+          "role": "BUTTON",
+          "w": 77,
+          "h": 44,
+          "x": 292,
+          "y": 96
+        },
+        {
+          "label": "Dismiss banner",
+          "role": "BUTTON",
+          "w": 36,
+          "h": 36,
+          "x": 377,
+          "y": 100
+        },
+        {
+          "label": "Open link https://claude.com/",
+          "role": "BUTTON",
+          "w": 132,
+          "h": 14,
+          "x": 93,
+          "y": 309
+        },
+        {
+          "label": "Open spaces",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 20,
+          "y": 894
+        },
+        {
+          "label": "Open pages, search, and bookmarks",
+          "role": "BUTTON",
+          "w": 124,
+          "h": 30,
+          "x": 153,
+          "y": 894
+        },
+        {
+          "label": "Open survey",
+          "role": "BUTTON",
+          "w": 30,
+          "h": 30,
+          "x": 380,
+          "y": 894
+        }
+      ],
+      "capture": {
+        "note": "Survey has no Record/capture dock; camera is Insert → Camera"
+      }
+    },
+    "walkthru": {
+      "signin": [
+        {
+          "label": "Continue with Google",
+          "role": "button",
+          "w": 382,
+          "h": 50,
+          "x": 24,
+          "y": 476
+        },
+        {
+          "label": "Continue with Microsoft",
+          "role": "button",
+          "w": 382,
+          "h": 50,
+          "x": 24,
+          "y": 536
+        }
+      ],
+      "home": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14
+        },
+        {
+          "label": "Search documents",
+          "role": "INPUT",
+          "w": 196,
+          "h": 16,
+          "x": 40,
+          "y": 60
+        },
+        {
+          "label": "Last edited",
+          "role": "button",
+          "w": 98,
+          "h": 28,
+          "x": 251,
+          "y": 54
+        },
+        {
+          "label": "New",
+          "role": "button",
+          "w": 63,
+          "h": 28,
+          "x": 355,
+          "y": 54
+        },
+        {
+          "label": "More for Cedar Studio QA",
+          "role": "button",
+          "w": 36,
+          "h": 70,
+          "x": 11,
+          "y": 148
+        },
+        {
+          "label": "Cedar Studio QA In progress · Collier NYC · Dec 7, 2026",
+          "role": "button",
+          "w": 372,
+          "h": 70,
+          "x": 47,
+          "y": 148
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 4,
+          "y": 881
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 145,
+          "y": 881
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 285,
+          "y": 881
+        }
+      ],
+      "projects": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14
+        },
+        {
+          "label": "Search projects",
+          "role": "INPUT",
+          "w": 369,
+          "h": 16,
+          "x": 40,
+          "y": 60
+        },
+        {
+          "label": "Collier NYC Documents in this project",
+          "role": "button",
+          "w": 408,
+          "h": 64,
+          "x": 11,
+          "y": 106
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 4,
+          "y": 881
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 145,
+          "y": 881
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 285,
+          "y": 881
+        }
+      ],
+      "templates": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14
+        },
+        {
+          "label": "Search templates",
+          "role": "INPUT",
+          "w": 369,
+          "h": 16,
+          "x": 40,
+          "y": 60
+        },
+        {
+          "label": "Doors, 1 category",
+          "role": "button",
+          "w": 408,
+          "h": 64,
+          "x": 11,
+          "y": 158
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 4,
+          "y": 881
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 145,
+          "y": 881
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 285,
+          "y": 881
+        }
+      ],
+      "account": [
+        {
+          "label": "Account",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 390,
+          "y": 14
+        },
+        {
+          "label": "Search documents",
+          "role": "INPUT",
+          "w": 196,
+          "h": 16,
+          "x": 40,
+          "y": 60
+        },
+        {
+          "label": "Last edited",
+          "role": "button",
+          "w": 98,
+          "h": 28,
+          "x": 251,
+          "y": 54
+        },
+        {
+          "label": "New",
+          "role": "button",
+          "w": 63,
+          "h": 28,
+          "x": 355,
+          "y": 54
+        },
+        {
+          "label": "More for Cedar Studio QA",
+          "role": "button",
+          "w": 36,
+          "h": 70,
+          "x": 11,
+          "y": 148
+        },
+        {
+          "label": "Cedar Studio QA In progress · Collier NYC · Dec 7, 2026",
+          "role": "button",
+          "w": 372,
+          "h": 70,
+          "x": 47,
+          "y": 148
+        },
+        {
+          "label": "Documents",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 4,
+          "y": 881
+        },
+        {
+          "label": "Projects",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 145,
+          "y": 881
+        },
+        {
+          "label": "Templates",
+          "role": "tab",
+          "w": 141,
+          "h": 48,
+          "x": 285,
+          "y": 881
+        },
+        {
+          "label": "Settings",
+          "role": "button",
+          "w": 268,
+          "h": 44,
+          "x": 149,
+          "y": 111
+        },
+        {
+          "label": "Sign out",
+          "role": "button",
+          "w": 268,
+          "h": 44,
+          "x": 149,
+          "y": 155
+        }
+      ],
+      "settings": [
+        {
+          "label": "Back to Home",
+          "role": "button",
+          "w": 24,
+          "h": 28,
+          "x": 12,
+          "y": 10
+        },
+        {
+          "label": "Sync now",
+          "role": "button",
+          "w": 368,
+          "h": 40,
+          "x": 31,
+          "y": 280
+        },
+        {
+          "label": "Sign out",
+          "role": "button",
+          "w": 398,
+          "h": 40,
+          "x": 16,
+          "y": 500
+        },
+        {
+          "label": "Delete account",
+          "role": "button",
+          "w": 398,
+          "h": 40,
+          "x": 16,
+          "y": 556
+        }
+      ],
+      "plan": [
+        {
+          "label": "Back to documents",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "label": "Previous page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 87,
+          "y": 0
+        },
+        {
+          "label": "Page 1 of 1. Show all pages",
+          "role": "button",
+          "w": 112,
+          "h": 28,
+          "x": 115,
+          "y": 8
+        },
+        {
+          "label": "Next page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 227,
+          "y": 0
+        },
+        {
+          "label": "Undo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 296,
+          "y": 0
+        },
+        {
+          "label": "Redo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 340,
+          "y": 0
+        },
+        {
+          "label": "Sync now",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 384,
+          "y": 0
+        },
+        {
+          "label": "Select",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 52
+        },
+        {
+          "label": "Place nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 85
+        },
+        {
+          "label": "Draw",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 118
+        },
+        {
+          "label": "Photo or video",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 161
+        },
+        {
+          "label": "Notes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 194
+        },
+        {
+          "label": "All nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 227
+        },
+        {
+          "label": "Capture menu",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 795
+        },
+        {
+          "label": "Node Lobby door",
+          "role": "button",
+          "w": 61,
+          "h": 40,
+          "x": 19,
+          "y": 288
+        },
+        {
+          "label": "Notes, 0",
+          "role": "button",
+          "w": 30,
+          "h": 30,
+          "x": 10,
+          "y": 892
+        },
+        {
+          "label": "Category for new nodes",
+          "role": "button",
+          "w": 132,
+          "h": 30,
+          "x": 149,
+          "y": 892
+        },
+        {
+          "label": "Start recording",
+          "role": "button",
+          "w": 82,
+          "h": 30,
+          "x": 338,
+          "y": 892
+        }
+      ],
+      "notes": [
+        {
+          "label": "Back to documents",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "label": "Previous page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 87,
+          "y": 0
+        },
+        {
+          "label": "Page 1 of 1. Show all pages",
+          "role": "button",
+          "w": 112,
+          "h": 28,
+          "x": 115,
+          "y": 8
+        },
+        {
+          "label": "Next page",
+          "role": "button",
+          "w": 28,
+          "h": 44,
+          "x": 227,
+          "y": 0
+        },
+        {
+          "label": "Undo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 296,
+          "y": 0
+        },
+        {
+          "label": "Redo markup",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 340,
+          "y": 0
+        },
+        {
+          "label": "Sync now",
+          "role": "button",
+          "w": 44,
+          "h": 44,
+          "x": 384,
+          "y": 0
+        },
+        {
+          "label": "Select",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 52
+        },
+        {
+          "label": "Place nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 85
+        },
+        {
+          "label": "Draw",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 118
+        },
+        {
+          "label": "Photo or video",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 161
+        },
+        {
+          "label": "Notes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 194
+        },
+        {
+          "label": "All nodes",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 227
+        },
+        {
+          "label": "Capture menu",
+          "role": "button",
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 795
+        },
+        {
+          "label": "Node Lobby door",
+          "role": "button",
+          "w": 61,
+          "h": 40,
+          "x": 19,
+          "y": 288
+        },
+        {
+          "label": "Notes, 0",
+          "role": "button",
+          "w": 30,
+          "h": 30,
+          "x": 10,
+          "y": 892
+        },
+        {
+          "label": "Category for new nodes",
+          "role": "button",
+          "w": 132,
+          "h": 30,
+          "x": 149,
+          "y": 892
+        },
+        {
+          "label": "Start recording",
+          "role": "button",
+          "w": 82,
+          "h": 30,
+          "x": 338,
+          "y": 892
+        },
+        {
+          "label": "Done",
+          "role": "button",
+          "w": 32,
+          "h": 17,
+          "x": 382,
+          "y": 708
+        },
+        {
+          "label": "A note for the whole walkthrough",
+          "role": "TEXTAREA",
+          "w": 398,
+          "h": 96,
+          "x": 16,
+          "y": 755
+        },
+        {
+          "label": "Add note",
+          "role": "button",
+          "w": 302,
+          "h": 40,
+          "x": 16,
+          "y": 880
+        },
+        {
+          "label": "Paste",
+          "role": "button",
+          "w": 40,
+          "h": 40,
+          "x": 326,
+          "y": 880
+        },
+        {
+          "label": "Copy",
+          "role": "button",
+          "w": 40,
+          "h": 40,
+          "x": 374,
+          "y": 880
+        }
+      ],
+      "capture": {
+        "record": true,
+        "photo": true
+      }
+    }
+  }
+}
