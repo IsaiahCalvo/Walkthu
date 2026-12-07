@@ -138,8 +138,29 @@ Half the IDs, sub-2 s. Walkthru already shells whisper.cpp; tiny/base are a chea
 
 Commented pass-3 facts on #794, #795, #796. No new issues.
 
+## Pass 4 (no live key)
+
+Shared hinted-Whisper sweep lives on Survey `audit-notes/ai-harness/`. Same cloud hint string; cloud-hinted was not run.
+
+Real EdAcc (24 files):
+
+| path | tags | mean ms |
+| --- | --- | --- |
+| base unhinted | 11/24 | 628 |
+| base hinted | 13/24 | 715 |
+| small unhinted | 12/24 | 1938 |
+| small hinted | 11/24 | 2068 |
+| gold ceiling | 42/44 job tags | — |
+
+Hint list a range (`D-117 to D-119`) and whisper.cpp emits it. Walkthru’s node-title hint should list **each** name, names last.
+
+Tier spec (Survey #2157): Walkthru Transcribe stays **local whisper.cpp first**, Deepgram if empty, skip `gpt-transcribe` unless both fail. Summary: rule scratch (pass 3) first; Gemini/OpenAI only when that is empty. p41–p46 of the 48 are this path. Month at 20 × 15 min: local **$0**, cloud STT **~$1.36** vs $50.
+
+Main since pass 3 is phone layout (`e2712a0f7`), not STT/Summary. Closed #569/#629/#538/#631 not reopened.
+
 ## What is next
 
 - Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
 - Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
 - TTS is still a job with no speaker; leave until a playback UI exists.
+- Watch: recheck AI issues as commits land (3 h).
