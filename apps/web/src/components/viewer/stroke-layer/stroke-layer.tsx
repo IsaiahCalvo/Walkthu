@@ -1949,6 +1949,7 @@ function PageStrokeOverlay({
   const smartInkFitRef = useRef<HeldShape | null>(null);
   const smartInkTimerRef = useRef<number | null>(null);
   const smartInkAnchorRef = useRef<{ x: number; y: number } | null>(null);
+  const smartInkInterruptedRef = useRef(false);
   const clearSmartInk = useCallback(() => {
     if (smartInkTimerRef.current !== null) {
       window.clearTimeout(smartInkTimerRef.current);
@@ -1958,9 +1959,17 @@ function PageStrokeOverlay({
     smartInkFitRef.current = null;
     setSmartInkFit(null);
   }, []);
-  useEffect(() => () => {
-    if (smartInkTimerRef.current !== null) window.clearTimeout(smartInkTimerRef.current);
-  }, []);
+  useEffect(() => {
+    function interruptSmartInk() {
+      smartInkInterruptedRef.current = true;
+      clearSmartInk();
+    }
+    window.addEventListener("blur", interruptSmartInk);
+    return () => {
+      window.removeEventListener("blur", interruptSmartInk);
+      interruptSmartInk();
+    };
+  }, [activeTool, clearSmartInk]);
   const hitTestFullEraser = useCallback(
     (points: ReadonlyArray<StrokePoint>, hitSet: Set<string>) => {
       if (pageRect.w <= 0 || pageRect.h <= 0) return;
@@ -3095,6 +3104,7 @@ function PageStrokeOverlay({
         /* setPointerCapture can throw on some browsers; ignore. */
       }
       pointCounterRef.current = 0;
+      smartInkInterruptedRef.current = false;
       if (isShapeToolActive) {
         setShapeConstrain(e.shiftKey);
         console.log("[draw:canvas:shape-start]", {
@@ -3481,7 +3491,7 @@ function PageStrokeOverlay({
           pageKey,
         });
       }
-      if (holdToShape && !rulerEdgeRef.current && pageRect.w > 0 && pageRect.h > 0) {
+      if (holdToShape && !smartInkInterruptedRef.current && !rulerEdgeRef.current && pageRect.w > 0 && pageRect.h > 0) {
         const anchor = smartInkAnchorRef.current;
         if (!anchor || samples.some((sample) =>
           Math.hypot(sample.clientX - anchor.x, sample.clientY - anchor.y) >= HOLD_TO_SHAPE_STILL_PX

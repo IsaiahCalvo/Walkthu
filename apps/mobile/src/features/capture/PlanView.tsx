@@ -2,7 +2,7 @@ import { createMarkupPointerGuard } from "./stylus-palm-guard";
 import { Button } from "@/components/ui";
 import { PlanMarks } from "./PlanMarks";
 import { markPoint, makeStroke, type DrawTool, type MarkPoint, type PlanMark } from "./marks";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
@@ -73,6 +74,7 @@ export function PlanView({
   const [pointerGuard] = useState(() => createMarkupPointerGuard());
   const [preview, setPreview] = useState<MarkPoint[]>([]);
   const pinching = useSharedValue(false);
+  const penDrawing = useSharedValue(false);
   const [dragging, setDragging] = useState(false);
   const focusedKey = useRef<number | null>(null);
   const viewBeforeFocus = useRef<{ scale: number; x: number; y: number } | null>(null);
@@ -145,13 +147,23 @@ export function PlanView({
     transform: [{ translateX: transform.value.x }, { translateY: transform.value.y }, { scale: transform.value.scale }],
   }));
 
+  const cancelMarkupForNavigation = useCallback(() => {
+    if (!pointerGuard.cancelForNavigation()) return;
+    drawPath.current = [];
+    setPreview([]);
+  }, [pointerGuard]);
+
   const pinch = usePinchGesture({
-    enabled: Boolean(page) && !drawTool,
+    enabled: Boolean(page),
+    cancelsTouchesInView: !drawTool,
     onActivate: (event) => {
+      if (penDrawing.value) return;
+      if (drawTool) scheduleOnRN(cancelMarkupForNavigation);
       pinching.value = true;
       pinchStart.value = { ...transform.value, focalX: event.focalX, focalY: event.focalY };
     },
     onUpdate: (event) => {
+      if (!pinching.value || penDrawing.value) return;
       const start = pinchStart.value;
       const next = zoomAt(start, { x: start.focalX, y: start.focalY }, start.scale * event.scale);
       transform.value = boundPlan({
@@ -181,17 +193,19 @@ export function PlanView({
   });
 
   const twoFingerPan = usePanGesture({
-    enabled: Boolean(page) && !drawTool,
+    enabled: Boolean(page),
+    cancelsTouchesInView: !drawTool,
     minPointers: 2,
     maxPointers: 2,
     averageTouches: true,
     onActivate: (event) => {
+      if (drawTool && !penDrawing.value) scheduleOnRN(cancelMarkupForNavigation);
       twoFingerStart.value = { x: event.translationX, y: event.translationY };
     },
     onUpdate: (event) => {
       const previous = twoFingerStart.value;
       twoFingerStart.value = { x: event.translationX, y: event.translationY };
-      if (pinching.value || event.numberOfPointers !== 2) return;
+      if (pinching.value || penDrawing.value || event.numberOfPointers !== 2) return;
       const current = transform.value;
       transform.value = boundPlan({
         ...current,
@@ -212,9 +226,10 @@ export function PlanView({
   });
   useEffect(() => {
     pointerGuard.reset();
+    penDrawing.set(false);
     drawPath.current = [];
     setPreview([]);
-  }, [pointerGuard, floorId, pageIndex, drawTool, loading]);
+  }, [pointerGuard, penDrawing, floorId, pageIndex, drawTool, loading]);
 
   function pointOnPlan(event: PointerEvent, requireInside = false) {
     const { offsetX, offsetY } = event.nativeEvent;
@@ -231,6 +246,7 @@ export function PlanView({
     if (contact.button > 0) return;
     const result = pointerGuard.down(contact);
     if (result === "ignore") return;
+    if (contact.pointerType === "pen") penDrawing.set(true);
     const point = result === "cancel" ? null : pointOnPlan(event, true);
     drawPath.current = point ? [point] : [];
     setPreview([]);
@@ -250,11 +266,14 @@ export function PlanView({
   }
 
   function finishMarkup(event: PointerEvent, cancelled = false) {
-    if (!pointerGuard.end(event.nativeEvent.pointerId)) return;
+    const { pointerId, pointerType } = event.nativeEvent;
+    const result = pointerGuard.end(pointerId, cancelled);
+    if (result === "ignore") return;
+    if (pointerType === "pen") penDrawing.set(false);
     const path = drawPath.current;
     drawPath.current = [];
     setPreview([]);
-    if (!cancelled && path.length) {
+    if (result === "commit" && path.length) {
       const scale = transform.get().scale;
       onDraw?.(path, pageSize.width * scale, pageSize.height * scale);
     }
@@ -319,7 +338,7 @@ export function PlanView({
                 onPointerMove={moveMarkup}
                 onPointerUp={finishMarkup}
                 onPointerCancel={(event) => finishMarkup(event, true)}
-                onPointerLeave={(event) => finishMarkup(event, true)}
+                onPointerLeave={(event) => finishMarkup(event, false)}
               />
             ) : null}
           </View>

@@ -37,12 +37,17 @@ export function createMarkupPointerGuard(now = Date.now) {
     owns(pointerId: number) {
       return active?.pointerId === pointerId;
     },
-    end(pointerId: number) {
-      fingers.delete(pointerId);
-      if (active?.pointerId !== pointerId) return false;
-      if (active.pointerType === "pen") penLift = now();
+    cancelForNavigation() {
+      if (!active || active.pointerType === "pen") return false;
       active = undefined;
       return true;
+    },
+    end(pointerId: number, cancelled = false) {
+      fingers.delete(pointerId);
+      if (active?.pointerId !== pointerId) return "ignore";
+      if (active.pointerType === "pen") penLift = now();
+      active = undefined;
+      return cancelled ? "discard" : "commit";
     },
     reset() {
       if (active?.pointerType === "pen") penLift = now();
