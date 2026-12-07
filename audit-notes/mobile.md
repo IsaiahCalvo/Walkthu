@@ -223,6 +223,22 @@ Evidence: `qa-evidence` `279dbd13` `evidence/audit-mobile/pass5/pen/`. Plot from
 
 Already owned: `#786` (no handles), `#841` (palm/pressure), Plot `#739` (handle size; now 7 not 8). Commented. Not re-filed.
 
-Next tick: **probe 5** pinch-zoom/pan on a large PDF with CPU throttle and zoom limits.
+### Probe 5 DONE (~12:21 UTC) — pinch / pan FPS with 6× CPU, zoom limits
 
-Pending: 5 pinch+throttle, 6 offline airplane, 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
+Evidence: `qa-evidence` `355a4bda` `evidence/audit-mobile/pass5/pinch/`.
+
+| | Survey `/mobile` | Walkthru Expo web |
+| --- | --- | --- |
+| Pinch unthrottled (rAF) | 56.6 FPS, hitch 33 ms | 60 / 17 |
+| Pan unthrottled | 60 / 17 | 60 / 17 |
+| Pinch **6× CPU** | **7.6 FPS**, hitch **617 ms** | **58.1 FPS**, hitch 33 ms |
+| Pan **6× CPU** | **24.6 FPS**, hitch **250 ms** | **60 / 17** |
+| Zoom chrome | minus / % / plus / Fit | **none** (`#802`) |
+| Live max | past 8× (code 4000%) | **5×** (`zoomAt` 1–5) |
+| Percent readout | stuck at **53%** | n/a |
+
+Already owned: Survey `#2170` (FPS), Walkthru `#802` (no chrome), Survey `#2110` (suite limits; phone is 5× not web 14×). New: Survey [#2232](https://github.com/IsaiahCalvo/Survey/issues/2232) percent stuck at 53%.
+
+Next tick: **probe 6** offline airplane mid-capture then reconnect.
+
+Pending: 6 offline airplane, 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
