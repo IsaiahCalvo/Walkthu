@@ -33,6 +33,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.3 | Idle-tick probe 2: local e2e create → PDF → 10 marks → export → share | Next idle probe: agent auth (SAT vs PAT vs browser session) |
 | 8.4 | Idle-tick probe 3: agent auth (SAT vs PAT vs browser JWT) | Next idle probe: OpenAPI / llms.txt / --help + error quality |
 | 8.5 | Idle-tick probe 4: OpenAPI / llms.txt / --help + error quality | Next idle probe: idempotency and rate limits on agent writes |
+| 8.6 | Watcher 2026-12-07 18:00 UTC + idle-tick probe 5: idempotency and rate limits | Next idle probe: loop to (2) e2e with a new scenario (10 Camera **on** a Plot sheet `--sheet B01`, then photo/export/share) |
 
 ---
 
@@ -209,6 +210,7 @@ Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations
 - https://github.com/IsaiahCalvo/Walkthu/issues/807 — settings, billing, company invites (high)
 - https://github.com/IsaiahCalvo/Walkthu/issues/862 — no scoped PAT; Walkthru/Plot ask agents to paste a user JWT (high)
 - https://github.com/IsaiahCalvo/Walkthu/issues/872 — no OpenAPI; no agent `llms.txt`; Survey `llms.txt` omits `auth.md` (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/892 — writes retry as duplicates; Walkthru REST and Plot CLI have no rate limit (high)
 
 ### Plot
 
@@ -558,26 +560,26 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 ### 12.3 Watch list (re-run the timed script on each fix)
 
-Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
+Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-07 06:00 UTC): Walkthru `master` `e2712a0f` (phone layout #732), Plot live `59c57b9b` (chrome #780), Survey `main` `ae1e379e` (suite transfers). No agent-issue commits yet. Phone layout did not add WebMCP (#799 still open). Plot chrome did not add `photo add` or Camera→Block mapping.
+Baseline SHAs (watcher 2026-12-07 **18:00 UTC**): Walkthru `master` `51516af5` (Office/Teams #887, stylus #884, audit regressions #881; **no** `apps/web/src/lib/agent` diff). Plot live `8092e8708` (M365/Visio/Teams #817; kvjob import now reports `from: walk.pkg.sourceApp` and accepts Plot-origin packages — **does not** map Camera). Survey `main` `0029650` (stylus #2265, Office #2267; WebMCP delete-annotation confirm — **not** photo/share). Watch-list issues still OPEN. Camera recheck: Plot `import-kvjob --dry-run` of Walkthru pass-9 kvjob → `from: walkthru`, **devices: 0**, 10 Camera in `notInJob`. Commented Plot #778.
 
 Recheck recipe (every few hours, no live sign-in):
 
 ```
-git -C /agent/repos/Walkthu fetch origin master && git -C /agent/repos/Walkthu log --oneline e2712a0f..origin/master
-git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline 59c57b9b..origin/claude/gallant-brahmagupta-12ilw6
-git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log --oneline ae1e379e..origin/main
+git -C /agent/repos/Walkthu fetch origin master && git -C /agent/repos/Walkthu log --oneline 51516af5..origin/master
+git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline 8092e8708..origin/claude/gallant-brahmagupta-12ilw6
+git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log --oneline 0029650..origin/main
 ```
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1) UI inventory done 8.2 (2) e2e local stack **done 8.3** (3) auth tokens **done 8.4** (4) OpenAPI/llms.txt/--help **done 8.5** (5) idempotency/rate limits.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1) UI inventory **done 8.2** (2) e2e local stack **done 8.3** (3) auth tokens **done 8.4** (4) OpenAPI/llms.txt/--help **done 8.5** (5) idempotency/rate limits **done 8.6**. Loop: next idle probe is **(2) with a new scenario** — 10 Camera **on sheet B01** (`plot device add --sheet B01 --at`), then photo/export/share. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or #779 move
-- Idle probes in order: (1) UI inventory **done 8.2** (2) e2e local stack **done 8.3** (3) agent auth **done 8.4** (4) OpenAPI/llms.txt/--help **done 8.5** (5) idempotency/rate limits
+- Idle probes: (1)–(5) **done**. Next: loop to **(2) new scenario** — 10 Camera on Plot sheet B01, then photo/export/share
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -660,7 +662,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: 2 e2e **done 8.3** → 3 auth **done 8.4** → 4 OpenAPI **done 8.5** → **5 idempotency/rate limits**.
+Idle-probe queue: (1)–(5) **done 8.6**. Next: loop to (2) — 10 Camera on Plot sheet B01, then photo/export/share.
 
 ---
 
@@ -723,4 +725,34 @@ Filed [Walkthu #862](https://github.com/IsaiahCalvo/Walkthu/issues/862). Comment
 
 Filed [Walkthu #872](https://github.com/IsaiahCalvo/Walkthu/issues/872) and [Plot #811](https://github.com/IsaiahCalvo/Plot/issues/811). Comments on #751, #806, Plot #744, Survey #2155.
 
-Timer next: probe 5 idempotency and rate limits on agent writes.
+Timer next: loop to probe 2 with a new scenario (10 Camera on Plot sheet B01).
+
+---
+
+## 18. Idempotency and rate limits (idle-tick probe 5)
+
+2026-12-07 18:00 UTC. Local docs/code + Plot CLI on `PLOT_JOBS_ROOT=/tmp/plot-jobs-pass11`. Mocked auth only.
+
+### Idempotency
+
+| Write | Replay same args | Result |
+| --- | --- | --- |
+| Walkthru `create_node` with `clientId` | Returns existing node (unique 23505 retried) | OK. `idempotentHint` is still **false** |
+| Walkthru `create_node` without `clientId` | New UUID each call | Duplicates |
+| Walkthru `create_walkthrough` | Always `client_id: crypto.randomUUID()` | Duplicate walks |
+| Plot `device add --sheet B01 --at 5,5` twice | First C-1-01, second **C-1-02** | Duplicates. No `--id` |
+| Plot `job import-kvjob` second time | `alreadyHere`, `changed: false` | OK (suite ids) |
+| Survey `upload_pdf` same bytes | Reuses document | OK (`idempotentHint: true`) |
+| Survey `create_item` same name | Throws already exists | Fail-closed, not replay-safe |
+| Survey `create_project` | New project every time | Duplicates |
+
+### Rate limits
+
+| Surface | Limit | Notes |
+| --- | --- | --- |
+| Walkthru MCP | 60/min unauth IP, 120/min per token; `Retry-After: 60`; JSON-RPC `-32000` | In-memory per Pages isolate (`rate-limit.ts`) |
+| Walkthru REST `/api/agent/*` | **None** | Same tools as MCP |
+| Survey HTTP MCP | 60/min unauth IP, 240/min authed IP, 120/min per token; DB `consume_edge_rate_limit` | 429 `{error:"rate_limited"}` + Retry-After |
+| Plot CLI / stdio MCP | **None** | Local trust-the-machine |
+
+Filed [Walkthu #892](https://github.com/IsaiahCalvo/Walkthu/issues/892). Did not duplicate #764 / #800 / Survey #2155. Camera recheck on Plot #778 (still 0 devices).
