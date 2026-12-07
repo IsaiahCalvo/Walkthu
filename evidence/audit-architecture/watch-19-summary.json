@@ -1,0 +1,64 @@
+{
+  "measuredAt": "2026-12-07T10:29:55.515Z",
+  "commit": "40c870b8",
+  "origin": "http://127.0.0.1:4173/try",
+  "samples": 95,
+  "canvasReady": {
+    "s": 32,
+    "heapMb": 8.82,
+    "heap": 8821520,
+    "nodes": 1127,
+    "listeners": 997,
+    "docs": 12,
+    "req": 42
+  },
+  "t8": {
+    "s": 510,
+    "heapMb": 9.58,
+    "heap": 9581336,
+    "nodes": 1127,
+    "listeners": 997
+  },
+  "t60": {
+    "s": 3823,
+    "heapMb": 9.58,
+    "heap": 9580944,
+    "nodes": 1127,
+    "listeners": 997,
+    "docs": 12,
+    "req": 42,
+    "canvases": 2,
+    "pins": 100
+  },
+  "deltaCanvasToT60": {
+    "minutes": 63.18,
+    "nodes": 0,
+    "listeners": 0,
+    "heapBytes": 759424,
+    "docs": 0,
+    "req": 0
+  },
+  "deltaT8ToT60": {
+    "minutes": 55.22,
+    "nodes": 0,
+    "listeners": 0,
+    "heapBytes": -392
+  },
+  "plot789": {
+    "minutes": 30,
+    "nodes": [
+      13283,
+      493263
+    ],
+    "listeners": [
+      1095,
+      21925
+    ],
+    "heapMb": [
+      174,
+      214
+    ],
+    "url": "https://github.com/IsaiahCalvo/Plot/issues/789"
+  },
+  "verdict": "not Plot #789 at 63.7 min; DOM/listeners frozen after inject; heap +0.76 MB only in first 8 min"
+}
