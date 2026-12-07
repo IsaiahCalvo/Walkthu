@@ -29,6 +29,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 7 | Local mocked-auth Walkthru + Survey sessions; agent quickstart gap lists; WebMCP names/args/descriptions; closed recheck | Real local Supabase (Docker) for Walkthru/Survey; voice vs HTTP on a signed-in Survey document |
 | 8 | Dedup Camera/photo issues; shared agent contract + copy-paste examples; watch commits | Re-run timed script when #747 / #778 / #779 land |
 | 8.1 | watcher 2026-12-07 06:00 UTC: no agent commits | Walkthru `e2712a0f` phone layout (#732); Plot `59c57b9` chrome (#780); Survey unchanged. All watch-list issues still open. |
+| 8.2 | Idle-tick probe 1: full UI-action inventory vs CLI/WebMCP/API | Next idle probe: e2e local stack (create, PDF, 10 marks, export, share) |
 
 ---
 
@@ -212,6 +213,8 @@ Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations
 - https://github.com/IsaiahCalvo/Plot/issues/746 — tool settings and job templates have no CLI (medium)
 - https://github.com/IsaiahCalvo/Plot/issues/764 — every CLI process ~1 s even when warm (medium, Arch). Pass 6: bundle on, compile cache disabled by env, local API 9 ms
 - https://github.com/IsaiahCalvo/Plot/issues/776 — no share/invite command (high)
+- https://github.com/IsaiahCalvo/Plot/issues/779 — no photo command (high)
+- https://github.com/IsaiahCalvo/Plot/issues/790 — map/trim/fillet/array only arm the pointer (high)
 
 ### Survey
 
@@ -222,6 +225,7 @@ Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations
 - https://github.com/IsaiahCalvo/Survey/issues/2152 — Capacitor / WKWebView never registers WebMCP (high)
 - https://github.com/IsaiahCalvo/Survey/issues/2155 — HTTP MCP 401 is `sign_in_required`; WebMCP swallows errors (high)
 - https://github.com/IsaiahCalvo/Survey/issues/2156 — no share/invite/hub file tools (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2181 — page rail, bookmarks, layers, comments (high)
 
 ---
 
@@ -547,7 +551,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 ### 12.3 Watch list (re-run the timed script on each fix)
 
-Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted.
+Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #790 map/trim. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
 Baseline SHAs (watcher 2026-12-07 06:00 UTC): Walkthru `master` `e2712a0f` (phone layout #732), Plot live `59c57b9b` (chrome #780), Survey `main` `ae1e379e` (suite transfers). No agent-issue commits yet. Phone layout did not add WebMCP (#799 still open). Plot chrome did not add `photo add` or Camera→Block mapping.
 
@@ -561,9 +565,92 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1) UI inventory done 8.2 (2) e2e local stack (3) auth tokens (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits.
+
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or #779 move
+- Idle probes in order: (1) UI inventory **done 8.2** (2) e2e local stack (3) agent auth (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
+
+---
+
+## 14. Full UI-action inventory (idle-tick probe 1)
+
+Method: Walkthru home/share/rail/node/phone; Plot `allCommands()` + File/Share/Home; Survey hub menus + `annotationToolCatalog.js` + Pages/Bookmarks/Layers/Comments. Legend: **Yes** first-class tool; **Via run** Plot `plot_run_command` / `plot act` (DEV WebMCP; production still #745); **Arm** command only picks the tool for a pointer; **Web** tab WebMCP only; **No** human only.
+
+Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220** (registry + menus), Survey **~140**. Agent-reachable without a headed pointer: Walkthru **~22**, Plot **~253 CLI stems** plus 25 MCP tools (job/device/typical/kvjob strong; draw finish weak), Survey WebMCP **~50**, HTTP MCP **~24** (writes gated).
+
+### Walkthru
+
+| Area | Human actions | CLI | WebMCP / HTTP MCP | REST | Gap issue |
+| --- | --- | --- | --- | --- | --- |
+| Auth (sign in/out, SSO, reset, guest) | 8 | No | whoami only | No | browser; REST whoami #748 |
+| Home list (search, filter, upload, open) | 8 | No | list/create/add_floor | Yes | |
+| Home card (rename, duplicate, delete, share, multi-select) | 8 | No | No | No rename/delete | #748 #749 |
+| OneDrive pick / save / Excel live sync | 8 | No | No | No | #749 |
+| Templates CRUD + categories | 10 | No | Yes | Yes | |
+| Template share / duplicate / reorder | 4 | No | No | No | #749 (share) |
+| Settings, billing, company invites | 12 | No | No | No | #807 |
+| Share: public link, invite, guest edit | 10 | No | No | No | #749 |
+| Export PDF / CSV / Send to Plot/Survey | 6 | No | kvjob URL only | GET kvjob | #749 |
+| Page rail: rotate, duplicate, blank, delete, versions | 10 | No | add_floor only | add floor | #805 |
+| Plan search, bookmarks, comments, layers | 12 | No | No | No | #805 |
+| Building / Wing / Floor on a page | 1 | No | No | No | #749 |
+| Nodes: place, move, retag, note, delete | 8 | No | Yes | Yes | #750 name |
+| Photo / video / draw marks | 12 | No | No | No | #747 |
+| Recording + transcript | 6 | No | Yes | No | #748 REST |
+| Phone (capture, photo, record, sync) | 20 | No | No | floor upload | #799 |
+| View chrome (fit, grid, dark, pin tools) | 10 | No | No | No | chrome; skip |
+
+### Plot
+
+| Area | Human actions | CLI | WebMCP | HTTP MCP | Gap issue |
+| --- | --- | --- | --- | --- | --- |
+| Job new/show/rename, sheets, devices, tags | 25+ | Yes | Via run (dev) | No | #744 #745 |
+| Typicals | 8 | Yes | Dedicated | No | |
+| Visio / CAD / image block / tabular | 8 | Yes | Dedicated | No | |
+| Schedules / riser / pathways / issue PDF | 20+ | Yes | Via run | No | |
+| Export / import kvjob / field-return | 4 | Yes | Dedicated | No | #778 Camera map |
+| Cloud list/pull/push | 3 | No (MCP stdio) | Omitted in browser | No | #744 |
+| Share / invite a person | 2 | No | No | No | #776 |
+| Device photo | 1 | No | No | No | #779 |
+| Job templates / tool settings | 4 | No | No | REST only | #746 |
+| Map underlay | 3 | No | No | `/api/map/*` local | #790 |
+| Draw/modify that **finish** with argv (line, hatch, text, move, delete) | 12 | Partial | Via run | No | |
+| Draw/modify that only **arm** the pointer (trim, fillet, array, polar, snap override, stretch…) | 40+ | Arm | Arm | No | #790 |
+| Split / whole-set / home search | 10 | No | No | No | #790 (chrome) |
+| Delete .plt on Home | 1 | No | No | demo POST | |
+
+### Survey
+
+| Area | Human actions | CLI | WebMCP | HTTP MCP | Gap issue |
+| --- | --- | --- | --- | --- | --- |
+| whoami / list projects / docs | 4 | No | Yes | Yes (unprefixed) | #2115 names |
+| Create project / upload PDF / templates | 8 | No | Yes | Yes | |
+| Open PDF / go to page | 2 | No | Yes | No | #2114 |
+| Markers + checklist + notes + entity | 10 | No | Yes | create_item / answers; no box edit | #2114 |
+| Photo | 1 | No | Yes | No | #2114 |
+| Rename / move item | 2 | No | Yes | No | #2114 |
+| Hub: rename, duplicate, archive, delete, move, OneDrive | 14 | No | No | No | #2156 |
+| Share / invite / get link / team | 6 | No | No | No | #2156 |
+| Excel .xlsx / annotated PDF / XFDF / ZIP | 6 | No | counts/CSV text | summary | #2112 |
+| Pen, highlighter, tape, eraser, counter, symbols, laser | 7 | No | No (`agentTools: []`) | No | #2112 |
+| Shapes / text notes / callouts / highlights | 10 | No | Flag `annotation-agent` | No | #2112 |
+| Page rail (rotate, duplicate, blank, delete, reorder) | 8 | No | go_to_page only | No | #2181 |
+| Bookmarks / layers / comments | 12 | No | No | No | #2181 |
+| Phone Capacitor | same UI | No | Never registers | — | #2152 |
+
+### Coverage (agent can finish the job, not just arm a tool)
+
+| App | Human verbs | Yes | Partial / Web-only | No | New this tick |
+| --- | --- | --- | --- | --- | --- |
+| Walkthru | ~165 | ~22 | 0 (no CLI) | ~143 | extras commented on #749 #805 |
+| Plot | ~220 | ~90 CLI stems that finish | ~50 Via run / Arm | ~80 | **#790** |
+| Survey | ~140 | ~50 WebMCP / ~24 HTTP | annotation flag | ~70 | **#2181** |
+
+Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
+
+Idle-probe queue: **2 e2e local stack** → 3 auth tokens → 4 OpenAPI/llms.txt/--help → 5 idempotency/rate limits.
