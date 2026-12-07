@@ -1,0 +1,92 @@
+[
+  {
+    "path": "/cmaps/Adobe-Japan1-0.bcmap",
+    "http": 200,
+    "bytes": 225,
+    "ttfb_ms": 283.7,
+    "total_ms": 283.8,
+    "wall_ms": 288.8,
+    "ctype": "application/octet-stream",
+    "cache": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/cmaps/Adobe-Japan1-UCS2.bcmap",
+    "http": 200,
+    "bytes": 40951,
+    "ttfb_ms": 211.1,
+    "total_ms": 212.4,
+    "wall_ms": 217.7,
+    "ctype": "application/octet-stream",
+    "cache": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/cmaps/90ms-RKSJ-H.bcmap",
+    "http": 200,
+    "bytes": 721,
+    "ttfb_ms": 473.7,
+    "total_ms": 473.8,
+    "wall_ms": 479.5,
+    "ctype": "application/octet-stream",
+    "cache": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/cmaps/UniJIS-UTF16-H.bcmap",
+    "http": 200,
+    "bytes": 39443,
+    "ttfb_ms": 236.2,
+    "total_ms": 239.3,
+    "wall_ms": 244.8,
+    "ctype": "application/octet-stream",
+    "cache": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/standard_fonts/FoxitSerif.pfb",
+    "http": 200,
+    "bytes": 19469,
+    "ttfb_ms": 86.4,
+    "total_ms": 86.5,
+    "wall_ms": 91.7,
+    "ctype": "application/x-font-type1",
+    "cache": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/standard_fonts/LiberationSans-Regular.ttf",
+    "http": 200,
+    "bytes": 139512,
+    "ttfb_ms": 78.6,
+    "total_ms": 84.5,
+    "wall_ms": 89.8,
+    "ctype": "font/ttf",
+    "cache": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/standard_fonts/LiberationSans-Regular.otf",
+    "http": 404,
+    "bytes": 0,
+    "ttfb_ms": 336.3,
+    "total_ms": 336.4,
+    "wall_ms": 341.9,
+    "ctype": "",
+    "cache": "no-store"
+  },
+  {
+    "path": "/assets/app-qw5rubXU.js",
+    "http": 200,
+    "bytes": 510948,
+    "ttfb_ms": 225.1,
+    "total_ms": 233.3,
+    "wall_ms": 238.8,
+    "ctype": "application/javascript",
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "path": "/cmaps/missing-audit-watch-40.bcmap",
+    "http": 404,
+    "bytes": 0,
+    "ttfb_ms": 87.4,
+    "total_ms": 87.5,
+    "wall_ms": 92.1,
+    "ctype": "",
+    "cache": "no-store"
+  }
+]

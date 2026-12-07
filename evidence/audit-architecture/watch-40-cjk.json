@@ -1,0 +1,63 @@
+{
+  "origin": "https://walkthru-ey6.pages.dev",
+  "pdfBytes": 1014,
+  "elapsedMs": 3623,
+  "paint": {
+    "canvases": 1,
+    "width": 800,
+    "height": 400,
+    "pixels": 320000,
+    "nonWhite": 1163,
+    "nonZero": 320000
+  },
+  "hits": [
+    {
+      "type": "request",
+      "url": "https://walkthru-ey6.pages.dev/assets/pdf.worker.min-qwK7q_zL.mjs",
+      "resourceType": "script",
+      "at": 1796662863184
+    },
+    {
+      "type": "response",
+      "url": "https://walkthru-ey6.pages.dev/assets/pdf.worker.min-qwK7q_zL.mjs",
+      "status": 200,
+      "contentType": "application/javascript",
+      "cache": "public, max-age=31536000, immutable",
+      "size": 0,
+      "at": 1796662863264
+    },
+    {
+      "type": "request",
+      "url": "https://walkthru-ey6.pages.dev/cmaps/90ms-RKSJ-H.bcmap",
+      "resourceType": "fetch",
+      "at": 1796662863341
+    },
+    {
+      "type": "response",
+      "url": "https://walkthru-ey6.pages.dev/cmaps/90ms-RKSJ-H.bcmap",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "cache": "public, max-age=0, must-revalidate",
+      "size": 721,
+      "at": 1796662863368
+    },
+    {
+      "type": "request",
+      "url": "https://walkthru-ey6.pages.dev/cmaps/Adobe-Japan1-UCS2.bcmap",
+      "resourceType": "fetch",
+      "at": 1796662863372
+    },
+    {
+      "type": "response",
+      "url": "https://walkthru-ey6.pages.dev/cmaps/Adobe-Japan1-UCS2.bcmap",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "cache": "public, max-age=0, must-revalidate",
+      "size": 40951,
+      "at": 1796662863399
+    }
+  ],
+  "consoleLines": [
+    "warn: Warning: Cannot load system font: KozMinPro-Regular, installing it could help to improve PDF rendering."
+  ]
+}
