@@ -177,7 +177,7 @@ export function Sheet({
         <Animated.View
           style={[
             styles.sheet,
-            { paddingBottom: keyboardUp ? 12 : Math.max(insets.bottom, 12) },
+            { paddingBottom: keyboardUp ? 12 : insets.bottom + 12 },
             { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [400, 0] }) }] },
           ]}
         >
@@ -185,7 +185,7 @@ export function Sheet({
             <View style={styles.grabber} />
           </View>
           <View style={styles.sheetHead}>
-            <Text style={type.title} numberOfLines={1}>
+            <Text style={[type.title, styles.sheetTitle]}>
               {shown.current.title}
             </Text>
             {hideDone ? null : (
@@ -256,6 +256,9 @@ const useStyles = makeStyles((colors) => ({
   scrim: { backgroundColor: `rgba(0,0,0,${SHEET.backdropAlpha})` },
   sheet: {
     maxHeight: "85%",
+    maxWidth: 640,
+    width: "100%",
+    alignSelf: "center",
     backgroundColor: colors.paper,
     borderTopWidth: 1,
     borderColor: colors.edge,
@@ -285,6 +288,7 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.rule,
   },
   // Survey's sheet action word: 600 13 in plain ink, never the accent.
+  sheetTitle: { flexShrink: 1 },
   sheetDone: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   sheetBody: { padding: SHEET.inset, gap: 12 },
   sheetFooter: {

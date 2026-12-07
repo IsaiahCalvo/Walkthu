@@ -94,7 +94,7 @@ export function TemplatesTab({ userId, avatar, onAvatar }: { userId: string; ava
       <ListPanel>
         <ScrollView refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.inkMuted} />}>
           <Text style={styles.lead}>
-            {offline ? "Offline. Showing the last saved copy. " : ""}Edit Templates and Categories on the web. New nodes on this phone use them.
+            {offline ? "Offline. Showing the last saved copy. " : ""}Edit Templates and Categories on the web. New nodes on this device use them.
           </Text>
           {rows && rows.length === 0 ? (
             <EmptyState Icon={LayoutTemplate} title="No templates yet" text="Make one on the web, and its Categories show here." />

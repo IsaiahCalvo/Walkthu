@@ -1083,7 +1083,7 @@ export function CaptureScreen({
       {/* Survey's phone dock: a 36px band with a glyph button on each side and
           the pill in the middle. Walkthru's right side is Record: the field
           app's main job, so it keeps its words. */}
-      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, VIEWER.dockMinInset) }]}>
+      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + VIEWER.dockMinInset }]}>
         <View style={styles.dockSide}>
           <Pressable
             accessibilityRole="button"
@@ -1524,6 +1524,9 @@ const useStyles = makeStyles((colors) => ({
   undoButton: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius },
   undoText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   bottomBar: {
+    width: "100%",
+    maxWidth: 760,
+    alignSelf: "center",
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 8,

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import {
   HOME_HEADER,
@@ -99,5 +100,24 @@ describe("Walkthru's first tab is Documents, as in Survey", () => {
     expect(home).toMatch(/<HomeHeader title="Documents"/);
     expect(home).toMatch(/placeholder="Search documents"/);
     expect(home).not.toMatch(/title="Walkthroughs"/);
+  });
+});
+
+describe("Mobile copy uses device-neutral wording", () => {
+  it("keeps phone-specific wording out of text and messages", () => {
+    const matches: string[] = [];
+    for (const file of sourceFiles(SRC)) {
+      const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest);
+      function visit(node: ts.Node) {
+        if ((ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node) || ts.isJsxText(node))
+          && /\bthis\s+phone\b/i.test(node.text)) {
+          const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
+          matches.push(`${file}:${line + 1}`);
+        }
+        ts.forEachChild(node, visit);
+      }
+      visit(source);
+    }
+    expect(matches).toEqual([]);
   });
 });
