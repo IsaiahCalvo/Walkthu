@@ -523,6 +523,14 @@ Node drag: Audit pin 050 moved 80×60 px in 304 ms. Undo restored the exact box 
 
 Evidence: `qa-evidence` `4fb709f3` `240-*`.
 
+### Tick 5 (08:22 UTC)
+
+`origin/master` still `e2712a0f`. No closes.
+
+Rename on a Node popup: the name input’s `aria-label` is **Tag** (placeholder Untitled node). Filed [#854](https://github.com/IsaiahCalvo/Walkthu/issues/854). Title **Lobby leak 050** survived reload (1457 ms). Search still No results (#850). Click on pin 050 opened pin 061 (overlap). Commented #852.
+
+Evidence: `qa-evidence` `15985043` `241-*`.
+
 ## Next
 
 - Keep watch2 until 11:11 UTC. Each tick: fetch master, recheck open issues only if SHA moved, else one new probe.
