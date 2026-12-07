@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom test time, #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project, #835 missing `/assets` 404 (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor).
+Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project, #835 missing `/assets` 404 (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor).
 
 ## Searched before filing
 
@@ -462,6 +462,15 @@ On `origin/master` (`e2712a0f` / #732) mobile now loads **6** Geist files (`700B
 - Do not close #759 / #820. Top-15 rows 5 and 13 updated with live ms. Comments: [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759#issuecomment-7479714248), [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820#issuecomment-7479714268), [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763#issuecomment-7479714254).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-21.md
+
+### Cycle 2 / watch-22 (11:00 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. #811 still open (draft, 04:41). Nothing in #759–#839 to close.
+- #783 remeasure: `vitest run` **208.6 s** wall, 714 files, 4,179 tests (was 277.3 s). **304** jsdom files, median isolate **178 ms** vs node **7.5 ms** (~170 ms extra each). 5-file batch **1.68 s** vs **4.13 s**. Slowest file is postgres **28.5 s**, not jsdom.
+- Do not close #783. Top-15 unchanged (follow-on). Two unrelated Blob assertion failures in `send-to-plot-menu-item.test.tsx`.
+- Comment: https://github.com/IsaiahCalvo/Walkthu/issues/783#issuecomment-7479994250
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-22.md
 
 ## Do not do
 
