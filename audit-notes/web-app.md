@@ -153,8 +153,17 @@ Covered:
 - Measure perimeter: 3 clicks + Enter. Labels **6.15 in (no scale)** on Conference A. Works. Overlap commented on #771.
 - Stamp picker names: not re-opened this pass (Insert/Text click did not land on Stamp). Closed #516 already covered cut-off names.
 
+## Pass 8 — ellipse, eraser, polygon, insert image
+
+Covered:
+
+- Ellipse: drag draws a clean red oval. Works.
+- Pen + Eraser: eraser has two unlabeled mode chips (whole vs partial) and a 20 pt size. Dragging over the pen stroke removes it and leaves the ellipse. Works.
+- Polygon: 5 clicks (close on first point) draws a rectangle in Lobby. Works.
+- Insert image: file picker opens (`Add an image`). A 1×1 test PNG was not visible on the plan; UI still showed Stamp’s “Click the page to stamp.” Inconclusive, not filed.
+
 ## Next
 
-- Insert image; eraser; ellipse/polygon/polyline; stamp picker re-check vs #516.
+- Polyline; stamp picker names vs closed #516; larger insert-image photo.
 - Signed-in Home, nodes, templates, share, settings — still blocked (no local auth).
 - Do not sign in to production or Nightly.
