@@ -127,7 +127,7 @@ New (label `audit`):
 - https://github.com/IsaiahCalvo/Walkthu/issues/809 [Audit-Mobile] Phone web zoom is behind a View chevron
 - https://github.com/IsaiahCalvo/Walkthu/issues/810 [Audit-UX] View Hide hides marks, not chrome
 
-Comments (new facts only): #689, #695, #684, #678, #729, #757, #756, #490 (highlighter works on /try), #737 (390 still stacked), #771 (area + perimeter labels), #516 (stamp names readable; clip remains), #735 (Try it visible at 844ls this pass), #745 (1400% on /try), #802 (web zoom is in View chevron).
+Comments (new facts only): #689, #695, #684, #678, #729, #757, #756, #490 (highlighter works on /try), #737 (390 still stacked), #771 (area + perimeter labels), #516 (stamp names readable; clip remains), #735 (Try it visible at 844ls this pass), #745 (1400% on /try), #802 (web zoom is in View chevron), #809 (844ls still shows zoom rail).
 
 ## Pass 5 — scale, remaining markup tools, shortcuts (1440 / 1280 / 390 / 430 / 844ls)
 
@@ -252,7 +252,16 @@ Covered:
 - View **Hide**: toolbars stay; toast **Marks hidden  Show**. Label is only Hide. Filed #810.
 - Ctrl+2 Fit height: View card reads Height. Works.
 
+## Pass 19 — insert blank, Grid, Cover, 844 landscape
+
+Covered:
+
+- Insert page submenu: Blank page above / below / pick size. Blank below makes **1/3**. Works (3 clicks: right-click, Insert page, Blank page below).
+- Grid: three tiles, the middle one is the new blank sheet. Works.
+- Cover: View card reads Cover; layout looks like a single page. Not filed (need a longer set to judge magazine pairing).
+- 844×390 landscape: Sign in and Start sit in one row. Zoom **34%** plus/minus stay on the right rail. Commented on #809.
+
 ## Next
 
 - Signed-in Home, nodes, templates, share, settings — still blocked (no local auth). Do not sign in to production or Nightly.
-- /try markup, View card, select, pan, text, rotate, duplicate, Hide, phone zoom, landing, and the five viewports are covered.
+- Local `/try` markup, View, pages, phone zoom, landing, auth, and the five viewports are covered.
