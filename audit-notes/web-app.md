@@ -145,8 +145,16 @@ Covered:
 - Laser / Ruler: not in the Insert flyout on local `/try` (likely feature flags). Not filed.
 - Fit page Ctrl+0: already at 100%, no visible change.
 
+## Pass 7 — empty search, perimeter
+
+Covered:
+
+- Empty search: “No results found” for `xyzzy-no-room`. Clear. Aa/ab still unlabeled (#684).
+- Measure perimeter: 3 clicks + Enter. Labels **6.15 in (no scale)** on Conference A. Works. Overlap commented on #771.
+- Stamp picker names: not re-opened this pass (Insert/Text click did not land on Stamp). Closed #516 already covered cut-off names.
+
 ## Next
 
-- Stamp picker names vs closed #516; insert image; empty search copy; perimeter measure.
+- Insert image; eraser; ellipse/polygon/polyline; stamp picker re-check vs #516.
 - Signed-in Home, nodes, templates, share, settings — still blocked (no local auth).
 - Do not sign in to production or Nightly.
