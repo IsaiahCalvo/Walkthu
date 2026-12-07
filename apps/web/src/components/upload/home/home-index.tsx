@@ -43,6 +43,7 @@ export const PLAN_FILE_ACCEPT =
 
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
+  userId,
   walkthroughs,
   searchResults = null,
   isSearchingWalkthroughs = false,
@@ -70,11 +71,13 @@ export function HomeIndex({
   onLoadMoreWalkthroughs,
   onJumpToTemplates,
   onUpload,
+  onNewImport,
   uploadDisabled,
   uploadError,
   onRetryUpload,
 }: {
   initialUpdatedAtReferenceTimeMs: number;
+  userId?: string;
   walkthroughs: Walkthrough[];
   searchResults?: Walkthrough[] | null;
   isSearchingWalkthroughs?: boolean;
@@ -104,6 +107,7 @@ export function HomeIndex({
   onLoadMoreWalkthroughs: () => void;
   onJumpToTemplates: () => void;
   onUpload: (f: File) => void;
+  onNewImport?: () => void;
   uploadDisabled: boolean;
   uploadError: string | null;
   onRetryUpload: () => void;
@@ -178,12 +182,12 @@ export function HomeIndex({
       ? `${filtered.length}+`
       : `${filtered.length}`;
   const countLabel = isEmpty
-    ? "No walkthroughs yet"
+    ? "No documents yet"
     : isFiltered
-      ? `${filteredSuffix} of ${totalSuffix} walkthrough${
+      ? `${filteredSuffix} of ${totalSuffix} document${
           walkthroughs.length === 1 ? "" : "s"
         }`
-      : `${totalSuffix} walkthrough${walkthroughs.length === 1 ? "" : "s"}`;
+      : `${totalSuffix} document${walkthroughs.length === 1 ? "" : "s"}`;
 
   return (
     <main
@@ -194,14 +198,14 @@ export function HomeIndex({
           left, 28px buttons on the right with the coral one last. */}
       <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-1.5">
         <div className="min-w-0">
-          <h1 className={PAGE_TITLE}>Walkthroughs</h1>
+          <h1 className={PAGE_TITLE}>Documents</h1>
           <p className={`mt-2 max-sm:mt-0 ${PAGE_COUNT}`} data-testid="home-walkthrough-count">
             {countLabel}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-[5px] max-sm:contents">
           <label className="relative block w-[240px] max-sm:w-full">
-            <span className="sr-only">Search walkthroughs</span>
+            <span className="sr-only">Search documents…</span>
             <svg
               aria-hidden="true"
               viewBox="0 0 16 16"
@@ -218,7 +222,7 @@ export function HomeIndex({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search walkthroughs"
+              placeholder="Search documents…"
               // Survey's Home search (KAL-851): no hover tint; focus is the
               // 2px ring 1px off the box, as on every other control.
               className="h-7 w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper)] pl-[30px] pr-[9px] text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)] focus:outline-2 focus:outline-offset-1 focus:outline-[var(--focus)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px]"
@@ -234,8 +238,8 @@ export function HomeIndex({
                   disabled={selectedCount !== 1}
                   title={
                     selectedCount === 1
-                      ? "Share selected walkthrough"
-                      : "Select one walkthrough to share"
+                      ? "Share selected document"
+                      : "Select one document to share"
                   }
                   className={BUTTON}
                 >
@@ -265,7 +269,7 @@ export function HomeIndex({
               {selectMode ? "Cancel" : "Select"}
             </button>
             )}
-            {oneDriveOn ? (
+            {oneDriveOn && !onNewImport ? (
               <button
                 type="button"
                 onClick={() => setDriveOpen(true)}
@@ -279,14 +283,14 @@ export function HomeIndex({
             <button
               type="button"
               data-testid="home-upload-button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={onNewImport ?? (() => fileInputRef.current?.click())}
               disabled={uploadDisabled}
               className={BUTTON_PRIMARY}
             >
               <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
               </svg>
-              Upload
+              New / Import
             </button>
             <input
               ref={fileInputRef}
@@ -422,8 +426,8 @@ export function HomeIndex({
             <FirstWalkthrough
               templateCount={templates.length}
               uploadDisabled={uploadDisabled}
-              oneDriveOn={oneDriveOn}
-              onUpload={() => fileInputRef.current?.click()}
+              oneDriveOn={oneDriveOn && !onNewImport}
+              onUpload={onNewImport ?? (() => fileInputRef.current?.click())}
               onOneDrive={() => setDriveOpen(true)}
               onJumpToTemplates={onJumpToTemplates}
             />
@@ -434,7 +438,7 @@ export function HomeIndex({
                 className="flex flex-col items-center gap-2.5 px-4 py-10 text-center"
               >
                 <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
-                  Searching walkthroughs…
+                  Searching documents…
                 </p>
               </div>
             ) : (
@@ -451,7 +455,7 @@ export function HomeIndex({
                   </svg>
                 </span>
                 <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
-                  {searchWalkthroughsError ?? "No walkthroughs match."}
+                  {searchWalkthroughsError ?? "No documents match."}
                 </p>
                 <button
                   type="button"
@@ -461,7 +465,7 @@ export function HomeIndex({
                   }}
                   className={buttonClass("word")}
                 >
-                  Show all walkthroughs
+                  Show all documents
                 </button>
               </div>
             )
@@ -543,6 +547,7 @@ export function HomeIndex({
               ?.can_delete !== false
           }
           onClose={closeCardMenu}
+          canArchive={userId ? sourceWalkthroughs.find((item) => item.id === cardMenu.walkthroughId)?.owner_id === userId : undefined}
           onAction={(action, id) => {
             const walkthrough = sourceWalkthroughs.find((item) => item.id === id);
             if (walkthrough) onWalkthroughAction(action, walkthrough);
@@ -625,7 +630,7 @@ function FirstWalkthrough({
       </div>
       <div className="flex flex-wrap items-center justify-center gap-[5px]">
         <button type="button" onClick={onUpload} disabled={uploadDisabled} className={BUTTON_PRIMARY}>
-          Upload a plan
+          New document
         </button>
         {oneDriveOn ? (
           <button type="button" onClick={onOneDrive} disabled={uploadDisabled} className={BUTTON}>

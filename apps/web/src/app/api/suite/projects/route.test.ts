@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => {
   const filter = {
     eq: vi.fn().mockReturnThis(), is: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(), not: vi.fn(),
     insert: vi.fn().mockReturnThis(), update: vi.fn().mockReturnThis(),
     range: vi.fn(), maybeSingle: vi.fn(),
   };
@@ -23,6 +24,7 @@ beforeEach(() => {
   mocks.user.mockResolvedValue({ id: "user-1", accountPlan: "pro" });
   mocks.schema.mockReturnValue({ rpc: mocks.rpc, from: mocks.from });
   mocks.from.mockReturnValue(mocks.filter);
+  mocks.filter.not.mockResolvedValue({ data: [] });
   mocks.filter.maybeSingle.mockResolvedValue({ data: { name: "School fit-out", role: "editor" } });
 });
 

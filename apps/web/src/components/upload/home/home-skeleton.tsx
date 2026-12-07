@@ -28,7 +28,7 @@ export function HomeSkeleton() {
       >
         <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:gap-3 max-sm:px-3">
           <div className="min-w-0">
-            <h1 className={PAGE_TITLE}>Walkthroughs</h1>
+            <h1 className={PAGE_TITLE}>Documents</h1>
             {/* The count's line keeps its 12px/1.4 height. */}
             <div className="mt-2 flex h-[17px] items-center">
               <Skeleton label="Loading walkthroughs…" className="flex items-center">

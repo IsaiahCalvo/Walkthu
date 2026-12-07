@@ -10,6 +10,7 @@ export type Walkthrough = {
   updated_at: string;
   /** False when the signed-in person may not delete it. */
   can_delete?: boolean;
+  owner_id?: string;
   thumbnail?: {
     format: string;
     signedUrl: string | null;
@@ -31,4 +32,4 @@ export type SettingsUser = {
   billingPlanId: BillingPlanId;
 };
 
-export type HomeSection = "home" | "projects" | "templates" | "settings";
+export type HomeSection = "home" | "projects" | "templates" | "settings" | "archive";

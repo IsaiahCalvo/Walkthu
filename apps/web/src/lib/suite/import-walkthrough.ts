@@ -6,12 +6,16 @@ import { linkProjectWalk } from "./project-client";
 import { downloadSuiteTransfer } from "./suite-transfer";
 
 export async function importSuiteWalkthrough(projectId: string, transferId: string, userId: string) {
-  const db = createClient();
-  const { data: allowed, error: roleError } = await db.schema("public").rpc("user_can_access_project", {
+  const { data: allowed, error: roleError } = await createClient().schema("public").rpc("user_can_access_project", {
     proj_id: projectId, required_role: "editor",
   });
   if (roleError || allowed !== true) throw new Error("You need edit access to import into this project.");
   const { blob } = await downloadSuiteTransfer(projectId, transferId);
+  return importLocalWalkthrough(blob, userId, projectId);
+}
+
+export async function importLocalWalkthrough(blob: Blob, userId: string, projectId?: string) {
+  const db = createClient();
   const job = await parseImportKvjob(blob).catch((error: unknown) => {
     if (error instanceof Error && error.name !== "ZodError" && !(error instanceof SyntaxError)) throw error;
     throw new Error("The job package has an invalid manifest.");
@@ -59,7 +63,7 @@ export async function importSuiteWalkthrough(projectId: string, transferId: stri
         if (error) throw new Error("Could not save the editable nodes on an imported sheet.");
       }
     }
-    await linkProjectWalk(projectId, walkthroughId);
+    if (projectId) await linkProjectWalk(projectId, walkthroughId);
     return walkthroughId;
   } catch (error) {
     const removed = await deleteWalkthroughsAction([walkthroughId]).catch(() => null);

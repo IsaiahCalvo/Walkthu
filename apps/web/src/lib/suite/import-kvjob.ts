@@ -22,7 +22,7 @@ const page = z.object({
 const manifest = z.object({
   format: z.literal("kalvoe.job"),
   version: z.literal(1),
-  sourceApp: z.enum(["plot", "survey"]),
+  sourceApp: z.enum(["plot", "survey", "walkthru"]),
   job: z.object({ name: z.string().trim().min(1).max(200) }),
   pages: z.array(page).min(1).max(500),
   items: z.array(pin).max(50_000).default([]),

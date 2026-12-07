@@ -34,7 +34,8 @@ export async function GET(request: Request): Promise<Response> {
   if ([projectId, walkId].some((id) => id !== null && !UUID.test(id)) ||
       !Number.isSafeInteger(offset) || offset < 0 || offset > Number.MAX_SAFE_INTEGER - PAGE_SIZE) return fail(400);
 
-  const db = (await createClient()).schema("public");
+  const supabase = await createClient();
+  const db = supabase.schema("public");
   if (projectId) {
     const { data: member, error: memberError } = await db.rpc("plot_my_projects")
       .eq("project_id", projectId).maybeSingle();
@@ -42,11 +43,24 @@ export async function GET(request: Request): Promise<Response> {
     if (!member) return fail(403);
     const { name, role } = member as { name: string; role: string };
     const project: ProjectEntry = { id: projectId, name, role };
+    const activeWalks = async (rows: unknown) => {
+      const walks = assets(rows, "walkthrough_id");
+      if (!walks.length) return walks;
+      const active: ProjectAsset[] = [];
+      for (let offset = 0; offset < walks.length; offset += 100) {
+        const page = walks.slice(offset, offset + 100);
+        const archived = await supabase.from("walkthroughs").select("id")
+          .in("id", page.map(({ id }) => id)).not("archived_at", "is", null);
+        const hidden = new Set((archived.data ?? []).map(({ id }) => id));
+        active.push(...page.filter(({ id }) => !hidden.has(id)));
+      }
+      return active;
+    };
     const result = await db.rpc("suite_list_project_assets", { p_project_id: projectId });
     if (!result.error) {
       return NextResponse.json({
         project,
-        walks: assets(result.data?.walkthroughs, "walkthrough_id"),
+        walks: await activeWalks(result.data?.walkthroughs),
         documents: assets(result.data?.documents, "document_id"),
         drawings: assets(result.data?.plot_jobs, "job_id"),
       }, { headers });
@@ -62,7 +76,7 @@ export async function GET(request: Request): Promise<Response> {
     if (walks.error || documents.error || drawings.error) return fail(502);
     return NextResponse.json({
       project,
-      walks: assets(walks.data, "walkthrough_id"),
+      walks: await activeWalks(walks.data),
       documents: assets(documents.data, "id"),
       drawings: assets(drawings.data, "id"),
     }, { headers });
@@ -113,7 +127,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const { projectId } = input;
-  if (typeof projectId !== "string" || !UUID.test(projectId)) return fail(400);
+  if ((input.op === "link" || projectId !== undefined) && (typeof projectId !== "string" || !UUID.test(projectId))) return fail(400);
   if (input.op === "link") {
     if (typeof input.walkthroughId !== "string" || !UUID.test(input.walkthroughId)) return fail(400);
     const { error } = await db.from("project_walkthroughs")
@@ -123,25 +137,28 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   if (input.op !== "new-walk") return fail(400);
-  const { data: allowed, error: accessError } = await db.rpc("user_can_access_project", {
-    proj_id: projectId, required_role: "editor",
-  });
-  if (accessError) return fail(502);
-  if (allowed !== true) return fail(403);
+  if (projectId) {
+    const { data: allowed, error: accessError } = await db.rpc("user_can_access_project", {
+      proj_id: projectId, required_role: "editor",
+    });
+    if (accessError) return fail(502);
+    if (allowed !== true) return fail(403);
+  }
   const limit = planConfigFor(user.accountPlan).activeWalkthroughLimit;
   if (limit !== null) {
     const { count, error } = await supabase.from("walkthroughs").select("id", { head: true, count: "exact" })
       .eq("owner_id", user.id).is("deleted_at", null);
     if (error) return fail(502);
     if ((count ?? 0) >= limit) {
-      return NextResponse.json({ error: `Your plan allows ${limit} active walkthroughs.` }, { status: 409, headers });
+      return NextResponse.json({ error: `Your plan allows ${limit} active documents.` }, { status: 409, headers });
     }
   }
   const id = crypto.randomUUID();
   const { error } = await supabase.from("walkthroughs").insert({
-    id, owner_id: user.id, client_id: id, name: "Untitled walkthrough",
+    id, owner_id: user.id, client_id: id, name: "Untitled document",
   });
   if (error) return fail(502);
+  if (!projectId) return NextResponse.json({ id }, { headers });
   const linked = await db.from("project_walkthroughs").insert({ project_id: projectId, walkthrough_id: id });
   if (linked.error) {
     await supabase.from("walkthroughs").update({ deleted_at: new Date().toISOString() }).eq("id", id);

@@ -1,3 +1,4 @@
+import * as documentArchiveActions from "@/app/actions/document-archive-actions";
 import * as accountActions from "@/app/actions/account-actions";
 import * as annotationActions from "@/app/actions/annotation-actions";
 import * as annotationCommentActions from "@/app/actions/annotation-comment-actions";
@@ -33,6 +34,7 @@ export const SERVER_ACTION_MODULES: Record<string, ActionModule> = {
   "app/actions/annotation-comment-actions": annotationCommentActions,
   "app/actions/annotation-layer-actions": annotationLayerActions,
   "app/actions/audio-actions": audioActions,
+  "app/actions/document-archive-actions": documentArchiveActions,
   "app/actions/drawing-revision-actions": drawingRevisionActions,
   "app/actions/floor-drive-actions": floorDriveActions,
   "app/actions/guest-link-actions": guestLinkActions,

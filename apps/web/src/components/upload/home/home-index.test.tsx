@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe("HomeIndex", () => {
-  it("renders and triggers the load-more control for paged walkthroughs", () => {
+  it("renders and triggers the load-more control for paged documents", () => {
     const onLoadMoreWalkthroughs = vi.fn();
 
     render(
@@ -41,7 +41,7 @@ describe("HomeIndex", () => {
       />,
     );
 
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1+ walkthrough");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1+ document");
 
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
 
@@ -172,10 +172,10 @@ describe("HomeIndex", () => {
     expect(onUpload).not.toHaveBeenCalled();
   });
 
-  it("shows the first-walkthrough empty state in the list's card before any walkthrough", () => {
+  it("shows the first-walkthrough empty state in the list's card before any document", () => {
     const onJumpToTemplates = vi.fn();
     render(<HomeIndex {...baseProps()} walkthroughs={[]} onJumpToTemplates={onJumpToTemplates} />);
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("No walkthroughs yet");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("No documents yet");
     expect(screen.getByTestId("home-first-walkthrough")).toBeTruthy();
     expect(screen.queryByTestId("select-mode-toggle")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Set up a template" }));
@@ -193,29 +193,29 @@ describe("HomeIndex", () => {
         ]}
       />,
     );
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 walkthroughs");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
 
-    fireEvent.change(screen.getByPlaceholderText("Search walkthroughs"), { target: { value: "Pass28" } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 walkthroughs");
+    fireEvent.change(screen.getByPlaceholderText("Search documents…"), { target: { value: "Pass28" } });
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 documents");
 
-    fireEvent.change(screen.getByPlaceholderText("Search walkthroughs"), { target: { value: "zzz" } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 3 walkthroughs");
-    expect(screen.getByText("No walkthroughs match.")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("Search documents…"), { target: { value: "zzz" } });
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 3 documents");
+    expect(screen.getByText("No documents match.")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Show all walkthroughs" }));
-    expect(screen.queryByText("No walkthroughs match.")).toBeNull();
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 walkthroughs");
+    fireEvent.click(screen.getByRole("button", { name: "Show all documents" }));
+    expect(screen.queryByText("No documents match.")).toBeNull();
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
 
-    fireEvent.change(screen.getByPlaceholderText("Search walkthroughs"), { target: { value: "   " } });
-    expect(screen.queryByText("No walkthroughs match.")).toBeNull();
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 walkthroughs");
+    fireEvent.change(screen.getByPlaceholderText("Search documents…"), { target: { value: "   " } });
+    expect(screen.queryByText("No documents match.")).toBeNull();
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
 
-    fireEvent.change(screen.getByPlaceholderText("Search walkthroughs"), { target: { value: " Pass28 " } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 walkthroughs");
+    fireEvent.change(screen.getByPlaceholderText("Search documents…"), { target: { value: " Pass28 " } });
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 documents");
 
-    fireEvent.change(screen.getByPlaceholderText("Search walkthroughs"), { target: { value: "" } });
+    fireEvent.change(screen.getByPlaceholderText("Search documents…"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Draft" }));
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 walkthroughs");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 documents");
   });
 });
 

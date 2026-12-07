@@ -34,7 +34,7 @@ it("opens the walkthrough under the original shared project ID", async () => {
   expect(plot.getAttribute("href")).toBe(`https://plot.kalvoe.com/?project=${projectId}&job=${walkId}`);
   expect(screen.getByRole("link", { name: "Open in Survey" }).getAttribute("href"))
     .toBe(`https://survey.kalvoe.com/?project=${projectId}&doc=${walkId}`);
-  expect(screen.getByRole("link", { name: "Import to Walkthru" }).getAttribute("href"))
+  expect(screen.getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
     .toBe(`/import?project=${projectId}&transfer=${walkId}`);
   expect(fetch.mock.calls[1][0]).toBe(`/api/suite/projects?project=${projectId}`);
 });
@@ -52,7 +52,7 @@ it("loads a linked project directly and marks the named Survey document", async 
   expect(fetch.mock.calls[0][0]).toBe("/api/suite/projects?project=project-55");
   expect(screen.getByText("Level 2").closest("li")?.getAttribute("aria-current")).toBe("true");
   expect(screen.getByText("Level 1").closest("li")?.hasAttribute("aria-current")).toBe(false);
-  expect(screen.queryByRole("button", { name: "New Walkthrough in Project" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "New document" })).toBeNull();
 });
 
 it("removes linked project and document parameters when returning to all projects", async () => {

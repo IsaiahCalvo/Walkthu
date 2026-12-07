@@ -67,7 +67,7 @@ export function RenameWalkthroughDialog({
       >
         <div className={DIALOG_HEAD}>
           <h2 id="rename-walkthrough-title" className={DIALOG_TITLE}>
-            Rename walkthrough
+            Rename document
           </h2>
           <DialogCloseButton onClick={onClose} disabled={saving} />
         </div>

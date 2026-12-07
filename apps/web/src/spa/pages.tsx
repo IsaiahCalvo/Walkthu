@@ -85,9 +85,11 @@ function LoadingScreen() {
 export function HomeRoute({
   user,
   bootstrapped = true,
+  projectId,
 }: {
   user: CurrentUser | null;
   bootstrapped?: boolean;
+  projectId?: string;
 }) {
   const { refreshNonce, search } = useRouterLocation();
   const [state, setState] = useState<any>(
@@ -126,8 +128,8 @@ export function HomeRoute({
   if (!state) return bootstrapped ? <HomeSkeleton /> : <LoadingScreen />;
 
   if (state.kind === "signed-out") {
-    const next = new URLSearchParams(search).has("project")
-      ? encodeURIComponent(`/${search}`) : null;
+    const next = projectId ? encodeURIComponent(`/survey-projects/${projectId}`)
+      : new URLSearchParams(search).has("project") ? encodeURIComponent(`/${search}`) : null;
     return (
       <main className={AUTH_PAGE}>
         <div className={AUTH_COLUMN}>
@@ -180,13 +182,13 @@ export function HomeRoute({
   if (state.kind === "error") {
     return (
       <main className="flex h-full items-center justify-center bg-[var(--bg-canvas)] px-5 text-[13px] text-[var(--text-muted)]">
-        Could not load your walkthroughs. Refresh the page to try again.
+        Could not load your documents. Refresh the page to try again.
       </main>
     );
   }
 
   return (
-    <HomeTabContent
+    <HomeTabContent routeProjectId={projectId}
       initialUpdatedAtReferenceTimeMs={state.initialUpdatedAtReferenceTimeMs}
       user={state.user}
       walkthroughs={state.walkthroughs}

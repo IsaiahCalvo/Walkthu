@@ -18,8 +18,8 @@ export async function createSuiteProject(name: string): Promise<ProjectEntry> {
   return changeProject("create-project", { name });
 }
 
-export async function newProjectWalk(projectId: string): Promise<{ id: string }> {
-  return changeProject("new-walk", { projectId });
+export async function newProjectWalk(projectId?: string): Promise<{ id: string }> {
+  return changeProject("new-walk", projectId ? { projectId } : {});
 }
 
 export async function linkProjectWalk(projectId: string, walkthroughId: string) {
