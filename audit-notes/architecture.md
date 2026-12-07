@@ -20,7 +20,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 5 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) Ship `manifest.webmanifest` as a static file; inline signed-out bootstrap | **2 Functions / visit** today (manifest **382 B** + bootstrap **201 B**). Manifest first **456 ms**, warm **303 ms**. Bootstrap warm **408 ms**. Static `/` **49 ms**. `/auth` adds auth-state (**53 B**, first **458 ms**) | S |
 | 6 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | **~1,500 KiB → ~20 KiB** per visible photo. Pro **250 GB** egress include covers 10 DAU (~25 GB) and ~100 DAU (~246 GB) so **$0** there; over include **$0.09/GB** (~$0.22/user/mo originals). R2 reads **$0** | M |
 | 7 | [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Raise/remove silent `max_rows`; page-scope details | **~2,042 KiB / 807 KiB gzip** off details JSON; **2,600 photos + 200 Nodes** no longer dropped. DB is already **1–5 ms** | M |
-| 8 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (30 icons after #732, not 2,358) | **~1,598 KiB** unminified source; likely **300–800 KiB** off the 5.7 MiB Hermes file. **6** Geist files (added `700Bold`). Drop unused weights: **~182 KiB** fonts, **~50–150 ms** first paint | S |
+| 8 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (30 icons after #732, not 2,359) | Barrel **279 KiB** ESM + **1,460 KiB** icon modules vs **15.5 KiB** for the 30 used. Metro has no lucide alias. **6** Geist TTFs **566 KiB**; `700Bold` (**91 KiB**) is used on Home titles — keep it | S |
 | 9 | [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Retry deleted-media purge in the 03:00 cron (raise the 50 cap) | Stops bulk photo delete holding **~5.4 GiB for 72 days**. 1-day undo grace stays. Everyday grace is cheap (~120 MiB at 10 DAU) | S |
 | 10 | [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Chunk asset-URL refresh; drop the 100-path cap | Large walks keep working. 3,600 photos currently **400** after T+5 min. **0 KiB**; correctness | S |
 | 11 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | Git deploys now **disabled** (`previewDeploymentsDisabled` + `createDeployments: disabled`). **0** READY after `75961e30` (still `qa-evidence`). Master `e2712a0f` also has **0**. Leftover URL still evidence. **0 KiB** product | S |
@@ -574,6 +574,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/bf80d79404212b50d00d4fbd6c
 - New [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868). Top-15 unchanged (Function $ still $0 at listed DAU). Comments: [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814#issuecomment-7484955270), [#762](https://github.com/IsaiahCalvo/Walkthu/issues/762#issuecomment-7484955237).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9a24c699c93b4910247d91964800b21ce2cf9274/evidence/audit-architecture/watch-32.md
+
+### Cycle 3 / watch-33 (14:40 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly **0** of that SHA; last READY `qa-evidence` `75961e30`. #811 still draft 04:41. Leftover `walkthrough` latest CANCELED is still watch-31 `bf80d794` (watch-32 not listed yet). Nothing in #759–#868 to close.
+- #804: still **30** lucide icons, no Metro alias. Barrel **279 KiB** ESM; all 2,359 icons **1,460 KiB**; the 30 used **15.5 KiB**. Geist **6** TTFs **566 KiB**; `700Bold` is used on Home titles — do not drop. Top-15 row 8 updated.
+- Comment: [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804#issuecomment-7485529750).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/ab60af70a6c982200b09c6c91aa26f39f66c0daa/evidence/audit-architecture/watch-33.md
 
 ## Do not do
 
