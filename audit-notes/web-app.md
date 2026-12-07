@@ -419,6 +419,7 @@ Download job file `.kvjob` in **180 ms**, 2906 bytes, `sourceApp: "walkthru"`, `
 
 - #531 at 390×626: Delete this account sits above the save bar. Still closed.
 - #620 at 390: Settings and Sign out **44 px**. Still closed.
+- #379: Rename Enter stays on Home. Still holds.
 
 ## Next
 
