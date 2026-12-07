@@ -14,7 +14,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | Do | Issue | Saving (KiB / ms / $ / min) | Effort |
 | ---: | --- | --- | --- |
 | 1 | [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Drop unused `pdfium.wasm` from the deploy | **4,518 KiB raw / 2,079 KiB gzip** off every deploy and every walk that would revalidate it (`max-age=0`) | S |
-| 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | **~270 KiB gzip** off first visit; unused JS **417 KiB**; Slow 4G LCP **4.2 s**; Fast 3G 4× CPU TTI **8.5 s** local Home / **5.7 s** pages.dev / **5.1 s** `/try` (desktop 0.9 s) | M |
+| 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | Live `/auth` still **1.85 MB** in 4.5 s (**429 KiB** pdfjs + **494 KiB** editor, **~275 KiB gzip**). Signed-in Home idle-preloads `walkthrough-viewer` **978 KiB / 287 KiB gzip** at 3 s. Unused JS **417 KiB**; Slow 4G LCP **4.2 s**; Fast 3G TTI **8.5 / 5.7 / 5.1 s** | M |
 | 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
 | 4 | [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) Hash `pdf.worker.min.mjs` under `/assets` (immutable 1y) | **1,022 KiB raw / 280 KiB gzip** revalidate off every walk that starts PDF.js (`max-age=0`) | S |
 | 5 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) Ship `manifest.webmanifest` as a static file | **1 Function / visit** (382 B JSON, no Cache-Control). Live TTFB **311 ms** first / **170 ms** warm median vs static HTML **43 ms** | S |
@@ -522,6 +522,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/02961e7fed59cca8c4c38f783e
 - Top-15 row 11 updated. #864 is a follow-on (correctness, not Home KiB).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/32a9f3331e5c6d881625a83826305da8af1d5cb1/evidence/audit-architecture/watch-28.md
+
+### Cycle 9 / watch-29 (13:20 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly **0** of that SHA. Latest READY still `qa-evidence` `75961e30`. #811 still draft 04:41. Nothing in #759–#839 to close.
+- Live `/` and `/auth` both download **~1.85 MB** in 4.5 s, including modulepreloaded `vendor-pdfjs` **429 KiB** and `vendor-editor` **494 KiB** (**~275 KiB gzip**). `walkthrough-viewer` and `heic-decode` stay at 0 until a walk/file. Signed-in Home still `requestIdleCallback`s the viewer (**978 KiB / 287 KiB gzip**) after 3 s.
+- Do not close #761. Top-15 row 2 updated. HEIC still lazy (#779). Comments: [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761#issuecomment-7483361652), [#779](https://github.com/IsaiahCalvo/Walkthu/issues/779#issuecomment-7483361646).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/8125f1882d518f8f558fa2afd59fe01eec0e33a8/evidence/audit-architecture/watch-29.md
 
 ## Do not do
 
