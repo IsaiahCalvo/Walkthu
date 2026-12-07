@@ -28,6 +28,11 @@ import { MOTION_MS } from "@/lib/motion";
  *  - a switch between List and Grid, or to an empty or searching state,
  *    fades the new results in instead of sliding every card.
  *
+ *  - the page head's buttons and search field (`data-home-control`) slide
+ *    to their new places when Select mode swaps buttons in or out (the
+ *    search field moved ~128px in one frame, tester on PR 902); a button
+ *    that comes fades in.
+ *
  * Mark walkthroughs `data-home-card={id}` and notices `data-home-notice`.
  * The snapshot is read while React renders the change, before it commits,
  * so it is the layout on screen. Reduce motion, or no Web Animations: the
@@ -39,6 +44,7 @@ type Snapshot = {
   section: Box | null;
   cards: Map<string, Box>;
   notices: Map<string, { node: HTMLElement; rect: DOMRect }>;
+  controls: Map<string, Box>;
 };
 
 export function useHomeGlide({
@@ -78,6 +84,15 @@ export function useHomeGlide({
     }
     for (const notice of main.querySelectorAll<HTMLElement>("[data-home-notice]:not([data-exit-ghost])")) {
       if (!before.notices.has(notice.dataset.homeNotice ?? "")) fadeIn(notice, MOTION_MS.collapse);
+    }
+
+    const controls = Array.from(main.querySelectorAll<HTMLElement>("[data-home-control]"));
+    controls.forEach(stopGlide);
+    const controlsNow = controls.map((control) => [control, boxOf(control)] as const);
+    for (const [control, now] of controlsNow) {
+      const from = before.controls.get(control.dataset.homeControl ?? "");
+      if (from) glideBy(control, from.left - now.left, from.top - now.top, MOTION_MS.collapse);
+      else fadeIn(control, MOTION_MS.collapse);
     }
 
     const section = sectionRef.current;
@@ -127,5 +142,9 @@ function snapshot(
   for (const notice of main.querySelectorAll<HTMLElement>("[data-home-notice]:not([data-exit-ghost])")) {
     notices.set(notice.dataset.homeNotice ?? "", { node: notice, rect: notice.getBoundingClientRect() });
   }
-  return { key, results, section: section ? boxOf(section) : null, cards, notices };
+  const controls = new Map<string, Box>();
+  for (const control of main.querySelectorAll<HTMLElement>("[data-home-control]")) {
+    controls.set(control.dataset.homeControl ?? "", boxOf(control));
+  }
+  return { key, results, section: section ? boxOf(section) : null, cards, notices, controls };
 }
