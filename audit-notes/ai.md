@@ -381,6 +381,24 @@ Filed this watch: Survey #2231 #2234 #2235 #2238 #2243 #2250. Walkthu #867 #869.
 
 ### Probe 1 — STT accuracy for real (14:32Z)
 
-10 made-up clips, 38.65 s. Local whisper.cpp. **Cloud gpt-transcribe not run** (no OpenAI connection). Spend **$0.00**.
+10 made-up clips, 38.65 s. Local whisper.cpp. Cloud STT not run. Spend **$0.00**.
 
-Best local: small + Survey-style hint, mean WER **0.161**, tags **11/16**, 1933 ms. Walkthru-style hint: WER **0.224**, same 11/16. Unhinted small: WER 0.476 / 8/16. Still [#857](https://github.com/IsaiahCalvo/Walkthu/issues/857): local whisper should get the 700-char `hintPrompt`. Copied Survey `ai-harness/results/watch4-stt.md`.
+Best of tiny/base/small: small + Survey-style hint, mean WER **0.161**, tags **11/16**. Walkthru-style hint: WER **0.224**, same 11/16. Still [#857](https://github.com/IsaiahCalvo/Walkthu/issues/857). Copied Survey `watch4-stt.md`.
+
+### Probe 1b — local medium / large-v3-turbo
+
+medium+Survey: WER **0.135**, tags **12/16**, 6.3 s. large-v3-turbo+Survey: WER **0.232**, tags 12/16, 8.0 s. Turbo gets `310H-R-1409`; Caribbean `CAM-2-14` still fails. Copied `watch4-stt-bigger.json`.
+
+### Probe 2 — dictionary / regex post-process
+
+Product Walkthru builtin + filler: WER unchanged 0.161, tags 11/16. Audit drawing-vocab pass: **0.161 → 0.089**, tags **11/16 → 15/16**. Caribbean `CDM-2-40` still missed. Comment on Survey #2205.
+
+### Probe 5 — timeout / 429 / bad key (local)
+
+Walkthru STT: one POST, credit settle 0 on fail, `errorCode: unknown`. User sees “The job failed. Retry or contact support…” for all three. Recording kept. Still [#836](https://github.com/IsaiahCalvo/Walkthu/issues/836). Timeout may still be billed by the provider; retry is a new POST (no cached words unless a prior attempt already had text, #626).
+
+### Probe 6 — budget projection
+
+Typical OpenAI Walkthru user/month **$1.09** (12×20 min STT) → **45 users** on the $50 pocket. After local STT: **$0.009** notes → 5617. After rules notes: $0. Survey pocket is Live: $6.80 typical / 22 users today, $0.05 after replacement map. Comment on [#843](https://github.com/IsaiahCalvo/Walkthu/issues/843).
+
+Probes 3–4 parked (no Groq/OpenAI in env).
