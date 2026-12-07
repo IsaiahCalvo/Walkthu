@@ -4,7 +4,7 @@ Auditor pass on Walkthru (`IsaiahCalvo/Walkthu`). Notes only. No product-code PR
 
 - Branch: `audit/architecture`
 - Evidence: `qa-evidence` / `evidence/audit-architecture/`
-- Measured commit: `01bd22ac` (`origin/master`, #881). Live Pages `app-qw5rubXU.js`. Nightly last READY still `75961e30`.
+- Measured commit: `51516af5` (`origin/master`, #887). Live Pages `app-BAPR-VPm.js`. Nightly last READY still `75961e30`.
 - Date: 2026-12-07
 
 ## Claude: work this list, in this order
@@ -14,7 +14,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | Do | Issue | Saving (KiB / ms / $ / min) | Effort |
 | ---: | --- | --- | --- |
 | 1 | [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Drop unused `pdfium.wasm` from the deploy | **4,518 KiB raw / 2,079 KiB gzip** off every deploy and every walk that would revalidate it (`max-age=0`) | S |
-| 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | Live `/auth` still **1.85 MB** in 4.5 s (**429 KiB** pdfjs + **494 KiB** editor, **~275 KiB gzip**). Signed-in Home idle-preloads `walkthrough-viewer` **978 KiB / 287 KiB gzip** at 3 s. Unused JS **417 KiB**; Slow 4G LCP **4.2 s**; Fast 3G TTI **8.5 / 5.7 / 5.1 s** | M |
+| 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | Live Home still modulepreloads editor **494 KiB** + pdfjs **420 KiB**. `app-BAPR-VPm.js` **515 KiB**. Idle viewer **987 KiB**. #887 pptx **276 KiB** and visio **20 KiB** stay lazy. Fast 3G TTI was **8.5 / 5.7 / 5.1 s** | M |
 | 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
 | 4 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) Ship `manifest.webmanifest` as a static file; inline signed-out bootstrap | **2 Functions / visit** (manifest **382 B**, no Cache-Control, **48–293 ms**; bootstrap **201 B** warm **72–74 ms**). Auth-state **53 B** warm **54–59 ms**. Static `/` **50–76 ms**. After 20 min idle, other Function 404s **329–562 ms** | S |
 | 5 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | **~1,500 KiB → ~20 KiB** per visible photo. Pro **250 GB** egress include covers 10 DAU (~25 GB) and ~100 DAU (~246 GB) so **$0** there; over include **$0.09/GB** (~$0.22/user/mo originals). R2 reads **$0** | M |
@@ -22,7 +22,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 7 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (30 icons after #732, not 2,359) | Barrel **279 KiB** ESM + **1,460 KiB** icon modules vs **15.5 KiB** for the 30 used. Metro has no lucide alias. **6** Geist TTFs **566 KiB**; `700Bold` (**91 KiB**) is used on Home titles — keep it | S |
 | 8 | [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Retry deleted-media purge in the 03:00 cron (raise the 50 cap) | Stops bulk photo delete holding **~5.4 GiB for 72 days**. 1-day undo grace stays. Everyday grace is cheap (~120 MiB at 10 DAU) | S |
 | 9 | [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Chunk asset-URL refresh; drop the 100-path cap | Large walks keep working. 3,600 photos currently **400** after T+5 min. **0 KiB**; correctness | S |
-| 10 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | Git deploys now **disabled**. **0** READY after `75961e30` (still `qa-evidence`). Master `01bd22ac` also **0**. Leftover URL still evidence. **0 KiB** product | S |
+| 10 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | Git deploys now **disabled**. **0** READY after `75961e30` (still `qa-evidence`). Master `51516af5` also **0**. Leftover URL still evidence. **0 KiB** product | S |
 | 11 | [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818) [#772](https://github.com/IsaiahCalvo/Walkthu/issues/772) Path-filter verify; drop advisor on PRs | **~2,600 min / month** GitHub Actions if billing returns (today every run dies in 3–4 s). Web-only PRs skip **53 mobile tests** | S |
 | 12 | [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Split the Pages Function so Stripe/pdf-lib are not in the manifest isolate | **~5,000 KiB raw / ~700–1,000 KiB gzip** off the isolate. After **20 min idle**: no multi-second cold start; first Function hits **329–562 ms** (storage-sign miss **562 ms**). Warm bootstrap **72 ms** ≈ static **50 ms**. Local **35 ms → ~2 ms** | M |
 | 13 | [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) Mount pin tooltips for the current page (or on hover) only | **~180 ms** of 4×-CPU commit (230 ms → ~10 ms); **1,000 → ~24** `useFloating` trees. CSS pan of 1,000 pins is already 60 fps | M |
@@ -666,6 +666,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/c5997e98f99e04f5a26d3ca423
 - Do not close. Top-15 rows 4 and 12 updated. Comments: [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820#issuecomment-7490189719), [#762](https://github.com/IsaiahCalvo/Walkthu/issues/762#issuecomment-7490189711), [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759#issuecomment-7490189758).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/fffba151589db5d1eb289c7c9b9bc871d3f48084/evidence/audit-architecture/watch-41.md
+
+### Cycle 3 / watch-42 (17:40 UTC)
+
+- `origin/master` moved **`01bd22ac` → `51516af5`** (#887 Office/Teams, #884 stylus). Nightly **0**. Live `app-BAPR-VPm.js`. Nothing in #759–#868 or #886 to close.
+- Home still modulepreloads editor **494,148 B** + pdfjs **420,381 B**. App **515,135 B**. Viewer **987,105 B**. pptx-export **275,993 B** and visio-import **19,929 B** are lazy. Cmaps still **`max-age=0` / 309 ms**. `pdfium.wasm` still **4.6 MB**. `stroke-layer.tsx` **6,839** / `PageStrokeOverlay` **4,827**.
+- Top-15 rows 2 and 10 updated. Comments: [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761#issuecomment-7490754714), [#768](https://github.com/IsaiahCalvo/Walkthu/issues/768#issuecomment-7490754732), [#886](https://github.com/IsaiahCalvo/Walkthu/issues/886#issuecomment-7490754672).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9106dd98d23db2066c5c71f288ac6c9526801b58/evidence/audit-architecture/watch-42.md
 
 ## Do not do
 
