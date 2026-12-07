@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` still CANCELED (`exit 0`) on every evidence push, #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor), #769 transcription poll **15 / min** Function (unsigned 307 warm **313 ms**), [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs `asset-urls` **~15 / hour** (unsigned 307 warm **106 ms**). Closed with live proof: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) hashed worker 1y **70 ms**, [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) missing `/assets` is 404 no-store, [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CID `/try` paints (**1,163** non-white px). #886 is row 15.
+Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **41 KiB / 2 GETs** this tick; CSS still **11,572 B** render-blocking), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` **6,839** lines (`PageStrokeOverlay` **4,827**), #763 leftover Vercel `walkthrough` still CANCELED (`exit 0`) on every evidence push, #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor), #769 transcription poll **15 / min** Function (unsigned 307 warm **313 ms**), [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs `asset-urls` **~15 / hour** (unsigned 307 warm **106 ms**), [#891](https://github.com/IsaiahCalvo/Walkthu/issues/891) JSZip **96 KiB** plus fflate plus exceljs. Closed with live proof: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) hashed worker 1y **70 ms**, [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) missing `/assets` is 404 no-store, [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CID `/try` paints (**1,163** non-white px). #886 is row 15.
 
 ## Searched before filing
 
@@ -75,6 +75,7 @@ Medium:
 - [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK / CID floor plans render blank: no `cMapUrl` (watch 28) — **closed** watch 40, CID `/try` paints
 - [#886](https://github.com/IsaiahCalvo/Walkthu/issues/886) CJK cmaps / standard fonts revalidate through the Pages Function (watch 40)
 - [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) Idle PDF walk POSTs asset-urls ~15 / hour (watch 32)
+- [#891](https://github.com/IsaiahCalvo/Walkthu/issues/891) Three zip libraries: JSZip 96 KiB, fflate, exceljs (watch 43)
 - [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) Signed-out bootstrap is still a Function (watch 30)
 - [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Unused 4.5 MiB `pdfium.wasm` in every deploy
 - [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763) Vercel still builds `master` after Pages cutover
@@ -674,6 +675,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/fffba151589db5d1eb289c7c9b
 - Top-15 rows 2 and 10 updated. Comments: [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761#issuecomment-7490754714), [#768](https://github.com/IsaiahCalvo/Walkthu/issues/768#issuecomment-7490754732), [#886](https://github.com/IsaiahCalvo/Walkthu/issues/886#issuecomment-7490754672).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9106dd98d23db2066c5c71f288ac6c9526801b58/evidence/audit-architecture/watch-42.md
+
+### Cycle 4 / watch-43 (18:00 UTC)
+
+- `origin/master` still **`51516af5`**. Nightly **0**. Live `app-BAPR-VPm.js`. Nothing in #759–#868 to close.
+- New [#891](https://github.com/IsaiahCalvo/Walkthu/issues/891): JSZip client chunk **96,024 B**, fflate in visio-import **19,929 B**, exceljs still in the Function for node sheets. Follow-on (not top-15).
+- #775: English Home **40,972 B / 2 GETs** (CSS **11,572** + Geist **29,400**). Still render-blocking. Comment: [#775](https://github.com/IsaiahCalvo/Walkthu/issues/775#issuecomment-7491277886).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/618b9373100cca5ac61ecc5a8f1efe55aa223fe5/evidence/audit-architecture/watch-43.md
 
 ## Do not do
 
