@@ -515,6 +515,14 @@ View → **Hide** (aria-label Hide all marks): toast **Marks hidden**. **103/103
 
 Evidence: `qa-evidence` `293d995c` `239-*`.
 
+### Tick 4 (08:21 UTC)
+
+`origin/master` still `e2712a0f`. No closes.
+
+Node drag: Audit pin 050 moved 80×60 px in 304 ms. Undo restored the exact box (468 ms). Redo put it back. In-session history works; reload still empty (#846). Commented. Desktop pin hit target **21.5 px** (under 44). Did not file a new issue.
+
+Evidence: `qa-evidence` `4fb709f3` `240-*`.
+
 ## Next
 
 - Keep watch2 until 11:11 UTC. Each tick: fetch master, recheck open issues only if SHA moved, else one new probe.
