@@ -81,11 +81,57 @@ it("lists the signed-in user's projects a page at a time", async () => {
 });
 
 it("requires edit permission to create a walkthrough in a shared project", async () => {
-  mocks.rpc.mockResolvedValueOnce({ data: false });
-  const response = await POST(new Request(url, {
+  mocks.rpc.mockResolvedValueOnce({ error: { code: "PT403", message: "Project edit access is required" } });
+  const response = await POST(newProjectWalkRequest());
+  expect(response.status).toBe(403);
+  await expect(response.json()).resolves.toEqual({ error: "You need edit access to this project." });
+  expect(mocks.from).not.toHaveBeenCalled();
+});
+
+function newProjectWalkRequest() {
+  return new Request(url, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ op: "new-walk", projectId: id }),
-  }));
-  expect(response.status).toBe(403);
+  });
+}
+
+it("returns the walkthrough only after the shared catalog creates and links it", async () => {
+  const walkthroughId = "00000000-0000-4000-8000-000000000012";
+  mocks.rpc.mockResolvedValueOnce({ data: walkthroughId });
+  const response = await POST(newProjectWalkRequest());
+  expect(response.status).toBe(200);
+  await expect(response.json()).resolves.toEqual({ id: walkthroughId });
+  expect(mocks.schema).toHaveBeenCalledWith("public");
+  expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("create_project_walkthrough", {
+    p_project_id: id,
+    p_active_walkthrough_limit: null,
+  });
   expect(mocks.from).not.toHaveBeenCalled();
+});
+
+it("keeps the plan limit and explains when it blocks creation", async () => {
+  mocks.user.mockResolvedValueOnce({ id: "user-1", accountPlan: "free" });
+  mocks.rpc.mockResolvedValueOnce({ error: { code: "PT409" } });
+  const response = await POST(newProjectWalkRequest());
+  expect(response.status).toBe(409);
+  await expect(response.json()).resolves.toEqual({ error: "Your plan allows 2 active walkthroughs." });
+  expect(mocks.rpc).toHaveBeenCalledWith("create_project_walkthrough", {
+    p_project_id: id,
+    p_active_walkthrough_limit: 2,
+  });
+});
+
+it("logs the database failure and returns a safe message", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    mocks.rpc.mockResolvedValueOnce({ error: { code: "23503", message: "project_walkthroughs foreign key failed" } });
+    const response = await POST(newProjectWalkRequest());
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toEqual({ error: "Could not create and link the walkthrough. Try again." });
+    expect(log).toHaveBeenCalledWith("[suite/projects] create_project_walkthrough failed", {
+      projectId: id, code: "23503", message: "project_walkthroughs foreign key failed",
+    });
+  } finally {
+    log.mockRestore();
+  }
 });
