@@ -1,0 +1,212 @@
+{
+  "survey": {
+    "manifest": {
+      "url": "http://127.0.0.1:5199/manifest.json",
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 472,
+      "looksHtml": false,
+      "snippet": "(binary omitted)"
+    },
+    "sw": {
+      "url": "http://127.0.0.1:5199/sw.js",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 9388,
+      "looksHtml": true,
+      "snippet": "<!doctype html> <html> <head> <script type=\"module\">import { injectIntoGlobalHoo"
+    },
+    "swAlt": {
+      "url": "http://127.0.0.1:5199/service-worker.js",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 9388,
+      "looksHtml": true,
+      "snippet": "<!doctype html> <html> <head> <script type=\"module\">import { injectIntoGlobalHoo"
+    },
+    "apple": {
+      "url": "http://127.0.0.1:5199/logo192.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 6745,
+      "looksHtml": false,
+      "snippet": "(binary omitted)"
+    },
+    "logo512": {
+      "url": "http://127.0.0.1:5199/logo512.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 19821,
+      "looksHtml": false,
+      "snippet": "(binary omitted)"
+    },
+    "favicon": {
+      "url": "http://127.0.0.1:5199/favicon.ico",
+      "status": 200,
+      "contentType": "image/x-icon",
+      "bytes": 9233,
+      "looksHtml": false,
+      "snippet": "(binary omitted)"
+    },
+    "browser": {
+      "title": "Survey",
+      "manifestHref": null,
+      "appleTouch": [
+        {
+          "rel": "apple-touch-icon",
+          "href": "/logo192.png",
+          "sizes": null
+        }
+      ],
+      "icons": [
+        {
+          "rel": "icon",
+          "href": "/favicon.svg",
+          "sizes": null
+        },
+        {
+          "rel": "icon",
+          "href": "/favicon.ico",
+          "sizes": "16x16 32x32 48x48 64x64"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/logo192.png",
+          "sizes": null
+        }
+      ],
+      "metas": [
+        {
+          "name": "theme-color",
+          "content": "#131315"
+        }
+      ],
+      "displayMode": false,
+      "displayBrowser": true,
+      "swController": false
+    },
+    "swLive": {
+      "supported": true,
+      "controller": false,
+      "count": 0,
+      "scopes": []
+    },
+    "standaloneEmulated": {
+      "title": "Survey",
+      "manifestHref": null,
+      "appleTouch": [
+        {
+          "rel": "apple-touch-icon",
+          "href": "/logo192.png",
+          "sizes": null
+        }
+      ],
+      "icons": [
+        {
+          "rel": "icon",
+          "href": "/favicon.svg",
+          "sizes": null
+        },
+        {
+          "rel": "icon",
+          "href": "/favicon.ico",
+          "sizes": "16x16 32x32 48x48 64x64"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/logo192.png",
+          "sizes": null
+        }
+      ],
+      "metas": [
+        {
+          "name": "theme-color",
+          "content": "#131315"
+        }
+      ],
+      "displayMode": true,
+      "displayBrowser": false,
+      "swController": false
+    }
+  },
+  "walkthru": {
+    "manifestJson": {
+      "url": "http://127.0.0.1:8099/manifest.json",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 1269,
+      "looksHtml": true,
+      "snippet": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\" /> <meta httpEquiv"
+    },
+    "manifestWeb": {
+      "url": "http://127.0.0.1:8099/manifest.webmanifest",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 1269,
+      "looksHtml": true,
+      "snippet": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\" /> <meta httpEquiv"
+    },
+    "sw": {
+      "url": "http://127.0.0.1:8099/sw.js",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 1269,
+      "looksHtml": true,
+      "snippet": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\" /> <meta httpEquiv"
+    },
+    "index": {
+      "url": "http://127.0.0.1:8099/",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 1269,
+      "looksHtml": true,
+      "snippet": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\" /> <meta httpEquiv"
+    },
+    "browser": {
+      "title": "Walkthrough Nightly",
+      "manifestHref": null,
+      "appleTouch": [],
+      "icons": [],
+      "metas": [],
+      "displayMode": false,
+      "displayBrowser": true,
+      "swController": false
+    },
+    "swLive": {
+      "supported": true,
+      "controller": false,
+      "count": 0,
+      "scopes": []
+    },
+    "standaloneEmulated": {
+      "title": "Walkthrough Nightly",
+      "manifestHref": null,
+      "appleTouch": [],
+      "icons": [],
+      "metas": [],
+      "displayMode": true,
+      "displayBrowser": false,
+      "swController": false
+    }
+  },
+  "code": {
+    "surveyManifestOnDisk": {
+      "display": "standalone",
+      "start_url": ".",
+      "theme": "#131315",
+      "icons": [
+        "favicon.ico",
+        "logo192.png",
+        "logo512.png"
+      ]
+    },
+    "walkthruNativeSplash": "#ffffff",
+    "walkthruWebManifest": {
+      "href": "/manifest.webmanifest",
+      "display": "standalone",
+      "theme": "#131315",
+      "background": "#1c1c1e",
+      "start_url": "/"
+    }
+  }
+}
