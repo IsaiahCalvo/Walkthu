@@ -32,6 +32,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.2 | Idle-tick probe 1: full UI-action inventory vs CLI/WebMCP/API | Next idle probe: e2e local stack (create, PDF, 10 marks, export, share) |
 | 8.3 | Idle-tick probe 2: local e2e create → PDF → 10 marks → export → share | Next idle probe: agent auth (SAT vs PAT vs browser session) |
 | 8.4 | Idle-tick probe 3: agent auth (SAT vs PAT vs browser JWT) | Next idle probe: OpenAPI / llms.txt / --help + error quality |
+| 8.5 | Idle-tick probe 4: OpenAPI / llms.txt / --help + error quality | Next idle probe: idempotency and rate limits on agent writes |
 
 ---
 
@@ -207,6 +208,7 @@ Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations
 - https://github.com/IsaiahCalvo/Walkthu/issues/806 — bad tokens 500; MCP vs REST envelopes (high)
 - https://github.com/IsaiahCalvo/Walkthu/issues/807 — settings, billing, company invites (high)
 - https://github.com/IsaiahCalvo/Walkthu/issues/862 — no scoped PAT; Walkthru/Plot ask agents to paste a user JWT (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/872 — no OpenAPI; no agent `llms.txt`; Survey `llms.txt` omits `auth.md` (high)
 
 ### Plot
 
@@ -219,6 +221,7 @@ Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations
 - https://github.com/IsaiahCalvo/Plot/issues/779 — no photo command (high)
 - https://github.com/IsaiahCalvo/Plot/issues/790 — map/trim/fillet/array only arm the pointer (high)
 - https://github.com/IsaiahCalvo/Plot/issues/800 — `device add --at` without `--sheet` silently unplaces (high)
+- https://github.com/IsaiahCalvo/Plot/issues/811 — `plot help` / `--help` print 139 KB prose, not JSON (medium)
 
 ### Survey
 
@@ -555,7 +558,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 ### 12.3 Watch list (re-run the timed script on each fix)
 
-Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
+Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
 Baseline SHAs (watcher 2026-12-07 06:00 UTC): Walkthru `master` `e2712a0f` (phone layout #732), Plot live `59c57b9b` (chrome #780), Survey `main` `ae1e379e` (suite transfers). No agent-issue commits yet. Phone layout did not add WebMCP (#799 still open). Plot chrome did not add `photo add` or Camera→Block mapping.
 
@@ -569,12 +572,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1) UI inventory done 8.2 (2) e2e local stack **done 8.3** (3) auth tokens **done 8.4** (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1) UI inventory done 8.2 (2) e2e local stack **done 8.3** (3) auth tokens **done 8.4** (4) OpenAPI/llms.txt/--help **done 8.5** (5) idempotency/rate limits.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or #779 move
-- Idle probes in order: (1) UI inventory **done 8.2** (2) e2e local stack **done 8.3** (3) agent auth **done 8.4** (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits
+- Idle probes in order: (1) UI inventory **done 8.2** (2) e2e local stack **done 8.3** (3) agent auth **done 8.4** (4) OpenAPI/llms.txt/--help **done 8.5** (5) idempotency/rate limits
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -657,7 +660,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: 2 e2e **done 8.3** → 3 auth **done 8.4** → **4 OpenAPI/llms.txt/--help** → 5 idempotency/rate limits.
+Idle-probe queue: 2 e2e **done 8.3** → 3 auth **done 8.4** → 4 OpenAPI **done 8.5** → **5 idempotency/rate limits**.
 
 ---
 
@@ -703,3 +706,21 @@ Timer next: probe 4 OpenAPI / llms.txt / --help and error quality.
 A stolen JWT is the person. A stolen SAT is a 1-hour grant the person can kill on `/agent-link`.
 
 Filed [Walkthu #862](https://github.com/IsaiahCalvo/Walkthu/issues/862). Comments on #751, Plot #744, Survey #2155. Did not re-file #751 / #744 / #745 / #806 / #2155.
+
+---
+
+## 17. Machine-readable docs (idle-tick probe 4)
+
+2026-12-07 15:00 UTC. No new default-branch commits. Local trees only.
+
+| Surface | Walkthru | Plot | Survey |
+| --- | --- | --- | --- |
+| OpenAPI | **None** for `/api/agent/*` | **None** | **None** for `/mcp` (internal PostgREST `schema.openapi.json` is backup, not MCP) |
+| `llms.txt` | **Missing** | **Missing** | Marketing only. Does **not** link `/auth.md` |
+| Live catalog | MCP `tools/list` (22) | `plot help`: 253 usage lines, **138,711 chars**, **not JSON** (`--json` ignored) | MCP `tools/list` (unprefixed, #2115) |
+| `--help` | No product CLI | Prose usage; unknown command stays JSON | No product CLI |
+| Error bar | `Unknown or missing tool name.` (no Try:). `invalid_audience` raw (#806) | **Good:** `Plot has no command "frobnicate". Run plot help.` | HTTP 401 `sign_in_required` (#2155) |
+
+Filed [Walkthu #872](https://github.com/IsaiahCalvo/Walkthu/issues/872) and [Plot #811](https://github.com/IsaiahCalvo/Plot/issues/811). Comments on #751, #806, Plot #744, Survey #2155.
+
+Timer next: probe 5 idempotency and rate limits on agent writes.
