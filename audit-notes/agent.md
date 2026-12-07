@@ -150,37 +150,34 @@ An agent can **almost** walk a job across apps if it already has files on disk a
 
 ---
 
-## 3. Gaps to file (one issue each)
+## 3. Issues filed this pass
 
-Searched open and closed issues for `[Audit-Agent]` in Walkthru, Plot, and Survey: **none**. Related tester bugs about `.kvjob` media/uncategorized nodes already exist on Walkthru; this pass does not re-file those.
+Searched open and closed `[Audit-Agent]` issues first: none. Related Walkthru tester bugs about `.kvjob` media/uncategorized nodes were not re-filed.
 
 ### Walkthru
 
-1. No product CLI
-2. REST missing whoami, recordings, walk rename/delete
-3. Agents cannot add photos/videos or draw annotations
-4. Agents cannot share, invite, duplicate, or export PDF/CSV
-5. `nodeTypeId` vs product word Category
-6. `auth.md` REST table incomplete; no `/agent-link`
-7. 64 KiB MCP body vs 10 MiB floor / 4 MiB audio tools
+- https://github.com/IsaiahCalvo/Walkthu/issues/746 — no product CLI (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/748 — REST missing whoami, recordings, walk rename/delete (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/747 — no photo, video, or drawing tools (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/749 — no share, invite, duplicate, PDF/CSV (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/750 — `nodeTypeId` vs Category (medium)
+- https://github.com/IsaiahCalvo/Walkthu/issues/751 — `auth.md` incomplete; no agent-link page (medium)
+- https://github.com/IsaiahCalvo/Walkthu/issues/752 — 64 KiB MCP cap vs advertised uploads (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/753 — three apps, three agent interfaces (high, CrossApp)
 
 ### Plot
 
-1. No HTTP MCP and no `public/auth.md`
-2. Production WebMCP cannot run the full CLI
-3. Agent guide missing four commands (`visio inspect`, `visio import-stencil`, `visio import-plan`, `schedule import-data`)
-4. Tool settings and job templates are REST-only
+- https://github.com/IsaiahCalvo/Plot/issues/744 — no HTTP MCP, no `auth.md` (high)
+- https://github.com/IsaiahCalvo/Plot/issues/745 — production WebMCP cannot run the full CLI (high)
+- https://github.com/IsaiahCalvo/Plot/issues/747 — agent guide missing four CLI commands (medium)
+- https://github.com/IsaiahCalvo/Plot/issues/746 — tool settings and job templates have no CLI (medium)
 
 ### Survey
 
-1. `agent-cli` is a QA harness, not a product CLI
-2. WebMCP vs HTTP MCP vs voice: three name sets for the same jobs
-3. HTTP MCP missing photo, open/go-to-page, rename/move, markup
-4. Excel export still person-only; several markup tools have no agent tools
-
-### Cross-app
-
-1. Three different agent interfaces (prefix, transport, auth, CLI)
+- https://github.com/IsaiahCalvo/Survey/issues/2113 — `agent-cli` is a QA harness (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2115 — three tool-name sets (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2114 — remote MCP missing photo/open/rename/move (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2112 — Excel and several markup tools human-only (medium)
 
 ---
 
