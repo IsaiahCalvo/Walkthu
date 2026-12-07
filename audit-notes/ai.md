@@ -222,7 +222,7 @@ Empty or malformed OpenAI JSON: OpenAI hold is settled as billed (~4500 µ$), th
 
 When every provider fails: the job is tagged `unknown`, so Audio shows “The job failed. Retry or contact support…” instead of the timeout / 429 / 500 lines that already exist.
 
-See `ai-harness/results/fallback-chain.md`.
+Filed [#837](https://github.com/IsaiahCalvo/Walkthu/issues/837) (empty JSON double bill) and [#836](https://github.com/IsaiahCalvo/Walkthu/issues/836) (all-fail copy is `unknown`). See `ai-harness/results/fallback-chain.md`.
 
 ## What is next
 
