@@ -1,0 +1,145 @@
+{
+  "startedAt": "2026-12-07T15:16:59.937Z",
+  "cold": {
+    "surveyUnauthFast3g": {
+      "name": "survey-unauth-fast3g",
+      "url": "http://127.0.0.1:5199/mobile?mobileNav=tabs",
+      "profile": "fast3g",
+      "kind": "survey-unauth",
+      "earlyMs": 2002,
+      "earlyText": "",
+      "domcontentMs": 3416,
+      "usable": {
+        "ms": 90002,
+        "usable": null,
+        "error": "TimeoutError: locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for getByRole('dialog', { name: 'Welcome back' }) to be visible\n"
+      },
+      "finalText": ""
+    },
+    "surveyAuthFast3g": {
+      "name": "survey-auth-fast3g",
+      "url": "http://127.0.0.1:5199/mobile?mobileNav=tabs",
+      "profile": "fast3g",
+      "kind": "survey-auth",
+      "earlyMs": 2002,
+      "earlyText": "",
+      "domcontentMs": 3405,
+      "usable": {
+        "ms": 90001,
+        "usable": null,
+        "error": "TimeoutError: locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for getByPlaceholder(/Search documents/i).first() to be visible\n"
+      },
+      "finalText": ""
+    },
+    "surveyUnauthRtt400": {
+      "name": "survey-unauth-rtt400",
+      "url": "http://127.0.0.1:5199/mobile?mobileNav=tabs",
+      "profile": "rtt400",
+      "kind": "survey-unauth",
+      "earlyMs": 2001,
+      "earlyText": "",
+      "domcontentMs": 2065,
+      "usable": {
+        "ms": 51026,
+        "usable": "welcome-back"
+      },
+      "finalText": "Documents 0 files Sign in Last edited Upload No documents yet Upload a PDF to start marking it up. Upload PDF Try a sample drawing Documents Projects Templates Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Cre"
+    },
+    "surveyAuthRtt400": {
+      "name": "survey-auth-rtt400",
+      "url": "http://127.0.0.1:5199/mobile?mobileNav=tabs",
+      "profile": "rtt400",
+      "kind": "survey-auth",
+      "earlyMs": 2002,
+      "earlyText": "",
+      "domcontentMs": 2065,
+      "usable": {
+        "ms": 50591,
+        "usable": "documents-search"
+      },
+      "finalText": "Documents 2 files OO Last edited Upload E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Documents Projects Templates"
+    },
+    "walkthruUnauthFast3g": {
+      "name": "walkthru-unauth-fast3g",
+      "url": "http://127.0.0.1:8099/",
+      "profile": "fast3g",
+      "kind": "walkthru-unauth",
+      "earlyMs": 2001,
+      "earlyText": "",
+      "domcontentMs": 9089,
+      "usable": {
+        "ms": 3813,
+        "usable": "auth-screen"
+      },
+      "finalText": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account with Google or Microsoft. Continue with Google Continue with Microsoft Your walkthroughs save on this phone and sync when there is signal."
+    },
+    "walkthruAuthFast3g": {
+      "name": "walkthru-auth-fast3g",
+      "url": "http://127.0.0.1:8099/?auditSession=1",
+      "profile": "fast3g",
+      "kind": "walkthru-auth",
+      "earlyMs": 2003,
+      "earlyText": "",
+      "domcontentMs": 9098,
+      "usable": {
+        "ms": 3806,
+        "usable": "documents-search"
+      },
+      "finalText": "Documents 1 document AL Last edited New Offline. Local capture remains queued. Cedar Studio QA In progress · Collier NYC · Dec 7, 2026 Documents Projects Templates"
+    },
+    "walkthruUnauthRtt400": {
+      "name": "walkthru-unauth-rtt400",
+      "url": "http://127.0.0.1:8099/",
+      "profile": "rtt400",
+      "kind": "walkthru-unauth",
+      "earlyMs": 2001,
+      "earlyText": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account with Google or Microsoft. Continue with Google Continue with Microsoft Your walkthroughs save on this phone and sync when there is signal.",
+      "domcontentMs": 2065,
+      "usable": {
+        "ms": 3,
+        "usable": "auth-screen"
+      },
+      "finalText": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account with Google or Microsoft. Continue with Google Continue with Microsoft Your walkthroughs save on this phone and sync when there is signal."
+    },
+    "walkthruAuthRtt400": {
+      "name": "walkthru-auth-rtt400",
+      "url": "http://127.0.0.1:8099/?auditSession=1",
+      "profile": "rtt400",
+      "kind": "walkthru-auth",
+      "earlyMs": 2001,
+      "earlyText": "Documents 1 document AL Last edited New Offline. Local capture remains queued. Cedar Studio QA In progress · Collier NYC · Dec 7, 2026 Documents Projects Templates",
+      "domcontentMs": 2069,
+      "usable": {
+        "ms": 3,
+        "usable": "documents-search"
+      },
+      "finalText": "Documents 1 document AL Last edited New Offline. Local capture remains queued. Cedar Studio QA In progress · Collier NYC · Dec 7, 2026 Documents Projects Templates"
+    }
+  },
+  "photo": {
+    "survey": {
+      "taps": [],
+      "error": "TimeoutError: locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for getByText('E2E Sample Drawing.pdf', { exact: true }).visible().first() to be visible\n"
+    },
+    "walkthru": {
+      "taps": [],
+      "dialogs": [],
+      "mediaVisible": false,
+      "afterPicker": {
+        "hits": [],
+        "slice": ""
+      },
+      "cameraChoice": false,
+      "libraryChoice": false,
+      "takeVisible": false,
+      "pendingMs": 4079,
+      "pending": {
+        "hits": [],
+        "slice": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "savingVisible": false
+    }
+  },
+  "surveyStorageMs": 2897,
+  "elapsedMs": 434760
+}

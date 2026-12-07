@@ -1,0 +1,69 @@
+{
+  "photo2": {
+    "survey": {
+      "taps": [
+        "insert",
+        "camera"
+      ],
+      "planOpen": true,
+      "insertVisible": true,
+      "cameraVisible": true,
+      "filechooser": true,
+      "afterCamera": {
+        "hits": [],
+        "slice": "1 / 1 OO E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Live sync is offline Trying to reconnect Retry now Pages"
+      },
+      "pending": {
+        "hits": [],
+        "slice": "1 / 1 OO E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Live sync is offline Trying to reconnect Retry now Pages"
+      },
+      "savingVisible": false,
+      "syncingVisible": false,
+      "pendingMs": 810,
+      "after": {
+        "hits": [],
+        "slice": "1 / 1 OO E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Live sync is offline Trying to reconnect Retry now Pages"
+      }
+    },
+    "walkthru": {
+      "taps": [
+        "photo-or-video"
+      ],
+      "dialogs": [],
+      "mediaVisible": true,
+      "labels": [
+        "Back to documents",
+        "Previous page",
+        "Page 1 of 1. Show all pages",
+        "Next page",
+        "Undo markup",
+        "Redo markup",
+        "Sync now",
+        "Select",
+        "Place nodes",
+        "Draw",
+        "Photo or video",
+        "Notes",
+        "All nodes",
+        "Capture menu",
+        "Node Lobby door",
+        "Notes, 0",
+        "Category for new nodes",
+        "Start recording"
+      ],
+      "afterPicker": {
+        "hits": [],
+        "slice": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "cameraChoice": false,
+      "libraryChoice": false,
+      "takeVisible": false,
+      "pendingMs": 3143,
+      "pending": {
+        "hits": [],
+        "slice": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "savingVisible": false
+    }
+  }
+}

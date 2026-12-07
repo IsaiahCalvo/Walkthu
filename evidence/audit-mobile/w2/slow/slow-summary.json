@@ -1,0 +1,101 @@
+{
+  "elapsedMs": 434760,
+  "surveyStorageMs": 2897,
+  "cold": {
+    "surveyUnauthFast3g": {
+      "profile": "fast3g",
+      "earlyMs": 2002,
+      "domcontentMs": 3416,
+      "usable": {
+        "ms": 90002,
+        "usable": null,
+        "error": "TimeoutError: locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for getByRole('dialog', { name: 'Welcome back' }) to be visible\n"
+      },
+      "error": null
+    },
+    "surveyAuthFast3g": {
+      "profile": "fast3g",
+      "earlyMs": 2002,
+      "domcontentMs": 3405,
+      "usable": {
+        "ms": 90001,
+        "usable": null,
+        "error": "TimeoutError: locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for getByPlaceholder(/Search documents/i).first() to be visible\n"
+      },
+      "error": null
+    },
+    "surveyUnauthRtt400": {
+      "profile": "rtt400",
+      "earlyMs": 2001,
+      "domcontentMs": 2065,
+      "usable": {
+        "ms": 51026,
+        "usable": "welcome-back"
+      },
+      "error": null
+    },
+    "surveyAuthRtt400": {
+      "profile": "rtt400",
+      "earlyMs": 2002,
+      "domcontentMs": 2065,
+      "usable": {
+        "ms": 50591,
+        "usable": "documents-search"
+      },
+      "error": null
+    },
+    "walkthruUnauthFast3g": {
+      "profile": "fast3g",
+      "earlyMs": 2001,
+      "domcontentMs": 9089,
+      "usable": {
+        "ms": 3813,
+        "usable": "auth-screen"
+      },
+      "error": null
+    },
+    "walkthruAuthFast3g": {
+      "profile": "fast3g",
+      "earlyMs": 2003,
+      "domcontentMs": 9098,
+      "usable": {
+        "ms": 3806,
+        "usable": "documents-search"
+      },
+      "error": null
+    },
+    "walkthruUnauthRtt400": {
+      "profile": "rtt400",
+      "earlyMs": 2001,
+      "domcontentMs": 2065,
+      "usable": {
+        "ms": 3,
+        "usable": "auth-screen"
+      },
+      "error": null
+    },
+    "walkthruAuthRtt400": {
+      "profile": "rtt400",
+      "earlyMs": 2001,
+      "domcontentMs": 2069,
+      "usable": {
+        "ms": 3,
+        "usable": "documents-search"
+      },
+      "error": null
+    }
+  },
+  "photo": {
+    "surveyTaps": [
+      "insert",
+      "camera"
+    ],
+    "surveySaving": false,
+    "surveyPendingHits": [],
+    "walkthruTaps": [
+      "photo-or-video"
+    ],
+    "walkthruCameraChoice": false,
+    "walkthruSaving": false
+  }
+}
