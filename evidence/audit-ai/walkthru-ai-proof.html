@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Walkthru AI audit — proof (made-up site walk)</title>
+<style>
+  body { font-family: Georgia, serif; margin: 32px; background: #111; color: #eee; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  .sub { color: #bbb; margin-bottom: 28px; }
+  .card { background: #1c1c1c; border: 1px solid #333; border-radius: 12px; padding: 18px 20px; margin: 0 0 18px; }
+  h2 { font-size: 18px; margin: 0 0 10px; color: #fff; }
+  .sev { display: inline-block; font-family: ui-sans-serif, system-ui; font-size: 12px; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+  .high { background: #7f1d1d; color: #fecaca; }
+  .med { background: #78350f; color: #fde68a; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .box { background: #0b0b0b; border-radius: 8px; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.45; white-space: pre-wrap; }
+  .lab { font-family: ui-sans-serif, system-ui; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #888; margin-bottom: 6px; }
+  .wrong { color: #fca5a5; }
+  .ok { color: #86efac; }
+  .note { font-family: ui-sans-serif, system-ui; font-size: 14px; color: #ccc; margin-top: 10px; }
+  .timeline { display: flex; height: 28px; border-radius: 6px; overflow: hidden; font-family: ui-sans-serif, system-ui; font-size: 11px; }
+  .seg { display: flex; align-items: center; justify-content: center; color: #111; padding: 0 4px; overflow: hidden; }
+</style>
+</head>
+<body>
+  <h1>Walkthru AI — what went wrong (made-up walk)</h1>
+  <p class="sub">No live OpenAI key in this VM. These are the real cleanup, split, and summary rules running on made-up construction speech. 7 Dec 2026.</p>
+
+  <div class="card">
+    <h2>Polished transcript deletes “like” and “kind of” <span class="sev high">High</span></h2>
+    <div class="row">
+      <div><div class="lab">What was said</div><div class="box">It looks like the HID reader at 310H-R1409 is missing. We should replace it.</div></div>
+      <div><div class="lab">What Polished writes</div><div class="box wrong">It looks the HID reader at 310H-R1409 is missing. We should replace it.</div></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div><div class="lab">What was said</div><div class="box">It is a kind of HID iCLASS reader on floor 4.</div></div>
+      <div><div class="lab">What Polished writes</div><div class="box wrong">It is a HID iCLASS reader on floor 4.</div></div>
+    </div>
+    <p class="note">The cleaner treats “like” and “kind of” as ums. On a site walk those are real words.</p>
+  </div>
+
+  <div class="card">
+    <h2>Tap a transcript line, the player jumps to the wrong time <span class="sev high">High</span></h2>
+    <p class="note">Default OpenAI model (gpt-transcribe) has no line times. Timing is off unless a hidden setting is turned on. Lines are spread evenly over the whole file.</p>
+    <p class="note">Made-up 10-minute walk. The door line was said early. The even spread puts it at 1:44.</p>
+    <div class="timeline">
+      <div class="seg" style="flex:104;background:#93c5fd">lobby 0:00</div>
+      <div class="seg" style="flex:157;background:#fca5a5">Door 4.2 1:44</div>
+      <div class="seg" style="flex:208;background:#fde68a">Camera 6 4:21</div>
+      <div class="seg" style="flex:131;background:#86efac">roof 7:49</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Fallback summary splits “Rev. A” and invents the wrong tasks <span class="sev med">Medium</span></h2>
+    <div class="row">
+      <div><div class="lab">Transcript</div><div class="box">See Rev. A of sheet A1.2. Check the voltage at panel MDP-2. We should replace reader 310H-R1409.</div></div>
+      <div><div class="lab">What the fallback did</div><div class="box wrong">Sentences: “See Rev.” then “A of sheet A1.2.”
+Task kept: “Check the voltage at panel MDP-2”
+Task missed: replace reader 310H-R1409</div></div>
+    </div>
+    <p class="note">If Gemini or OpenAI fail, the app still shows a Summary made from the first two sentences. It does not say the AI failed.</p>
+  </div>
+
+  <div class="card">
+    <h2>Summary prompt is for Zoom meetings, not site walks <span class="sev med">Medium</span></h2>
+    <div class="box">You are producing Zoom-style walkthrough notes…
+Add adaptive sections … Marketing Strategy, Budget, Risks, Customer Feedback…</div>
+    <p class="note">A door-and-camera walk can come back with marketing and customer-feedback headings.</p>
+  </div>
+</body>
+</html>
