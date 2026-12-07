@@ -1,0 +1,90 @@
+{
+  "measuredAt": "2026-12-07T15:00:33Z",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "paths": {
+    "/": {
+      "http": 200,
+      "size": 2650,
+      "ct": "text/html; charset=utf-8",
+      "cache": "public, max-age=0, must-revalidate",
+      "loc": "",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n",
+      "serverTiming": "earlyhints",
+      "first": 88.3,
+      "warm_median": 55.3,
+      "warm_minmax": [
+        45.6,
+        64.3
+      ],
+      "all": [
+        88.3,
+        45.6,
+        64.3,
+        55.3
+      ]
+    },
+    "/api/walkthroughs/{id}/details?level=initial": {
+      "http": 307,
+      "size": 0,
+      "ct": "",
+      "cache": "",
+      "loc": "https://walkthru-ey6.pages.dev/auth",
+      "start": "",
+      "serverTiming": "",
+      "first": 345.8,
+      "warm_median": 414.1,
+      "warm_minmax": [
+        35.4,
+        512.7
+      ],
+      "all": [
+        345.8,
+        414.1,
+        512.7,
+        35.4
+      ]
+    },
+    "/api/walkthroughs/{id}/details?level=full": {
+      "http": 307,
+      "size": 0,
+      "ct": "",
+      "cache": "",
+      "loc": "https://walkthru-ey6.pages.dev/auth",
+      "start": "",
+      "serverTiming": "",
+      "first": 172.6,
+      "warm_median": 568.4,
+      "warm_minmax": [
+        340.8,
+        673.3
+      ],
+      "all": [
+        172.6,
+        340.8,
+        673.3,
+        568.4
+      ]
+    },
+    "/api/walkthroughs/{id}/first-page-preview": {
+      "http": 404,
+      "size": 17,
+      "ct": "text/plain;charset=UTF-8",
+      "cache": "",
+      "loc": "",
+      "start": "Preview not found",
+      "serverTiming": "",
+      "first": 632.7,
+      "warm_median": 312.3,
+      "warm_minmax": [
+        306.6,
+        520.1
+      ],
+      "all": [
+        632.7,
+        312.3,
+        520.1,
+        306.6
+      ]
+    }
+  }
+}
