@@ -1,0 +1,10 @@
+{
+  "elapsedMs": 25664,
+  "pixelDiff": "dark-100 vs light-100 vs dark-200 vs light-200: mean\u0394=0 max=0 on home and plan for both apps. Sign-in dark vs light mean\u0394=0.",
+  "scaleMethod200": "setEmulatedOSTextScale",
+  "htmlFontAll": "16px (apps use fixed px; Survey sample 13px, Walkthru title 22px \u2014 unchanged at 200%)",
+  "forcedDark": {
+    "survey": "html[data-look=suite] { color-scheme: dark } tokens.css",
+    "walkthru": "AppearanceProvider dark only (owner 2026-11-24)"
+  }
+}
