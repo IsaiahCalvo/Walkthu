@@ -21,6 +21,7 @@ import * as templateActions from "@/app/actions/template-actions";
 import * as transcriptActions from "@/app/actions/transcript-actions";
 import * as ttsActions from "@/app/actions/tts-actions";
 import * as walkthroughDuplicateActions from "@/app/actions/walkthrough-duplicate-actions";
+import * as walkthroughInviteActions from "@/app/actions/walkthrough-invite-actions";
 import * as walkthroughManagementActions from "@/app/actions/walkthrough-management-actions";
 import * as walkthroughUploadActions from "@/app/actions/walkthrough-upload-actions";
 import * as authActions from "@/app/auth/actions";
@@ -52,6 +53,7 @@ export const SERVER_ACTION_MODULES: Record<string, ActionModule> = {
   "app/actions/transcript-actions": transcriptActions,
   "app/actions/tts-actions": ttsActions,
   "app/actions/walkthrough-duplicate-actions": walkthroughDuplicateActions,
+  "app/actions/walkthrough-invite-actions": walkthroughInviteActions,
   "app/actions/walkthrough-management-actions": walkthroughManagementActions,
   "app/actions/walkthrough-upload-actions": walkthroughUploadActions,
   "app/auth/actions": authActions,

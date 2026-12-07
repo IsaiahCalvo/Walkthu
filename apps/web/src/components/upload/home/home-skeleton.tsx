@@ -2,7 +2,7 @@
  * Home's first load (Survey's HubLoading, KAL-850). The real side menu and
  * page title are up at once; the count, the controls and the list hold their
  * room with still skeleton blocks shaped like the real rows, after a 300ms
- * wait, so nothing moves when the walkthroughs land and a fast load shows
+ * wait, so nothing moves when the documents land and a fast load shows
  * nothing at all.
  */
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
@@ -31,7 +31,7 @@ export function HomeSkeleton() {
             <h1 className={PAGE_TITLE}>Documents</h1>
             {/* The count's line keeps its 12px/1.4 height. */}
             <div className="mt-2 flex h-[17px] items-center">
-              <Skeleton label="Loading walkthroughs…" className="flex items-center">
+              <Skeleton label="Loading documents…" className="flex items-center">
                 <SkeletonBlock w={78} h={9} />
               </Skeleton>
             </div>
@@ -45,7 +45,7 @@ export function HomeSkeleton() {
           aria-hidden="true"
           className={`mx-2 mb-2 flex min-h-0 flex-1 flex-col overflow-hidden ${PAGE_CARD} max-sm:mx-0 max-sm:mb-0 max-sm:rounded-none max-sm:border-x-0`}
         >
-          <Skeleton label="Loading walkthroughs…" className="flex min-h-0 flex-1 flex-col">
+          <Skeleton label="Loading documents…" className="flex min-h-0 flex-1 flex-col">
             <div className="flex h-10 shrink-0 items-center gap-1.5 px-2.5 pointer-coarse:h-[52px]">
               {[34, 58, 46, 52].map((w) => (
                 <SkeletonBlock key={w} w={w} h={9} style={{ margin: "0 8px" }} />

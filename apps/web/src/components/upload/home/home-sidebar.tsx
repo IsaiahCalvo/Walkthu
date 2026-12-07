@@ -35,7 +35,7 @@ export function EditorialSidebar({
     count?: number;
     icon: ReactNode;
   }> = [
-    { id: "home", label: "Documents", count: walkthroughCount, icon: <WalkthroughsIcon /> },
+    { id: "home", label: "Documents", count: walkthroughCount, icon: <DocumentsIcon /> },
     { id: "projects", label: "Projects", icon: <ProjectsIcon /> },
     { id: "templates", label: "Templates", count: templateCount, icon: <TemplatesIcon /> },
   ];
@@ -104,7 +104,7 @@ export function EditorialSidebar({
           onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? `${PICK_ON} shadow-[inset_2px_0_var(--accent)]` : PICK_OFF} max-sm:hidden`}>
           <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 shrink-0"
             style={{ color: section === "archive" ? "var(--ink)" : "var(--ink-muted)" }}>
-            <svg {...iconProps}><circle cx="12" cy="12" r="9" /><path d="M12 7V12L15 14" /></svg>
+            <ArchiveIcon />
           </span>
           <span className="min-w-0 flex-1 truncate">Archive</span>
         </button>
@@ -155,7 +155,10 @@ function ProfileMenu({ user, onChange, onStorage }: {
       {open && (
         <div className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] max-sm:bottom-auto max-sm:left-auto max-sm:right-0 max-sm:top-full max-sm:mt-1">
           <div className="truncate border-b border-[var(--rule)] px-2 py-2 text-xs">{name}</div>
-          <button className={`${ROW} !w-full sm:!hidden`} onClick={() => { setOpen(false); onChange("archive"); }}>Archive</button>
+          <button type="button" className={`${ROW} !w-full sm:!hidden`}
+            onClick={() => { setOpen(false); onChange("archive"); }}>
+            <ArchiveIcon /> Archive
+          </button>
           <button className={`${ROW} !w-full`} onClick={() => { setOpen(false); onChange("settings"); }}>Settings / Account</button>
           <button className={`${ROW} !w-full`} onClick={() => { setOpen(false); onStorage?.(); }}>Connected Storage</button>
           <a className={`${ROW} !w-full`} href="https://survey.kalvoe.com/">Open Survey</a>
@@ -178,7 +181,7 @@ const iconProps = {
   strokeLinejoin: "round" as const,
 };
 
-function WalkthroughsIcon() {
+function DocumentsIcon() {
   return <svg {...iconProps}><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v5h5" /></svg>;
 }
 
@@ -192,4 +195,8 @@ function TemplatesIcon() {
 
 function ProjectsIcon() {
   return <svg {...iconProps}><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.5L10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" /></svg>;
+}
+
+function ArchiveIcon() {
+  return <svg {...iconProps} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7V12L15 14" /></svg>;
 }

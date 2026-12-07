@@ -3,22 +3,26 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { plotProjectUrl } from "@walkthrough/shared";
-import { createClient } from "@/utils/supabase/client";
-import { importHref } from "@/lib/suite/import-link";
-import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
 import { newProjectWalk } from "@/lib/suite/project-client";
 import type { ProjectAsset, ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
+import { createClient } from "@/utils/supabase/client";
+import { BUTTON, BUTTON_PRIMARY, PAGE_CARD, PAGE_COUNT, PAGE_TITLE } from "./home-control-classes";
+import { HomeSearchField } from "./home-search-field";
+import { useHomeWide } from "./home-pointer";
 import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
-import { BUTTON, BUTTON_PRIMARY, FIELD, PAGE_CARD, PAGE_COUNT, PAGE_TITLE } from "./home-control-classes";
+import { DetailPlaceholder, ProjectListPane } from "./projects-panel-parts";
+import { ProjectDetailBody } from "./projects-detail";
 
-type ProjectData = ProjectList | ProjectAssets;
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
-type Result = { path: string; data: ProjectData; transfers: Transfers } | { path: string; error: true };
+type Loaded<T> = { path: string; data: T } | { path: string; error: true };
 
-const ITEM = "flex min-h-11 min-w-0 items-center px-3 py-2 text-left text-[13px] text-[var(--ink)] [overflow-wrap:anywhere]";
-
+/**
+ * Home's Projects, built as Survey's (ProjectsFolderTree): on a desktop the
+ * list of projects sits in a card on the left and the picked project fills a
+ * card on the right, the first one picked to start. On a phone the list
+ * drills in to one project, as Survey's phone does.
+ */
 export function ProjectsPanel({
   editableWalkIds = [],
   initialProjectId = null,
@@ -28,88 +32,112 @@ export function ProjectsPanel({
   onRetry,
 }: {
   editableWalkIds?: string[];
+  /** A link's ?project=: that project opens at once, even on a phone. */
   initialProjectId?: string | null;
+  /** A link's ?doc=: that Survey document is marked in it. */
   initialDocumentId?: string | null;
   onFile?: (file: File, projectId?: string) => void;
   uploadError?: string | null;
   onRetry?: () => void;
 }) {
   const router = useRouter();
-  const [offset, setOffset] = useState(0);
-  const [project, setProject] = useState<ProjectEntry | null>(null);
   const [linkedProjectId, setLinkedProjectId] = useState(initialProjectId);
-  const [result, setResult] = useState<Result | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const [picker, setPicker] = useState(false);
+  const wide = useHomeWide();
+  const [offset, setOffset] = useState(0);
+  const [listAttempt, setListAttempt] = useState(0);
+  const [detailAttempt, setDetailAttempt] = useState(0);
+  const [picked, setPicked] = useState<ProjectEntry | null>(null);
+  const [drilled, setDrilled] = useState(false);
   const [query, setQuery] = useState("");
-  const [showShare, setShowShare] = useState(false);
+  const [documentQuery, setDocumentQuery] = useState("");
+  const [listResult, setListResult] = useState<Loaded<ProjectList> | null>(null);
+  const [detailResult, setDetailResult] = useState<Loaded<ProjectAssets> | null>(null);
+  const [transfers, setTransfers] = useState<{ projectId: string; list: Transfers } | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const [picker, setPicker] = useState<{ project: ProjectEntry | null } | null>(null);
+  const [sharedProjectId, setSharedProjectId] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState("");
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState("");
-  const projectId = project?.id ?? linkedProjectId;
-  const path = projectId
-    ? `/api/suite/projects?project=${encodeURIComponent(projectId)}`
-    : `/api/suite/projects?offset=${offset}`;
 
+  const listPath = `/api/suite/projects?offset=${offset}`;
+  const list = listResult?.path === listPath && "data" in listResult ? listResult.data : null;
+  const listFailed = listResult?.path === listPath && "error" in listResult;
+  const linkedPath = !picked && linkedProjectId ? `/api/suite/projects?project=${encodeURIComponent(linkedProjectId)}` : null;
+  const linkedDetail = linkedPath && detailResult?.path === linkedPath && "data" in detailResult ? detailResult.data : null;
+  // A link opens its project; else the desktop opens on the first project and the phone waits for a tap.
+  const linkedEntry = linkedDetail && linkedProjectId ? linkedDetail.project ?? { id: linkedProjectId, name: "Project" } : null;
+  const project = picked ?? linkedEntry ?? (linkedProjectId ? null : wide ? list?.projects[0] ?? null : null);
+  const detailPath = linkedPath ?? (project ? `/api/suite/projects?project=${encodeURIComponent(project.id)}` : null);
+
+  useEffect(() => load(listPath, setListResult), [listPath, listAttempt]);
+  useEffect(() => (detailPath ? load(detailPath, setDetailResult) : undefined), [detailPath, detailAttempt]);
   useEffect(() => {
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const response = await fetch(path, { signal: controller.signal });
-        if (!response.ok) throw new Error("Project request failed");
-        const data = await response.json() as ProjectData;
-        const loadedProject = project ?? ("walks" in data ? data.project : null);
-        const { transfers } = loadedProject && loadedProject.role !== "viewer" && !controller.signal.aborted
-          ? await listSuiteTransfers(loadedProject.id).catch(() => ({ transfers: [] }))
-          : { transfers: [] };
-        if (!controller.signal.aborted) setResult({ path, data, transfers });
-      } catch {
-        if (!controller.signal.aborted) setResult({ path, error: true });
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, [path, attempt, project]);
+    if (!project || project.role === "viewer") return;
+    let live = true;
+    listSuiteTransfers(project.id)
+      .then(({ transfers: found }) => { if (live) setTransfers({ projectId: project.id, list: found }); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [project]);
 
-  const current = result?.path === path ? result : null;
-  const data = current && "data" in current ? current.data : null;
-  const list = data && "projects" in data ? data : null;
-  const detail = data && "walks" in data ? data : null;
-
-  const activeProject = project ?? detail?.project ?? null;
-  const activeDocument = linkedProjectId && detail?.documents.some(({ id }) => id === initialDocumentId)
+  const detail = detailResult?.path === detailPath && "data" in detailResult ? detailResult.data : null;
+  const detailFailed = detailResult?.path === detailPath && "error" in detailResult;
+  const activeDocument = linkedProjectId && !picked && detail?.documents.some(({ id }) => id === initialDocumentId)
     ? initialDocumentId : null;
-
   useEffect(() => {
     if (!activeDocument) return;
     document.getElementById(`project-doc-${activeDocument}`)?.scrollIntoView?.({ block: "nearest" });
   }, [activeDocument]);
+  const shownTransfers = project && transfers?.projectId === project.id ? transfers.list : [];
+  const needle = query.trim().toLowerCase();
+  const shownProjects = list
+    ? list.projects.filter((entry) => !needle || entry.name.toLowerCase().includes(needle))
+    : null;
+  const total = list?.projects.length ?? 0;
+  const count = list
+    ? `${total}${list.nextOffset !== null ? "+" : ""} project${total === 1 ? "" : "s"}`
+    : " ";
+  const emptyText = !list
+    ? null
+    : total === 0
+      ? "No projects yet."
+      : shownProjects?.length === 0
+        ? "No projects match your search."
+        : null;
 
-  const transfers = current && "transfers" in current ? current.transfers : [];
-  const matchingTransfer = (entry: ProjectAsset, app: "survey" | "plot") =>
-    entry.transferId ?? transfers.find((transfer) =>
-      transfer.sourceApp === app && transfer.metadata?.sourceId === entry.id)?.transferId;
-  const available = transfers.filter(({ transferId }) =>
-    !detail?.documents.some((entry) => matchingTransfer(entry, "survey") === transferId) &&
-    !detail?.drawings.some((entry) => matchingTransfer(entry, "plot") === transferId));
+  async function createWalk(projectId: string) {
+    setCreating(true);
+    setCreateError("");
+    try {
+      const { id } = await newProjectWalk(projectId);
+      router.push(`/walkthroughs/${id}`);
+    } catch (failure) {
+      setCreateError(failure instanceof Error ? failure.message : "Could not create the document.");
+    } finally {
+      setCreating(false);
+    }
+  }
 
-  const search = query.trim().toLowerCase();
-  const matches = ({ name }: ProjectAsset) => name.toLowerCase().includes(search);
-  const surveyDocs = detail?.documents.filter((entry) => entry.id === activeDocument || matches(entry)) ?? [];
-  const plotDrawings = detail?.drawings.filter(matches) ?? [];
-  const ready = available.map(({ transferId, title }) => ({ id: transferId, name: title || "Job package" })).filter(matches);
+  function pick(entry: ProjectEntry) {
+    setPicked(entry);
+    setDrilled(true);
+    setDocumentQuery("");
+    setSharedProjectId(null);
+    setCreateError("");
+    setImportError("");
+  }
 
-
-  async function importSurveyDocument(entry: ProjectAsset, id: string) {
+  async function importSurveyDocument(entry: ProjectAsset, projectId: string) {
     if (!onFile || importing) return;
     setImporting(true);
     setImportError("");
     try {
-      const db = createClient();
-      const { data, error } = await db.schema("public").from("documents").select("file_path")
-        .eq("id", entry.id).eq("project_id", id).is("user_archived_at", null).maybeSingle();
+      const { data, error } = await createClient().schema("public").from("documents").select("file_path")
+        .eq("id", entry.id).eq("project_id", projectId).is("user_archived_at", null).maybeSingle();
       if (error || !data?.file_path) throw new Error("Could not find the Survey PDF.");
-      onFile(await downloadSurveyPdf(entry.name, data.file_path), id);
+      onFile(await downloadSurveyPdf(entry.name, data.file_path), projectId);
     } catch (error) {
       setImportError(error instanceof Error ? error.message : "Could not import the Survey document.");
     } finally {
@@ -117,11 +145,14 @@ export function ProjectsPanel({
     }
   }
 
-  function backToProjects() {
-    setProject(null);
+  /** A link back to Projects clears the project and document from the address. */
+  function showAllProjects() {
+    setDrilled(false);
+    setPicked(null);
+    setDocumentQuery("");
+    setSharedProjectId(null);
+    if (!linkedProjectId) return;
     setLinkedProjectId(null);
-    setQuery("");
-    setShowShare(false);
     const url = new URL(window.location.href);
     if (url.pathname.startsWith("/survey-projects/") || url.searchParams.has("project") || url.searchParams.has("doc")) {
       url.searchParams.delete("project");
@@ -131,165 +162,158 @@ export function ProjectsPanel({
     }
   }
 
+  const paging = list && (list.previousOffset !== null || list.nextOffset !== null) ? (
+    <nav aria-label="Project pages" className="mt-2 flex shrink-0 gap-[5px] border-t pt-2" style={{ borderColor: "var(--rule)" }}>
+      <button type="button" className={BUTTON} disabled={list.previousOffset === null}
+        onClick={() => setOffset(list.previousOffset ?? offset)}>Previous</button>
+      <button type="button" className={BUTTON} disabled={list.nextOffset === null}
+        onClick={() => setOffset(list.nextOffset ?? offset)}>Next</button>
+    </nav>
+  ) : null;
+
+  const showDetailOnPhone = drilled || Boolean(linkedProjectId);
+  const shareOpen = project !== null && sharedProjectId === project.id;
+
   return (
-    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[var(--paper-deep)] px-[18px] py-4">
-      {projectId && <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-2 text-xs text-[var(--ink-muted)]">
-        <button type="button" aria-label="All projects" className="cursor-pointer hover:underline" onClick={backToProjects}>Projects</button>
-        {activeProject && <><span aria-hidden="true">/</span><span aria-current="page">{activeProject.name}</span></>}
-      </nav>}
-      <header className="mb-4 flex min-w-0 flex-wrap items-center justify-between gap-3">
-        <h1 className={`${PAGE_TITLE} min-w-0 break-words`}>{activeProject?.name ?? "Projects"}</h1>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <input type="search" aria-label={projectId ? "Search documents" : "Search projects"}
-            placeholder={projectId ? "Search documents…" : "Search projects…"} value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            className={`${FIELD} h-7 min-w-0 rounded-md bg-[var(--paper)] px-2 text-xs max-sm:h-11`} />
-          {activeProject && <button type="button" className={BUTTON} aria-expanded={showShare} onClick={() => setShowShare(!showShare)}>Share / Members</button>}
-          {onFile && (!projectId || (activeProject && activeProject.role !== "viewer")) && (
-            <button type="button" className={BUTTON_PRIMARY} onClick={() => setPicker(true)}>New / Import</button>
-          )}
+    <main className="flex min-h-0 w-full min-w-0 flex-1 flex-col" style={{ background: "var(--paper-deep)" }}>
+      {/* Survey's page head: a 20px title and its count, search on the right. */}
+      <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:gap-3 max-sm:px-3">
+        <div className="min-w-0">
+          <h1 className={PAGE_TITLE}>Projects</h1>
+          <p className={`mt-2 ${PAGE_COUNT}`} data-testid="projects-count">{count}</p>
+        </div>
+        <div className={`flex flex-wrap items-center justify-end gap-[5px] max-sm:w-full max-sm:justify-start ${showDetailOnPhone ? "max-md:hidden" : ""}`}>
+          <HomeSearchField label="Search projects" value={query} onChange={setQuery} />
+          {onFile && <button type="button" className={BUTTON_PRIMARY} onClick={() => setPicker({ project: null })}>New / Import</button>}
         </div>
       </header>
-      {showShare && activeProject && <section aria-label="Share project" className={`${PAGE_CARD} mb-4 space-y-2 p-3`}>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className={BUTTON} onClick={() => {
-            const url = new URL(`/survey-projects/${activeProject.id}`, window.location.origin);
-            void navigator.clipboard.writeText(url.href).then(() => setCopyStatus("Link copied"), () => setCopyStatus("Could not copy link"));
-          }}>Copy project link</button>
-          <a className={BUTTON} href={`https://survey.kalvoe.com/?project=${encodeURIComponent(activeProject.id)}`}>Manage members in Survey</a>
-          <span role="status" className={PAGE_COUNT}>{copyStatus}</span>
-        </div>
-        <ProjectMembers key={activeProject.id} projectId={activeProject.id} />
-      </section>}
-      {importError && <p className="mb-3 text-sm text-[var(--danger-text)]" role="alert">{importError}</p>}
-      {uploadError && <div role="alert" className="mb-3 flex items-center gap-2 text-sm text-[var(--danger-text)]">
+      {uploadError && <div role="alert" className="flex items-center gap-2 px-[18px] pb-3 text-sm text-[var(--danger-text)]">
         {uploadError}{onRetry && <button type="button" className={BUTTON} onClick={onRetry}>Retry</button>}
       </div>}
-      {picker && onFile && <NewDocumentPicker project={activeProject} onFile={onFile} onClose={() => setPicker(false)}
+      {picker && onFile && <NewDocumentPicker project={picker.project} onFile={onFile} onClose={() => setPicker(null)}
         onProjectCreated={(entry) => router.push(`/survey-projects/${entry.id}`)}
         onNewDocument={async () => {
-          const { id } = await newProjectWalk(activeProject?.id);
+          const { id } = await newProjectWalk(picker.project?.id);
           router.push(`/walkthroughs/${id}`);
         }} />}
-      {!current ? <p role="status" className={PAGE_COUNT}>Loading…</p> : null}
-      {current && "error" in current ? (
-        <div role="alert" className="flex items-center gap-3">
-          <p className={PAGE_COUNT}>{projectId ? "Could not load this project." : "Could not load projects."}</p>
-          <button type="button" className={BUTTON} onClick={() => {
-            setResult(null);
-            setAttempt((value) => value + 1);
-          }}>Try again</button>
-        </div>
-      ) : null}
-      {list && !list.projects.length ? <p className={PAGE_COUNT}>No projects yet.</p> : null}
-      {list && list.projects.length > 0 ? (
-        <ul className={`${PAGE_CARD} divide-y divide-[var(--rule)]`}>
-          {list.projects.filter(matches).map((entry) => (
-            <li key={entry.id}>
-              <button type="button" className={`${ITEM} w-full`} onClick={() => { setQuery(""); router.push(`/survey-projects/${entry.id}`); setProject(entry); }}>{entry.name}</button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {detail && activeProject ? (
-        <div className="space-y-4">
-          <AssetGroup title="Walkthru documents" empty={search ? "No Walkthru documents match." : "No documents yet."}
-            entries={detail.walks.filter(matches)} render={(entry) => (
-              <Link className={ITEM} href={editableWalkIds.includes(entry.id)
-                ? `/walkthroughs/${entry.id}` : `/survey-projects/${activeProject.id}/walks/${entry.id}`}>{entry.name}</Link>
-            )} />
-          {surveyDocs.length + plotDrawings.length + ready.length > 0 && <section aria-label="From your Kal Voe account">
-            <h2 className="mb-2 text-xs font-semibold text-[var(--ink-muted)]">From your Kal Voe account</h2>
-            <div className={PAGE_CARD}>
-              <AssetGroup inset title="Survey documents" entries={surveyDocs} selectedId={activeDocument} render={(entry) => (
-                <CrossAppRow entry={entry} app="Survey" project={activeProject}
-                  transferId={matchingTransfer(entry, "survey")} importing={importing}
-                  onImportPdf={onFile ? () => void importSurveyDocument(entry, activeProject.id) : undefined} />
-              )} />
-              <AssetGroup inset title="Plot drawings" entries={plotDrawings} render={(entry) => (
-                <CrossAppRow entry={entry} app="Plot" project={activeProject} transferId={matchingTransfer(entry, "plot")} />
-              )} />
-              <AssetGroup inset title="Ready to import" entries={ready} render={(entry) => (
-                <div className="flex items-center gap-2 pr-3">
-                  <span className={`${ITEM} flex-1`}>{entry.name}</span>
-                  <Link className={BUTTON} href={importHref(activeProject.id, { transfer: entry.id })}>Import into Walkthru</Link>
+      <div className="grid min-h-0 flex-1 gap-2 px-2 pb-2 md:grid-cols-[260px_minmax(0,1fr)] max-md:px-0 max-md:pb-0">
+        <ProjectListPane
+          projects={shownProjects}
+          loading={!list && !listFailed}
+          failed={listFailed}
+          hiddenOnPhone={showDetailOnPhone}
+          pickedId={project?.id ?? null}
+          emptyText={emptyText}
+          onPick={pick}
+          onRetry={() => {
+            setListResult(null);
+            setListAttempt((value) => value + 1);
+          }}
+          footer={paging}
+        />
+        <section
+          aria-label={project ? project.name : "Project"}
+          data-testid="project-detail"
+          className={`flex min-h-0 min-w-0 flex-col overflow-hidden ${PAGE_CARD} max-md:rounded-none max-md:border-x-0 ${
+            showDetailOnPhone ? "" : "max-md:hidden"
+          }`}
+        >
+          {project ? (
+            <>
+              <div className="shrink-0 space-y-2 border-b px-[18px] py-3.5" style={{ borderColor: "var(--rule)" }}>
+                <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
+                  <button type="button" className={`${BUTTON} ${linkedProjectId ? "" : "md:hidden"}`} onClick={showAllProjects}>
+                    All projects
+                  </button>
+                  {linkedProjectId === project.id ? <span aria-current="page">{project.name}</span>
+                    : <Link href={`/survey-projects/${project.id}`} className="hover:underline">Project details</Link>}
+                </nav>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="min-w-[160px] flex-1 truncate text-[22px] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink)]">
+                    {project.name}
+                  </h2>
+                  <HomeSearchField label="Search documents" value={documentQuery} onChange={setDocumentQuery} />
+                  <button type="button" className={BUTTON} aria-expanded={shareOpen} onClick={() => {
+                    setCopyStatus("");
+                    setSharedProjectId(shareOpen ? null : project.id);
+                  }}>Share / Members</button>
+                  {project.role !== "viewer" && (onFile ? (
+                    <button type="button" className={BUTTON_PRIMARY} aria-label="New / Import in project"
+                      onClick={() => setPicker({ project })}>New / Import</button>
+                  ) : (
+                    <button type="button" className={BUTTON} disabled={creating} onClick={() => void createWalk(project.id)}>
+                      {creating ? "Creating…" : "New document in project"}
+                    </button>
+                  ))}
                 </div>
-              )} />
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto px-3.5 py-2.5">
+                {shareOpen && <section aria-label="Share project" className={`${PAGE_CARD} mb-4 space-y-2 p-3`}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" className={BUTTON} onClick={() => {
+                      const url = new URL(`/survey-projects/${project.id}`, window.location.origin);
+                      void navigator.clipboard.writeText(url.href).then(() => setCopyStatus("Link copied"), () => setCopyStatus("Could not copy link"));
+                    }}>Copy project link</button>
+                    <a className={BUTTON} href={`https://survey.kalvoe.com/?project=${encodeURIComponent(project.id)}`}>Manage members in Survey</a>
+                    <span role="status" className={PAGE_COUNT}>{copyStatus}</span>
+                  </div>
+                  <ProjectMembers key={project.id} projectId={project.id} />
+                </section>}
+                {(createError || importError) && (
+                  <p role="alert" className="mb-3 text-sm text-[var(--danger-text)]">{createError || importError}</p>
+                )}
+                <ProjectDetailBody
+                  project={project}
+                  detail={detail}
+                  failed={detailFailed}
+                  transfers={shownTransfers}
+                  editableWalkIds={editableWalkIds}
+                  selectedDocumentId={activeDocument}
+                  query={documentQuery}
+                  importing={importing}
+                  onImportPdf={onFile ? (entry) => void importSurveyDocument(entry, project.id) : undefined}
+                  onRetry={() => {
+                    setDetailResult(null);
+                    setDetailAttempt((value) => value + 1);
+                  }}
+                />
+              </div>
+            </>
+          ) : linkedProjectId && detailFailed ? (
+            <div className="space-y-2 px-[18px] py-3">
+              <button type="button" className={BUTTON} onClick={showAllProjects}>All projects</button>
+              <div role="alert" className="flex items-center gap-3">
+                <p className={PAGE_COUNT}>Could not load this project.</p>
+                <button type="button" className={BUTTON} onClick={() => {
+                  setDetailResult(null);
+                  setDetailAttempt((value) => value + 1);
+                }}>Try again</button>
+              </div>
             </div>
-          </section>}
-        </div>
-      ) : null}
-      {list && (list.previousOffset !== null || list.nextOffset !== null) ? (
-        <nav aria-label="Project pages" className="mt-3 flex gap-2">
-          <button type="button" className={BUTTON} disabled={list.previousOffset === null}
-            onClick={() => setOffset(list.previousOffset ?? offset)}>Previous</button>
-          <button type="button" className={BUTTON} disabled={list.nextOffset === null}
-            onClick={() => setOffset(list.nextOffset ?? offset)}>Next</button>
-        </nav>
-      ) : null}
+          ) : !linkedProjectId && list && total === 0 ? (
+            <p className={`px-4 py-10 text-center ${PAGE_COUNT}`}>No projects yet.</p>
+          ) : (!list && !listFailed) || linkedProjectId ? (
+            <div className="px-3.5 py-2.5"><DetailPlaceholder /></div>
+          ) : null}
+        </section>
+      </div>
     </main>
   );
 }
 
-function AssetGroup({ title, entries, render, selectedId, empty, inset }: {
-  title: string;
-  entries: ProjectAsset[];
-  selectedId?: string | null;
-  empty?: string;
-  inset?: boolean;
-  render: (entry: ProjectAsset) => React.ReactNode;
-}) {
-  if (!empty && !entries.length) return null;
-  const Heading = inset ? "h3" : "h2";
-  return (
-    <section aria-label={title} className={inset ? "border-[var(--rule)] [&+section]:border-t" : undefined}>
-      <Heading className={inset ? "px-3 pt-2 text-xs font-medium text-[var(--ink-muted)]" : "mb-2 text-xs font-semibold text-[var(--ink-muted)]"}>{title}</Heading>
-      {entries.length ? (
-        <ul className={`${inset ? "" : PAGE_CARD} divide-y divide-[var(--rule)]`}>
-          {entries.map((entry) => <li key={entry.id} id={entry.id === selectedId ? `project-doc-${entry.id}` : undefined}
-            aria-current={entry.id === selectedId ? "true" : undefined}
-            className={entry.id === selectedId ? "bg-[var(--bg-elev-2)]" : undefined}>
-            {render(entry)}
-          </li>)}
-        </ul>
-      ) : <p className={PAGE_COUNT}>{empty}</p>}
-    </section>
-  );
+function load<T>(path: string, set: (result: Loaded<T>) => void): () => void {
+  const controller = new AbortController();
+  fetch(path, { signal: controller.signal })
+    .then(async (response) => {
+      if (!response.ok) throw new Error("Project request failed");
+      const data = (await response.json()) as T;
+      if (!controller.signal.aborted) set({ path, data });
+    })
+    .catch(() => {
+      if (!controller.signal.aborted) set({ path, error: true });
+    });
+  return () => controller.abort();
 }
-
-function CrossAppRow({ entry, app, project, transferId, onImportPdf, importing }: {
-  entry: ProjectAsset;
-  app: "Survey" | "Plot";
-  project: ProjectEntry;
-  transferId?: string;
-  onImportPdf?: () => void;
-  importing?: boolean;
-}) {
-  const open = app === "Survey"
-    ? `https://survey.kalvoe.com/?${new URLSearchParams({ project: project.id, doc: entry.id })}`
-    : `${plotProjectUrl(project.id)}&job=${encodeURIComponent(entry.id)}`;
-  const transfer = entry.transferId ?? transferId;
-  const canImport = project.role !== "viewer";
-  const localPlot = app === "Plot" && !transfer && entry.hasCloudFile === false;
-  const href = canImport && (transfer ? importHref(project.id, { transfer })
-    : app === "Plot" && !localPlot ? importHref(project.id, { plotJob: entry.id }) : null);
-  return (
-    <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
-      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-        <p className="text-[13px]">{entry.name}</p>
-        {localPlot && <p className={PAGE_COUNT}>{LOCAL_PLOT_JOB}</p>}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <a className={BUTTON} href={open}>Open in {app}</a>
-        {href && <Link className={BUTTON} href={href}>Import into Walkthru</Link>}
-        {!href && canImport && onImportPdf && (
-          <button type="button" className={BUTTON} disabled={importing} onClick={onImportPdf}>Import PDF into Walkthru</button>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function ProjectMembers({ projectId }: { projectId: string }) {
   const [result, setResult] = useState<{ rows: { id: string; email: string | null; role: string }[] } | { error: true } | null>(null);
   useEffect(() => {

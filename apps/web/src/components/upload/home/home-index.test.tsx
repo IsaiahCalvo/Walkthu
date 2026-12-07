@@ -195,10 +195,10 @@ describe("HomeIndex", () => {
     );
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
 
-    fireEvent.change(screen.getByPlaceholderText("Search documents…"), { target: { value: "Pass28" } });
+    fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "Pass28" } });
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 documents");
 
-    fireEvent.change(screen.getByPlaceholderText("Search documents…"), { target: { value: "zzz" } });
+    fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "zzz" } });
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 3 documents");
     expect(screen.getByText("No documents match.")).toBeTruthy();
 
@@ -206,14 +206,14 @@ describe("HomeIndex", () => {
     expect(screen.queryByText("No documents match.")).toBeNull();
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
 
-    fireEvent.change(screen.getByPlaceholderText("Search documents…"), { target: { value: "   " } });
+    fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "   " } });
     expect(screen.queryByText("No documents match.")).toBeNull();
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
 
-    fireEvent.change(screen.getByPlaceholderText("Search documents…"), { target: { value: " Pass28 " } });
+    fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: " Pass28 " } });
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 documents");
 
-    fireEvent.change(screen.getByPlaceholderText("Search documents…"), { target: { value: "" } });
+    fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Draft" }));
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 documents");
   });

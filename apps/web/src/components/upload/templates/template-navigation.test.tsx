@@ -45,15 +45,41 @@ describe("template navigation", () => {
     cleanup();
   });
 
-  it("renders the header count and create callback", () => {
-    const onCreateClick = vi.fn();
+  it("renders the header count and Survey's page-head search", () => {
+    const onQueryChange = vi.fn();
     render(
-      <TemplatesPanelHeader templateCount={3} onCreateClick={onCreateClick} />,
+      <TemplatesPanelHeader templateCount={3} query="" onQueryChange={onQueryChange} />,
     );
 
+    expect(screen.getByRole("heading", { level: 1, name: "Templates" })).toBeTruthy();
     expect(screen.getByText(/^3 templates/)).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("Search templates"), { target: { value: "Light" } });
+    expect(onQueryChange).toHaveBeenCalledWith("Light");
+    // New template sits at the head of the list, as in Survey, not here.
+    expect(screen.queryByRole("button", { name: "New template" })).toBeNull();
+  });
+
+  it("puts New template at the head of the list, and Upgrade there at the plan limit", () => {
+    const onCreateClick = vi.fn();
+    const onUpgradeClick = vi.fn();
+    const props = {
+      templates: [template("template-1", "Electrical")],
+      selectedTemplateId: "template-1",
+      onSelectTemplate: vi.fn(),
+      onStartSelect: vi.fn(),
+    };
+    const { rerender } = render(<TemplateListSidebar {...props} onCreateClick={onCreateClick} />);
     fireEvent.click(screen.getByRole("button", { name: "New template" }));
     expect(onCreateClick).toHaveBeenCalledTimes(1);
+    rerender(<TemplateListSidebar {...props} onCreateClick={onCreateClick} atTemplateLimit onUpgradeClick={onUpgradeClick} />);
+    expect(screen.queryByRole("button", { name: "New template" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Upgrade to Pro" }));
+    expect(onUpgradeClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("says when a search matches no template", () => {
+    render(<TemplateListSidebar templates={[]} searching selectedTemplateId="" onSelectTemplate={vi.fn()} />);
+    expect(screen.getByText("No templates match your search.")).toBeTruthy();
   });
 
   it("handles create form editing, cancel, and disabled create", () => {
