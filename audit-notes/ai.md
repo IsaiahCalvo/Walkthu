@@ -359,3 +359,28 @@ Walkthru Summary / Transcribe still have **no delete, rename, move, or share too
 ### Probe 8 — usage metering UI (timer 14:25Z)
 
 `master` still `e2712a0f`. Spend $0. Settings copy is still “usage limits depend on account configuration.” No remaining STT hours. Transcribe fails with “Your quota has been reached.” Filed [#869](https://github.com/IsaiahCalvo/Walkthu/issues/869). Server still stops on 2/8/3h; no $50 pocket (#843). Survey Usage tab is storage, not Talk dollars ([#2250](https://github.com/IsaiahCalvo/Survey/issues/2250)). Copied `ai-harness/results/watch3-metering.md`.
+
+## Watch 3 wrap — per-probe table (14:29Z)
+
+SHAs never moved. **Total AI spend: $0.00.**
+
+| # | Probe | Result | Issue | Cost | Timing |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Replacement map | Live is the spend; typical OpenAI ~$7.90 → ~$0.40 leftover notes | comments Survey #2195 #2157 [#843](https://github.com/IsaiahCalvo/Walkthu/issues/843) | $0 | ~11:40Z |
+| 2 | Bake-off | 1.5B 0/37, 3B 7/37 invented D-129, grammar 42/48 | comments Survey #2157 [#795](https://github.com/IsaiahCalvo/Walkthu/issues/795) | $0 | ~11:55Z |
+| 3 | Caching | Talk prefix 97%; Survey STT/Look/Speak no SHA; Walkthru STT reuses recording version | Survey **[#2231](https://github.com/IsaiahCalvo/Survey/issues/2231)** | $0 | ~12:20Z |
+| 4 | Talk failures | hang-up mid-batch no Undo; first utterance dropped (Survey) | Survey **#2235 #2234** | $0 | ~12:45Z |
+| 5 | Permissions | rename/move no confirm; Walkthru Summary has no write tools | Survey **#2238**; #2184 | $0 | ~13:10Z |
+| 6 | Summary vs nodes | fallback invents 0 IDs; prompt never gets pins | **[#867](https://github.com/IsaiahCalvo/Walkthu/issues/867)**; #795 | $0 | ~13:35Z |
+| 7 | Prompt size | compactHistory at turn 16; 15 min notes 3440 tok; 3 h over 120k | Survey **#2243**; [#859](https://github.com/IsaiahCalvo/Walkthu/issues/859) | $0 | ~14:00Z |
+| 8 | Metering UI | Survey Usage tab is storage not Talk $; Walkthru no remaining STT hours | Survey **#2250** **[#869](https://github.com/IsaiahCalvo/Walkthu/issues/869)** | $0 | ~14:25Z |
+
+Filed this watch: Survey #2231 #2234 #2235 #2238 #2243 #2250. Walkthu #867 #869.
+
+## Watch 4 (started 14:29Z, stop 17:29Z, OpenAI cap $15)
+
+### Probe 1 — STT accuracy for real (14:32Z)
+
+10 made-up clips, 38.65 s. Local whisper.cpp. **Cloud gpt-transcribe not run** (no OpenAI connection). Spend **$0.00**.
+
+Best local: small + Survey-style hint, mean WER **0.161**, tags **11/16**, 1933 ms. Walkthru-style hint: WER **0.224**, same 11/16. Unhinted small: WER 0.476 / 8/16. Still [#857](https://github.com/IsaiahCalvo/Walkthu/issues/857): local whisper should get the 700-char `hintPrompt`. Copied Survey `ai-harness/results/watch4-stt.md`.
