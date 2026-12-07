@@ -1,0 +1,54 @@
+{
+  "measuredAt": "2026-12-07T10:08:38.555Z",
+  "commit": "40c870b8",
+  "origin": "http://127.0.0.1:4173/try",
+  "canvasReady": {
+    "s": 32,
+    "heap": 8821520,
+    "nodes": 1127,
+    "listeners": 997,
+    "docs": 12,
+    "req": 42
+  },
+  "t8": {
+    "s": 510,
+    "heap": 9581336,
+    "nodes": 1127,
+    "listeners": 997
+  },
+  "t29": {
+    "s": 2546,
+    "heap": 9580944,
+    "nodes": 1127,
+    "listeners": 997,
+    "docs": 12,
+    "req": 42,
+    "canvases": 2,
+    "pins": 100
+  },
+  "deltaCanvasToT29": {
+    "minutes": 41.9,
+    "nodes": 0,
+    "listeners": 0,
+    "heapBytes": 759424,
+    "docs": 0,
+    "req": 0
+  },
+  "plot789": {
+    "minutes": 30,
+    "nodes": [
+      13283,
+      493263
+    ],
+    "listeners": [
+      1095,
+      21925
+    ],
+    "heapMb": [
+      174,
+      214
+    ],
+    "url": "https://github.com/IsaiahCalvo/Plot/issues/789"
+  },
+  "verdict": "not Plot #789 at 29 min; DOM/listeners frozen; 60-min sampler still running"
+}
