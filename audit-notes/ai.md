@@ -321,3 +321,7 @@ Until 14:39 UTC. Spend $0.
 ### Probe 1 — replacement map
 
 Walkthru STT → local whisper.cpp (already wired). Summary → rules (probe 13 100% on IDs/rooms/owners). Typical month **~$1.09** OpenAI STT+notes, **~$1.08 saved**. Heavy 1000 jobs still **~$68** (#843). Map: `audit-notes/contracts/replacement-map.md`.
+
+### Probe 2 — local model bake-off (timer 11:55Z)
+
+`master` still `e2712a0f`. Spend $0. Ollama `qwen2.5:1.5b` / `3b` on `walks.json`. Rules still **9/9 IDs, 6/6 rooms, 1/1 owner**. 1.5B 5/9 IDs and leaked `wing/stair/penthouse` from the schema prompt. 3B 7/9 IDs, 5/6 rooms, **0/1 Maria**, invented `equipment/door tags`. Same hole as #795 — a 1–3B is worse than the rule extractor. Survey Talk 3B 7/37 designed vs grammar-v2 42/48. Notes copied from Survey `ai-harness/results/watch3-bakeoff.md`.
