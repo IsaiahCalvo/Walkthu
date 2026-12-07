@@ -325,3 +325,7 @@ Walkthru STT → local whisper.cpp (already wired). Summary → rules (probe 13 
 ### Probe 2 — local model bake-off (timer 11:55Z)
 
 `master` still `e2712a0f`. Spend $0. Ollama `qwen2.5:1.5b` / `3b` on `walks.json`. Rules still **9/9 IDs, 6/6 rooms, 1/1 owner**. 1.5B 5/9 IDs and leaked `wing/stair/penthouse` from the schema prompt. 3B 7/9 IDs, 5/6 rooms, **0/1 Maria**, invented `equipment/door tags`. Same hole as #795 — a 1–3B is worse than the rule extractor. Survey Talk 3B 7/37 designed vs grammar-v2 42/48. Notes copied from Survey `ai-harness/results/watch3-bakeoff.md`.
+
+### Probe 3 — caching (timer 12:20Z)
+
+`master` still `e2712a0f`. Spend $0. Walkthru STT already reuses `ai_jobs` on `storage_path:duration_ms:ended_at:updated_at` (same version = hit; new recording of the same words = miss). Summary `sha256(transcript)` + transcript id. Survey Talk STT/Look/Speak have no hash; retries re-bill ([Survey #2231](https://github.com/IsaiahCalvo/Survey/issues/2231)). Comment on #843. Survey notes: `ai-harness/results/watch3-caching.md`.
