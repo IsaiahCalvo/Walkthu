@@ -326,4 +326,19 @@ Forced dark: Survey `color-scheme: dark`; Walkthru `AppearanceProvider` dark-onl
 
 New: Survey [#2251](https://github.com/IsaiahCalvo/Survey/issues/2251), Walkthru [#870](https://github.com/IsaiahCalvo/Walkthu/issues/870) ignore 200% system text.
 
-Next: **W2 probe 3** keyboard and safe areas.
+### W2 probe 3 DONE (~14:50 UTC) — keyboard + safe areas
+
+Evidence: Walkthru `qa-evidence` `656891f3` `evidence/audit-mobile/w2/keyboard/`. Survey `384a14e5`. **103838 ms**. Overlay: iPhone 14 portrait keyboard 336px (top 508), notch 47, home 34; landscape keyboard 200px, left/right 47, home 21. Chromium `env()` and Expo web insets are 0.
+
+| Check | Survey `/mobile` | Walkthru Expo web |
+| --- | --- | --- |
+| Search + keyboard | **not covered** (field y 57–79) | **not covered** (field y 60–76) |
+| Notes + keyboard | no walk-level notes sheet (`#2224`) | **covered** (textarea y 667–763, kbTop 508) |
+| Plan | canvas wait 90s this tick | header in notch band, dock in home band (insets 0) |
+| Landscape | home search not covered | left rail in left 47px notch band |
+
+`Sheet` `KeyboardAvoidingView` `behavior` is iOS-only. Native plan still pads `insets.top` / `insets.bottom`; Expo web reports 0 so the painted overlap is not a device finding. Survey native shell pads the top; do not file Survey notch from this VM.
+
+New: Walkthru [#871](https://github.com/IsaiahCalvo/Walkthu/issues/871) Notes under keyboard. Comments Survey `#2224`, Walkthru `#860`.
+
+Next: **W2 probe 4** slow network (Fast 3G + 400 ms RTT).
