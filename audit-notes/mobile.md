@@ -210,6 +210,19 @@ Live measure. 430 matches 390. Evidence: `qa-evidence` `b295d094` `evidence/audi
 
 Walkthru **Record is 82×30** (in thumb zone, still short). Survey dock Spaces/Pages/globe are 30×30. Same leftover as `#823` / Survey `#2168` (commented). Not re-filed.
 
-Next tick: **probe 4** pen strokes and handles vs Survey and Plot.
+### Probe 4 DONE (~11:56 UTC) — pen, select, resize, rotate vs Survey and Plot
 
-Pending: 4 pen/handles (+Plot), 5 pinch+throttle, 6 offline airplane, 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
+Evidence: `qa-evidence` `279dbd13` `evidence/audit-mobile/pass5/pen/`. Plot from source (`IsaiahCalvo/Plot` `src/sheet/handles.ts`); no live Plot.
+
+| | Survey | Walkthru phone | Plot source |
+| --- | --- | --- | --- |
+| Finger stroke | inks | inks (coral zigzag) | — |
+| Palm 80 px | rejected | **inks** | — |
+| Handles | ~11 px visual, **44** touch pad | **none** | **7** px corner, rotate grab **11**, no 44 pad |
+| Resize / rotate | overlay exists | missing | `handle-drag.ts` |
+
+Already owned: `#786` (no handles), `#841` (palm/pressure), Plot `#739` (handle size; now 7 not 8). Commented. Not re-filed.
+
+Next tick: **probe 5** pinch-zoom/pan on a large PDF with CPU throttle and zoom limits.
+
+Pending: 5 pinch+throttle, 6 offline airplane, 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
