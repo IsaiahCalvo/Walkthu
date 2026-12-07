@@ -8,11 +8,11 @@ This file is the coverage matrix and the living notes for area `agent`. Issues a
 
 Repos:
 
-- Walkthru: this repo (`master`)
-- Plot: `github.com/IsaiahCalvo/Plot` live branch `claude/gallant-brahmagupta-12ilw6` (cloned on a Plot VM; this VM’s `gh` token cannot clone Plot)
+- Walkthru: this repo (`audit/agent` for notes; `qa-evidence` for screenshots)
+- Plot: `github.com/IsaiahCalvo/Plot` live branch `claude/gallant-brahmagupta-12ilw6`, cloned at `/agent/repos/Plot` this pass
 - Survey: `github.com/IsaiahCalvo/Survey` (`main`), cloned at `/agent/repos/Survey`
 
-No production or nightly sign-in. Walkthru MCP tests ran locally with made-up tokens. Plot CLI/MCP ran headless on a throwaway jobs folder. Survey CLI help and contracts were read and exercised from source/tests.
+No production or nightly sign-in. Walkthru MCP tests ran locally with made-up tokens. Plot CLI/MCP ran headless on a throwaway jobs folder. Survey CLI help and contracts were read and exercised from source/tests. Headed Chrome 157 used a mock `modelContext` because native WebMCP is still missing.
 
 ---
 
@@ -23,7 +23,8 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 1 | Inventory of CLI / WebMCP / HTTP MCP / REST / file formats / auth docs | File issues, push evidence |
 | 2 | Walkthru local MCP+WebMCP tests (57 passed) | Survey CLI as product (blocked: harness only) |
 | 3 | Plot CLI + stdio MCP (25 tools, `job new`, cloud error) | HTTP MCP for Plot (does not exist) |
-| 4 | Cross-app naming, auth, and handoff | Keep going on mobile agent surfaces if runtime remains |
+| 4 | Cross-app naming, auth, and handoff | Mobile, headed WebMCP, kvjob round trip |
+| 5 | Mobile inventory; headed Chrome WebMCP; single-disk Walkthru → Plot → Survey → Plot field return; timings; recheck of own issues | Voice agent vs HTTP MCP on a real document; whether `destructiveHint` confuses clients |
 
 ---
 
@@ -39,7 +40,9 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | REST | `/api/agent/templates`, `/walkthroughs`, `/floors`, `/nodes`, `/note`, `/kvjob`, `/tools` | Partial. No whoami, recordings, walk PATCH/DELETE |
 | File format | `.kvjob` zip (`package.json`, `library.json`, `pages/*.pdf`, `media/*`) | Export yes. Import/send-to-Plot/Survey in-app is human UI |
 | Auth | JWT or Kal Voe `sat_` via Survey. WebMCP uses the tab session | No `/agent-link` page in Walkthru |
-| Tests | `mcp-route.test.ts`, `webmcp.test.ts` | 57 passed locally this pass |
+| Tests | `mcp-route.test.ts`, `webmcp.test.ts` | Pass 5: 53 passed in 4.28 s (tests 717 ms) |
+| Phone (Expo) | no WebMCP / MCP / CLI | Only REST floor upload (`planUpload.ts:37`) |
+| Guest WebMCP | `tab-shell-wrapper.tsx:31` skips guests | Headed landing: 0 tools |
 
 Walkthru MCP / WebMCP tools (all prefixed `walkthru_`):
 
@@ -52,7 +55,8 @@ Walkthru MCP / WebMCP tools (all prefixed `walkthru_`):
 | Product CLI | `bin/plot.mjs` → ~250 commands | Strong. JSON `{ok, result\|error, usage}` |
 | Stdio MCP | `plot mcp` | 25 tools; long tail via `plot_run_command` |
 | HTTP MCP | none | Gap |
-| WebMCP | `src/agent/webmcp.ts` | 22 tools (no cloud). Full CLI `argv` only in **dev** |
+| WebMCP | `src/agent/webmcp.ts` | Headed local Vite: 22 tools. `plot_run_command` argv 6 ms (DEV). Production still gated (#745) |
+| CLI latency | `bin/plot.mjs` + `bin/ts-cache.mjs` | ~1 s per process even when warm (#764) |
 | Local REST | `POST /api/agent/run`, `GET /api/agent/commands` | Desk + CLI bridge. No auth (local) |
 | File formats | `.plt` (canonical), `.kvjob` import/export/field-return, schedule `.xlsx` | Agent can round-trip jobs |
 | Auth docs | no `public/auth.md` | Cloud tools need `KALVOE_AGENT_TOKEN` |
@@ -74,6 +78,8 @@ Local Plot run this pass: `plot help` (253 usages), `plot job new "Audit School"
 | Workspace tools | `workspaceAgentSpec.js` | templates, project, PDF, excel, kvjob import/return |
 | File formats | PDF, `.xlsx`, `.kvjob` | Agent PDF/JSON cap 3 MiB; kvjob signed upload up to 64 MiB |
 | Excel export | human in the app | Agent gets text summary or CSV text, not the real workbook |
+| Phone (Capacitor) | same web bundle | WebMCP never loads: WKWebView has no `modelContext` (#2152) |
+| Headed WebMCP | local Vite `?testPdf=` | 38 `survey_*` tools with mock context; `survey_whoami` 1 ms |
 
 ---
 
@@ -135,6 +141,14 @@ Legend: **Yes** = agent can do it on a first-class CLI/MCP/REST tool. **Via run*
 | Pen / highlighter / eraser / tape / counter / symbols | No | No | No | `agentTools: []` |
 | Text notes / shapes / callouts / highlights | No | Flag `annotation-agent` | No | Off by default |
 
+### Phone
+
+| App | Human on phone | Agent on phone |
+| --- | --- | --- |
+| Walkthru Expo | Nodes, photos, audio, floors | REST floor upload only. No WebMCP. Guests skipped on web too. |
+| Survey Capacitor | Markup, photos, checklist | No tools. `modelContext` missing, installer no-op. |
+| Plot | Desktop only | n/a |
+
 ### Handoff (the suite job)
 
 | Step | Human | Agent |
@@ -146,13 +160,26 @@ Legend: **Yes** = agent can do it on a first-class CLI/MCP/REST tool. **Via run*
 | Survey: import job, fill checklist, photos | Yes | import yes; photos WebMCP only |
 | Survey → Plot field return | Yes | `export_kvjob_return` / `plot_apply_field_changes` |
 
-An agent can **almost** walk a job across apps if it already has files on disk and Plot’s CLI. It cannot attach Walkthru photos, draw Walkthru marks, or finish Survey Excel the way a person does.
+Pass 5 local round trip (made-up Audit School, one disk):
+
+1. Walkthru-shaped `.kvjob` 3411 bytes (1 camera, 1 pen, 1 photo) — write 37 ms.
+2. Walkthru importer **rejects** it (`sourceApp: "walkthru"`) — 3 ms. Filed #798.
+3. Plot `job import-kvjob` 2249 ms — Device C-1-01, sheets B02/C01/G01/O01, Typical N1.
+4. Plot `job export-kvjob` 2193 ms — 709 422 bytes, 8 issued pages. Place fields kept.
+5. Survey `jobToWalk` + return 12+54 ms — `jobLeftOut`: “1 media file” (#2109 still true). Relocated 1.
+6. Plot `field-changes --accept all` 1677 ms — notes and Location applied.
+
+An agent can walk **tags, notes, and location** across apps with Plot’s CLI. It cannot attach Walkthru photos, draw Walkthru marks, re-open a Walkthru export in Walkthru, or finish Survey Excel the way a person does. Phone agents still have almost nothing.
 
 ---
 
-## 3. Issues filed this pass
+## 3. Issues filed
 
-Searched open and closed `[Audit-Agent]` issues first: none. Related Walkthru tester bugs about `.kvjob` media/uncategorized nodes were not re-filed.
+### Recheck of our own issues (pass 5)
+
+Searched closed `[Audit-Agent]` / `[Audit-CrossApp]` on Walkthu, Plot, and Survey. **None of the 16 pass-1 issues are closed.** Nothing to reopen. Commented new evidence on still-open #743, #753, #2109, #745, #2114.
+
+Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations`/`media`. Our Walkthru-shaped package had 1 annotation + 1 media; Plot export kept them. Did not reopen #1596.
 
 ### Walkthru
 
@@ -164,6 +191,8 @@ Searched open and closed `[Audit-Agent]` issues first: none. Related Walkthru te
 - https://github.com/IsaiahCalvo/Walkthu/issues/751 — `auth.md` incomplete; no agent-link page (medium)
 - https://github.com/IsaiahCalvo/Walkthu/issues/752 — 64 KiB MCP cap vs advertised uploads (high)
 - https://github.com/IsaiahCalvo/Walkthu/issues/753 — three apps, three agent interfaces (high, CrossApp)
+- https://github.com/IsaiahCalvo/Walkthu/issues/798 — importer rejects `sourceApp: "walkthru"` (high, CrossApp)
+- https://github.com/IsaiahCalvo/Walkthu/issues/799 — phone + guest have no WebMCP; only floor REST (high)
 
 ### Plot
 
@@ -171,6 +200,7 @@ Searched open and closed `[Audit-Agent]` issues first: none. Related Walkthru te
 - https://github.com/IsaiahCalvo/Plot/issues/745 — production WebMCP cannot run the full CLI (high)
 - https://github.com/IsaiahCalvo/Plot/issues/747 — agent guide missing four CLI commands (medium)
 - https://github.com/IsaiahCalvo/Plot/issues/746 — tool settings and job templates have no CLI (medium)
+- https://github.com/IsaiahCalvo/Plot/issues/764 — every CLI process ~1 s even when warm (medium, Arch)
 
 ### Survey
 
@@ -178,6 +208,7 @@ Searched open and closed `[Audit-Agent]` issues first: none. Related Walkthru te
 - https://github.com/IsaiahCalvo/Survey/issues/2115 — three tool-name sets (high)
 - https://github.com/IsaiahCalvo/Survey/issues/2114 — remote MCP missing photo/open/rename/move (high)
 - https://github.com/IsaiahCalvo/Survey/issues/2112 — Excel and several markup tools human-only (medium)
+- https://github.com/IsaiahCalvo/Survey/issues/2152 — Capacitor / WKWebView never registers WebMCP (high)
 
 ---
 
@@ -200,57 +231,82 @@ Do not invent a fourth transport. Do not keep `nodeTypeId` in a Category product
 
 ## 5. Evidence
 
-Walkthru (this pass, `qa-evidence`):
+Walkthru (`qa-evidence`):
 
-- `evidence/audit-agent/walkthru-01-mcp-tests-pass.png`
-- `evidence/audit-agent/walkthru-02-tool-list.png`
-- `evidence/audit-agent/walkthru-03-rest-vs-mcp.png`
-- `evidence/audit-agent/walkthru-04-no-cli.png`
-- `evidence/audit-agent/suite-01-inconsistent-interfaces.png`
+- https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/walkthru-05-own-kvjob-rejected.png
+- https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/walkthru-06-guest-webmcp-zero-tools.png
+- https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/walkthru-07-mcp-unauth-401.png
+- https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/walkthru-08-headed-landing.png
+- https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/roundtrip-report.json
 
 Plot:
 
-- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/01-plot-help-first40.png
-- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/02-plot-job-new.json.png
-- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/03-mcp-tools-list-25.png
-- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/04-mcp-cloud-no-token-error.png
+- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/05-cli-one-second-floor.png
+- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/06-headed-webmcp-22-tools.png
+- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/07-kvjob-roundtrip.png
+- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/more-timings.json
 
-Survey (this pass, `qa-evidence`):
+Survey:
 
-- `evidence/audit-agent/survey-01-cli-is-qa.png`
-- `evidence/audit-agent/survey-02-name-mismatch.png`
-- `evidence/audit-agent/survey-03-annotation-and-export-gaps.png`
+- https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-agent/survey-04-headed-webmcp-38-tools.png
+- https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-agent/survey-05-capacitor-no-webmcp.png
+- https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-agent/survey-06-jobLeftOut-1-media-file.png
+- https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-agent/survey-07-headed-editor.png
 
 ---
 
-## 6. What was actually run
+## 6. What was actually run (pass 5)
 
 ```
-# Walkthru (this VM, made-up tokens in tests only)
-npm run test:web -- src/lib/agent/mcp-route.test.ts src/lib/agent/webmcp.test.ts src/lib/agent/agent-migration.test.ts
-# Test Files  3 passed (3)
-# Tests       57 passed (57)
+# Walkthru MCP tests
+cd apps/web && npm run test -- src/lib/agent/mcp-route.test.ts src/lib/agent/webmcp.test.ts
+# 53 passed in 4.28 s (tests 717 ms). elapsed_ms=5066
 
-# Plot (Plot VM, local jobs root, no production)
-PLOT_JOBS_ROOT=/tmp/plot-agent-audit-* node bin/plot.mjs help
-node bin/plot.mjs job new "Audit School" --name "Audit School"
-# MCP initialize + tools/list → 25 tools
-# plot_cloud_list_jobs without token → isError, asks for KALVOE_AGENT_TOKEN
+# Walkthru HTTP MCP without a token
+curl POST http://127.0.0.1:5174/api/mcp initialize → 401 in 20 ms
 
-# Survey
-# agent-cli/index.mjs help text (QA commands only)
-# webmcp.js + survey-mcp/index.ts + workspaceAgentSpec.js + annotationToolCatalog.js read
-# tests/webmcpTools.test.mjs: WebMCP names and role checks
+# Plot CLI (PLOT_JOBS_ROOT=/tmp/plot-jobs)
+plot help cold 3033 ms; warm ~1 s; PLOT_TS_CACHE=0 938 ms
+plot job new / import-kvjob / export-kvjob / field-changes  (see timings)
+plot mcp tools/list 25 tools in 1017 ms
+
+# Headed Chrome 157 (DISPLAY=:1, mock modelContext)
+Walkthru http://127.0.0.1:5174/ → 0 tools
+Survey  http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf → 38 tools
+Plot    http://127.0.0.1:5175/ → 22 tools
+Native --enable-blink-features=WebMCP → navigator.modelContext missing
+survey_whoami 1 ms; plot_get_project 2 ms; plot_run_command argv help 6 ms
+
+# kvjob round trip (made-up Audit School)
+Walkthru-shaped package 3411 bytes → Plot 709422 bytes → Survey return 1158691 bytes
+Plot accepted 2 field changes (notes + location). Photos still “1 media file”.
 ```
 
-Did not: sign in to walkthru.kalvoe.com, survey.kalvoe.com, or Plot nightly; did not create live accounts; did not print tokens.
+Did not: sign in to walkthru.kalvoe.com, survey.kalvoe.com, or Plot nightly; did not create live accounts; did not print tokens; did not sideload store phone builds (phone findings are from source + headed webview behavior).
+
+### Timings (ms)
+
+| Op | ms |
+| --- | --- |
+| walkthru.write_kvjob | 37 |
+| walkthru.parse own export | 3 |
+| plot help cold / warm | 3033 / ~1000 |
+| plot job new | 1021 |
+| plot import-kvjob dry / write | 3323 / 2249 |
+| plot export-kvjob | 2193 |
+| survey openJobFile / writeReturn | 12 / 54 |
+| plot field-changes dry / accept | 1113 / 1677 |
+| Walkthru MCP tests (53) | 4280 (717 tests) |
+| Walkthru MCP 401 | 20 |
+| Survey Vite /mcp 404 | 4 |
+| WebMCP survey_whoami / get_open_document | 1 / 0 |
+| WebMCP plot_get_project / run_command help | 2 / 6 |
 
 ---
 
 ## 7. Still uncovered / next pass
 
-- Mobile agent surfaces (Walkthru phone, Survey Capacitor) — no MCP on device
-- Live WebMCP in a headed browser (Chrome flag). This VM has no WebMCP-capable browser run yet
-- End-to-end `.kvjob` Walkthru → Plot → Survey → return on one disk (needs Plot checkout on this VM plus local backends)
-- Voice agent vs HTTP MCP behavior with a real document (needs local Survey stack)
+- Voice agent vs HTTP MCP on a real signed-in document (needs local Survey stack + leased test account)
 - Whether `destructiveHint` on Walkthru updates confuses clients (low)
+- Production Plot WebMCP without the DEV gate (needs a production/demo build, not Vite)
+- Sideload Capacitor / Expo store builds and prove the webview gap on device (source already says it)
