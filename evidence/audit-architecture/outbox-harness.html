@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Walkthru outbox two-tab harness (audit)</title>
+  <style>
+    :root { font-family: ui-sans-serif, system-ui, sans-serif; color: #111; background: #f4f1ea; }
+    body { margin: 0; }
+    header { padding: 12px 16px; background: #1f1a14; color: #f4f1ea; }
+    header h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    header p { margin: 4px 0 0; font-size: 12px; opacity: 0.8; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 16px; background: #e7e0d4; align-items: center; }
+    button { font: inherit; padding: 6px 10px; cursor: pointer; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; min-height: 70vh; }
+    iframe { width: 100%; height: 70vh; border: 0; border-right: 1px solid #c9c0b0; background: #fff; }
+    #log { margin: 0; padding: 10px 16px; font: 12px ui-monospace, monospace; white-space: pre-wrap; background: #fff; min-height: 8rem; }
+    .pill { padding: 2px 8px; border-radius: 999px; background: #fff; font-size: 12px; }
+    .off { background: #f3d0c8; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Walkthru outbox: two tabs, offline, reload</h1>
+    <p>Same localStorage key as <code>node-change-outbox.ts</code>. No sign-in. Made-up walk id.</p>
+  </header>
+  <div class="bar">
+    <span id="net" class="pill">online</span>
+    <button id="offline">Go offline</button>
+    <button id="online">Go online</button>
+    <button id="race">Race: both tabs write after one shared read</button>
+    <button id="reload-b">Reload tab B</button>
+    <span class="pill">key walkthru:pending-node-changes:walk-audit</span>
+  </div>
+  <div class="tabs">
+    <iframe id="a" src="tab.html?tab=A"></iframe>
+    <iframe id="b" src="tab.html?tab=B"></iframe>
+  </div>
+  <pre id="log"></pre>
+  <script>
+    const logEl = document.getElementById("log");
+    const net = document.getElementById("net");
+    function log(line) {
+      logEl.textContent += line + "\n";
+    }
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.kind === "log") log(e.data.line);
+    });
+    function setOnline(on) {
+      const frames = [document.getElementById("a"), document.getElementById("b")];
+      frames.forEach((f) => f.contentWindow.postMessage({ kind: "online", value: on }, "*"));
+      net.textContent = on ? "online" : "offline";
+      net.classList.toggle("off", !on);
+      log("parent: navigator.onLine = " + on);
+    }
+    document.getElementById("offline").onclick = () => setOnline(false);
+    document.getElementById("online").onclick = () => setOnline(true);
+    document.getElementById("race").onclick = () => {
+      log("parent: start race (both tabs read, then write without merging the other)");
+      document.getElementById("a").contentWindow.postMessage({ kind: "race", xPct: 10 }, "*");
+      document.getElementById("b").contentWindow.postMessage({ kind: "race", xPct: 90 }, "*");
+    };
+    document.getElementById("reload-b").onclick = () => {
+      log("parent: reload tab B");
+      document.getElementById("b").src = "tab.html?tab=B&t=" + Date.now();
+    };
+    log("ready. Two iframes share origin localStorage like two Walkthru tabs.");
+  </script>
+</body>
+</html>

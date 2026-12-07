@@ -1,0 +1,79 @@
+{
+  "measuredAt": "2026-12-07T04:44:00Z",
+  "originMaster": "ea1562ff",
+  "githubActions": {
+    "usageApi": "billable empty for every workflow (private-repo billing cycle not exposed or zero)",
+    "workflows": {
+      "verify.yml": {
+        "total_runs": 1294,
+        "recent": "20/20 failure in 3-4s, empty steps, runner_id 0, logs 404",
+        "last_success": [
+          {
+            "id": 46885910343,
+            "seconds": 839,
+            "at": "2026-12-02T12:54:48Z"
+          },
+          {
+            "id": 46884789241,
+            "seconds": 615,
+            "at": "2026-12-02T12:48:15Z"
+          },
+          {
+            "id": 46883543268,
+            "seconds": 625,
+            "at": "2026-12-02T12:40:56Z"
+          },
+          {
+            "id": 46873162940,
+            "seconds": 816,
+            "at": "2026-12-02T11:38:16Z"
+          },
+          {
+            "id": 46872423818,
+            "seconds": 850,
+            "at": "2026-12-02T11:33:44Z"
+          }
+        ],
+        "success_mean_seconds": 749
+      },
+      "supabase-advisor.yml": {
+        "total_runs": 1272,
+        "recent": "same 3-4s failure as verify, fires on the same PR and master push"
+      },
+      "backend-alerts.yml": {
+        "total_runs": 67,
+        "recent": "schedule failure 3-17s",
+        "intended": "hourly cron"
+      },
+      "backup-drill.yml": {
+        "intended": "weekly Monday"
+      },
+      "full-backup.yml": {
+        "intended": "manual only"
+      }
+    }
+  },
+  "vercel": {
+    "walkthrough": {
+      "id": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+      "ignoreBuild": "exit 0",
+      "vercelJson": "git.deploymentEnabled ** false, master true",
+      "master": "CANCELED on ea1562ff and later; last READY production 956bcf95",
+      "qa-evidence": "CANCELED per push"
+    },
+    "walkthu-nightly": {
+      "id": "prj_oQWeleANmFAdNwpzVYWFYNNuWXna",
+      "master": "READY production on ea1562ff",
+      "qa-evidence": "READY preview on every evidence push including 07d420bb"
+    }
+  },
+  "cloudflare": {
+    "source": "docs/deploy/cloudflare-pages.md",
+    "project": "walkthru",
+    "branch": "master only, preview branches none",
+    "build": "cd ../.. && npm ci && npm run build",
+    "quota": "500 builds/month free",
+    "dashboard": "not read (no sign-in)"
+  },
+  "claudeFixesAfterBf66a7a": "none; origin/master still ea1562ff"
+}
