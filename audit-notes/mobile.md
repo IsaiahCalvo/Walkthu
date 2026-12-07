@@ -278,6 +278,25 @@ Evidence: `qa-evidence` `23a291e4` `evidence/audit-mobile/pass5/pwa/`.
 
 Already owned: Survey `#2192` (commented). New: Walkthru [#865](https://github.com/IsaiahCalvo/Walkthu/issues/865) white splash.
 
-**All 8 probes done.** Do not invent more. Window-end table on timer `sub_b2541607`.
+**All 8 probes done.** Window summary published 14:01 UTC (did not wait for `sub_b2541607`). Old 25-min and 3h timers closed.
 
-14:00 tick: skip (no probe 9). Local stack still 200/200/200. Waiting for window-end.
+## Window summary (11:05–14:01 UTC)
+
+Local stack 200/200/200. Vault/e2e testers. No live sign-in. Evidence on `qa-evidence`. Spec: `one-mobile-app.md`.
+
+| Probe | Result | Timing (this VM) | Issue |
+| --- | --- | --- | --- |
+| 1 Side-by-side 390+430 | 430 = 390 stretched. Splits: Upload vs + New, Archive missing, Notes sheet missing, Worn tracker, globe vs Record | ~11:08 | New: Survey [#2225](https://github.com/IsaiahCalvo/Survey/issues/2225), [#2224](https://github.com/IsaiahCalvo/Survey/issues/2224); Walkthru [#861](https://github.com/IsaiahCalvo/Walkthu/issues/861), [#860](https://github.com/IsaiahCalvo/Walkthu/issues/860). Comments `#790` `#787` `#789` `#784` `#802` Survey `#2203` |
+| 2 One-handed reach | Primary actions outside thumb zone: avatar/Upload/+ New, left rail, Back, Draw | ~11:12 | `#823` / Survey `#2168` (commented). Do not restack KAL-906 |
+| 3 Hits &lt;44 | Survey home **5/12**, plan **21/36**. Walkthru home **5/9**, plan **14/18**. Record **82×30** | ~11:31 `b295d094` | `#823` / `#2168` (not re-filed) |
+| 4 Pen / handles vs Plot | Finger inks both. Palm 80: Survey rejects, Walkthru inks. Walkthru no grabbers. Plot `HANDLE_PX` **7**, rotate grab 11 | ~11:56 `279dbd13` | `#786` `#841` Plot `#739` (commented) |
+| 5 Pinch + 6× CPU + limits | Survey pinch **7.6 FPS / 617 ms**; Walkthru **58.1**. Walkthru max **5×**. Survey % stuck **53%** | ~12:21 `355a4bda` | `#2170` `#802` `#2110`. New: Survey [#2232](https://github.com/IsaiahCalvo/Survey/issues/2232) |
+| 6 Airplane mid-capture | **0** lost, **0** dup both. Survey keep-working banner; Walkthru plan silent | ~12:46 `0893517b` | `#611` not reproduced. New: Walkthru [#863](https://github.com/IsaiahCalvo/Walkthu/issues/863) |
+| 7 Landscape + 768/1024 | 844×390 stays phone. 768+ Survey **desktop**, Walkthru **stretched phone** | ~13:11 `c5a28798` | `#842` Survey `#2191` `#860` (commented) |
+| 8 PWA / install | Survey manifest unlinked, SW is HTML. Walkthru native splash **#ffffff** | ~13:36 `23a291e4` | Survey `#2192`. New: Walkthru [#865](https://github.com/IsaiahCalvo/Walkthu/issues/865) |
+
+KAL-906 / PR 732 stays Done (`e2712a0f`). `#2145` and `#634` stay closed.
+
+## Watch window 2 (14:01 UTC)
+
+New 25-min ticks + 3h window-end. Same rules. Next: **W2 probe 1** tap targets + screen-reader labels at 390×844.
