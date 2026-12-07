@@ -1,4 +1,7 @@
+import type { ReleaseChannel } from "@walkthrough/shared";
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { webReleaseChannel } from "@/lib/release-channel";
+import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 import { createClient } from "@/utils/supabase/client";
 import { SHARED_ISSUER } from "@/lib/supabase/kalvoe-shared-auth-storage";
 
@@ -147,8 +150,16 @@ export async function listSuiteTransfers(projectId: string) {
   };
 }
 
-export function suiteTransferUrl(app: SuiteApp, projectId: string, transferId: string) {
-  const url = new URL(app === "walkthru" ? "/import" : "/", `https://${app}.kalvoe.com`);
+export function suiteTransferUrl(
+  app: SuiteApp,
+  projectId: string,
+  transferId: string,
+  channel: ReleaseChannel = webReleaseChannel(),
+) {
+  const baseUrl = app === "walkthru"
+    ? "https://walkthru.kalvoe.com/import"
+    : app === "survey" ? surveyAppUrl(channel) : plotAppUrl(channel);
+  const url = new URL(baseUrl);
   url.searchParams.set("project", projectId);
   url.searchParams.set("transfer", transferId);
   return url.toString();
