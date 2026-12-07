@@ -71,7 +71,7 @@ function driveFailure(error: { error: string; code?: string }, name: string): Fl
         : error.code === "read_only"
           ? "Your Microsoft account can open this file but not change it."
           : error.code === "locked"
-            ? "The file is checked out in OneDrive. Try again in a moment."
+            ? "The file is locked or checked out in Microsoft 365."
             : error.error.replace(/\bSurvey\b/g, "Walkthru");
   return { ok: false, reason, ...(error.code ? { code: error.code } : {}) };
 }

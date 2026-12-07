@@ -17,8 +17,8 @@ import { useViewerActiveState } from "./viewer-active-state";
 export type SaveBackState =
   | { kind: "idle" }
   | { kind: "busy"; text: string; connecting?: boolean }
-  | { kind: "done"; text: string }
-  | { kind: "conflict"; text: string; pdf: BuiltPdf }
+  | { kind: "done"; text: string; webUrl?: string | null }
+  | { kind: "conflict"; text: string; pdf: BuiltPdf; locked?: boolean }
   | { kind: "error"; text: string; connect?: boolean; gone?: boolean };
 
 export const SAVE_BACK_MINUTE_CHOICES = [1, 5, 15, 30, 60] as const;
@@ -189,9 +189,9 @@ export function useFloorSaveBack({
           }
           return connectThen(() => uploadRef.current(built, force, startedAt, false));
         }
-        if (opened.code === "conflict") {
+        if (opened.code === "conflict" || opened.code === "locked") {
           setAuto(timed);
-          setState({ kind: "conflict", text: opened.reason, pdf: built });
+          setState({ kind: "conflict", text: opened.reason, pdf: built, locked: opened.code === "locked" });
           return;
         }
         if (timed && !opened.code) {
@@ -207,6 +207,11 @@ export function useFloorSaveBack({
       const drive = await import("@/lib/microsoft-drive");
       const item = await drive.uploadInPieces(opened.uploadUrl, new Uint8Array(await built.blob.arrayBuffer()));
       if (drive.isDriveError(item)) {
+        if (item.code === "conflict" || item.code === "locked") {
+          setAuto(timed);
+          setState({ kind: "conflict", text: item.error, pdf: built, locked: item.code === "locked" });
+          return;
+        }
         if (timed) {
           timing.current.retryAt = Date.now() + RETRY_AFTER_MS;
           setState({ kind: "idle" });
@@ -231,7 +236,7 @@ export function useFloorSaveBack({
         return { ...current, [floorId]: 0 };
       });
       setAuto(false);
-      setState(timed ? { kind: "idle" } : { kind: "done", text: `Saved back to ${noted.link.name}.` });
+      setState(timed ? { kind: "idle" } : { kind: "done", text: `Saved back to ${noted.link.name}.`, webUrl: noted.link.webUrl });
     },
     [connectThen, floorId, keep, walkthroughId],
   );
@@ -317,6 +322,7 @@ export function useFloorSaveBack({
       if (link && !link.syncOff) await settings({ syncOff: true });
       setState({
         kind: "done",
+        webUrl: saved.webUrl,
         text: `Saved a copy in OneDrive › Walkthru as ${saved.name}. ${link?.name ?? "The file"} stays as it is${link && !link.syncOff ? ", and Walkthru stops saving back to it on its own" : ""}.`,
       });
     },

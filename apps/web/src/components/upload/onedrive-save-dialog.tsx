@@ -27,6 +27,7 @@ import {
   saveToOneDrive,
   type DriveListing,
 } from "@/lib/microsoft-drive";
+import { DriveViews, placeInView, type DriveView } from "./drive-views";
 import { MicrosoftCodeBox } from "./microsoft-code-box";
 
 /** A folder in OneDrive, SharePoint or Teams, and the name it shows. */
@@ -107,6 +108,8 @@ export function OneDriveSaveDialog({
   const [view, setView] = useState<View>({ kind: "checking" });
   const [trail, setTrail] = useState<DrivePlaceChoice[]>(() => [readSavePlace()]);
   const [name, setName] = useState(defaultName);
+  const [scope, setScope] = useState<DriveView>("all");
+  const [filter, setFilter] = useState("");
   const [link, setLink] = useState("");
   const [email, setEmail] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -121,6 +124,7 @@ export function OneDriveSaveDialog({
   });
 
   const open = useCallback(async (place: DrivePlaceChoice, nextTrail: (current: DrivePlaceChoice[]) => DrivePlaceChoice[]) => {
+    setFilter("");
     setView({ kind: "opening" });
     const res = await browseDrive(createClient(), { folder: place.folder });
     if (isDriveError(res)) {
@@ -188,6 +192,7 @@ export function OneDriveSaveDialog({
   }
 
   async function save() {
+    if (!canSaveHere) return;
     const fileName = savedFileName(name, ending);
     if (!fileName) {
       setNameError("Give the file a name.");
@@ -218,6 +223,10 @@ export function OneDriveSaveDialog({
   }
 
   const listed = view.kind === "list";
+  const matches = (name: string) => name.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase());
+  const places = listed ? view.listing.places.filter((place) => matches(place.name) && (Boolean(here.folder) || placeInView(place, scope))) : [];
+  const folders = listed && (here.folder || scope === "all" || scope === "mine") ? view.listing.folders.filter(matches) : [];
+  const canSaveHere = Boolean(here.folder) || scope === "all" || scope === "mine";
   // The folder to go back to is the one that failed: offer OneDrive's top instead.
   const stuck = view.kind === "error" && !view.reconnect && view.failed === here.folder && here.folder !== "";
   const row = "flex min-h-9 w-full cursor-pointer pointer-coarse:min-h-11 items-center gap-2.5 border-b px-[18px] text-left text-[13px] [&_svg]:h-3.5 [&_svg]:w-3.5";
@@ -330,10 +339,25 @@ export function OneDriveSaveDialog({
                   Back
                 </button>
               ) : null}
-              <span className="truncate">Save in {here.folder ? here.title : "OneDrive"}</span>
+              <span className="truncate">{canSaveHere ? `Save in ${here.folder ? here.title : "OneDrive"}` : "Choose a folder or library"}</span>
             </div>
+            {trail.length > 1 ? (
+              <nav aria-label="Folder path" className="flex gap-1 overflow-x-auto whitespace-nowrap px-[18px] pb-2 text-xs">
+                {trail.slice(0, -1).map((place, index) => (
+                  <button key={place.folder} type="button" className="underline"
+                    onClick={() => void open(place, (current) => current.slice(0, index + 1))}>
+                    {place.title} <span aria-hidden="true">›</span>
+                  </button>
+                ))}
+                <span aria-current="location">{here.title}</span>
+              </nav>
+            ) : null}
+            {!here.folder ? <DriveViews view={scope} onChange={(next) => { setScope(next); setFilter(""); }} /> : null}
+            <input value={filter} onChange={(event) => setFilter(event.target.value)}
+              aria-label="Filter folders and sites" placeholder="Filter folders and sites"
+              className={`${DIALOG_INPUT} mx-[18px] mb-2`} />
             <div className="min-h-[120px] flex-1 overflow-y-auto border-t" style={{ borderColor: "var(--rule)" }}>
-              {view.listing.places.map((p) => (
+              {places.map((p) => (
                 <button
                   key={p.folder}
                   type="button"
@@ -345,7 +369,7 @@ export function OneDriveSaveDialog({
                   <span className="truncate">{p.name}</span>
                 </button>
               ))}
-              {view.listing.folders.map((folderName) => {
+              {folders.map((folderName) => {
                 const next = { folder: childFolder(here.folder, folderName), title: folderName };
                 return (
                   <button
@@ -360,12 +384,16 @@ export function OneDriveSaveDialog({
                   </button>
                 );
               })}
-              {!view.listing.places.length && !view.listing.folders.length ? (
+              {!places.length && !folders.length ? (
                 <p className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
-                  No folders here. The file goes in {here.folder ? here.title : "OneDrive"}.
+                  {filter ? "No matches in this location." : canSaveHere ? `No folders here. The file goes in ${here.folder ? here.title : "OneDrive"}.` : scope === "sites" ? "Paste a SharePoint or Teams folder link to save there." : "No locations here."}
                 </p>
               ) : null}
             </div>
+
+          </>
+        ) : null}
+        {listed || (view.kind === "error" && !view.reconnect) ? (
             <form
               className="flex gap-[5px] border-t border-[var(--rule)] px-[18px] py-2.5"
               onSubmit={(e) => {
@@ -385,7 +413,6 @@ export function OneDriveSaveDialog({
                 Open
               </button>
             </form>
-          </>
         ) : null}
 
         <div className={DIALOG_FOOT}>
@@ -394,7 +421,7 @@ export function OneDriveSaveDialog({
           </button>
           <button
             type="button"
-            disabled={!listed}
+            disabled={!listed || !canSaveHere}
             onClick={() => void save()}
             className={buttonClass("primary")}
           >

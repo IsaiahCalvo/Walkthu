@@ -20,7 +20,7 @@ export type DriveFile = {
   modifiedAt?: string | null;
   where?: string | null;
 };
-export type DrivePlace = { name: string; folder: string };
+export type DrivePlace = { name: string; folder: string; kind?: "mine" | "shared" | "sites" };
 export type DriveListing = {
   folder?: string;
   name?: string;
@@ -49,18 +49,64 @@ export function isDriveError(value: unknown): value is { error: string; code?: s
   return Boolean(value && typeof value === "object" && typeof (value as { error?: unknown }).error === "string");
 }
 
+function driveHttpError(status?: number): { error: string; code?: string } | undefined {
+  switch (status) {
+    case 401: return { error: "Connect Microsoft again to continue.", code: "reconnect" };
+    case 403: return { error: "Your Microsoft account does not have access to this location.", code: "read_only" };
+    case 404: return { error: "This file or folder may have moved or been deleted.", code: "gone" };
+    case 409:
+    case 412: return { error: "The file changed in Microsoft 365. You can save a copy.", code: "conflict" };
+    case 423: return { error: "The file is locked in Microsoft 365. You can save a copy.", code: "locked" };
+    case 429:
+    case 503: return { error: "Microsoft 365 is busy. Try again shortly.", code: "busy" };
+  }
+}
+
+async function waitToRetry(response: Pick<Response, "status" | "headers"> | undefined, attempt: number, signal?: AbortSignal) {
+  if (attempt >= 2 || (response?.status !== 429 && response?.status !== 503)) return false;
+  const header = response.headers?.get("Retry-After");
+  const seconds = header ? Number(header) : NaN;
+  const delay = Number.isFinite(seconds) ? seconds * 1000 : header ? Date.parse(header) - Date.now() : NaN;
+  const wait = Number.isFinite(delay) ? Math.max(0, delay) : 500 * 2 ** attempt;
+  if (wait > 10_000 || signal?.aborted) return false;
+  await new Promise<void>((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, wait);
+    signal?.addEventListener("abort", done, { once: true });
+  });
+  return !signal?.aborted;
+}
+
+async function fetchDrive(
+  fetchImpl: typeof fetch,
+  url: string,
+  init?: RequestInit,
+): Promise<Response> {
+  for (let attempt = 0; ; attempt += 1) {
+    const response = await fetchImpl(url, init);
+    if (!(await waitToRetry(response, attempt, init?.signal ?? undefined))) return response;
+  }
+}
+
 async function errorOf(error: unknown): Promise<{ error: string; code?: string }> {
-  const err = error as { name?: string; context?: { json?: () => Promise<unknown> } };
+  const err = error as { name?: string; context?: Response };
+  const friendly = driveHttpError(err?.context?.status);
   try {
     const body = (await err?.context?.json?.()) as { error?: unknown; code?: unknown } | undefined;
     if (body && typeof body.error === "string") {
-      return { error: body.error, ...(typeof body.code === "string" ? { code: body.code } : {}) };
+      if (body.code === "busy" && friendly) return friendly;
+      const message = body.error.replace(/\bSurvey\b/g, "Walkthru");
+      return typeof body.code === "string" ? { error: message, code: body.code } : friendly ?? { error: message };
     }
   } catch {
     // Not JSON.
   }
   if (err?.name === "FunctionsFetchError" || !err?.context) return { error: OFFLINE };
-  return { error: SERVER_TROUBLE };
+  return friendly ?? { error: SERVER_TROUBLE };
 }
 
 export async function driveCall<T>(
@@ -69,9 +115,12 @@ export async function driveCall<T>(
   body: Record<string, unknown> = {},
 ): Promise<DriveAnswer<T>> {
   try {
-    const { data, error } = await client.functions.invoke(DRIVE_FUNCTION, { body: { action, ...body } });
-    if (error) return errorOf(error);
-    return (data ?? {}) as T;
+    const readOnly = ["status", "driveBrowse", "driveOpen"].includes(action);
+    for (let attempt = 0; ; attempt += 1) {
+      const { data, error } = await client.functions.invoke(DRIVE_FUNCTION, { body: { action, ...body } });
+      if (!error) return (data ?? {}) as T;
+      if (!readOnly || !(await waitToRetry((error as { context?: Response }).context, attempt))) return errorOf(error);
+    }
   } catch {
     return { error: OFFLINE };
   }
@@ -85,9 +134,8 @@ export function childFolder(folder: string, name: string): string {
 /** One step up, or null at the top. A shared place's own top goes back to "". */
 export function parentFolder(folder: string): string | null {
   if (!folder) return null;
-  const parts = folder.split("/").filter(Boolean);
-  parts.pop();
-  return parts.join("/");
+  const end = folder.lastIndexOf("/");
+  return end === -1 ? "" : folder.slice(0, end);
 }
 
 export function readClaim(since: number, storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): string | null {
@@ -187,11 +235,13 @@ export async function connectMicrosoft(
 }
 
 /** `recent` with an empty search lists the newest PDFs the sign-in reaches. */
-export function browseDrive(
+export async function browseDrive(
   client: FunctionsClient,
   request: { folder?: string; search?: string; folderLink?: string; recent?: boolean },
 ) {
-  return driveCall<DriveListing>(client, "driveBrowse", request);
+  const result = await driveCall<Partial<DriveListing>>(client, "driveBrowse", request);
+  if (isDriveError(result)) return result;
+  return { ...result, folders: result.folders ?? [], places: result.places ?? [], files: result.files ?? [] };
 }
 
 /** A picked PDF as a File, downloaded straight from Microsoft. */
@@ -207,8 +257,8 @@ export async function openDrivePdf(
   if (isDriveError(opened)) return opened;
   if (!opened.downloadUrl) return { error: "Microsoft did not give a download link for that file." };
   try {
-    const response = await fetchImpl(opened.downloadUrl);
-    if (!response.ok) return { error: `OneDrive did not send the file (${response.status}).` };
+    const response = await fetchDrive(fetchImpl, opened.downloadUrl);
+    if (!response.ok) return driveHttpError(response.status) ?? { error: "Microsoft 365 could not download the file. Try opening it again." };
     const bytes = await response.arrayBuffer();
     const name = opened.name || file.name || "Plan.pdf";
     const picked = new File([bytes], name, { type: "application/pdf" });
@@ -298,13 +348,14 @@ export async function uploadInPieces(
     do {
       if (signal?.aborted) return cancel();
       const end = Math.min(start + UPLOAD_PIECE_BYTES, total);
-      response = await fetchImpl(uploadUrl, {
+      response = await fetchDrive(fetchImpl, uploadUrl, {
         method: "PUT",
         headers: { "Content-Range": `bytes ${start}-${Math.max(end - 1, 0)}/${total}` },
         body: (start === 0 && end === total ? bytes : bytes.subarray(start, end)) as unknown as BodyInit,
         signal,
       });
-      if (!response.ok) return { error: `OneDrive did not take the file (${response.status}).` };
+      if (signal?.aborted) return cancel();
+      if (!response.ok) return driveHttpError(response.status) ?? { error: "Microsoft 365 could not save the file. Try again." };
       start = end;
     } while (start < total);
     return ((await response.json().catch(() => null)) ?? {}) as UploadedDriveItem;
