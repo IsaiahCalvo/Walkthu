@@ -103,3 +103,23 @@ Video: `qa-evidence` `evidence/audit-mobile/pass2/video-mp4/survey-390x844-gestu
 - `#2145` stays closed.
 
 Evidence pass 3: `qa-evidence` `evidence/audit-mobile/pass3/`.
+
+## Watch 08:01 UTC (3-hour timer)
+
+Zero product delta since 05:12 merge. Walkthru `master` still `e2712a0f`. Survey `main` still `ae1e379e`.
+
+| Item | State | Comment |
+| --- | --- | --- |
+| KAL-906 / PR 732 | Done / **merged** | After-merge comments already on the PR and Linear. Not reopened. |
+| Survey #2170 pinch FPS | open, 0 comments | Unchanged. |
+| Survey #2168 28 px rail | open | Unchanged. |
+| Survey #2169 sun | open | Unchanged. |
+| Survey #2146 polygon | open | Unchanged. |
+| Survey #2121 | open | Still the cull ticket; tab-death split to #2176. |
+| Survey #2145 | closed | Stays closed. |
+| Walkthru #823 40/36 px | open | Post-merge: rail on master is 36 px unlabeled. |
+| Walkthru #802 zoom % | open | Post-merge: page pill, still no minus/percent/plus. |
+| Walkthru #786–#791, #784, #785, #787–#789 | open | 05:22 source comments after 732; no further change. |
+| Walkthru #634 | closed | Stays closed. |
+
+No new issue comments this cycle (zero delta). Next 3-hour timer armed.
