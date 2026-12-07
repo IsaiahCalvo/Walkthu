@@ -1,0 +1,356 @@
+{
+  "html_pages": {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "status": 200,
+    "bytes": 2650,
+    "ms": 176.3,
+    "ctype": "text/html; charset=utf-8",
+    "cc": "public, max-age=0, must-revalidate",
+    "server": "cloudflare"
+  },
+  "html_local": {
+    "url": "http://127.0.0.1:4173/",
+    "status": 200,
+    "bytes": 2424,
+    "ms": 4.1,
+    "ctype": "text/html",
+    "cc": "no-cache",
+    "server": null
+  },
+  "css": {
+    "url": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap",
+    "status": 200,
+    "bytes": 11740,
+    "ms": 30.3,
+    "ctype": "text/css; charset=utf-8",
+    "cc": "private, max-age=86400, stale-while-revalidate=604800",
+    "server": "ESF"
+  },
+  "html_pages_fonts": {
+    "has_google": true,
+    "css_href": [
+      "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+    ],
+    "preconnect": [
+      "https://fonts.googleapis.com",
+      "https://fonts.gstatic.com",
+      "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+    ]
+  },
+  "html_local_fonts": {
+    "has_google": true,
+    "css_href": [
+      "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+    ],
+    "preconnect": [
+      "https://fonts.googleapis.com",
+      "https://fonts.gstatic.com",
+      "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+    ]
+  },
+  "css_meta": {
+    "len": 11740,
+    "woff_urls": 32,
+    "families": [
+      "Geist",
+      "Geist Mono"
+    ],
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "woffs": [
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwRGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 7252,
+      "ms": 19.3,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwYGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 14900,
+      "ms": 18.2,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwTGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 7968,
+      "ms": 18.1,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwSGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 16540,
+      "ms": 17.8,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFWNOITd.woff2",
+      "status": 200,
+      "bytes": 29288,
+      "ms": 21.8,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwRGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 7252,
+      "ms": 20.0,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwYGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 14900,
+      "ms": 17.9,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwTGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 7968,
+      "ms": 16.0,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwSGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 16540,
+      "ms": 17.8,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFWNOITd.woff2",
+      "status": 200,
+      "bytes": 29288,
+      "ms": 21.3,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwRGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 7252,
+      "ms": 19.0,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwYGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 14900,
+      "ms": 19.4,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwTGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 7968,
+      "ms": 16.9,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwSGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 16540,
+      "ms": 20.3,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFWNOITd.woff2",
+      "status": 200,
+      "bytes": 29288,
+      "ms": 19.8,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwRGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 7252,
+      "ms": 17.0,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwYGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 14900,
+      "ms": 18.1,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwTGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 7968,
+      "ms": 18.6,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwSGFWNOITddY4.woff2",
+      "status": 200,
+      "bytes": 16540,
+      "ms": 21.1,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFWNOITd.woff2",
+      "status": 200,
+      "bytes": 29288,
+      "ms": 19.5,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrodmhHkjkotbA.woff2",
+      "status": 200,
+      "bytes": 6204,
+      "ms": 18.3,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrMdmhHkjkotbA.woff2",
+      "status": 200,
+      "bytes": 12872,
+      "ms": 18.9,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFg08vz7MhEIVVeA.woff2",
+      "status": 200,
+      "bytes": 5892,
+      "ms": 21.7,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrgdmhHkjkotbA.woff2",
+      "status": 200,
+      "bytes": 7728,
+      "ms": 17.9,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrkdmhHkjkotbA.woff2",
+      "status": 200,
+      "bytes": 14712,
+      "ms": 18.9,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrcdmhHkjko.woff2",
+      "status": 200,
+      "bytes": 23108,
+      "ms": 22.6,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrodmhHkjkotbA.woff2",
+      "status": 200,
+      "bytes": 6204,
+      "ms": 19.4,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrMdmhHkjkotbA.woff2",
+      "status": 200,
+      "bytes": 12872,
+      "ms": 19.2,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFg08vz7MhEIVVeA.woff2",
+      "status": 200,
+      "bytes": 5892,
+      "ms": 19.7,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrgdmhHkjkotbA.woff2",
+      "status": 200,
+      "bytes": 7728,
+      "ms": 20.3,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrkdmhHkjkotbA.woff2",
+      "status": 200,
+      "bytes": 14712,
+      "ms": 17.8,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrcdmhHkjko.woff2",
+      "status": 200,
+      "bytes": 23108,
+      "ms": 19.2,
+      "ctype": "font/woff2",
+      "cc": "public, max-age=31536000",
+      "server": "sffe"
+    }
+  ],
+  "woff_total_bytes": 444824
+}
