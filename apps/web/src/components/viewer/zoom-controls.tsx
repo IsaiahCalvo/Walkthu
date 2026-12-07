@@ -56,7 +56,7 @@ export function ZoomControls({
       data-open={railOpen}
       className={
         placement === "floating"
-          ? "absolute bottom-4 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+2rem)] z-20 flex items-center gap-0.5 rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-0.5 shadow-[var(--shadow-float)] transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)]"
+          ? "absolute bottom-4 right-8 z-20 flex items-center gap-0.5 rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-0.5 shadow-[var(--shadow-float)] translate-x-[calc(-1*(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)))] transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)]"
           : `flex ${railOpen ? "w-full items-center justify-center gap-1 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-1" : "flex-col items-center gap-1"}`
       }
     >

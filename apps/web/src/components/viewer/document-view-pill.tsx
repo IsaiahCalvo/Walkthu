@@ -160,6 +160,7 @@ export function DocumentViewPill({
       <div
         ref={pillRef}
         data-testid="document-view-pill"
+        data-panel-glide="move"
         role="toolbar"
         aria-label="Document and view"
         className="document-view-pill"

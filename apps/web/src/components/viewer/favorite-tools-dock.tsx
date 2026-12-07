@@ -786,8 +786,11 @@ export function FavoriteToolsDock({
     state.placement === "left"
       ? "pointer-events-none absolute bottom-3 left-2 top-3 z-[75] flex items-center"
       : state.placement === "right"
-        ? "pointer-events-none absolute bottom-3 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+0.5rem)] top-3 z-[75] flex items-center transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)]"
-        : "pointer-events-none absolute bottom-0 left-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] z-[75] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)]";
+        ? "pointer-events-none absolute bottom-3 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+0.5rem)] top-3 z-[75] flex items-center"
+        : // The bar's fill runs on past its right end, under the side
+          // panels (never seen at rest), so a panel taking the bar's room
+          // at once leaves no gap while it slides over (lib/panel-glide.ts).
+          "pointer-events-none absolute bottom-0 left-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] z-[75] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] after:pointer-events-none after:absolute after:-top-px after:bottom-0 after:left-full after:w-screen after:border-t after:border-[var(--border-1)] after:bg-[var(--bg-chrome)] after:shadow-[0_-8px_24px_rgba(0,0,0,0.2)]";
 
   const applyFavorite = (favorite: FavoriteToolPreset) => {
     if (favorite.strokeStyle) {
@@ -963,6 +966,9 @@ export function FavoriteToolsDock({
         ref={shellRef}
         className={`${shellClass} ${state.placement === "bottom" ? "justify-center" : ""}`}
         data-favorite-dock-shell={state.placement}
+        // A side panel opening or closing moves the dock in one glide,
+        // never by animating its edge (lib/panel-glide.ts).
+        data-panel-glide="move"
       >
         <div
           ref={dockRef}
@@ -987,6 +993,7 @@ export function FavoriteToolsDock({
           <div
             ref={contentRef}
             data-testid="favorite-tools-dock-content"
+            data-panel-glide="move"
             className={`flex items-center ${
               vertical
                 ? "h-full w-full flex-col"

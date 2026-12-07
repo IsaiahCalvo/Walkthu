@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { beginPanelGlide } from "@/lib/panel-glide";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import {
   deriveSheetEntries,
@@ -24,6 +25,8 @@ import { SyncStatusRailFoot } from "./sync-status-rail";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
 import { takeRailToReopen } from "./viewer-session";
 import { PANEL_EXIT_MS, useExitPresence } from "./use-exit-presence";
+import { railHoldsOpenWidth } from "./use-rail-edge-glide";
+import { viewerScopeFor } from "./viewer-scope";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
@@ -66,6 +69,19 @@ const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
 const commentsTab = { id: "comments" as const, label: "Comments", icon: "comment" as const };
 const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as const };
 
+
+/**
+ * The panel opens and shuts on a clip that slides its right edge out from
+ * the strip and back (SUITE-RULES Motion: clip, not width). It starts shut
+ * each time it is drawn (@starting-style) and glides on the panel time,
+ * which Reduce motion sets to 0. Only above a phone: there the whole rail
+ * slides (globals.css, [data-phone-rail]). The other three sides reach far
+ * out, so menus are never cut.
+ */
+const PANEL_CLIP = {
+  open: "transition-[clip-path] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[clip-path:inset(-9999px_0px_-9999px_0px)] sm:starting:[clip-path:inset(-9999px_100%_-9999px_0px)]",
+  shut: "transition-[clip-path] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[clip-path:inset(-9999px_100%_-9999px_0px)]",
+};
 export function FloorRail({
   walkthroughId,
   floors,
@@ -135,6 +151,25 @@ export function FloorRail({
   // toggle stays under the rail while the rail slides in over it.
   const [panelShown, panelLeaving] = useExitPresence(!isCollapsed, PANEL_EXIT_MS);
   const [toggleShown] = useExitPresence(isCollapsed, PANEL_EXIT_MS);
+  // Neither the slot nor the rail animates its width (SUITE-RULES Motion).
+  // The slot takes its new width at once and the drawing column beside it
+  // glides over from its old place (lib/panel-glide.ts); the panel's right
+  // edge glides on a clip (PANEL_CLIP).
+  const slotRef = useRef<HTMLDivElement | null>(null);
+  const slotWasCollapsed = useRef(isCollapsed);
+  useLayoutEffect(() => {
+    const wasCollapsed = slotWasCollapsed.current;
+    slotWasCollapsed.current = isCollapsed;
+    const slot = slotRef.current;
+    // On a phone the slot stays 0 wide and the rail floats over the drawing.
+    if (wasCollapsed === isCollapsed || !slot || isPhone) return;
+    // React already gave the slot its new width: put the old one back for
+    // one measure, so the column beside it knows where it was drawn.
+    slot.style.width = `${wasCollapsed ? SIDE_STRIP_WIDTH : SIDE_OPEN_WIDTH}px`;
+    const glide = beginPanelGlide(viewerScopeFor(slot));
+    slot.style.width = "";
+    glide?.play();
+  }, [isCollapsed, isPhone]);
 
   if (entries.length === 0) return null;
 
@@ -159,8 +194,9 @@ export function FloorRail({
     // On a phone it stays above the right rail's corner button (z-90)
     // until it slides out, so that button cannot cover the close button.
     <div
+      ref={slotRef}
       data-testid="floor-rail-slot"
-      className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
+      className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 ${
         isCollapsed ? "w-12 max-sm:w-0" : "w-[368px] max-sm:w-0"
       }`}
       style={isPhone && panelShown ? { zIndex: 91 } : undefined}
@@ -187,11 +223,13 @@ export function FloorRail({
       // z-10 and lives in the sibling `[data-popup-portal]` container; the
       // popup is intentionally allowed to extend leftward into rail
       // territory and be visually covered).
-      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] bg-[var(--bg-chrome)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
+      // No fill of its own above a phone: the strip and the panel bring
+      // theirs, so the panel's clip shows the glide (PANEL_CLIP).
+      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] max-sm:bg-[var(--bg-chrome)] ${
         isCollapsed && !panelLeaving ? "max-sm:hidden" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
       }`}
       style={{
-        width: isCollapsed ? `${SIDE_STRIP_WIDTH}px` : `${SIDE_OPEN_WIDTH}px`,
+        width: railHoldsOpenWidth(!isCollapsed, panelLeaving) ? `${SIDE_OPEN_WIDTH}px` : `${SIDE_STRIP_WIDTH}px`,
         fontFamily: FONT_FAMILY,
       }}
     >
@@ -237,7 +275,9 @@ export function FloorRail({
           <div
             data-testid="floor-rail-panel"
             inert={panelLeaving || undefined}
-            className={`${panelShown ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)]`}
+            className={`${panelShown ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${
+              panelLeaving ? PANEL_CLIP.shut : PANEL_CLIP.open
+            }`}
           >
           <div className="flex min-h-0 w-full flex-1 flex-col sm:w-[320px] sm:shrink-0">
             <SidePanelHead

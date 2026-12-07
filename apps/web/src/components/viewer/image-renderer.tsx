@@ -8,20 +8,44 @@ type Props = {
   signedUrl: string;
   format: FloorAssetFormat;
   alt: string;
+  /** The image's stored pixel size, when the upload recorded it. */
+  width?: number | null;
+  height?: number | null;
 };
 
-// Plan 02-12 FIX 3 — sane default size for the loading shimmer when the
-// image hasn't reported its naturalWidth yet. Mirrors the PDF shimmer
-// dimensions for a consistent feel; real bitmap replaces it on `load`.
+// The loading box's size when the upload recorded no image size. Mirrors
+// the PDF shimmer; the real bitmap replaces it on `load`.
 const SHIMMER_WIDTH_PX = 612;
 const SHIMMER_HEIGHT_PX = 792;
 
-export function ImageRenderer({ signedUrl, format, alt }: Props) {
+/**
+ * The loading box's size: the image's stored size when the upload recorded
+ * one. The box is an empty <svg>, a replaced element like the <img>, so with
+ * the same max-width it shrinks to a narrow viewer exactly as the bitmap
+ * will. The viewer then fits the page once, on the first paint, and the Node
+ * markers on it never move when the bitmap arrives (SUITE-RULES Motion: a
+ * load never changes a thing's width, height or place).
+ */
+export function placeholderSize(width?: number | null, height?: number | null) {
+  return width && height && width > 0 && height > 0
+    ? { width, height }
+    : { width: SHIMMER_WIDTH_PX, height: SHIMMER_HEIGHT_PX };
+}
+
+export function ImageRenderer({ signedUrl, format, alt, width, height }: Props) {
   switch (format) {
     case "png":
     case "jpeg":
     case "webp":
-      return <RasterImage signedUrl={signedUrl} format={format} alt={alt} />;
+      return (
+        <RasterImage
+          signedUrl={signedUrl}
+          format={format}
+          alt={alt}
+          width={width}
+          height={height}
+        />
+      );
     case "heic":
       return <HeicRenderer signedUrl={signedUrl} alt={alt} />;
     case "pdf":
@@ -42,10 +66,14 @@ function RasterImage({
   signedUrl,
   format,
   alt,
+  width,
+  height,
 }: {
   signedUrl: string;
   format: "png" | "jpeg" | "webp";
   alt: string;
+  width?: number | null;
+  height?: number | null;
 }) {
   // Until the <img> raises its `load` event a still box holds the room
   // (Survey draws no fake page while a file opens, KAL-850); the viewer's thin
@@ -55,11 +83,12 @@ function RasterImage({
   return (
     <div className="relative inline-block">
       {loaded ? null : (
-        <div
+        <svg
           data-testid="image-shimmer"
           data-opening-placeholder="true"
           aria-hidden="true"
-          style={{ width: SHIMMER_WIDTH_PX, height: SHIMMER_HEIGHT_PX }}
+          className="block h-auto max-w-full"
+          {...placeholderSize(width, height)}
         />
       )}
       {/* Raw <img> is intentional: signed Supabase URLs are short-lived
