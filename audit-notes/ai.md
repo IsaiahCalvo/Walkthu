@@ -192,9 +192,29 @@ Survey-side: Talk can delete an annotation if the model itself sets `confirm: tr
 
 Walkthru Summary has **no tools**. OpenAI path already uses `json_schema` (`walkthrough_meeting_intelligence`). Gemini is JSON mime, temperature 0.1, no schema. Pin wording with the pass-3 rule summary; keys are already required on OpenAI.
 
+## Watch 6 (2026-12-07T07:20Z)
+
+`master` still `e2712a0f`. #793–#797 still open. Closed set unchanged. Whisper still stopped.
+
+Inventory of Walkthru AI besides Summary (mocked/rules only):
+
+| Surface | In the UI? | Rule equivalent |
+| --- | --- | --- |
+| Transcribe | yes | local whisper.cpp first (already wired) |
+| Polish | yes | polish-v2: keep “kind of loose”; still drop um/uh and leading Like (#796) |
+| Summary | yes | pass-3 `walk-summary.mjs` |
+| Line times | yes | keep even-spread (#793) |
+| TTS | no speaker | leave off |
+| Chat / Ask | **no** | ask-v2: tag / issue / place lookup — not a chat model |
+| Voice commands | no | Survey grammar-v2 if ever built |
+
+Product polish on w1 turns “kind of loose” into “loose”. polish-v2 keeps the degree word. Ask-v2 on the same three walks: “Where is Door 4.2?” → the door sentence; “What is loose?” → 310H-R1409; “Where are we?” → level 2 east stair. No new issue (polish is #796; no chat to file).
+
+See `ai-harness/results/surfaces.md`.
+
 ## What is next
 
-- Idle ticks: Walkthru polish/chat/ask inventory + rule drafts.
+- Idle ticks: default-branch SHA recheck only (`next_probes` empty).
 - Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
 - Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
 - TTS is still a job with no speaker; leave until a playback UI exists.
