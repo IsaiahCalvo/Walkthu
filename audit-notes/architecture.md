@@ -35,6 +35,7 @@ High:
 - [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Bundle-size check no longer fails
 - [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) PWA manifest is a Cloudflare Function
 - [#762](https://github.com/IsaiahCalvo/Walkthu/issues/762) Every media URL is a Functions proxy
+- [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Node carousel serves full originals into 56–80px thumbs (pass 5)
 
 Medium:
 
@@ -51,6 +52,8 @@ Medium:
 - [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Details query loads every Node unbounded
 - [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) `max_rows = 1000` silently drops Nodes and photos (pass 4)
 - [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Mobile Hermes JS 5.7 MiB; Lucide barrel 1.6 MiB source (pass 4)
+- [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) PDF.js worker 1.0 MiB revalidates (`max-age=0`) (pass 5)
+- [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Asset URL refresh 400s past 100 paths (pass 5)
 - [#779](https://github.com/IsaiahCalvo/Walkthu/issues/779) HEIC decoder is 1.4 MiB / 507 KiB gzip in the browser
 - [#783](https://github.com/IsaiahCalvo/Walkthu/issues/783) Web tests take 4.6 minutes, mostly jsdom startup
 - [#792](https://github.com/IsaiahCalvo/Walkthu/issues/792) Web has five ad-hoc outboxes; mobile uses the shared queue
@@ -81,6 +84,39 @@ Low:
 - Photo: 12 MP JPEG encode **70 ms**; TUS chunk 6 MiB so one request. PDF empty-page save **< 70 ms**; product bake cap is 15 s / 750 annotations.
 - Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/pass-4.md
 
+## Pass 5 — done
+
+Local `wrangler pages dev dist` on http://127.0.0.1:8788. No live sign-in. API routes 500 for missing `NEXT_PUBLIC_SUPABASE_URL`; cache headers for those come from `http-cache.ts`. Production Function set is `_routes.json`, not every local wrangler log line.
+
+Cache (measured):
+
+- `/assets/*` hashed JS/CSS: `public, max-age=31536000, immutable`.
+- SPA HTML / icons: `public, max-age=0, must-revalidate`.
+- `/pdf.worker.min.mjs` **1,046,214 B**: `public, max-age=0, must-revalidate` (not under `/assets`).
+- `/embedpdf/pdfium.wasm` **4,626,775 B**: same. Unused (#764) and still revalidated.
+- `/manifest.webmanifest` **382 B**, **no Cache-Control**, Function (#759).
+- Storage proxy 503, no Cache-Control (#762).
+
+Functions / month (model, 2 Home + 1 walk/user/day, 30 days):
+
+| | 10 DAU | 100 DAU |
+| --- | ---: | ---: |
+| Functions (R2 PDF, photos still proxied) | ~48k | ~480k |
+| Functions (no R2, 15 MiB PDF ranges) | ~57k | ~570k |
+| Cloudflare $ after free 100k/day | **$0** | **$0** |
+| Photo egress 8 × 1.5 MiB originals, 7 loads from URL churn | ~25 GB → **~$2.3** | **~$23** |
+| Same as 20 KiB thumbs, 1 load | ~$0 | **~$0.50** |
+
+Idle open walk: **~14 Function reads/hour** (2 details + 12 asset-url POSTs). Transcribing: **~914/hour** (4 s poll). Only realtime channel: `annotation_comments`.
+
+Storage: Home raster preview ≤ 300 KiB / 1,280 px, 7-day private cache. Node carousel **56×56 / 80×80** `object-cover` loads the **full original**, `loading="eager"`. Media TTL 15 min, client refreshes 10 min early → new `src` every ~5 min. `MAX_ASSET_URL_REFRESH_PATHS = 100`; client does not chunk. 3,600 photos (#803 seed) get 400 on refresh.
+
+Claude fixes after `bf66a7a` on `origin/master` / Nightly: **none**. Only #731 favicon and #728 KAL-904. Nothing to re-measure. Nothing reopened.
+
+Filed: #812 worker cache, #813 full-size thumbs, #814 100-path refresh cap. Comments on #759, #762, #764, #769.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/pass-5.md
+
 ## Prioritized savings
 
 Saving figures are from this pass plus pass 1–3. Effort: S = one file / config, M = a few files, L = design + rollout.
@@ -101,12 +137,16 @@ Saving figures are from this pass plus pass 1–3. Effort: S = one file / config
 | 12 | Split `stroke-layer.tsx` (6,858 lines) | Maintainability; bake/parse still capped at **15,000 ms** | L | #768 |
 | 13 | Web tests: fewer jsdom boots | **~234 s** of 277 s is environment | M | #783 |
 | 14 | Google Fonts → self-host / drop | **3 extra RTTs** + CSP hosts on every page | S | #775 |
+| 15 | Hash `pdf.worker.min.mjs` under `/assets` (immutable 1y) | **1.0 MiB** revalidate off every walk that starts PDF.js | S | #812 |
+| 16 | Serve 160 px thumbs for Node carousel, not originals | **~$2.3 → ~$0** (10 DAU) / **~$23 → ~$0.50** (100 DAU) Storage egress; ~1.5 MiB → ~20 KiB per visible photo | M | #813 #762 |
+| 17 | Chunk asset-url refresh (drop the 100-path cap) | Large walks keep working; 3,600 photos currently **400** after T+5 min | S | #814 |
 
-What not to chase: Postgres scan time at 1,200 Nodes (**3 ms**). Empty `pdf-lib` page writes (**< 70 ms**). CSS pan of 1,000 pins (**60 fps**) once mounted.
+What not to chase: Postgres scan time at 1,200 Nodes (**3 ms**). Empty `pdf-lib` page writes (**< 70 ms**). CSS pan of 1,000 pins (**60 fps**) once mounted. Cloudflare Functions $ at 10/100 DAU (**$0**; free 100k/day holds).
 
 ## Next if more runtime
 
-- Hosted Supabase `max_rows` (dashboard; no sign-in this pass).
+- Hosted Supabase `max_rows` and live R2 hit-rate (dashboard; no sign-in this pass).
+- Re-measure #812–#814 (and #759/#762/#769) once a Claude fix PR lands on master after `bf66a7a`.
 - Physical-phone Expo startup trace.
 - Full viewer (PDF.js + stroke-layer + 1,000 pins) under CPU throttle.
 - Deeper Plot live-branch kvjob byte diff.
