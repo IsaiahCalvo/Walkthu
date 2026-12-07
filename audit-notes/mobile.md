@@ -316,4 +316,14 @@ Every Walkthru icon-only control had `accessibilityLabel`. Survey Measure tools 
 
 New: Survey [#2245](https://github.com/IsaiahCalvo/Survey/issues/2245) Documents Select looks like List view. Comments `#2203` `#2134` `#2168` Walkthru `#823` `#684`. Sizes not re-filed.
 
-Next: **W2 probe 2** large text 200% + prefers-color-scheme dark/light.
+### W2 probe 2 DONE (~14:27 UTC) — 200% text + color-scheme
+
+Evidence: Walkthru `qa-evidence` `c20c23d8` `evidence/audit-mobile/w2/theme/`. Survey `369cc5ea`. **25664 ms**. CDP `setEmulatedOSTextScale` scale 2.
+
+Pixel diff dark-100 vs light-100 vs dark-200 vs light-200: **meanΔ 0** on home and plan, both apps. Welcome back dark vs light also 0. No clipped chrome (nothing grew). No contrast failures from a theme switch (theme did not switch).
+
+Forced dark: Survey `color-scheme: dark`; Walkthru `AppearanceProvider` dark-only (owner 2026-11-24). Not filed. Cream sun `#2169` is stale on these screens (commented).
+
+New: Survey [#2251](https://github.com/IsaiahCalvo/Survey/issues/2251), Walkthru [#870](https://github.com/IsaiahCalvo/Walkthu/issues/870) ignore 200% system text.
+
+Next: **W2 probe 3** keyboard and safe areas.
