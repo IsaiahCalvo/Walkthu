@@ -23,7 +23,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 8 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (30 icons after #732, not 2,359) | Barrel **279 KiB** ESM + **1,460 KiB** icon modules vs **15.5 KiB** for the 30 used. Metro has no lucide alias. **6** Geist TTFs **566 KiB**; `700Bold` (**91 KiB**) is used on Home titles — keep it | S |
 | 9 | [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Retry deleted-media purge in the 03:00 cron (raise the 50 cap) | Stops bulk photo delete holding **~5.4 GiB for 72 days**. 1-day undo grace stays. Everyday grace is cheap (~120 MiB at 10 DAU) | S |
 | 10 | [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Chunk asset-URL refresh; drop the 100-path cap | Large walks keep working. 3,600 photos currently **400** after T+5 min. **0 KiB**; correctness | S |
-| 11 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | Git deploys now **disabled** (`previewDeploymentsDisabled` + `createDeployments: disabled`). **0** READY after `75961e30` (still `qa-evidence`). Master `e2712a0f` also has **0**. Leftover URL still evidence. **0 KiB** product | S |
+| 11 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | Git deploys now **disabled**. **0** READY after `75961e30` (still `qa-evidence`). New master `519a930a` also has **0**. Leftover URL still evidence. **0 KiB** product | S |
 | 12 | [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818) [#772](https://github.com/IsaiahCalvo/Walkthu/issues/772) Path-filter verify; drop advisor on PRs | **~2,600 min / month** GitHub Actions if billing returns (today every run dies in 3–4 s). Web-only PRs skip **53 mobile tests** | S |
 | 13 | [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Split the Pages Function so Stripe/pdf-lib are not in the manifest isolate | **~5,000 KiB raw / ~700–1,000 KiB gzip** off most Function cold starts. Local **35 ms → ~2 ms**. Live first **311 ms**, warm **37–415 ms** | M |
 | 14 | [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) Mount pin tooltips for the current page (or on hover) only | **~180 ms** of 4×-CPU commit (230 ms → ~10 ms); **1,000 → ~24** `useFloating` trees. CSS pan of 1,000 pins is already 60 fps | M |
@@ -614,6 +614,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/8d6c3378fff7b9f2f3355689f6
 - Top-15 unchanged. Comment: [#775](https://github.com/IsaiahCalvo/Walkthu/issues/775#issuecomment-7487897396).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/35ddbc9ee9fda01f89819c5a4ae31ed62efa6b84/evidence/audit-architecture/watch-37.md
+
+### Cycle 8 / watch-38 (16:20 UTC)
+
+- `origin/master` moved **`e2712a0f` → `519a930a`** (#879 OneDrive/Excel). Nightly **0** of that SHA. Live Pages still `app-BQeNwd4v.js`. #811 still draft 04:41. Diff is picker/save/xlsx — not `_routes.json`, worker, Home search, poll, fonts, or lucide. **Nothing in #759–#868 to close.**
+- #819: `purgeDeletedMediaFiles` still **50**, **once** per cron, not in the 5-batch drain loop. Node-list Function (now with JSZip xlsx) live unsigned **401** warm **254 ms** vs static **55 ms**.
+- Top-15 unchanged. Comments: [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819#issuecomment-7488478307), [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817#issuecomment-7488478409).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/d5d0d474904f22b05676d01fd2ce058d30bc1b2e/evidence/audit-architecture/watch-38.md
 
 ## Do not do
 
