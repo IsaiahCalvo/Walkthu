@@ -1,0 +1,177 @@
+{
+  "survey": {
+    "before": {
+      "paths": 138,
+      "longPaths": 112,
+      "pathChars": 99600,
+      "canvases": 4,
+      "svgs": 59,
+      "banners": [
+        "Live sync is offline",
+        "Trying to reconnect \u00b7 Stay on this page to keep your edits queued",
+        "Trying to reconnect"
+      ]
+    },
+    "afterOnlineStroke": {
+      "paths": 140,
+      "longPaths": 114,
+      "pathChars": 123914,
+      "canvases": 4,
+      "svgs": 59,
+      "banners": [
+        "Live sync is offline",
+        "Trying to reconnect \u00b7 Stay on this page to keep your edits queued",
+        "Trying to reconnect"
+      ]
+    },
+    "afterMidAirplane": {
+      "paths": 142,
+      "longPaths": 116,
+      "pathChars": 148124,
+      "canvases": 4,
+      "svgs": 59,
+      "banners": [
+        "Offline \u00b7 Pro",
+        "Live sync is offline",
+        "Trying to reconnect \u00b7 Stay on this page to keep your edits queued",
+        "Trying to reconnect",
+        "You are offline. Keep working: your changes are saved on this device and sync when you are back online."
+      ]
+    },
+    "afterOfflineStroke": {
+      "paths": 144,
+      "longPaths": 118,
+      "pathChars": 171962,
+      "canvases": 4,
+      "svgs": 59,
+      "banners": [
+        "Offline \u00b7 Pro",
+        "Live sync is offline",
+        "Trying to reconnect \u00b7 Stay on this page to keep your edits queued",
+        "Trying to reconnect",
+        "You are offline. Keep working: your changes are saved on this device and sync when you are back online."
+      ]
+    },
+    "afterReconnect": {
+      "paths": 144,
+      "longPaths": 118,
+      "pathChars": 171962,
+      "canvases": 4,
+      "svgs": 59,
+      "banners": [
+        "Live sync is offline",
+        "Trying to reconnect \u00b7 Stay on this page to keep your edits queued",
+        "Trying to reconnect",
+        "You are back online. Your changes are syncing."
+      ]
+    },
+    "afterSettle": {
+      "paths": 144,
+      "longPaths": 118,
+      "pathChars": 171962,
+      "canvases": 4,
+      "svgs": 59,
+      "banners": [
+        "Live sync is offline",
+        "Trying to reconnect \u00b7 Stay on this page to keep your edits queued",
+        "Trying to reconnect"
+      ]
+    },
+    "delta": {
+      "onlineAdded": 2,
+      "midAdded": 2,
+      "offlineAdded": 2,
+      "reconnectDelta": 0,
+      "settleDelta": 0,
+      "lostMid": false,
+      "lostOffline": false,
+      "duplicatedOnReconnect": false
+    },
+    "failedSample": [
+      {
+        "url": "http://127.0.0.1:54421/rest/v1/document_presence?select=*&document_id=eq.e2e00000-0000-4000-8000-000",
+        "err": "net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "url": "http://127.0.0.1:54421/rest/v1/document_history_events?on_conflict=document_id%2Cclient_event_id",
+        "err": "net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "url": "http://127.0.0.1:54421/rest/v1/rpc/append_annotation_update",
+        "err": "net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "url": "http://127.0.0.1:54421/rest/v1/rpc/store_annotation_snapshot",
+        "err": "net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "url": "http://127.0.0.1:54421/rest/v1/rpc/store_annotation_snapshot",
+        "err": "net::ERR_INTERNET_DISCONNECTED"
+      },
+      {
+        "url": "http://127.0.0.1:54421/rest/v1/document_presence?select=*&document_id=eq.e2e00000-0000-4000-8000-000",
+        "err": "net::ERR_INTERNET_DISCONNECTED"
+      }
+    ]
+  },
+  "walkthru": {
+    "before": {
+      "paths": 32,
+      "longPaths": 22,
+      "pathChars": 1038,
+      "canvases": 0,
+      "svgs": 17,
+      "banners": []
+    },
+    "afterOnlineStroke": {
+      "paths": 33,
+      "longPaths": 23,
+      "pathChars": 1287,
+      "canvases": 0,
+      "svgs": 17,
+      "banners": []
+    },
+    "afterMidAirplane": {
+      "paths": 34,
+      "longPaths": 24,
+      "pathChars": 1540,
+      "canvases": 0,
+      "svgs": 17,
+      "banners": []
+    },
+    "afterOfflineStroke": {
+      "paths": 35,
+      "longPaths": 25,
+      "pathChars": 1778,
+      "canvases": 0,
+      "svgs": 17,
+      "banners": []
+    },
+    "afterReconnect": {
+      "paths": 35,
+      "longPaths": 25,
+      "pathChars": 1778,
+      "canvases": 0,
+      "svgs": 17,
+      "banners": []
+    },
+    "afterSettle": {
+      "paths": 35,
+      "longPaths": 25,
+      "pathChars": 1778,
+      "canvases": 0,
+      "svgs": 17,
+      "banners": []
+    },
+    "delta": {
+      "onlineAdded": 1,
+      "midAdded": 1,
+      "offlineAdded": 1,
+      "reconnectDelta": 0,
+      "settleDelta": 0,
+      "lostMid": false,
+      "lostOffline": false,
+      "duplicatedOnReconnect": false
+    }
+  }
+}
