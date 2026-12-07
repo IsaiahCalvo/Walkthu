@@ -480,4 +480,16 @@ Walkthu `master` `e2712a0f` → **`01bd22ac`**. Spend **$0**. Nightly still sign
 
 Walkthru Nightly `https://walkthu-nightly.vercel.app/` is signed **out**. Violet NIGHTLY bar. Sign in / Create account / Try it with no account. Did not click Sign in (would be Kal Voe password or Google/Microsoft). Did not hard-reload. Did not sign in on Walkthru Stable. Spend **$0**. Cloud STT 10 clips and Summary on real STT remain parked. Evidence on Survey qa-evidence `watch-4-live-ui`.
 
+## Watch 4 tick 17:34Z — Tester vs local + #889
+
+Spend **$0**. Tester billed ~$0.05. `master` → **`51516af5`** (Office/Teams, AI empty). Nightly still signed out on this session.
+
+Cloud 10-clip concat WER **0.754 / 7/16** IDs as words ([#889](https://github.com/IsaiahCalvo/Walkthu/issues/889)). 18 s **0.111 / 5/5**. Local medium concat **0.135 / 12/16**, IDs stay orthographic. `normalizeSpokenIds` on Tester hyps **0.230 / 15/16**. Hints empty (no Nodes). Not client chunking.
+
+## Watch 4 tick 17:45Z — SHA idle, Survey #2238
+
+Spend **$0**. SHAs unchanged (`51516af5` / Survey `be7adb611`). Still signed out. Did not hard-reload Nightly. Did not sign in on Stable. live-ui-tester unchanged.
+
+Unused $0 on Survey [#2238](https://github.com/IsaiahCalvo/Survey/issues/2238): after #2184, rename/move still `patchItem` with no confirm and no Undo `change`. Delete still waits. Comment posted. No Walkthru AI path change this tick.
+
 
