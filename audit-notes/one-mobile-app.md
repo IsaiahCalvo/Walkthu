@@ -211,3 +211,16 @@ Survey `manifest.json` exists but `index.html` never links it; `/sw.js` is HTML.
 ### Camera / keyboard caveats
 
 No Android SDK, no real Apple Pencil, no OS keyboard. Camera used Chrome fake device + a 15 KB JPEG. Walkthru `Alert.alert` source picker is invisible on Expo web. Treat native camera/retake timings as still open.
+
+## Pass 5 probe 1 — 390 and 430 every screen (7 Dec ~11:08)
+
+Pairs: `evidence/audit-mobile/pass5/compare/` (`f41f55d7`). 430 = stretched 390.
+
+New leftovers (do not restack KAL-906):
+
+| Row | Winner | Why | Picture |
+| --- | --- | --- | --- |
+| Home primary | **+ New** (Walkthru name) | Field job is New, not Upload. Size still #823/#2168. | [home-390](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass5/compare/home-390.png?raw=true) |
+| Account contents | **Survey Archive** | Walkthru missing Archive. | [account-390](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass5/compare/account-390.png?raw=true) |
+| Notes | **Walkthru sheet** | Thumb-type a walk note. Survey is 22 px Text/Callout. | [notes-390](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass5/compare/notes-390.png?raw=true) |
+| Worn tracker | **Hide on phone** | Extra chrome on the sheet above Record. | [plan-390](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass5/compare/plan-390.png?raw=true) |

@@ -161,3 +161,29 @@ Zero product delta. Walkthru `master` still `e2712a0f`. Survey `main` still `ae1
 Open leftovers unchanged: Survey `#2170` `#2168` `#2169` `#2146` `#2121` `#2191` `#2192`; Walkthru `#823` `#802` `#786`–`#791` `#784` `#785` `#841` `#842`. `#2145` and `#634` stay closed.
 
 Probe this cycle (not a SHA-only pass): Survey Camera button is there; Take-photo dialog still did not open on fake getUserMedia (same as pass 4). Walkthru plan still has pinch and no always-visible percent / plus / minus (`#802`, already noted at 08:20). No new issue comments (zero delta). Next 3-hour timer armed.
+
+## Watch window 11:05 UTC (25-min ticks, 8 probes)
+
+Not a SHA recheck. Recurring tick `sub_48b4cd0f` every 1500s. Window-end table `sub_b2541607` at +3h. Local stack before filing: Survey Vite `:5199` 200, Expo web `:8099` 200, Supabase REST `:54421` 200. Vault/e2e testers only. No sign-in changes. No product code. No deploys.
+
+### Probe 1 DONE (~11:08 UTC) — every screen at 390 and 430
+
+Evidence: `qa-evidence` `f41f55d7` `evidence/audit-mobile/pass5/`. Pairs: `compare/{screen}-{390,430}.png`. Table: `comparison.md`.
+
+430 is the same chrome as 390, stretched. No extra breakpoint.
+
+| Screen | Split | Already owned | New issue |
+| --- | --- | --- | --- |
+| Sign-in | email form vs OAuth-only | #790 (commented) | — |
+| Home | Upload vs + New | size #823/#2168 | Survey [#2225](https://github.com/IsaiahCalvo/Survey/issues/2225) |
+| Projects | + New project vs chevron row | #787 (commented) | — |
+| Templates | + New template vs “edit on the web” | #789 (commented) | — |
+| Account | Archive vs Settings+Sign out | placement KAL-906 | Walkthru [#861](https://github.com/IsaiahCalvo/Walkthu/issues/861) |
+| Settings | Survey sections vs Sync now | #784 (commented) | — |
+| Plan | globe/Spaces vs Record; Worn tracker | #2203 #802 #823/#2168 | Walkthru [#860](https://github.com/IsaiahCalvo/Walkthu/issues/860) |
+| Notes | canvas Text vs Notes sheet | — | Survey [#2224](https://github.com/IsaiahCalvo/Survey/issues/2224) |
+| Capture | Insert→Camera vs Photo+Record | #2203 (commented) | — |
+
+Next tick: **probe 2** one-handed reach at 390×844 and 430×932.
+
+Pending: 2 reach, 3 hits <44, 4 pen/handles (+Plot), 5 pinch+throttle, 6 offline airplane, 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
