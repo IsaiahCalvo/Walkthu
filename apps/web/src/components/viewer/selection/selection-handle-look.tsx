@@ -43,7 +43,7 @@ export function clampHandleScale(scale: number): number {
 type Point = { x: number; y: number };
 
 /*
- * Nightly "suite-match": Survey's own numbers for the grabbers on the
+ * Survey's own numbers for the grabbers on the
  * selection frame (SVGSelectionOverlay.jsx, getSelectionHandleVisualMetrics):
  * they draw a 1px ring, not 1.5. A centred 1px SVG stroke on an r=5.5 dot is
  * 12px outside and 10px white; the 28x8 pill (rx 4) is 29x9 outside with an
@@ -64,7 +64,7 @@ const SUITE_ADD_VERTEX_ARM_PX = HANDLE_RADIUS * 0.35;
 export const SUITE_MAX_INVERSE_SCALE_PT = 3;
 
 /**
- * The page units per screen px that Nightly "suite-match" sizes grabbers by.
+ * The page units per screen pixel used to size annotation grabbers.
  * Survey caps its inverse scale at 3 page points per screen px, so below 33%
  * zoom its grabbers shrink with the page. Walkthru lays a page out at its
  * zoom (one local unit is a screen px at rest), so the same cap reads as
@@ -81,7 +81,7 @@ export function suiteHandleScale(screenToLocal: number, pxPerPt: number | null):
 
 /** How a grabber is drawn. Without `suite` everything stays as before. */
 export type HandleLook = {
-  /** Nightly "suite-match": Survey's rings and hit pads. */
+  /** Survey's rings and hit pads. */
   suite?: boolean;
   /**
    * Suite only: the centre-to-centre gap to the nearest other grabber, in

@@ -11,11 +11,24 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/app/actions/account-actions", () => ({
   updateAccountSettingsAction: vi.fn(),
+  getDailyCloudTranscriptionQuotaAction: vi.fn(async () => ({
+    remainingSeconds: 7_140, limitSeconds: 10_800,
+  })),
 }));
 
 describe("CaptureAudioSection", () => {
   afterEach(() => {
     cleanup();
+  });
+
+  it("shows the remaining rolling daily cloud transcription time for eligible accounts", async () => {
+    render(<CaptureAudioSection user={{
+      id: "user-1", email: null, verifiedDeletionEmail: null, displayName: null,
+      preferences: DEFAULT_USER_PREFERENCES, accountPlan: "pro", billingPlanId: "pro_50",
+    }} />);
+    expect(screen.getByText("Checking usage…")).toBeTruthy();
+    expect(await screen.findByText("119 of 180 minutes left")).toBeTruthy();
+    expect(screen.getByText("Rolling 24 hours")).toBeTruthy();
   });
 
   it("uses truthful server-local and entitlement-neutral transcription copy", () => {

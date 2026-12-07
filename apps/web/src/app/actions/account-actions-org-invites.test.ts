@@ -25,6 +25,8 @@ const mockState = vi.hoisted(() => ({
     organization_members: [] as DbRow[],
     organization_invites: [] as DbRow[],
   },
+  confirmedEmail: true,
+  beforeAccept: undefined as (() => void) | undefined,
   sentEmails: [] as Array<{ to: string; organizationName: string; inviteUrl: string }>,
 }));
 
@@ -159,6 +161,27 @@ function createAdminQuery(table: keyof TestDb) {
 vi.mock("@/lib/supabase-admin", () => ({
   createSupabaseAdminClient: vi.fn(() => ({
     from: (table: keyof TestDb) => createAdminQuery(table),
+    auth: { admin: { getUserById: async () => ({
+      data: { user: { email: mockState.user.email, email_confirmed_at: mockState.confirmedEmail ? "2026-12-01" : null } },
+      error: null,
+    }) } },
+    rpc: async (name: string, { p_token, p_actor_id }: { p_token: string; p_actor_id: string }) => {
+      expect(name).toBe("accept_organization_invite");
+      mockState.beforeAccept?.();
+      const invite = mockState.db.organization_invites.find((row) => row.token === p_token &&
+        row.status === "pending" && Date.parse(String(row.expires_at)) > Date.now());
+      if (!invite) return { data: false, error: null };
+      invite.status = "accepted";
+      const member = mockState.db.organization_members.find((row) =>
+        row.organization_id === invite.organization_id && row.user_id === p_actor_id);
+      const role = member?.role === "owner" || (member?.role === "admin" && member.status === "active")
+        ? member.role : invite.role;
+      await createAdminQuery("organization_members").upsert({
+        organization_id: invite.organization_id, user_id: p_actor_id, email: mockState.user.email,
+        role, status: "active",
+      }, { onConflict: "organization_id,user_id" });
+      return { data: true, error: null };
+    },
   })),
 }));
 
@@ -178,6 +201,8 @@ describe("Company invites, owner protection, and seat math (#589, #590)", () => 
       billingPlanId: "enterprise",
     };
     mockState.sentEmails = [];
+    mockState.confirmedEmail = true;
+    mockState.beforeAccept = undefined;
     mockState.db = {
       organizations: [
         {
@@ -198,6 +223,24 @@ describe("Company invites, owner protection, and seat math (#589, #590)", () => 
       ],
       organization_invites: [],
     };
+  });
+
+  it.each(["unconfirmed", "revoked", "expired"])("keeps a %s invite from adding a member", async (condition) => {
+    const invite = {
+      id: "invite", organization_id: "org-1", invited_email: "new@company.test",
+      role: "member", status: "pending", token: "token", expires_at: futureExpiry,
+    };
+    mockState.db.organization_invites.push(invite);
+    mockState.user = { ...mockState.user, id: "new-user", email: "new@company.test" };
+    if (condition === "unconfirmed") mockState.confirmedEmail = false;
+    if (condition === "revoked") mockState.beforeAccept = () => { invite.status = "revoked"; };
+    if (condition === "expired") mockState.beforeAccept = () => { invite.expires_at = "2025-01-01T00:00:00Z"; };
+
+    expect(await acceptOrganizationInviteAction("token")).toMatchObject({
+      ok: false, reason: expect.stringMatching(condition === "unconfirmed" ? /confirm your email/i : /no longer available/i),
+    });
+    expect(mockState.db.organization_members.map((row) => row.user_id)).toEqual(["owner-1"]);
+    expect(invite.status).toBe(condition === "revoked" ? "revoked" : "pending");
   });
 
   it("blocks inviting an email that already belongs to an active Company member (#589)", async () => {

@@ -17,4 +17,5 @@ workers_dev = false
 crons = ["0 3 * * *", "15 7 * * *"]
 
 [vars]
-TARGET_ORIGIN = "https://walkthru.tools"
+# Kal Voe cutover: redeploy this Worker with --var TARGET_ORIGIN:https://walkthru.kalvoe.com
+TARGET_ORIGIN = "https://walkthru.kalvoe.com"

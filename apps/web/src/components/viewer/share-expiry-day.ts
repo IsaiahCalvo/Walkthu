@@ -1,9 +1,9 @@
-import type { ExpiryPolicy } from "@/lib/share-links";
+import { MAX_SHARE_LINK_EXPIRY_MS, type ExpiryPolicy } from "@/lib/share-links";
 
 const DAY_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function dayString(date: Date): string {
-  const y = date.getFullYear();
+  const y = String(date.getFullYear()).padStart(4, "0");
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
@@ -17,22 +17,29 @@ function dayString(date: Date): string {
 export function endOfLocalDay(day: string): string | null {
   const match = DAY_ONLY.exec(day);
   if (!match) return null;
-  const end = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 23, 59, 59, 999);
-  return Number.isNaN(end.getTime()) ? null : end.toISOString();
+  const end = new Date(0);
+  end.setFullYear(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  end.setHours(23, 59, 59, 999);
+  return dayString(end) === day ? end.toISOString() : null;
 }
 
 /** A custom-date policy with its day turned into an exact local end of day. */
 export function withLocalEndOfDay(policy: ExpiryPolicy | null): ExpiryPolicy | null {
   if (!policy || typeof policy === "string") return policy;
   const end = endOfLocalDay(policy.customExpiresAt);
-  return end ? { customExpiresAt: end } : policy;
+  if (end) return { customExpiresAt: end };
+  return DAY_ONLY.test(policy.customExpiresAt) ? null : policy;
 }
 
 /**
- * Days the date field offers: today through 29 days on. The end of the 29th
- * day is always inside the server's 30-day cap.
+ * Offer whole local days within the server’s 30-day cap. In a fall clock
+ * change, the last day can end an hour later than the fixed cap allows.
  */
 export function customExpiryDayRange(now: Date = new Date()): { min: string; max: string } {
   const last = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 29);
+  last.setHours(23, 59, 59, 999);
+  if (last.getTime() > now.getTime() + MAX_SHARE_LINK_EXPIRY_MS) {
+    last.setDate(last.getDate() - 1);
+  }
   return { min: dayString(now), max: dayString(last) };
 }

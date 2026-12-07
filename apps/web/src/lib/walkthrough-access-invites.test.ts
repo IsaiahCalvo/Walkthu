@@ -106,7 +106,7 @@ describe("standalone walkthrough invite migration", () => {
     const legacyWalk = "66666666-6666-4666-8666-666666666666";
     const repo = new URL("../../../../", import.meta.url);
     const read = (path: string) => readFileSync(new URL(path, repo), "utf8");
-    const sql = read("supabase/migrations/20261203060000_walkthrough_invites.sql");
+    const sql = read("supabase/migrations/20261203100000_walkthrough_invites.sql");
     const canonical = read(
       "supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql",
     );
@@ -331,4 +331,3 @@ type FakeMembership = {
   organization_id?: string;
   user_id?: string;
 };
-

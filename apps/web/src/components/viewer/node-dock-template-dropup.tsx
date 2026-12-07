@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { AnchoredLayer, DismissBarrier } from "./markup-style-controls";
+import { leavingProps, useExitPresence } from "./use-exit-presence";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 
 type TemplateDropupProps = {
@@ -14,6 +15,8 @@ export function TemplateDropup({
   onChange,
 }: TemplateDropupProps) {
   const [open, setOpen] = useState(false);
+  // The menu goes back the way it came on the menu exit time.
+  const [shown, leaving] = useExitPresence(open);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const activeTemplate = templates.find((t) => t.id === activeTemplateId) ?? null;
@@ -66,12 +69,13 @@ export function TemplateDropup({
         </svg>
       </button>
 
-      {open && templates.length > 0 ? (
+      {shown && templates.length > 0 ? (
         <>
-          <DismissBarrier active insideRefs={[menuRef, buttonRef]} onDismiss={() => setOpen(false)} menu />
+          {open ? <DismissBarrier active insideRefs={[menuRef, buttonRef]} onDismiss={() => setOpen(false)} menu /> : null}
           <AnchoredLayer anchorRef={buttonRef} align="center">
             {(side) => (
-              <div ref={menuRef} role="menu" aria-label="Node template" data-side={side}
+              <div ref={menuRef} role={leaving ? undefined : "menu"} aria-label={leaving ? undefined : "Node template"} data-side={side}
+                {...leavingProps(leaving)}
                 className="chrome-menu min-w-[160px]">
                 {templates.map((t) => {
                   const isActive = t.id === activeTemplateId;

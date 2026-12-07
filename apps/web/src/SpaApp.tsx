@@ -1,5 +1,7 @@
 "use client";
 
+import { getPublicSupabaseEnv } from "@/lib/env";
+import { browserAuthCookies, usesSharedAuth, watchSharedAccount } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import React, { useEffect, useState } from "react";
 import { AppViewport } from "@/components/app-viewport";
 import type { TranscriptionReady } from "@/lib/transcription-ready";
@@ -19,6 +21,8 @@ import {
   usePathname,
   useRouterLocation,
 } from "@/lib/web-runtime/navigation";
+import { isTeamsRoute } from "@/lib/security-headers";
+import { TeamsRoute } from "@/spa/teams-route";
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
 import {
@@ -26,6 +30,7 @@ import {
   GuestRoute,
   HomeRoute,
   InviteRoute,
+  SuiteImportRoute,
   NotFoundRoute,
   SharedWalkthroughRoute,
   SurveyProjectWalkRoute,
@@ -56,8 +61,13 @@ function RouteSwitch({
 }) {
   const pathname = usePathname();
 
+  if (isTeamsRoute(pathname)) return <TeamsRoute user={user} bootstrapped={bootstrapped} />;
+
   if (pathname === "/" || pathname === "") {
     return <HomeRoute user={user} bootstrapped={bootstrapped} />;
+  }
+  if (pathname === "/import" || pathname === "/import/") {
+    return <SuiteImportRoute user={user} bootstrapped={bootstrapped} />;
   }
   if (pathname === "/auth") {
     return <AuthRoute oauthProviders={oauthProviders} />;
@@ -125,6 +135,21 @@ function SpaShell() {
     const isNightly = webReleaseChannel() === "nightly";
     document.title = isNightly ? nightlyTitle("Walkthru") : "Walkthru";
 
+    let stopWatching: (() => void) | undefined;
+    try {
+      const { url } = getPublicSupabaseEnv();
+      browserAuthCookies(url).getAll();
+      if (usesSharedAuth(url, window.location.hostname)) {
+        stopWatching = watchSharedAccount(() => {
+          cancelled = true;
+          setBootstrap(null);
+          // Reset the tab shell and all account-scoped, in-memory caches.
+          window.location.reload();
+        });
+      }
+    } catch {
+      // The bootstrap route reports missing or invalid auth configuration.
+    }
     fetch("/api/_page-data/bootstrap", { credentials: "same-origin" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -155,6 +180,7 @@ function SpaShell() {
 
     return () => {
       cancelled = true;
+      stopWatching?.();
     };
   }, [refreshNonce]);
 
@@ -178,6 +204,7 @@ function SpaShell() {
       ) : user ? (
         <AppViewport>
           <TabShellWrapper
+            key={user.id}
             user={user}
             isNightly={isNightly}
             transcriptionReady={bootstrap?.transcriptionReady ?? NO_TRANSCRIPTION}

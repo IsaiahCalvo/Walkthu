@@ -1,9 +1,12 @@
 import { getCurrentUser } from "@/lib/auth";
 import {
   buildNodeListCsv,
+  buildNodeListRows,
   nodeListFileName,
   type NodeListInput,
 } from "@/lib/node-list-export";
+import { buildNodeListXlsx } from "@/lib/node-list-xlsx";
+import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
 import { getWalkthroughDetails } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/server";
 
@@ -44,10 +47,9 @@ async function loadCuesForRanges(
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   ctx: { params: Params },
 ): Promise<Response> {
-  // A download must not save the sign-in page as a .csv file.
   if (!(await getCurrentUser())) {
     return new Response("Sign in to download the node list.", {
       status: 401,
@@ -62,7 +64,9 @@ export async function GET(
       headers: { "Cache-Control": "private, no-store" },
     });
   }
-  const csv = buildNodeListCsv({
+  const format = new URL(request.url).searchParams.get("format");
+  const excel = format === "xlsx";
+  const input: NodeListInput = {
     walkthroughName: details.name,
     floors: details.floors,
     nodes: details.nodes,
@@ -71,12 +75,18 @@ export async function GET(
     nodeAudio: details.nodeAudio,
     nodeNotes: details.nodeNotes,
     audioRanges: details.audioRanges,
-    transcriptCues: await loadCuesForRanges(id, details),
-  });
-  const fileName = nodeListFileName(details.name);
-  return new Response(csv, {
+    transcriptCues: format === "summary" ? [] : await loadCuesForRanges(id, details),
+  };
+  if (format === "summary") {
+    const summaries = buildNodeListRows(input).map(([name, category, plan, page, , , , , , , notes]) => ({
+      name, category, plan, page, notes,
+    }));
+    return Response.json(summaries, { headers: { "Cache-Control": "private, no-store" } });
+  }
+  const fileName = nodeListFileName(details.name).replace(/\.csv$/, excel ? ".xlsx" : ".csv");
+  return new Response(excel ? await buildNodeListXlsx(input) : buildNodeListCsv(input), {
     headers: {
-      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Type": excel ? XLSX_CONTENT_TYPE : "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${fileName.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
       "Cache-Control": "private, no-store",
     },

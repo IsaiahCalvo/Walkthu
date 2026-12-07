@@ -8,9 +8,12 @@
  * settings look the same wherever they show.
  */
 
+import { leavingProps, useExitPresence } from "./use-exit-presence";
+import { MIN_STROKE_OPACITY } from "./suite-opacity";
 import { pagePxToPt, ptToPagePx } from "./markup-units";
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -52,7 +55,7 @@ const CompactColorPicker = CompactColorPickerJs as unknown as ComponentType<{
 }>;
 const DismissBarrier = DismissBarrierJs as unknown as ComponentType<{
   active?: boolean;
-  onDismiss: () => void;
+  onDismiss: (event?: Event) => void;
   insideRefs?: RefObject<HTMLElement | null>[];
   menu?: boolean;
 }>;
@@ -196,6 +199,7 @@ export function ChromePill({
   onToggle,
   disabled,
   testId,
+  popup = "listbox",
 }: {
   buttonRef: RefObject<HTMLButtonElement | null>;
   label: string;
@@ -206,6 +210,7 @@ export function ChromePill({
   onToggle: () => void;
   disabled?: boolean;
   testId?: string;
+  popup?: "listbox" | "dialog";
 }) {
   return (
     <button
@@ -215,7 +220,7 @@ export function ChromePill({
       data-state={open ? "open" : "closed"}
       data-testid={testId}
       aria-label={typeof value === "string" ? `${label}: ${value}` : label}
-      aria-haspopup="listbox"
+      aria-haspopup={popup}
       aria-expanded={open}
       data-tip={label}
       data-tip-side="below"
@@ -253,6 +258,8 @@ export function PillMenu({
   children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  // The menu goes back the way it came on the menu exit time.
+  const [shown, leaving] = useExitPresence(open);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -269,15 +276,16 @@ export function PillMenu({
         testId={testId}
         onToggle={() => setOpen((next) => !next)}
       />
-      {open ? (
+      {shown ? (
         <>
-          <DismissBarrier active insideRefs={[menuRef, buttonRef]} onDismiss={close} menu />
+          {open ? <DismissBarrier active insideRefs={[menuRef, buttonRef]} onDismiss={close} menu /> : null}
           <AnchoredLayer anchorRef={buttonRef}>
             {(side) => (
               <div
                 ref={menuRef}
-                role="listbox"
-                aria-label={label}
+                role={leaving ? undefined : "listbox"}
+                aria-label={leaving ? undefined : label}
+                {...leavingProps(leaving)}
                 className="chrome-menu"
                 data-side={side}
                 data-size-card={sizeCard ? "true" : undefined}
@@ -526,9 +534,6 @@ export function LineStylePill({
   );
 }
 
-/** The opacity menu's quick picks, the same in Walkthru and Survey. */
-export const OPACITY_PRESETS = [1, 0.75, 0.5, 0.25, 0.1] as const;
-
 export type OpacityPillKind = "opacity" | "border" | "fill";
 
 const OPACITY_LABELS: Record<OpacityPillKind, string> = {
@@ -559,62 +564,154 @@ function OpacityGlyph({ kind }: { kind: OpacityPillKind }) {
   );
 }
 
-/** The mark's colour at one opacity, over a small checkerboard. */
-function OpacitySwatch({ color, opacity }: { color: string; opacity: number }) {
-  return (
-    <span className="opacity-swatch">
-      <span style={{ background: color, opacity }} />
-    </span>
-  );
-}
-
-/**
- * The opacity pill (Nightly `suite-match`): the percent, and a menu of
- * 100, 75, 50, 25 and 10%. A value from the colour picker's slider that is
- * none of these shows as its own checked row at the top. Picking the value
- * already set changes nothing, so it adds no undo step.
- */
 export function OpacityPill({
   kind = "opacity",
   value,
   color,
+  mixed = false,
+  onPreview,
   onChange,
 }: {
   kind?: OpacityPillKind;
-  /** 0-1. */
   value: number;
-  /** The colour the samples show: the ink, or the fill for a fill pill. */
   color: string;
+  mixed?: boolean;
+  onPreview?: (value: number | null) => void;
   onChange: (value: number) => void;
 }) {
   const label = OPACITY_LABELS[kind];
+  const min = kind === "fill" ? 0 : percent(MIN_STROKE_OPACITY);
   const current = percent(value);
-  const isPreset = OPACITY_PRESETS.some((preset) => percent(preset) === current);
-  const rows: number[] = isPreset ? [...OPACITY_PRESETS] : [value, ...OPACITY_PRESETS];
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<number | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef<number | null>(null);
+  const start = useRef({ value: current, mixed });
+  const preview = useRef(onPreview);
+  preview.current = onPreview;
+  const shown = draft ?? current;
+
+  const cancel = useCallback(() => {
+    if (pointer.current === null) return;
+    const id = pointer.current;
+    pointer.current = null;
+    if (sliderRef.current?.hasPointerCapture?.(id)) sliderRef.current.releasePointerCapture(id);
+    setDraft(null);
+    preview.current?.(null);
+  }, []);
+  const close = useCallback(() => {
+    cancel();
+    setOpen(false);
+  }, [cancel]);
+
+  useEffect(() => () => {
+    if (pointer.current !== null) preview.current?.(null);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const frame = requestAnimationFrame(() => sliderRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+
+  const commit = (next: number) => {
+    if (next !== current || mixed) onChange(next / 100);
+  };
+  const at = (x: number, track: HTMLElement) => {
+    const rect = track.getBoundingClientRect();
+    return Math.max(min, Math.min(100, Math.round(min + (100 - min) * (x - rect.left) / (rect.width || 1))));
+  };
   return (
-    <PillMenu
-      label={label}
-      value={`${current}%`}
-      preview={<OpacityGlyph kind={kind} />}
-      width="var(--chrome-field-w-opacity)"
-      testId={`markup-opacity-pill-${kind}`}
-    >
-      {(close) =>
-        rows.map((row, index) => (
-          <MenuOption
-            key={`${index}:${row}`}
-            active={percent(row) === current}
-            sample={<OpacitySwatch color={color} opacity={row} />}
-            onPick={() => {
-              if (percent(row) !== current) onChange(row);
-              close();
-            }}
-          >
-            {`${percent(row)}%`}
-          </MenuOption>
-        ))
-      }
-    </PillMenu>
+    <>
+      <ChromePill
+        buttonRef={buttonRef}
+        label={label}
+        value={mixed && draft === null ? "Mixed" : `${shown}%`}
+        preview={<OpacityGlyph kind={kind} />}
+        width="var(--chrome-field-w-opacity)"
+        testId={`markup-opacity-pill-${kind}`}
+        popup="dialog"
+        open={open}
+        onToggle={() => open ? close() : setOpen(true)}
+      />
+      {open ? (
+        <>
+          <DismissBarrier active insideRefs={[dialogRef, buttonRef]} onDismiss={(event) => {
+            close();
+            if (event instanceof KeyboardEvent && event.key === "Escape") buttonRef.current?.focus();
+          }} />
+          <AnchoredLayer anchorRef={buttonRef}>
+            {(side) => (
+              <div ref={dialogRef} role="dialog" aria-label={label} className="chrome-menu chrome-opacity-dialog" data-side={side}
+                onKeyDown={(event) => {
+                  if (event.key !== "Escape") return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  close();
+                  buttonRef.current?.focus();
+                }}>
+                <div className="chrome-opacity-dialog__heading">
+                  <span>{label}</span>
+                  <span>{shown}%</span>
+                </div>
+                <div
+                  ref={sliderRef}
+                  className="chrome-opacity-slider"
+                  role="slider"
+                  tabIndex={0}
+                  aria-label={label}
+                  aria-valuemin={Math.min(min, current)}
+                  aria-valuemax={100}
+                  aria-valuenow={shown}
+                  aria-valuetext={`${shown}%`}
+                  style={{ "--opacity-progress": `${100 * (Math.max(min, shown) - min) / (100 - min)}%`, "--opacity-ink": color } as CSSProperties}
+                  onPointerDown={(event) => {
+                    if (event.button !== 0 || pointer.current !== null) return;
+                    event.preventDefault();
+                    event.currentTarget.focus();
+                    pointer.current = event.pointerId;
+                    start.current = { value: current, mixed };
+                    event.currentTarget.setPointerCapture?.(event.pointerId);
+                    const next = at(event.clientX, event.currentTarget);
+                    setDraft(next);
+                    onPreview?.(next / 100);
+                  }}
+                  onPointerMove={(event) => {
+                    if (event.pointerId !== pointer.current) return;
+                    const next = at(event.clientX, event.currentTarget);
+                    setDraft(next);
+                    onPreview?.(next / 100);
+                  }}
+                  onPointerUp={(event) => {
+                    if (event.pointerId !== pointer.current) return;
+                    const next = at(event.clientX, event.currentTarget);
+                    if (next !== start.current.value || start.current.mixed) onChange(next / 100);
+                    cancel();
+                  }}
+                  onPointerCancel={cancel}
+                  onLostPointerCapture={cancel}
+                  onKeyDown={(event) => {
+                    const step = event.shiftKey ? 10 : 1;
+                    const values: Partial<Record<string, number>> = {
+                      ArrowLeft: shown - step, ArrowDown: shown - step,
+                      ArrowRight: shown + step, ArrowUp: shown + step, Home: min, End: 100,
+                    };
+                    const next = values[event.key];
+                    if (next === undefined) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (pointer.current === null) commit(Math.max(min, Math.min(100, next)));
+                  }}
+                >
+                  <span className="chrome-opacity-slider__track" />
+                </div>
+              </div>
+            )}
+          </AnchoredLayer>
+        </>
+      ) : null}
+    </>
   );
 }
 
@@ -651,7 +748,7 @@ function ColourPreviewCard({
   hasFill: boolean;
   lineStyle?: string;
 }) {
-  const strokeOpacity = Math.min(1, Math.max(0.05, opacity));
+  const strokeOpacity = Math.min(1, Math.max(0, opacity));
   const hasVisibleFill = Boolean(hasFill && fillColor && fillColor !== "none" && (fillOpacity ?? 1) > 0);
   const fillVal = hasVisibleFill ? fillColor! : "none";
   const fillAlpha = hasVisibleFill ? Math.min(1, Math.max(0, fillOpacity ?? 1)) : 0;
@@ -806,6 +903,8 @@ export function ColourCluster({
   onChange: (change: ColourChange) => void;
 }) {
   const [open, setOpen] = useState(false);
+  // The picker slides in from its swatch and back on the menu times.
+  const [pickerShown, pickerLeaving] = useExitPresence(open);
   const [tab, setTab] = useState<"fill" | "border">(() => (hasFill ? "fill" : "border"));
   const anchorRef = useRef<HTMLSpanElement | null>(null);
   const filled = Boolean(fillColor && fillColor !== "none");
@@ -817,12 +916,12 @@ export function ColourCluster({
 
   const apply = (hex: string, alpha: number) => {
     if (onFillTab) {
-      if (alpha <= 0) onChange({ fillColor: "none" });
+      if (alpha <= 0 && !filled) onChange({ fillColor: "none" });
       else onChange({ fillColor: hex, fillOpacity: alpha });
       return;
     }
     // The see-through cell would hide the mark; a border keeps a floor.
-    const floor = minOpacity ?? 0.1;
+    const floor = minOpacity ?? MIN_STROKE_OPACITY;
     onChange({ color: hex, opacity: Math.max(floor, alpha) });
   };
 
@@ -843,15 +942,24 @@ export function ColourCluster({
           value={color}
           colours={colours}
           names={names}
-          onPick={(hex: string) => onChange({ color: hex, opacity: Math.max(opacity, minOpacity ?? 0.1) })}
+          onPick={(hex: string) => onChange({ color: hex, opacity: Math.max(opacity, minOpacity ?? MIN_STROKE_OPACITY) })}
           onOpenPicker={() => {
             setTab(hasFill ? "fill" : "border");
             setOpen((next) => !next);
           }}
         />
       )}
-      {open ? (
-        <AnchoredLayer anchorRef={anchorRef} align="center" gap={10} dataAttrs={{ "data-annotation-color-picker": "" }}>
+      {pickerShown ? (
+        <AnchoredLayer
+          anchorRef={anchorRef}
+          align="center"
+          gap={10}
+          dataAttrs={{
+            "data-annotation-color-picker": "",
+            "data-menu-motion": "",
+            ...(pickerLeaving ? { "data-leaving": "", "aria-hidden": "true" } : null),
+          }}
+        >
           {() => (
             <>
               <ColourPreviewCard
@@ -867,7 +975,7 @@ export function ColourCluster({
                 color={pickerColour}
                 opacity={pickerOpacity}
                 showOpacity={showOpacity}
-                minOpacity={onFillTab ? 0 : minOpacity}
+                minOpacity={onFillTab ? 0 : minOpacity ?? MIN_STROKE_OPACITY}
                 firstPreset={onFillTab ? "transparent" : firstPreset ?? "transparent"}
                 dismissInsideSelector="[data-markup-colour], [data-annotation-color-picker]"
                 tabs={

@@ -12,6 +12,7 @@ import {
   failAiJobAttempt,
   type AiJobRecord,
 } from "@/lib/ai-job-repository";
+import { loadWalkNodeLabels } from "@/lib/transcription-word-hints";
 import { recordBillingUsageEvent } from "@/lib/billing-usage-events";
 
 export type MeetingNotesMode = "auto" | "offline" | "cloud";
@@ -32,6 +33,7 @@ export type ExecuteMeetingNotesJobInput = {
 export type ExecuteMeetingNotesJobDependencies = {
   generateMeetingIntelligence?: (input: {
     transcript: string;
+    walkNodes?: string[];
     mode: MeetingNotesMode;
   }) => Promise<{
     provider: "offline" | "cloud" | "fallback";
@@ -189,8 +191,10 @@ export async function executeMeetingNotesJob(
 
   let meeting: Awaited<ReturnType<NonNullable<ExecuteMeetingNotesJobDependencies["generateMeetingIntelligence"]>>>;
   try {
+    const { titles, categories } = await loadWalkNodeLabels(input.supabase, input.walkthroughId);
     meeting = await generateMeetingIntelligence({
       transcript: input.transcriptText,
+      walkNodes: limitSummaryWalkLabels([...titles, ...categories]),
       mode: input.providerProfile,
     });
   } catch (error) {
@@ -306,8 +310,32 @@ async function failMeetingNotesJob(
   return { ok: false, reason: failure.reason, job: failed.job };
 }
 
+const MAX_SUMMARY_WALK_LABELS = 100;
+const MAX_SUMMARY_WALK_LABEL_LENGTH = 80;
+const MAX_SUMMARY_WALK_JSON_LENGTH = 4_000;
+
+function limitSummaryWalkLabels(rawLabels: string[]): string[] {
+  const labels = new Set<string>();
+  let jsonLength = 2; // Array brackets.
+
+  for (const rawLabel of rawLabels) {
+    const label = rawLabel.trim().slice(0, MAX_SUMMARY_WALK_LABEL_LENGTH).trimEnd();
+    if (!label || labels.has(label)) continue;
+
+    // Count escaped characters, quotes, and commas as they appear in the prompt.
+    jsonLength += JSON.stringify(label).length + (labels.size > 0 ? 1 : 0);
+    if (jsonLength > MAX_SUMMARY_WALK_JSON_LENGTH) break;
+
+    labels.add(label);
+    if (labels.size === MAX_SUMMARY_WALK_LABELS) break;
+  }
+
+  return [...labels];
+}
+
 async function defaultGenerateMeetingIntelligence(input: {
   transcript: string;
+  walkNodes?: string[];
   mode: MeetingNotesMode;
 }) {
   const { generateMeetingIntelligence } = await import(
@@ -411,6 +439,7 @@ type MeetingNotesJobQueryBuilder<TData = unknown> =
 	    eq: (column: string, value: unknown) => MeetingNotesJobQueryBuilder<TData>;
 	    neq: (column: string, value: unknown) => MeetingNotesJobQueryBuilder<TData>;
 	    is: (column: string, value: unknown) => MeetingNotesJobQueryBuilder<TData>;
+    in: (column: string, values: string[]) => MeetingNotesJobQueryBuilder<TData>;
     select: (columns: string) => MeetingNotesJobQueryBuilder<TData>;
     maybeSingle: () => Promise<{
       data: TData | null;

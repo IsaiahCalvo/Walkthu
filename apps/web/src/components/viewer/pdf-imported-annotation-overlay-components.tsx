@@ -11,7 +11,6 @@ import {
   HANDLE_RING,
 } from "./selection/selection-handle-look";
 import { getAdaptiveSelectionHandleSpec } from "./selection/selection-handle-visibility";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
 import { SelectionQuickBar, type QuickBarMark, type QuickBarStylePatch } from "./selection/selection-quick-bar";
@@ -420,9 +419,6 @@ export function PdfImportedAnnotationSelectionBox({
     window.addEventListener("resize",measure);
     return () => {observer.disconnect();window.removeEventListener("resize",measure);};
   },[]);
-  // Nightly "suite-match": Survey's 1px frame rings, its pads and hover grow,
-  // and the frame stepping out of sight while the mark is held.
-  const suite = useWebFeatureOn("suite-match");
   const visualScale = clampHandleScale(inverseScale);
   const pad = 2 * visualScale;
   const isCloud = mark?.lineStyle === "cloud";
@@ -432,9 +428,9 @@ export function PdfImportedAnnotationSelectionBox({
     screenToLocalScale: inverseScale,
     padding: pad,
     alwaysAllHandles: isCloud,
-    suite,
+    suite: true,
   });
-  const held = suite && Boolean(capturedHandle);
+  const held = Boolean(capturedHandle);
   const modeToKey: Record<Exclude<ImportedAnnotationDragMode, "move" | "rotate">, "tl" | "mt" | "tr" | "mr" | "br" | "mb" | "bl" | "ml"> = {
     "resize-nw": "tl",
     "resize-n": "mt",
@@ -472,12 +468,12 @@ export function PdfImportedAnnotationSelectionBox({
   const frameH = selectedBox.height + pad * 2;
   const resizeSpacing = (() => {
     const shortest = Math.min(frameW, frameH);
-    if (!suite || !(shortest > 0)) return undefined;
+    if (!(shortest > 0)) return undefined;
     if (handleSpec.resizeHandles.length >= 8) return shortest / 2 / visualScale;
     if (handleSpec.resizeHandles.length >= 2) return shortest / visualScale;
     return undefined;
   })();
-  const frameLook = suite ? { suite: true, spacingPx: resizeSpacing } : undefined;
+  const frameLook = { suite: true, spacingPx: resizeSpacing };
   return (
     <div
       ref={ref}
@@ -545,7 +541,7 @@ export function PdfImportedAnnotationSelectionBox({
             aria-label={`Resize imported PDF annotation ${handle.mode}`}
             data-pdf-imported-annotation-handle={handle.mode}
             data-edge-handle-shape={!isCorner && edgeAsDot ? "dot" : undefined}
-            data-suite-handle={suite ? "" : undefined}
+            data-suite-handle=""
             className="selection-handle-hit"
             style={{
               ...style,
@@ -565,7 +561,7 @@ export function PdfImportedAnnotationSelectionBox({
         onAngle={onAngle}
         aria-label="Rotate imported PDF annotation"
         data-pdf-imported-annotation-rotation-handle
-        data-suite-handle={suite ? "" : undefined}
+        data-suite-handle=""
         className="selection-handle-hit"
         style={{
           ...rotateHandleStyle(
@@ -574,7 +570,7 @@ export function PdfImportedAnnotationSelectionBox({
               y: frameTop - handleSpec.rotationOffset,
             },
             visualScale,
-            suite ? { suite: true, spacingPx: handleSpec.rotationOffset / visualScale } : undefined,
+            { suite: true, spacingPx: handleSpec.rotationOffset / visualScale },
           ),
           cursor: ROTATE_HANDLE_CURSOR,
           pointerEvents: "auto",

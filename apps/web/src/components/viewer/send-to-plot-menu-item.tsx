@@ -1,124 +1,151 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Spinner } from "@/components/spinner";
+import { BUTTON } from "@/components/upload/home/home-control-classes";
 import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "@/lib/suite/kvjob-media-left-out";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { KVJOB_NODES_LEFT_OUT_HEADER, nodesLeftOutWarning } from "@/lib/suite/kvjob-nodes-left-out";
+import { createSuiteProject, linkProjectWalk } from "@/lib/suite/project-client";
+import type { ProjectList } from "@/lib/suite/project-types";
+import { suiteTransferUrl, uploadSuiteTransfer } from "@/lib/suite/suite-transfer";
+import { fileNameFrom, saveBlob } from "./export-download";
 
-type State =
-  | { kind: "idle" }
-  | { kind: "busy" }
-  | { kind: "error"; text: string }
-  | { kind: "warn"; text: string };
+export { fileNameFrom } from "./export-download";
 
-/**
- * Send to Plot (KAL-616, Nightly flag `suite`): downloads the walk as a
- * `.kvjob` job file Plot opens. Each page goes as its own PDF; each node with
- * a Category goes as a device with its Tag, shared id and spot.
- */
-export function SendToPlotMenuItem({
-  walkthroughId,
-  title,
-  onDone,
-}: {
+const ROW = "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress";
+type Target = "plot" | "survey";
+
+export function SendToPlotMenuItem({ walkthroughId, title, onDone }: {
   walkthroughId: string;
   title: string;
-  /**
-   * Runs once the file has been handed to the browser (the menu closes). Not
-   * when photos or videos were left out: the menu stays open to say so.
-   */
   onDone?: () => void;
 }) {
-  const on = useWebFeatureOn("suite");
-  const [state, setState] = useState<State>({ kind: "idle" });
-  if (!on) return null;
+  const [target, setTarget] = useState<Target | null>(null);
+  const [projects, setProjects] = useState<ProjectList | null>(null);
+  const [projectId, setProjectId] = useState("");
+  const [newName, setNewName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [warning, setWarning] = useState("");
+  const [openUrl, setOpenUrl] = useState("");
+  const download = useRef<{ blob: Blob; name: string; warning: string } | null>(null);
+  const editable = projects?.projects.filter(({ role }) => role === "editor" || role === "owner") ?? [];
 
-  async function send() {
-    setState({ kind: "busy" });
+  async function loadProjects(app: Target, offset = 0) {
+    setTarget(app);
+    setError("");
+    setOpenUrl("");
+    setBusy(true);
     try {
-      const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/kvjob`, {
-        cache: "no-store",
-      });
-      if (!response.ok) {
-        const text = response.status === 401 ? "Sign in, then try again." : "We couldn't make the job file. Try again.";
-        setState({ kind: "error", text });
-        return;
-      }
-      const blob = await response.blob();
-      saveBlob(blob, fileNameFrom(response.headers.get("content-disposition")) ?? `${title.trim() || "Walkthrough"}.kvjob`);
-      const warning = mediaLeftOutWarning(response.headers.get(KVJOB_MEDIA_LEFT_OUT_HEADER));
-      if (warning) {
-        setState({ kind: "warn", text: warning });
-        return;
-      }
-      setState({ kind: "idle" });
-      onDone?.();
-    } catch {
-      setState({ kind: "error", text: "We couldn't reach Walkthru. Check your connection and try again." });
+      const response = await fetch(`/api/suite/projects?${new URLSearchParams({
+        walk: walkthroughId, offset: String(offset),
+      })}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not load projects. You can still save a local job file.");
+      const result = await response.json() as ProjectList;
+      setProjects(result);
+      setProjectId(result.projects.some(({ id, role }) =>
+        result.linkedProjectId === id && role !== "viewer") ? result.linkedProjectId ?? "" : "");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not load projects.");
+    } finally {
+      setBusy(false);
     }
   }
 
-  const busy = state.kind === "busy";
+  async function send(app: Target | null) {
+    // Reserve the tab during the click so browsers allow navigation after the upload.
+    const tab = app ? window.open("about:blank", "_blank") : null;
+    if (tab) tab.opener = null;
+    setBusy(true);
+    setError("");
+    setWarning("");
+    setOpenUrl("");
+    try {
+      if (app || !download.current) {
+        const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/kvjob`, { cache: "no-store" });
+        if (!response.ok) throw new Error(response.status === 401 ? "Sign in, then try again." : "Could not make the job file.");
+        download.current = {
+          blob: await response.blob(),
+          name: fileNameFrom(response.headers.get("content-disposition")) ?? `${title.trim() || "Walkthrough"}.kvjob`,
+          warning: [
+            nodesLeftOutWarning(response.headers.get(KVJOB_NODES_LEFT_OUT_HEADER)),
+            mediaLeftOutWarning(response.headers.get(KVJOB_MEDIA_LEFT_OUT_HEADER)),
+          ].filter(Boolean).join(" "),
+        };
+      }
+      const { blob, name, warning } = download.current;
+      if (app) {
+        let selectedId = projectId;
+        if (selectedId === "new") {
+          const project = await createSuiteProject(newName);
+          selectedId = project.id;
+          setProjects((current) => current && ({ ...current, projects: [project, ...current.projects] }));
+          setProjectId(project.id);
+        }
+        await linkProjectWalk(selectedId, walkthroughId);
+        const transfer = await uploadSuiteTransfer({
+          projectId: selectedId, targetApp: app, title: title.trim().slice(0, 200) || "Walkthrough",
+          blob, sourceId: walkthroughId,
+        });
+        const url = suiteTransferUrl(app, selectedId, transfer);
+        if (tab && !tab.closed) tab.location.href = url;
+        else setOpenUrl(url);
+        if (!warning && tab && !tab.closed) onDone?.();
+      } else {
+        saveBlob(blob, name);
+        if (!warning) onDone?.();
+      }
+      setWarning(warning);
+    } catch (error) {
+      tab?.close();
+      setError(error instanceof Error ? error.message : "Could not send the job file. You can download a local copy.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="flex flex-col text-xs">
-      <button
-        type="button"
-        role="menuitem"
-        data-testid="send-to-plot"
-        disabled={busy}
-        aria-busy={busy}
-        onClick={() => void send()}
-        className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress"
-      >
-        {busy ? <Spinner className="shrink-0" /> : <PlotIcon className="h-4 w-4 shrink-0" />}
-        {busy ? "Making the job file…" : "Send to Plot (.kvjob)"}
-      </button>
-      {state.kind === "error" ? (
-        <p role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">
-          {state.text}
-        </p>
+      <button type="button" role="menuitem" className={ROW} disabled={busy} data-testid="send-to-plot"
+        onClick={() => void loadProjects("plot")}>Send to Plot</button>
+      <button type="button" role="menuitem" className={ROW} disabled={busy}
+        onClick={() => void loadProjects("survey")}>Send to Survey</button>
+      {target && projects ? (
+        <div className="flex flex-col gap-2 px-2.5 py-2">
+          <label className="flex flex-col gap-1">
+            Project
+            <select className="min-w-0 bg-[var(--bg-elev-2)] p-1.5" value={projectId} disabled={busy}
+              onChange={(event) => setProjectId(event.target.value)}>
+              <option value="">Choose a project</option>
+              {editable.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              <option value="new">New project…</option>
+            </select>
+          </label>
+          {projects.previousOffset !== null || projects.nextOffset !== null ? (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={BUTTON} disabled={busy || projects.previousOffset === null}
+                onClick={() => void loadProjects(target, projects.previousOffset ?? 0)}>Previous</button>
+              <button type="button" className={BUTTON} disabled={busy || projects.nextOffset === null}
+                onClick={() => void loadProjects(target, projects.nextOffset ?? 0)}>Next</button>
+            </div>
+          ) : null}
+          {projectId === "new" ? (
+            <label className="flex flex-col gap-1">
+              Project name
+              <input className="min-w-0 bg-[var(--bg-elev-2)] p-1.5" maxLength={200} value={newName}
+                disabled={busy} onChange={(event) => setNewName(event.target.value)} />
+            </label>
+          ) : null}
+          <button className={BUTTON} type="button" disabled={busy || !projectId || (projectId === "new" && !newName.trim())}
+            onClick={() => void send(target)}>{target === "plot" ? "Send and open Plot" : "Send and open Survey"}</button>
+        </div>
       ) : null}
-      {state.kind === "warn" ? (
-        <p role="status" data-testid="send-to-plot-warning" className="max-w-[260px] px-2.5 pb-1 text-[var(--warn)]">
-          {state.text}
-        </p>
-      ) : null}
+      <button type="button" role="menuitem" className={ROW} disabled={busy}
+        onClick={() => void send(null)}>Download job file (.kvjob)</button>
+      {busy ? <p role="status" className="flex items-center gap-2 px-2.5"><Spinner />Working…</p> : null}
+      {openUrl ? <a className={BUTTON} href={openUrl} target="_blank" rel="noreferrer">Open transferred job</a> : null}
+      {error ? <p role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">{error}</p> : null}
+      {warning ? <p role="status" data-testid="send-to-plot-warning" className="px-2.5 pb-1 text-[var(--warn)]">{warning}</p> : null}
     </div>
-  );
-}
-
-/** The name the server picked, from `filename*=UTF-8''…` or `filename="…"`. */
-export function fileNameFrom(disposition: string | null): string | null {
-  if (!disposition) return null;
-  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
-  if (encoded) {
-    try {
-      return decodeURIComponent(encoded.trim());
-    } catch {
-      // Fall through to the plain name.
-    }
-  }
-  return /filename="([^"]+)"/i.exec(disposition)?.[1] ?? null;
-}
-
-function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  // The browser has the file once the click has run.
-  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
-}
-
-function PlotIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" />
-      <path d="M14 3v6h6" />
-      <path d="M9 15h6M12 12v6" />
-    </svg>
   );
 }

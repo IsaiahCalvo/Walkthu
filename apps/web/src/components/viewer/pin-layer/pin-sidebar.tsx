@@ -93,6 +93,7 @@ export function PinSidebar({
   const titleKey = node ? draftKey.node(walkthroughId, node.id, "title") : null;
   const recordNodeHistory = useRecordNodeHistory();
   const titleBaseline = useTitleEditBaseline(node?.title ?? "");
+  const titleEdited = useRef(false);
   const notesKey = node ? draftKey.node(walkthroughId, node.id, "notes") : null;
 
   const initialNotesContent = node
@@ -100,6 +101,7 @@ export function PinSidebar({
     : null;
   const [sidebarState, setSidebarState] = useState(() => ({
     lastSeenNodeId: node?.id ?? null,
+    syncedTitle: node?.title ?? "",
     titleVal: node?.title ?? "",
     notesContent: initialNotesContent,
     noteCounted: !isNotesEmpty(initialNotesContent),
@@ -114,10 +116,26 @@ export function PinSidebar({
     // Flush state for the new node without a render cycle via "derived state from props" pattern.
     setSidebarState({
       lastSeenNodeId: currentNodeId,
+      syncedTitle: node?.title ?? "",
       titleVal: node?.title ?? "",
       notesContent: initialNotesContent,
       noteCounted: !isNotesEmpty(initialNotesContent),
       syncedSource: initialNotesContent,
+    });
+  } else if ((node?.title ?? "") !== sidebarState.syncedTitle) {
+    const title = node?.title ?? "";
+    // The viewer echoes each keystroke in node.title. Use the title from
+    // before editing began to tell whether the input has an unsaved change.
+    const previousTitle = titleBaseline.peek() ?? sidebarState.syncedTitle;
+    const untouched = !titleEdited.current || sidebarState.titleVal === previousTitle;
+    if (untouched) {
+      titleEdited.current = false;
+      titleBaseline.take();
+    }
+    setSidebarState({
+      ...sidebarState,
+      syncedTitle: title,
+      titleVal: untouched ? title : sidebarState.titleVal,
     });
   } else if (initialNotesContent !== sidebarState.syncedSource) {
     // The saved note landed after the sidebar opened. Show it unless the
@@ -235,7 +253,8 @@ export function PinSidebar({
 
   function handleTitleBlur() {
     const baseline = titleBaseline.take();
-    if (!node || !titleKey) return;
+    if (!node || !titleKey || !titleEdited.current) return;
+    titleEdited.current = false;
     const trimmed = titleVal.trim();
     const nodeId = node.id;
     if (trimmed === baseline.trim()) {
@@ -250,6 +269,9 @@ export function PinSidebar({
       clearDraft(titleKey);
       dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
       return;
+    }
+    if (node.title !== titleVal) {
+      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: trimmed });
     }
     startTitleSave(async () => {
       // Through the Node outbox (KAL-684 / #377): keeps offline renames on
@@ -346,8 +368,13 @@ export function PinSidebar({
   }
 
   function handleTitleChange(value: string) {
+    titleBaseline.begin();
+    titleEdited.current = true;
     setSidebarState((current) => ({ ...current, titleVal: value }));
-    if (titleKey) writeDraft(titleKey, value);
+    if (titleKey) {
+      if (value === titleBaseline.peek()) clearDraft(titleKey);
+      else writeDraft(titleKey, value);
+    }
     if (node) dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: node.id, title: value });
   }
 
@@ -464,7 +491,10 @@ export function PinSidebar({
       lightboxIndex={lightboxIndex}
       onTitleChange={handleTitleChange}
       onTitleBlur={handleTitleBlur}
-      onTitleFocus={titleBaseline.begin}
+      onTitleFocus={() => {
+        titleEdited.current = false;
+        titleBaseline.begin();
+      }}
       onFilesSelected={onFilesSelected}
       onCloseSidebar={handleCloseSidebar}
       onMediaItemClick={setLightboxIndex}

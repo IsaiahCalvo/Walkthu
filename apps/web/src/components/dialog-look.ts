@@ -38,11 +38,11 @@ export const DIALOG_LABEL = "text-[12px] leading-[1.5] text-[var(--ink-soft)]";
 export const DIALOG_SECTION = "text-[13px] font-semibold text-[var(--ink)]";
 
 export const DIALOG_INPUT =
-  "h-8 w-full min-w-0 rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-2.5 text-[13px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-quiet)] focus:border-[var(--text-muted)]";
+  "h-8 w-full min-w-0 pointer-coarse:min-h-11 rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-2.5 text-[13px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-quiet)] focus:border-[var(--text-muted)]";
 
 /** A grey pick list, Survey's suite pill: rests on hover grey, lifts on hover. */
 export const DIALOG_SELECT =
-  "h-[30px] cursor-pointer rounded-[6px] border-0 bg-[var(--bg-elev-2)] px-2.5 text-[12px] font-medium text-[var(--ink-soft)] outline-none hover:bg-[var(--bg-elev-3)] hover:text-[var(--ink)]";
+  "h-[30px] pointer-coarse:min-h-11 cursor-pointer rounded-[6px] border-0 bg-[var(--bg-elev-2)] px-2.5 text-[12px] font-medium text-[var(--ink-soft)] outline-none hover:bg-[var(--bg-elev-3)] hover:text-[var(--ink)]";
 
 /** Survey's close: a 13px glyph with no plate that grows a little on hover. */
 export const DIALOG_CLOSE =

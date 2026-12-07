@@ -393,6 +393,8 @@ describe("StrokeLayer annotation loading", () => {
     expect(svg.style.pointerEvents).toBe("auto");
     fireEvent.pointerDown(svg, { pointerId: 1, button: 0, clientX: 120, clientY: 160 });
     expect(document.querySelector("textarea[data-text-draft]")).not.toBeNull();
+    // GitHub #712: typing stops at the save limit instead of losing the box.
+    expect(document.querySelector<HTMLTextAreaElement>("textarea[data-text-draft]")!.maxLength).toBe(4_000);
 
     // Replacing the [data-page-key] wrapper DOM node remounts the overlay cleanly.
     rerender(renderView("phone-page"));

@@ -12,6 +12,7 @@ import { imageBytes } from "@/lib/inserted-image";
 import { writeAndAttach, type AdapterContext } from "./adapters";
 import {
   displayedPageBox,
+  displaySizeForPage,
   normalizePageRotation,
   type MediaBoxSize,
   type PageRotation,
@@ -20,6 +21,8 @@ import type {
   ExportAnnotation,
   ExportAnnotationsByPage,
 } from "./export-annotation";
+import { createNodeLabelLayout } from "./node-label-layout";
+import { appendNodeNotes, type NodeReportNote } from "./node-notes-appendix";
 import { removeNativePdfAnnotationsByExactNames } from "./native-annotation-dedupe";
 import { PdfExportError, UnsupportedPdfExportError, throwIfPdfExportAborted } from "./errors";
 import {
@@ -290,6 +293,7 @@ export async function bakeAnnotationsIntoPdf(
   audit.updated += importedAudit.updated;
   // Preserve ordinary source-native annotations. Only a saved annotation's
   // exact deterministic /NM is replaced immediately before its rewrite.
+  const nodeNotes: NodeReportNote[] = [];
   for (const [pageKey, annotations] of Object.entries(annotationsByPage)) {
     const pageIndex = Number.parseInt(pageKey, 10) - 1;
     const added = isAddedPageIndex(pageIndex);
@@ -308,6 +312,12 @@ export async function bakeAnnotationsIntoPdf(
       annots,
       new Set(annotations.map((annotation) => annotation.id)),
     );
+    const pinAnchors = annotations.flatMap((annotation) =>
+      annotation.type === "circle" && annotation.pinMarker ? [annotation.pinMarker.center] : [],
+    );
+    const placeNodeLabel = pinAnchors.length
+      ? createNodeLabelLayout(displaySizeForPage(media, rotation), pinAnchors)
+      : undefined;
     const context: AdapterContext = {
       pdfDoc,
       page,
@@ -315,6 +325,7 @@ export async function bakeAnnotationsIntoPdf(
       rotation,
       userUnit: pageUserUnit(page),
       images,
+      placeNodeLabel,
     };
 
     for (const annotation of annotations) {
@@ -329,6 +340,9 @@ export async function bakeAnnotationsIntoPdf(
       } catch (err) {
         if (err instanceof PdfExportError) throw err;
         throw new PdfExportError("An annotation could not be written to the PDF.");
+      }
+      if (annotation.type === "text" && annotation.nodeLabel?.note) {
+        nodeNotes.push({ ...annotation.nodeLabel.note, planPage: page });
       }
       audit.written += 1;
       const subtype = subtypeOf(annotation);
@@ -352,6 +366,7 @@ export async function bakeAnnotationsIntoPdf(
     );
   }
   throwIfPdfExportAborted(options.signal);
+  appendNodeNotes(pdfDoc, nodeNotes, options.signal);
   // Pictures (Images on a page) are queued embeds: flushing writes them now so
   // the size preflight below is exact. Default-page insertion and
   // field appearance updates stay disabled so save cannot add objects after it.

@@ -1,3 +1,4 @@
+import type { PlanMark } from "@/features/capture/marks";
 import * as SQLite from "expo-sqlite";
 import type {
   OutboxFailureCode,
@@ -136,6 +137,19 @@ export type LocalAudioCaptureIntent = {
   created_at: string;
 };
 
+export type LocalAudioRange = {
+  id: string;
+  owner_id: string;
+  walkthrough_id: string;
+  recording_id: string;
+  node_id: string | null;
+  media_asset_id: string | null;
+  start_ms: number;
+  end_ms: number;
+  duration_ms: number;
+  queued: number;
+};
+
 export type LocalOutboxOperation = {
   id: string;
   entity: string;
@@ -226,6 +240,13 @@ async function initializeLocalDatabaseOnce() {
       default_floor_id text
     );
 
+    create table if not exists plan_marks (
+      user_id text not null,
+      id text not null,
+      walkthrough_id text not null,
+      body text not null,
+      primary key (user_id, id)
+    );
     create table if not exists walkthrough_cache_access (
       user_id text not null,
       walkthrough_id text not null,
@@ -317,6 +338,19 @@ async function initializeLocalDatabaseOnce() {
       created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
     );
 
+    create table if not exists audio_ranges (
+      id text primary key,
+      owner_id text not null,
+      walkthrough_id text not null,
+      recording_id text not null,
+      node_id text,
+      media_asset_id text,
+      start_ms integer not null check (start_ms >= 0),
+      end_ms integer not null check (end_ms >= start_ms),
+      duration_ms integer not null check (duration_ms >= 0),
+      queued integer not null default 0
+    );
+
     create table if not exists outbox (
       id text primary key,
       owner_id text not null,
@@ -358,6 +392,8 @@ async function initializeLocalDatabaseOnce() {
       on audio_recordings (upload_state, started_at);
     create index if not exists audio_capture_intents_created_idx
       on audio_capture_intents (created_at);
+    create index if not exists audio_ranges_recording_idx
+      on audio_ranges (recording_id, owner_id);
     create index if not exists outbox_replay_owner_state_idx
       on outbox (owner_id, state, next_attempt_at);
   `);
@@ -707,7 +743,7 @@ export async function upsertCachedWalkthroughs(
         `insert into walkthroughs (id, name, address, status, owner_id, updated_at, default_floor_id)
          values (?, ?, ?, ?, ?, ?, ?)
          on conflict(id) do update set
-          -- A rename made on this phone that has not synced yet keeps
+          -- A rename made on this device that has not synced yet keeps
           -- showing until it lands (or fails and needs attention).
           name = case when exists (
             select 1 from outbox pending
@@ -745,7 +781,13 @@ export async function replaceCachedWalkthroughAccess(
   const uniqueIds = [...new Set(walkthroughIds)];
   await runInLocalTransaction(db, async (transaction) => {
     await transaction.runAsync(
-      "delete from walkthrough_cache_access where user_id = ?",
+      `delete from walkthrough_cache_access where user_id = ?
+       and not exists (
+         select 1 from outbox
+         where owner_id = walkthrough_cache_access.user_id
+           and entity = 'walkthrough' and operation = 'insert'
+           and entity_id = walkthrough_cache_access.walkthrough_id
+       )`,
       [userId],
     );
     for (const walkthroughId of uniqueIds) {
@@ -787,6 +829,39 @@ export async function replaceCachedWalkthroughAccess(
   });
 }
 
+export async function createWalkthrough(input: { ownerId: string; name: string }) {
+  const name = checkWalkthroughName(input.name);
+  if (name === null) throw new Error(walkthroughNameProblem(input.name) ?? "Enter a name.");
+  const walkthrough: LocalWalkthrough = {
+    id: createUuid(),
+    owner_id: input.ownerId,
+    name,
+    address: null,
+    status: "draft",
+    updated_at: new Date().toISOString(),
+    default_floor_id: null,
+  };
+  const db = await database();
+  await runInLocalTransaction(db, async (transaction) => {
+    await transaction.runAsync(
+      "insert into walkthroughs (id, owner_id, name, status, updated_at) values (?, ?, ?, ?, ?)",
+      [walkthrough.id, walkthrough.owner_id, name, walkthrough.status, walkthrough.updated_at],
+    );
+    await transaction.runAsync(
+      "insert into walkthrough_cache_access (user_id, walkthrough_id) values (?, ?)",
+      [input.ownerId, walkthrough.id],
+    );
+    await enqueueOperationWithDatabase(transaction, "walkthrough", walkthrough.id, "insert", {
+      id: walkthrough.id,
+      owner_id: input.ownerId,
+      name,
+      client_id: walkthrough.id,
+      status: walkthrough.status,
+    }, input.ownerId);
+  });
+  return walkthrough;
+}
+
 /**
  * Rename a walkthrough on this phone. The new name shows at once and syncs
  * later. Renaming again before it syncs changes the queued name instead of
@@ -805,7 +880,7 @@ export async function renameWalkthrough(input: {
       "select name, updated_at from walkthroughs where id = ?",
       [input.id],
     );
-    if (!local) throw new Error("Walkthrough is not on this phone.");
+    if (!local) throw new Error("Walkthrough is not on this device.");
     await transaction.runAsync("update walkthroughs set name = ? where id = ?", [
       name,
       input.id,
@@ -841,6 +916,17 @@ export async function renameWalkthrough(input: {
   });
 }
 
+export async function cacheFirstFloor(walkthroughId: string, userId: string, floorId: string) {
+  const db = await database();
+  await db.runAsync(
+    `update walkthroughs set default_floor_id = ?
+     where id = ? and default_floor_id is null and exists (
+       select 1 from walkthrough_cache_access where walkthrough_id = ? and user_id = ?
+     )`,
+    [floorId, walkthroughId, walkthroughId, userId],
+  );
+}
+
 export async function listCachedWalkthroughs(userId: string) {
   const db = await database();
   return db.getAllAsync<LocalWalkthrough>(
@@ -851,6 +937,43 @@ export async function listCachedWalkthroughs(userId: string) {
      order by w.updated_at desc`,
     [userId],
   );
+}
+
+export async function listPlanMarks(userId: string, walkthroughId: string) {
+  const db = await database();
+  const rows = await db.getAllAsync<{ body: string }>(
+    "select body from plan_marks where user_id = ? and walkthrough_id = ?",
+    [userId, walkthroughId],
+  );
+  return rows.map(({ body }) => JSON.parse(body) as PlanMark);
+}
+
+export async function storePlanMarks(userId: string, marks: PlanMark[], edit?: "create" | "delete" | "restore") {
+  const db = await database();
+  await runInLocalTransaction(db, async (transaction) => {
+    for (const mark of marks) {
+      if (!edit) {
+        const pending = await transaction.getFirstAsync(
+          "select id from outbox where owner_id = ? and entity = 'annotation' and entity_id = ?",
+          [userId, mark.id],
+        );
+        if (pending) continue;
+      }
+      await transaction.runAsync(
+        `insert into plan_marks (user_id, id, walkthrough_id, body) values (?, ?, ?, ?)
+         on conflict(user_id, id) do update set body = excluded.body`,
+        [userId, mark.id, mark.walkthrough_id, JSON.stringify(mark)],
+      );
+      if (edit) {
+        const operation = edit === "create"
+          ? { type: edit, annotationId: mark.id, floorId: mark.floor_id, pageIndex: mark.page_index, kind: "pen", stroke: mark.stroke }
+          : { type: edit, annotationId: mark.id, expectedRevision: mark.version - 1 };
+        await enqueueOperationWithDatabase(transaction, "annotation", mark.id, "insert", {
+          id: mark.id, mutationId: createUuid(), walkthrough_id: mark.walkthrough_id, operation,
+        }, userId);
+      }
+    }
+  });
 }
 
 export async function listNodes(walkthroughId: string, userId: string) {
@@ -1570,6 +1693,166 @@ export async function createMediaAsset(input: {
   return id;
 }
 
+function clampAudioRangeToDuration(
+  startMs: number,
+  endMs: number,
+  recordingDurationMs?: number | null,
+): { startMs: number; endMs: number; durationMs: number } | null {
+  const rawStart = Math.round(startMs);
+  const rawEnd = Math.round(endMs);
+  if (!Number.isFinite(rawStart) || !Number.isFinite(rawEnd)) {
+    return null;
+  }
+  const clampedStart = Math.max(0, rawStart);
+  if (
+    typeof recordingDurationMs === "number" &&
+    Number.isFinite(recordingDurationMs)
+  ) {
+    const limitMs = Math.max(0, Math.round(recordingDurationMs));
+    if (limitMs <= 0 || clampedStart >= limitMs) {
+      return null;
+    }
+    const clampedEnd = Math.min(rawEnd, limitMs);
+    if (clampedEnd <= clampedStart) {
+      return null;
+    }
+    return {
+      startMs: clampedStart,
+      endMs: clampedEnd,
+      durationMs: clampedEnd - clampedStart,
+    };
+  }
+  if (rawEnd <= clampedStart) {
+    return null;
+  }
+  return {
+    startMs: clampedStart,
+    endMs: rawEnd,
+    durationMs: rawEnd - clampedStart,
+  };
+}
+
+export async function createAudioRange(input: {
+  id?: string;
+  ownerId: string;
+  walkthroughId: string;
+  recordingId: string;
+  nodeId?: string | null;
+  mediaAssetId?: string | null;
+  startMs: number;
+  endMs: number;
+  durationMs?: number;
+}): Promise<string | null> {
+  if (!input.recordingId || input.recordingId === "master") {
+    throw new Error("Audio range requires a real recording id.");
+  }
+  const db = await database();
+  const id = input.id ?? createUuid();
+  let createdId: string | null = null;
+
+  await runInLocalTransaction(db, async (transaction) => {
+    const existingRecording = await transaction.getFirstAsync<{
+      id: string;
+      duration_ms?: number | null;
+    }>(
+      "select id, duration_ms from audio_recordings where id = ? and owner_id = ?",
+      [input.recordingId, input.ownerId],
+    );
+    const readyToQueue = Boolean(existingRecording?.id === input.recordingId);
+    const clamped = clampAudioRangeToDuration(
+      input.startMs,
+      input.endMs,
+      readyToQueue ? existingRecording?.duration_ms : null,
+    );
+    if (!clamped) {
+      return;
+    }
+    const { startMs, endMs, durationMs } = clamped;
+    createdId = id;
+    await transaction.runAsync(
+      `insert into audio_ranges (
+        id,
+        owner_id,
+        walkthrough_id,
+        recording_id,
+        node_id,
+        media_asset_id,
+        start_ms,
+        end_ms,
+        duration_ms,
+        queued
+      )
+      values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        input.ownerId,
+        input.walkthroughId,
+        input.recordingId,
+        input.nodeId ?? null,
+        input.mediaAssetId ?? null,
+        startMs,
+        endMs,
+        durationMs,
+        readyToQueue ? 1 : 0,
+      ],
+    );
+    if (readyToQueue) {
+      const payload = {
+        id,
+        owner_id: input.ownerId,
+        walkthrough_id: input.walkthroughId,
+        recording_id: input.recordingId,
+        node_id: input.nodeId ?? null,
+        media_asset_id: input.mediaAssetId ?? null,
+        start_ms: startMs,
+        end_ms: endMs,
+        duration_ms: durationMs,
+      };
+      await transaction.runAsync(
+        `insert or ignore into outbox (
+          id,
+          owner_id,
+          entity,
+          entity_id,
+          operation,
+          version,
+          payload,
+          attempts,
+          state,
+          next_attempt_at,
+          last_error,
+          last_error_code,
+          last_error_message
+        )
+        values (?, ?, ?, ?, ?, ?, ?, 0, 'pending', null, null, null, null)`,
+        [
+          `audio-range:${id}`,
+          input.ownerId,
+          "audioRange",
+          id,
+          "insert",
+          MOBILE_OUTBOX_VERSION,
+          JSON.stringify(payload),
+        ],
+      );
+    }
+  });
+  return createdId;
+}
+
+export async function listAudioRangesForRecording(
+  recordingId: string,
+  ownerId: string,
+) {
+  const db = await database();
+  return db.getAllAsync<LocalAudioRange>(
+    `select * from audio_ranges
+     where recording_id = ? and owner_id = ?
+     order by start_ms asc`,
+    [recordingId, ownerId],
+  );
+}
+
 export async function beginAudioCaptureIntent(input: {
   id: string;
   ownerId: string;
@@ -1594,8 +1877,14 @@ export async function beginAudioCaptureIntent(input: {
       started_at,
       ended_at
     )
-    values (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    on conflict(id) do nothing`,
+    select ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9
+    where not exists (
+      select 1 from audio_recordings where id = ?1
+    )
+    on conflict(id) do update set
+      source_path = excluded.source_path,
+      duration_ms = excluded.duration_ms,
+      ended_at = excluded.ended_at`,
     [
       input.id,
       input.ownerId,
@@ -1607,6 +1896,30 @@ export async function beginAudioCaptureIntent(input: {
       input.startedAt,
       input.endedAt,
     ],
+  );
+}
+
+export async function updateAudioCaptureIntentDuration(input: {
+  id: string;
+  durationMs: number;
+  endedAt?: string;
+}) {
+  const db = await database();
+  const durationMs = Math.max(0, Math.round(input.durationMs));
+  if (input.endedAt) {
+    await db.runAsync(
+      `update audio_capture_intents
+       set duration_ms = ?, ended_at = ?
+       where id = ?`,
+      [durationMs, input.endedAt, input.id],
+    );
+    return;
+  }
+  await db.runAsync(
+    `update audio_capture_intents
+     set duration_ms = ?
+     where id = ?`,
+    [durationMs, input.id],
   );
 }
 
@@ -1726,6 +2039,79 @@ export async function finalizeAudioCaptureIntent(input: {
     await transaction.runAsync("delete from audio_capture_intents where id = ?", [
       intent.id,
     ]);
+    const rawPendingRanges = await transaction.getAllAsync<LocalAudioRange>(
+      `select * from audio_ranges
+       where recording_id = ? and owner_id = ? and queued = 0
+       order by start_ms asc`,
+      [intent.id, intent.owner_id],
+    );
+    const pendingRanges = (rawPendingRanges ?? []).filter(
+      (row) =>
+        typeof row.id === "string" &&
+        typeof row.recording_id === "string" &&
+        row.recording_id === intent.id &&
+        typeof row.walkthrough_id === "string" &&
+        typeof row.start_ms === "number" &&
+        typeof row.end_ms === "number",
+    );
+    for (const range of pendingRanges) {
+      const clamped = clampAudioRangeToDuration(
+        range.start_ms,
+        range.end_ms,
+        intent.duration_ms,
+      );
+      if (!clamped) {
+        await transaction.runAsync("delete from audio_ranges where id = ?", [
+          range.id,
+        ]);
+        continue;
+      }
+      const { startMs, endMs, durationMs } = clamped;
+      const rangePayload = {
+        id: range.id,
+        owner_id: range.owner_id,
+        walkthrough_id: range.walkthrough_id,
+        recording_id: range.recording_id,
+        node_id: range.node_id ?? null,
+        media_asset_id: range.media_asset_id ?? null,
+        start_ms: startMs,
+        end_ms: endMs,
+        duration_ms: durationMs,
+      };
+      await transaction.runAsync(
+        `insert or ignore into outbox (
+          id,
+          owner_id,
+          entity,
+          entity_id,
+          operation,
+          version,
+          payload,
+          attempts,
+          state,
+          next_attempt_at,
+          last_error,
+          last_error_code,
+          last_error_message
+        )
+        values (?, ?, ?, ?, ?, ?, ?, 0, 'pending', null, null, null, null)`,
+        [
+          `audio-range:${range.id}`,
+          range.owner_id,
+          "audioRange",
+          range.id,
+          "insert",
+          MOBILE_OUTBOX_VERSION,
+          JSON.stringify(rangePayload),
+        ],
+      );
+      await transaction.runAsync(
+        `update audio_ranges
+         set start_ms = ?, end_ms = ?, duration_ms = ?, queued = 1
+         where id = ?`,
+        [startMs, endMs, durationMs, range.id],
+      );
+    }
   });
 
   return intent.id;
@@ -1750,12 +2136,12 @@ export async function enqueueOperation<Entity extends MobileOutboxEntity>(
 }
 
 async function enqueueOperationWithDatabase<
-  Entity extends MobileOutboxEntity,
+  Entity extends MobileOutboxEntity | "annotation",
 >(
   db: SQLite.SQLiteDatabase,
   entity: Entity,
   entityId: string,
-  operation: MobileQueuedOutboxAction<Entity>,
+  operation: LocalOutboxAction,
   payload: unknown,
   ownerId: string,
 ) {
@@ -1817,10 +2203,22 @@ const OUTBOX_CAUSALITY_SQL = `not exists (
             )
           )
           or (
+            blocker.entity = 'walkthrough'
+            and blocker.operation = 'insert'
+            and json_valid(candidate.payload)
+            and json_extract(candidate.payload, '$.walkthrough_id') = blocker.entity_id
+          )
+          or (
             blocker.entity = 'nodes'
             and blocker.operation = 'insert'
             and json_valid(candidate.payload)
             and json_extract(candidate.payload, '$.node_id') = blocker.entity_id
+          )
+          or (
+            blocker.entity = 'audioRecording'
+            and blocker.operation = 'upload'
+            and json_valid(candidate.payload)
+            and json_extract(candidate.payload, '$.recording_id') = blocker.entity_id
           )
         )
       )
@@ -1835,6 +2233,15 @@ const OUTBOX_CAUSALITY_SQL = `not exists (
       )
     )
 )`;
+
+export async function countPendingUploads(ownerId: string) {
+  const db = await database();
+  const row = await db.getFirstAsync<{ count: number }>(
+    "select count(*) as count from outbox where owner_id = ? and operation = 'upload' and state in ('pending', 'retrying')",
+    [ownerId],
+  );
+  return row?.count ?? 0;
+}
 
 export async function listOutboxOperations(options: {
   ownerId: string;

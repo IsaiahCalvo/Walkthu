@@ -38,6 +38,11 @@ export function parseBrevoSender(from: string): BrevoSender {
   return { email: trimmed };
 }
 
+export function kalVoeEmailFrom(env: EnvLike): string | undefined {
+  const from = env.KALVOE_EMAIL_FROM?.trim();
+  if (from) return `Kal Voe — Walkthru <${parseBrevoSender(from).email}>`;
+}
+
 async function readBrevoError(response: Response): Promise<string> {
   try {
     const body = (await response.json()) as {
@@ -70,7 +75,7 @@ export async function sendOrganizationInviteEmail({
     return { ok: true, sent: false, reason: "BREVO_API_KEY is not configured." };
   }
 
-  const from = env.INVITE_EMAIL_FROM?.trim();
+  const from = kalVoeEmailFrom(env) ?? env.INVITE_EMAIL_FROM?.trim();
   if (!from) {
     return { ok: true, sent: false, reason: "INVITE_EMAIL_FROM is not configured." };
   }
@@ -132,7 +137,7 @@ export async function sendCommentMentionEmail({
 }: SendCommentMentionEmailInput): Promise<InviteEmailResult> {
   const apiKey = env.BREVO_API_KEY?.trim();
   if (!apiKey) return { ok: true, sent: false, reason: "BREVO_API_KEY is not configured." };
-  const from = env.INVITE_EMAIL_FROM?.trim();
+  const from = kalVoeEmailFrom(env) ?? env.INVITE_EMAIL_FROM?.trim();
   if (!from) return { ok: true, sent: false, reason: "INVITE_EMAIL_FROM is not configured." };
   const excerpt = body.length > 500 ? `${body.slice(0, 500)}…` : body;
   const response = await fetchImpl("https://api.brevo.com/v3/smtp/email", {

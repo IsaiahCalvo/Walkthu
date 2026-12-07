@@ -1,6 +1,7 @@
-// Walkthru's desktop look on the phone: the same grey and coral, Geist type
-// and square 2px corners as the web app, laid out like Survey's phone app
-// (title row, search, bordered list, bottom tab bar).
+// Walkthru's phone look follows Survey's phone layout (owner 2026-12-07:
+// "the mobile app should be extremely similar to Survey"): Survey's greys,
+// corners and phone type scale, with Walkthru's own coral accent. Sizes and
+// layout numbers live in src/phoneLayout.ts.
 //
 // Values from the suite colour rule (docs/suite/SUITE-RULES.md, "One colour
 // set"). Components read them through useTheme() / makeStyles() in
@@ -45,26 +46,33 @@ export const fonts = {
   regular: "Geist_400Regular",
   medium: "Geist_500Medium",
   semibold: "Geist_600SemiBold",
+  bold: "Geist_700Bold",
   mono: "GeistMono_400Regular",
   monoMedium: "GeistMono_500Medium",
 } as const;
 
-export const radius = 2;
+// Survey's corners (src/styles/tokens.css): 4 chip, 6 control, 8 card or
+// popup, 10 list panel or dialog, 16 phone sheet. `radius` is the control one.
+export const radii = {
+  chip: 4,
+  control: 6,
+  card: 8,
+  panel: 10,
+  sheet: 16,
+  pill: 999,
+} as const;
+
+export const radius = radii.control;
 
 export function makeType(colors: Colors) {
   return StyleSheet.create({
-    screenTitle: { fontFamily: fonts.semibold, fontSize: 24, color: colors.ink, letterSpacing: -0.3 },
-    title: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
+    // Survey's phone type scale (design.md): titles 22/700, rows 14/500,
+    // meta 12/500 in text-3, section labels 12/600 in text-3 with no caps.
+    screenTitle: { fontFamily: fonts.bold, fontSize: 22, color: colors.ink, letterSpacing: 0 },
+    title: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 20, color: colors.ink },
     body: { fontFamily: fonts.regular, fontSize: 14, color: colors.inkSoft, lineHeight: 20 },
-    meta: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkMuted },
-    // The desktop's small uppercase mono labels (section heads, counts, states).
-    label: {
-      fontFamily: fonts.monoMedium,
-      fontSize: 10.5,
-      letterSpacing: 0.8,
-      textTransform: "uppercase",
-      color: colors.inkMuted,
-    },
+    meta: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.inkMuted },
+    label: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.inkMuted },
   });
 }
 

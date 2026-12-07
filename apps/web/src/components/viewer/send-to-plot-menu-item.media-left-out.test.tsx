@@ -32,7 +32,7 @@ async function send(headers: Record<string, string>) {
   render(<SendToPlotMenuItem walkthroughId="w1" title="Collier NYC" onDone={onDone} />);
   await act(async () => {});
   await act(async () => {
-    fireEvent.click(screen.getByRole("menuitem", { name: "Send to Plot (.kvjob)" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Download job file (.kvjob)" }));
   });
   return onDone;
 }

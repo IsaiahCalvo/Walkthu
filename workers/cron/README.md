@@ -1,6 +1,6 @@
 # Walkthru Nightly Cron Worker (`workers/cron`)
 
-Cloudflare Worker that triggers Walkthru's two nightly internal routes on `walkthru.tools`:
+Cloudflare Worker that triggers Walkthru's two nightly internal routes on `walkthru.kalvoe.com`:
 
 | Cron (UTC) | Route | Repeats |
 | --- | --- | --- |
@@ -12,9 +12,9 @@ Cloudflare Worker that triggers Walkthru's two nightly internal routes on `walkt
 ### On this Cloudflare Worker (`workers/cron`)
 
 - `CRON_SECRET` (secret, required) — sent as `Authorization: Bearer <CRON_SECRET>` to the Pages routes.
-- `TARGET_ORIGIN` (var, required) — HTTPS origin of the Walkthru Pages site (e.g. `https://walkthru.tools`).
+- `TARGET_ORIGIN` (var, required) — HTTPS origin of the Walkthru Pages site (e.g. `https://walkthru.kalvoe.com`).
 
-### On the Walkthru Cloudflare Pages site (`walkthru.tools`)
+### On the Walkthru Cloudflare Pages site (`walkthru.kalvoe.com`)
 
 - `CRON_SECRET` (secret, required) — must match the Worker's `CRON_SECRET`.
 - `CLEANUP_PROFILE` (optional) — set `small` on Cloudflare Pages free plan so each `/api/internal/audio-cleanup` pass stays under the 50-subrequest cap.

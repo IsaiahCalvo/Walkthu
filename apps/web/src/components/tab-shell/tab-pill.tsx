@@ -17,7 +17,7 @@ type Props = {
 
 function tabClass(active: boolean) {
   const base =
-    "flex h-8 pointer-coarse:h-11 max-md:h-11 items-center border-r border-r-[var(--border-1)] border-t-2 px-[10px] text-[12px] select-none";
+    "relative flex h-8 pointer-coarse:h-11 max-md:h-11 items-center border-r border-r-[var(--border-1)] border-t-2 px-[10px] text-[12px] select-none";
   return active
     ? base +
         " border-t-[var(--accent)] bg-[var(--bg-elev-2)] text-[var(--text-primary)] font-medium"
@@ -58,7 +58,11 @@ function DrawingTab({
         // TouchSensor activates on a 160ms hold; keeping touch-manipulation at
         // rest lets sideways swipes scroll the strip and vertical swipes chain
         // to the page, locking touch-none only once a drag starts (#554).
+        // On a phone the active tab keeps room for its name next to the
+        // pinned Home tab and the Nightly badge (#714).
         ` min-w-24 max-w-[280px] flex-[1_1_220px] gap-[7px] ${
+          isActive ? "pointer-coarse:min-w-[136px] max-md:min-w-[136px]" : ""
+        } ${
           isDragging ? "touch-none" : "touch-manipulation"
         } pointer-coarse:gap-0 pointer-coarse:pr-0 max-md:gap-0 max-md:pr-0`
       }
@@ -131,8 +135,12 @@ export function TabPill(props: Props) {
       aria-current={props.isActive ? "page" : undefined}
       data-tip="Home"
       data-tip-side="below"
+      // Pinned at the strip's left edge, so a phone that scrolls the strip to
+      // a later walk still shows the way back to Home (#714). Its fill is
+      // opaque, so the tabs scroll under it.
       className={
         tabClass(props.isActive) +
+        " sticky left-0 z-[2]" +
         (props.compactHome
           ? " w-10 shrink-0 justify-center pointer-coarse:w-11 max-md:w-11"
           : " w-[168px] shrink-0 gap-[7px] max-md:w-auto max-md:px-3")

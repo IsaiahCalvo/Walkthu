@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { normalizePageNumberInput } from "./zoom-controls-model";
 import { PageChevron } from "./zoom-control-primitives";
 
+import { usePageScroll, usePageSpread, spreadIndex } from "./page-spread";
+
 export function ZoomPageControl({
   activePageNumber,
   pageCount,
@@ -13,8 +15,14 @@ export function ZoomPageControl({
   activePageNumber: number;
   pageCount: number;
   railOpen: boolean;
-  onPageNumberChange: (pageNumber: number) => void;
+  onPageNumberChange: (pageNumber: number, step?: boolean) => void;
 }) {
+  const paged = usePageScroll() === "paged";
+  const spread = usePageSpread();
+  const group = spreadIndex(spread, activePageNumber - 1);
+  const step = (delta: number) => paged
+    ? onPageNumberChange(activePageNumber + delta, true)
+    : onPageNumberChange(activePageNumber + delta);
   const [isEditingPage, setIsEditingPage] = useState(false);
   const [pageInput, setPageInput] = useState("");
   const pageInputRef = useRef<HTMLInputElement | null>(null);
@@ -44,8 +52,8 @@ export function ZoomPageControl({
     >
       <button
         type="button"
-        onClick={() => onPageNumberChange(activePageNumber - 1)}
-        disabled={activePageNumber <= 1}
+        onClick={() => step(-1)}
+        disabled={paged ? group === 0 : activePageNumber <= 1}
         aria-label="Previous page"
         className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-35"
       >
@@ -99,8 +107,8 @@ export function ZoomPageControl({
       </div>
       <button
         type="button"
-        onClick={() => onPageNumberChange(activePageNumber + 1)}
-        disabled={activePageNumber >= pageCount}
+        onClick={() => step(1)}
+        disabled={paged ? group >= spreadIndex(spread, pageCount - 1) : activePageNumber >= pageCount}
         aria-label="Next page"
         className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-35"
       >

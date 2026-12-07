@@ -77,6 +77,26 @@ describe("Node side panel keyboard", () => {
     return dispatch;
   }
 
+  it("gives media and close buttons room on touch and puts the focus ring around Tag", async () => {
+    await renderOpen();
+    const close = screen.getByRole("button", { name: "Close sidebar" });
+    expect(close.classList).toContain("pointer-coarse:h-11");
+    expect(close.classList).toContain("pointer-coarse:w-11");
+    for (const name of ["Add photo or video", "Add audio"]) {
+      expect(screen.getByRole("button", { name }).classList).toContain("pointer-coarse:min-h-11");
+    }
+    expect(screen.getByRole("textbox", { name: "Tag" }).parentElement?.classList)
+      .toContain("focus-within:ring-2");
+  });
+
+  it("lets the notes section grow with the panel and scrolls the body as needed", async () => {
+    await renderOpen();
+    const section = screen.getByRole("heading", { name: "NOTES" }).closest("section");
+    expect(section?.classList).toContain("flex-1");
+    expect(section?.parentElement?.classList).toContain("overflow-y-auto");
+    expect(section?.lastElementChild?.classList).toContain("flex-1");
+  });
+
   it("closes on Escape, back to the Node's pop-up", async () => {
     const dispatch = await renderOpen();
 

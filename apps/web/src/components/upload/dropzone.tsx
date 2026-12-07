@@ -79,7 +79,7 @@ export function Dropzone({ variant, onFilePicked, disabled }: DropzoneProps) {
         aria-hidden="true"
         disabled={disabled}
         className="sr-only"
-        accept="application/pdf,image/png,image/jpeg,image/heic,image/heif,.pdf,.png,.jpg,.jpeg,.heic"
+        accept="application/pdf,image/png,image/jpeg,image/heic,image/heif,.vsdx,.pdf,.png,.jpg,.jpeg,.heic"
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) handleFile(file);

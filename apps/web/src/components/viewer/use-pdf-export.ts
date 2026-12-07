@@ -261,9 +261,9 @@ export function usePdfExport({
     () => resolveActivePdfFloor(floors, activeFloorId, title),
     [activeFloorId, floors, title],
   );
-  const ownsTarget =
+  const ownsViewer =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
-  const scopeKey = ownsTarget && target
+  const scopeKey = ownsViewer && target
     ? `${walkthroughId}:${target.floorId}:${target.assetId}:${target.sourceAssetId}:${target.storagePath}`
     : null;
   const visibleState =
@@ -284,8 +284,10 @@ export function usePdfExport({
 
   const exportActiveFloor = useCallback(async (
     mode: PdfExportMode = "download",
+    floorId = activeFloorId,
   ): Promise<BuiltPdf | null> => {
-    if (!ownsTarget || !target) return null;
+    const target = resolveActivePdfFloor(floors, floorId, title);
+    if (!ownsViewer || !target) return null;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -327,6 +329,7 @@ export function usePdfExport({
             byteBudget,
           });
           const nodes = await fetchConfirmedFloorNodeSnapshot({
+            includeNotes: true,
             transport,
             walkthroughId,
             floorId: target.floorId,
@@ -417,12 +420,12 @@ export function usePdfExport({
       deviceLink.release?.();
       if (abortRef.current === controller) abortRef.current = null;
     }
-  }, [ownsTarget, pageOrder, scopeKey, target, walkthroughId]);
+  }, [activeFloorId, floors, ownsViewer, pageOrder, scopeKey, title, walkthroughId]);
 
   return {
     status: visibleState.status,
     error: visibleState.error,
-    canExport: ownsTarget && target !== null,
+    canExport: ownsViewer && target !== null,
     exportActiveFloor,
   };
 }

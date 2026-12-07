@@ -32,6 +32,7 @@ import {
 import { GuestLinksSection } from "./guest-links-section";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { orUnreachable } from "@/lib/server-reach";
+import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 
 type Props = {
   walkthroughId: string;
@@ -52,15 +53,8 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
   const guestLinksOn = useWebFeatureOn("guest-edit-links");
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
+  // showModal, and a close that fades out on the dialog exit time.
+  useNativeDialogPresence(dialogRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -159,7 +153,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
       }}
       className={SHARE_MODAL_CLASS}
     >
-      <div className={DIALOG_HEAD}>
+      <div className={`${DIALOG_HEAD} shrink-0 [&>button]:h-11 [&>button]:w-11`}>
         <div className="min-w-0">
           <h2 className={DIALOG_TITLE}>Share walkthrough</h2>
           <p className={DIALOG_SUB}>
@@ -168,10 +162,10 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
               : "Send a view link or invite people by email."}
           </p>
         </div>
-        <DialogCloseButton onClick={onClose} label="Close share dialog" />
+        <DialogCloseButton onClick={onClose} label="Close share dialog" touchTarget />
       </div>
 
-      <div className="px-[18px]">
+      <div className="shrink-0 px-[18px]">
         <ShareTabStrip
           section={section}
           onSectionChange={setSection}
@@ -180,7 +174,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         />
       </div>
 
-      <div className="max-h-[min(60vh,520px)] overflow-y-auto px-[18px] pb-[18px]">
+      <div className="min-h-0 flex-1 overflow-y-auto px-[18px] pb-[18px]">
         {section === "public-link" ? (
           <PublicLinksSection
             active={active}
@@ -205,7 +199,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         )}
       </div>
 
-      <div className={DIALOG_FOOT}>
+      <div className={`${DIALOG_FOOT} shrink-0`}>
         <button type="button" onClick={onClose} className={buttonClass("ghost")}>
           Done
         </button>

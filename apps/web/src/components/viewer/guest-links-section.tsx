@@ -14,6 +14,7 @@ import {
 import {
   GUEST_LINK_EXPIRY_CHOICES,
   guestLinkUrl,
+  DEFAULT_GUEST_LINK_EXPIRY,
   isGuestLinkLive,
   type GuestEditLinkRecord,
   type GuestLinkExpiry,
@@ -31,7 +32,7 @@ const HEADING = DIALOG_SECTION;
 
 export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: string; open: boolean }) {
   const [links, setLinks] = useState<GuestEditLinkRecord[]>([]);
-  const [expiresIn, setExpiresIn] = useState<GuestLinkExpiry>("1 week");
+  const [expiresIn, setExpiresIn] = useState<GuestLinkExpiry>(DEFAULT_GUEST_LINK_EXPIRY);
   const [fresh, setFresh] = useState<{ id: string; url: string } | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -103,14 +104,14 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <select
-            aria-label="Link works for"
+            aria-label="Expiry"
             value={expiresIn}
             onChange={(e) => setExpiresIn(e.target.value as GuestLinkExpiry)}
             className={DIALOG_SELECT}
           >
             {GUEST_LINK_EXPIRY_CHOICES.map((choice) => (
               <option key={choice} value={choice}>
-                Works for {choice}
+                Expires in {choice}
               </option>
             ))}
           </select>
@@ -120,7 +121,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
             disabled={busy}
             className={buttonClass("primary")}
           >
-            Make link
+            Create link
           </button>
         </div>
         {fresh ? (

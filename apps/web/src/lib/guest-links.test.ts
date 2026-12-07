@@ -12,7 +12,7 @@ const token = "a".repeat(32) + "0123456789abcdef".repeat(2);
 describe("guest links", () => {
   it("puts the secret in the fragment and reads it back", () => {
     const url = guestLinkUrl("https://walkthru.app/", token);
-    expect(url).toBe(`https://walkthru.app/guest#${token}`);
+    expect(url).toBe(`https://walkthru.app/guest#token=${token}`);
     expect(guestTokenFromHash(new URL(url).hash)).toBe(token);
     expect(guestTokenFromHash(`#${token.toUpperCase()}`)).toBe(token);
   });

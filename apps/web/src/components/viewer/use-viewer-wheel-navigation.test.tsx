@@ -11,7 +11,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function Harness({ scroll, onMove }: { scroll: "down" | "across"; onMove: (next: ViewerTransform) => void }) {
+function Harness({ scroll, onMove, stepPage }: {
+  scroll: "down" | "across" | "paged";
+  onMove: (next: ViewerTransform) => void;
+  stepPage?: (delta: number) => void;
+}) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const transformRef = useRef<ViewerTransform>({ tx: 0, ty: 0, scale: 1 });
   useViewerWheelNavigation({
@@ -23,6 +27,7 @@ function Harness({ scroll, onMove }: { scroll: "down" | "across"; onMove: (next:
     zoomPerfRef: useRef({ lastAt: 0, lastScale: 1 }),
     scrollPerfRef: useRef({ lastAt: 0 }),
     applyLiveTransform: onMove,
+    stepPage,
     startPanFrameMonitor: () => {},
     setZoomMode: () => {},
     notifyViewerInteraction: () => {},
@@ -64,4 +69,21 @@ describe("wheel pan (Nightly suite-match Scroll)", () => {
     expect(next.ty).toBe(0);
     expect(next.tx).toBeLessThan(0);
   });
+
+  it("Page by page: one wheel burst steps once, in either direction", () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(0);
+    const onMove = vi.fn();
+    const stepPage = vi.fn();
+    const { getByTestId } = render(<Harness scroll="paged" onMove={onMove} stepPage={stepPage} />);
+    const viewport = getByTestId("viewport");
+    wheel(viewport, { deltaY: 40 });
+    now.mockReturnValue(50);
+    wheel(viewport, { deltaY: 20 });
+    now.mockReturnValue(300);
+    wheel(viewport, { deltaX: -40 });
+    expect(stepPage.mock.calls).toEqual([[1], [-1]]);
+    expect(onMove).not.toHaveBeenCalled();
+    now.mockRestore();
+  });
+
 });

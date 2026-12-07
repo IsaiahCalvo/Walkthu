@@ -22,5 +22,5 @@ export function trackerLogPayload(
 }
 
 export function trackerSavedText(motionSamples: number, allSaved: boolean) {
-  return allSaved ? `Saved ${motionSamples} motion samples with this walk` : "Couldn't save all the tracker data on this phone.";
+  return allSaved ? `Saved ${motionSamples} motion samples with this walk` : "Couldn't save all the tracker data on this device.";
 }

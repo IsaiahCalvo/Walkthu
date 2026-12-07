@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
   GRID_COLUMN_CHOICES,
@@ -9,6 +9,7 @@ import {
   SUITE_PAGE_SPREADS,
   setGridColumns,
   setPageScroll,
+  effectivePageScroll,
   setPageSpread,
   useGridColumnsSetting,
   usePageScrollSetting,
@@ -79,11 +80,13 @@ export function ViewCardBody({
   fitHandlers,
   spreadsEnabled,
   spread,
+  phone = false,
 }: {
   zoomMode: ZoomMode;
   fitHandlers: Record<FitMode, () => void>;
   spreadsEnabled: boolean;
   spread: PageSpread;
+  phone?: boolean;
 }) {
   // Nightly "suite-match": Survey's calmer card (view-card-layout.ts).
   const calm = useWebFeatureOn("suite-match");
@@ -94,6 +97,7 @@ export function ViewCardBody({
         fitHandlers={fitHandlers}
         spreadsEnabled={spreadsEnabled}
         spread={spread}
+        phone={phone}
       />
     );
   }
@@ -162,10 +166,27 @@ function CalmRow({
   children: ReactNode;
 }) {
   const id = useId();
+  const row = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const radios = Array.from(row.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]:enabled') ?? []);
+    const entry = radios.find((radio) => radio.getAttribute("aria-checked") === "true") ?? radios[0];
+    for (const radio of radios) radio.tabIndex = radio === entry ? 0 : -1;
+  });
   return (
     <div
-      role="group"
+      ref={row}
+      role="radiogroup"
       aria-labelledby={id}
+      onKeyDown={(event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        const radios = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:enabled'));
+        const index = radios.indexOf(event.target as HTMLButtonElement);
+        if (index < 0) return;
+        event.preventDefault();
+        const next = radios[(index + (event.key === "ArrowRight" ? 1 : radios.length - 1)) % radios.length];
+        next?.focus();
+        next?.click();
+      }}
       aria-disabled={off || undefined}
       data-off={off || undefined}
       className="view-card-calm__row"
@@ -200,7 +221,9 @@ function CalmCell({
   return (
     <button
       type="button"
-      aria-pressed={active}
+      role="radio"
+      aria-checked={active}
+      disabled={off}
       aria-disabled={off || undefined}
       aria-label={label}
       data-tip={label}
@@ -282,7 +305,9 @@ function CalmScrollGlyph({ scroll }: { scroll: PageScroll }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {scroll === "across" ? (
+      {scroll === "paged" ? (
+        <path d="M5 3h8v12H5zM1 9h2m12 0h2" />
+      ) : scroll === "across" ? (
         <>
           <rect x="3" y="3" width="8" height="10" rx="0.89" />
           <rect x="13" y="3" width="8" height="10" rx="0.89" />
@@ -306,22 +331,24 @@ function CalmViewCardBody({
   fitHandlers,
   spreadsEnabled,
   spread,
+  phone,
 }: {
   zoomMode: ZoomMode;
   fitHandlers: Record<FitMode, () => void>;
   spreadsEnabled: boolean;
   spread: PageSpread;
+  phone: boolean;
 }) {
   const fitNow = FIT_WORDS.find((option) => option.id === zoomMode)?.label ?? "Custom";
   const spreadNow = SUITE_PAGE_SPREADS.find((option) => option.id === spread)?.label ?? "Single";
   const columns = useGridColumnsSetting();
   const scrollSetting = usePageScrollSetting();
   const gridOn = spread === "grid";
-  // Across needs Single, as Survey has it; another view scrolls down.
-  const acrossOff = spread !== "single";
-  const scroll: PageScroll = acrossOff ? "down" : scrollSetting;
+  const scroll = effectivePageScroll(spread, scrollSetting);
+  const rows = gridOn && scroll === "across";
+  const axis = rows ? "Rows" : "Columns";
   const scrollNow = PAGE_SCROLLS.find((option) => option.id === scroll)?.label ?? "Down";
-  const columnsNow = gridOn ? (columns === "auto" ? "Auto" : `${columns} across`) : "Grid only";
+  const columnsNow = gridOn ? (columns === "auto" ? "Auto" : `${columns} ${rows ? "down" : "across"}`) : "Grid only";
   return (
     <div data-testid="view-card" data-calm="true" className="view-card-calm">
       <div className="view-card-calm__head">View</div>
@@ -338,7 +365,7 @@ function CalmViewCardBody({
             </CalmCell>
           ))}
         </CalmRow>
-        {spreadsEnabled ? (
+        {spreadsEnabled && !phone ? (
           <>
             <CalmRow label="Pages" value={spreadNow} cells={SUITE_PAGE_SPREADS.length}>
               {SUITE_PAGE_SPREADS.map((option) => (
@@ -353,13 +380,13 @@ function CalmViewCardBody({
                 </CalmCell>
               ))}
             </CalmRow>
-            <CalmRow label="Columns" value={columnsNow} cells={COLUMN_CHOICES.length} off={!gridOn}>
+            <CalmRow label={axis} value={columnsNow} cells={COLUMN_CHOICES.length} off={!gridOn}>
               {COLUMN_CHOICES.map((n) => (
                 <CalmCell
                   key={n}
                   active={gridOn && columns === n}
                   off={!gridOn}
-                  label={n === "auto" ? "Columns from the page count" : `${n} columns`}
+                  label={n === "auto" ? `${axis} from the page count` : `${n} ${axis.toLowerCase()}`}
                   onClick={() => setGridColumns(n)}
                   data-grid-columns={String(n)}
                 >
@@ -367,9 +394,12 @@ function CalmViewCardBody({
                 </CalmCell>
               ))}
             </CalmRow>
+          </>
+        ) : null}
+        {spreadsEnabled ? (
             <CalmRow label="Scroll" value={scrollNow} cells={PAGE_SCROLLS.length}>
               {PAGE_SCROLLS.map((option) => {
-                const off = option.id === "across" && acrossOff;
+                const off = option.id === "paged" && gridOn;
                 return (
                   <CalmCell
                     key={option.id}
@@ -384,11 +414,10 @@ function CalmViewCardBody({
                 );
               })}
             </CalmRow>
-          </>
         ) : null}
       </div>
       <div className="view-card-calm__foot">
-        <ViewToolButtons calm />
+        <ViewToolButtons calm phone={phone} />
       </div>
     </div>
   );

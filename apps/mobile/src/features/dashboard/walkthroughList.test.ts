@@ -47,8 +47,8 @@ describe("walkthrough list", () => {
 describe("walkthroughWebLink", () => {
   it("points at the walkthrough's web page, whatever the app address ends with", async () => {
     const { walkthroughWebLink } = await import("./walkthroughList");
-    expect(walkthroughWebLink("https://walkthru.tools", "b9064d8f")).toBe("https://walkthru.tools/walkthroughs/b9064d8f");
-    expect(walkthroughWebLink("https://walkthru.tools//", "b9064d8f")).toBe("https://walkthru.tools/walkthroughs/b9064d8f");
+    expect(walkthroughWebLink("https://walkthru.kalvoe.com", "b9064d8f")).toBe("https://walkthru.kalvoe.com/walkthroughs/b9064d8f");
+    expect(walkthroughWebLink("https://walkthru.kalvoe.com//", "b9064d8f")).toBe("https://walkthru.kalvoe.com/walkthroughs/b9064d8f");
   });
 });
 

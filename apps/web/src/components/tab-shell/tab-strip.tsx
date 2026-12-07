@@ -28,6 +28,13 @@ import {
 } from "@/lib/walkthrough-rename-sync";
 import { AvatarMenu } from "./avatar-menu";
 import { TabPill } from "./tab-pill";
+import {
+  cancelTabFlip,
+  playTabFlip,
+  revealActiveTab,
+  snapshotTabs,
+  type TabSnapshot,
+} from "./tab-strip-flip";
 import { NightlyTabBadge } from "@/components/nightly/nightly-brand";
 import { webReleaseChannel } from "@/lib/release-channel";
 
@@ -122,27 +129,47 @@ export function TabStrip({
     return () => observer.disconnect();
   }, [drawings.length]);
 
-  useEffect(() => {
+  // A tab opening or closing, the Home tab narrowing, or the active tab
+  // changing (the strip scrolls to show it) moves every tab in one frame;
+  // the strip glides there instead (tab-strip-flip.ts). A drag reorder is
+  // not a change here: it glides itself. Where the tabs are drawn is read
+  // during the render that changes them, before React commits it.
+  const activeTab = state.tabs[state.activeIndex];
+  const activeKey = activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : "home";
+  const tabSetKey = [compactHome ? "c" : "w", activeKey, ...[...drawings].sort()].join("|");
+  const flip = useRef<{ key: string; before: TabSnapshot | null }>({ key: tabSetKey, before: null });
+  if (flip.current.key !== tabSetKey) {
+    flip.current = { key: tabSetKey, before: snapshotTabs(scroller.current) };
+  }
+  useLayoutEffect(() => {
     const strip = scroller.current;
+    const { before } = flip.current;
+    flip.current.before = null;
+    revealActiveTab(strip);
+    playTabFlip(strip, before);
+
     const active = strip?.querySelector<HTMLElement>('[data-active="true"]');
-    if (!strip || !active) return;
-    const reveal = () => {
-      const left = active.offsetLeft;
-      const right = left + active.offsetWidth;
-      if (left < strip.scrollLeft) strip.scrollLeft = left;
-      else if (right > strip.scrollLeft + strip.clientWidth)
-        strip.scrollLeft = right - strip.clientWidth;
-    };
-    reveal();
-    if (typeof ResizeObserver === "undefined") return;
-    // The active tab can still grow, or the strip shrink, after this runs (the
-    // font loads, the account menu fills in). Keep the active tab whole in
-    // view then too, so the Nightly badge never sits over its end (#642).
-    const observer = new ResizeObserver(reveal);
+    if (!strip || !active || typeof ResizeObserver === "undefined") return;
+    // Fonts and account controls can change the tab's available space after
+    // the initial reveal, so keep it visible when either size changes.
+    const observer = new ResizeObserver(() => revealActiveTab(strip));
     observer.observe(strip);
     observer.observe(active);
     return () => observer.disconnect();
-  }, [state.activeIndex, state.tabs, compactHome]);
+  }, [tabSetKey]);
+
+  // A wheel or a swipe takes the strip over: the glide gives way at once.
+  useEffect(() => {
+    const strip = scroller.current;
+    if (!strip) return;
+    const stop = () => cancelTabFlip(strip);
+    strip.addEventListener("wheel", stop, { passive: true });
+    strip.addEventListener("touchstart", stop, { passive: true });
+    return () => {
+      strip.removeEventListener("wheel", stop);
+      strip.removeEventListener("touchstart", stop);
+    };
+  }, []);
 
   function finishReorder({ active, over }: DragEndEvent) {
     if (over && active.id !== over.id) {
@@ -153,7 +180,7 @@ export function TabStrip({
   return (
     <div
       data-testid="tab-strip"
-      className="viewer-editorial flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1"
+      className="viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1"
     >
       <div
         ref={scroller}
@@ -173,6 +200,7 @@ export function TabStrip({
           sensors={sensors}
           collisionDetection={closestCenter}
           modifiers={[withinTabList]}
+          onDragStart={() => cancelTabFlip(scroller.current)}
           onDragEnd={finishReorder}
         >
           <SortableContext

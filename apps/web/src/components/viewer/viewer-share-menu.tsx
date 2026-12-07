@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { leavingProps, useExitPresence } from "./use-exit-presence";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
+import { nodeListFileName } from "@/lib/node-list-export";
+import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
+import { Spinner } from "@/components/spinner";
+import { fileNameFrom, saveBlob } from "./export-download";
+import { PowerPointMenuItems } from "./powerpoint-menu-items";
 import { PdfExportButton } from "./pdf-export-button";
 import { ShareModal } from "./share-modal";
 import { useGuestSession } from "@/lib/use-guest-session";
@@ -35,7 +41,41 @@ export function ViewerShareMenu({
   activeFloorId,
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  // The menu slides back up and fades on the menu exit time when it closes.
+  const [menuShown, menuLeaving] = useExitPresence(menuOpen);
   const [shareOpen, setShareOpen] = useState(false);
+  const csvPending = useRef(false);
+  const [csvBusy, setCsvBusy] = useState(false);
+  const [csvError, setCsvError] = useState<string | null>(null);
+  const csvUrl = `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list`;
+
+  async function downloadNodeList(event: MouseEvent<HTMLAnchorElement>) {
+    const url = event.currentTarget.href;
+    const excel = new URL(url).searchParams.get("format") === "xlsx";
+    event.preventDefault();
+    if (!menuOpen || csvPending.current) return;
+    csvPending.current = true;
+    setCsvBusy(true);
+    setCsvError(null);
+    try {
+      const response = await fetch(excel ? `${csvUrl}?format=xlsx` : csvUrl, { cache: "no-store" });
+      if (response.status === 401) {
+        setCsvError("Sign in to download the node list.");
+        return;
+      }
+      if (!response.ok || !response.headers.get("content-type")?.startsWith(excel ? XLSX_CONTENT_TYPE : "text/csv")) {
+        throw new Error("Node list download failed");
+      }
+      const filename = fileNameFrom(response.headers.get("content-disposition"));
+      saveBlob(await response.blob(), filename ?? nodeListFileName(title).replace(/\.csv$/, excel ? ".xlsx" : ".csv"));
+      setMenuOpen(false);
+    } catch {
+      setCsvError("Could not download the node list. Try again.");
+    } finally {
+      csvPending.current = false;
+      setCsvBusy(false);
+    }
+  }
   // A guest from a guest edit link edits but never shares.
   const guestSession = useGuestSession();
   // So does someone here through an Editor invite (#645).
@@ -73,11 +113,13 @@ export function ViewerShareMenu({
   return (
     <>
       <div ref={rootRef} className="relative flex">
-        {menuOpen ? (
+        {menuShown ? (
           <div
-            role="menu"
-            aria-label="Share or export"
+            role={menuLeaving ? undefined : "menu"}
+            aria-label={menuLeaving ? undefined : "Share or export"}
             data-rail-menu=""
+            data-menu-motion=""
+            {...leavingProps(menuLeaving)}
             // Opens down from the top bar, right edges lined up, as Survey's
             // export menu does. A short screen scrolls the menu, not the page.
             className="absolute right-0 top-full z-[90] mt-2 max-h-[calc(100dvh-64px)] w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"
@@ -122,24 +164,39 @@ export function ViewerShareMenu({
                 title={title}
               />
             )}
+            {deviceFile ? null : <PowerPointMenuItems walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId} onDone={() => setMenuOpen(false)} />}
             {deviceFile ? null : <SaveBackToOneDrive saveBack={saveBack} />}
             {deviceFile ? null : (
-            <a
-              role="menuitem"
-              href={`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list`}
-              download
-              // Close after the browser has started the download; removing
-              // the link inside its own click cancels the navigation.
-              onClick={() => window.setTimeout(() => setMenuOpen(false), 0)}
-              className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
-            >
-              <ListIcon className="h-4 w-4" />
-              Download node list
-            </a>
+              <div>
+                <a
+                  role="menuitem"
+                  href={`${csvUrl}?format=xlsx`}
+                  download
+                  aria-disabled={csvBusy}
+                  onClick={downloadNodeList}
+                  className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
+                >
+                  <ListIcon className="h-4 w-4" />
+                  Download Excel (.xlsx)
+                </a>
+                <a
+                  role="menuitem"
+                  href={csvUrl}
+                  download
+                  aria-disabled={csvBusy}
+                  aria-busy={csvBusy}
+                  onClick={downloadNodeList}
+                  className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] aria-disabled:cursor-progress"
+                >
+                  {csvBusy ? <Spinner className="shrink-0" /> : <ListIcon className="h-4 w-4" />}
+                  Download node list
+                </a>
+                {csvError ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError}</p> : null}
+              </div>
             )}
             {deviceFile ? null : <SaveNodeListToOneDrive walkthroughId={walkthroughId} />}
-            {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} />}
-            {deviceFile ? null : <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} />}
+            {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
+            {deviceFile || guestSession || editInvite ? null : <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} />}
           </div>
         ) : null}
         <span className="inline-flex" data-tip="Share or export" data-tip-side="below">

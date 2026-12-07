@@ -38,7 +38,7 @@ import {
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
 
 export const PLAN_FILE_ACCEPT =
-  ".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif";
+  ".vsdx,.pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif";
 
 
 export function HomeIndex({
@@ -192,14 +192,14 @@ export function HomeIndex({
     >
       {/* Survey's page head (KAL-789): a 20px title and its count on the
           left, 28px buttons on the right with the coral one last. */}
-      <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:gap-3 max-sm:px-3">
+      <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-1.5">
         <div className="min-w-0">
           <h1 className={PAGE_TITLE}>Walkthroughs</h1>
-          <p className={`mt-2 ${PAGE_COUNT}`} data-testid="home-walkthrough-count">
+          <p className={`mt-2 max-sm:mt-0 ${PAGE_COUNT}`} data-testid="home-walkthrough-count">
             {countLabel}
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-[5px] max-sm:w-full max-sm:justify-start">
+        <div className="flex flex-wrap items-center justify-end gap-[5px] max-sm:contents">
           <label className="relative block w-[240px] max-sm:w-full">
             <span className="sr-only">Search walkthroughs</span>
             <svg
@@ -224,83 +224,85 @@ export function HomeIndex({
               className="h-7 w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper)] pl-[30px] pr-[9px] text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)] focus:outline-2 focus:outline-offset-1 focus:outline-[var(--focus)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px]"
             />
           </label>
-          {selectMode && selectedCount > 0 ? (
-            <>
-              <button
-                type="button"
-                data-testid="share-selected-button"
-                onClick={onShareSelected}
-                disabled={selectedCount !== 1}
-                title={
-                  selectedCount === 1
-                    ? "Share selected walkthrough"
-                    : "Select one walkthrough to share"
-                }
-                className={BUTTON}
-              >
-                Share
-              </button>
-              <button
-                type="button"
-                data-testid="delete-selected-button"
-                onClick={onDeleteSelected}
-                disabled={selectionHasUndeletable}
-                title={selectionHasUndeletable ? WALKTHROUGH_DELETE_NOT_ALLOWED : undefined}
-                // A red delete, never coral (suite rules); globals.css gives it
-                // the red hover and press.
-                className={BUTTON_DANGER}
-              >
-                Delete ({selectedCount})
-              </button>
-            </>
-          ) : null}
-          {isEmpty ? null : (
-          <button
-            type="button"
-            data-testid="select-mode-toggle"
-            onClick={() => (selectMode ? onExitSelectMode() : onEnterSelectMode())}
-            className={BUTTON}
-          >
-            {selectMode ? "Cancel" : "Select"}
-          </button>
-          )}
-          {oneDriveOn ? (
+          <div className="flex flex-wrap items-center gap-[5px] max-sm:col-span-2">
+            {selectMode && selectedCount > 0 ? (
+              <>
+                <button
+                  type="button"
+                  data-testid="share-selected-button"
+                  onClick={onShareSelected}
+                  disabled={selectedCount !== 1}
+                  title={
+                    selectedCount === 1
+                      ? "Share selected walkthrough"
+                      : "Select one walkthrough to share"
+                  }
+                  className={BUTTON}
+                >
+                  Share
+                </button>
+                <button
+                  type="button"
+                  data-testid="delete-selected-button"
+                  onClick={onDeleteSelected}
+                  disabled={selectionHasUndeletable}
+                  title={selectionHasUndeletable ? WALKTHROUGH_DELETE_NOT_ALLOWED : undefined}
+                  // A red delete, never coral (suite rules); globals.css gives it
+                  // the red hover and press.
+                  className={BUTTON_DANGER}
+                >
+                  Delete ({selectedCount})
+                </button>
+              </>
+            ) : null}
+            {isEmpty ? null : (
             <button
               type="button"
-              onClick={() => setDriveOpen(true)}
-              disabled={uploadDisabled}
+              data-testid="select-mode-toggle"
+              onClick={() => (selectMode ? onExitSelectMode() : onEnterSelectMode())}
               className={BUTTON}
             >
-              <OneDriveIcon />
-              OneDrive
+              {selectMode ? "Cancel" : "Select"}
             </button>
-          ) : null}
-          <button
-            type="button"
-            data-testid="home-upload-button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploadDisabled}
-            className={BUTTON_PRIMARY}
-          >
-            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
-            </svg>
-            Upload
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={PLAN_FILE_ACCEPT}
-            className="hidden"
-            data-testid="home-upload-input"
-            onChange={(e) => {
-              pickFile(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-          {driveOpen ? (
-            <OneDrivePicker onPicked={(f) => pickFile(f)} onClose={() => setDriveOpen(false)} />
-          ) : null}
+            )}
+            {oneDriveOn ? (
+              <button
+                type="button"
+                onClick={() => setDriveOpen(true)}
+                disabled={uploadDisabled}
+                className={BUTTON}
+              >
+                <OneDriveIcon />
+                OneDrive
+              </button>
+            ) : null}
+            <button
+              type="button"
+              data-testid="home-upload-button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploadDisabled}
+              className={BUTTON_PRIMARY}
+            >
+              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
+              </svg>
+              Upload
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={PLAN_FILE_ACCEPT}
+              className="hidden"
+              data-testid="home-upload-input"
+              onChange={(e) => {
+                pickFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            {driveOpen ? (
+              <OneDrivePicker onPicked={(f) => pickFile(f)} onClose={() => setDriveOpen(false)} />
+            ) : null}
+          </div>
         </div>
       </header>
 
@@ -343,7 +345,7 @@ export function HomeIndex({
           pickFile(e.dataTransfer.files?.[0]);
         }}
       >
-        <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 max-sm:flex-wrap ${isEmpty ? "hidden" : ""}`}>
+        <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 max-sm:overflow-x-auto max-sm:px-3 max-sm:py-1 ${isEmpty ? "hidden" : ""}`}>
           {HOME_STATUS_FILTERS.map((f) => {
             const active = filter === f;
             return (
@@ -352,7 +354,7 @@ export function HomeIndex({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(f)}
-                className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 max-sm:h-auto max-sm:min-h-[44px] max-sm:px-3 ${
+                className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 max-sm:h-auto max-sm:min-h-[44px] max-sm:shrink-0 max-sm:whitespace-nowrap max-sm:px-3 ${
                   active ? PICK_ON : "cursor-pointer bg-[var(--paper-deep)] text-[var(--ink-soft)]"
                 }`}
               >
@@ -486,7 +488,7 @@ export function HomeIndex({
               ))}
             </div>
           ) : (
-            <div className="grid divide-y divide-[var(--rule)] border-b" style={{ borderColor: "var(--rule)" }}>
+            <div className="grid divide-y divide-[var(--rule)] border-b max-sm:px-3" style={{ borderColor: "var(--rule)" }}>
               {filtered.map((w) => (
                 <WalkthroughCard
                   key={w.id}

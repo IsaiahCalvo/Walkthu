@@ -14,7 +14,7 @@ export const SIDE_STRIP_TABS =
 
 /** Survey's chrome icon motion: no plate, the glyph grows on hover, tightens on press. */
 export const GLYPH_MOTION =
-  "hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[120ms] [&>*]:ease-out hover:[&>*]:[scale:1.08] active:[&>*]:[scale:0.92] active:[&>*]:duration-[80ms] disabled:[&>*]:[scale:none] motion-reduce:[&>*]:[scale:none]";
+  "hover:bg-transparent active:bg-transparent [&>*]:transition-[scale] [&>*]:duration-[var(--motion-state)] [&>*]:ease-[var(--ease-state)] hover:[&>*]:[scale:1.08] active:[&>*]:[scale:0.92] active:[&>*]:duration-0 disabled:[&>*]:[scale:none] motion-reduce:[&>*]:[scale:none]";
 
 export const SIDE_STRIP_BUTTON =
   `${GLYPH_MOTION} flex h-10 w-full cursor-pointer items-center justify-center rounded-[6px] p-0 max-sm:h-11 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]`;
@@ -29,4 +29,4 @@ export const SIDE_PANEL_CLOSE =
 
 /** A short screen (a small phone, or one held sideways) scrolls the strip. */
 export const SIDE_STRIP_SHORT_SCREEN =
-  "[@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:overflow-x-hidden [@media(max-height:640px)]:[scrollbar-width:none] [@media(max-height:640px)]:[&::-webkit-scrollbar]:hidden";
+  "min-h-0 max-h-full [@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:overflow-x-hidden [@media(max-height:640px)]:overscroll-y-contain [@media(max-height:640px)]:touch-pan-y";

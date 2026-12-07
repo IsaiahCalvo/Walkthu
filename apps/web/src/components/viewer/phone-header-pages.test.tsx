@@ -27,6 +27,9 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  flags.delete("view-strip");
+  flags.delete("suite-match");
+  flags.delete("page-spreads");
   delete document.documentElement.dataset.pageGrid;
   delete document.documentElement.dataset.darkPages;
 });
@@ -54,6 +57,24 @@ function setup(overrides: Partial<Parameters<typeof PhoneHeaderPages>[0]> = {}, 
 }
 
 describe("phone header page and fit (Nightly suite-match)", () => {
+  it("opens the phone View dialog below the header with Snapping and no spread chooser", async () => {
+    flags.add("view-strip").add("suite-match").add("page-spreads");
+    const props = setup();
+    await act(async () => {});
+    const trigger = screen.getByRole("button", { name: "View" });
+    fireEvent.click(trigger);
+    const view = screen.getByRole("dialog", { name: "View" });
+    expect(view.getAttribute("data-view")).toBe("true");
+    expect(within(view).queryByRole("radiogroup", { name: "Pages" })).toBeNull();
+    expect(within(view).getByRole("radio", { name: "Page by page" })).toBeTruthy();
+    const snap = within(view).getByRole("switch", { name: "Snapping" });
+    expect(snap.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(snap);
+    expect(snap.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(within(view).getByRole("radio", { name: "Fit height" }));
+    expect(props.onFitHeight).toHaveBeenCalledOnce();
+  });
+
   it("shows only on a phone", () => {
     phone = false;
     setup();
@@ -68,6 +89,29 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     expect(props.onPageNumberChange).toHaveBeenCalledWith(1);
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(props.onPageNumberChange).toHaveBeenCalledWith(3);
+  });
+
+  it("gives both page arrows, the page jump and the zoom chevron room for a 44px tap", () => {
+    setup();
+    const sheet = document.createElement("style");
+    sheet.textContent = readFileSync(join(__dirname, "phone-header-pages.css"), "utf8");
+    document.head.appendChild(sheet);
+    try {
+      for (const name of ["Previous page", "Next page"]) {
+        const style = getComputedStyle(screen.getByRole("button", { name }));
+        expect(parseFloat(style.width)).toBeGreaterThanOrEqual(44);
+        expect(parseFloat(style.height)).toBeGreaterThanOrEqual(44);
+      }
+
+      for (const name of ["Jump to page", "Zoom and fit options"]) {
+        const control = screen.getByRole("button", { name });
+        const style = getComputedStyle(control);
+        expect(parseFloat(style.minWidth)).toBeGreaterThanOrEqual(44);
+        expect(parseFloat(style.height)).toBeGreaterThanOrEqual(44);
+      }
+    } finally {
+      sheet.remove();
+    }
   });
 
   it("the fraction opens a typed page jump; Enter goes there once", () => {
@@ -139,6 +183,17 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     const source = readFileSync(join(__dirname, "walkthrough-viewer.tsx"), "utf8");
     expect(source).toMatch(/\{!isEmpty && !suiteMatch \? \(\s*<DocumentViewPill/);
     expect(source).toMatch(/\{suiteMatch && !isEmpty \? \(\s*<PhoneHeaderPages/);
+  });
+
+  it("puts Undo and Redo beside the tools on narrow phones, clear of the page buttons", () => {
+    const css = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
+    const toolbar = readFileSync(join(__dirname, "viewer-toolbar.tsx"), "utf8");
+    expect(toolbar).toContain("viewer-toolbar-history");
+    expect(toolbar).toContain("viewer-toolbar-actions");
+    const narrowPhone = css.slice(css.indexOf("@media (max-width: 439px)"));
+    expect(narrowPhone).toMatch(/\.viewer-toolbar-actions\s*\{\s*grid-column: 1 \/ -1;\s*grid-row: 1;/);
+    expect(narrowPhone).toMatch(/\.viewer-toolbar-history\s*\{\s*grid-column: 1;\s*grid-row: 2;/);
+    expect(narrowPhone).toMatch(/\.viewer-tool-row-scroller\s*\{\s*grid-column: 2 \/ -1;/);
   });
 
   it("gives the tool row its own line under the header, so it is never squeezed to nothing (#537)", () => {

@@ -1,5 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 
+import { browserAuthCookies, SHARED_AUTH_KEY, usesSharedAuth } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import { getPublicSupabaseEnv } from "@/lib/env";
 
 function computeRealtimeReconnectDelayMs(tries: number): number {
@@ -14,7 +15,11 @@ function computeRealtimeReconnectDelayMs(tries: number): number {
 export const createClient = () => {
   const { url, publishableKey, dbSchema } = getPublicSupabaseEnv("Supabase browser client");
 
+  const browser = typeof window !== "undefined";
+  const shared = browser && usesSharedAuth(url, window.location.hostname);
   return createBrowserClient(url, publishableKey, {
+    ...(browser ? { cookies: browserAuthCookies(url) } : {}),
+    ...(shared ? { cookieEncoding: "raw", cookieOptions: { name: SHARED_AUTH_KEY } } : {}),
     db: { schema: dbSchema },
     realtime: { reconnectAfterMs: computeRealtimeReconnectDelayMs },
   });

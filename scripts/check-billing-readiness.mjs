@@ -129,7 +129,7 @@ const LIVE_PRICE_CONTRACT = [
   },
 ];
 
-const LIVE_WEBHOOK_URL = "https://walkthru.tools/api/stripe/webhook";
+const LIVE_WEBHOOK_URL = "https://walkthru.kalvoe.com/api/stripe/webhook";
 const LIVE_WEBHOOK_EVENTS = [
   "checkout.session.completed",
   "customer.subscription.updated",

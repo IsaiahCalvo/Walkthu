@@ -9,7 +9,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { isWebFeatureOn, webReleaseChannel } from "@/lib/release-channel";
+import { webReleaseChannel } from "@/lib/release-channel";
 import { shareTitle } from "@/lib/share-links";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/utils/supabase/server";
@@ -39,9 +39,7 @@ export async function generateMetadata({
   params: Params;
 }): Promise<Metadata> {
   const { projectId, walkthroughId } = await params;
-  const result = isWebFeatureOn("suite")
-    ? await loadProjectWalk(projectId, walkthroughId)
-    : null;
+  const result = await loadProjectWalk(projectId, walkthroughId);
   return {
     title: shareTitle(result?.details.name, webReleaseChannel() === "nightly"),
     robots: { index: false, follow: false },
@@ -53,7 +51,6 @@ export default async function SurveyProjectWalkPage({
 }: {
   params: Params;
 }) {
-  if (!isWebFeatureOn("suite")) notFound();
   const { projectId, walkthroughId } = await params;
   if (!UUID_RE.test(projectId) || !UUID_RE.test(walkthroughId)) notFound();
 

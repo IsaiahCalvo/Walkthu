@@ -123,6 +123,6 @@ describe("public defaults", () => {
       dbSchema: PUBLIC_DEFAULTS.supabaseDbSchema,
     });
     expect(env.dbSchema).toBe("walkthru");
-    expect(mobileAppUrl(PUBLIC_DEFAULTS.appUrl)).toBe("https://walkthru.tools");
+    expect(mobileAppUrl(PUBLIC_DEFAULTS.appUrl)).toBe("https://walkthru.kalvoe.com");
   });
 });

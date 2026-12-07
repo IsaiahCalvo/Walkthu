@@ -1,5 +1,7 @@
 "use client";
 
+import { TURNSTILE_FIELD, TurnstileWidget, turnstileSiteKey } from "@/components/auth/turnstile-widget";
+
 import React, { useEffect, useState } from "react";
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
@@ -10,7 +12,9 @@ import {
   useSearchParams,
 } from "@/lib/web-runtime/navigation";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
-import { AuthTrustFooter } from "@/components/auth/auth-trust-footer";
+import { SuiteAuthTrustFooter as AuthTrustFooter } from "@/components/auth/auth-trust-footer";
+import { ImportTransfer } from "@/app/import/import-transfer";
+import { importSignInHref } from "@/lib/suite/import-link";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
@@ -85,7 +89,7 @@ export function HomeRoute({
   user: CurrentUser | null;
   bootstrapped?: boolean;
 }) {
-  const { refreshNonce } = useRouterLocation();
+  const { refreshNonce, search } = useRouterLocation();
   const [state, setState] = useState<any>(
     !bootstrapped ? null : user ? null : { kind: "signed-out" },
   );
@@ -122,6 +126,8 @@ export function HomeRoute({
   if (!state) return bootstrapped ? <HomeSkeleton /> : <LoadingScreen />;
 
   if (state.kind === "signed-out") {
+    const next = new URLSearchParams(search).has("project")
+      ? encodeURIComponent(`/${search}`) : null;
     return (
       <main className={AUTH_PAGE}>
         <div className={AUTH_COLUMN}>
@@ -131,10 +137,10 @@ export function HomeRoute({
           <section className={AUTH_CARD}>
             <h1 className={AUTH_TITLE}>{WALKTHRU_TAGLINE}</h1>
             <p className={AUTH_SUB}>{WALKTHRU_INTRO}</p>
-            <Link href="/auth" className={AUTH_PRIMARY}>
+            <Link href={next ? `/auth?next=${next}` : "/auth"} className={AUTH_PRIMARY}>
               Sign in
             </Link>
-            <Link href="/auth?view=create" className={AUTH_PROVIDER}>
+            <Link href={next ? `/auth?view=create&next=${next}` : "/auth?view=create"} className={AUTH_PROVIDER}>
               Create account
             </Link>
             <div className={AUTH_FOOT}>
@@ -163,6 +169,9 @@ export function HomeRoute({
           <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
             Ask the person who shared it for a new link.
           </p>
+          <Link href="/auth" className={`${AUTH_PRIMARY} pointer-coarse:min-h-11`}>
+            Sign in
+          </Link>
         </section>
       </main>
     );
@@ -277,6 +286,7 @@ export function AuthRoute({
   const isCompanyView = view === "company";
   const oauthProviders =
     bootstrapOAuthProviders ?? serverOAuthProviders ?? enabledOAuthProviders();
+  const [challengeAttempt, setChallengeAttempt] = useState(0);
   const displayError = submitError ?? error;
   const errorBox = displayError ? (
     <p role="alert" className={AUTH_ERROR}>
@@ -296,10 +306,16 @@ export function AuthRoute({
       action: (formData: FormData) => Promise<void>,
       networkFallback: string,
       serviceFallback: string,
+      humanCheck = false,
     ) =>
     async (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       if (busy) return;
+      const formData = new FormData(event.currentTarget);
+      if (humanCheck && turnstileSiteKey && !formData.get(TURNSTILE_FIELD)) {
+        setSubmitError("Complete the security check and try again.");
+        return;
+      }
       setSubmitError(null);
       setBusy(true);
       try {
@@ -307,7 +323,6 @@ export function AuthRoute({
           | HTMLButtonElement
           | HTMLInputElement
           | null;
-        const formData = new FormData(event.currentTarget);
         if (submitter?.name) {
           formData.set(submitter.name, submitter.value);
         }
@@ -316,6 +331,7 @@ export function AuthRoute({
         console.error("[auth] Form action failed:", caught);
         setSubmitError(formatAuthActionError(caught, networkFallback, serviceFallback));
       } finally {
+        if (humanCheck) setChallengeAttempt((attempt) => attempt + 1);
         setBusy(false);
       }
     };
@@ -338,6 +354,7 @@ export function AuthRoute({
               requestPasswordResetAction,
               "Could not send a reset link right now. Check your connection and try again.",
               "Could not send a reset link right now. The sign-in service is unavailable—please try again in a moment.",
+              true,
             )}
             className={AUTH_CARD}
           >
@@ -358,6 +375,7 @@ export function AuthRoute({
               placeholder="you@example.com"
               className={AUTH_INPUT}
             />
+            <TurnstileWidget key={challengeAttempt} />
             <button disabled={busy} className={AUTH_PRIMARY}>
               Send reset link
             </button>
@@ -404,6 +422,7 @@ export function AuthRoute({
                   signUpAction,
                   "Could not create your account right now. Check your connection and try again.",
                   "Could not create your account right now. The sign-in service is unavailable—please try again in a moment.",
+                  true,
                 )}
               >
                 {nextField}
@@ -438,6 +457,7 @@ export function AuthRoute({
                   inputClassName={AUTH_INPUT}
                   labelClassName={AUTH_LABEL}
                 />
+                <TurnstileWidget key={challengeAttempt} />
                 <button disabled={busy} className={AUTH_PRIMARY}>
                   Create account
                 </button>
@@ -448,6 +468,7 @@ export function AuthRoute({
                   signInAction,
                   "Could not sign in right now. Check your connection and try again.",
                   "Could not sign in right now. The sign-in service is unavailable—please try again in a moment.",
+                  true,
                 )}
               >
                 {nextField}
@@ -479,6 +500,7 @@ export function AuthRoute({
                   autoComplete="current-password"
                   className={AUTH_INPUT}
                 />
+                <TurnstileWidget key={challengeAttempt} />
                 <button disabled={busy} className={AUTH_PRIMARY}>
                   Sign in
                 </button>
@@ -884,4 +906,21 @@ export function TryRoute({ signedIn }: { signedIn: boolean }) {
 
 export function NotFoundRoute() {
   return <NotFound />;
+}
+
+export function SuiteImportRoute({ user, bootstrapped }: {
+  user: CurrentUser | null;
+  bootstrapped: boolean;
+}) {
+  const params = useSearchParams();
+  const projectId = params.get("project") ?? "";
+  const transferId = params.get("transfer") ?? "";
+  const signedIn = Boolean(user && !user.isGuest);
+
+  useEffect(() => {
+    if (bootstrapped && !signedIn) navigateTo(importSignInHref(projectId, transferId), { replace: true });
+  }, [bootstrapped, projectId, signedIn, transferId]);
+
+  if (!bootstrapped || !user || user.isGuest) return <LoadingScreen />;
+  return <ImportTransfer projectId={projectId} transferId={transferId} userId={user.id} />;
 }

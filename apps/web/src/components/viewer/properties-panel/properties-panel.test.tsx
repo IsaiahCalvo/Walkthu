@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { publishMarkups, resetMarkupsStore, setMarkupPageSize } from "../markups/markups-store";
 import { PropertiesPanel } from "./properties-panel";
@@ -66,6 +66,53 @@ describe("PropertiesPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Close properties" }));
     expect(screen.queryByTestId("properties-panel")).toBeNull();
+  });
+
+  it("keeps phone Properties open when Escape cancels a field, then closes the sheet", () => {
+    const matchMedia = vi.fn((media: string) => ({
+      matches: media === "(max-width: 767px)",
+      media,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal("matchMedia", matchMedia);
+    try {
+      act(() => {
+        setMarkupPageSize("f:0", { width: 600, height: 400 });
+        publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
+        setPropertiesPanelOpen(true);
+      });
+      render(<PropertiesPanel walkthroughId="w" />);
+
+      const close = screen.getByRole("button", { name: "Close properties" });
+      expect(close.classList).toContain("pointer-coarse:min-h-11");
+      expect(close.classList).toContain("pointer-coarse:min-w-11");
+      for (const name of ["X", "Y", "W", "H", "Turn"]) {
+        const box = screen.getByRole("textbox", { name }).closest("label");
+        expect(box?.classList).toContain("pointer-coarse:min-h-11");
+        expect(box?.classList).toContain("focus-within:ring-2");
+      }
+
+      const x = screen.getByRole<HTMLInputElement>("textbox", { name: "X" });
+      const onApply = vi.fn();
+      window.addEventListener(PROPERTIES_APPLY_EVENT, onApply);
+      try {
+        act(() => x.focus());
+        fireEvent.change(x, { target: { value: "120" } });
+        expect(fireEvent.keyDown(x, { key: "Escape" })).toBe(false);
+        expect(x.value).toBe("60");
+        expect(onApply).not.toHaveBeenCalled();
+        expect(screen.getByTestId("properties-panel")).toBeTruthy();
+
+        expect(fireEvent.keyDown(document.body, { key: "Escape" })).toBe(false);
+        expect(screen.queryByTestId("properties-panel")).toBeNull();
+      } finally {
+        window.removeEventListener(PROPERTIES_APPLY_EVENT, onApply);
+      }
+    } finally {
+      setPropertiesPanelOpen(false);
+      vi.unstubAllGlobals();
+    }
   });
 
   it("hides with nothing picked", () => {

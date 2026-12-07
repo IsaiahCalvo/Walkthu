@@ -105,7 +105,7 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
         <View style={styles.row}>
           <View style={styles.grow}>
             <Text style={styles.title}>Worn tracker</Text>
-            <Text style={styles.caption}>Switch it on and hold it near this phone.</Text>
+            <Text style={styles.caption}>Switch it on and hold it near this device.</Text>
           </View>
           <Pressable style={({ pressed }) => [styles.small, pressed && styles.greyPressed]} onPress={() => pairing.startScan()}>
             <Text style={styles.primaryText}>Find tracker</Text>

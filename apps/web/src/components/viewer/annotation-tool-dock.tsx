@@ -1,5 +1,6 @@
 "use client";
 
+import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-input-settings";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { PenTypeMenu } from "./pen-type-picker";
 import {
@@ -235,7 +236,7 @@ function ColorControl({
         if (change.fillColor !== undefined) {
           patch.fillColor = change.fillColor === "none" ? "none" : change.fillColor.toLowerCase();
         }
-        if (change.fillOpacity !== undefined) patch.fillOpacity = Math.max(0.05, change.fillOpacity);
+        if (change.fillOpacity !== undefined) patch.fillOpacity = change.fillOpacity;
         onChange(patch);
       }}
     />
@@ -998,26 +999,28 @@ export function ToolOpacityPills({
   tool,
   style,
   onChange,
+  onPreview,
 }: {
   tool: string;
   style: StrokeToolStyle;
+  onPreview?: (patch: Pick<Partial<StrokeToolStyle>, "opacity" | "fillOpacity"> | null) => void;
   onChange: (patch: Partial<StrokeToolStyle>) => void;
 }) {
   if (tool === "pen" || tool === "highlighter" || LINE_OPACITY_TOOLS.has(tool)) {
-    return <OpacityPill value={style.opacity} color={style.color} onChange={(opacity) => onChange({ opacity })} />;
+    return <OpacityPill value={style.opacity} color={style.color} onPreview={(opacity) => onPreview?.(opacity === null ? null : { opacity })} onChange={(opacity) => onChange({ opacity })} />;
   }
   if (!FILL_TOOLS.has(tool)) return null;
   const fillOpacity = style.fillOpacity ?? DEFAULT_FILL_OPACITY;
-  // Survey's rule: no Fill pill without a fill colour or with a 0% fill.
   const filled = showsFillOpacity(style.fillColor, fillOpacity);
   return (
     <>
-      <OpacityPill kind="border" value={style.opacity} color={style.color} onChange={(opacity) => onChange({ opacity })} />
+      <OpacityPill kind="border" value={style.opacity} color={style.color} onPreview={(opacity) => onPreview?.(opacity === null ? null : { opacity })} onChange={(opacity) => onChange({ opacity })} />
       {filled ? (
         <OpacityPill
           kind="fill"
           value={fillOpacity}
           color={style.fillColor!}
+          onPreview={(fillOpacity) => onPreview?.(fillOpacity === null ? null : { fillOpacity })}
           onChange={(fillOpacity) => onChange({ fillOpacity })}
         />
       ) : null}
@@ -1027,6 +1030,33 @@ export function ToolOpacityPills({
 
 /** Survey's eraser sizes, from the ring's smallest to its largest. */
 const ERASER_SIZES = [8, 12, 16, 20, 24, 32, 48, 64, 80, 100, 128] as const;
+
+function DrawInputSettings({ placement }: { placement: NonNullable<AnnotationToolDockProps["placement"]> }) {
+  const settings = useDrawInputSettings();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(open, ref, () => setOpen(false));
+  return (
+    <div ref={ref} className="relative flex">
+      <button type="button" className="chrome-pill chrome-pill--auto" aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}>Draw settings</button>
+      {open ? (
+        <Popover placement={placement} className="grid w-[235px] gap-2 p-3">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={settings.stylusOnly}
+              onChange={(event) => setDrawInputSetting("stylusOnly", event.target.checked)} />
+            Apple Pencil / Stylus only
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={settings.holdToShape}
+              onChange={(event) => setDrawInputSetting("holdToShape", event.target.checked)} />
+            Hold to shape
+          </label>
+        </Popover>
+      ) : null}
+    </div>
+  );
+}
 
 export function AnnotationToolDock({
   activeTool,
@@ -1177,6 +1207,7 @@ export function AnnotationToolDock({
           onPick={(penType) => change({ penType })}
         />
       ) : null}
+      {activeTool === "pen" || activeTool === "highlighter" ? <DrawInputSettings placement={placement} /> : null}
       {kind === "text" ? (
         <FontPill
           format={style.textFormat}
@@ -1193,7 +1224,7 @@ export function AnnotationToolDock({
         max={kind === "text" ? 144 : undefined}
       />
       {suiteMatch ? (
-        <ToolOpacityPills tool={activeTool} style={style} onChange={change} />
+        <ToolOpacityPills key={activeTool} tool={activeTool} style={style} onChange={change} onPreview={(patch) => store.previewToolOpacity(activeTool, patch)} />
       ) : null}
       {isShapeTool(activeTool) || isPathTool(activeTool) || isMeasureTool(activeTool) ? (
         <StyleControl

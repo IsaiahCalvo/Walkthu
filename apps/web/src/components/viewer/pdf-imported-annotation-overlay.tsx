@@ -21,7 +21,6 @@ import {
   dispatchWalkthroughEvent,
   isWalkthroughPdfAnnotationSelectionPayload,
 } from "@/lib/walkthrough-events";
-import { createPortal } from "react-dom";
 import type { ToolId } from "./viewer-toolbar";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { useSelectionMode } from "./selection/selection-mode";
@@ -54,7 +53,8 @@ import { markClipboardCommand, copyImportedMark, readCopiedImportedMark, subscri
 import { ImportedShapeMenu, type ImportedShapeCommand } from "./selection/imported-shape-menu";
 import { longPressMayArm } from "./touch-long-press";
 import { requestImportedShapeComments } from "./comments/comments-store";
-import { TOAST, TOAST_ACTION, TOAST_ERROR, TOAST_SPOT } from "../toast-look";
+import { TOAST, TOAST_ACTION, TOAST_ERROR } from "../toast-look";
+import { StackedToast } from "../toast-stack";
 
 function mergeImportedAnnotationSelection(
   current: ReadonlySet<string>,
@@ -588,7 +588,7 @@ export function PdfImportedAnnotationOverlay({
   function moveDrag(e: ReactPointerEvent<Element>) {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
-    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 0.5) return;
+    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) <= 3) return;
     setCapturedHandle(drag.mode);
     suppressNextLayerClickRef.current = true;
     if (drag.mode === "rotate") {
@@ -640,7 +640,7 @@ export function PdfImportedAnnotationOverlay({
     if (e.type === "pointercancel") {
       replaceAnnotation(drag.startAnnotation);
     } else if (
-      Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) >= 0.5 &&
+      Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 3 &&
       importedAnnotationGeometryChanged(
         drag.startAnnotation,
         drag.previewAnnotation,
@@ -673,8 +673,8 @@ export function PdfImportedAnnotationOverlay({
         height,
         pointerEvents: "none",
         zIndex: 60,
-        overflow: "hidden",
-        contain: "layout style paint",
+        overflow: "visible",
+        contain: "layout style",
       }}
       onContextMenuCapture={event => {
         if (!canEdit || !(event.target instanceof Element)) return;
@@ -777,33 +777,29 @@ export function PdfImportedAnnotationOverlay({
         stack={orderedAnnotations} index={visibleAnnotations.indexOf(menuAnnotation)}
         onCommand={command => runShapeCommand(command, menuAnnotation)}
         onArrange={direction => arrange(menuAnnotation.id, direction)} onClose={() => setMenu(null)} />}
-      {editScope && editActions.status !== "idle" && typeof document !== "undefined"
-        ? createPortal(
-            // Survey's one toast at the bottom centre. On the body, so the
-            // zoomed page's transform does not carry it.
-            <div className={TOAST_SPOT}>
-              <div
-                role="status"
-                data-pdf-imported-annotation-save-status={editActions.status}
-                className={editActions.status === "error" ? TOAST_ERROR : TOAST}
-              >
-                <span className="min-w-0">
-                  {editActions.status === "saving"
-                    ? "Saving imported PDF edit…"
-                    : editActions.status === "saved"
-                      ? "Imported PDF edit saved"
-                      : editActions.message}
-                </span>
-                {editActions.canRetry ? (
-                  <button type="button" onClick={() => void editActions.retry()} className={TOAST_ACTION}>
-                    Retry
-                  </button>
-                ) : null}
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+      {/* Survey's one toast at the bottom centre, a row of the viewer's toast
+          stack on the body, so the zoomed page's transform does not carry it
+          and it never covers another toast. It fades out instead of cutting. */}
+      <StackedToast show={Boolean(editScope) && editActions.status !== "idle"}>
+        <div
+          role="status"
+          data-pdf-imported-annotation-save-status={editActions.status}
+          className={editActions.status === "error" ? TOAST_ERROR : TOAST}
+        >
+          <span className="min-w-0">
+            {editActions.status === "saving"
+              ? "Saving imported PDF edit…"
+              : editActions.status === "saved"
+                ? "Imported PDF edit saved"
+                : editActions.message}
+          </span>
+          {editActions.canRetry ? (
+            <button type="button" onClick={() => void editActions.retry()} className={TOAST_ACTION}>
+              Retry
+            </button>
+          ) : null}
+        </div>
+      </StackedToast>
     </div>
   );
 }

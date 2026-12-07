@@ -72,7 +72,7 @@ export function TemplateEditorHeader({
             <h2
               // Survey's template title: 22px bold with no line under it. A
               // line shows under the mouse, where a double-click renames.
-              className="rename-target inline-block w-auto max-w-full truncate align-bottom origin-left cursor-text border-b border-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] transition-[transform,color,border-color] duration-150 hover:border-[var(--edge)] max-sm:overflow-visible max-sm:whitespace-normal max-sm:break-words max-sm:[text-overflow:clip]"
+              className="rename-target inline-block w-auto max-w-full truncate align-bottom origin-left cursor-text border-b border-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] hover:border-[var(--edge)] max-sm:overflow-visible max-sm:whitespace-normal max-sm:break-words max-sm:[text-overflow:clip]"
               style={{ color: "var(--ink)" }}
               data-tip={`${template.name} — Double-click to rename`}
               data-tip-side="below"

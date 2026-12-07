@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { signOutAction } from "@/app/auth/actions";
 import { isWebFeatureOn, webReleaseChannel } from "@/lib/release-channel";
 import { surveyAppUrl } from "@/lib/suite-apps";
+import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
 
 type Props = {
   user: { id: string; email: string | null; displayName: string | null };
@@ -23,6 +24,8 @@ const ROW_TWO_LINES = `${ROW_BASE} block py-1.5 leading-4 pointer-coarse:min-h-1
 
 export function AvatarMenu({ user, onOpenSettings }: Props) {
   const [open, setOpen] = useState(false);
+  // The menu slides back up and fades on the menu exit time when it closes.
+  const [shown, leaving] = useExitPresence(open);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
   // The panel only renders after a click, never on the server, so reading the
@@ -65,16 +68,18 @@ export function AvatarMenu({ user, onOpenSettings }: Props) {
           {initial}
         </span>
       </button>
-      {open ? (
+      {shown ? (
         <div
-          data-testid="avatar-menu-panel"
+          data-testid={leaving ? undefined : "avatar-menu-panel"}
+          data-menu-motion=""
+          {...leavingProps(leaving)}
           // z-[110]: the page under the tab strip is positioned and later in
           // the tree, so the menu must sit above it. On a phone it drops over
           // the viewer toolbar (z-95) and the tool dock (z-100); below those,
           // the toolbar covered Settings. Dialogs (z-200) stay above it.
           // Survey's menu look (KAL-789), as the walkthrough card menu.
           className="absolute right-0 top-8 z-[110] w-56 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] pointer-coarse:top-11 max-md:top-11"
-          role="menu"
+          role={leaving ? undefined : "menu"}
         >
           <div className="px-2.5 py-1.5">
             {user.displayName && user.displayName.trim() ? (

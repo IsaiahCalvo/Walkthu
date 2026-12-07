@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { autoUpdate, offset, shift, useFloating } from "@floating-ui/react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { SyncStatusView } from "@/lib/sync-status";
 import { Spinner } from "@/components/spinner";
@@ -37,7 +38,13 @@ export function SyncStatusControl({
   const [open, setOpen] = useState(false);
   const [shown, leaving] = useExitPresence(open);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const { refs, floatingStyles } = useFloating<HTMLButtonElement>({
+    placement: "right-end",
+    strategy: "fixed",
+    transform: false,
+    middleware: [offset(13), shift({ padding: 8 })],
+    whileElementsMounted: autoUpdate,
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -45,17 +52,19 @@ export function SyncStatusControl({
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
       setOpen(false);
-      buttonRef.current?.focus();
+      refs.domReference.current?.focus();
     };
     document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("keydown", onKeyDown);
+    // Let the details card claim Escape before the Node card's bubble listener.
+    document.addEventListener("keydown", onKeyDown, true);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [open]);
+  }, [open, refs.domReference]);
 
   const activate = () => {
     setOpen((value) => !value);
@@ -66,7 +75,7 @@ export function SyncStatusControl({
   return (
     <div ref={rootRef} data-testid="sync-status" data-state={status.state} className="relative flex justify-center">
       <button
-        ref={buttonRef}
+        ref={refs.setReference}
         type="button"
         aria-label={spoken}
         aria-expanded={open}
@@ -82,7 +91,16 @@ export function SyncStatusControl({
       <span aria-live="polite" className="sr-only">
         {status.label}
       </span>
-      {shown ? <DetailsCard status={status} leaving={leaving} onRetry={onRetry} onClose={() => setOpen(false)} /> : null}
+      {shown ? (
+        <DetailsCard
+          status={status}
+          leaving={leaving}
+          onRetry={onRetry}
+          onClose={() => setOpen(false)}
+          position={floatingStyles}
+          setCard={refs.setFloating}
+        />
+      ) : null}
     </div>
   );
 }
@@ -93,18 +111,24 @@ function DetailsCard({
   leaving,
   onRetry,
   onClose,
+  position,
+  setCard,
 }: {
   status: SyncStatusView;
   leaving: boolean;
   onRetry?: () => void;
   onClose: () => void;
+  position: CSSProperties;
+  setCard: (node: HTMLDivElement | null) => void;
 }) {
   return (
     <div
+      ref={setCard}
       id="sync-status-details"
+      style={position}
       role="dialog"
       aria-label="Sync status details"
-      className={`absolute bottom-0 left-[calc(100%+13px)] z-[200] flex w-[min(320px,calc(100vw-32px))] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-1)] py-[7px] pl-[10px] pr-2 text-[12px] text-[var(--text-1)] shadow-[var(--shadow-popover)] ${
+      className={`z-[200] flex w-[min(320px,calc(100vw-32px))] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-1)] py-[7px] pl-[10px] pr-2 text-[12px] text-[var(--text-1)] shadow-[var(--shadow-popover)] ${
         leaving
           ? "pointer-events-none [animation:wt-card-out-left_var(--motion-menu-exit)_var(--ease-in)_forwards]"
           : "[animation:wt-card-in-left_var(--motion-menu)_var(--ease-out)]"
@@ -124,7 +148,7 @@ function DetailsCard({
             onClose();
             onRetry();
           }}
-          className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full p-0 text-[var(--text-2)]"
+          className="grid h-7 w-7 shrink-0 cursor-pointer pointer-coarse:h-11 pointer-coarse:w-11 place-items-center rounded-full p-0 text-[var(--text-2)]"
         >
           <RetryIcon />
         </button>

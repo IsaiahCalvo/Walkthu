@@ -137,14 +137,23 @@ export async function dropPendingRecordingCopy(
   options?: { ifByteLength?: number },
 ): Promise<void> {
   try {
-    if (options?.ifByteLength !== undefined) {
-      const kept = await withStore(env, "readonly", (store) =>
-        store.get(recordingId) as IDBRequest<StoredRecordingBytes | undefined>,
-      );
-      if (!kept || kept.bytes.byteLength !== options.ifByteLength) return;
+    if (options?.ifByteLength === undefined) {
+      await withStore(env, "readwrite", (store) => store.delete(recordingId));
+      changed();
+      return;
     }
-    await withStore(env, "readwrite", (store) => store.delete(recordingId));
-    changed();
+    let dropped = false;
+    await withStore(env, "readwrite", (store) => {
+      const request = store.get(recordingId) as IDBRequest<StoredRecordingBytes | undefined>;
+      request.addEventListener("success", () => {
+        if (request.result?.bytes.byteLength === options.ifByteLength) {
+          store.delete(recordingId);
+          dropped = true;
+        }
+      });
+      return request;
+    });
+    if (dropped) changed();
   } catch {
     // Nothing kept, nothing to forget.
   }

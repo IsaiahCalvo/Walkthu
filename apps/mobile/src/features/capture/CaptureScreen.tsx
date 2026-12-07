@@ -1,8 +1,16 @@
+import { PdfPlanPreview } from "./PdfPlanPreview";
+import { pickPlan, uploadPlan, type SelectedPlan } from "./planUpload";
+import { usePlanMarks } from "./usePlanMarks";
+import { supabase } from "@/lib/supabase";
+import type { DrawTool } from "./marks";
+import { hasCaptureSyncIssue } from "./captureSyncStatus";
+import { launchImageLibraryAsync } from "expo-image-picker";
+import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  AppState,
   Keyboard,
-  Modal,
   PermissionsAndroid,
   Platform,
   Pressable,
@@ -13,11 +21,13 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from "expo-audio";
+import { AudioModule, setAudioModeAsync } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Camera,
+  EllipsisVertical,
+  PencilLine,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -28,11 +38,14 @@ import {
   MessageSquareText,
   MousePointer2,
   RefreshCw,
+  Redo2,
   StickyNote,
   Trash2,
+  Undo2,
 } from "lucide-react-native";
 import { Button, IconButton, SectionLabel, Sheet } from "@/components/ui";
-import { fonts, radius } from "@/theme";
+import { fonts, radii, radius } from "@/theme";
+import { ICON_STROKE, VIEWER, pagePillLabel } from "@/phoneLayout";
 import { makeStyles, useTheme } from "@/appearance";
 import type { Session } from "@supabase/supabase-js";
 import {
@@ -40,7 +53,9 @@ import {
   captureWindowForTimestamp,
   levelFromDbfs,
   levelProfileFromSamples,
+  nextDefaultNodeTitle,
 } from "@walkthrough/shared";
+import { createUuid } from "@/lib/ids";
 import type {
   LocalWalkthrough,
   LocalNode,
@@ -49,6 +64,8 @@ import type {
   LocalMediaAsset,
 } from "@/storage/localDatabase";
 import {
+  countPendingUploads,
+  createAudioRange,
   createMediaAsset,
   createNode,
   createNote,
@@ -61,6 +78,7 @@ import {
   listNotes,
   updateNode,
   updateNote,
+  cacheFirstFloor,
 } from "@/storage/localDatabase";
 import {
   copyIntoWalkthroughMedia,
@@ -84,15 +102,11 @@ import { PageCard } from "./PageCard";
 import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
 import {
-  runRecordingStartOnce,
-  runRecordingStopOnce,
-  startMasterAudioRecording,
-} from "./audioRecordingStartup";
+  activeAudioCapture,
+  type StopAndKeepResult,
+} from "./activeAudioCapture";
 import { audioSyncMessage } from "./audioSyncMessage";
-import {
-  masterAudioCaptureFailureCopy,
-  persistMasterAudioCapture,
-} from "./masterAudioCapture";
+import { masterAudioCaptureFailureCopy } from "./masterAudioCapture";
 
 function chooseBackgroundRecording(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -135,14 +149,33 @@ export function CaptureScreen({
   const { colors, theme } = useTheme();
   const styles = useStyles();
   const { width: screenWidth } = useWindowDimensions();
-  const recorder = useAudioRecorder({
-    ...RecordingPresets.HIGH_QUALITY,
-    extension: ".m4a",
-    isMeteringEnabled: MULTI_DEVICE_RECORDING,
-  });
-  const levelSamplesRef = useRef<{ atMs: number; level: number }[]>([]);
-  const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [elapsedMs, setElapsedMs] = useState(0);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+  const [captureSnapshot, setCaptureSnapshot] = useState(() =>
+    activeAudioCapture.getSnapshot(),
+  );
+  useEffect(
+    () =>
+      activeAudioCapture.subscribe(() => {
+        setCaptureSnapshot(activeAudioCapture.getSnapshot());
+      }),
+    [],
+  );
+  const activeRecording =
+    captureSnapshot.active &&
+    captureSnapshot.active.walkthroughId === walkthrough.id &&
+    captureSnapshot.active.ownerId === session.user.id
+      ? captureSnapshot.active
+      : null;
+  const startedAt = activeRecording?.startedAtMs ?? null;
+  const [elapsedMs, setElapsedMs] = useState(() =>
+    startedAt !== null ? Math.max(0, Date.now() - startedAt) : 0,
+  );
   const [nodes, setNodes] = useState<LocalNode[]>([]);
   const [nodeTypes, setNodeTypes] = useState<LocalNodeType[]>([]);
   const [newNodeTypeId, setNewNodeTypeId] = useState<string | null>(null);
@@ -156,21 +189,86 @@ export function CaptureScreen({
   const trackerOn = isMobileFeatureOn("you-are-here");
   const [pageIndex, setPageIndex] = useState(0);
   const [pictureCount, setPictureCount] = useState(0);
-  const floorId = walkthrough.default_floor_id;
+  const [planRevision, setPlanRevision] = useState(0);
+  const [planCoverage, setPlanCoverage] = useState<{ cached: number; total: number } | null>(null);
+  const [pendingUploads, setPendingUploads] = useState<number | null>(null);
+  const [floorId, setFloorId] = useState(walkthrough.default_floor_id);
+  const [floors, setFloors] = useState<{ id: string; name: string }[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [pdfPlan, setPdfPlan] = useState<SelectedPlan | null>(null);
+  const uploadLock = useRef(false);
+  const pendingPreview = useRef<SelectedPlan | null>(null);
+  const [callout, setCallout] = useState("");
+  const annotations = usePlanMarks(session.user.id, walkthrough.id, floorId, pageIndex, (error) => {
+    setSyncMessage(error instanceof Error ? error.message : "Couldn’t save the mark.");
+  });
+
+  function finishUpload() {
+    pendingPreview.current = null;
+    uploadLock.current = false;
+    setUploading(false);
+    setPdfPlan(null);
+  }
+
+  async function loadFloors() {
+    const { data, error } = await supabase.from("floors").select("id,name")
+      .eq("walkthrough_id", walkthrough.id).is("deleted_at", null).order("level_index").order("id");
+    if (!error) setFloors(data ?? []);
+  }
+
+  async function completePlanUpload(plan: SelectedPlan, preview?: string) {
+    try {
+      await syncOutbox(session.user.id);
+      const id = await uploadPlan(walkthrough.id, session.user.id, plan, preview);
+      await cacheFirstFloor(walkthrough.id, session.user.id, id);
+      setFloorId(id);
+      void loadFloors();
+      setPageIndex(0);
+      setPictureCount(0);
+      setPlanRevision((revision) => revision + 1);
+    } catch (error) {
+      Alert.alert("Floor plan upload", error instanceof Error ? error.message : "Couldn’t upload the floor plan.");
+    } finally {
+      finishUpload();
+    }
+  }
+
+  async function startPlanUpload() {
+    if (uploadLock.current) return;
+    uploadLock.current = true;
+    setUploading(true);
+    setSheet(null);
+    try {
+      const plan = await pickPlan();
+      if (!plan) return finishUpload();
+      if (plan.mediaType === "application/pdf") {
+        pendingPreview.current = plan;
+        setPdfPlan(plan);
+      } else {
+        await completePlanUpload(plan);
+      }
+    } catch (error) {
+      finishUpload();
+      Alert.alert("Floor plan upload", error instanceof Error ? error.message : "Couldn’t open the floor plan.");
+    }
+  }
   useEffect(() => {
     if (!floorId) return;
     let live = true;
     void planPageCount(floorId).then((count) => {
       if (live) setPictureCount(count);
       // Bring the other pages down now, so they are here when the signal is gone.
-      void savePlanPagesForOffline(floorId);
+      void savePlanPagesForOffline(floorId).then((coverage) => {
+        if (live) setPlanCoverage(coverage);
+      });
     });
     return () => {
       live = false;
     };
-  }, [floorId]);
+  }, [floorId, planRevision]);
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [pullFailures, setPullFailures] = useState<string[]>([]);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [lastMove, setLastMove] = useState<{ nodeId: string; tag: string; xPct: number; yPct: number; at: number } | null>(null);
 
@@ -179,34 +277,42 @@ export function CaptureScreen({
     const timer = setTimeout(() => setLastMove(null), 6000);
     return () => clearTimeout(timer);
   }, [lastMove]);
-  const [recordingNotice, setRecordingNotice] = useState<string | null>(null);
+  const recordingNotice = activeRecording?.notice ?? null;
   const [lastRecordingId, setLastRecordingId] = useState<string | null>(null);
-  const [startingRecording, setStartingRecording] = useState(false);
-  const recordingStartInFlightRef = useRef(false);
+  const startingRecording = captureSnapshot.starting;
   // A quick double tap on Stop must not keep the take twice (#602).
-  const [stoppingRecording, setStoppingRecording] = useState(false);
-  const recordingStopInFlightRef = useRef(false);
+  const stoppingRecording = captureSnapshot.stopping;
   const insets = useSafeAreaInsets();
-  const [tool, setTool] = useState<"select" | "node">("select");
-  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | null>(null);
+  const [tool, setTool] = useState<"select" | "node" | DrawTool>("select");
+  const [drawTray, setDrawTray] = useState(false);
+  const drawTool = tool === "select" || tool === "node" ? undefined : tool;
+  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | "menu" | null>(null);
   const [nodeSearch, setNodeSearch] = useState("");
   const [nodeCategory, setNodeCategory] = useState<CategoryFilter>("all");
   const [planFocus, setPlanFocus] = useState<{ nodeId: string; key: number } | null>(null);
 
-  const recording = startedAt !== null;
+  const recording = activeRecording !== null;
+  const activeRecordingId = activeRecording?.recordingId ?? null;
+  // This screen's Stop pill covers its own take; any other live take gets
+  // the app-wide Stop bar.
+  useEffect(() => {
+    if (!activeRecordingId) return;
+    return activeAudioCapture.claimStopControl(activeRecordingId);
+  }, [activeRecordingId]);
 
   useEffect(() => {
     void bootstrap();
   }, [walkthrough.id]);
 
   useEffect(() => {
-    if (!startedAt) return;
+    if (!activeRecording) return;
+    setElapsedMs(Math.max(0, Date.now() - activeRecording.startedAtMs));
     const timer = setInterval(() => {
-      setElapsedMs(Date.now() - startedAt);
+      setElapsedMs(Math.max(0, Date.now() - activeRecording.startedAtMs));
       if (MULTI_DEVICE_RECORDING) {
-        const status = recorder.getStatus();
+        const status = activeRecording.recorder.getStatus();
         if (typeof status.metering === "number") {
-          levelSamplesRef.current.push({
+          activeAudioCapture.recordMeteringSample({
             atMs: status.durationMillis,
             level: levelFromDbfs(status.metering),
           });
@@ -214,7 +320,25 @@ export function CaptureScreen({
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [startedAt]);
+  }, [activeRecording]);
+
+  useEffect(() => {
+    if (!recording) return;
+    const subscription = AppState.addEventListener("change", (nextState) => {
+      void activeAudioCapture
+        .handleAppStateChange(nextState)
+        .then(async (outcome) => {
+          if (!outcome) return;
+          if (!outcome.ok) {
+            reportStopFailure(outcome);
+            return;
+          }
+          if (mountedRef.current) setElapsedMs(outcome.durationMs);
+          await finishKeptRecording(outcome, { waitForSync: false });
+        });
+    });
+    return () => subscription.remove();
+  }, [recording]);
 
   const selectedNode = useMemo(
     () => nodes.find((node) => node.id === selectedNodeId) ?? null,
@@ -234,6 +358,7 @@ export function CaptureScreen({
     await writeWalkthroughManifest(walkthrough.id, walkthrough);
     await reloadLocalContent();
     await refreshFromServer();
+    void loadFloors();
   }
 
   async function reloadLocalContent() {
@@ -241,157 +366,155 @@ export function CaptureScreen({
     setNodeTypes(await listNodeTypes(walkthrough.id, session.user.id));
     setNotes(await listNotes(walkthrough.id, session.user.id));
     setMedia(await listMediaAssets(walkthrough.id, session.user.id));
+    setPendingUploads(await countPendingUploads(session.user.id));
   }
 
   /** Pulls Categories and web edits down; offline, the phone copy stands. */
   async function refreshFromServer() {
-    try {
-      await refreshWalkthroughNodes({
-        userId: session.user.id,
-        walkthroughId: walkthrough.id,
-      });
-    } catch {
+    const identity = { userId: session.user.id, walkthroughId: walkthrough.id };
+    const [nodesResult, photosResult, marksResult] = await Promise.allSettled([
+      refreshWalkthroughNodes(identity),
+      refreshWalkthroughPhotos(identity),
+      annotations.refresh(),
+    ]);
+    if (!mountedRef.current) return;
+    setPullFailures([
+      ...(nodesResult.status === "rejected" ? ["nodes"] : []),
+      ...(marksResult.status === "rejected" ? ["marks"] : []),
+      ...(photosResult.status === "rejected" ? ["photos"] : []),
+    ]);
+    await reloadLocalContent();
+  }
+
+  function reportStopFailure(outcome: Extract<StopAndKeepResult, { ok: false }>) {
+    if (outcome.reason === "missing_uri") {
+      Alert.alert(
+        outcome.alert ?? "The recorder did not produce a master audio file.",
+      );
       return;
     }
-    await reloadLocalContent();
-    // Photos can be slow to come down, so the plan and Nodes don't wait on them.
-    void refreshWalkthroughPhotos({ userId: session.user.id, walkthroughId: walkthrough.id })
-      .then(async (result) => {
-        if (result.saved > 0) setMedia(await listMediaAssets(walkthrough.id, session.user.id));
-      })
-      .catch(() => undefined);
+    if (outcome.reason === "stop_failed") {
+      Alert.alert(
+        outcome.alert ?? "Recording could not be stopped. Try tapping Stop again.",
+      );
+      return;
+    }
+    if (outcome.reason === "persist_failed") {
+      const failure = masterAudioCaptureFailureCopy(outcome.error);
+      if (mountedRef.current) setSyncMessage(failure.status);
+      Alert.alert(failure.alert);
+    }
   }
 
-  async function startRecording() {
-    await runRecordingStartOnce(
-      recordingStartInFlightRef,
-      async () => {
-        setRecordingNotice(null);
-        const result = await startMasterAudioRecording({
-          platform: Platform.OS === "android" ? "android" : "ios",
-          androidApiLevel: Platform.OS === "android" ? Platform.Version : 0,
-          requestMicrophonePermission: () =>
-            AudioModule.requestRecordingPermissionsAsync(),
-          chooseBackgroundRecording,
-          requestNotificationPermission: () =>
-            PermissionsAndroid.request(
-              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-            ),
-          configureAudioMode: ({ allowsBackgroundRecording }) =>
-            setAudioModeAsync({
-              allowsRecording: true,
-              playsInSilentMode: true,
-              allowsBackgroundRecording,
-            }),
-          prepareRecorder: () => recorder.prepareToRecordAsync(),
-          startRecorder: () => recorder.record(),
-        });
-        if (!result.ok) {
-          Alert.alert(result.alert);
-          return;
-        }
-
-        setRecordingNotice(result.notice);
-        levelSamplesRef.current = [];
-        setStartedAt(Date.now());
-        setElapsedMs(0);
-      },
-      setStartingRecording,
-    );
-  }
-
-  async function stopRecording() {
-    // Only the stop and the local keep sit behind the guard; the upload
-    // below can wait on the network and must not hold the button.
-    const stopped = await runRecordingStopOnce(
-      recordingStopInFlightRef,
-      stopAndKeepRecording,
-      setStoppingRecording,
-    );
-    if (!stopped.executed || !stopped.result) return;
-    const { capture, durationMs } = stopped.result;
-
-    setLastRecordingId(capture.recordingId);
+  async function finishKeptRecording(
+    outcome: Extract<StopAndKeepResult, { ok: true }>,
+    options: { waitForSync: boolean },
+  ) {
+    const { capture, durationMs, levelSamples, ownerId, walkthroughId } = outcome;
+    if (mountedRef.current) {
+      setLastRecordingId(capture.recordingId);
+    }
     if (MULTI_DEVICE_RECORDING) {
       await keepRecordingTrace({
         recordingId: capture.recordingId,
-        walkthroughId: walkthrough.id,
+        walkthroughId,
         deviceId: await mobileRecordingDeviceId(),
         deviceLabel: mobileDeviceLabel({
           os: Platform.OS,
           isPad: Platform.OS === "ios" && Platform.isPad,
         }),
-        levelProfile: levelProfileFromSamples(levelSamplesRef.current, durationMs),
+        levelProfile: levelProfileFromSamples(levelSamples, durationMs),
         keptAt: new Date().toISOString(),
       }).catch(() => undefined);
     }
-    setSyncMessage(
-      audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
-    );
-    try {
-      await syncOutbox(session.user.id);
-    } catch {
-      // Durable state below remains the source of truth for the status copy.
+    if (mountedRef.current) {
+      setSyncMessage(
+        audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
+      );
     }
-    setSyncMessage(
-      audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
-    );
+    const syncPromise = syncOutbox(ownerId).catch(() => undefined);
+    if (!options.waitForSync) {
+      void syncPromise;
+      return;
+    }
+    await syncPromise;
+    if (mountedRef.current) {
+      setSyncMessage(
+        audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
+      );
+    }
   }
 
-  async function stopAndKeepRecording(): Promise<{
-    capture: Awaited<ReturnType<typeof persistMasterAudioCapture>>;
-    durationMs: number;
-  } | null> {
-    const recordingStartedAt = startedAt;
-    const recorderDurationMs = recorder.getStatus().durationMillis;
-    await recorder.stop();
-    const uri = recorder.uri;
-    const endedAtMs = Date.now();
-    setStartedAt(null);
-    setRecordingNotice(null);
+  async function startRecording() {
+    const started = await activeAudioCapture.start({
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+      platform: Platform.OS === "android" ? "android" : "ios",
+      androidApiLevel: Platform.OS === "android" ? Platform.Version : 0,
+      requestMicrophonePermission: () =>
+        AudioModule.requestRecordingPermissionsAsync(),
+      chooseBackgroundRecording,
+      requestNotificationPermission: () =>
+        PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+        ),
+      configureAudioMode: ({ allowsBackgroundRecording }) =>
+        setAudioModeAsync({
+          allowsRecording: true,
+          playsInSilentMode: true,
+          allowsBackgroundRecording,
+        }),
+    });
+    if (!started.executed) return;
+    if (!started.result.ok) {
+      Alert.alert(started.result.alert);
+      return;
+    }
+    setElapsedMs(0);
+  }
 
-    if (!uri || recordingStartedAt === null) {
-      Alert.alert("The recorder did not produce a master audio file.");
+  async function stopRecording() {
+    // Only the stop and the local keep sit behind the guard; the upload
+    // below can wait on the network and must not hold the button.
+    const kept = await stopAndKeepRecording();
+    if (!kept) return;
+    await finishKeptRecording(kept, { waitForSync: true });
+  }
+
+  async function stopAndKeepRecording(): Promise<
+    Extract<StopAndKeepResult, { ok: true }> | null
+  > {
+    const stopped = await activeAudioCapture.stopAndKeep();
+    if (!stopped.executed) return null;
+    if (!stopped.result.ok) {
+      reportStopFailure(stopped.result);
       return null;
     }
-
-    const durationMs = Math.max(
-      0,
-      Math.round(
-        recorderDurationMs > 0
-          ? recorderDurationMs
-          : endedAtMs - recordingStartedAt,
-      ),
-    );
-    setElapsedMs(durationMs);
-
-    try {
-      const capture = await persistMasterAudioCapture({
-        ownerId: session.user.id,
-        walkthroughId: walkthrough.id,
-        sourceUri: uri,
-        durationMs,
-        startedAt: new Date(recordingStartedAt).toISOString(),
-        endedAt: new Date(endedAtMs).toISOString(),
-      });
-      return { capture, durationMs };
-    } catch (error) {
-      const failure = masterAudioCaptureFailureCopy(error);
-      setSyncMessage(failure.status);
-      Alert.alert(failure.alert);
-      return null;
+    if (mountedRef.current) {
+      setElapsedMs(stopped.result.durationMs);
     }
+    return stopped.result;
+  }
+
+  async function handleBack() {
+    const outcome = await activeAudioCapture.handleBack(onClose);
+    if (!outcome) return;
+    if (!outcome.ok) {
+      reportStopFailure(outcome);
+      return;
+    }
+    await finishKeptRecording(outcome, { waitForSync: false });
   }
 
   async function addNodeAt(xPct: number, yPct: number) {
-    if (!walkthrough.default_floor_id) {
+    if (!floorId) {
       Alert.alert("This walkthrough has no plan yet. Add one on the web, then pull down on the list.");
       return;
     }
     const id = await createNode({
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
-      floorId: walkthrough.default_floor_id,
+      floorId: floorId,
       title: nextNodeTitle(nodes),
       pageIndex,
       xPct,
@@ -566,7 +689,46 @@ export function CaptureScreen({
     setNoteText(await Clipboard.getStringAsync());
   }
 
+  function chooseMediaSource() {
+    Alert.alert("Add media", undefined, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Camera", onPress: () => setCameraOpen(true) },
+      { text: "Photo library", onPress: () => void pickPhoto() },
+    ]);
+  }
+
+  async function pickPhoto() {
+    try {
+      const result = await launchImageLibraryAsync({ mediaTypes: ["images"] });
+      const photo = result.assets?.[0];
+      if (!photo) return;
+      const jpeg = await manipulateAsync(photo.uri, [], { format: SaveFormat.JPEG, compress: 0.85 });
+      await handleCameraCapture({ uri: jpeg.uri, kind: "photo" });
+    } catch (error) {
+      Alert.alert("Couldn’t add photo", error instanceof Error ? error.message : "Try choosing the photo again.");
+    }
+  }
+
   async function handleCameraCapture(input: { uri: string; kind: "photo" | "video" }) {
+    const recordingSnapshot = activeRecording
+      ? (() => {
+          const recorderStatusMs =
+            activeRecording.recorder.getStatus().durationMillis;
+          const recordingOffsetMs = Math.max(
+            0,
+            Math.round(
+              recorderStatusMs > 0
+                ? recorderStatusMs
+                : Date.now() - activeRecording.startedAtMs,
+            ),
+          );
+          return {
+            recordingId: activeRecording.recordingId,
+            recordingOffsetMs,
+          };
+        })()
+      : null;
+
     const filename = `${input.kind}-${Date.now()}.${input.kind === "photo" ? "jpg" : "mp4"}`;
     const copiedPath = await copyIntoWalkthroughMedia({
       walkthroughId: walkthrough.id,
@@ -574,36 +736,56 @@ export function CaptureScreen({
       kind: input.kind,
       filename,
     });
-    const context = captureWindowForTimestamp({
-      capturedAtMs: elapsedMs,
-      recordingDurationMs: Math.max(elapsedMs, 1),
-      beforeMs: 15_000,
-      afterMs: 15_000,
-    });
-
-    await createMediaAsset({
+    const mediaAssetId = await createMediaAsset({
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
       nodeId: selectedNodeId,
       kind: input.kind,
       localPath: copiedPath,
-      capturedAtMs: elapsedMs,
+      capturedAtMs: Date.now(),
     });
 
-    buildAudioRange({
-      walkthroughId: walkthrough.id,
-      recordingId: "master",
-      mediaAssetId: filename,
-      startMs: context.startMs,
-      endMs: Math.max(context.endMs, context.startMs + 1),
-    });
+    if (recordingSnapshot) {
+      const context = captureWindowForTimestamp({
+        capturedAtMs: recordingSnapshot.recordingOffsetMs,
+        recordingDurationMs: Math.max(
+          recordingSnapshot.recordingOffsetMs + 15_000,
+          1,
+        ),
+        beforeMs: 15_000,
+        afterMs: 15_000,
+      });
+      const range = buildAudioRange({
+        id: createUuid(),
+        walkthroughId: walkthrough.id,
+        recordingId: recordingSnapshot.recordingId,
+        nodeId: selectedNodeId,
+        mediaAssetId,
+        startMs: context.startMs,
+        endMs: Math.max(context.endMs, context.startMs + 1),
+      });
+      await createAudioRange({
+        id: range.id,
+        ownerId: session.user.id,
+        walkthroughId: range.walkthroughId,
+        recordingId: range.recordingId,
+        nodeId: range.nodeId,
+        mediaAssetId: range.mediaAssetId,
+        startMs: range.startMs,
+        endMs: range.endMs ?? range.startMs + 1,
+        durationMs: range.durationMs ?? undefined,
+      });
+    }
 
     setCameraOpen(false);
     setMedia(await listMediaAssets(walkthrough.id, session.user.id));
+    setPendingUploads(await countPendingUploads(session.user.id));
   }
 
   async function runSync() {
     const result = await syncOutbox(session.user.id);
+    setPendingUploads(await countPendingUploads(session.user.id));
+    setPlanRevision((previous) => previous + 1);
     if (result.outcome !== "offline" && result.outcome !== "aborted") {
       await refreshFromServer();
     }
@@ -629,7 +811,7 @@ export function CaptureScreen({
   }
 
   const pageNodes = nodes.filter(
-    (node) => node.page_index === pageIndex && (!node.floor_id || node.floor_id === walkthrough.default_floor_id),
+    (node) => node.page_index === pageIndex && (!node.floor_id || node.floor_id === floorId),
   );
   const pageCount = pageCountFor(pictureCount, nodes);
   const otherPageNodes = nodes.length - pageNodes.length;
@@ -653,11 +835,11 @@ export function CaptureScreen({
 
   const mediaCount = (nodeId: string) => media.filter((item) => item.node_id === nodeId).length;
   const noteCount = (nodeId: string) => notes.filter((note) => note.node_id === nodeId).length;
-  const categoryCounts = nodeCategoryCounts(nodes, nodeTypes, walkthrough.default_floor_id);
+  const categoryCounts = nodeCategoryCounts(nodes, nodeTypes, floorId);
   // A Category with no Nodes left falls back to all, so the list never sits empty for no reason.
   const activeNodeCategory =
     nodeCategory === "all" || categoryCounts.some((row) => row.id === nodeCategory) ? nodeCategory : "all";
-  const nodeRows = nodeListRows(nodes, nodeTypes, walkthrough.default_floor_id, nodeSearch, activeNodeCategory);
+  const nodeRows = nodeListRows(nodes, nodeTypes, floorId, nodeSearch, activeNodeCategory);
 
   function openNodeList() {
     setNodeSearch("");
@@ -686,87 +868,154 @@ export function CaptureScreen({
   }
 
   return (
-    <View style={styles.screen}>
-      <View style={[styles.topBar, { paddingTop: insets.top + 4 }]}>
-        <IconButton label="Back to walkthroughs" onPress={onClose}>
-          <ChevronLeft size={24} color={colors.ink} strokeWidth={1.75} />
+    <SafeAreaView edges={["left", "right"]} style={styles.screen}>
+      {/* Survey's phone viewer header: Back, the page pill between its arrows,
+          Undo, Redo, then the one action (Survey's Share; Walkthru's Sync). No title. */}
+      <View style={[styles.topBar, { paddingTop: insets.top }]}>
+        <IconButton
+          label="Back to documents"
+          disabled={stoppingRecording}
+          onPress={() => void handleBack()}
+          style={styles.headerButton}
+        >
+          <ChevronLeft size={VIEWER.headerGlyph + 3} color={colors.ink} strokeWidth={ICON_STROKE} />
         </IconButton>
-        <View style={styles.titleBox}>
-          <Text style={styles.title} numberOfLines={1}>
-            {walkthrough.name}
-          </Text>
-          <Text style={styles.subtitle} numberOfLines={1}>
-            {pageNodes.length} node{pageNodes.length === 1 ? "" : "s"}
-            {walkthrough.address ? ` · ${walkthrough.address}` : ""}
-          </Text>
+        <View style={styles.pageNav}>
+          <IconButton
+            label="Previous page"
+            disabled={pageIndex === 0}
+            onPress={() => goToPage(pageIndex - 1)}
+            style={styles.pageArrow}
+          >
+            <ChevronLeft size={16} color={colors.ink} strokeWidth={ICON_STROKE} />
+          </IconButton>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Page ${pageIndex + 1} of ${Math.max(pageCount, 1)}. Show all pages`}
+            onPress={() => setSheet("pages")}
+            hitSlop={8}
+            style={({ pressed }) => [styles.pageButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.pageText}>{pagePillLabel(pageIndex, pageCount)}</Text>
+            <View style={styles.pageDivider} />
+            <View style={styles.pageChevron}>
+              <ChevronDown size={12} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+            </View>
+          </Pressable>
+          <IconButton
+            label="Next page"
+            disabled={pageIndex >= pageCount - 1}
+            onPress={() => goToPage(pageIndex + 1)}
+            style={styles.pageArrow}
+          >
+            <ChevronRight size={16} color={colors.ink} strokeWidth={ICON_STROKE} />
+          </IconButton>
         </View>
-        {pageCount > 1 ? (
-          <View style={styles.pageNav}>
-            <IconButton
-              label="Previous page"
-              disabled={pageIndex === 0}
-              onPress={() => goToPage(pageIndex - 1)}
-              style={styles.pageArrow}
-            >
-              <ChevronLeft size={18} color={colors.ink} strokeWidth={1.75} />
-            </IconButton>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Page ${pageIndex + 1} of ${pageCount}. Show all pages`}
-              onPress={() => setSheet("pages")}
-              hitSlop={6}
-              style={({ pressed }) => [styles.pageButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.pageText}>
-                {pageIndex + 1} / {pageCount}
-              </Text>
-              <ChevronDown size={13} color={colors.inkMuted} strokeWidth={1.75} />
-            </Pressable>
-            <IconButton
-              label="Next page"
-              disabled={pageIndex >= pageCount - 1}
-              onPress={() => goToPage(pageIndex + 1)}
-              style={styles.pageArrow}
-            >
-              <ChevronRight size={18} color={colors.ink} strokeWidth={1.75} />
-            </IconButton>
-          </View>
-        ) : null}
-        <IconButton label="Sync now" onPress={() => void runSync()}>
-          <RefreshCw size={19} color={colors.ink} strokeWidth={1.75} />
+        <IconButton label="Undo markup" disabled={!annotations.history.undo.length}
+          onPress={() => annotations.restoreHistory("undo")} style={styles.headerButton}>
+          <Undo2 size={VIEWER.undoGlyph + 2} color={colors.ink} strokeWidth={ICON_STROKE} />
+        </IconButton>
+        <IconButton label="Redo markup" disabled={!annotations.history.redo.length}
+          onPress={() => annotations.restoreHistory("redo")} style={styles.headerButton}>
+          <Redo2 size={VIEWER.undoGlyph + 2} color={colors.ink} strokeWidth={ICON_STROKE} />
+        </IconButton>
+        <IconButton label="Sync now" onPress={() => void runSync()} style={styles.headerButton}>
+          <RefreshCw size={VIEWER.headerGlyph} color={colors.ink} strokeWidth={ICON_STROKE} />
         </IconButton>
       </View>
 
+      {/* Survey's tool strip: a 36px band under the header while a draw tool is chosen. */}
+      {drawTray ? (
+        <ScrollView horizontal style={styles.strip} contentContainerStyle={styles.stripContent}
+          showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          {(["pen", "line", "arrow", "callout", "eraser"] as const).map((entry) => {
+            const selected = entry === tool;
+            return (
+              <Pressable key={entry} accessibilityRole="button" accessibilityLabel={entry}
+                accessibilityState={{ selected }} hitSlop={8} onPress={() => setTool(entry)}
+                style={({ pressed }) => [styles.stripChip, selected && styles.stripChipSelected, pressed && styles.pressed]}>
+                <Text style={[styles.stripText, selected && styles.stripTextSelected]}>
+                  {entry[0]!.toUpperCase() + entry.slice(1)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+
+      {hasCaptureSyncIssue(pullFailures.length, pendingUploads, planCoverage) ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLiveRegion="polite"
+          onPress={() => void runSync()}
+          style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12 }}
+        >
+          <Text style={styles.noticeText}>
+            {[
+              planCoverage?.total ? `${planCoverage.cached}/${planCoverage.total} plan pages saved` : null,
+              pendingUploads ? `${pendingUploads} uploads queued for this account` : null,
+              pullFailures.length ? `Couldn’t refresh ${pullFailures.join(" or ")}. Showing saved data` : null,
+              "Retry",
+            ].filter(Boolean).join(" · ")}
+          </Text>
+        </Pressable>
+      ) : null}
       <View style={styles.body}>
+        {/* Survey's 36px phone rail: 28px glyph chips, the chosen one in accent ink only. */}
         <View style={styles.rail}>
-          <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => setTool("select")}>
-            <MousePointer2 size={18} color={tool === "select" ? colors.accent : colors.ink} strokeWidth={1.75} />
-          </IconButton>
-          <IconButton style={styles.railButton} label="Place nodes" active={tool === "node"} onPress={() => setTool("node")}>
-            <CirclePlus size={19} color={tool === "node" ? colors.accent : colors.ink} strokeWidth={1.75} />
-          </IconButton>
-          <View style={styles.railRule} />
-          <IconButton style={styles.railButton} label="Photo or video" onPress={() => setCameraOpen(true)}>
-            <Camera size={18} color={colors.ink} strokeWidth={1.75} />
-          </IconButton>
-          <IconButton style={styles.railButton} label="Notes" onPress={openNotes}>
-            <StickyNote size={18} color={colors.ink} strokeWidth={1.75} />
-          </IconButton>
-          <IconButton style={styles.railButton} label="All nodes" active={sheet === "nodes"} onPress={openNodeList}>
-            <List size={18} color={sheet === "nodes" ? colors.accent : colors.ink} strokeWidth={1.75} />
-          </IconButton>
+          <ScrollView style={styles.grow} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
+            <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => { setTool("select"); setDrawTray(false); }}>
+              <MousePointer2 size={VIEWER.railGlyph} color={tool === "select" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Place nodes" active={tool === "node"} onPress={() => { setTool("node"); setDrawTray(false); }}>
+              <CirclePlus size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Draw" active={Boolean(drawTool)}
+              onPress={() => { setDrawTray(!drawTray); setTool(drawTray ? "select" : "pen"); }}>
+              <PencilLine size={VIEWER.railGlyph} color={drawTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <View style={styles.railRule} />
+            <IconButton style={styles.railButton} label="Photo or video" onPress={chooseMediaSource}>
+              <Camera size={VIEWER.railGlyph} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Notes" onPress={openNotes}>
+              <StickyNote size={VIEWER.railGlyph} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="All nodes" active={sheet === "nodes"} onPress={openNodeList}>
+              <List size={VIEWER.railGlyph} color={sheet === "nodes" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+          </ScrollView>
+          {/* Survey pins More at the foot of the rail. */}
+          <View style={styles.railFoot}>
+            <IconButton style={styles.railButton} label="Capture menu" active={sheet === "menu"} onPress={() => setSheet("menu")}>
+              <EllipsisVertical size={VIEWER.railGlyph} color={sheet === "menu" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+          </View>
         </View>
+        <View style={styles.grow}>
         <PlanView
-          floorId={walkthrough.default_floor_id}
+          key={`${floorId}:${pageIndex}`}
+          uploading={uploading}
+          onUpload={() => void startPlanUpload()}
+          drawTool={drawTool}
+          marks={annotations.visible}
+          onDraw={(points, width, height) => {
+            if (drawTool) annotations.draw(drawTool, points, width, height);
+            if (drawTool === "callout") setCallout("");
+          }}
+          floorId={floorId}
           pageIndex={pageIndex}
           nodes={pageNodes}
           nodeTypes={nodeTypes}
           selectedNodeId={selectedNodeId}
           onTapPage={tapPage}
+          placingPins={tool === "node"}
+          revision={planRevision}
           onTapNode={tapNode}
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={sheet === "node" ? planFocus : null}
         />
+        </View>
         {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
         {lastMove ? (
           <View style={[styles.notice, styles.undoNotice]}>
@@ -794,12 +1043,64 @@ export function CaptureScreen({
         ) : null}
       </View>
 
+      {pdfPlan ? <PdfPlanPreview plan={pdfPlan} onReady={(preview) => {
+        if (pendingPreview.current !== pdfPlan) return;
+        pendingPreview.current = null;
+        setPdfPlan(null);
+        void completePlanUpload(pdfPlan, preview);
+      }} onError={() => {
+        if (pendingPreview.current !== pdfPlan) return;
+        finishUpload();
+        Alert.alert("Floor plan upload", "Couldn’t prepare the PDF preview.");
+      }} /> : null}
+
+      <Sheet visible={sheet === "menu"} title="Capture" onClose={() => setSheet(null)}>
+        <Button label="Upload Floor Plan (PDF or Image)" kind="primary" disabled={uploading}
+          onPress={() => void startPlanUpload()} />
+        {floors.length > 1 ? <SectionLabel>Floor plans</SectionLabel> : null}
+        {floors.length > 1 ? floors.map((floor) => (
+          <Button key={floor.id} label={floor.name} disabled={floor.id === floorId} onPress={() => {
+            setFloorId(floor.id);
+            setPageIndex(0);
+            setPictureCount(0);
+            setSheet(null);
+          }} />
+        )) : null}
+      </Sheet>
+      <Sheet visible={annotations.draft !== null} title="Callout" onClose={() => annotations.setDraft(null)}
+        footer={<Button label="Add callout" kind="primary" disabled={!callout.trim()} onPress={() => {
+          if (!annotations.draft) return;
+          annotations.create("callout", annotations.draft, callout.trim());
+          annotations.setDraft(null);
+        }} />}>
+        <TextInput accessibilityLabel="Callout text" value={callout} onChangeText={setCallout}
+          multiline maxLength={4000} autoFocus placeholder="Callout text" placeholderTextColor={colors.inkMuted}
+          style={{ minHeight: 64, color: colors.ink }} />
+      </Sheet>
+
       {trackerOn ? <TrackerCard walkthroughId={walkthrough.id} recording={recording} /> : null}
 
-      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom - 6, 8) }]}>
+      {/* Survey's phone dock: a 36px band with a glyph button on each side and
+          the pill in the middle. Walkthru's right side is Record: the field
+          app's main job, so it keeps its words. */}
+      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + VIEWER.dockMinInset }]}>
+        <View style={styles.dockSide}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Notes, ${notes.length}`}
+            hitSlop={8}
+            onPress={openNotes}
+            style={({ pressed }) => [styles.notesButton, pressed && styles.glyphPressed]}
+          >
+            <MessageSquareText size={VIEWER.dockGlyph} color={colors.ink} strokeWidth={ICON_STROKE} />
+            {notes.length > 0 ? <Text style={styles.notesCount}>{notes.length}</Text> : null}
+          </Pressable>
+        </View>
+
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Category for new nodes"
+          hitSlop={7}
           onPress={() => setSheet("category")}
           style={({ pressed }) => [styles.categoryPill, pressed && styles.pressed]}
         >
@@ -807,42 +1108,35 @@ export function CaptureScreen({
           <Text style={styles.categoryText} numberOfLines={1}>
             {newCategory?.name ?? "No category"}
           </Text>
-          <ChevronDown size={14} color={colors.inkMuted} />
+          <ChevronDown size={12} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
         </Pressable>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={recording ? "Stop recording" : "Start recording"}
-          disabled={startingRecording || stoppingRecording}
-          onPress={recording ? stopRecording : startRecording}
-          style={({ pressed }) => [
-            styles.recordPill,
-            recording && styles.recordPillOn,
-            pressed && (recording ? styles.recordPillOnPressed : styles.pressed),
-            (startingRecording || stoppingRecording) && styles.dim,
-          ]}
-        >
-          <View style={[styles.recordDot, recording && styles.recordDotOn]} />
-          <Text style={styles.recordText}>
-            {stoppingRecording
-              ? "Stopping…"
-              : recording
-                ? `${formatElapsed(elapsedMs)}  Stop`
-                : startingRecording
-                  ? "Starting…"
-                  : "Record"}
-          </Text>
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Notes"
-          onPress={openNotes}
-          style={({ pressed }) => [styles.notesButton, pressed && styles.pressed]}
-        >
-          <MessageSquareText size={19} color={colors.ink} strokeWidth={1.75} />
-          <Text style={styles.notesCount}>{notes.length}</Text>
-        </Pressable>
+        <View style={[styles.dockSide, styles.dockSideEnd]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={recording ? "Stop recording" : "Start recording"}
+            disabled={startingRecording || stoppingRecording}
+            hitSlop={7}
+            onPress={recording ? stopRecording : startRecording}
+            style={({ pressed }) => [
+              styles.recordPill,
+              recording && styles.recordPillOn,
+              pressed && (recording ? styles.recordPillOnPressed : styles.pressed),
+              (startingRecording || stoppingRecording) && styles.dim,
+            ]}
+          >
+            <View style={[styles.recordDot, recording && styles.recordDotOn]} />
+            <Text style={styles.recordText} numberOfLines={1}>
+              {stoppingRecording
+                ? "Stopping…"
+                : recording
+                  ? `${formatElapsed(elapsedMs)}  Stop`
+                  : startingRecording
+                    ? "Starting…"
+                    : "Record"}
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       <Sheet
@@ -855,7 +1149,7 @@ export function CaptureScreen({
         }}
         footer={
           <>
-            <Button label="Photo" onPress={() => setCameraOpen(true)} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />
+            <Button label="Add media" onPress={chooseMediaSource} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />
             <Button label="Note" onPress={() => setSheet("notes")} icon={<StickyNote size={16} color={colors.ink} />} style={styles.grow} />
             <Button label="Delete" kind="danger" onPress={confirmDeleteSelectedNode} style={styles.grow} />
           </>
@@ -992,7 +1286,7 @@ export function CaptureScreen({
         })}
       </Sheet>
 
-      <Sheet visible={sheet === "nodes"} title={`Nodes · ${nodeListRows(nodes, nodeTypes, walkthrough.default_floor_id).length}`} onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === "nodes"} title={`Nodes · ${nodeListRows(nodes, nodeTypes, floorId).length}`} onClose={() => setSheet(null)}>
         <TextInput
           value={nodeSearch}
           onChangeText={setNodeSearch}
@@ -1084,15 +1378,15 @@ export function CaptureScreen({
       </Sheet>
 
       <Sheet visible={sheet === "pages"} title={`Pages · ${pageCount}`} onClose={() => setSheet(null)}>
-        {walkthrough.default_floor_id ? (
+        {floorId ? (
           <View style={styles.pageGrid}>
             {Array.from({ length: pageCount }, (_, index) => (
               <PageCard
                 key={index}
-                floorId={walkthrough.default_floor_id!}
+                floorId={floorId!}
                 pageIndex={index}
                 width={Math.floor((screenWidth - 32 - 10) / 2)}
-                nodes={nodesOnPage(nodes, walkthrough.default_floor_id, index)}
+                nodes={nodesOnPage(nodes, floorId, index)}
                 nodeTypes={nodeTypes}
                 current={index === pageIndex}
                 onPress={() => goToPage(index)}
@@ -1119,16 +1413,16 @@ export function CaptureScreen({
         )}
       </Sheet>
 
-      <Modal visible={cameraOpen} animationType="slide">
+      {cameraOpen ? (
         <CameraCapture onCapture={handleCameraCapture} onClose={() => setCameraOpen(false)} />
-      </Modal>
-    </View>
+      ) : null}
+    </SafeAreaView>
   );
 }
 
-/** Same default as the web (node-default-title.ts): "Node <count + 1>". */
-export function nextNodeTitle(nodes: readonly unknown[]) {
-  return `Node ${nodes.length + 1}`;
+/** Same default as the web (node-default-title.ts) and create_node_with_auto_name. */
+export function nextNodeTitle(nodes: readonly { title?: string | null }[]) {
+  return nextDefaultNodeTitle(nodes);
 }
 
 function formatElapsed(ms: number) {
@@ -1139,50 +1433,67 @@ function formatElapsed(ms: number) {
 }
 
 const useStyles = makeStyles((colors) => ({
-  pageNav: { flexDirection: "row", alignItems: "center" },
-  pageArrow: { minWidth: 30 },
-  // Survey's page pill: framed, with a small arrow that says it opens the pages.
+  pageNav: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center" },
+  pageArrow: { minWidth: 28, minHeight: 44 },
+  // Survey's page pill: 112px, 10px corners, "n / N" in 600 11 with even digits.
   pageButton: {
+    width: VIEWER.pagePillWidth,
     height: 28,
     flexDirection: "row",
     alignItems: "center",
-    gap: 2,
-    paddingLeft: 8,
-    paddingRight: 6,
-    marginHorizontal: 2,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderRadius: 14,
+    borderColor: colors.rule,
+    borderRadius: VIEWER.pagePillRadius,
+    backgroundColor: colors.paper,
+    overflow: "hidden",
   },
+  pageDivider: { width: 1, alignSelf: "stretch", backgroundColor: colors.rule },
+  pageChevron: { width: 36, alignItems: "center", justifyContent: "center" },
   pageGrid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 10 },
-  pageText: { minWidth: 34, textAlign: "center", fontFamily: fonts.mono, fontSize: 12, color: colors.ink },
+  pageText: { flex: 1, textAlign: "center", fontFamily: fonts.semibold, fontSize: 11, letterSpacing: -0.1, color: colors.ink, fontVariant: ["tabular-nums"] },
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   topBar: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 6,
-    paddingBottom: 6,
-    backgroundColor: colors.paperDeep,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.ruleStrong,
+    minHeight: VIEWER.headerMinHeight,
+    paddingHorizontal: 2,
+    backgroundColor: colors.paper,
+    borderBottomWidth: 1,
+    borderColor: colors.rule,
   },
-  titleBox: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
-  title: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
-  subtitle: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkMuted, marginTop: 1 },
+  headerButton: { width: 44, height: 44 },
+  strip: {
+    flexGrow: 0,
+    height: VIEWER.stripHeight,
+    backgroundColor: colors.paper,
+    borderBottomWidth: 1,
+    borderColor: colors.paperDeep,
+  },
+  stripContent: { alignItems: "center", gap: 4, paddingHorizontal: 8 },
+  stripChip: { height: 22, justifyContent: "center", paddingHorizontal: 8, borderRadius: radii.chip },
+  stripChipSelected: { backgroundColor: colors.paperRaised2 },
+  stripText: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkSoft },
+  stripTextSelected: { fontFamily: fonts.semibold, color: colors.ink },
   body: { flex: 1, flexDirection: "row" },
   // Survey's phone rail: narrow, on the panel colour, beside the darker ground the plan sits on.
   rail: {
-    width: 46,
-    alignItems: "center",
-    gap: 4,
-    paddingTop: 8,
+    width: VIEWER.railWidth,
+    flexGrow: 0,
+    flexShrink: 0,
     backgroundColor: colors.paper,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.ruleStrong,
+    borderRightWidth: 1,
+    borderColor: colors.rule,
   },
-  railButton: { minWidth: 36, minHeight: 36 },
-  railRule: { width: 24, height: StyleSheet.hairlineWidth, backgroundColor: colors.ruleStrong, marginVertical: 4 },
+  railContent: { alignItems: "center", gap: VIEWER.railGap, paddingVertical: 7 },
+  railButton: {
+    minWidth: VIEWER.railChip,
+    minHeight: VIEWER.railChip,
+    width: VIEWER.railChip,
+    height: VIEWER.railChip,
+    borderRadius: VIEWER.railChipRadius,
+  },
+  railRule: { width: 20, height: 1, backgroundColor: colors.rule, marginVertical: 2 },
+  railFoot: { alignItems: "center", paddingVertical: 7, borderTopWidth: 1, borderColor: colors.rule },
   notice: {
     position: "absolute",
     left: 0,
@@ -1191,92 +1502,99 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: 14,
     paddingVertical: 8,
     backgroundColor: colors.paper,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.ruleStrong,
+    borderTopWidth: 1,
+    borderColor: colors.rule,
   },
-  noticeText: { fontFamily: fonts.regular, fontSize: 13, color: colors.inkSoft },
+  noticeText: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.inkSoft },
   filterRow: { gap: 6, paddingVertical: 2 },
   filterChip: {
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
-    minHeight: 34,
-    paddingHorizontal: 11,
-    borderRadius: radius,
+    height: 28,
+    paddingHorizontal: 10,
+    borderRadius: radii.chip,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    backgroundColor: colors.paper,
+    borderColor: colors.rule,
   },
-  filterChipSelected: { borderColor: colors.accent, backgroundColor: colors.accentTint },
-  filterChipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
+  filterChipSelected: { borderColor: colors.paperRaised2, backgroundColor: colors.paperRaised2 },
+  filterChipText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.ink },
   filterChipCount: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
   undoNotice: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 },
   undoButton: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius },
-  undoText: { fontFamily: fonts.medium, fontSize: 14, color: colors.accent },
+  undoText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   bottomBar: {
+    width: "100%",
+    maxWidth: 760,
+    alignSelf: "center",
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: 8,
     paddingHorizontal: 10,
-    paddingTop: 8,
-    backgroundColor: colors.paperDeep,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.ruleStrong,
+    paddingTop: (VIEWER.dockBar - VIEWER.hubPillHeight) / 2,
+    minHeight: VIEWER.dockBar,
+    backgroundColor: colors.paper,
+    borderTopWidth: 1,
+    borderColor: colors.rule,
   },
+  dockSide: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", minHeight: VIEWER.hubPillHeight },
+  dockSideEnd: { justifyContent: "flex-end" },
+  // Survey's hub pill: at least 124 by 30, 15px corners, an edge outline, 600 12.
   categoryPill: {
-    flex: 1,
-    minWidth: 0,
+    minWidth: VIEWER.hubPillMinWidth,
+    maxWidth: 176,
+    flexShrink: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-    height: 40,
-    paddingHorizontal: 10,
+    justifyContent: "center",
+    gap: 6,
+    height: VIEWER.hubPillHeight,
+    paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderRadius: 2,
+    borderColor: colors.edge,
+    borderRadius: VIEWER.hubPillHeight / 2,
     backgroundColor: colors.paper,
   },
   swatch: { width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, backgroundColor: "#ffffff" },
-  categoryText: { flex: 1, fontFamily: fonts.medium, fontSize: 13.5, color: colors.ink },
+  categoryText: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: 12, color: colors.ink },
   recordPill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    height: 40,
-    paddingHorizontal: 16,
+    gap: 6,
+    height: VIEWER.hubPillHeight,
+    paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderRadius: 20,
-    backgroundColor: colors.paper,
+    borderColor: colors.edge,
+    borderRadius: VIEWER.hubPillHeight / 2,
   },
   recordPillOn: { borderColor: colors.danger, backgroundColor: colors.dangerTint },
   recordPillOnPressed: { backgroundColor: colors.dangerTintPressed },
   pressed: { backgroundColor: colors.pressed },
-  recordDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
-  recordDotOn: { width: 9, height: 9, borderRadius: 1 },
-  recordText: { fontFamily: fonts.monoMedium, fontSize: 13, color: colors.ink },
+  glyphPressed: { transform: [{ scale: 0.88 }] },
+  recordDot: { width: 9, height: 9, borderRadius: 4.5, backgroundColor: colors.danger },
+  recordDotOn: { width: 8, height: 8, borderRadius: 1 },
+  recordText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.ink, fontVariant: ["tabular-nums"] },
   dim: { opacity: 0.55 },
   notesButton: {
-    borderRadius: 2,
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    height: 40,
-    paddingHorizontal: 10,
+    gap: 4,
+    minWidth: VIEWER.dockSideButton,
+    height: VIEWER.dockSideButton,
   },
-  notesCount: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
+  notesCount: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkMuted, fontVariant: ["tabular-nums"] },
   grow: { flex: 1 },
   input: {
     minHeight: 42,
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderRadius: 2,
+    borderColor: colors.edge,
+    borderRadius: radius,
     backgroundColor: colors.paperDeep,
     color: colors.ink,
     fontFamily: fonts.regular,
-    fontSize: 15,
+    fontSize: 16,
   },
   noteInput: { minHeight: 96, textAlignVertical: "top" },
   noteRow: {
@@ -1286,21 +1604,22 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.rule,
   },
   noteRowSelected: { borderLeftWidth: 2, borderLeftColor: colors.accent, paddingLeft: 10 },
-  noteWhere: { fontFamily: fonts.monoMedium, fontSize: 10.5, letterSpacing: 0.8, textTransform: "uppercase", color: colors.inkMuted },
+  noteWhere: { fontFamily: fonts.semibold, fontSize: 12, color: colors.inkMuted },
   noteText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   nodeRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    minHeight: 52,
+    minHeight: 44,
     paddingHorizontal: 4,
-    paddingVertical: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 6,
+    borderTopWidth: 1,
     borderColor: colors.rule,
   },
   nodeRowText: { flex: 1, minWidth: 0, gap: 2 },
-  nodeRowTitle: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
-  nodeRowDetail: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkMuted },
+  // Survey's sheet rows: title 500 14, meta 500 12 in text-3.
+  nodeRowTitle: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
+  nodeRowDetail: { fontFamily: fonts.medium, fontSize: 12, color: colors.inkMuted },
   placeLine: { fontFamily: fonts.regular, fontSize: 15, color: colors.inkSoft },
   nodeRowCount: { flexDirection: "row", alignItems: "center", gap: 3 },
   nodeRowCountText: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },

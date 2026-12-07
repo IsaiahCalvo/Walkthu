@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, ReactNode, RefObject } from "react";
 import { AudioCarousel } from "./audio-carousel";
 import { AudioRangeControls } from "./audio-range-controls";
 import { MediaCarousel } from "./media-carousel";
 import { MediaLightbox } from "./media-lightbox";
+import { NodeTitleInput } from "./node-title-input";
 import {
   SIDEBAR_BODY_CLASS,
   SIDEBAR_CLOSED_CLASS,
@@ -17,7 +18,6 @@ import {
   SIDEBAR_SECTION_EYEBROW_CLASS,
   SIDEBAR_TITLE_INPUT_CLASS,
 } from "./pin-sidebar-styles";
-import { TIPTAP_EDITOR_FULL_MIN_H } from "./tiptap-editor-styles";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import type { ImageUploadHandler } from "./tiptap-image-upload";
 import type { PendingMediaUpload, PinLayerAction, ToolbarLoadout } from "./pin-state";
@@ -27,10 +27,11 @@ import type {
   MediaRecord,
   NodeRecord,
 } from "@/lib/walkthroughs";
+import { escapeAlreadyHandled } from "./editor-escape";
 
 // Shared hover and press come from globals.css (no own hover fill here).
 const SIDEBAR_ADD_BTN_CLASS =
-  "flex h-8 flex-1 items-center justify-center rounded-md border border-[var(--divider-on-surface)] px-2 text-[12px] text-[var(--text-on-surface)]";
+  "flex h-8 flex-1 items-center pointer-coarse:min-h-11 justify-center rounded-md border border-[var(--divider-on-surface)] px-2 text-[12px] text-[var(--text-on-surface)]";
 
 type PinSidebarPanelProps = {
   open: boolean;
@@ -107,8 +108,8 @@ export function PinSidebarPanel({
   // Expand menu unmounts with the pop-up, so focus would fall to the page
   // (#616). It moves into the panel: to the Tag field for a keyboard user, to
   // the panel itself after a press, so a finger doesn't raise the keyboard.
-  useEffect(() => {
-    if (!open || !nodeId) return;
+  useLayoutEffect(() => {
+    if (!open || !nodeId || asideRef.current?.closest('[aria-hidden="true"]')) return;
     const keyboard = document.documentElement.dataset.focusRing === "keyboard";
     (keyboard ? titleRef.current : asideRef.current)?.focus({ preventScroll: true });
   }, [open, nodeId]);
@@ -116,11 +117,14 @@ export function PinSidebarPanel({
   // Closing goes back to the Node's pop-up; focus goes back to its Expand
   // menu when it was in the panel.
   const closeSidebar = useCallback(() => {
-    const hadFocus = Boolean(asideRef.current?.contains(document.activeElement));
+    const aside = asideRef.current;
+    const hadFocus = aside?.contains(document.activeElement);
+    const viewer = aside?.closest('[data-testid="walkthrough-viewer"]') ?? document;
     onCloseSidebar();
     if (!hadFocus || !nodeId) return;
     const focusExpand = () => {
-      const button = [...document.querySelectorAll<HTMLElement>('[data-testid="pin-popup"]')]
+      if (aside?.parentElement?.closest('[aria-hidden="true"]')) return true;
+      const button = [...viewer.querySelectorAll<HTMLElement>('[data-testid="pin-popup"]')]
         .find((popup) => popup.dataset.pinId === nodeId)
         ?.querySelector<HTMLElement>('[data-testid="popup-expand"]');
       button?.focus({ preventScroll: true });
@@ -148,7 +152,7 @@ export function PinSidebarPanel({
     function onKeyDown(event: globalThis.KeyboardEvent) {
       if (
         event.key !== "Escape" ||
-        event.defaultPrevented ||
+        escapeAlreadyHandled(event) ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||
@@ -156,7 +160,10 @@ export function PinSidebarPanel({
       ) {
         return;
       }
-      if (asideRef.current?.querySelector('[role="menu"], [role="listbox"]')) return;
+      const aside = asideRef.current;
+      if (!aside || aside.closest('[aria-hidden="true"]')) return;
+      if (aside.querySelector('[role="menu"], [role="listbox"]')) return;
+      if (document.querySelector('dialog[open], [role="alertdialog"]:not([aria-hidden="true"])')) return;
       event.preventDefault();
       closeSidebar();
     }
@@ -172,15 +179,16 @@ export function PinSidebarPanel({
       data-open={open}
       className={`${SIDEBAR_OUTER_CLASS} ${open ? SIDEBAR_OPEN_CLASS : SIDEBAR_CLOSED_CLASS} outline-none`}
       aria-hidden={!open}
+      inert={!open || undefined}
     >
       {showInner && node && (
         <>
           <header className={SIDEBAR_HEAD_CLASS}>
-            <input
+            <NodeTitleInput
               ref={titleRef}
               data-testid="sidebar-title"
               value={titleVal}
-              onChange={(event) => onTitleChange(event.target.value)}
+              onValueChange={onTitleChange}
               onBlur={onTitleBlur}
               onFocus={onTitleFocus}
               onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
@@ -277,10 +285,10 @@ export function PinSidebarPanel({
               />
             </section>
 
-            <section className={SIDEBAR_SECTION_CLASS}>
+            <section className={`${SIDEBAR_SECTION_CLASS} flex-1`}>
               <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>NOTES</h3>
               {notesConflictBanner}
-              <div className={TIPTAP_EDITOR_FULL_MIN_H}>
+              <div className="flex flex-1 flex-col">
                 <DeferredTipTapEditor
                   content={notesContent}
                   placeholder="Type notes for this node…"

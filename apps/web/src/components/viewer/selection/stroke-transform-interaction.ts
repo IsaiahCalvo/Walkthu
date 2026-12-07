@@ -7,11 +7,8 @@ import {
   viewRotationOf,
 } from "../page-view-rotation";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
-import {
-  visibleGeometry,
-  type CanonicalAnnotationStroke,
-} from "../stroke-layer/geometry-eraser";
-import { withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
+import type { CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
+import { hitTestStrokePath, strokeHitPaths, strokeHitSlop } from "./stroke-hit-paths";
 import type { SelectionBBox, StrokeTransform } from "./stroke-selection-model";
 
 export type ResizeCorner = "tl" | "tr" | "bl" | "br";
@@ -29,222 +26,8 @@ export type TransformSession = {
   /** The polygon or polyline corner a "vertex" drag moves. */
   vertexIndex?: number;
   pointerId: number;
+  clientStart?: { x: number; y: number };
 };
-
-export type StrokeHitRegion = {
-  index: number;
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  angleDeg: number;
-  clipPath?: string;
-};
-
-export function strokeHitRegions(
-  stroke: CanonicalAnnotationStroke,
-  pageWidth: number,
-  pageHeight: number,
-  screenToLocal: number,
-): StrokeHitRegion[] {
-  if (
-    !Number.isFinite(pageWidth) ||
-    !Number.isFinite(pageHeight) ||
-    !Number.isFinite(screenToLocal) ||
-    pageWidth <= 0 ||
-    pageHeight <= 0 ||
-    screenToLocal <= 0 ||
-    !Number.isFinite(stroke.widthPx) ||
-    stroke.widthPx <= 0
-  ) {
-    return [];
-  }
-  stroke = withFittedTextBoxHeight(stroke, pageWidth, pageHeight);
-  if (stroke.textMarkup) {
-    // A text highlight is picked anywhere on its bands.
-    return stroke.textMarkup.quads.map((quad, index) => ({
-      index,
-      left: quad[0].xPct * pageWidth,
-      top: quad[0].yPct * pageHeight,
-      width: Math.max(1, (quad[1].xPct - quad[0].xPct) * pageWidth),
-      height: Math.max(1, (quad[2].yPct - quad[0].yPct) * pageHeight),
-      angleDeg: 0,
-    }));
-  }
-  const geometry = visibleGeometry(stroke);
-  if (!geometry) return [];
-  if (stroke.text && geometry.type === "centerline" && geometry.segments[0]?.length) {
-    // A text box is picked anywhere inside it, a callout also on its leader.
-    const ring = geometry.segments[0];
-    const xs = ring.map((point) => point.xPct * pageWidth);
-    const ys = ring.map((point) => point.yPct * pageHeight);
-    const box: StrokeHitRegion = {
-      index: 0,
-      left: Math.min(...xs),
-      top: Math.min(...ys),
-      width: Math.max(1, Math.max(...xs) - Math.min(...xs)),
-      height: Math.max(1, Math.max(...ys) - Math.min(...ys)),
-      angleDeg: 0,
-    };
-    if(stroke.rotationDeg) {
-      const polygon = ring.map((_,i) => `${100*(xs[i]!-box.left)/box.width}% ${100*(ys[i]!-box.top)/box.height}%`).join(",");
-      box.clipPath = `polygon(${polygon})`;
-    }
-    const leader = geometry.segments[1];
-    if (!leader || leader.length < 2) return [box];
-    return [
-      box,
-      ...strokeHitRegions(
-        { ...stroke, text: undefined, points: leader, geometry: { type: "centerline", segments: [leader] } },
-        pageWidth,
-        pageHeight,
-        screenToLocal,
-      ).map((region, index) => ({ ...region, index: index + 1 })),
-    ];
-  }
-  // The ink is page px wide; the grab band is never under 10 screen px.
-  const hitHeight = Math.max(stroke.widthPx, 10 * screenToLocal);
-  const chains =
-    geometry.type === "centerline"
-      ? geometry.segments.map((points) => ({ points, closed: false }))
-      : geometry.polygons.flatMap((polygon) =>
-          polygon.map((points) => ({ points, closed: true })),
-        );
-  const regions: StrokeHitRegion[] = [];
-  const filled = stroke.shape?.fillColor && stroke.shape.fillColor !== "none" && (stroke.shape.fillOpacity ?? 1) > 0;
-  if ((filled || stroke.image) && geometry.type === "centerline" && geometry.segments[0]?.length) {
-    const ring = geometry.segments[0];
-    const xs = ring.map(p => p.xPct * pageWidth), ys = ring.map(p => p.yPct * pageHeight);
-    const left = Math.min(...xs), top = Math.min(...ys);
-    const w = Math.max(...xs)-left, h = Math.max(...ys)-top;
-    if (w > 0 && h > 0) {
-      const polygon = ring.map((_,i) => `${100*(xs[i]!-left)/w}% ${100*(ys[i]!-top)/h}%`).join(",");
-      regions.push({index:-1,left,top,width:w,height:h,angleDeg:0,clipPath:`polygon(${polygon})`});
-    }
-  }
-  let regionIndex = 0;
-  for (const chain of chains) {
-    const points = chain.points.map((point) => ({
-      x: point.xPct * pageWidth,
-      y: point.yPct * pageHeight,
-    }));
-    if (
-      points.some(
-        (point) => !Number.isFinite(point.x) || !Number.isFinite(point.y),
-      )
-    ) {
-      return [];
-    }
-    if (points.length === 1) {
-      const point = points[0]!;
-      regions.push({
-        index: regionIndex++,
-        left: point.x - hitHeight / 2,
-        top: point.y - hitHeight / 2,
-        width: hitHeight,
-        height: hitHeight,
-        angleDeg: 0,
-      });
-      continue;
-    }
-    const edgeCount = chain.closed ? points.length : points.length - 1;
-    for (let index = 0; index < edgeCount; index += 1) {
-      const start = points[index]!;
-      const end = points[(index + 1) % points.length]!;
-      const dx = end.x - start.x;
-      const dy = end.y - start.y;
-      const length = Math.hypot(dx, dy);
-      if (length <= 0.001) {
-        regions.push({
-          index: regionIndex++,
-          left: start.x - hitHeight / 2,
-          top: start.y - hitHeight / 2,
-          width: hitHeight,
-          height: hitHeight,
-          angleDeg: 0,
-        });
-        continue;
-      }
-      regions.push({
-        index: regionIndex++,
-        left: start.x,
-        top: start.y - hitHeight / 2,
-        width: length,
-        height: hitHeight,
-        angleDeg: (Math.atan2(dy, dx) * 180) / Math.PI,
-      });
-    }
-  }
-  return regions;
-}
-
-function pointInPolygon(px: number, py: number, polygon: ReadonlyArray<{ x: number; y: number }>): boolean {
-  let inside = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const xi = polygon[i]!.x;
-    const yi = polygon[i]!.y;
-    const xj = polygon[j]!.x;
-    const yj = polygon[j]!.y;
-    const intersects = yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi;
-    if (intersects) inside = !inside;
-  }
-  return inside;
-}
-
-export function hitTestStrokeHitRegion(
-  region: StrokeHitRegion,
-  px: number,
-  py: number,
-): boolean {
-  if (
-    !Number.isFinite(px) ||
-    !Number.isFinite(py) ||
-    region.width <= 0 ||
-    region.height <= 0
-  ) {
-    return false;
-  }
-  if (region.angleDeg !== 0) {
-    const ox = region.left;
-    const oy = region.top + region.height / 2;
-    const rad = (region.angleDeg * Math.PI) / 180;
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
-    const dx = px - ox;
-    const dy = py - oy;
-    const lx = dx * cos + dy * sin;
-    const ly = -dx * sin + dy * cos;
-    return lx >= 0 && lx <= region.width && Math.abs(ly) <= region.height / 2;
-  }
-  if (
-    px < region.left ||
-    px > region.left + region.width ||
-    py < region.top ||
-    py > region.top + region.height
-  ) {
-    return false;
-  }
-  if (region.clipPath?.startsWith("polygon(") && region.clipPath.endsWith(")")) {
-    const body = region.clipPath.slice("polygon(".length, -1);
-    const vertices = body
-      .split(",")
-      .map((pair) => {
-        const parts = pair.trim().split(/\s+/);
-        const xPct = Number.parseFloat(parts[0] ?? "");
-        const yPct = Number.parseFloat(parts[1] ?? "");
-        if (!Number.isFinite(xPct) || !Number.isFinite(yPct)) return null;
-        return {
-          x: region.left + (xPct / 100) * region.width,
-          y: region.top + (yPct / 100) * region.height,
-        };
-      })
-      .filter((pt): pt is { x: number; y: number } => pt !== null);
-    if (vertices.length >= 3) {
-      return pointInPolygon(px, py, vertices);
-    }
-  }
-  return true;
-}
 
 export function findHitAnnotationIdAtPoint(params: {
   annotations: ReadonlyArray<{ id: string; stroke: CanonicalAnnotationStroke }>;
@@ -254,14 +37,17 @@ export function findHitAnnotationIdAtPoint(params: {
   pageHeight: number;
   screenToLocal: number;
   skipIds?: ReadonlySet<string>;
+  pointerType?: string;
+  cloudScale?: number;
 }): string | null {
-  const { annotations, x, y, pageWidth, pageHeight, screenToLocal, skipIds } = params;
+  const { annotations, x, y, pageWidth, pageHeight, screenToLocal, skipIds, pointerType = "mouse", cloudScale } = params;
   if (pageWidth <= 0 || pageHeight <= 0 || screenToLocal <= 0) return null;
+  const slop = strokeHitSlop(pointerType, screenToLocal);
   for (let i = annotations.length - 1; i >= 0; i -= 1) {
     const annotation = annotations[i]!;
     if (skipIds?.has(annotation.id)) continue;
-    const regions = strokeHitRegions(annotation.stroke, pageWidth, pageHeight, screenToLocal);
-    if (regions.some((region) => hitTestStrokeHitRegion(region, x, y))) {
+    const paths = strokeHitPaths(annotation.stroke, pageWidth, pageHeight, cloudScale);
+    if (paths.some((path) => hitTestStrokePath(path, x, y, slop))) {
       return annotation.id;
     }
   }

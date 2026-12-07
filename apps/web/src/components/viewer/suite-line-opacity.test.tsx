@@ -9,6 +9,8 @@ vi.mock("@/lib/release-channel", () => ({
 }));
 vi.mock("@/app/actions/account-actions", () => ({ saveCustomStampsAction: vi.fn() }));
 
+import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { publishMarkups, resetMarkupsStore } from "./markups/markups-store";
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { mapSourceAnnotation } from "@/lib/pdf-export/annotation-mapping";
@@ -34,6 +36,7 @@ async function settle() {
 afterEach(() => {
   cleanup();
   flags.clear();
+  resetMarkupsStore();
 });
 
 describe("line and arrow opacity rules", () => {
@@ -147,14 +150,12 @@ describe("armed line and arrow opacity pill (suite-match)", () => {
       expect(screen.getByTestId("markup-width-pill").nextElementSibling).toBe(opacity);
       expect(screen.queryByTestId("markup-opacity-pill-border")).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: /^Opacity: 100%$/ }));
-      expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
-        "100%",
-        "75%",
-        "50%",
-        "25%",
-        "10%",
-      ]);
-      fireEvent.click(screen.getByRole("option", { name: "25%" }));
+      const slider = screen.getByRole("slider", { name: "Opacity" });
+      expect(slider.getAttribute("aria-valuenow")).toBe("100");
+      vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, width: 95 } as DOMRect);
+      fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 20 });
+      expect(getStrokeStyleStore().getState().shapes[tool].opacity).toBe(0.25);
+      fireEvent.pointerUp(slider, { pointerId: 1, clientX: 20 });
       expect(getStrokeStyleStore().getState().shapes[tool].opacity).toBe(0.25);
     },
   );
@@ -186,7 +187,16 @@ describe("picked line and arrow opacity pill (suite-match)", () => {
     selection: Parameters<typeof dispatchWalkthroughEvent<"walkthrough.stroke.selectionStyle.changed">>[1]["selection"],
   ) {
     const listener = vi.fn();
-    const remove = addWalkthroughEventListener("walkthrough.stroke.style.requested", ({ detail }) => listener(detail));
+    const remove = addWalkthroughEventListener("walkthrough.stroke.opacity.commit", ({ detail }) => listener(detail));
+    const annotations = selection ? [{
+      id: "mark-a",
+      stroke: {
+        color: selection.color,
+        opacity: selection.opacity,
+        shape: { kind: selection.shapeKind },
+      },
+    } as AnnotationRecord] : [];
+    publishMarkups("walk-a", { "f:0": annotations }, new Set(annotations.map((mark) => mark.id)));
     render(
       <ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}>
         <ViewerToolbar activeTool="select" onToolChange={() => {}} />
@@ -225,9 +235,12 @@ describe("picked line and arrow opacity pill (suite-match)", () => {
       screen.getByTestId("markup-opacity-pill-opacity"),
     );
     fireEvent.click(screen.getByRole("button", { name: /^Opacity: 100%$/ }));
-    fireEvent.click(screen.getByRole("option", { name: "50%" }));
+    const slider = screen.getByRole("slider", { name: "Opacity" });
+    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, width: 95 } as DOMRect);
+    fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 45 });
+    fireEvent.pointerUp(slider, { pointerId: 1, clientX: 45 });
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(listener).toHaveBeenCalledWith({ walkthroughId: "walk-a", patch: { opacity: 0.5 } });
+    expect(listener).toHaveBeenCalledWith(expect.objectContaining({ walkthroughId: "walk-a", channel: "opacity", value: 0.5 }));
     remove();
   });
 

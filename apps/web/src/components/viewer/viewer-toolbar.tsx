@@ -6,10 +6,11 @@ import { cycleLassoMode } from "@/vendor/survey-selection/lassoGeometry";
 import { SELECT_MODE_OPTIONS, getSelectModeIconName } from "@/vendor/survey-selection/selectModes";
 import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-context";
 import { usePhoneWidth } from "./use-phone-width";
+import { useSubRowExitGhost } from "./use-sub-row-exit-ghost";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
 import { PenTypeMenu } from "./pen-type-picker";
-import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   addWalkthroughEventListener,
@@ -48,7 +49,9 @@ import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
 import { MEASURE_SET_SCALE_EVENT, isMeasureTool, type MeasureToolId } from "./stroke-layer/measure-tool";
 import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
-import { isPickedLine, showsFillOpacity } from "./suite-opacity";
+import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { useMarkupsSnapshot } from "./markups/markups-store";
+import { isPickedLine, showsFillOpacity, type OpacityChannel } from "./suite-opacity";
 import { toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
 
@@ -475,11 +478,19 @@ export function ViewerToolbar({
     activeViewer.walkthroughId,
     activeViewer.isActive,
   );
+  const markups = useMarkupsSnapshot(activeViewer.walkthroughId ?? "");
+  const pickedMarks = useMemo(() => !suiteMatch || markups.selectedIds.size === 0
+    ? []
+    : Object.values(markups.annotationsByPage).flat().filter((mark) => markups.selectedIds.has(mark.id)),
+  [markups.annotationsByPage, markups.selectedIds, suiteMatch]);
+  const opacityMarks = pickedMarks.filter(({ id, stroke }) =>
+    !id.startsWith("optimistic-") && !stroke.locked && !stroke.measure && !stroke.text && !stroke.textMarkup && !stroke.image);
+  const multiOpacity = suiteMatch && pickedMarks.length > 1 && opacityMarks.length > 0;
   const selection = useSelectionMode();
   const { hasPickedNode, setToolbarSlot } = useNodeSelectionToolbar();
   const selecting = activeTool === "select" || activeTool === "pan";
-  const strokePicked = selecting && Boolean(selectedStrokeStyle);
-  const nodePicked = selecting && hasPickedNode && !selectedStrokeStyle;
+  const strokePicked = selecting && (Boolean(selectedStrokeStyle) || multiOpacity);
+  const nodePicked = selecting && hasPickedNode && !strokePicked;
   const importedShapeTool = selecting && !nodePicked ? selection.importedShapeTool : null;
   const pickedTool = strokePicked && selectedStrokeStyle
     ? selectedStrokeStyle.measure
@@ -643,6 +654,9 @@ export function ViewerToolbar({
   useLoadoutTransition(toolSlot, toolLayer, motionEnabled);
   useRowCrossfade(settings, settingsLayer, motionEnabled);
   const { leaving, fading } = useLeavingRow(settingsRow, hasSubRow, motionEnabled);
+  // Phone: the row drops in from under the header and slides back up when it
+  // goes (markup-chrome.css); the desktop row fades in place instead.
+  useSubRowExitGhost(settingsRow, hasSubRow, activeViewer.isActive && isPhone);
 
   const subRow = hasSubRow || leaving ? (
     <div
@@ -679,7 +693,15 @@ export function ViewerToolbar({
             activeWalkthroughId={activeViewer.walkthroughId}
             ownsActiveViewer={activeViewer.isActive}
             selectedStyle={selectedStrokeStyle}
+            opacityMarks={opacityMarks}
           />
+        ) : strokePicked && multiOpacity && activeViewer.walkthroughId ? (
+          <Fragment key={opacityMarks.map((mark) => mark.id).join(",")}>
+            <SelectionOpacityPill walkthroughId={activeViewer.walkthroughId} marks={opacityMarks} kind="opacity" />
+            {opacityMarks.every(({ stroke }) => showsFillOpacity(stroke.shape?.fillColor, stroke.shape?.fillOpacity ?? 1)) ? (
+              <SelectionOpacityPill walkthroughId={activeViewer.walkthroughId} marks={opacityMarks} kind="fill" />
+            ) : null}
+          </Fragment>
         ) : null}
       </div>
       <div ref={setSettingsLayer} aria-hidden="true" inert className="pointer-events-none absolute inset-0 flex items-center overflow-clip px-3" />
@@ -695,7 +717,7 @@ export function ViewerToolbar({
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
       <div className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 max-sm:h-12 max-sm:gap-1 max-sm:px-1.5 pointer-coarse:h-12">
-        <div className="flex items-center">
+        <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
               walkthroughId={activeViewer.walkthroughId}
@@ -900,7 +922,7 @@ export function ViewerToolbar({
           </div>
         </div>
 
-        <div className="flex items-center justify-end">{actions}</div>
+        <div className="viewer-toolbar-actions flex items-center justify-end">{actions}</div>
       </div>
 
       {subRowPortalTarget === undefined
@@ -990,16 +1012,52 @@ function UndoRedoControls({
   );
 }
 
+function SelectionOpacityPill({
+  walkthroughId,
+  marks,
+  kind,
+}: {
+  walkthroughId: string;
+  marks: readonly AnnotationRecord[];
+  kind: "opacity" | "border" | "fill";
+}) {
+  const start = useRef<readonly AnnotationRecord[] | null>(null);
+  const channel: OpacityChannel = kind === "fill" ? "fillOpacity" : "opacity";
+  const read = (mark: AnnotationRecord) => channel === "fillOpacity"
+    ? mark.stroke.shape?.fillOpacity ?? 1
+    : mark.stroke.opacity;
+  const first = marks[0];
+  if (!first) return null;
+  const value = read(first);
+  return (
+    <OpacityPill kind={kind} value={value}
+      color={(kind === "fill" ? first.stroke.shape?.fillColor : first.stroke.color) ?? first.stroke.color}
+      mixed={marks.some((mark) => Math.round(read(mark) * 100) !== Math.round(value * 100))}
+      onPreview={(value) => {
+        start.current = value === null ? null : start.current ?? marks;
+        dispatchWalkthroughEvent("walkthrough.stroke.opacity.preview", { walkthroughId, channel, value });
+      }}
+      onChange={(value) => {
+        dispatchWalkthroughEvent("walkthrough.stroke.opacity.commit", {
+          walkthroughId, channel, value, annotations: start.current ?? marks,
+        });
+      }}
+    />
+  );
+}
+
 /** The picked mark's settings, in the same pills the tool bar uses. */
 function StrokeStyleFlyout({
   activeWalkthroughId,
   ownsActiveViewer,
   selectedStyle,
+  opacityMarks,
 }: {
   activeTool: ToolId;
   activeWalkthroughId: string | null;
   ownsActiveViewer: boolean;
   selectedStyle: WalkthroughStrokeSelectionStyle;
+  opacityMarks: readonly AnnotationRecord[];
 }) {
   const hatchOn = useWebFeatureOn("hatch-fill");
   const curveOn = useWebFeatureOn("spline-polyline");
@@ -1042,7 +1100,7 @@ function StrokeStyleFlyout({
           if (change.color) patch.color = change.color.toLowerCase();
           if (change.opacity !== undefined) patch.opacity = change.opacity;
           if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
-          if (change.fillOpacity !== undefined) patch.fillOpacity = Math.max(0.05, change.fillOpacity);
+          if (change.fillOpacity !== undefined) patch.fillOpacity = change.fillOpacity;
           applyInk(patch);
         }}
       />
@@ -1076,34 +1134,19 @@ function StrokeStyleFlyout({
         min={selectedStyle.textKind ? 6 : undefined}
         max={selectedStyle.textKind ? 144 : undefined}
       />
-      {suiteMatch &&
-      ((!selectedStyle.shapeKind &&
-        !selectedStyle.textKind &&
-        (selectedStyle.kind === "highlighter" || selectedStyle.penType !== undefined)) ||
-        isPickedLine(selectedStyle)) ? (
-        <OpacityPill
-          value={selectedStyle.opacity ?? 1}
-          color={selectedStyle.color}
-          onChange={(opacity) => applyInk({ opacity })}
-        />
-      ) : null}
-      {suiteMatch && fillable ? (
+      {suiteMatch && activeWalkthroughId && opacityMarks.length > 0 ? (
         <>
-          <OpacityPill
-            kind="border"
-            value={selectedStyle.opacity ?? 1}
-            color={selectedStyle.color}
-            onChange={(opacity) => applyInk({ opacity })}
-          />
-          {/* Survey's rule: no Fill pill without a fill colour or with a 0% fill. */}
-          {selectedStyle.fillColor &&
-          showsFillOpacity(selectedStyle.fillColor, selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY) ? (
-            <OpacityPill
-              kind="fill"
-              value={selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY}
-              color={selectedStyle.fillColor}
-              onChange={(fillOpacity) => applyInk({ fillOpacity })}
-            />
+          {fillable || (selectedStyle.kind === "pen" && !selectedStyle.shapeKind && !selectedStyle.textKind)
+            || selectedStyle.kind === "highlighter" || isPickedLine(selectedStyle) ? (
+              <SelectionOpacityPill
+                key={opacityMarks[0]?.id}
+                walkthroughId={activeWalkthroughId}
+                marks={opacityMarks}
+                kind={fillable ? "border" : "opacity"}
+              />
+          ) : null}
+          {fillable && showsFillOpacity(selectedStyle.fillColor, selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY) ? (
+            <SelectionOpacityPill key={`fill:${opacityMarks[0]?.id}`} walkthroughId={activeWalkthroughId} marks={opacityMarks} kind="fill" />
           ) : null}
         </>
       ) : null}

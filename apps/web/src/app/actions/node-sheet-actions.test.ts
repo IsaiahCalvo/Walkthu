@@ -159,3 +159,22 @@ describe("node sheet actions", () => {
     expect(getWalkthroughDetails).toHaveBeenCalledTimes(1);
   });
 });
+
+it.each([[412, "conflict"], [423, "locked"]])("keeps the previous workbook tag after a %s upload response", async (status, code) => {
+  vi.mocked(getWalkthroughDetails).mockResolvedValue(details([{ id: "n1", title: "Camera" }]) as never);
+  await linkNodeSheetAction(walkthroughId, { name: "Nodes.xlsx", folder: "@b!drive:root" });
+  expect(invoke).toHaveBeenCalledWith("sheet-sync", { body: { action: "driveCreate", folder: "@b!drive:root", title: "Nodes.xlsx" } });
+  vi.mocked(getWalkthroughDetails).mockResolvedValue(details([{ id: "n1", title: "Camera 2" }]) as never);
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(toBuffer(workbook)));
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status }));
+  expect(await syncNodeSheetAction(walkthroughId)).toMatchObject({ ok: false, code });
+  expect(linkRow?.e_tag).toBe('"v2"');
+});
+
+it("does not expose a non-HTTPS link returned by the workbook upload", async () => {
+  vi.mocked(getWalkthroughDetails).mockResolvedValue(details([]) as never);
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({
+    id: "XL1", name: "Nodes.xlsx", webUrl: "javascript:alert(1)", parentReference: { driveId: "d" },
+  }));
+  expect(await linkNodeSheetAction(walkthroughId)).toMatchObject({ ok: true, link: { webUrl: null } });
+});

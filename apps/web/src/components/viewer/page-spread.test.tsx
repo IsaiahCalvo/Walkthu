@@ -46,10 +46,10 @@ function Probe({ keys }: { keys: string[] }) {
   );
 }
 
-function renderProbe() {
+function renderProbe(activePageKey?: string) {
   const keys = ["f:0", "f:1", "f:2"];
   render(
-    <PageOrderDisplayProvider visibleKeys={keys} hiddenKeys={new Set()} enabled={false} order={[]}>
+    <PageOrderDisplayProvider activePageKey={activePageKey} visibleKeys={keys} hiddenKeys={new Set()} enabled={false} order={[]}>
       <Probe keys={keys} />
     </PageOrderDisplayProvider>,
   );
@@ -144,16 +144,37 @@ describe("Grid, Columns and Scroll (Nightly suite-match)", () => {
     expect(pageLayoutClass("double", "down")).toContain("grid-cols-[repeat(2,max-content)]");
   });
 
-  it("Across puts every page in one list, and only with Single", () => {
+  it("Across preserves page order in Double, Cover and Grid", () => {
     flags.add("suite-match");
     const { style } = renderProbe();
     expect(style("f:1")).toEqual({});
     act(() => setPageScroll("across"));
     expect(screen.getByTestId("probe").dataset.scroll).toBe("across");
     expect(style("f:1")).toEqual({ order: 1 });
+    act(() => setPageSpread("double"));
+    expect(style("f:1")).toEqual({ order: 1, gridColumnStart: 1, gridRowStart: 2 });
+    act(() => setPageSpread("cover"));
+    expect(style("f:0")).toEqual({ order: 0, gridColumnStart: 1, gridRowStart: 2 });
+    expect(style("f:1")).toEqual({ order: 1, gridColumnStart: 2, gridRowStart: 1 });
     act(() => setPageSpread("grid"));
     expect(screen.getByTestId("probe").dataset.spread).toBe("grid");
+    expect(screen.getByTestId("probe").dataset.scroll).toBe("across");
+    expect(style("f:0")).toEqual({ order: 0 });
+  });
+
+  it("shows only the active page or spread in Page by page mode", () => {
+    flags.add("suite-match");
+    setPageScroll("paged");
+    const { style } = renderProbe("f:1");
+    expect(style("f:0")).toEqual({ display: "none" });
+    expect(style("f:1")).toEqual({ order: 1 });
+    expect(style("f:2")).toEqual({ display: "none" });
+    act(() => setPageSpread("cover"));
+    expect(style("f:0")).toEqual({ display: "none" });
+    expect(style("f:2")).toEqual({ order: 2 });
+    act(() => setPageSpread("grid"));
     expect(screen.getByTestId("probe").dataset.scroll).toBe("down");
     expect(style("f:0")).toEqual({ order: 0 });
   });
+
 });

@@ -173,9 +173,7 @@ async function readAccount(userId: string) {
 /** The patch to write now, or null when the account already matches. */
 function pendingPatch(userId: string, subscriptions: SubscriptionSummary[], current: Record<string, unknown>) {
   const patch = planFromSubscriptions(userId, subscriptions, current);
-  if (!patch) return null;
-  const changes = patchChangesAccount(current, patch) || (current.plan_source ?? null) !== null;
-  return changes ? patch : null;
+  return patch && patchChangesAccount(current, patch) ? patch : null;
 }
 
 /**
@@ -184,8 +182,8 @@ function pendingPatch(userId: string, subscriptions: SubscriptionSummary[], curr
  * unchanged", so two calls running at once could otherwise leave the one
  * that read Stripe first as the last save. Each call checks after its own
  * save, so the last one to finish always leaves Stripe's current answer. A
- * plan written here came from Walkthru's own Stripe, so it no longer counts
- * as a Kal Voe suite plan.
+ * paid Walkthru subscription clears the suite source so a suite cancellation
+ * cannot revoke the Walkthru plan.
  */
 export async function reconcileUserPlan(
   userId: string,
@@ -209,9 +207,8 @@ export async function reconcileUserPlan(
     if (!patch) {
       return { changed, patch: lastPatch ?? planFromSubscriptions(userId, subscriptions, latest), subscriptions };
     }
-    const { error } = await admin.auth.admin.updateUserById(userId, {
-      app_metadata: { ...latest, ...patch, plan_source: null },
-    });
+    // Supabase merges metadata by key. Leave keys outside this patch alone.
+    const { error } = await admin.auth.admin.updateUserById(userId, { app_metadata: patch });
     if (error) throw new Error(error.message);
     changed = true;
     lastPatch = patch;

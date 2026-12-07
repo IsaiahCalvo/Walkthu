@@ -276,6 +276,17 @@ describe("PdfImportedAnnotationOverlay", () => {
     cleanup();
   });
 
+  it("lets selected handles extend beyond the paper without a paint clip", () => {
+    const { container } = renderEditable(<PdfImportedAnnotationOverlay
+      width={200} height={200} userScale={1} pageKey={`${FLOOR_ID}:0`}
+      activeTool="select" annotations={[annotation({ id: "8R", subtype: "Square", left: 0, top: 0 })]}
+      selectedAnnotationId="8R" onAnnotationsChange={vi.fn()} />);
+    const overlay = container.querySelector<HTMLElement>("[data-pdf-imported-annotation-layer]")!;
+    expect(overlay.style.overflow).toBe("visible");
+    expect(overlay.style.contain).not.toContain("paint");
+    expect(overlay.querySelector("[data-pdf-imported-annotation-selection-box]")).not.toBeNull();
+  });
+
   it("allows readonly selection but hides and blocks edit controls", () => {
     const onSelect = vi.fn();
     const onAnnotationsChange = vi.fn();

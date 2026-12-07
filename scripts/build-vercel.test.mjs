@@ -21,6 +21,16 @@ test("vercel.json delegates builds to npm run build:vercel without static output
   assert.equal(vercelJson.rewrites, undefined);
 });
 
+test("guest paths override the default referrer policy before filesystem routing", () => {
+  for (const pathname of ["/guest", "/guest/"]) {
+    const routes = createBuildOutputConfig().routes;
+    const headers = routes.slice(0, routes.findIndex((route) => route.handle === "filesystem"))
+      .filter((route) => route.headers && new RegExp(route.src).test(pathname))
+      .reduce((result, route) => ({ ...result, ...route.headers }), {});
+    assert.equal(headers["Referrer-Policy"], "no-referrer");
+  }
+});
+
 test("Build Output API v3 config routes server paths to /api/router before filesystem and SPA fallback", () => {
   const config = createBuildOutputConfig();
   assert.equal(config.version, 3);
@@ -38,6 +48,8 @@ test("Build Output API v3 config routes server paths to /api/router before files
     "/api/_page-data/bootstrap",
     "/api/_actions/app%2Fauth%2Factions/signInAction",
     "/api/workspace",
+    "/.well-known/oauth-protected-resource/api/mcp",
+    "/.well-known/oauth-protected-resource/mcp",
     "/auth/callback",
     "/manifest.webmanifest",
     "/storage/v1/object/sign/walkthrough-assets/org/plan.pdf",
@@ -128,5 +140,17 @@ test("buildVercelOutput produces a runnable Build Output API v3 bundle serving /
     }
   } finally {
     rmSync(tmpOut, { recursive: true, force: true });
+  }
+});
+
+test("only Teams routes can be embedded", () => {
+  const routes = createBuildOutputConfig().routes;
+  for (const pathname of ["/teams", "/teams/", "/teams/setup", "/teams-copy", "/"]) {
+    const route = routes.find((route) => route.headers && new RegExp(route.src).test(pathname));
+    const teams = pathname === "/teams" || pathname === "/teams/";
+    assert.equal(route.headers["X-Frame-Options"], teams ? undefined : "DENY");
+    assert.match(route.headers["Content-Security-Policy"], teams
+      ? /frame-ancestors https:\/\/teams\.microsoft\.com https:\/\/\*\.teams\.microsoft\.com https:\/\/\*\.skype\.com/
+      : /frame-ancestors 'none'/);
   }
 });

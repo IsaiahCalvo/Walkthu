@@ -16,6 +16,8 @@ export type PointerSample = {
   timeStamp: number;
   pressure: number;
   pointerType: string;
+  tiltX?: number;
+  tiltY?: number;
 };
 
 type CoalescedSource = PointerSample & {
@@ -31,6 +33,17 @@ export function pointerSamples(event: CoalescedSource): ReadonlyArray<PointerSam
     coalesced = [];
   }
   return coalesced.length > 0 ? coalesced : [event];
+}
+
+export function livePenSample(sample: PointerSample): LivePenSample {
+  return {
+    t: Number.isFinite(sample.timeStamp) && sample.timeStamp > 0 ? sample.timeStamp : performance.now(),
+    p: sample.pressure,
+    k: sample.pointerType,
+    ...(sample.pointerType === "pen" && sample.tiltX !== undefined && sample.tiltY !== undefined
+      ? { tilt: Math.min(90, Math.hypot(sample.tiltX, sample.tiltY)) }
+      : {}),
+  };
 }
 
 export function sampleStrokePoints(
@@ -53,13 +66,7 @@ export function sampleStrokePoints(
       if (Math.hypot(dx, dy) < MIN_SAMPLE_DISTANCE_PX) continue;
     }
     points.push(point);
-    if (withPenSamples) {
-      penSamples.push({
-        t: Number.isFinite(sample.timeStamp) && sample.timeStamp > 0 ? sample.timeStamp : performance.now(),
-        p: sample.pressure,
-        k: sample.pointerType,
-      });
-    }
+    if (withPenSamples) penSamples.push(livePenSample(sample));
     last = point;
   }
   return { points, penSamples };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import { selectionBBox } from "../selection/stroke-selection-model";
-import { strokeHitRegions } from "../selection/stroke-transform-interaction";
+import { strokeHitPaths } from "../selection/stroke-hit-paths";
 import { calloutTip, withCalloutLeader } from "./callout-leader";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 import {
@@ -145,8 +145,8 @@ describe("withFittedTextBoxHeight (#511)", () => {
     const bbox = selectionBBox(legacy, pageWidth, pageHeight, 1)!;
     expect(bbox.height).toBeCloseTo(frame.h + 1, 1);
 
-    const hit = strokeHitRegions(legacy, pageWidth, pageHeight, 1)[0]!;
-    expect(hit.height).toBeCloseTo(frame.h, 1);
+    const hit = strokeHitPaths(legacy, pageWidth, pageHeight, 1)[0]!;
+    expect(hit.bounds.bottom - hit.bounds.top).toBeCloseTo(frame.h, 1);
   });
 
   it("grows a pre-#507 short-height 3-line callout and keeps its leader valid and attached", () => {

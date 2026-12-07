@@ -49,6 +49,7 @@ import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
+import { ProjectsPanel } from "./home/projects-panel";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -77,8 +78,10 @@ const homeSurface: CSSProperties = {
   color: "var(--ink)",
 };
 
-function parseHomeSection(value: string | null | undefined): HomeSection | null {
-  if (value === "settings" || value === "templates" || value === "home") {
+function parseHomeSection(
+  value: string | null | undefined,
+): HomeSection | null {
+  if (value === "projects" || value === "settings" || value === "templates" || value === "home") {
     return value;
   }
   return null;
@@ -146,6 +149,10 @@ export function HomeTabContent({
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [shareTargetId, setShareTargetId] = useState<string | null>(null);
+  // The share dialog stays mounted for its fade out after it closes; this
+  // keeps the walkthrough it was for while it goes.
+  const [shareDialogId, setShareDialogId] = useState<string | null>(null);
+  if (shareTargetId && shareTargetId !== shareDialogId) setShareDialogId(shareTargetId);
   const [renameTarget, setRenameTarget] = useState<Walkthrough | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<
@@ -175,8 +182,12 @@ export function HomeTabContent({
   }
 
   const searchParams = useSearchParams();
+  const linkedProjectId = searchParams?.get("project") || null;
+  const linkedDocId = searchParams?.get("doc") || null;
+  const requestedHomeSection = parseHomeSection(searchParams?.get("section"))
+    ?? (linkedProjectId ? "projects" : "home");
   const [homeSection, setHomeSection] = useState<HomeSection>(() => {
-    return parseHomeSection(searchParams?.get("section")) ?? "home";
+    return requestedHomeSection;
   });
   const [settingsSection, setSettingsSection] = useState<SettingsSection>(() => {
     return parseSettingsSection(searchParams?.get("tab")) ?? "general";
@@ -186,9 +197,7 @@ export function HomeTabContent({
   );
 
   useEffect(() => {
-    const rawSection = searchParams?.get("section");
-    const next = rawSection === null ? "home" : parseHomeSection(rawSection);
-    if (!next) return;
+    const next = requestedHomeSection;
     const requestedSettingsTab =
       next === "settings" ? parseSettingsSection(searchParams?.get("tab")) : null;
     return deferStateSync(() => {
@@ -200,7 +209,7 @@ export function HomeTabContent({
         setStatusFilter("all");
       }
     });
-  }, [searchParams]);
+  }, [requestedHomeSection, searchParams]);
 
   function selectHomeSection(next: HomeSection) {
     if (next === "templates") setHasOpenedTemplates(true);
@@ -210,6 +219,10 @@ export function HomeTabContent({
     }
     setHomeSection(next);
     const params = new URLSearchParams(searchParams?.toString() ?? "");
+    if (next !== "projects") {
+      params.delete("project");
+      params.delete("doc");
+    }
     if (next === "home") {
       params.delete("section");
     } else {
@@ -805,6 +818,13 @@ export function HomeTabContent({
         walkthroughCount={sidebarWalkthroughCount}
       />
 
+      {homeSection === "projects" ? <ProjectsPanel
+        key={JSON.stringify([linkedProjectId, linkedDocId])}
+        initialProjectId={linkedProjectId}
+        initialDocumentId={linkedDocId}
+        editableWalkIds={visibleWalkthroughs.map(({ id }) => id)}
+      /> : null}
+
       {hasOpenedTemplates ? (
         <div
           className="min-h-0 flex-1"
@@ -917,10 +937,10 @@ export function HomeTabContent({
         />
       ) : null}
 
-      {shareTargetId ? (
+      {shareDialogId ? (
         <ShareModal
-          walkthroughId={shareTargetId}
-          open
+          walkthroughId={shareDialogId}
+          open={shareTargetId !== null}
           onClose={() => setShareTargetId(null)}
         />
       ) : null}

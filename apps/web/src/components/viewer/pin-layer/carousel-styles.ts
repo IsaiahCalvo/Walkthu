@@ -37,7 +37,7 @@ export const AUDIO_SCRUB_BAR_CLASS =
   "relative flex-1 h-1 rounded-full bg-[var(--divider-on-surface)] overflow-hidden";
 
 export const AUDIO_SCRUB_FILL_CLASS =
-  "absolute inset-y-0 left-0 bg-[var(--accent)] transition-[width] duration-100";
+  "absolute inset-y-0 left-0 bg-[var(--accent)] transition-[width] duration-[var(--motion-state)] ease-[var(--ease-state)]";
 
 export const AUDIO_DURATION_LABEL_CLASS =
   "text-[12px] text-[var(--text-on-surface-muted)] tabular-nums flex-shrink-0";

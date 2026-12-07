@@ -1,5 +1,6 @@
 "use client";
 
+import { MIN_STROKE_OPACITY } from "../suite-opacity";
 import { useSyncExternalStore } from "react";
 import { ARROWHEAD_STYLES, type ArrowheadStyle } from "@/lib/annotation-mutation";
 import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
@@ -118,6 +119,7 @@ export type StrokeStyleStore = {
   setCalloutStyle: (patch: Partial<StrokeToolStyle>) => void;
   /** Sets the style of the tool styleForTool reads for it. */
   setToolStyle: (tool: string, patch: Partial<StrokeToolStyle>) => void;
+  previewToolOpacity: (tool: string, patch: Pick<Partial<StrokeToolStyle>, "opacity" | "fillOpacity"> | null) => void;
   setEraserSettings: (patch: Partial<EraserSettings>) => void;
 };
 
@@ -126,14 +128,33 @@ export function createStrokeStyleStore(
   persist?: (state: StrokeStyleState) => void,
 ): StrokeStyleStore {
   let state = sanitizeStrokeStyleState(initial);
+  let snapshot = state;
+  let preview: { tool: string; patch: Pick<Partial<StrokeToolStyle>, "opacity" | "fillOpacity"> } | null = null;
   const listeners = new Set<() => void>();
+  const publish = () => {
+    snapshot = state;
+    if (preview) {
+      const { tool, patch } = preview;
+      if (isShapeStyleTool(tool)) {
+        snapshot = { ...state, shapes: { ...state.shapes, [tool]: { ...state.shapes[tool], ...patch } } };
+      } else {
+        const key = tool === "highlighter" ? "highlighter" : "pen";
+        snapshot = { ...state, [key]: { ...state[key], ...patch } };
+      }
+    }
+    listeners.forEach((listener) => listener());
+  };
   const update = (next: StrokeStyleState) => {
     state = next;
     persist?.(state);
-    listeners.forEach((listener) => listener());
+    publish();
   };
   const store: StrokeStyleStore = {
-    getState: () => state,
+    getState: () => snapshot,
+    previewToolOpacity(tool, patch) {
+      preview = patch ? { tool, patch } : null;
+      publish();
+    },
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -210,7 +231,7 @@ function sanitizeToolStyle(
         ? Number(raw?.widthPx)
         : fallback.widthPx,
     opacity:
-      Number.isFinite(raw?.opacity) && Number(raw?.opacity) >= 0.1 && Number(raw?.opacity) <= 1
+      Number.isFinite(raw?.opacity) && Number(raw?.opacity) >= MIN_STROKE_OPACITY && Number(raw?.opacity) <= 1
         ? Number(raw?.opacity)
         : fallback.opacity,
     ...(isPenType(raw?.penType) && raw.penType !== "basic" ? { penType: raw.penType } : {}),
@@ -231,7 +252,7 @@ function sanitizeToolStyle(
     ...(typeof raw?.fillColor === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw.fillColor)
       ? { fillColor: raw.fillColor }
       : {}),
-    ...(Number.isFinite(raw?.fillOpacity) && Number(raw?.fillOpacity) >= 0.05 && Number(raw?.fillOpacity) <= 1
+    ...(Number.isFinite(raw?.fillOpacity) && Number(raw?.fillOpacity) >= 0 && Number(raw?.fillOpacity) <= 1
       ? { fillOpacity: Number(raw?.fillOpacity) }
       : {}),
     ...(Number.isInteger(raw?.cloudIntensity) && Number(raw?.cloudIntensity) >= 1 && Number(raw?.cloudIntensity) <= 20

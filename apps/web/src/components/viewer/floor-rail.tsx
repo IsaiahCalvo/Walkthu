@@ -23,6 +23,7 @@ import { useViewerMode } from "./viewer-mode";
 import { SyncStatusRailFoot } from "./sync-status-rail";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
 import { takeRailToReopen } from "./viewer-session";
+import { PANEL_EXIT_MS, useExitPresence } from "./use-exit-presence";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
@@ -129,6 +130,11 @@ export function FloorRail({
   const { caches, thumbnails, handleThumbnailVisible } = useFloorRailThumbnails({
     floors,
   });
+  // The panel's contents stay drawn (and inert) while it closes, so the rail
+  // folds shut over them instead of cutting to an empty frame. The phone
+  // toggle stays under the rail while the rail slides in over it.
+  const [panelShown, panelLeaving] = useExitPresence(!isCollapsed, PANEL_EXIT_MS);
+  const [toggleShown] = useExitPresence(isCollapsed, PANEL_EXIT_MS);
 
   if (entries.length === 0) return null;
 
@@ -150,16 +156,16 @@ export function FloorRail({
     // would leave the sheet a sliver). Open, it also sits above the pinned
     // tools bar (z-75), which would otherwise cover the strip's footer tools.
     // So does an open share menu, which on a small phone reaches over that bar.
-    // Open on a phone, it also sits above the right rail's corner button
-    // (z-90 layer), which otherwise covered the panel's close button.
+    // On a phone it stays above the right rail's corner button (z-90)
+    // until it slides out, so that button cannot cover the close button.
     <div
       data-testid="floor-rail-slot"
       className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
         isCollapsed ? "w-12 max-sm:w-0" : "w-[368px] max-sm:w-0"
       }`}
-      style={isPhone && !isCollapsed ? { zIndex: 91 } : undefined}
+      style={isPhone && panelShown ? { zIndex: 91 } : undefined}
     >
-    {isCollapsed ? (
+    {toggleShown ? (
       <button
         type="button"
         data-testid="phone-left-rail-toggle"
@@ -173,12 +179,16 @@ export function FloorRail({
     <aside
       data-testid="floor-rail"
       data-open={!isCollapsed}
+      // Phone: the rail slides in from the left and back out (globals.css,
+      // [data-phone-rail]); it hides only once it is off screen.
+      data-phone-rail="left"
+      data-leaving={panelLeaving ? "" : undefined}
       // z-50 (on the slot) so the rail paints OVER the pin popup (popup is
       // z-10 and lives in the sibling `[data-popup-portal]` container; the
       // popup is intentionally allowed to extend leftward into rail
       // territory and be visually covered).
       className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] bg-[var(--bg-chrome)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
-        isCollapsed ? "max-sm:hidden" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
+        isCollapsed && !panelLeaving ? "max-sm:hidden" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
       }`}
       style={{
         width: isCollapsed ? `${SIDE_STRIP_WIDTH}px` : `${SIDE_OPEN_WIDTH}px`,
@@ -188,7 +198,7 @@ export function FloorRail({
       <div
         className={`flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${SIDE_STRIP_SHORT_SCREEN}`}
       >
-        <div className={SIDE_STRIP_TABS}>
+        <div className={`${SIDE_STRIP_TABS} shrink-0`}>
           {railTabs.map((tab) => {
             const isOpen = !isCollapsed && activeTab === tab.id;
             return (
@@ -208,7 +218,7 @@ export function FloorRail({
           })}
         </div>
         {footerAction || syncStatusOn ? (
-          <div className="mt-auto border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1">
+          <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1">
             {footerAction}
             {/* Nightly "sync-status": Survey's sync status at the rail's foot. */}
             {syncStatusOn ? (
@@ -221,8 +231,15 @@ export function FloorRail({
       </div>
 
       {/* The panel stays mounted while closed: the Comments panel listens
-          for requests to open it. */}
-          <div className={`${isCollapsed ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)]`}>
+          for requests to open it. Its contents keep the full panel width
+          while the rail widens or narrows, so nothing rewraps mid-glide; the
+          outer box clips them. */}
+          <div
+            data-testid="floor-rail-panel"
+            inert={panelLeaving || undefined}
+            className={`${panelShown ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)]`}
+          >
+          <div className="flex min-h-0 w-full flex-1 flex-col sm:w-[320px] sm:shrink-0">
             <SidePanelHead
               title={activeLabel}
               onClose={() => setIsCollapsed(true)}
@@ -305,6 +322,7 @@ export function FloorRail({
                 <LayersPanel walkthroughId={walkthroughId} readOnly={!pageActions} />
               </div>
             ) : null}
+          </div>
           </div>
     </aside>
     </div>

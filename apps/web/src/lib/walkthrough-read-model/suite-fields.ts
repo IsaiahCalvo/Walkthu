@@ -37,21 +37,26 @@ export type SuiteFields = {
 export async function loadSuiteFields({
   supabase,
   walkthroughId,
+  ownerId,
 }: {
   supabase: SupabaseServerClient;
   walkthroughId: string;
+  ownerId?: string;
 }): Promise<SuiteFields> {
-  const [nodesResult, pagesResult] = await Promise.all([
-    supabase
+  const nodes = supabase
       .from("nodes")
       .select("id,suite_device_id,building,wing,floor_label,location")
       .eq("walkthrough_id", walkthroughId)
-      .is("deleted_at", null),
-    supabase
+      .is("deleted_at", null);
+  const pages = supabase
       .from("page_locations")
       .select("floor_id,page_index,building,wing,floor_label")
-      .eq("walkthrough_id", walkthroughId),
-  ]);
+      .eq("walkthrough_id", walkthroughId);
+  if (ownerId) {
+    nodes.eq("owner_id", ownerId);
+    pages.eq("owner_id", ownerId);
+  }
+  const [nodesResult, pagesResult] = await Promise.all([nodes, pages]);
   if (nodesResult.error || pagesResult.error) {
     console.warn("[suite-fields] could not load suite fields", {
       walkthroughId,

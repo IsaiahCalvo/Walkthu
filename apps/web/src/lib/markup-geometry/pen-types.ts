@@ -31,12 +31,14 @@ export type PenSamplePoint = {
   p?: number;
   /** Pointer type ("pen" | "mouse" | "touch"). */
   k?: string;
+  tilt?: number;
 };
 
 export type LivePenSample = {
   t?: number;
   p?: number;
   k?: string;
+  tilt?: number;
 };
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -138,7 +140,7 @@ export function penWidthFactors(
   if (pens > n / 2) {
     return smoothAlong(
       points,
-      points.map((pt) => proPressureFactor(pt.p ?? 0)),
+      points.map((pt) => proPressureFactor(pt.p ?? 0) * (1 + 0.45 * clamp01((pt.tilt ?? 0) / 90))),
       w * 0.5,
     );
   }

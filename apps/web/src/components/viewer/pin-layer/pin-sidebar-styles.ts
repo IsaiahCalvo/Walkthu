@@ -16,13 +16,13 @@ export const SIDEBAR_OPEN_CLASS = "translate-x-0 max-sm:translate-y-0";
 export const SIDEBAR_CLOSED_CLASS = "translate-x-full max-sm:translate-x-0 max-sm:translate-y-full";
 
 export const SIDEBAR_HEAD_CLASS =
-  "sticky top-0 z-10 flex h-8 items-center gap-2 px-4 py-0 bg-[var(--surface-card)] border-b-[1px] border-[var(--divider-on-surface)]";
+  "sticky top-0 z-10 flex h-8 shrink-0 items-center pointer-coarse:min-h-11 gap-2 px-4 py-0 bg-[var(--surface-card)] border-b-[1px] border-[var(--divider-on-surface)]";
 
 export const SIDEBAR_TITLE_INPUT_CLASS =
   "flex-1 min-w-0 bg-transparent border-none outline-none text-[15px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
 
 export const SIDEBAR_HEAD_BTN_CLASS =
-  "flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
+  "flex h-7 w-7 shrink-0 items-center pointer-coarse:h-11 pointer-coarse:w-11 justify-center rounded-md text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
 
 export const SIDEBAR_BODY_CLASS =
   "flex-1 overflow-y-auto flex flex-col";

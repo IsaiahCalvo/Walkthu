@@ -52,7 +52,7 @@ export function WalkthroughViewerEmptyState({
             type="file"
             aria-label="Choose a floor plan"
             className="sr-only"
-            accept="application/pdf,image/png,image/jpeg,image/heic,image/heif,.pdf,.png,.jpg,.jpeg,.heic"
+            accept="application/pdf,image/png,image/jpeg,image/heic,image/heif,.vsdx,.pdf,.png,.jpg,.jpeg,.heic"
             disabled={uploading}
             onChange={(event) => {
               const file = event.currentTarget.files?.[0];

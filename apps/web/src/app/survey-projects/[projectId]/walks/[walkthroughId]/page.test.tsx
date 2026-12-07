@@ -124,15 +124,18 @@ describe("Survey Project walk page (KAL-595)", () => {
     );
   });
 
-  it("stays hidden without the suite flag, and for ids that are not ids", async () => {
+  it("works on stable and rejects malformed IDs before querying", async () => {
     vi.mocked(isWebFeatureOn).mockReturnValue(false);
-    await expect(
-      SurveyProjectWalkPage({ params: Promise.resolve({ projectId: PROJECT, walkthroughId: WALK }) }),
-    ).rejects.toThrow("NEXT_NOT_FOUND");
-    vi.mocked(isWebFeatureOn).mockReturnValue(true);
     await expect(
       SurveyProjectWalkPage({ params: Promise.resolve({ projectId: "nope", walkthroughId: WALK }) }),
     ).rejects.toThrow("NEXT_NOT_FOUND");
     expect(createClient).not.toHaveBeenCalled();
+
+    const rpc = vi.fn(async () => ({ data: [bundle], error: null }));
+    vi.mocked(createClient).mockResolvedValue({ rpc } as never);
+    signingAdmin();
+    await expect(
+      SurveyProjectWalkPage({ params: Promise.resolve({ projectId: PROJECT, walkthroughId: WALK }) }),
+    ).resolves.toMatchObject({ props: { mode: "readonly" } });
   });
 });

@@ -483,8 +483,10 @@ export function SearchPanel({
         {isSearching && progress.total > 0 ? (
           <div className="mt-2 h-[3px] overflow-hidden rounded-sm bg-[var(--bg-elev-2)]">
             <div
-              className="h-full bg-[var(--accent)] transition-[width] duration-100"
-              style={{ width: `${(progress.current / progress.total) * 100}%` }}
+              className="h-full w-full origin-left bg-[var(--accent)] transition-transform duration-[var(--motion-state)] ease-[var(--ease-state)]"
+              style={{
+                transform: `scaleX(${Math.max(0, Math.min(1, progress.current / progress.total))})`,
+              }}
             />
           </div>
         ) : null}

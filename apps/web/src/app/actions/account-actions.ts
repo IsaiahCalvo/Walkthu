@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getDailyCloudTranscriptionQuota, type PaidAiGuardSupabase } from "@/lib/paid-ai-guard";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
@@ -12,7 +13,6 @@ import {
   isValidInviteEmail,
   normalizeInviteEmail,
   normalizeOrganizationRole,
-  resolveAcceptedOrganizationRole,
   seatAvailability,
   type OrganizationRole,
 } from "@/lib/organizations";
@@ -27,6 +27,17 @@ import {
 // `user_metadata`. Cheaper than adding a profile table, and the fields are
 // already shown on shares; reads come back via `getCurrentUserProfile`.
 // ---------------------------------------------------------------------------
+
+export async function getDailyCloudTranscriptionQuotaAction() {
+  const user = await requireUser();
+  if (!canUseCloudTranscription(user.accountPlan)) return null;
+  const supabase = await createClient();
+  const quota = await getDailyCloudTranscriptionQuota({
+    supabase: supabase as unknown as PaidAiGuardSupabase,
+    ownerId: user.id,
+  });
+  return quota.ok ? { remainingSeconds: Math.max(0, quota.availableSeconds), limitSeconds: quota.limitSeconds } : null;
+}
 
 export type UpdateDisplayNameResult =
   | { ok: true; displayName: string }
@@ -450,20 +461,29 @@ export async function acceptOrganizationInviteAction(
   const user = await requireUser();
   if (!user.email) return { ok: false, reason: "Your account needs an email address." };
   const supabase = createSupabaseAdminClient();
+  const { data: identity, error: identityError } = await supabase.auth.admin.getUserById(user.id);
+  const confirmedEmail = identity?.user?.email_confirmed_at ? identity.user.email : null;
+  if (identityError || !confirmedEmail ||
+      normalizeInviteEmail(confirmedEmail) !== normalizeInviteEmail(user.email)) {
+    return { ok: false, reason: "Confirm your email before accepting this invite." };
+  }
   const { data: invite, error: inviteErr } = await supabase
     .from("organization_invites")
-    .select("id,organization_id,invited_email,role,status,expires_at,organizations(name)")
+    .select("id,organization_id,invited_email,status,expires_at,organizations(name)")
     .eq("token", token)
     .maybeSingle();
   if (inviteErr) return { ok: false, reason: inviteErr.message };
   if (!invite || invite.status !== "pending") {
     return { ok: false, reason: "This invite is no longer available." };
   }
-  if (new Date(invite.expires_at).getTime() < Date.now()) {
+  const now = new Date().toISOString();
+  if (new Date(invite.expires_at).getTime() <= Date.parse(now)) {
     await supabase
       .from("organization_invites")
-      .update({ status: "expired", updated_at: new Date().toISOString() })
-      .eq("id", invite.id);
+      .update({ status: "expired", updated_at: now })
+      .eq("id", invite.id)
+      .eq("status", "pending")
+      .lte("expires_at", now);
     return { ok: false, reason: "This invite has expired." };
   }
   if (normalizeInviteEmail(invite.invited_email) !== normalizeInviteEmail(user.email)) {
@@ -472,25 +492,13 @@ export async function acceptOrganizationInviteAction(
 
   const { data: existingMember, error: existingMemberErr } = await supabase
     .from("organization_members")
-    .select("id,role,status")
+    .select("status")
     .eq("organization_id", invite.organization_id)
     .eq("user_id", user.id)
     .maybeSingle();
   if (existingMemberErr) return { ok: false, reason: existingMemberErr.message };
 
-  const invitedRole: Exclude<OrganizationRole, "owner"> =
-    invite.role === "admin" ? "admin" : "member";
-  const isActiveMember = existingMember?.status === "active";
-  const existingRole = existingMember
-    ? normalizeOrganizationRole(existingMember.role)
-    : null;
-  const nextRole = isActiveMember
-    ? resolveAcceptedOrganizationRole(existingRole, invitedRole)
-    : existingRole === "owner"
-      ? "owner"
-      : invitedRole;
-
-  if (!isActiveMember) {
+  if (existingMember?.status !== "active") {
     const seatCheck = await assertOrganizationSeatAvailable(
       supabase,
       invite.organization_id,
@@ -499,47 +507,12 @@ export async function acceptOrganizationInviteAction(
     if (!seatCheck.ok) return seatCheck;
   }
 
-  const now = new Date().toISOString();
-  if (isActiveMember) {
-    if (nextRole !== existingRole) {
-      const { error: memberErr } = await supabase
-        .from("organization_members")
-        .update({
-          role: nextRole,
-          email: user.email,
-          updated_at: now,
-        })
-        .eq("id", existingMember.id)
-        .eq("organization_id", invite.organization_id);
-      if (memberErr) return { ok: false, reason: memberErr.message };
-    }
-  } else {
-    const { error: memberErr } = await supabase.from("organization_members").upsert(
-      {
-        organization_id: invite.organization_id,
-        user_id: user.id,
-        email: user.email,
-        role: nextRole,
-        status: "active",
-        joined_at: now,
-        removed_at: null,
-        updated_at: now,
-      },
-      { onConflict: "organization_id,user_id" },
-    );
-    if (memberErr) return { ok: false, reason: memberErr.message };
-  }
-
-  const { error: inviteUpdateErr } = await supabase
-    .from("organization_invites")
-    .update({
-      status: "accepted",
-      accepted_by: user.id,
-      accepted_at: now,
-      updated_at: now,
-    })
-    .eq("id", invite.id);
-  if (inviteUpdateErr) return { ok: false, reason: inviteUpdateErr.message };
+  const { data: accepted, error: acceptError } = await supabase.rpc("accept_organization_invite", {
+    p_token: token,
+    p_actor_id: user.id,
+  });
+  if (acceptError) return { ok: false, reason: acceptError.message };
+  if (accepted !== true) return { ok: false, reason: "This invite is no longer available." };
   revalidatePath("/");
   const organization = Array.isArray(invite.organizations)
     ? invite.organizations[0]

@@ -22,7 +22,7 @@ describe("GuestJoin", () => {
     replace = vi.fn();
     Object.defineProperty(window, "location", {
       configurable: true,
-      value: { ...window.location, hash: `#${token}`, pathname: "/guest", replace },
+      value: { ...window.location, href: `${window.origin}/guest#${token}`, hash: `#${token}`, pathname: "/guest", replace },
     });
     supabase.rpc.mockResolvedValue({ data: [{ walkthrough_id: "w-1" }], error: null });
   });
@@ -40,6 +40,17 @@ describe("GuestJoin", () => {
     });
     expect(supabase.rpc).toHaveBeenCalledWith("redeem_walkthrough_guest_link", { p_token: token, p_name: "Gus" });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/walkthroughs/w-1"));
+  });
+
+  it("scrubs an incoming query token on mount before checking the session", async () => {
+    window.location.href = `${window.origin}/guest?token=${token}&source=email`;
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
+    render(<GuestJoin />);
+    expect(String(replaceState.mock.calls[0]?.[2])).toBe(`${window.origin}/guest?source=email#token=${token}`);
+    expect(replaceState.mock.invocationCallOrder[0]).toBeLessThan(supabase.auth.getSession.mock.invocationCallOrder[0]);
+    await screen.findByLabelText("Your name");
+    replaceState.mockRestore();
   });
 
   it("uses an existing session and refuses an empty name", async () => {
@@ -82,7 +93,7 @@ describe("GuestJoin", () => {
   it("explains a link without its secret", async () => {
     Object.defineProperty(window, "location", {
       configurable: true,
-      value: { ...window.location, hash: "", pathname: "/guest", replace },
+      value: { ...window.location, href: `${window.origin}/guest`, hash: "", pathname: "/guest", replace },
     });
     supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
     render(<GuestJoin />);
@@ -100,7 +111,7 @@ describe("GuestJoin", () => {
     // Back from sign-in at /guest with no #secret: the tab's copy is used once.
     Object.defineProperty(window, "location", {
       configurable: true,
-      value: { ...window.location, hash: "", pathname: "/guest", replace },
+      value: { ...window.location, href: `${window.origin}/guest`, hash: "", pathname: "/guest", replace },
     });
     supabase.auth.getSession.mockResolvedValue({
       data: { session: { user: { user_metadata: { display_name: "Gus" } } } },

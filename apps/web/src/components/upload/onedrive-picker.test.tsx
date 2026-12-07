@@ -36,6 +36,22 @@ describe("OneDrivePicker", () => {
     expect(browseDrive).toHaveBeenCalledWith(expect.anything(), { search: "", recent: true });
   });
 
+  it("gives the close button and folder rows 44px touch targets", async () => {
+    browseDrive.mockResolvedValue({
+      folders: ["Projects"],
+      places: [{ name: "Team site", folder: "site:team" }],
+      files: [],
+    });
+    render(<OneDrivePicker onPicked={vi.fn()} onClose={vi.fn()} />);
+
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(close.classList).toContain("pointer-coarse:h-11");
+    expect(close.classList).toContain("pointer-coarse:w-11");
+    for (const name of ["Projects", "Team site"]) {
+      expect((await screen.findByRole("button", { name })).classList).toContain("pointer-coarse:min-h-11");
+    }
+  });
+
   it("a refused Recent list leaves the folders", async () => {
     browseDrive.mockImplementation(async (_client: unknown, request: { recent?: boolean }) =>
       request.recent ? { error: "Search is off" } : { folders: ["Projects"], places: [], files: [] },

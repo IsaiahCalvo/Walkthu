@@ -124,7 +124,7 @@ export function WalkthroughWave({
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
-      className={`block transition-opacity duration-150 ${
+      className={`block transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${
         paused ? "opacity-50" : "opacity-100"
       }`}
     >

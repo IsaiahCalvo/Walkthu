@@ -1,10 +1,12 @@
 import "server-only";
 
+import { noteToPlainText } from "@/lib/node-list-export";
 import { parsePageOrder } from "@/lib/page-order";
-import { downloadStorageBlobViaR2 } from "@/lib/r2/r2-reads";
+import { downloadStorageBlobViaR2, validStoragePath } from "@/lib/r2/r2-reads";
 import { mapNodes, type RawNode } from "@/lib/walkthrough-read-model/details-mappers";
 import { loadSuiteFields, withSuiteFields } from "@/lib/walkthrough-read-model/suite-fields";
 import type { createClient } from "@/utils/supabase/server";
+import { packageCategoryName, type WalkPackageMark } from "./walk-package";
 import type { WalkPackageFloor, WalkPackageZipInput } from "./walk-package-zip";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -24,51 +26,83 @@ const NODE_SELECT =
 export async function loadWalkPackageInput(
   supabase: SupabaseServerClient,
   walkthroughId: string,
+  ownerId?: string,
 ): Promise<Omit<WalkPackageZipInput, "exportedAt"> | null> {
-  const [walkResult, floorsResult, nodesResult, suite, mediaResult] = await Promise.all([
-    supabase
+  const walkQuery = supabase
       .from("walkthroughs")
       .select("id,name,address,page_order")
       .eq("id", walkthroughId)
-      .is("deleted_at", null)
-      .maybeSingle(),
-    supabase
+      .is("deleted_at", null);
+  const floorsQuery = supabase
       .from("floors")
       .select(FLOOR_SELECT)
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
-      .order("level_index"),
-    supabase
+      .order("level_index");
+  const nodesQuery = supabase
       .from("nodes")
       .select(NODE_SELECT)
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
-      .order("updated_at", { ascending: true }),
-    loadSuiteFields({ supabase, walkthroughId }),
-    supabase
+      .order("updated_at", { ascending: true }).order("id");
+  const notesQuery = supabase.from("notes").select("id,node_id,text")
+    .eq("walkthrough_id", walkthroughId).is("deleted_at", null).not("node_id", "is", null)
+    .order("updated_at", { ascending: true }).order("id");
+  const mediaQuery = supabase
       .from("media_assets")
       .select("id,node_id,kind,captured_at_ms,storage_path")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .in("kind", ["photo", "video"])
-      .order("captured_at_ms", { ascending: true }),
+      .order("captured_at_ms", { ascending: true });
+  // Shared agent tokens use the service role. Scope every query and the
+  // referenced Storage paths before allowing privileged reads.
+  if (ownerId) {
+    walkQuery.eq("owner_id", ownerId);
+    floorsQuery.eq("owner_id", ownerId)
+      .eq("floor_assets.owner_id", ownerId)
+      .eq("floor_assets.walkthrough_id", walkthroughId);
+    nodesQuery.eq("owner_id", ownerId);
+    mediaQuery.eq("owner_id", ownerId);
+    notesQuery.eq("owner_id", ownerId);
+  }
+  const [walkResult, floorsResult, nodesResult, suite, mediaResult, notesResult] = await Promise.all([
+    walkQuery.maybeSingle(), floorsQuery, nodesQuery,
+    loadSuiteFields({ supabase, walkthroughId, ownerId }), mediaQuery, notesQuery,
   ]);
   const walk = walkResult.data as { id: string; name: string; address: string | null; page_order: unknown } | null;
   if (walkResult.error || !walk) return null;
   if (floorsResult.error || nodesResult.error) {
     throw new Error("The walk's pages or nodes could not be read.");
   }
+  if (notesResult.error) throw new Error("The walk's node notes could not be read.");
+  const notesByNodeId = new Map<string, string[]>();
+  for (const row of notesResult.data ?? []) {
+    const note = noteToPlainText(row);
+    if (!note) continue;
+    const notes = notesByNodeId.get(row.node_id) ?? [];
+    notes.push(note);
+    notesByNodeId.set(row.node_id, notes);
+  }
   const nodes = withSuiteFields(mapNodes((nodesResult.data as RawNode[] | null) ?? [], new Map()), suite.nodeFields);
-  const categories = await loadCategories(
-    supabase,
-    [...new Set(nodes.map((node) => node.nodeTypeId).filter((id): id is string => Boolean(id)))],
-  );
+  const [categories, marks] = await Promise.all([
+    loadCategories(
+      supabase,
+      [...new Set(nodes.map((node) => node.nodeTypeId).filter((id): id is string => Boolean(id)))],
+      ownerId,
+    ),
+    loadPackageMarks(supabase, walkthroughId, ownerId),
+  ]);
   return {
     walk: { id: walk.id, name: walk.name, address: walk.address },
     floors: (floorsResult.data as WalkPackageFloor[] | null) ?? [],
     pageOrder: parsePageOrder(walk.page_order),
-    nodes: nodes.map((node) => ({ ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null })),
+    nodes: nodes.map((node) => ({
+      ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null,
+      notes: notesByNodeId.get(node.id),
+    })),
     categories,
+    marks,
     pageLocations: suite.pageLocations,
     // A walk whose media can't be read still sends its pages and devices,
     // and the file says the photos and videos are missing.
@@ -87,6 +121,7 @@ export async function loadWalkPackageInput(
           storagePath: row.storage_path,
         }] : []),
     download: async (storagePath) => {
+      if (ownerId && !isOwnedPackageStoragePath(storagePath, ownerId, walkthroughId)) return null;
       const { data, error } = await downloadStorageBlobViaR2({
         bucket: supabase.storage.from(BUCKET),
         storagePath,
@@ -94,6 +129,53 @@ export async function loadWalkPackageInput(
       return error || !data ? null : new Uint8Array(await data.arrayBuffer());
     },
   };
+}
+
+async function loadPackageMarks(supabase: SupabaseServerClient, walkthroughId: string, ownerId?: string) {
+  const marks: WalkPackageMark[] = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const query = supabase.from("annotations")
+      .select("id,floor_id,page_index,stroke,created_at,deleted_at")
+      .eq("walkthrough_id", walkthroughId).is("deleted_at", null)
+      .order("created_at").order("id").range(offset, offset + pageSize - 1);
+    if (ownerId) query.eq("owner_id", ownerId);
+    const { data, error } = await query;
+    if (error) throw new Error("The walk's drawn marks could not be read.");
+    const rows = (data ?? []) as WalkPackageMark[];
+    marks.push(...rows);
+    if (rows.length < pageSize) return marks;
+  }
+}
+
+/** Uses the same Category eligibility as the zip without reading file bytes. */
+export async function loadUncategorizedPackageNodes(
+  supabase: SupabaseServerClient,
+  walkthroughId: string,
+  ownerId?: string,
+) {
+  const limit = 100;
+  const pageSize = 200;
+  const nodes: { id: string; floorId: string; title: string | null }[] = [];
+  let count = 0;
+  for (let offset = 0; ; offset += pageSize) {
+    const query = supabase.from("nodes").select("id,floor_id,title,node_type_id")
+      .eq("walkthrough_id", walkthroughId).is("deleted_at", null).order("id")
+      .range(offset, offset + pageSize - 1);
+    if (ownerId) query.eq("owner_id", ownerId);
+    const { data, error } = await query;
+    if (error) throw new Error("The walk's nodes could not be read.");
+    const rows = data ?? [];
+    const ids = [...new Set(rows.flatMap((row) => row.node_type_id ? [row.node_type_id as string] : []))];
+    const categories = await loadCategories(supabase, ids, ownerId);
+    const eligible = new Set(categories.filter(packageCategoryName).map((category) => category.id));
+    for (const row of rows) {
+      if (eligible.has(row.node_type_id)) continue;
+      count++;
+      if (nodes.length < limit) nodes.push({ id: row.id, floorId: row.floor_id, title: row.title });
+    }
+    if (rows.length < pageSize) return { count, nodes };
+  }
 }
 
 /**
@@ -104,12 +186,16 @@ export async function loadWalkPackageInput(
 async function loadCategories(
   supabase: SupabaseServerClient,
   ids: readonly string[],
+  ownerId?: string,
 ): Promise<WalkPackageZipInput["categories"]> {
   if (!ids.length) return [];
-  const [named, linked] = await Promise.all([
-    supabase.from("node_types").select("id,name").in("id", ids).is("deleted_at", null),
-    supabase.from("node_types").select("id,library_entry_id").in("id", ids),
-  ]);
+  const names = supabase.from("node_types").select("id,name").in("id", ids).is("deleted_at", null);
+  const links = supabase.from("node_types").select("id,library_entry_id").in("id", ids);
+  if (ownerId) {
+    names.eq("owner_id", ownerId);
+    links.eq("owner_id", ownerId);
+  }
+  const [named, linked] = await Promise.all([names, links]);
   if (named.error) throw new Error("The walk's Categories could not be read.");
   const entryIds = new Map(
     linked.error
@@ -123,4 +209,16 @@ async function loadCategories(
     name: row.name,
     libraryEntryId: entryIds.get(row.id) ?? null,
   }));
+}
+
+export function isOwnedPackageStoragePath(path: string, ownerId: string, walkthroughId: string) {
+  try {
+    const decoded = decodeURIComponent(path);
+    return (path.startsWith(`${ownerId}/${walkthroughId}/`) ||
+      path.startsWith(`${ownerId}/walkthroughs/${walkthroughId}/`)) &&
+      validStoragePath(path) && validStoragePath(decoded) &&
+      decoded.split("/").length === path.split("/").length;
+  } catch {
+    return false;
+  }
 }

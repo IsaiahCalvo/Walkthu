@@ -1,3 +1,5 @@
+import { makeStroke } from "../../../../mobile/src/features/capture/marks";
+import { normalizeAnnotationStroke } from "../annotation-mutation";
 import { describe, expect, it } from "vitest";
 import {
   buildWalkPackage,
@@ -41,6 +43,53 @@ function sampleWalk(overrides: Partial<WalkPackageInput> = {}): WalkPackageInput
 }
 
 describe("buildWalkPackage", () => {
+  it("exports native mark strokes using the web save and package contracts", () => {
+    const points = [{ xPct: 0.2, yPct: 0.3 }, { xPct: 0.6, yPct: 0.8 }];
+    const created_at = "2026-11-17T12:00:00Z";
+    const rows = (["pen", "line", "arrow", "callout"] as const).map((shape) => {
+      const stroke = normalizeAnnotationStroke(makeStroke(shape, points, "Check this"));
+      if (!stroke.ok) throw new Error(`Invalid native ${shape} stroke`);
+      return { id: shape, floor_id: "f1", page_index: 0, created_at, deleted_at: null, stroke: stroke.value };
+    });
+    const { package: pkg } = buildWalkPackage(sampleWalk({
+      marks: [...rows, { ...rows[0]!, id: "erased", deleted_at: created_at }],
+    }));
+    expect(pkg.annotations.map(({ shape }) => shape)).toEqual(["pen", "line", "arrow", "callout"]);
+    expect(pkg.annotations[2]).toMatchObject({
+      id: "arrow", pageId: "P01", color: "#ba4f2c", points: [{ x: 0.2, y: 0.3 }, { x: 0.6, y: 0.8 }],
+    });
+    expect(pkg.annotations[3]).toMatchObject({ id: "callout", text: "Check this" });
+  });
+
+  it("maps saved shapes and callout leaders to Plot markup on the matching page", () => {
+    const points = [{ xPct: 0.2, yPct: 0.3 }, { xPct: 0.6, yPct: 0.8 }];
+    const leader = [{ xPct: 0.1, yPct: 0.9 }, { xPct: 0.15, yPct: 0.5 }, points[0]!];
+    const base = { floor_id: "f2", page_index: 0, created_at: "2026-11-17T12:00:00Z", deleted_at: null };
+    const stroke = {
+      points, geometry: { type: "centerline" as const, segments: [points, leader] },
+      color: "#123456", opacity: 1, widthPx: 2,
+    };
+    const shapes = ["line", "arrow", "polyline", "rect", "ellipse"] as const;
+    const input = sampleWalk({ marks: [
+      ...shapes.map((kind) => ({ ...base, id: kind, stroke: { ...stroke, shape: { kind } } })),
+      { ...base, id: "cloud", stroke: { ...stroke, shape: { kind: "rect" }, lineStyle: "cloud" } },
+      { ...base, id: "callout", stroke: { ...stroke, text: { kind: "callout", value: "Move device", fontSizePx: 16 } } },
+      { ...base, id: "deleted", deleted_at: base.created_at, stroke },
+      { ...base, id: "hidden-page", page_index: 99, stroke },
+    ] });
+    const marks = buildWalkPackage(input).package.annotations;
+    expect(marks.map(({ id, pageId, shape }) => [id, pageId, shape])).toEqual([
+      ...shapes.map((kind) => [kind, "P03", kind === "rect" ? "rectangle" : kind]),
+      ["cloud", "P03", "cloud"],
+      ["callout", "P03", "callout"],
+    ]);
+    expect(marks[0]?.points).toEqual([{ x: 0.2, y: 0.3 }, { x: 0.6, y: 0.8 }]);
+    expect(marks.at(-1)).toMatchObject({
+      kind: "markup", text: "Move device", color: "#123456", createdAt: base.created_at,
+      points: [{ x: 0.1, y: 0.9 }, { x: 0.15, y: 0.5 }, { x: 0.2, y: 0.3 }],
+    });
+  });
+
   it("writes the kalvoe.job v1 header and the job", () => {
     const { package: pkg } = buildWalkPackage(sampleWalk());
     expect(pkg).toMatchObject({

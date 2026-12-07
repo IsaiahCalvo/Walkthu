@@ -7,14 +7,13 @@ import {
   updateAccountSettingsAction,
 } from "@/app/actions/account-actions";
 import type { UserPreferences } from "@/lib/user-preferences";
-import { fmtUpdated } from "./home-formatters";
 import { FIELD, buttonClass } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
 import { FieldDesc, FieldRow, Segment, SessionRow, SettingsBlock, TextInput, Toggle } from "./settings-controls";
 
-export function AccountSection({ user }: { user: SettingsUser }) {
-  const initialName = user.displayName ?? "";
-  const initialPrefs = user.preferences;
+export function AccountSection({ user, children }: { user: SettingsUser; children?: React.ReactNode }) {
+  const [initialName, setInitialName] = useState(user.displayName ?? "");
+  const [initialPrefs, setInitialPrefs] = useState(user.preferences);
   const [displayName, setDisplayName] = useState(initialName);
   const email = user.email ?? "";
   const verifiedDeletionEmail = user.verifiedDeletionEmail ?? "";
@@ -24,8 +23,8 @@ export function AccountSection({ user }: { user: SettingsUser }) {
   const [watermark, setWatermark] = useState(initialPrefs.watermark);
   const [download, setDownload] = useState(initialPrefs.download);
 
-  const [savedAt, setSavedAt] = useState<Date | null>(null);
-  const [dirty, setDirty] = useState(false);
+  const dirty = displayName !== initialName || studio !== initialPrefs.studio ||
+    shareExpiry !== initialPrefs.shareExpiry || watermark !== initialPrefs.watermark || download !== initialPrefs.download;
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savePending, startSaveTransition] = useTransition();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -33,13 +32,6 @@ export function AccountSection({ user }: { user: SettingsUser }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deletePending, startDeleteTransition] = useTransition();
   const router = useRouter();
-
-  function markDirty<T>(setter: (v: T) => void) {
-    return (v: T) => {
-      setter(v);
-      setDirty(true);
-    };
-  }
 
   // Only what this page edits: the other settings stay as saved, even when
   // another tab changed them after this page opened (#565).
@@ -65,13 +57,13 @@ export function AccountSection({ user }: { user: SettingsUser }) {
         displayName: result.displayName,
         preferences: result.preferences,
       });
+      setInitialPrefs(result.preferences);
+      setInitialName(result.displayName);
       setDisplayName(result.displayName);
       setStudio(result.preferences.studio);
       setShareExpiry(result.preferences.shareExpiry);
       setWatermark(result.preferences.watermark);
       setDownload(result.preferences.download);
-      setSavedAt(new Date());
-      setDirty(false);
       router.refresh();
     });
   }
@@ -83,7 +75,6 @@ export function AccountSection({ user }: { user: SettingsUser }) {
     setWatermark(initialPrefs.watermark);
     setDownload(initialPrefs.download);
     setSaveError(null);
-    setDirty(false);
   }
 
   function handleDeleteAccount() {
@@ -127,7 +118,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
         <FieldRow label="Display name" hint="Shown on shares">
           <TextInput
             value={displayName}
-            onChange={markDirty(setDisplayName)}
+            onChange={setDisplayName}
             placeholder="Your name"
           />
         </FieldRow>
@@ -146,7 +137,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
         <FieldRow label="Default expiry" hint="Per share">
           <Segment
             value={shareExpiry}
-            onChange={markDirty(setShareExpiry)}
+            onChange={setShareExpiry}
             options={[
               { id: "24h", label: "24h" },
               { id: "3d", label: "3d" },
@@ -159,14 +150,14 @@ export function AccountSection({ user }: { user: SettingsUser }) {
         <FieldRow label="Watermark" hint="On shared canvas">
           <Toggle
             checked={watermark}
-            onChange={markDirty(setWatermark)}
+            onChange={setWatermark}
             label="Show recipient email + walkthrough name"
           />
         </FieldRow>
         <FieldRow label="Download" hint="Recipient permission">
           <Segment
             value={download}
-            onChange={markDirty(setDownload)}
+            onChange={setDownload}
             options={[
               { id: "off", label: "Off" },
               { id: "pdf", label: "PDF only" },
@@ -304,6 +295,8 @@ export function AccountSection({ user }: { user: SettingsUser }) {
         </div>
       </SettingsBlock>
 
+      {children}
+
       {saveError ? (
         <div
           role="alert"
@@ -319,43 +312,39 @@ export function AccountSection({ user }: { user: SettingsUser }) {
         </div>
       ) : null}
 
-      <div
-        className="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center gap-[5px] py-3"
-        style={{
-          // Solid, so rows scrolling under the bar never show through it.
-          background: "var(--paper)",
-          borderTop: "1px solid var(--rule)",
-        }}
-      >
-        <span
-          className="mr-auto whitespace-nowrap text-[12px] max-lg:basis-full"
-          style={{ color: "var(--ink-quiet)" }}
+      {dirty ? (
+        <div
+          className="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center gap-[5px] py-3"
+          style={{
+            // Solid, so rows scrolling under the bar never show through it.
+            background: "var(--paper)",
+            borderTop: "1px solid var(--rule)",
+          }}
         >
-          {savePending
-            ? "Saving…"
-            : dirty
-              ? "Unsaved changes"
-              : savedAt
-                ? `Saved ${fmtUpdated(savedAt.toISOString())}`
-                : "No changes"}
-        </span>
-        <button
-          type="button"
-          onClick={handleDiscard}
-          disabled={!dirty || savePending}
-          className={buttonClass("ghost", "md")}
-        >
-          Discard
-        </button>
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={!dirty || savePending}
-          className={buttonClass("primary", "md")}
-        >
-          Save changes
-        </button>
-      </div>
+          <span
+            className="mr-auto whitespace-nowrap text-[12px] max-lg:basis-full"
+            style={{ color: "var(--ink-quiet)" }}
+          >
+            {savePending ? "Saving…" : "Unsaved changes"}
+          </span>
+          <button
+            type="button"
+            onClick={handleDiscard}
+            disabled={!dirty || savePending}
+            className={buttonClass("ghost", "md")}
+          >
+            Discard
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={!dirty || savePending}
+            className={buttonClass("primary", "md")}
+          >
+            Save changes
+          </button>
+        </div>
+      ) : null}
     </>
   );
 }

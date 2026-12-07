@@ -1,5 +1,7 @@
 import "server-only";
 
+import { getInFlightReservedCloudSeconds } from "./cloud-transcription-quota";
+
 export type PaidAiMode = "auto" | "offline" | "cloud";
 export type PaidAiFeature = "cloud_transcription" | "meeting_notes" | "tts";
 
@@ -34,6 +36,8 @@ export type AssertPaidAiUsageAllowedInput = {
   feature: PaidAiFeature;
   mode: PaidAiMode;
   requestedSeconds?: number | null;
+  /** Seconds already held by this request's active reservation to avoid double-counting. */
+  alreadyReservedSeconds?: number | null;
   requestedCharacters?: number | null;
   env?: Record<string, string | undefined>;
   now?: Date;
@@ -113,6 +117,24 @@ export async function assertPaidAiUsageAllowed(
   if (input.feature !== "cloud_transcription") return { ok: true };
 
   const requestedSeconds = Math.max(0, Math.ceil(input.requestedSeconds ?? 0));
+  const quota = await getDailyCloudTranscriptionQuota(input, input.alreadyReservedSeconds);
+  if (!quota.ok) return quota;
+  if (requestedSeconds > quota.availableSeconds) {
+    return {
+      ok: false,
+      reason: "Daily cloud transcription safety limit reached. Try again later.",
+    };
+  }
+
+  return { ok: true };
+}
+
+export async function getDailyCloudTranscriptionQuota(
+  input: Pick<AssertPaidAiUsageAllowedInput, "supabase" | "ownerId" | "now" | "env">,
+  alreadyReservedSeconds?: number | null,
+): Promise<{ ok: true; limitSeconds: number; availableSeconds: number } | { ok: false; reason: string }> {
+  const now = input.now ?? new Date();
+  const env = input.env ?? process.env;
   const dailySecondsLimit = positiveInteger(
     env.WALKTHROUGH_AI_MAX_CLOUD_TRANSCRIPTION_SECONDS_PER_DAY,
     DEFAULT_MAX_CLOUD_TRANSCRIPTION_SECONDS_PER_DAY,
@@ -135,14 +157,16 @@ export async function assertPaidAiUsageAllowed(
     (sum, row) => sum + Number(row.quantity ?? 0),
     0,
   );
-  if (usedSeconds + requestedSeconds > dailySecondsLimit) {
-    return {
-      ok: false,
-      reason: "Daily cloud transcription safety limit reached. Try again later.",
-    };
-  }
-
-  return { ok: true };
+  const reservedElsewhereSeconds = Math.max(
+    0,
+    getInFlightReservedCloudSeconds(input.ownerId, now) -
+      Math.max(0, Math.ceil(alreadyReservedSeconds ?? 0)),
+  );
+  return {
+    ok: true,
+    limitSeconds: dailySecondsLimit,
+    availableSeconds: dailySecondsLimit - usedSeconds - reservedElsewhereSeconds,
+  };
 }
 
 export async function assertPaidAiTextUsageAllowed(

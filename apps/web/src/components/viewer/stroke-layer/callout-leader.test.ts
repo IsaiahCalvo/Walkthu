@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import { selectionBBox, transformStroke } from "../selection/stroke-selection-model";
-import { strokeHitRegions } from "../selection/stroke-transform-interaction";
+import { strokeHitPaths } from "../selection/stroke-hit-paths";
 import {
   calloutLeaderPx,
   calloutKnee,
@@ -85,10 +85,10 @@ describe("callout leader", () => {
 
   it("is picked anywhere in its box and along its leader", () => {
     const stroke = withCalloutLeader(box, { xPct: 0.2, yPct: 0.6 }, W, H);
-    const regions = strokeHitRegions(stroke, W, H, 1);
-    expect(regions[0]).toEqual({ index: 0, left: 500, top: 100, width: 200, height: 50, angleDeg: 0 });
+    const regions = strokeHitPaths(stroke, W, H, 1);
+    expect(regions[0]).toMatchObject({ fill: "nonzero", bounds: { left: 500, top: 100, right: 700, bottom: 150 } });
     expect(regions).toHaveLength(3);
-    expect(strokeHitRegions(box, W, H, 1)).toHaveLength(1);
+    expect(strokeHitPaths(box, W, H, 1)).toHaveLength(1);
   });
 
   it("puts a new box beside the tip and on the page", () => {

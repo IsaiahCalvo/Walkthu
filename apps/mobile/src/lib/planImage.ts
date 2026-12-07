@@ -3,7 +3,7 @@
 // The phone keeps copies under plans/<floorId>/ so the plan still shows offline.
 import * as FileSystem from "expo-file-system/legacy";
 import { supabase } from "@/lib/supabase";
-import { pagesFor, type PlanPage, type RasterRow } from "./planPages";
+import { pagesFor, planCacheFilename, type PlanPage, type RasterRow } from "./planPages";
 
 const BUCKET = "walkthrough-assets";
 
@@ -12,10 +12,11 @@ function floorFolder(floorId: string) {
 }
 
 const PAGE_LIST = "pages.json";
+const LAST_GOOD_PAGE_LIST = "last-good-pages.json";
 
-async function cachedPages(floorId: string): Promise<PlanPage[]> {
+async function cachedPages(floorId: string, filename = PAGE_LIST): Promise<PlanPage[]> {
   try {
-    const parsed: unknown = JSON.parse(await FileSystem.readAsStringAsync(floorFolder(floorId) + PAGE_LIST));
+    const parsed: unknown = JSON.parse(await FileSystem.readAsStringAsync(floorFolder(floorId) + filename));
     return Array.isArray(parsed) ? (parsed as PlanPage[]) : [];
   } catch {
     return [];
@@ -27,7 +28,13 @@ async function cachedPlan(floorId: string, page: number): Promise<string | null>
     const folder = floorFolder(floorId);
     const names = await FileSystem.readDirectoryAsync(folder);
     const known = (await cachedPages(floorId)).find((entry) => entry.page === page);
-    if (known) return names.includes(`${known.id}.jpg`) ? `${folder}${known.id}.jpg` : null;
+    const fallback = (await cachedPages(floorId, LAST_GOOD_PAGE_LIST)).find((entry) => entry.page === page);
+    for (const entry of [known, fallback]) {
+      if (!entry) continue;
+      const filename = planCacheFilename(entry);
+      if (names.includes(filename)) return folder + filename;
+    }
+    if (known) return null;
     if (page !== 0) return null;
     // A copy saved before the phone kept a page list holds only the first page.
     const jpg = names.find((name) => name.endsWith(".jpg"));
@@ -38,40 +45,52 @@ async function cachedPlan(floorId: string, page: number): Promise<string | null>
 }
 
 async function remotePages(floorId: string): Promise<PlanPage[]> {
-  const { data: floor } = await supabase
+  const { data: floor, error: floorError } = await supabase
     .from("floors")
     .select("active_asset_id")
     .eq("id", floorId)
     .maybeSingle();
+  if (floorError) throw floorError;
   const { data: rows, error } = await supabase
     .from("floor_assets")
-    .select("id,storage_path,source_asset_id,original_filename")
+    .select("id,storage_path,source_asset_id,original_filename,updated_at")
     .eq("floor_id", floorId)
     .eq("kind", "raster")
     .is("deleted_at", null)
     .order("updated_at", { ascending: false })
     .limit(400);
   if (error) throw error;
-  return pagesFor(
+  const pages = pagesFor(
     (rows ?? []) as RasterRow[],
     (floor as { active_asset_id?: string | null } | null)?.active_asset_id ?? null,
   );
+  if (pages.length || !floor?.active_asset_id) return pages;
+  const { data: source, error: sourceError } = await supabase.from("floor_assets")
+    .select("id, storage_path, format, updated_at")
+    .eq("id", floor.active_asset_id).eq("floor_id", floorId).is("deleted_at", null).maybeSingle();
+  if (sourceError) throw sourceError;
+  return source && ["png", "jpg", "jpeg", "webp"].includes(source.format)
+    ? [{ id: source.id, storage_path: source.storage_path, updated_at: source.updated_at, page: 0 }]
+    : [];
 }
 
 async function download(floorId: string, entry: PlanPage): Promise<string | null> {
   const folder = floorFolder(floorId);
-  const target = `${folder}${entry.id}.jpg`;
+  const target = folder + planCacheFilename(entry);
   const info = await FileSystem.getInfoAsync(target);
   if (info.exists) return target;
   const { data: signed, error } = await supabase.storage.from(BUCKET).createSignedUrl(entry.storage_path, 600);
   if (error || !signed?.signedUrl) throw error ?? new Error("No link");
   await FileSystem.makeDirectoryAsync(folder, { intermediates: true });
-  const result = await FileSystem.downloadAsync(signed.signedUrl, target);
-  if (result.status !== 200) {
-    await FileSystem.deleteAsync(target, { idempotent: true });
-    return null;
+  const temporary = target + ".download";
+  try {
+    const result = await FileSystem.downloadAsync(signed.signedUrl, temporary);
+    if (result.status !== 200) return null;
+    await FileSystem.moveAsync({ from: temporary, to: target });
+    return target;
+  } finally {
+    await FileSystem.deleteAsync(temporary, { idempotent: true });
   }
-  return target;
 }
 
 const listInFlight = new Map<string, Promise<PlanPage[]>>();
@@ -90,10 +109,17 @@ function planPages(floorId: string): Promise<PlanPage[]> {
       if (pages.length === 0) return await cachedPages(floorId);
       const folder = floorFolder(floorId);
       await FileSystem.makeDirectoryAsync(folder, { intermediates: true });
+      const previous = await cachedPages(floorId);
+      const names = await FileSystem.readDirectoryAsync(folder);
+      const fallback = new Map((await cachedPages(floorId, LAST_GOOD_PAGE_LIST)).map((entry) => [entry.page, entry]));
+      for (const entry of previous) {
+        if (names.includes(planCacheFilename(entry))) fallback.set(entry.page, entry);
+      }
+      await FileSystem.writeAsStringAsync(folder + LAST_GOOD_PAGE_LIST, JSON.stringify([...fallback.values()]));
       await FileSystem.writeAsStringAsync(folder + PAGE_LIST, JSON.stringify(pages));
-      const keep = new Set(pages.map((entry) => `${entry.id}.jpg`));
-      for (const name of await FileSystem.readDirectoryAsync(folder)) {
-        if (name !== PAGE_LIST && !keep.has(name)) await FileSystem.deleteAsync(folder + name, { idempotent: true });
+      const keep = new Set([...pages, ...fallback.values()].map(planCacheFilename));
+      for (const name of names) {
+        if (name.endsWith(".jpg") && !keep.has(name)) await FileSystem.deleteAsync(folder + name, { idempotent: true });
       }
       return pages;
     } catch {
@@ -134,8 +160,16 @@ async function loadPlan(floorId: string, page: number): Promise<string | null> {
 }
 
 /** Brings every page down, one at a time, so the whole drawing works with no signal. */
-export async function savePlanPagesForOffline(floorId: string): Promise<void> {
-  for (const entry of await planPages(floorId)) {
-    await planImageUri(floorId, entry.page).catch(() => null);
+export async function savePlanPagesForOffline(floorId: string) {
+  const pages = await planPages(floorId);
+  if (!pages.length) {
+    const local = await cachedPlan(floorId, 0);
+    return { cached: local ? 1 : 0, total: local ? 1 : 0 };
   }
+  let cached = 0;
+  for (const entry of pages) {
+    const uri = await planImageUri(floorId, entry.page);
+    if (uri === floorFolder(floorId) + planCacheFilename(entry)) cached += 1;
+  }
+  return { cached, total: pages.length };
 }

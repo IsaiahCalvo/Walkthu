@@ -1,8 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
 import { isStorageSignedUrlProxyPath } from "@/lib/storage-signed-url-proxy";
+import { legacyDomainRedirect } from "@/lib/legacy-domain-redirect";
 
 export async function proxy(request: NextRequest) {
+  const redirect = legacyDomainRedirect(request.method, new URL(request.url));
+  if (redirect) return redirect;
+
   // The short-lived Storage signature is the authorization for this exact
   // object. Avoid refreshing the app session again for every pdf.js range.
   if (

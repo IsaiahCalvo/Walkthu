@@ -1,3 +1,5 @@
+import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+
 /**
  * A walk as the suite's job package (KAL-616): the `package.json` and
  * `library.json` of a `.kvjob` file Plot opens. The format is `kalvoe.job`
@@ -41,6 +43,7 @@ export type WalkPackageNodeInput = {
   wing?: string | null;
   floorLabel?: string | null;
   location?: string | null;
+  notes?: readonly string[];
 };
 
 export type WalkPackageCategoryInput = {
@@ -67,10 +70,33 @@ export type WalkPackageMediaInput = {
   fileExtension: string;
 };
 
+export type WalkPackageMark = {
+  id: string;
+  floor_id: string | null;
+  page_index: number;
+  stroke: CanonicalAnnotationStroke;
+  created_at: string;
+  deleted_at: string | null;
+  author?: string;
+};
+
+type KvjobMarkup = {
+  kind: "markup";
+  id: string;
+  pageId: string;
+  shape: "line" | "arrow" | "polyline" | "polygon" | "pen" | "rectangle" | "ellipse" | "cloud" | "text" | "callout";
+  points: { x: number; y: number }[];
+  text?: string;
+  color?: string;
+  author?: string;
+  createdAt: string;
+};
+
 export type WalkPackageInput = {
   walk: { id: string; name: string; address?: string | null };
   /** Pages in display order, deleted pages left out. */
   pages: readonly WalkPackagePageInput[];
+  marks?: readonly WalkPackageMark[];
   nodes: readonly WalkPackageNodeInput[];
   categories: readonly WalkPackageCategoryInput[];
   pageLocations?: readonly WalkPackagePageLocation[];
@@ -115,6 +141,7 @@ export type KvjobItem = {
   readonly floor?: string;
   readonly location?: string;
   readonly mediaIds: readonly string[];
+  readonly notes?: readonly string[];
   readonly source: Source & { readonly version: 1 };
 };
 
@@ -149,7 +176,7 @@ export type KvjobPackage = {
   };
   readonly pages: readonly KvjobPage[];
   readonly items: readonly KvjobItem[];
-  readonly annotations: readonly never[];
+  readonly annotations: readonly KvjobMarkup[];
   readonly media: readonly KvjobMedia[];
   readonly notes?: readonly string[];
 };
@@ -159,6 +186,10 @@ export const KVJOB_VERSION = 1;
 
 const text = (value: string | null | undefined): string | undefined =>
   typeof value === "string" && value.trim() ? value.trim() : undefined;
+
+export function packageCategoryName(category: WalkPackageCategoryInput | undefined) {
+  return text(category?.name);
+}
 
 const unit = (value: number): number =>
   Number.isFinite(value) ? Math.min(1, Math.max(0, Number(value.toFixed(5)))) : 0;
@@ -204,6 +235,45 @@ function pagesOf(input: WalkPackageInput): KvjobPage[] {
   });
 }
 
+function packageMarkup(mark: WalkPackageMark, pageId: string): KvjobMarkup | undefined {
+  const stroke = mark.stroke;
+  if (!stroke || !Array.isArray(stroke.points) || stroke.pageScale || stroke.image) return;
+  let shape: KvjobMarkup["shape"] = "pen";
+  let points = stroke.points;
+  const words = stroke.text?.value?.trim();
+  if (stroke.text) {
+    if (!words) return;
+    const origin = points[0];
+    if (!origin) return;
+    const leader = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[1] : undefined;
+    if (stroke.text.kind === "callout" && leader && leader.length >= 2) {
+      shape = "callout";
+      points = [...leader.slice(0, 2), origin];
+    } else {
+      shape = "text";
+      points = [origin];
+    }
+  } else if (stroke.shape) {
+    const kind = stroke.shape.kind;
+    shape = kind === "rect" ? "rectangle" : kind;
+    if (stroke.lineStyle === "cloud") shape = "cloud";
+  }
+  if (points.length < (shape === "text" ? 1 : shape === "polygon" ? 3 : 2)) return;
+  if (points.some((point) => !Number.isFinite(point?.xPct) || !Number.isFinite(point?.yPct))) return;
+  const clamp = (value: number) => Math.max(0, Math.min(1, value));
+  return {
+    kind: "markup",
+    id: mark.id,
+    pageId,
+    shape,
+    points: points.map(({ xPct, yPct }) => ({ x: clamp(xPct), y: clamp(yPct) })),
+    text: words,
+    color: stroke.color,
+    author: mark.author,
+    createdAt: mark.created_at,
+  };
+}
+
 /** The package, its library and what it left out (plain nodes, nodes on deleted pages). */
 export function buildWalkPackage(input: WalkPackageInput): {
   package: KvjobPackage;
@@ -227,7 +297,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
   let noPage = 0;
   for (const node of input.nodes) {
     const category = node.nodeTypeId ? categoryById.get(node.nodeTypeId) : undefined;
-    const categoryName = text(category?.name);
+    const categoryName = packageCategoryName(category);
     if (!category || !categoryName) {
       plainNodes += 1;
       continue;
@@ -278,7 +348,12 @@ export function buildWalkPackage(input: WalkPackageInput): {
     },
     pages,
     items,
-    annotations: [],
+    annotations: (input.marks ?? []).flatMap((mark) => {
+      if (mark.deleted_at || !mark.floor_id) return [];
+      const page = pageByKey.get(pageKey(mark.floor_id, mark.page_index));
+      const annotation = page && packageMarkup(mark, page.pageId);
+      return annotation ? [annotation] : [];
+    }),
     media: media.map(({ nodeId: _nodeId, ...entry }) => entry),
     ...(notes.length ? { notes } : {}),
   };
@@ -368,6 +443,7 @@ function itemOf(
   const wing = text(node.wing) ?? page.wing;
   const floor = text(node.floorLabel) ?? page.floor;
   const location = text(node.location);
+  const notes = (node.notes ?? []).map((note) => note.trim()).filter(Boolean);
   return {
     // The database sets the shared id the first time a node has a Category;
     // until then the node's own id is its shared id (SUITE-RULES).
@@ -381,6 +457,7 @@ function itemOf(
     ...(floor ? { floor } : {}),
     ...(location ? { location } : {}),
     mediaIds,
+    ...(notes.length ? { notes } : {}),
     source: { app: "walkthru", nativeId: node.id, version: 1 },
   };
 }

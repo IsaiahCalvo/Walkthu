@@ -24,12 +24,13 @@ export function EditorialSidebar({
   loading?: boolean;
 }) {
   const items: Array<{
-    id: Extract<HomeSection, "home" | "templates">;
+    id: Exclude<HomeSection, "settings">;
     label: string;
-    count: number;
+    count?: number;
     icon: ReactNode;
   }> = [
     { id: "home", label: "Walkthroughs", count: walkthroughCount, icon: <WalkthroughsIcon /> },
+    { id: "projects", label: "Projects", icon: <ProjectsIcon /> },
     { id: "templates", label: "Templates", count: templateCount, icon: <TemplatesIcon /> },
   ];
   const settingsActive = section === "settings";
@@ -73,14 +74,16 @@ export function EditorialSidebar({
               {it.icon}
             </span>
             <span className="min-w-0 flex-1 truncate">{it.label}</span>
-            <span
-              className="tabular-nums max-sm:hidden"
-              style={{ color: loading ? "transparent" : "var(--ink-muted)" }}
-              aria-hidden={loading || undefined}
-              data-testid={`sidebar-${it.id}-count`}
-            >
-              {it.count}
-            </span>
+            {it.count !== undefined ? (
+              <span
+                className="tabular-nums max-sm:hidden"
+                style={{ color: loading ? "transparent" : "var(--ink-muted)" }}
+                aria-hidden={loading || undefined}
+                data-testid={`sidebar-${it.id}-count`}
+              >
+                {it.count}
+              </span>
+            ) : null}
           </button>
         );
       })}
@@ -139,6 +142,14 @@ function TemplatesIcon() {
       <rect x="3" y="2.5" width="10" height="3" rx="0.8" />
       <rect x="3" y="6.5" width="10" height="3" rx="0.8" />
       <rect x="3" y="10.5" width="10" height="3" rx="0.8" />
+    </svg>
+  );
+}
+
+function ProjectsIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M1.5 5.5a1 1 0 0 1 1-1h3l1.5 1.5h6.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z" />
     </svg>
   );
 }

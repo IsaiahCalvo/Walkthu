@@ -12,7 +12,7 @@
 // lets Floating UI re-anchor during the pill-to-card width change instead of
 // snapping. Corners stay per stage so the empty pill can stay round.
 export const POPUP_CARD_CLASS =
-  "z-10 bg-[var(--surface-card)] border border-[var(--divider-on-surface)] shadow-[var(--shadow-float)] text-[var(--text-on-surface)] overflow-hidden transition-[width] duration-150";
+  "z-10 bg-[var(--surface-card)] border border-[var(--divider-on-surface)] shadow-[var(--shadow-float)] text-[var(--text-on-surface)] overflow-hidden transition-[width] duration-[var(--motion-state)] ease-[var(--ease-state)]";
 
 // Per-stage width and corners. The card stages share one width so typing
 // never reflows it; only the empty pill is narrower and fully round.
@@ -34,11 +34,11 @@ export const POPUP_PILL_HEAD_CLASS =
   "flex items-center gap-2 px-3 py-2 select-none";
 
 export const POPUP_PILL_PLUS_BTN_CLASS =
-  "flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-on-surface-muted)] hover:text-[var(--text-on-surface)] transition-colors";
+  "flex h-6 w-6 shrink-0 items-center pointer-coarse:h-11 pointer-coarse:w-11 justify-center rounded-full text-[var(--text-on-surface-muted)] hover:text-[var(--text-on-surface)] transition-colors";
 
 // One fill for the whole card, as Survey's: the header is not a darker well.
 export const POPUP_HEAD_CLASS =
-  "flex h-9 items-center gap-0.5 px-0.5 border-b-[1px] border-[var(--divider-on-surface)] select-none";
+  "flex h-9 items-center pointer-coarse:min-h-11 gap-0.5 px-0.5 border-b-[1px] border-[var(--divider-on-surface)] select-none";
 
 // 03.5-09 polish round 5: 15px → 13px to match the tighter card width.
 export const POPUP_TITLE_INPUT_CLASS =
@@ -47,7 +47,7 @@ export const POPUP_TITLE_INPUT_CLASS =
 // Survey's quick bar button: 32px, 5px corners. Hover and press come from
 // the shared state tints in globals.css, so no own hover fill here.
 export const POPUP_HEAD_BTN_CLASS =
-  "flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-[var(--text-on-surface-muted)] hover:text-[var(--text-on-surface)] transition-colors";
+  "flex h-8 w-8 shrink-0 items-center pointer-coarse:h-11 pointer-coarse:w-11 justify-center rounded-[5px] text-[var(--text-on-surface-muted)] hover:text-[var(--text-on-surface)] transition-colors";
 
 export const POPUP_BTN_GHOST_CLASS =
   "flex w-full items-center gap-1.5 px-2 py-1 text-left text-[12px] text-[var(--text-on-surface)] hover:bg-[var(--surface-hover)] transition-colors";

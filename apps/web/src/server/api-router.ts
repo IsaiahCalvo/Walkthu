@@ -1,4 +1,10 @@
+import * as mcpMetadata from "@/lib/agent/oauth-resource";
 import * as accountRoute from "@/app/api/account/route";
+import * as agentTemplatesRoute from "@/app/api/agent/templates/route";
+import * as agentToolsRoute from "@/app/api/agent/tools/route";
+import * as agentFloorsRoute from "@/app/api/agent/walkthroughs/[walkthroughId]/floors/route";
+import * as agentKvjobRoute from "@/app/api/agent/walkthroughs/[walkthroughId]/kvjob/route";
+import * as mcpRoute from "@/app/api/mcp/route";
 import * as billingCheckoutRoute from "@/app/api/billing/checkout/route";
 import * as billingPortalRoute from "@/app/api/billing/portal/route";
 import * as billingSuiteSyncRoute from "@/app/api/billing/suite-sync/route";
@@ -11,6 +17,7 @@ import * as internalAudioCleanupRoute from "@/app/api/internal/audio-cleanup/rou
 import * as internalCrashSummaryRoute from "@/app/api/internal/crash-summary/route";
 import * as sharedTokenAssetRoute from "@/app/api/shared/[token]/asset/route";
 import * as stripeWebhookRoute from "@/app/api/stripe/webhook/route";
+import * as suiteProjectsRoute from "@/app/api/suite/projects/route";
 import * as walkthroughsHomeRoute from "@/app/api/walkthroughs/home/route";
 import * as walkthroughAiJobsRoute from "@/app/api/walkthroughs/[id]/ai-jobs/route";
 import * as walkthroughAnnotationsAllRoute from "@/app/api/walkthroughs/[id]/annotations/all/route";
@@ -30,6 +37,7 @@ import * as transcriptTextRoute from "@/app/api/walkthroughs/[id]/transcripts/[t
 import * as workspaceRoute from "@/app/api/workspace/route";
 import * as authCallbackRoute from "@/app/auth/callback/route";
 import manifest from "@/app/manifest";
+import { categoryCollection, categoryItem, nodeCollection, nodeItem, nodeNote, templateItem, walkthroughCollection, walkthroughItem } from "@/lib/agent/rest";
 import {
   isStorageSignedUrlProxyPath,
   STORAGE_SIGNED_URL_PROXY_PREFIX,
@@ -84,6 +92,21 @@ function compileRoute(template: string, module: RouteModule): RouteEntry {
 const API_ROUTES: RouteEntry[] = [
   compileRoute("/auth/callback", authCallbackRoute),
   compileRoute("/api/account", accountRoute),
+  compileRoute("/api/mcp", mcpRoute),
+  compileRoute(mcpMetadata.MCP_METADATA_PATH, mcpMetadata),
+  compileRoute(mcpMetadata.MCP_METADATA_ALIAS, mcpMetadata),
+  compileRoute("/api/agent/tools", agentToolsRoute),
+  compileRoute("/api/agent/templates", agentTemplatesRoute),
+  compileRoute("/api/agent/templates/[templateId]", templateItem),
+  compileRoute("/api/agent/templates/[templateId]/categories", categoryCollection),
+  compileRoute("/api/agent/templates/[templateId]/categories/[categoryId]", categoryItem),
+  compileRoute("/api/agent/walkthroughs", walkthroughCollection),
+  compileRoute("/api/agent/walkthroughs/[walkthroughId]", walkthroughItem),
+  compileRoute("/api/agent/walkthroughs/[walkthroughId]/nodes", nodeCollection),
+  compileRoute("/api/agent/walkthroughs/[walkthroughId]/nodes/[nodeId]", nodeItem),
+  compileRoute("/api/agent/walkthroughs/[walkthroughId]/floors", agentFloorsRoute),
+  compileRoute("/api/agent/walkthroughs/[walkthroughId]/nodes/[nodeId]/note", nodeNote),
+  compileRoute("/api/agent/walkthroughs/[walkthroughId]/kvjob", agentKvjobRoute),
   compileRoute("/api/billing/checkout", billingCheckoutRoute),
   compileRoute("/api/billing/portal", billingPortalRoute),
   compileRoute("/api/billing/suite-sync", billingSuiteSyncRoute),
@@ -96,6 +119,7 @@ const API_ROUTES: RouteEntry[] = [
   compileRoute("/api/internal/crash-summary", internalCrashSummaryRoute),
   compileRoute("/api/shared/[token]/asset", sharedTokenAssetRoute),
   compileRoute("/api/stripe/webhook", stripeWebhookRoute),
+  compileRoute("/api/suite/projects", suiteProjectsRoute),
   compileRoute("/api/walkthroughs/home", walkthroughsHomeRoute),
   compileRoute("/api/walkthroughs/[id]/ai-jobs", walkthroughAiJobsRoute),
   compileRoute("/api/walkthroughs/[id]/annotations/all", walkthroughAnnotationsAllRoute),
@@ -172,6 +196,8 @@ async function proxySignedStorageRequest(
 export function isServerHandledPath(pathname: string): boolean {
   return (
     pathname.startsWith("/api/") ||
+    pathname === mcpMetadata.MCP_METADATA_PATH ||
+    pathname === mcpMetadata.MCP_METADATA_ALIAS ||
     pathname === "/auth/callback" ||
     pathname === "/manifest.webmanifest" ||
     pathname.startsWith(STORAGE_SIGNED_URL_PROXY_PREFIX)
@@ -253,7 +279,7 @@ export async function handleServerRequest(
           );
         }
 
-        // 3. All 29 existing API routes + /auth/callback
+        // 3. Registered API routes and the auth callback
         for (const route of API_ROUTES) {
           const match = route.pattern.exec(pathname);
           if (!match) continue;
