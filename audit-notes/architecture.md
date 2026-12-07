@@ -222,9 +222,20 @@ Window: 3 hours. Each cycle: fetch `origin/master` + Nightly (`walkthu-nightly`)
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-1.md
 
+### Cycle 2 (05:01 UTC)
+
+- `origin/master` still `ea1562ff`. No commits. Nothing in #759–#821 to re-measure.
+- Open PRs: [#811](https://github.com/IsaiahCalvo/Walkthu/pull/811) last touch 04:41 (still open, not merged). [#732](https://github.com/IsaiahCalvo/Walkthu/pull/732) updated 04:56 (phone layout; not these issues).
+- Nightly latest READY: `qa-evidence` `75961e30` (mobile-audit phone captures). Still not master. #817 open.
+- Probe: 30-minute idle Home heap on `vite preview` (`40c870b8`). Headless Chrome, no sign-in, no clicks.
+  - **T+0s:** JS heap **4.0 MiB** used / 7.1 MiB total; **307** DOM nodes; **178** JS listeners; **16** network requests (1× `/api/_page-data/bootstrap`).
+  - Sampler keeps running until ~05:31. Harvest next cycle. No issue until the slope is known.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-2.md
+
 ### Next probes if master still quiet
 
-- Heap / JS heap over a 30-minute idle Home tab (or mocked walk if a local preview can stay up).
+- Finish the 30-minute idle Home heap (in progress; harvest ~05:31).
 - Hosted `max_rows` / live R2 hit-rate (dashboard; no sign-in).
 - Hosted `EXPLAIN ANALYZE` of storage RLS (PGlite is not Postgres).
 - Physical-phone Expo startup.
