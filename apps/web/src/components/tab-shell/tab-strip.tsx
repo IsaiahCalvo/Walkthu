@@ -231,12 +231,12 @@ export function TabStrip({
         </DndContext>
       </div>
       {showNightlyBadge ? <NightlyTabBadge /> : null}
-      <AvatarMenu
+      {state.activeIndex !== 0 && <AvatarMenu
         user={user}
         onOpenSettings={() => {
           actions.setActive(0);
         }}
-      />
+      />}
       {renaming ? (
         <RenameWalkthroughDialog
           initialName={renaming.name}

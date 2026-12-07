@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Microsoft 365 | Walkthru</title>
+<title>Connected Storage | Walkthru</title>
 <meta name="robots" content="noindex" />
 <meta name="referrer" content="no-referrer" />
 <style>
-/* Where Microsoft's consent page comes back to (Survey's sheet-sync function
+/* Where the storage consent page comes back to (Survey's sheet-sync function
    sends it to <this site>/google-connected.html, the same path Survey uses).
    It leaves the sign-in code for the Walkthru tab that pressed Connect
    (src/lib/microsoft-drive.ts), which sends it to the server and removes it. */
@@ -34,7 +34,7 @@ p{margin:0;color:var(--muted)}
 <main id="box">
   <div class="bar" aria-hidden="true"></div>
   <h1 id="title">Finishing up</h1>
-  <p id="text">Connecting Microsoft to Walkthru…</p>
+  <p id="text">Connecting to Walkthru…</p>
   <div id="codeBox" class="codebox" hidden>
     <p id="codeHow"></p>
     <p id="code"></p>
@@ -44,7 +44,10 @@ p{margin:0;color:var(--muted)}
 <script>
 (function () {
   var CLAIM_KEY = 'survey-sheet-sync-claim';
+  var RESULT_KEY = 'survey-sheet-sync-claim-result';
   var params = new URLSearchParams(location.search);
+  var provider = params.get('provider') === 'msgraph' ? 'msgraph' : 'google';
+  var company = provider === 'google' ? 'Google' : 'Microsoft';
   var result = params.get('result') || 'connected';
   var code = (new URLSearchParams(location.hash.replace(/^#/, ''))).get('code') || '';
   if (result === 'finish' && !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) result = 'failed';
@@ -55,34 +58,35 @@ p{margin:0;color:var(--muted)}
     $('box').className = state || '';
   }
   var copy = {
-    connected: ['Microsoft is connected', 'You can close this tab and go back to Walkthru.', 'ok'],
-    cancelled: ['Microsoft was not connected', 'You stopped before saying yes. Close this tab and try again.', 'bad'],
-    no_access: ['Microsoft was not connected', 'Walkthru needs permission to open your files and stay signed in. If your company blocks new apps, ask your IT team to allow it.', 'bad'],
-    expired: ['That link ran out', 'Close this tab and press Connect Microsoft again.', 'bad'],
-    not_configured: ['Not set up yet', 'Microsoft 365 is not set up on this server yet.', 'bad'],
+    connected: [company + ' is connected', 'You can close this tab and go back to Walkthru.', 'ok'],
+    cancelled: [company + ' was not connected', 'You stopped before saying yes. Close this tab and try again.', 'bad'],
+    no_access: [company + ' was not connected', 'Walkthru needs permission to open your files and stay signed in. If your company blocks new apps, ask your IT team to allow it.', 'bad'],
+    expired: ['That link ran out', 'Close this tab and press Connect ' + company + ' again.', 'bad'],
+    not_configured: ['Not set up yet', company + ' is not set up on this server yet.', 'bad'],
     personal: ['That is a personal account', 'Use the work or school Microsoft account your company gives you.', 'bad'],
-    failed: ['Something went wrong', 'Microsoft did not finish connecting. Close this tab and try again.', 'bad']
+    failed: ['Something went wrong', company + ' did not finish connecting. Close this tab and try again.', 'bad']
   };
   if (result !== 'finish') {
+    if (provider === 'google' && result !== 'connected') {
+      try { localStorage.setItem(RESULT_KEY, JSON.stringify({ provider: provider, cancelled: true, at: Date.now() })); } catch (e) { /* storage off */ }
+    }
     var c = copy[result] || copy.failed;
     say(c[0], c[1], c[2]);
     return;
   }
-  try { localStorage.setItem(CLAIM_KEY, JSON.stringify({ provider: 'msgraph', code: code, at: Date.now() })); } catch (e) { /* the code is shown below */ }
+  try { localStorage.setItem(CLAIM_KEY, JSON.stringify({ provider: provider, code: code, at: Date.now() })); } catch (e) { /* the code is shown below */ }
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* stays */ }
-  // The code is good for ten minutes on the server. Walkthru shows "Enter its
-  // code" under every Connect Microsoft button (microsoft-code-box.tsx), so
-  // the words below always name a box that is there.
   var GOOD_FOR_MS = 10 * 60 * 1000;
-  var RESULT_KEY = 'survey-sheet-sync-claim-result';
   var loadedAt = Date.now();
   var until = '';
   try { until = new Date(loadedAt + GOOD_FOR_MS).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { until = ''; }
   $('code').textContent = code;
-  $('codeHow').textContent = 'Started in another browser or on another device? There, in Walkthru, press “Enter its code” where it asks you to connect Microsoft, and type this code.';
+  $('codeHow').textContent = provider === 'msgraph'
+    ? 'Started in another browser or on another device? There, in Walkthru, press “Enter its code” where it asks you to connect Microsoft, and type this code.'
+    : 'Go back to the Walkthru tab where you pressed Connect Google Drive.';
   $('codeUntil').textContent = until ? 'The code works until ' + until + '.' : 'The code works for 10 minutes.';
   try { localStorage.removeItem(RESULT_KEY); } catch (e) { /* an older ending stays unread */ }
-  say('Finishing up', 'Connecting Microsoft to Walkthru…', 'working');
+  say('Finishing up', 'Connecting ' + company + ' to Walkthru…', 'working');
   var settled = false;
   var refused = false;
   var waited = false;
@@ -90,7 +94,7 @@ p{margin:0;color:var(--muted)}
   function claimResult() {
     try {
       var r = JSON.parse(localStorage.getItem(RESULT_KEY) || 'null');
-      return r && r.provider === 'msgraph' && r.at >= loadedAt - 1000 ? r : null;
+      return r && r.provider === provider && r.at >= loadedAt - 1000 ? r : null;
     } catch (e) { return null; }
   }
   function done() {
@@ -98,7 +102,7 @@ p{margin:0;color:var(--muted)}
     settled = true;
     clearInterval(timer);
     $('codeBox').hidden = true;
-    say('Microsoft is connected', 'You can close this tab and go back to Walkthru.', 'ok');
+    say(company + ' is connected', 'You can close this tab and go back to Walkthru.', 'ok');
     setTimeout(function () { try { window.close(); } catch (e) { /* stays open */ } }, 1500);
   }
   // Walkthru in this browser could not use the code: it is signed in to a
@@ -115,7 +119,7 @@ p{margin:0;color:var(--muted)}
     settled = true;
     clearInterval(timer);
     $('codeBox').hidden = true;
-    say('This sign-in ran out', 'Go back to Walkthru and press Connect Microsoft again.', 'bad');
+    say('This sign-in ran out', 'Go back to Walkthru and press Connect ' + company + ' again.', 'bad');
   }
   function codeGone() {
     var r = claimResult();
@@ -133,7 +137,7 @@ p{margin:0;color:var(--muted)}
     if (!left) { codeGone(); return; }
     if (!waited && !refused && Date.now() - loadedAt > 20000) {
       waited = true;
-      say('Go back to Walkthru', 'Walkthru finishes connecting Microsoft when you return to the tab where you pressed Connect.', 'working');
+      say('Go back to Walkthru', 'Walkthru finishes connecting ' + company + ' when you return to the tab where you pressed Connect.', 'working');
       $('codeBox').hidden = false;
     }
   }, 1000);

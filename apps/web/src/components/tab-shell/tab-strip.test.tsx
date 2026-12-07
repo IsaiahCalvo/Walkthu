@@ -74,7 +74,7 @@ afterEach(() => {
 
 describe("TabStrip touch swipe and desktop wheel scrolling (#554)", () => {
   it("allows horizontal touch swipes and vertical scroll chaining on the scroller and idle tabs while keeping the Nightly badge fixed outside", () => {
-    const { strip, scroller } = renderStrip({ tabCount: 4, isNightly: true });
+    const { strip, scroller } = renderStrip({ tabCount: 4, activeIndex: 1, isNightly: true });
     const badge = screen.getByTestId("nightly-tab-badge");
     const avatar = screen.getByTestId("avatar-menu");
 

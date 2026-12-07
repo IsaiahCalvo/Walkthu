@@ -48,6 +48,7 @@ export const PLAN_FILE_ACCEPT =
 
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
+  userId,
   walkthroughs,
   searchResults = null,
   isSearchingWalkthroughs = false,
@@ -75,11 +76,13 @@ export function HomeIndex({
   onLoadMoreWalkthroughs,
   onJumpToTemplates,
   onUpload,
+  onNewImport,
   uploadDisabled,
   uploadError,
   onRetryUpload,
 }: {
   initialUpdatedAtReferenceTimeMs: number;
+  userId?: string;
   walkthroughs: Walkthrough[];
   searchResults?: Walkthrough[] | null;
   isSearchingWalkthroughs?: boolean;
@@ -109,6 +112,7 @@ export function HomeIndex({
   onLoadMoreWalkthroughs: () => void;
   onJumpToTemplates: () => void;
   onUpload: (f: File) => void;
+  onNewImport?: () => void;
   uploadDisabled: boolean;
   uploadError: string | null;
   onRetryUpload: () => void;
@@ -297,7 +301,7 @@ export function HomeIndex({
               {selectMode ? "Cancel" : "Select"}
             </button>
             )}
-            {oneDriveOn ? (
+            {oneDriveOn && !onNewImport ? (
               <button
                 type="button"
                 onClick={() => setDriveOpen(true)}
@@ -311,14 +315,14 @@ export function HomeIndex({
             <button
               type="button"
               data-testid="home-upload-button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={onNewImport ?? (() => fileInputRef.current?.click())}
               disabled={uploadDisabled}
               className={BUTTON_PRIMARY}
             >
               <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
               </svg>
-              Upload
+              New / Import
             </button>
             <input
               ref={fileInputRef}
@@ -461,8 +465,8 @@ export function HomeIndex({
             <FirstWalkthrough
               templateCount={templates.length}
               uploadDisabled={uploadDisabled}
-              oneDriveOn={oneDriveOn}
-              onUpload={() => fileInputRef.current?.click()}
+              oneDriveOn={oneDriveOn && !onNewImport}
+              onUpload={onNewImport ?? (() => fileInputRef.current?.click())}
               onOneDrive={() => setDriveOpen(true)}
               onJumpToTemplates={onJumpToTemplates}
             />
@@ -589,6 +593,7 @@ export function HomeIndex({
               ?.can_delete !== false
           }
           onClose={closeCardMenu}
+          canArchive={userId ? sourceWalkthroughs.find((item) => item.id === cardMenu.walkthroughId)?.owner_id === userId : undefined}
           onAction={(action, id) => {
             const walkthrough = sourceWalkthroughs.find((item) => item.id === id);
             if (walkthrough) onWalkthroughAction(action, walkthrough);
@@ -675,7 +680,7 @@ function FirstWalkthrough({
       </div>
       <div className="flex flex-wrap items-center justify-center gap-[5px]">
         <button type="button" onClick={onUpload} disabled={uploadDisabled} className={BUTTON_PRIMARY}>
-          Upload a plan
+          New document
         </button>
         {oneDriveOn ? (
           <button type="button" onClick={onOneDrive} disabled={uploadDisabled} className={BUTTON}>

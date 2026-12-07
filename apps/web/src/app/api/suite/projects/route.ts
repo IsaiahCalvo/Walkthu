@@ -20,6 +20,7 @@ function assets(rows: unknown, idKey: string): ProjectAsset[] {
       id,
       name: typeof name === "string" && name.trim() ? name : "Untitled",
       ...(typeof transferId === "string" && UUID.test(transferId) ? { transferId } : {}),
+      ...("file_key" in row ? { hasCloudFile: typeof row.file_key === "string" && !!row.file_key } : {}),
     }];
   });
 }
@@ -34,7 +35,8 @@ export async function GET(request: Request): Promise<Response> {
   if ([projectId, walkId].some((id) => id !== null && !UUID.test(id)) ||
       !Number.isSafeInteger(offset) || offset < 0 || offset > Number.MAX_SAFE_INTEGER - PAGE_SIZE) return fail(400);
 
-  const db = (await createClient()).schema("public");
+  const supabase = await createClient();
+  const db = supabase.schema("public");
   if (projectId) {
     const { data: member, error: memberError } = await db.rpc("plot_my_projects")
       .eq("project_id", projectId).maybeSingle();
@@ -42,13 +44,30 @@ export async function GET(request: Request): Promise<Response> {
     if (!member) return fail(403);
     const { name, role } = member as { name: string; role: string };
     const project: ProjectEntry = { id: projectId, name, role };
+    const activeWalks = async (rows: unknown) => {
+      const walks = assets(rows, "walkthrough_id");
+      if (!walks.length) return walks;
+      const active: ProjectAsset[] = [];
+      for (let offset = 0; offset < walks.length; offset += 100) {
+        const page = walks.slice(offset, offset + 100);
+        const archived = await supabase.from("walkthroughs").select("id")
+          .in("id", page.map(({ id }) => id)).not("archived_at", "is", null);
+        const hidden = new Set((archived.data ?? []).map(({ id }) => id));
+        active.push(...page.filter(({ id }) => !hidden.has(id)));
+      }
+      return active;
+    };
+    // The suite asset RPC lists the drawings but omits their cloud file status.
     const result = await db.rpc("suite_list_project_assets", { p_project_id: projectId });
     if (!result.error) {
+      const drawings = assets(result.data?.plot_jobs, "job_id");
+      const cloudJobs = drawings.length ? await db.rpc("plot_list_jobs").eq("project_id", projectId) : null;
+      const status = new Map(assets(cloudJobs?.data, "id").map(({ id, hasCloudFile }) => [id, hasCloudFile]));
       return NextResponse.json({
         project,
-        walks: assets(result.data?.walkthroughs, "walkthrough_id"),
+        walks: await activeWalks(result.data?.walkthroughs),
         documents: assets(result.data?.documents, "document_id"),
-        drawings: assets(result.data?.plot_jobs, "job_id"),
+        drawings: drawings.map((drawing) => ({ ...drawing, hasCloudFile: status.get(drawing.id) ?? drawing.hasCloudFile })),
       }, { headers });
     }
     if (!["PGRST202", "42883"].includes(result.error.code)) return fail(result.error.code === "42501" ? 403 : 502);
@@ -62,7 +81,7 @@ export async function GET(request: Request): Promise<Response> {
     if (walks.error || documents.error || drawings.error) return fail(502);
     return NextResponse.json({
       project,
-      walks: assets(walks.data, "walkthrough_id"),
+      walks: await activeWalks(walks.data),
       documents: assets(documents.data, "id"),
       drawings: assets(drawings.data, "id"),
     }, { headers });
@@ -113,7 +132,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const { projectId } = input;
-  if (typeof projectId !== "string" || !UUID.test(projectId)) return fail(400);
+  if ((input.op === "link" || projectId !== undefined) && (typeof projectId !== "string" || !UUID.test(projectId))) return fail(400);
   if (input.op === "link") {
     if (typeof input.walkthroughId !== "string" || !UUID.test(input.walkthroughId)) return fail(400);
     const { error } = await db.from("project_walkthroughs")
@@ -124,25 +143,42 @@ export async function POST(request: Request): Promise<Response> {
 
   if (input.op !== "new-walk") return fail(400);
   const limit = planConfigFor(user.accountPlan).activeWalkthroughLimit;
-  const { data: id, error } = await db.rpc("create_project_walkthrough", {
-    p_project_id: projectId,
-    p_active_walkthrough_limit: limit,
-  });
-  if (error?.code === "PT403") {
-    return NextResponse.json({ error: "You need edit access to this project." }, { status: 403, headers });
-  }
-  if (error?.code === "PT409" && limit !== null) {
-    return NextResponse.json({ error: `Your plan allows ${limit} active walkthroughs.` }, { status: 409, headers });
-  }
-  if (error || typeof id !== "string" || !UUID.test(id)) {
-    console.error("[suite/projects] create_project_walkthrough failed", {
-      projectId, code: error?.code, message: error?.message,
+  if (projectId) {
+    const { data: id, error } = await db.rpc("create_project_walkthrough", {
+      p_project_id: projectId,
+      p_active_walkthrough_limit: limit,
     });
-    return NextResponse.json({
-      error: error?.code === "PGRST202"
-        ? "Project walkthrough creation is unavailable on this server."
-        : "Could not create and link the walkthrough. Try again.",
-    }, { status: 502, headers });
+    if (error?.code === "PT403") {
+      return NextResponse.json({ error: "You need edit access to this project." }, { status: 403, headers });
+    }
+    if (error?.code === "PT409" && limit !== null) {
+      return NextResponse.json({ error: `Your plan allows ${limit} active documents.` }, { status: 409, headers });
+    }
+    if (error || typeof id !== "string" || !UUID.test(id)) {
+      console.error("[suite/projects] create_project_walkthrough failed", {
+        projectId, code: error?.code, message: error?.message,
+      });
+      return NextResponse.json({
+        error: error?.code === "PGRST202"
+          ? "Project walkthrough creation is unavailable on this server."
+          : "Could not create and link the walkthrough. Try again.",
+      }, { status: 502, headers });
+    }
+    return NextResponse.json({ id }, { headers });
   }
+
+  if (limit !== null) {
+    const { count, error } = await supabase.from("walkthroughs").select("id", { head: true, count: "exact" })
+      .eq("owner_id", user.id).is("deleted_at", null).is("archived_at", null);
+    if (error) return fail(502);
+    if ((count ?? 0) >= limit) {
+      return NextResponse.json({ error: `Your plan allows ${limit} active documents.` }, { status: 409, headers });
+    }
+  }
+  const id = crypto.randomUUID();
+  const { error } = await supabase.from("walkthroughs").insert({
+    id, owner_id: user.id, client_id: id, name: "Untitled document",
+  });
+  if (error) return fail(502);
   return NextResponse.json({ id }, { headers });
 }

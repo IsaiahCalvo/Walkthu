@@ -67,7 +67,7 @@ export function RenameWalkthroughDialog({
       >
         <div className={DIALOG_HEAD}>
           <h2 id="rename-walkthrough-title" className={DIALOG_TITLE}>
-            Rename walkthrough
+            Rename document
           </h2>
           <DialogCloseButton onClick={onClose} disabled={saving} />
         </div>
@@ -79,7 +79,7 @@ export function RenameWalkthroughDialog({
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={200}
-            aria-label="Walkthrough name"
+            aria-label="Document name"
             className={DIALOG_INPUT}
           />
           {error ? (

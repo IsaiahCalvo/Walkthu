@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { webReleaseChannel } from "@/lib/release-channel";
+import { surveyAppUrl } from "@/lib/suite-apps";
 import { newProjectWalk } from "@/lib/suite/project-client";
-import type { ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
+import type { ProjectAsset, ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
-import { BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_TITLE } from "./home-control-classes";
+import { createClient } from "@/utils/supabase/client";
+import { BUTTON, BUTTON_PRIMARY, PAGE_CARD, PAGE_COUNT, PAGE_TITLE } from "./home-control-classes";
 import { HomeSearchField } from "./home-search-field";
 import { useHomeWide } from "./home-pointer";
+import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
 import { DetailPlaceholder, ProjectListPane } from "./projects-panel-parts";
 import { ProjectDetailBody } from "./projects-detail";
 
@@ -24,12 +29,18 @@ export function ProjectsPanel({
   editableWalkIds = [],
   initialProjectId = null,
   initialDocumentId = null,
+  onFile,
+  uploadError,
+  onRetry,
 }: {
   editableWalkIds?: string[];
   /** A link's ?project=: that project opens at once, even on a phone. */
   initialProjectId?: string | null;
   /** A link's ?doc=: that Survey document is marked in it. */
   initialDocumentId?: string | null;
+  onFile?: (file: File, projectId?: string) => void;
+  uploadError?: string | null;
+  onRetry?: () => void;
 }) {
   const router = useRouter();
   const [linkedProjectId, setLinkedProjectId] = useState(initialProjectId);
@@ -40,11 +51,17 @@ export function ProjectsPanel({
   const [picked, setPicked] = useState<ProjectEntry | null>(null);
   const [drilled, setDrilled] = useState(false);
   const [query, setQuery] = useState("");
+  const [documentQuery, setDocumentQuery] = useState("");
   const [listResult, setListResult] = useState<Loaded<ProjectList> | null>(null);
   const [detailResult, setDetailResult] = useState<Loaded<ProjectAssets> | null>(null);
   const [transfers, setTransfers] = useState<{ projectId: string; list: Transfers } | null>(null);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
+  const [picker, setPicker] = useState<{ project: ProjectEntry | null } | null>(null);
+  const [sharedProjectId, setSharedProjectId] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState("");
 
   const listPath = `/api/suite/projects?offset=${offset}`;
   const list = listResult?.path === listPath && "data" in listResult ? listResult.data : null;
@@ -99,7 +116,7 @@ export function ProjectsPanel({
       const { id } = await newProjectWalk(projectId);
       router.push(`/walkthroughs/${id}`);
     } catch (failure) {
-      setCreateError(failure instanceof Error ? failure.message : "Could not create the walkthrough.");
+      setCreateError(failure instanceof Error ? failure.message : "Could not create the document.");
     } finally {
       setCreating(false);
     }
@@ -108,21 +125,42 @@ export function ProjectsPanel({
   function pick(entry: ProjectEntry) {
     setPicked(entry);
     setDrilled(true);
+    setDocumentQuery("");
+    setSharedProjectId(null);
     setCreateError("");
+    setImportError("");
   }
 
-  /** Back to the list: the link's ?project= and ?doc= leave the address, so a reload shows the list. */
+  async function importSurveyDocument(entry: ProjectAsset, projectId: string) {
+    if (!onFile || importing) return;
+    setImporting(true);
+    setImportError("");
+    try {
+      const { data, error } = await createClient().schema("public").from("documents").select("file_path")
+        .eq("id", entry.id).eq("project_id", projectId).is("user_archived_at", null).maybeSingle();
+      if (error || !data?.file_path) throw new Error("Could not find the Survey PDF.");
+      onFile(await downloadSurveyPdf(entry.name, data.file_path), projectId);
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : "Could not import the Survey document.");
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  /** A link back to Projects clears the project and document from the address. */
   function showAllProjects() {
     setDrilled(false);
+    setPicked(null);
+    setDocumentQuery("");
+    setSharedProjectId(null);
     if (!linkedProjectId) return;
     setLinkedProjectId(null);
-    setPicked(null);
     const url = new URL(window.location.href);
-    if (url.searchParams.has("project") || url.searchParams.has("doc")) {
+    if (url.pathname.startsWith("/survey-projects/") || url.searchParams.has("project") || url.searchParams.has("doc")) {
       url.searchParams.delete("project");
       url.searchParams.delete("doc");
       url.searchParams.set("section", "projects");
-      router.replace(`${url.pathname}${url.search}${url.hash}`);
+      router.replace(`/${url.search}${url.hash}`);
     }
   }
 
@@ -135,7 +173,8 @@ export function ProjectsPanel({
     </nav>
   ) : null;
 
-  const showDetailOnPhone = (drilled && picked !== null) || (!picked && Boolean(linkedProjectId));
+  const showDetailOnPhone = drilled || Boolean(linkedProjectId);
+  const shareOpen = project !== null && sharedProjectId === project.id;
 
   return (
     // Home's section crossfade (lib/surface-swap.ts) fades this surface too;
@@ -152,10 +191,20 @@ export function ProjectsPanel({
           <h1 className={PAGE_TITLE}>Projects</h1>
           <p className={`mt-2 ${PAGE_COUNT}`} data-testid="projects-count">{count}</p>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-[5px] max-sm:w-full max-sm:justify-start">
+        <div className={`flex flex-wrap items-center justify-end gap-[5px] max-sm:w-full max-sm:justify-start ${showDetailOnPhone ? "max-md:hidden" : ""}`}>
           <HomeSearchField label="Search projects" value={query} onChange={setQuery} />
+          {onFile && <button type="button" className={BUTTON_PRIMARY} onClick={() => setPicker({ project: null })}>New / Import</button>}
         </div>
       </header>
+      {uploadError && <div role="alert" className="flex items-center gap-2 px-[18px] pb-3 text-sm text-[var(--danger-text)]">
+        {uploadError}{onRetry && <button type="button" className={BUTTON} onClick={onRetry}>Retry</button>}
+      </div>}
+      {picker && onFile && <NewDocumentPicker project={picker.project} onFile={onFile} onClose={() => setPicker(null)}
+        onProjectCreated={(entry) => router.push(`/survey-projects/${entry.id}`)}
+        onNewDocument={async () => {
+          const { id } = await newProjectWalk(picker.project?.id);
+          router.push(`/walkthroughs/${id}`);
+        }} />}
       <div className="grid min-h-0 flex-1 gap-2 px-2 pb-2 md:grid-cols-[260px_minmax(0,1fr)] max-md:px-0 max-md:pb-0">
         <ProjectListPane
           projects={shownProjects}
@@ -180,23 +229,48 @@ export function ProjectsPanel({
         >
           {project ? (
             <>
-              <div className="flex shrink-0 flex-wrap items-center gap-3.5 border-b px-[18px] py-3.5" style={{ borderColor: "var(--rule)" }}>
-                <button type="button" className={`${BUTTON} ${linkedProjectId && !picked ? "" : "md:hidden"}`} onClick={showAllProjects}>
-                  All projects
-                </button>
-                <h2 className="min-w-[160px] flex-1 truncate text-[22px] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink)]">
-                  {project.name}
-                </h2>
-                {project.role !== "viewer" ? (
-                  <button type="button" className={BUTTON} disabled={creating} onClick={() => void createWalk(project.id)}>
-                    {creating ? "Creating…" : "New Walkthrough in Project"}
+              <div className="shrink-0 space-y-2 border-b px-[18px] py-3.5" style={{ borderColor: "var(--rule)" }}>
+                <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
+                  <button type="button" className={`${BUTTON} ${linkedProjectId ? "" : "md:hidden"}`} onClick={showAllProjects}>
+                    All projects
                   </button>
-                ) : null}
+                  {linkedProjectId === project.id ? <span aria-current="page">{project.name}</span>
+                    : <Link href={`/survey-projects/${project.id}`} className="hover:underline">Project details</Link>}
+                </nav>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="min-w-[160px] flex-1 truncate text-[22px] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink)]">
+                    {project.name}
+                  </h2>
+                  <HomeSearchField label="Search documents" value={documentQuery} onChange={setDocumentQuery} />
+                  <button type="button" className={BUTTON} aria-expanded={shareOpen} onClick={() => {
+                    setCopyStatus("");
+                    setSharedProjectId(shareOpen ? null : project.id);
+                  }}>Share / Members</button>
+                  {project.role !== "viewer" && (onFile ? (
+                    <button type="button" className={BUTTON_PRIMARY} aria-label="New / Import in project"
+                      onClick={() => setPicker({ project })}>New / Import</button>
+                  ) : (
+                    <button type="button" className={BUTTON} disabled={creating} onClick={() => void createWalk(project.id)}>
+                      {creating ? "Creating…" : "New document in project"}
+                    </button>
+                  ))}
+                </div>
               </div>
-              {createError ? (
-                <p role="alert" className="px-[18px] pt-2 text-[12px] text-[var(--danger-text)]">{createError}</p>
-              ) : null}
               <div className="min-h-0 flex-1 overflow-y-auto px-3.5 py-2.5">
+                {shareOpen && <section aria-label="Share project" className={`${PAGE_CARD} mb-4 space-y-2 p-3`}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" className={BUTTON} onClick={() => {
+                      const url = new URL(`/survey-projects/${project.id}`, window.location.origin);
+                      void navigator.clipboard.writeText(url.href).then(() => setCopyStatus("Link copied"), () => setCopyStatus("Could not copy link"));
+                    }}>Copy project link</button>
+                    <a className={BUTTON} href={`${surveyAppUrl(webReleaseChannel())}/?project=${encodeURIComponent(project.id)}`}>Manage members in Survey</a>
+                    <span role="status" className={PAGE_COUNT}>{copyStatus}</span>
+                  </div>
+                  <ProjectMembers key={project.id} projectId={project.id} />
+                </section>}
+                {(createError || importError) && (
+                  <p role="alert" className="mb-3 text-sm text-[var(--danger-text)]">{createError || importError}</p>
+                )}
                 <ProjectDetailBody
                   project={project}
                   detail={detail}
@@ -204,6 +278,9 @@ export function ProjectsPanel({
                   transfers={shownTransfers}
                   editableWalkIds={editableWalkIds}
                   selectedDocumentId={activeDocument}
+                  query={documentQuery}
+                  importing={importing}
+                  onImportPdf={onFile ? (entry) => void importSurveyDocument(entry, project.id) : undefined}
                   onRetry={() => {
                     setDetailResult(null);
                     setDetailAttempt((value) => value + 1);
@@ -211,18 +288,21 @@ export function ProjectsPanel({
                 />
               </div>
             </>
-          ) : list && total === 0 ? (
-            <p className={`px-4 py-10 text-center ${PAGE_COUNT}`}>No projects yet.</p>
-          ) : (!list && !listFailed) || (linkedProjectId && !detailFailed) ? (
-            <div className="px-3.5 py-2.5"><DetailPlaceholder /></div>
           ) : linkedProjectId && detailFailed ? (
-            <div role="alert" className="flex items-center gap-3 px-[18px] py-3">
-              <p className={PAGE_COUNT}>Could not load this project.</p>
-              <button type="button" className={BUTTON} onClick={() => {
-                setDetailResult(null);
-                setDetailAttempt((value) => value + 1);
-              }}>Try again</button>
+            <div className="space-y-2 px-[18px] py-3">
+              <button type="button" className={BUTTON} onClick={showAllProjects}>All projects</button>
+              <div role="alert" className="flex items-center gap-3">
+                <p className={PAGE_COUNT}>Could not load this project.</p>
+                <button type="button" className={BUTTON} onClick={() => {
+                  setDetailResult(null);
+                  setDetailAttempt((value) => value + 1);
+                }}>Try again</button>
+              </div>
             </div>
+          ) : !linkedProjectId && list && total === 0 ? (
+            <p className={`px-4 py-10 text-center ${PAGE_COUNT}`}>No projects yet.</p>
+          ) : (!list && !listFailed) || linkedProjectId ? (
+            <div className="px-3.5 py-2.5"><DetailPlaceholder /></div>
           ) : null}
         </section>
       </div>
@@ -242,4 +322,32 @@ function load<T>(path: string, set: (result: Loaded<T>) => void): () => void {
       if (!controller.signal.aborted) set({ path, error: true });
     });
   return () => controller.abort();
+}
+function ProjectMembers({ projectId }: { projectId: string }) {
+  const [result, setResult] = useState<{ rows: { id: string; email: string | null; role: string }[] } | { error: true } | null>(null);
+  useEffect(() => {
+    const abort = new AbortController();
+    async function load() {
+      try {
+        const { data, error } = await createClient().schema("public").from("project_collaborators")
+          .select("id,email,role").eq("project_id", projectId).eq("status", "active").order("email").abortSignal(abort.signal);
+        if (error) throw error;
+        if (!abort.signal.aborted) setResult({ rows: data ?? [] });
+      } catch {
+        if (!abort.signal.aborted) setResult({ error: true });
+      }
+    }
+    void load();
+    return () => abort.abort();
+  }, [projectId]);
+
+  if (!result) return <p className={PAGE_COUNT}>Loading members…</p>;
+  if ("error" in result) return <p className={PAGE_COUNT} role="alert">Could not load project members.</p>;
+  if (!result.rows.length) return <p className={PAGE_COUNT}>No members listed.</p>;
+  return <ul className="divide-y divide-[var(--rule)]" aria-label="Project members">
+    {result.rows.map((member) => <li key={member.id} className="flex justify-between gap-2 break-all py-2 text-xs">
+      <span>{member.email || "Project member"}</span>
+      <span className="capitalize text-[var(--ink-muted)]">{member.role}</span>
+    </li>)}
+  </ul>;
 }
