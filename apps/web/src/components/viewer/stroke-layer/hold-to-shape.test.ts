@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { fitHeldStroke, heldShapePreview, HOLD_TO_SHAPE_MS, HOLD_TO_SHAPE_STILL_PX } from "./hold-to-shape";
+
+const stroke = (...points: [number, number][]) => points.flatMap(([x, y], index) => {
+  const next = points[index + 1];
+  return next
+    ? Array.from({ length: 10 }, (_, i) => ({
+        x: x + (next[0] - x) * i / 10,
+        y: y + (next[1] - y) * i / 10,
+      }))
+    : [{ x, y }];
+});
+
+describe("hold to shape", () => {
+  it("uses a 450 ms hold within 6 screen pixels", () => {
+    expect(HOLD_TO_SHAPE_MS).toBe(450);
+    expect(HOLD_TO_SHAPE_STILL_PX).toBe(6);
+  });
+
+  it.each([
+    ["line", stroke([10, 10], [30, 21], [65, 39], [90, 50])],
+    ["arrow", stroke([10, 50], [100, 50], [82, 38], [100, 50], [82, 63])],
+    ["rect", stroke([5, 5], [95, 6], [96, 52], [5, 51], [5, 5])],
+    ["triangle", stroke([35, 41], [60, 12], [79, 77], [10, 70], [35, 41])],
+    ["ellipse", Array.from({ length: 51 }, (_, i) => ({
+      x: 70 + 50 * Math.cos(i * Math.PI / 25),
+      y: 70 + 30 * Math.sin(i * Math.PI / 25),
+    }))],
+  ] as const)("recognizes %s and builds its preview", (kind, points) => {
+    const fit = fitHeldStroke(points);
+    expect(fit?.kind).toBe(kind);
+    expect(heldShapePreview(fit!)?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("keeps a dot, a backtracking line, and a scribble as freehand ink", () => {
+    expect(fitHeldStroke(stroke([0, 0], [1, 1]))).toBeNull();
+    expect(fitHeldStroke(stroke([0, 0], [90, 0], [0, 0], [90, 0]))).toBeNull();
+    expect(fitHeldStroke(stroke([0, 0], [80, 80], [10, 53], [40, 7], [18, 88], [90, 20], [0, 0]))).toBeNull();
+  });
+});
