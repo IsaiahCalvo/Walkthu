@@ -98,7 +98,7 @@ Video: `qa-evidence` `evidence/audit-mobile/pass2/video-mp4/survey-390x844-gestu
 
 ### Recheck
 
-- KAL-906 / PR 732: still **open draft**, not merged. **Owner (7 Dec, PR comment):** Settings from the avatar, as in Survey; keep Survey’s 28 px + New in the header; this PR does not change for field-reach notes. Spec updated to match. Size leftovers stay `#823` / Survey `#2168`.
+- KAL-906 / PR 732 (watch, 7 Dec 05:11): PR marked **ready for review**, still **not merged** (`f91ebb2f`). Linear went In Progress then **Done** while the PR is open, so master still has the pre-906 layout. Owner call unchanged (avatar Settings, 28 px + New). Vercel preview and Bugbot both hit usage limits; no new screens from this push. Size leftovers stay `#823` / Survey `#2168`.
 - `#634` stays closed (AppState exists). Comment with the freeze recheck, do not reopen.
 - `#2145` stays closed.
 
