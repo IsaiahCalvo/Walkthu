@@ -1,0 +1,579 @@
+{
+  "land844": {
+    "size": {
+      "width": 844,
+      "height": 390
+    },
+    "survey": {
+      "home": {
+        "inner": {
+          "w": 844,
+          "h": 390
+        },
+        "phoneMedia": true,
+        "desktopMedia": false,
+        "hasDocuments": true,
+        "hasProjects": true,
+        "hasTemplates": true,
+        "hasUpload": true,
+        "hasNew": false,
+        "hasRecord": false,
+        "hasWorn": false,
+        "hasOpenFile": true,
+        "hasSidebarHint": true,
+        "dock": [
+          "Documents",
+          "Projects",
+          "Templates",
+          "Share E2E Survey Agent Drawing.pdf",
+          "Delete E2E Survey Agent Drawing.pdf",
+          "E2E Survey Agent Drawing.pdfE2E Sample Project4:44 AMDec 7, 202623.2 KB",
+          "Share E2E Survey Agent Drawing.pdf",
+          "Delete E2E Survey Agent Drawing.pdf",
+          "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+          "Documents",
+          "Projects",
+          "Templates"
+        ],
+        "labels": [
+          "Undo",
+          "Redo",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Archive",
+          "Open account menu",
+          "Select",
+          "Open account menu",
+          "Last edited",
+          "Upload",
+          "Upload",
+          "File",
+          "Project",
+          "Last edited ↓",
+          "Size",
+          "Share E2E Sample Drawing.pdf",
+          "Delete E2E Sample Drawing.pdf",
+          "E2E Sample Drawing.pdfE2E Sample Project4:45 AMDec 7, 202623.2 KB",
+          "More",
+          "Share E2E Survey Agent Drawing.pdf",
+          "Delete E2E Survey Agent Drawing.pdf",
+          "E2E Survey Agent Drawing.pdfE2E Sample Project4:44 AMDec 7, 202623.2 KB",
+          "More"
+        ]
+      },
+      "plan": {
+        "inner": {
+          "w": 844,
+          "h": 390
+        },
+        "phoneMedia": true,
+        "desktopMedia": false,
+        "hasDocuments": false,
+        "hasProjects": false,
+        "hasTemplates": false,
+        "hasUpload": true,
+        "hasNew": false,
+        "hasRecord": false,
+        "hasWorn": false,
+        "hasOpenFile": false,
+        "hasSidebarHint": false,
+        "dock": [
+          "Back to documents",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Share E2E Survey Agent Drawing.pdf"
+        ],
+        "labels": [
+          "Back to documents",
+          "Previous page",
+          "Jump to page",
+          "Zoom and fit options",
+          "Zoom out",
+          "Zoom in",
+          "Next page",
+          "Undo",
+          "Redo",
+          "Share or export",
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "More document options",
+          "Sync error. Cloud backup is offline; changes are safe and retrying.",
+          "History",
+          "1 active user",
+          "Documents",
+          "Projects",
+          "Templates"
+        ]
+      }
+    },
+    "walkthru": {
+      "home": {
+        "inner": {
+          "w": 844,
+          "h": 390
+        },
+        "phoneMedia": true,
+        "desktopMedia": false,
+        "hasDocuments": true,
+        "hasProjects": true,
+        "hasTemplates": true,
+        "hasUpload": false,
+        "hasNew": true,
+        "hasRecord": false,
+        "hasWorn": false,
+        "hasOpenFile": false,
+        "hasSidebarHint": true,
+        "dock": [
+          "Documents",
+          "Projects",
+          "Templates"
+        ],
+        "labels": [
+          "Account",
+          "Last edited",
+          "New",
+          "More for Cedar Studio QA",
+          "Cedar Studio QA In progress · Collier NYC · Dec 7, 2026",
+          "Documents",
+          "Projects",
+          "Templates"
+        ]
+      },
+      "plan": {
+        "inner": {
+          "w": 844,
+          "h": 390
+        },
+        "phoneMedia": true,
+        "desktopMedia": false,
+        "hasDocuments": false,
+        "hasProjects": false,
+        "hasTemplates": false,
+        "hasUpload": false,
+        "hasNew": true,
+        "hasRecord": false,
+        "hasWorn": true,
+        "hasOpenFile": false,
+        "hasSidebarHint": false,
+        "dock": [
+          "Back to documents",
+          "Page 1 of 1. Show all pages",
+          "Start recording"
+        ],
+        "labels": [
+          "Back to documents",
+          "Previous page",
+          "Page 1 of 1. Show all pages",
+          "Next page",
+          "Undo markup",
+          "Redo markup",
+          "Sync now",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Node Lobby door",
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ]
+      }
+    }
+  },
+  "tab768": {
+    "size": {
+      "width": 768,
+      "height": 1024
+    },
+    "survey": {
+      "home": {
+        "inner": {
+          "w": 768,
+          "h": 1024
+        },
+        "phoneMedia": false,
+        "desktopMedia": true,
+        "hasDocuments": true,
+        "hasProjects": true,
+        "hasTemplates": true,
+        "hasUpload": true,
+        "hasNew": false,
+        "hasRecord": false,
+        "hasWorn": false,
+        "hasOpenFile": true,
+        "hasSidebarHint": true,
+        "dock": [
+          "Documents",
+          "Projects",
+          "Templates",
+          "Share E2E Survey Agent Drawing.pdf",
+          "Delete E2E Survey Agent Drawing.pdf",
+          "E2E Survey Agent Drawing.pdf 4:44 AM Dec 7, 2026",
+          "Share E2E Survey Agent Drawing.pdf",
+          "Delete E2E Survey Agent Drawing.pdf",
+          "E2E Survey Agent Drawing.pdfE2E Sample Project · Dec 7, 2026 · 23.2 KB",
+          "Documents",
+          "Projects",
+          "Templates"
+        ],
+        "labels": [
+          "Home",
+          "Undo",
+          "Redo",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Archive",
+          "Open account menu",
+          "Select",
+          "Open account menu",
+          "Last edited",
+          "Upload",
+          "Upload",
+          "File",
+          "Project",
+          "Last edited ↓",
+          "Size",
+          "Share E2E Sample Drawing.pdf",
+          "Delete E2E Sample Drawing.pdf",
+          "E2E Sample Drawing.pdf 4:45 AM Dec 7, 2026",
+          "More",
+          "Share E2E Survey Agent Drawing.pdf",
+          "Delete E2E Survey Agent Drawing.pdf",
+          "E2E Survey Agent Drawing.pdf 4:44 AM Dec 7, 2026"
+        ]
+      },
+      "plan": {
+        "inner": {
+          "w": 768,
+          "h": 1024
+        },
+        "phoneMedia": false,
+        "desktopMedia": true,
+        "hasDocuments": true,
+        "hasProjects": true,
+        "hasTemplates": true,
+        "hasUpload": true,
+        "hasNew": false,
+        "hasRecord": false,
+        "hasWorn": false,
+        "hasOpenFile": false,
+        "hasSidebarHint": true,
+        "dock": [
+          "Survey",
+          "Pages",
+          "Spaces",
+          "Sync error. Survey cannot reach cloud backup right now. Your changes are safe on this device. Backup is retrying automatically.",
+          "Documents",
+          "Projects",
+          "Templates"
+        ],
+        "labels": [
+          "Home",
+          "E2E Sample Drawing.pdf",
+          "Close E2E Sample Drawing.pdf",
+          "Share or export",
+          "Undo",
+          "Redo",
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Survey",
+          "Pages",
+          "Search text",
+          "Bookmarks",
+          "Spaces",
+          "Keyboard shortcuts",
+          "Sync error. Survey cannot reach cloud backup right now. Your changes are safe on this device. Backup is retrying automatically.",
+          "History",
+          "Just you on this document",
+          "Documents",
+          "Projects"
+        ]
+      }
+    },
+    "walkthru": {
+      "home": {
+        "inner": {
+          "w": 768,
+          "h": 1024
+        },
+        "phoneMedia": false,
+        "desktopMedia": true,
+        "hasDocuments": true,
+        "hasProjects": true,
+        "hasTemplates": true,
+        "hasUpload": false,
+        "hasNew": true,
+        "hasRecord": false,
+        "hasWorn": false,
+        "hasOpenFile": false,
+        "hasSidebarHint": true,
+        "dock": [
+          "Documents",
+          "Projects",
+          "Templates"
+        ],
+        "labels": [
+          "Account",
+          "Last edited",
+          "New",
+          "More for Cedar Studio QA",
+          "Cedar Studio QA In progress · Collier NYC · Dec 7, 2026",
+          "Documents",
+          "Projects",
+          "Templates"
+        ]
+      },
+      "plan": {
+        "inner": {
+          "w": 768,
+          "h": 1024
+        },
+        "phoneMedia": false,
+        "desktopMedia": true,
+        "hasDocuments": false,
+        "hasProjects": false,
+        "hasTemplates": false,
+        "hasUpload": false,
+        "hasNew": true,
+        "hasRecord": false,
+        "hasWorn": true,
+        "hasOpenFile": false,
+        "hasSidebarHint": false,
+        "dock": [
+          "Back to documents",
+          "Page 1 of 1. Show all pages",
+          "Start recording"
+        ],
+        "labels": [
+          "Back to documents",
+          "Previous page",
+          "Page 1 of 1. Show all pages",
+          "Next page",
+          "Undo markup",
+          "Redo markup",
+          "Sync now",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Node Lobby door",
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ]
+      }
+    }
+  },
+  "tab1024": {
+    "size": {
+      "width": 1024,
+      "height": 768
+    },
+    "survey": {
+      "home": {
+        "inner": {
+          "w": 1024,
+          "h": 768
+        },
+        "phoneMedia": false,
+        "desktopMedia": true,
+        "hasDocuments": true,
+        "hasProjects": true,
+        "hasTemplates": true,
+        "hasUpload": true,
+        "hasNew": false,
+        "hasRecord": false,
+        "hasWorn": false,
+        "hasOpenFile": true,
+        "hasSidebarHint": true,
+        "dock": [
+          "Documents",
+          "Projects",
+          "Templates",
+          "Share E2E Survey Agent Drawing.pdf",
+          "Delete E2E Survey Agent Drawing.pdf",
+          "E2E Survey Agent Drawing.pdf E2E Sample Project 4:44 AM Dec 7, 2026",
+          "Share E2E Survey Agent Drawing.pdf",
+          "Delete E2E Survey Agent Drawing.pdf",
+          "E2E Survey Agent Drawing.pdfE2E Sample Project · Dec 7, 2026 · 23.2 KB",
+          "Documents",
+          "Projects",
+          "Templates"
+        ],
+        "labels": [
+          "Home",
+          "Undo",
+          "Redo",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Archive",
+          "Open account menu",
+          "Select",
+          "Open account menu",
+          "Last edited",
+          "Upload",
+          "Upload",
+          "File",
+          "Project",
+          "Last edited ↓",
+          "Size",
+          "Share E2E Sample Drawing.pdf",
+          "Delete E2E Sample Drawing.pdf",
+          "E2E Sample Drawing.pdf E2E Sample Project 4:45 AM Dec 7, 2026",
+          "More",
+          "Share E2E Survey Agent Drawing.pdf",
+          "Delete E2E Survey Agent Drawing.pdf",
+          "E2E Survey Agent Drawing.pdf E2E Sample Project 4:44 AM Dec 7, 2026"
+        ]
+      },
+      "plan": {
+        "inner": {
+          "w": 1024,
+          "h": 768
+        },
+        "phoneMedia": false,
+        "desktopMedia": true,
+        "hasDocuments": true,
+        "hasProjects": true,
+        "hasTemplates": true,
+        "hasUpload": true,
+        "hasNew": false,
+        "hasRecord": false,
+        "hasWorn": false,
+        "hasOpenFile": false,
+        "hasSidebarHint": true,
+        "dock": [
+          "Survey",
+          "Pages",
+          "Spaces",
+          "Sync error. Survey cannot reach cloud backup right now. Your changes are safe on this device. Backup is retrying automatically.",
+          "Documents",
+          "Projects",
+          "Templates"
+        ],
+        "labels": [
+          "Home",
+          "E2E Sample Drawing.pdf",
+          "Close E2E Sample Drawing.pdf",
+          "Share or export",
+          "Undo",
+          "Redo",
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Survey",
+          "Pages",
+          "Search text",
+          "Bookmarks",
+          "Spaces",
+          "Keyboard shortcuts",
+          "Sync error. Survey cannot reach cloud backup right now. Your changes are safe on this device. Backup is retrying automatically.",
+          "History",
+          "Just you on this document",
+          "Documents",
+          "Projects"
+        ]
+      }
+    },
+    "walkthru": {
+      "home": {
+        "inner": {
+          "w": 1024,
+          "h": 768
+        },
+        "phoneMedia": false,
+        "desktopMedia": true,
+        "hasDocuments": true,
+        "hasProjects": true,
+        "hasTemplates": true,
+        "hasUpload": false,
+        "hasNew": true,
+        "hasRecord": false,
+        "hasWorn": false,
+        "hasOpenFile": false,
+        "hasSidebarHint": true,
+        "dock": [
+          "Documents",
+          "Projects",
+          "Templates"
+        ],
+        "labels": [
+          "Account",
+          "Last edited",
+          "New",
+          "More for Cedar Studio QA",
+          "Cedar Studio QA In progress · Collier NYC · Dec 7, 2026",
+          "Documents",
+          "Projects",
+          "Templates"
+        ]
+      },
+      "plan": {
+        "inner": {
+          "w": 1024,
+          "h": 768
+        },
+        "phoneMedia": false,
+        "desktopMedia": true,
+        "hasDocuments": false,
+        "hasProjects": false,
+        "hasTemplates": false,
+        "hasUpload": false,
+        "hasNew": true,
+        "hasRecord": false,
+        "hasWorn": true,
+        "hasOpenFile": false,
+        "hasSidebarHint": false,
+        "dock": [
+          "Back to documents",
+          "Page 1 of 1. Show all pages",
+          "Start recording"
+        ],
+        "labels": [
+          "Back to documents",
+          "Previous page",
+          "Page 1 of 1. Show all pages",
+          "Next page",
+          "Undo markup",
+          "Redo markup",
+          "Sync now",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Node Lobby door",
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ]
+      }
+    }
+  }
+}
