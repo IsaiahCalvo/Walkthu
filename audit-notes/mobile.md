@@ -370,4 +370,17 @@ Evidence: Walkthru `qa-evidence` `524cee49` `evidence/audit-mobile/w2/camera/`. 
 
 New: Walkthru [#877](https://github.com/IsaiahCalvo/Walkthu/issues/877) stamp vs Node. Survey [#2255](https://github.com/IsaiahCalvo/Survey/issues/2255) phone deny silent. Comments `#813` `#873`. Not re-filed: `#791` silent video, `#757` GPS stamp.
 
-Next: **W2 probe 6** voice / dictation (no paid AI).
+### W2 probe 6 DONE (~16:07 UTC) — voice / dictation
+
+Evidence: Walkthru `qa-evidence` `13993a77` `evidence/audit-mobile/w2/voice/`. **51392 ms**. Talk / live STT skipped (bills OpenAI; Survey `#2122` `#2195`). No OS dictation in Chromium.
+
+| | Survey Audio note | Walkthru Record |
+| --- | --- | --- |
+| Granted | Insert → Audio note → Record. **Recording 0:01** | Dock **Record** → **0:01 Stop** |
+| Denied | Toast **Microphone access is off…** | `Alert.alert` not painted on Expo web |
+| Freeze 900 ms | still Recording **0:02** | still **0:02 Stop**; `visibilityState` visible |
+| Call (kill tracks) | clip **0:02** ready to Insert, no interrupted copy | stub has no MediaStream |
+
+New: Survey [#2259](https://github.com/IsaiahCalvo/Survey/issues/2259) no stop-and-keep. Comments Walkthru `#634` (stays closed) `#691`.
+
+Next: **W2 probe 7** Android back / iOS swipe-back.
