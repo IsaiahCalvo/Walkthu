@@ -14,9 +14,11 @@ vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({}) }));
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 it("offers direct Plot import, prefers an existing transfer and labels the local-only drawing", async () => {
+  vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", "nightly");
   const project = { id: "project-1", name: "School", role: "owner" };
   vi.mocked(listSuiteTransfers).mockResolvedValue({ transfers: [
     { transferId: "transfer-1", title: "Sent", sourceApp: "plot", metadata: { sourceId: "sent" } },
@@ -43,5 +45,7 @@ it("offers direct Plot import, prefers an existing transfer and labels the local
   expect(row("Sent drawing").getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
     .toBe("/import?project=project-1&transfer=transfer-1");
   expect(row("Local drawing").getByText("Saved locally in Plot — open in Plot to sync")).toBeTruthy();
+  expect(row("Local drawing").getByRole("link", { name: "Open in Plot" }).getAttribute("href"))
+    .toBe("https://plot.kalvoe.com/?nightly=1&project=project-1&job=local");
   expect(row("Local drawing").queryByRole("link", { name: "Import into Walkthru" })).toBeNull();
 });

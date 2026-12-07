@@ -7,6 +7,8 @@ import { DIALOG_HEAD, DIALOG_INPUT, DIALOG_NATIVE, DIALOG_TITLE } from "@/compon
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { createClient } from "@/utils/supabase/client";
 import { connectMicrosoft, isDriveError, microsoftStatus } from "@/lib/microsoft-drive";
+import { webReleaseChannel } from "@/lib/release-channel";
+import { plotAppUrl } from "@/lib/suite-apps";
 import { importHref } from "@/lib/suite/import-link";
 import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
 import { createSuiteProject } from "@/lib/suite/project-client";
@@ -60,6 +62,7 @@ async function accountDocuments(source: Source, project?: ProjectEntry | null): 
     }
   }
   const entries: Entry[] = [];
+  const channel = webReleaseChannel();
   for (const entry of projects) {
     const [response, { transfers }] = await Promise.all([
       fetch(`/api/suite/projects?project=${encodeURIComponent(entry.id)}`),
@@ -75,7 +78,7 @@ async function accountDocuments(source: Source, project?: ProjectEntry | null): 
       entries.push({
         id: drawing.id, name: drawing.name, projectId: entry.id, transferId,
         hasCloudFile: drawing.hasCloudFile, canImport: entry.role !== "viewer",
-        openUrl: `https://plot.kalvoe.com/?${new URLSearchParams({ project: entry.id, job: drawing.id })}`,
+        openUrl: plotAppUrl(channel, { project: entry.id, job: drawing.id }),
       });
     }
     entries.push(...packages.filter(({ transferId }) => !linked.has(transferId)).map(({ transferId, title }) => ({
@@ -237,11 +240,11 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
         </>}
         <section aria-label="From Cloud Storage" className="space-y-2 border-t border-[var(--rule)] pt-3">
           <h3 className="text-sm font-semibold">From Cloud Storage</h3>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col items-start gap-2">
             <button className={BUTTON} disabled={busy} onClick={() => void openOneDrive()}>
               {microsoftConnected === false ? "Connect OneDrive / SharePoint" : "OneDrive / SharePoint"}
             </button>
-            <GoogleDrivePicker onPicked={picked} onPickerVisibility={(visible) => {
+            <GoogleDrivePicker disabled={busy} onPicked={picked} onPickerVisibility={(visible) => {
               if (visible) dialog.current?.close();
               else dialog.current?.showModal?.();
             }} />

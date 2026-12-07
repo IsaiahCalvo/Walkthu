@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { plotProjectUrl } from "@walkthrough/shared";
+import { webReleaseChannel } from "@/lib/release-channel";
+import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 import { importHref } from "@/lib/suite/import-link";
 import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
 import type { ProjectAsset, ProjectAssets, ProjectEntry } from "@/lib/suite/project-types";
@@ -105,9 +106,10 @@ function CrossAppRow({ entry, app, project, transferId, importing, onImportPdf }
   importing?: boolean;
   onImportPdf?: () => void;
 }) {
+  const channel = webReleaseChannel();
   const open = app === "Survey"
-    ? `https://survey.kalvoe.com/?${new URLSearchParams({ project: project.id, doc: entry.id })}`
-    : `${plotProjectUrl(project.id)}&job=${encodeURIComponent(entry.id)}`;
+    ? `${surveyAppUrl(channel)}/?${new URLSearchParams({ project: project.id, doc: entry.id })}`
+    : plotAppUrl(channel, { project: project.id, job: entry.id });
   const transfer = entry.transferId ?? transferId;
   const canImport = project.role !== "viewer";
   const localPlot = app === "Plot" && !transfer && entry.hasCloudFile === false;

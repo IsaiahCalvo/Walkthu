@@ -8,9 +8,12 @@ vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn(async (
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
-it("opens the walkthrough under the original shared project ID", async () => {
+it.each(["stable", "nightly"] as const)("opens project documents from the %s channel under the original project ID", async (channel) => {
+  vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", channel);
+  const nightly = channel === "nightly";
   const projectId = "00000000-0000-4000-8000-000000000011";
   const walkId = "00000000-0000-4000-8000-000000000022";
   const fetch = vi.fn()
@@ -37,9 +40,9 @@ it("opens the walkthrough under the original shared project ID", async () => {
   const plotRow = within(screen.getByText("Plot plan").closest("li")!);
   const plot = plotRow.getByRole("link", { name: "Open in Plot" });
   expect(walk.getAttribute("href")).toBe(`/survey-projects/${projectId}/walks/${walkId}`);
-  expect(plot.getAttribute("href")).toBe(`https://plot.kalvoe.com/?project=${projectId}&job=${walkId}`);
+  expect(plot.getAttribute("href")).toBe(`https://plot.kalvoe.com/?nightly=${nightly ? "1" : "0"}&project=${projectId}&job=${walkId}`);
   expect(screen.getByRole("link", { name: "Open in Survey" }).getAttribute("href"))
-    .toBe(`https://survey.kalvoe.com/?project=${projectId}&doc=${walkId}`);
+    .toBe(`https://${nightly ? "survey-nightly" : "survey"}.kalvoe.com/?project=${projectId}&doc=${walkId}`);
   expect(within(screen.getByRole("region", { name: "Survey documents" })).getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
     .toBe(`/import?project=${projectId}&transfer=${walkId}`);
   expect(plotRow.getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))

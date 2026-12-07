@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { CLAIM_KEY } from "@/lib/microsoft-drive";
 import { GoogleDrivePicker } from "./google-drive-picker";
@@ -12,10 +12,12 @@ afterEach(() => {
   localStorage.clear();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.useRealTimers();
 });
 
 it("connects, lists granted PDFs and downloads through sheet-sync without a Picker key", async () => {
+  vi.stubEnv("NEXT_PUBLIC_GOOGLE_PICKER_API_KEY", undefined);
   vi.useFakeTimers({ toFake: ["setTimeout"] });
   const tab = { opener: {}, location: { href: "" }, closed: false, close: vi.fn() };
   vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
@@ -37,16 +39,22 @@ it("connects, lists granted PDFs and downloads through sheet-sync without a Pick
   vi.stubGlobal("fetch", fetch);
   const picked = vi.fn();
 
-  render(<GoogleDrivePicker onPicked={picked} onPickerVisibility={vi.fn()} />);
+  const onPickerVisibility = vi.fn();
+  const { container } = render(<GoogleDrivePicker onPicked={picked} onPickerVisibility={onPickerVisibility} />);
   const connect = screen.getByRole<HTMLButtonElement>("button", { name: "Connect Google Drive" });
   expect(connect.disabled).toBe(false);
   await act(async () => {});
   await act(async () => { fireEvent.click(connect); });
   expect(tab.location.href).toBe(consent);
+  expect(onPickerVisibility).toHaveBeenCalledWith(true);
+  expect(within(container).queryByRole("status")).toBeNull();
   localStorage.setItem(CLAIM_KEY, JSON.stringify({ provider: "google", code: "TEST-CODE", at: Date.now() }));
   await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
   vi.useRealTimers();
-  fireEvent.click(await screen.findByRole("button", { name: "Floor plan.pdf" }));
+  const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
+  dialog.open = true;
+  expect(within(container).queryByText("Floor plan.pdf")).toBeNull();
+  fireEvent.click(await within(dialog).findByRole("button", { name: "Floor plan.pdf" }));
 
   await waitFor(() => expect(picked).toHaveBeenCalledWith(expect.objectContaining({ name: "Floor plan.pdf", type: "application/pdf" })));
   expect(invoke.mock.calls.map(([name, options]) => [name, options.body.action, options.body.provider])).toEqual([
@@ -57,4 +65,44 @@ it("connects, lists granted PDFs and downloads through sheet-sync without a Pick
   expect(new URL(fetch.mock.calls[0][0]).searchParams.get("q")).toContain("application/pdf");
   expect(fetch.mock.calls[1][0].href).toBe(download);
   expect(fetch.mock.calls[1][1].headers.Authorization).toBe("Bearer pdf-token");
+});
+
+
+it("opens Google’s PDF picker directly and returns to the import menu on cancel", async () => {
+  vi.stubEnv("NEXT_PUBLIC_GOOGLE_PICKER_API_KEY", "picker-key");
+  invoke.mockImplementation(async (_endpoint, { body }) => ({
+    data: body.action === "status" ? { google: { connected: true } } : { accessToken: "list-token", appId: "app-id" },
+    error: null,
+  }));
+  const setVisible = vi.fn();
+  const builder = {
+    addView: vi.fn().mockReturnThis(),
+    setOrigin: vi.fn().mockReturnThis(),
+    setOAuthToken: vi.fn().mockReturnThis(),
+    setDeveloperKey: vi.fn().mockReturnThis(),
+    setAppId: vi.fn().mockReturnThis(),
+    setCallback: vi.fn().mockReturnThis(),
+    build: vi.fn(() => ({ setVisible })),
+  };
+  const view = {
+    setMimeTypes: vi.fn().mockReturnThis(),
+    setIncludeFolders: vi.fn().mockReturnThis(),
+    setSelectFolderEnabled: vi.fn().mockReturnThis(),
+  };
+  vi.stubGlobal("google", { picker: {
+    ViewId: { DOCS: "docs" },
+    DocsView: function () { return view; },
+    PickerBuilder: function () { return builder; },
+  } });
+  const onPickerVisibility = vi.fn();
+  const picked = vi.fn();
+  render(<GoogleDrivePicker onPicked={picked} onPickerVisibility={onPickerVisibility} />);
+
+  fireEvent.click(await screen.findByRole("button", { name: "Google Drive" }));
+  await waitFor(() => expect(setVisible).toHaveBeenCalledWith(true));
+  expect(view.setMimeTypes).toHaveBeenCalledWith("application/pdf");
+  await act(async () => { builder.setCallback.mock.calls[0][0]({ action: "cancel" }); });
+  expect(onPickerVisibility.mock.calls).toEqual([[true], [false]]);
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Google Drive" }));
+  expect(picked).not.toHaveBeenCalled();
 });

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { webReleaseChannel } from "@/lib/release-channel";
+import { surveyAppUrl } from "@/lib/suite-apps";
 import { newProjectWalk } from "@/lib/suite/project-client";
 import type { ProjectAsset, ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
@@ -261,7 +263,7 @@ export function ProjectsPanel({
                       const url = new URL(`/survey-projects/${project.id}`, window.location.origin);
                       void navigator.clipboard.writeText(url.href).then(() => setCopyStatus("Link copied"), () => setCopyStatus("Could not copy link"));
                     }}>Copy project link</button>
-                    <a className={BUTTON} href={`https://survey.kalvoe.com/?project=${encodeURIComponent(project.id)}`}>Manage members in Survey</a>
+                    <a className={BUTTON} href={`${surveyAppUrl(webReleaseChannel())}/?project=${encodeURIComponent(project.id)}`}>Manage members in Survey</a>
                     <span role="status" className={PAGE_COUNT}>{copyStatus}</span>
                   </div>
                   <ProjectMembers key={project.id} projectId={project.id} />

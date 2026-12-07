@@ -4,8 +4,9 @@ import { signOutAction } from "@/app/auth/actions";
 import type { SettingsUser, HomeSection } from "./home-types";
 import { PICK_OFF, PICK_ON } from "./home-control-classes";
 import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-channel";
+import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 
-// Survey's side menu (KAL-789): a 148px column on the ground, the app's name
+// Survey's side menu (KAL-789): a 168px column on the ground, the app's name
 // on top, 29px rows of 12px words with a 14px icon, and the chosen row in
 // raised-2.
 const ROW =
@@ -39,12 +40,15 @@ export function EditorialSidebar({
     { id: "projects", label: "Projects", icon: <ProjectsIcon /> },
     { id: "templates", label: "Templates", count: templateCount, icon: <TemplatesIcon /> },
   ];
-  const nightly = webReleaseChannel() === "nightly";
+  const channel = webReleaseChannel();
+  const nightly = channel === "nightly";
+  const surveyUrl = surveyAppUrl(channel);
+  const plotUrl = plotAppUrl(channel);
 
   return (
     <nav
       aria-label="Home navigation"
-      className="sticky top-0 flex h-full w-[148px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 max-sm:static max-sm:h-auto max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:border-r-0 max-sm:border-b max-sm:px-2 max-sm:py-1.5"
+      className="sticky top-0 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 max-sm:static max-sm:h-auto max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:border-r-0 max-sm:border-b max-sm:px-2 max-sm:py-1.5"
       style={{ background: "var(--paper-deep)", borderColor: "var(--rule)" }}
     >
       <p
@@ -61,9 +65,9 @@ export function EditorialSidebar({
         {nightly ? NIGHTLY_NAME : "Walkthru"}
       </p>
       {!loading && <div className="mb-3 flex items-center gap-1.5 px-0.5 text-[11px] max-sm:hidden" aria-label="Switch app">
-        <a href="https://survey.kalvoe.com/">Survey</a>
+        <a href={surveyUrl}>Survey</a>
         <span aria-current="page" className="font-semibold">Walkthru</span>
-        <a href="https://plot.kalvoe.com/">Plot</a>
+        <a href={plotUrl}>Plot</a>
       </div>}
       {items.map((it) => {
         const active = section === it.id;
@@ -75,7 +79,7 @@ export function EditorialSidebar({
             aria-label={it.label}
             data-active={active}
             aria-current={active ? "page" : undefined}
-            className={`${ROW} ${active ? `${PICK_ON} shadow-[inset_2px_0_var(--accent)]` : PICK_OFF}`}
+            className={`${ROW} ${active ? PICK_ON : PICK_OFF}`}
           >
             <span
               aria-hidden="true"
@@ -101,21 +105,23 @@ export function EditorialSidebar({
 
       <div className="mt-auto max-sm:ml-auto max-sm:mt-0">
         <button type="button" aria-label="Archive" data-active={section === "archive"} aria-current={section === "archive" ? "page" : undefined}
-          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? `${PICK_ON} shadow-[inset_2px_0_var(--accent)]` : PICK_OFF} max-sm:hidden`}>
+          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? PICK_ON : PICK_OFF} max-sm:hidden`}>
           <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 shrink-0"
             style={{ color: section === "archive" ? "var(--ink)" : "var(--ink-muted)" }}>
             <ArchiveIcon />
           </span>
           <span className="min-w-0 flex-1 truncate">Archive</span>
         </button>
-        {user && <ProfileMenu user={user} onChange={onChange} onStorage={onStorage} />}
+        {user && <ProfileMenu user={user} surveyUrl={surveyUrl} plotUrl={plotUrl} onChange={onChange} onStorage={onStorage} />}
       </div>
     </nav>
   );
 }
 
-function ProfileMenu({ user, onChange, onStorage }: {
+function ProfileMenu({ user, surveyUrl, plotUrl, onChange, onStorage }: {
   user: SettingsUser;
+  surveyUrl: string;
+  plotUrl: string;
   onChange: (section: HomeSection) => void;
   onStorage?: () => void;
 }) {
@@ -123,7 +129,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const name = user.displayName?.trim() || user.email || "Account";
-  const initials = name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
+  const initials = avatarInitials(name);
   useEffect(() => {
     if (!open) return;
     function outside(event: PointerEvent) {
@@ -146,7 +152,8 @@ function ProfileMenu({ user, onChange, onStorage }: {
     <div ref={ref} className="relative mt-2.5 border-t border-[var(--rule)] pt-2 max-sm:mt-0 max-sm:border-0 max-sm:pt-0">
       <button ref={trigger} type="button" aria-label="Account menu" aria-expanded={open}
         className={`${ROW} h-auto py-1.5 ${PICK_OFF}`} onClick={() => setOpen(!open)}>
-        <span className="grid size-7 shrink-0 place-items-center rounded-full border border-[var(--rule)] bg-[var(--bg-elev-2)] text-[10px] font-semibold">{initials}</span>
+        <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
+          style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
         <span className="min-w-0 max-sm:hidden">
           <span className="block truncate text-[11.5px] font-semibold leading-tight">{name}</span>
           <span className="block capitalize text-[10px] text-[var(--ink-muted)]">{user.accountPlan} plan</span>
@@ -161,13 +168,32 @@ function ProfileMenu({ user, onChange, onStorage }: {
           </button>
           <button className={`${ROW} !w-full`} onClick={() => { setOpen(false); onChange("settings"); }}>Settings / Account</button>
           <button className={`${ROW} !w-full`} onClick={() => { setOpen(false); onStorage?.(); }}>Connected Storage</button>
-          <a className={`${ROW} !w-full`} href="https://survey.kalvoe.com/">Open Survey</a>
-          <a className={`${ROW} !w-full`} href="https://plot.kalvoe.com/">Open Plot</a>
+          <a className={`${ROW} !w-full`} href={surveyUrl}>Open Survey</a>
+          <a className={`${ROW} !w-full`} href={plotUrl}>Open Plot</a>
           <form action={signOutAction}><button type="submit" className={`${ROW} !w-full text-[var(--danger-text)]`}>Sign out</button></form>
         </div>
       )}
     </div>
   );
+}
+
+// Match Survey's palette and ID hash so the same account gets the same color.
+const AVATAR_FILLS = ["#ebb3ba", "#e8b99f", "#b6cda1", "#9dd2ba", "#91d1d5", "#9ecaea", "#b7c2ef", "#d4b8e2"];
+
+function avatarFill(id: string) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < id.length; i += 1) {
+    hash = Math.imul(hash ^ id.charCodeAt(i), 0x01000193);
+  }
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+  return AVATAR_FILLS[((hash ^ (hash >>> 16)) >>> 0) % AVATAR_FILLS.length];
+}
+
+function avatarInitials(name: string) {
+  const parts = name.split("@")[0].split(/[\s._-]+/).map((part) => part.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
+  if (parts.length < 2) return (parts[0]?.slice(0, 2) || "?").toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 const iconProps = {
