@@ -16,7 +16,7 @@ describe("app proxy signed Storage bypass", () => {
   it("skips session refresh only for tokenized signed Storage paths", async () => {
     const response = await proxy(
       new NextRequest(
-        "https://walkthru.tools/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf?token=signed",
+        "https://walkthru.kalvoe.com/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf?token=signed",
       ),
     );
 
@@ -26,9 +26,9 @@ describe("app proxy signed Storage bypass", () => {
 
   it("keeps unsigned and unrelated paths behind the normal session flow", async () => {
     const unsigned = new NextRequest(
-      "https://walkthru.tools/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf",
+      "https://walkthru.kalvoe.com/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf",
     );
-    const unrelated = new NextRequest("https://walkthru.tools/settings");
+    const unrelated = new NextRequest("https://walkthru.kalvoe.com/settings");
 
     await proxy(unsigned);
     await proxy(unrelated);

@@ -1,3 +1,4 @@
+import { legacyDomainRedirect } from "../src/lib/legacy-domain-redirect";
 import { SECURITY_HEADERS } from "../src/lib/security-headers";
 import { handleServerRequest, isServerHandledPath } from "../src/server/api-router";
 
@@ -23,6 +24,9 @@ function withSecurityHeaders(response: Response, pathname: string): Response {
 
 export async function onRequest(context: PagesFunctionContext): Promise<Response> {
   const url = new URL(context.request.url);
+  const redirect = legacyDomainRedirect(context.request.method, url);
+  if (redirect) return withSecurityHeaders(redirect, url.pathname);
+
   if (isServerHandledPath(url.pathname)) {
     const serverRes = await handleServerRequest(context.request, {
       env: context.env,
