@@ -112,8 +112,10 @@ New (label `audit`):
 - https://github.com/IsaiahCalvo/Walkthu/issues/780 [Audit-UX] Calibrate with a line has no next-step instruction
 - https://github.com/IsaiahCalvo/Walkthu/issues/781 [Audit-Feature] Arrow marks listed as Line
 - https://github.com/IsaiahCalvo/Walkthu/issues/782 [Audit-UI] Keyboard shortcuts list cuts off mid-row
+- https://github.com/IsaiahCalvo/Walkthu/issues/800 [Audit-UI] Stamp picker still cuts off the last review stamps
+- https://github.com/IsaiahCalvo/Walkthu/issues/801 [Audit-UX] Add an image leaves Stamp on
 
-Comments (new facts only): #689, #695, #684, #678, #729, #757, #756, #490 (highlighter works on /try), #737 (390 still stacked).
+Comments (new facts only): #689, #695, #684, #678, #729, #757, #756, #490 (highlighter works on /try), #737 (390 still stacked), #771 (area + perimeter labels), #516 (stamp names readable; clip remains).
 
 ## Pass 5 — scale, remaining markup tools, shortcuts (1440 / 1280 / 390 / 430 / 844ls)
 
@@ -162,8 +164,16 @@ Covered:
 - Polygon: 5 clicks (close on first point) draws a rectangle in Lobby. Works.
 - Insert image: file picker opens (`Add an image`). A 1×1 test PNG was not visible on the plan; UI still showed Stamp’s “Click the page to stamp.” Inconclusive, not filed.
 
+## Pass 9 — polyline, stamp picker, insert image
+
+Covered:
+
+- Stamp picker: names now full (closed #516). Popover still clips REVISED; REJECTED / AS-BUILT sit below with no scroll cue. Filed #800.
+- Add an image: 80×80 coral square appears on the plan. Stamp stays armed, so the next click places EXISTING. Filed #801.
+- Polyline: 3 clicks + Enter produced a single straight line, not two segments. Clicks may have missed the page; not filed.
+
 ## Next
 
-- Polyline; stamp picker names vs closed #516; larger insert-image photo.
+- Polyline with rails closed (cleaner repro); eraser mode labels; laser/ruler if flags can be turned on locally.
 - Signed-in Home, nodes, templates, share, settings — still blocked (no local auth).
 - Do not sign in to production or Nightly.
