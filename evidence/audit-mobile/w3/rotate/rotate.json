@@ -1,0 +1,993 @@
+{
+  "startedAt": "2026-12-07T17:20:30.014Z",
+  "survey": {
+    "small": {
+      "before": {
+        "inner": {
+          "w": 360,
+          "h": 640
+        },
+        "phoneMedia": true,
+        "longPaths": 69,
+        "pathChars": 4517,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": false,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "Undo",
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Pen",
+          "Highlighter",
+          "Eraser",
+          "More document options",
+          "Only on this device. Only on this device",
+          "History",
+          "Red"
+        ],
+        "dockNames": [
+          "Open spaces",
+          "Open pages, search, and bookmarks",
+          "Open survey"
+        ],
+        "body": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device \u00b7 Dec 7, 2026 \u00b7 3.1 KB Pages"
+      },
+      "afterStroke": {
+        "inner": {
+          "w": 360,
+          "h": 640
+        },
+        "phoneMedia": true,
+        "longPaths": 71,
+        "pathChars": 22555,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": false,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "Undo",
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Pen",
+          "Highlighter",
+          "Eraser",
+          "More document options",
+          "Only on this device. Only on this device",
+          "History",
+          "Red"
+        ],
+        "dockNames": [
+          "Open spaces",
+          "Open pages, search, and bookmarks",
+          "Open survey"
+        ],
+        "body": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device \u00b7 Dec 7, 2026 \u00b7 3.1 KB Pages"
+      },
+      "afterRotate": {
+        "inner": {
+          "w": 640,
+          "h": 360
+        },
+        "phoneMedia": true,
+        "longPaths": 71,
+        "pathChars": 22555,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": false,
+        "hasSidebar": false,
+        "clippedCount": 6,
+        "clipped": [
+          {
+            "name": "Pen",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 352,
+            "outside": false,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          },
+          {
+            "name": "Highlighter",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 384,
+            "outside": true,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          },
+          {
+            "name": "Eraser",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 416,
+            "outside": true,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          },
+          {
+            "name": "More document options",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 451,
+            "outside": true,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          },
+          {
+            "name": "Only on this device. Only on this device",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 478,
+            "outside": true,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          },
+          {
+            "name": "History",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 508,
+            "outside": true,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          }
+        ],
+        "railNames": [
+          "Back to documents",
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Pen",
+          "Highlighter",
+          "Eraser",
+          "More document options",
+          "Only on this device. Only on this device",
+          "History",
+          "Sample floor plan.pdf On this device \u00b7 D",
+          "More"
+        ],
+        "dockNames": [
+          "Insert",
+          "Pen",
+          "Highlighter",
+          "Eraser",
+          "More document options",
+          "Only on this device. Only on this device",
+          "History",
+          "Open spaces",
+          "Open pages, search, and bookmarks",
+          "Open survey"
+        ],
+        "body": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device \u00b7 Dec 7, 2026 \u00b7 3.1 KB Pages Shapes"
+      },
+      "drawStillOn": true,
+      "pathsKept": true,
+      "lost": false,
+      "afterLandStroke": {
+        "inner": {
+          "w": 640,
+          "h": 360
+        },
+        "phoneMedia": true,
+        "longPaths": 71,
+        "pathChars": 22555,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": false,
+        "hasSidebar": false,
+        "clippedCount": 6,
+        "clipped": [
+          {
+            "name": "Pen",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 352,
+            "outside": false,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          },
+          {
+            "name": "Highlighter",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 384,
+            "outside": true,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          },
+          {
+            "name": "Eraser",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 416,
+            "outside": true,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          },
+          {
+            "name": "More document options",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 451,
+            "outside": true,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          },
+          {
+            "name": "Only on this device. Only on this device",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 478,
+            "outside": true,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          },
+          {
+            "name": "History",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 508,
+            "outside": true,
+            "clipped": true,
+            "tinyH": false,
+            "vis": true
+          }
+        ],
+        "railNames": [
+          "Back to documents",
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Pen",
+          "Highlighter",
+          "Eraser",
+          "More document options",
+          "Only on this device. Only on this device",
+          "History",
+          "Sample floor plan.pdf On this device \u00b7 D",
+          "More"
+        ],
+        "dockNames": [
+          "Insert",
+          "Pen",
+          "Highlighter",
+          "Eraser",
+          "More document options",
+          "Only on this device. Only on this device",
+          "History",
+          "Open spaces",
+          "Open pages, search, and bookmarks",
+          "Open survey"
+        ],
+        "body": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device \u00b7 Dec 7, 2026 \u00b7 3.1 KB Pages Shapes"
+      },
+      "afterBack": {
+        "inner": {
+          "w": 360,
+          "h": 640
+        },
+        "phoneMedia": true,
+        "longPaths": 71,
+        "pathChars": 22555,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": false,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "Undo",
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "Measure",
+          "Insert",
+          "Pen",
+          "Highlighter",
+          "Eraser",
+          "More document options",
+          "Only on this device. Only on this device",
+          "History",
+          "Red"
+        ],
+        "dockNames": [
+          "Open spaces",
+          "Open pages, search, and bookmarks",
+          "Open survey"
+        ],
+        "body": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device \u00b7 Dec 7, 2026 \u00b7 3.1 KB Pages Draw"
+      },
+      "pathsAfterBack": 71,
+      "elapsedMs": 6125
+    },
+    "ipad": {
+      "before": {
+        "inner": {
+          "w": 820,
+          "h": 1180
+        },
+        "phoneMedia": false,
+        "longPaths": 81,
+        "pathChars": 5058,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": true,
+        "hasWorn": false,
+        "hasSidebar": true,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Home",
+          "Undo",
+          "Redo",
+          "Pages",
+          "Search text",
+          "Bookmarks",
+          "Spaces",
+          "Keyboard shortcuts",
+          "Only on this device. Your changes are sa",
+          "History",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Archive",
+          "Sign in"
+        ],
+        "dockNames": [
+          "History",
+          "Sign in",
+          "Open file",
+          "Share",
+          "Page grid",
+          "Snapping"
+        ],
+        "body": "Home Sample floor plan.pdf 3 pt Survey Documents Projects Templates Archive Sign in Documents 1 file Upload These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in File Last edited \u2193 Sample floor plan.p"
+      },
+      "afterStroke": {
+        "inner": {
+          "w": 820,
+          "h": 1180
+        },
+        "phoneMedia": false,
+        "longPaths": 83,
+        "pathChars": 22912,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": true,
+        "hasWorn": false,
+        "hasSidebar": true,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Home",
+          "Undo",
+          "Redo",
+          "Pages",
+          "Search text",
+          "Bookmarks",
+          "Spaces",
+          "Keyboard shortcuts",
+          "Only on this device. Your changes are sa",
+          "History",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Archive",
+          "Sign in"
+        ],
+        "dockNames": [
+          "History",
+          "Sign in",
+          "Open file",
+          "Share",
+          "Page grid",
+          "Snapping"
+        ],
+        "body": "Home Sample floor plan.pdf 3 pt Survey Documents Projects Templates Archive Sign in Documents 1 file Upload These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in File Last edited \u2193 Sample floor plan.p"
+      },
+      "afterRotate": {
+        "inner": {
+          "w": 1180,
+          "h": 820
+        },
+        "phoneMedia": false,
+        "longPaths": 83,
+        "pathChars": 22912,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": true,
+        "hasWorn": false,
+        "hasSidebar": true,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Home",
+          "Undo",
+          "Redo",
+          "Pages",
+          "Search text",
+          "Bookmarks",
+          "Spaces",
+          "Keyboard shortcuts",
+          "Only on this device. Your changes are sa",
+          "History",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Archive",
+          "Sign in"
+        ],
+        "dockNames": [
+          "History",
+          "Sign in",
+          "Open file",
+          "Share",
+          "Page grid",
+          "Snapping"
+        ],
+        "body": "Home Sample floor plan.pdf 3 pt Survey Documents Projects Templates Archive Sign in Documents 1 file Upload These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in File Project Last edited \u2193 Sample floo"
+      },
+      "drawStillOn": true,
+      "pathsKept": true,
+      "lost": false,
+      "afterLandStroke": {
+        "inner": {
+          "w": 1180,
+          "h": 820
+        },
+        "phoneMedia": false,
+        "longPaths": 83,
+        "pathChars": 22912,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": true,
+        "hasWorn": false,
+        "hasSidebar": true,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Home",
+          "Undo",
+          "Redo",
+          "Pages",
+          "Search text",
+          "Bookmarks",
+          "Spaces",
+          "Keyboard shortcuts",
+          "Only on this device. Your changes are sa",
+          "History",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Archive",
+          "Sign in"
+        ],
+        "dockNames": [
+          "History",
+          "Sign in",
+          "Open file",
+          "Share",
+          "Page grid",
+          "Snapping"
+        ],
+        "body": "Home Sample floor plan.pdf 3 pt Survey Documents Projects Templates Archive Sign in Documents 1 file Upload These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in File Project Last edited \u2193 Sample floo"
+      },
+      "afterBack": {
+        "inner": {
+          "w": 820,
+          "h": 1180
+        },
+        "phoneMedia": false,
+        "longPaths": 83,
+        "pathChars": 22912,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": true,
+        "hasWorn": false,
+        "hasSidebar": true,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Home",
+          "Undo",
+          "Redo",
+          "Pages",
+          "Search text",
+          "Bookmarks",
+          "Spaces",
+          "Keyboard shortcuts",
+          "Only on this device. Your changes are sa",
+          "History",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Archive",
+          "Sign in"
+        ],
+        "dockNames": [
+          "History",
+          "Sign in",
+          "Open file",
+          "Share",
+          "Page grid",
+          "Snapping"
+        ],
+        "body": "Home Sample floor plan.pdf 3 pt Survey Documents Projects Templates Archive Sign in Documents 1 file Upload These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in File Last edited \u2193 Sample floor plan.p"
+      },
+      "pathsAfterBack": 83,
+      "elapsedMs": 6357
+    }
+  },
+  "walkthru": {
+    "small": {
+      "before": {
+        "inner": {
+          "w": 360,
+          "h": 640
+        },
+        "phoneMedia": true,
+        "longPaths": 22,
+        "pathChars": 1038,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": true,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "Previous page",
+          "pen",
+          "line",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Node Lobby door",
+          "Notes, 0"
+        ],
+        "dockNames": [
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ],
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "afterStroke": {
+        "inner": {
+          "w": 360,
+          "h": 640
+        },
+        "phoneMedia": true,
+        "longPaths": 23,
+        "pathChars": 1285,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": true,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "Previous page",
+          "pen",
+          "line",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Node Lobby door",
+          "Notes, 0"
+        ],
+        "dockNames": [
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ],
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "afterRotate": {
+        "inner": {
+          "w": 640,
+          "h": 360
+        },
+        "phoneMedia": true,
+        "longPaths": 23,
+        "pathChars": 1255,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": true,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "pen",
+          "line",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Notes, 0"
+        ],
+        "dockNames": [
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ],
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "drawStillOn": true,
+      "pathsKept": true,
+      "lost": false,
+      "afterLandStroke": {
+        "inner": {
+          "w": 640,
+          "h": 360
+        },
+        "phoneMedia": true,
+        "longPaths": 23,
+        "pathChars": 1255,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": true,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "pen",
+          "line",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Notes, 0"
+        ],
+        "dockNames": [
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ],
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "afterBack": {
+        "inner": {
+          "w": 360,
+          "h": 640
+        },
+        "phoneMedia": true,
+        "longPaths": 23,
+        "pathChars": 1285,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": true,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "Previous page",
+          "pen",
+          "line",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Node Lobby door",
+          "Notes, 0"
+        ],
+        "dockNames": [
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ],
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "pathsAfterBack": 23,
+      "elapsedMs": 3759
+    },
+    "ipad": {
+      "before": {
+        "inner": {
+          "w": 820,
+          "h": 1180
+        },
+        "phoneMedia": false,
+        "longPaths": 22,
+        "pathChars": 1038,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": true,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "pen",
+          "line",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Node Lobby door",
+          "Notes, 0"
+        ],
+        "dockNames": [
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ],
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "afterStroke": {
+        "inner": {
+          "w": 820,
+          "h": 1180
+        },
+        "phoneMedia": false,
+        "longPaths": 23,
+        "pathChars": 1232,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": true,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "pen",
+          "line",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Node Lobby door",
+          "Notes, 0"
+        ],
+        "dockNames": [
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ],
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "afterRotate": {
+        "inner": {
+          "w": 1180,
+          "h": 820
+        },
+        "phoneMedia": false,
+        "longPaths": 23,
+        "pathChars": 1459,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": true,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "pen",
+          "line",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Notes, 0"
+        ],
+        "dockNames": [
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ],
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "drawStillOn": true,
+      "pathsKept": true,
+      "lost": false,
+      "afterLandStroke": {
+        "inner": {
+          "w": 1180,
+          "h": 820
+        },
+        "phoneMedia": false,
+        "longPaths": 24,
+        "pathChars": 1608,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": true,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "pen",
+          "line",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Notes, 0"
+        ],
+        "dockNames": [
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ],
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "afterBack": {
+        "inner": {
+          "w": 820,
+          "h": 1180
+        },
+        "phoneMedia": false,
+        "longPaths": 24,
+        "pathChars": 1788,
+        "hasDraw": true,
+        "hasSelect": true,
+        "hasRecord": false,
+        "hasPages": true,
+        "hasDocuments": false,
+        "hasWorn": true,
+        "hasSidebar": false,
+        "clippedCount": 0,
+        "clipped": [],
+        "railNames": [
+          "Back to documents",
+          "pen",
+          "line",
+          "Select",
+          "Place nodes",
+          "Draw",
+          "Photo or video",
+          "Notes",
+          "All nodes",
+          "Capture menu",
+          "Node Lobby door",
+          "Notes, 0"
+        ],
+        "dockNames": [
+          "Notes, 0",
+          "Category for new nodes",
+          "Start recording"
+        ],
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+      },
+      "pathsAfterBack": 24,
+      "elapsedMs": 3764
+    }
+  },
+  "elapsedMs": 21056
+}
