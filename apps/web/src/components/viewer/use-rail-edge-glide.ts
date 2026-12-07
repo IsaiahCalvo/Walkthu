@@ -38,14 +38,14 @@ export function useRailEdgeGlide(
   edge: "left" | "right",
   travel: number,
 ) {
-  const mounted = useRef(false);
+  // The last state glided to: nothing glides on mount, nor when an effect
+  // re-runs with no change (Strict Mode runs each one twice).
+  const shown = useRef(open);
   const glide = useRef<Animation | null>(null);
 
   useLayoutEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
+    if (shown.current === open) return;
+    shown.current = open;
     const node = ref.current;
     const running = glide.current;
     // Turning back mid-glide starts from where the edge is drawn now.

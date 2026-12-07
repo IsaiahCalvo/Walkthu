@@ -162,10 +162,30 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     expect(screen.getByTestId("floor-rail-slot").style.width).toBe("");
     expect(fake.on(dock)[0].keyframes).toEqual([{ translate: "-320px 0px" }, { translate: "0px 0px" }]);
     expect(column.style.overflowClipMargin).toBe("320px");
-    // The rail itself opens on a clip from its right edge.
+    // The panel opens on a clip from the strip's edge, never a width change.
     const rail = screen.getByTestId("floor-rail");
     expect(rail.className).not.toMatch(/transition-\[width\]/);
-    expect(fake.on(rail)[0].keyframes[0]).toEqual({ clipPath: "inset(-9999px 320px -9999px -9999px)" });
+    expect(rail.style.width).toBe("368px");
+    const panel = screen.getByTestId("floor-rail-panel");
+    expect(panel.className).toContain("transition-[clip-path] duration-[var(--motion-panel)] ease-[var(--ease-out)]");
+    expect(panel.className).toContain("sm:[clip-path:inset(-9999px_0px_-9999px_0px)]");
+    expect(panel.className).toContain("sm:starting:[clip-path:inset(-9999px_100%_-9999px_0px)]");
+  });
+
+  it("closing, folds the panel shut on its clip while the rail keeps its width", async () => {
+    mount();
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close Pages" }));
+    const rail = screen.getByTestId("floor-rail");
+    const panel = screen.getByTestId("floor-rail-panel");
+    expect(rail.style.width).toBe("368px");
+    expect(panel.className).toContain("sm:[clip-path:inset(-9999px_100%_-9999px_0px)]");
+    expect(panel.className).not.toContain("sm:[clip-path:inset(-9999px_0px_-9999px_0px)]");
+    act(() => {
+      vi.advanceTimersByTime(PANEL_EXIT_MS);
+    });
+    expect(rail.style.width).toBe("48px");
   });
 });
 
@@ -229,6 +249,13 @@ describe("no viewer panel animates a layout property (#907)", () => {
     ]) {
       expect(source(file), file).not.toMatch(LAYOUT_TRANSITION);
     }
+    // Floating zoom controls step aside for the panels on a transform.
+    expect(source("zoom-controls.tsx")).toContain(
+      "right-8 z-20",
+    );
+    expect(source("zoom-controls.tsx")).toContain(
+      "translate-x-[calc(-1*(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)))] transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)]",
+    );
     const pill = source("markup-chrome.css").match(/\.document-view-pill-wrap \{[\s\S]*?\n\}/)?.[0] ?? "";
     expect(pill).toContain("transition: translate var(--motion-panel) var(--ease-out);");
     expect(pill).not.toMatch(/transition:[^;]*\b(right|bottom)\b/);
