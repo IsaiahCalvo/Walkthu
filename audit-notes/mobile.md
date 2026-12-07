@@ -252,6 +252,18 @@ Evidence: `qa-evidence` `0893517b` `evidence/audit-mobile/pass5/offline/`. Playw
 
 `#611` (closed: slow reconnect throws away a mark) **not reproduced** — commented, not reopened. New: Walkthru [#863](https://github.com/IsaiahCalvo/Walkthu/issues/863) plan has no offline banner.
 
-Next tick: **probe 7** landscape and tablet 768 and 1024.
+### Probe 7 DONE (~13:11 UTC) — landscape 844×390 and tablet 768 / 1024
 
-Pending: 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
+Evidence: `qa-evidence` `c5a28798` `evidence/audit-mobile/pass5/layout/`. Survey phone if short side < 600.
+
+| Size | Survey `/mobile` | Walkthru |
+| --- | --- | --- |
+| 844×390 landscape | **Phone** chrome, uses the width | **Phone** chrome; Worn tracker eats the plan (`#860`) |
+| 768×1024 | **Desktop** sidebar + table + preview | **Stretched phone** tabs |
+| 1024×768 | **Desktop** (same) | **Stretched phone** |
+
+Already owned: Walkthru `#842`, Survey `#2191` (commented; 768 is the smallest iPad-class size that flips). Not re-filed.
+
+Next tick: **probe 8** PWA/install (manifest, icons, splash, standalone).
+
+Pending: 8 PWA. Window-end table after probe 8.
