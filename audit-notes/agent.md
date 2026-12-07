@@ -26,6 +26,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 4 | Cross-app naming, auth, and handoff | Mobile, headed WebMCP, kvjob round trip |
 | 5 | Mobile inventory; headed Chrome WebMCP; single-disk Walkthru → Plot → Survey → Plot field return; timings; recheck of own issues | Voice agent vs HTTP MCP on a real document; whether `destructiveHint` confuses clients |
 | 6 | Full human-vs-agent matrix; scripted agent session per app; auth/error harvest; Plot CLI 1 s profile; closed-issue recheck | Voice on a signed-in Survey document; production Plot WebMCP without the DEV gate |
+| 7 | Local mocked-auth Walkthru + Survey sessions; agent quickstart gap lists; WebMCP names/args/descriptions; closed recheck | Real local Supabase (Docker) for Walkthru/Survey; voice vs HTTP on a signed-in Survey document |
 
 ---
 
@@ -362,9 +363,85 @@ Fix: keep a long-lived `plot mcp` / local API for agents; split the bundle so he
 
 Did not refile photos (#747), walk share/PDF/CSV (#749), Plot templates (#746), Survey Excel/markup (#2112), Survey item rename (#2114).
 
-## 8. Still uncovered / next pass
+## 8. Still uncovered / next pass (after pass 6)
 
 - Voice agent vs HTTP MCP on a real signed-in document (needs local Survey stack + leased test account)
-- Whether `destructiveHint` on Walkthru updates confuses clients (low)
+- Whether `destructiveHint` on Walkthru updates confuses clients (low) — still open, now in #815
 - Production Plot WebMCP without the DEV gate (needs a production/demo build, not Vite)
 - Sideload Capacitor / Expo store builds and prove the webview gap on device (source already says it)
+
+---
+
+## 9. Pass 7 (this pass)
+
+Closed `[Audit-Agent]` / `[Audit-CrossApp]`: still none of ours. Did not reopen Plot #32 or Survey Tester issues. Docker is not on this VM, so Walkthru and Survey ran against a **mocked auth layer** with a made-up user (`pass4-local@example.test`) and locally minted tokens (`signed.user.jwt`, `sat_` + 64 a's, `local.minted.survey.jwt`). No live accounts, no hosted sign-in, no secrets.
+
+### Scripted sessions (create → content → photo → export → hand off)
+
+| App | Surface | Create | Content | Photo | Export | Handoff |
+| --- | --- | --- | --- | --- | --- | --- |
+| Walkthru | MCP `handleServerRequest` + local JWT/SAT | `create_walkthrough` 6 ms | floor 14 ms; node 5 ms (`nodeTypeId` → Category not found 4 ms) | **Unknown or missing tool name.** 2 ms | `export_kvjob` 3 ms + download 28 ms, `sourceApp=walkthru`, 1 page, 1 item | Plot `import-kvjob --dry-run` 1725 ms, **devices 0**, notInJob Camera |
+| Plot | `bin/plot.mjs`, `PLOT_JOBS_ROOT=/tmp/plot-jobs-pass4` | `job new --name` 950 ms | `--block Camera` lists Verkada; CD43 979 ms | **no command photo add** 847 ms | `export-kvjob` 1224 ms | share invite no command 855 ms |
+| Survey | fakeDb workspace + WebMCP toolbox | `create_project` 2 ms | upload PDF 24 ms; Plot kvjob import 338 ms (notInModule Cameras) | **WebMCP `survey_add_photo` 1 ms OK**; HTTP MCP no photo | `survey_export` 0 ms; `export_kvjob_return` 359 ms, `sourceApp=survey` | return 7 pages / 8 items |
+
+Walkthru MCP initialize 24 ms; tools/list 22 tools. Plot help 854 ms (still ~1 s, #764). Survey HTTP MCP still hosted-only.
+
+### Agent quickstart — what an outside agent needs vs what exists
+
+Need everywhere: a public docs URL, an auth flow that mints a token without a human tab, `tools/list` with stable names, and a copy-paste example of create → content → photo → export → hand off.
+
+**Walkthru**
+
+| Need | Today |
+| --- | --- |
+| Docs URL | `https://walkthru.kalvoe.com/auth.md` — initialize + whoami examples |
+| Auth | SAT via Survey's device flow, or a Walkthru user JWT. No `/agent-link`. Captcha blocks minting a user JWT in this VM |
+| Discoverable tools | MCP `tools/list` (22). WebMCP in a signed-in tab only. Guest/phone: 0 |
+| Examples | JSON-RPC initialize + whoami. No create/floor/node/export example. No CLI |
+| Gaps | No CLI, no photo tool, 64 KiB cap, REST missing whoami, no agent-link, `nodeTypeId` vs Category |
+
+**Plot**
+
+| Need | Today |
+| --- | --- |
+| Docs URL | `docs/agents/plot-for-agents.md` in the repo. **No `public/auth.md`** |
+| Auth | Local CLI/MCP needs none. Cloud tools need `KALVOE_AGENT_TOKEN`. Production WebMCP still DEV-gated |
+| Discoverable tools | `plot mcp` tools/list (25 stdio / 22 browser). `plot help` ~1 s. `plot_list_commands` |
+| Examples | Strong: MCP JSON configs, kvjob round trip, Typical tools. Guide still misses 4 commands (#747 in Plot) |
+| Gaps | No HTTP MCP, no whoami, no photo, no share, browser vs stdio args differ, ~1 s CLI |
+
+**Survey**
+
+| Need | Today |
+| --- | --- |
+| Docs URL | `https://survey.kalvoe.com/auth.md` — best of the three |
+| Auth | Device code + OAuth 2.1 + `/agent-link`. SAT works. Captcha still blocks a fresh user here |
+| Discoverable tools | Hosted `/mcp` tools/list. WebMCP in a signed-in (or `?testPdf=`) tab. Local Vite `/mcp` is 404 |
+| Examples | auth.md lists many tools. Workspace create/import examples live in tests, not the public doc |
+| Gaps | Three name sets (#2115). HTTP missing photo/open/rename/move (#2114). No product CLI |
+
+### WebMCP names / args / descriptions
+
+Filed grouped issue Walkthu **#815**. Counts: Walkthru 22, Plot browser 22 / stdio 25, Survey WebMCP 27. Prefix, whoami, export, create/place, photo, id casing, pagination, and `destructiveHint` all disagree. Opt-out keys (`*.webmcp=off`) match.
+
+### Comments on still-open issues
+
+#747 photo, #750 `nodeTypeId`, #743 kvjob Category map, #753 transports, Survey #2114/#2115, Plot #776 share.
+
+### Evidence
+
+Walkthru: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-agent/walkthru-11-local-session.png · suite-03-webmcp-names.png · pass4-session.json
+
+Plot: https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/plot-11-local-session.png · pass4-catalog.json
+
+Survey: https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-agent/survey-10-local-session.png · pass4-catalog.json
+
+Did not: sign in to production or nightly; did not use live accounts; did not print secrets; did not open PRs; did not change product code (session scripts lived in `/tmp` and were deleted).
+
+## 10. Still uncovered / next pass
+
+- Real local Supabase (needs Docker) so Walkthru/Survey sessions use a real Postgres + minted SAT instead of fetch stubs / fakeDb
+- Voice agent vs HTTP MCP on a signed-in Survey document
+- Production Plot WebMCP without the DEV gate
+- Sideload Capacitor / Expo store builds
+- Whether `destructiveHint` on Walkthru updates confuses clients (#815)
