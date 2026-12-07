@@ -31,6 +31,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.1 | watcher 2026-12-07 06:00 UTC: no agent commits | Walkthru `e2712a0f` phone layout (#732); Plot `59c57b9` chrome (#780); Survey unchanged. All watch-list issues still open. |
 | 8.2 | Idle-tick probe 1: full UI-action inventory vs CLI/WebMCP/API | Next idle probe: e2e local stack (create, PDF, 10 marks, export, share) |
 | 8.3 | Idle-tick probe 2: local e2e create → PDF → 10 marks → export → share | Next idle probe: agent auth (SAT vs PAT vs browser session) |
+| 8.4 | Idle-tick probe 3: agent auth (SAT vs PAT vs browser JWT) | Next idle probe: OpenAPI / llms.txt / --help + error quality |
 
 ---
 
@@ -205,6 +206,7 @@ Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations
 - https://github.com/IsaiahCalvo/Walkthu/issues/805 — page rail (pages, comments, bookmarks, layers) (high)
 - https://github.com/IsaiahCalvo/Walkthu/issues/806 — bad tokens 500; MCP vs REST envelopes (high)
 - https://github.com/IsaiahCalvo/Walkthu/issues/807 — settings, billing, company invites (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/862 — no scoped PAT; Walkthru/Plot ask agents to paste a user JWT (high)
 
 ### Plot
 
@@ -553,7 +555,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 ### 12.3 Watch list (re-run the timed script on each fix)
 
-Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #790 map/trim, #800 unplaced `--at`. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
+Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
 Baseline SHAs (watcher 2026-12-07 06:00 UTC): Walkthru `master` `e2712a0f` (phone layout #732), Plot live `59c57b9b` (chrome #780), Survey `main` `ae1e379e` (suite transfers). No agent-issue commits yet. Phone layout did not add WebMCP (#799 still open). Plot chrome did not add `photo add` or Camera→Block mapping.
 
@@ -567,12 +569,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1) UI inventory done 8.2 (2) e2e local stack **done 8.3** (3) auth tokens (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1) UI inventory done 8.2 (2) e2e local stack **done 8.3** (3) auth tokens **done 8.4** (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or #779 move
-- Idle probes in order: (1) UI inventory **done 8.2** (2) e2e local stack **done 8.3** (3) agent auth (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits
+- Idle probes in order: (1) UI inventory **done 8.2** (2) e2e local stack **done 8.3** (3) agent auth **done 8.4** (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -655,7 +657,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: 2 e2e **done 8.3** → **3 auth tokens** → 4 OpenAPI/llms.txt/--help → 5 idempotency/rate limits.
+Idle-probe queue: 2 e2e **done 8.3** → 3 auth **done 8.4** → **4 OpenAPI/llms.txt/--help** → 5 idempotency/rate limits.
 
 ---
 
@@ -680,4 +682,24 @@ Where the agent gets stuck finishing the script:
 4. **Plot `--at` without `--sheet`** (#800, new): 10 cameras look placed and are not.
 5. **Plot CLI ~1 s × 10** (#764): placing 10 devices is ~12 s before export.
 
-Timer next: probe 3 agent auth (SAT vs PAT vs browser session).
+Timer next: probe 4 OpenAPI / llms.txt / --help and error quality.
+
+---
+
+## 16. Agent auth (idle-tick probe 3)
+
+2026-12-07 12:00 UTC. No new default-branch commits. Local docs and code only. No production sign-in. Unauthenticated Walkthru MCP 401 confirmed in vitest (`mcp-route.test.ts`).
+
+**Answer:** there is no scoped personal access token in any of the three apps. Survey issues a suite SAT (`sat_` / `srt_`) through a device flow and OAuth 2.1. Walkthru and Plot tell headless agents to paste a full user JWT, or to drive a signed-in tab.
+
+| Kind | Survey | Walkthru | Plot |
+| --- | --- | --- | --- |
+| Drive a browser (tab session) | WebMCP | WebMCP + `X-Walkthru-WebMCP: 1` same-origin cookie | WebMCP DEV-only (#745). Local CLI: no token (trust the machine) |
+| Scoped `sat_` / `srt_` | Device flow, `/agent-link` revoke, HTTP MCP | Accepted on `/api/mcp` + REST. Owner-pinned. Revoke only on Survey (#751) | Cloud path *tries* `sat_` via `plot-job-file`; README: that endpoint still wants a user JWT |
+| Full user JWT | Not the documented MCP path | **Documented as a first-class bearer.** Same rights as the person | **Working cloud credential** (`KALVOE_AGENT_TOKEN` / `--token`) |
+| Settings PAT | None | None | None |
+| OAuth 2.1 MCP | Yes | Resource metadata points at Survey Auth; Walkthru is not an issuer | No HTTP MCP, no `auth.md` (#744) |
+
+A stolen JWT is the person. A stolen SAT is a 1-hour grant the person can kill on `/agent-link`.
+
+Filed [Walkthu #862](https://github.com/IsaiahCalvo/Walkthu/issues/862). Comments on #751, Plot #744, Survey #2155. Did not re-file #751 / #744 / #745 / #806 / #2155.
