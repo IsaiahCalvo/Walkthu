@@ -1,0 +1,46 @@
+{
+  "measuredAt": "2026-12-07T16:20:36Z",
+  "liveApp": "app-BQeNwd4v.js",
+  "master": "519a930a",
+  "paths": {
+    "/": {
+      "http": 200,
+      "size": 2650,
+      "loc": "",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h",
+      "first": 74.1,
+      "warm_median": 55.1,
+      "all": [
+        74.1,
+        60.6,
+        49.6
+      ]
+    },
+    "node-list": {
+      "http": 401,
+      "size": 34,
+      "loc": "",
+      "start": "Sign in to download the node list.",
+      "first": 399.9,
+      "warm_median": 254.0,
+      "all": [
+        399.9,
+        276.7,
+        231.3
+      ]
+    },
+    "node-list?xlsx": {
+      "http": 401,
+      "size": 34,
+      "loc": "",
+      "start": "Sign in to download the node list.",
+      "first": 272.1,
+      "warm_median": 304.0,
+      "all": [
+        272.1,
+        329.4,
+        278.7
+      ]
+    }
+  }
+}
