@@ -249,3 +249,7 @@ Filed [#843](https://github.com/IsaiahCalvo/Walkthu/issues/843). See `ai-harness
 **Open at stop:** #793 #794 #795 #796 #797 #836 #837 #839 #843.
 
 **Not run (time):** latency, local-model swap, Survey STT robustness. TTS is still a job with no speaker. Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
+
+## Watch 2 start (2026-12-07T08:36Z)
+
+Until 11:36 UTC. Spend $0. Probe 1: same walk summary ×5. Unique summary strings **5/5**, unique section-kind sets **3/5**, fallback identical. `sections[].kind` is a free string on the OpenAI json_schema. See Survey `audit-notes/ai-harness/results/watch2-determinism.md`.
