@@ -36,6 +36,8 @@ High:
 - [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) PWA manifest is a Cloudflare Function
 - [#762](https://github.com/IsaiahCalvo/Walkthu/issues/762) Every media URL is a Functions proxy
 - [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Node carousel serves full originals into 56–80px thumbs (pass 5)
+- [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Vercel Nightly builds every branch, including qa-evidence (pass 6)
+- [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818) verify.yml is 12.5 min per push/PR and currently billing-blocked (pass 6)
 
 Medium:
 
@@ -54,6 +56,7 @@ Medium:
 - [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Mobile Hermes JS 5.7 MiB; Lucide barrel 1.6 MiB source (pass 4)
 - [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) PDF.js worker 1.0 MiB revalidates (`max-age=0`) (pass 5)
 - [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Asset URL refresh 400s past 100 paths (pass 5)
+- [#816](https://github.com/IsaiahCalvo/Walkthu/issues/816) Two tabs can overwrite each other's offline Node queue (pass 6)
 - [#779](https://github.com/IsaiahCalvo/Walkthu/issues/779) HEIC decoder is 1.4 MiB / 507 KiB gzip in the browser
 - [#783](https://github.com/IsaiahCalvo/Walkthu/issues/783) Web tests take 4.6 minutes, mostly jsdom startup
 - [#792](https://github.com/IsaiahCalvo/Walkthu/issues/792) Web has five ad-hoc outboxes; mobile uses the shared queue
@@ -117,6 +120,18 @@ Filed: #812 worker cache, #813 full-size thumbs, #814 100-path refresh cap. Comm
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/pass-5.md
 
+## Pass 6 — done
+
+- GitHub Actions usage API: empty `billable`. Last **working** `verify.yml` (2026-12-02): **615–850 s** (mean **12.5 min**). Lifetime **1,294** verify runs + **1,272** advisor runs on the same events. Since then every run fails in **3–4 s** with no runner (billing blocker). If GitHub ran: ~209 verify jobs/month × 12.5 min ≈ **2,600 min**, over the 2,000 min private quota.
+- Vercel `walkthrough`: Ignore Build `exit 0`; master **CANCELED**; last READY `956bcf95`. `walkthu-nightly`: **READY** for master **and** every `qa-evidence` push.
+- Cloudflare Pages: master only, 500 builds/month (docs; dashboard not opened).
+- Outbox two-tab harness: sequential merge works; race last-write-wins **drops** Tab A's 10%. Reload keeps localStorage, drops in-memory `uploadedThisPage`. Video on `qa-evidence`.
+- `origin/master` still `ea1562ff`. No Claude audit-arch fixes. Nothing reopened.
+
+Filed: #818 CI minutes, #817 Nightly all-branch builds, #816 two-tab queue clobber. Comments on #763, #772, #792.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/pass-6.md
+
 ## Prioritized savings
 
 Saving figures are from this pass plus pass 1–3. Effort: S = one file / config, M = a few files, L = design + rollout.
@@ -140,13 +155,16 @@ Saving figures are from this pass plus pass 1–3. Effort: S = one file / config
 | 15 | Hash `pdf.worker.min.mjs` under `/assets` (immutable 1y) | **1.0 MiB** revalidate off every walk that starts PDF.js | S | #812 |
 | 16 | Serve 160 px thumbs for Node carousel, not originals | **~$2.3 → ~$0** (10 DAU) / **~$23 → ~$0.50** (100 DAU) Storage egress; ~1.5 MiB → ~20 KiB per visible photo | M | #813 #762 |
 | 17 | Chunk asset-url refresh (drop the 100-path cap) | Large walks keep working; 3,600 photos currently **400** after T+5 min | S | #814 |
+| 18 | Cancel in-progress verify; drop advisor on PRs | **~2,600 min/month** of GitHub Actions if billing returns (now 3 s fail) | S | #818 #772 |
+| 19 | Nightly Vercel: master only, not `qa-evidence` | One full Vite build per evidence push (15 READY this morning) | S | #817 |
+| 20 | Outbox: lock or BroadcastChannel across tabs | Stops last-write-wins dropping an offline Node move | M | #816 #792 |
 
 What not to chase: Postgres scan time at 1,200 Nodes (**3 ms**). Empty `pdf-lib` page writes (**< 70 ms**). CSS pan of 1,000 pins (**60 fps**) once mounted. Cloudflare Functions $ at 10/100 DAU (**$0**; free 100k/day holds).
 
 ## Next if more runtime
 
 - Hosted Supabase `max_rows` and live R2 hit-rate (dashboard; no sign-in this pass).
-- Re-measure #812–#814 (and #759/#762/#769) once a Claude fix PR lands on master after `bf66a7a`.
+- Re-measure #812–#818 once a Claude fix PR lands on master after `bf66a7a`.
 - Physical-phone Expo startup trace.
 - Full viewer (PDF.js + stroke-layer + 1,000 pins) under CPU throttle.
 - Deeper Plot live-branch kvjob byte diff.
