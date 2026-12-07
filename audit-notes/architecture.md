@@ -303,6 +303,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-9.md
 
+### Cycle 10 (07:40 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still no that SHA (~2.5 h). #811 unchanged.
+- Probe: SPA `index.html` is **identical** on `/`, `/try`, `/auth`, `/login` (local preview and live Pages). TipTap + PDF.js modulepreloads are a first-visit cost, not Home-only. Unused CSS on Home is **0**. Comment: [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761#issuecomment-7475272195).
+- No new issue. Top-15 unchanged.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-10.md
+
 ### Next probes if master still quiet
 
 - Hosted `EXPLAIN ANALYZE` of storage RLS (needs live Postgres; PGlite is not that).
