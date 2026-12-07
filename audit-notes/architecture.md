@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` project, #835 missing `/assets` still 200 HTML + 1y immutable (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor), [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK CID plans blank (`cMapUrl` missing; 168 cmaps / **1,138 KiB** not shipped). #866 is now row 5 with #759.
+Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` still CANCELED (`exit 0`) on every evidence push, #835 missing `/assets` still 200 HTML + 1y immutable (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor), [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK CID plans blank (`cMapUrl` missing; 168 cmaps / **1,138 KiB** not shipped), #769 transcription poll **15 / min** Function (unsigned 307 warm **313 ms**). #866 is now row 5 with #759.
 
 ## Searched before filing
 
@@ -556,6 +556,15 @@ Evidence: cycles 21–30 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-ev
 ## Watch window 4 (24/7, 3-hour slices)
 
 Started 2026-12-07 ~13:51 UTC. Recurring 20 min. First tick rechecks master/Nightly, then one new architecture probe.
+
+### Cycle 1 / watch-31 (14:00 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly **0** of that SHA; git deploys still **disabled**; last READY `qa-evidence` `75961e30`. #811 still draft 04:41. Nothing in #759–#866 to close.
+- Leftover `walkthrough` still **CANCELED** on watch-30 `8939301f`. #763 stays open.
+- #769: Audio-tab poll is `GET /api/walkthroughs/{id}/ai-jobs?…&limit=1` every **4 s** (**15 / min**) while the job is active, through the Pages Function (`requireUser` + 25-column `ai_jobs` select). Live unsigned **307** `/auth`, warm **313 ms** vs static **68 ms**. A 10-minute transcribe is **150** Function hits.
+- Do not close. Top-15 unchanged (follow-on). Comments: [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7484379612), [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763#issuecomment-7484379737).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/bf80d79404212b50d00d4fbd6c985334e7ab4ed5/evidence/audit-architecture/watch-31.md
 
 ## Do not do
 
