@@ -58,6 +58,7 @@ describe("enqueueAndRunMeetingNotesJob", () => {
 describe("executeMeetingNotesJob", () => {
   it("writes meeting-note outputs and completes the claimed attempt", async () => {
     const supabase = createMeetingNotesSupabaseMock({
+      nodeLabels: true,
       jobResult: makeJobRow({
         id: "meeting-job-1",
         surface: "meeting_notes",
@@ -69,6 +70,26 @@ describe("executeMeetingNotesJob", () => {
         status: "succeeded",
       }),
     });
+    const generateMeetingIntelligence = vi.fn(async () => ({
+      provider: "cloud" as const,
+      model: "gemini",
+      rawOutput: { safe: true },
+      insight: {
+        summary: "Panel access needs follow-up.",
+        talkingPoints: ["Panel access"],
+        sections: [],
+        actionItems: [
+          {
+            owner: "Isaiah",
+            title: "Call Lisa",
+            due: null,
+            evidenceQuote: null,
+          },
+        ],
+        nextSteps: ["Confirm access"],
+        documentJson: { type: "doc" as const, content: [] },
+      },
+    }));
     const result = await executeMeetingNotesJob(
       {
         supabase,
@@ -88,29 +109,22 @@ describe("executeMeetingNotesJob", () => {
       },
       {
         now: () => new Date("2026-05-30T00:00:00Z"),
-        generateMeetingIntelligence: vi.fn(async () => ({
-          provider: "cloud" as const,
-          model: "gemini",
-          rawOutput: { safe: true },
-          insight: {
-            summary: "Panel access needs follow-up.",
-            talkingPoints: ["Panel access"],
-            sections: [],
-            actionItems: [
-              {
-                owner: "Isaiah",
-                title: "Call Lisa",
-                due: null,
-                evidenceQuote: null,
-              },
-            ],
-            nextSteps: ["Confirm access"],
-            documentJson: { type: "doc" as const, content: [] },
-          },
-        })),
+        generateMeetingIntelligence,
       },
     );
 
+    expect(generateMeetingIntelligence).toHaveBeenCalledWith({
+      transcript: "Isaiah should call Lisa about panel access.",
+      mode: "cloud",
+      walkNodes: ["D-117", "Door"],
+    });
+    expect(supabase.queries).toContainEqual(expect.objectContaining({
+      table: "nodes",
+      filters: [
+        { method: "eq", column: "walkthrough_id", value: "walk-1" },
+        { method: "is", column: "deleted_at", value: null },
+      ],
+    }));
     expect(result).toMatchObject({
       ok: true,
       actionItemCount: 1,
@@ -403,6 +417,7 @@ describe("executeMeetingNotesJob", () => {
 });
 
 function createMeetingNotesSupabaseMock(input: {
+  nodeLabels?: boolean;
   existingJob?: AiJobRow | null;
   insertedJob?: AiJobRow;
   publicationError?: string;
@@ -421,8 +436,12 @@ function createMeetingNotesSupabaseMock(input: {
     updates,
     queries,
     from(table: string) {
+      const rows = input.nodeLabels
+        ? { nodes: [{ title: "D-117", node_type_id: "door" }], node_types: [{ name: "Door" }] }
+        : null;
       return makeQueryBuilder({
         table,
+        rows: table === "nodes" ? rows?.nodes : table === "node_types" ? rows?.node_types : undefined,
         inserts,
         upserts,
         updates,
@@ -459,6 +478,7 @@ function createMeetingNotesSupabaseMock(input: {
 
 function makeQueryBuilder(input: {
   table: string;
+  rows?: unknown[];
   inserts: Record<string, unknown[][]>;
   upserts: Record<string, unknown[][]>;
   updates: Record<string, Array<Record<string, unknown>>>;
@@ -547,7 +567,7 @@ function makeQueryBuilder(input: {
     then: (
       resolve: (value: { data: unknown; error: null }) => unknown,
       reject?: (reason: unknown) => unknown,
-    ) => Promise.resolve({ data: null, error: null }).then(resolve, reject),
+    ) => Promise.resolve({ data: input.rows ?? null, error: null }).then(resolve, reject),
   };
   return builder;
 }

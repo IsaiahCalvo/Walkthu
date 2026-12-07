@@ -199,6 +199,12 @@ export function PendingMediaSlide({
         <MediaRemoveButton isVideo={isPendingVideo} onDelete={onDeleteSaved} />
       ) : null}
 
+      {isUploading && (
+        <div role="status" className="mt-1 text-center text-[11px] text-[var(--text-secondary)]">
+          Uploading {isPendingVideo ? "video" : "photo"}…
+        </div>
+      )}
+
       {isWaiting && (
         <div className="mt-1 flex flex-col items-center gap-1" data-testid="media-pending-waiting">
           <span className="text-center text-[10px] leading-tight text-[var(--text-secondary)]">

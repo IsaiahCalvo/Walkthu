@@ -1,5 +1,16 @@
 import type { TranscriptionJobSupabase } from "@/lib/transcription-job-worker";
 
+type WalkNodeLabelsSupabase = {
+  from: (table: string) => {
+    select: (columns: string) => WalkNodeLabelQuery;
+  };
+};
+type WalkNodeLabelQuery = PromiseLike<{ error: unknown; data: unknown }> & {
+  eq: (column: string, value: unknown) => WalkNodeLabelQuery;
+  is: (column: string, value: unknown) => WalkNodeLabelQuery;
+  in: (column: string, values: string[]) => WalkNodeLabelQuery;
+};
+
 const MAX_HINTS = 60;
 
 /**
@@ -12,13 +23,21 @@ export async function loadWalkWordHints(
   supabase: TranscriptionJobSupabase,
   walkthroughId: string,
 ): Promise<string[]> {
+  const labels = await loadWalkNodeLabels(supabase, walkthroughId);
+  return walkWordHints(labels);
+}
+
+export async function loadWalkNodeLabels(
+  supabase: WalkNodeLabelsSupabase,
+  walkthroughId: string,
+): Promise<{ categories: string[]; titles: string[] }> {
   try {
     const nodes = await supabase
       .from("nodes")
       .select("title,node_type_id")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null);
-    if (nodes.error || !Array.isArray(nodes.data)) return [];
+    if (nodes.error || !Array.isArray(nodes.data)) return { categories: [], titles: [] };
     const rows = nodes.data as Array<{ title?: unknown; node_type_id?: unknown }>;
 
     const typeIds = [
@@ -41,9 +60,9 @@ export async function loadWalkWordHints(
     const titles = rows
       .map((row) => row.title)
       .filter((title): title is string => typeof title === "string");
-    return walkWordHints({ categories, titles });
+    return { categories, titles };
   } catch {
-    return [];
+    return { categories: [], titles: [] };
   }
 }
 

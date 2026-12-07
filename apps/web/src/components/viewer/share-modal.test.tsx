@@ -13,7 +13,11 @@ vi.mock("@/app/actions/share-actions", () => ({
 }));
 
 vi.mock("@/lib/use-web-feature", () => ({
-  useWebFeatureOn: () => false,
+  useWebFeatureOn: () => true,
+}));
+
+vi.mock("./guest-links-section", () => ({
+  GuestLinksSection: () => <div>Guest link options</div>,
 }));
 
 import { ShareModal } from "./share-modal";
@@ -41,7 +45,11 @@ describe("ShareModal (#412)", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(dialog.classList).toContain("open:flex");
-    expect(dialog.classList).toContain("max-h-[calc(100dvh-32px)]");
+    const close = screen.getByRole("button", { name: "Close share dialog" });
+    expect(close.classList).toContain("max-sm:h-11");
+    expect(close.classList).toContain("max-sm:w-11");
+    expect(close.parentElement?.classList).toContain("[&>button]:h-11");
+    expect(dialog.classList).toContain("h-[min(520px,calc(100dvh-32px))]");
     const content = screen.getByRole("heading", { name: "Create new link" })
       .closest("section")?.parentElement;
     expect(content?.parentElement).toBe(dialog);
@@ -52,6 +60,10 @@ describe("ShareModal (#412)", () => {
     const done = screen.getByRole("button", { name: "Done" });
     expect(content?.contains(heading)).toBe(false);
     expect(content?.contains(done)).toBe(false);
+    fireEvent.click(screen.getByRole("tab", { name: "Guest edit" }));
+    expect(screen.getByText("Guest link options").parentElement).toBe(content);
+    expect(screen.getByRole("heading", { name: "Share walkthrough" })).toBe(heading);
+    expect(dialog.classList).toContain("h-[min(520px,calc(100dvh-32px))]");
     fireEvent.click(done);
     expect(onClose).toHaveBeenCalledTimes(1);
   });

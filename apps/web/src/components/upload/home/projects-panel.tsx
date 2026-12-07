@@ -15,16 +15,26 @@ type Result = { path: string; data: ProjectData; transfers: Transfers } | { path
 
 const ITEM = "flex min-h-11 items-center break-words px-3 py-2 text-left text-[13px] text-[var(--ink)]";
 
-export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: string[] }) {
+export function ProjectsPanel({
+  editableWalkIds = [],
+  initialProjectId = null,
+  initialDocumentId = null,
+}: {
+  editableWalkIds?: string[];
+  initialProjectId?: string | null;
+  initialDocumentId?: string | null;
+}) {
   const router = useRouter();
   const [offset, setOffset] = useState(0);
   const [project, setProject] = useState<ProjectEntry | null>(null);
+  const [linkedProjectId, setLinkedProjectId] = useState(initialProjectId);
   const [result, setResult] = useState<Result | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
-  const path = project
-    ? `/api/suite/projects?project=${encodeURIComponent(project.id)}`
+  const projectId = project?.id ?? linkedProjectId;
+  const path = projectId
+    ? `/api/suite/projects?project=${encodeURIComponent(projectId)}`
     : `/api/suite/projects?offset=${offset}`;
 
   useEffect(() => {
@@ -35,8 +45,9 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
         if (!response.ok) throw new Error("Project request failed");
         const data = await response.json() as ProjectData;
         if (!controller.signal.aborted) setResult({ path, data, transfers: [] });
-        if (project && project.role !== "viewer") {
-          void listSuiteTransfers(project.id).then(({ transfers }) => {
+        const loadedProject = project ?? ("walks" in data ? data.project : null);
+        if (loadedProject && loadedProject.role !== "viewer") {
+          void listSuiteTransfers(loadedProject.id).then(({ transfers }) => {
             if (!controller.signal.aborted) setResult({ path, data, transfers });
           }).catch(() => {});
         }
@@ -52,6 +63,15 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
   const data = current && "data" in current ? current.data : null;
   const list = data && "projects" in data ? data : null;
   const detail = data && "walks" in data ? data : null;
+
+  const activeProject = project ?? detail?.project ?? null;
+  const activeDocument = linkedProjectId && detail?.documents.some(({ id }) => id === initialDocumentId)
+    ? initialDocumentId : null;
+
+  useEffect(() => {
+    if (!activeDocument) return;
+    document.getElementById(`project-doc-${activeDocument}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [activeDocument]);
 
   const transfers = current && "transfers" in current ? current.transfers : [];
   const matchingTransfer = (entry: ProjectAsset, app: "survey" | "plot") =>
@@ -77,23 +97,24 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
   return (
     <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
       <header className="mb-4 flex min-w-0 flex-wrap items-center gap-3">
-        {project ? (
+        {projectId ? (
           <button type="button" className={BUTTON} onClick={() => {
             setProject(null);
+            setLinkedProjectId(null);
             setCreateError("");
           }}>All projects</button>
         ) : null}
-        <h1 className={`${PAGE_TITLE} break-words`}>{project?.name ?? "Projects"}</h1>
-        {project && project.role !== "viewer" ? (
+        <h1 className={`${PAGE_TITLE} break-words`}>{activeProject?.name ?? "Projects"}</h1>
+        {activeProject && activeProject.role !== "viewer" ? (
           <button type="button" className={`${BUTTON} ml-auto`} disabled={creating}
-            onClick={() => void createWalk(project.id)}>{creating ? "Creating…" : "New Walkthrough in Project"}</button>
+            onClick={() => void createWalk(activeProject.id)}>{creating ? "Creating…" : "New Walkthrough in Project"}</button>
         ) : null}
       </header>
       {createError ? <p role="alert" className="text-sm text-[var(--danger-text)]">{createError}</p> : null}
       {!current ? <p role="status" className={PAGE_COUNT}>Loading…</p> : null}
       {current && "error" in current ? (
         <div role="alert" className="flex items-center gap-3">
-          <p className={PAGE_COUNT}>{project ? "Could not load this project." : "Could not load projects."}</p>
+          <p className={PAGE_COUNT}>{projectId ? "Could not load this project." : "Could not load projects."}</p>
           <button type="button" className={BUTTON} onClick={() => {
             setResult(null);
             setAttempt((value) => value + 1);
@@ -110,18 +131,18 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
           ))}
         </ul>
       ) : null}
-      {detail && project ? (
+      {detail && activeProject ? (
         <div className="space-y-5">
           <AssetGroup title="Walkthroughs" entries={detail.walks} render={(entry) => (
             <Link className={ITEM} href={editableWalkIds.includes(entry.id)
-              ? `/walkthroughs/${entry.id}` : `/survey-projects/${project.id}/walks/${entry.id}`}>{entry.name}</Link>
+              ? `/walkthroughs/${entry.id}` : `/survey-projects/${activeProject.id}/walks/${entry.id}`}>{entry.name}</Link>
           )} />
-          <AssetGroup title="Survey documents" entries={detail.documents} render={(entry) => (
-            <CrossAppRow entry={entry} app="Survey" project={project}
+          <AssetGroup title="Survey documents" entries={detail.documents} selectedId={activeDocument} render={(entry) => (
+            <CrossAppRow entry={entry} app="Survey" project={activeProject}
               transferId={matchingTransfer(entry, "survey")} />
           )} />
           <AssetGroup title="Plot drawings" entries={detail.drawings} render={(entry) => (
-            <CrossAppRow entry={entry} app="Plot" project={project}
+            <CrossAppRow entry={entry} app="Plot" project={activeProject}
               transferId={matchingTransfer(entry, "plot")} />
           )} />
           {available.length ? (
@@ -130,7 +151,7 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
             }))} render={(entry) => (
               <div className="flex items-center gap-2 pr-2">
                 <span className={`${ITEM} min-w-0 flex-1`}>{entry.name}</span>
-                <Link className={BUTTON} href={importHref(project.id, entry.id)}>Import to Walkthru</Link>
+                <Link className={BUTTON} href={importHref(activeProject.id, entry.id)}>Import to Walkthru</Link>
               </div>
             )} />
           ) : null}
@@ -148,9 +169,10 @@ export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: stri
   );
 }
 
-function AssetGroup({ title, entries, render }: {
+function AssetGroup({ title, entries, render, selectedId }: {
   title: string;
   entries: ProjectAsset[];
+  selectedId?: string | null;
   render: (entry: ProjectAsset) => React.ReactNode;
 }) {
   return (
@@ -158,7 +180,11 @@ function AssetGroup({ title, entries, render }: {
       <h2 className="mb-2 text-sm font-medium">{title}</h2>
       {entries.length ? (
         <ul className={`${PAGE_CARD} divide-y divide-[var(--rule)]`}>
-          {entries.map((entry) => <li key={entry.id}>{render(entry)}</li>)}
+          {entries.map((entry) => <li key={entry.id} id={entry.id === selectedId ? `project-doc-${entry.id}` : undefined}
+            aria-current={entry.id === selectedId ? "true" : undefined}
+            className={entry.id === selectedId ? "bg-[var(--bg-elev-2)]" : undefined}>
+            {render(entry)}
+          </li>)}
         </ul>
       ) : <p className={PAGE_COUNT}>None linked yet.</p>}
     </section>

@@ -182,8 +182,12 @@ export function HomeTabContent({
   }
 
   const searchParams = useSearchParams();
+  const linkedProjectId = searchParams?.get("project") || null;
+  const linkedDocId = searchParams?.get("doc") || null;
+  const requestedHomeSection = parseHomeSection(searchParams?.get("section"))
+    ?? (linkedProjectId ? "projects" : "home");
   const [homeSection, setHomeSection] = useState<HomeSection>(() => {
-    return parseHomeSection(searchParams?.get("section")) ?? "home";
+    return requestedHomeSection;
   });
   const [settingsSection, setSettingsSection] = useState<SettingsSection>(() => {
     return parseSettingsSection(searchParams?.get("tab")) ?? "general";
@@ -193,9 +197,7 @@ export function HomeTabContent({
   );
 
   useEffect(() => {
-    const rawSection = searchParams?.get("section");
-    const next = rawSection === null ? "home" : parseHomeSection(rawSection);
-    if (!next) return;
+    const next = requestedHomeSection;
     const requestedSettingsTab =
       next === "settings" ? parseSettingsSection(searchParams?.get("tab")) : null;
     return deferStateSync(() => {
@@ -207,7 +209,7 @@ export function HomeTabContent({
         setStatusFilter("all");
       }
     });
-  }, [searchParams]);
+  }, [requestedHomeSection, searchParams]);
 
   function selectHomeSection(next: HomeSection) {
     if (next === "templates") setHasOpenedTemplates(true);
@@ -217,6 +219,10 @@ export function HomeTabContent({
     }
     setHomeSection(next);
     const params = new URLSearchParams(searchParams?.toString() ?? "");
+    if (next !== "projects") {
+      params.delete("project");
+      params.delete("doc");
+    }
     if (next === "home") {
       params.delete("section");
     } else {
@@ -812,7 +818,12 @@ export function HomeTabContent({
         walkthroughCount={sidebarWalkthroughCount}
       />
 
-      {homeSection === "projects" ? <ProjectsPanel editableWalkIds={visibleWalkthroughs.map(({ id }) => id)} /> : null}
+      {homeSection === "projects" ? <ProjectsPanel
+        key={JSON.stringify([linkedProjectId, linkedDocId])}
+        initialProjectId={linkedProjectId}
+        initialDocumentId={linkedDocId}
+        editableWalkIds={visibleWalkthroughs.map(({ id }) => id)}
+      /> : null}
 
       {hasOpenedTemplates ? (
         <div

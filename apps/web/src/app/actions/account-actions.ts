@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getDailyCloudTranscriptionQuota, type PaidAiGuardSupabase } from "@/lib/paid-ai-guard";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
@@ -26,6 +27,17 @@ import {
 // `user_metadata`. Cheaper than adding a profile table, and the fields are
 // already shown on shares; reads come back via `getCurrentUserProfile`.
 // ---------------------------------------------------------------------------
+
+export async function getDailyCloudTranscriptionQuotaAction() {
+  const user = await requireUser();
+  if (!canUseCloudTranscription(user.accountPlan)) return null;
+  const supabase = await createClient();
+  const quota = await getDailyCloudTranscriptionQuota({
+    supabase: supabase as unknown as PaidAiGuardSupabase,
+    ownerId: user.id,
+  });
+  return quota.ok ? { remainingSeconds: Math.max(0, quota.availableSeconds), limitSeconds: quota.limitSeconds } : null;
+}
 
 export type UpdateDisplayNameResult =
   | { ok: true; displayName: string }

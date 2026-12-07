@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { walkthruServerActionsPlugin } from "./vite-plugin-server-actions.mjs";
 
@@ -25,6 +26,25 @@ export default defineConfig(({ mode }) => {
     plugins: [
       walkthruServerActionsPlugin({ srcRoot }),
       react(),
+      {
+        name: "walkthru-pages-static-assets",
+        apply: "build",
+        closeBundle() {
+          const outDir = path.join(webRoot, "dist");
+          const routesPath = path.join(outDir, "_routes.json");
+          const routes = JSON.parse(readFileSync(routesPath, "utf8")) as {
+            include: string[];
+            exclude: string[];
+          };
+          // Exclude files this deploy actually ships so ordinary page loads
+          // stay on Pages' free static path. Old hashes still hit the 404 check.
+          const assets = readdirSync(path.join(outDir, "assets")).sort();
+          const room = 100 - routes.include.length - routes.exclude.length;
+          routes.exclude.push(...assets.map((file) => `/assets/${file}`)
+            .filter((route) => route.length <= 100).slice(0, room));
+          writeFileSync(routesPath, JSON.stringify(routes, null, 2) + "\n");
+        },
+      },
     ],
     define: {
       ...publicEnvDefine,

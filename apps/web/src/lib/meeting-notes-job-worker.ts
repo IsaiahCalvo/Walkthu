@@ -12,6 +12,7 @@ import {
   failAiJobAttempt,
   type AiJobRecord,
 } from "@/lib/ai-job-repository";
+import { loadWalkNodeLabels } from "@/lib/transcription-word-hints";
 import { recordBillingUsageEvent } from "@/lib/billing-usage-events";
 
 export type MeetingNotesMode = "auto" | "offline" | "cloud";
@@ -32,6 +33,7 @@ export type ExecuteMeetingNotesJobInput = {
 export type ExecuteMeetingNotesJobDependencies = {
   generateMeetingIntelligence?: (input: {
     transcript: string;
+    walkNodes?: string[];
     mode: MeetingNotesMode;
   }) => Promise<{
     provider: "offline" | "cloud" | "fallback";
@@ -189,8 +191,10 @@ export async function executeMeetingNotesJob(
 
   let meeting: Awaited<ReturnType<NonNullable<ExecuteMeetingNotesJobDependencies["generateMeetingIntelligence"]>>>;
   try {
+    const { titles, categories } = await loadWalkNodeLabels(input.supabase, input.walkthroughId);
     meeting = await generateMeetingIntelligence({
       transcript: input.transcriptText,
+      walkNodes: [...new Set([...titles, ...categories].map((label) => label.trim()).filter(Boolean))],
       mode: input.providerProfile,
     });
   } catch (error) {
@@ -308,6 +312,7 @@ async function failMeetingNotesJob(
 
 async function defaultGenerateMeetingIntelligence(input: {
   transcript: string;
+  walkNodes?: string[];
   mode: MeetingNotesMode;
 }) {
   const { generateMeetingIntelligence } = await import(
@@ -411,6 +416,7 @@ type MeetingNotesJobQueryBuilder<TData = unknown> =
 	    eq: (column: string, value: unknown) => MeetingNotesJobQueryBuilder<TData>;
 	    neq: (column: string, value: unknown) => MeetingNotesJobQueryBuilder<TData>;
 	    is: (column: string, value: unknown) => MeetingNotesJobQueryBuilder<TData>;
+    in: (column: string, values: string[]) => MeetingNotesJobQueryBuilder<TData>;
     select: (columns: string) => MeetingNotesJobQueryBuilder<TData>;
     maybeSingle: () => Promise<{
       data: TData | null;

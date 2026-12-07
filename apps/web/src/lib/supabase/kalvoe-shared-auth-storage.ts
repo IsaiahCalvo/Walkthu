@@ -50,6 +50,33 @@ export function readSharedAuth(header: string) {
   }
 }
 
+function sharedAccount(header: string) {
+  const value = rawAuthValue(readSharedAuth(header));
+  try {
+    const id = JSON.parse(value ?? "null")?.user?.id;
+    return typeof id === "string" ? id : value;
+  } catch {
+    return value;
+  }
+}
+
+export function watchSharedAccount(refresh: () => void) {
+  const account = sharedAccount(document.cookie);
+  let refreshing = false;
+  const check = () => {
+    if (refreshing || document.visibilityState === "hidden") return;
+    if (sharedAccount(document.cookie) === account) return;
+    refreshing = true;
+    refresh();
+  };
+  window.addEventListener("focus", check);
+  document.addEventListener("visibilitychange", check);
+  return () => {
+    window.removeEventListener("focus", check);
+    document.removeEventListener("visibilitychange", check);
+  };
+}
+
 export function sharedAuthWrites(value: string | null): CookieWrite[] {
   const chunks: string[] = [];
   let chunk = "";

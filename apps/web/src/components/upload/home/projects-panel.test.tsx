@@ -38,3 +38,19 @@ it("opens the walkthrough under the original shared project ID", async () => {
     .toBe(`/import?project=${projectId}&transfer=${walkId}`);
   expect(fetch.mock.calls[1][0]).toBe(`/api/suite/projects?project=${projectId}`);
 });
+
+it("loads a linked project directly and marks the named Survey document", async () => {
+  const project = { id: "project-55", name: "P12", role: "viewer" };
+  const fetch = vi.fn().mockResolvedValue(Response.json({
+    project, walks: [], drawings: [],
+    documents: [{ id: "doc-1", name: "Level 1" }, { id: "doc-2", name: "Level 2" }],
+  }));
+  vi.stubGlobal("fetch", fetch);
+  render(<ProjectsPanel initialProjectId={project.id} initialDocumentId="doc-2" />);
+  expect(await screen.findByRole("heading", { name: "P12" })).toBeTruthy();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch.mock.calls[0][0]).toBe("/api/suite/projects?project=project-55");
+  expect(screen.getByText("Level 2").closest("li")?.getAttribute("aria-current")).toBe("true");
+  expect(screen.getByText("Level 1").closest("li")?.hasAttribute("aria-current")).toBe(false);
+  expect(screen.queryByRole("button", { name: "New Walkthrough in Project" })).toBeNull();
+});
