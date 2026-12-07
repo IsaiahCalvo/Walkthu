@@ -10,7 +10,7 @@ const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export function plotTransferHeaders(request: Request): Headers | null {
   const origin = request.headers.get("Origin");
-  if (!origin || (origin !== "https://plot.kalvoe.com" && origin !== process.env.KALVOE_PLOT_TRANSFER_ORIGIN)) return null;
+  if (!origin || (origin !== "https://plot.kalvoe.com" && origin !== "https://survey.kalvoe.com" && origin !== process.env.KALVOE_PLOT_TRANSFER_ORIGIN)) return null;
   return new Headers({
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, OPTIONS",

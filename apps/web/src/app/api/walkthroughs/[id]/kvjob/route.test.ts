@@ -2,7 +2,7 @@ import { query, type QueryFixtures } from "./query-fixture";
 import JSZip from "jszip";
 import { PDFDocument } from "pdf-lib";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GET } from "./route";
+import { GET, OPTIONS } from "./route";
 
 const getCurrentUser = vi.fn(async (): Promise<{ id: string } | null> => ({ id: "user-1" }));
 vi.mock("@/lib/auth", () => ({ getCurrentUser: () => getCurrentUser() }));
@@ -119,9 +119,9 @@ describe("Send to Plot download", () => {
     }
   });
 
-  it("is not there without the suite flag", async () => {
+  it("downloads on stable without the suite flag", async () => {
     suiteOn.mockReturnValue(false);
-    expect((await GET(new Request("http://localhost/x"), { params })).status).toBe(404);
+    expect((await GET(new Request("http://localhost/x"), { params })).status).toBe(200);
   });
 
   it("asks a signed-out person to sign in", async () => {
@@ -142,4 +142,14 @@ describe("Send to Plot download", () => {
     errorLog.mockRestore();
     warnLog.mockRestore();
   });
+});
+
+
+it.each(["https://plot.kalvoe.com", "https://survey.kalvoe.com"])("allows the canonical origin %s", (origin) => {
+  const response = OPTIONS(new Request("https://walkthru.kalvoe.com/api/walkthroughs/id/kvjob", {
+    method: "OPTIONS", headers: { Origin: origin },
+  }));
+  expect(response.status).toBe(204);
+  expect(response.headers.get("access-control-allow-origin")).toBe(origin);
+  expect(response.headers.get("access-control-allow-headers")).toBe("Authorization");
 });

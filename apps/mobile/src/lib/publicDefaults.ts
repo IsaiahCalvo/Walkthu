@@ -11,7 +11,7 @@ export const PUBLIC_DEFAULTS = {
   supabasePublishableKey: "sb_publishable_TbwXDm3ybv24oQMBMxlUfQ_kcJ_Byrx",
   supabaseDbSchema: "walkthru",
   /** The live web app, which finishes uploaded walk audio. */
-  appUrl: "https://walkthru.tools",
+  appUrl: "https://walkthru.kalvoe.com",
 } as const;
 
 /** The value when it is set and not blank, else the default. */

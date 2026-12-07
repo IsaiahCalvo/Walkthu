@@ -14,14 +14,12 @@ export function EditorialSidebar({
   onChange,
   templateCount,
   walkthroughCount,
-  projectsEnabled = false,
   loading = false,
 }: {
   section: HomeSection;
   onChange: (section: HomeSection) => void;
   templateCount: number;
   walkthroughCount: number;
-  projectsEnabled?: boolean;
   /** First load: the counts keep their room but show nothing (Survey's hub). */
   loading?: boolean;
 }) {
@@ -32,11 +30,9 @@ export function EditorialSidebar({
     icon: ReactNode;
   }> = [
     { id: "home", label: "Walkthroughs", count: walkthroughCount, icon: <WalkthroughsIcon /> },
+    { id: "projects", label: "Projects", icon: <ProjectsIcon /> },
     { id: "templates", label: "Templates", count: templateCount, icon: <TemplatesIcon /> },
   ];
-  if (projectsEnabled) {
-    items.splice(1, 0, { id: "projects", label: "Projects", icon: <ProjectsIcon /> });
-  }
   const settingsActive = section === "settings";
   const nightly = webReleaseChannel() === "nightly";
 

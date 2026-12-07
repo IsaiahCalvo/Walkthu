@@ -46,7 +46,6 @@ import { announceWalkthroughRename } from "@/lib/walkthrough-rename-sync";
 import { rememberWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
@@ -81,10 +80,8 @@ const homeSurface: CSSProperties = {
 
 function parseHomeSection(
   value: string | null | undefined,
-  projectsEnabled = false,
 ): HomeSection | null {
-  if (value === "projects") return projectsEnabled ? value : "home";
-  if (value === "settings" || value === "templates" || value === "home") {
+  if (value === "projects" || value === "settings" || value === "templates" || value === "home") {
     return value;
   }
   return null;
@@ -185,9 +182,8 @@ export function HomeTabContent({
   }
 
   const searchParams = useSearchParams();
-  const projectsEnabled = useWebFeatureOn("suite");
   const [homeSection, setHomeSection] = useState<HomeSection>(() => {
-    return parseHomeSection(searchParams?.get("section"), projectsEnabled) ?? "home";
+    return parseHomeSection(searchParams?.get("section")) ?? "home";
   });
   const [settingsSection, setSettingsSection] = useState<SettingsSection>(() => {
     return parseSettingsSection(searchParams?.get("tab")) ?? "general";
@@ -198,7 +194,7 @@ export function HomeTabContent({
 
   useEffect(() => {
     const rawSection = searchParams?.get("section");
-    const next = rawSection === null ? "home" : parseHomeSection(rawSection, projectsEnabled);
+    const next = rawSection === null ? "home" : parseHomeSection(rawSection);
     if (!next) return;
     const requestedSettingsTab =
       next === "settings" ? parseSettingsSection(searchParams?.get("tab")) : null;
@@ -211,7 +207,7 @@ export function HomeTabContent({
         setStatusFilter("all");
       }
     });
-  }, [searchParams, projectsEnabled]);
+  }, [searchParams]);
 
   function selectHomeSection(next: HomeSection) {
     if (next === "templates") setHasOpenedTemplates(true);
@@ -814,10 +810,9 @@ export function HomeTabContent({
         onChange={selectHomeSection}
         templateCount={templates.length}
         walkthroughCount={sidebarWalkthroughCount}
-        projectsEnabled={projectsEnabled}
       />
 
-      {projectsEnabled && homeSection === "projects" ? <ProjectsPanel /> : null}
+      {homeSection === "projects" ? <ProjectsPanel editableWalkIds={visibleWalkthroughs.map(({ id }) => id)} /> : null}
 
       {hasOpenedTemplates ? (
         <div

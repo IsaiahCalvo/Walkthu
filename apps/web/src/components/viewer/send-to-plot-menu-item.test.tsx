@@ -7,6 +7,12 @@ import { SendToPlotMenuItem, fileNameFrom } from "./send-to-plot-menu-item";
 const suiteOn = vi.fn(() => true);
 vi.mock("@/lib/release-channel", () => ({ isWebFeatureOn: () => suiteOn() }));
 
+const upload = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/suite/suite-transfer", async (load) => ({
+  ...await load<typeof import("@/lib/suite/suite-transfer")>(),
+  uploadSuiteTransfer: upload,
+}));
+
 const fetchMock = vi.fn();
 
 beforeEach(() => {
@@ -29,10 +35,10 @@ async function renderItem() {
 }
 
 describe("SendToPlotMenuItem", () => {
-  it("stays hidden without the suite flag", async () => {
+  it("offers direct sends and a local download without the suite flag", async () => {
     suiteOn.mockReturnValue(false);
     await renderItem();
-    expect(screen.queryByRole("menuitem")).toBeNull();
+    expect(screen.getAllByRole("menuitem")).toHaveLength(3);
   });
 
   it("downloads the job file under the server's name", async () => {
@@ -47,11 +53,11 @@ describe("SendToPlotMenuItem", () => {
     );
     await renderItem();
     await act(async () => {
-      fireEvent.click(screen.getByRole("menuitem", { name: "Send to Plot (.kvjob)" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Download job file (.kvjob)" }));
     });
     expect(fetchMock).toHaveBeenCalledWith("/api/walkthroughs/w%201/kvjob", { cache: "no-store" });
     expect(clicks).toEqual(["Collier NYC.kvjob"]);
-    expect(screen.getByRole("menuitem", { name: "Send to Plot (.kvjob)" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Download job file (.kvjob)" })).toBeTruthy();
     click.mockRestore();
   });
 
@@ -59,9 +65,9 @@ describe("SendToPlotMenuItem", () => {
     fetchMock.mockResolvedValue(new Response("no", { status: 500 }));
     await renderItem();
     await act(async () => {
-      fireEvent.click(screen.getByRole("menuitem", { name: "Send to Plot (.kvjob)" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Download job file (.kvjob)" }));
     });
-    expect(screen.getByRole("alert").textContent).toBe("We couldn't make the job file. Try again.");
+    expect(screen.getByRole("alert").textContent).toBe("Could not make the job file.");
   });
 });
 
@@ -71,4 +77,34 @@ describe("fileNameFrom", () => {
     expect(fileNameFrom('attachment; filename="A.kvjob"')).toBe("A.kvjob");
     expect(fileNameFrom(null)).toBeNull();
   });
+});
+
+it.each(["Plot", "Survey"])("sends the job to its linked project and opens %s", async (app) => {
+  const projectId = "00000000-0000-4000-8000-000000000011";
+  const transferId = "00000000-0000-4000-8000-000000000022";
+  const location = { href: "" };
+  const popup = { location, opener: window, closed: false, close: vi.fn() };
+  const open = vi.spyOn(window, "open").mockReturnValue(popup as unknown as Window);
+  const done = vi.fn();
+  fetchMock.mockResolvedValueOnce(Response.json({
+    projects: [{ id: projectId, name: "School fit-out", role: "owner" }],
+    previousOffset: null, nextOffset: null, linkedProjectId: projectId,
+  }))
+    .mockResolvedValueOnce(new Response("ZIP"))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+  upload.mockResolvedValueOnce(transferId);
+
+  render(<SendToPlotMenuItem walkthroughId="walk" title="Site walk" onDone={done} />);
+  fireEvent.click(screen.getByRole("menuitem", { name: `Send to ${app}` }));
+  const send = await screen.findByRole("button", { name: `Send and open ${app}` });
+  expect((screen.getByLabelText("Project") as HTMLSelectElement).value).toBe(projectId);
+  await act(async () => { fireEvent.click(send); });
+  expect(upload).toHaveBeenCalledWith({
+    projectId, targetApp: app.toLowerCase(), title: "Site walk", blob: expect.any(Blob), sourceId: "walk",
+  });
+  expect(location.href).toBe(`https://${app.toLowerCase()}.kalvoe.com/?project=${projectId}&transfer=${transferId}`);
+  expect(popup.opener).toBeNull();
+  expect(done).toHaveBeenCalledOnce();
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+  open.mockRestore();
 });

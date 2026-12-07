@@ -2,59 +2,94 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { plotProjectUrl, plotWalkUrl } from "@walkthrough/shared";
+import { useRouter } from "next/navigation";
+import { plotProjectUrl } from "@walkthrough/shared";
+import { newProjectWalk } from "@/lib/suite/project-client";
+import type { ProjectAsset, ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
+import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_TITLE } from "./home-control-classes";
 
-type Entry = { id: string; name: string };
-type ProjectData = {
-  projects: Entry[];
-  previousOffset: number | null;
-  nextOffset: number | null;
-} | { walks: Entry[] };
-type Result = { path: string; data: ProjectData } | { path: string; error: true };
+type ProjectData = ProjectList | ProjectAssets;
+type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
+type Result = { path: string; data: ProjectData; transfers: Transfers } | { path: string; error: true };
 
-const ITEM =
-  "flex w-full min-h-11 items-center break-words px-3 py-2 text-left text-[13px] text-[var(--ink)]";
+const ITEM = "flex min-h-11 items-center break-words px-3 py-2 text-left text-[13px] text-[var(--ink)]";
 
-export function ProjectsPanel() {
+export function ProjectsPanel({ editableWalkIds = [] }: { editableWalkIds?: string[] }) {
+  const router = useRouter();
   const [offset, setOffset] = useState(0);
-  const [project, setProject] = useState<Entry | null>(null);
+  const [project, setProject] = useState<ProjectEntry | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
   const path = project
     ? `/api/suite/projects?project=${encodeURIComponent(project.id)}`
     : `/api/suite/projects?offset=${offset}`;
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(path, { signal: controller.signal })
-      .then(async (response) => {
+    async function load() {
+      try {
+        const response = await fetch(path, { signal: controller.signal });
         if (!response.ok) throw new Error("Project request failed");
         const data = await response.json() as ProjectData;
-        if (!controller.signal.aborted) setResult({ path, data });
-      })
-      .catch(() => {
+        if (!controller.signal.aborted) setResult({ path, data, transfers: [] });
+        if (project && project.role !== "viewer") {
+          void listSuiteTransfers(project.id).then(({ transfers }) => {
+            if (!controller.signal.aborted) setResult({ path, data, transfers });
+          }).catch(() => {});
+        }
+      } catch {
         if (!controller.signal.aborted) setResult({ path, error: true });
-      });
+      }
+    }
+    void load();
     return () => controller.abort();
-  }, [path, attempt]);
+  }, [path, attempt, project]);
 
   const current = result?.path === path ? result : null;
   const data = current && "data" in current ? current.data : null;
-  const entries = data ? ("walks" in data ? data.walks : data.projects) : [];
   const list = data && "projects" in data ? data : null;
+  const detail = data && "walks" in data ? data : null;
+
+  const transfers = current && "transfers" in current ? current.transfers : [];
+  const matchingTransfer = (entry: ProjectAsset, app: "survey" | "plot") =>
+    entry.transferId ?? transfers.find((transfer) =>
+      transfer.sourceApp === app && transfer.metadata?.sourceId === entry.id)?.transferId;
+  const available = transfers.filter(({ transferId }) =>
+    !detail?.documents.some((entry) => matchingTransfer(entry, "survey") === transferId) &&
+    !detail?.drawings.some((entry) => matchingTransfer(entry, "plot") === transferId));
+
+  async function createWalk(projectId: string) {
+    setCreating(true);
+    setCreateError("");
+    try {
+      const { id } = await newProjectWalk(projectId);
+      router.push(`/walkthroughs/${id}`);
+    } catch (failure) {
+      setCreateError(failure instanceof Error ? failure.message : "Could not create the walkthrough.");
+    } finally {
+      setCreating(false);
+    }
+  }
 
   return (
     <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
       <header className="mb-4 flex min-w-0 flex-wrap items-center gap-3">
         {project ? (
-          <button type="button" className={BUTTON} onClick={() => setProject(null)}>
-            All projects
-          </button>
+          <button type="button" className={BUTTON} onClick={() => {
+            setProject(null);
+            setCreateError("");
+          }}>All projects</button>
         ) : null}
         <h1 className={`${PAGE_TITLE} break-words`}>{project?.name ?? "Projects"}</h1>
-        {project ? <a className={`${BUTTON} ml-auto`} href={plotProjectUrl(project.id)}>Open in Plot</a> : null}
+        {project && project.role !== "viewer" ? (
+          <button type="button" className={`${BUTTON} ml-auto`} disabled={creating}
+            onClick={() => void createWalk(project.id)}>{creating ? "Creating…" : "New Walkthrough in Project"}</button>
+        ) : null}
       </header>
+      {createError ? <p role="alert" className="text-sm text-[var(--danger-text)]">{createError}</p> : null}
       {!current ? <p role="status" className={PAGE_COUNT}>Loading…</p> : null}
       {current && "error" in current ? (
         <div role="alert" className="flex items-center gap-3">
@@ -65,28 +100,41 @@ export function ProjectsPanel() {
           }}>Try again</button>
         </div>
       ) : null}
-      {data && entries.length === 0 ? (
-        <p className={PAGE_COUNT}>{project ? "No walkthroughs are linked to this project yet." : "No projects yet."}</p>
-      ) : null}
-      {entries.length > 0 ? (
+      {list && !list.projects.length ? <p className={PAGE_COUNT}>No projects yet.</p> : null}
+      {list && list.projects.length > 0 ? (
         <ul className={`${PAGE_CARD} divide-y divide-[var(--rule)]`}>
-          {entries.map((entry) => (
-            <li key={entry.id} className={project ? "flex items-center" : ""}>
-              {project ? (
-                <Link
-                  className={`${ITEM} min-w-0 flex-1`}
-                  href={`/survey-projects/${encodeURIComponent(project.id)}/walks/${encodeURIComponent(entry.id)}`}
-                >{entry.name}</Link>
-              ) : (
-                <button type="button" className={ITEM} onClick={() => setProject(entry)}>
-                  {entry.name}
-                </button>
-              )}
-              {project ? <a href={plotWalkUrl(project.id, entry.id)} className={`${BUTTON} mr-2 shrink-0`}
-                aria-label={`Send ${entry.name} to Plot`}>Send to Plot</a> : null}
+          {list.projects.map((entry) => (
+            <li key={entry.id}>
+              <button type="button" className={`${ITEM} w-full`} onClick={() => setProject(entry)}>{entry.name}</button>
             </li>
           ))}
         </ul>
+      ) : null}
+      {detail && project ? (
+        <div className="space-y-5">
+          <AssetGroup title="Walkthroughs" entries={detail.walks} render={(entry) => (
+            <Link className={ITEM} href={editableWalkIds.includes(entry.id)
+              ? `/walkthroughs/${entry.id}` : `/survey-projects/${project.id}/walks/${entry.id}`}>{entry.name}</Link>
+          )} />
+          <AssetGroup title="Survey documents" entries={detail.documents} render={(entry) => (
+            <CrossAppRow entry={entry} app="Survey" project={project}
+              transferId={matchingTransfer(entry, "survey")} />
+          )} />
+          <AssetGroup title="Plot drawings" entries={detail.drawings} render={(entry) => (
+            <CrossAppRow entry={entry} app="Plot" project={project}
+              transferId={matchingTransfer(entry, "plot")} />
+          )} />
+          {available.length ? (
+            <AssetGroup title="Ready to import" entries={available.map(({ transferId, title }) => ({
+              id: transferId, name: title || "Job package",
+            }))} render={(entry) => (
+              <div className="flex items-center gap-2 pr-2">
+                <span className={`${ITEM} min-w-0 flex-1`}>{entry.name}</span>
+                <Link className={BUTTON} href={importHref(project.id, entry.id)}>Import to Walkthru</Link>
+              </div>
+            )} />
+          ) : null}
+        </div>
       ) : null}
       {list && (list.previousOffset !== null || list.nextOffset !== null) ? (
         <nav aria-label="Project pages" className="mt-3 flex gap-2">
@@ -97,5 +145,49 @@ export function ProjectsPanel() {
         </nav>
       ) : null}
     </main>
+  );
+}
+
+function AssetGroup({ title, entries, render }: {
+  title: string;
+  entries: ProjectAsset[];
+  render: (entry: ProjectAsset) => React.ReactNode;
+}) {
+  return (
+    <section aria-label={title}>
+      <h2 className="mb-2 text-sm font-medium">{title}</h2>
+      {entries.length ? (
+        <ul className={`${PAGE_CARD} divide-y divide-[var(--rule)]`}>
+          {entries.map((entry) => <li key={entry.id}>{render(entry)}</li>)}
+        </ul>
+      ) : <p className={PAGE_COUNT}>None linked yet.</p>}
+    </section>
+  );
+}
+
+function importHref(project: string, transfer: string) {
+  return `/import?${new URLSearchParams({ project, transfer })}`;
+}
+
+function CrossAppRow({ entry, app, project, transferId }: {
+  entry: ProjectAsset;
+  app: "Survey" | "Plot";
+  project: ProjectEntry;
+  transferId?: string;
+}) {
+  const open = app === "Survey"
+    ? `https://survey.kalvoe.com/?${new URLSearchParams({ project: project.id, doc: entry.id })}`
+    : `${plotProjectUrl(project.id)}&job=${encodeURIComponent(entry.id)}`;
+  const transfer = entry.transferId ?? transferId;
+  return (
+    <div className="flex flex-wrap items-center gap-2 pr-2">
+      <span className={`${ITEM} min-w-0 flex-1`}>{entry.name}</span>
+      <a className={BUTTON} href={open}>Open in {app}</a>
+      {project.role !== "viewer" && (transfer ? (
+        <Link className={BUTTON} href={importHref(project.id, transfer)}>Import to Walkthru</Link>
+      ) : (
+        <span className={PAGE_COUNT}>Send from {app} to import</span>
+      ))}
+    </div>
   );
 }
