@@ -407,6 +407,15 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-17.md
 
+### Cycle 8 / watch-18 (10:04 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. Latest READY still `qa-evidence` (`75961e30`). #811 still open (draft, 04:41). Nothing in #759–#839 to close.
+- Harvest of probe 6 (same `/try` tab as watch-16). At **42 min** (2,546 s, 64 samples): DOM **1,127**, listeners **997**, documents **12**, network **42**, heap **9.58 MB**. All flat after t8. **0 nodes / min** vs Plot #789 **+16k / min** over 30 min.
+- Do not close #767 (mount cost). 60-minute sample still running. Comment: https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7478653553
+- No new issue. Top-15 unchanged.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-18.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
