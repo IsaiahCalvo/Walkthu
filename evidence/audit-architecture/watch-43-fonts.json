@@ -1,0 +1,20 @@
+{
+  "css": 11572,
+  "woffCount": 1,
+  "woffBytes": 29400,
+  "total": 40972,
+  "fonts": [
+    {
+      "url": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap",
+      "status": 200,
+      "bytes": 11572,
+      "ctype": "text/css; charset=utf-8"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2",
+      "status": 200,
+      "bytes": 29400,
+      "ctype": "font/woff2"
+    }
+  ]
+}

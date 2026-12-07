@@ -1,0 +1,130 @@
+[
+  {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "http": 200,
+    "bytes": 2650,
+    "ttfb_ms": 142.1,
+    "cache": "public, max-age=0, must-revalidate",
+    "ctype": "text/html; charset=utf-8"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap",
+    "http": 200,
+    "bytes": 11572,
+    "ttfb_ms": 37.2,
+    "cache": "private, max-age=86400, stale-while-revalidate=604800",
+    "ctype": "text/css; charset=utf-8"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwRGFWfOw.woff2",
+    "http": 200,
+    "bytes": 7420,
+    "ttfb_ms": 29.8,
+    "cache": "public, max-age=31536000",
+    "ctype": "font/woff2"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwSGFWfOw.woff2",
+    "http": 200,
+    "bytes": 16512,
+    "ttfb_ms": 22.5,
+    "cache": "public, max-age=31536000",
+    "ctype": "font/woff2"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwTGFWfOw.woff2",
+    "http": 200,
+    "bytes": 8004,
+    "ttfb_ms": 25.2,
+    "cache": "public, max-age=31536000",
+    "ctype": "font/woff2"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwYGFWfOw.woff2",
+    "http": 200,
+    "bytes": 15084,
+    "ttfb_ms": 22.2,
+    "cache": "public, max-age=31536000",
+    "ctype": "font/woff2"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2",
+    "http": 200,
+    "bytes": 29400,
+    "ttfb_ms": 24.4,
+    "cache": "public, max-age=31536000",
+    "ctype": "font/woff2"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFg08vz7ehw.woff2",
+    "http": 200,
+    "bytes": 5812,
+    "ttfb_ms": 24.1,
+    "cache": "public, max-age=31536000",
+    "ctype": "font/woff2"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrMdmgPn.woff2",
+    "http": 200,
+    "bytes": 12940,
+    "ttfb_ms": 23.5,
+    "cache": "public, max-age=31536000",
+    "ctype": "font/woff2"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2",
+    "http": 200,
+    "bytes": 23128,
+    "ttfb_ms": 22.3,
+    "cache": "public, max-age=31536000",
+    "ctype": "font/woff2"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrgdmgPn.woff2",
+    "http": 200,
+    "bytes": 7696,
+    "ttfb_ms": 22.4,
+    "cache": "public, max-age=31536000",
+    "ctype": "font/woff2"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrkdmgPn.woff2",
+    "http": 200,
+    "bytes": 14696,
+    "ttfb_ms": 21.4,
+    "cache": "public, max-age=31536000",
+    "ctype": "font/woff2"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/geistmono/v6/or3nQ6H-1_WfwkMZI_qYFrodmgPn.woff2",
+    "http": 200,
+    "bytes": 6176,
+    "ttfb_ms": 23.8,
+    "cache": "public, max-age=31536000",
+    "ctype": "font/woff2"
+  },
+  {
+    "url": "https://walkthru-ey6.pages.dev/assets/jszip.min-Co3Xwuww.js",
+    "http": 200,
+    "bytes": 96024,
+    "ttfb_ms": 89.6,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "application/javascript"
+  },
+  {
+    "url": "https://walkthru-ey6.pages.dev/assets/visio-import-CJTpkKeH.js",
+    "http": 200,
+    "bytes": 19929,
+    "ttfb_ms": 82.6,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "application/javascript"
+  },
+  {
+    "url": "https://walkthru-ey6.pages.dev/assets/pptx-export-C6wExitv.js",
+    "http": 200,
+    "bytes": 275993,
+    "ttfb_ms": 72.4,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "application/javascript"
+  }
+]
