@@ -195,7 +195,14 @@ Covered:
 - Unknown URL: “This page isn't here” / “The link may be old or mistyped.” / Go home. Clean at 1440 and 390. Works.
 - Phone 390 Files: leaves the viewer for the Try list. File row + Delete + one Open a PDF. Honest “only in this browser” copy. Duplicate empty-state Open a PDF remains #733.
 
+## Pass 13 — landing sizes again, create-account rules
+
+Covered:
+
+- Landing at 1440, 1280, 430, 390, 844ls. Try it is on screen at 844×390 in this pass (commented on #735).
+- Create account at 430: live password checks (abc ticks small letter / no spaces / not name or email; 12+, capital, number, symbol stay unmet). No show-password remains #689.
+
 ## Next
 
 - Signed-in Home, nodes, templates, share, settings — still blocked (no local auth). Do not sign in to production or Nightly.
-- /try markup tools, shortcuts, measure, stamps, image insert, laser, ruler, 404, and the five viewports are covered.
+- /try markup tools, shortcuts, measure, stamps, image insert, laser, ruler, 404, landing, and the five viewports are covered.
