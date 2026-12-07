@@ -1,0 +1,74 @@
+{
+  "startedAt": "2026-12-07T16:32:41.366Z",
+  "survey": {
+    "flagOn": {
+      "flag": "1",
+      "historyLenBefore": 3,
+      "stateBefore": {
+        "surveyHomeBack": false,
+        "surveyViewerBack": true
+      },
+      "zoomExpandedBefore": "true",
+      "zoomBackMs": 8,
+      "zoomExpandedAfter": "false",
+      "planAfterZoomBack": true,
+      "urlAfterZoomBack": "http://127.0.0.1:5199/mobile?mobileNav=tabs",
+      "historyBtn": true,
+      "historySheetBefore": "1 / 1 OO History 11 entries Everyone Only me Deleted Added Edited Deleted Restored Today You added an image 3:41 PM · p. 1 You added an image 3:24 PM · p. 1 You added a pen stroke 12:45 PM · p. 1 You added a pen stroke 11:58 AM · p. 1 You added a pen stroke 8:04 AM · p. 1 You added a rectangle 4:46 AM · p. 1 You added a pen stroke 4:46 AM · p. 1 You added a rectangle 4:46 AM · p. 1 You added a pen stroke 4:46 AM · p. 1 You added a rectangle 4:45 AM · p. 1 You added a pen stroke 4:45 AM · p. 1 E2",
+      "historyBackMs": 4,
+      "planAfterHistoryBack": true,
+      "urlAfterHistoryBack": "http://127.0.0.1:5199/mobile?mobileNav=tabs",
+      "leaveMs": 5,
+      "planAfterLeave": false,
+      "docsSearch": true,
+      "urlAfterLeave": "http://127.0.0.1:5199/mobile?mobileNav=tabs",
+      "bodyLeave": "Documents 2 files OO Last edited Upload E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Documents Projects Templates"
+    },
+    "flagOff": {
+      "flag": null,
+      "zoomExpandedBefore": "true",
+      "zoomExpandedAfter": null,
+      "planAfterBack": false,
+      "docsSearch": false,
+      "url": "about:blank",
+      "body": ""
+    },
+    "homeSettings": {
+      "avatarName": "Open account menu",
+      "settingsVisible": true,
+      "bodyBefore": "Documents 2 files OO OO Olive Owner e2e-owner@example.com Archive Settings Sign out Survey 0.1.48 Build ae1e379 Last edited Upload E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Documents Projects Templates",
+      "url": "about:blank",
+      "settingsAfter": false,
+      "docsAfter": false,
+      "bodyAfter": ""
+    },
+    "swipe": {
+      "zoomBefore": "true",
+      "zoomAfter": "false",
+      "planAfterSwipe": true,
+      "url": "http://127.0.0.1:5199/mobile?mobileNav=tabs"
+    }
+  },
+  "walkthru": {
+    "notes": {
+      "historyLen": 2,
+      "notesBtn": true,
+      "sheetBefore": true,
+      "typed": "Audit keep this note",
+      "backMs": 11,
+      "urlAfterBack": "about:blank",
+      "sheetAfterBack": false,
+      "planAfterBack": false,
+      "bodyAfterBack": "",
+      "sheetBeforeSwipe": false
+    },
+    "record": {
+      "stopBefore": true,
+      "url": "about:blank",
+      "stopAfter": false,
+      "planAfter": false,
+      "body": ""
+    }
+  },
+  "elapsedMs": 57083
+}
