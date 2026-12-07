@@ -123,29 +123,26 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   if (input.op !== "new-walk") return fail(400);
-  const { data: allowed, error: accessError } = await db.rpc("user_can_access_project", {
-    proj_id: projectId, required_role: "editor",
-  });
-  if (accessError) return fail(502);
-  if (allowed !== true) return fail(403);
   const limit = planConfigFor(user.accountPlan).activeWalkthroughLimit;
-  if (limit !== null) {
-    const { count, error } = await supabase.from("walkthroughs").select("id", { head: true, count: "exact" })
-      .eq("owner_id", user.id).is("deleted_at", null);
-    if (error) return fail(502);
-    if ((count ?? 0) >= limit) {
-      return NextResponse.json({ error: `Your plan allows ${limit} active walkthroughs.` }, { status: 409, headers });
-    }
-  }
-  const id = crypto.randomUUID();
-  const { error } = await supabase.from("walkthroughs").insert({
-    id, owner_id: user.id, client_id: id, name: "Untitled walkthrough",
+  const { data: id, error } = await db.rpc("create_project_walkthrough", {
+    p_project_id: projectId,
+    p_active_walkthrough_limit: limit,
   });
-  if (error) return fail(502);
-  const linked = await db.from("project_walkthroughs").insert({ project_id: projectId, walkthrough_id: id });
-  if (linked.error) {
-    await supabase.from("walkthroughs").update({ deleted_at: new Date().toISOString() }).eq("id", id);
-    return fail(502);
+  if (error?.code === "PT403") {
+    return NextResponse.json({ error: "You need edit access to this project." }, { status: 403, headers });
+  }
+  if (error?.code === "PT409" && limit !== null) {
+    return NextResponse.json({ error: `Your plan allows ${limit} active walkthroughs.` }, { status: 409, headers });
+  }
+  if (error || typeof id !== "string" || !UUID.test(id)) {
+    console.error("[suite/projects] create_project_walkthrough failed", {
+      projectId, code: error?.code, message: error?.message,
+    });
+    return NextResponse.json({
+      error: error?.code === "PGRST202"
+        ? "Project walkthrough creation is unavailable on this server."
+        : "Could not create and link the walkthrough. Try again.",
+    }, { status: 502, headers });
   }
   return NextResponse.json({ id }, { headers });
 }
