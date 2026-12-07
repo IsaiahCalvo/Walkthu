@@ -430,7 +430,23 @@ Evidence: Walkthru `qa-evidence` `7ab46cde` `evidence/audit-mobile/w3/offline/`.
 
 New: Survey [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264) no keep-working banner without account. Walkthru [#885](https://github.com/IsaiahCalvo/Walkthu/issues/885) no Keep yours / Keep theirs. Comment `#863`. `#611` still not reproduced.
 
-Next: **W3 probe 2** rotation and tablet layout.
+### W3 probe 2 DONE (~17:20 UTC) — rotation and tablet
+
+Evidence: Walkthru `qa-evidence` `8dd3f830` `evidence/audit-mobile/w3/rotate/`. **21056 ms**. No password (Survey Continue without an account + sample).
+
+| Viewport | Survey | Walkthru | Time |
+| --- | --- | --- | --- |
+| 360×640 portrait | phone chrome, 0 clipped, Draw on, stroke +2 | phone + Worn tracker; node **oby door** under rail | S 6125 / W 3759 ms |
+| mid-edit → 640×360 | ink kept 71; **6 tools below viewport** (Pen/Highlighter/Eraser/More/History) | ink kept 23; tools reflow into ⋯; Worn tracker postage-stamp | |
+| back to 360 | 71 kept, Draw still on | 23 kept, Draw still on | |
+| iPad 820×1180 | **desktop** sidebar, zoom 56% | **stretched phone** + Worn tracker | S 6357 / W 3764 ms |
+| mid-edit → 1180×820 | still desktop, 85%, ink kept | still phone, ink +1 | |
+
+State kept on both apps (strokes + Draw). Toolbars clipped: Survey landscape `#2131`; Walkthru 360 node chip new.
+
+New: Walkthru [#888](https://github.com/IsaiahCalvo/Walkthu/issues/888) 360 node clip. Comments Survey `#2131` `#2191`, Walkthru `#842` `#860`. Not `#735` (signed-out home, not viewer).
+
+Next: **W3 probe 3** accessibility (OS 200%, SR labels, 44 px, contrast).
 
 ### W2 window table (14:01–~16:57 UTC)
 
