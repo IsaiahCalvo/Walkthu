@@ -42,6 +42,6 @@ Home does **not** load Node photos. Photo counts on the card are numbers only.
 
 ## Verdict
 
-#813 stays open (Node carousel originals). New: Home list still pulls 1280 px / 300 KiB (or the original floor file) into an 88 px cell, all eager. See the issue filed this cycle.
+#813 stays open (Node carousel originals). New: [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853) — Home list still pulls 1280 px / 300 KiB (or the original floor file) into an 88 px cell, all eager.
 
 Raw: `watch-13-home-bytes.json`
