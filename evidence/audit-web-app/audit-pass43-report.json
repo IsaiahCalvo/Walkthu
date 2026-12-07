@@ -1,0 +1,53 @@
+{
+  "timings": [
+    {
+      "name": "open-share",
+      "ms": 440
+    }
+  ],
+  "share": {
+    "menu": "Share walkthrough\nDownload PDF\nPrint\nDownload node list\nSend to Plot\nSend to Survey\nDownload job file (.kvjob)",
+    "copyCount": 0,
+    "items": [
+      {
+        "role": "menuitem",
+        "label": "",
+        "text": "Share walkthrough"
+      },
+      {
+        "role": "menuitem",
+        "label": "Download PDF",
+        "text": "Download PDF"
+      },
+      {
+        "role": null,
+        "label": "Share or export",
+        "text": ""
+      },
+      {
+        "role": null,
+        "label": "Close share dialog",
+        "text": ""
+      },
+      {
+        "role": "tab",
+        "label": "",
+        "text": "Public link"
+      },
+      {
+        "role": "tab",
+        "label": "",
+        "text": "Guest edit"
+      },
+      {
+        "role": null,
+        "label": "",
+        "text": "Create link"
+      }
+    ]
+  },
+  "help": {
+    "afterQuestion": "Keyboard shortcuts\nTools\n\nClick a key to change it.\n\nSelect\nV\nNode\nN\nPen\nP\nHighlighter\nH\nEraser\nE\nRectangle\nR\nEllipse\nO\nLine\nL\nArrow\nA\nText\nT\nPan\nAdd key\nPolygon\nAdd key\nCloud\nAdd key\nPolyline\nAdd key\nMeasure length\nAdd key\nMeasure area\nAdd key\nMeasure perimeter\nAdd key\nMeasure angle\nAdd key\nCallout\nAdd key\nStamp\nAdd key\nHighlight text\nAdd key\nHold to pan with the pointer\nSpace\nEdit\nUndo\nCtrl\nZ\nRe",
+    "afterCtrlSlash": ""
+  }
+}
