@@ -184,7 +184,7 @@ Table and Survey-side copy gaps live on Survey `audit-notes/ai-harness/results/f
 
 Summary has **no tools**. The prompt already wraps the transcript as JSON and calls it untrusted (`meetingIntelligencePrompt`). Audio and Nodes stay. A complying model can still copy the line into the Summary paragraph; it cannot delete pins.
 
-Survey-side: Talk can delete an annotation if the model itself sets `confirm: true`, even when markup tools were not opened this turn. Table lives on Survey `audit-notes/ai-harness/results/prompt-injection.md`.
+Survey-side: Talk can delete an annotation if the model itself sets `confirm: true`, even when markup tools were not opened this turn — Survey [#2184](https://github.com/IsaiahCalvo/Survey/issues/2184). Table lives on Survey `audit-notes/ai-harness/results/prompt-injection.md`.
 
 ## What is next
 
