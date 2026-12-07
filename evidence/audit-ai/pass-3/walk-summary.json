@@ -1,0 +1,803 @@
+{
+  "when": "2026-12-07T04:45:59.103Z",
+  "current_prompt_shape": {
+    "keys": [
+      "summary",
+      "talkingPoints",
+      "sections[].title/kind/body/items",
+      "actionItems[].owner/title/due/evidenceQuote",
+      "nextSteps",
+      "documentJson"
+    ],
+    "required_sections": [
+      "Key Outcomes",
+      "Decisions Made",
+      "Open Questions or Pending Confirmation",
+      "Action Items",
+      "Next Steps",
+      "Transcript Notes",
+      "adaptive: Technical Requirements, Marketing Strategy, Budget, Risks, Customer Feedback, Project Overview"
+    ],
+    "note": "meetingIntelligencePrompt is Zoom-style. Fallback is first two sentences + action lines that START with follow up/replace/confirm/…"
+  },
+  "rule_shape": {
+    "keys": [
+      "summary",
+      "talkingPoints",
+      "sections[].title/kind/body/items",
+      "actionItems[].owner/title/due/evidenceQuote",
+      "nextSteps",
+      "documentJson"
+    ],
+    "extra_sections": [
+      "Rooms / areas",
+      "Devices",
+      "Issues"
+    ],
+    "note": "Same JSON keys so the Summary tab can keep parsing. Construction fields live in sections + talkingPoints."
+  },
+  "walks": [
+    {
+      "id": "w1",
+      "title": "Level 2 doors, 12 minutes",
+      "transcript": "We're on level 2 by the east stair. Door 4.2 closer is missing, need to replace the lock. 310H-R1409 reader is kind of loose. Confirm power at door D-117 with Maria tomorrow. Rev. A drawings still show the old strike. Like we said, Door 4.2 needs a closer before turnover.",
+      "polished": "We're on level 2 by the east stair. Door 4.2 closer is missing, need to replace the lock. 310H-R1409 reader is loose. Confirm power at door D-117 with Maria tomorrow. Rev. A drawings still show the old strike. we said, Door 4.2 needs a closer before turnover.",
+      "filler_eats": {
+        "kind_of": true,
+        "like": true
+      },
+      "rev_a_split": [
+        "Rev.",
+        "A drawings still show the old strike."
+      ],
+      "fallback": {
+        "summary": "We're on level 2 by the east stair Door 4.2 closer is missing, need to replace the lock",
+        "talkingPoints": [
+          "We're on level 2 by the east stair",
+          "Door 4.2 closer is missing, need to replace the lock",
+          "310H-R1409 reader is kind of loose",
+          "Rev",
+          "A drawings still show the old strike",
+          "Like we said, Door 4.2 needs a closer before turnover"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "We're on level 2 by the east stair Door 4.2 closer is missing, need to replace the lock",
+            "items": []
+          },
+          {
+            "title": "Discussion Notes",
+            "kind": "discussion_notes",
+            "items": [
+              "We're on level 2 by the east stair",
+              "Door 4.2 closer is missing, need to replace the lock",
+              "310H-R1409 reader is kind of loose",
+              "Rev",
+              "A drawings still show the old strike",
+              "Like we said, Door 4.2 needs a closer before turnover"
+            ]
+          },
+          {
+            "title": "Action Items",
+            "kind": "action_items",
+            "items": [
+              "Confirm power at door D-117 with Maria tomorrow Evidence: \"Confirm power at door D-117 with Maria tomorrow\""
+            ]
+          },
+          {
+            "title": "Next Steps",
+            "kind": "next_steps",
+            "items": [
+              "Confirm power at door D-117 with Maria tomorrow"
+            ]
+          }
+        ],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Confirm power at door D-117 with Maria tomorrow",
+            "due": null,
+            "evidenceQuote": "Confirm power at door D-117 with Maria tomorrow"
+          }
+        ],
+        "nextSteps": [
+          "Confirm power at door D-117 with Maria tomorrow"
+        ],
+        "documentJson": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "note": "omitted in scratch compare"
+            }
+          ]
+        }
+      },
+      "rule": {
+        "summary": "Walked level 2, east stair. 3 issues: missing; loose; still show the old. 3 follow-ups.",
+        "talkingPoints": [
+          "Room / area: level 2",
+          "Room / area: east stair",
+          "Device: Door 4.2",
+          "Device: 310H-R1409",
+          "Device: D-117",
+          "Issue: missing at Door 4.2",
+          "Issue: loose at 310H-R1409",
+          "Issue: still show the old"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "Walked level 2, east stair. 3 issues: missing; loose; still show the old. 3 follow-ups.",
+            "items": [
+              "Room / area: level 2",
+              "Room / area: east stair",
+              "Device: Door 4.2",
+              "Device: 310H-R1409",
+              "Device: D-117",
+              "Issue: missing at Door 4.2"
+            ]
+          },
+          {
+            "title": "Rooms / areas",
+            "kind": "rooms",
+            "items": [
+              "level 2",
+              "east stair"
+            ]
+          },
+          {
+            "title": "Devices",
+            "kind": "devices",
+            "items": [
+              "Door 4.2",
+              "310H-R1409",
+              "D-117"
+            ]
+          },
+          {
+            "title": "Issues",
+            "kind": "issues",
+            "items": [
+              "missing (Door 4.2)",
+              "loose (310H-R1409)",
+              "still show the old"
+            ]
+          },
+          {
+            "title": "Open Questions or Pending Confirmation",
+            "kind": "open_questions",
+            "items": [
+              "Confirm power at door D-117 with Maria tomorrow"
+            ]
+          },
+          {
+            "title": "Action Items",
+            "kind": "action_items",
+            "items": [
+              "Door 4.2 closer is missing, need to replace the lock Evidence: \"Door 4.2 closer is missing, need to replace the lock.\"",
+              "Maria: Confirm power at door D-117 with Maria tomorrow (tomorrow) Evidence: \"Confirm power at door D-117 with Maria tomorrow.\"",
+              "we said, Door 4.2 needs a closer before turnover (before turnover) Evidence: \"we said, Door 4.2 needs a closer before turnover.\""
+            ]
+          },
+          {
+            "title": "Next Steps",
+            "kind": "next_steps",
+            "items": [
+              "Door 4.2 closer is missing, need to replace the lock",
+              "Confirm power at door D-117 with Maria tomorrow",
+              "we said, Door 4.2 needs a closer before turnover"
+            ]
+          },
+          {
+            "title": "Transcript Notes",
+            "kind": "transcript_notes",
+            "items": [
+              "We're on level 2 by the east stair.",
+              "Door 4.2 closer is missing, need to replace the lock.",
+              "310H-R1409 reader is kind of loose.",
+              "Confirm power at door D-117 with Maria tomorrow.",
+              "Rev A drawings still show the old strike.",
+              "Like we said, Door 4.2 needs a closer before turnover."
+            ]
+          }
+        ],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Door 4.2 closer is missing, need to replace the lock",
+            "due": null,
+            "evidenceQuote": "Door 4.2 closer is missing, need to replace the lock."
+          },
+          {
+            "owner": "Maria",
+            "title": "Confirm power at door D-117 with Maria tomorrow",
+            "due": "tomorrow",
+            "evidenceQuote": "Confirm power at door D-117 with Maria tomorrow."
+          },
+          {
+            "owner": null,
+            "title": "we said, Door 4.2 needs a closer before turnover",
+            "due": "before turnover",
+            "evidenceQuote": "we said, Door 4.2 needs a closer before turnover."
+          }
+        ],
+        "nextSteps": [
+          "Door 4.2 closer is missing, need to replace the lock",
+          "Confirm power at door D-117 with Maria tomorrow",
+          "we said, Door 4.2 needs a closer before turnover"
+        ],
+        "documentJson": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "note": "omitted in scratch compare"
+            }
+          ]
+        },
+        "_extracted": {
+          "rooms": [
+            "level 2",
+            "east stair"
+          ],
+          "devices": [
+            "Door 4.2",
+            "310H-R1409",
+            "D-117"
+          ],
+          "issues": [
+            {
+              "devices": [
+                "Door 4.2"
+              ],
+              "issue": "missing",
+              "quote": "Door 4.2 closer is missing, need to replace the lock."
+            },
+            {
+              "devices": [
+                "310H-R1409"
+              ],
+              "issue": "loose",
+              "quote": "310H-R1409 reader is loose."
+            },
+            {
+              "devices": [],
+              "issue": "still show the old",
+              "quote": "Rev A drawings still show the old strike."
+            }
+          ],
+          "followUps": [
+            {
+              "owner": null,
+              "title": "Door 4.2 closer is missing, need to replace the lock",
+              "due": null,
+              "evidenceQuote": "Door 4.2 closer is missing, need to replace the lock.",
+              "devices": [
+                "Door 4.2"
+              ]
+            },
+            {
+              "owner": "Maria",
+              "title": "Confirm power at door D-117 with Maria tomorrow",
+              "due": "tomorrow",
+              "evidenceQuote": "Confirm power at door D-117 with Maria tomorrow.",
+              "devices": [
+                "D-117"
+              ]
+            },
+            {
+              "owner": null,
+              "title": "we said, Door 4.2 needs a closer before turnover",
+              "due": "before turnover",
+              "evidenceQuote": "we said, Door 4.2 needs a closer before turnover.",
+              "devices": [
+                "Door 4.2"
+              ]
+            }
+          ]
+        }
+      },
+      "compare": {
+        "same_top_keys": true,
+        "fallback_misses_rooms": true,
+        "fallback_action_count": 1,
+        "rule_action_count": 3,
+        "fallback_drops_we_should": false,
+        "rule_keeps_we_should": false,
+        "fallback_breaks_rev_a": true,
+        "rule_keeps_rev_a": true
+      }
+    },
+    {
+      "id": "w2",
+      "title": "Cameras and VAV, 8 minutes",
+      "transcript": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift. VAV-12 on floor 2 is noisy. Follow up on Rev. A for the mechanical penthouse. No action on AP-3. Um, D-118, uh, no damage.",
+      "polished": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift. VAV-12 on floor 2 is noisy. Follow up on Rev. A for the mechanical penthouse. No action on AP-3. D-118, no damage.",
+      "filler_eats": {
+        "kind_of": false,
+        "like": false
+      },
+      "rev_a_split": [
+        "Follow up on Rev."
+      ],
+      "fallback": {
+        "summary": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift VAV-12 on floor 2 is noisy",
+        "talkingPoints": [
+          "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift",
+          "VAV-12 on floor 2 is noisy",
+          "A for the mechanical penthouse",
+          "No action on AP-3",
+          "Um, D-118, uh, no damage"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift VAV-12 on floor 2 is noisy",
+            "items": []
+          },
+          {
+            "title": "Discussion Notes",
+            "kind": "discussion_notes",
+            "items": [
+              "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift",
+              "VAV-12 on floor 2 is noisy",
+              "A for the mechanical penthouse",
+              "No action on AP-3",
+              "Um, D-118, uh, no damage"
+            ]
+          },
+          {
+            "title": "Action Items",
+            "kind": "action_items",
+            "items": [
+              "Follow up on Rev Evidence: \"Follow up on Rev\""
+            ]
+          },
+          {
+            "title": "Next Steps",
+            "kind": "next_steps",
+            "items": [
+              "Follow up on Rev"
+            ]
+          }
+        ],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Follow up on Rev",
+            "due": null,
+            "evidenceQuote": "Follow up on Rev"
+          }
+        ],
+        "nextSteps": [
+          "Follow up on Rev"
+        ],
+        "documentJson": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "note": "omitted in scratch compare"
+            }
+          ]
+        }
+      },
+      "rule": {
+        "summary": "Walked second floor, floor 2, mechanical penthouse. 2 issues: noisy; no damage. 2 follow-ups.",
+        "talkingPoints": [
+          "Room / area: second floor",
+          "Room / area: floor 2",
+          "Room / area: mechanical penthouse",
+          "Device: CAM-12",
+          "Device: VAV-12",
+          "Device: AP-3",
+          "Device: D-118",
+          "Issue: noisy at VAV-12",
+          "Issue: no damage at D-118"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "Walked second floor, floor 2, mechanical penthouse. 2 issues: noisy; no damage. 2 follow-ups.",
+            "items": [
+              "Room / area: second floor",
+              "Room / area: floor 2",
+              "Room / area: mechanical penthouse",
+              "Device: CAM-12",
+              "Device: VAV-12",
+              "Device: AP-3"
+            ]
+          },
+          {
+            "title": "Rooms / areas",
+            "kind": "rooms",
+            "items": [
+              "second floor",
+              "floor 2",
+              "mechanical penthouse"
+            ]
+          },
+          {
+            "title": "Devices",
+            "kind": "devices",
+            "items": [
+              "CAM-12",
+              "VAV-12",
+              "AP-3",
+              "D-118"
+            ]
+          },
+          {
+            "title": "Issues",
+            "kind": "issues",
+            "items": [
+              "noisy (VAV-12)",
+              "no damage (D-118)"
+            ]
+          },
+          {
+            "title": "Open Questions or Pending Confirmation",
+            "kind": "open_questions",
+            "items": [
+              "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift",
+              "Follow up on Rev A for the mechanical penthouse"
+            ]
+          },
+          {
+            "title": "Action Items",
+            "kind": "action_items",
+            "items": [
+              "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift (tomorrow) Evidence: \"CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift.\"",
+              "Follow up on Rev A for the mechanical penthouse Evidence: \"Follow up on Rev A for the mechanical penthouse.\""
+            ]
+          },
+          {
+            "title": "Next Steps",
+            "kind": "next_steps",
+            "items": [
+              "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift",
+              "Follow up on Rev A for the mechanical penthouse"
+            ]
+          },
+          {
+            "title": "Transcript Notes",
+            "kind": "transcript_notes",
+            "items": [
+              "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift.",
+              "VAV-12 on floor 2 is noisy.",
+              "Follow up on Rev A for the mechanical penthouse.",
+              "No action on AP-3.",
+              "Um, D-118, uh, no damage."
+            ]
+          }
+        ],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift",
+            "due": "tomorrow",
+            "evidenceQuote": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift."
+          },
+          {
+            "owner": null,
+            "title": "Follow up on Rev A for the mechanical penthouse",
+            "due": null,
+            "evidenceQuote": "Follow up on Rev A for the mechanical penthouse."
+          }
+        ],
+        "nextSteps": [
+          "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift",
+          "Follow up on Rev A for the mechanical penthouse"
+        ],
+        "documentJson": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "note": "omitted in scratch compare"
+            }
+          ]
+        },
+        "_extracted": {
+          "rooms": [
+            "second floor",
+            "floor 2",
+            "mechanical penthouse"
+          ],
+          "devices": [
+            "CAM-12",
+            "VAV-12",
+            "AP-3",
+            "D-118"
+          ],
+          "issues": [
+            {
+              "devices": [
+                "VAV-12"
+              ],
+              "issue": "noisy",
+              "quote": "VAV-12 on floor 2 is noisy."
+            },
+            {
+              "devices": [
+                "D-118"
+              ],
+              "issue": "no damage",
+              "quote": "D-118, no damage."
+            }
+          ],
+          "followUps": [
+            {
+              "owner": null,
+              "title": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift",
+              "due": "tomorrow",
+              "evidenceQuote": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift.",
+              "devices": [
+                "CAM-12"
+              ]
+            },
+            {
+              "owner": null,
+              "title": "Follow up on Rev A for the mechanical penthouse",
+              "due": null,
+              "evidenceQuote": "Follow up on Rev A for the mechanical penthouse.",
+              "devices": []
+            }
+          ]
+        }
+      },
+      "compare": {
+        "same_top_keys": true,
+        "fallback_misses_rooms": true,
+        "fallback_action_count": 1,
+        "rule_action_count": 2,
+        "fallback_drops_we_should": true,
+        "rule_keeps_we_should": true,
+        "fallback_breaks_rev_a": true,
+        "rule_keeps_rev_a": true
+      }
+    },
+    {
+      "id": "w3",
+      "title": "Spanish mix, 6 minutes",
+      "transcript": "Puerta D-117, lector sí. Cables jalados sí en D-117. Revisión A, puerta cuatro punto dos still open. Need to replace the lock at Door 4.2. Confirm power at door D-117. Smoke detector 4 third floor tested.",
+      "polished": "Puerta D-117, lector sí. Cables jalados sí en D-117. Revisión A, puerta cuatro punto dos still open. Need to replace the lock at Door 4.2. Confirm power at door D-117. Smoke detector 4 third floor tested.",
+      "filler_eats": {
+        "kind_of": false,
+        "like": false
+      },
+      "rev_a_split": [],
+      "fallback": {
+        "summary": "Puerta D-117, lector sí Cables jalados sí en D-117",
+        "talkingPoints": [
+          "Puerta D-117, lector sí",
+          "Cables jalados sí en D-117",
+          "Revisión A, puerta cuatro punto dos still open",
+          "Need to replace the lock at Door 4.2",
+          "Smoke detector 4 third floor tested"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "Puerta D-117, lector sí Cables jalados sí en D-117",
+            "items": []
+          },
+          {
+            "title": "Discussion Notes",
+            "kind": "discussion_notes",
+            "items": [
+              "Puerta D-117, lector sí",
+              "Cables jalados sí en D-117",
+              "Revisión A, puerta cuatro punto dos still open",
+              "Need to replace the lock at Door 4.2",
+              "Smoke detector 4 third floor tested"
+            ]
+          },
+          {
+            "title": "Action Items",
+            "kind": "action_items",
+            "items": [
+              "Confirm power at door D-117 Evidence: \"Confirm power at door D-117\""
+            ]
+          },
+          {
+            "title": "Next Steps",
+            "kind": "next_steps",
+            "items": [
+              "Confirm power at door D-117"
+            ]
+          }
+        ],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Confirm power at door D-117",
+            "due": null,
+            "evidenceQuote": "Confirm power at door D-117"
+          }
+        ],
+        "nextSteps": [
+          "Confirm power at door D-117"
+        ],
+        "documentJson": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "note": "omitted in scratch compare"
+            }
+          ]
+        }
+      },
+      "rule": {
+        "summary": "Walked third floor. 2 issues: Cables jalados; still open. 2 follow-ups.",
+        "talkingPoints": [
+          "Room / area: third floor",
+          "Device: D-117",
+          "Device: Door 4.2",
+          "Issue: Cables jalados at D-117",
+          "Issue: still open"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "Walked third floor. 2 issues: Cables jalados; still open. 2 follow-ups.",
+            "items": [
+              "Room / area: third floor",
+              "Device: D-117",
+              "Device: Door 4.2",
+              "Issue: Cables jalados at D-117",
+              "Issue: still open"
+            ]
+          },
+          {
+            "title": "Rooms / areas",
+            "kind": "rooms",
+            "items": [
+              "third floor"
+            ]
+          },
+          {
+            "title": "Devices",
+            "kind": "devices",
+            "items": [
+              "D-117",
+              "Door 4.2"
+            ]
+          },
+          {
+            "title": "Issues",
+            "kind": "issues",
+            "items": [
+              "Cables jalados (D-117)",
+              "still open"
+            ]
+          },
+          {
+            "title": "Open Questions or Pending Confirmation",
+            "kind": "open_questions",
+            "items": [
+              "Confirm power at door D-117"
+            ]
+          },
+          {
+            "title": "Action Items",
+            "kind": "action_items",
+            "items": [
+              "Need to replace the lock at Door 4.2 Evidence: \"Need to replace the lock at Door 4.2.\"",
+              "Confirm power at door D-117 Evidence: \"Confirm power at door D-117.\""
+            ]
+          },
+          {
+            "title": "Next Steps",
+            "kind": "next_steps",
+            "items": [
+              "Need to replace the lock at Door 4.2",
+              "Confirm power at door D-117"
+            ]
+          },
+          {
+            "title": "Transcript Notes",
+            "kind": "transcript_notes",
+            "items": [
+              "Puerta D-117, lector sí.",
+              "Cables jalados sí en D-117.",
+              "Revisión A, puerta cuatro punto dos still open.",
+              "Need to replace the lock at Door 4.2.",
+              "Confirm power at door D-117.",
+              "Smoke detector 4 third floor tested."
+            ]
+          }
+        ],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Need to replace the lock at Door 4.2",
+            "due": null,
+            "evidenceQuote": "Need to replace the lock at Door 4.2."
+          },
+          {
+            "owner": null,
+            "title": "Confirm power at door D-117",
+            "due": null,
+            "evidenceQuote": "Confirm power at door D-117."
+          }
+        ],
+        "nextSteps": [
+          "Need to replace the lock at Door 4.2",
+          "Confirm power at door D-117"
+        ],
+        "documentJson": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "note": "omitted in scratch compare"
+            }
+          ]
+        },
+        "_extracted": {
+          "rooms": [
+            "third floor"
+          ],
+          "devices": [
+            "D-117",
+            "Door 4.2"
+          ],
+          "issues": [
+            {
+              "devices": [
+                "D-117"
+              ],
+              "issue": "Cables jalados",
+              "quote": "Cables jalados sí en D-117."
+            },
+            {
+              "devices": [],
+              "issue": "still open",
+              "quote": "Revisión A, puerta cuatro punto dos still open."
+            }
+          ],
+          "followUps": [
+            {
+              "owner": null,
+              "title": "Need to replace the lock at Door 4.2",
+              "due": null,
+              "evidenceQuote": "Need to replace the lock at Door 4.2.",
+              "devices": [
+                "Door 4.2"
+              ]
+            },
+            {
+              "owner": null,
+              "title": "Confirm power at door D-117",
+              "due": null,
+              "evidenceQuote": "Confirm power at door D-117.",
+              "devices": [
+                "D-117"
+              ]
+            }
+          ]
+        }
+      },
+      "compare": {
+        "same_top_keys": true,
+        "fallback_misses_rooms": true,
+        "fallback_action_count": 1,
+        "rule_action_count": 2,
+        "fallback_drops_we_should": false,
+        "rule_keeps_we_should": false,
+        "fallback_breaks_rev_a": false,
+        "rule_keeps_rev_a": false
+      }
+    }
+  ]
+}
