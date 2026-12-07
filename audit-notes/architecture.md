@@ -23,7 +23,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 8 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (30 icons after #732, not 2,358) | **~1,598 KiB** unminified source; likely **300–800 KiB** off the 5.7 MiB Hermes file. **6** Geist files (added `700Bold`). Drop unused weights: **~182 KiB** fonts, **~50–150 ms** first paint | S |
 | 9 | [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Retry deleted-media purge in the 03:00 cron (raise the 50 cap) | Stops bulk photo delete holding **~5.4 GiB for 72 days**. 1-day undo grace stays. Everyday grace is cheap (~120 MiB at 10 DAU) | S |
 | 10 | [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Chunk asset-URL refresh; drop the 100-path cap | Large walks keep working. 3,600 photos currently **400** after T+5 min. **0 KiB**; correctness | S |
-| 11 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | One full Vite build per evidence push (15 READY in one morning). **0 KiB** product; Vercel minutes | S |
+| 11 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | Git deploys now **disabled** (`previewDeploymentsDisabled` + `createDeployments: disabled`). **0** READY after `75961e30` (still `qa-evidence`). Master `e2712a0f` also has **0**. Leftover URL still evidence. **0 KiB** product | S |
 | 12 | [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818) [#772](https://github.com/IsaiahCalvo/Walkthu/issues/772) Path-filter verify; drop advisor on PRs | **~2,600 min / month** GitHub Actions if billing returns (today every run dies in 3–4 s). Web-only PRs skip **53 mobile tests** | S |
 | 13 | [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Split the Pages Function so Stripe/pdf-lib are not in the manifest isolate | **~5,000 KiB raw / ~700–1,000 KiB gzip** off most Function cold starts. Local **35 ms → ~2 ms**. Live first **311 ms**, warm **37–415 ms** | M |
 | 14 | [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) Mount pin tooltips for the current page (or on hover) only | **~180 ms** of 4×-CPU commit (230 ms → ~10 ms); **1,000 → ~24** `useFloating` trees. CSS pan of 1,000 pins is already 60 fps | M |
@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` project, #835 missing `/assets` still 200 HTML + 1y immutable (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor).
+Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` project, #835 missing `/assets` still 200 HTML + 1y immutable (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor), [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK CID plans blank (`cMapUrl` missing; 168 cmaps / **1,138 KiB** not shipped).
 
 ## Searched before filing
 
@@ -72,6 +72,7 @@ Medium:
 - [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) Missing `/assets/*` hashes return HTML with a 1-year immutable cache (watch 8)
 - [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840) Home search walks every walk in 100 sequential RPCs (watch 11)
 - [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853) Home list loads 1280 px / 300 KiB floor previews into 88×62 cards (watch 13)
+- [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK / CID floor plans render blank: no `cMapUrl` (watch 28)
 - [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Unused 4.5 MiB `pdfium.wasm` in every deploy
 - [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763) Vercel still builds `master` after Pages cutover
 - [#766](https://github.com/IsaiahCalvo/Walkthu/issues/766) Optional dual-pass STT ~5.4× OpenAI cost
@@ -511,6 +512,16 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 - Do not close. Top-15 unchanged (follow-on; pair with #813 / #820). Comment: https://github.com/IsaiahCalvo/Walkthu/issues/762#issuecomment-7482335237
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/02961e7fed59cca8c4c38f783e9f317f927d3e61/evidence/audit-architecture/watch-27.md
+
+### Cycle 8 / watch-28 (13:00 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly **0** deployments of that SHA. Latest READY still `qa-evidence` `75961e30`. #811 still open (draft, 04:41). Nothing in #759–#839 to close.
+- #817: `walkthu-nightly` git deploys are **disabled** (`previewDeploymentsDisabled` + `createDeployments: disabled`). **0** READY after `75961e30`. Master also has no Nightly. Do not close (wanted master-only, currently off). Comment: https://github.com/IsaiahCalvo/Walkthu/issues/817#issuecomment-7482901670
+- Leftover `walkthrough` still CANCELED (`exit 0`) on watch-27. #763 stays open.
+- New [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864): CID Japanese PDF on `/try` is a blank page. Console: `cMapUrl` and `cMapPacked` not provided. 168 cmaps (**1,138 KiB**) and 16 standard fonts (**762 KiB**) sit in `pdfjs-dist` and are not in `dist`. Live `/cmaps/*.bcmap` is 200 HTML 2,650 B. Source maps are off (`sourcemap: false`); missing `.map` under `/assets` is still HTML + 1y immutable (#835).
+- Top-15 row 11 updated. #864 is a follow-on (correctness, not Home KiB).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/32a9f3331e5c6d881625a83826305da8af1d5cb1/evidence/audit-architecture/watch-28.md
 
 ## Do not do
 
