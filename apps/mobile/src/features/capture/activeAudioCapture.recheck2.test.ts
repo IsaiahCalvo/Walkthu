@@ -331,3 +331,51 @@ describe("PR #638 Codex recheck 3", () => {
     expect(controller.getSnapshot().active).toBeNull();
   });
 });
+
+describe("Walkthru #903: status reads around Stop", () => {
+  it("still stops and keeps the take when the status read before Stop throws", async () => {
+    const { controller, recorder, start, isLive } = setupCapture();
+    await start();
+    const realStatus = recorder.getStatus;
+    let reads = 0;
+    recorder.getStatus = () => {
+      reads += 1;
+      if (reads === 1) throw new Error("status unavailable");
+      return realStatus();
+    };
+
+    const stopped = await controller.stopAndKeep();
+
+    expect(recorder.stop).toHaveBeenCalledTimes(1);
+    expect(isLive()).toBe(false);
+    expect(stopped).toMatchObject({
+      executed: true,
+      result: { ok: true, capture: { recordingId, localPath: file.localPath }, durationMs: 12_000 },
+    });
+    expect((await listOutboxOperations({ ownerId })).map((row) => row.id)).toContain(uploadId);
+    expect(isActiveRecordingId(recordingId)).toBe(false);
+    expect(controller.getSnapshot().active).toBeNull();
+  });
+
+  it("says the file will be looked for again when a clean Stop cannot read the file path", async () => {
+    const { controller, recorder, start } = setupCapture();
+    await start();
+    recorder.stop.mockImplementationOnce(async () => {
+      Object.defineProperty(recorder, "uri", {
+        configurable: true,
+        get() {
+          throw new Error("uri unavailable");
+        },
+      });
+    });
+
+    const stopped = await controller.stopAndKeep();
+
+    expect(stopped).toMatchObject({ executed: true, result: { ok: false, reason: "missing_uri" } });
+    const alert = stopped.executed && !stopped.result.ok ? stopped.result.alert : undefined;
+    expect(alert).toMatch(/look for it again/);
+    // The provisional record stays so the next sync can save the take.
+    expect((await listAudioCaptureIntents(ownerId)).map((row) => row.id)).toContain(recordingId);
+    expect(isActiveRecordingId(recordingId)).toBe(false);
+  });
+});

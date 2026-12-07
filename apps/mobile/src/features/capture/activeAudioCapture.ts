@@ -305,7 +305,14 @@ export function createActiveAudioCaptureController(
         let stopFailed = false;
 
         try {
-          const statusBeforeStop = current.recorder.getStatus();
+          // A status read that throws must never keep Stop from reaching the
+          // recorder (#903): the duration can come from after the stop.
+          let statusBeforeStop: { durationMillis?: number } = {};
+          try {
+            statusBeforeStop = current.recorder.getStatus();
+          } catch {
+            statusBeforeStop = {};
+          }
           try {
             await current.recorder.stop();
             captureStopped = true;
@@ -334,10 +341,12 @@ export function createActiveAudioCaptureController(
             // The recorder has confirmed the take ended. A later status read
             // that throws must not lose it: fall back to what is known.
             let uri: string | null = null;
+            let uriReadFailed = false;
             try {
               uri = current.recorder.uri;
             } catch {
               uri = null;
+              uriReadFailed = true;
             }
             let statusAfterStop: { durationMillis?: number } = {};
             try {
@@ -354,7 +363,9 @@ export function createActiveAudioCaptureController(
               outcome = {
                 ok: false,
                 reason: "missing_uri",
-                alert: stopFailed
+                // The file may still be in the recorder's cache; the
+                // provisional record lets the next sync save it.
+                alert: stopFailed || uriReadFailed
                   ? "Recording stopped, but the audio file could not be found. Walkthru will look for it again next time it opens."
                   : "The recorder did not produce a master audio file.",
                 ownerId: current.ownerId,
