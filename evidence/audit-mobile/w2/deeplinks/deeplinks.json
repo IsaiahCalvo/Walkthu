@@ -1,0 +1,76 @@
+{
+  "startedAt": "2026-12-07T16:56:03.083Z",
+  "survey": {
+    "signedOutHome": {
+      "welcomeMs": 1535,
+      "url": "http://127.0.0.1:5199/mobile?mobileNav=tabs",
+      "welcome": true,
+      "body": "Documents 0 files Sign in Last edited Upload No documents yet Upload a PDF to start marking it up. Upload PDF Try a sample drawing Documents Projects Templates Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account"
+    },
+    "inviteFake": {
+      "landMs": 1243,
+      "url": "http://127.0.0.1:5199/invite/not-a-real-invite-token",
+      "heading": null,
+      "signInToAccept": true,
+      "welcomeBack": false,
+      "body": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account"
+    },
+    "projectDocSignedOut": {
+      "landMs": 1546,
+      "url": "http://127.0.0.1:5199/mobile?mobileNav=tabs&project=e2e00000-0000-4000-8000-000000000001&doc=e2e00000-0000-4000-8000-000000000101",
+      "welcomeBack": true,
+      "plan": false,
+      "body": "Documents 0 files Sign in Last edited Upload No documents yet Upload a PDF to start marking it up. Upload PDF Try a sample drawing Documents Projects Templates Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account"
+    },
+    "guestFakeMobile": {
+      "landMs": 1565,
+      "url": "http://127.0.0.1:5199/mobile?mobileNav=tabs&guest=REDACTED",
+      "guestJoin": true,
+      "welcomeBack": false,
+      "uploadPdf": true,
+      "body": "Documents 0 files Sign in Last edited Upload No documents yet Upload a PDF to start marking it up. Upload PDF Try a sample drawing Documents Projects Templates You're invited as a guest Someone shared a document with you. You don't need an account: type your name and you're in. Your name I agree to the Terms and the Privacy notice. I have an account Join as guest"
+    },
+    "guestReal": {
+      "shareBtn": true,
+      "guestSection": false,
+      "bodyShare": "1 / 1 OO E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Pages Export annotated PDF Export annotations (XFDF) Export review package (ZIP)",
+      "madeLink": false,
+      "guestUrlHost": null
+    },
+    "projectDocSignedIn": {
+      "landMs": 3755,
+      "url": "http://127.0.0.1:5199/mobile?mobileNav=tabs",
+      "plan": false,
+      "docsSearch": false,
+      "body": "1 / – OO 2 files · Today Files2 Send to Plot Send to Walkthru E2E Sample Drawing.pdf E2E Sample Project · Olive · Today E2E Survey Agent Drawing.pdf E2E Sample Project · Olive · Today Opening E2E Sample Drawing… Pages"
+    }
+  },
+  "walkthru": {
+    "sharedMs": 2226,
+    "sharedUrl": "http://127.0.0.1:8099/shared/not-a-real-share-token",
+    "sharedBody": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account with Google or Microsoft. Continue with Google Continue with Microsoft Your walkthroughs save on this phone and sync when there is signal.",
+    "sharedRootKids": 1,
+    "guestMs": 1903,
+    "guestUrl": "http://127.0.0.1:8099/guest#token=REDACTED",
+    "guestBody": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account with Google or Microsoft. Continue with Google Continue with Microsoft Your walkthroughs save on this phone and sync when there is signal.",
+    "homeMs": 402,
+    "homeUrl": "http://127.0.0.1:8099/?auditSession=1",
+    "homeHasShare": false,
+    "homeBody": "Documents 1 document AL Last edited New Offline. Local capture remains queued. Cedar Studio QA In progress · Collier NYC · Dec 7, 2026 Documents Projects Templates"
+  },
+  "code": {
+    "surveyNativeHosts": [
+      "surveytool.app",
+      "www.surveytool.app",
+      "survey.kalvoe.com"
+    ],
+    "surveyNativePath": "/invite/* only",
+    "surveyGuestQuery": "/?guest=<64 hex> — not in Android intent-filter or AASA",
+    "surveyProjectQuery": "?project=&doc= — not in Android intent-filter or AASA",
+    "walkthruScheme": "walkthrough:// (OAuth auth-callback only)",
+    "walkthruAssociatedDomains": "none in app.json",
+    "walkthruShareRoute": "Next.js /shared/[token] — not in Expo App",
+    "walkthruGuestRoute": "Next.js /guest#token= — not in Expo App"
+  },
+  "elapsedMs": 50510
+}
