@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` project, #835 missing `/assets` still 200 HTML + 1y immutable (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor).
+Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` project, #835 missing `/assets` still 200 HTML + 1y immutable (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor).
 
 ## Searched before filing
 
@@ -503,6 +503,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 - Do not close. Top-15 unchanged (follow-on). Comment: https://github.com/IsaiahCalvo/Walkthu/issues/821#issuecomment-7481841553
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-26.md
+
+### Cycle 7 / watch-27 (12:40 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. Latest READY still `qa-evidence`. #811 still open (draft, 04:41). Nothing in #759–#839 to close.
+- #762 live proxy TTFB (`walkthru-ey6.pages.dev`): static `/` warm **51 ms**. Sign path **no token** 404 JSON 22 B, warm **277 ms**. Sign path **fake token** 400 `InvalidJWT` from Supabase, warm **343 ms**. Code still streams the body through the isolate, not a 302.
+- Do not close. Top-15 unchanged (follow-on; pair with #813 / #820). Comment: https://github.com/IsaiahCalvo/Walkthu/issues/762#issuecomment-7482335237
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/02961e7fed59cca8c4c38f783e9f317f927d3e61/evidence/audit-architecture/watch-27.md
 
 ## Do not do
 
