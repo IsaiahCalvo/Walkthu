@@ -240,10 +240,12 @@ Cost scale vs $50: one 15 min walk is **$0.068** of `gpt-transcribe` plus **$0.0
 
 Filed [#843](https://github.com/IsaiahCalvo/Walkthu/issues/843). See `ai-harness/results/cost-scale.md`.
 
-## What is next
+## Watch stop (2026-12-07T08:35Z)
 
-- Idle ticks: latency, local-model swap, Survey STT robustness.
-- Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
-- Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
-- TTS is still a job with no speaker; leave until a playback UI exists.
-- Watch until 08:35 UTC.
+`master` stayed `e2712a0f`. Closed #569 #629 #539 #538 #631 stayed closed.
+
+**Filed this watch:** #836 (all-fail copy), #837 (empty JSON bills then Deepgram), #839 (looping Transcribe after fail bypasses daily cap), #843 (1,000 cloud walks vs $50).
+
+**Open at stop:** #793 #794 #795 #796 #797 #836 #837 #839 #843.
+
+**Not run (time):** latency, local-model swap, Survey STT robustness. TTS is still a job with no speaker. Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
