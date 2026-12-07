@@ -292,6 +292,17 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-8.md
 
+### Cycle 9 (07:20 UTC)
+
+- `origin/master` still `e2712a0f`. #811 unchanged. Nightly still no that SHA (~2.1 h).
+- Probe: GitHub checks on `e2712a0f` vs Nightly.
+  - **Cloudflare Pages** check **success** at 05:14 UTC. Preview `https://188cc06d.walkthru-ey6.pages.dev/` is the same web HTML (`app-BQeNwd4v.js`, still #761 preloads).
+  - **Nightly** still **0** deployments for that SHA. Latest READY still `qa-evidence`. Repo `vercel.json` already limits Git deploys to `master`; Nightly ignores it.
+  - Comment: [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817#issuecomment-7474881004).
+- No new issue. Top-15 unchanged.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-9.md
+
 ### Next probes if master still quiet
 
 - Hosted `EXPLAIN ANALYZE` of storage RLS (needs live Postgres; PGlite is not that).
