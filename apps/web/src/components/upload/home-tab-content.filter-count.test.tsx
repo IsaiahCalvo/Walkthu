@@ -73,14 +73,14 @@ function renderHome(walkthroughs: Walkthrough[]) {
   );
 }
 
-describe("HomeTabContent sidebar Walkthroughs badge filter count (#380)", () => {
+describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
   afterEach(() => {
     cleanup();
     navMocks.refresh.mockReset();
     navMocks.replace.mockReset();
   });
 
-  it("keeps the sidebar Walkthroughs badge in sync with search, status filters, and clear", () => {
+  it("keeps the sidebar Documents badge in sync with search, status filters, and clear", () => {
     renderHome([
       walkthrough({ id: "w1", name: "Pass28 Wing A", status: "field-ready" }),
       walkthrough({ id: "w2", name: "Pass28 Wing B", status: "field-ready" }),
@@ -89,46 +89,46 @@ describe("HomeTabContent sidebar Walkthroughs badge filter count (#380)", () => 
 
     const heading = () => screen.getByTestId("home-walkthrough-count").textContent;
     const sidebarCount = () => screen.getByTestId("sidebar-home-count").textContent;
-    const searchInput = screen.getByPlaceholderText("Search walkthroughs");
+    const searchInput = screen.getByPlaceholderText("Search documents");
 
-    expect(heading()).toBe("3 walkthroughs");
+    expect(heading()).toBe("3 documents");
     expect(sidebarCount()).toBe("3");
 
     // Search matching 2 rows
     fireEvent.change(searchInput, { target: { value: "Pass28" } });
-    expect(heading()).toBe("2 of 3 walkthroughs");
+    expect(heading()).toBe("2 of 3 documents");
     expect(sidebarCount()).toBe("2");
 
     // Search matching 0 rows
     fireEvent.change(searchInput, { target: { value: "Zorvelxyz" } });
-    expect(heading()).toBe("0 of 3 walkthroughs");
+    expect(heading()).toBe("0 of 3 documents");
     expect(sidebarCount()).toBe("0");
 
-    // Clear via "Show all walkthroughs"
-    fireEvent.click(screen.getByRole("button", { name: "Show all walkthroughs" }));
-    expect(heading()).toBe("3 walkthroughs");
+    // Clear via "Show all documents"
+    fireEvent.click(screen.getByRole("button", { name: "Show all documents" }));
+    expect(heading()).toBe("3 documents");
     expect(sidebarCount()).toBe("3");
 
     // Whitespace-only query keeps full count
     fireEvent.change(searchInput, { target: { value: "   " } });
-    expect(heading()).toBe("3 walkthroughs");
+    expect(heading()).toBe("3 documents");
     expect(sidebarCount()).toBe("3");
 
     // Status filter: Draft (1 row)
     fireEvent.change(searchInput, { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Draft" }));
-    expect(heading()).toBe("1 of 3 walkthroughs");
+    expect(heading()).toBe("1 of 3 documents");
     expect(sidebarCount()).toBe("1");
 
     // Combined status filter + search (0 rows)
     fireEvent.change(searchInput, { target: { value: "Pass28" } });
-    expect(heading()).toBe("0 of 3 walkthroughs");
+    expect(heading()).toBe("0 of 3 documents");
     expect(sidebarCount()).toBe("0");
 
     // Clear search and switch back to All
     fireEvent.change(searchInput, { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "All" }));
-    expect(heading()).toBe("3 walkthroughs");
+    expect(heading()).toBe("3 documents");
     expect(sidebarCount()).toBe("3");
   });
 
@@ -141,29 +141,29 @@ describe("HomeTabContent sidebar Walkthroughs badge filter count (#380)", () => 
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("2");
 
     fireEvent.click(screen.getByRole("button", { name: "Draft" }));
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 2 walkthroughs");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 2 documents");
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("0");
   });
 
-  it("resets the sidebar Walkthroughs badge to the unfiltered total when leaving Home", () => {
+  it("resets the sidebar Documents badge to the unfiltered total when leaving Home", () => {
     renderHome([
       walkthrough({ id: "w1", name: "Pass28 Wing A", status: "field-ready" }),
       walkthrough({ id: "w2", name: "Building B", status: "field-ready" }),
       walkthrough({ id: "w3", name: "North Annex", status: "field-ready" }),
     ]);
 
-    const searchInput = screen.getByPlaceholderText("Search walkthroughs");
+    const searchInput = screen.getByPlaceholderText("Search documents");
     fireEvent.change(searchInput, { target: { value: "Pass28" } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 walkthroughs");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 documents");
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("1");
 
     // Navigating away to Settings resets the sidebar badge back to total
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
 
-    // Returning to Walkthroughs stays unfiltered and consistent with the badge
-    fireEvent.click(screen.getByRole("button", { name: /Walkthroughs/i }));
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 walkthroughs");
+    // Returning to Documents stays unfiltered and consistent with the badge
+    fireEvent.click(screen.getByRole("button", { name: /Documents/i }));
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
 
     // Same for navigating away to Templates while a status filter is active
