@@ -1,0 +1,20 @@
+{
+  "note": "Made-up construction walks for a rule-based Summary prototype. No live model.",
+  "walks": [
+    {
+      "id": "w1",
+      "title": "Level 2 doors, 12 minutes",
+      "transcript": "We're on level 2 by the east stair. Door 4.2 closer is missing, need to replace the lock. 310H-R1409 reader is kind of loose. Confirm power at door D-117 with Maria tomorrow. Rev. A drawings still show the old strike. Like we said, Door 4.2 needs a closer before turnover."
+    },
+    {
+      "id": "w2",
+      "title": "Cameras and VAV, 8 minutes",
+      "transcript": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift. VAV-12 on floor 2 is noisy. Follow up on Rev. A for the mechanical penthouse. No action on AP-3. Um, D-118, uh, no damage."
+    },
+    {
+      "id": "w3",
+      "title": "Spanish mix, 6 minutes",
+      "transcript": "Puerta D-117, lector sí. Cables jalados sí en D-117. Revisión A, puerta cuatro punto dos still open. Need to replace the lock at Door 4.2. Confirm power at door D-117. Smoke detector 4 third floor tested."
+    }
+  ]
+}

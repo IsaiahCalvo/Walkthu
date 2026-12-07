@@ -97,6 +97,47 @@ Full tables: Survey `audit-notes/ai-harness/cost-model.md`.
 
 Commented with pass-2 proof: #569, #629, #794, #796.
 
+## Pass 3 (no live key)
+
+### Rule-based Summary vs current prompt
+
+Scratch `audit-notes/ai-harness/walk-summary.mjs` on 3 made-up walks. Output uses the **same** `MeetingIntelligence` keys (`summary`, `talkingPoints`, `sections`, `actionItems[{owner,title,due,evidenceQuote}]`, `nextSteps`, `documentJson`) so the tab parser would not change. Extra sections: Rooms / areas, Devices, Issues.
+
+| | Fallback (today, no model) | Rule scratch |
+| --- | --- | --- |
+| Summary | first two sentences | “Walked {rooms}. N issues. N follow-ups.” |
+| Actions | sentence **starts** with follow up / replace / confirm / … | those verbs **anywhere**, plus need to / should / tomorrow |
+| w1 | 1 action (Confirm power…) | 3, including need-to-replace and closer before turnover |
+| w2 “We should check CAM-12 tomorrow” | missed | kept, due=tomorrow |
+| w3 “Need to replace the lock…” | missed (`Need to` is not a start trigger) | kept |
+| Rev. A | “Follow up on Rev.” | one sentence |
+| Owner | always null | `with Maria` |
+| Rooms / devices / issues | not fields | extracted |
+
+The Zoom prompt (`Marketing Strategy`, `Customer Feedback`) still does not name site objects. This scratch is the construction schema #795 asked for, with no model.
+
+Filler still deletes “like” / “kind of” on polish (#796). Audio `Door 4.2` still one line (#569 stays closed).
+
+### Local Whisper (shared 216 clips, Survey harness)
+
+Real EdAcc only (24 files). Formant synth ignored.
+
+| model | WER | tags | mean ms |
+| --- | --- | --- | --- |
+| tiny | 0.746 | 8/24 | 400 |
+| base | 0.736 | 11/24 | 628 |
+| small | 0.680 | 12/24 | 1938 |
+
+Half the IDs, sub-2 s. Walkthru already shells whisper.cpp; tiny/base are a cheap local preview, not a gold transcript.
+
+### Closed issues rechecked (not refiled)
+
+- #569 / #539 Door 4.2 on Audio: still held. Summary still splits `Rev. A` (#794).
+- #629 body timeout: still on Gemini/OpenAI. Ollama still unbounded (#797).
+- #538 / #631: not reopened; even-spread clocks remain #793.
+
+Commented pass-3 facts on #794, #795, #796. No new issues.
+
 ## What is next
 
 - Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
