@@ -4,7 +4,14 @@
 // every beta feature (packages/shared/src/feature-flags.ts).
 // Bluetooth (the worn tracker) is asked for in Nightly only: a store build that
 // declares a Bluetooth background mode it never uses can be turned down in review.
-module.exports = ({ config }) => {
+// Store builds carry native code under the fixed runtimeVersion in app.json,
+// and Expo Go refuses an update with a fixed runtime. WALKTHRU_EXPO_GO=1 at
+// publish time gives the update the SDK's runtime (exposdk:58.0.0) instead, so
+// it opens in Expo Go; installed store builds never take it.
+module.exports = ({ config: appJsonConfig }) => {
+  const config = process.env.WALKTHRU_EXPO_GO === "1"
+    ? { ...appJsonConfig, runtimeVersion: { policy: "sdkVersion" } }
+    : appJsonConfig;
   if ((process.env.EXPO_PUBLIC_RELEASE_CHANNEL ?? "").trim().toLowerCase() !== "nightly") {
     return config;
   }

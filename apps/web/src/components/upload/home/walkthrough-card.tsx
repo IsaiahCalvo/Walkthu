@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import {
   cardFacts,
@@ -10,7 +10,7 @@ import {
 } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
 import { walkthroughStatusDot, walkthroughStatusHint, walkthroughStatusLabel } from "./walkthrough-status";
-import { LIST_COLUMNS } from "./home-control-classes";
+import { LIST_COLUMNS, LIST_COLUMNS_PREVIEW } from "./home-control-classes";
 
 export function WalkthroughCard({
   w,
@@ -18,7 +18,10 @@ export function WalkthroughCard({
   layout,
   selectMode,
   selected,
+  picked = false,
+  compact = false,
   onClick,
+  onOpen,
   onOpenIntent,
   onOpenMenu,
 }: {
@@ -27,7 +30,14 @@ export function WalkthroughCard({
   layout: "list" | "grid";
   selectMode: boolean;
   selected: boolean;
-  onClick: () => void;
+  /** The one shown in the Preview pane: it takes the selected fill. */
+  picked?: boolean;
+  /** The Preview pane is open beside the list: the count columns step
+   * aside for it (they show in the pane), as Survey drops Size. */
+  compact?: boolean;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** Double-click or Enter: open it, whatever a single click does. */
+  onOpen?: () => void;
   /** Hover, press or focus: a hint that this card is about to be opened. */
   onOpenIntent?: () => void;
   /** Open this walkthrough's actions at a screen point. */
@@ -42,6 +52,17 @@ export function WalkthroughCard({
   const photos = w.stats?.photos ?? 0;
   const audio = fmtDuration(w.stats?.audioMs ?? 0);
   const isSelected = selectMode && selected;
+  const filled = isSelected || (!selectMode && picked);
+  const openProps = onOpen && !selectMode
+    ? {
+        onDoubleClick: () => onOpen(),
+        onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+          if (event.key !== "Enter" || event.defaultPrevented) return;
+          event.preventDefault();
+          onOpen();
+        },
+      }
+    : {};
   const showMenu = Boolean(onOpenMenu) && !selectMode;
   const onContextMenu = showMenu
     ? (event: MouseEvent<HTMLButtonElement>) => {
@@ -63,13 +84,15 @@ export function WalkthroughCard({
       <button
         type="button"
         onClick={onClick}
+        {...openProps}
         {...intentProps}
         onContextMenu={onContextMenu}
         data-walkthrough-card={w.id}
+        data-picked={!selectMode && picked ? "true" : undefined}
         aria-pressed={selectMode ? selected : undefined}
         className="relative flex w-full flex-col overflow-hidden rounded-[8px] border text-left transition-colors"
         style={{
-          background: isSelected ? "var(--bg-elev-3)" : "var(--paper)",
+          background: filled ? "var(--bg-elev-3)" : "var(--paper)",
           borderColor: isSelected ? "var(--accent)" : "var(--rule)",
         }}
       >
@@ -142,13 +165,15 @@ export function WalkthroughCard({
     <button
       type="button"
       onClick={onClick}
+      {...openProps}
       {...intentProps}
       onContextMenu={onContextMenu}
       data-walkthrough-card={w.id}
+      data-picked={!selectMode && picked ? "true" : undefined}
       aria-pressed={selectMode ? selected : undefined}
-      className={`relative grid h-[62px] items-center text-left transition-colors ${LIST_COLUMNS}`}
+      className={`relative grid h-[62px] items-center text-left transition-colors ${LIST_COLUMNS} ${compact ? LIST_COLUMNS_PREVIEW : ""}`}
       style={{
-        background: isSelected ? "var(--bg-elev-3)" : "transparent",
+        background: filled ? "var(--bg-elev-3)" : "transparent",
       }}
     >
       {selectMode ? <SelectCheckbox checked={isSelected} inline /> : null}
@@ -202,9 +227,9 @@ export function WalkthroughCard({
         <StatusDot status={w.status} />
         {statusLabel}
       </span>
-      <Fact value={nodes} />
-      <Fact value={photos} />
-      <Fact value={audio} />
+      <Fact value={nodes} compact={compact} />
+      <Fact value={photos} compact={compact} />
+      <Fact value={audio} compact={compact} />
       <span
         className="truncate text-[12px] max-sm:hidden"
         style={{ color: "var(--ink-soft)" }}
@@ -234,11 +259,11 @@ function StatusDot({ status }: { status: string }) {
   );
 }
 
-function Fact({ value }: { value: string | number }) {
+function Fact({ value, compact = false }: { value: string | number; compact?: boolean }) {
   const empty = value === 0 || value === "—";
   return (
     <span
-      className="text-[12px] tabular-nums max-sm:hidden"
+      className={`text-[12px] tabular-nums max-sm:hidden ${compact ? "md:hidden" : ""}`}
       style={{ color: empty ? "var(--ink-muted)" : "var(--ink-soft)" }}
     >
       {value}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
+import { HomeSearchField } from "../home/home-search-field";
 import {
   BUTTON_PRIMARY,
   FIELD,
@@ -14,19 +15,21 @@ import {
 
 export function TemplatesPanelHeader({
   templateCount,
-  onCreateClick,
   atTemplateLimit = false,
-  onUpgradeClick,
+  query,
+  onQueryChange,
 }: {
   templateCount: number;
-  onCreateClick: () => void;
   atTemplateLimit?: boolean;
-  onUpgradeClick?: () => void;
+  /** The page head's search, as Survey's Templates page has. */
+  query?: string;
+  onQueryChange?: (query: string) => void;
 }) {
-  // Survey's page head (KAL-789): the title and its count, and the page's one
-  // coral action on the right.
+  // Survey's page head (KAL-789, KAL-907): the title and its count on the
+  // left, search on the right. New template sits at the head of the list,
+  // where Survey puts it.
   return (
-    <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:px-3">
+    <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:gap-3 max-sm:px-3">
       <div className="min-w-0">
         <h1 className={PAGE_TITLE}>Templates</h1>
         <p className={`mt-2 ${PAGE_COUNT}`}>
@@ -35,22 +38,11 @@ export function TemplatesPanelHeader({
             : `${templateCount} template${templateCount === 1 ? "" : "s"} · reusable sets of Categories`}
         </p>
       </div>
-      {atTemplateLimit ? (
-        <button
-          type="button"
-          onClick={onUpgradeClick}
-          className={BUTTON_PRIMARY}
-        >
-          Upgrade to Pro
-        </button>
-      ) : (
-        <button type="button" onClick={onCreateClick} className={BUTTON_PRIMARY}>
-          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <path d="M8 3v10M3 8h10" />
-          </svg>
-          New template
-        </button>
-      )}
+      {onQueryChange ? (
+        <div className="flex flex-wrap items-center justify-end gap-[5px] max-sm:w-full max-sm:justify-start">
+          <HomeSearchField label="Search templates" value={query ?? ""} onChange={onQueryChange} />
+        </div>
+      ) : null}
     </header>
   );
 }
@@ -125,6 +117,10 @@ export function TemplateListSidebar({
   duplicateDisabled = false,
   onShareSelected,
   onDeleteSelected,
+  onCreateClick,
+  atTemplateLimit = false,
+  onUpgradeClick,
+  searching = false,
 }: {
   templates: TemplateRecord[];
   selectedTemplateId: string;
@@ -139,18 +135,34 @@ export function TemplateListSidebar({
   duplicateDisabled?: boolean;
   onShareSelected?: () => void;
   onDeleteSelected?: () => void;
+  /** The page's one coral action, at the head of the list as in Survey. */
+  onCreateClick?: () => void;
+  atTemplateLimit?: boolean;
+  onUpgradeClick?: () => void;
+  /** A search is narrowing the list. */
+  searching?: boolean;
 }) {
   const selectedCount = selectedTemplateIds.length;
+  // Survey's list head: the coral button on the left, the quiet Select on the
+  // right. In Select mode the button sheds its noun so the actions fit.
+  const mainAction = atTemplateLimit ? (
+    <button type="button" onClick={onUpgradeClick} className={BUTTON_PRIMARY}>
+      Upgrade to Pro
+    </button>
+  ) : onCreateClick ? (
+    <button type="button" onClick={onCreateClick} aria-label="New template" className={BUTTON_PRIMARY}>
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+        <path d="M8 3v10M3 8h10" />
+      </svg>
+      New
+      {selectMode ? null : <span aria-hidden="true">&nbsp;template</span>}
+    </button>
+  ) : null;
   return (
-    <aside className={`flex min-h-0 flex-col overflow-hidden ${PAGE_CARD}`}>
-      <div className="flex min-h-[41px] shrink-0 items-center gap-1 overflow-x-auto whitespace-nowrap border-b px-3 py-2" style={{ borderColor: "var(--rule)" }}>
-        {/* In Select mode the buttons need the whole row (the card is only
-            260px), so the heading steps aside instead of pushing Delete off
-            the right edge. */}
-        <span className={`mr-auto ${LABEL} ${selectMode ? "sr-only" : ""}`}>
-          Templates <span className="font-normal">{templates.length}</span>
-        </span>
-        {selectMode ? <span aria-hidden="true" className="mr-auto" /> : null}
+    <aside aria-label="Template list" className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD}`}>
+      <div className="flex min-h-9 shrink-0 items-center gap-1 overflow-x-auto whitespace-nowrap pb-2">
+        {mainAction}
+        <span aria-hidden="true" className="mr-auto" />
         {onStartSelect ? (
           selectMode ? (
             <>
@@ -187,10 +199,10 @@ export function TemplateListSidebar({
           ) : null
         ) : null}
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-0.5 overflow-y-auto">
         {templates.length === 0 ? (
-          <p className="px-3 py-4 text-[12px]" style={{ color: "var(--ink-muted)" }}>
-            No templates yet.
+          <p className="px-2 py-3.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+            {searching ? "No templates match your search." : "No templates yet."}
           </p>
         ) : (
           templates.map((template) => (
@@ -235,8 +247,9 @@ function TemplateListItem({
       // A long name is cut with "…" in the narrow list; hover shows it whole (#467).
       data-tip={template.name}
       data-tip-side="right"
-      className={`group relative min-w-0 border-b px-3 py-2.5 text-left ${highlighted ? PICK_ON : PICK_OFF}`}
-      style={{ borderColor: "var(--rule)" }}
+      // Survey's template row: a rounded row in the padded card, no rule
+      // between rows, the picked one in the selected fill.
+      className={`group relative min-h-[50px] min-w-0 rounded-[6px] px-2.5 py-2 text-left ${highlighted ? PICK_ON : PICK_OFF}`}
     >
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
