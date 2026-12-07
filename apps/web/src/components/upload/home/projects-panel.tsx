@@ -102,6 +102,13 @@ export function ProjectsPanel({
             setProject(null);
             setLinkedProjectId(null);
             setCreateError("");
+            const url = new URL(window.location.href);
+            if (url.searchParams.has("project") || url.searchParams.has("doc")) {
+              url.searchParams.delete("project");
+              url.searchParams.delete("doc");
+              url.searchParams.set("section", "projects");
+              router.replace(`${url.pathname}${url.search}${url.hash}`);
+            }
           }}>All projects</button>
         ) : null}
         <h1 className={`${PAGE_TITLE} break-words`}>{activeProject?.name ?? "Projects"}</h1>

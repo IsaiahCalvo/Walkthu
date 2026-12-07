@@ -357,6 +357,73 @@ describe("executeMeetingNotesJob", () => {
     warn.mockRestore();
   });
 
+  it.each([
+    {
+      limit: "unique label count",
+      titles: Array.from({ length: 150 }, (_, index) => `Door ${index}`),
+      categories: [],
+      expectedCount: 100,
+    },
+    {
+      limit: "serialized prompt size",
+      titles: ["   ", "Lobby", " Lobby "],
+      categories: Array.from(
+        { length: 150 },
+        (_, index) => `Category ${index} ${"\u0000".repeat(2_000)}End`,
+      ),
+      expectedCount: 10,
+    },
+  ])("caps walk context by $limit", async ({ titles, categories, expectedCount }) => {
+    const job = makeJob({ id: "meeting-job-1", surface: "meeting_notes", status: "running" });
+    const supabase = createMeetingNotesSupabaseMock({
+      nodeLabelRows: {
+        nodes: titles.map((title) => ({ title, node_type_id: "category" })),
+        node_types: categories.map((name) => ({ name })),
+      },
+      jobResult: makeJobRow({ id: job.id, surface: "meeting_notes", status: "succeeded" }),
+      attemptResult: makeAttemptRow({ jobId: job.id }),
+    });
+    const generateMeetingIntelligence = vi.fn(async (_input: { walkNodes?: string[] }) => {
+      return {
+        provider: "offline" as const,
+        model: null,
+        rawOutput: null,
+        insight: {
+          summary: "Confirm panel access.",
+          talkingPoints: [],
+          sections: [],
+          actionItems: [],
+          nextSteps: [],
+          documentJson: { type: "doc" as const, content: [] },
+        },
+      };
+    });
+
+    const result = await executeMeetingNotesJob({
+      supabase,
+      job,
+      attemptId: "meeting-attempt-1",
+      ownerId: "owner-1",
+      walkthroughId: "walk-1",
+      recordingId: "recording-1",
+      transcriptId: "transcript-1",
+      transcriptText: "Confirm panel access.",
+      transcriptRevision: 1,
+      providerProfile: "offline",
+    }, { generateMeetingIntelligence });
+
+    expect(generateMeetingIntelligence).toHaveBeenCalledOnce();
+    const labels = generateMeetingIntelligence.mock.calls[0][0].walkNodes ?? [];
+    expect(labels).toHaveLength(expectedCount);
+    expect(new Set(labels).size).toBe(labels.length);
+    expect(labels.every((label) => label.length > 0 && label.length <= 80)).toBe(true);
+    expect(JSON.stringify(labels).length).toBeLessThanOrEqual(4_000);
+    if (categories.length > 0) {
+      expect(labels.slice(0, 2)).toEqual(["Lobby", categories[0].slice(0, 80)]);
+    }
+    expect(result.ok).toBe(true);
+  });
+
   it("marks provider failures on the meeting-note attempt", async () => {
     const supabase = createMeetingNotesSupabaseMock({
       jobResult: makeJobRow({
@@ -418,6 +485,10 @@ describe("executeMeetingNotesJob", () => {
 
 function createMeetingNotesSupabaseMock(input: {
   nodeLabels?: boolean;
+  nodeLabelRows?: {
+    nodes: Array<{ title: string; node_type_id: string }>;
+    node_types: Array<{ name: string }>;
+  };
   existingJob?: AiJobRow | null;
   insertedJob?: AiJobRow;
   publicationError?: string;
@@ -436,9 +507,9 @@ function createMeetingNotesSupabaseMock(input: {
     updates,
     queries,
     from(table: string) {
-      const rows = input.nodeLabels
+      const rows = input.nodeLabelRows ?? (input.nodeLabels
         ? { nodes: [{ title: "D-117", node_type_id: "door" }], node_types: [{ name: "Door" }] }
-        : null;
+        : null);
       return makeQueryBuilder({
         table,
         rows: table === "nodes" ? rows?.nodes : table === "node_types" ? rows?.node_types : undefined,

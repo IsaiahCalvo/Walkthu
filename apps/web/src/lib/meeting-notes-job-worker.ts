@@ -194,7 +194,7 @@ export async function executeMeetingNotesJob(
     const { titles, categories } = await loadWalkNodeLabels(input.supabase, input.walkthroughId);
     meeting = await generateMeetingIntelligence({
       transcript: input.transcriptText,
-      walkNodes: [...new Set([...titles, ...categories].map((label) => label.trim()).filter(Boolean))],
+      walkNodes: limitSummaryWalkLabels([...titles, ...categories]),
       mode: input.providerProfile,
     });
   } catch (error) {
@@ -308,6 +308,29 @@ async function failMeetingNotesJob(
   });
   if (!failed.ok) return failed;
   return { ok: false, reason: failure.reason, job: failed.job };
+}
+
+const MAX_SUMMARY_WALK_LABELS = 100;
+const MAX_SUMMARY_WALK_LABEL_LENGTH = 80;
+const MAX_SUMMARY_WALK_JSON_LENGTH = 4_000;
+
+function limitSummaryWalkLabels(rawLabels: string[]): string[] {
+  const labels = new Set<string>();
+  let jsonLength = 2; // Array brackets.
+
+  for (const rawLabel of rawLabels) {
+    const label = rawLabel.trim().slice(0, MAX_SUMMARY_WALK_LABEL_LENGTH).trimEnd();
+    if (!label || labels.has(label)) continue;
+
+    // Count escaped characters, quotes, and commas as they appear in the prompt.
+    jsonLength += JSON.stringify(label).length + (labels.size > 0 ? 1 : 0);
+    if (jsonLength > MAX_SUMMARY_WALK_JSON_LENGTH) break;
+
+    labels.add(label);
+    if (labels.size === MAX_SUMMARY_WALK_LABELS) break;
+  }
+
+  return [...labels];
 }
 
 async function defaultGenerateMeetingIntelligence(input: {

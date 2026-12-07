@@ -54,3 +54,24 @@ it("loads a linked project directly and marks the named Survey document", async 
   expect(screen.getByText("Level 1").closest("li")?.hasAttribute("aria-current")).toBe(false);
   expect(screen.queryByRole("button", { name: "New Walkthrough in Project" })).toBeNull();
 });
+
+it("removes linked project and document parameters when returning to all projects", async () => {
+  const originalUrl = window.location.href;
+  window.history.replaceState(null, "", "/?project=project-55&doc=doc-2&keep=1#top");
+  const project = { id: "project-55", name: "P12", role: "viewer" };
+  vi.stubGlobal("fetch", vi.fn()
+    .mockResolvedValueOnce(Response.json({ project, walks: [], drawings: [], documents: [] }))
+    .mockResolvedValueOnce(Response.json({ projects: [project] })));
+
+  try {
+    render(<ProjectsPanel initialProjectId={project.id} initialDocumentId="doc-2" />);
+    await screen.findByRole("heading", { name: "P12" });
+    fireEvent.click(screen.getByRole("button", { name: "All projects" }));
+
+    expect(await screen.findByRole("button", { name: "P12" })).toBeTruthy();
+    expect(window.location.search).toBe("?keep=1&section=projects");
+    expect(window.location.hash).toBe("#top");
+  } finally {
+    window.history.replaceState(null, "", originalUrl);
+  }
+});
