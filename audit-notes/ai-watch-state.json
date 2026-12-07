@@ -2,10 +2,10 @@
   "watch": 4,
   "started_at": "2026-12-07T14:29:00Z",
   "stop_at": "2026-12-07T20:29:00Z",
-  "last_check": "2026-12-07T17:22:00Z",
+  "last_check": "2026-12-07T17:25:00Z",
   "survey_main": "eb960dc4d879c17d807d963823439738caaf4bd0",
-  "walkthu_master": "01bd22acaaf5e59bfe0cc90992ef17b5e70d71d9",
-  "last_probe": "Survey main marketing-only eb960dc4d; unused $0 #2220 STT 3/3 under 40-char cut; still signed out",
+  "walkthu_master": "5834e178b7dc4d07d83c70419794dd4708ede2c6",
+  "last_probe": "stylus SHA, AI unchanged; $0 users/replacements/guards; live-ui-tester absent",
   "next_probes": ["cloud-stt-10-clips", "walkthru-summary-real-stt"],
   "spend_usd": 0,
   "status": "running"
