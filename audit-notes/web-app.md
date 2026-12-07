@@ -539,6 +539,14 @@ Comments rail: **+ Comment on page 1**. Existing thread is on Sheet 1, not on Lo
 
 Evidence: `qa-evidence` `01ac5bb5` `242-*`.
 
+### Tick 7 (08:24 UTC)
+
+`origin/master` still `e2712a0f` (watch fetch at 08:23:27). No closes.
+
+Shift+? opens Keyboard shortcuts. **Pan** is listed twice (P, then Add key). Pen has no default key. Filed [#856](https://github.com/IsaiahCalvo/Walkthu/issues/856). List still cuts off — commented #782. Share menu opens in 440 ms (Share walkthrough / PDF / Print / CSV / Plot / Survey / kvjob).
+
+Evidence: `qa-evidence` `b411a060` `243-*`.
+
 ## Next
 
 - Keep watch2 until 11:11 UTC. Each tick: fetch master, recheck open issues only if SHA moved, else one new probe.
