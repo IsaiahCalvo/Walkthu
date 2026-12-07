@@ -98,3 +98,15 @@ Local `vite preview` of `dist/`: `GET /manifest.webmanifest` returns **HTML** (`
 - `stroke-layer.tsx`: **6,858 lines / 266 KiB** of source.
 
 Plot was compared on live branch `claude/gallant-brahmagupta-12ilw6` (clone `main` is stale).
+
+## Pass 5 — cache, Functions, storage, realtime
+
+Local `wrangler pages dev dist` on http://127.0.0.1:8788. Dist from `40c870b8`. `origin/master` `ea1562ff`. No live sign-in.
+
+Hashed `/assets/*`: `public, max-age=31536000, immutable`. `/pdf.worker.min.mjs` **1,046,214 B** and `/embedpdf/pdfium.wasm` **4,626,775 B**: `public, max-age=0, must-revalidate`. Manifest **382 B**, no Cache-Control, Function.
+
+10/100 DAU model (2 Home + 1 walk/day, 30 days): Functions **~$0** either way (free 100k/day). Photo egress with 8 × 1.5 MiB originals and 7 signed-URL reloads: **~$2.3 / ~$23**. Same as 20 KiB thumbs once: **~$0 / ~$0.50**.
+
+Idle open walk: **~14 Function reads/hour**. Transcribing: **~914/hour** (4 s poll). One realtime channel: `annotation_comments`.
+
+No Claude audit-arch fix on master after `bf66a7a`. Full write-up: `pass-5.md`.

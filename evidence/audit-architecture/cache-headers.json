@@ -1,0 +1,137 @@
+{
+  "measuredAt": "2026-12-07T04:40:54Z",
+  "command": "npx wrangler pages dev dist --ip 127.0.0.1 --port 8788",
+  "wrangler": "4.107.0",
+  "distCommit": "40c870b8",
+  "originMaster": "ea1562ff",
+  "note": "API routes 500 locally: NEXT_PUBLIC_SUPABASE_URL missing. Production Function set is public/_routes.json, not every local wrangler log line.",
+  "responses": [
+    {
+      "path": "/",
+      "status": 200,
+      "cache_control": "public, max-age=0, must-revalidate",
+      "bytes": 2424,
+      "prodFunction": false
+    },
+    {
+      "path": "/try",
+      "status": 200,
+      "cache_control": "public, max-age=0, must-revalidate",
+      "bytes": 2424,
+      "prodFunction": false
+    },
+    {
+      "path": "/auth",
+      "status": 200,
+      "cache_control": "public, max-age=0, must-revalidate",
+      "bytes": 2424,
+      "prodFunction": false
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "cache_control": null,
+      "bytes": 382,
+      "prodFunction": true
+    },
+    {
+      "path": "/icon-192.png",
+      "status": 200,
+      "cache_control": "public, max-age=0, must-revalidate",
+      "bytes": 3647,
+      "prodFunction": false
+    },
+    {
+      "path": "/pdf.worker.min.mjs",
+      "status": 200,
+      "cache_control": "public, max-age=0, must-revalidate",
+      "bytes": 1046214,
+      "prodFunction": false
+    },
+    {
+      "path": "/embedpdf/pdfium.wasm",
+      "status": 200,
+      "cache_control": "public, max-age=0, must-revalidate",
+      "bytes": 4626775,
+      "prodFunction": false
+    },
+    {
+      "path": "/storage/v1/object/sign/walkthrough-assets/demo.jpg?token=audit",
+      "status": 503,
+      "cache_control": null,
+      "bytes": 32,
+      "prodFunction": true
+    },
+    {
+      "path": "/api/walkthroughs/audit/details",
+      "status": 500,
+      "cache_control": null,
+      "sourceCacheControl": "private, no-store",
+      "prodFunction": true
+    },
+    {
+      "path": "/api/walkthroughs/home",
+      "status": 500,
+      "cache_control": null,
+      "sourceCacheControl": "force-dynamic / revalidate=0 (no explicit Cache-Control)",
+      "prodFunction": true
+    },
+    {
+      "path": "/api/walkthroughs/audit/first-page-preview",
+      "status": 500,
+      "cache_control": null,
+      "sourceCacheControl": "private, max-age=30",
+      "prodFunction": true
+    },
+    {
+      "path": "/api/floor-assets/audit/preview",
+      "status": 500,
+      "cache_control": null,
+      "sourceCacheControl": "private, max-age=604800, immutable",
+      "prodFunction": true
+    },
+    {
+      "path": "/api/floor-assets/audit/file",
+      "status": 500,
+      "cache_control": null,
+      "sourceCacheControl": "private, max-age=300",
+      "prodFunction": true
+    },
+    {
+      "path": "/auth/callback",
+      "status": 200,
+      "cache_control": "public, max-age=0, must-revalidate",
+      "bytes": 2424,
+      "note": "SPA HTML fallback in this recapture. Earlier wrangler log for the same path was 307.",
+      "prodFunction": true
+    },
+    {
+      "path": "/assets/rolldown-runtime-aKtaBQYM.js",
+      "status": 200,
+      "cache_control": "public, max-age=31536000, immutable",
+      "bytes": 1084,
+      "prodFunction": false
+    },
+    {
+      "path": "/assets/vendor-editor-BYEsJdUD.js",
+      "status": 200,
+      "cache_control": "public, max-age=31536000, immutable",
+      "bytes": 494148,
+      "prodFunction": false
+    },
+    {
+      "path": "/assets/vendor-pdfjs-Be45Eedx.js",
+      "status": 200,
+      "cache_control": "public, max-age=31536000, immutable",
+      "bytes": 420336,
+      "prodFunction": false
+    },
+    {
+      "path": "/assets/app-B7L010ak.css",
+      "status": 200,
+      "cache_control": "public, max-age=31536000, immutable",
+      "bytes": 125729,
+      "prodFunction": false
+    }
+  ]
+}
