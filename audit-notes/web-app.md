@@ -132,8 +132,21 @@ Covered:
 
 Works as labeled: Highlighter, Arrow draw, Stamp hint, Layers copy, Pages, Search (earlier pass).
 
+## Pass 6 — area, angle, highlight text, undo, search
+
+Covered:
+
+- Measure area: 5 clicks to close a polygon, labels **4.3 sq in (no scale)**. Works. Label overlaps room names — commented on #771.
+- Measure angle: 3 clicks, **89.1°**. Works. Scale chip correctly hidden for angle.
+- Undo (Ctrl+Z): rectangle removed. Works.
+- Highlight text: hint “Drag across the page’s words” + Highlight/Underline/Strikeout/Squiggly. Drag over empty space does nothing (correct). Drag over Search’s “Lobby” hit creates a Text highlights / Lobby row. Works as labeled.
+- Highlighter (freehand) vs Highlight text (words) are different tools in different groups — easy to mix up, but both work. Not filed.
+- Search finds Lobby 1 of 1. Aa / ab still unlabeled at 1440 — commented on #684.
+- Laser / Ruler: not in the Insert flyout on local `/try` (likely feature flags). Not filed.
+- Fit page Ctrl+0: already at 100%, no visible change.
+
 ## Next
 
-- Measure area / perimeter / angle; Highlight text vs Highlighter; laser / ruler; insert image; Undo/Redo; Fit page (Ctrl+0).
+- Stamp picker names vs closed #516; insert image; empty search copy; perimeter measure.
 - Signed-in Home, nodes, templates, share, settings — still blocked (no local auth).
 - Do not sign in to production or Nightly.
