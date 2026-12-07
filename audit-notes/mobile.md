@@ -279,3 +279,5 @@ Evidence: `qa-evidence` `23a291e4` `evidence/audit-mobile/pass5/pwa/`.
 Already owned: Survey `#2192` (commented). New: Walkthru [#865](https://github.com/IsaiahCalvo/Walkthu/issues/865) white splash.
 
 **All 8 probes done.** Do not invent more. Window-end table on timer `sub_b2541607`.
+
+14:00 tick: skip (no probe 9). Local stack still 200/200/200. Waiting for window-end.
