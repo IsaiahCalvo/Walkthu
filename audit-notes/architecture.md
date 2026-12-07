@@ -233,9 +233,19 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-2.md
 
+### Cycle 3 (05:20 UTC)
+
+- `origin/master` moved: `e2712a0f` [KAL-906 phone layout (#732)](https://github.com/IsaiahCalvo/Walkthu/pull/732). **17 files, `apps/mobile` only.**
+- Touches [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804): lucide still a barrel; unique icons **27 → 30** (`LogOut`, `Plus`, `Redo2`, `Undo2`; dropped `Ellipsis`). `App.tsx` now also loads **`Geist_700Bold`** (5 → 6 font files on first paint). Not a fix; fonts got worse. Comment: [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804#issuecomment-7472637670). Nothing else in #759–#821.
+- [#811](https://github.com/IsaiahCalvo/Walkthu/pull/811) still open, last touch 04:41.
+- Nightly: no deployment for `e2712a0f` yet. Latest master production Nightly is still `ea1562ff`. Latest READY overall is still `qa-evidence`. #817 open.
+- Heap harvest (idle Home, T+0 … T+14 min, sampler still running to ~05:31): after first GC, JS heap **3.36 MiB** and climbs **~1.2 KiB / 2 min** (noise). DOM nodes **126**, listeners **172**, network **16** (bootstrap still 1). No leak, no polling. Not filed.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-3.md
+
 ### Next probes if master still quiet
 
-- Finish the 30-minute idle Home heap (in progress; harvest ~05:31).
+- Finish the 30-minute idle Home heap (last sample T+14 min; done ~05:31).
 - Hosted `max_rows` / live R2 hit-rate (dashboard; no sign-in).
 - Hosted `EXPLAIN ANALYZE` of storage RLS (PGlite is not Postgres).
 - Physical-phone Expo startup.
