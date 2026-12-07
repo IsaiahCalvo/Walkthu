@@ -111,6 +111,7 @@ export function WalkthroughViewerCanvasLayer({
       >
         <div
           ref={zoomLayerRef}
+          data-panel-glide-layer
           style={{
             position: "absolute",
             top: 0,

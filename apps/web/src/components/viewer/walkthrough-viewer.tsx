@@ -641,11 +641,16 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
             />
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
-            <div className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
+            <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
               <div
                 ref={setSubRowPortalTarget}
                 data-testid="viewer-tool-subrow-slot"
-                className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] empty:hidden transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)]"
+                // A panel opening takes the row's room at once; the row's
+                // fill runs on past its right end (under the panels, so
+                // never seen at rest) to fill the strip the sliding panel
+                // has not yet covered.
+                data-panel-glide="move"
+                className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
               />
 
               <div
@@ -656,8 +661,12 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   ref={viewportRef}
                   data-testid="viewer-viewport"
                   data-active-page-key={activePageKey ?? undefined}
+                  // Clipped with clip-path, not overflow: when a panel takes
+                  // its room, the drawing keeps showing in the strip until
+                  // the panel slides over it (lib/panel-glide.ts).
+                  data-panel-glide="clip"
                   style={{ touchAction: "none" }}
-                  className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] overflow-clip transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
+                  className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] [clip-path:inset(0)] ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
                       : "cursor-default"

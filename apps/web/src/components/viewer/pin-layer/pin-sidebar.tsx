@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { createPortal } from "react-dom";
 import { usePhoneWidth } from "../use-phone-width";
 import { viewerScopeForId } from "../viewer-scope";
+import { glidePanelChange } from "@/lib/panel-glide";
 import { createImageUploadHandler } from "./tiptap-image-upload";
 import { PinSidebarPanel } from "./pin-sidebar-panel";
 import {
@@ -441,23 +442,31 @@ export function PinSidebar({
 
   // Drive --pin-sidebar-width so the canvas viewport
   // (right-[calc(--notes-rail-width + --pin-sidebar-width)]) and the floating
-  // chrome make room while the sidebar slides in, on the same commit and the
-  // same --motion-panel glide. It lives on this viewer's own root
-  // (viewer-scope.ts), so another drawing tab never inherits it.
-  // On a phone the sidebar covers the drawing rather than pushing it.
+  // chrome make room while the sidebar slides in, on the same commit. They
+  // take their new room at once and glide over from their old places on the
+  // panel time (lib/panel-glide.ts); nothing animates `right`. It lives on
+  // this viewer's own root (viewer-scope.ts), so another drawing tab never
+  // inherits it. On a phone the sidebar covers the drawing rather than
+  // pushing it.
   const isPhone = usePhoneWidth();
   useLayoutEffect(() => {
     const scope = viewerScopeForId(portalRootId);
     if (!scope) return;
-    if (open && !isPhone) {
-      scope.style.setProperty("--pin-sidebar-width", "380px");
-    } else {
-      scope.style.removeProperty("--pin-sidebar-width");
-    }
-    return () => {
-      scope.style.removeProperty("--pin-sidebar-width");
-    };
+    const width = open && !isPhone ? "380px" : "";
+    if (scope.style.getPropertyValue("--pin-sidebar-width") === width) return;
+    glidePanelChange(scope, () => {
+      if (width) scope.style.setProperty("--pin-sidebar-width", width);
+      else scope.style.removeProperty("--pin-sidebar-width");
+    });
   }, [open, isPhone, portalRootId]);
+  // Cleared only when the sidebar goes: clearing it between two widths
+  // would hide the old width from the glide above.
+  useLayoutEffect(() => {
+    const scope = viewerScopeForId(portalRootId);
+    return () => {
+      scope?.style.removeProperty("--pin-sidebar-width");
+    };
+  }, [portalRootId]);
 
   if (!portalTarget) return null;
   return createPortal(

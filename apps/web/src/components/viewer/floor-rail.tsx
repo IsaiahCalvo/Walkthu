@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { beginPanelGlide } from "@/lib/panel-glide";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import {
   deriveSheetEntries,
@@ -24,6 +25,8 @@ import { SyncStatusRailFoot } from "./sync-status-rail";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
 import { takeRailToReopen } from "./viewer-session";
 import { PANEL_EXIT_MS, useExitPresence } from "./use-exit-presence";
+import { railHoldsOpenWidth, useRailEdgeGlide } from "./use-rail-edge-glide";
+import { viewerScopeFor } from "./viewer-scope";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
@@ -135,6 +138,27 @@ export function FloorRail({
   // toggle stays under the rail while the rail slides in over it.
   const [panelShown, panelLeaving] = useExitPresence(!isCollapsed, PANEL_EXIT_MS);
   const [toggleShown] = useExitPresence(isCollapsed, PANEL_EXIT_MS);
+  // Neither the slot nor the rail animates its width (SUITE-RULES Motion).
+  // The slot takes its new width at once and the drawing column beside it
+  // glides over from its old place (lib/panel-glide.ts); the rail's right
+  // edge glides on a clip (use-rail-edge-glide.ts).
+  const slotRef = useRef<HTMLDivElement | null>(null);
+  const asideRef = useRef<HTMLElement | null>(null);
+  const slotWasCollapsed = useRef(isCollapsed);
+  useRailEdgeGlide(asideRef, !isCollapsed, panelLeaving, "right", SIDE_OPEN_WIDTH - SIDE_STRIP_WIDTH);
+  useLayoutEffect(() => {
+    const wasCollapsed = slotWasCollapsed.current;
+    slotWasCollapsed.current = isCollapsed;
+    const slot = slotRef.current;
+    // On a phone the slot stays 0 wide and the rail floats over the drawing.
+    if (wasCollapsed === isCollapsed || !slot || isPhone) return;
+    // React already gave the slot its new width: put the old one back for
+    // one measure, so the column beside it knows where it was drawn.
+    slot.style.width = `${wasCollapsed ? SIDE_STRIP_WIDTH : SIDE_OPEN_WIDTH}px`;
+    const glide = beginPanelGlide(viewerScopeFor(slot));
+    slot.style.width = "";
+    glide?.play();
+  }, [isCollapsed, isPhone]);
 
   if (entries.length === 0) return null;
 
@@ -159,8 +183,9 @@ export function FloorRail({
     // On a phone it stays above the right rail's corner button (z-90)
     // until it slides out, so that button cannot cover the close button.
     <div
+      ref={slotRef}
       data-testid="floor-rail-slot"
-      className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
+      className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 ${
         isCollapsed ? "w-12 max-sm:w-0" : "w-[368px] max-sm:w-0"
       }`}
       style={isPhone && panelShown ? { zIndex: 91 } : undefined}
@@ -177,6 +202,7 @@ export function FloorRail({
       </button>
     ) : null}
     <aside
+      ref={asideRef}
       data-testid="floor-rail"
       data-open={!isCollapsed}
       // Phone: the rail slides in from the left and back out (globals.css,
@@ -187,11 +213,11 @@ export function FloorRail({
       // z-10 and lives in the sibling `[data-popup-portal]` container; the
       // popup is intentionally allowed to extend leftward into rail
       // territory and be visually covered).
-      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] bg-[var(--bg-chrome)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
+      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] bg-[var(--bg-chrome)] ${
         isCollapsed && !panelLeaving ? "max-sm:hidden" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
       }`}
       style={{
-        width: isCollapsed ? `${SIDE_STRIP_WIDTH}px` : `${SIDE_OPEN_WIDTH}px`,
+        width: railHoldsOpenWidth(!isCollapsed, panelLeaving) ? `${SIDE_OPEN_WIDTH}px` : `${SIDE_STRIP_WIDTH}px`,
         fontFamily: FONT_FAMILY,
       }}
     >
