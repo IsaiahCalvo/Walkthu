@@ -10,6 +10,8 @@ Pass date: 7 Dec 2026. Auditor. Walkthru `master` `ea1562ff`. Survey cloned at `
 - Walkthru `npx expo start --web`: blocked — no `react-native-web` in the app. Not added.
 - No Android emulator (`ANDROID_HOME` empty). No iOS simulator on Linux.
 - Survey Expo shell was not pointed at production. Live/Nightly sign-in is forbidden.
+- Survey local Vite was not started: bootstrap writes the live Supabase URL into `.env`.
+- Survey `npm install --ignore-scripts` then 47 phone chrome/rail/five-group tests passed (`mobilePhoneChrome`, `toolGroupsFive`, `mobilePhoneSizing`, `mobileRailFitsEveryState`, `mobileUiAccessibilityContracts`, `mobileDockTouchTarget`, `mobileSurveyRail`, `mobileHeaderGeometry`).
 - Evidence: reconstructions from source, on `qa-evidence` under `evidence/audit-mobile/`.
 
 ## Already owned (do not re-file)
@@ -65,9 +67,9 @@ Isaiah’s rule (desktops nearly the same ⇒ phones should be too) cannot hold 
 
 ## Next (if runtime remains)
 
-- Run Survey `mobile-expo-go` on Expo web with mock data (needs `react-native-web` in that package too).
-- Local Survey Vite at `/mobile` **without** signing in, to screenshot AuthModal for real.
+- Local Survey Vite at `/mobile` with a **mock** backend (not the live URL bootstrap writes).
 - Re-check KAL-906 after it merges, then drop layout notes.
+- Landscape Survey issues #2131–#2134 are already filed by another auditor.
 
 ## Issues filed this pass
 
@@ -80,10 +82,12 @@ Walkthru:
 - https://github.com/IsaiahCalvo/Walkthu/issues/790 — sign-in differs (medium)
 - https://github.com/IsaiahCalvo/Walkthu/issues/789 — Templates read-only (medium)
 - https://github.com/IsaiahCalvo/Walkthu/issues/791 — silent camera video (low)
+- https://github.com/IsaiahCalvo/Walkthu/issues/802 — pinch but no zoom percent / plus / minus (medium)
 
 Survey:
 - https://github.com/IsaiahCalvo/Survey/issues/2146 — polygon/polyline touch finish (medium)
-- https://github.com/IsaiahCalvo/Survey/issues/2145 — three phone code paths (medium)
+- https://github.com/IsaiahCalvo/Survey/issues/2145 — closed as duplicate of #2125
+- Comment on #2125: Walkthru is a fourth (native) path; local Expo hits live Survey
 
 Comment on Walkthru PR 732 (KAL-906): layout-only; remaining gaps filed above.
 
