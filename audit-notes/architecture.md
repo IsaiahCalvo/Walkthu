@@ -591,6 +591,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/ab60af70a6c982200b09c6c91a
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/603fc6706cad6fccdcea5c5d2878c045de166f37/evidence/audit-architecture/watch-34.md
 
+### Cycle 5 / watch-35 (15:20 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly **0** of that SHA; last READY `qa-evidence` `75961e30`. #811 still draft 04:41. Leftover `walkthrough` **CANCELED** on watch-34 `603fc670`. Nothing in #759–#868 to close.
+- #840: default Home is **1** summary RPC. Search with `hasNextPage` still loops **100** sequential RPCs (101 rows each, JS `includes`). Client debounce **100 ms**. Unsigned `?q=test` 307 warm **49 ms** (auth redirect before the loop).
+- Do not close. Top-15 unchanged. Comment: [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840#issuecomment-7486698702).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/e3ddfcdc7d37f57abb7117022f18e25ab53a02bc/evidence/audit-architecture/watch-35.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
