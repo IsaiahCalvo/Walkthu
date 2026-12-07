@@ -162,6 +162,10 @@ Main since pass 3 is phone layout (`e2712a0f7`), not STT/Summary. Closed #569/#6
 
 `master` still `e2712a0f` (phone layout). #793–#797 still open. Closed #569/#629/#539/#538/#631 still closed. #796 has a Nightly live-transcript comment (tester); not a product change. No STT/Summary commit to comment before/after.
 
+## Watch 2 (2026-12-07T06:05Z)
+
+`master` still `e2712a0f`. #793–#797 still open. No STT/Summary commit. Survey-side names-only hint probe (leak 5→1, tags unchanged) lives on Survey `audit-notes`.
+
 ## What is next
 
 - Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
