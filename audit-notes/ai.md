@@ -329,3 +329,7 @@ Walkthru STT → local whisper.cpp (already wired). Summary → rules (probe 13 
 ### Probe 3 — caching (timer 12:20Z)
 
 `master` still `e2712a0f`. Spend $0. Walkthru STT already reuses `ai_jobs` on `storage_path:duration_ms:ended_at:updated_at` (same version = hit; new recording of the same words = miss). Summary `sha256(transcript)` + transcript id. Survey Talk STT/Look/Speak have no hash; retries re-bill ([Survey #2231](https://github.com/IsaiahCalvo/Survey/issues/2231)). Comment on #843. Survey notes: `ai-harness/results/watch3-caching.md`.
+
+### Probe 4 — Talk failure modes (timer 12:45Z)
+
+Walkthru has no Live Talk / hands-free gate. Survey-only: hang-up mid two-tool batch writes without an Undo card; first hands-free utterance is dropped until a quiet floor is learned; 10 min PTT can 413. Copied Survey `ai-harness/results/watch3-talk-failures.md`. Spend $0.
