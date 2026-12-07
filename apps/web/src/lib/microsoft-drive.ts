@@ -98,7 +98,9 @@ async function errorOf(error: unknown): Promise<{ error: string; code?: string }
   try {
     const body = (await err?.context?.json?.()) as { error?: unknown; code?: unknown } | undefined;
     if (body && typeof body.error === "string") {
-      return typeof body.code === "string" ? { error: body.error, code: body.code } : friendly ?? { error: body.error };
+      if (body.code === "busy" && friendly) return friendly;
+      const message = body.error.replace(/\bSurvey\b/g, "Walkthru");
+      return typeof body.code === "string" ? { error: message, code: body.code } : friendly ?? { error: message };
     }
   } catch {
     // Not JSON.
@@ -233,11 +235,13 @@ export async function connectMicrosoft(
 }
 
 /** `recent` with an empty search lists the newest PDFs the sign-in reaches. */
-export function browseDrive(
+export async function browseDrive(
   client: FunctionsClient,
   request: { folder?: string; search?: string; folderLink?: string; recent?: boolean },
 ) {
-  return driveCall<DriveListing>(client, "driveBrowse", request);
+  const result = await driveCall<Partial<DriveListing>>(client, "driveBrowse", request);
+  if (isDriveError(result)) return result;
+  return { ...result, folders: result.folders ?? [], places: result.places ?? [], files: result.files ?? [] };
 }
 
 /** A picked PDF as a File, downloaded straight from Microsoft. */

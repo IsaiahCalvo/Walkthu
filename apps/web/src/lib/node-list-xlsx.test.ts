@@ -25,7 +25,7 @@ it("exports styled cells as a workbook and uploads those bytes to a SharePoint l
   const upload = vi.fn()
     .mockResolvedValueOnce(new Response(null, { status: 429, headers: { "Retry-After": "0" } }))
     .mockResolvedValueOnce(Response.json({ name: "Nodes.xlsx", webUrl: "https://team.sharepoint.com/Nodes.xlsx" }));
-  const folder = "site:drive:library/Plans";
+  const folder = "~drive~library/Plans";
 
   await expect(saveToOneDrive({ functions: { invoke } }, { bytes, name: "Nodes.xlsx", folder }, upload))
     .resolves.toEqual({ name: "Nodes.xlsx", webUrl: "https://team.sharepoint.com/Nodes.xlsx" });

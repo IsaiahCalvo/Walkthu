@@ -386,10 +386,14 @@ export function OneDriveSaveDialog({
               })}
               {!places.length && !folders.length ? (
                 <p className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
-                  {filter ? "No matches in this location." : canSaveHere ? `No folders here. The file goes in ${here.folder ? here.title : "OneDrive"}.` : "No locations here."}
+                  {filter ? "No matches in this location." : canSaveHere ? `No folders here. The file goes in ${here.folder ? here.title : "OneDrive"}.` : scope === "sites" ? "Paste a SharePoint or Teams folder link to save there." : "No locations here."}
                 </p>
               ) : null}
             </div>
+
+          </>
+        ) : null}
+        {listed || (view.kind === "error" && !view.reconnect) ? (
             <form
               className="flex gap-[5px] border-t border-[var(--rule)] px-[18px] py-2.5"
               onSubmit={(e) => {
@@ -409,7 +413,6 @@ export function OneDriveSaveDialog({
                 Open
               </button>
             </form>
-          </>
         ) : null}
 
         <div className={DIALOG_FOOT}>

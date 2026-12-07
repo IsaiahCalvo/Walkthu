@@ -62,8 +62,8 @@ describe("OneDriveSaveDialog", () => {
       if (request.folder === "") return {
         folders: ["Personal"], files: [],
         places: [
-          { name: "Operations", folder: "site:operations" },
-          { name: "Engineering", folder: "site:engineering" },
+          { name: "Operations", folder: "site:operations", kind: "sites" },
+          { name: "Engineering", folder: "site:engineering", kind: "sites" },
           { name: "A shared folder", folder: "shared:folder", kind: "shared" },
         ],
       };

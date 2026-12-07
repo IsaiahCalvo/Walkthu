@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   CLAIM_KEY,
   CLAIM_RESULT_KEY,
+  browseDrive,
   childFolder,
   claimMicrosoftCode,
   connectMicrosoft,
@@ -212,4 +213,13 @@ it("gives a reconnect message when the service rejects the session without JSON"
   await expect(driveCall(client, "driveOpen")).resolves.toEqual({
     code: "reconnect", error: "Connect Microsoft again to continue.",
   });
+});
+
+
+it("normalizes the deployed service's file-only search and opaque shared-folder paths", async () => {
+  const client = fakeClient({ driveBrowse: { files: [{ name: "Plan.pdf" }] } });
+  await expect(browseDrive(client, { search: "Plan" })).resolves.toEqual({
+    folders: [], places: [], files: [{ name: "Plan.pdf" }],
+  });
+  expect(parentFolder(childFolder("~drive~item", "Plans"))).toBe("~drive~item");
 });

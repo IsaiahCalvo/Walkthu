@@ -24,6 +24,6 @@ export function DriveViews({ view, onChange }: { view: DriveView; onChange: (vie
 }
 
 export function placeInView(place: DrivePlace, view: DriveView) {
-  const scope = place.kind ?? (place.folder.startsWith("site:") ? "sites" : "shared");
+  const scope = place.kind ?? "shared";
   return view === "all" || view === scope;
 }

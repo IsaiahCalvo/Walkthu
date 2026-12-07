@@ -335,10 +335,14 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
               {files.map((f) => fileRow(f))}
               {!places.length && !folders.length && !files.length && !showRecent ? (
                 <p className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
-                  {filter ? "No matches in this location." : "No folders or PDFs here."}
+                  {scope === "sites" && atTop && !filter ? "Paste a SharePoint or Teams link to browse its files." : filter ? "No matches in this location." : "No folders or PDFs here."}
                 </p>
               ) : null}
             </div>
+
+          </>
+        ) : null}
+        {listed || (view.kind === "error" && !view.reconnect) ? (
             <form
               className="flex gap-[5px] border-t border-[var(--rule)] px-[18px] py-3"
               onSubmit={(e) => {
@@ -358,7 +362,6 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
                 Open
               </button>
             </form>
-          </>
         ) : null}
       </div>
     </div>,
