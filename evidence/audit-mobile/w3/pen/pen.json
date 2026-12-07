@@ -1,0 +1,1239 @@
+{
+  "startedAt": "2026-12-07T18:10:50.266Z",
+  "elapsedMs": 268681,
+  "source": {
+    "walkthruPhoneZoomAt": "clamp 1–5 (planGeometry.zoomAt)",
+    "walkthruDeskMaxScale": 14,
+    "surveyMobileZoomChrome": "1%–4000%",
+    "surveyHandleRadius": 5.5,
+    "surveyHitPad": {
+      "touch": 44,
+      "pen": 32,
+      "mouse": 20
+    },
+    "walkthruDeskHandleRadius": 5.5,
+    "walkthruMobileHighlighter": "none in apps/mobile"
+  },
+  "surveyPhone": {
+    "elapsedMs": 250350,
+    "error": null,
+    "size": {
+      "width": 390,
+      "height": 844
+    },
+    "isMobile": true,
+    "clicked": {
+      "draw": true,
+      "pen": true,
+      "hl": true,
+      "er": true,
+      "rect": true
+    },
+    "pinchMethod": "synthesizePinchGesture",
+    "pinchOut": "synthesizePinchGesture",
+    "beforePen": {
+      "lp": 69,
+      "sc": 69,
+      "hc": 4,
+      "zoom": null,
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Pen",
+        "Highlighter",
+        "Eraser",
+        "Line width: 3 pt",
+        "More Pen settings",
+        "Open spaces",
+        "Open pages, search, and bookmarks",
+        "Open survey"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 16.7,
+          "h": 16.7,
+          "vis": true
+        }
+      ]
+    },
+    "afterPen": {
+      "lp": 70,
+      "sc": 70,
+      "hc": 4,
+      "zoom": null,
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Pen",
+        "Highlighter",
+        "Eraser",
+        "Touch drawing: Pencil only",
+        "Line width: 3 pt",
+        "More Pen settings",
+        "Open spaces",
+        "Open pages, search, and bookmarks",
+        "Open survey"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 16.7,
+          "h": 16.7,
+          "vis": true
+        }
+      ]
+    },
+    "afterHl": {
+      "lp": 70,
+      "sc": 70,
+      "hc": 4,
+      "zoom": null,
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Pen",
+        "Highlighter",
+        "Eraser",
+        "Touch drawing: Pencil only",
+        "Line width: 20 pt",
+        "More Highlighter settings",
+        "Open spaces",
+        "Open pages, search, and bookmarks",
+        "Open survey"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 16.7,
+          "h": 16.7,
+          "vis": true
+        }
+      ]
+    },
+    "afterEr": {
+      "lp": 69,
+      "sc": 69,
+      "hc": 4,
+      "zoom": null,
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Pen",
+        "Highlighter",
+        "Eraser",
+        "Touch drawing: Pencil only",
+        "Eraser size: 20",
+        "More Eraser settings",
+        "Open spaces",
+        "Open pages, search, and bookmarks",
+        "Open survey"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 16.7,
+          "h": 16.7,
+          "vis": true
+        }
+      ]
+    },
+    "afterRect": {
+      "lp": 66,
+      "sc": 66,
+      "hc": 4,
+      "zoom": null,
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Touch drawing: Pencil only",
+        "Lasso Select",
+        "Text Select",
+        "Open spaces",
+        "Open pages, search, and bookmarks",
+        "Open survey"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 16.7,
+          "h": 16.7,
+          "vis": true
+        }
+      ]
+    },
+    "afterSelect": null,
+    "afterPinchIn": {
+      "lp": 65,
+      "sc": 65,
+      "hc": 4,
+      "zoom": null,
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Touch drawing: Pencil only",
+        "Lasso Select",
+        "Text Select",
+        "Open spaces",
+        "Open pages, search, and bookmarks",
+        "Open survey"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 16.7,
+          "h": 16.7,
+          "vis": true
+        }
+      ]
+    },
+    "afterPinchOut": {
+      "lp": 65,
+      "sc": 65,
+      "hc": 4,
+      "zoom": null,
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Touch drawing: Pencil only",
+        "Lasso Select",
+        "Text Select",
+        "Open spaces",
+        "Open pages, search, and bookmarks",
+        "Open survey"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 16.7,
+          "h": 16.7,
+          "vis": true
+        }
+      ]
+    },
+    "afterZoomClicks": {
+      "lp": 65,
+      "sc": 65,
+      "hc": 4,
+      "zoom": null,
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Touch drawing: Pencil only",
+        "Lasso Select",
+        "Text Select",
+        "Open spaces",
+        "Open pages, search, and bookmarks",
+        "Open survey"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 16.7,
+          "h": 16.7,
+          "vis": true
+        }
+      ]
+    }
+  },
+  "surveyDesk": {
+    "elapsedMs": 12743,
+    "error": null,
+    "size": {
+      "width": 1440,
+      "height": 900
+    },
+    "isMobile": false,
+    "clicked": {
+      "draw": true,
+      "pen": true,
+      "hl": true,
+      "er": true,
+      "rect": true
+    },
+    "pinchMethod": "synthesizePinchGesture",
+    "pinchOut": "synthesizePinchGesture",
+    "beforePen": {
+      "lp": 84,
+      "sc": 84,
+      "hc": 11,
+      "zoom": "96%",
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Pen",
+        "Highlighter",
+        "Eraser",
+        "Select",
+        "Open file"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8,
+          "h": 8,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 12,
+          "h": 12,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 10.5,
+          "h": 10.5,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8.7,
+          "h": 8.7,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 15,
+          "h": 15,
+          "vis": true
+        }
+      ]
+    },
+    "afterPen": {
+      "lp": 87,
+      "sc": 86,
+      "hc": 11,
+      "zoom": "96%",
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Pen",
+        "Highlighter",
+        "Eraser",
+        "Select",
+        "Open file",
+        "Touch drawing: Pencil only"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8,
+          "h": 8,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 12,
+          "h": 12,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 10.5,
+          "h": 10.5,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8.7,
+          "h": 8.7,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 15,
+          "h": 15,
+          "vis": true
+        }
+      ]
+    },
+    "afterHl": {
+      "lp": 89,
+      "sc": 87,
+      "hc": 11,
+      "zoom": "96%",
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Pen",
+        "Highlighter",
+        "Eraser",
+        "Select",
+        "Open file",
+        "Touch drawing: Pencil only"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8,
+          "h": 8,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 12,
+          "h": 12,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 10.5,
+          "h": 10.5,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8.7,
+          "h": 8.7,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 15,
+          "h": 15,
+          "vis": true
+        }
+      ]
+    },
+    "afterEr": {
+      "lp": 88,
+      "sc": 86,
+      "hc": 11,
+      "zoom": "96%",
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Pen",
+        "Highlighter",
+        "Eraser",
+        "Select",
+        "Open file",
+        "Touch drawing: Pencil only"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8,
+          "h": 8,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 12,
+          "h": 12,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 10.5,
+          "h": 10.5,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8.7,
+          "h": 8.7,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 15,
+          "h": 15,
+          "vis": true
+        }
+      ]
+    },
+    "afterRect": {
+      "lp": 85,
+      "sc": 83,
+      "hc": 11,
+      "zoom": "96%",
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Lasso Select",
+        "Text Select",
+        "Select",
+        "Open file",
+        "Touch drawing: Pencil only"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8,
+          "h": 8,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 12,
+          "h": 12,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 10.5,
+          "h": 10.5,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8.7,
+          "h": 8.7,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 15,
+          "h": 15,
+          "vis": true
+        }
+      ]
+    },
+    "afterSelect": null,
+    "afterPinchIn": {
+      "lp": 85,
+      "sc": 83,
+      "hc": 11,
+      "zoom": "545%",
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Lasso Select",
+        "Text Select",
+        "Select",
+        "Open file",
+        "Touch drawing: Pencil only"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8,
+          "h": 8,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 12,
+          "h": 12,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 10.5,
+          "h": 10.5,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8.7,
+          "h": 8.7,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 15,
+          "h": 15,
+          "vis": true
+        }
+      ]
+    },
+    "afterPinchOut": {
+      "lp": 85,
+      "sc": 83,
+      "hc": 11,
+      "zoom": "51%",
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Lasso Select",
+        "Text Select",
+        "Select",
+        "Open file",
+        "Touch drawing: Pencil only"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8,
+          "h": 8,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 12,
+          "h": 12,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 10.5,
+          "h": 10.5,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8.7,
+          "h": 8.7,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 15,
+          "h": 15,
+          "vis": true
+        }
+      ]
+    },
+    "afterZoomClicks": {
+      "lp": 85,
+      "sc": 83,
+      "hc": 11,
+      "zoom": "263%",
+      "tools": [
+        "Rectangle Select",
+        "Shapes",
+        "Lasso Select",
+        "Text Select",
+        "Select",
+        "Open file",
+        "Touch drawing: Pencil only"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8,
+          "h": 8,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 12,
+          "h": 12,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 10.5,
+          "h": 10.5,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 8.7,
+          "h": 8.7,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4,
+          "h": 4,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 15,
+          "h": 15,
+          "vis": true
+        }
+      ]
+    }
+  },
+  "walkthru": {
+    "elapsedMs": 4910,
+    "error": null,
+    "clicked": {
+      "draw": true,
+      "pen": true,
+      "hl": false,
+      "er": true,
+      "sel": true
+    },
+    "hasHighlighterBtn": 0,
+    "pinchMethod": "synthesizePinchGesture",
+    "pinchOut": "Error: cdpSession.send: Protocol error (Input.synthesizePinchGesture): Position ",
+    "beforePen": {
+      "lp": 22,
+      "sc": 22,
+      "hc": 2,
+      "zoom": null,
+      "tools": [
+        "pen",
+        "line",
+        "arrow",
+        "callout",
+        "eraser",
+        "Select"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 14.2,
+          "h": 14.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        }
+      ]
+    },
+    "afterPen": {
+      "lp": 22,
+      "sc": 22,
+      "hc": 2,
+      "zoom": null,
+      "tools": [
+        "pen",
+        "line",
+        "arrow",
+        "callout",
+        "eraser",
+        "Select"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 14.2,
+          "h": 14.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        }
+      ]
+    },
+    "afterHl": null,
+    "afterEr": {
+      "lp": 22,
+      "sc": 22,
+      "hc": 2,
+      "zoom": null,
+      "tools": [
+        "pen",
+        "line",
+        "arrow",
+        "callout",
+        "eraser",
+        "Select"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 14.2,
+          "h": 14.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        }
+      ]
+    },
+    "afterRect": null,
+    "afterSelect": {
+      "lp": 22,
+      "sc": 22,
+      "hc": 2,
+      "zoom": null,
+      "tools": [
+        "Select"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 14.2,
+          "h": 14.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        }
+      ]
+    },
+    "afterPinchIn": {
+      "lp": 22,
+      "sc": 22,
+      "hc": 2,
+      "zoom": null,
+      "tools": [
+        "Select"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 14.2,
+          "h": 14.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        }
+      ]
+    },
+    "afterPinchOut": {
+      "lp": 22,
+      "sc": 22,
+      "hc": 2,
+      "zoom": null,
+      "tools": [
+        "Select"
+      ],
+      "handles": [
+        {
+          "name": "circle",
+          "w": 14.2,
+          "h": 14.2,
+          "vis": true
+        },
+        {
+          "name": "circle",
+          "w": 4.3,
+          "h": 4.3,
+          "vis": true
+        }
+      ]
+    },
+    "afterZoomClicks": null
+  }
+}
