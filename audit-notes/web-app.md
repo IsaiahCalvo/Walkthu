@@ -76,11 +76,11 @@ Signed-in Home, live sharing, recording, templates, billing: still blocked (no l
 | /try View card / rotate / duplicate | done | Fit width/height, Double, Dark, Hide marks (#810), rotate, duplicate 1/3 |
 | /try Transform panel | done | Unitless PDF points (#808) |
 | Phone web zoom | done | Behind View chevron (#809) |
-| Home (signed in) | blocked | needs local auth |
-| Nodes, media, audio, templates | blocked | /try toasts for nodes; signed-in cards untested |
-| Share / guests / company | blocked | /try share asks for account |
-| Settings / billing | blocked | |
-| Competitor compare | done | five [Audit-Compare] issues |
+| Home (signed in) | done | local Supabase, made-up owner/member/viewer |
+| Nodes, media, audio, templates | done | Nodes on a shared walk; templates 1-limit; media/audio UI on node card |
+| Share / guests / company | done | Share dialog, Invite tab, claimed viewer vs editor; company sign-in still copy-only |
+| Settings / billing | done | General / Nodes / Capture & Audio / Subscription (Free) |
+| Competitor compare | done | five earlier issues plus Procore; SiteAudit noted on #758 |
 
 ## Click counts (signed out)
 
@@ -98,6 +98,20 @@ Signed-in Home, live sharing, recording, templates, billing: still blocked (no l
 | Rotate a page | 3 | Right-click, Rotate page, Rotate right |
 | Duplicate a page | 2 | Right-click, Duplicate page |
 | Phone zoom in/out | 2 | Chevron (View) then plus |
+
+## Click counts (signed in, local)
+
+| Goal | Clicks | Notes |
+| --- | --- | --- |
+| Sign in → Home | 1 | email + password, then Sign in |
+| Home → open a walk | 1 | row click |
+| Upload a plan | 1 | Upload a plan file input; viewer auto-opens (~1.5 s) |
+| Place a Node | 2 | Node tool + click on plan |
+| Rename walk on Home | 3 | ⋯, Rename…, Enter |
+| Share walkthrough dialog | 2 | Share icon, then Share walkthrough |
+| Invite by email (UI) | 3 | Share, Share walkthrough, Invite by email |
+| Settings | 1 | sidebar Settings |
+| Templates → New | 2 | Templates, then New template (blocked after 1 on Free) |
 
 ## Issues this run
 
@@ -261,7 +275,63 @@ Covered:
 - Cover: View card reads Cover; layout looks like a single page. Not filed (need a longer set to judge magazine pairing).
 - 844×390 landscape: Sign in and Start sit in one row. Zoom **34%** plus/minus stay on the right rail. Commented on #809.
 
+## Pass 20–22 — local auth, signed-in Home, two users, share, settings (2026-12-07)
+
+Local stack (not production / Nightly):
+
+- Overlay `supabase start` from `/tmp/walkthu-sb` (CLI 3.5, `[local_smtp]`, Survey `walkthru`-schema migrations skipped). API `http://127.0.0.1:54321`. Realtime container healthy.
+- Vite `http://127.0.0.1:3000` with gitignored `.env.local` pointing at that API, schema `public`.
+- Made-up users: owner@walkthru.test (owner), member@walkthru.test (editor share), viewer@walkthru.test (viewer share). Passwords only in `/tmp/local-audit-users.json`.
+- Claimed `walkthrough_shares` by user id. Walk `7e93a045-50d3-496c-8ff3-cf23fe75345b`, later renamed **Collier lobby walk**.
+
+### Signed-in surfaces
+
+- Home: empty then 1 walk after PDF upload. Upload a plan → `/walkthroughs/<uuid>` in **~1546 ms**. Sign-in **~1964 ms**. Home reload **~972 ms**.
+- Row menu: Open, Rename…, Duplicate, Share…, Delete…. Enter in Rename stays on Home and the row reads the new name (#379 holds locally).
+- Projects: **Could not load projects. Try again.** (`/api/suite/projects` needs Plot).
+- Templates: created **Collier punch kit**. Then **1 template · Free plan limit reached** and coral **Upgrade to Pro**. Matches Subscription Free **2 walks / 1 template**. #609 gate is now a real Upgrade control.
+- Settings General: Display name + Email (email locked). Sharing defaults (expiry chips, watermark, download). Sessions. Save bar always present with **No changes**.
+- Settings Nodes: visible categories 5/6/8/10.
+- Settings Capture & Audio: bitrate, auto-pause, photo size, transcription Auto/Offline/Cloud. Device-local pack **Not shipped**.
+- Settings Subscription: Free / Pro $12–$24.99 / Enterprise $20/user. Free lists 2 walks / 1 template.
+- Phone 390 Settings: save bar covers **Default expiry** chips (#531 still true).
+- Phone 390 account menu: Settings and Sign out **44×214** (#620 holds). Desktop Sign out still ~28px tall (mouse, as original).
+
+### Share and roles
+
+- Share icon opens a menu: Share walkthrough, Download PDF, Print, Download node list, Send to Plot, Send to Survey, Download job file. **2 clicks** to the dialog.
+- Share walkthrough dialog: Public link, Invite by email, Guest edit. Public link Create link + expiry. Invite copy is clear (Viewer / Editor, Send invite). Listing invites showed **Couldn't reach the server** locally (`orUnreachable` around the list action). Viewer with a claimed share sees **View only. Ask the owner if you need to edit.** and no Node tool. Editor sees Start + Node tool.
+
+### Two users, same walk
+
+- Member Home lists the shared walk after the share is claimed. Viewer Home lists it too.
+- Owner placed Node 2 (Conference A) then Node 3 (Warehouse). Member still showed two Conference A pins after **8 s**. Viewer later loaded two pins on a full navigation. Local Realtime container was healthy. No other-user names or avatars on the plan.
+- Node card rename: fill **Lobby leak**, Enter keeps the card open with that title. Escape closes it.
+- Undo after placing a Node: control not disabled.
+- Side-by-side videos: `220-side-by-side.mp4`, `221-side-by-side.mp4`.
+
+### Compare (public pages + this local walk)
+
+- Procore: punch on drawings with status colors and personal vs published layers. Walkthru Nodes are capture pins (category, notes, photo, audio), one Default layer.
+- Fieldwire: still #755 (assign / due / status). Live markup + punch reports remain more obvious; Walkthru has no presence chips.
+- OpenSpace: still #754. This signed-in walk is a 2D PDF + manual Nodes.
+- SiteAudit: checklist + photo-per-item, closer to SiteCapture than to Walkthru category kits. Noted on #758.
+
+### Closed UI rechecks
+
+| Issue | Local result |
+| --- | --- |
+| #379 Enter also opens the walk | **Holds.** Enter on Rename walkthrough stays on Home. |
+| #384 Undo grey after Node drag | Partial: after *place*, Undo is enabled. Drag not retested. |
+| #531 Settings save bar covers Delete | **Still.** At 390 the bar covers Default expiry. |
+| #609 Free Create after 1 template | **Holds.** Limit reached + Upgrade to Pro control. |
+| #620 Phone Settings/Sign out 28px | **Holds on 390×844:** both rows 44px. |
+| #645 Invite email + viewer | Viewer-only banner works on a claimed viewer share. Invite list failed locally with unreachable. |
+
+Do not sign in to production or Nightly.
+
 ## Next
 
-- Signed-in Home, nodes, templates, share, settings — still blocked (no local auth). Do not sign in to production or Nightly.
-- Local `/try` markup, View, pages, phone zoom, landing, auth, and the five viewports are covered.
+- Signed-in Home, Nodes, templates, share, settings, billing, and two-user same-walk are covered on local auth.
+- Invite *send* (mail out of Mailpit) and Node drag-undo still thin.
+- Keep going through remaining signed-in media/audio/Start recording if time.
