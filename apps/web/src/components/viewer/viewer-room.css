@@ -1,0 +1,16 @@
+/* The right rail's room from the first paint. The rail writes its width on
+   the viewer root once it mounts (global-workspace-panel.tsx), a frame or
+   more after the page shows; until then the canvas, the tool row and the
+   pinned tools read this, the same closed width the rail is about to write,
+   so nothing moves when it does (SUITE-RULES Motion: a load never changes a
+   thing's width, height or place). On a phone the rail floats and takes
+   no room. Only a viewer with a drawing has the rail (data-notes-rail). */
+[data-viewer-scope][data-notes-rail] {
+  --notes-rail-width: 48px;
+}
+
+@media (max-width: 639px) {
+  [data-viewer-scope][data-notes-rail] {
+    --notes-rail-width: 0px;
+  }
+}

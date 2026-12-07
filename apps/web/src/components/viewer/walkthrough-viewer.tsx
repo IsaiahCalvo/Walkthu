@@ -3,6 +3,7 @@
 import { spreadIndex, useGridColumnsSetting, usePageScroll, usePageSpread } from "./page-spread";
 
 import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
+import "./viewer-room.css";
 import {
   memo,
   useCallback,
@@ -542,6 +543,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         <div
           data-testid="walkthrough-viewer"
           data-viewer-scope=""
+          data-notes-rail={isEmpty ? undefined : ""}
           data-mode={mode}
           className="viewer-editorial viewer-surfaces flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
           style={viewerEditorialStyle}
