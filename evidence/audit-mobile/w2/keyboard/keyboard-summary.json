@@ -1,0 +1,44 @@
+{
+  "elapsedMs": 103838,
+  "portrait": {
+    "surveySearchCovered": false,
+    "surveyPlanError": "TimeoutError: locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting f",
+    "walkthruSearchCovered": false,
+    "walkthruNotes": {
+      "focused": "A note for the whole walkthrough",
+      "tag": "TEXTAREA",
+      "y": 667,
+      "bottom": 763,
+      "kbTop": 508,
+      "covered": true,
+      "keyboardInset": "336px"
+    },
+    "walkthruPlanHomeHits": [
+      "Notes, 0",
+      "Category for new nodes",
+      "Start recording"
+    ],
+    "walkthruPlanNotchHits": [
+      "Back to documents",
+      "Previous page",
+      "Page 1 of 1. Show all pages",
+      "Next page",
+      "Undo markup",
+      "Redo markup",
+      "Sync now"
+    ]
+  },
+  "landscape": {
+    "walkthruPlanLeft": [
+      "Back to documents",
+      "Select",
+      "Place nodes",
+      "Draw",
+      "Photo or video",
+      "Notes",
+      "All nodes",
+      "Capture menu"
+    ],
+    "surveySearchCovered": false
+  }
+}
