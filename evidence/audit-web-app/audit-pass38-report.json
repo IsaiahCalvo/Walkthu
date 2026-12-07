@@ -1,0 +1,97 @@
+{
+  "timings": [
+    {
+      "name": "open-walk-direct-url",
+      "ms": 1527
+    },
+    {
+      "name": "search-pdf-query",
+      "ms": 828
+    },
+    {
+      "name": "home-search",
+      "ms": 827
+    }
+  ],
+  "search": {
+    "pdfInput": 1,
+    "pdfPanelText": "Search\nAa\nab\nNo results found",
+    "pdfBodyHit": 0,
+    "pdfNoResults": 1,
+    "annotInput": 1,
+    "annotBodyHit": 0,
+    "annotPanel": "Annotations\nNo annotations yet. Marks you draw show up here.\nClear",
+    "pinAria": 1
+  },
+  "phone": {
+    "chrome": {
+      "vw": 390,
+      "vh": 844,
+      "zoomVisible": "100%",
+      "zoomPlus": true,
+      "zoomMinus": true,
+      "view": true,
+      "start": {
+        "label": "",
+        "text": "Start",
+        "w": 51,
+        "h": 44,
+        "x": 333,
+        "y": 46
+      },
+      "share": {
+        "label": "Share or export",
+        "text": "",
+        "w": 44,
+        "h": 44,
+        "x": 285,
+        "y": 46
+      },
+      "under44": [],
+      "tiny": []
+    },
+    "viewMenu": "Collier lobby walk\nO\n1\n/ 2\n34%\nView\nFit\nPage\nScroll\nDown\nPaper\nLines\nGrid\nDark\nSnap\nHide\nCollier lobby walk\nStart\n4"
+  },
+  "landscape": {
+    "chrome": {
+      "vw": 844,
+      "vh": 390,
+      "zoomVisible": "100%",
+      "zoomPlus": true,
+      "zoomMinus": true,
+      "view": true,
+      "start": {
+        "label": "",
+        "text": "Start",
+        "w": 55,
+        "h": 44,
+        "x": 777,
+        "y": 46
+      },
+      "share": {
+        "label": "Share or export",
+        "text": "",
+        "w": 44,
+        "h": 44,
+        "x": 720,
+        "y": 46
+      },
+      "under44": [
+        {
+          "label": "View",
+          "text": "",
+          "w": 36,
+          "h": 24,
+          "x": 803,
+          "y": 601
+        }
+      ],
+      "tiny": []
+    }
+  },
+  "home": {
+    "searchInputs": 1,
+    "body": "Home\nO\n\nWalkthru\n\nWalkthroughs\n0\nProjects\nTemplates\n1\nSettings\nWalkthroughs\n\n0 of 1 walkthrough\n\nSearch walkthroughs\nSelect\nUpload\nAll\nDraft\nReady\n\nNo walkthroughs match.\n\nShow all walkthroughs",
+    "hit050": 0
+  }
+}
