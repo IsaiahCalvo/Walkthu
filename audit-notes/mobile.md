@@ -184,6 +184,21 @@ Evidence: `qa-evidence` `f41f55d7` `evidence/audit-mobile/pass5/`. Pairs: `compa
 | Notes | canvas Text vs Notes sheet | — | Survey [#2224](https://github.com/IsaiahCalvo/Survey/issues/2224) |
 | Capture | Insert→Camera vs Photo+Record | #2203 (commented) | — |
 
-Next tick: **probe 2** one-handed reach at 390×844 and 430×932.
+### Probe 2 DONE (~11:12 UTC) — one-handed reach
 
-Pending: 2 reach, 3 hits <44, 4 pen/handles (+Plot), 5 pinch+throttle, 6 offline airplane, 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
+Thumb zone = bottom 45% × right 65%. Overlays: `qa-evidence` `57d620cc` `evidence/audit-mobile/pass5/reach/`. 430 matches 390.
+
+**In zone:** Walkthru **Record**; Survey Pages + globe; both Templates tab.
+
+**Outside (primary):**
+
+| App | Home | Plan |
+| --- | --- | --- |
+| Survey | avatar 28, Upload 28, Select | Back, Draw, Insert, Spaces (left dock), Camera |
+| Walkthru | avatar 28, + New 28 | Back, Sync, left 28 px rail (Select/Nodes/Draw/Photo/Notes), dock Notes |
+
+Already owned: Walkthru `#823` and Survey `#2168` (commented). Do not restack KAL-906. Worn tracker is extra chrome in the zone (`#860`).
+
+Next tick: **probe 3** touch targets under 44 px (count and list).
+
+Pending: 3 hits <44, 4 pen/handles (+Plot), 5 pinch+throttle, 6 offline airplane, 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
