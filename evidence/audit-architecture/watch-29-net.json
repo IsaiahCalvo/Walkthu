@@ -1,0 +1,582 @@
+{
+  "measuredAt": "2026-12-07T13:21:11.030Z",
+  "waitMs": 4500,
+  "pages": {
+    "local-root": {
+      "requested": "http://127.0.0.1:4173/",
+      "landed": "/",
+      "title": "Walkthru",
+      "elapsedMs": 4680,
+      "totalBytes": 1850498,
+      "byCls": {
+        "other": 156019,
+        "vendor-pdfjs": 429434,
+        "manifest": 4848,
+        "google-fonts": 40972,
+        "vendor-supabase": 216128,
+        "vendor-editor": 494148,
+        "app": 508949
+      },
+      "hits": [
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 2424,
+          "url": "/"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 698,
+          "url": "/assets/modulepreload-polyfill-Dezn_h7o.js"
+        },
+        {
+          "cls": "vendor-pdfjs",
+          "status": 200,
+          "bytes": 9098,
+          "url": "/assets/vendor-pdfjs-rptWOpCb.css"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 125729,
+          "url": "/assets/app-B7L010ak.css"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 1084,
+          "url": "/assets/rolldown-runtime-aKtaBQYM.js"
+        },
+        {
+          "cls": "manifest",
+          "status": 200,
+          "bytes": 2424,
+          "url": "/manifest.webmanifest"
+        },
+        {
+          "cls": "google-fonts",
+          "status": 200,
+          "bytes": 11572,
+          "url": "/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+        },
+        {
+          "cls": "vendor-supabase",
+          "status": 200,
+          "bytes": 216128,
+          "url": "/assets/vendor-supabase-CNgwye8v.js"
+        },
+        {
+          "cls": "vendor-pdfjs",
+          "status": 200,
+          "bytes": 420336,
+          "url": "/assets/vendor-pdfjs-Be45Eedx.js"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 23660,
+          "url": "/assets/client-d11dY47l.js"
+        },
+        {
+          "cls": "vendor-editor",
+          "status": 200,
+          "bytes": 494148,
+          "url": "/assets/vendor-editor-BYEsJdUD.js"
+        },
+        {
+          "cls": "app",
+          "status": 200,
+          "bytes": 508949,
+          "url": "/assets/app-BkKO91N0.js"
+        },
+        {
+          "cls": "other",
+          "status": 404,
+          "bytes": 0,
+          "url": "/favicon.ico"
+        },
+        {
+          "cls": "manifest",
+          "status": 304,
+          "bytes": 2424,
+          "url": "/manifest.webmanifest"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 2424,
+          "url": "/api/_page-data/bootstrap"
+        },
+        {
+          "cls": "google-fonts",
+          "status": 200,
+          "bytes": 29400,
+          "url": "/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2"
+        }
+      ]
+    },
+    "local-auth": {
+      "requested": "http://127.0.0.1:4173/auth",
+      "landed": "/auth",
+      "title": "Walkthru",
+      "elapsedMs": 4650,
+      "totalBytes": 1852922,
+      "byCls": {
+        "google-fonts": 40972,
+        "vendor-pdfjs": 429434,
+        "other": 158443,
+        "manifest": 4848,
+        "app": 508949,
+        "vendor-supabase": 216128,
+        "vendor-editor": 494148
+      },
+      "hits": [
+        {
+          "cls": "google-fonts",
+          "status": 200,
+          "bytes": 11572,
+          "url": "/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+        },
+        {
+          "cls": "vendor-pdfjs",
+          "status": 304,
+          "bytes": 9098,
+          "url": "/assets/vendor-pdfjs-rptWOpCb.css"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 2424,
+          "url": "/auth"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 125729,
+          "url": "/assets/app-B7L010ak.css"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 1084,
+          "url": "/assets/rolldown-runtime-aKtaBQYM.js"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 698,
+          "url": "/assets/modulepreload-polyfill-Dezn_h7o.js"
+        },
+        {
+          "cls": "manifest",
+          "status": 304,
+          "bytes": 2424,
+          "url": "/manifest.webmanifest"
+        },
+        {
+          "cls": "app",
+          "status": 304,
+          "bytes": 508949,
+          "url": "/assets/app-BkKO91N0.js"
+        },
+        {
+          "cls": "vendor-supabase",
+          "status": 304,
+          "bytes": 216128,
+          "url": "/assets/vendor-supabase-CNgwye8v.js"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 23660,
+          "url": "/assets/client-d11dY47l.js"
+        },
+        {
+          "cls": "vendor-pdfjs",
+          "status": 304,
+          "bytes": 420336,
+          "url": "/assets/vendor-pdfjs-Be45Eedx.js"
+        },
+        {
+          "cls": "vendor-editor",
+          "status": 304,
+          "bytes": 494148,
+          "url": "/assets/vendor-editor-BYEsJdUD.js"
+        },
+        {
+          "cls": "google-fonts",
+          "status": 200,
+          "bytes": 29400,
+          "url": "/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 2424,
+          "url": "/api/_page-data/auth-state"
+        },
+        {
+          "cls": "manifest",
+          "status": 304,
+          "bytes": 2424,
+          "url": "/manifest.webmanifest"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 2424,
+          "url": "/api/_page-data/bootstrap"
+        }
+      ]
+    },
+    "local-try": {
+      "requested": "http://127.0.0.1:4173/try",
+      "landed": "/try",
+      "title": "Walkthru",
+      "elapsedMs": 4594,
+      "totalBytes": 1850498,
+      "byCls": {
+        "google-fonts": 40972,
+        "vendor-pdfjs": 429434,
+        "other": 156019,
+        "manifest": 4848,
+        "vendor-supabase": 216128,
+        "app": 508949,
+        "vendor-editor": 494148
+      },
+      "hits": [
+        {
+          "cls": "google-fonts",
+          "status": 200,
+          "bytes": 11572,
+          "url": "/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+        },
+        {
+          "cls": "vendor-pdfjs",
+          "status": 304,
+          "bytes": 9098,
+          "url": "/assets/vendor-pdfjs-rptWOpCb.css"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 125729,
+          "url": "/assets/app-B7L010ak.css"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 2424,
+          "url": "/try"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 1084,
+          "url": "/assets/rolldown-runtime-aKtaBQYM.js"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 698,
+          "url": "/assets/modulepreload-polyfill-Dezn_h7o.js"
+        },
+        {
+          "cls": "manifest",
+          "status": 304,
+          "bytes": 2424,
+          "url": "/manifest.webmanifest"
+        },
+        {
+          "cls": "vendor-supabase",
+          "status": 304,
+          "bytes": 216128,
+          "url": "/assets/vendor-supabase-CNgwye8v.js"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 23660,
+          "url": "/assets/client-d11dY47l.js"
+        },
+        {
+          "cls": "app",
+          "status": 304,
+          "bytes": 508949,
+          "url": "/assets/app-BkKO91N0.js"
+        },
+        {
+          "cls": "vendor-editor",
+          "status": 304,
+          "bytes": 494148,
+          "url": "/assets/vendor-editor-BYEsJdUD.js"
+        },
+        {
+          "cls": "vendor-pdfjs",
+          "status": 304,
+          "bytes": 420336,
+          "url": "/assets/vendor-pdfjs-Be45Eedx.js"
+        },
+        {
+          "cls": "google-fonts",
+          "status": 200,
+          "bytes": 29400,
+          "url": "/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2"
+        },
+        {
+          "cls": "manifest",
+          "status": 304,
+          "bytes": 2424,
+          "url": "/manifest.webmanifest"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 2424,
+          "url": "/api/_page-data/bootstrap"
+        }
+      ]
+    },
+    "live-root": {
+      "requested": "https://walkthru-ey6.pages.dev/",
+      "landed": "/",
+      "title": "Walkthru",
+      "elapsedMs": 4735,
+      "totalBytes": 1849351,
+      "byCls": {
+        "other": 159336,
+        "vendor-pdfjs": 429434,
+        "google-fonts": 40972,
+        "vendor-editor": 494148,
+        "vendor-supabase": 216128,
+        "app": 508951,
+        "manifest": 382
+      },
+      "hits": [
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 2650,
+          "url": "/"
+        },
+        {
+          "cls": "vendor-pdfjs",
+          "status": 200,
+          "bytes": 9098,
+          "url": "/assets/vendor-pdfjs-rptWOpCb.css"
+        },
+        {
+          "cls": "google-fonts",
+          "status": 200,
+          "bytes": 11572,
+          "url": "/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 698,
+          "url": "/assets/modulepreload-polyfill-Dezn_h7o.js"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 125729,
+          "url": "/assets/app-B7L010ak.css"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 23661,
+          "url": "/assets/client-6T5pOchS.js"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 1084,
+          "url": "/assets/rolldown-runtime-aKtaBQYM.js"
+        },
+        {
+          "cls": "vendor-editor",
+          "status": 200,
+          "bytes": 494148,
+          "url": "/assets/vendor-editor-BYEsJdUD.js"
+        },
+        {
+          "cls": "vendor-supabase",
+          "status": 200,
+          "bytes": 216128,
+          "url": "/assets/vendor-supabase-CNgwye8v.js"
+        },
+        {
+          "cls": "vendor-pdfjs",
+          "status": 200,
+          "bytes": 420336,
+          "url": "/assets/vendor-pdfjs-Be45Eedx.js"
+        },
+        {
+          "cls": "app",
+          "status": 200,
+          "bytes": 508951,
+          "url": "/assets/app-BQeNwd4v.js"
+        },
+        {
+          "cls": "google-fonts",
+          "status": 200,
+          "bytes": 29400,
+          "url": "/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 916,
+          "url": "/favicon.svg"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 750,
+          "url": "/favicon.ico"
+        },
+        {
+          "cls": "manifest",
+          "status": 200,
+          "bytes": 382,
+          "url": "/manifest.webmanifest"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 3647,
+          "url": "/icon-192.png"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 201,
+          "url": "/api/_page-data/bootstrap"
+        }
+      ]
+    },
+    "live-auth": {
+      "requested": "https://walkthru-ey6.pages.dev/auth",
+      "landed": "/auth",
+      "title": "Walkthru",
+      "elapsedMs": 4696,
+      "totalBytes": 1848654,
+      "byCls": {
+        "other": 158639,
+        "google-fonts": 40972,
+        "vendor-pdfjs": 429434,
+        "vendor-supabase": 216128,
+        "app": 508951,
+        "vendor-editor": 494148,
+        "manifest": 382
+      },
+      "hits": [
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 2650,
+          "url": "/auth"
+        },
+        {
+          "cls": "google-fonts",
+          "status": 200,
+          "bytes": 11572,
+          "url": "/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+        },
+        {
+          "cls": "vendor-pdfjs",
+          "status": 200,
+          "bytes": 9098,
+          "url": "/assets/vendor-pdfjs-rptWOpCb.css"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 1084,
+          "url": "/assets/rolldown-runtime-aKtaBQYM.js"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 125729,
+          "url": "/assets/app-B7L010ak.css"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 698,
+          "url": "/assets/modulepreload-polyfill-Dezn_h7o.js"
+        },
+        {
+          "cls": "vendor-supabase",
+          "status": 200,
+          "bytes": 216128,
+          "url": "/assets/vendor-supabase-CNgwye8v.js"
+        },
+        {
+          "cls": "vendor-pdfjs",
+          "status": 200,
+          "bytes": 420336,
+          "url": "/assets/vendor-pdfjs-Be45Eedx.js"
+        },
+        {
+          "cls": "app",
+          "status": 200,
+          "bytes": 508951,
+          "url": "/assets/app-BQeNwd4v.js"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 23661,
+          "url": "/assets/client-6T5pOchS.js"
+        },
+        {
+          "cls": "vendor-editor",
+          "status": 200,
+          "bytes": 494148,
+          "url": "/assets/vendor-editor-BYEsJdUD.js"
+        },
+        {
+          "cls": "manifest",
+          "status": 200,
+          "bytes": 382,
+          "url": "/manifest.webmanifest"
+        },
+        {
+          "cls": "google-fonts",
+          "status": 200,
+          "bytes": 29400,
+          "url": "/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 53,
+          "url": "/api/_page-data/auth-state"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 3647,
+          "url": "/icon-192.png"
+        },
+        {
+          "cls": "other",
+          "status": 304,
+          "bytes": 916,
+          "url": "/favicon.svg"
+        },
+        {
+          "cls": "other",
+          "status": 200,
+          "bytes": 201,
+          "url": "/api/_page-data/bootstrap"
+        }
+      ]
+    }
+  }
+}
