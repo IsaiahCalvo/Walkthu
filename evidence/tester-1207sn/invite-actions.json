@@ -1,0 +1,28 @@
+[
+ {
+  "t": 3305,
+  "st": 200,
+  "url": "https://walkthu-nightly.vercel.app/api/_actions/app%2Factions%2Fguest-link-actions/listGuestEditLinksAction",
+  "req": "{\"args\":[{\"walkthroughId\":\"40e54d31-a4a7-4faa-86c1-8abc48a987d0\"}]}",
+  "body": "{\"ok\":true,\"result\":{\"ok\":true,\"links\":[]}}",
+  "hdr": {
+   "date": "Mon, 07 Dec 2026 20:26:47 GMT",
+   "content-type": "application/json",
+   "server": "Vercel",
+   "x-vercel-id": "iad1::iad1::bzqhq-1796675207015-2fd0b5d425a1"
+  }
+ },
+ {
+  "t": 5539,
+  "st": 404,
+  "url": "https://walkthu-nightly.vercel.app/api/_actions/app%2Factions%2Fwalkthrough-invite-actions/listWalkthroughInvitesAction",
+  "req": "{\"args\":[{\"walkthroughId\":\"40e54d31-a4a7-4faa-86c1-8abc48a987d0\"}]}",
+  "body": "{\"ok\":false,\"error\":\"Unknown action module: app/actions/walkthrough-invite-actions\"}",
+  "hdr": {
+   "date": "Mon, 07 Dec 2026 20:26:49 GMT",
+   "content-type": "application/json",
+   "server": "Vercel",
+   "x-vercel-id": "iad1::iad1::fnnrv-1796675209738-c8f7d2e90ba9"
+  }
+ }
+]
