@@ -71,4 +71,20 @@ Isaiah’s rule (desktops nearly the same ⇒ phones should be too) cannot hold 
 
 ## Issues filed this pass
 
-Filled in after GitHub create.
+Walkthru:
+- https://github.com/IsaiahCalvo/Walkthu/issues/786 — draw tools subset (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/785 — Node labeled Pin (medium)
+- https://github.com/IsaiahCalvo/Walkthu/issues/784 — Settings sections (medium)
+- https://github.com/IsaiahCalvo/Walkthu/issues/787 — suite hand-off (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/788 — native rewrite vs Survey WebView (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/790 — sign-in differs (medium)
+- https://github.com/IsaiahCalvo/Walkthu/issues/789 — Templates read-only (medium)
+- https://github.com/IsaiahCalvo/Walkthu/issues/791 — silent camera video (low)
+
+Survey:
+- https://github.com/IsaiahCalvo/Survey/issues/2146 — polygon/polyline touch finish (medium)
+- https://github.com/IsaiahCalvo/Survey/issues/2145 — three phone code paths (medium)
+
+Comment on Walkthru PR 732 (KAL-906): layout-only; remaining gaps filed above.
+
+Evidence: Walkthru `qa-evidence` `a4a12693`; Survey `qa-evidence` `ebad4f45` / `a90cf377`.
