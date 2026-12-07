@@ -1,0 +1,91 @@
+{
+  "wall_s": 208.6,
+  "prev_s": 277.3,
+  "files_json": 714,
+  "tests": {
+    "total": 4179,
+    "passed": 4177,
+    "failed": 2
+  },
+  "env": {
+    "jsdom": {
+      "n": 304,
+      "sum_s": 67.8,
+      "median_ms": 177.7,
+      "p90_ms": 442.0,
+      "max_ms": 2076.99609375,
+      "max_file": "src/components/viewer/pdf-renderer-geometry.test.tsx"
+    },
+    "node": {
+      "n": 7,
+      "sum_s": 0.5,
+      "median_ms": 3.3,
+      "p90_ms": 189.9,
+      "max_ms": 257.534423828125,
+      "max_file": "src/app/actions/node-sheet-actions.test.ts"
+    },
+    "node-default": {
+      "n": 403,
+      "sum_s": 187.3,
+      "median_ms": 7.5,
+      "p90_ms": 108.7,
+      "max_ms": 28494.4873046875,
+      "max_file": "src/lib/annotation-mutation-postgres.test.ts"
+    },
+    "missing": {}
+  },
+  "failed": [
+    {
+      "file": "src/components/viewer/send-to-plot-menu-item.test.tsx",
+      "status": "failed",
+      "fails": [
+        {
+          "title": "sends the job to its linked project and opens Plot",
+          "status": "failed",
+          "msg": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ { \u2026(5) } ]\n\nReceived:\n\n  1st vi.fn() call:\n\n@@ -1,8 +1,12 @@\n  [\n    {\n-     \"blob\": Any<Blob>,\n+     \"blob\": Blob {\n+       Symbol(kHandle): Blob {},\n+       Symbol(kLength): 3,\n+       Symbol(kType): \"text/plain;charset=utf-8\",\n+   "
+        },
+        {
+          "title": "sends the job to its linked project and opens Survey",
+          "status": "failed",
+          "msg": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ { \u2026(5) } ]\n\nReceived:\n\n  1st vi.fn() call:\n\n  [\n    {\n-     \"blob\": Any<Blob>,\n+     \"blob\": Blob {\n+       Symbol(kHandle): Blob {},\n+       Symbol(kLength): 3,\n+       Symbol(kType): \"text/plain;charset=utf-8\",\n+     },\n      \"proje"
+        }
+      ]
+    }
+  ],
+  "jsdom_files_on_disk": 304,
+  "test_files_on_disk": 716,
+  "micro": {
+    "node5": {
+      "files": [
+        "src/lib/motion.test.ts",
+        "src/lib/env.test.ts",
+        "src/lib/password-rules.test.ts",
+        "src/lib/release-channel.test.ts",
+        "src/app/motion-tokens.test.ts"
+      ],
+      "times_s": [
+        2.3,
+        1.68,
+        1.31
+      ],
+      "median_s": 1.68,
+      "mean_s": 1.76
+    },
+    "jsdom5": {
+      "files": [
+        "src/components/toast-stack.test.tsx",
+        "src/components/overlay-exit.test.tsx",
+        "src/components/app-viewport.test.tsx",
+        "src/app/guest/guest-join.test.tsx",
+        "src/components/dynamic-load-error-boundary.test.tsx"
+      ],
+      "times_s": [
+        4.13,
+        4.56,
+        3.77
+      ],
+      "median_s": 4.13,
+      "mean_s": 4.15
+    }
+  }
+}
