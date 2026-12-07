@@ -541,6 +541,22 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/8125f1882d518f8f558fa2afd5
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/8939301fe71e78bff4e66b89ac17e599b002900a/evidence/audit-architecture/watch-30.md
 
+### Watch window 3 close (13:51 UTC)
+
+3-hour slice ended. Recurring cycle timer unsubscribed. No new probe on close — master did not move.
+
+- `origin/master` still `e2712a0f` (KAL-906 phone layout, 05:12). Nothing in #759–#839 closed except the already-closed [#830](https://github.com/IsaiahCalvo/Walkthu/issues/830) (SSO, not planned).
+- Nightly **0** deployments of `e2712a0f`. Git deploys on `walkthu-nightly` are now **disabled**; last READY is still `qa-evidence` `75961e30`. #817 stays open (wanted master-only, currently off).
+- #811 still open (draft, 04:41). No `vite.config` change.
+- New this window: [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK CID plans blank without `cMapUrl`; [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) signed-out bootstrap is still a Function. Live storage-sign proxy 404 **277 ms** vs static **51 ms** (#762). Signed-out `/auth` still **1.85 MB** in 4.5 s (#761).
+- Top-15: row 2 idle viewer **287 KiB gzip**; row 5 now **2 Functions / visit** (#759 + #866); row 11 Nightly git off. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 21–30 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture
+
+## Watch window 4 (24/7, 3-hour slices)
+
+Started 2026-12-07 ~13:51 UTC. Recurring 20 min. First tick rechecks master/Nightly, then one new architecture probe.
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
