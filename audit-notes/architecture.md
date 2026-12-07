@@ -18,7 +18,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
 | 4 | [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) Hash `pdf.worker.min.mjs` under `/assets` (immutable 1y) | **1,022 KiB** revalidate off every walk that starts PDF.js | S |
 | 5 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) Ship `manifest.webmanifest` as a static file | **1 Function / visit** (382 B JSON, today a Function with no Cache-Control). Pair with #820 | S |
-| 6 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | **~$2.3 → ~$0 / mo** (10 DAU) / **~$23 → ~$0.50** (100 DAU) Storage egress; **~1,500 KiB → ~20 KiB** per visible photo | M |
+| 6 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | **~1,500 KiB → ~20 KiB** per visible photo. Pro **250 GB** egress include covers 10 DAU (~25 GB) and ~100 DAU (~246 GB) so **$0** there; over include **$0.09/GB** (~$0.22/user/mo originals). R2 reads **$0** | M |
 | 7 | [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Raise/remove silent `max_rows`; page-scope details | **~2,042 KiB / 807 KiB gzip** off details JSON; **2,600 photos + 200 Nodes** no longer dropped. DB is already **1–5 ms** | M |
 | 8 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (27 icons, not 2,358) | **~1,598 KiB** unminified source; likely **300–800 KiB** off the 5.7 MiB Hermes file. Drop two unused Geist weights: **~182 KiB** fonts, **~50–150 ms** first paint | S |
 | 9 | [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Retry deleted-media purge in the 03:00 cron (raise the 50 cap) | Stops bulk photo delete holding **~5.4 GiB for 72 days**. 1-day undo grace stays. Everyday grace is cheap (~120 MiB at 10 DAU) | S |
@@ -372,6 +372,18 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 - Top-15 #761 row updated with Fast 3G TTI.
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-14.md
+
+### Cycle 5 / watch-15 (09:00 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. Latest READY still `qa-evidence` (`75961e30`). #811 still open (draft, 04:41). Nothing in #759–#839 to close.
+- Probe 5: hosting $ per active user / month from code paths (no dashboards, no keys printed). Model: 1 walk/day, **20 min** audio, 8 × 1.5 MiB photos, 2 Home loads, 30 days. Cloud AI on, OpenAI key present, dual-pass **off**, AssemblyAI compare **off**.
+  - Variable: OpenAI `gpt-transcribe` **$2.70/user/mo**; notes `gpt-6-luna` **~$0.11**; CF Functions **$0** (Free 100k/day holds to ~200 DAU); Supabase Pro egress **$0** inside 250 GB (10 DAU ~25 GB, 100 DAU ~246 GB). Realtime **$0** (5 M messages).
+  - Floor: Pro **$25/mo** → **$2.50** (10 DAU) / **$0.25** (100 DAU).
+  - Dual-pass on would add **~$12/user/mo**. Keep it off (#766).
+  - Cheapest $: do not turn dual-pass or AssemblyAI compare on. Next is `gpt-4o-mini-transcribe` at **$0.003/min** (bench WER similar). Hosting $ is #813 only after the 250 GB include; bytes/latency still worth it. First CF $ risk is the 4 s transcription poll (#769) around **~200 DAU**.
+- No new issue. Comments: [#766](https://github.com/IsaiahCalvo/Walkthu/issues/766#issuecomment-7477018340), [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813#issuecomment-7477018318). Top-15 #813 $ line corrected (Pro include, not $2.3 at 10 DAU).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-15.md
 
 ## Do not do
 
