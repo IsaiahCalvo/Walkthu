@@ -86,12 +86,21 @@ the nightly web address. Build with `eas build --profile nightly`; it uses the
 
 ### Expo Go and over-the-air updates
 
-Since Nov 16 the phone app uses only modules Expo Go ships (Expo SDK 58, the version the App Store Expo Go runs), so
-it opens in Expo Go: `npx expo start --go` in `apps/mobile`, or an EAS Update
-opened from expo.dev. `runtimeVersion` follows the SDK (`exposdk:58.0.0`), so
-one `npx eas-cli update --channel production` reaches both Expo Go and the
-installed app. Adding a native module Expo Go lacks, or a config plugin that
-changes native code, breaks Expo Go: check Expo Go's module list first.
+The phone app uses only modules Expo Go ships (Expo SDK 58), so the same
+JavaScript opens in Expo Go. Since Dec 3 (store builds, PR 675) `app.json` pins
+a fixed `runtimeVersion` for installed builds, and Expo Go refuses an update
+with a fixed runtime. Publish an Expo Go update with the SDK's runtime instead:
+
+```sh
+cd apps/mobile
+WALKTHRU_EXPO_GO=1 npx eas-cli update --channel production --platform ios --environment production
+```
+
+`app.config.js` then sets `runtimeVersion` to `exposdk:58.0.0`. Installed store
+builds don't take that update; publish them one without `WALKTHRU_EXPO_GO`.
+`npx expo start --go` also still works. Adding a native module Expo Go lacks,
+or a config plugin that changes native code, breaks Expo Go: check Expo Go's
+module list first.
 
 Recording after the phone locks or the app goes to the background relies on the
 installed app's background audio mode; in Expo Go it may stop. Keep the screen
