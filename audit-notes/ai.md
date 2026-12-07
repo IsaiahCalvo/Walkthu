@@ -296,3 +296,20 @@ Contracts drafted under `audit-notes/contracts/` (notes only). Grammar-v2 8/48 c
 ## Watch 2 probe 18 (2026-12-07T09:50Z)
 
 `master` still `e2712a0f`. Spend $0. OpenAI hint prompt 700 chars: short D-xxx all 59 fit; realistic long titles **31/55** in the prompt, 24 dropped from Door D-216. Cloud notes 120k: 15 min OK, **3 h at 150 wpm ≈ 162k refused**, then fallback Summary. Filed [#859](https://github.com/IsaiahCalvo/Walkthu/issues/859). Comment on #857 (700-char OpenAI drop). See `ai-harness/results/watch2-walkthru-payload.md`.
+
+## Watch 2 end (2026-12-07T11:36Z)
+
+`origin/master` still `e2712a0f`. No AI file moved. Watch-list #836 #837 #839 #843 still open. Live spend **$0.00**.
+
+| Probe | Finding | Issue |
+| --- | --- | --- |
+| 1 Determinism | 5/5 unique summaries; `kind` free string | #795 still |
+| 7 STT hints | OpenAI only; Deepgram/AssemblyAI/whisper.cpp ignore | [#857](https://github.com/IsaiahCalvo/Walkthu/issues/857) |
+| 13 Summary score | fallback IDs 2/9, rooms 0/6, owners 0/1 vs rules 100% | #794/#795 |
+| 15 Privacy | Transcribe/Summary no first-use consent | [#858](https://github.com/IsaiahCalvo/Walkthu/issues/858) |
+| 18 Caps | 700-char OpenAI drop 31/55; 3 h transcript > 120k notes | [#859](https://github.com/IsaiahCalvo/Walkthu/issues/859) |
+| 16 Re-verify | SHAs unchanged through 11:36Z | — |
+
+**Leftover:** #793 even cues, #796 like/kind of, #797 Ollama timeout, #836/#837 fail copy, #839 failed jobs skip daily seconds, #843 $50 vs 1000 jobs.
+
+**Total AI spend this watch: $0.00.**
