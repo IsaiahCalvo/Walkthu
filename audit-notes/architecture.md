@@ -385,6 +385,17 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-15.md
 
+### Cycle 6 / watch-16 (09:20 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. Latest READY still `qa-evidence`. #811 still open (draft, 04:41). Closed in #759–#839: only [#830](https://github.com/IsaiahCalvo/Walkthu/issues/830) (SSO, not planned).
+- Probe 6: 60-min walk memory vs [Plot #789](https://github.com/IsaiahCalvo/Plot/issues/789). No sign-in. `/try` ships `nodes: []`. Real viewer + **100 replica pins and 100 JPEG photos**, pan / popup / hover / Record.
+  - 8.5 min after PDF canvases: DOM **1,127 → 1,127** (**0 / min**), listeners **997**, documents **12**, heap **8.82 → 9.58 MB** (+0.76 MB sawtooth). Network frozen at 42 requests.
+  - Plot #789 was **+16k DOM / min** and +21k listeners over 30 min. This is not that. #767 stays the **mount** cost, not a session leak. Do not close.
+  - 60-minute idle harvest still running for the next tick.
+- No new issue. Comment: [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7477841580). Top-15 unchanged.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-16.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
