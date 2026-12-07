@@ -507,6 +507,14 @@ Landscape 844×390 uses desktop chrome (zoom rail 32% visible). Not filed (diffe
 
 Evidence: `qa-evidence` `12b2dd9c` `238-*`.
 
+### Tick 3 (08:20 UTC)
+
+`origin/master` still `e2712a0f`. No closes.
+
+View → **Hide** (aria-label Hide all marks): toast **Marks hidden**. **103/103** Nodes still visible. Filed [#851](https://github.com/IsaiahCalvo/Walkthu/issues/851). Commented #810 (word is still Hide). Hide click 296 ms. Open walk 1516 ms.
+
+Evidence: `qa-evidence` `293d995c` `239-*`.
+
 ## Next
 
 - Keep watch2 until 11:11 UTC. Each tick: fetch master, recheck open issues only if SHA moved, else one new probe.
