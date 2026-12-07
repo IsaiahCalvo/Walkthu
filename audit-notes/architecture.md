@@ -51,6 +51,7 @@ Medium:
 - [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Details query loads every Node unbounded
 - [#779](https://github.com/IsaiahCalvo/Walkthu/issues/779) HEIC decoder is 1.4 MiB / 507 KiB gzip in the browser
 - [#783](https://github.com/IsaiahCalvo/Walkthu/issues/783) Web tests take 4.6 minutes, mostly jsdom startup
+- [#792](https://github.com/IsaiahCalvo/Walkthu/issues/792) Web has five ad-hoc outboxes; mobile uses the shared queue
 
 Low:
 
@@ -65,11 +66,15 @@ Low:
 - `detailLevel: initial` exists but nodes stay unbounded. Commented on #773.
 - 17 of 19 Next `page.tsx` files unused by `SpaApp.tsx`. Commented on #774.
 
+## Pass 3 — done
+
+- Web does not import `@walkthrough/shared` outbox helpers. Five web queues vs one mobile SQLite queue. Filed #792.
+
 ## Next if more runtime
 
-- Mobile vs web duplicated outbox (IndexedDB vs SQLite) — likely a change-cost issue, not a runtime one.
 - Query-plan numbers need a local or anonymized DB; do not use production.
 - Deeper Plot live-branch kvjob byte diff (local Plot `main` has no `kvjob` string; live branch did).
+- Expo JS bundle size (needs a mobile export; not run this pass).
 
 ## Do not do
 
