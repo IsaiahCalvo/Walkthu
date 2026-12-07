@@ -1,0 +1,33 @@
+{
+  "measuredAt": "2026-12-07T09:34:42Z",
+  "commit": "40c870b8",
+  "origin": "http://127.0.0.1:4173/try",
+  "limits": "no sign-in; /try nodes:[]; 100 replica pins + 100 jpeg data-URLs on real viewer",
+  "canvasReady": {
+    "s": 32,
+    "heap": 8821520,
+    "nodes": 1127,
+    "listeners": 997
+  },
+  "t8": {
+    "s": 510,
+    "heap": 9581336,
+    "nodes": 1127,
+    "listeners": 997
+  },
+  "delta": {
+    "minutes": 7.97,
+    "nodes": 0,
+    "listeners": 0,
+    "heapBytes": 759816
+  },
+  "plot789": {
+    "nodesPerMin": 16000,
+    "heapMb": [
+      174,
+      214
+    ],
+    "url": "https://github.com/IsaiahCalvo/Plot/issues/789"
+  },
+  "verdict": "not Plot #789; DOM and listeners flat; do not close #767"
+}

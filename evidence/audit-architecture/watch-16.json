@@ -1,0 +1,132 @@
+{
+  "measuredAt": "2026-12-07T09:34:42.141Z",
+  "origin": "http://127.0.0.1:4173",
+  "placeAttempt": {
+    "clicked": true,
+    "accountNeeded": false,
+    "notice": null
+  },
+  "inject": {
+    "pins": 100,
+    "photos": 100,
+    "jpegBytes": 2540
+  },
+  "t0": {
+    "t": "2026-12-07T09:26:14.603Z",
+    "elapsedSec": 3,
+    "label": "t0",
+    "puppeteer": {
+      "JSHeapUsedSize": 6410076,
+      "JSHeapTotalSize": 7602176,
+      "Nodes": 704,
+      "JSEventListeners": 628,
+      "LayoutCount": 12,
+      "RecalcStyleCount": 26
+    },
+    "cdp": {
+      "JSHeapUsedSize": 7943256,
+      "Nodes": 704,
+      "JSEventListeners": 628,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 10961277,
+      "jsHeapTotal": 15079921,
+      "nodes": 407,
+      "pins": 0,
+      "photos": 0,
+      "canvases": 0,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try"
+    },
+    "net": {
+      "req": 40,
+      "fail": 0
+    }
+  },
+  "afterInject": {
+    "t": "2026-12-07T09:26:14.652Z",
+    "elapsedSec": 3,
+    "label": "after-inject",
+    "puppeteer": {
+      "JSHeapUsedSize": 6712892,
+      "JSHeapTotalSize": 8650752,
+      "Nodes": 1106,
+      "JSEventListeners": 827,
+      "LayoutCount": 13,
+      "RecalcStyleCount": 29
+    },
+    "cdp": {
+      "JSHeapUsedSize": 7358892,
+      "Nodes": 1106,
+      "JSEventListeners": 831,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 10355930,
+      "jsHeapTotal": 12982894,
+      "nodes": 709,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 0,
+      "popups": 1,
+      "accountNeeded": false,
+      "path": "/try"
+    },
+    "net": {
+      "req": 41,
+      "fail": 0
+    }
+  },
+  "t8": {
+    "t": "2026-12-07T09:34:42.141Z",
+    "elapsedSec": 510,
+    "label": "t8",
+    "puppeteer": {
+      "JSHeapUsedSize": 9581336,
+      "JSHeapTotalSize": 10747904,
+      "Nodes": 1127,
+      "JSEventListeners": 997,
+      "LayoutCount": 1204,
+      "RecalcStyleCount": 3591
+    },
+    "cdp": {
+      "JSHeapUsedSize": 9585476,
+      "Nodes": 1127,
+      "JSEventListeners": 997,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 12605996,
+      "jsHeapTotal": 13573860,
+      "nodes": 731,
+      "pins": 100,
+      "photos": 101,
+      "canvases": 2,
+      "popups": 1,
+      "accountNeeded": false,
+      "path": "/try"
+    },
+    "net": {
+      "req": 42,
+      "fail": 0
+    }
+  },
+  "plot789": {
+    "issue": "https://github.com/IsaiahCalvo/Plot/issues/789",
+    "heapMb": [
+      174,
+      214
+    ],
+    "nodes": [
+      13283,
+      493263
+    ],
+    "listeners": [
+      1095,
+      21925
+    ],
+    "minutes": 30
+  }
+}
