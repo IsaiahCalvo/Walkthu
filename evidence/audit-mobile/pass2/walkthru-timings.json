@@ -1,0 +1,56 @@
+[
+  {
+    "label": "390x844",
+    "size": {
+      "width": 390,
+      "height": 844
+    },
+    "timings": {
+      "coldStartMs": 1891,
+      "planOpenMs": 1370,
+      "captureOpenMs": 1398,
+      "pinchMs": 1876,
+      "pinchFps": 39.3,
+      "pinchFrames": 74,
+      "hasZoomPercent": false
+    },
+    "video": "/tmp/audit-mobile-pass2/evidence/video/page@71c13c2eaa2d838c7400ce9277b169ba.webm",
+    "errors": []
+  },
+  {
+    "label": "430x932",
+    "size": {
+      "width": 430,
+      "height": 932
+    },
+    "timings": {
+      "coldStartMs": 1760,
+      "planOpenMs": 1344,
+      "captureOpenMs": 1402,
+      "pinchMs": 1871,
+      "pinchFps": 39.5,
+      "pinchFrames": 74,
+      "hasZoomPercent": false
+    },
+    "video": "/tmp/audit-mobile-pass2/evidence/video/page@06da935ac9a9801b04435ebd2f13c976.webm",
+    "errors": []
+  },
+  {
+    "label": "land-844x390",
+    "size": {
+      "width": 844,
+      "height": 390
+    },
+    "timings": {
+      "coldStartMs": 1831,
+      "planOpenMs": 1397,
+      "captureOpenMs": 1373,
+      "pinchMs": 1856,
+      "pinchFps": 39.8,
+      "pinchFrames": 74,
+      "hasZoomPercent": false
+    },
+    "video": "/tmp/audit-mobile-pass2/evidence/video/page@8f3997097ebbf5ec2bae90b32815e059.webm",
+    "errors": []
+  }
+]
