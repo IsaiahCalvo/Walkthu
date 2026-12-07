@@ -355,3 +355,7 @@ Walkthru Summary / Transcribe still have **no delete, rename, move, or share too
 - 3 h: **148893 chars** — still over 120k ([#859](https://github.com/IsaiahCalvo/Walkthu/issues/859)).
 - STT bill is audio minutes, not the notes prompt ([#843](https://github.com/IsaiahCalvo/Walkthu/issues/843)). Hint 700 chars, OpenAI only (#857).
 - Survey Talk compactHistory cuts at ~16 items ([Survey #2243](https://github.com/IsaiahCalvo/Survey/issues/2243)).
+
+### Probe 8 — usage metering UI (timer 14:25Z)
+
+`master` still `e2712a0f`. Spend $0. Settings copy is still “usage limits depend on account configuration.” No remaining STT hours. Transcribe fails with “Your quota has been reached.” Filed [#869](https://github.com/IsaiahCalvo/Walkthu/issues/869). Server still stops on 2/8/3h; no $50 pocket (#843). Survey Usage tab is storage, not Talk dollars ([#2250](https://github.com/IsaiahCalvo/Survey/issues/2250)). Copied `ai-harness/results/watch3-metering.md`.
