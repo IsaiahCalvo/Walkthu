@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" role="img" aria-label="Walkthrough">
+  <style>
+    /* Constellation ink adapts to the browser-chrome theme so the lattice
+       stays legible on both light and dark tab bars. Brand ink values from
+       walkthrough-logo-kit/README.md (light-bg ink / dark-bg ink). */
+    .ink { fill: #1a1d26; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #e8ebf5; }
+    }
+  </style>
+  <g class="ink">
+    <circle cx="40" cy="40" r="10"></circle>
+    <circle cx="80" cy="40" r="10"></circle>
+    <circle cx="120" cy="40" r="10"></circle>
+    <circle cx="40" cy="80" r="10"></circle>
+    <circle cx="120" cy="80" r="10"></circle>
+    <circle cx="40" cy="120" r="10"></circle>
+    <circle cx="80" cy="120" r="10"></circle>
+    <circle cx="120" cy="120" r="10"></circle>
+  </g>
+  <circle cx="80" cy="80" r="16" fill="#e07a5e"></circle>
+</svg>
