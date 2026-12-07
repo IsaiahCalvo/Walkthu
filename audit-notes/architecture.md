@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project, #835 missing `/assets` still 200 HTML + 1y immutable (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor).
+Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` project, #835 missing `/assets` still 200 HTML + 1y immutable (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor).
 
 ## Searched before filing
 
@@ -487,6 +487,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 - Do not close. Top-15 unchanged (follow-on). Comment: https://github.com/IsaiahCalvo/Walkthu/issues/835#issuecomment-7480882483
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-24.md
+
+### Cycle 5 / watch-25 (12:00 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. #811 still open (draft, 04:41). Nothing in #759–#839 to close.
+- #768 remeasure: `stroke-layer.tsx` still **6,858** lines. `PageStrokeOverlay` **4,842** lines. Viewer chunk **977,589** raw / **286,812** gzip. Not a Home preload.
+- Do not close. Top-15 unchanged (follow-on). Comment: https://github.com/IsaiahCalvo/Walkthu/issues/768#issuecomment-7481344267
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-25.md
 
 ## Do not do
 
