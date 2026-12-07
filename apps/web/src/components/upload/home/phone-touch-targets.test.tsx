@@ -41,7 +41,7 @@ describe("Phone 44px touch targets (#411)", () => {
     cleanup();
   });
 
-  it("enlarges top navigation tabs (Walkthroughs, Templates, Settings) to >=44px on both pointer-coarse and phone while keeping desktop compact", () => {
+  it("enlarges top navigation tabs (Documents, Templates, Settings) to >=44px on both pointer-coarse and phone while keeping desktop compact", () => {
     render(
       <EditorialSidebar
         section="home"
@@ -51,7 +51,7 @@ describe("Phone 44px touch targets (#411)", () => {
       />,
     );
 
-    for (const name of [/Walkthroughs/i, /Templates/i, /Settings/i]) {
+    for (const name of [/Documents/i, /Templates/i, /Settings/i]) {
       const button = screen.getByRole("button", { name });
       expect(button.className).toContain("h-[29px]");
       expect(button.className).toContain("pointer-coarse:min-h-[44px]");

@@ -29,7 +29,7 @@ export function EditorialSidebar({
     count?: number;
     icon: ReactNode;
   }> = [
-    { id: "home", label: "Walkthroughs", count: walkthroughCount, icon: <WalkthroughsIcon /> },
+    { id: "home", label: "Documents", count: walkthroughCount, icon: <DocumentsIcon /> },
     { id: "projects", label: "Projects", icon: <ProjectsIcon /> },
     { id: "templates", label: "Templates", count: templateCount, icon: <TemplatesIcon /> },
   ];
@@ -125,7 +125,7 @@ const iconProps = {
 };
 
 /** A plan sheet with a node on it. */
-function WalkthroughsIcon() {
+function DocumentsIcon() {
   return (
     <svg {...iconProps}>
       <path d="M3.5 2.5h6l3 3v8h-9z" />

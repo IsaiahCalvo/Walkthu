@@ -1,12 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
 import { useHomeLayout } from "./use-home-layout";
 import { LIST_COLUMNS, WalkthroughCard } from "./walkthrough-card";
+import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
+import { HomeSearchField } from "./home-search-field";
+import { opensOnTap, useHomeWide } from "./home-pointer";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import {
@@ -15,6 +18,7 @@ import {
   BUTTON_DANGER,
   BUTTON_PRIMARY,
   LABEL,
+  LIST_COLUMNS_PREVIEW,
   PAGE_CARD,
   PAGE_COUNT,
   PAGE_TITLE,
@@ -178,12 +182,37 @@ export function HomeIndex({
       ? `${filtered.length}+`
       : `${filtered.length}`;
   const countLabel = isEmpty
-    ? "No walkthroughs yet"
+    ? "No documents yet"
     : isFiltered
-      ? `${filteredSuffix} of ${totalSuffix} walkthrough${
+      ? `${filteredSuffix} of ${totalSuffix} document${
           walkthroughs.length === 1 ? "" : "s"
         }`
-      : `${totalSuffix} walkthrough${walkthroughs.length === 1 ? "" : "s"}`;
+      : `${totalSuffix} document${walkthroughs.length === 1 ? "" : "s"}`;
+
+  // Survey's Preview (DocumentsLedger): on a desktop a click picks a row and
+  // the pane beside the list shows it; double-click or Enter opens. The list
+  // opens previewing its first row. A finger, a pen or the phone layout
+  // opens on a tap, as Survey's phone and tablet do.
+  const wide = useHomeWide();
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(true);
+  const lastPointerType = useRef("");
+  const previewWalkthrough =
+    filtered.find((item) => item.id === previewId) ?? filtered[0] ?? null;
+  const showPreview = wide && previewOpen && previewWalkthrough !== null;
+  const pickedId = showPreview ? previewWalkthrough.id : null;
+  const onCardClick = (w: Walkthrough) => (event: MouseEvent<HTMLButtonElement>) => {
+    if (selectMode) {
+      onToggleSelect(w.id);
+      return;
+    }
+    if (opensOnTap(event, lastPointerType.current)) {
+      onOpenWalkthrough(w.id, w.name);
+      return;
+    }
+    setPreviewId(w.id);
+    setPreviewOpen(true);
+  };
 
   return (
     <main
@@ -194,36 +223,13 @@ export function HomeIndex({
           left, 28px buttons on the right with the coral one last. */}
       <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:gap-3 max-sm:px-3">
         <div className="min-w-0">
-          <h1 className={PAGE_TITLE}>Walkthroughs</h1>
+          <h1 className={PAGE_TITLE}>Documents</h1>
           <p className={`mt-2 ${PAGE_COUNT}`} data-testid="home-walkthrough-count">
             {countLabel}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-[5px] max-sm:w-full max-sm:justify-start">
-          <label className="relative block w-[240px] max-sm:w-full">
-            <span className="sr-only">Search walkthroughs</span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              className="pointer-events-none absolute left-[9px] top-1/2 h-[13px] w-[13px] -translate-y-1/2"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              style={{ color: "var(--ink-muted)" }}
-            >
-              <circle cx="7" cy="7" r="4.5" />
-              <path d="M10.5 10.5 L14 14" strokeLinecap="round" />
-            </svg>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search walkthroughs"
-              // Survey's Home search (KAL-851): no hover tint; focus is the
-              // 2px ring 1px off the box, as on every other control.
-              className="h-7 w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper)] pl-[30px] pr-[9px] text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)] focus:outline-2 focus:outline-offset-1 focus:outline-[var(--focus)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px]"
-            />
-          </label>
+          <HomeSearchField label="Search documents" value={query} onChange={setQuery} />
           {selectMode && selectedCount > 0 ? (
             <>
               <button
@@ -233,8 +239,8 @@ export function HomeIndex({
                 disabled={selectedCount !== 1}
                 title={
                   selectedCount === 1
-                    ? "Share selected walkthrough"
-                    : "Select one walkthrough to share"
+                    ? "Share selected document"
+                    : "Select one document to share"
                 }
                 className={BUTTON}
               >
@@ -324,8 +330,13 @@ export function HomeIndex({
       {/* The list's card is also the drop target for a new plan: under a
           dragged file it takes the selected fill and a 2px coral outline. */}
       <section
-        className={`mx-2 mb-2 flex min-h-0 flex-1 flex-col overflow-hidden ${PAGE_CARD} max-sm:mx-0 max-sm:mb-0 max-sm:rounded-none max-sm:border-x-0`}
+        className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} max-sm:mx-0 max-sm:mb-0 max-sm:rounded-none max-sm:border-x-0 ${
+          showPreview ? "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
+        }`}
         data-testid="dropzone"
+        onPointerDownCapture={(event) => {
+          lastPointerType.current = event.pointerType;
+        }}
         data-state={over ? "dragging-over" : "idle"}
         style={
           over
@@ -343,6 +354,7 @@ export function HomeIndex({
           pickFile(e.dataTransfer.files?.[0]);
         }}
       >
+        <div className="flex min-h-0 min-w-0 flex-col">
         <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 max-sm:flex-wrap ${isEmpty ? "hidden" : ""}`}>
           {HOME_STATUS_FILTERS.map((f) => {
             const active = filter === f;
@@ -401,15 +413,15 @@ export function HomeIndex({
         {layout === "list" && filtered.length > 0 ? (
           <div
             role="presentation"
-            className={`grid h-[41px] shrink-0 items-center border-y max-sm:hidden ${LIST_COLUMNS}`}
+            className={`grid h-[41px] shrink-0 items-center border-y max-sm:hidden ${LIST_COLUMNS} ${showPreview ? LIST_COLUMNS_PREVIEW : ""}`}
             style={{ borderColor: "var(--rule)" }}
           >
             <span />
             <span className={`px-3 ${LABEL}`}>Name</span>
             <span className={LABEL}>Status</span>
-            <span className={LABEL}>Nodes</span>
-            <span className={LABEL}>Photos</span>
-            <span className={LABEL}>Audio</span>
+            <span className={`${LABEL} ${showPreview ? "md:hidden" : ""}`}>Nodes</span>
+            <span className={`${LABEL} ${showPreview ? "md:hidden" : ""}`}>Photos</span>
+            <span className={`${LABEL} ${showPreview ? "md:hidden" : ""}`}>Audio</span>
             <span className={LABEL}>Last edited</span>
             <span />
           </div>
@@ -432,7 +444,7 @@ export function HomeIndex({
                 className="flex flex-col items-center gap-2.5 px-4 py-10 text-center"
               >
                 <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
-                  Searching walkthroughs…
+                  Searching documents…
                 </p>
               </div>
             ) : (
@@ -449,7 +461,7 @@ export function HomeIndex({
                   </svg>
                 </span>
                 <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
-                  {searchWalkthroughsError ?? "No walkthroughs match."}
+                  {searchWalkthroughsError ?? "No documents match."}
                 </p>
                 <button
                   type="button"
@@ -459,7 +471,7 @@ export function HomeIndex({
                   }}
                   className={buttonClass("word")}
                 >
-                  Show all walkthroughs
+                  Show all documents
                 </button>
               </div>
             )
@@ -473,12 +485,10 @@ export function HomeIndex({
                   layout="grid"
                   selectMode={selectMode}
                   selected={selectedIds.has(w.id)}
+                  picked={w.id === pickedId}
                   onOpenMenu={openCardMenu?.(w.id)}
-                  onClick={() =>
-                    selectMode
-                      ? onToggleSelect(w.id)
-                      : onOpenWalkthrough(w.id, w.name)
-                  }
+                  onClick={onCardClick(w)}
+                  onOpen={() => onOpenWalkthrough(w.id, w.name)}
                   onOpenIntent={
                     selectMode ? undefined : () => warmWalkthroughOpen(w.id)
                   }
@@ -495,12 +505,11 @@ export function HomeIndex({
                   layout="list"
                   selectMode={selectMode}
                   selected={selectedIds.has(w.id)}
+                  picked={w.id === pickedId}
+                  compact={showPreview}
                   onOpenMenu={openCardMenu?.(w.id)}
-                  onClick={() =>
-                    selectMode
-                      ? onToggleSelect(w.id)
-                      : onOpenWalkthrough(w.id, w.name)
-                  }
+                  onClick={onCardClick(w)}
+                  onOpen={() => onOpenWalkthrough(w.id, w.name)}
                   onOpenIntent={
                     selectMode ? undefined : () => warmWalkthroughOpen(w.id)
                   }
@@ -532,6 +541,16 @@ export function HomeIndex({
             </div>
           ) : null}
         </div>
+        </div>
+        {showPreview ? (
+          <WalkthroughPreviewPane
+            walkthrough={previewWalkthrough}
+            updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
+            onClose={() => setPreviewOpen(false)}
+            onOpen={() => onOpenWalkthrough(previewWalkthrough.id, previewWalkthrough.name)}
+            onOpenMenu={openCardMenu?.(previewWalkthrough.id)}
+          />
+        ) : null}
       </section>
       {cardMenu && onWalkthroughAction ? (
         <WalkthroughCardMenu

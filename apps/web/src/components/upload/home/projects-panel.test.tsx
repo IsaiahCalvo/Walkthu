@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectsPanel } from "./projects-panel";
 
 vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn(async () => ({ transfers: [] })) }));
@@ -37,4 +37,79 @@ it("opens the walkthrough under the original shared project ID", async () => {
   expect(screen.getByRole("link", { name: "Import to Walkthru" }).getAttribute("href"))
     .toBe(`/import?project=${projectId}&transfer=${walkId}`);
   expect(fetch.mock.calls[1][0]).toBe(`/api/suite/projects?project=${projectId}`);
+});
+
+const projectA = { id: "00000000-0000-4000-8000-0000000000a1", name: "School fit-out" };
+const projectB = { id: "00000000-0000-4000-8000-0000000000b2", name: "Hospital wing", role: "viewer" };
+
+function routeFetch(overrides: { list?: () => Promise<Response> } = {}) {
+  return vi.fn((path: string) => {
+    if (path.startsWith("/api/suite/projects?offset=")) {
+      return overrides.list?.() ?? Promise.resolve(Response.json({
+        projects: [projectA, projectB], nextOffset: null, previousOffset: null,
+      }));
+    }
+    const id = new URL(path, "https://walkthru.test").searchParams.get("project");
+    return Promise.resolve(Response.json({
+      walks: [{ id: `${id}-walk`, name: id === projectA.id ? "Level one walk" : "Wing walk" }],
+      documents: [],
+      drawings: [],
+    }));
+  });
+}
+
+describe("Projects in two panes, as Survey's (KAL-907)", () => {
+  it("lists the projects on the left and opens the first one on the right", async () => {
+    vi.stubGlobal("fetch", routeFetch());
+    render(<ProjectsPanel />);
+    const detail = screen.getByTestId("project-detail");
+    expect(await within(detail).findByRole("heading", { name: "School fit-out" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "School fit-out" }).getAttribute("aria-current")).toBe("true");
+    expect(screen.getByTestId("projects-count").textContent).toBe("2 projects");
+    expect(within(detail).getByRole("button", { name: "New Walkthrough in Project" })).toBeTruthy();
+    expect(await within(detail).findByRole("link", { name: "Level one walk" })).toBeTruthy();
+    for (const title of ["Documents", "Survey documents", "Plot drawings"]) {
+      expect(within(detail).getByRole("region", { name: title })).toBeTruthy();
+    }
+  });
+
+  it("shows the project picked from the list", async () => {
+    const fetch = routeFetch();
+    vi.stubGlobal("fetch", fetch);
+    render(<ProjectsPanel />);
+    fireEvent.click(await screen.findByRole("button", { name: "Hospital wing" }));
+    const detail = screen.getByTestId("project-detail");
+    expect(within(detail).getByRole("heading", { name: "Hospital wing" })).toBeTruthy();
+    expect(await within(detail).findByRole("link", { name: "Wing walk" })).toBeTruthy();
+    // A viewer can't add a walkthrough to it.
+    expect(within(detail).queryByRole("button", { name: "New Walkthrough in Project" })).toBeNull();
+    expect(fetch).toHaveBeenCalledWith(`/api/suite/projects?project=${projectB.id}`, expect.anything());
+  });
+
+  it("holds the list's room with grey rows while it loads, then says when it fails", async () => {
+    let fail: (reason: unknown) => void = () => {};
+    const fetch = routeFetch({ list: () => new Promise((_, reject) => { fail = reject; }) });
+    vi.stubGlobal("fetch", fetch);
+    render(<ProjectsPanel />);
+    expect(screen.getAllByTestId("projects-placeholder").length).toBeGreaterThan(0);
+    await act(async () => fail(new Error("offline")));
+    expect(await screen.findByText("Could not load projects.")).toBeTruthy();
+    fetch.mockImplementation(routeFetch());
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("button", { name: "Hospital wing" })).toBeTruthy();
+  });
+
+  it("drills in on a phone and goes back to the list", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {},
+    }));
+    vi.stubGlobal("fetch", routeFetch());
+    render(<ProjectsPanel />);
+    fireEvent.click(await screen.findByRole("button", { name: "Hospital wing" }));
+    const detail = screen.getByTestId("project-detail");
+    expect(detail.className).not.toContain("max-md:hidden");
+    expect(screen.getByRole("region", { name: "Project list" }).className).toContain("max-md:hidden");
+    fireEvent.click(within(detail).getByRole("button", { name: "All projects" }));
+    expect(screen.getByTestId("project-detail").className).toContain("max-md:hidden");
+  });
 });

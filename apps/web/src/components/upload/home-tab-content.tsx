@@ -308,7 +308,7 @@ export function HomeTabContent({
       } catch (error) {
         if (controller.signal.aborted) return;
         console.error("[home] search:failed", error);
-        setSearchError("Couldn't search all walkthroughs.");
+        setSearchError("Couldn't search all documents.");
       }
     }, 100);
     return () => {
@@ -574,7 +574,7 @@ export function HomeTabContent({
     const ids = [...selectedIds];
     if (ids.length === 0) return;
     const confirmed = await confirm({
-      title: `Delete ${ids.length} walkthrough${ids.length === 1 ? "" : "s"}?`,
+      title: `Delete ${ids.length} document${ids.length === 1 ? "" : "s"}?`,
       message: "Their Nodes, photos, notes and recordings go too. This can\u2019t be undone.",
       confirmLabel: "Delete",
       danger: true,
@@ -583,7 +583,7 @@ export function HomeTabContent({
 
     // Not inside a transition: React holds a transition's updates until it
     // ends, so the "Deleting…" notice would never show.
-    if (await runDelete(ids, `Deleting ${ids.length} walkthrough${ids.length === 1 ? "" : "s"}\u2026`)) {
+    if (await runDelete(ids, `Deleting ${ids.length} document${ids.length === 1 ? "" : "s"}\u2026`)) {
       exitSelectMode();
     }
   }
@@ -774,7 +774,7 @@ export function HomeTabContent({
       }
     } catch (error) {
       console.error("[home] load-more:failed", error);
-      setLoadMoreWalkthroughsError("Couldn't load more walkthroughs.");
+      setLoadMoreWalkthroughsError("Couldn't load more documents.");
     } finally {
       setIsLoadingMoreWalkthroughs(false);
     }

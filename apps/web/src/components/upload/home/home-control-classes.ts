@@ -70,3 +70,6 @@ export const PAGE_CARD = "rounded-[10px] border border-[var(--rule)] bg-[var(--p
 /** Home's list columns: thumbnail, name, status, nodes, photos, audio, last edited, menu. */
 export const LIST_COLUMNS =
   "grid-cols-[88px_minmax(0,1fr)_88px_64px_64px_64px_88px_44px] max-sm:grid-cols-[72px_minmax(0,1fr)_44px]";
+/** The same list beside the Preview pane: nodes, photos and audio step aside
+ * (the pane shows them), so the name keeps its room. */
+export const LIST_COLUMNS_PREVIEW = "md:grid-cols-[88px_minmax(0,1fr)_88px_88px_44px]";
