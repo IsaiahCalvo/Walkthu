@@ -49,6 +49,8 @@ Medium:
 - [#774](https://github.com/IsaiahCalvo/Walkthu/issues/774) Leftover Next.js pages and shims
 - [#772](https://github.com/IsaiahCalvo/Walkthu/issues/772) Every PR runs full verify including mobile
 - [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Details query loads every Node unbounded
+- [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) `max_rows = 1000` silently drops Nodes and photos (pass 4)
+- [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Mobile Hermes JS 5.7 MiB; Lucide barrel 1.6 MiB source (pass 4)
 - [#779](https://github.com/IsaiahCalvo/Walkthu/issues/779) HEIC decoder is 1.4 MiB / 507 KiB gzip in the browser
 - [#783](https://github.com/IsaiahCalvo/Walkthu/issues/783) Web tests take 4.6 minutes, mostly jsdom startup
 - [#792](https://github.com/IsaiahCalvo/Walkthu/issues/792) Web has five ad-hoc outboxes; mobile uses the shared queue
@@ -70,11 +72,44 @@ Low:
 
 - Web does not import `@walkthrough/shared` outbox helpers. Five web queues vs one mobile SQLite queue. Filed #792.
 
+## Pass 4 — done
+
+- Closed audit recheck: `is:closed label:audit` and `is:closed [Audit-Arch]` are empty. Tester issues that mention PostgREST (#406, #424, #432) are timeouts/leaks, not these findings. **Nothing reopened.**
+- Expo iOS/Android Hermes JS: **5.74 MiB** bytecode; source map shows **lucide-react-native 1.60 MiB** of unminified source for 27 icons. Five Geist files (**464 KiB**) block first paint in `App.tsx`.
+- PGlite seed: 1,200 Nodes, 3,600 photos. Index scans are 1–5 ms. Details JSON is **2.3 MiB / 815 KiB gzip**. `max_rows = 1000` would drop 200 Nodes and 2,600 photos.
+- Pin harness: 1,000 DOM pins **6.6 ms / 61 fps**. 1,000 `useFloating` tooltips **53 ms** desktop, **230 ms** at 4× CPU. Pan after mount stays 60 fps. Videos on `qa-evidence`.
+- Photo: 12 MP JPEG encode **70 ms**; TUS chunk 6 MiB so one request. PDF empty-page save **< 70 ms**; product bake cap is 15 s / 750 annotations.
+- Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/pass-4.md
+
+## Prioritized savings
+
+Saving figures are from this pass plus pass 1–3. Effort: S = one file / config, M = a few files, L = design + rollout.
+
+| Pri | Fix | Saving | Effort | Issue |
+| ---: | --- | --- | --- | --- |
+| 1 | Stop packing TipTap + PDF.js into Home (`manualChunks`) | **~270 KiB gzip** off first visit; **~200–800 ms** on 4G | M | #761 |
+| 2 | Delete unused `pdfium.wasm` from the deploy | **4,518 KiB raw / 2,079 KiB gzip** per deploy | S | #764 |
+| 3 | Tree-shake `lucide-react-native` (27 icons, not 2,358) | **~1,598 KiB** source; likely **300–800 KiB** Hermes | S | #804 |
+| 4 | Page-scope details + paginate; raise/remove silent `max_rows` | **~2,042 KiB / 807 KiB gzip** photo JSON; **2,600 photos + 200 Nodes** not dropped; **1–5 ms** DB already fine | M | #773 #803 |
+| 5 | Mount pin tooltips only for the current page (or on hover) | **~180 ms** of 4×-CPU commit (230 ms → ~10 ms); **1,000 → ~24** `useFloating` trees | M | #767 |
+| 6 | Static `manifest.webmanifest` | **1 Function call / visit** (free plan 100k/day) | S | #759 |
+| 7 | Do not sign every photo on details load | **~807 KiB gzip** payload; **1 batched Storage sign + R2 lookup** instead of 3,600 URL strings | M | #762 |
+| 8 | Drop two unused Geist weights; don’t block mobile paint on fonts | **~182 KiB** fonts; **~50–150 ms** first paint | S | #775 #804 |
+| 9 | Keep dual-pass STT off | **~$0.02 / min** (~5.4× words-only) | already optional | #766 |
+| 10 | Storage proxy only for private objects | **N Function calls** per photo/PDF byte range (100k/day cap) | L | #762 |
+| 11 | HEIC decoder stays lazy (already) | **507 KiB gzip** only on first HEIC | done | #779 |
+| 12 | Split `stroke-layer.tsx` (6,858 lines) | Maintainability; bake/parse still capped at **15,000 ms** | L | #768 |
+| 13 | Web tests: fewer jsdom boots | **~234 s** of 277 s is environment | M | #783 |
+| 14 | Google Fonts → self-host / drop | **3 extra RTTs** + CSP hosts on every page | S | #775 |
+
+What not to chase: Postgres scan time at 1,200 Nodes (**3 ms**). Empty `pdf-lib` page writes (**< 70 ms**). CSS pan of 1,000 pins (**60 fps**) once mounted.
+
 ## Next if more runtime
 
-- Query-plan numbers need a local or anonymized DB; do not use production.
-- Deeper Plot live-branch kvjob byte diff (local Plot `main` has no `kvjob` string; live branch did).
-- Expo JS bundle size (needs a mobile export; not run this pass).
+- Hosted Supabase `max_rows` (dashboard; no sign-in this pass).
+- Physical-phone Expo startup trace.
+- Full viewer (PDF.js + stroke-layer + 1,000 pins) under CPU throttle.
+- Deeper Plot live-branch kvjob byte diff.
 
 ## Do not do
 
