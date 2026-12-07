@@ -81,12 +81,14 @@ The timing pass is off unless `WALKTHROUGH_OPENAI_TIMING_MODEL` is `on`. Product
 
 | Suite | Test files | Timed here |
 | --- | ---: | --- |
-| web | 716 | not fully timed |
+| web | 714 files / 4,179 tests | **277.3 s** wall (`vitest run`). Environment 233.9 s, import 113.6 s, tests 361.6 s. 2 failures in `send-to-plot-menu-item.test.tsx`. |
 | mobile | 53 | — |
 | shared | 31 files / 219 tests | **3.53 s** |
 | scripts + cron | 5 | — |
 
-`.github/workflows/verify.yml` runs **`npm run verify:lint`** on every pull request (lint + all tests + typecheck + full Vite build). `backend-alerts.yml` runs **hourly**. GitHub's own checks often do not start in this repo (SUITE-RULES).
+`.github/workflows/verify.yml` runs **`npm run verify:lint`** on every pull request: lint (shared+web only; mobile is not linted) + all tests including mobile + typecheck of all three + full Vite build. `backend-alerts.yml` runs **hourly**. GitHub's own checks often do not start in this repo (SUITE-RULES).
+
+Local `vite preview` of `dist/`: `GET /manifest.webmanifest` returns **HTML** (`index.html`, 2,424 bytes). Home HTML **does** modulepreload `vendor-editor` and `vendor-pdfjs`. `/pdf.worker.min.mjs` is **not** in the Home document (fetched only when PDF.js starts).
 
 ## Duplicated Survey / Plot code (this repo)
 
