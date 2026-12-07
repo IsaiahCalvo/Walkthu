@@ -14,7 +14,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | Do | Issue | Saving (KiB / ms / $ / min) | Effort |
 | ---: | --- | --- | --- |
 | 1 | [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Drop unused `pdfium.wasm` from the deploy | **4,518 KiB raw / 2,079 KiB gzip** off every deploy and every walk that would revalidate it (`max-age=0`) | S |
-| 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | **~270 KiB gzip** off first visit; Lighthouse unused JS **416 KiB**; mobile 4G LCP **4.2 s** (desktop 0.9 s) | M |
+| 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | **~270 KiB gzip** off first visit; unused JS **417 KiB**; Slow 4G LCP **4.2 s**; Fast 3G 4× CPU TTI **8.5 s** local Home / **5.7 s** pages.dev / **5.1 s** `/try` (desktop 0.9 s) | M |
 | 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
 | 4 | [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) Hash `pdf.worker.min.mjs` under `/assets` (immutable 1y) | **1,022 KiB** revalidate off every walk that starts PDF.js | S |
 | 5 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) Ship `manifest.webmanifest` as a static file | **1 Function / visit** (382 B JSON, today a Function with no Cache-Control). Pair with #820 | S |
@@ -361,6 +361,17 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 - Top-15 unchanged (#853 is a follow-on; #813 stays Do 6).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-13.md
+
+### Cycle 4 / watch-14 (08:40 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. Latest READY still `qa-evidence` (`75961e30`). #811 still open (draft, 04:41). Closed in #759–#839: only [#830](https://github.com/IsaiahCalvo/Walkthu/issues/830) (SSO, not planned). Nothing in #759–#821 to re-measure.
+- Probe 4: cold start TTI, Fast 3G (562.5 ms RTT, ~1.6 Mbps) + 4× CPU. Local `vite preview` `40c870b8` and live `walkthru-ey6.pages.dev` (`e2712a0f`, same web JS besides favicon). No sign-in. `walkthru.tools` is 403 from this VM.
+  - Lighthouse 13.7 simulate: Home local TTI **8.5 s**, `/try` **5.1 s**, pages.dev Home **5.7 s**. TBT **0**. Unused JS still **417 KiB** (editor 139, PDF.js 116, app 110, supabase 52).
+  - Puppeteer CDP: Home first control **4.9 s** (local and Pages). `/try` device-open **2.1 s** local / **0.9 s** Pages. Tiny PDF → recording-toggle **3.1 s** both. Record is not worse than Home.
+- No new issue. Same packing as #761 under a slower RTT than the Slow 4G **4.2 s** baseline. Comment: [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761#issuecomment-7476617648). Do not close.
+- Top-15 #761 row updated with Fast 3G TTI.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-14.md
 
 ## Do not do
 
