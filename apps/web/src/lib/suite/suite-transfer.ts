@@ -6,6 +6,33 @@ export const SUITE_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export type SuiteApp = "walkthru" | "survey" | "plot";
 const MAX_BYTES = 150 * 1024 * 1024;
 
+function validatedStorageUrl(value: string): string {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Invalid storage URL.");
+  }
+
+  if (url.username || url.password) throw new Error("Invalid storage URL.");
+  const { hostname, protocol } = url;
+  const isLocalHttp = protocol === "http:" &&
+    (process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test") &&
+    (hostname === "localhost" || hostname === "127.0.0.1");
+  if (isLocalHttp) return url.href;
+
+  const supabaseHost = new URL(getPublicSupabaseEnv("Kal Voe transfers").url).hostname;
+  if (protocol !== "https:" || !(
+    hostname === supabaseHost ||
+    hostname.endsWith(".r2.cloudflarestorage.com") ||
+    hostname === "kalvoe.com" ||
+    hostname.endsWith(".kalvoe.com")
+  )) {
+    throw new Error("Invalid storage URL.");
+  }
+  return url.href;
+}
+
 async function transferRequest<T>(body: Record<string, unknown>): Promise<T> {
   const { url, publishableKey } = getPublicSupabaseEnv("Kal Voe transfers");
   if (new URL(url).hostname !== SHARED_ISSUER) throw new Error("Kal Voe transfers need a shared account.");
@@ -46,8 +73,8 @@ export async function uploadSuiteTransfer({
     op: "upload", projectId, sourceApp: "walkthru", targetApp, kind: "kvjob", title,
     bytes: blob.size, metadata: { sourceId },
   });
-  if (!SUITE_UUID.test(transferId) || new URL(uploadUrl).protocol !== "https:") throw new Error("Invalid transfer response.");
-  const response = await fetch(uploadUrl, {
+  if (!SUITE_UUID.test(transferId)) throw new Error("Invalid transfer response.");
+  const response = await fetch(validatedStorageUrl(uploadUrl), {
     method: "PUT",
     redirect: "error",
     headers: { "Content-Type": "application/zip" },
@@ -76,11 +103,10 @@ export async function downloadSuiteTransfer(projectId: string, transferId: strin
   const item = await transferRequest<Transfer & { downloadUrl: string }>({ op: "download", transferId });
   if (item.transferId !== transferId || item.projectId !== projectId || item.targetApp !== "walkthru" ||
       !["plot", "survey"].includes(item.sourceApp) || item.kind !== "kvjob" ||
-      !Number.isSafeInteger(item.bytes) || item.bytes <= 0 || item.bytes > MAX_BYTES ||
-      new URL(item.downloadUrl).protocol !== "https:") {
+      !Number.isSafeInteger(item.bytes) || item.bytes <= 0 || item.bytes > MAX_BYTES) {
     throw new Error("This transfer is not a job package for this project.");
   }
-  const response = await fetch(item.downloadUrl, { redirect: "error", cache: "no-store" });
+  const response = await fetch(validatedStorageUrl(item.downloadUrl), { redirect: "error", cache: "no-store" });
   if (!response.ok) throw new Error("The job package could not be downloaded.");
   const reader = response.body?.getReader();
   if (!reader) throw new Error("The job package download was incomplete.");

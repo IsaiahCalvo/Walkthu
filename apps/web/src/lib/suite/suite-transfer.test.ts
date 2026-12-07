@@ -50,6 +50,38 @@ it("downloads without sending the JWT to storage and rejects the wrong project",
   expect(fetchMock).toHaveBeenCalledTimes(3);
 });
 
+const invalidStorageUrls = [
+  "https://evil.example/job",
+  "https://r2.cloudflarestorage.com.evil.example/job",
+  "https://evilr2.cloudflarestorage.com/job",
+  "https://evilkalvoe.com/job",
+  "https://user:pass@bucket.r2.cloudflarestorage.com/job",
+  "http://bucket.r2.cloudflarestorage.com/job",
+  "https://[invalid]/job",
+  "/job",
+];
+
+it.each(invalidStorageUrls)("rejects upload URL %s before the storage PUT", async (uploadUrl) => {
+  const fetchMock = vi.fn().mockResolvedValueOnce(Response.json({ transferId, uploadUrl }));
+  vi.stubGlobal("fetch", fetchMock);
+
+  await expect(uploadSuiteTransfer({
+    projectId, targetApp: "plot", title: "Walk", blob: new Blob(["ZIP"]), sourceId: projectId,
+  })).rejects.toThrow("Invalid storage URL.");
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it.each(invalidStorageUrls)("rejects download URL %s before the storage GET", async (downloadUrl) => {
+  const fetchMock = vi.fn().mockResolvedValueOnce(Response.json({
+    transferId, projectId, sourceApp: "plot", targetApp: "walkthru", title: "Drawing",
+    kind: "kvjob", bytes: 3, downloadUrl,
+  }));
+  vi.stubGlobal("fetch", fetchMock);
+
+  await expect(downloadSuiteTransfer(projectId, transferId)).rejects.toThrow("Invalid storage URL.");
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
 it("lists ready incoming rows for Walkthru using the SQL column names", async () => {
   const fetchMock = vi.fn().mockResolvedValue(Response.json({ transfers: [
     { id: transferId, title: "Plan", source_app: "plot", target_app: "walkthru", metadata: { sourceId: projectId } },
