@@ -37,6 +37,13 @@
       "when": "2026-12-07T14:47:00Z",
       "engine": "none (token arithmetic)",
       "openai_usd": 0
+    },
+    {
+      "probe": "a-d",
+      "name": "zero-dollar-probes",
+      "when": "2026-12-07T15:26:00Z",
+      "engine": "local extractor + ollama + token math",
+      "openai_usd": 0
     }
   ]
 }

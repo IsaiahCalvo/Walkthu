@@ -408,3 +408,17 @@ Probes 3–4 parked (no Groq/OpenAI in env).
 `master` still `e2712a0f`. No Groq/OpenAI in env. Did not start Summary-on-real-STT. Spend **$0.00**.
 
 15:15Z: same SHAs, still no Groq/OpenAI in env. Idle. Spend **$0.00**.
+
+## Watch 4 $0 probes (a–d) — 15:26Z
+
+### (b) OpenAI call sites
+
+Walkthru product POSTs: `openai-transcription-provider.ts:113` `gpt-transcribe` (small local), `:131` diarize (keep off / rules), `meeting-intelligence-server.ts:233` `gpt-6-luna` notes (rules now). TTS enqueue has no OpenAI fetch. Comment on [#843](https://github.com/IsaiahCalvo/Walkthu/issues/843).
+
+### (c) Local LLM Summary on watch-4 transcripts
+
+Gold / small+Survey / tiny unhinted walks. Fallback **10 / 9 / 8**. 1.5B invents owner `Customer` + due `2023-10-15`. 3B 9/9/7. Do not swap to 1–3B. [#795](https://github.com/IsaiahCalvo/Walkthu/issues/795) / [#867](https://github.com/IsaiahCalvo/Walkthu/issues/867).
+
+### (d) $50 pocket
+
+Today **45 users**. Local STT → **5617**. Rules notes → unlimited. Diarize-on would add **$4.80/mo**. Caching Walkthru notes is already one call per walk.
