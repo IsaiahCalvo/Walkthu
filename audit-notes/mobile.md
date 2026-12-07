@@ -356,4 +356,18 @@ Photo then save: Survey Camera uses the native file picker (coarse pointer); pic
 
 New: Survey [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253) blank Fast 3G. Walkthru [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873) photo has no Saving state. Comments `#2139` `#865`.
 
-Next: **W2 probe 5** camera and photo flow parity.
+### W2 probe 5 DONE (~15:42 UTC) — camera / photo flow parity
+
+Evidence: Walkthru `qa-evidence` `524cee49` `evidence/audit-mobile/w2/camera/`. **18277 ms**. 4032×3024 noise JPEG (not a flat fill).
+
+| | Survey `/mobile` | Walkthru Expo web |
+| --- | --- | --- |
+| Taps | Insert → Camera (**2**), OS picker | Photo or video → Camera (`Alert.alert`) → Take photo; select a Node first for an item |
+| Lands | page-center **stamp** | `createMediaAsset` `nodeId: selectedNodeId` |
+| Phone deny | native picker cancel is **silent** | **Walkthru needs the camera…** Allow camera / Close |
+| Live deny | **Survey is not allowed to use the camera…** Choose file | same permission screen |
+| 12 MP | in-page cap **1200×900** q0.72 **~483 KiB** **246 ms** | analog JPEG 0.85 no max edge **7.82 MiB** |
+
+New: Walkthru [#877](https://github.com/IsaiahCalvo/Walkthu/issues/877) stamp vs Node. Survey [#2255](https://github.com/IsaiahCalvo/Survey/issues/2255) phone deny silent. Comments `#813` `#873`. Not re-filed: `#791` silent video, `#757` GPS stamp.
+
+Next: **W2 probe 6** voice / dictation (no paid AI).
