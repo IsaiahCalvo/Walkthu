@@ -313,3 +313,11 @@ Contracts drafted under `audit-notes/contracts/` (notes only). Grammar-v2 8/48 c
 **Leftover:** #793 even cues, #796 like/kind of, #797 Ollama timeout, #836/#837 fail copy, #839 failed jobs skip daily seconds, #843 $50 vs 1000 jobs.
 
 **Total AI spend this watch: $0.00.**
+
+## Watch 3 start (2026-12-07T11:39Z)
+
+Until 14:39 UTC. Spend $0.
+
+### Probe 1 — replacement map
+
+Walkthru STT → local whisper.cpp (already wired). Summary → rules (probe 13 100% on IDs/rooms/owners). Typical month **~$1.09** OpenAI STT+notes, **~$1.08 saved**. Heavy 1000 jobs still **~$68** (#843). Map: `audit-notes/contracts/replacement-map.md`.
