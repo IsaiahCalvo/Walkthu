@@ -1,0 +1,469 @@
+{
+  "measuredAt": "2026-12-07T10:35:52.243Z",
+  "origin": "http://127.0.0.1:4173",
+  "afterTryMs": 1012,
+  "afterPdfMs": 3042,
+  "requests": 41,
+  "responses": 41,
+  "totalResBytes": 4291686,
+  "byType": {
+    "document": {
+      "n": 1,
+      "bytes": 2424
+    },
+    "script": {
+      "n": 18,
+      "bytes": 4045510
+    },
+    "stylesheet": {
+      "n": 5,
+      "bytes": 196024
+    },
+    "manifest": {
+      "n": 2,
+      "bytes": 4848
+    },
+    "other": {
+      "n": 1,
+      "bytes": 0
+    },
+    "fetch": {
+      "n": 1,
+      "bytes": 2424
+    },
+    "font": {
+      "n": 1,
+      "bytes": 29400
+    },
+    "image": {
+      "n": 11,
+      "bytes": 10767
+    },
+    "xhr": {
+      "n": 1,
+      "bytes": 289
+    }
+  },
+  "interesting": [
+    {
+      "t": 1796639748215,
+      "phase": "res",
+      "url": "http://127.0.0.1:4173/assets/vendor-pdfjs-rptWOpCb.css",
+      "status": 200,
+      "resourceType": "stylesheet",
+      "bytes": 9098,
+      "cache": false,
+      "ct": "text/css"
+    },
+    {
+      "t": 1796639748232,
+      "phase": "res",
+      "url": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap",
+      "status": 200,
+      "resourceType": "stylesheet",
+      "bytes": 11572,
+      "cache": false,
+      "ct": "text/css; charset=utf-8"
+    },
+    {
+      "t": 1796639748326,
+      "phase": "res",
+      "url": "http://127.0.0.1:4173/assets/vendor-pdfjs-Be45Eedx.js",
+      "status": 200,
+      "resourceType": "script",
+      "bytes": 420336,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "t": 1796639748366,
+      "phase": "res",
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2",
+      "status": 200,
+      "resourceType": "font",
+      "bytes": 29400,
+      "cache": false,
+      "ct": "font/woff2"
+    },
+    {
+      "t": 1796639749332,
+      "phase": "res",
+      "url": "http://127.0.0.1:4173/assets/pdf-renderer-Bqog4Isy.js",
+      "status": 200,
+      "resourceType": "script",
+      "bytes": 96008,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "t": 1796639749679,
+      "phase": "res",
+      "url": "http://127.0.0.1:4173/pdf.worker.min.mjs",
+      "status": 200,
+      "resourceType": "script",
+      "bytes": 1046214,
+      "cache": false,
+      "ct": "text/javascript"
+    }
+  ],
+  "allRes": [
+    {
+      "url": "/try",
+      "status": 200,
+      "type": "document",
+      "bytes": 2424,
+      "cache": false,
+      "ct": "text/html"
+    },
+    {
+      "url": "/assets/modulepreload-polyfill-Dezn_h7o.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 698,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/vendor-pdfjs-rptWOpCb.css",
+      "status": 200,
+      "type": "stylesheet",
+      "bytes": 9098,
+      "cache": false,
+      "ct": "text/css"
+    },
+    {
+      "url": "/assets/app-B7L010ak.css",
+      "status": 200,
+      "type": "stylesheet",
+      "bytes": 125729,
+      "cache": false,
+      "ct": "text/css"
+    },
+    {
+      "url": "/assets/rolldown-runtime-aKtaBQYM.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 1084,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/manifest.webmanifest",
+      "status": 200,
+      "type": "manifest",
+      "bytes": 2424,
+      "cache": false,
+      "ct": "text/html"
+    },
+    {
+      "url": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap",
+      "status": 200,
+      "type": "stylesheet",
+      "bytes": 11572,
+      "cache": false,
+      "ct": "text/css; charset=utf-8"
+    },
+    {
+      "url": "/assets/client-d11dY47l.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 23660,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/vendor-supabase-CNgwye8v.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 216128,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/app-BkKO91N0.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 508949,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/vendor-pdfjs-Be45Eedx.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 420336,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/vendor-editor-BYEsJdUD.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 494148,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/favicon.ico",
+      "status": 404,
+      "type": "other",
+      "bytes": 0,
+      "cache": false,
+      "ct": ""
+    },
+    {
+      "url": "/manifest.webmanifest",
+      "status": 304,
+      "type": "manifest",
+      "bytes": 2424,
+      "cache": false,
+      "ct": ""
+    },
+    {
+      "url": "/api/_page-data/bootstrap",
+      "status": 200,
+      "type": "fetch",
+      "bytes": 2424,
+      "cache": false,
+      "ct": "text/html"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2",
+      "status": 200,
+      "type": "font",
+      "bytes": 29400,
+      "cache": false,
+      "ct": "font/woff2"
+    },
+    {
+      "url": "/assets/microsoft-code-box-D1yPDO9u.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 6163,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/comments-store-BHp0atew.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 11501,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/sortable.esm-C59zUCmn.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 44863,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/limits-CBaXIjnl.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 902,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/arrowheads-iuWv1nL7.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 28333,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/abortable-promise-QUmRVUKj.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 146750,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/abortable-promise-CjXRgufL.css",
+      "status": 200,
+      "type": "stylesheet",
+      "bytes": 41849,
+      "cache": false,
+      "ct": "text/css"
+    },
+    {
+      "url": "/assets/walkthrough-viewer-TBi9vZbD.css",
+      "status": 200,
+      "type": "stylesheet",
+      "bytes": 7776,
+      "cache": false,
+      "ct": "text/css"
+    },
+    {
+      "url": "/assets/note-content-D1u_b_l9.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 20310,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/walkthrough-viewer-CgvA_V21.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 977589,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/imported-shape-order-2BqKA-dH.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 1874,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/assets/pdf-renderer-Bqog4Isy.js",
+      "status": 200,
+      "type": "script",
+      "bytes": 96008,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "/survey-icons/tools/draw-group.svg",
+      "status": 200,
+      "type": "image",
+      "bytes": 490,
+      "cache": false,
+      "ct": "image/svg+xml"
+    },
+    {
+      "url": "/survey-icons/tools/shapes-group.svg",
+      "status": 200,
+      "type": "image",
+      "bytes": 299,
+      "cache": false,
+      "ct": "image/svg+xml"
+    },
+    {
+      "url": "/survey-icons/tools/select.svg",
+      "status": 200,
+      "type": "image",
+      "bytes": 704,
+      "cache": false,
+      "ct": "image/svg+xml"
+    },
+    {
+      "url": "/survey-icons/tools/pan.svg",
+      "status": 200,
+      "type": "image",
+      "bytes": 901,
+      "cache": false,
+      "ct": "image/svg+xml"
+    },
+    {
+      "url": "/survey-icons/tools/text-group.svg",
+      "status": 200,
+      "type": "image",
+      "bytes": 437,
+      "cache": false,
+      "ct": "image/svg+xml"
+    },
+    {
+      "url": "/survey-icons/tools/measure-group.svg",
+      "status": 200,
+      "type": "image",
+      "bytes": 753,
+      "cache": false,
+      "ct": "image/svg+xml"
+    },
+    {
+      "url": "/survey-icons/tools/insert-group.svg",
+      "status": 200,
+      "type": "image",
+      "bytes": 302,
+      "cache": false,
+      "ct": "image/svg+xml"
+    },
+    {
+      "url": "/survey-icons/tools/pen.svg",
+      "status": 200,
+      "type": "image",
+      "bytes": 446,
+      "cache": false,
+      "ct": "image/svg+xml"
+    },
+    {
+      "url": "/survey-icons/tools/lasso-select-rounded.svg",
+      "status": 200,
+      "type": "image",
+      "bytes": 2494,
+      "cache": false,
+      "ct": "image/svg+xml"
+    },
+    {
+      "url": "/survey-icons/tools/selection-cursor-rounded.svg",
+      "status": 200,
+      "type": "image",
+      "bytes": 1690,
+      "cache": false,
+      "ct": "image/svg+xml"
+    },
+    {
+      "url": "/survey-icons/tools/text-select-rounded.svg",
+      "status": 200,
+      "type": "image",
+      "bytes": 2251,
+      "cache": false,
+      "ct": "image/svg+xml"
+    },
+    {
+      "url": "/pdf.worker.min.mjs",
+      "status": 200,
+      "type": "script",
+      "bytes": 1046214,
+      "cache": false,
+      "ct": "text/javascript"
+    },
+    {
+      "url": "blob:/b9564c34-a3a0-4cc9-ab30-85260dd2276f",
+      "status": 200,
+      "type": "xhr",
+      "bytes": 289,
+      "cache": false,
+      "ct": "application/pdf"
+    }
+  ],
+  "pages": {
+    "origin": "https://walkthru-ey6.pages.dev",
+    "pdfWorker": {
+      "raw": 1046214,
+      "gzip": 286964,
+      "cache": "public, max-age=0, must-revalidate",
+      "url": "/pdf.worker.min.mjs"
+    },
+    "pdfiumWasm": {
+      "raw": 4626775,
+      "gzip": 2128117,
+      "cache": "public, max-age=0, must-revalidate",
+      "fetchedOnTry": false
+    },
+    "cmaps": {
+      "url": "/cmaps/UniJIS-UTF16-H.bcmap",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 2650,
+      "note": "SPA HTML fallback; tiny PDF did not request cmaps"
+    }
+  },
+  "walkOpen": {
+    "pdfWorkerBytes": 1046214,
+    "vendorPdfjsBytes": 420336,
+    "pdfRendererBytes": 96008,
+    "noCmaps": true,
+    "noPdfium": true,
+    "noSourceMaps": true
+  }
+}
