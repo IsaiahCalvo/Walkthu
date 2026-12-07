@@ -238,7 +238,7 @@ Filed [#839](https://github.com/IsaiahCalvo/Walkthu/issues/839). See `ai-harness
 
 Cost scale vs $50: one 15 min walk is **$0.068** of `gpt-transcribe` plus **$0.0007** of gpt-6-luna notes. Summary is noise. At 100 walks **$6.82**. At 1,000 walks **$68.23**, over $50. Three users at the 3h/day cap spend **$24.30 × 3 = $72.90** with no product-wide monthly seconds cap.
 
-See Survey `audit-notes/ai-harness/results/cost-scale.md`.
+Filed [#843](https://github.com/IsaiahCalvo/Walkthu/issues/843). See `ai-harness/results/cost-scale.md`.
 
 ## What is next
 
