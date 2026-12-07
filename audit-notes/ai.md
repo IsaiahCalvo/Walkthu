@@ -265,3 +265,9 @@ Survey STT robustness only (Walkthru STT not re-run). Groq vs OpenAI quality blo
 ## Watch 2 probe 4 (2026-12-07T09:13Z)
 
 Latency: rule Summary **6 ms**. Cloud notes still 60 s, no stream (Ollama none, #797). Cloud STT 5 min. Survey filed [#2206](https://github.com/IsaiahCalvo/Survey/issues/2206) for the blank wait past 3 s.
+
+## Watch 2 probes 5–6 (2026-12-07T09:14Z)
+
+Injection: unchanged. Model-set `confirm: true` still deletes (#2184). Walkthru Summary still has no tools.
+
+Failure UX: unchanged. Empty JSON still #837. All-fail copy still #836. Cap copy honest. Recording kept.
