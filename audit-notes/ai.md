@@ -232,7 +232,7 @@ Failed jobs do not write `billing_usage_events`, are not reusable, and are not i
 
 Survey Talk: `monthly_cap_reached` is not retried. `busy_try_again` is retried twice against an atomic request reserve.
 
-See `ai-harness/results/paid-ai-guard.md`.
+Filed [#839](https://github.com/IsaiahCalvo/Walkthu/issues/839). See `ai-harness/results/paid-ai-guard.md`.
 
 ## What is next
 
