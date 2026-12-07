@@ -339,6 +339,17 @@ Started 2026-12-07 ~07:53 UTC. Recurring 20 min. Probes this window: (1) Supabas
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-11.md
 
+### Cycle 2 / watch-12 (08:00 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. Latest READY still `qa-evidence`. #811 unchanged. Nothing in #759–#839 closed.
+- Probe 2: realtime / websocket.
+  - Home: **0** channels. Walk open: **0** until Comments rail shown, then **1** `postgres_changes` on `annotation_comments` (held until the walk tab closes).
+  - Idle: supabase-js heartbeat **25 s** → **2.4** frames/min/socket. No product messages. Transcription HTTP poll is still **15/min** while a job runs (#769).
+  - Tab sleep: **15 s** hidden then detach. Wake: one new random channel + comments `select` limit 5,000. Backoff 1 s → 60 s / 120 s (jitter can exceed the cap: 75 s / 150 s). Not a reconnect storm.
+- No new issue. Top-15 unchanged.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-12.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
