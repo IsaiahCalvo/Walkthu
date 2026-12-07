@@ -38,11 +38,14 @@ import {
   MessageSquareText,
   MousePointer2,
   RefreshCw,
+  Redo2,
   StickyNote,
   Trash2,
+  Undo2,
 } from "lucide-react-native";
 import { Button, IconButton, SectionLabel, Sheet } from "@/components/ui";
-import { fonts, radius } from "@/theme";
+import { fonts, radii, radius } from "@/theme";
+import { ICON_STROKE, VIEWER, pagePillLabel } from "@/phoneLayout";
 import { makeStyles, useTheme } from "@/appearance";
 import type { Session } from "@supabase/supabase-js";
 import {
@@ -866,59 +869,76 @@ export function CaptureScreen({
 
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
-      <View style={[styles.topBar, { paddingTop: insets.top + 4 }]}>
+      {/* Survey's phone viewer header: Back and one action on the left, the
+          page pill in the middle, Undo and Redo on the right. No title. */}
+      <View style={[styles.topBar, { paddingTop: insets.top }]}>
         <IconButton
           label="Back to walkthroughs"
           disabled={stoppingRecording}
           onPress={() => void handleBack()}
+          style={styles.headerButton}
         >
-          <ChevronLeft size={24} color={colors.ink} strokeWidth={1.75} />
+          <ChevronLeft size={VIEWER.headerGlyph + 3} color={colors.ink} strokeWidth={ICON_STROKE} />
         </IconButton>
-        <View style={styles.titleBox}>
-          <Text style={styles.title} numberOfLines={1}>
-            {walkthrough.name}
-          </Text>
-          <Text style={styles.subtitle} numberOfLines={1}>
-            {pageNodes.length} node{pageNodes.length === 1 ? "" : "s"}
-            {walkthrough.address ? ` · ${walkthrough.address}` : ""}
-          </Text>
+        <IconButton label="Sync now" onPress={() => void runSync()} style={styles.headerButton}>
+          <RefreshCw size={VIEWER.headerGlyph} color={colors.ink} strokeWidth={ICON_STROKE} />
+        </IconButton>
+        <View style={styles.pageNav}>
+          <IconButton
+            label="Previous page"
+            disabled={pageIndex === 0}
+            onPress={() => goToPage(pageIndex - 1)}
+            style={styles.pageArrow}
+          >
+            <ChevronLeft size={16} color={colors.ink} strokeWidth={ICON_STROKE} />
+          </IconButton>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Page ${pageIndex + 1} of ${Math.max(pageCount, 1)}. Show all pages`}
+            onPress={() => setSheet("pages")}
+            hitSlop={8}
+            style={({ pressed }) => [styles.pageButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.pageText}>{pagePillLabel(pageIndex, pageCount)}</Text>
+            <ChevronDown size={12} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+          </Pressable>
+          <IconButton
+            label="Next page"
+            disabled={pageIndex >= pageCount - 1}
+            onPress={() => goToPage(pageIndex + 1)}
+            style={styles.pageArrow}
+          >
+            <ChevronRight size={16} color={colors.ink} strokeWidth={ICON_STROKE} />
+          </IconButton>
         </View>
-        {pageCount > 1 ? (
-          <View style={styles.pageNav}>
-            <IconButton
-              label="Previous page"
-              disabled={pageIndex === 0}
-              onPress={() => goToPage(pageIndex - 1)}
-              style={styles.pageArrow}
-            >
-              <ChevronLeft size={18} color={colors.ink} strokeWidth={1.75} />
-            </IconButton>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Page ${pageIndex + 1} of ${pageCount}. Show all pages`}
-              onPress={() => setSheet("pages")}
-              hitSlop={6}
-              style={({ pressed }) => [styles.pageButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.pageText}>
-                {pageIndex + 1} / {pageCount}
-              </Text>
-              <ChevronDown size={13} color={colors.inkMuted} strokeWidth={1.75} />
-            </Pressable>
-            <IconButton
-              label="Next page"
-              disabled={pageIndex >= pageCount - 1}
-              onPress={() => goToPage(pageIndex + 1)}
-              style={styles.pageArrow}
-            >
-              <ChevronRight size={18} color={colors.ink} strokeWidth={1.75} />
-            </IconButton>
-          </View>
-        ) : null}
-        <IconButton label="Sync now" onPress={() => void runSync()}>
-          <RefreshCw size={19} color={colors.ink} strokeWidth={1.75} />
+        <IconButton label="Undo markup" disabled={!annotations.history.undo.length}
+          onPress={() => annotations.restoreHistory("undo")} style={styles.headerButton}>
+          <Undo2 size={VIEWER.undoGlyph + 2} color={colors.ink} strokeWidth={ICON_STROKE} />
+        </IconButton>
+        <IconButton label="Redo markup" disabled={!annotations.history.redo.length}
+          onPress={() => annotations.restoreHistory("redo")} style={styles.headerButton}>
+          <Redo2 size={VIEWER.undoGlyph + 2} color={colors.ink} strokeWidth={ICON_STROKE} />
         </IconButton>
       </View>
+
+      {/* Survey's tool strip: a 36px band under the header while a draw tool is chosen. */}
+      {drawTray ? (
+        <ScrollView horizontal style={styles.strip} contentContainerStyle={styles.stripContent}
+          showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          {(["pen", "line", "arrow", "callout", "eraser"] as const).map((entry) => {
+            const selected = entry === tool;
+            return (
+              <Pressable key={entry} accessibilityRole="button" accessibilityLabel={entry}
+                accessibilityState={{ selected }} hitSlop={8} onPress={() => setTool(entry)}
+                style={({ pressed }) => [styles.stripChip, selected && styles.stripChipSelected, pressed && styles.pressed]}>
+                <Text style={[styles.stripText, selected && styles.stripTextSelected]}>
+                  {entry[0]!.toUpperCase() + entry.slice(1)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
 
       {hasCaptureSyncIssue(pullFailures.length, pendingUploads, planCoverage) ? (
         <Pressable
@@ -938,48 +958,38 @@ export function CaptureScreen({
         </Pressable>
       ) : null}
       <View style={styles.body}>
-        <ScrollView style={styles.rail} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
-          <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => { setTool("select"); setDrawTray(false); }}>
-            <MousePointer2 size={18} color={tool === "select" ? colors.accent : colors.ink} strokeWidth={1.75} />
-            <Text style={styles.railLabel}>Select</Text>
-          </IconButton>
-          <IconButton style={styles.railButton} label="Place nodes" active={tool === "node"} onPress={() => { setTool("node"); setDrawTray(false); }}>
-            <CirclePlus size={19} color={tool === "node" ? colors.accent : colors.ink} strokeWidth={1.75} />
-            <Text style={styles.railLabel}>Pin</Text>
-          </IconButton>
-          <IconButton style={styles.railButton} label="Draw" active={Boolean(drawTool)}
-            onPress={() => { setDrawTray(!drawTray); setTool(drawTray ? "select" : "pen"); }}>
-            <PencilLine size={18} color={drawTool ? colors.accent : colors.ink} />
-            <Text style={styles.railLabel}>Draw</Text>
-          </IconButton>
-          <IconButton style={styles.railButton} label="Capture menu" onPress={() => setSheet("menu")}>
-            <Ellipsis size={18} color={colors.ink} />
-          </IconButton>
-          <View style={styles.railRule} />
-          <IconButton style={styles.railButton} label="Photo or video" onPress={chooseMediaSource}>
-            <Camera size={18} color={colors.ink} strokeWidth={1.75} />
-          </IconButton>
-          <IconButton style={styles.railButton} label="Notes" onPress={openNotes}>
-            <StickyNote size={18} color={colors.ink} strokeWidth={1.75} />
-          </IconButton>
-          <IconButton style={styles.railButton} label="All nodes" active={sheet === "nodes"} onPress={openNodeList}>
-            <List size={18} color={sheet === "nodes" ? colors.accent : colors.ink} strokeWidth={1.75} />
-          </IconButton>
-        </ScrollView>
+        {/* Survey's 36px phone rail: 28px glyph chips, the chosen one in accent ink only. */}
+        <View style={styles.rail}>
+          <ScrollView style={styles.grow} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
+            <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => { setTool("select"); setDrawTray(false); }}>
+              <MousePointer2 size={VIEWER.railGlyph} color={tool === "select" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Place nodes" active={tool === "node"} onPress={() => { setTool("node"); setDrawTray(false); }}>
+              <CirclePlus size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Draw" active={Boolean(drawTool)}
+              onPress={() => { setDrawTray(!drawTray); setTool(drawTray ? "select" : "pen"); }}>
+              <PencilLine size={VIEWER.railGlyph} color={drawTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <View style={styles.railRule} />
+            <IconButton style={styles.railButton} label="Photo or video" onPress={chooseMediaSource}>
+              <Camera size={VIEWER.railGlyph} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Notes" onPress={openNotes}>
+              <StickyNote size={VIEWER.railGlyph} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="All nodes" active={sheet === "nodes"} onPress={openNodeList}>
+              <List size={VIEWER.railGlyph} color={sheet === "nodes" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+          </ScrollView>
+          {/* Survey pins More at the foot of the rail. */}
+          <View style={styles.railFoot}>
+            <IconButton style={styles.railButton} label="Capture menu" active={sheet === "menu"} onPress={() => setSheet("menu")}>
+              <Ellipsis size={VIEWER.railGlyph} color={sheet === "menu" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+          </View>
+        </View>
         <View style={styles.grow}>
-          {drawTray ? <ScrollView horizontal style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled">
-            {(["pen", "line", "arrow", "callout", "eraser"] as const).map((entry) =>
-              <IconButton key={entry} label={entry} active={entry === tool} onPress={() => setTool(entry)}>
-                <Text style={[styles.railLabel, entry === tool && { color: colors.accent }]}>
-                  {entry[0]!.toUpperCase() + entry.slice(1)}
-                </Text>
-              </IconButton>
-            )}
-            <IconButton label="Undo annotation" disabled={!annotations.history.undo.length}
-              onPress={() => annotations.restoreHistory("undo")}><Text style={styles.railLabel}>Undo</Text></IconButton>
-            <IconButton label="Redo annotation" disabled={!annotations.history.redo.length}
-              onPress={() => annotations.restoreHistory("redo")}><Text style={styles.railLabel}>Redo</Text></IconButton>
-          </ScrollView> : null}
         <PlanView
           key={`${floorId}:${pageIndex}`}
           uploading={uploading}
@@ -1067,10 +1077,27 @@ export function CaptureScreen({
 
       {trackerOn ? <TrackerCard walkthroughId={walkthrough.id} recording={recording} /> : null}
 
-      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom - 6, 8) }]}>
+      {/* Survey's phone dock: a 36px band with a glyph button on each side and
+          the pill in the middle. Walkthru's right side is Record: the field
+          app's main job, so it keeps its words. */}
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, VIEWER.dockMinInset) }]}>
+        <View style={styles.dockSide}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Notes, ${notes.length}`}
+            hitSlop={8}
+            onPress={openNotes}
+            style={({ pressed }) => [styles.notesButton, pressed && styles.glyphPressed]}
+          >
+            <MessageSquareText size={VIEWER.dockGlyph} color={colors.ink} strokeWidth={ICON_STROKE} />
+            {notes.length > 0 ? <Text style={styles.notesCount}>{notes.length}</Text> : null}
+          </Pressable>
+        </View>
+
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Category for new nodes"
+          hitSlop={7}
           onPress={() => setSheet("category")}
           style={({ pressed }) => [styles.categoryPill, pressed && styles.pressed]}
         >
@@ -1078,42 +1105,35 @@ export function CaptureScreen({
           <Text style={styles.categoryText} numberOfLines={1}>
             {newCategory?.name ?? "No category"}
           </Text>
-          <ChevronDown size={14} color={colors.inkMuted} />
+          <ChevronDown size={12} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
         </Pressable>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={recording ? "Stop recording" : "Start recording"}
-          disabled={startingRecording || stoppingRecording}
-          onPress={recording ? stopRecording : startRecording}
-          style={({ pressed }) => [
-            styles.recordPill,
-            recording && styles.recordPillOn,
-            pressed && (recording ? styles.recordPillOnPressed : styles.pressed),
-            (startingRecording || stoppingRecording) && styles.dim,
-          ]}
-        >
-          <View style={[styles.recordDot, recording && styles.recordDotOn]} />
-          <Text style={styles.recordText}>
-            {stoppingRecording
-              ? "Stopping…"
-              : recording
-                ? `${formatElapsed(elapsedMs)}  Stop`
-                : startingRecording
-                  ? "Starting…"
-                  : "Record"}
-          </Text>
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Notes"
-          onPress={openNotes}
-          style={({ pressed }) => [styles.notesButton, pressed && styles.pressed]}
-        >
-          <MessageSquareText size={19} color={colors.ink} strokeWidth={1.75} />
-          <Text style={styles.notesCount}>{notes.length}</Text>
-        </Pressable>
+        <View style={[styles.dockSide, styles.dockSideEnd]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={recording ? "Stop recording" : "Start recording"}
+            disabled={startingRecording || stoppingRecording}
+            hitSlop={7}
+            onPress={recording ? stopRecording : startRecording}
+            style={({ pressed }) => [
+              styles.recordPill,
+              recording && styles.recordPillOn,
+              pressed && (recording ? styles.recordPillOnPressed : styles.pressed),
+              (startingRecording || stoppingRecording) && styles.dim,
+            ]}
+          >
+            <View style={[styles.recordDot, recording && styles.recordDotOn]} />
+            <Text style={styles.recordText} numberOfLines={1}>
+              {stoppingRecording
+                ? "Stopping…"
+                : recording
+                  ? `${formatElapsed(elapsedMs)}  Stop`
+                  : startingRecording
+                    ? "Starting…"
+                    : "Record"}
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       <Sheet
@@ -1410,51 +1430,66 @@ function formatElapsed(ms: number) {
 }
 
 const useStyles = makeStyles((colors) => ({
-  pageNav: { flexDirection: "row", alignItems: "center" },
-  pageArrow: { minWidth: 30 },
-  // Survey's page pill: framed, with a small arrow that says it opens the pages.
+  pageNav: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center" },
+  pageArrow: { minWidth: 28, minHeight: 44 },
+  // Survey's page pill: 112px, 10px corners, "n / N" in 600 11 with even digits.
   pageButton: {
+    width: VIEWER.pagePillWidth,
     height: 28,
     flexDirection: "row",
     alignItems: "center",
-    gap: 2,
-    paddingLeft: 8,
-    paddingRight: 6,
-    marginHorizontal: 2,
+    justifyContent: "center",
+    gap: 4,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderRadius: 14,
+    borderColor: colors.rule,
+    borderRadius: VIEWER.pagePillRadius,
+    backgroundColor: colors.paper,
   },
   pageGrid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 10 },
-  pageText: { minWidth: 34, textAlign: "center", fontFamily: fonts.mono, fontSize: 12, color: colors.ink },
+  pageText: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: -0.1, color: colors.ink, fontVariant: ["tabular-nums"] },
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   topBar: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 6,
-    paddingBottom: 6,
-    backgroundColor: colors.paperDeep,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.ruleStrong,
+    minHeight: VIEWER.headerMinHeight,
+    paddingHorizontal: 2,
+    backgroundColor: colors.paper,
+    borderBottomWidth: 1,
+    borderColor: colors.rule,
   },
-  titleBox: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
-  title: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
-  subtitle: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkMuted, marginTop: 1 },
+  headerButton: { width: 44, height: 44 },
+  strip: {
+    flexGrow: 0,
+    height: VIEWER.stripHeight,
+    backgroundColor: colors.paper,
+    borderBottomWidth: 1,
+    borderColor: colors.paperDeep,
+  },
+  stripContent: { alignItems: "center", gap: 4, paddingHorizontal: 8 },
+  stripChip: { height: 22, justifyContent: "center", paddingHorizontal: 8, borderRadius: radii.chip },
+  stripChipSelected: { backgroundColor: colors.paperRaised2 },
+  stripText: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkSoft },
+  stripTextSelected: { fontFamily: fonts.semibold, color: colors.ink },
   body: { flex: 1, flexDirection: "row" },
   // Survey's phone rail: narrow, on the panel colour, beside the darker ground the plan sits on.
   rail: {
-    width: 46,
+    width: VIEWER.railWidth,
     flexGrow: 0,
     flexShrink: 0,
     backgroundColor: colors.paper,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.ruleStrong,
+    borderRightWidth: 1,
+    borderColor: colors.rule,
   },
-  railContent: { alignItems: "center", gap: 4, paddingVertical: 8 },
-  railButton: { minWidth: 44, minHeight: 44 },
-  railLabel: { fontFamily: fonts.medium, fontSize: 10, color: colors.ink },
-  railRule: { width: 24, height: StyleSheet.hairlineWidth, backgroundColor: colors.ruleStrong, marginVertical: 4 },
+  railContent: { alignItems: "center", gap: VIEWER.railGap, paddingVertical: 7 },
+  railButton: {
+    minWidth: VIEWER.railChip,
+    minHeight: VIEWER.railChip,
+    width: VIEWER.railChip,
+    height: VIEWER.railChip,
+    borderRadius: VIEWER.railChipRadius,
+  },
+  railRule: { width: 20, height: 1, backgroundColor: colors.rule, marginVertical: 2 },
+  railFoot: { alignItems: "center", paddingVertical: 7, borderTopWidth: 1, borderColor: colors.rule },
   notice: {
     position: "absolute",
     left: 0,
@@ -1463,92 +1498,96 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: 14,
     paddingVertical: 8,
     backgroundColor: colors.paper,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.ruleStrong,
+    borderTopWidth: 1,
+    borderColor: colors.rule,
   },
-  noticeText: { fontFamily: fonts.regular, fontSize: 13, color: colors.inkSoft },
+  noticeText: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.inkSoft },
   filterRow: { gap: 6, paddingVertical: 2 },
   filterChip: {
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
-    minHeight: 34,
-    paddingHorizontal: 11,
-    borderRadius: radius,
+    height: 28,
+    paddingHorizontal: 10,
+    borderRadius: radii.chip,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    backgroundColor: colors.paper,
+    borderColor: colors.rule,
   },
-  filterChipSelected: { borderColor: colors.accent, backgroundColor: colors.accentTint },
-  filterChipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
+  filterChipSelected: { borderColor: colors.paperRaised2, backgroundColor: colors.paperRaised2 },
+  filterChipText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.ink },
   filterChipCount: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
   undoNotice: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 },
   undoButton: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius },
-  undoText: { fontFamily: fonts.medium, fontSize: 14, color: colors.accent },
+  undoText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   bottomBar: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: 8,
     paddingHorizontal: 10,
-    paddingTop: 8,
-    backgroundColor: colors.paperDeep,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.ruleStrong,
+    paddingTop: (VIEWER.dockBar - VIEWER.hubPillHeight) / 2,
+    minHeight: VIEWER.dockBar,
+    backgroundColor: colors.paper,
+    borderTopWidth: 1,
+    borderColor: colors.rule,
   },
+  dockSide: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", minHeight: VIEWER.hubPillHeight },
+  dockSideEnd: { justifyContent: "flex-end" },
+  // Survey's hub pill: at least 124 by 30, 15px corners, an edge outline, 600 12.
   categoryPill: {
-    flex: 1,
-    minWidth: 0,
+    minWidth: VIEWER.hubPillMinWidth,
+    maxWidth: 176,
+    flexShrink: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-    height: 40,
-    paddingHorizontal: 10,
+    justifyContent: "center",
+    gap: 6,
+    height: VIEWER.hubPillHeight,
+    paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderRadius: 2,
+    borderColor: colors.edge,
+    borderRadius: VIEWER.hubPillHeight / 2,
     backgroundColor: colors.paper,
   },
   swatch: { width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, backgroundColor: "#ffffff" },
-  categoryText: { flex: 1, fontFamily: fonts.medium, fontSize: 13.5, color: colors.ink },
+  categoryText: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: 12, color: colors.ink },
   recordPill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    height: 40,
-    paddingHorizontal: 16,
+    gap: 6,
+    height: VIEWER.hubPillHeight,
+    paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderRadius: 20,
-    backgroundColor: colors.paper,
+    borderColor: colors.edge,
+    borderRadius: VIEWER.hubPillHeight / 2,
   },
   recordPillOn: { borderColor: colors.danger, backgroundColor: colors.dangerTint },
   recordPillOnPressed: { backgroundColor: colors.dangerTintPressed },
   pressed: { backgroundColor: colors.pressed },
-  recordDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
-  recordDotOn: { width: 9, height: 9, borderRadius: 1 },
-  recordText: { fontFamily: fonts.monoMedium, fontSize: 13, color: colors.ink },
+  glyphPressed: { transform: [{ scale: 0.88 }] },
+  recordDot: { width: 9, height: 9, borderRadius: 4.5, backgroundColor: colors.danger },
+  recordDotOn: { width: 8, height: 8, borderRadius: 1 },
+  recordText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.ink, fontVariant: ["tabular-nums"] },
   dim: { opacity: 0.55 },
   notesButton: {
-    borderRadius: 2,
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    height: 40,
-    paddingHorizontal: 10,
+    gap: 4,
+    minWidth: VIEWER.dockSideButton,
+    height: VIEWER.dockSideButton,
   },
-  notesCount: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
+  notesCount: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkMuted, fontVariant: ["tabular-nums"] },
   grow: { flex: 1 },
   input: {
     minHeight: 42,
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderRadius: 2,
+    borderColor: colors.edge,
+    borderRadius: radius,
     backgroundColor: colors.paperDeep,
     color: colors.ink,
     fontFamily: fonts.regular,
-    fontSize: 15,
+    fontSize: 16,
   },
   noteInput: { minHeight: 96, textAlignVertical: "top" },
   noteRow: {
@@ -1558,21 +1597,22 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.rule,
   },
   noteRowSelected: { borderLeftWidth: 2, borderLeftColor: colors.accent, paddingLeft: 10 },
-  noteWhere: { fontFamily: fonts.monoMedium, fontSize: 10.5, letterSpacing: 0.8, textTransform: "uppercase", color: colors.inkMuted },
+  noteWhere: { fontFamily: fonts.semibold, fontSize: 12, color: colors.inkMuted },
   noteText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   nodeRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    minHeight: 52,
+    minHeight: 44,
     paddingHorizontal: 4,
-    paddingVertical: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 6,
+    borderTopWidth: 1,
     borderColor: colors.rule,
   },
   nodeRowText: { flex: 1, minWidth: 0, gap: 2 },
-  nodeRowTitle: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
-  nodeRowDetail: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkMuted },
+  // Survey's sheet rows: title 500 14, meta 500 12 in text-3.
+  nodeRowTitle: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
+  nodeRowDetail: { fontFamily: fonts.medium, fontSize: 12, color: colors.inkMuted },
   placeLine: { fontFamily: fonts.regular, fontSize: 15, color: colors.inkSoft },
   nodeRowCount: { flexDirection: "row", alignItems: "center", gap: 3 },
   nodeRowCountText: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },

@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ChevronLeft, ChevronRight, FileText, Folder } from "lucide-react-native";
 import { plotProjectUrl, plotWalkUrl } from "@walkthrough/shared";
 import { makeStyles, useTheme } from "@/appearance";
+import { fonts, radii } from "@/theme";
+import { Button } from "@/components/ui";
+import { EmptyState, HomeHeader, ListPanel } from "@/components/home";
+import { ICON_STROKE, LIST_PANEL, countLabel } from "@/phoneLayout";
 import { mobileAppUrl } from "@/lib/env";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { supabase } from "@/lib/supabase";
@@ -38,10 +42,9 @@ async function loadPage(projectId: string | null, offset: number, signal: AbortS
   return { entries: rows.slice(0, PAGE_SIZE), hasNext: rows.length > PAGE_SIZE };
 }
 
-export function ProjectsTab() {
+export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: () => void }) {
   const styles = useStyles();
-  const { type, colors } = useTheme();
-  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const [project, setProject] = useState<Entry | null>(null);
   const [offset, setOffset] = useState(0);
   const [revision, refresh] = useState(0);
@@ -102,72 +105,125 @@ export function ProjectsTab() {
     });
   }
 
+  const entries = page?.entries ?? [];
+
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 10 }]}>
-      {project ? (
-        <Pressable accessibilityRole="button" onPress={() => selectProject(null)} style={styles.row}>
-          <Text style={type.body}>All projects</Text>
-        </Pressable>
-      ) : null}
-      <Text style={[type.screenTitle, styles.title]}>{project?.name ?? "Projects"}</Text>
-      {project ? (
-        <Pressable accessibilityRole="link" onPress={() => openInPlot(project.id)} style={styles.row}>
-          <Text style={type.body}>Open in Plot</Text>
-        </Pressable>
-      ) : null}
-      <ScrollView
-        contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={!page && !error} tintColor={colors.inkMuted}
-          onRefresh={() => { resetPage(); refresh((value) => value + 1); }} />}
+    <View style={styles.screen}>
+      <HomeHeader
+        title={project?.name ?? "Projects"}
+        count={page && !project && offset === 0 && !page.hasNext ? countLabel(entries.length, "project") : undefined}
+        avatar={avatar}
+        onAvatar={onAvatar}
       >
-        {error ? <Text accessibilityRole="alert" style={type.meta}>{error}</Text> : null}
-        {page?.entries.length === 0 ? (
-          <Text style={type.meta}>{project ? "No walkthroughs are linked to this project yet." : "No projects yet."}</Text>
-        ) : null}
-        {page?.entries.map((entry) => (
-          <View key={entry.id}>
-            <Pressable accessibilityRole={project ? "link" : "button"}
-              onPress={() => project ? openWalk(project.id, entry.id) : selectProject(entry)}
-              style={styles.row}>
-              <Text style={type.body}>{entry.name}</Text>
-              {project ? <Text style={type.meta}>Open in browser</Text> : null}
+        {project ? (
+          <>
+            {/* Survey's drill-in: "‹ Projects" on row two takes you back up. */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back to all projects"
+              hitSlop={8}
+              onPress={() => selectProject(null)}
+              style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
+            >
+              <ChevronLeft size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
+              <Text style={styles.backText}>Projects</Text>
             </Pressable>
-            {project ? <Pressable accessibilityRole="link" accessibilityLabel={`Send ${entry.name} to Plot`}
-              onPress={() => sendToPlot(project.id, entry.id)} style={styles.row}>
-              <Text style={type.body}>Send to Plot</Text>
-            </Pressable> : null}
-          </View>
-        ))}
-        {!project && page && (offset > 0 || page.hasNext) ? (
-          <View style={styles.pages}>
-            {offset > 0 ? (
-              <Pressable accessibilityRole="button" style={styles.row} onPress={() => turnPage(offset - PAGE_SIZE)}>
-                <Text style={type.body}>Previous</Text>
-              </Pressable>
-            ) : null}
-            {page.hasNext ? (
-              <Pressable accessibilityRole="button" style={styles.row} onPress={() => turnPage(offset + PAGE_SIZE)}>
-                <Text style={type.body}>Next</Text>
-              </Pressable>
-            ) : null}
-          </View>
+            <View style={styles.grow} />
+            <Button size="compact" label="Open in Plot" onPress={() => openInPlot(project.id)} />
+          </>
         ) : null}
-      </ScrollView>
+      </HomeHeader>
+      <ListPanel>
+        <ScrollView
+          refreshControl={<RefreshControl refreshing={!page && !error} tintColor={colors.inkMuted}
+            onRefresh={() => { resetPage(); refresh((value) => value + 1); }} />}
+        >
+          {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+          {page && entries.length === 0 ? (
+            project ? (
+              <EmptyState Icon={FileText} title="No walkthroughs here yet" text="Walkthroughs linked to this project show here." />
+            ) : (
+              <EmptyState Icon={Folder} title="No projects yet" text="Projects you make in Survey or Plot show here." />
+            )
+          ) : null}
+          {entries.map((entry, index) => project ? (
+            <View key={entry.id} style={[styles.row, index > 0 && styles.rowDivider]}>
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => openWalk(project.id, entry.id)}
+                style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
+              >
+                <View style={styles.tile}>
+                  <FileText size={18} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
+                </View>
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle} numberOfLines={1}>{entry.name}</Text>
+                  <Text style={styles.rowMeta}>Opens in your browser</Text>
+                </View>
+              </Pressable>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel={`Send ${entry.name} to Plot`}
+                onPress={() => sendToPlot(project.id, entry.id)}
+                style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+              >
+                <Text style={styles.actionText}>Send to Plot</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Pressable
+              key={entry.id}
+              accessibilityRole="button"
+              onPress={() => selectProject(entry)}
+              style={({ pressed }) => [styles.row, styles.rowMain, index > 0 && styles.rowDivider, pressed && styles.pressed]}
+            >
+              <View style={[styles.tile, styles.folderTile]}>
+                <Folder size={18} color={colors.accent} strokeWidth={ICON_STROKE} />
+              </View>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle} numberOfLines={1}>{entry.name}</Text>
+                <Text style={styles.rowMeta}>Walkthroughs in this project</Text>
+              </View>
+              <ChevronRight size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+            </Pressable>
+          ))}
+          {!project && page && (offset > 0 || page.hasNext) ? (
+            <View style={styles.pages}>
+              {offset > 0 ? <Button size="compact" label="Previous" onPress={() => turnPage(offset - PAGE_SIZE)} /> : null}
+              {page.hasNext ? <Button size="compact" label="Next" onPress={() => turnPage(offset + PAGE_SIZE)} /> : null}
+            </View>
+          ) : null}
+        </ScrollView>
+      </ListPanel>
     </View>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  title: { paddingHorizontal: 16, paddingBottom: 12 },
-  content: { paddingHorizontal: 16, paddingBottom: 16 },
-  row: {
-    minHeight: 44,
+  screen: { flex: 1, backgroundColor: colors.paperDeep },
+  grow: { flex: 1 },
+  back: { height: 28, flexDirection: "row", alignItems: "center", gap: 2, paddingRight: 6 },
+  backPressed: { opacity: 0.7 },
+  backText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.inkSoft },
+  error: { padding: 10, fontFamily: fonts.medium, fontSize: 12, color: colors.dangerText },
+  // Survey's project row: 64px, a 40px folder tile, the name and one meta line.
+  row: { minHeight: LIST_PANEL.rowMinHeight, flexDirection: "row", alignItems: "stretch" },
+  rowDivider: { borderTopWidth: 1, borderColor: colors.rule },
+  rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, paddingHorizontal: 10 },
+  tile: {
+    width: LIST_PANEL.folderTile,
+    height: LIST_PANEL.folderTile,
+    borderRadius: radii.card,
+    alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.ruleStrong,
+    backgroundColor: colors.paperRaised2,
   },
-  pages: { flexDirection: "row", gap: 12 },
+  folderTile: { backgroundColor: colors.accentTint },
+  rowText: { flex: 1, minWidth: 0 },
+  rowTitle: { fontFamily: fonts.bold, fontSize: LIST_PANEL.title, color: colors.ink },
+  rowMeta: { marginTop: 4, fontFamily: fonts.medium, fontSize: LIST_PANEL.meta, color: colors.inkMuted },
+  action: { justifyContent: "center", paddingHorizontal: 12 },
+  actionText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
+  pressed: { backgroundColor: colors.pressed },
+  pages: { flexDirection: "row", justifyContent: "center", gap: 8, padding: 10, borderTopWidth: 1, borderColor: colors.rule },
 }));

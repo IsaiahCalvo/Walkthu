@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ChevronLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import type { Session } from "@supabase/supabase-js";
@@ -9,8 +10,9 @@ import { syncOutbox } from "@/sync/syncQueue";
 import { Button, SectionLabel, Sheet } from "@/components/ui";
 import { confirmsAccountEmail, deleteMobileAccount } from "@/sync/accountDeletion";
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
-import { fonts, radius } from "@/theme";
+import { fonts, radii, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
+import { ICON_STROKE, hitPad } from "@/phoneLayout";
 
 function providerName(session: Session) {
   const provider = session.user.app_metadata?.provider;
@@ -19,7 +21,8 @@ function providerName(session: Session) {
   return "Email";
 }
 
-export function SettingsTab({ session }: { session: Session }) {
+/** Full screen, opened from the avatar's menu as Survey's Settings is. */
+export function SettingsTab({ session, onClose }: { session: Session; onClose: () => void }) {
   const { colors, type, theme } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -89,7 +92,18 @@ export function SettingsTab({ session }: { session: Session }) {
     // the clock instead of under it.
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <ScrollView style={styles.screen} contentContainerStyle={[styles.wrap, { paddingTop: 10 }]}>
-      <Text style={type.screenTitle}>Settings</Text>
+      <View style={styles.head}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back to Home"
+          hitSlop={hitPad(24)}
+          onPress={onClose}
+          style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
+        >
+          <ChevronLeft size={20} color={colors.ink} strokeWidth={ICON_STROKE} />
+        </Pressable>
+        <Text accessibilityRole="header" style={type.screenTitle}>Settings</Text>
+      </View>
 
       <SectionLabel>Account</SectionLabel>
       <View style={styles.card}>
@@ -180,7 +194,10 @@ function Row({ label, value, last }: { label: string; value: string; last?: bool
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   wrap: { paddingHorizontal: 16, paddingBottom: 32, gap: 16 },
-  card: { borderWidth: 1, borderColor: colors.rule, borderRadius: radius, backgroundColor: colors.paper },
+  head: { flexDirection: "row", alignItems: "center", gap: 6, marginLeft: -4 },
+  back: { width: 24, height: 28, alignItems: "center", justifyContent: "center" },
+  backPressed: { transform: [{ scale: 0.88 }] },
+  card: { borderWidth: 1, borderColor: colors.rule, borderRadius: radii.card, backgroundColor: colors.paper },
   pad: { padding: 14, gap: 12 },
   logo: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
   row: {

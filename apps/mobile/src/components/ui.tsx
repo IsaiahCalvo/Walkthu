@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Animated,
+  Easing,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -13,8 +14,12 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fonts, radius } from "@/theme";
-import { EASE_OUT, MOTION_SLIDE_MS, useReduceMotion } from "@/lib/motion";
+import { fonts, radii, radius } from "@/theme";
+import { useReduceMotion } from "@/lib/motion";
+import { SHEET, hitPad } from "@/phoneLayout";
+
+// Survey's sheet curve, cubic-bezier(0.32, 0.72, 0, 1): 260ms up, 220ms down.
+const SHEET_EASE = Easing.bezier(...SHEET.curve);
 import { makeStyles, useTheme } from "@/appearance";
 
 export function Button({
@@ -24,6 +29,7 @@ export function Button({
   disabled,
   icon,
   style,
+  size = "regular",
 }: {
   label: string;
   onPress: () => void;
@@ -31,16 +37,21 @@ export function Button({
   disabled?: boolean;
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** compact is Survey's 28px header button, padded out to a 44px touch. */
+  size?: "regular" | "compact";
 }) {
   const styles = useStyles();
+  const compact = size === "compact";
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
+      hitSlop={compact ? hitPad(28) : undefined}
       style={({ pressed }) => [
         styles.button,
+        compact && styles.compact,
         kind === "primary" && styles.primary,
         kind === "danger" && styles.danger,
         kind === "quiet" && styles.quiet,
@@ -53,6 +64,7 @@ export function Button({
       <Text
         style={[
           styles.buttonText,
+          compact && styles.compactText,
           kind === "primary" && styles.primaryText,
           kind === "danger" && styles.dangerText,
           disabled && styles.disabledText,
@@ -64,7 +76,7 @@ export function Button({
   );
 }
 
-/** A bare icon control. No circle or box behind it; a press tints it. */
+/** A bare icon control. No plate behind it; chosen is an accent glyph, as in Survey. */
 export function IconButton({
   label,
   onPress,
@@ -140,14 +152,13 @@ export function Sheet({
     };
   }, []);
   useEffect(() => {
-    const duration = reduceMotion ? 0 : MOTION_SLIDE_MS;
     if (visible) {
       setMounted(true);
       slide.setValue(0);
-      Animated.timing(slide, { toValue: 1, duration, easing: EASE_OUT, useNativeDriver: true }).start();
+      Animated.timing(slide, { toValue: 1, duration: reduceMotion ? 0 : SHEET.openMs, easing: SHEET_EASE, useNativeDriver: true }).start();
       return;
     }
-    Animated.timing(slide, { toValue: 0, duration, easing: EASE_OUT, useNativeDriver: true }).start(({ finished }) => {
+    Animated.timing(slide, { toValue: 0, duration: reduceMotion ? 0 : SHEET.closeMs, easing: SHEET_EASE, useNativeDriver: true }).start(({ finished }) => {
       if (finished) setMounted(false);
     });
     // reduceMotion is read when a sheet opens or closes, not watched.
@@ -170,13 +181,15 @@ export function Sheet({
             { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [400, 0] }) }] },
           ]}
         >
-          <View style={styles.grabber} />
+          <View style={styles.handleRow}>
+            <View style={styles.grabber} />
+          </View>
           <View style={styles.sheetHead}>
             <Text style={type.title} numberOfLines={1}>
               {shown.current.title}
             </Text>
             {hideDone ? null : (
-              <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button">
+              <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Done">
                 <Text style={styles.sheetDone}>Done</Text>
               </Pressable>
             )}
@@ -198,13 +211,15 @@ export function SectionLabel({ children }: { children: ReactNode }) {
 }
 
 const useStyles = makeStyles((colors) => ({
+  // Survey's buttons: 6px corners, an edge-coloured outline for secondary,
+  // a 600-weight label. Regular stays 40px for sheet footers.
   button: {
     minHeight: 40,
     paddingHorizontal: 14,
     borderRadius: radius,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    backgroundColor: colors.paper,
+    borderColor: colors.edge,
+    backgroundColor: "transparent",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -222,7 +237,9 @@ const useStyles = makeStyles((colors) => ({
   disabled: { backgroundColor: colors.paperRaised, borderColor: colors.rule },
   disabledText: { color: colors.inkQuiet },
   iconDisabled: { opacity: 0.45 },
-  buttonText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
+  compact: { minHeight: 28, height: 28, paddingHorizontal: 10, gap: 6 },
+  buttonText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
+  compactText: { fontSize: 11 },
   primaryText: { color: colors.onAccent },
   dangerText: { color: colors.dangerText },
   iconButton: {
@@ -232,39 +249,46 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: "center",
     borderRadius: radius,
   },
-  iconButtonActive: { backgroundColor: colors.accentTint },
+  iconButtonActive: {},
   sheetLayer: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, elevation: 50 },
   sheetBackdrop: { flex: 1, justifyContent: "flex-end" },
-  scrim: { backgroundColor: colors.scrim },
+  // Survey's phone sheet backdrop: black at 30%.
+  scrim: { backgroundColor: `rgba(0,0,0,${SHEET.backdropAlpha})` },
   sheet: {
     maxHeight: "85%",
     backgroundColor: colors.paper,
     borderTopWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
+    borderColor: colors.edge,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
+    shadowColor: "#000",
+    shadowOpacity: 0.5,
+    shadowRadius: 19,
+    shadowOffset: { width: 0, height: -15 },
+    elevation: 16,
   },
+  handleRow: { height: SHEET.handleRow, alignItems: "center", justifyContent: "center" },
   grabber: {
-    alignSelf: "center",
-    width: 36,
-    height: 4,
+    width: SHEET.handleWidth,
+    height: SHEET.handleHeight,
     borderRadius: 2,
-    marginTop: 8,
-    backgroundColor: colors.ruleStrong,
+    backgroundColor: colors.edge,
   },
   sheetHead: {
+    minHeight: SHEET.headRow,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    gap: 12,
+    paddingHorizontal: SHEET.inset,
+    borderBottomWidth: 1,
     borderColor: colors.rule,
   },
-  sheetDone: { fontFamily: fonts.medium, fontSize: 15, color: colors.accent },
-  sheetBody: { padding: 16, gap: 14 },
+  // Survey's sheet action word: 600 13 in plain ink, never the accent.
+  sheetDone: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
+  sheetBody: { padding: SHEET.inset, gap: 12 },
   sheetFooter: {
-    paddingHorizontal: 16,
+    paddingHorizontal: SHEET.inset,
     paddingTop: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: colors.rule,
