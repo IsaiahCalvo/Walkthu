@@ -1,0 +1,239 @@
+{
+  "measuredAt": "2026-12-07T08:43:09Z",
+  "throttling": {
+    "lighthouse": "simulate Fast 3G: 562.5 ms RTT, ~1.6 Mbps down, 4x CPU",
+    "puppeteerCdp": {
+      "latencyMs": 562.5,
+      "downloadBps": 188744,
+      "uploadBps": 86400,
+      "cpu": 4,
+      "viewport": "412x823"
+    }
+  },
+  "lighthouse": {
+    "homeLocal": {
+      "fetchTime": "2026-12-07T08:41:52.817Z",
+      "requestedUrl": "http://127.0.0.1:4173/",
+      "lighthouse": "13.7.0",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+      "scores": {
+        "performance": 0.63
+      },
+      "metrics": {
+        "fcpMs": 5095,
+        "lcpMs": 8476,
+        "ttiMs": 8476,
+        "tbtMs": 0,
+        "siMs": 5095,
+        "ttfbMs": 7
+      },
+      "unusedJsOverallKiB": 417,
+      "unusedItems": [
+        {
+          "url": "vendor-editor-BYEsJdUD.js",
+          "transferKiB": 150,
+          "wastedKiB": 139
+        },
+        {
+          "url": "vendor-pdfjs-Be45Eedx.js",
+          "transferKiB": 120,
+          "wastedKiB": 116
+        },
+        {
+          "url": "app-BkKO91N0.js",
+          "transferKiB": 149,
+          "wastedKiB": 110
+        },
+        {
+          "url": "vendor-supabase-CNgwye8v.js",
+          "transferKiB": 54,
+          "wastedKiB": 52
+        }
+      ]
+    },
+    "tryLocal": {
+      "fetchTime": "2026-12-07T08:42:03.470Z",
+      "requestedUrl": "http://127.0.0.1:4173/try",
+      "lighthouse": "13.7.0",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+      "scores": {
+        "performance": 0.68
+      },
+      "metrics": {
+        "fcpMs": 5089,
+        "lcpMs": 5089,
+        "ttiMs": 5089,
+        "tbtMs": 0,
+        "siMs": 5089,
+        "ttfbMs": 1
+      },
+      "unusedJsOverallKiB": 417,
+      "unusedItems": [
+        {
+          "url": "vendor-editor-BYEsJdUD.js",
+          "transferKiB": 150,
+          "wastedKiB": 139
+        },
+        {
+          "url": "vendor-pdfjs-Be45Eedx.js",
+          "transferKiB": 120,
+          "wastedKiB": 116
+        },
+        {
+          "url": "app-BkKO91N0.js",
+          "transferKiB": 149,
+          "wastedKiB": 110
+        },
+        {
+          "url": "vendor-supabase-CNgwye8v.js",
+          "transferKiB": 54,
+          "wastedKiB": 52
+        }
+      ]
+    },
+    "homePages": {
+      "fetchTime": "2026-12-07T08:42:14.302Z",
+      "requestedUrl": "https://walkthru-ey6.pages.dev/",
+      "lighthouse": "13.7.0",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+      "scores": {
+        "performance": 0.65
+      },
+      "metrics": {
+        "fcpMs": 5682,
+        "lcpMs": 5682,
+        "ttiMs": 5682,
+        "tbtMs": 0,
+        "siMs": 5682,
+        "ttfbMs": 37
+      },
+      "unusedJsOverallKiB": 417,
+      "unusedItems": [
+        {
+          "url": "vendor-editor-BYEsJdUD.js",
+          "transferKiB": 151,
+          "wastedKiB": 140
+        },
+        {
+          "url": "vendor-pdfjs-Be45Eedx.js",
+          "transferKiB": 121,
+          "wastedKiB": 116
+        },
+        {
+          "url": "app-BQeNwd4v.js",
+          "transferKiB": 148,
+          "wastedKiB": 109
+        },
+        {
+          "url": "vendor-supabase-CNgwye8v.js",
+          "transferKiB": 54,
+          "wastedKiB": 52
+        }
+      ]
+    }
+  },
+  "puppeteer": {
+    "local": {
+      "measuredAt": "2026-12-07T08:42:30.117Z",
+      "origin": "http://127.0.0.1:4173",
+      "fast3g": {
+        "offline": false,
+        "latency": 562.5,
+        "downloadThroughput": 188744,
+        "uploadThroughput": 86400,
+        "connectionType": "cellular3g"
+      },
+      "cpu": 4,
+      "home": {
+        "url": "http://127.0.0.1:4173/",
+        "status": 200,
+        "readySelector": "button, a, input",
+        "readyMs": 4898,
+        "timing": {
+          "ttfb": 563.7999999988824,
+          "domInteractive": 602.4000000003725,
+          "domContentLoaded": 4190.9000000003725,
+          "load": 4191
+        },
+        "title": "Walkthru",
+        "path": "/"
+      },
+      "tryShell": {
+        "url": "http://127.0.0.1:4173/try",
+        "status": 200,
+        "readySelector": "[data-testid=device-open]",
+        "readyMs": 2115,
+        "timing": {
+          "ttfb": 563.7000000011176,
+          "domInteractive": 603.9000000003725,
+          "domContentLoaded": 1962.6000000014901,
+          "load": 1963.300000000745
+        },
+        "title": "Walkthru",
+        "path": "/try"
+      },
+      "walkOpen": {
+        "afterUploadMs": 3092,
+        "found": "recording-toggle",
+        "title": "Walkthru",
+        "path": "/try?file=cc9d61b0-c9b3-486e-8926-010021afde1c",
+        "bodySnippet": "Files\nOn this device only.\nSign in\n1\n/ 1\naudit\nStart\nOpening audit…\n4"
+      },
+      "record": {
+        "visible": true,
+        "fromUploadMs": 3092
+      }
+    },
+    "pages": {
+      "measuredAt": "2026-12-07T08:43:09.170Z",
+      "origin": "https://walkthru-ey6.pages.dev",
+      "fast3g": {
+        "offline": false,
+        "latency": 562.5,
+        "downloadThroughput": 188744,
+        "uploadThroughput": 86400,
+        "connectionType": "cellular3g"
+      },
+      "cpu": 4,
+      "home": {
+        "url": "https://walkthru-ey6.pages.dev/",
+        "status": 200,
+        "readySelector": "button, a, input",
+        "readyMs": 4895,
+        "timing": {
+          "ttfb": 579.1999999992549,
+          "domInteractive": 624.2999999988824,
+          "domContentLoaded": 4189.9000000003725,
+          "load": 4190
+        },
+        "title": "Walkthru",
+        "path": "/"
+      },
+      "tryShell": {
+        "url": "https://walkthru-ey6.pages.dev/try",
+        "status": 200,
+        "readySelector": "[data-testid=device-open]",
+        "readyMs": 931,
+        "timing": {
+          "ttfb": 563.4000000003725,
+          "domInteractive": 610.1999999992549,
+          "domContentLoaded": 791.4000000003725,
+          "load": 791.5999999996275
+        },
+        "title": "Walkthru",
+        "path": "/try"
+      },
+      "walkOpen": {
+        "afterUploadMs": 3056,
+        "found": "recording-toggle",
+        "title": "Walkthru",
+        "path": "/try?file=100fd070-6578-4ec6-ab5e-4a9e0b0118aa",
+        "bodySnippet": "Files\nOn this device only.\nSign in\n1\n/ 1\naudit\nStart\nOpening audit…\n4"
+      },
+      "record": {
+        "visible": true,
+        "fromUploadMs": 3056
+      }
+    }
+  }
+}
