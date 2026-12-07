@@ -1,48 +1,143 @@
 import { NextResponse } from "next/server";
+import { planConfigFor } from "@/lib/account-plan";
 import { getCurrentUser } from "@/lib/auth";
-import { isWebFeatureOn } from "@/lib/release-channel";
 import { createClient } from "@/utils/supabase/server";
+import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
 
 const PAGE_SIZE = 50;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const headers = { "Cache-Control": "private, no-store" };
+const fail = (status: number) => new Response(null, { status, headers });
+
+function assets(rows: unknown, idKey: string): ProjectAsset[] {
+  if (!Array.isArray(rows)) return [];
+  return rows.flatMap((row) => {
+    const id = row?.[idKey] ?? row?.id;
+    if (typeof id !== "string" || !UUID.test(id)) return [];
+    const name = row.name ?? row.title;
+    const transferId = row.transfer_id;
+    return [{
+      id,
+      name: typeof name === "string" && name.trim() ? name : "Untitled",
+      ...(typeof transferId === "string" && UUID.test(transferId) ? { transferId } : {}),
+    }];
+  });
+}
 
 export async function GET(request: Request): Promise<Response> {
-  if (!isWebFeatureOn("suite")) return new Response(null, { status: 404 });
   const user = await getCurrentUser();
-  if (!user || user.isGuest) return new Response(null, { status: 401 });
-
+  if (!user || user.isGuest) return fail(401);
   const params = new URL(request.url).searchParams;
   const projectId = params.get("project");
+  const walkId = params.get("walk");
   const offset = Number(params.get("offset") ?? 0);
-  if ((projectId !== null && !UUID.test(projectId)) ||
-      !Number.isSafeInteger(offset) || offset < 0) {
-    return new Response(null, { status: 400 });
-  }
+  if ([projectId, walkId].some((id) => id !== null && !UUID.test(id)) ||
+      !Number.isSafeInteger(offset) || offset < 0 || offset > Number.MAX_SAFE_INTEGER - PAGE_SIZE) return fail(400);
 
-  // Read projects as the signed-in user. Survey's policies determine access.
   const db = (await createClient()).schema("public");
-  const headers = { "Cache-Control": "private, no-store" };
   if (projectId) {
-    const { data, error } = await db.rpc("list_project_walkthroughs", { p_project_id: projectId });
-    if (error) return new Response(null, { status: 502 });
-    const walks = (data ?? []).map((walk: { walkthrough_id: string; name: string }) => ({
-      id: walk.walkthrough_id,
-      name: walk.name,
-    }));
-    return NextResponse.json({ walks }, { headers });
+    const result = await db.rpc("suite_list_project_assets", { p_project_id: projectId });
+    if (!result.error) {
+      return NextResponse.json({
+        walks: assets(result.data?.walkthroughs, "walkthrough_id"),
+        documents: assets(result.data?.documents, "document_id"),
+        drawings: assets(result.data?.plot_jobs, "job_id"),
+      }, { headers });
+    }
+    if (!["PGRST202", "42883"].includes(result.error.code)) return fail(result.error.code === "42501" ? 403 : 502);
+
+    // The legacy walk RPC reads project_walkthroughs and applies membership rules.
+    const [walks, documents, drawings] = await Promise.all([
+      db.rpc("list_project_walkthroughs", { p_project_id: projectId }),
+      db.from("documents").select("id,name").eq("project_id", projectId).is("user_archived_at", null),
+      db.rpc("plot_list_jobs").eq("project_id", projectId),
+    ]);
+    if (walks.error || documents.error || drawings.error) return fail(502);
+    return NextResponse.json({
+      walks: assets(walks.data, "walkthrough_id"),
+      documents: assets(documents.data, "id"),
+      drawings: assets(drawings.data, "id"),
+    }, { headers });
   }
 
-  const { data, error } = await db
-    .from("projects")
-    .select("id,name")
-    .is("user_archived_at", null)
-    .order("name")
-    .order("id")
-    .range(offset, offset + PAGE_SIZE);
-  if (error) return new Response(null, { status: 502 });
-  const rows = data ?? [];
-  const projects = rows.slice(0, PAGE_SIZE);
-  const nextOffset = rows.length > PAGE_SIZE ? offset + PAGE_SIZE : null;
-  const previousOffset = offset > 0 ? Math.max(0, offset - PAGE_SIZE) : null;
-  return NextResponse.json({ projects, nextOffset, previousOffset }, { headers });
+  const { data, error } = await db.rpc("plot_my_projects").order("updated_at", { ascending: false })
+    .order("project_id").range(offset, offset + PAGE_SIZE);
+  if (error) return fail(502);
+  const rows: { project_id: string; name: string; role: string }[] = data ?? [];
+  const projects: ProjectEntry[] = rows.slice(0, PAGE_SIZE).map(({ project_id: id, name, role }) => ({ id, name, role }));
+  let linkedProjectId: string | undefined;
+  if (walkId) {
+    const { data: links, error } = await db.from("project_walkthroughs")
+      .select("project_id").eq("walkthrough_id", walkId).order("created_at");
+    if (error) return fail(502);
+    linkedProjectId = links?.[0]?.project_id;
+    if (linkedProjectId && !projects.some(({ id }) => id === linkedProjectId)) {
+      const { data: linked } = await db.rpc("plot_my_projects").eq("project_id", linkedProjectId).maybeSingle();
+      if (linked) {
+        const { project_id: id, name, role } = linked as (typeof rows)[number];
+        projects.unshift({ id, name, role });
+      }
+    }
+  }
+  return NextResponse.json({
+    projects, linkedProjectId,
+    nextOffset: rows.length > PAGE_SIZE ? offset + PAGE_SIZE : null,
+    previousOffset: offset > 0 ? Math.max(0, offset - PAGE_SIZE) : null,
+  }, { headers });
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const user = await getCurrentUser();
+  if (!user || user.isGuest) return fail(401);
+  if (!request.headers.get("content-type")?.startsWith("application/json")) return fail(415);
+  const input = await request.json().catch(() => null);
+  if (!input) return fail(400);
+
+  const supabase = await createClient();
+  const db = supabase.schema("public");
+  if (input.op === "create-project") {
+    const name = typeof input.name === "string" ? input.name.trim() : "";
+    if (!name || name.length > 200) return fail(400);
+    const { data, error } = await db.from("projects").insert({ name, user_id: user.id })
+      .select("id,name").single();
+    if (error) return fail(502);
+    return NextResponse.json({ ...data, role: "owner" }, { headers });
+  }
+
+  const { projectId } = input;
+  if (typeof projectId !== "string" || !UUID.test(projectId)) return fail(400);
+  if (input.op === "link") {
+    if (typeof input.walkthroughId !== "string" || !UUID.test(input.walkthroughId)) return fail(400);
+    const { error } = await db.from("project_walkthroughs")
+      .upsert({ project_id: projectId, walkthrough_id: input.walkthroughId },
+        { onConflict: "project_id,walkthrough_id", ignoreDuplicates: true });
+    return error ? fail(error.code === "42501" ? 403 : 502) : new Response(null, { status: 204, headers });
+  }
+
+  if (input.op !== "new-walk") return fail(400);
+  const { data: allowed, error: accessError } = await db.rpc("user_can_access_project", {
+    proj_id: projectId, required_role: "editor",
+  });
+  if (accessError) return fail(502);
+  if (allowed !== true) return fail(403);
+  const limit = planConfigFor(user.accountPlan).activeWalkthroughLimit;
+  if (limit !== null) {
+    const { count, error } = await supabase.from("walkthroughs").select("id", { head: true, count: "exact" })
+      .eq("owner_id", user.id).is("deleted_at", null);
+    if (error) return fail(502);
+    if ((count ?? 0) >= limit) {
+      return NextResponse.json({ error: `Your plan allows ${limit} active walkthroughs.` }, { status: 409, headers });
+    }
+  }
+  const id = crypto.randomUUID();
+  const { error } = await supabase.from("walkthroughs").insert({
+    id, owner_id: user.id, client_id: id, name: "Untitled walkthrough",
+  });
+  if (error) return fail(502);
+  const linked = await db.from("project_walkthroughs").insert({ project_id: projectId, walkthrough_id: id });
+  if (linked.error) {
+    await supabase.from("walkthroughs").update({ deleted_at: new Date().toISOString() }).eq("id", id);
+    return fail(502);
+  }
+  return NextResponse.json({ id }, { headers });
 }

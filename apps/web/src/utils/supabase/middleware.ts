@@ -6,6 +6,7 @@ import {
   SESSION_CHECK_TIMEOUT_MS,
   withAuthTimeout,
 } from "@/lib/auth-errors";
+import { sharedServerCookies } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import { getPublicSupabaseEnv } from "@/lib/env";
 
 export const updateSession = async (request: NextRequest) => {
@@ -14,26 +15,30 @@ export const updateSession = async (request: NextRequest) => {
   });
   const { url, publishableKey, dbSchema } = getPublicSupabaseEnv("Supabase middleware client");
 
+  const shared = sharedServerCookies(url, request.nextUrl.hostname, request.headers.get("cookie") ?? "");
   const supabase = createServerClient(
     url,
     publishableKey,
     {
+      ...shared?.config,
       db: { schema: dbSchema },
       global: { fetch: createTimeoutFetch(SESSION_CHECK_TIMEOUT_MS) },
       cookies: {
         getAll() {
-          return request.cookies.getAll();
+          const entries = request.cookies.getAll();
+          return shared?.read(entries) ?? entries;
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value),
+          const writes = shared?.write(cookiesToSet, request.cookies.getAll()) ?? cookiesToSet;
+          writes.forEach(({ name, value }) =>
+            value ? request.cookies.set(name, value) : request.cookies.delete(name),
           );
 
           supabaseResponse = NextResponse.next({
             request,
           });
 
-          cookiesToSet.forEach(({ name, value, options }) =>
+          writes.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
           );
         },

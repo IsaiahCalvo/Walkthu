@@ -13,6 +13,8 @@ import {
 } from "@/lib/web-runtime/navigation";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { SuiteAuthTrustFooter as AuthTrustFooter } from "@/components/auth/auth-trust-footer";
+import { ImportTransfer } from "@/app/import/import-transfer";
+import { importSignInHref } from "@/lib/suite/import-link";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
@@ -902,4 +904,21 @@ export function TryRoute({ signedIn }: { signedIn: boolean }) {
 
 export function NotFoundRoute() {
   return <NotFound />;
+}
+
+export function SuiteImportRoute({ user, bootstrapped }: {
+  user: CurrentUser | null;
+  bootstrapped: boolean;
+}) {
+  const params = useSearchParams();
+  const projectId = params.get("project") ?? "";
+  const transferId = params.get("transfer") ?? "";
+  const signedIn = Boolean(user && !user.isGuest);
+
+  useEffect(() => {
+    if (bootstrapped && !signedIn) navigateTo(importSignInHref(projectId, transferId), { replace: true });
+  }, [bootstrapped, projectId, signedIn, transferId]);
+
+  if (!bootstrapped || !user || user.isGuest) return <LoadingScreen />;
+  return <ImportTransfer projectId={projectId} transferId={transferId} userId={user.id} />;
 }

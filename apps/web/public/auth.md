@@ -15,7 +15,7 @@ Set the transport to Streamable HTTP and use `https://walkthru.kalvoe.com/api/mc
 You can use either of these credentials.
 
 - A Walkthru Supabase user access token for the same project Walkthru uses. Calls follow the user's permissions, including active company membership.
-- A Kal Voe `sat_` access token issued by Survey. Follow the [Survey user-claimed sign-in flow](https://surveytool.app/auth.md) to get approval and exchange the device code for a token. The current issuer grants `read`. Write tools require `write` as well. Walkthru restricts shared-token access to records the token holder owns, including on company walks. Refresh or revoke through Survey.
+- A Kal Voe `sat_` access token issued by Survey. Follow the [Survey user-claimed sign-in flow](https://survey.kalvoe.com/auth.md) to get approval and exchange the device code for a token. The current issuer grants `read`. Write tools require `write` as well. Walkthru restricts shared-token access to records the token holder owns, including on company walks. Refresh or revoke through Survey.
 
 The endpoint uses JSON responses and caps request bodies at 64 KiB. Along with the bearer header, send `Content-Type: application/json` and `Accept: application/json, text/event-stream`. Send `initialize` first, then the `notifications/initialized` notification, which returns an empty HTTP 202. Send the negotiated version in `MCP-Protocol-Version` on later requests. Use `tools/list` to discover schemas and `tools/call` to run a tool. A plain GET returns discovery JSON.
 

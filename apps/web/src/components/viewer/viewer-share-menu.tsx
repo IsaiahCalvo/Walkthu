@@ -180,7 +180,7 @@ export function ViewerShareMenu({
             )}
             {deviceFile ? null : <SaveNodeListToOneDrive walkthroughId={walkthroughId} />}
             {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} />}
-            {deviceFile ? null : <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} />}
+            {deviceFile || guestSession || editInvite ? null : <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} />}
           </div>
         ) : null}
         <span className="inline-flex" data-tip="Share or export" data-tip-side="below">

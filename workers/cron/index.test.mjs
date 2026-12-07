@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JOBS, MAX_PASSES, passFoundWork, runJob } from "./runner.mjs";
 
-const env = { CRON_SECRET: "s3cret", TARGET_ORIGIN: "https://walkthru.tools/" };
+const env = { CRON_SECRET: "s3cret", TARGET_ORIGIN: "https://walkthru.kalvoe.com/" };
 
 function fakeFetch(responses) {
   const calls = [];
@@ -37,7 +37,7 @@ test("crash summary is called once with the secret", async () => {
   const { impl, calls } = fakeFetch([{ status: 200, body: { ok: true } }]);
   const out = await runJob("15 7 * * *", env, impl);
   assert.equal(out.ok, true);
-  assert.deepEqual(calls, [{ url: "https://walkthru.tools/api/internal/crash-summary", auth: "Bearer s3cret" }]);
+  assert.deepEqual(calls, [{ url: "https://walkthru.kalvoe.com/api/internal/crash-summary", auth: "Bearer s3cret" }]);
 });
 
 test("cleanup repeats while the backlog still has work", async () => {

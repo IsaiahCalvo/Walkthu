@@ -20,8 +20,8 @@ it.each([1, 3])("warns that %s uncategorized Nodes stayed in Walkthru and still 
   } })));
   const onDone = vi.fn();
   render(<SendToPlotMenuItem walkthroughId="walk" title="Plan" onDone={onDone} />);
-  fireEvent.click(screen.getByRole("menuitem", { name: "Send to Plot (.kvjob)" }));
-  const warning = await screen.findByRole("status");
+  fireEvent.click(screen.getByRole("menuitem", { name: "Download job file (.kvjob)" }));
+  const warning = await screen.findByTestId("send-to-plot-warning");
   expect(warning.textContent).toContain(count === 1 ? "1 Node has no category" : "3 Nodes have no category");
   expect(warning.textContent).toContain("2 photos or videos");
   expect(saveBlob).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ size: 3 }), "Plan.kvjob");

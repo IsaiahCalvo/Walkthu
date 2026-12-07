@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type { SettingsUser } from "./home-types";
+import { ConnectedSignInMethods } from "./connected-sign-in-methods";
 import { AccountSection } from "./settings-account-section";
 import { AppearanceSection } from "./settings-appearance-section";
 import { CaptureAudioSection } from "./settings-capture-section";
@@ -90,7 +91,10 @@ export function SettingsView({
         <main className="min-w-0 max-w-[760px] px-6 py-5 max-sm:px-4">
           <h2 className="sr-only">{currentLabel}</h2>
           {section === "general" ? (
-            <AccountSection user={user} />
+            <>
+              <AccountSection user={user} />
+              <ConnectedSignInMethods />
+            </>
           ) : section === "nodes" ? (
             <AppearanceSection user={user} />
           ) : section === "subscription" ? (

@@ -9,6 +9,9 @@ export const LEGAL_EFFECTIVE_DATE = "November 2, 2026";
 function walkthruOrigin(value: string | undefined): URL {
   try {
     const url = new URL(value?.trim() ?? "");
+    if (url.hostname === "walkthru.tools" || url.hostname === "www.walkthru.tools") {
+      return new URL("https://walkthru.kalvoe.com");
+    }
     if (url.protocol === "https:" || url.protocol === "http:") return url;
   } catch {
     // Missing or invalid config uses the public Walkthru origin.

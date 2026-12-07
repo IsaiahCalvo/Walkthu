@@ -1,0 +1,122 @@
+import { getPublicSupabaseEnv } from "@/lib/env";
+import { createClient } from "@/utils/supabase/client";
+import { SHARED_ISSUER } from "@/lib/supabase/kalvoe-shared-auth-storage";
+
+export const SUITE_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+export type SuiteApp = "walkthru" | "survey" | "plot";
+const MAX_BYTES = 150 * 1024 * 1024;
+
+async function transferRequest<T>(body: Record<string, unknown>): Promise<T> {
+  const { url, publishableKey } = getPublicSupabaseEnv("Kal Voe transfers");
+  if (new URL(url).hostname !== SHARED_ISSUER) throw new Error("Kal Voe transfers need a shared account.");
+  const { data, error } = await createClient().auth.getSession();
+  if (error || !data.session) throw new Error("Sign in to transfer a project file.");
+  const response = await fetch(new URL("/functions/v1/suite-transfer", url), {
+    method: "POST",
+    redirect: "error",
+    headers: {
+      apikey: publishableKey,
+      Authorization: `Bearer ${data.session.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const failure = await response.json().catch(() => null);
+    const reason = failure?.error;
+    if (reason === "not_allowed") throw new Error("You do not have access to this project transfer.");
+    if (reason === "not_signed_in") throw new Error("Sign in to transfer a project file.");
+    if (reason === "no_transfer") throw new Error("This transfer has expired or was removed.");
+    throw new Error("The project transfer failed. Try again.");
+  }
+  return response.json() as Promise<T>;
+}
+
+export async function uploadSuiteTransfer({
+  projectId, targetApp, title, blob, sourceId,
+}: {
+  projectId: string;
+  targetApp: Exclude<SuiteApp, "walkthru">;
+  title: string;
+  blob: Blob;
+  sourceId: string;
+}) {
+  if (!blob.size || blob.size > MAX_BYTES) throw new Error("The job package must be 150 MB or less.");
+  const { transferId, uploadUrl } = await transferRequest<{ transferId: string; uploadUrl: string }>({
+    op: "upload", projectId, sourceApp: "walkthru", targetApp, kind: "kvjob", title,
+    bytes: blob.size, metadata: { sourceId },
+  });
+  if (!SUITE_UUID.test(transferId) || new URL(uploadUrl).protocol !== "https:") throw new Error("Invalid transfer response.");
+  const response = await fetch(uploadUrl, {
+    method: "PUT",
+    redirect: "error",
+    headers: { "Content-Type": "application/zip" },
+    body: blob,
+  });
+  if (!response.ok) throw new Error("The job package could not be uploaded.");
+  const committed = await transferRequest<{ ok: boolean; transferId: string }>({
+    op: "commit", transferId, bytes: blob.size,
+  });
+  if (!committed.ok || committed.transferId !== transferId) throw new Error("The job package could not be shared.");
+  return transferId;
+}
+
+type Transfer = {
+  transferId: string;
+  projectId: string;
+  sourceApp: SuiteApp;
+  targetApp: SuiteApp;
+  title: string;
+  kind: string;
+  bytes: number;
+  metadata?: Record<string, unknown>;
+};
+
+export async function downloadSuiteTransfer(projectId: string, transferId: string) {
+  const item = await transferRequest<Transfer & { downloadUrl: string }>({ op: "download", transferId });
+  if (item.transferId !== transferId || item.projectId !== projectId || item.targetApp !== "walkthru" ||
+      !["plot", "survey"].includes(item.sourceApp) || item.kind !== "kvjob" ||
+      !Number.isSafeInteger(item.bytes) || item.bytes <= 0 || item.bytes > MAX_BYTES ||
+      new URL(item.downloadUrl).protocol !== "https:") {
+    throw new Error("This transfer is not a job package for this project.");
+  }
+  const response = await fetch(item.downloadUrl, { redirect: "error", cache: "no-store" });
+  if (!response.ok) throw new Error("The job package could not be downloaded.");
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error("The job package download was incomplete.");
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let length = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > item.bytes) {
+        await reader.cancel();
+        throw new Error("The job package download exceeds its expected size.");
+      }
+      chunks.push(new Uint8Array(value));
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (length !== item.bytes) throw new Error("The job package download was incomplete.");
+  return { blob: new Blob(chunks, { type: "application/zip" }), title: item.title };
+}
+
+export async function listSuiteTransfers(projectId: string) {
+  const { transfers } = await transferRequest<{
+    transfers: { id: string; title: string; target_app: SuiteApp; source_app: SuiteApp; metadata?: Record<string, unknown> }[];
+  }>({ op: "list", projectId });
+  return {
+    transfers: (transfers ?? []).filter(({ id, target_app }) => SUITE_UUID.test(id) && target_app === "walkthru")
+      .map(({ id, metadata, title, source_app }) => ({ transferId: id, metadata, title, sourceApp: source_app })),
+  };
+}
+
+export function suiteTransferUrl(app: SuiteApp, projectId: string, transferId: string) {
+  const url = new URL(app === "walkthru" ? "/import" : "/", `https://${app}.kalvoe.com`);
+  url.searchParams.set("project", projectId);
+  url.searchParams.set("transfer", transferId);
+  return url.toString();
+}

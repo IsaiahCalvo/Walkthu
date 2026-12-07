@@ -1,5 +1,7 @@
 "use client";
 
+import { getPublicSupabaseEnv } from "@/lib/env";
+import { browserAuthCookies } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import React, { useEffect, useState } from "react";
 import { AppViewport } from "@/components/app-viewport";
 import type { TranscriptionReady } from "@/lib/transcription-ready";
@@ -26,6 +28,7 @@ import {
   GuestRoute,
   HomeRoute,
   InviteRoute,
+  SuiteImportRoute,
   NotFoundRoute,
   SharedWalkthroughRoute,
   SurveyProjectWalkRoute,
@@ -58,6 +61,9 @@ function RouteSwitch({
 
   if (pathname === "/" || pathname === "") {
     return <HomeRoute user={user} bootstrapped={bootstrapped} />;
+  }
+  if (pathname === "/import" || pathname === "/import/") {
+    return <SuiteImportRoute user={user} bootstrapped={bootstrapped} />;
   }
   if (pathname === "/auth") {
     return <AuthRoute oauthProviders={oauthProviders} />;
@@ -125,6 +131,11 @@ function SpaShell() {
     const isNightly = webReleaseChannel() === "nightly";
     document.title = isNightly ? nightlyTitle("Walkthru") : "Walkthru";
 
+    try {
+      browserAuthCookies(getPublicSupabaseEnv().url).getAll();
+    } catch {
+      // The bootstrap route reports missing or invalid auth configuration.
+    }
     fetch("/api/_page-data/bootstrap", { credentials: "same-origin" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {

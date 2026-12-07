@@ -4,7 +4,6 @@ import { isCloudAiEnabled } from "@/lib/paid-ai-guard";
 import { localTranscriptionConfigured } from "@/lib/transcription-ready";
 import {
   isBlockedFromNightly,
-  isWebFeatureOn,
   webReleaseChannel,
 } from "@/lib/release-channel";
 import { SIGN_IN_EMAIL_COOKIE } from "@/lib/sign-in-email-cookie";
@@ -149,9 +148,6 @@ export async function handleSurveyProjectWalkDataRequest(
   projectId: string,
   walkthroughId: string,
 ): Promise<Response> {
-  if (!isWebFeatureOn("suite")) {
-    return Response.json({ error: "Not found." }, { status: 404 });
-  }
   if (!UUID_RE.test(projectId) || !UUID_RE.test(walkthroughId)) {
     return Response.json({ error: "Not found." }, { status: 404 });
   }
