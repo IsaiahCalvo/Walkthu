@@ -89,7 +89,23 @@ Signed-in Home, live sharing, recording, templates, billing: still blocked (no l
 
 ## Issues this run
 
-See GitHub. Prefix `[Audit-…]`, label `audit`. Comments on #689, #695, #684.
+New (label `audit`):
+
+- https://github.com/IsaiahCalvo/Walkthu/issues/733 [Audit-UI] Two Open a PDF buttons
+- https://github.com/IsaiahCalvo/Walkthu/issues/734 [Audit-UX] Reset success shown as red error
+- https://github.com/IsaiahCalvo/Walkthu/issues/735 [Audit-Mobile] Landscape home clips Try it
+- https://github.com/IsaiahCalvo/Walkthu/issues/736 [Audit-UX] Home names Google/Microsoft, Sign in does not
+- https://github.com/IsaiahCalvo/Walkthu/issues/737 [Audit-Mobile] Phone Try crowding
+- https://github.com/IsaiahCalvo/Walkthu/issues/738 [Audit-UI] Bookmark form unlabeled page + two coral buttons
+- https://github.com/IsaiahCalvo/Walkthu/issues/739 [Audit-UX] Share menu leads with account-only row
+- https://github.com/IsaiahCalvo/Walkthu/issues/740 [Audit-UX] Start has no tooltip
+- https://github.com/IsaiahCalvo/Walkthu/issues/754 [Audit-Compare] OpenSpace 360 auto-map
+- https://github.com/IsaiahCalvo/Walkthu/issues/755 [Audit-Compare] Fieldwire assign/due/status
+- https://github.com/IsaiahCalvo/Walkthu/issues/756 [Audit-Compare] Bluebeam Markup List / compare / Studio
+- https://github.com/IsaiahCalvo/Walkthu/issues/757 [Audit-Compare] CompanyCam GPS+time stamps
+- https://github.com/IsaiahCalvo/Walkthu/issues/758 [Audit-Compare] SiteCapture inspection templates
+
+Comments (new facts only): #689, #695, #684.
 
 ## Next
 
