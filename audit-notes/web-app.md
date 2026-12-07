@@ -415,6 +415,11 @@ That is the Survey-#2167 contrast: this stack’s websocket actually delivers. C
 
 Download job file `.kvjob` in **180 ms**, 2906 bytes, `sourceApp: "walkthru"`, `library.json` `[]` (6 Nodes, all uncategorized — skipped as plain nodes). Closed #655’s Send-to-Plot warning was not captured on this download path. Commented on #798. Did not reopen #655.
 
+## Pass 33 — closed UI recheck (master still e2712a0f)
+
+- #531 at 390×626: Delete this account sits above the save bar. Still closed.
+- #620 at 390: Settings and Sign out **44 px**. Still closed.
+
 ## Next
 
 - Watch `origin/master` for 3 hours.
