@@ -599,6 +599,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/603fc6706cad6fccdcea5c5d28
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/e3ddfcdc7d37f57abb7117022f18e25ab53a02bc/evidence/audit-architecture/watch-35.md
 
+### Cycle 6 / watch-36 (15:40 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly **0** of that SHA; last READY `qa-evidence` `75961e30`. #811 still draft 04:41. Leftover `walkthrough` **CANCELED** on watch-35 `e3ddfcdc`. Nothing in #759–#868 to close.
+- Live cache: `/pdf.worker.min.mjs` **1,046,214 B** / gzip-9 **281 KiB**, **max-age=0** (#812). Missing `/assets/…js` is **200 HTML** + **1y immutable** (#835). `/embedpdf/pdfium.wasm` still **4,626,775 B**, max-age=0 (#764). `/cmaps` and `/standard_fonts` are SPA HTML (#864). Home HTML still modulepreloads editor + pdfjs (#761).
+- Do not close. Top-15 unchanged. Comments: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812#issuecomment-7487323367), [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835#issuecomment-7487323390), [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764#issuecomment-7487323382).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/8d6c3378fff7b9f2f3355689f6dd9ee4ab3565ef/evidence/audit-architecture/watch-36.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
