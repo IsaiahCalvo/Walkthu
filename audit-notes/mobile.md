@@ -383,4 +383,17 @@ Evidence: Walkthru `qa-evidence` `13993a77` `evidence/audit-mobile/w2/voice/`. *
 
 New: Survey [#2259](https://github.com/IsaiahCalvo/Survey/issues/2259) no stop-and-keep. Comments Walkthru `#634` (stays closed) `#691`.
 
-Next: **W2 probe 7** Android back / iOS swipe-back.
+### W2 probe 7 DONE (~16:32 UTC) — Android back / iOS swipe-back
+
+Evidence: Walkthru `qa-evidence` `fb8ff482` `evidence/audit-mobile/w2/back/`. Survey `a0faa0ca` / `79a3078b`. **57083 ms**. `history.back()` stands in for Android Back. Chromium has no iOS interactive pop.
+
+| | Survey `/mobile` | Walkthru Expo web |
+| --- | --- | --- |
+| Nightly `back-button` | Zoom closes **8 ms**, plan stays. History **4 ms**, plan stays. Next Back → Documents **5 ms** | n/a — no `BackHandler` in product `App.tsx` |
+| Shipping (flag off) | Zoom open → **about:blank** | Notes with typed text → **about:blank** **11 ms**. Record **0:01 Stop** → blank |
+| Account / sheets | Avatar menu (flag on) still leaves Survey | Notes `Sheet` is overlay, not `Modal`; `onRequestClose` never fires |
+| iOS swipe | Mouse drag from x=4 closed zoom (tap-outside), not a stack pop | No `react-native-screens`; swipe would not close the overlay |
+
+New: Walkthru [#882](https://github.com/IsaiahCalvo/Walkthu/issues/882) hardware Back leaves Notes/Record. Survey [#2261](https://github.com/IsaiahCalvo/Survey/issues/2261) flag off + account menu. Comment `#624` (stays closed — UI Back arrow still stop-and-keeps). Not this: `#702` Tab, `#848` Tab, Survey `#2236` cross-app.
+
+Next: **W2 probe 8** deep links (shared project/walk on a phone).

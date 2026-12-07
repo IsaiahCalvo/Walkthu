@@ -27,6 +27,7 @@ Field measurements still stand as separate issues (Walkthru `#823`, Survey `#216
 7. **Tablet 820×1180 stays the phone product.** Documents / Projects / Templates, avatar Settings, Record in the thumb zone, hits ≥44. Do not switch `/mobile` to the desktop sidebar (Survey `#2191`). Do not leave Walkthru as a stretched 28 px phone (Walkthru `#842`).
 8. **Palm never inks.** Contact wider than 120 CSS px is rejected (Survey already). Walkthru inks it today (`#841`). A `pen` pointer may use pressure; a finger stays fixed width; live ink is smoothed.
 9. **`/mobile` is installable.** Linked manifest, `start_url` `/mobile`, real service worker, dark splash. Survey is missing the link and the worker (`#2192`). Walkthru native is a store app; Expo splash should not be white on a dark UI.
+10. **Android Back closes the top sheet, then the document, then home.** Never dump an open Notes/zoom/account menu or an in-progress take. Survey Nightly `back-button` already does zoom then History then Documents (`#2261` leftover: flag off + account menu). Walkthru has no `BackHandler` (`#882`). Hardware Back must run the same stop-and-keep as the Back arrow (`#624`).
 
 ## Row by row
 
