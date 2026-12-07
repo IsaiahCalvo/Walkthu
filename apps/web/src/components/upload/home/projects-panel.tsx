@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { plotProjectUrl } from "@walkthrough/shared";
 import { createClient } from "@/utils/supabase/client";
+import { importHref } from "@/lib/suite/import-link";
+import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
 import { newProjectWalk } from "@/lib/suite/project-client";
 import type { ProjectAsset, ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
@@ -15,7 +17,7 @@ type ProjectData = ProjectList | ProjectAssets;
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 type Result = { path: string; data: ProjectData; transfers: Transfers } | { path: string; error: true };
 
-const ITEM = "flex min-h-11 items-center break-words px-3 py-2 text-left text-[13px] text-[var(--ink)]";
+const ITEM = "flex min-h-11 min-w-0 items-center px-3 py-2 text-left text-[13px] text-[var(--ink)] [overflow-wrap:anywhere]";
 
 export function ProjectsPanel({
   editableWalkIds = [],
@@ -56,13 +58,11 @@ export function ProjectsPanel({
         const response = await fetch(path, { signal: controller.signal });
         if (!response.ok) throw new Error("Project request failed");
         const data = await response.json() as ProjectData;
-        if (!controller.signal.aborted) setResult({ path, data, transfers: [] });
         const loadedProject = project ?? ("walks" in data ? data.project : null);
-        if (loadedProject && loadedProject.role !== "viewer") {
-          void listSuiteTransfers(loadedProject.id).then(({ transfers }) => {
-            if (!controller.signal.aborted) setResult({ path, data, transfers });
-          }).catch(() => {});
-        }
+        const { transfers } = loadedProject && loadedProject.role !== "viewer" && !controller.signal.aborted
+          ? await listSuiteTransfers(loadedProject.id).catch(() => ({ transfers: [] }))
+          : { transfers: [] };
+        if (!controller.signal.aborted) setResult({ path, data, transfers });
       } catch {
         if (!controller.signal.aborted) setResult({ path, error: true });
       }
@@ -95,6 +95,10 @@ export function ProjectsPanel({
 
   const search = query.trim().toLowerCase();
   const matches = ({ name }: ProjectAsset) => name.toLowerCase().includes(search);
+  const surveyDocs = detail?.documents.filter((entry) => entry.id === activeDocument || matches(entry)) ?? [];
+  const plotDrawings = detail?.drawings.filter(matches) ?? [];
+  const ready = available.map(({ transferId, title }) => ({ id: transferId, name: title || "Job package" })).filter(matches);
+
 
   async function importSurveyDocument(entry: ProjectAsset, id: string) {
     if (!onFile || importing) return;
@@ -188,30 +192,31 @@ export function ProjectsPanel({
         </ul>
       ) : null}
       {detail && activeProject ? (
-        <div className="space-y-5">
-          <AssetGroup title="Documents" entries={detail.walks.filter(matches)} render={(entry) => (
-            <Link className={ITEM} href={editableWalkIds.includes(entry.id)
-              ? `/walkthroughs/${entry.id}` : `/survey-projects/${activeProject.id}/walks/${entry.id}`}>{entry.name}</Link>
-          )} />
-          <AssetGroup title="Survey documents" entries={detail.documents.filter((entry) => entry.id === activeDocument || matches(entry))} selectedId={activeDocument} render={(entry) => (
-            <CrossAppRow entry={entry} app="Survey" project={activeProject}
-              transferId={matchingTransfer(entry, "survey")} importing={importing}
-              onImportPdf={onFile ? () => void importSurveyDocument(entry, activeProject.id) : undefined} />
-          )} />
-          <AssetGroup title="Plot drawings" entries={detail.drawings.filter(matches)} render={(entry) => (
-            <CrossAppRow entry={entry} app="Plot" project={activeProject}
-              transferId={matchingTransfer(entry, "plot")} />
-          )} />
-          {available.length ? (
-            <AssetGroup title="Ready to import" entries={available.map(({ transferId, title }) => ({
-              id: transferId, name: title || "Job package",
-            })).filter(matches)} render={(entry) => (
-              <div className="flex items-center gap-2 pr-2">
-                <span className={`${ITEM} min-w-0 flex-1`}>{entry.name}</span>
-                <Link className={BUTTON} href={importHref(activeProject.id, entry.id)}>Import into Walkthru</Link>
-              </div>
+        <div className="space-y-4">
+          <AssetGroup title="Walkthru documents" empty={search ? "No Walkthru documents match." : "No documents yet."}
+            entries={detail.walks.filter(matches)} render={(entry) => (
+              <Link className={ITEM} href={editableWalkIds.includes(entry.id)
+                ? `/walkthroughs/${entry.id}` : `/survey-projects/${activeProject.id}/walks/${entry.id}`}>{entry.name}</Link>
             )} />
-          ) : null}
+          {surveyDocs.length + plotDrawings.length + ready.length > 0 && <section aria-label="From your Kal Voe account">
+            <h2 className="mb-2 text-xs font-semibold text-[var(--ink-muted)]">From your Kal Voe account</h2>
+            <div className={PAGE_CARD}>
+              <AssetGroup inset title="Survey documents" entries={surveyDocs} selectedId={activeDocument} render={(entry) => (
+                <CrossAppRow entry={entry} app="Survey" project={activeProject}
+                  transferId={matchingTransfer(entry, "survey")} importing={importing}
+                  onImportPdf={onFile ? () => void importSurveyDocument(entry, activeProject.id) : undefined} />
+              )} />
+              <AssetGroup inset title="Plot drawings" entries={plotDrawings} render={(entry) => (
+                <CrossAppRow entry={entry} app="Plot" project={activeProject} transferId={matchingTransfer(entry, "plot")} />
+              )} />
+              <AssetGroup inset title="Ready to import" entries={ready} render={(entry) => (
+                <div className="flex items-center gap-2 pr-3">
+                  <span className={`${ITEM} flex-1`}>{entry.name}</span>
+                  <Link className={BUTTON} href={importHref(activeProject.id, { transfer: entry.id })}>Import into Walkthru</Link>
+                </div>
+              )} />
+            </div>
+          </section>}
         </div>
       ) : null}
       {list && (list.previousOffset !== null || list.nextOffset !== null) ? (
@@ -226,30 +231,30 @@ export function ProjectsPanel({
   );
 }
 
-function AssetGroup({ title, entries, render, selectedId }: {
+function AssetGroup({ title, entries, render, selectedId, empty, inset }: {
   title: string;
   entries: ProjectAsset[];
   selectedId?: string | null;
+  empty?: string;
+  inset?: boolean;
   render: (entry: ProjectAsset) => React.ReactNode;
 }) {
+  if (!empty && !entries.length) return null;
+  const Heading = inset ? "h3" : "h2";
   return (
-    <section aria-label={title}>
-      <h2 className="mb-2 text-sm font-medium">{title}</h2>
+    <section aria-label={title} className={inset ? "border-[var(--rule)] [&+section]:border-t" : undefined}>
+      <Heading className={inset ? "px-3 pt-2 text-xs font-medium text-[var(--ink-muted)]" : "mb-2 text-xs font-semibold text-[var(--ink-muted)]"}>{title}</Heading>
       {entries.length ? (
-        <ul className={`${PAGE_CARD} divide-y divide-[var(--rule)]`}>
+        <ul className={`${inset ? "" : PAGE_CARD} divide-y divide-[var(--rule)]`}>
           {entries.map((entry) => <li key={entry.id} id={entry.id === selectedId ? `project-doc-${entry.id}` : undefined}
             aria-current={entry.id === selectedId ? "true" : undefined}
             className={entry.id === selectedId ? "bg-[var(--bg-elev-2)]" : undefined}>
             {render(entry)}
           </li>)}
         </ul>
-      ) : <p className={PAGE_COUNT}>{title === "Documents" ? "No documents yet" : "None linked yet."}</p>}
+      ) : <p className={PAGE_COUNT}>{empty}</p>}
     </section>
   );
-}
-
-function importHref(project: string, transfer: string) {
-  return `/import?${new URLSearchParams({ project, transfer })}`;
 }
 
 function CrossAppRow({ entry, app, project, transferId, onImportPdf, importing }: {
@@ -264,17 +269,23 @@ function CrossAppRow({ entry, app, project, transferId, onImportPdf, importing }
     ? `https://survey.kalvoe.com/?${new URLSearchParams({ project: project.id, doc: entry.id })}`
     : `${plotProjectUrl(project.id)}&job=${encodeURIComponent(entry.id)}`;
   const transfer = entry.transferId ?? transferId;
+  const canImport = project.role !== "viewer";
+  const localPlot = app === "Plot" && !transfer && entry.hasCloudFile === false;
+  const href = canImport && (transfer ? importHref(project.id, { transfer })
+    : app === "Plot" && !localPlot ? importHref(project.id, { plotJob: entry.id }) : null);
   return (
-    <div className="flex flex-wrap items-center gap-2 pr-2">
-      <span className={`${ITEM} min-w-0 flex-1`}>{entry.name}</span>
-      <a className={BUTTON} href={open}>Open in {app}</a>
-      {project.role !== "viewer" && (transfer ? (
-        <Link className={BUTTON} href={importHref(project.id, transfer)}>Import into Walkthru</Link>
-      ) : onImportPdf ? (
-        <button type="button" className={BUTTON} disabled={importing} onClick={onImportPdf}>Import PDF into Walkthru</button>
-      ) : (
-        <span className={PAGE_COUNT}>Send from {app} to import</span>
-      ))}
+    <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+        <p className="text-[13px]">{entry.name}</p>
+        {localPlot && <p className={PAGE_COUNT}>{LOCAL_PLOT_JOB}</p>}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <a className={BUTTON} href={open}>Open in {app}</a>
+        {href && <Link className={BUTTON} href={href}>Import into Walkthru</Link>}
+        {!href && canImport && onImportPdf && (
+          <button type="button" className={BUTTON} disabled={importing} onClick={onImportPdf}>Import PDF into Walkthru</button>
+        )}
+      </div>
     </div>
   );
 }

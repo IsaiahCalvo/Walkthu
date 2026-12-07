@@ -7,6 +7,8 @@ import { DIALOG_HEAD, DIALOG_INPUT, DIALOG_NATIVE, DIALOG_TITLE } from "@/compon
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { createClient } from "@/utils/supabase/client";
 import { connectMicrosoft, isDriveError, microsoftStatus } from "@/lib/microsoft-drive";
+import { importHref } from "@/lib/suite/import-link";
+import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
 import { createSuiteProject } from "@/lib/suite/project-client";
 import type { ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
@@ -18,7 +20,7 @@ const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((module) 
 export const DOCUMENT_FILE_ACCEPT = ".pdf,.vsdx,.xlsx,.xlsm,.kvjob,.jpg,.jpeg,.png,.heic,.heif";
 
 type Source = "survey" | "plot";
-type Entry = { id: string; name: string; projectId?: string; path?: string; transferId?: string; openUrl?: string };
+type Entry = { id: string; name: string; projectId?: string; path?: string; transferId?: string; openUrl?: string; hasCloudFile?: boolean; canImport?: boolean };
 type Props = {
   project?: ProjectEntry | null;
   onClose: () => void;
@@ -61,7 +63,7 @@ async function accountDocuments(source: Source, project?: ProjectEntry | null): 
   for (const entry of projects) {
     const [response, { transfers }] = await Promise.all([
       fetch(`/api/suite/projects?project=${encodeURIComponent(entry.id)}`),
-      entry.role === "viewer" ? Promise.resolve({ transfers: [] }) : listSuiteTransfers(entry.id),
+      entry.role === "viewer" ? Promise.resolve({ transfers: [] }) : listSuiteTransfers(entry.id).catch(() => ({ transfers: [] })),
     ]);
     if (!response.ok) throw new Error("Could not load Plot documents.");
     const detail: ProjectAssets = await response.json();
@@ -72,6 +74,7 @@ async function accountDocuments(source: Source, project?: ProjectEntry | null): 
       if (transferId) linked.add(transferId);
       entries.push({
         id: drawing.id, name: drawing.name, projectId: entry.id, transferId,
+        hasCloudFile: drawing.hasCloudFile, canImport: entry.role !== "viewer",
         openUrl: `https://plot.kalvoe.com/?${new URLSearchParams({ project: entry.id, job: drawing.id })}`,
       });
     }
@@ -212,15 +215,23 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
             </div>
             {source && entries === null && !error && <p role="status" className={PAGE_COUNT}>Loading documents…</p>}
             {source && entries === null && error && <button className={BUTTON} onClick={() => { setError(""); setAttempt(attempt + 1); }}>Try again</button>}
-            {entries?.length === 0 && <p className={PAGE_COUNT}>{source === "plot" ? "No Plot packages sent to Walkthru yet." : "No Survey documents yet."}</p>}
+            {entries?.length === 0 && <p className={PAGE_COUNT}>{source === "plot" ? "No Plot drawings in your projects yet." : "No Survey documents yet."}</p>}
             {!!entries?.length && <ul className="max-h-48 divide-y divide-[var(--rule)] overflow-y-auto rounded-md border border-[var(--rule)]">
-              {entries.map((entry) => <li key={`${entry.projectId ?? ""}:${entry.id}`} className="flex flex-wrap items-center justify-between gap-2 p-2 text-sm">
-                <span className="min-w-0 break-words">{entry.name}</span>
-                {entry.transferId && entry.projectId ? (
-                  <Link className={BUTTON} href={`/import?${new URLSearchParams({ project: entry.projectId, transfer: entry.transferId })}`}>Import into Walkthru</Link>
-                ) : entry.openUrl ? <a className={BUTTON} href={entry.openUrl}>Open in Plot</a> :
-                  <button className={BUTTON} disabled={!entry.path || busy} onClick={() => void importSurvey(entry)}>Import PDF into Walkthru</button>}
-              </li>)}
+              {entries.map((entry) => {
+                const href = entry.projectId && entry.canImport !== false && (
+                  entry.transferId ? importHref(entry.projectId, { transfer: entry.transferId }) :
+                    entry.openUrl && entry.hasCloudFile !== false ? importHref(entry.projectId, { plotJob: entry.id }) : null
+                );
+                return <li key={`${entry.projectId ?? ""}:${entry.id}`} className="flex flex-wrap items-center justify-between gap-2 p-2 text-sm">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words">{entry.name}</p>
+                    {!entry.transferId && entry.openUrl && entry.hasCloudFile === false && <p className={PAGE_COUNT}>{LOCAL_PLOT_JOB}</p>}
+                  </div>
+                  {href ? <Link className={BUTTON} href={href}>Import into Walkthru</Link> :
+                    entry.openUrl ? <a className={BUTTON} href={entry.openUrl}>Open in Plot</a> :
+                      <button className={BUTTON} disabled={!entry.path || busy} onClick={() => void importSurvey(entry)}>Import PDF into Walkthru</button>}
+                </li>;
+              })}
             </ul>}
           </section>
         </>}

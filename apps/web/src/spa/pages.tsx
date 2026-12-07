@@ -917,12 +917,13 @@ export function SuiteImportRoute({ user, bootstrapped }: {
   const params = useSearchParams();
   const projectId = params.get("project") ?? "";
   const transferId = params.get("transfer") ?? "";
+  const plotJobId = params.get("plotJob") ?? "";
   const signedIn = Boolean(user && !user.isGuest);
 
   useEffect(() => {
-    if (bootstrapped && !signedIn) navigateTo(importSignInHref(projectId, transferId), { replace: true });
-  }, [bootstrapped, projectId, signedIn, transferId]);
+    if (bootstrapped && !signedIn) navigateTo(importSignInHref(projectId, transferId, plotJobId), { replace: true });
+  }, [bootstrapped, plotJobId, projectId, signedIn, transferId]);
 
   if (!bootstrapped || !user || user.isGuest) return <LoadingScreen />;
-  return <ImportTransfer projectId={projectId} transferId={transferId} userId={user.id} />;
+  return <ImportTransfer projectId={projectId} transferId={transferId} plotJobId={plotJobId} userId={user.id} />;
 }

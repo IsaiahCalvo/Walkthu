@@ -1,5 +1,33 @@
-alter table public.walkthroughs add column if not exists archived_at timestamptz;
+-- Local Walkthru uses public. The shared suite keeps its tables in walkthru.
+do $archive$
+declare
+  shared_summary regprocedure := to_regprocedure('walkthru.get_walkthrough_home_summary(integer,timestamptz,uuid)');
+  summary_sql text;
+begin
+  if to_regclass('walkthru.walkthroughs') is not null then
+    alter table walkthru.walkthroughs add column if not exists archived_at timestamptz;
+    create index if not exists walkthroughs_owner_archived_idx
+      on walkthru.walkthroughs (owner_id, archived_at) where archived_at is not null;
 
+    -- Keep the shared RPC's node-audio totals and grants while filtering at the pagination source.
+    if shared_summary is not null then
+      summary_sql := pg_get_functiondef(shared_summary);
+      if position('w.archived_at is null' in summary_sql) = 0 then
+        execute replace(summary_sql, 'where w.deleted_at is null',
+          E'where w.deleted_at is null\n      and w.archived_at is null');
+      end if;
+    end if;
+  end if;
+
+  if to_regclass('public.walkthroughs') is null then
+    return;
+  end if;
+
+  alter table public.walkthroughs add column if not exists archived_at timestamptz;
+  create index if not exists walkthroughs_owner_archived_idx
+    on public.walkthroughs (owner_id, archived_at) where archived_at is not null;
+
+  execute $summary$
 create or replace function public.get_walkthrough_home_summary(
   p_limit integer default 51,
   p_before_updated_at timestamptz default null,
@@ -152,6 +180,9 @@ as $$
    and tc.asset_rank = 1
   order by vw.updated_at desc, vw.id desc;
 $$;
+$summary$;
 
-revoke all on function public.get_walkthrough_home_summary(integer, timestamptz, uuid) from public;
-grant execute on function public.get_walkthrough_home_summary(integer, timestamptz, uuid) to authenticated;
+  revoke all on function public.get_walkthrough_home_summary(integer, timestamptz, uuid) from public;
+  grant execute on function public.get_walkthrough_home_summary(integer, timestamptz, uuid) to authenticated;
+end;
+$archive$;

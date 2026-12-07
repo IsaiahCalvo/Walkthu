@@ -113,7 +113,7 @@ describe("renaming from Home after a cross-tab conflict", () => {
 
     // Tab A opens Rename and types a new name without saving.
     fireEvent.click(screen.getByRole("button", { name: "Rename Original Walk" }));
-    const input = screen.getByLabelText("Walkthrough name");
+    const input = screen.getByLabelText("Document name");
     fireEvent.change(input, { target: { value: "Tab A Draft" } });
 
     // Tab B renames the walkthrough and syncs it to Tab A's Home card.
@@ -136,7 +136,7 @@ describe("renaming from Home after a cross-tab conflict", () => {
     expect(screen.getByRole("alert").textContent).toContain("Renamed In Tab B");
 
     // User revises the name and saves again without closing the dialog.
-    fireEvent.change(screen.getByLabelText("Walkthrough name"), {
+    fireEvent.change(screen.getByLabelText("Document name"), {
       target: { value: "Deliberate Final Name" },
     });
     await act(async () => {

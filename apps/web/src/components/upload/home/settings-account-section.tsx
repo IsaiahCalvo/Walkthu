@@ -151,7 +151,7 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
           <Toggle
             checked={watermark}
             onChange={setWatermark}
-            label="Show recipient email + walkthrough name"
+            label="Show recipient email + document name"
           />
         </FieldRow>
         <FieldRow label="Download" hint="Recipient permission">

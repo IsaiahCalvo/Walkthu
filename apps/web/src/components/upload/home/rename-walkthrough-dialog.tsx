@@ -79,7 +79,7 @@ export function RenameWalkthroughDialog({
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={200}
-            aria-label="Walkthrough name"
+            aria-label="Document name"
             className={DIALOG_INPUT}
           />
           {error ? (

@@ -1,25 +1,41 @@
 import { deleteWalkthroughsAction, renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
 import { uploadAndCreateWalkthrough, uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
 import { createClient } from "@/utils/supabase/client";
-import { parseImportKvjob } from "./import-kvjob";
+import { parseImportKvjob, type ImportPage } from "./import-kvjob";
+import { parsePlotJob } from "./import-plot-job";
+import { downloadPlotJob } from "./plot-job";
 import { linkProjectWalk } from "./project-client";
 import { downloadSuiteTransfer } from "./suite-transfer";
 
-export async function importSuiteWalkthrough(projectId: string, transferId: string, userId: string) {
+async function requireProjectEditor(projectId: string) {
   const { data: allowed, error: roleError } = await createClient().schema("public").rpc("user_can_access_project", {
     proj_id: projectId, required_role: "editor",
   });
   if (roleError || allowed !== true) throw new Error("You need edit access to import into this project.");
+}
+
+export async function importSuiteWalkthrough(projectId: string, transferId: string, userId: string) {
+  await requireProjectEditor(projectId);
   const { blob } = await downloadSuiteTransfer(projectId, transferId);
   return importLocalWalkthrough(blob, userId, projectId);
 }
 
+export async function importPlotWalkthrough(projectId: string, jobId: string, userId: string) {
+  await requireProjectEditor(projectId);
+  const { blob, title } = await downloadPlotJob(projectId, jobId);
+  return saveImportedWalkthrough(await parsePlotJob(blob, title), userId, projectId);
+}
+
 export async function importLocalWalkthrough(blob: Blob, userId: string, projectId?: string) {
-  const db = createClient();
   const job = await parseImportKvjob(blob).catch((error: unknown) => {
     if (error instanceof Error && error.name !== "ZodError" && !(error instanceof SyntaxError)) throw error;
     throw new Error("The job package has an invalid manifest.");
   });
+  return saveImportedWalkthrough(job, userId, projectId);
+}
+
+async function saveImportedWalkthrough(job: { title: string; pages: ImportPage[] }, userId: string, projectId?: string) {
+  const db = createClient();
   const first = await uploadAndCreateWalkthrough({ file: job.pages[0].file, onProgress: () => {} });
   if (!first.ok) throw new Error(first.reason);
   const walkthroughId = first.walkthroughId;
@@ -67,7 +83,7 @@ export async function importLocalWalkthrough(blob: Blob, userId: string, project
     return walkthroughId;
   } catch (error) {
     const removed = await deleteWalkthroughsAction([walkthroughId]).catch(() => null);
-    if (!removed?.ok) throw new Error("Import stopped. A partial walkthrough may still be in your Home.");
+    if (!removed?.ok) throw new Error("Import stopped. A partial document may still be in Documents.");
     throw error;
   }
 }

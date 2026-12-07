@@ -96,12 +96,13 @@ async function assertCanCreateWalkthrough(input: {
     .from("walkthroughs")
     .select("id", { count: "exact", head: true })
     .eq("owner_id", input.userId)
-    .is("deleted_at", null);
+    .is("deleted_at", null)
+    .is("archived_at", null);
   if (error) return { ok: false, reason: error.message };
   if ((count ?? 0) >= limit) {
     return {
       ok: false,
-      reason: `Free accounts are limited to ${limit} active walkthroughs. Upgrade to Pro for unlimited walkthroughs.`,
+      reason: `Free accounts are limited to ${limit} active documents. Upgrade to Pro for unlimited documents.`,
     };
   }
   return { ok: true };

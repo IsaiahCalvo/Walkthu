@@ -42,7 +42,7 @@ it("loads project assets without exposing extra data", async () => {
       plot_jobs: [{ id, name: "Drawing" }],
     },
     error: null,
-  });
+  }).mockReturnValueOnce({ eq: async () => ({ data: [{ id, name: "Drawing", file_key: "private/key" }] }) });
   const response = await GET(new Request(url + "?project=" + id));
   expect(mocks.schema).toHaveBeenCalledWith("public");
   expect(mocks.rpc).toHaveBeenCalledWith("suite_list_project_assets", { p_project_id: id });
@@ -51,7 +51,7 @@ it("loads project assets without exposing extra data", async () => {
     project: { id, name: "School fit-out", role: "editor" },
     walks: [{ id, name: "Site survey" }],
     documents: [{ id, name: "Level 1" }],
-    drawings: [{ id, name: "Drawing" }],
+    drawings: [{ id, name: "Drawing", hasCloudFile: true }],
   });
 });
 
@@ -90,4 +90,26 @@ it("requires edit permission to create a walkthrough in a shared project", async
   }));
   expect(response.status).toBe(403);
   expect(mocks.from).not.toHaveBeenCalled();
+});
+
+
+it("can create a free-plan project document once a document is archived", async () => {
+  mocks.user.mockResolvedValue({ id: "user-1", accountPlan: "free" });
+  mocks.rpc.mockResolvedValue({ data: true });
+  const rows = [{ archived_at: null }, { archived_at: null as string | null }];
+  mocks.filter.is.mockImplementation((column: string) => column === "archived_at"
+    ? Promise.resolve({ count: rows.filter((row) => row.archived_at === null).length })
+    : mocks.filter);
+  const create = () => POST(new Request(url, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ op: "new-walk", projectId: id }),
+  }));
+
+  const full = await create();
+  expect(full.status).toBe(409);
+  await expect(full.json()).resolves.toEqual({ error: "Your plan allows 2 active documents." });
+  rows[1].archived_at = "2026-12-07";
+  expect((await create()).status).toBe(200);
+  expect(mocks.filter.is).toHaveBeenCalledWith("deleted_at", null);
+  expect(mocks.filter.is).toHaveBeenCalledWith("archived_at", null);
 });

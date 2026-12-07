@@ -13,7 +13,7 @@ export const SECURITY_HEADERS: ReadonlyArray<{ key: string; value: string }> = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'wasm-unsafe-eval' 'sha256-6LNwciwDyBEUPxeVN+nVQzombkP8heSzM8TkB9DCA2A=' https://challenges.cloudflare.com https://accounts.google.com/gsi/client https://apis.google.com",
+      "script-src 'self' 'wasm-unsafe-eval' 'sha256-IEinHReCMhGYO1I7a2jKvEuCzhk6RkMlGhQexJrYZSw=' https://challenges.cloudflare.com https://accounts.google.com/gsi/client https://apis.google.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",

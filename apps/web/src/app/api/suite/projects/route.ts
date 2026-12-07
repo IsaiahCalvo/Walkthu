@@ -20,6 +20,7 @@ function assets(rows: unknown, idKey: string): ProjectAsset[] {
       id,
       name: typeof name === "string" && name.trim() ? name : "Untitled",
       ...(typeof transferId === "string" && UUID.test(transferId) ? { transferId } : {}),
+      ...("file_key" in row ? { hasCloudFile: typeof row.file_key === "string" && !!row.file_key } : {}),
     }];
   });
 }
@@ -56,13 +57,17 @@ export async function GET(request: Request): Promise<Response> {
       }
       return active;
     };
+    // The suite asset RPC lists the drawings but omits their cloud file status.
     const result = await db.rpc("suite_list_project_assets", { p_project_id: projectId });
     if (!result.error) {
+      const drawings = assets(result.data?.plot_jobs, "job_id");
+      const cloudJobs = drawings.length ? await db.rpc("plot_list_jobs").eq("project_id", projectId) : null;
+      const status = new Map(assets(cloudJobs?.data, "id").map(({ id, hasCloudFile }) => [id, hasCloudFile]));
       return NextResponse.json({
         project,
         walks: await activeWalks(result.data?.walkthroughs),
         documents: assets(result.data?.documents, "document_id"),
-        drawings: assets(result.data?.plot_jobs, "job_id"),
+        drawings: drawings.map((drawing) => ({ ...drawing, hasCloudFile: status.get(drawing.id) ?? drawing.hasCloudFile })),
       }, { headers });
     }
     if (!["PGRST202", "42883"].includes(result.error.code)) return fail(result.error.code === "42501" ? 403 : 502);
@@ -147,7 +152,7 @@ export async function POST(request: Request): Promise<Response> {
   const limit = planConfigFor(user.accountPlan).activeWalkthroughLimit;
   if (limit !== null) {
     const { count, error } = await supabase.from("walkthroughs").select("id", { head: true, count: "exact" })
-      .eq("owner_id", user.id).is("deleted_at", null);
+      .eq("owner_id", user.id).is("deleted_at", null).is("archived_at", null);
     if (error) return fail(502);
     if ((count ?? 0) >= limit) {
       return NextResponse.json({ error: `Your plan allows ${limit} active documents.` }, { status: 409, headers });

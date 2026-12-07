@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ProjectsPanel } from "./projects-panel";
 
@@ -22,20 +22,26 @@ it("opens the walkthrough under the original shared project ID", async () => {
     .mockResolvedValueOnce(Response.json({
       walks: [{ id: walkId, name: "Level one site walk" }],
       documents: [{ id: walkId, name: "Survey PDF", transferId: walkId }],
-      drawings: [{ id: walkId, name: "Plot plan" }],
+      drawings: [{ id: walkId, name: "Plot plan", hasCloudFile: true }, { id: "local", name: "Local plan", hasCloudFile: false }],
     }));
   vi.stubGlobal("fetch", fetch);
   render(<ProjectsPanel />);
 
   fireEvent.click(await screen.findByRole("button", { name: "School fit-out" }));
   const walk = await screen.findByRole("link", { name: "Level one site walk" });
-  const plot = screen.getByRole("link", { name: "Open in Plot" });
+  const plotRow = within(screen.getByText("Plot plan").closest("li")!);
+  const plot = plotRow.getByRole("link", { name: "Open in Plot" });
   expect(walk.getAttribute("href")).toBe(`/survey-projects/${projectId}/walks/${walkId}`);
   expect(plot.getAttribute("href")).toBe(`https://plot.kalvoe.com/?project=${projectId}&job=${walkId}`);
   expect(screen.getByRole("link", { name: "Open in Survey" }).getAttribute("href"))
     .toBe(`https://survey.kalvoe.com/?project=${projectId}&doc=${walkId}`);
-  expect(screen.getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
+  expect(within(screen.getByRole("region", { name: "Survey documents" })).getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
     .toBe(`/import?project=${projectId}&transfer=${walkId}`);
+  expect(plotRow.getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
+    .toBe(`/import?project=${projectId}&plotJob=${walkId}`);
+  const local = within(screen.getByText("Local plan").closest("li")!);
+  expect(local.getByText("Saved locally in Plot — open in Plot to sync")).toBeTruthy();
+  expect(local.queryByRole("link", { name: "Import into Walkthru" })).toBeNull();
   expect(fetch.mock.calls[1][0]).toBe(`/api/suite/projects?project=${projectId}`);
 });
 

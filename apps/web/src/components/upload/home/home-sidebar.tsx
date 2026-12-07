@@ -100,10 +100,13 @@ export function EditorialSidebar({
       })}
 
       <div className="mt-auto max-sm:ml-auto max-sm:mt-0">
-        <button type="button" aria-current={section === "archive" ? "page" : undefined}
-          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? PICK_ON : PICK_OFF} max-sm:hidden`}>
-          <svg {...iconProps} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7V12L15 14" /></svg>
-          Archive
+        <button type="button" aria-label="Archive" data-active={section === "archive"} aria-current={section === "archive" ? "page" : undefined}
+          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? `${PICK_ON} shadow-[inset_2px_0_var(--accent)]` : PICK_OFF} max-sm:hidden`}>
+          <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 shrink-0"
+            style={{ color: section === "archive" ? "var(--ink)" : "var(--ink-muted)" }}>
+            <svg {...iconProps}><circle cx="12" cy="12" r="9" /><path d="M12 7V12L15 14" /></svg>
+          </span>
+          <span className="min-w-0 flex-1 truncate">Archive</span>
         </button>
         {user && <ProfileMenu user={user} onChange={onChange} onStorage={onStorage} />}
       </div>
@@ -183,7 +186,7 @@ function TemplatesIcon() {
   return <svg {...iconProps}>
     <rect x="5" y="4" width="14" height="16" rx="1.56" />
     <path d="M9 4C9 3.44772 9.44772 3 10 3H14C14.5523 3 15 3.44772 15 4V6H9V4Z" />
-    <path d="M7 10H17" /><path d="M7 13H17" /><path d="M7 16H15" />
+    <path d="M7 10H17" /><path d="M7 13H17" /><path d="M7 16H15" /><path d="M7 19H16" />
   </svg>;
 }
 

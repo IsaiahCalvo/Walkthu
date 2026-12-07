@@ -106,10 +106,15 @@ export async function downloadSuiteTransfer(projectId: string, transferId: strin
       !Number.isSafeInteger(item.bytes) || item.bytes <= 0 || item.bytes > MAX_BYTES) {
     throw new Error("This transfer is not a job package for this project.");
   }
-  const response = await fetch(validatedStorageUrl(item.downloadUrl), { redirect: "error", cache: "no-store" });
-  if (!response.ok) throw new Error("The job package could not be downloaded.");
+  const blob = await downloadSuiteFile(item.downloadUrl, item.bytes, MAX_BYTES, "job package");
+  return { blob: blob.slice(0, blob.size, "application/zip"), title: item.title };
+}
+
+export async function downloadSuiteFile(url: string, expectedBytes: number | null, limit: number, label: string) {
+  const response = await fetch(validatedStorageUrl(url), { redirect: "error", cache: "no-store" });
+  if (!response.ok) throw new Error(`The ${label} could not be downloaded.`);
   const reader = response.body?.getReader();
-  if (!reader) throw new Error("The job package download was incomplete.");
+  if (!reader) throw new Error(`The ${label} download was incomplete.`);
   const chunks: Uint8Array<ArrayBuffer>[] = [];
   let length = 0;
   try {
@@ -117,17 +122,19 @@ export async function downloadSuiteTransfer(projectId: string, transferId: strin
       const { value, done } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > item.bytes) {
+      if (length > (expectedBytes ?? limit)) {
         await reader.cancel();
-        throw new Error("The job package download exceeds its expected size.");
+        throw new Error(`The ${label} download exceeds its expected size.`);
       }
       chunks.push(new Uint8Array(value));
     }
   } finally {
     reader.releaseLock();
   }
-  if (length !== item.bytes) throw new Error("The job package download was incomplete.");
-  return { blob: new Blob(chunks, { type: "application/zip" }), title: item.title };
+  if (!length || (expectedBytes !== null && length !== expectedBytes)) {
+    throw new Error(`The ${label} download was incomplete.`);
+  }
+  return new Blob(chunks);
 }
 
 export async function listSuiteTransfers(projectId: string) {
