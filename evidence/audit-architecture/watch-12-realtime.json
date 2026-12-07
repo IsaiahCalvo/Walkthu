@@ -1,0 +1,188 @@
+{
+  "measuredAt": "2026-12-07T08:01:44.911Z",
+  "productCommit": "40c870b8",
+  "masterHead": "e2712a0f",
+  "heartbeatIntervalMs": 25000,
+  "idleHeartbeatsPerMin": 2.4,
+  "hiddenPauseGraceMs": 15000,
+  "commentsSelectLimit": 5000,
+  "channels": {
+    "home": 0,
+    "openWalkWithoutCommentsRail": 0,
+    "openWalkCommentsRailOnce": 1,
+    "extraChannelsIfCommentsTabLeft": 0,
+    "stopOnWalkClose": true,
+    "channelName": "annotation-comments:${walkthroughId}:${Math.random().toString(36).slice(2)}"
+  },
+  "reconnect": [
+    {
+      "visibility": "visible",
+      "attempt": 1,
+      "raw": 1000,
+      "min": 1000,
+      "max": 1250
+    },
+    {
+      "visibility": "visible",
+      "attempt": 2,
+      "raw": 2000,
+      "min": 1500,
+      "max": 2500
+    },
+    {
+      "visibility": "visible",
+      "attempt": 3,
+      "raw": 4000,
+      "min": 3000,
+      "max": 5000
+    },
+    {
+      "visibility": "visible",
+      "attempt": 4,
+      "raw": 8000,
+      "min": 6000,
+      "max": 10000
+    },
+    {
+      "visibility": "visible",
+      "attempt": 5,
+      "raw": 16000,
+      "min": 12000,
+      "max": 20000
+    },
+    {
+      "visibility": "visible",
+      "attempt": 6,
+      "raw": 32000,
+      "min": 24000,
+      "max": 40000
+    },
+    {
+      "visibility": "visible",
+      "attempt": 7,
+      "raw": 60000,
+      "min": 45000,
+      "max": 75000
+    },
+    {
+      "visibility": "visible",
+      "attempt": 8,
+      "raw": 60000,
+      "min": 45000,
+      "max": 75000
+    },
+    {
+      "visibility": "visible",
+      "attempt": 9,
+      "raw": 60000,
+      "min": 45000,
+      "max": 75000
+    },
+    {
+      "visibility": "visible",
+      "attempt": 10,
+      "raw": 60000,
+      "min": 45000,
+      "max": 75000
+    },
+    {
+      "visibility": "visible",
+      "attempt": 11,
+      "raw": 60000,
+      "min": 45000,
+      "max": 75000
+    },
+    {
+      "visibility": "visible",
+      "attempt": 12,
+      "raw": 60000,
+      "min": 45000,
+      "max": 75000
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 1,
+      "raw": 1000,
+      "min": 1000,
+      "max": 1250
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 2,
+      "raw": 2000,
+      "min": 1500,
+      "max": 2500
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 3,
+      "raw": 4000,
+      "min": 3000,
+      "max": 5000
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 4,
+      "raw": 8000,
+      "min": 6000,
+      "max": 10000
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 5,
+      "raw": 16000,
+      "min": 12000,
+      "max": 20000
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 6,
+      "raw": 32000,
+      "min": 24000,
+      "max": 40000
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 7,
+      "raw": 64000,
+      "min": 48000,
+      "max": 80000
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 8,
+      "raw": 120000,
+      "min": 90000,
+      "max": 150000
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 9,
+      "raw": 120000,
+      "min": 90000,
+      "max": 150000
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 10,
+      "raw": 120000,
+      "min": 90000,
+      "max": 150000
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 11,
+      "raw": 120000,
+      "min": 90000,
+      "max": 150000
+    },
+    {
+      "visibility": "hidden",
+      "attempt": 12,
+      "raw": 120000,
+      "min": 90000,
+      "max": 150000
+    }
+  ],
+  "notes": "Copied from apps/web/src/utils/supabase/client.ts computeRealtimeReconnectDelayMs. Jitter 0.75-1.25 of capped raw, floor 1000ms. Cap is applied before jitter so visible max can be 75s and hidden 150s."
+}
