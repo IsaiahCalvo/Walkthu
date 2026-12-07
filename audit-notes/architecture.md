@@ -27,11 +27,11 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 12 | [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Split the Pages Function so Stripe/pdf-lib are not in the manifest isolate | **~5,000 KiB raw / ~700–1,000 KiB gzip** off most Function cold starts. Local **35 ms → ~2 ms**. Live first **311 ms**, warm **37–415 ms** | M |
 | 13 | [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) Mount pin tooltips for the current page (or on hover) only | **~180 ms** of 4×-CPU commit (230 ms → ~10 ms); **1,000 → ~24** `useFloating` trees. CSS pan of 1,000 pins is already 60 fps | M |
 | 14 | [#816](https://github.com/IsaiahCalvo/Walkthu/issues/816) Lock the web Node outbox across tabs | Stops last-write-wins dropping an offline Node move. Two-tab race **27 / 80** dropped; sequential **0**. Recording already has `navigator.locks`. **0 KiB** | M |
-| 15 | [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) Serve `/cmaps` and `/standard_fonts` as static (drop Function include); prove CJK paint | Files now exist (`Adobe-GB1-UCS2.bcmap` **34 KiB**). Live GET is still a Function: **439–489 ms**, `max-age=0`. Static hashed JS is **70 ms**. `LiberationSans-Regular.otf` still **404**. Do not close until a CID plan paints | S |
+| 15 | [#886](https://github.com/IsaiahCalvo/Walkthu/issues/886) Long-cache `/cmaps` and `/standard_fonts` hits (Function already 404s misses) | CID `/try` now paints (#864 closed). Two cmap GETs still **`max-age=0`**: **721 B / 474 ms** and **41 KiB / 211 ms**. Hashed worker is 1y / ~70 ms. Misses stay 404 no-store | S |
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` still CANCELED (`exit 0`) on every evidence push, #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor), #769 transcription poll **15 / min** Function (unsigned 307 warm **313 ms**), [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs `asset-urls` **~15 / hour** (unsigned 307 warm **106 ms**). Closed with live proof: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) hashed worker 1y **70 ms**, [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) missing `/assets` is 404 no-store. #864 moved into row 15.
+Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` still CANCELED (`exit 0`) on every evidence push, #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor), #769 transcription poll **15 / min** Function (unsigned 307 warm **313 ms**), [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs `asset-urls` **~15 / hour** (unsigned 307 warm **106 ms**). Closed with live proof: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) hashed worker 1y **70 ms**, [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) missing `/assets` is 404 no-store, [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CID `/try` paints (**1,163** non-white px). #886 is row 15.
 
 ## Searched before filing
 
@@ -72,7 +72,8 @@ Medium:
 - [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) Missing `/assets/*` hashes return HTML with a 1-year immutable cache (watch 8) — **closed** watch 39, 404 no-store
 - [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840) Home search walks every walk in 100 sequential RPCs (watch 11)
 - [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853) Home list loads 1280 px / 300 KiB floor previews into 88×62 cards (watch 13)
-- [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK / CID floor plans render blank: no `cMapUrl` (watch 28)
+- [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK / CID floor plans render blank: no `cMapUrl` (watch 28) — **closed** watch 40, CID `/try` paints
+- [#886](https://github.com/IsaiahCalvo/Walkthu/issues/886) CJK cmaps / standard fonts revalidate through the Pages Function (watch 40)
 - [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) Idle PDF walk POSTs asset-urls ~15 / hour (watch 32)
 - [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) Signed-out bootstrap is still a Function (watch 30)
 - [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Unused 4.5 MiB `pdfium.wasm` in every deploy
@@ -648,7 +649,15 @@ Evidence: cycles 31–39 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-ev
 
 ## Watch window 5 (24/7, 3-hour slices)
 
-Started 2026-12-07 ~16:51 UTC. Recurring 20 min. First tick rechecks master/Nightly, then one new architecture probe. #812 and #835 are closed. #864 is row 15.
+Started 2026-12-07 ~16:51 UTC. Recurring 20 min. First tick rechecks master/Nightly, then one new architecture probe. #812 and #835 are closed. #864 is closed with paint proof. #886 is row 15.
+
+### Cycle 1 / watch-40 (17:00 UTC)
+
+- `origin/master` still **`01bd22ac`**. Nightly **0** of that SHA; last READY `qa-evidence` `75961e30`. #811 still draft 04:41. Leftover `walkthrough` still **CANCELED**.
+- [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864#issuecomment-7489639908) live `/try` CID fixture now paints: canvas **1,163** non-white px; cmaps `90ms-RKSJ-H` + `Adobe-Japan1-UCS2`. Stay closed.
+- New [#886](https://github.com/IsaiahCalvo/Walkthu/issues/886): those cmap hits are still Function **`max-age=0`** (**474 ms** / **211 ms**). `LiberationSans-Regular.ttf` is 200 (the `.otf` 404 was a wrong name). Top-15 row 15 is now #886.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/c5997e98f99e04f5a26d3ca423b71874fc71e9e5/evidence/audit-architecture/watch-40.md
 
 ## Do not do
 
