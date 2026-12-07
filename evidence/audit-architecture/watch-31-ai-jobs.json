@@ -1,0 +1,46 @@
+{
+  "measuredAt": "2026-12-07T14:00:32Z",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "paths": {
+    "/": {
+      "http": 200,
+      "size": 2650,
+      "ct": "text/html; charset=utf-8",
+      "cache": "public, max-age=0, must-revalidate",
+      "loc": "",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c",
+      "first": 47.6,
+      "warm_median": 68.1,
+      "warm_minmax": [
+        53.2,
+        82.7
+      ],
+      "all": [
+        47.6,
+        82.7,
+        53.2,
+        68.1
+      ]
+    },
+    "/api/walkthroughs/00000000-0000-4000-8000-000000000001/ai-jobs": {
+      "http": 307,
+      "size": 0,
+      "ct": "",
+      "cache": "",
+      "loc": "https://walkthru-ey6.pages.dev/auth",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c",
+      "first": 324.5,
+      "warm_median": 312.8,
+      "warm_minmax": [
+        51.5,
+        453.1
+      ],
+      "all": [
+        324.5,
+        453.1,
+        51.5,
+        312.8
+      ]
+    }
+  }
+}
