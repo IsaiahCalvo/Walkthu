@@ -346,3 +346,12 @@ Walkthru Summary / Transcribe still have **no delete, rename, move, or share too
 - Cloud/Ollama notes never receive node titles. Filed [#867](https://github.com/IsaiahCalvo/Walkthu/issues/867).
 - 3B sparse walk leaked **Technical Requirements** (still #795). 3B w2: bad JSON. 1.5B missed D-118 / most rooms.
 - Do not swap Summary to 1–3B. See `ai-harness/results/watch3-hallucination.md`. Commented on #795.
+
+### Probe 7 — prompt size budget (timer 14:00Z)
+
+`master` still `e2712a0f`. Spend $0. Copied Survey `ai-harness/results/watch3-prompt-budget.md`.
+
+- 15 min notes: **13758 chars / ~3440 tokens**, 11% static Zoom wrapper. Under 120k.
+- 3 h: **148893 chars** — still over 120k ([#859](https://github.com/IsaiahCalvo/Walkthu/issues/859)).
+- STT bill is audio minutes, not the notes prompt ([#843](https://github.com/IsaiahCalvo/Walkthu/issues/843)). Hint 700 chars, OpenAI only (#857).
+- Survey Talk compactHistory cuts at ~16 items ([Survey #2243](https://github.com/IsaiahCalvo/Survey/issues/2243)).
