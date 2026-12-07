@@ -54,6 +54,28 @@ function makeTemplate(id: string, name: string): TemplateRecord {
   };
 }
 
+describe("TemplatesPanel page head search, as Survey's (KAL-907)", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("narrows the template list by name and says when none match", () => {
+    render(
+      <TemplatesPanel
+        templates={[makeTemplate("t1", "Electrical"), makeTemplate("t2", "Lighting")]}
+        accountPlan="pro"
+      />,
+    );
+    const list = screen.getByRole("complementary", { name: "Template list" });
+    expect(list.textContent).toContain("Electrical");
+    fireEvent.change(screen.getByPlaceholderText("Search templates"), { target: { value: "light" } });
+    expect(list.textContent).not.toContain("Electrical");
+    expect(list.textContent).toContain("Lighting");
+    fireEvent.change(screen.getByPlaceholderText("Search templates"), { target: { value: "zzz" } });
+    expect(screen.getByText("No templates match your search.")).toBeTruthy();
+  });
+});
+
 describe("TemplatesPanel Free plan template limit (#609)", () => {
   beforeEach(() => {
     navMocks.refresh.mockClear();

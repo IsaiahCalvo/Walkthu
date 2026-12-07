@@ -65,7 +65,9 @@ export function SendToPlotMenuItem({ walkthroughId, title, onDone }: {
         const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/kvjob`, { cache: "no-store" });
         if (!response.ok) throw new Error(response.status === 401 ? "Sign in, then try again." : "Could not make the job file.");
         download.current = {
-          blob: await response.blob(),
+          // Rebuild the bytes as this realm's Blob: some runtimes (Node 22 under
+          // jsdom) hand back a Blob from another realm that fails Blob checks.
+          blob: new Blob([await response.arrayBuffer()], { type: response.headers.get("content-type") ?? "" }),
           name: fileNameFrom(response.headers.get("content-disposition")) ?? `${title.trim() || "Walkthrough"}.kvjob`,
           warning: [
             nodesLeftOutWarning(response.headers.get(KVJOB_NODES_LEFT_OUT_HEADER)),
