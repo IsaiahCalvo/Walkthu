@@ -337,3 +337,12 @@ Walkthru has no Live Talk / hands-free gate. Survey-only: hang-up mid two-tool b
 ### Probe 5 — AI tool permissions vs Survey #2184 (timer 13:10Z)
 
 Walkthru Summary / Transcribe still have **no delete, rename, move, or share tools**. Survey Talk: annotation delete is still [#2184](https://github.com/IsaiahCalvo/Survey/issues/2184); rename/move write with no Undo ([#2238](https://github.com/IsaiahCalvo/Survey/issues/2238)); no document-share tool. Copied Survey `ai-harness/results/watch3-permissions.md`. Spend $0.
+
+### Probe 6 — Summary vs source nodes (timer 13:35Z)
+
+`master` still `e2712a0f`. Spend $0. Local stack down. Four walks with known pins. Product fallback + rules + Ollama on the **real** `meetingIntelligencePrompt`.
+
+- Fallback / rules: **0 invented equipment IDs**. Fallback still misses most pins (#794).
+- Cloud/Ollama notes never receive node titles. Filed [#867](https://github.com/IsaiahCalvo/Walkthu/issues/867).
+- 3B sparse walk leaked **Technical Requirements** (still #795). 3B w2: bad JSON. 1.5B missed D-118 / most rooms.
+- Do not swap Summary to 1–3B. See `ai-harness/results/watch3-hallucination.md`. Commented on #795.
