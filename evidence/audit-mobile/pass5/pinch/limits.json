@@ -1,0 +1,23 @@
+{
+  "surveyMenu": {
+    "percentText": "53%",
+    "minusDisabled": false,
+    "plusDisabled": false,
+    "menuOpen": true
+  },
+  "surveyAfterPlus": {
+    "percentText": "53%",
+    "minusDisabled": false,
+    "plusDisabled": false,
+    "menuOpen": true
+  },
+  "surveyAfterMinus": {
+    "percentText": "53%",
+    "minusDisabled": false,
+    "plusDisabled": false,
+    "menuOpen": true
+  },
+  "walkthru": {
+    "doubleTapTried": true
+  }
+}

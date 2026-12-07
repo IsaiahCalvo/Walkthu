@@ -1,0 +1,172 @@
+{
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "cpuThrottle": 6,
+  "survey": {
+    "start": {
+      "zoomLabels": [
+        "Zoom and fit options",
+        "Zoom level",
+        "Zoom out",
+        "Zoom in",
+        "Zoom and fit mode"
+      ],
+      "pdfZoomScalePercent": null,
+      "pillText": "",
+      "hasMinus": true,
+      "hasPlus": true,
+      "maxMatrixScale": 1,
+      "matrixCount": 23
+    },
+    "pinchUnthrottled": {
+      "frames": 33,
+      "fps": 56.6,
+      "hitchMs": 33,
+      "gestureMs": 545,
+      "p95Ms": 33
+    },
+    "afterPinchIn": {
+      "zoomLabels": [
+        "Zoom and fit options",
+        "Zoom level",
+        "Zoom out",
+        "Zoom in",
+        "Zoom and fit mode"
+      ],
+      "pdfZoomScalePercent": null,
+      "pillText": "",
+      "hasMinus": true,
+      "hasPlus": true,
+      "maxMatrixScale": 1.19,
+      "matrixCount": 23
+    },
+    "panUnthrottled": {
+      "frames": 46,
+      "fps": 60,
+      "hitchMs": 17,
+      "gestureMs": 727,
+      "p95Ms": 17
+    },
+    "maxLive": {
+      "zoomLabels": [
+        "Zoom and fit options",
+        "Zoom level",
+        "Zoom out",
+        "Zoom in",
+        "Zoom and fit mode"
+      ],
+      "pdfZoomScalePercent": null,
+      "pillText": "",
+      "hasMinus": true,
+      "hasPlus": true,
+      "maxMatrixScale": 8,
+      "matrixCount": 24
+    },
+    "minLive": {
+      "zoomLabels": [
+        "Zoom and fit options",
+        "Zoom level",
+        "Zoom out",
+        "Zoom in",
+        "Zoom and fit mode"
+      ],
+      "pdfZoomScalePercent": null,
+      "pillText": "",
+      "hasMinus": true,
+      "hasPlus": true,
+      "maxMatrixScale": 8,
+      "matrixCount": 23
+    },
+    "pinch6x": {
+      "frames": 13,
+      "fps": 7.6,
+      "hitchMs": 617,
+      "gestureMs": 1853,
+      "p95Ms": 617
+    },
+    "pan6x": {
+      "frames": 16,
+      "fps": 24.6,
+      "hitchMs": 250,
+      "gestureMs": 756,
+      "p95Ms": 250
+    }
+  },
+  "walkthru": {
+    "start": {
+      "zoomLabels": [],
+      "pdfZoomScalePercent": null,
+      "pillText": "",
+      "hasMinus": false,
+      "hasPlus": false,
+      "maxMatrixScale": 1,
+      "matrixCount": 2
+    },
+    "pinchUnthrottled": {
+      "frames": 30,
+      "fps": 60,
+      "hitchMs": 17,
+      "gestureMs": 455,
+      "p95Ms": 17
+    },
+    "afterPinchIn": {
+      "zoomLabels": [],
+      "pdfZoomScalePercent": null,
+      "pillText": "",
+      "hasMinus": false,
+      "hasPlus": false,
+      "maxMatrixScale": 1.622,
+      "matrixCount": 2
+    },
+    "panUnthrottled": {
+      "frames": 45,
+      "fps": 60,
+      "hitchMs": 17,
+      "gestureMs": 705,
+      "p95Ms": 17
+    },
+    "maxLive": {
+      "zoomLabels": [],
+      "pdfZoomScalePercent": null,
+      "pillText": "",
+      "hasMinus": false,
+      "hasPlus": false,
+      "maxMatrixScale": 5,
+      "matrixCount": 2
+    },
+    "minLive": {
+      "zoomLabels": [],
+      "pdfZoomScalePercent": null,
+      "pillText": "",
+      "hasMinus": false,
+      "hasPlus": false,
+      "maxMatrixScale": 5,
+      "matrixCount": 2
+    },
+    "pinch6x": {
+      "frames": 31,
+      "fps": 58.1,
+      "hitchMs": 33,
+      "gestureMs": 479,
+      "p95Ms": 17
+    },
+    "pan6x": {
+      "frames": 45,
+      "fps": 60,
+      "hitchMs": 17,
+      "gestureMs": 715,
+      "p95Ms": 17
+    }
+  },
+  "code": {
+    "survey": {
+      "clampScale": "0.01–40.0 (1%–4000%)",
+      "mobileBaseRaster": 1.25
+    },
+    "walkthruPhone": {
+      "zoomAt": "Math.min(5, Math.max(1, requestedScale)) → 100%–500%"
+    }
+  }
+}
