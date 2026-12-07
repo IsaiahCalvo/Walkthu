@@ -186,9 +186,15 @@ Summary has **no tools**. The prompt already wraps the transcript as JSON and ca
 
 Survey-side: Talk can delete an annotation if the model itself sets `confirm: true`, even when markup tools were not opened this turn — Survey [#2184](https://github.com/IsaiahCalvo/Survey/issues/2184). Table lives on Survey `audit-notes/ai-harness/results/prompt-injection.md`.
 
+## Watch 5 (2026-12-07T06:55Z)
+
+`master` still `e2712a0f`. Survey-side mocked T&gt;0 ×10 lives on Survey `audit-notes/ai-harness/results/determinism.md`.
+
+Walkthru Summary has **no tools**. OpenAI path already uses `json_schema` (`walkthrough_meeting_intelligence`). Gemini is JSON mime, temperature 0.1, no schema. Pin wording with the pass-3 rule summary; keys are already required on OpenAI.
+
 ## What is next
 
-- Idle ticks: mocked temp&gt;0 tool-choice; Walkthru polish/chat/ask inventory + rule drafts.
+- Idle ticks: Walkthru polish/chat/ask inventory + rule drafts.
 - Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
 - Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
 - TTS is still a job with no speaker; leave until a playback UI exists.
