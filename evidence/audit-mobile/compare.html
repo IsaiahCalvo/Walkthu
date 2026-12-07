@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Walkthru vs Survey phone apps — audit comparison</title>
+  <style>
+    :root {
+      --wt-ground: #131315;
+      --wt-panel: #1c1c1e;
+      --wt-raised: #242426;
+      --wt-raised2: #2c2c2f;
+      --wt-ink: #e8e7e2;
+      --wt-ink2: #d2d1cc;
+      --wt-ink3: #9a9a97;
+      --wt-line: #2c2c2f;
+      --wt-line2: #3f3f43;
+      --wt-accent: #e07a5e;
+      --sv-ground: #131315;
+      --sv-panel: #1c1c1e;
+      --sv-raised: #242426;
+      --sv-raised2: #2c2c2f;
+      --sv-ink: #e8e7e2;
+      --sv-ink2: #d2d1cc;
+      --sv-ink3: #9a9a97;
+      --sv-accent: #d8a84e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      background: #0b0b0c;
+      color: #e8e7e2;
+      padding: 24px 28px 48px;
+    }
+    h1 { font-size: 22px; font-weight: 650; margin: 0 0 8px; letter-spacing: -0.3px; }
+    .lead { color: #9a9a97; font-size: 14px; line-height: 1.45; max-width: 920px; margin: 0 0 28px; }
+    h2 { font-size: 16px; margin: 36px 0 12px; color: #d2d1cc; font-weight: 600; }
+    .note {
+      font-size: 12.5px;
+      color: #9a9a97;
+      border: 1px solid #3f3f43;
+      background: #1c1c1e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin: 0 0 20px;
+      max-width: 920px;
+    }
+    .row { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+    .phone {
+      width: 390px;
+      min-height: 640px;
+      background: var(--wt-ground);
+      border: 1px solid #3f3f43;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone.survey { }
+    .caption {
+      font-size: 12px;
+      color: #9a9a97;
+      margin: 8px 0 0;
+      width: 390px;
+    }
+    .status { height: 44px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 18px 8px; font-size: 12px; color: #9a9a97; }
+    .screen { flex: 1; padding: 18px 16px 12px; display: flex; flex-direction: column; }
+    .logo { font-weight: 650; font-size: 15px; color: var(--wt-ink); }
+    .survey .logo { color: var(--sv-ink); }
+    .hero { font-size: 28px; font-weight: 650; letter-spacing: -0.4px; line-height: 1.15; margin: 48px 0 12px; }
+    .body { font-size: 14px; color: #d2d1cc; line-height: 20px; }
+    .btn {
+      display: flex; align-items: center; gap: 10px;
+      height: 48px; border-radius: 2px; border: 1px solid #3f3f43;
+      background: #242426; color: #e8e7e2; padding: 0 14px; font-size: 15px; margin-top: 10px;
+    }
+    .survey .btn { border-radius: 8px; }
+    .ghost { margin-top: auto; font-size: 12.5px; color: #9a9a97; }
+    .tabbar {
+      display: flex; gap: 4px; padding: 6px 6px 14px;
+      border-top: 1px solid #3f3f43; background: #131315;
+    }
+    .tab {
+      flex: 1; text-align: center; padding: 8px 0 6px; border-radius: 2px;
+      font-size: 11.5px; color: #9a9a97;
+    }
+    .tab.active { background: #2c2c2f; color: #e8e7e2; border-top: 2px solid var(--wt-accent); }
+    .survey .tab { height: 48px; border-radius: 10px; display: flex; flex-direction: column; justify-content: center; }
+    .survey .tab.active { box-shadow: inset 0 2px var(--sv-accent); background: #242426; border-top: 0; }
+    .header { display: flex; align-items: baseline; justify-content: space-between; }
+    .title { font-size: 24px; font-weight: 650; letter-spacing: -0.3px; }
+    .count { font-size: 10.5px; letter-spacing: 0.8px; text-transform: uppercase; font-family: ui-monospace, monospace; color: #9a9a97; }
+    .search { margin-top: 12px; display: flex; gap: 8px; }
+    .search input {
+      flex: 1; height: 36px; border: 1px solid #3f3f43; background: #242426; color: #e8e7e2;
+      border-radius: 2px; padding: 0 10px;
+    }
+    .survey .search input { border-radius: 6px; }
+    .list { margin-top: 14px; border: 1px solid #3f3f43; border-radius: 2px; overflow: hidden; }
+    .survey .list { border-radius: 8px; }
+    .rowitem { display: flex; justify-content: space-between; padding: 12px 12px; border-top: 1px solid #2c2c2f; }
+    .rowitem:first-child { border-top: 0; }
+    .name { font-size: 15px; font-weight: 500; }
+    .meta { font-size: 12.5px; color: #9a9a97; margin-top: 2px; }
+    .thumb { width: 52px; height: 36px; background: #f5f2ea; border-radius: 2px; }
+    .capture-top { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #3f3f43; }
+    .back { font-size: 14px; color: #d2d1cc; }
+    .pagepill { margin: 0 auto; font-size: 13px; color: #d2d1cc; background: #242426; border: 1px solid #3f3f43; border-radius: 14px; padding: 4px 10px; }
+    .body-split { display: flex; flex: 1; min-height: 420px; }
+    .rail { width: 64px; border-right: 1px solid #3f3f43; padding: 8px 6px; display: flex; flex-direction: column; gap: 8px; }
+    .railbtn { text-align: center; font-size: 10px; color: #9a9a97; padding: 6px 0; }
+    .railbtn.active { color: var(--wt-accent); }
+    .survey .railbtn.active { color: var(--sv-accent); }
+    .plan { flex: 1; background: #2a2a24; position: relative; }
+    .plan::after { content: "plan page"; position: absolute; inset: 40% 20%; color: #6a6a60; font-size: 12px; text-align: center; }
+    .strip { display: flex; gap: 8px; padding: 8px 10px; border-top: 1px solid #3f3f43; overflow: hidden; }
+    .chip { font-size: 11px; color: #9a9a97; padding: 6px 8px; border-radius: 2px; background: #242426; }
+    .chip.on { color: var(--wt-accent); }
+    .survey .chip.on { color: var(--sv-accent); }
+    .missing { outline: 1px dashed #d4a54a; outline-offset: -2px; color: #d4a54a !important; background: #d4a54a14; }
+    table { width: 100%; max-width: 920px; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2c2c2f; vertical-align: top; }
+    th { color: #9a9a97; font-weight: 500; }
+    .bad { color: #f87171; }
+    .ok { color: #8baa6e; }
+    .warn { color: #d4a54a; }
+    .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #242426; color: #9a9a97; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Walkthru vs Survey phone apps</h1>
+  <p class="lead">
+    Audit comparison rebuilt from the phone source on 7 Dec 2026. These are not device photos.
+    No Android emulator or iOS simulator was available on this Linux VM. Walkthru Expo has no web target.
+    Survey’s shipping phone UI is the web app at <code>/mobile</code> inside a WebView; it was not opened on the live site.
+  </p>
+  <p class="note">
+    Walkthru source: <code>apps/mobile</code> on master <code>ea1562ff</code>.
+    Survey source: <code>mobile-expo</code> (WebView shell) + <code>src/home/HubShell.jsx</code> + <code>src/mobile/MobilePdfViewerChrome.jsx</code> on main <code>ae1e379</code>.
+    Layout-only gaps already owned by Linear KAL-906 / Walkthru PR 732 are marked and not re-filed.
+  </p>
+
+  <h2>1. Sign-in</h2>
+  <div class="row">
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>Walkthru</span></div>
+        <div class="screen">
+          <div class="logo">Walkthrough</div>
+          <div class="hero">Walk the site.<br>Drop nodes as you go.</div>
+          <p class="body">Sign in to your Kal Voe account with Google or Microsoft.</p>
+          <div class="btn">Continue with Google</div>
+          <div class="btn">Continue with Microsoft</div>
+          <p class="ghost">Your walkthroughs save on this phone and sync when there is signal.</p>
+        </div>
+      </div>
+      <p class="caption">Walkthru AuthScreen: Google and Microsoft only. Email/password is hidden until you tap the logo five times (for testers). No Sign in with Apple yet (KAL-882).</p>
+    </div>
+    <div>
+      <div class="phone survey">
+        <div class="status"><span>9:41</span><span>Survey</span></div>
+        <div class="screen">
+          <div class="logo">Survey</div>
+          <div class="hero">Sign in</div>
+          <p class="body">Email and password are on the first screen. Google is a native sheet in the Expo app. Microsoft is behind a Nightly flag. Store builds hide Google and Microsoft.</p>
+          <div class="btn">Email</div>
+          <div class="btn">Password</div>
+          <div class="btn">Sign in</div>
+          <div class="btn">Continue with Google</div>
+          <p class="ghost">You can also create an account, reset a password, or use company SSO.</p>
+        </div>
+      </div>
+      <p class="caption">Survey AuthModal (the UI inside the Expo WebView): email/password always visible. Apple is in progress (KAL-882). Store apps hide the Google and Microsoft buttons.</p>
+    </div>
+  </div>
+
+  <h2>2. Home tabs</h2>
+  <div class="row">
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>Walkthru</span></div>
+        <div class="screen">
+          <div class="header"><div class="title">Walkthroughs</div><div class="count">3</div></div>
+          <div class="search"><input value="" placeholder="Search walkthroughs" readonly /></div>
+          <div class="list">
+            <div class="rowitem"><div><div class="name">Cedar Studio QA</div><div class="meta">Edited 2h ago</div></div><div class="thumb"></div></div>
+            <div class="rowitem"><div><div class="name">Collier NYC</div><div class="meta">Edited yesterday</div></div><div class="thumb"></div></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab active">Walkthroughs</div>
+          <div class="tab">Projects</div>
+          <div class="tab">Templates</div>
+          <div class="tab">Settings</div>
+        </div>
+      </div>
+      <p class="caption">Walkthru TabBar: Walkthroughs, Projects (Nightly <code>suite</code> only), Templates, Settings. Square 2px corners and uppercase mono labels. KAL-906 / PR 732 already moves this toward Survey (Documents, Settings in the avatar, rounded tabs).</p>
+    </div>
+    <div>
+      <div class="phone survey">
+        <div class="status"><span>9:41</span><span>Survey</span></div>
+        <div class="screen">
+          <div class="header"><div class="title">Documents</div><div class="count">12</div></div>
+          <div class="search"><input value="" placeholder="Search" readonly /></div>
+          <div class="list">
+            <div class="rowitem"><div><div class="name">Level 2 — Install</div><div class="meta">Up to date</div></div><div class="thumb"></div></div>
+            <div class="rowitem"><div><div class="name">Roof plan</div><div class="meta">Saved locally</div></div><div class="thumb"></div></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab active">Documents</div>
+          <div class="tab">Projects</div>
+          <div class="tab">Templates</div>
+        </div>
+      </div>
+      <p class="caption">Survey HubShell: Documents, Projects, Templates. Settings and Archive sit under the avatar. 56px bar, 48px rounded buttons, gold top line on the active tab.</p>
+    </div>
+  </div>
+
+  <h2>3. Plan tools</h2>
+  <div class="row">
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>Walkthru</span></div>
+        <div class="capture-top"><span class="back">‹ Back</span><span class="pagepill">1 / 3</span><span class="back">Sync</span></div>
+        <div class="body-split">
+          <div class="rail">
+            <div class="railbtn active">Select</div>
+            <div class="railbtn missing">Pin</div>
+            <div class="railbtn">Draw</div>
+            <div class="railbtn">•••</div>
+            <div class="railbtn">Camera</div>
+            <div class="railbtn">Notes</div>
+            <div class="railbtn">Nodes</div>
+          </div>
+          <div class="plan"></div>
+        </div>
+        <div class="strip">
+          <div class="chip on">Pen</div>
+          <div class="chip">Line</div>
+          <div class="chip">Arrow</div>
+          <div class="chip">Callout</div>
+          <div class="chip">Eraser</div>
+        </div>
+      </div>
+      <p class="caption">Walkthru CaptureScreen rail. Draw tools in code: pen, line, arrow, callout, eraser. The Node tool’s visible word is “Pin”. Marks are locked to coral #ba4f2c at 3px. No highlighter, shapes, cloud, measure, text box, or colour picker.</p>
+    </div>
+    <div>
+      <div class="phone survey">
+        <div class="status"><span>9:41</span><span>Survey</span></div>
+        <div class="capture-top"><span class="back">‹</span><span class="pagepill">1 / 12 · Fit</span><span class="back">Undo Redo</span></div>
+        <div class="body-split">
+          <div class="rail">
+            <div class="railbtn">Select</div>
+            <div class="railbtn">Pan</div>
+            <div class="railbtn active">Draw</div>
+            <div class="railbtn">Shapes</div>
+            <div class="railbtn">Text</div>
+            <div class="railbtn">Survey</div>
+          </div>
+          <div class="plan"></div>
+        </div>
+        <div class="strip">
+          <div class="chip on">Pen</div>
+          <div class="chip">Highlighter</div>
+          <div class="chip">Eraser</div>
+          <div class="chip">Rect</div>
+          <div class="chip">Cloud</div>
+          <div class="chip">Text</div>
+        </div>
+      </div>
+      <p class="caption">Survey MobilePdfViewerChrome groups: Draw (pen, highlighter, tape, laser, eraser, ruler), Shapes (rect, ellipse, polygon, cloud, polyline, line, arrow, counter, measure), Text (text, callout, stamp, image, camera, …). Same tools as desktop because the phone is the web viewer in a WebView.</p>
+    </div>
+  </div>
+
+  <h2>4. Settings</h2>
+  <div class="row">
+    <div>
+      <div class="phone" style="min-height: 520px;">
+        <div class="status"><span>9:41</span><span>Walkthru</span></div>
+        <div class="screen">
+          <div class="title">Settings</div>
+          <p class="meta" style="margin-top:16px;text-transform:uppercase;letter-spacing:.8px;font-family:ui-monospace,monospace;">Account</p>
+          <div class="list"><div class="rowitem"><div class="name">Signed in as</div><div class="meta">tester@example.com</div></div></div>
+          <p class="meta" style="margin-top:16px;text-transform:uppercase;letter-spacing:.8px;font-family:ui-monospace,monospace;">Sync</p>
+          <div class="list"><div class="rowitem"><div class="body">Save on this phone first.</div></div></div>
+          <p class="meta" style="margin-top:16px;text-transform:uppercase;letter-spacing:.8px;font-family:ui-monospace,monospace;">About</p>
+          <div class="list"><div class="rowitem"><div class="name">Version</div><div class="meta">0.2.0</div></div></div>
+          <div class="btn" style="background:#ef444426;color:#f87171;border-color:transparent;">Sign out</div>
+        </div>
+      </div>
+      <p class="caption">Walkthru SettingsTab: Account, Sync, About. Desktop Settings is General, Nodes, Capture &amp; Audio, Subscription. None of those extra sections exist on the phone.</p>
+    </div>
+    <div>
+      <div class="phone survey" style="min-height: 520px;">
+        <div class="status"><span>9:41</span><span>Survey</span></div>
+        <div class="screen">
+          <div class="title">Settings</div>
+          <div class="list" style="margin-top:16px;">
+            <div class="rowitem"><div class="name">General</div></div>
+            <div class="rowitem"><div class="name">Annotations</div></div>
+            <div class="rowitem"><div class="name">Connected services</div></div>
+            <div class="rowitem"><div class="name">Subscription</div></div>
+            <div class="rowitem"><div class="name">Company</div></div>
+            <div class="rowitem"><div class="name">Crash reports</div></div>
+            <div class="rowitem"><div class="name">Privacy</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Survey AccountSettings (same as desktop, shown from the avatar): General, Annotations, Connected services, Subscription, Company, Crash reports, Privacy.</p>
+    </div>
+  </div>
+
+  <h2>5. Suite hand-off</h2>
+  <table>
+    <thead>
+      <tr><th></th><th>Walkthru phone</th><th>Survey phone</th><th>Expected</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Same database as web</td>
+        <td class="ok">Yes — SQLite outbox uploads to Survey’s Supabase <code>walkthru</code> schema</td>
+        <td class="ok">Yes — the WebView is the web app</td>
+        <td>Phone work shows up on the web</td>
+      </tr>
+      <tr>
+        <td>Send to Plot</td>
+        <td class="warn">Opens a Plot URL in the browser. No .kvjob file. Projects tab only (Nightly suite flag).</td>
+        <td class="ok">Projects can send a .kvjob / suite transfer</td>
+        <td>A job file or in-app transfer, not a guess-the-browser-link</td>
+      </tr>
+      <tr>
+        <td>Send to Survey</td>
+        <td class="bad">No button. Opening a suite walk uses “Open in browser” to the Walkthru website.</td>
+        <td class="ok">Walkthru hand-off dialog already exists on web/phone</td>
+        <td>Phone can hand a walk to Survey without leaving the app</td>
+      </tr>
+      <tr>
+        <td>Shared device id</td>
+        <td class="warn">Not set on the phone. Relies on a database trigger after sync, once the Node has a Category.</td>
+        <td class="ok">Markers carry <code>suiteId</code></td>
+        <td>A Node placed on the phone keeps one id into Plot and Survey</td>
+      </tr>
+      <tr>
+        <td>Templates</td>
+        <td class="warn">Read-only list. “Edit on the web.”</td>
+        <td class="ok">Templates editor on the phone</td>
+        <td>Same as desktop, or a clear path that does not dump you to a laptop</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>
