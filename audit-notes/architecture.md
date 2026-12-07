@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts, #783 jsdom test time, #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project, #835 missing `/assets` 404 (pair with #812), #840 Home search 100 RPC loop.
+Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts, #783 jsdom test time, #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project, #835 missing `/assets` 404 (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor).
 
 ## Searched before filing
 
@@ -71,6 +71,7 @@ Medium:
 
 - [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) Missing `/assets/*` hashes return HTML with a 1-year immutable cache (watch 8)
 - [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840) Home search walks every walk in 100 sequential RPCs (watch 11)
+- [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853) Home list loads 1280 px / 300 KiB floor previews into 88×62 cards (watch 13)
 - [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Unused 4.5 MiB `pdfium.wasm` in every deploy
 - [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763) Vercel still builds `master` after Pages cutover
 - [#766](https://github.com/IsaiahCalvo/Walkthu/issues/766) Optional dual-pass STT ~5.4× OpenAI cost
@@ -349,6 +350,17 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 - No new issue. Top-15 unchanged.
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-12.md
+
+### Cycle 3 / watch-13 (08:20 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. Latest READY still `qa-evidence`. #811 unchanged. Nothing in #759–#839 closed.
+- Probe 3: storage / media.
+  - Photos: stored size ≈ upload (`quality` 0.82 / `compress` 0.85, **no resize**, no thumb). Still #813.
+  - PDF page-1: **1280 px / 300 KiB** `first-page.jpg`. Node carousel is originals. Home does not load Node photos.
+  - Home list cell is **88×62**; every card is `eager` / `high`. 50 PDF walks at the cap: **15,000 KiB** vs ~**600 KiB** at 176 px. Raster floors sign the **original**. [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853). Comment: [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813#issuecomment-7476137579).
+- Top-15 unchanged (#853 is a follow-on; #813 stays Do 6).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-13.md
 
 ## Do not do
 
