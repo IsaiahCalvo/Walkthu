@@ -264,6 +264,18 @@ Evidence: `qa-evidence` `c5a28798` `evidence/audit-mobile/pass5/layout/`. Survey
 
 Already owned: Walkthru `#842`, Survey `#2191` (commented; 768 is the smallest iPad-class size that flips). Not re-filed.
 
-Next tick: **probe 8** PWA/install (manifest, icons, splash, standalone).
+### Probe 8 DONE (~13:36 UTC) — PWA / install
 
-Pending: 8 PWA. Window-end table after probe 8.
+Evidence: `qa-evidence` `23a291e4` `evidence/audit-mobile/pass5/pwa/`.
+
+| | Survey `/mobile` | Walkthru native | Walkthru web |
+| --- | --- | --- | --- |
+| Manifest linked | **no** (`#2192`) | n/a (store) | yes `/manifest.webmanifest` |
+| SW | `/sw.js` is HTML; 0 regs | n/a | — |
+| Icons | 192 + 512 PNG, apple-touch | Expo icons | icon-192/512 |
+| Splash / theme | `#131315` | **`#ffffff`** | `#1c1c1e` / `#131315` |
+| Standalone | not installable | store app | installable |
+
+Already owned: Survey `#2192` (commented). New: Walkthru [#865](https://github.com/IsaiahCalvo/Walkthu/issues/865) white splash.
+
+**All 8 probes done.** Do not invent more. Window-end table on timer `sub_b2541607`.
