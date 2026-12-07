@@ -416,6 +416,15 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-18.md
 
+### Cycle 9 / watch-19 (10:24 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA (Vercel `walkthu-nightly` latest READY is still `qa-evidence` `75961e30`). #811 still open (draft, 04:41). Nothing in #759–#839 to close.
+- Probe 6 finished. Same `/try` tab, **3,823 s** (63.7 min, 95 samples, EXIT 0): DOM **1,127**, listeners **997**, documents **12**, network **42**, heap **9.58 MB**. After t8: **−392 B** heap, **0** nodes, **0** listeners for 55 min idle. **0 nodes / min** vs Plot #789 **+16k / min**.
+- Do not close #767 (mount cost). #432 stays closed. Comment: https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7479289799
+- No new issue. Top-15 unchanged.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-19.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
