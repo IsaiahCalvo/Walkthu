@@ -27,6 +27,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 5 | Mobile inventory; headed Chrome WebMCP; single-disk Walkthru → Plot → Survey → Plot field return; timings; recheck of own issues | Voice agent vs HTTP MCP on a real document; whether `destructiveHint` confuses clients |
 | 6 | Full human-vs-agent matrix; scripted agent session per app; auth/error harvest; Plot CLI 1 s profile; closed-issue recheck | Voice on a signed-in Survey document; production Plot WebMCP without the DEV gate |
 | 7 | Local mocked-auth Walkthru + Survey sessions; agent quickstart gap lists; WebMCP names/args/descriptions; closed recheck | Real local Supabase (Docker) for Walkthru/Survey; voice vs HTTP on a signed-in Survey document |
+| 8 | Dedup Camera/photo issues; shared agent contract + copy-paste examples; watch commits | Re-run timed script when #747 / #778 / #779 land |
 
 ---
 
@@ -445,3 +446,123 @@ Did not: sign in to production or nightly; did not use live accounts; did not pr
 - Production Plot WebMCP without the DEV gate
 - Sideload Capacitor / Expo store builds
 - Whether `destructiveHint` on Walkthru updates confuses clients (#815)
+
+---
+
+## 11. Pass 8 — issues that must be tickets, not comments
+
+| Finding | Ticket | Not a duplicate of |
+| --- | --- | --- |
+| Walkthru MCP has no photo tool | Walkthu **#747** (already filed) | #815 (naming) |
+| Plot CLI/MCP has no photo command | Plot **#779** (filed this pass) | #761 (desk has no photo slot) |
+| Walkthru→Plot handoff lands 0 devices (Category Camera unmapped) | Plot **#778** (UX + same root cause). Agent extra: `ok: true` with `devices: 0` | Walkthu #743 (the other direction: marks/photos dropped on import *into* Walkthru) |
+
+No new Walkthru issue for Camera: #778 is the one. Commented agent CLI evidence there.
+
+---
+
+## 12. Proposed shared agent contract (spec for Claude)
+
+One interface, three prefixes. HTTP MCP, WebMCP, and CLI expose the **same names**. Old names stay as aliases for one release. Suite naming drift: Walkthu #815.
+
+### 12.1 Rules
+
+| Topic | Contract | Today |
+| --- | --- | --- |
+| **Naming** | `{app}_{verb}_{object}` with `app` in `walkthru`, `plot`, `survey`. HTTP MCP uses the prefix too. | Survey HTTP/voice drop the prefix (#2115) |
+| **Args** | snake_case. `walkthrough_id`, `project_id`, `item_id`, `image_base64`. | Walkthru + Plot JSON are camelCase |
+| **whoami** | `{app}_whoami` → `{ user_id, signed_in, plan, scopes, apps }`. Plot local CLI returns `signed_in: false, surface: "cli"` with the job path. | Plot has `plot_get_project` only |
+| **create / place** | `{app}_place_item` `{ job_id, page, x, y, unit, category, location? }`. `page` is 1-based. `unit` is `pct` (0–1), `in` (viewport inches), or `pt` (PDF points). `category` is the **name** (Camera), never `nodeTypeId`. | `walkthru_create_node` + `nodeTypeId`; Plot `--block`; Survey `survey_add_marker` / `create_item` |
+| **photo** | `{app}_add_photo` `{ item_id, image_base64 }` (JPEG/PNG, ≤ 300 KiB in the JSON call; larger uses a signed upload URL). | Walkthru none (#747). Plot none (#779). Survey WebMCP `survey_add_photo` only |
+| **export** | `{app}_export_kvjob` `{ job_id }` → `{ file_name, download_url? , file_base64?, left_out: [{ id, reason }] }`. | Survey WebMCP `survey_export` is a count summary |
+| **handoff** | `{app}_import_kvjob` `{ job_id, package_path? , package_base64?, blocks?: { [category]: block }, dry_run }`. If any item would be left out and `blocks` does not cover it, **`ok: false`** with `usage` that names the missing `--block Category=Block`. Never `ok: true` with `devices: 0` unless `allow_unmapped: true`. | Plot #778: `ok: true`, devices 0 |
+| **ids** | UUID strings. List replies `{ items, next_offset }`. | Walkthru `nextOffset` camelCase |
+| **pagination** | `limit` (default 50, max 100) + `offset`. Reply `next_offset` or `null`. | Survey WebMCP `list_projects` is a hard 200 |
+| **errors** | One English sentence. HTTP: 401/403/404/409/422/413, never 500 for junk tokens. Plot CLI: `{ ok: false, error, usage }`. MCP tools/call: `isError` + that sentence. | Walkthru junk JWT 500 (#806) |
+| **auth** | Public `/auth.md`. SAT `sat_` + refresh. OAuth 2.1 with PKCE. `/agent-link` to revoke. WebMCP uses the tab session. Opt out: `localStorage['{app}.webmcp']='off'`. | Plot has no `public/auth.md`. Walkthru has no `/agent-link` |
+
+### 12.2 Copy-paste examples (against the contract)
+
+Made-up job: **Pass4 School**, user `pass4-local@example.test`, 1×1 PNG in `image_base64`. These calls are the spec. Today's live names are in comments. Claude should implement until these succeed.
+
+**Walkthru (MCP `POST /api/mcp`, bearer SAT or user JWT)**
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"walkthru_whoami","arguments":{}}}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"walkthru_create_walkthrough","arguments":{"name":"Pass4 School","address":"12 Pass4 Lane"}}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"walkthru_add_floor","arguments":{"walkthrough_id":"<WALK>","name":"Level 1","file_name":"floor.pdf","mime_type":"application/pdf","base64":"<PDF>"}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"walkthru_place_item","arguments":{"walkthrough_id":"<WALK>","floor_id":"<FLOOR>","page":1,"x":0.2,"y":0.3,"unit":"pct","category":"Camera","location":"Main lobby"}}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"walkthru_add_photo","arguments":{"item_id":"<NODE>","image_base64":"<PNG>"}}}
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"walkthru_export_kvjob","arguments":{"walkthrough_id":"<WALK>"}}}
+```
+
+Today: `walkthru_create_node` + `walkthroughId`/`nodeTypeId`/`xPct`; no `walkthru_add_photo` (#747).
+
+**Plot (CLI; MCP tools are the same verbs with a `plot_` prefix)**
+
+```
+plot whoami
+plot job new Pass4 --name "Pass4 School"
+plot device add Pass4 --block "Verkada CD43" --at 12,8 --location "Main lobby"
+plot photo add Pass4 --device C-1-01 --file lobby.png
+plot job export-kvjob Pass4
+plot job import-kvjob Pass4 ./Pass4-School.kvjob --block Camera="Verkada CD43"
+```
+
+MCP:
+
+```json
+{"name":"plot_whoami","arguments":{}}
+{"name":"plot_run_command","arguments":{"argv":["job","new","Pass4","--name","Pass4 School"]}}
+{"name":"plot_add_photo","arguments":{"job":"Pass4","device":"C-1-01","image_base64":"<PNG>"}}
+{"name":"plot_export_kvjob","arguments":{"job":"Pass4"}}
+{"name":"plot_import_kvjob","arguments":{"job":"Pass4","package_path":"./Pass4-School.kvjob","blocks":{"Camera":"Verkada CD43"}}}
+```
+
+Today: no `plot whoami`, no `photo add` (#779). `import-kvjob` without `--block` returns `ok: true` and 0 devices (#778).
+
+**Survey (WebMCP in a signed-in tab, or HTTP MCP with SAT)**
+
+```json
+{"name":"survey_whoami","arguments":{}}
+{"name":"survey_create_project","arguments":{"name":"Pass4 School"}}
+{"name":"survey_upload_pdf","arguments":{"project_id":"<P>","filename":"Level 1.pdf","file_base64":"<PDF>"}}
+{"name":"survey_place_item","arguments":{"document_id":"<D>","page":1,"x":72,"y":72,"width":48,"height":36,"unit":"pt","category":"Camera"}}
+{"name":"survey_add_photo","arguments":{"item_id":"<ITEM>","image_base64":"<PNG>"}}
+{"name":"survey_export_kvjob","arguments":{"project_id":"<P>"}}
+{"name":"survey_import_kvjob","arguments":{"project_id":"<P>","template_id":"<T>","module_id":"mod-security","package_base64":"<KVJOB>","blocks":{"Camera":"camera"}}}
+```
+
+Today: WebMCP has `survey_add_photo` and `survey_export` (counts, not a kvjob). HTTP MCP has no photo (#2114). Workspace import uses `confirm_name_matches`, not `blocks`.
+
+**Suite handoff (one disk)**
+
+1. Walkthru `walkthru_export_kvjob` → `Pass4-School.kvjob`
+2. Plot `plot_import_kvjob` with `blocks: { "Camera": "Verkada CD43" }` (must fail closed without it)
+3. Plot `plot_export_kvjob` → Survey `survey_import_kvjob`
+4. Survey photo + answers → `survey_export_kvjob` return → Plot `plot_apply_field_changes`
+
+Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey item (or Walkthru node), and the return kvjob `sourceApp` is `survey` or `walkthru` as appropriate.
+
+### 12.3 Watch list (re-run the timed script on each fix)
+
+Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted.
+
+Baseline SHAs this pass (no agent-issue commits yet): Walkthru `master` `ea1562ff` (favicon), Plot live `85c5d4a9` (right panel), Survey `main` `ae1e379e` (suite transfers).
+
+Recheck recipe (every few hours, no live sign-in):
+
+```
+git -C /agent/repos/Walkthu fetch origin master && git -C /agent/repos/Walkthu log --oneline ea1562ff..origin/master
+git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline 85c5d4a9..origin/claude/gallant-brahmagupta-12ilw6
+git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log --oneline ae1e379e..origin/main
+```
+
+If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
+
+## 13. Still uncovered / next pass
+
+- Re-run create → photo → export → handoff when #747, #778, or #779 move
+- Real local Supabase (Docker) for Walkthru/Survey
+- Production Plot WebMCP without the DEV gate
+- Voice vs HTTP on a signed-in Survey document
