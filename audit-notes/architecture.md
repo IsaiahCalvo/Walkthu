@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts, #783 jsdom test time, #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project.
+Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts, #783 jsdom test time, #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project, #835 missing `/assets` 404 (pair with #812).
 
 ## Searched before filing
 
@@ -69,6 +69,7 @@ High:
 
 Medium:
 
+- [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) Missing `/assets/*` hashes return HTML with a 1-year immutable cache (watch 8)
 - [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Unused 4.5 MiB `pdfium.wasm` in every deploy
 - [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763) Vercel still builds `master` after Pages cutover
 - [#766](https://github.com/IsaiahCalvo/Walkthu/issues/766) Optional dual-pass STT ~5.4× OpenAI cost
@@ -280,6 +281,16 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 - No new issue.
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-7.md
+
+### Cycle 8 (07:00 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still no that SHA (~2.2 h). Latest READY still `qa-evidence`. #811 unchanged (04:41).
+- Probe: live Cloudflare Pages cache headers on `https://walkthru-ey6.pages.dev` (no sign-in). `walkthru.tools` is 403 challenge from this VM; not filed.
+  - Production HTML still modulepreloads TipTap + PDF.js (#761). Manifest still has no Cache-Control (#759). `pdf.worker` / `pdfium.wasm` still `max-age=0` (#812, #764).
+  - **New:** a missing `/assets/*.js` returns the SPA HTML with `Cache-Control: public, max-age=31536000, immutable`. Other missing paths keep `max-age=0`. [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835). Comment on [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812#issuecomment-7474520312).
+- Top-15 unchanged (this is 0 KiB correctness; pair with #812 when that lands).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-8.md
 
 ### Next probes if master still quiet
 
