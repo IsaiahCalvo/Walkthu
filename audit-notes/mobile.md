@@ -446,7 +446,22 @@ State kept on both apps (strokes + Draw). Toolbars clipped: Survey landscape `#2
 
 New: Walkthru [#888](https://github.com/IsaiahCalvo/Walkthu/issues/888) 360 node clip. Comments Survey `#2131` `#2191`, Walkthru `#842` `#860`. Not `#735` (signed-out home, not viewer).
 
-Next: **W3 probe 3** accessibility (OS 200%, SR labels, 44 px, contrast).
+### W3 probe 3 DONE (~17:45 UTC) — accessibility
+
+Evidence: Walkthru `qa-evidence` `864be495` `evidence/audit-mobile/w3/a11y/`. **10522 ms**. Guest path (no password).
+
+| Check | Survey | Walkthru |
+| --- | --- | --- |
+| OS 200% text | ignored, html 16px (`#2251`) | ignored, html 16px (`#870`) |
+| Visible toolbar SR names | **0 unnamed** (Select, Draw, Pan, Pen, Highlighter, Eraser, Spaces, Survey, …) | **0 unnamed** (Select, Place nodes, Draw, Photo or video, Start recording, …) |
+| Hits &lt;44 | plan **26** (rail 28×28, chips 22×22) `#2168` | Account 28, New 28, Record 82×30, rail 28 `#823` |
+| Contrast | computed pass on guest chrome | painted white-on-dark; RN wrapper reports black (false Δ) |
+
+Icons with **no accessible name** (visible chrome): **none**. Survey Select still looks like List (`#2245`). Measure visual labels leftover `#2134`.
+
+Comments `#2251` `#870` `#2168` `#823` `#2245`. No new issue.
+
+Next: **W3 probe 4** stylus / pen parity.
 
 ### W2 window table (14:01–~16:57 UTC)
 
