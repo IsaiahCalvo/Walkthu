@@ -488,6 +488,25 @@ No issue closed. #827/#826/#829/#831/#824/#825 unchanged (master did not move).
 
 Evidence: `qa-evidence` `e960b64d` `evidence/audit-web-app/235-*` and `236-*`.
 
+### Tick 2 (08:19 UTC)
+
+`origin/master` still `e2712a0f`. No closes.
+
+New probe: find a named pin on the 100-Node walk.
+
+- Search (`Audit pin 050`): **No results found** (PDF text only). 828 ms.
+- Annotations: **No annotations yet** while pins fill the sheet.
+- Home search: **No walkthroughs match.**
+- The pin exists; click by `aria-label` opens the card.
+
+Filed [#850](https://github.com/IsaiahCalvo/Walkthu/issues/850).
+
+390×844 recheck: zoom plus/minus/percent still only in the **View** card. Commented #809 and #802. Direct walk URL open **1527 ms**. Commented #769.
+
+Landscape 844×390 uses desktop chrome (zoom rail 32% visible). Not filed (differs from portrait tablet #842).
+
+Evidence: `qa-evidence` `12b2dd9c` `238-*`.
+
 ## Next
 
 - Keep watch2 until 11:11 UTC. Each tick: fetch master, recheck open issues only if SHA moved, else one new probe.
