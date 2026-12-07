@@ -2,7 +2,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, BackHandler, Platform, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { RecordingPresets, useAudioRecorder } from "expo-audio";
 import { useFonts } from "expo-font";
 import { Geist_400Regular } from "@expo-google-fonts/geist/400Regular";
@@ -148,7 +148,7 @@ function AppShell() {
   const avatar = avatarInitials(accountName, session?.user.email);
 
   function confirmSignOut() {
-    Alert.alert("Sign out?", "Documents saved on this phone stay here until you sign in again.", [
+    Alert.alert("Sign out?", "Documents saved on this device stay here until you sign in again.", [
       { text: "Cancel", style: "cancel" },
       { text: "Sign out", style: "destructive", onPress: () => void supabase.auth.signOut() },
     ]);
@@ -181,7 +181,7 @@ function AppShell() {
               <SettingsTab session={session} onClose={() => setSettingsOpen(false)} />
             ) : (
               <>
-                <View style={styles.home}>
+                <SafeAreaView edges={["left", "right"]} style={styles.homeContent}>
                   {tab === "walkthroughs" ? (
                     <DashboardScreen
                       key={session.user.id}
@@ -195,7 +195,7 @@ function AppShell() {
                   ) : (
                     <TemplatesTab userId={session.user.id} avatar={avatar} onAvatar={() => setAccountOpen(true)} />
                   )}
-                </View>
+                </SafeAreaView>
                 <TabBar tab={tab} onChange={setTab} projectsEnabled={SUITE_PROJECTS} />
               </>
             )}
@@ -223,4 +223,5 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.paperDeep,
   },
   home: { flex: 1, backgroundColor: colors.paperDeep },
+  homeContent: { flex: 1, width: "100%" as const, alignSelf: "center", maxWidth: 960 },
 }));

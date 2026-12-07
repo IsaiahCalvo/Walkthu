@@ -9,6 +9,7 @@ import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { syncOutbox } from "@/sync/syncQueue";
 import { Button, SectionLabel, Sheet } from "@/components/ui";
 import { confirmsAccountEmail, deleteMobileAccount } from "@/sync/accountDeletion";
+import { StoreLegalLinks } from "@/components/StoreLegalLinks";
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
 import { fonts, radii, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
@@ -18,6 +19,7 @@ function providerName(session: Session) {
   const provider = session.user.app_metadata?.provider;
   if (provider === "google") return "Google";
   if (provider === "azure") return "Microsoft";
+  if (provider === "apple") return "Apple";
   return "Email";
 }
 
@@ -52,7 +54,7 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
         return;
       }
       setDeleteOpen(false);
-      // The account is gone on the server; drop this phone's sign-in too.
+      // The account is gone on the server; drop this device's sign-in too.
       await supabase.auth.signOut({ scope: "local" });
     } finally {
       setDeleting(false);
@@ -65,7 +67,7 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
       const result = await syncOutbox(session.user.id);
       setSyncText(
         result.outcome === "offline"
-          ? "Offline. Changes stay on this phone until it is back online."
+          ? "Offline. Changes stay on this device until it is back online."
           : result.failed + result.deadLettered > 0
             ? "Some changes could not sync yet. They stay queued."
             : `Up to date. ${result.synced} change${result.synced === 1 ? "" : "s"} sent.`,
@@ -78,7 +80,7 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
   }
 
   function signOut() {
-    Alert.alert("Sign out?", "Walkthroughs saved on this phone stay here until you sign in again.", [
+    Alert.alert("Sign out?", "Walkthroughs saved on this device stay here until you sign in again.", [
       { text: "Cancel", style: "cancel" },
       { text: "Sign out", style: "destructive", onPress: () => void supabase.auth.signOut() },
     ]);
@@ -91,7 +93,12 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
     // The inset sits outside the scroller, so the title scrolls away below
     // the clock instead of under it.
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <ScrollView style={styles.screen} contentContainerStyle={[styles.wrap, { paddingTop: 10 }]}>
+      <ScrollView style={styles.screen} contentContainerStyle={[styles.wrap, {
+        paddingTop: 10,
+        paddingBottom: insets.bottom + 24,
+        paddingLeft: insets.left + 16,
+        paddingRight: insets.right + 16,
+      }]}>
       <View style={styles.head}>
         <Pressable
           accessibilityRole="button"
@@ -114,7 +121,7 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
       <SectionLabel>Sync</SectionLabel>
       <View style={[styles.card, styles.pad]}>
         <Text style={type.body}>
-          Nodes, notes, photos and recordings save on this phone first and send to the web when there is signal.
+          Nodes, notes, photos and recordings save on this device first and send to the web when the device is online.
         </Text>
         {syncText ? <Text style={[type.meta, { color: colors.inkSoft }]}>{syncText}</Text> : null}
         <Button label={syncing ? "Syncing…" : "Sync now"} onPress={() => void syncNow()} disabled={syncing} />
@@ -127,6 +134,8 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
         </View>
         <Row label="Version" value={`${version}${channel === "stable" ? "" : ` · ${channel}`}`} last />
       </View>
+
+      <StoreLegalLinks />
 
       <Button label="Sign out" kind="danger" onPress={signOut} style={styles.signOut} />
       <Button label="Delete account" kind="quiet" onPress={openDelete} />
@@ -151,7 +160,7 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
         >
           <Text style={type.body}>
             This deletes the account {email ? `${email} ` : ""}for good, with the walkthroughs and files it owns. It is
-            the same account you use for Survey, so you can no longer sign in there either. Changes on this phone that
+            the same account you use for Survey, so you can no longer sign in there either. Changes on this device that
             have not synced are lost too. This can't be undone.
           </Text>
           <Text style={type.meta}>Type {email || "your email"} to confirm.</Text>
@@ -184,7 +193,7 @@ function Row({ label, value, last }: { label: string; value: string; last?: bool
   return (
     <View style={[styles.row, !last && styles.rowDivider]}>
       <Text style={type.meta}>{label}</Text>
-      <Text style={[type.body, styles.rowValue]} numberOfLines={1}>
+      <Text style={[type.body, styles.rowValue]}>
         {value}
       </Text>
     </View>
@@ -193,7 +202,7 @@ function Row({ label, value, last }: { label: string; value: string; last?: bool
 
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
-  wrap: { paddingHorizontal: 16, paddingBottom: 32, gap: 16 },
+  wrap: { width: "100%", maxWidth: 640, alignSelf: "center", gap: 16 },
   head: { flexDirection: "row", alignItems: "center", gap: 6, marginLeft: -4 },
   back: { width: 24, height: 28, alignItems: "center", justifyContent: "center" },
   backPressed: { transform: [{ scale: 0.88 }] },

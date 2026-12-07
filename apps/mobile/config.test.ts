@@ -18,5 +18,10 @@ describe("native app identity", () => {
     expect(result.ios.bundleIdentifier).toBe(bundleId);
     expect(result.ios.infoPlist.UIBackgroundModes.filter((mode: string) => mode === "audio")).toEqual(["audio"]);
     expect(result.orientation).toBe("default");
+    expect(result.ios.supportsTablet).toBe(true);
+    expect(result.ios.usesAppleSignIn).toBe(true);
+    expect(result.ios.associatedDomains).toContain("applinks:walkthru.kalvoe.com");
+    expect(result.scheme).toBe("walkthrough");
+    expect(result.android.adaptiveIcon.foregroundImage).not.toBe(result.icon);
   });
 });

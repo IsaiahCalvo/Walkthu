@@ -19,7 +19,80 @@
         "NSPhotoLibraryUsageDescription": "Walkthrough lets you attach photos from your library to site visits."
       },
       "bundleIdentifier": "com.kalvoe.walkthrough",
-      "appleTeamId": "T3KR4X5869"
+      "appleTeamId": "T3KR4X5869",
+      "usesAppleSignIn": true,
+      "associatedDomains": [
+        "applinks:walkthru.kalvoe.com"
+      ],
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "C617.1"
+            ]
+          }
+        ],
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeName",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailAddress",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeUserID",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePhotosorVideos",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeAudioData",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherUserContent",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCrashData",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          }
+        ]
+      }
     },
     "android": {
       "permissions": [
@@ -34,8 +107,8 @@
       ],
       "package": "com.kalvoe.walkthrough",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/app-icon-1024.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/app-icon-foreground.png",
+        "backgroundColor": "#161920"
       },
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -66,7 +139,16 @@
           "microphonePermission": false
         }
       ],
-      "./plugins/withIosBuildFixes"
+      "./plugins/withIosBuildFixes",
+      "expo-apple-authentication",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#161920",
+          "image": "./assets/app-icon-foreground.png",
+          "imageWidth": 160
+        }
+      ]
     ],
     "extra": {
       "eas": {
@@ -74,7 +156,7 @@
       }
     },
     "owner": "isaiahcalvo",
-    "runtimeVersion": "walkthrough-native-media-1",
+    "runtimeVersion": "walkthrough-native-apple-sign-in-1",
     "updates": {
       "url": "https://u.expo.dev/37099fcd-5298-4641-ad9f-a5002e64c4de",
       "requestHeaders": {
@@ -82,9 +164,6 @@
       },
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
-    },
-    "splash": {
-      "backgroundColor": "#ffffff"
     }
   }
 }

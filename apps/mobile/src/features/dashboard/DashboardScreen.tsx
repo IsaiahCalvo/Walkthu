@@ -346,7 +346,7 @@ export function DashboardScreen({
             keyboardAppearance={theme}
           />
           {renameError ? <Text style={styles.nameError}>{renameError}</Text> : null}
-          <Text style={type.meta}>Saved on this phone now. It reaches the web when the phone is online.</Text>
+          <Text style={type.meta}>Saved on this device. It syncs when the device is online.</Text>
         </Sheet>
       </Modal>
     </View>
