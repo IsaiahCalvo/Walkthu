@@ -199,6 +199,17 @@ Thumb zone = bottom 45% × right 65%. Overlays: `qa-evidence` `57d620cc` `eviden
 
 Already owned: Walkthru `#823` and Survey `#2168` (commented). Do not restack KAL-906. Worn tracker is extra chrome in the zone (`#860`).
 
-Next tick: **probe 3** touch targets under 44 px (count and list).
+### Probe 3 DONE (~11:31 UTC) — hits under 44 px
 
-Pending: 3 hits <44, 4 pen/handles (+Plot), 5 pinch+throttle, 6 offline airplane, 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
+Live measure. 430 matches 390. Evidence: `qa-evidence` `b295d094` `evidence/audit-mobile/pass5/hits/`.
+
+| App | Home | Projects | Plan |
+| --- | --- | --- | --- |
+| Survey | **5 / 12** | **5 / 10** | **21 / 36** (18/33 chrome; 3 are PDF widgets) |
+| Walkthru | **5 / 9** | **2 / 6** | **14 / 18** |
+
+Walkthru **Record is 82×30** (in thumb zone, still short). Survey dock Spaces/Pages/globe are 30×30. Same leftover as `#823` / Survey `#2168` (commented). Not re-filed.
+
+Next tick: **probe 4** pen strokes and handles vs Survey and Plot.
+
+Pending: 4 pen/handles (+Plot), 5 pinch+throttle, 6 offline airplane, 7 landscape+768+1024, 8 PWA. Window-end table after probe 8.
