@@ -1,0 +1,1554 @@
+[
+  {
+    "step": "survey-phone",
+    "data": {
+      "label": "phone",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "timings": {
+        "ttiMs": 1572,
+        "planOpenMs": 1832,
+        "photoBytes": 15028
+      },
+      "pwaSignin": {
+        "title": "Survey",
+        "displayMode": false,
+        "manifestLink": null,
+        "manifestStatus": 200,
+        "manifest": {
+          "short_name": "Survey",
+          "name": "Survey",
+          "icons": [
+            {
+              "src": "favicon.ico",
+              "sizes": "64x64 32x32 24x24 16x16",
+              "type": "image/x-icon"
+            },
+            {
+              "src": "logo192.png",
+              "type": "image/png",
+              "sizes": "192x192"
+            },
+            {
+              "src": "logo512.png",
+              "type": "image/png",
+              "sizes": "512x512"
+            }
+          ],
+          "start_url": ".",
+          "display": "standalone",
+          "theme_color": "#131315",
+          "background_color": "#131315"
+        },
+        "appleIcon": "http://127.0.0.1:5199/logo192.png",
+        "themeColor": "#131315",
+        "links": [
+          {
+            "rel": "icon",
+            "href": "http://127.0.0.1:5199/favicon.svg"
+          },
+          {
+            "rel": "icon",
+            "href": "http://127.0.0.1:5199/favicon.ico"
+          },
+          {
+            "rel": "apple-touch-icon",
+            "href": "http://127.0.0.1:5199/logo192.png"
+          }
+        ],
+        "metas": [
+          {
+            "name": "theme-color",
+            "content": "#131315"
+          }
+        ],
+        "sw": {
+          "controller": false,
+          "registrations": []
+        }
+      },
+      "homeTargets": {
+        "vw": 390,
+        "vh": 844,
+        "layout": {
+          "phoneMedia": true,
+          "screen": {
+            "w": 390,
+            "h": 844
+          },
+          "inner": {
+            "w": 390,
+            "h": 844
+          }
+        },
+        "count": 12,
+        "small": [
+          {
+            "tag": "BUTTON",
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "INPUT",
+            "label": "INPUT",
+            "w": 129.9,
+            "h": 22.4,
+            "x": 43,
+            "y": 57,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Upload",
+            "w": 78.1,
+            "h": 28,
+            "x": 300,
+            "y": 54,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More",
+            "w": 44,
+            "h": 36,
+            "x": 15,
+            "y": 123,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More",
+            "w": 44,
+            "h": 36,
+            "x": 15,
+            "y": 194,
+            "small": true,
+            "inThumb": false
+          }
+        ],
+        "overlaps": [
+          {
+            "a": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+            "b": "More",
+            "area": 1584
+          },
+          {
+            "a": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+            "b": "More",
+            "area": 1584
+          }
+        ],
+        "items": [
+          {
+            "tag": "BUTTON",
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 298,
+            "y": 6,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "INPUT",
+            "label": "INPUT",
+            "w": 129.9,
+            "h": 22.4,
+            "x": 43,
+            "y": 57,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Last edited",
+            "w": 101,
+            "h": 44,
+            "x": 191,
+            "y": 46,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Upload",
+            "w": 78.1,
+            "h": 28,
+            "x": 300,
+            "y": 54,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "DIV",
+            "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+            "w": 368,
+            "h": 70,
+            "x": 11,
+            "y": 106,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More",
+            "w": 44,
+            "h": 36,
+            "x": 15,
+            "y": 123,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "DIV",
+            "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+            "w": 368,
+            "h": 70,
+            "x": 11,
+            "y": 177,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More",
+            "w": 44,
+            "h": 36,
+            "x": 15,
+            "y": 194,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Documents",
+            "w": 130,
+            "h": 48,
+            "x": 0,
+            "y": 793,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Projects",
+            "w": 130,
+            "h": 48,
+            "x": 130,
+            "y": 793,
+            "small": false,
+            "inThumb": true
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Templates",
+            "w": 130,
+            "h": 48,
+            "x": 260,
+            "y": 793,
+            "small": false,
+            "inThumb": true
+          }
+        ]
+      },
+      "pwaHome": {
+        "title": "Survey",
+        "displayMode": false,
+        "manifestLink": null,
+        "manifestStatus": 200,
+        "manifest": {
+          "short_name": "Survey",
+          "name": "Survey",
+          "icons": [
+            {
+              "src": "favicon.ico",
+              "sizes": "64x64 32x32 24x24 16x16",
+              "type": "image/x-icon"
+            },
+            {
+              "src": "logo192.png",
+              "type": "image/png",
+              "sizes": "192x192"
+            },
+            {
+              "src": "logo512.png",
+              "type": "image/png",
+              "sizes": "512x512"
+            }
+          ],
+          "start_url": ".",
+          "display": "standalone",
+          "theme_color": "#131315",
+          "background_color": "#131315"
+        },
+        "appleIcon": "http://127.0.0.1:5199/logo192.png",
+        "themeColor": "#131315",
+        "links": [
+          {
+            "rel": "icon",
+            "href": "http://127.0.0.1:5199/favicon.svg"
+          },
+          {
+            "rel": "icon",
+            "href": "http://127.0.0.1:5199/favicon.ico"
+          },
+          {
+            "rel": "apple-touch-icon",
+            "href": "http://127.0.0.1:5199/logo192.png"
+          }
+        ],
+        "metas": [
+          {
+            "name": "theme-color",
+            "content": "#131315"
+          }
+        ],
+        "sw": {
+          "controller": false,
+          "registrations": []
+        }
+      },
+      "layout": {
+        "phoneMedia": true,
+        "screen": {
+          "w": 390,
+          "h": 844
+        },
+        "inner": {
+          "w": 390,
+          "h": 844
+        }
+      },
+      "keyboard": {
+        "before": {
+          "inner": 844,
+          "visual": 844,
+          "inset": "0px",
+          "keyboardOpen": ""
+        },
+        "predictedPx": 346,
+        "focused": {
+          "focused": true,
+          "tag": "INPUT",
+          "label": "Search documents...",
+          "top": 57,
+          "bottom": 79,
+          "covered": false,
+          "keyboardTop": 498,
+          "inset": "346px"
+        }
+      },
+      "viewerTargets": {
+        "vw": 390,
+        "vh": 844,
+        "layout": {
+          "phoneMedia": true,
+          "screen": {
+            "w": 390,
+            "h": 844
+          },
+          "inner": {
+            "w": 390,
+            "h": 844
+          }
+        },
+        "count": 29,
+        "small": [
+          {
+            "tag": "BUTTON",
+            "label": "Pan",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 93,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Rectangle Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 126,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 171,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Shapes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 204,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Text",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 237,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Measure",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 270,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Insert",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 303,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More document options",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 662,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Syncing.... Loading and backing up this document.",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 689,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "History",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 719,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "1 active user",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 752,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More",
+            "w": 44,
+            "h": 36,
+            "x": 51,
+            "y": 170,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More",
+            "w": 44,
+            "h": 36,
+            "x": 51,
+            "y": 241,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Open link https://claude.com/",
+            "w": 117.2,
+            "h": 12.8,
+            "x": 88,
+            "y": 282,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "INPUT",
+            "label": "INPUT",
+            "w": 160.3,
+            "h": 15.4,
+            "x": 88,
+            "y": 347,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "INPUT",
+            "label": "INPUT",
+            "w": 11.2,
+            "h": 11.2,
+            "x": 88,
+            "y": 393,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Open spaces",
+            "w": 30,
+            "h": 30,
+            "x": 20,
+            "y": 806,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Open pages, search, and bookmarks",
+            "w": 124,
+            "h": 30,
+            "x": 133,
+            "y": 806,
+            "small": true,
+            "inThumb": true
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Open survey",
+            "w": 30,
+            "h": 30,
+            "x": 340,
+            "y": 806,
+            "small": true,
+            "inThumb": true
+          }
+        ],
+        "overlaps": [
+          {
+            "a": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+            "b": "More",
+            "area": 1584
+          },
+          {
+            "a": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+            "b": "More",
+            "area": 1584
+          },
+          {
+            "a": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+            "b": "Open link https://claude.com/",
+            "area": 1406
+          }
+        ],
+        "items": [
+          {
+            "tag": "BUTTON",
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 0,
+            "y": 1,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Previous page",
+            "w": 44,
+            "h": 44,
+            "x": 49,
+            "y": 1,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Jump to page",
+            "w": 61,
+            "h": 44,
+            "x": 97,
+            "y": 1,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Zoom and fit options",
+            "w": 44,
+            "h": 44,
+            "x": 160,
+            "y": 1,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Next page",
+            "w": 44,
+            "h": 44,
+            "x": 205,
+            "y": 1,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Undo",
+            "w": 44,
+            "h": 44,
+            "x": 253,
+            "y": 1,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Redo",
+            "w": 44,
+            "h": 44,
+            "x": 297,
+            "y": 1,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Share or export",
+            "w": 44,
+            "h": 44,
+            "x": 346,
+            "y": 1,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Pan",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 93,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Rectangle Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 126,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 171,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Shapes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 204,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Text",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 237,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Measure",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 270,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Insert",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 303,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More document options",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 662,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Syncing.... Loading and backing up this document.",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 689,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "History",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 719,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "1 active user",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 752,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "DIV",
+            "label": "E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+            "w": 332,
+            "h": 70,
+            "x": 47,
+            "y": 153,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More",
+            "w": 44,
+            "h": 36,
+            "x": 51,
+            "y": 170,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "DIV",
+            "label": "E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB",
+            "w": 332,
+            "h": 70,
+            "x": 47,
+            "y": 224,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More",
+            "w": 44,
+            "h": 36,
+            "x": 51,
+            "y": 241,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Open link https://claude.com/",
+            "w": 117.2,
+            "h": 12.8,
+            "x": 88,
+            "y": 282,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "INPUT",
+            "label": "INPUT",
+            "w": 160.3,
+            "h": 15.4,
+            "x": 88,
+            "y": 347,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "INPUT",
+            "label": "INPUT",
+            "w": 11.2,
+            "h": 11.2,
+            "x": 88,
+            "y": 393,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Open spaces",
+            "w": 30,
+            "h": 30,
+            "x": 20,
+            "y": 806,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Open pages, search, and bookmarks",
+            "w": 124,
+            "h": 30,
+            "x": 133,
+            "y": 806,
+            "small": true,
+            "inThumb": true
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Open survey",
+            "w": 30,
+            "h": 30,
+            "x": 340,
+            "y": 806,
+            "small": true,
+            "inThumb": true
+          }
+        ]
+      },
+      "pen": {
+        "wallMs": 594,
+        "toRafMs": 6.1,
+        "pointerType": "pen",
+        "pressure": 0.800000011920929
+      },
+      "palm": {
+        "before": 137,
+        "after": 137,
+        "inked": false
+      },
+      "handleTargets": {
+        "count": 1,
+        "small": 1,
+        "hs": [
+          {
+            "w": 0,
+            "h": 0,
+            "small": true
+          }
+        ]
+      },
+      "cameraVisible": false,
+      "pinch": {
+        "pinchMs": 543,
+        "frames": 36,
+        "fps": 55.4,
+        "hitchMs": 33
+      },
+      "scrollHome": null
+    }
+  },
+  {
+    "step": "walkthru-phone",
+    "data": {
+      "label": "phone",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "timings": {
+        "ttiMs": 2414,
+        "planOpenMs": 1069,
+        "cameraMs": 884
+      },
+      "pwaSignin": {
+        "title": "Walkthrough Nightly",
+        "displayMode": false,
+        "manifestLink": null,
+        "manifestStatus": 200,
+        "manifest": {
+          "note": "not json",
+          "type": "text/html"
+        },
+        "appleIcon": null,
+        "themeColor": null,
+        "links": [],
+        "metas": [],
+        "sw": {
+          "controller": false,
+          "registrations": []
+        }
+      },
+      "homeTargets": {
+        "vw": 390,
+        "vh": 844,
+        "layout": {
+          "phoneMedia": true,
+          "screen": {
+            "w": 390,
+            "h": 844
+          },
+          "inner": {
+            "w": 390,
+            "h": 844
+          }
+        },
+        "count": 9,
+        "small": [
+          {
+            "tag": "BUTTON",
+            "label": "Account",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "INPUT",
+            "label": "Search documents",
+            "w": 163,
+            "h": 16,
+            "x": 33,
+            "y": 60,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Last edited",
+            "w": 98.2,
+            "h": 28,
+            "x": 211,
+            "y": 54,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "New",
+            "w": 62.5,
+            "h": 28,
+            "x": 315,
+            "y": 54,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More for Cedar Studio QA",
+            "w": 36,
+            "h": 70,
+            "x": 11,
+            "y": 148,
+            "small": true,
+            "inThumb": false
+          }
+        ],
+        "overlaps": [],
+        "items": [
+          {
+            "tag": "BUTTON",
+            "label": "Account",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "INPUT",
+            "label": "Search documents",
+            "w": 163,
+            "h": 16,
+            "x": 33,
+            "y": 60,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Last edited",
+            "w": 98.2,
+            "h": 28,
+            "x": 211,
+            "y": 54,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "New",
+            "w": 62.5,
+            "h": 28,
+            "x": 315,
+            "y": 54,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "More for Cedar Studio QA",
+            "w": 36,
+            "h": 70,
+            "x": 11,
+            "y": 148,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Cedar Studio QA In progress · Collier NYC · Dec 7, 2026",
+            "w": 332,
+            "h": 70,
+            "x": 47,
+            "y": 148,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "DIV",
+            "label": "Documents",
+            "w": 127.3,
+            "h": 48,
+            "x": 4,
+            "y": 793,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "DIV",
+            "label": "Projects",
+            "w": 127.3,
+            "h": 48,
+            "x": 131,
+            "y": 793,
+            "small": false,
+            "inThumb": true
+          },
+          {
+            "tag": "DIV",
+            "label": "Templates",
+            "w": 127.3,
+            "h": 48,
+            "x": 259,
+            "y": 793,
+            "small": false,
+            "inThumb": true
+          }
+        ]
+      },
+      "pwaHome": {
+        "title": "Walkthrough Nightly",
+        "displayMode": false,
+        "manifestLink": null,
+        "manifestStatus": 200,
+        "manifest": {
+          "note": "not json",
+          "type": "text/html"
+        },
+        "appleIcon": null,
+        "themeColor": null,
+        "links": [],
+        "metas": [],
+        "sw": {
+          "controller": false,
+          "registrations": []
+        }
+      },
+      "layout": {
+        "phoneMedia": true,
+        "screen": {
+          "w": 390,
+          "h": 844
+        },
+        "inner": {
+          "w": 390,
+          "h": 844
+        }
+      },
+      "keyboard": {
+        "before": {
+          "inner": 844,
+          "visual": 844,
+          "inset": "",
+          "keyboardOpen": ""
+        },
+        "predictedPx": 346,
+        "focused": {
+          "focused": true,
+          "tag": "INPUT",
+          "label": "Search documents",
+          "top": 60,
+          "bottom": 76,
+          "covered": false,
+          "keyboardTop": 498,
+          "inset": "346px"
+        }
+      },
+      "viewerTargets": {
+        "vw": 390,
+        "vh": 844,
+        "layout": {
+          "phoneMedia": true,
+          "screen": {
+            "w": 390,
+            "h": 844
+          },
+          "inner": {
+            "w": 390,
+            "h": 844
+          }
+        },
+        "count": 20,
+        "small": [
+          {
+            "tag": "BUTTON",
+            "label": "Previous page",
+            "w": 28,
+            "h": 44,
+            "x": 67,
+            "y": 0,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Page 1 of 1. Show all pages",
+            "w": 112,
+            "h": 28,
+            "x": 95,
+            "y": 8,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Next page",
+            "w": 28,
+            "h": 44,
+            "x": 207,
+            "y": 0,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 52,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Place nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 85,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 118,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Photo or video",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 161,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Notes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 194,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "All nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 227,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Capture menu",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 707,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Node Lobby door",
+            "w": 60.5,
+            "h": 40,
+            "x": 18,
+            "y": 259,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "DIV",
+            "label": "Find tracker",
+            "w": 99.6,
+            "h": 35,
+            "x": 278,
+            "y": 754,
+            "small": true,
+            "inThumb": true
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Notes, 0",
+            "w": 30,
+            "h": 30,
+            "x": 10,
+            "y": 804,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Category for new nodes",
+            "w": 132.1,
+            "h": 30,
+            "x": 129,
+            "y": 804,
+            "small": true,
+            "inThumb": true
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Start recording",
+            "w": 81.9,
+            "h": 30,
+            "x": 298,
+            "y": 804,
+            "small": true,
+            "inThumb": true
+          }
+        ],
+        "overlaps": [
+          {
+            "a": "Lobby door",
+            "b": "Node Lobby door",
+            "area": 885
+          }
+        ],
+        "items": [
+          {
+            "tag": "BUTTON",
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 2,
+            "y": 0,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Previous page",
+            "w": 28,
+            "h": 44,
+            "x": 67,
+            "y": 0,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Page 1 of 1. Show all pages",
+            "w": 112,
+            "h": 28,
+            "x": 95,
+            "y": 8,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Next page",
+            "w": 28,
+            "h": 44,
+            "x": 207,
+            "y": 0,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Undo markup",
+            "w": 44,
+            "h": 44,
+            "x": 256,
+            "y": 0,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Redo markup",
+            "w": 44,
+            "h": 44,
+            "x": 300,
+            "y": 0,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Sync now",
+            "w": 44,
+            "h": 44,
+            "x": 344,
+            "y": 0,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 52,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Place nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 85,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 118,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Photo or video",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 161,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Notes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 194,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "All nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 227,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Capture menu",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 707,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "DIV",
+            "label": "Lobby door",
+            "w": 330,
+            "h": 248,
+            "x": 48,
+            "y": 270,
+            "small": false,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Node Lobby door",
+            "w": 60.5,
+            "h": 40,
+            "x": 18,
+            "y": 259,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "DIV",
+            "label": "Find tracker",
+            "w": 99.6,
+            "h": 35,
+            "x": 278,
+            "y": 754,
+            "small": true,
+            "inThumb": true
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Notes, 0",
+            "w": 30,
+            "h": 30,
+            "x": 10,
+            "y": 804,
+            "small": true,
+            "inThumb": false
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Category for new nodes",
+            "w": 132.1,
+            "h": 30,
+            "x": 129,
+            "y": 804,
+            "small": true,
+            "inThumb": true
+          },
+          {
+            "tag": "BUTTON",
+            "label": "Start recording",
+            "w": 81.9,
+            "h": 30,
+            "x": 298,
+            "y": 804,
+            "small": true,
+            "inThumb": true
+          }
+        ]
+      },
+      "pen": {
+        "wallMs": 496,
+        "toRafMs": 5.3,
+        "pointerType": "pen",
+        "pressure": 0.800000011920929
+      },
+      "palm": {
+        "before": 33,
+        "after": 34,
+        "inked": true
+      },
+      "cameraVisible": true,
+      "pinch": {
+        "pinchMs": 471,
+        "frames": 32,
+        "fps": 60,
+        "hitchMs": 17
+      }
+    }
+  },
+  {
+    "step": "error",
+    "error": "TimeoutError: locator.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Open file' })\n    - locator resolved to <button class=\"btn primary\">Open file</button>\n  - attempting tap action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div>…</div> from <div data-viewer-tab=\"tab-114b6049-6e83-4e6c-9a94-6231835bebcf\">…</div> subtree intercepts pointer events\n    - retrying tap action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div>…</div> from <div data-viewer-tab=\"tab-114b6049-6e83-4e6c-9a94-6231835bebcf\">…</div> subtree intercepts pointer events\n    - retrying tap action\n      - waiting 100ms\n    57 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-114b6049-6e83-4e6c-9a94-6231835bebcf\">…</div> subtree intercepts pointer events\n     - retrying tap action\n       - waiting 500ms\n",
+    "stack": "locator.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Open file' })\n    - locator resolved to <button class=\"btn primary\">Open file</button>\n  - attempting tap action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div>…</div> from <div data-viewer-tab=\"tab-114b6049-6e83-4e6c-9a94-6231835bebcf\">…</div> subtree intercepts pointer events\n    - retrying tap action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div>…</div> from <div data-viewer-tab=\"tab-114b6049-6e83-4e6c-9a94-6231835bebcf\">…</div> subtree intercepts pointer events\n    - retrying tap action\n      - waiting 100ms\n    57 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-114b6049-6e83-4e6c-9a94-6231835bebcf\">…</div> subtree intercepts pointer events\n     - retrying tap action\n       - waiting 500ms\n\n    at openSample (/tmp/audit-mobile-pass4/capture.mjs:59:69)\n    at async surveyParity (/tmp/audit-mobile-pass4/capture.mjs:439:3)\n    at async file:///tmp/audit-mobile-pass4/capture.mjs:705:43"
+  }
+]

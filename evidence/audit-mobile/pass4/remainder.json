@@ -1,0 +1,85 @@
+[
+  {
+    "step": "survey-settings",
+    "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Settings' }).first()\n"
+  },
+  {
+    "step": "survey-tablet-viewer",
+    "data": {
+      "phoneMedia": false,
+      "tabs": false,
+      "sidebar": true
+    }
+  },
+  {
+    "step": "walkthru-tablet",
+    "data": {
+      "ok": true
+    }
+  },
+  {
+    "step": "survey-camera",
+    "data": {
+      "visible": true,
+      "cameraMs": 1682,
+      "blobBytes": null
+    }
+  },
+  {
+    "step": "walkthru-camera-take",
+    "data": {
+      "cameraMs": 752,
+      "cameraVisible": false,
+      "libraryPrompt": false
+    }
+  },
+  {
+    "step": "throttle-6x",
+    "data": {
+      "survey": {
+        "ttiMs": 3975,
+        "homeScroll": {
+          "frames": 52,
+          "fps": 52.9,
+          "hitchMs": 50
+        },
+        "pinch": {
+          "frames": 12,
+          "fps": 9.6,
+          "hitchMs": 683
+        },
+        "drawScroll": {
+          "frames": 24,
+          "fps": 17.6,
+          "hitchMs": 383
+        }
+      },
+      "walkthru": {
+        "ttiMs": 3680,
+        "homeScroll": {
+          "frames": 62,
+          "fps": 60,
+          "hitchMs": 17
+        },
+        "pinch": {
+          "frames": 33,
+          "fps": 60,
+          "hitchMs": 17
+        },
+        "drawScroll": {
+          "frames": 121,
+          "fps": 121,
+          "hitchMs": 17
+        }
+      }
+    }
+  },
+  {
+    "step": "survey-viewer-keyboard",
+    "data": {
+      "inset": "346px",
+      "dockBottom": 844,
+      "inner": 844
+    }
+  }
+]
