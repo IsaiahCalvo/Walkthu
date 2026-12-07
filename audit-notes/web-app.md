@@ -400,6 +400,11 @@ New baseline `e2712a0f`.
 
 No new issue. Playback leftover from pass 26 is closed.
 
+## Pass 29 — idle probe (master still e2712a0f)
+
+- Download node list: `Collier lobby walk - nodes.csv` in **63 ms**, 453 bytes, 6 rows (Lobby leak, Node 1, 3, 4, 5…).
+- Send to Plot / Send to Survey: **Could not load projects. You can still save a local job file.** Same as Home Projects (#825). Commented there. Not a new ticket.
+
 ## Next
 
 - Watch `origin/master` for 3 hours.
