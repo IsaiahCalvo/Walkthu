@@ -30,6 +30,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8 | Dedup Camera/photo issues; shared agent contract + copy-paste examples; watch commits | Re-run timed script when #747 / #778 / #779 land |
 | 8.1 | watcher 2026-12-07 06:00 UTC: no agent commits | Walkthru `e2712a0f` phone layout (#732); Plot `59c57b9` chrome (#780); Survey unchanged. All watch-list issues still open. |
 | 8.2 | Idle-tick probe 1: full UI-action inventory vs CLI/WebMCP/API | Next idle probe: e2e local stack (create, PDF, 10 marks, export, share) |
+| 8.3 | Idle-tick probe 2: local e2e create → PDF → 10 marks → export → share | Next idle probe: agent auth (SAT vs PAT vs browser session) |
 
 ---
 
@@ -215,6 +216,7 @@ Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations
 - https://github.com/IsaiahCalvo/Plot/issues/776 — no share/invite command (high)
 - https://github.com/IsaiahCalvo/Plot/issues/779 — no photo command (high)
 - https://github.com/IsaiahCalvo/Plot/issues/790 — map/trim/fillet/array only arm the pointer (high)
+- https://github.com/IsaiahCalvo/Plot/issues/800 — `device add --at` without `--sheet` silently unplaces (high)
 
 ### Survey
 
@@ -551,7 +553,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 ### 12.3 Watch list (re-run the timed script on each fix)
 
-Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #790 map/trim. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
+Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #790 map/trim, #800 unplaced `--at`. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
 Baseline SHAs (watcher 2026-12-07 06:00 UTC): Walkthru `master` `e2712a0f` (phone layout #732), Plot live `59c57b9b` (chrome #780), Survey `main` `ae1e379e` (suite transfers). No agent-issue commits yet. Phone layout did not add WebMCP (#799 still open). Plot chrome did not add `photo add` or Camera→Block mapping.
 
@@ -565,12 +567,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1) UI inventory done 8.2 (2) e2e local stack (3) auth tokens (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1) UI inventory done 8.2 (2) e2e local stack **done 8.3** (3) auth tokens (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or #779 move
-- Idle probes in order: (1) UI inventory **done 8.2** (2) e2e local stack (3) agent auth (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits
+- Idle probes in order: (1) UI inventory **done 8.2** (2) e2e local stack **done 8.3** (3) agent auth (4) OpenAPI/llms.txt/--help (5) idempotency/rate limits
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -653,4 +655,29 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: **2 e2e local stack** → 3 auth tokens → 4 OpenAPI/llms.txt/--help → 5 idempotency/rate limits.
+Idle-probe queue: 2 e2e **done 8.3** → **3 auth tokens** → 4 OpenAPI/llms.txt/--help → 5 idempotency/rate limits.
+
+---
+
+## 15. Local e2e (idle-tick probe 2)
+
+2026-12-07 09:00 UTC. No new default-branch commits. Docker still missing. Mocked JWT / fakeDb / `PLOT_JOBS_ROOT=/tmp/plot-jobs-pass9`. User `pass9-local@example.test`. Script: create → upload PDF → place 10 → export → share.
+
+| Step | Walkthru MCP | Plot CLI | Survey WebMCP / workspace |
+| --- | --- | --- | --- |
+| Create | **7 ms** OK | **1736 ms** OK (`job new Pass9`) | **2 ms** OK |
+| Upload PDF | **14 ms** OK (`add_floor`) | **1555 ms** OK (`sheet plan B01`) | **276 ms** OK (`upload_pdf`, 1 page 1224×792) |
+| Place 10 | **Stuck on Category.** `nodeTypeId` UUID → `Category not found.` 5 ms (#750). Omit Category: 10 nodes **2–4 ms** each. | 10× `device add --block "Verkada CD43" --at x,y` **958–1431 ms**, `ok: true`, but **Unplaced** (`sheet: null`). Need `--sheet B01` (#800). Sum ~11.7 s (#764). | 10× `create_item` **0–1 ms** each, ids m-1…m-10. |
+| Photo | **1 ms** `Unknown or missing tool name.` (#747) | **903 ms** `Plot has no command "photo add"` (#779) | **0 ms** OK (`add_photo` on Camera 1) |
+| Export | **4 + 27 ms** OK, `sourceApp=walkthru`, 10 items (mocked node list) | **1515 ms** OK | `export_kvjob_return` needs a real `.kvjob` (PDF dummy failed; not a share gap) |
+| Share | **1 ms** `Unknown or missing tool name.` (#749) | **1082 ms** no `share invite`; **791 ms** no `job share` (#776) | **0 ms** `Unknown tool share.` HTTP list has no share (#2156) |
+
+Where the agent gets stuck finishing the script:
+
+1. **Share** on all three apps (already filed).
+2. **Photo** on Walkthru and Plot (already filed). Survey WebMCP photo works.
+3. **Walkthru place-by-Category** (#750): cannot name Camera.
+4. **Plot `--at` without `--sheet`** (#800, new): 10 cameras look placed and are not.
+5. **Plot CLI ~1 s × 10** (#764): placing 10 devices is ~12 s before export.
+
+Timer next: probe 3 agent auth (SAT vs PAT vs browser session).
