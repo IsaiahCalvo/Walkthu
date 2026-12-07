@@ -5,6 +5,13 @@
 // Bluetooth (the worn tracker) is asked for in Nightly only: a store build that
 // declares a Bluetooth background mode it never uses can be turned down in review.
 module.exports = ({ config }) => {
+  if (process.env.EXPO_PUBLIC_APPLE_SIGN_IN_ENABLED === "true") {
+    config = {
+      ...config,
+      ios: { ...config.ios, usesAppleSignIn: true },
+      plugins: [...(config.plugins ?? []), "expo-apple-authentication"],
+    };
+  }
   if ((process.env.EXPO_PUBLIC_RELEASE_CHANNEL ?? "").trim().toLowerCase() !== "nightly") {
     return config;
   }

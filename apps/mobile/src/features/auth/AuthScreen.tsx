@@ -19,6 +19,7 @@ import { supabase } from "@/lib/supabase";
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
 import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
+import { AppleSignInButton, appleSignInAvailable, requestAppleSignIn } from "./appleSignIn";
 import { MOBILE_OAUTH_PROVIDERS, parseAuthCallback, type MobileOAuthProvider } from "./oauthCallback";
 
 // walkthrough://auth-callback in the installed app, exp://…/--/auth-callback in Expo Go.
@@ -26,12 +27,13 @@ const AUTH_CALLBACK = ExpoLinking.createURL("auth-callback");
 
 WebBrowser.maybeCompleteAuthSession();
 
-/** Sign in the way Survey does: Google or Microsoft, no password. */
 export function AuthScreen() {
   const { colors, type, theme } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const [pending, setPending] = useState<MobileOAuthProvider | "finishing" | null>(null);
+  const [pending, setPending] = useState<MobileOAuthProvider | "apple" | "finishing" | null>(null);
+  const [appleAvailable, setAppleAvailable] = useState(false);
+  const appleRequestInFlight = useRef(false);
   // The in-app browser and the link listener can both hand back the same code.
   const usedCodes = useRef(new Set<string>());
   // Testers and app-store reviewers have no Google or Microsoft account for
@@ -69,6 +71,31 @@ export function AuthScreen() {
     const subscription = Linking.addEventListener("url", (event) => void finish(event.url));
     return () => subscription.remove();
   }, []);
+
+  useEffect(() => {
+    // Leave the option off until Apple and the shared account are configured.
+    let active = true;
+    void appleSignInAvailable()
+      .then((available) => {
+        if (active) setAppleAvailable(available);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  async function signInWithApple() {
+    if (pending || appleRequestInFlight.current) return;
+    appleRequestInFlight.current = true;
+    setPending("apple");
+    try {
+      await requestAppleSignIn();
+    } catch {
+      Alert.alert("Sign-in failed", "Could not sign in with Apple. Please try again.");
+    } finally {
+      appleRequestInFlight.current = false;
+      setPending(null);
+    }
+  }
 
   async function signInWith(provider: MobileOAuthProvider) {
     setPending(provider);
@@ -113,7 +140,7 @@ export function AuthScreen() {
           <>
             <Text style={styles.title}>Walk the site.{"\n"}Drop nodes as you go.</Text>
             <Text style={[type.body, styles.lead]}>
-              Sign in to your {SUITE_ACCOUNT_NAME} with Google or Microsoft.
+              Sign in to your {SUITE_ACCOUNT_NAME}{appleAvailable ? "." : " with Google or Microsoft."}
             </Text>
           </>
         )}
@@ -131,6 +158,14 @@ export function AuthScreen() {
               {pending === provider ? <ActivityIndicator color={colors.inkMuted} style={styles.spinner} /> : null}
             </Pressable>
           ))}
+          {appleAvailable && !testerOpen ? (
+            <View pointerEvents={pending ? "none" : "auto"} accessibilityState={{ busy: pending === "apple" }}>
+              <View accessibilityElementsHidden={pending !== null} style={pending ? styles.dim : undefined}>
+                <AppleSignInButton dark={theme === "dark"} onPress={() => void signInWithApple()} />
+              </View>
+              {pending === "apple" ? <ActivityIndicator color={colors.ink} style={styles.appleSpinner} /> : null}
+            </View>
+          ) : null}
         </View>
         {testerOpen ? (
           <View style={styles.buttons}>
@@ -204,6 +239,7 @@ const useStyles = makeStyles((colors) => ({
   title: { fontFamily: fonts.semibold, fontSize: 30, lineHeight: 36, letterSpacing: -0.5, color: colors.ink },
   lead: { color: colors.inkMuted, marginBottom: 12 },
   buttons: { gap: 10 },
+  appleSpinner: { position: "absolute", insetInlineEnd: 16, top: 0, height: "100%" },
   provider: {
     flexDirection: "row",
     alignItems: "center",
