@@ -333,3 +333,7 @@ Walkthru STT → local whisper.cpp (already wired). Summary → rules (probe 13 
 ### Probe 4 — Talk failure modes (timer 12:45Z)
 
 Walkthru has no Live Talk / hands-free gate. Survey-only: hang-up mid two-tool batch writes without an Undo card; first hands-free utterance is dropped until a quiet floor is learned; 10 min PTT can 413. Copied Survey `ai-harness/results/watch3-talk-failures.md`. Spend $0.
+
+### Probe 5 — AI tool permissions vs Survey #2184 (timer 13:10Z)
+
+Walkthru Summary / Transcribe still have **no delete, rename, move, or share tools**. Survey Talk: annotation delete is still [#2184](https://github.com/IsaiahCalvo/Survey/issues/2184); rename/move write with no Undo ([#2238](https://github.com/IsaiahCalvo/Survey/issues/2238)); no document-share tool. Copied Survey `ai-harness/results/watch3-permissions.md`. Spend $0.
