@@ -436,6 +436,22 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-20.md
 
+### Watch window 2 close (10:53 UTC)
+
+3-hour slice ended. Recurring cycle timer unsubscribed. No new probe on close — master did not move.
+
+- `origin/master` still `e2712a0f` (KAL-906 phone layout, 05:12). Nothing in #759–#839 closed except [#830](https://github.com/IsaiahCalvo/Walkthu/issues/830) (SSO, not planned). No architecture fix to re-measure.
+- Nightly still **0** deployments for `e2712a0f` (~5.7 h). Latest READY still `qa-evidence` (`75961e30`). #817 stays open. Cloudflare Pages already shipped that SHA.
+- #811 still open (draft, 04:41). No `vite.config` change.
+- New this window: [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840) Home search 100 RPCs, [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853) Home 88×62 cards fetch 1280 px previews. Probe 6 vs Plot #789: **0 DOM / min** over 63.7 min. #812 gzip is **280 KiB**.
+- Top-15: row 2 Fast 3G TTI, row 4 worker gzip, row 6 Pro egress $0 at 10–100 DAU. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 11–20 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture
+
+## Watch window 3 (24/7, 3-hour slices)
+
+Started 2026-12-07 ~10:53 UTC. Recurring 20 min. First tick rechecks master/Nightly, then one new architecture probe.
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
