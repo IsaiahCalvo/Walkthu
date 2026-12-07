@@ -1,0 +1,1609 @@
+{
+  "390": {
+    "survey": {
+      "signin": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 260,
+            "y": 6,
+            "cx": 282,
+            "cy": 28
+          },
+          {
+            "label": "Sign in",
+            "w": 66,
+            "h": 28,
+            "x": 312,
+            "y": 14,
+            "cx": 345,
+            "cy": 28
+          },
+          {
+            "label": "Upload",
+            "w": 78,
+            "h": 28,
+            "x": 300,
+            "y": 54,
+            "cx": 339,
+            "cy": 68
+          },
+          {
+            "label": "Upload PDF",
+            "w": 98,
+            "h": 44,
+            "x": 146,
+            "y": 250,
+            "cx": 195,
+            "cy": 272
+          },
+          {
+            "label": "Sign in",
+            "w": 350,
+            "h": 44,
+            "x": 20,
+            "y": 256,
+            "cx": 195,
+            "cy": 278
+          }
+        ],
+        "inside": [
+          {
+            "label": "Sign in with company SSO",
+            "w": 177,
+            "h": 44,
+            "x": 107,
+            "y": 481,
+            "cx": 196,
+            "cy": 503
+          }
+        ]
+      },
+      "home": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 298,
+            "y": 6,
+            "cx": 320,
+            "cy": 28
+          },
+          {
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "cx": 364,
+            "cy": 28
+          },
+          {
+            "label": "Upload",
+            "w": 78,
+            "h": 28,
+            "x": 300,
+            "y": 54,
+            "cx": 339,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "projects": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 298,
+            "y": 6,
+            "cx": 320,
+            "cy": 28
+          },
+          {
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "cx": 364,
+            "cy": 28
+          },
+          {
+            "label": "New project",
+            "w": 105,
+            "h": 28,
+            "x": 273,
+            "y": 54,
+            "cx": 326,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "templates": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 298,
+            "y": 6,
+            "cx": 320,
+            "cy": 28
+          },
+          {
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "cx": 364,
+            "cy": 28
+          },
+          {
+            "label": "New template",
+            "w": 117,
+            "h": 28,
+            "x": 261,
+            "y": 54,
+            "cx": 320,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "account": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 298,
+            "y": 6,
+            "cx": 320,
+            "cy": 28
+          },
+          {
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "cx": 364,
+            "cy": 28
+          },
+          {
+            "label": "Settings",
+            "w": 260,
+            "h": 44,
+            "x": 113,
+            "y": 156,
+            "cx": 243,
+            "cy": 178
+          },
+          {
+            "label": "Upload",
+            "w": 78,
+            "h": 28,
+            "x": 300,
+            "y": 54,
+            "cx": 339,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "settings": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 298,
+            "y": 6,
+            "cx": 320,
+            "cy": 28
+          },
+          {
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "cx": 364,
+            "cy": 28
+          },
+          {
+            "label": "Upload",
+            "w": 78,
+            "h": 28,
+            "x": 300,
+            "y": 54,
+            "cx": 339,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "plan": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 0,
+            "y": 1,
+            "cx": 22,
+            "cy": 23
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 171,
+            "cx": 18,
+            "cy": 185
+          },
+          {
+            "label": "Insert",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 303,
+            "cx": 18,
+            "cy": 317
+          },
+          {
+            "label": "Open spaces",
+            "w": 30,
+            "h": 30,
+            "x": 20,
+            "y": 806,
+            "cx": 35,
+            "cy": 821
+          }
+        ],
+        "inside": [
+          {
+            "label": "Open pages, search, and bookmarks",
+            "w": 124,
+            "h": 30,
+            "x": 133,
+            "y": 806,
+            "cx": 195,
+            "cy": 821
+          },
+          {
+            "label": "Open survey",
+            "w": 30,
+            "h": 30,
+            "x": 340,
+            "y": 806,
+            "cx": 355,
+            "cy": 821
+          }
+        ]
+      },
+      "notes": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 0,
+            "y": 1,
+            "cx": 22,
+            "cy": 23
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 171,
+            "cx": 18,
+            "cy": 185
+          },
+          {
+            "label": "Insert",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 303,
+            "cx": 18,
+            "cy": 317
+          },
+          {
+            "label": "Open spaces",
+            "w": 30,
+            "h": 30,
+            "x": 20,
+            "y": 806,
+            "cx": 35,
+            "cy": 821
+          }
+        ],
+        "inside": [
+          {
+            "label": "Open pages, search, and bookmarks",
+            "w": 124,
+            "h": 30,
+            "x": 133,
+            "y": 806,
+            "cx": 195,
+            "cy": 821
+          },
+          {
+            "label": "Open survey",
+            "w": 30,
+            "h": 30,
+            "x": 340,
+            "y": 806,
+            "cx": 355,
+            "cy": 821
+          }
+        ]
+      },
+      "capture": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 0,
+            "y": 1,
+            "cx": 22,
+            "cy": 23
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 171,
+            "cx": 18,
+            "cy": 185
+          },
+          {
+            "label": "Insert",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 303,
+            "cx": 18,
+            "cy": 317
+          },
+          {
+            "label": "Camera",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 352,
+            "cx": 18,
+            "cy": 366
+          },
+          {
+            "label": "Open spaces",
+            "w": 30,
+            "h": 30,
+            "x": 20,
+            "y": 806,
+            "cx": 35,
+            "cy": 821
+          }
+        ],
+        "inside": [
+          {
+            "label": "Open pages, search, and bookmarks",
+            "w": 124,
+            "h": 30,
+            "x": 133,
+            "y": 806,
+            "cx": 195,
+            "cy": 821
+          },
+          {
+            "label": "Open survey",
+            "w": 30,
+            "h": 30,
+            "x": 340,
+            "y": 806,
+            "cx": 355,
+            "cy": 821
+          }
+        ]
+      }
+    },
+    "walkthru": {
+      "signin": {
+        "outside": [],
+        "inside": []
+      },
+      "home": {
+        "outside": [
+          {
+            "label": "Account",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "cx": 364,
+            "cy": 28
+          },
+          {
+            "label": "New",
+            "w": 63,
+            "h": 28,
+            "x": 315,
+            "y": 54,
+            "cx": 346,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "projects": {
+        "outside": [
+          {
+            "label": "Account",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "cx": 364,
+            "cy": 28
+          }
+        ],
+        "inside": []
+      },
+      "templates": {
+        "outside": [
+          {
+            "label": "Account",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "cx": 364,
+            "cy": 28
+          }
+        ],
+        "inside": []
+      },
+      "account": {
+        "outside": [
+          {
+            "label": "Account",
+            "w": 28,
+            "h": 28,
+            "x": 350,
+            "y": 14,
+            "cx": 364,
+            "cy": 28
+          },
+          {
+            "label": "New",
+            "w": 63,
+            "h": 28,
+            "x": 315,
+            "y": 54,
+            "cx": 346,
+            "cy": 68
+          },
+          {
+            "label": "Settings",
+            "w": 268,
+            "h": 44,
+            "x": 109,
+            "y": 111,
+            "cx": 243,
+            "cy": 133
+          }
+        ],
+        "inside": []
+      },
+      "settings": {
+        "outside": [
+          {
+            "label": "Back to Home",
+            "w": 24,
+            "h": 28,
+            "x": 12,
+            "y": 10,
+            "cx": 24,
+            "cy": 24
+          },
+          {
+            "label": "Sync now",
+            "w": 328,
+            "h": 40,
+            "x": 31,
+            "y": 300,
+            "cx": 195,
+            "cy": 320
+          }
+        ],
+        "inside": []
+      },
+      "plan": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 2,
+            "y": 0,
+            "cx": 24,
+            "cy": 22
+          },
+          {
+            "label": "Sync now",
+            "w": 44,
+            "h": 44,
+            "x": 344,
+            "y": 0,
+            "cx": 366,
+            "cy": 22
+          },
+          {
+            "label": "Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 52,
+            "cx": 18,
+            "cy": 66
+          },
+          {
+            "label": "Place nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 85,
+            "cx": 18,
+            "cy": 99
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 118,
+            "cx": 18,
+            "cy": 132
+          },
+          {
+            "label": "Photo or video",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 161,
+            "cx": 18,
+            "cy": 175
+          },
+          {
+            "label": "Notes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 194,
+            "cx": 18,
+            "cy": 208
+          },
+          {
+            "label": "Notes, 0",
+            "w": 30,
+            "h": 30,
+            "x": 10,
+            "y": 804,
+            "cx": 25,
+            "cy": 819
+          }
+        ],
+        "inside": [
+          {
+            "label": "Start recording",
+            "w": 82,
+            "h": 30,
+            "x": 298,
+            "y": 804,
+            "cx": 339,
+            "cy": 819
+          }
+        ]
+      },
+      "notes": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 2,
+            "y": 0,
+            "cx": 24,
+            "cy": 22
+          },
+          {
+            "label": "Sync now",
+            "w": 44,
+            "h": 44,
+            "x": 344,
+            "y": 0,
+            "cx": 366,
+            "cy": 22
+          },
+          {
+            "label": "Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 52,
+            "cx": 18,
+            "cy": 66
+          },
+          {
+            "label": "Place nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 85,
+            "cx": 18,
+            "cy": 99
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 118,
+            "cx": 18,
+            "cy": 132
+          },
+          {
+            "label": "Photo or video",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 161,
+            "cx": 18,
+            "cy": 175
+          },
+          {
+            "label": "Notes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 194,
+            "cx": 18,
+            "cy": 208
+          },
+          {
+            "label": "Notes, 0",
+            "w": 30,
+            "h": 30,
+            "x": 10,
+            "y": 804,
+            "cx": 25,
+            "cy": 819
+          }
+        ],
+        "inside": [
+          {
+            "label": "Start recording",
+            "w": 82,
+            "h": 30,
+            "x": 298,
+            "y": 804,
+            "cx": 339,
+            "cy": 819
+          },
+          {
+            "label": "Add note",
+            "w": 262,
+            "h": 40,
+            "x": 16,
+            "y": 792,
+            "cx": 147,
+            "cy": 812
+          }
+        ]
+      },
+      "capture": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 2,
+            "y": 0,
+            "cx": 24,
+            "cy": 22
+          },
+          {
+            "label": "Sync now",
+            "w": 44,
+            "h": 44,
+            "x": 344,
+            "y": 0,
+            "cx": 366,
+            "cy": 22
+          },
+          {
+            "label": "Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 52,
+            "cx": 18,
+            "cy": 66
+          },
+          {
+            "label": "Place nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 85,
+            "cx": 18,
+            "cy": 99
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 118,
+            "cx": 18,
+            "cy": 132
+          },
+          {
+            "label": "Photo or video",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 161,
+            "cx": 18,
+            "cy": 175
+          },
+          {
+            "label": "Notes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 194,
+            "cx": 18,
+            "cy": 208
+          },
+          {
+            "label": "Notes, 0",
+            "w": 30,
+            "h": 30,
+            "x": 10,
+            "y": 804,
+            "cx": 25,
+            "cy": 819
+          }
+        ],
+        "inside": [
+          {
+            "label": "Start recording",
+            "w": 82,
+            "h": 30,
+            "x": 298,
+            "y": 804,
+            "cx": 339,
+            "cy": 819
+          }
+        ]
+      }
+    }
+  },
+  "430": {
+    "survey": {
+      "signin": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 300,
+            "y": 6,
+            "cx": 322,
+            "cy": 28
+          },
+          {
+            "label": "Sign in",
+            "w": 66,
+            "h": 28,
+            "x": 352,
+            "y": 14,
+            "cx": 385,
+            "cy": 28
+          },
+          {
+            "label": "Upload",
+            "w": 78,
+            "h": 28,
+            "x": 340,
+            "y": 54,
+            "cx": 379,
+            "cy": 68
+          },
+          {
+            "label": "Upload PDF",
+            "w": 98,
+            "h": 44,
+            "x": 166,
+            "y": 250,
+            "cx": 215,
+            "cy": 272
+          },
+          {
+            "label": "Sign in",
+            "w": 390,
+            "h": 44,
+            "x": 20,
+            "y": 256,
+            "cx": 215,
+            "cy": 278
+          },
+          {
+            "label": "Sign in with company SSO",
+            "w": 177,
+            "h": 44,
+            "x": 127,
+            "y": 481,
+            "cx": 216,
+            "cy": 503
+          }
+        ],
+        "inside": []
+      },
+      "home": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 338,
+            "y": 6,
+            "cx": 360,
+            "cy": 28
+          },
+          {
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 390,
+            "y": 14,
+            "cx": 404,
+            "cy": 28
+          },
+          {
+            "label": "Upload",
+            "w": 78,
+            "h": 28,
+            "x": 340,
+            "y": 54,
+            "cx": 379,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "projects": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 338,
+            "y": 6,
+            "cx": 360,
+            "cy": 28
+          },
+          {
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 390,
+            "y": 14,
+            "cx": 404,
+            "cy": 28
+          },
+          {
+            "label": "New project",
+            "w": 105,
+            "h": 28,
+            "x": 313,
+            "y": 54,
+            "cx": 366,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "templates": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 338,
+            "y": 6,
+            "cx": 360,
+            "cy": 28
+          },
+          {
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 390,
+            "y": 14,
+            "cx": 404,
+            "cy": 28
+          },
+          {
+            "label": "New template",
+            "w": 117,
+            "h": 28,
+            "x": 301,
+            "y": 54,
+            "cx": 360,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "account": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 338,
+            "y": 6,
+            "cx": 360,
+            "cy": 28
+          },
+          {
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 390,
+            "y": 14,
+            "cx": 404,
+            "cy": 28
+          },
+          {
+            "label": "Settings",
+            "w": 260,
+            "h": 44,
+            "x": 153,
+            "y": 156,
+            "cx": 283,
+            "cy": 178
+          },
+          {
+            "label": "Upload",
+            "w": 78,
+            "h": 28,
+            "x": 340,
+            "y": 54,
+            "cx": 379,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "settings": {
+        "outside": [
+          {
+            "label": "Select",
+            "w": 44,
+            "h": 44,
+            "x": 338,
+            "y": 6,
+            "cx": 360,
+            "cy": 28
+          },
+          {
+            "label": "Open account menu",
+            "w": 28,
+            "h": 28,
+            "x": 390,
+            "y": 14,
+            "cx": 404,
+            "cy": 28
+          },
+          {
+            "label": "Upload",
+            "w": 78,
+            "h": 28,
+            "x": 340,
+            "y": 54,
+            "cx": 379,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "plan": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 0,
+            "y": 1,
+            "cx": 22,
+            "cy": 23
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 171,
+            "cx": 18,
+            "cy": 185
+          },
+          {
+            "label": "Insert",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 303,
+            "cx": 18,
+            "cy": 317
+          },
+          {
+            "label": "Open spaces",
+            "w": 30,
+            "h": 30,
+            "x": 20,
+            "y": 894,
+            "cx": 35,
+            "cy": 909
+          }
+        ],
+        "inside": [
+          {
+            "label": "Open pages, search, and bookmarks",
+            "w": 124,
+            "h": 30,
+            "x": 153,
+            "y": 894,
+            "cx": 215,
+            "cy": 909
+          },
+          {
+            "label": "Open survey",
+            "w": 30,
+            "h": 30,
+            "x": 380,
+            "y": 894,
+            "cx": 395,
+            "cy": 909
+          }
+        ]
+      },
+      "notes": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 0,
+            "y": 1,
+            "cx": 22,
+            "cy": 23
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 171,
+            "cx": 18,
+            "cy": 185
+          },
+          {
+            "label": "Insert",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 303,
+            "cx": 18,
+            "cy": 317
+          },
+          {
+            "label": "Open spaces",
+            "w": 30,
+            "h": 30,
+            "x": 20,
+            "y": 894,
+            "cx": 35,
+            "cy": 909
+          }
+        ],
+        "inside": [
+          {
+            "label": "Open pages, search, and bookmarks",
+            "w": 124,
+            "h": 30,
+            "x": 153,
+            "y": 894,
+            "cx": 215,
+            "cy": 909
+          },
+          {
+            "label": "Open survey",
+            "w": 30,
+            "h": 30,
+            "x": 380,
+            "y": 894,
+            "cx": 395,
+            "cy": 909
+          }
+        ]
+      },
+      "capture": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 0,
+            "y": 1,
+            "cx": 22,
+            "cy": 23
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 171,
+            "cx": 18,
+            "cy": 185
+          },
+          {
+            "label": "Insert",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 303,
+            "cx": 18,
+            "cy": 317
+          },
+          {
+            "label": "Camera",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 352,
+            "cx": 18,
+            "cy": 366
+          },
+          {
+            "label": "Open spaces",
+            "w": 30,
+            "h": 30,
+            "x": 20,
+            "y": 894,
+            "cx": 35,
+            "cy": 909
+          }
+        ],
+        "inside": [
+          {
+            "label": "Open pages, search, and bookmarks",
+            "w": 124,
+            "h": 30,
+            "x": 153,
+            "y": 894,
+            "cx": 215,
+            "cy": 909
+          },
+          {
+            "label": "Open survey",
+            "w": 30,
+            "h": 30,
+            "x": 380,
+            "y": 894,
+            "cx": 395,
+            "cy": 909
+          }
+        ]
+      }
+    },
+    "walkthru": {
+      "signin": {
+        "outside": [],
+        "inside": []
+      },
+      "home": {
+        "outside": [
+          {
+            "label": "Account",
+            "w": 28,
+            "h": 28,
+            "x": 390,
+            "y": 14,
+            "cx": 404,
+            "cy": 28
+          },
+          {
+            "label": "New",
+            "w": 63,
+            "h": 28,
+            "x": 355,
+            "y": 54,
+            "cx": 386,
+            "cy": 68
+          }
+        ],
+        "inside": []
+      },
+      "projects": {
+        "outside": [
+          {
+            "label": "Account",
+            "w": 28,
+            "h": 28,
+            "x": 390,
+            "y": 14,
+            "cx": 404,
+            "cy": 28
+          }
+        ],
+        "inside": []
+      },
+      "templates": {
+        "outside": [
+          {
+            "label": "Account",
+            "w": 28,
+            "h": 28,
+            "x": 390,
+            "y": 14,
+            "cx": 404,
+            "cy": 28
+          }
+        ],
+        "inside": []
+      },
+      "account": {
+        "outside": [
+          {
+            "label": "Account",
+            "w": 28,
+            "h": 28,
+            "x": 390,
+            "y": 14,
+            "cx": 404,
+            "cy": 28
+          },
+          {
+            "label": "New",
+            "w": 63,
+            "h": 28,
+            "x": 355,
+            "y": 54,
+            "cx": 386,
+            "cy": 68
+          },
+          {
+            "label": "Settings",
+            "w": 268,
+            "h": 44,
+            "x": 149,
+            "y": 111,
+            "cx": 283,
+            "cy": 133
+          }
+        ],
+        "inside": []
+      },
+      "settings": {
+        "outside": [
+          {
+            "label": "Back to Home",
+            "w": 24,
+            "h": 28,
+            "x": 12,
+            "y": 10,
+            "cx": 24,
+            "cy": 24
+          },
+          {
+            "label": "Sync now",
+            "w": 368,
+            "h": 40,
+            "x": 31,
+            "y": 280,
+            "cx": 215,
+            "cy": 300
+          }
+        ],
+        "inside": []
+      },
+      "plan": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 2,
+            "y": 0,
+            "cx": 24,
+            "cy": 22
+          },
+          {
+            "label": "Sync now",
+            "w": 44,
+            "h": 44,
+            "x": 384,
+            "y": 0,
+            "cx": 406,
+            "cy": 22
+          },
+          {
+            "label": "Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 52,
+            "cx": 18,
+            "cy": 66
+          },
+          {
+            "label": "Place nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 85,
+            "cx": 18,
+            "cy": 99
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 118,
+            "cx": 18,
+            "cy": 132
+          },
+          {
+            "label": "Photo or video",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 161,
+            "cx": 18,
+            "cy": 175
+          },
+          {
+            "label": "Notes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 194,
+            "cx": 18,
+            "cy": 208
+          },
+          {
+            "label": "Notes, 0",
+            "w": 30,
+            "h": 30,
+            "x": 10,
+            "y": 892,
+            "cx": 25,
+            "cy": 907
+          }
+        ],
+        "inside": [
+          {
+            "label": "Start recording",
+            "w": 82,
+            "h": 30,
+            "x": 338,
+            "y": 892,
+            "cx": 379,
+            "cy": 907
+          }
+        ]
+      },
+      "notes": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 2,
+            "y": 0,
+            "cx": 24,
+            "cy": 22
+          },
+          {
+            "label": "Sync now",
+            "w": 44,
+            "h": 44,
+            "x": 384,
+            "y": 0,
+            "cx": 406,
+            "cy": 22
+          },
+          {
+            "label": "Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 52,
+            "cx": 18,
+            "cy": 66
+          },
+          {
+            "label": "Place nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 85,
+            "cx": 18,
+            "cy": 99
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 118,
+            "cx": 18,
+            "cy": 132
+          },
+          {
+            "label": "Photo or video",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 161,
+            "cx": 18,
+            "cy": 175
+          },
+          {
+            "label": "Notes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 194,
+            "cx": 18,
+            "cy": 208
+          },
+          {
+            "label": "Notes, 0",
+            "w": 30,
+            "h": 30,
+            "x": 10,
+            "y": 892,
+            "cx": 25,
+            "cy": 907
+          }
+        ],
+        "inside": [
+          {
+            "label": "Start recording",
+            "w": 82,
+            "h": 30,
+            "x": 338,
+            "y": 892,
+            "cx": 379,
+            "cy": 907
+          },
+          {
+            "label": "Add note",
+            "w": 302,
+            "h": 40,
+            "x": 16,
+            "y": 880,
+            "cx": 167,
+            "cy": 900
+          }
+        ]
+      },
+      "capture": {
+        "outside": [
+          {
+            "label": "Back to documents",
+            "w": 44,
+            "h": 44,
+            "x": 2,
+            "y": 0,
+            "cx": 24,
+            "cy": 22
+          },
+          {
+            "label": "Sync now",
+            "w": 44,
+            "h": 44,
+            "x": 384,
+            "y": 0,
+            "cx": 406,
+            "cy": 22
+          },
+          {
+            "label": "Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 52,
+            "cx": 18,
+            "cy": 66
+          },
+          {
+            "label": "Place nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 85,
+            "cx": 18,
+            "cy": 99
+          },
+          {
+            "label": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 118,
+            "cx": 18,
+            "cy": 132
+          },
+          {
+            "label": "Photo or video",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 161,
+            "cx": 18,
+            "cy": 175
+          },
+          {
+            "label": "Notes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 194,
+            "cx": 18,
+            "cy": 208
+          },
+          {
+            "label": "Notes, 0",
+            "w": 30,
+            "h": 30,
+            "x": 10,
+            "y": 892,
+            "cx": 25,
+            "cy": 907
+          }
+        ],
+        "inside": [
+          {
+            "label": "Start recording",
+            "w": 82,
+            "h": 30,
+            "x": 338,
+            "y": 892,
+            "cx": 379,
+            "cy": 907
+          }
+        ]
+      }
+    }
+  }
+}
