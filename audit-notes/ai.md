@@ -212,9 +212,21 @@ Product polish on w1 turns “kind of loose” into “loose”. polish-v2 keeps
 
 See `ai-harness/results/surfaces.md`.
 
+## Watch 7 (2026-12-07T07:24Z)
+
+`master` still `e2712a0f`. Probe: each transcribe provider fails in turn (timeout, 429, 500, empty JSON). Mocked, no key.
+
+Timeout / 429 / 500 on OpenAI with Deepgram up: one Deepgram transcript, one write, OpenAI hold settled at 0. Recording stays.
+
+Empty or malformed OpenAI JSON: OpenAI hold is settled as billed (~4500 µ$), then Deepgram still runs. Two bills, one transcript.
+
+When every provider fails: the job is tagged `unknown`, so Audio shows “The job failed. Retry or contact support…” instead of the timeout / 429 / 500 lines that already exist.
+
+See `ai-harness/results/fallback-chain.md`.
+
 ## What is next
 
-- Idle ticks: default-branch SHA recheck only (`next_probes` empty).
+- Idle ticks: paid-ai-guard, cost model, latency, local-model swap, Survey STT robustness.
 - Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
 - Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
 - TTS is still a job with no speaker; leave until a playback UI exists.
