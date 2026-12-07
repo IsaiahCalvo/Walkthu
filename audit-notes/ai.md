@@ -95,6 +95,8 @@ Full tables: Survey `audit-notes/ai-harness/cost-model.md`.
 - #629 Summary body timeout: still in `billable-provider-fetch.ts`. Ollama still unbounded (#797).
 - #539 / #538 / #631: not reopened; even-spread clocks remain #793.
 
+Commented with pass-2 proof: #569, #629, #794, #796.
+
 ## What is next
 
 - Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
