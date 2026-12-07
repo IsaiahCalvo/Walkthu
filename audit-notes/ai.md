@@ -22,13 +22,17 @@ Line times: `gpt-transcribe` has none. The extra diarize pass is **off** unless 
 
 Already closed (do not refile): #539 / #569 decimal split on Audio lines, #538 overlapping speakers, #629 summary past timeout, #631 Deepgram cue jump.
 
-## Pass 1 findings (issues)
+## Pass 1 report
 
-1. Polished transcript deletes the words “like” and “kind of” inside real sentences.
-2. Default OpenAI transcripts get fake even line times, so tapping a line jumps to the wrong moment.
-3. When cloud notes fail, Summary still appears (first two sentences). “Rev. A” is split. “Check the voltage…” becomes a task; “we should replace…” is missed.
-4. The notes prompt is Zoom-style and offers Marketing Strategy / Customer Feedback headings.
-5. Local Ollama notes have no timeout, so Auto mode can hang if that URL is set.
+Covered: OpenAI/Deepgram/AssemblyAI STT, polished cleanup, Summary (Gemini/OpenAI/Ollama/fallback), TTS stub (no UI). No live OpenAI key.
+
+Issues filed (label `audit`):
+
+- https://github.com/IsaiahCalvo/Walkthu/issues/796 — Polished deletes “like” / “kind of” (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/793 — even line times, tap jumps wrong (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/794 — silent wrong fallback Summary (medium)
+- https://github.com/IsaiahCalvo/Walkthu/issues/795 — Zoom-style Summary prompt (medium)
+- https://github.com/IsaiahCalvo/Walkthu/issues/797 — Ollama notes have no timeout (medium)
 
 ## Recommendations (move off OpenAI later)
 
@@ -41,10 +45,6 @@ Already closed (do not refile): #539 / #569 decimal split on Audio lines, #538 o
 
 ## What is next
 
-- File the five [Audit-AI] issues with evidence on `qa-evidence`.
 - If a key appears later: accents, generator noise, 20+ minute walks, “Door 4.2”, “310H-R1409”, “Rev. A”.
 - Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
-
-## Issue links (filled after filing)
-
-- (pending)
+- TTS is still a job with no speaker; leave until a playback UI exists.
