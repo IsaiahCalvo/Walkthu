@@ -22,7 +22,7 @@ Field measurements still stand as separate issues (Walkthru `#823`, Survey `#216
 2. **Primary actions sit in the right-thumb zone:** the bottom 45% and right 65% of a 390×844 phone. Draw, Record, Pages, Sign in, New.
 3. **Dark paper in the sun.** Walkthru’s dark coral/ink stays readable under a bright-sun filter. Survey’s cream/gold home washes to grey.
 4. **Pinch stays near 40 FPS** unthrottled, and **does not fall to ~10 FPS** under 6× CPU (Walkthru Expo web stayed at 60; Survey hit 9.6 with a 683 ms hitch). Live zoom is a CSS transform, not a React `setState` of the viewer tree. Keep Survey’s minus / **159%** / plus / Fit.
-5. **Offline means keep working.** Banner + local save + sync on reconnect. Both apps already do this; do not regress it.
+5. **Offline means keep working.** Banner + local save + sync on reconnect. Signed-in Survey already does this; Continue without an account does not (`#2264`). Walkthru plan is silent (`#863`). Outbox conflicts must ask Keep yours / Keep theirs, not only dead-letter (`#885`).
 6. **Background mid-capture keeps the take.** Walkthru already stop-and-keeps when background recording is off (`#634`, closed). Survey flushes marks on `visibilitychange`. Do not discard.
 7. **Tablet 820×1180 stays the phone product.** Documents / Projects / Templates, avatar Settings, Record in the thumb zone, hits ≥44. Do not switch `/mobile` to the desktop sidebar (Survey `#2191`). Do not leave Walkthru as a stretched 28 px phone (Walkthru `#842`).
 8. **Palm never inks.** Contact wider than 120 CSS px is rejected (Survey already). Walkthru inks it today (`#841`). A `pen` pointer may use pressure; a finger stays fixed width; live ink is smoothed.

@@ -414,7 +414,23 @@ Native: Survey AASA/Android claim **`/invite/` only**. Walkthru `app.json` has *
 
 New: Walkthru [#883](https://github.com/IsaiahCalvo/Walkthu/issues/883) share URL → Sign in. Survey [#2262](https://github.com/IsaiahCalvo/Survey/issues/2262) guest/project stay in the browser; Share exports. Comments `#2163` `#2202` `#787`. Not `#831` (web anonymous join), `#2236` (Back after Open in Survey).
 
-W2 probes 1–8 **DONE**. Do not invent a ninth. Wait for the 3-hour window-end timer.
+W2 probes 1–8 **DONE**. Window table below. **W3 started** (~16:59 UTC) without waiting on the W2 3h timer.
+
+### W3 probe 1 DONE (~17:00 UTC) — offline / flaky network
+
+Evidence: Walkthru `qa-evidence` `7ab46cde` `evidence/audit-mobile/w3/offline/`. Survey `060f845e`. **57525 ms**. No password typed (Survey Continue without an account).
+
+| | Survey (no account, sample) | Walkthru plan |
+| --- | --- | --- |
+| Online / mid-air / extra / flaky | kept +2 / +2 / +2 / +2 | kept +1 / +1 / +1 / +1 |
+| Reconnect | **0** lost | **0** lost |
+| Airplane banner | none (only “files only on this device”) | **none** (`#863`) |
+| Reconnect / conflict UI | none | none; outbox dead-letters in code |
+| Notes / Record | n/a | Notes accepted offline; Record not started this tick |
+
+New: Survey [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264) no keep-working banner without account. Walkthru [#885](https://github.com/IsaiahCalvo/Walkthu/issues/885) no Keep yours / Keep theirs. Comment `#863`. `#611` still not reproduced.
+
+Next: **W3 probe 2** rotation and tablet layout.
 
 ### W2 window table (14:01–~16:57 UTC)
 
