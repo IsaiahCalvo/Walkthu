@@ -93,9 +93,6 @@ export function readVisio(bytes: Uint8Array, fileName: string) {
   if (ext !== "vsdx" && ext !== "vssx") throw new Error("Choose a .vssx, .vsx, or .vsdx file.");
   const archive = safeUnzip(bytes);
   const files = new Map(Object.entries(archive));
-  for (const name of files.keys()) {
-    if (targetPath("", name) !== name.replace(/\/$/, "")) throw new Error("Invalid Visio package entry.");
-  }
   const xml = (name: string, expected: string) => {
     const data = files.get(name);
     if (!data) throw new Error(`Missing Visio package part ${name}.`);
