@@ -166,9 +166,22 @@ Main since pass 3 is phone layout (`e2712a0f7`), not STT/Summary. Closed #569/#6
 
 `master` still `e2712a0f`. #793–#797 still open. No STT/Summary commit. Survey-side names-only hint probe (leak 5→1, tags unchanged) lives on Survey `audit-notes`.
 
+## Watch 3 (2026-12-07T06:08Z)
+
+`master` still `e2712a0f`. #793–#797 still open. Whisper probes stopped. Failure-mode mock (no key):
+
+- No key / cloud off: “Cloud AI is currently disabled.” Recording stays.
+- 429: “AI rate limit reached. Try again later.” / “Too many AI jobs are already running.”
+- Timeout: “The provider timed out. Retry in a moment.” Transcribe stays enabled; recording on disk.
+- Malformed job output: “The provider returned output we could not use.”
+- Malformed Summary JSON: still silent first-two-sentences — #794, not refiled.
+
+Table and Survey-side copy gaps live on Survey `audit-notes/ai-harness/results/failure-modes.md`.
+
 ## What is next
 
+- Idle ticks: prompt injection; mocked temp&gt;0 tool-choice; Walkthru polish/chat/ask inventory + rule drafts.
 - Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
 - Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
 - TTS is still a job with no speaker; leave until a playback UI exists.
-- Watch: recheck AI issues as commits land (3 h).
+- Watch until 08:35 UTC.
