@@ -1,0 +1,27 @@
+{
+  "when": "2026-12-07T04:37:11.684Z",
+  "note": "Walkthru slice of the shared phrase set. No live STT.",
+  "filler_eats": [
+    {
+      "id": "p43",
+      "said": "The reader is kind of loose at 310H-R1409",
+      "eats": [
+        "kind of"
+      ]
+    },
+    {
+      "id": "p44",
+      "said": "Like we said, Door 4.2 needs a closer",
+      "eats": [
+        "like"
+      ]
+    }
+  ],
+  "rev_a_sentences": [
+    "Follow up on Rev.",
+    "A drawings"
+  ],
+  "door_42_sentences": [
+    "Need to replace the lock at Door 4.2"
+  ]
+}
