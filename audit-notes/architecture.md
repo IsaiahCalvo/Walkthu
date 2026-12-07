@@ -4,7 +4,7 @@ Auditor pass on Walkthru (`IsaiahCalvo/Walkthu`). Notes only. No product-code PR
 
 - Branch: `audit/architecture`
 - Evidence: `qa-evidence` / `evidence/audit-architecture/`
-- Measured commit: `40c870b8` (`master`; HEAD `ea1562ff` is favicon-only)
+- Measured commit: `01bd22ac` (`origin/master`, #881). Live Pages `app-qw5rubXU.js`. Nightly last READY still `75961e30`.
 - Date: 2026-12-07
 
 ## Claude: work this list, in this order
@@ -16,22 +16,22 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 1 | [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Drop unused `pdfium.wasm` from the deploy | **4,518 KiB raw / 2,079 KiB gzip** off every deploy and every walk that would revalidate it (`max-age=0`) | S |
 | 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | Live `/auth` still **1.85 MB** in 4.5 s (**429 KiB** pdfjs + **494 KiB** editor, **~275 KiB gzip**). Signed-in Home idle-preloads `walkthrough-viewer` **978 KiB / 287 KiB gzip** at 3 s. Unused JS **417 KiB**; Slow 4G LCP **4.2 s**; Fast 3G TTI **8.5 / 5.7 / 5.1 s** | M |
 | 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
-| 4 | [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) Hash `pdf.worker.min.mjs` under `/assets` (immutable 1y) | **1,022 KiB raw / 280 KiB gzip** revalidate off every walk that starts PDF.js (`max-age=0`) | S |
-| 5 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) Ship `manifest.webmanifest` as a static file; inline signed-out bootstrap | **2 Functions / visit** today (manifest **382 B** + bootstrap **201 B**). Manifest first **456 ms**, warm **303 ms**. Bootstrap warm **408 ms**. Static `/` **49 ms**. `/auth` adds auth-state (**53 B**, first **458 ms**) | S |
-| 6 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | **~1,500 KiB → ~20 KiB** per visible photo. Pro **250 GB** egress include covers 10 DAU (~25 GB) and ~100 DAU (~246 GB) so **$0** there; over include **$0.09/GB** (~$0.22/user/mo originals). R2 reads **$0** | M |
-| 7 | [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Raise/remove silent `max_rows`; page-scope details | **~2,042 KiB / 807 KiB gzip** off details JSON; **2,600 photos + 200 Nodes** no longer dropped. DB is already **1–5 ms** | M |
-| 8 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (30 icons after #732, not 2,359) | Barrel **279 KiB** ESM + **1,460 KiB** icon modules vs **15.5 KiB** for the 30 used. Metro has no lucide alias. **6** Geist TTFs **566 KiB**; `700Bold` (**91 KiB**) is used on Home titles — keep it | S |
-| 9 | [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Retry deleted-media purge in the 03:00 cron (raise the 50 cap) | Stops bulk photo delete holding **~5.4 GiB for 72 days**. 1-day undo grace stays. Everyday grace is cheap (~120 MiB at 10 DAU) | S |
-| 10 | [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Chunk asset-URL refresh; drop the 100-path cap | Large walks keep working. 3,600 photos currently **400** after T+5 min. **0 KiB**; correctness | S |
-| 11 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | Git deploys now **disabled**. **0** READY after `75961e30` (still `qa-evidence`). New master `519a930a` also has **0**. Leftover URL still evidence. **0 KiB** product | S |
-| 12 | [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818) [#772](https://github.com/IsaiahCalvo/Walkthu/issues/772) Path-filter verify; drop advisor on PRs | **~2,600 min / month** GitHub Actions if billing returns (today every run dies in 3–4 s). Web-only PRs skip **53 mobile tests** | S |
-| 13 | [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Split the Pages Function so Stripe/pdf-lib are not in the manifest isolate | **~5,000 KiB raw / ~700–1,000 KiB gzip** off most Function cold starts. Local **35 ms → ~2 ms**. Live first **311 ms**, warm **37–415 ms** | M |
-| 14 | [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) Mount pin tooltips for the current page (or on hover) only | **~180 ms** of 4×-CPU commit (230 ms → ~10 ms); **1,000 → ~24** `useFloating` trees. CSS pan of 1,000 pins is already 60 fps | M |
-| 15 | [#816](https://github.com/IsaiahCalvo/Walkthu/issues/816) Lock the web Node outbox across tabs | Stops last-write-wins dropping an offline Node move. Two-tab race **27 / 80** dropped; sequential **0**. Recording already has `navigator.locks`. **0 KiB** | M |
+| 4 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) Ship `manifest.webmanifest` as a static file; inline signed-out bootstrap | **2 Functions / visit** today (manifest **382 B** + bootstrap **201 B**). Manifest first **456 ms**, warm **303 ms**. Bootstrap warm **408 ms**. Static `/` **49 ms**. `/auth` adds auth-state (**53 B**, first **458 ms**) | S |
+| 5 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | **~1,500 KiB → ~20 KiB** per visible photo. Pro **250 GB** egress include covers 10 DAU (~25 GB) and ~100 DAU (~246 GB) so **$0** there; over include **$0.09/GB** (~$0.22/user/mo originals). R2 reads **$0** | M |
+| 6 | [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Raise/remove silent `max_rows`; page-scope details | **~2,042 KiB / 807 KiB gzip** off details JSON; **2,600 photos + 200 Nodes** no longer dropped. DB is already **1–5 ms** | M |
+| 7 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (30 icons after #732, not 2,359) | Barrel **279 KiB** ESM + **1,460 KiB** icon modules vs **15.5 KiB** for the 30 used. Metro has no lucide alias. **6** Geist TTFs **566 KiB**; `700Bold` (**91 KiB**) is used on Home titles — keep it | S |
+| 8 | [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Retry deleted-media purge in the 03:00 cron (raise the 50 cap) | Stops bulk photo delete holding **~5.4 GiB for 72 days**. 1-day undo grace stays. Everyday grace is cheap (~120 MiB at 10 DAU) | S |
+| 9 | [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Chunk asset-URL refresh; drop the 100-path cap | Large walks keep working. 3,600 photos currently **400** after T+5 min. **0 KiB**; correctness | S |
+| 10 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | Git deploys now **disabled**. **0** READY after `75961e30` (still `qa-evidence`). Master `01bd22ac` also **0**. Leftover URL still evidence. **0 KiB** product | S |
+| 11 | [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818) [#772](https://github.com/IsaiahCalvo/Walkthu/issues/772) Path-filter verify; drop advisor on PRs | **~2,600 min / month** GitHub Actions if billing returns (today every run dies in 3–4 s). Web-only PRs skip **53 mobile tests** | S |
+| 12 | [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Split the Pages Function so Stripe/pdf-lib are not in the manifest isolate | **~5,000 KiB raw / ~700–1,000 KiB gzip** off most Function cold starts. Local **35 ms → ~2 ms**. Live first **311 ms**, warm **37–415 ms** | M |
+| 13 | [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) Mount pin tooltips for the current page (or on hover) only | **~180 ms** of 4×-CPU commit (230 ms → ~10 ms); **1,000 → ~24** `useFloating` trees. CSS pan of 1,000 pins is already 60 fps | M |
+| 14 | [#816](https://github.com/IsaiahCalvo/Walkthu/issues/816) Lock the web Node outbox across tabs | Stops last-write-wins dropping an offline Node move. Two-tab race **27 / 80** dropped; sequential **0**. Recording already has `navigator.locks`. **0 KiB** | M |
+| 15 | [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) Serve `/cmaps` and `/standard_fonts` as static (drop Function include); prove CJK paint | Files now exist (`Adobe-GB1-UCS2.bcmap` **34 KiB**). Live GET is still a Function: **439–489 ms**, `max-age=0`. Static hashed JS is **70 ms**. `LiberationSans-Regular.otf` still **404**. Do not close until a CID plan paints | S |
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` still CANCELED (`exit 0`) on every evidence push, #835 missing `/assets` still 200 HTML + 1y immutable (pair with #812), #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor), [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK CID plans blank (`cMapUrl` missing; 168 cmaps / **1,138 KiB** not shipped), #769 transcription poll **15 / min** Function (unsigned 307 warm **313 ms**), [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs `asset-urls` **~15 / hour** (unsigned 307 warm **106 ms**). #866 is now row 5 with #759.
+Follow-ons after 15 (not in the working set): #762 storage proxy streams every object through the isolate (live 22 B 404 **277 ms** vs static **51 ms**; fake-token hop **343 ms**), #821 Storage RLS still 7 `exists` (all path columns already indexed), #775 Google Fonts (English Home **63 KiB** / 3 GETs; all ranges **146 KiB**), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` still **6,858** lines (`PageStrokeOverlay` **4,842**), #763 leftover Vercel `walkthrough` still CANCELED (`exit 0`) on every evidence push, #840 Home search 100 RPC loop, #853 Home list 88×62 cards fetch 1280 px / 300 KiB (or the original floor), #769 transcription poll **15 / min** Function (unsigned 307 warm **313 ms**), [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs `asset-urls` **~15 / hour** (unsigned 307 warm **106 ms**). Closed with live proof: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) hashed worker 1y **70 ms**, [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) missing `/assets` is 404 no-store. #864 moved into row 15.
 
 ## Searched before filing
 
@@ -69,7 +69,7 @@ High:
 
 Medium:
 
-- [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) Missing `/assets/*` hashes return HTML with a 1-year immutable cache (watch 8)
+- [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) Missing `/assets/*` hashes return HTML with a 1-year immutable cache (watch 8) — **closed** watch 39, 404 no-store
 - [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840) Home search walks every walk in 100 sequential RPCs (watch 11)
 - [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853) Home list loads 1280 px / 300 KiB floor previews into 88×62 cards (watch 13)
 - [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CJK / CID floor plans render blank: no `cMapUrl` (watch 28)
@@ -622,6 +622,16 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/35ddbc9ee9fda01f89819c5a4a
 - Top-15 unchanged. Comments: [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819#issuecomment-7488478307), [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817#issuecomment-7488478409).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/d5d0d474904f22b05676d01fd2ce058d30bc1b2e/evidence/audit-architecture/watch-38.md
+
+### Cycle 9 / watch-39 (16:40 UTC)
+
+- `origin/master` moved **`519a930a` → `01bd22ac`** (#881, 16:25 UTC). Nightly **0** of that SHA. Live Pages now `app-qw5rubXU.js`. #811 still draft 04:41.
+- Closed with live proof: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812#issuecomment-7489060916) hashed worker `/assets/pdf.worker.min-qwK7q_zL.mjs` **1,046,214 B**, **1y immutable**, TTFB **70 ms**. Old `/pdf.worker.min.mjs` is a CDN ghost (`s-maxage=604800`); the app does not load it.
+- Closed with live proof: [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835#issuecomment-7489060974) missing `/assets/…js` is **404 0 B `no-store`**, TTFB **436 ms** (Function).
+- Do **not** close [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864#issuecomment-7489061366): cmaps now 200 but `_routes.json` includes `/cmaps/*` so each GET is a Function (**439–489 ms**, `max-age=0`). `LiberationSans-Regular.otf` still 404. Promoted to top-15 row 15.
+- Do not close #761 (Home still modulepreloads editor + pdfjs) or #764 (`pdfium.wasm` still **4,626,775 B**, `max-age=0`).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/bb810b288181572a08b4c9b99824d37af6ca786d/evidence/audit-architecture/watch-39.md
 
 ## Do not do
 
