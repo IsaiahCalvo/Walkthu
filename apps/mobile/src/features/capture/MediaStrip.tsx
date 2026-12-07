@@ -57,7 +57,7 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
             <Pressable
               key={item.id}
               accessibilityRole="button"
-              accessibilityLabel={gone ? `${label}, not on this phone` : label}
+              accessibilityLabel={gone ? `${label}, not on this device` : label}
               disabled={gone}
               onPress={() => openViewer(item)}
               style={styles.tile}

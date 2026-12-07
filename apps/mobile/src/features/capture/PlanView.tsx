@@ -272,8 +272,8 @@ export function PlanView({
       ) : !page ? (
         <Text style={styles.message}>
           {pageIndex > 0
-            ? `No picture of page ${pageIndex + 1} on this phone yet. Open the walkthrough on the web once, then come back with signal.`
-            : "No plan picture on this phone yet. Open this walkthrough once with signal to bring it down."}
+            ? `No picture of page ${pageIndex + 1} on this device yet. Open the walkthrough on the web once, then come back with signal.`
+            : "No plan picture on this device yet. Open this walkthrough once with signal to bring it down."}
         </Text>
       ) : (
         <GestureDetector gesture={gestures}>

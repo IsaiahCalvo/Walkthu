@@ -743,7 +743,7 @@ export async function upsertCachedWalkthroughs(
         `insert into walkthroughs (id, name, address, status, owner_id, updated_at, default_floor_id)
          values (?, ?, ?, ?, ?, ?, ?)
          on conflict(id) do update set
-          -- A rename made on this phone that has not synced yet keeps
+          -- A rename made on this device that has not synced yet keeps
           -- showing until it lands (or fails and needs attention).
           name = case when exists (
             select 1 from outbox pending
@@ -880,7 +880,7 @@ export async function renameWalkthrough(input: {
       "select name, updated_at from walkthroughs where id = ?",
       [input.id],
     );
-    if (!local) throw new Error("Walkthrough is not on this phone.");
+    if (!local) throw new Error("Walkthrough is not on this device.");
     await transaction.runAsync("update walkthroughs set name = ? where id = ?", [
       name,
       input.id,

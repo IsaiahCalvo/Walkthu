@@ -92,16 +92,28 @@ export function AuthScreen() {
     try {
       const nonce = Crypto.randomUUID();
       const credential = await AppleAuthentication.signInAsync({
-        requestedScopes: [AppleAuthentication.AppleAuthenticationScope.EMAIL],
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+        ],
         nonce: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce),
       });
       if (!credential.identityToken) throw new Error("Apple did not return a sign-in token. Try again.");
-      const { error } = await supabase.auth.signInWithIdToken({
+      const { data, error } = await supabase.auth.signInWithIdToken({
         provider: "apple",
         token: credential.identityToken,
         nonce,
       });
       if (error) throw error;
+
+      // Apple returns the name in the credential on first consent.
+      const { givenName, middleName, familyName } = credential.fullName ?? {};
+      const fullName = [givenName, middleName, familyName].filter(Boolean).join(" ").trim();
+      const metadata = data.user?.user_metadata;
+      if (fullName && !metadata?.full_name && !metadata?.name) {
+        const { error: nameError } = await supabase.auth.updateUser({ data: { full_name: fullName } });
+        if (nameError) console.warn("Could not save the Apple account name", nameError.message);
+      }
     } catch (error) {
       if ((error as { code?: string } | null)?.code !== "ERR_REQUEST_CANCELED") {
         Alert.alert("Apple sign-in failed", error instanceof Error ? error.message : "Try again.");
