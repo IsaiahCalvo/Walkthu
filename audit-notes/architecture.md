@@ -17,7 +17,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | **~270 KiB gzip** off first visit; unused JS **417 KiB**; Slow 4G LCP **4.2 s**; Fast 3G 4× CPU TTI **8.5 s** local Home / **5.7 s** pages.dev / **5.1 s** `/try` (desktop 0.9 s) | M |
 | 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
 | 4 | [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) Hash `pdf.worker.min.mjs` under `/assets` (immutable 1y) | **1,022 KiB raw / 280 KiB gzip** revalidate off every walk that starts PDF.js (`max-age=0`) | S |
-| 5 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) Ship `manifest.webmanifest` as a static file | **1 Function / visit** (382 B JSON, today a Function with no Cache-Control). Pair with #820 | S |
+| 5 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) Ship `manifest.webmanifest` as a static file | **1 Function / visit** (382 B JSON, no Cache-Control). Live TTFB **311 ms** first / **170 ms** warm median vs static HTML **43 ms** | S |
 | 6 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | **~1,500 KiB → ~20 KiB** per visible photo. Pro **250 GB** egress include covers 10 DAU (~25 GB) and ~100 DAU (~246 GB) so **$0** there; over include **$0.09/GB** (~$0.22/user/mo originals). R2 reads **$0** | M |
 | 7 | [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Raise/remove silent `max_rows`; page-scope details | **~2,042 KiB / 807 KiB gzip** off details JSON; **2,600 photos + 200 Nodes** no longer dropped. DB is already **1–5 ms** | M |
 | 8 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (30 icons after #732, not 2,358) | **~1,598 KiB** unminified source; likely **300–800 KiB** off the 5.7 MiB Hermes file. **6** Geist files (added `700Bold`). Drop unused weights: **~182 KiB** fonts, **~50–150 ms** first paint | S |
@@ -25,7 +25,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 10 | [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Chunk asset-URL refresh; drop the 100-path cap | Large walks keep working. 3,600 photos currently **400** after T+5 min. **0 KiB**; correctness | S |
 | 11 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | One full Vite build per evidence push (15 READY in one morning). **0 KiB** product; Vercel minutes | S |
 | 12 | [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818) [#772](https://github.com/IsaiahCalvo/Walkthu/issues/772) Path-filter verify; drop advisor on PRs | **~2,600 min / month** GitHub Actions if billing returns (today every run dies in 3–4 s). Web-only PRs skip **53 mobile tests** | S |
-| 13 | [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Split the Pages Function so Stripe/pdf-lib are not in the manifest isolate | **~5,000 KiB raw / ~700–1,000 KiB gzip** off most Function cold starts. Local first hit **35 ms → ~2 ms** once small | M |
+| 13 | [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Split the Pages Function so Stripe/pdf-lib are not in the manifest isolate | **~5,000 KiB raw / ~700–1,000 KiB gzip** off most Function cold starts. Local **35 ms → ~2 ms**. Live first **311 ms**, warm **37–415 ms** | M |
 | 14 | [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) Mount pin tooltips for the current page (or on hover) only | **~180 ms** of 4×-CPU commit (230 ms → ~10 ms); **1,000 → ~24** `useFloating` trees. CSS pan of 1,000 pins is already 60 fps | M |
 | 15 | [#816](https://github.com/IsaiahCalvo/Walkthu/issues/816) Lock the web Node outbox across tabs | Stops last-write-wins dropping an offline Node move. **0 KiB**; correctness. Related: #792 | M |
 
@@ -453,6 +453,15 @@ Evidence: cycles 11–20 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-ev
 Started 2026-12-07 ~10:53 UTC. Recurring 20 min. First tick rechecks master/Nightly, then one new architecture probe.
 
 On `origin/master` (`e2712a0f` / #732) mobile now loads **6** Geist files (`700Bold` added) and **30** unique `lucide-react-native` icons (was 27 / 5). #804 got worse, not better. Do not close. Comment: https://github.com/IsaiahCalvo/Walkthu/issues/804#issuecomment-7479685852
+
+### Cycle 1 / watch-21 (10:51 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still **0** deployments for that SHA. Latest READY still `qa-evidence` (`75961e30`). #811 still open (draft, 04:41, no `vite.config`). Nothing in #759–#839 to close.
+- Live Pages Function TTFB vs static (`walkthru-ey6.pages.dev`, IAD). Static `/` warm median **43 ms** (37–55). `/manifest.webmanifest` Function **382 B**, **no Cache-Control**, first **311 ms**, warm median **170 ms**, min–max **37–415 ms**. Bootstrap Function **235 / 154 ms**.
+- Leftover Vercel `walkthrough` still **CANCELED** on every `qa-evidence` push. #763 stays open.
+- Do not close #759 / #820. Top-15 rows 5 and 13 updated with live ms. Comments: [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759#issuecomment-7479714248), [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820#issuecomment-7479714268), [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763#issuecomment-7479714254).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-21.md
 
 ## Do not do
 
