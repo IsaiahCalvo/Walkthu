@@ -1,0 +1,42 @@
+{
+  "timings": [
+    {
+      "name": "open-walk",
+      "ms": 1516
+    },
+    {
+      "name": "hide-marks-click",
+      "ms": 296
+    },
+    {
+      "name": "dark-click",
+      "ms": 3
+    }
+  ],
+  "hide": {
+    "viewMenu": "View\nFit\nPage\nPages\nSingle\nColumns\nGrid only\nAuto\n2\n3\n4\n5\n6\nScroll\nDown\nPaper\nLines\nGrid\nDark\nHide",
+    "buttonCount": 1,
+    "chip": 2
+  },
+  "dark": {
+    "count": 0,
+    "pageBg": "none | rgb(255, 255, 255)"
+  },
+  "grid": {
+    "count": 0
+  },
+  "pinCount": {
+    "before": {
+      "total": 103,
+      "visible": 103
+    },
+    "afterHide": {
+      "total": 103,
+      "visible": 103
+    },
+    "afterDarkGrid": {
+      "total": 103,
+      "visible": 103
+    }
+  }
+}
