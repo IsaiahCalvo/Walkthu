@@ -20,7 +20,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 5 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) Ship `manifest.webmanifest` as a static file | **1 Function / visit** (382 B JSON, today a Function with no Cache-Control). Pair with #820 | S |
 | 6 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | **~1,500 KiB → ~20 KiB** per visible photo. Pro **250 GB** egress include covers 10 DAU (~25 GB) and ~100 DAU (~246 GB) so **$0** there; over include **$0.09/GB** (~$0.22/user/mo originals). R2 reads **$0** | M |
 | 7 | [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Raise/remove silent `max_rows`; page-scope details | **~2,042 KiB / 807 KiB gzip** off details JSON; **2,600 photos + 200 Nodes** no longer dropped. DB is already **1–5 ms** | M |
-| 8 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (27 icons, not 2,358) | **~1,598 KiB** unminified source; likely **300–800 KiB** off the 5.7 MiB Hermes file. Drop two unused Geist weights: **~182 KiB** fonts, **~50–150 ms** first paint | S |
+| 8 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (30 icons after #732, not 2,358) | **~1,598 KiB** unminified source; likely **300–800 KiB** off the 5.7 MiB Hermes file. **6** Geist files (added `700Bold`). Drop unused weights: **~182 KiB** fonts, **~50–150 ms** first paint | S |
 | 9 | [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Retry deleted-media purge in the 03:00 cron (raise the 50 cap) | Stops bulk photo delete holding **~5.4 GiB for 72 days**. 1-day undo grace stays. Everyday grace is cheap (~120 MiB at 10 DAU) | S |
 | 10 | [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Chunk asset-URL refresh; drop the 100-path cap | Large walks keep working. 3,600 photos currently **400** after T+5 min. **0 KiB**; correctness | S |
 | 11 | [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly Vercel: `master` only, not `qa-evidence` | One full Vite build per evidence push (15 READY in one morning). **0 KiB** product; Vercel minutes | S |
@@ -451,6 +451,8 @@ Evidence: cycles 11–20 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-ev
 ## Watch window 3 (24/7, 3-hour slices)
 
 Started 2026-12-07 ~10:53 UTC. Recurring 20 min. First tick rechecks master/Nightly, then one new architecture probe.
+
+On `origin/master` (`e2712a0f` / #732) mobile now loads **6** Geist files (`700Bold` added) and **30** unique `lucide-react-native` icons (was 27 / 5). #804 got worse, not better. Do not close. Comment: https://github.com/IsaiahCalvo/Walkthu/issues/804#issuecomment-7479685852
 
 ## Do not do
 
