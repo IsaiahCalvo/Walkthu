@@ -1,0 +1,47 @@
+Host: https://walkthru-ey6.pages.dev
+Date: 2026-12-07T07:01Z
+No cookies, no sign-in.
+
+GET /assets/app-BkKO91N0.js
+  HTTP/2 200
+  content-type: text/html; charset=utf-8
+  content-length: 2650
+  cache-control: public, max-age=31536000, immutable
+  body starts: <!doctype html>
+
+GET /assets/definitely-missing-xyz.js
+  HTTP/2 200
+  content-type: text/html; charset=utf-8
+  content-length: 2650
+  cache-control: public, max-age=31536000, immutable
+
+GET /not-a-page
+  HTTP/2 200
+  content-type: text/html; charset=utf-8
+  content-length: 2650
+  cache-control: public, max-age=0, must-revalidate
+
+GET /assets/app-BQeNwd4v.js
+  HTTP/2 200
+  content-type: application/javascript
+  content-length: 508951
+  cache-control: public, max-age=31536000, immutable
+
+GET /manifest.webmanifest
+  HTTP/2 200
+  content-type: application/manifest+json; charset=utf-8
+  (no Cache-Control)
+  382 bytes
+
+HEAD /pdf.worker.min.mjs
+  cache-control: public, max-age=0, must-revalidate
+  GET 1046214 bytes
+
+HEAD /embedpdf/pdfium.wasm
+  cache-control: public, max-age=0, must-revalidate
+  GET 4626775 bytes
+
+walkthru.tools GET / (Chrome UA from this VM)
+  HTTP/2 403
+  cf-mitigated: challenge
+  Not filed.
