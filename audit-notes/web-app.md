@@ -405,6 +405,12 @@ No new issue. Playback leftover from pass 26 is closed.
 - Download node list: `Collier lobby walk - nodes.csv` in **63 ms**, 453 bytes, 6 rows (Lobby leak, Node 1, 3, 4, 5…).
 - Send to Plot / Send to Survey: **Could not load projects. You can still save a local job file.** Same as Home Projects (#825). Commented there. Not a new ticket.
 
+## Pass 30 — comments live vs Nodes (#827 control)
+
+Owner and editor both had Comments open. Owner posted **Lobby camera still blocked**. Editor saw **Owner Collier · Just now** in **2 ms**. No reload.
+
+That is the Survey-#2167 contrast: this stack’s websocket actually delivers. Comments are in `supabase_realtime`. Nodes are not. #827 and #826 stay open. Commented on both.
+
 ## Next
 
 - Watch `origin/master` for 3 hours.
