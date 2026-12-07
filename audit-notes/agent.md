@@ -28,6 +28,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 6 | Full human-vs-agent matrix; scripted agent session per app; auth/error harvest; Plot CLI 1 s profile; closed-issue recheck | Voice on a signed-in Survey document; production Plot WebMCP without the DEV gate |
 | 7 | Local mocked-auth Walkthru + Survey sessions; agent quickstart gap lists; WebMCP names/args/descriptions; closed recheck | Real local Supabase (Docker) for Walkthru/Survey; voice vs HTTP on a signed-in Survey document |
 | 8 | Dedup Camera/photo issues; shared agent contract + copy-paste examples; watch commits | Re-run timed script when #747 / #778 / #779 land |
+| 8.1 | watcher 2026-12-07 06:00 UTC: no agent commits | Walkthru `e2712a0f` phone layout (#732); Plot `59c57b9` chrome (#780); Survey unchanged. All watch-list issues still open. |
 
 ---
 
@@ -548,13 +549,13 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted.
 
-Baseline SHAs this pass (no agent-issue commits yet): Walkthru `master` `ea1562ff` (favicon), Plot live `85c5d4a9` (right panel), Survey `main` `ae1e379e` (suite transfers).
+Baseline SHAs (watcher 2026-12-07 06:00 UTC): Walkthru `master` `e2712a0f` (phone layout #732), Plot live `59c57b9b` (chrome #780), Survey `main` `ae1e379e` (suite transfers). No agent-issue commits yet. Phone layout did not add WebMCP (#799 still open). Plot chrome did not add `photo add` or Camera→Block mapping.
 
 Recheck recipe (every few hours, no live sign-in):
 
 ```
-git -C /agent/repos/Walkthu fetch origin master && git -C /agent/repos/Walkthu log --oneline ea1562ff..origin/master
-git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline 85c5d4a9..origin/claude/gallant-brahmagupta-12ilw6
+git -C /agent/repos/Walkthu fetch origin master && git -C /agent/repos/Walkthu log --oneline e2712a0f..origin/master
+git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline 59c57b9b..origin/claude/gallant-brahmagupta-12ilw6
 git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log --oneline ae1e379e..origin/main
 ```
 
