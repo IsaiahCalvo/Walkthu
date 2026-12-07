@@ -492,4 +492,10 @@ Spend **$0**. SHAs unchanged (`51516af5` / Survey `be7adb611`). Still signed out
 
 Unused $0 on Survey [#2238](https://github.com/IsaiahCalvo/Survey/issues/2238): after #2184, rename/move still `patchItem` with no confirm and no Undo `change`. Delete still waits. Comment posted. No Walkthru AI path change this tick.
 
+## Watch 4 tick 18:10Z — Survey SHA moved, Nightly still signed out
+
+Spend **$0**. Walkthu `master` still **`51516af5`**. Survey `main` → **`002965076`** (stylus + Office; AI empty). Still signed out. Did not hard-reload Nightly. Did not sign in on Stable.
+
+Unused $0 stayed on Survey [#2218](https://github.com/IsaiahCalvo/Survey/issues/2218): local whisper `-l en` translates Spanish; `-l es` keeps it. No Walkthru AI path change.
+
 
