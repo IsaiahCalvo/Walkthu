@@ -1,0 +1,259 @@
+# Agent-surface audit (Walkthru, Plot, Survey)
+
+Auditor pass: 2026-12-07. Notes only. No product code.
+
+Isaiah’s rule: anything a human can do in the apps, an agent must be able to do through a CLI, WebMCP tools, or APIs, and those should be perfect.
+
+This file is the coverage matrix and the living notes for area `agent`. Issues are filed one problem each, prefix `[Audit-Agent]` or `[Audit-CrossApp]`, label `audit`.
+
+Repos:
+
+- Walkthru: this repo (`master`)
+- Plot: `github.com/IsaiahCalvo/Plot` live branch `claude/gallant-brahmagupta-12ilw6` (cloned on a Plot VM; this VM’s `gh` token cannot clone Plot)
+- Survey: `github.com/IsaiahCalvo/Survey` (`main`), cloned at `/agent/repos/Survey`
+
+No production or nightly sign-in. Walkthru MCP tests ran locally with made-up tokens. Plot CLI/MCP ran headless on a throwaway jobs folder. Survey CLI help and contracts were read and exercised from source/tests.
+
+---
+
+## Pass log
+
+| Pass | Covered | Next |
+| --- | --- | --- |
+| 1 | Inventory of CLI / WebMCP / HTTP MCP / REST / file formats / auth docs | File issues, push evidence |
+| 2 | Walkthru local MCP+WebMCP tests (57 passed) | Survey CLI as product (blocked: harness only) |
+| 3 | Plot CLI + stdio MCP (25 tools, `job new`, cloud error) | HTTP MCP for Plot (does not exist) |
+| 4 | Cross-app naming, auth, and handoff | Keep going on mobile agent surfaces if runtime remains |
+
+---
+
+## 1. Inventory (what exists today)
+
+### Walkthru
+
+| Surface | Where | Status |
+| --- | --- | --- |
+| Product CLI | none (`package.json` has no `bin`) | Missing |
+| WebMCP | `apps/web/src/lib/agent/webmcp.ts`, mounted by `webmcp-mount.tsx` | Works in a signed-in tab. Opt out: `localStorage['walkthru.webmcp']='off'` |
+| HTTP MCP | `POST /api/mcp`, discovery `GET /api/mcp`, docs `public/auth.md` | Streamable HTTP, JSON, 64 KiB body cap |
+| REST | `/api/agent/templates`, `/walkthroughs`, `/floors`, `/nodes`, `/note`, `/kvjob`, `/tools` | Partial. No whoami, recordings, walk PATCH/DELETE |
+| File format | `.kvjob` zip (`package.json`, `library.json`, `pages/*.pdf`, `media/*`) | Export yes. Import/send-to-Plot/Survey in-app is human UI |
+| Auth | JWT or Kal Voe `sat_` via Survey. WebMCP uses the tab session | No `/agent-link` page in Walkthru |
+| Tests | `mcp-route.test.ts`, `webmcp.test.ts` | 57 passed locally this pass |
+
+Walkthru MCP / WebMCP tools (all prefixed `walkthru_`):
+
+`whoami`, `list_templates`, `get_template`, `create_template`, `update_template`, `delete_template`, `upsert_category`, `delete_category`, `list_walkthroughs`, `get_walkthrough`, `create_walkthrough`, `add_floor`, `list_nodes`, `create_node`, `update_node`, `delete_node`, `upsert_node_note`, `list_recordings`, `get_transcript_and_actions`, `upload_recording`, `start_transcription`, `export_kvjob`.
+
+### Plot (live branch)
+
+| Surface | Where | Status |
+| --- | --- | --- |
+| Product CLI | `bin/plot.mjs` → ~250 commands | Strong. JSON `{ok, result\|error, usage}` |
+| Stdio MCP | `plot mcp` | 25 tools; long tail via `plot_run_command` |
+| HTTP MCP | none | Gap |
+| WebMCP | `src/agent/webmcp.ts` | 22 tools (no cloud). Full CLI `argv` only in **dev** |
+| Local REST | `POST /api/agent/run`, `GET /api/agent/commands` | Desk + CLI bridge. No auth (local) |
+| File formats | `.plt` (canonical), `.kvjob` import/export/field-return, schedule `.xlsx` | Agent can round-trip jobs |
+| Auth docs | no `public/auth.md` | Cloud tools need `KALVOE_AGENT_TOKEN` |
+| Agent guide | `docs/agents/plot-for-agents.md` | Exhaustive; test says 4 commands missing from the table |
+
+Plot MCP tools: `plot_cloud_list_jobs`, `plot_cloud_pull_job`, `plot_cloud_push_job`, `plot_import_visio_stencil`, `plot_import_visio_plan`, `plot_import_cad_blocks`, `plot_create_shape_block`, `plot_block_from_shapes`, `plot_block_from_image`, `plot_import_tabular`, `plot_list_commands`, `plot_run_command`, `plot_list_typicals`, `plot_get_typical`, `plot_create_typical`, `plot_update_typical`, `plot_delete_typical`, `plot_place_typical`, `plot_get_project`, `plot_list_sheets`, `plot_list_devices`, `plot_list_symbols`, `plot_export_kvjob`, `plot_import_kvjob`, `plot_apply_field_changes`.
+
+Local Plot run this pass: `plot help` (253 usages), `plot job new "Audit School"`, MCP `tools/list` = 25 tools, cloud tool without token returns a clear error. Evidence: Plot `qa-evidence/evidence/audit-agent/`.
+
+### Survey
+
+| Surface | Where | Status |
+| --- | --- | --- |
+| Product CLI | none | `agent-cli/` is a QA/timing harness (`docs`, `open`, hydrate, sweep) |
+| WebMCP | `src/agent/webmcp.js` | Prefixed `survey_*`. Needs an open tab for document tools |
+| HTTP MCP | `https://survey.kalvoe.com/mcp` and the older edge URL | Unprefixed names (`list_projects`, `find_survey_items`) |
+| Voice/in-app agent | `surveyAgentSpec.js` | Third name set (`find_items`, `set_answers`) |
+| OAuth / sat_ | `public/auth.md`, `/agent-link` | Best auth story in the suite |
+| Workspace tools | `workspaceAgentSpec.js` | templates, project, PDF, excel, kvjob import/return |
+| File formats | PDF, `.xlsx`, `.kvjob` | Agent PDF/JSON cap 3 MiB; kvjob signed upload up to 64 MiB |
+| Excel export | human in the app | Agent gets text summary or CSV text, not the real workbook |
+
+---
+
+## 2. Human vs agent feature matrix
+
+Legend: **Yes** = agent can do it on a first-class CLI/MCP/REST tool. **Via run** = Plot only, through `plot_run_command` / `plot act`. **Partial** = some of the human path. **No** = human only. **Web** = WebMCP in an open tab only.
+
+### Walkthru
+
+| Human feature | CLI | WebMCP | HTTP MCP | REST | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Sign in / whoami | No | Yes | Yes | No | REST has no whoami |
+| Create / list / open a walk | No | Yes | Yes | Yes | No rename, no delete |
+| Add a floor plan | No | Yes* | Yes* | Yes | *64 KiB MCP cap; REST multipart 10 MiB |
+| Place / move / retag / delete a Node | No | Yes | Yes | Yes | Field is `nodeTypeId` not Category |
+| Typed note on a Node | No | Yes | Yes | Yes | |
+| Photo / video on a Node | No | No | No | No | Export can include photos; agents cannot add them |
+| Audio recording + transcript | No | Yes | Yes | No | REST docs omit recordings |
+| Draw annotations (pen, cloud, text) | No | No | No | No | Export can include marks; agents cannot draw |
+| Building / Wing / Floor on a page | No | No | No | No | Suite fields, human UI |
+| Share / invite / company | No | No | No | No | |
+| Duplicate a walk | No | No | No | No | |
+| Export PDF / node-list CSV | No | No | No | No | |
+| Download / send `.kvjob` | No | Export URL | Export URL | GET kvjob | No in-app “Send to Plot/Survey” for agents |
+| Billing / settings | No | No | No | No | |
+
+### Plot
+
+| Human feature | CLI | WebMCP | HTTP MCP | Local API | Notes |
+| --- | --- | --- | --- | --- | --- |
+| New job / sheets / devices / tags | Yes | Via run (dev) | No | Via run | Production WebMCP cannot argv-proxy |
+| Typicals | Yes | Dedicated tools | No | Via act | |
+| Import Visio / CAD / image block | Yes | Dedicated tools | No | | Docs table missing 4 commands |
+| Schedules / riser / pathways | Yes | Via run | No | | |
+| Issue PDF | Yes | Via run | No | Yes | |
+| Export / import `.kvjob` | Yes | Dedicated tools | No | | |
+| Apply field-return `.kvjob` | Yes | Yes | No | | |
+| Cloud job list/pull/push | Via token | No (browser omits) | No | | No auth.md |
+| Tool settings / job templates | No | No | No | REST only | |
+| Map / aerial | No | No | No | `/api/map/*` | |
+| Draw walls/shapes | Partial | Via act | No | | Pointer UX is human |
+| Delete job folder | FS | No | No | Demo only | |
+
+### Survey
+
+| Human feature | CLI | WebMCP | HTTP MCP | Notes |
+| --- | --- | --- | --- | --- |
+| Sign in / whoami | No | Yes | via token whoami action | `/agent-link` exists |
+| List projects / documents | No | Yes (`survey_*`) | Yes (unprefixed) | Names differ |
+| Open PDF / go to page | No | Yes | No | Tab-only |
+| Place / edit / delete Survey Marker | No | Yes | `create_item` only | HTTP cannot edit/delete marker box the WebMCP way |
+| Checklist answers / note / entity | No | Yes | Yes | |
+| Add photo | No | Yes | No | |
+| Rename / move item | No | Yes | No | |
+| Find on plan / OCR / add all | No | Yes | No | |
+| Templates / create project / upload PDF | No | Yes (`survey_*`) | Yes (unprefixed) | |
+| Import `.kvjob` / return to Plot | No | Yes | Yes | Preview-then-confirm is good |
+| Excel workbook export | No | No | CSV text only | auth.md: person-only |
+| Pen / highlighter / eraser / tape / counter / symbols | No | No | No | `agentTools: []` |
+| Text notes / shapes / callouts / highlights | No | Flag `annotation-agent` | No | Off by default |
+
+### Handoff (the suite job)
+
+| Step | Human | Agent |
+| --- | --- | --- |
+| Walkthru: build a walk, categorize Nodes, notes, media | Yes | Nodes+notes+audio yes; photos/videos/annotations no |
+| Walkthru → `.kvjob` | Share menu | `walkthru_export_kvjob` + authenticated GET |
+| Plot: open `.kvjob` / design / issue | Yes | `plot_import_kvjob`, full CLI |
+| Plot → Survey `.kvjob` | Yes | `plot_export_kvjob` |
+| Survey: import job, fill checklist, photos | Yes | import yes; photos WebMCP only |
+| Survey → Plot field return | Yes | `export_kvjob_return` / `plot_apply_field_changes` |
+
+An agent can **almost** walk a job across apps if it already has files on disk and Plot’s CLI. It cannot attach Walkthru photos, draw Walkthru marks, or finish Survey Excel the way a person does.
+
+---
+
+## 3. Gaps to file (one issue each)
+
+Searched open and closed issues for `[Audit-Agent]` in Walkthru, Plot, and Survey: **none**. Related tester bugs about `.kvjob` media/uncategorized nodes already exist on Walkthru; this pass does not re-file those.
+
+### Walkthru
+
+1. No product CLI
+2. REST missing whoami, recordings, walk rename/delete
+3. Agents cannot add photos/videos or draw annotations
+4. Agents cannot share, invite, duplicate, or export PDF/CSV
+5. `nodeTypeId` vs product word Category
+6. `auth.md` REST table incomplete; no `/agent-link`
+7. 64 KiB MCP body vs 10 MiB floor / 4 MiB audio tools
+
+### Plot
+
+1. No HTTP MCP and no `public/auth.md`
+2. Production WebMCP cannot run the full CLI
+3. Agent guide missing four commands (`visio inspect`, `visio import-stencil`, `visio import-plan`, `schedule import-data`)
+4. Tool settings and job templates are REST-only
+
+### Survey
+
+1. `agent-cli` is a QA harness, not a product CLI
+2. WebMCP vs HTTP MCP vs voice: three name sets for the same jobs
+3. HTTP MCP missing photo, open/go-to-page, rename/move, markup
+4. Excel export still person-only; several markup tools have no agent tools
+
+### Cross-app
+
+1. Three different agent interfaces (prefix, transport, auth, CLI)
+
+---
+
+## 4. Recommended one agent interface (all three apps)
+
+Copy Plot’s command layer and Survey’s auth. Keep one name per job.
+
+1. **One verb vocabulary.** `{app}_{verb}_{noun}` everywhere: WebMCP, HTTP MCP, CLI, REST. Examples: `walkthru_create_walkthrough`, `plot_create_job`, `survey_create_project`. HTTP MCP must not drop the prefix. Voice tools must use the same names.
+2. **One CLI per app** that is the product, not a probe: `walkthru`, `plot`, `survey`. Every human job is a command. JSON on stdout, `{ok, error, usage}`, `--help`, `--dry-run` on writes. Plot already is this; Walkthru and Survey are not.
+3. **One HTTP MCP** per app at `/mcp` (or `/api/mcp` with a redirect), Streamable HTTP, plus WebMCP in the signed-in tab. Plot needs HTTP MCP. Production WebMCP must not hide the CLI.
+4. **One auth.md and one /agent-link.** Survey’s user-claimed `sat_` + OAuth 2.1 is the suite path. Walkthru already accepts `sat_`. Plot should too, documented, instead of a silent env token. Same scopes: `read` and `read write`.
+5. **REST is a thin map of the same tools**, including whoami and every write. Do not document a shorter list than MCP.
+6. **Files.** `.kvjob` stays the offline handoff. Agents get: create job → add data → export `.kvjob` → import in the next app → export return. Caps and signed-upload paths must be the same story in every app’s auth.md.
+7. **Errors.** Stable `{error, code, hint}` with the command’s usage. Plot’s “Plot has no command X. Run plot help.” is the bar. Never `invalid_audience` without a sentence.
+8. **Schemas.** One JSON Schema per tool, generated once, used by CLI help, MCP `tools/list`, and REST. A contract test fails when a human feature has no tool.
+
+Do not invent a fourth transport. Do not keep `nodeTypeId` in a Category product. Do not ship a CLI that only times document open.
+
+---
+
+## 5. Evidence
+
+Walkthru (this pass, `qa-evidence`):
+
+- `evidence/audit-agent/walkthru-01-mcp-tests-pass.png`
+- `evidence/audit-agent/walkthru-02-tool-list.png`
+- `evidence/audit-agent/walkthru-03-rest-vs-mcp.png`
+- `evidence/audit-agent/walkthru-04-no-cli.png`
+- `evidence/audit-agent/suite-01-inconsistent-interfaces.png`
+
+Plot:
+
+- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/01-plot-help-first40.png
+- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/02-plot-job-new.json.png
+- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/03-mcp-tools-list-25.png
+- https://github.com/IsaiahCalvo/Plot/blob/qa-evidence/evidence/audit-agent/04-mcp-cloud-no-token-error.png
+
+Survey (this pass, `qa-evidence`):
+
+- `evidence/audit-agent/survey-01-cli-is-qa.png`
+- `evidence/audit-agent/survey-02-name-mismatch.png`
+- `evidence/audit-agent/survey-03-annotation-and-export-gaps.png`
+
+---
+
+## 6. What was actually run
+
+```
+# Walkthru (this VM, made-up tokens in tests only)
+npm run test:web -- src/lib/agent/mcp-route.test.ts src/lib/agent/webmcp.test.ts src/lib/agent/agent-migration.test.ts
+# Test Files  3 passed (3)
+# Tests       57 passed (57)
+
+# Plot (Plot VM, local jobs root, no production)
+PLOT_JOBS_ROOT=/tmp/plot-agent-audit-* node bin/plot.mjs help
+node bin/plot.mjs job new "Audit School" --name "Audit School"
+# MCP initialize + tools/list → 25 tools
+# plot_cloud_list_jobs without token → isError, asks for KALVOE_AGENT_TOKEN
+
+# Survey
+# agent-cli/index.mjs help text (QA commands only)
+# webmcp.js + survey-mcp/index.ts + workspaceAgentSpec.js + annotationToolCatalog.js read
+# tests/webmcpTools.test.mjs: WebMCP names and role checks
+```
+
+Did not: sign in to walkthru.kalvoe.com, survey.kalvoe.com, or Plot nightly; did not create live accounts; did not print tokens.
+
+---
+
+## 7. Still uncovered / next pass
+
+- Mobile agent surfaces (Walkthru phone, Survey Capacitor) — no MCP on device
+- Live WebMCP in a headed browser (Chrome flag). This VM has no WebMCP-capable browser run yet
+- End-to-end `.kvjob` Walkthru → Plot → Survey → return on one disk (needs Plot checkout on this VM plus local backends)
+- Voice agent vs HTTP MCP behavior with a real document (needs local Survey stack)
+- Whether `destructiveHint` on Walkthru updates confuses clients (low)
