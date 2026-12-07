@@ -1,0 +1,66 @@
+{
+  "engine": "PGlite (Postgres 16 compatible, local, made-up seed)",
+  "seedMs": 66,
+  "counts": {
+    "nodes": 1200,
+    "notes": 1200,
+    "photos": 3600
+  },
+  "pages": 50,
+  "photosPerNode": 3,
+  "postgrestMaxRows": 1000,
+  "notes": "Mirrors apps/web/src/lib/walkthrough-read-model/details.ts. Docker/Supabase CLI were not available on this VM.",
+  "plans": [
+    {
+      "name": "nodes unbounded (details.ts full and initial)",
+      "planningTimeMs": 0.241,
+      "executionTimeMs": 2.082,
+      "nodeType": "Index Scan",
+      "actualRows": 1200,
+      "actualTotalTimeMs": 1.153,
+      "sharedHitBlocks": 25,
+      "indexName": "nodes_walkthrough_updated_active_idx"
+    },
+    {
+      "name": "nodes one page (recommended)",
+      "planningTimeMs": 0.118,
+      "executionTimeMs": 0.281,
+      "nodeType": "Index Scan",
+      "actualRows": 24,
+      "actualTotalTimeMs": 0.257,
+      "sharedHitBlocks": 25,
+      "indexName": "nodes_walkthrough_updated_active_idx"
+    },
+    {
+      "name": "media all photos (details.ts full)",
+      "planningTimeMs": 0.145,
+      "executionTimeMs": 8.474,
+      "nodeType": "Index Scan",
+      "actualRows": 3600,
+      "actualTotalTimeMs": 5.179,
+      "sharedHitBlocks": 45,
+      "indexName": "media_assets_walkthrough_captured_active_idx"
+    },
+    {
+      "name": "media PostgREST max_rows=1000 cap",
+      "planningTimeMs": 0.089,
+      "executionTimeMs": 0.903,
+      "nodeType": "Limit",
+      "actualRows": 1000,
+      "actualTotalTimeMs": 0.733,
+      "sharedHitBlocks": 14,
+      "indexName": "media_assets_walkthrough_captured_active_idx"
+    },
+    {
+      "name": "notes all (details.ts full)",
+      "planningTimeMs": 0.115,
+      "executionTimeMs": 0.872,
+      "nodeType": "Index Scan",
+      "actualRows": 1200,
+      "actualTotalTimeMs": 0.633,
+      "sharedHitBlocks": 23,
+      "indexName": "notes_walkthrough_updated_active_idx"
+    }
+  ],
+  "sampleNodeBytes": 104
+}

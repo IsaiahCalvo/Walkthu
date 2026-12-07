@@ -1,0 +1,27 @@
+{
+  "platform": "ios",
+  "hermesBytecodeBytes": 5878064,
+  "hermesBytecodeKiB": 5740.3,
+  "hermesGzip9Bytes": 1985406,
+  "hermesGzip9KiB": 1938.9,
+  "sourceMapBytes": 12201254,
+  "fontAssetBytes": 475512,
+  "sourceCount": 3604,
+  "hasSourcesContent": true,
+  "rankedBy": "sourcesContentBytes",
+  "appSources": 711464,
+  "nodeModuleSources": 7963545,
+  "usedLucideIcons": 27,
+  "packagedLucideIconTypes": 2358,
+  "androidHermesBytecodeBytes": 5886052,
+  "ranked": [
+    { "name": "react-native", "value": 2243805 },
+    { "name": "lucide-react-native", "value": 1598305 },
+    { "name": "react-native-reanimated", "value": 853965 },
+    { "name": "(app)", "value": 711464 },
+    { "name": "react-native-gesture-handler", "value": 447819 },
+    { "name": "@supabase/auth-js", "value": 419182 },
+    { "name": "react-native-svg", "value": 276947 },
+    { "name": "expo", "value": 233984 }
+  ]
+}
