@@ -2,11 +2,11 @@
   "watch": 4,
   "started_at": "2026-12-07T14:29:00Z",
   "stop_at": "2026-12-07T17:29:00Z",
-  "last_check": "2026-12-07T15:44:00Z",
+  "last_check": "2026-12-07T16:09:00Z",
   "survey_main": "ae1e379ef76f5acfb8cf746ef52c351c3ab67024",
   "walkthu_master": "e2712a0f736bc6ff2bd3678ecaf1e6fb377c7857",
-  "last_probe": "survey local Talk 20-turn (Walkthru Summary cloud still parked)",
-  "next_probes": ["walkthru-summary-real-stt"],
+  "last_probe": "walkthru-summary-local-stt + cue times",
+  "next_probes": [],
   "spend_usd": 0,
   "status": "running"
 }

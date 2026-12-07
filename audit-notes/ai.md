@@ -423,4 +423,10 @@ Gold / small+Survey / tiny unhinted walks. Fallback **10 / 9 / 8**. 1.5B invents
 
 Today **45 users**. Local STT → **5617**. Rules notes → unlimited. Diarize-on would add **$4.80/mo**. Caching Walkthru notes is already one call per walk.
 
-Cloud Summary-on-real-STT still parked (no OpenAI key). Survey local Talk 20-turn (15:42Z) is $0 and does not change the $50 pocket.
+## Watch 4 — Summary on local STT (16:08Z)
+
+Parked probe 4 stand-in. Spend **$0**. Concatenated 10 clips (38.65 s). whisper.cpp medium + Survey hint.
+
+Even-spread (the `gpt-transcribe` default) mean |seek err| **583 ms**, max **1383 ms**. Whisper segments **28 ms** / max **60 ms**. Still [#793](https://github.com/IsaiahCalvo/Walkthu/issues/793).
+
+Fallback Summary on those hyps **9–10/10**. 1.5B 6/9/8 (gold run bad JSON). Do not swap Summary to 1.5B. Cloud `gpt-transcribe` still parked. [#867](https://github.com/IsaiahCalvo/Walkthu/issues/867). Copied Survey `watch4-summary-stt.md`.
