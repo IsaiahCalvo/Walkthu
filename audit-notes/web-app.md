@@ -411,6 +411,10 @@ Owner and editor both had Comments open. Owner posted **Lobby camera still block
 
 That is the Survey-#2167 contrast: this stack’s websocket actually delivers. Comments are in `supabase_realtime`. Nodes are not. #827 and #826 stay open. Commented on both.
 
+## Pass 31 — idle probe (master still e2712a0f)
+
+Download job file `.kvjob` in **180 ms**, 2906 bytes, `sourceApp: "walkthru"`, `library.json` `[]` (6 Nodes, all uncategorized — skipped as plain nodes). Closed #655’s Send-to-Plot warning was not captured on this download path. Commented on #798. Did not reopen #655.
+
 ## Next
 
 - Watch `origin/master` for 3 hours.
