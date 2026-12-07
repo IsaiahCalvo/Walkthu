@@ -396,4 +396,35 @@ Evidence: Walkthru `qa-evidence` `fb8ff482` `evidence/audit-mobile/w2/back/`. Su
 
 New: Walkthru [#882](https://github.com/IsaiahCalvo/Walkthu/issues/882) hardware Back leaves Notes/Record. Survey [#2261](https://github.com/IsaiahCalvo/Survey/issues/2261) flag off + account menu. Comment `#624` (stays closed — UI Back arrow still stop-and-keeps). Not this: `#702` Tab, `#848` Tab, Survey `#2236` cross-app.
 
-Next: **W2 probe 8** deep links (shared project/walk on a phone).
+### W2 probe 8 DONE (~16:56 UTC) — deep links
+
+Evidence: Walkthru `qa-evidence` `d6d7ce6e` `evidence/audit-mobile/w2/deeplinks/`. Survey `1272eb3c` / `b60284fb`. **50510 ms**. No live sign-in. Guest secrets not stored.
+
+| Link | Land | Time |
+| --- | --- | --- |
+| Survey `/invite/…` signed out | Sign in to accept this invite | 1243 ms |
+| Survey `/mobile?guest=` signed out | Guest join; Upload PDF through card (`#2163`) | 1565 ms |
+| Survey `/mobile?project=&doc=` signed out | Welcome back, no drawing | 1546 ms |
+| Survey `/mobile?project=&doc=` signed in | Viewer Opening…; query stripped | ~2 s after sign-in |
+| Survey phone Share | Export PDF/XFDF/ZIP (`viewer-share` off) | — |
+| Walkthru `/shared/…` | Auth Sign in (Google/Microsoft) | 2226 ms |
+| Walkthru `/guest#token=` | same Sign in | 1903 ms |
+
+Native: Survey AASA/Android claim **`/invite/` only**. Walkthru `app.json` has **no** associated domains; scheme `walkthrough://` is OAuth.
+
+New: Walkthru [#883](https://github.com/IsaiahCalvo/Walkthu/issues/883) share URL → Sign in. Survey [#2262](https://github.com/IsaiahCalvo/Survey/issues/2262) guest/project stay in the browser; Share exports. Comments `#2163` `#2202` `#787`. Not `#831` (web anonymous join), `#2236` (Back after Open in Survey).
+
+W2 probes 1–8 **DONE**. Do not invent a ninth. Wait for the 3-hour window-end timer.
+
+### W2 window table (14:01–~16:57 UTC)
+
+| Probe | Result | Timing | Issues |
+| --- | --- | --- | --- |
+| 1 a11y 390 | SR names present; Select looks like List; sizes leftover | 8145 ms | new Survey [#2245](https://github.com/IsaiahCalvo/Survey/issues/2245) |
+| 2 200% + scheme | Dark-only; 200% ignored meanΔ 0 | 25664 ms | new Survey [#2251](https://github.com/IsaiahCalvo/Survey/issues/2251) Walkthru [#870](https://github.com/IsaiahCalvo/Walkthu/issues/870) |
+| 3 keyboard + safe | Search not covered; Walkthru notes covered | 103838 ms | new Walkthru [#871](https://github.com/IsaiahCalvo/Walkthu/issues/871) |
+| 4 slow net + photo | Survey Fast 3G blank 90s; Walkthru ~4s | 434760+26836 ms | new Survey [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253) Walkthru [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873) |
+| 5 camera | Stamp vs Node; 12 MP 7.82 MiB vs 483 KiB | 18277 ms | new Walkthru [#877](https://github.com/IsaiahCalvo/Walkthu/issues/877) Survey [#2255](https://github.com/IsaiahCalvo/Survey/issues/2255) |
+| 6 voice | Talk skipped; freeze still Recording | 51392 ms | new Survey [#2259](https://github.com/IsaiahCalvo/Survey/issues/2259) |
+| 7 Android back | Flag on closes zoom/History; else / Walkthru leave | 57083 ms | new Walkthru [#882](https://github.com/IsaiahCalvo/Walkthu/issues/882) Survey [#2261](https://github.com/IsaiahCalvo/Survey/issues/2261) |
+| 8 deep links | Walkthru share → Sign in; Survey native `/invite/` only | 50510 ms | new Walkthru [#883](https://github.com/IsaiahCalvo/Walkthu/issues/883) Survey [#2262](https://github.com/IsaiahCalvo/Survey/issues/2262) |

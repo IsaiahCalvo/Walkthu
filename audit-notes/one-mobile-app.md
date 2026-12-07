@@ -28,6 +28,7 @@ Field measurements still stand as separate issues (Walkthru `#823`, Survey `#216
 8. **Palm never inks.** Contact wider than 120 CSS px is rejected (Survey already). Walkthru inks it today (`#841`). A `pen` pointer may use pressure; a finger stays fixed width; live ink is smoothed.
 9. **`/mobile` is installable.** Linked manifest, `start_url` `/mobile`, real service worker, dark splash. Survey is missing the link and the worker (`#2192`). Walkthru native is a store app; Expo splash should not be white on a dark UI.
 10. **Android Back closes the top sheet, then the document, then home.** Never dump an open Notes/zoom/account menu or an in-progress take. Survey Nightly `back-button` already does zoom then History then Documents (`#2261` leftover: flag off + account menu). Walkthru has no `BackHandler` (`#882`). Hardware Back must run the same stop-and-keep as the Back arrow (`#624`).
+11. **A shared link on a phone opens the job.** `/shared/` is the walk without an account. `/?guest=` is a name + Join card, not Welcome back. `/invite/` may ask to sign in. The store app claims those HTTPS URLs (Survey today only claims `/invite/` — `#2262`; Walkthru claims none — `#883`). Phone Share mints a guest/invite link, not only an export ZIP.
 
 ## Row by row
 
