@@ -127,7 +127,8 @@
         "expo-camera",
         {
           "cameraPermission": "Walkthrough captures photos and muted videos during site visits.",
-          "microphonePermission": false
+          "microphonePermission": "Walkthrough records master audio during site visits.",
+          "recordAudioAndroid": false
         }
       ],
       "expo-sqlite",
@@ -135,8 +136,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Walkthrough lets you attach photos from your library to site visits.",
-          "cameraPermission": false,
-          "microphonePermission": false
+          "cameraPermission": "Walkthrough captures photos and muted videos during site visits.",
+          "microphonePermission": "Walkthrough records master audio during site visits."
         }
       ],
       "./plugins/withIosBuildFixes",

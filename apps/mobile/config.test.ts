@@ -8,6 +8,13 @@ const configure = require("./app.config.js");
 afterEach(() => vi.unstubAllEnvs());
 
 describe("native app identity", () => {
+  it("keeps camera and microphone available when the library picker is installed", () => {
+    // Expo's image picker blocks these permissions app-wide when set to false.
+    const [, picker] = config.plugins.find((plugin: unknown) => Array.isArray(plugin) && plugin[0] === "expo-image-picker");
+    expect(picker.cameraPermission).toBe(config.ios.infoPlist.NSCameraUsageDescription);
+    expect(picker.microphonePermission).toBe(config.ios.infoPlist.NSMicrophoneUsageDescription);
+  });
+
   it.each([
     ["production", "com.kalvoe.walkthrough"],
     ["nightly", "com.kalvoe.walkthrough.nightly"],
