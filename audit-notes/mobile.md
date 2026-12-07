@@ -299,4 +299,21 @@ KAL-906 / PR 732 stays Done (`e2712a0f`). `#2145` and `#634` stay closed.
 
 ## Watch window 2 (14:01 UTC)
 
-New 25-min ticks + 3h window-end. Same rules. Next: **W2 probe 1** tap targets + screen-reader labels at 390×844.
+Timers: `sub_f7a8c4f9` 25-min, `sub_b7c538b5` 3h window-end. Linear KAL-906 kept. Old W1 timers closed.
+
+### W2 probe 1 DONE (~14:05 UTC) — tap targets + a11y labels at 390×844
+
+Evidence: Walkthru `qa-evidence` `52fb211f` `evidence/audit-mobile/w2/a11y/`. Survey `99f9035e`. Catalog **8145 ms**. Walkthru Next web not listening; native UI measured via Expo web `:8099`. Source `phone-header-pages.tsx` has matching `aria-label`s.
+
+| Screen | Icon-only | Unlabeled (app chrome) | Under 44 (icon-only) |
+| --- | --- | --- | --- |
+| Survey home | 3 | 0 (Select named Select) | 2 (More 44×36) |
+| Survey plan | 22 | 0 app chrome (2 PDF widgets) | 13 (rail 28×28, dock 30×30) |
+| Walkthru home | 1 | 0 | 1 (More 36×70) |
+| Walkthru plan | 15 | 0 | 11 (rail 28×28, page 112×28) |
+
+Every Walkthru icon-only control had `accessibilityLabel`. Survey Measure tools now have SR names (`Length`, `Perimeter`, `Area`) but stay visually unlabeled 28×28; Counter still reads as **1**. Globe / Spaces still `#2203`.
+
+New: Survey [#2245](https://github.com/IsaiahCalvo/Survey/issues/2245) Documents Select looks like List view. Comments `#2203` `#2134` `#2168` Walkthru `#823` `#684`. Sizes not re-filed.
+
+Next: **W2 probe 2** large text 200% + prefers-color-scheme dark/light.
