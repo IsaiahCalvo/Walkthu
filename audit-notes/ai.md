@@ -450,6 +450,18 @@ Fallback copies attacker sentences and invents 0 owners/dues. 3B did not dump th
 
 Lift-able sketch in Survey `audit-notes/ai-harness/spec/` (`extractTags`, `buildFallbackMeetingIntelligence`). `node --test` **16/16**. Not a product PR. Door 4.2 stays one sentence (no lookbehind). Owner/due always null.
 
+## Watch 4 tick 16:34Z — SHA recheck
+
+Walkthu `master` `e2712a0f` → **`01bd22ac`**. Spend **$0**. Nightly still signed out. Did not retry login. Did not hard-reload.
+
+| Issue | State | SHA |
+| --- | --- | --- |
+| [#867](https://github.com/IsaiahCalvo/Walkthu/issues/867) | **closed** | `generateMeetingIntelligence` now gets walk node titles/categories (cap 100 / 4k JSON). |
+| [#869](https://github.com/IsaiahCalvo/Walkthu/issues/869) | **closed** | `getDailyCloudTranscriptionQuota` returns `availableSeconds`. |
+| [#795](https://github.com/IsaiahCalvo/Walkthu/issues/795) | **open** | Zoom prompt unchanged. Labels are still in-prompt, not a parse-time allow-list. 3B still obeyed inj-owner in watch 4g. |
+| [#857](https://github.com/IsaiahCalvo/Walkthu/issues/857) | **open** | `loadWalkNodeLabels` is for Summary; Deepgram/AssemblyAI/local whisper still get no hints. |
+| [#843](https://github.com/IsaiahCalvo/Walkthu/issues/843) | **open** | gpt-transcribe list price unchanged. |
+
 ## Watch 4 — live product UI probes blocked (16:22Z)
 
 Walkthru Nightly `https://walkthu-nightly.vercel.app/` is signed **out**. Violet NIGHTLY bar. Sign in / Create account / Try it with no account. Did not click Sign in (would be Kal Voe password or Google/Microsoft). Did not hard-reload. Did not sign in on Walkthru Stable. Spend **$0**. Cloud STT 10 clips and Summary on real STT remain parked. Evidence on Survey qa-evidence `watch-4-live-ui`.

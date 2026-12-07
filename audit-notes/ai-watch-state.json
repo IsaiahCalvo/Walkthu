@@ -1,12 +1,12 @@
 {
   "watch": 4,
   "started_at": "2026-12-07T14:29:00Z",
-  "stop_at": "2026-12-07T17:29:00Z",
-  "last_check": "2026-12-07T16:09:00Z",
-  "survey_main": "ae1e379ef76f5acfb8cf746ef52c351c3ab67024",
-  "walkthu_master": "e2712a0f736bc6ff2bd3678ecaf1e6fb377c7857",
-  "last_probe": "walkthru-summary-local-stt + cue times",
-  "next_probes": [],
+  "stop_at": "2026-12-07T20:29:00Z",
+  "last_check": "2026-12-07T16:37:00Z",
+  "survey_main": "b50af6d6772ae34291ec1702fbe7d1d964d4bae5",
+  "walkthu_master": "01bd22acaaf5e59bfe0cc90992ef17b5e70d71d9",
+  "last_probe": "sha-recheck: #867 #869 closed; #795 #857 still open; live UI signed out",
+  "next_probes": ["cloud-stt-10-clips", "walkthru-summary-real-stt"],
   "spend_usd": 0,
   "status": "running"
 }
