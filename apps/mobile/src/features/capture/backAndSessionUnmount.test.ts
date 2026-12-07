@@ -16,7 +16,7 @@ describe("phone capture Back and session change contract (#624)", () => {
     );
 
     expect(source).not.toMatch(
-      /<IconButton\s+label="Back to walkthroughs"\s+onPress=\{onClose\}/,
+      /<IconButton\s+label="Back to (walkthroughs|documents)"\s+onPress=\{onClose\}/,
     );
     expect(source).not.toMatch(/\buseAudioRecorder\s*\(/);
   });

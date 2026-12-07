@@ -873,7 +873,7 @@ export function CaptureScreen({
           page pill in the middle, Undo and Redo on the right. No title. */}
       <View style={[styles.topBar, { paddingTop: insets.top }]}>
         <IconButton
-          label="Back to walkthroughs"
+          label="Back to documents"
           disabled={stoppingRecording}
           onPress={() => void handleBack()}
           style={styles.headerButton}

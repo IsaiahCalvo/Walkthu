@@ -9,7 +9,8 @@ import { ICON_STROKE, TAB_BAR, homeTabs, type HomeTab } from "@/phoneLayout";
 export type { HomeTab } from "@/phoneLayout";
 
 const TAB_INFO: Record<HomeTab, { label: string; Icon: ComponentType<{ size?: number; color?: string; strokeWidth?: number }> }> = {
-  walkthroughs: { label: "Walkthroughs", Icon: FileText },
+  // Called Documents, as Survey's first tab is (owner 2026-12-07).
+  walkthroughs: { label: "Documents", Icon: FileText },
   projects: { label: "Projects", Icon: Folder },
   templates: { label: "Templates", Icon: LayoutTemplate },
 };

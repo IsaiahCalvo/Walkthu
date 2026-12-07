@@ -90,3 +90,14 @@ describe("Walkthru's phone layout follows Survey's (KAL-906)", () => {
     }
   });
 });
+
+describe("Walkthru's first tab is Documents, as in Survey", () => {
+  it("names the tab, the Home title and its search Documents", () => {
+    const tabBar = readFileSync(join(SRC, "features/shell/TabBar.tsx"), "utf8");
+    expect(tabBar).toMatch(/walkthroughs: \{ label: "Documents"/);
+    const home = readFileSync(join(SRC, "features/dashboard/DashboardScreen.tsx"), "utf8");
+    expect(home).toMatch(/<HomeHeader title="Documents"/);
+    expect(home).toMatch(/placeholder="Search documents"/);
+    expect(home).not.toMatch(/title="Walkthroughs"/);
+  });
+});

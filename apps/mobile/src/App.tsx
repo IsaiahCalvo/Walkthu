@@ -148,7 +148,7 @@ function AppShell() {
   const avatar = avatarInitials(accountName, session?.user.email);
 
   function confirmSignOut() {
-    Alert.alert("Sign out?", "Walkthroughs saved on this phone stay here until you sign in again.", [
+    Alert.alert("Sign out?", "Documents saved on this phone stay here until you sign in again.", [
       { text: "Cancel", style: "cancel" },
       { text: "Sign out", style: "destructive", onPress: () => void supabase.auth.signOut() },
     ]);

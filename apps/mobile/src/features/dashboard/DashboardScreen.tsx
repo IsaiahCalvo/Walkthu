@@ -76,7 +76,7 @@ export function DashboardScreen({
   async function copyLink(walkthrough: LocalWalkthrough) {
     try {
       await Clipboard.setStringAsync(walkthroughWebLink(mobileAppUrl(), walkthrough.id));
-      setNotice("Link copied. It opens on the web for people who can see this walkthrough.");
+      setNotice("Link copied. It opens on the web for people who can see this document.");
     } catch {
       setNotice("The link couldn't be copied.");
     }
@@ -129,7 +129,7 @@ export function DashboardScreen({
       onOpenWalkthrough(walkthrough);
       void syncOutbox(session.user.id).catch(() => undefined);
     } catch (error) {
-      setRenameError(error instanceof Error ? error.message : "Couldn’t create the walkthrough.");
+      setRenameError(error instanceof Error ? error.message : "Couldn’t create the document.");
     } finally {
       setSavingName(false);
     }
@@ -174,8 +174,8 @@ export function DashboardScreen({
 
   return (
     <View style={styles.screen}>
-      <HomeHeader title="Walkthroughs" count={countLabel(walkthroughs.length, "walkthrough")} avatar={avatar} onAvatar={onAvatar}>
-        <SearchField value={search} onChangeText={setSearch} placeholder="Search walkthroughs" />
+      <HomeHeader title="Documents" count={countLabel(walkthroughs.length, "document")} avatar={avatar} onAvatar={onAvatar}>
+        <SearchField value={search} onChangeText={setSearch} placeholder="Search documents" />
         <Button
           size="compact"
           label={sort === "edited" ? "Last edited" : "Name"}
@@ -258,12 +258,12 @@ export function DashboardScreen({
           ListEmptyComponent={loading ? undefined : walkthroughs.length === 0 ? (
             <EmptyState
               Icon={FileText}
-              title="No walkthroughs yet"
-              text="Create a walkthrough to start placing nodes on a plan."
-              action={<Button size="compact" kind="primary" label="New walkthrough" onPress={startCreate} />}
+              title="No documents yet"
+              text="Create a document to start placing nodes on a plan."
+              action={<Button size="compact" kind="primary" label="New document" onPress={startCreate} />}
             />
           ) : (
-            <EmptyState Icon={Search} title={`No walkthrough matches “${search.trim()}”`} text="Try another name or address." />
+            <EmptyState Icon={Search} title={`No document matches “${search.trim()}”`} text="Try another name or address." />
           )}
         />
       </ListPanel>
@@ -300,13 +300,13 @@ export function DashboardScreen({
       </Modal>
 
       <Modal visible={creating} transparent animationType="none" onRequestClose={() => { if (!savingName) setCreating(false); }}>
-        <Sheet visible={creating} title="New walkthrough" hideDone onClose={() => { if (!savingName) setCreating(false); }}
+        <Sheet visible={creating} title="New document" hideDone onClose={() => { if (!savingName) setCreating(false); }}
           footer={<View style={styles.renameActions}>
             <Button label="Cancel" kind="quiet" disabled={savingName} onPress={() => setCreating(false)} />
             <Button label="Create" kind="primary" disabled={savingName} onPress={() => void saveNewWalkthrough()} />
           </View>}
         >
-          <TextInput accessibilityLabel="Walkthrough name" placeholder="Walkthrough name"
+          <TextInput accessibilityLabel="Document name" placeholder="Document name"
             placeholderTextColor={colors.inkMuted} value={draftName} onChangeText={setDraftName}
             style={styles.nameInput} editable={!savingName} returnKeyType="done"
             onSubmitEditing={() => void saveNewWalkthrough()} />
@@ -319,7 +319,7 @@ export function DashboardScreen({
             does; Cancel is the way out without saving. */}
         <Sheet
           visible={renaming !== null}
-          title="Rename walkthrough"
+          title="Rename document"
           hideDone
           onClose={() => void saveRename()}
           footer={
@@ -330,7 +330,7 @@ export function DashboardScreen({
           }
         >
           <TextInput
-            accessibilityLabel="Walkthrough name"
+            accessibilityLabel="Document name"
             value={draftName}
             onChangeText={(text) => {
               setDraftName(text);

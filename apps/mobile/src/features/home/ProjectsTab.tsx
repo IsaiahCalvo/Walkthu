@@ -85,7 +85,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
       ? "https://walkthru-nightly.kalvoe.com"
       : mobileAppUrl();
     void Linking.openURL(new URL(path, origin).toString()).catch(() => {
-      setError("Could not open the walkthrough in your browser.");
+      setError("Could not open the document in your browser.");
     });
   }
 
@@ -101,7 +101,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
     const qaOrigin = __DEV__ && process.env.EXPO_PUBLIC_PLOT_QA_ORIGIN;
     const target = qaOrigin ? new URL(`/${link.search}`, qaOrigin).href : link.href;
     void Linking.openURL(target).catch(() => {
-      setError("Could not send the walkthrough to Plot.");
+      setError("Could not send the document to Plot.");
     });
   }
 
@@ -141,7 +141,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           {page && entries.length === 0 ? (
             project ? (
-              <EmptyState Icon={FileText} title="No walkthroughs here yet" text="Walkthroughs linked to this project show here." />
+              <EmptyState Icon={FileText} title="No documents here yet" text="Documents linked to this project show here." />
             ) : (
               <EmptyState Icon={Folder} title="No projects yet" text="Projects you make in Survey or Plot show here." />
             )
@@ -182,7 +182,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
               </View>
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle} numberOfLines={1}>{entry.name}</Text>
-                <Text style={styles.rowMeta}>Walkthroughs in this project</Text>
+                <Text style={styles.rowMeta}>Documents in this project</Text>
               </View>
               <ChevronRight size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
             </Pressable>
