@@ -607,6 +607,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/e3ddfcdc7d37f57abb7117022f
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/8d6c3378fff7b9f2f3355689f6dd9ee4ab3565ef/evidence/audit-architecture/watch-36.md
 
+### Cycle 7 / watch-37 (16:00 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly **0** of that SHA; last READY `qa-evidence` `75961e30`. #811 still draft 04:41. Leftover `walkthrough` **CANCELED** on watch-36 `8d6c3378`. Nothing in #759–#868 to close.
+- #775: live Home still render-blocks Google Fonts. CSS **11,572 B** + latin **52,528 B** = **64,100 B / 3 GETs**. All ranges **147 KiB** woff2. Do not close.
+- Top-15 unchanged. Comment: [#775](https://github.com/IsaiahCalvo/Walkthu/issues/775#issuecomment-7487897396).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/35ddbc9ee9fda01f89819c5a4ae31ed62efa6b84/evidence/audit-architecture/watch-37.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
