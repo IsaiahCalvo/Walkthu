@@ -801,6 +801,9 @@ export function InviteRoute({
   const invitePath = `/invites/${encodeURIComponent(token)}`;
   const buttonClassName =
     "inline-flex h-10 items-center rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)]";
+  // A quiet second button; the shared state rules give it hover and press.
+  const ghostButtonClassName =
+    "inline-flex h-10 items-center rounded-md border border-[var(--edge)] px-4 text-[13px] font-semibold text-[var(--text-primary)]";
 
   useEffect(() => {
     const title = "Join a Company · Walkthru";
@@ -841,7 +844,7 @@ export function InviteRoute({
         <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
           {user
             ? "Accept to join the Company that invited you. It only works for the email the invite went to."
-            : "Sign in with the email the invite went to. You'll come back here to accept."}
+            : "Sign in, or make a free account, with the email the invite went to. You'll come back here to accept."}
         </p>
         {user?.email ? (
           <p className="mt-3 text-[13px] text-[var(--text-secondary)]">
@@ -863,12 +866,19 @@ export function InviteRoute({
             </button>
           </form>
         ) : (
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-2">
             <Link
               href={`/auth?next=${encodeURIComponent(invitePath)}`}
               className={buttonClassName}
             >
               Sign in to accept
+            </Link>
+            {/* No account yet: make one with the invited email, then come back. */}
+            <Link
+              href={`/auth?view=create&next=${encodeURIComponent(invitePath)}`}
+              className={ghostButtonClassName}
+            >
+              Create account
             </Link>
           </div>
         )}
