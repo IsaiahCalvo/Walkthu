@@ -1,0 +1,65 @@
+{
+  "timings": [
+    {
+      "name": "drag-node",
+      "ms": 304
+    },
+    {
+      "name": "undo-after-drag",
+      "ms": 468
+    },
+    {
+      "name": "redo-after-drag",
+      "ms": 469
+    }
+  ],
+  "undo": {
+    "before": {
+      "undoDisabled": "true",
+      "redoDisabled": "true"
+    },
+    "afterDrag": {
+      "undoDisabled": false,
+      "redoDisabled": true
+    },
+    "afterUndo": {
+      "undoDisabled": true,
+      "redoDisabled": false
+    },
+    "afterRedo": {
+      "undoDisabled": false,
+      "redoDisabled": true
+    }
+  },
+  "drag": {
+    "pinCount": 1,
+    "before": {
+      "x": 274.9381408691406,
+      "y": 493.69500732421875,
+      "width": 21.541656494140625,
+      "height": 21.54168701171875
+    },
+    "after": {
+      "x": 354.9697265625,
+      "y": 553.6995849609375,
+      "width": 21.54168701171875,
+      "height": 21.5416259765625
+    },
+    "movedPx": {
+      "dx": 80.03158569335938,
+      "dy": 60.00457763671875
+    },
+    "afterUndo": {
+      "x": 274.9381408691406,
+      "y": 493.69500732421875,
+      "width": 21.541656494140625,
+      "height": 21.54168701171875
+    },
+    "afterRedo": {
+      "x": 354.9697265625,
+      "y": 553.6995849609375,
+      "width": 21.54168701171875,
+      "height": 21.5416259765625
+    }
+  }
+}
