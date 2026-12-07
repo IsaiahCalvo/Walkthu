@@ -68,8 +68,8 @@ Signed-in Home, live sharing, recording, templates, billing: still blocked (no l
 | Sign in / create / forgot / company | done | no live accounts |
 | Privacy / Terms | done | local pages render |
 | /try file picker | done | duplicate Open a PDF |
-| /try viewer: tools, rails, pages, search | done | measure/stamp/cloud not fully drawn |
-| /try share / export | partial | Share toast + menu; Download PDF / Print not clicked through |
+| /try viewer: tools, rails, pages, search | done | Search, pages, stamp hint, measure line drawn |
+| /try share / export | done | Download PDF saved annotated file. Print clicked (no dialog in headless). |
 | Home (signed in) | blocked | needs local auth |
 | Nodes, media, audio, templates | blocked | /try toasts for nodes; signed-in cards untested |
 | Share / guests / company | blocked | /try share asks for account |
@@ -86,6 +86,7 @@ Signed-in Home, live sharing, recording, templates, billing: still blocked (no l
 | Place a Node on /try | 2 | Node tool + click; then a toast, no node |
 | Start recording on /try | 1 | toast |
 | Share on /try | 2 | Share icon + Share walkthrough; toast |
+| Download PDF on /try | 2 | Share icon + Download PDF; file named `(annotated).pdf` |
 
 ## Issues this run
 
@@ -104,11 +105,12 @@ New (label `audit`):
 - https://github.com/IsaiahCalvo/Walkthu/issues/756 [Audit-Compare] Bluebeam Markup List / compare / Studio
 - https://github.com/IsaiahCalvo/Walkthu/issues/757 [Audit-Compare] CompanyCam GPS+time stamps
 - https://github.com/IsaiahCalvo/Walkthu/issues/758 [Audit-Compare] SiteCapture inspection templates
+- https://github.com/IsaiahCalvo/Walkthu/issues/771 [Audit-UI] Measure length label covers plan text
 
-Comments (new facts only): #689, #695, #684.
+Comments (new facts only): #689, #695, #684, #678, #729, #757.
 
 ## Next
 
-- Finish Download PDF / Print / stamp / cloud / measure-with-scale on /try.
-- If a local mock auth appears, Home, nodes, templates, share, settings.
+- Stamp/cloud/rectangle strokes with rails closed; Set scale flow.
+- If a local mock auth appears: Home, nodes, templates, share, settings.
 - Do not sign in to production or Nightly.
