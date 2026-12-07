@@ -1,0 +1,194 @@
+{
+  "elapsedMs": 57525,
+  "startedAt": "2026-12-07T16:59:35.463Z",
+  "code": {
+    "walkthruPlanBanner": "PlanView has no NetInfo banner (#863)",
+    "walkthruConflict": "syncQueue dead-letters conflict; Settings says 'Some changes could not sync yet. They stay queued.' No Keep yours / Keep theirs.",
+    "surveyConflictOnPhone": "Sheet-sync conflicts exist in engine; markup uses CRDT. Phone markup has keep-working banner, not a choice dialog."
+  },
+  "survey": {
+    "continueVisible": true,
+    "sampleVisible": true,
+    "before": {
+      "paths": 97,
+      "longPaths": 69,
+      "pathChars": 4517,
+      "canvases": 2,
+      "bodyHasConflict": false,
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3, --s",
+        "/* src/components/collab/StorageFailureBanner.css * Phase 27 \u2014 Storage failure b",
+        "/* ============================================================================ "
+      ]
+    },
+    "afterOnlineStroke": {
+      "paths": 99,
+      "longPaths": 71,
+      "pathChars": 28685,
+      "canvases": 4,
+      "bodyHasConflict": false,
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3, --s",
+        "/* src/components/collab/StorageFailureBanner.css * Phase 27 \u2014 Storage failure b",
+        "/* ============================================================================ "
+      ]
+    },
+    "afterMidAirplane": {
+      "paths": 101,
+      "longPaths": 73,
+      "pathChars": 52567,
+      "canvases": 4,
+      "bodyHasConflict": false,
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3, --s",
+        "/* src/components/collab/StorageFailureBanner.css * Phase 27 \u2014 Storage failure b",
+        "/* ============================================================================ "
+      ]
+    },
+    "afterOfflineStroke": {
+      "paths": 103,
+      "longPaths": 75,
+      "pathChars": 76179,
+      "canvases": 4,
+      "bodyHasConflict": false,
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3, --s",
+        "/* src/components/collab/StorageFailureBanner.css * Phase 27 \u2014 Storage failure b",
+        "/* ============================================================================ "
+      ]
+    },
+    "offlineBody": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device \u00b7 Dec 7, 2026 \u00b7 3.1 KB Pages",
+    "afterFlakyOffline": {
+      "paths": 105,
+      "longPaths": 77,
+      "pathChars": 92331,
+      "canvases": 4,
+      "bodyHasConflict": false,
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3, --s",
+        "/* src/components/collab/StorageFailureBanner.css * Phase 27 \u2014 Storage failure b",
+        "/* ============================================================================ "
+      ]
+    },
+    "afterReconnect": {
+      "paths": 105,
+      "longPaths": 77,
+      "pathChars": 92331,
+      "canvases": 4,
+      "bodyHasConflict": false,
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3, --s",
+        "/* src/components/collab/StorageFailureBanner.css * Phase 27 \u2014 Storage failure b",
+        "/* ============================================================================ "
+      ]
+    },
+    "afterSettle": {
+      "paths": 105,
+      "longPaths": 77,
+      "pathChars": 92331,
+      "canvases": 4,
+      "bodyHasConflict": false,
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3, --s",
+        "/* src/components/collab/StorageFailureBanner.css * Phase 27 \u2014 Storage failure b",
+        "/* ============================================================================ "
+      ]
+    },
+    "reconnectBody": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device \u00b7 Dec 7, 2026 \u00b7 3.1 KB Pages",
+    "delta": {
+      "onlineAdded": 2,
+      "midAdded": 2,
+      "offlineAdded": 2,
+      "reconnectDelta": 2,
+      "settleDelta": 0,
+      "lost": false,
+      "duplicated": true
+    },
+    "elapsedMs": 13052
+  },
+  "walkthru": {
+    "before": {
+      "paths": 32,
+      "longPaths": 22,
+      "pathChars": 1038,
+      "canvases": 0,
+      "bodyHasConflict": false,
+      "banners": []
+    },
+    "afterOnlineStroke": {
+      "paths": 33,
+      "longPaths": 23,
+      "pathChars": 1287,
+      "canvases": 0,
+      "bodyHasConflict": false,
+      "banners": []
+    },
+    "recordVisible": false,
+    "recordingLabel": null,
+    "afterRecordStart": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record",
+    "afterMidAirplane": {
+      "paths": 34,
+      "longPaths": 24,
+      "pathChars": 1540,
+      "canvases": 0,
+      "bodyHasConflict": false,
+      "banners": []
+    },
+    "offlineBody": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record",
+    "afterOfflineStroke": {
+      "paths": 35,
+      "longPaths": 25,
+      "pathChars": 1778,
+      "canvases": 0,
+      "bodyHasConflict": false,
+      "banners": []
+    },
+    "notesVisible": true,
+    "noteTyped": "Basement note while radio is off",
+    "stopVisible": false,
+    "afterStopOffline": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record Notes Done Add note",
+    "afterFlakyOffline": {
+      "paths": 36,
+      "longPaths": 26,
+      "pathChars": 1918,
+      "canvases": 0,
+      "bodyHasConflict": false,
+      "banners": []
+    },
+    "afterReconnect": {
+      "paths": 36,
+      "longPaths": 26,
+      "pathChars": 1918,
+      "canvases": 0,
+      "bodyHasConflict": false,
+      "banners": []
+    },
+    "afterSettle": {
+      "paths": 36,
+      "longPaths": 26,
+      "pathChars": 1918,
+      "canvases": 0,
+      "bodyHasConflict": false,
+      "banners": []
+    },
+    "reconnectBody": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record",
+    "noteStillThere": false,
+    "delta": {
+      "onlineAdded": 1,
+      "midAdded": 1,
+      "offlineAdded": 1,
+      "reconnectDelta": 1,
+      "settleDelta": 0,
+      "lost": false,
+      "duplicated": true
+    },
+    "elapsedMs": 40705,
+    "home": {
+      "banner": true,
+      "error": null,
+      "offlineBody": "Documents 1 document AL Last edited New Offline. Local capture remains queued. Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026 Documents Projects Templates",
+      "reconnectBody": "Documents 1 document AL Last edited New Offline. Local capture remains queued. Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026 Documents Projects Templates",
+      "onlineBody": "Documents 1 document AL Last edited New Offline. Local capture remains queued. Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026 Documents Projects Templates"
+    }
+  }
+}
