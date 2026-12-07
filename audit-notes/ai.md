@@ -290,5 +290,5 @@ Contracts drafted under `audit-notes/contracts/` (notes only). Grammar-v2 8/48 c
 
 - **12 Competitors:** Fieldwire voice→task, Procore cite/stage, Mitti photo/voice hazard, OpenSpace Autolocation, Bluebeam MCP+OCR. Comment #755 #845 #754. Do not refile those compare tickets.
 - **13 Summary score:** fallback IDs 2/9, rooms 0/6, actions 3/7, owners 0/1, dues 0/3 vs rules 100%. Same as #794/#795. See `ai-harness/results/watch2-summary-score.md`.
-- **15 Privacy:** Transcribe/Summary send the recording and transcript (spoken names) with no first-use consent (Survey has one). Walkthru `/privacy` names vendors, omits OpenAI 30-day store.
+- **15 Privacy:** Transcribe/Summary send the recording and transcript (spoken names) with no first-use consent (Survey has one). Filed [#858](https://github.com/IsaiahCalvo/Walkthu/issues/858). Walkthru `/privacy` names vendors, omits OpenAI 30-day store.
 - **16 Re-verify:** #836 #837 #839 #843 still true. Live spend $0.
