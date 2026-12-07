@@ -234,9 +234,15 @@ Survey Talk: `monthly_cap_reached` is not retried. `busy_try_again` is retried t
 
 Filed [#839](https://github.com/IsaiahCalvo/Walkthu/issues/839). See `ai-harness/results/paid-ai-guard.md`.
 
+## Watch 9 (2026-12-07T08:10Z)
+
+Cost scale vs $50: one 15 min walk is **$0.068** of `gpt-transcribe` plus **$0.0007** of gpt-6-luna notes. Summary is noise. At 100 walks **$6.82**. At 1,000 walks **$68.23**, over $50. Three users at the 3h/day cap spend **$24.30 × 3 = $72.90** with no product-wide monthly seconds cap.
+
+See Survey `audit-notes/ai-harness/results/cost-scale.md`.
+
 ## What is next
 
-- Idle ticks: cost model, latency, local-model swap, Survey STT robustness.
+- Idle ticks: latency, local-model swap, Survey STT robustness.
 - Tester: live STT on the 54-clip set (accents, generator, 310H-R1409, Rev. A).
 - Confirm whether production sets `WALKTHROUGH_OPENAI_TIMING_MODEL` or `WALKTHROUGH_LOCAL_LLM_URL`.
 - TTS is still a job with no speaker; leave until a playback UI exists.
