@@ -252,10 +252,19 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-4.md
 
+### Cycle 5 (06:00 UTC)
+
+- `origin/master` still `e2712a0f`. [#811](https://github.com/IsaiahCalvo/Walkthu/pull/811) unchanged. Nightly still has **no** `e2712a0f` (~1 h). #817 stays open; no extra comment.
+- Probe: hosted `max_rows` / R2 from **public docs + repo** (no dashboard).
+  - `config.toml` `max_rows = 1000` is **local CLI only**. Hosted is a separate PostgREST setting (unconfirmed). Comment: [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803#issuecomment-7473343121).
+  - R2 egress is **free** ([pricing](https://developers.cloudflare.com/r2/pricing/)). Repeat photo reads are $0 if `R2_READS=on` and the copy exists; Class B is per GET so thumbs do not save R2 request dollars. #813 $ column is first-copy Supabase only. KiB line unchanged. Comment: [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813#issuecomment-7473343076).
+- No new issue. Top-15 $ for #813 not rewritten (live `R2_READS` unknown).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-5.md
+
 ### Next probes if master still quiet
 
-- Hosted `max_rows` / live R2 hit-rate (public docs only; no dashboard sign-in).
-- Hosted `EXPLAIN ANALYZE` of storage RLS (PGlite is not Postgres).
+- Hosted `EXPLAIN ANALYZE` of storage RLS (needs live Postgres; PGlite is not that).
 - Physical-phone Expo startup.
 
 ## Do not do
