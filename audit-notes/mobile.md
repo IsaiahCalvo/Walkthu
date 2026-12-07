@@ -153,3 +153,11 @@ Comments: `#2170` 6× pinch 9.6 vs 60 FPS; `#823` New/Record/rail now 28–30 px
 | PWA | Survey no `rel=manifest`. Walkthru Expo web no manifest. |
 
 3-hour timer still armed. No product PR.
+
+## Watch 11:01 UTC (3-hour timer)
+
+Zero product delta. Walkthru `master` still `e2712a0f`. Survey `main` still `ae1e379e`. KAL-906 still Done. PR 732 stays merged.
+
+Open leftovers unchanged: Survey `#2170` `#2168` `#2169` `#2146` `#2121` `#2191` `#2192`; Walkthru `#823` `#802` `#786`–`#791` `#784` `#785` `#841` `#842`. `#2145` and `#634` stay closed.
+
+Probe this cycle (not a SHA-only pass): Survey Camera button is there; Take-photo dialog still did not open on fake getUserMedia (same as pass 4). Walkthru plan still has pinch and no always-visible percent / plus / minus (`#802`, already noted at 08:20). No new issue comments (zero delta). Next 3-hour timer armed.
