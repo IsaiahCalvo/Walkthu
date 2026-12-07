@@ -1,0 +1,19 @@
+{
+  "measuredAt": "2026-12-07T12:21:00Z",
+  "master": "e2712a0f",
+  "fn": "private.current_user_can_read_walkthrough_storage_object",
+  "lastReplaced": "supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql",
+  "existsTables": 7,
+  "indexes": {
+    "floor_assets.storage_path": "unique phase1",
+    "media_assets.storage_path": "unique phase1",
+    "audio_recordings.storage_path": "unique preserved",
+    "transcripts.storage_path": "transcripts_storage_path_exact_idx",
+    "tts_assets.storage_path": "unique",
+    "movement_paths.path_storage_path": "movement_paths_storage_path_exact_idx",
+    "node_types.icon_storage_path": "node_types_icon_storage_path_exact_idx"
+  },
+  "missingMediaAssetsIndex": false,
+  "remaining": "7 sequential exists per signed path; parse walkthrough id from path instead",
+  "signStillFunction": "/storage/v1/object/sign/walkthrough-assets/* in _routes.json include"
+}
