@@ -106,11 +106,12 @@ New (label `audit`):
 - https://github.com/IsaiahCalvo/Walkthu/issues/757 [Audit-Compare] CompanyCam GPS+time stamps
 - https://github.com/IsaiahCalvo/Walkthu/issues/758 [Audit-Compare] SiteCapture inspection templates
 - https://github.com/IsaiahCalvo/Walkthu/issues/771 [Audit-UI] Measure length label covers plan text
+- https://github.com/IsaiahCalvo/Walkthu/issues/776 [Audit-Feature] Cloud drag draws a line
 
-Comments (new facts only): #689, #695, #684, #678, #729, #757.
+Comments (new facts only): #689, #695, #684, #678, #729, #757, #756.
 
 ## Next
 
-- Stamp/cloud/rectangle strokes with rails closed; Set scale flow.
-- If a local mock auth appears: Home, nodes, templates, share, settings.
+- Set scale calibration clicks; arrow/callout/highlighter with rails closed.
+- Signed-in Home, nodes, templates, share, settings — still blocked (no local auth).
 - Do not sign in to production or Nightly.
