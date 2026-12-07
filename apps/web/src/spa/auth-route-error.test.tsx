@@ -144,3 +144,15 @@ describe("AuthRoute error handling", () => {
     expect((acceptButton as HTMLButtonElement).disabled).toBe(false);
   });
 });
+
+describe("InviteRoute signed out", () => {
+  it("offers Sign in and Create account, both returning to the invite", () => {
+    render(<InviteRoute token="invite 123" user={null} />);
+    const signIn = screen.getByRole("link", { name: "Sign in to accept" });
+    const create = screen.getByRole("link", { name: "Create account" });
+    expect(signIn.getAttribute("href")).toBe("/auth?next=%2Finvites%2Finvite%2520123");
+    expect(create.getAttribute("href")).toBe(
+      "/auth?view=create&next=%2Finvites%2Finvite%2520123",
+    );
+  });
+});
