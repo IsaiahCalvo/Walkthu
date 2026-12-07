@@ -145,6 +145,7 @@ New (label `audit`):
 - https://github.com/IsaiahCalvo/Walkthu/issues/826 [Audit-Feature] No other-user presence on a walk
 - https://github.com/IsaiahCalvo/Walkthu/issues/827 [Audit-Feature] Second window misses live Nodes
 - https://github.com/IsaiahCalvo/Walkthu/issues/828 [Audit-Compare] Procore punch colors / published layers
+- https://github.com/IsaiahCalvo/Walkthu/issues/829 [Audit-Feature] Invite actions 404 (missing from Vite action registry)
 
 Comments (new facts only): #689, #695, #684, #678, #729, #757, #756, #490 (highlighter works on /try), #737 (390 still stacked), #771 (area + perimeter labels), #516 (stamp names readable; clip remains), #735 (Try it visible at 844ls this pass), #745 (1400% on /try), #802 (web zoom is in View chevron), #809 (844ls still shows zoom rail).
 
@@ -331,12 +332,38 @@ Local stack (not production / Nightly):
 | #531 Settings save bar covers Delete | **Still.** At 390 the bar covers Default expiry. |
 | #609 Free Create after 1 template | **Holds.** Limit reached + Upgrade to Pro control. |
 | #620 Phone Settings/Sign out 28px | **Holds on 390×844:** both rows 44px. |
-| #645 Invite email + viewer | Viewer-only banner works on a claimed viewer share. Invite list failed locally with unreachable. |
+| #645 Invite email + viewer | Viewer-only banner works on a claimed viewer share. Invite list 404s (#829). Mailpit unused for this mail. |
 
 Do not sign in to production or Nightly.
 
+## Pass 24 — #827/#826 vs Survey #2167 (local stack check)
+
+Survey #2167 closed as a local-stack artifact: unofficial Realtime with a 55-char hyphenated plaintext JWT → websocket 500. Official `supabase start` uses an 88-char encrypted secret; Survey strokes then landed in 13–58 ms.
+
+This Walkthru VM:
+
+- `_realtime.tenants.jwt_secret`: length **88**, base64 only, **no hyphen**, prefix `iNjicxc4…` (same family as Survey’s official secret). Did not print the secret.
+- Realtime container healthy. Websocket `ws://127.0.0.1:54321/realtime/v1/websocket` opened and did not close.
+- Join of `annotation-comments:<walkId>` got **`phx_reply` `status: ok`**.
+- Publication `supabase_realtime` has only `public.annotation_comments`. `nodes` is not published.
+- Client subscribe is only `comments-store.ts` (Comments rail), `table: annotation_comments`, `presence.enabled: false`. No Node join. No presence table.
+- Owner placed Node 4; member still missing it at 5 s.
+
+**Not the Survey #2167 cause.** #827 and #826 stay open as product. Comments on both issues.
+
+Evidence: `224-ws-frames.json` (JWT stripped), `224-owner-after-node.png`, `224-member-after-5s.png`.
+
+## Pass 25–26 — fake mic Start, Node photo, Mailpit invite
+
+- Chromium `--use-fake-device-for-media-stream` + `/tmp/fake-mic.wav`. Start → Pause / Stop Walkthrough. Take saved **00:02**, dated Dec 7, 5:05 AM. Waveform + play triangle. Transcription copy is honest on Free (“isn’t turned on yet”). Summary: “Transcribe the audio to generate a Summary.”
+- Node **Add media** → coral PNG. Thumbnail `collier-node-photo.png` **1/1** on the Node card. Works.
+- Invite: `listShareLinksAction` 200; `listWalkthroughInvitesAction` **404**. Module missing from `SERVER_ACTION_MODULES`. Filed #829. Mailpit total **0**. Walkthrough invites use Survey `send-email`, not Auth SMTP.
+
+## Watch
+
+Started a 3-hour watch on `origin/master` (baseline `ea1562ff`). Recheck open audit issues when it moves; small probe when it does not.
+
 ## Next
 
-- Signed-in Home, Nodes, templates, share, settings, billing, and two-user same-walk are covered on local auth.
-- Invite *send* (mail out of Mailpit) and Node drag-undo still thin.
-- Keep going through remaining signed-in media/audio/Start recording if time.
+- Watch `origin/master` for 3 hours.
+- Playback click on the waveform triangle is still thin (control exists).
