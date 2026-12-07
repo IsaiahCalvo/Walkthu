@@ -1,6 +1,5 @@
 import {
   StandardFonts,
-  layoutMultilineText,
   TextAlignment,
   type PDFDocument,
   type PDFFont,
@@ -15,6 +14,7 @@ import {
 } from "./pdf-export-shared";
 import { pdfNumberToken as n } from "./appearance-stream";
 import { unicodeTextImage } from "./unicode-text-appearance";
+import { layoutMultilineTextFast } from "./multiline-text-layout";
 import { textBoxFrame, textFont } from "@/lib/text-format";
 import {
   cloudCommands,
@@ -78,7 +78,7 @@ function sanitizeForPdfFont(value: string, font: PDFFont): { safeValue: string; 
 
 /**
  * Splits any single non-whitespace word wider than `availableWidth` across
- * lines so `layoutMultilineText` matches CSS `overflow-wrap: break-word`
+ * lines so the line layout matches CSS `overflow-wrap: break-word`
  * instead of clipping a long unbroken token horizontally.
  */
 function breakOverlongWordsForPdfFont(
@@ -129,7 +129,7 @@ export function measureFreeTextRequiredHeightPt(
   const availableWidth = Math.max(1, boxW - 2 * pad);
   const { safeValue } = sanitizeForPdfFont(a.value, font);
   const prepared = breakOverlongWordsForPdfFont(safeValue, font, fontSize, availableWidth);
-  const layout = layoutMultilineText(prepared, {
+  const layout = layoutMultilineTextFast(prepared, {
     font,
     fontSize,
     alignment: TextAlignment.Left,
@@ -178,7 +178,7 @@ export function layoutFreeTextCommands(
   }
   const availableWidth = Math.max(1, w - 2 * pad);
   const prepared = breakOverlongWordsForPdfFont(safeValue, font, fontSize, availableWidth);
-  const layout = layoutMultilineText(prepared, {
+  const layout = layoutMultilineTextFast(prepared, {
     font,
     fontSize,
     alignment,
