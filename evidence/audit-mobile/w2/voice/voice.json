@@ -1,0 +1,62 @@
+{
+  "startedAt": "2026-12-07T16:06:12.709Z",
+  "skipped": {
+    "talk": "Talk / live STT bills OpenAI (#2122 #2195). Skipped."
+  },
+  "survey": {
+    "granted": {
+      "taps": [
+        "record"
+      ],
+      "insertVisible": true,
+      "audioVisible": true,
+      "dialog": true,
+      "recordVisible": true,
+      "bar": true,
+      "label": "Recording",
+      "elapsed": "0:01",
+      "afterStart": "1 / 1 OO E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Live sync is offline Trying to reconnect Retry now New audio note 0:01 Recording Cancel Stop Cancel Insert Pages",
+      "freezeMs": 904,
+      "barAfterFreeze": true,
+      "labelAfterFreeze": "Recording",
+      "afterFreeze": "1 / 1 OO E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Live sync is offline Trying to reconnect Retry now New audio note 0:02 Recording Cancel Stop Cancel Insert Pages",
+      "callSim": {
+        "tracks": 1,
+        "ended": [
+          "ended"
+        ]
+      },
+      "barAfterCall": false,
+      "clipAfterCall": true,
+      "afterCall": "1 / 1 OO E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Live sync is offline Trying to reconnect Retry now New audio note Record again Choose file 0:02 Cancel Insert Pages",
+      "ms": 8188
+    },
+    "denied": {
+      "insertVisible": true,
+      "audioVisible": true,
+      "dialog": true,
+      "toast": true,
+      "toastText": "Microphone access is off. Allow it for Survey in Settings to record audio.",
+      "bar": false,
+      "body": "1 / 1 OO E2E Sample Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB E2E Survey Agent Drawing.pdf E2E Sample Project · Dec 7, 2026 · 23.2 KB Live sync is offline Trying to reconnect Retry now New audio note Record Choose file Record up to 2 minutes, or choose an audio file. Cancel Insert Pages Microphone access is off. Allow it for Survey in Settings to record audio."
+    }
+  },
+  "walkthru": {
+    "granted": {
+      "recordVisible": true,
+      "recordText": "Record",
+      "stopVisible": true,
+      "bodyStart": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category 0:01 Stop",
+      "freezeMs": 904,
+      "stopAfterFreeze": true,
+      "bodyFreeze": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category 0:02 Stop",
+      "hidden": "visible",
+      "ms": 4204
+    },
+    "denied": {
+      "alert": null,
+      "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this phone. Find tracker No category Record"
+    }
+  },
+  "elapsedMs": 51392
+}
