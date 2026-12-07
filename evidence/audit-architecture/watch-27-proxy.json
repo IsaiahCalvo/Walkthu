@@ -1,0 +1,87 @@
+{
+  "measuredAt": "2026-12-07T12:40:37Z",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "paths": {
+    "/": {
+      "first": {
+        "http": 200,
+        "ttfb_ms": 284.1,
+        "total_ms": 305.2,
+        "size": 2650,
+        "cache": "public, max-age=0, must-revalidate",
+        "ct": "text/html; charset=utf-8",
+        "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+      },
+      "warm_median": 51.1,
+      "warm_minmax": [
+        43.1,
+        68.4
+      ],
+      "all": [
+        284.1,
+        51.1,
+        43.1,
+        68.4
+      ],
+      "http": 200,
+      "size": 2650,
+      "cache": "public, max-age=0, must-revalidate",
+      "ct": "text/html; charset=utf-8",
+      "start": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+    },
+    "/storage/v1/object/sign/walkthrough-assets/owner/walkthroughs/w/media/photo.jpg": {
+      "first": {
+        "http": 404,
+        "ttfb_ms": 277.3,
+        "total_ms": 277.4,
+        "size": 22,
+        "cache": "",
+        "ct": "application/json",
+        "start": "{\"error\":\"Not found.\"}"
+      },
+      "warm_median": 277.1,
+      "warm_minmax": [
+        72.2,
+        474.0
+      ],
+      "all": [
+        277.3,
+        277.1,
+        474.0,
+        72.2
+      ],
+      "http": 404,
+      "size": 22,
+      "cache": "",
+      "ct": "application/json",
+      "start": "{\"error\":\"Not found.\"}"
+    },
+    "/storage/v1/object/sign/walkthrough-assets/owner/walkthroughs/w/media/photo.jpg?token": {
+      "first": {
+        "http": 400,
+        "ttfb_ms": 71.7,
+        "total_ms": 71.8,
+        "size": 93,
+        "cache": "private, no-cache",
+        "ct": "application/json; charset=utf-8",
+        "start": "{\"statusCode\":\"400\",\"error\":\"InvalidJWT\",\"message\":\"Invalid Compact JWS\",\"code\":"
+      },
+      "warm_median": 343.3,
+      "warm_minmax": [
+        314.1,
+        582.9
+      ],
+      "all": [
+        71.7,
+        582.9,
+        343.3,
+        314.1
+      ],
+      "http": 400,
+      "size": 93,
+      "cache": "private, no-cache",
+      "ct": "application/json; charset=utf-8",
+      "start": "{\"statusCode\":\"400\",\"error\":\"InvalidJWT\",\"message\":\"Invalid Compact JWS\",\"code\":"
+    }
+  }
+}
