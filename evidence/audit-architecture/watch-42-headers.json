@@ -1,0 +1,90 @@
+[
+  {
+    "path": "/assets/app-BAPR-VPm.js",
+    "http": 200,
+    "bytes": 515135,
+    "ttfb_ms": 401.4,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "application/javascript"
+  },
+  {
+    "path": "/assets/app-DW04XMaj.css",
+    "http": 200,
+    "bytes": 126369,
+    "ttfb_ms": 308.9,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "text/css; charset=utf-8"
+  },
+  {
+    "path": "/assets/client-BRBMqTwT.js",
+    "http": 200,
+    "bytes": 24573,
+    "ttfb_ms": 224.2,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "application/javascript"
+  },
+  {
+    "path": "/assets/modulepreload-polyfill-Dezn_h7o.js",
+    "http": 200,
+    "bytes": 698,
+    "ttfb_ms": 72.9,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "application/javascript"
+  },
+  {
+    "path": "/assets/rolldown-runtime-aKtaBQYM.js",
+    "http": 200,
+    "bytes": 1084,
+    "ttfb_ms": 64.5,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "application/javascript"
+  },
+  {
+    "path": "/assets/vendor-editor-BYEsJdUD.js",
+    "http": 200,
+    "bytes": 494148,
+    "ttfb_ms": 83.1,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "application/javascript"
+  },
+  {
+    "path": "/assets/vendor-pdfjs-D1Jhe0SC.js",
+    "http": 200,
+    "bytes": 420381,
+    "ttfb_ms": 51.3,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "application/javascript"
+  },
+  {
+    "path": "/assets/vendor-pdfjs-rptWOpCb.css",
+    "http": 200,
+    "bytes": 9098,
+    "ttfb_ms": 61.6,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "text/css; charset=utf-8"
+  },
+  {
+    "path": "/assets/vendor-supabase-DzH-GSKa.js",
+    "http": 200,
+    "bytes": 216128,
+    "ttfb_ms": 73.3,
+    "cache": "public, max-age=31536000, immutable",
+    "ctype": "application/javascript"
+  },
+  {
+    "path": "/cmaps/Adobe-Japan1-0.bcmap",
+    "http": 200,
+    "bytes": 225,
+    "ttfb_ms": 309.2,
+    "cache": "public, max-age=0, must-revalidate",
+    "ctype": "application/octet-stream"
+  },
+  {
+    "path": "/teams",
+    "http": 200,
+    "bytes": 2650,
+    "ttfb_ms": 76.6,
+    "cache": "public, max-age=0, must-revalidate",
+    "ctype": "text/html; charset=utf-8"
+  }
+]
