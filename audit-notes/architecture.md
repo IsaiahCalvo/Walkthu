@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts, #783 jsdom test time, #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project, #835 missing `/assets` 404 (pair with #812).
+Follow-ons after 15 (not in the working set): #762 storage proxy + don’t sign every photo (partly lands with 6–7), #821 Storage RLS path index, #775 Google Fonts, #783 jsdom test time, #768 `stroke-layer.tsx` split, #763 leftover Vercel `walkthrough` project, #835 missing `/assets` 404 (pair with #812), #840 Home search 100 RPC loop.
 
 ## Searched before filing
 
@@ -70,6 +70,7 @@ High:
 Medium:
 
 - [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) Missing `/assets/*` hashes return HTML with a 1-year immutable cache (watch 8)
+- [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840) Home search walks every walk in 100 sequential RPCs (watch 11)
 - [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Unused 4.5 MiB `pdfium.wasm` in every deploy
 - [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763) Vercel still builds `master` after Pages cutover
 - [#766](https://github.com/IsaiahCalvo/Walkthu/issues/766) Optional dual-pass STT ~5.4× OpenAI cost
@@ -321,6 +322,22 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit
 - New this window: [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) (missing `/assets` cached as HTML for a year). Top-15 table above is unchanged — that is the list to work.
 
 Evidence: cycles 1–10 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture
+
+## Watch window 2 (24/7, 3-hour slices)
+
+Started 2026-12-07 ~07:53 UTC. Recurring 20 min. Probes this window: (1) Supabase queries (2) realtime (3) storage/media (4) cold start TTI (5) hosting $ (6) 60-min memory vs Plot.
+
+### Cycle 1 / watch-11 (07:53 UTC)
+
+- `origin/master` still `e2712a0f`. Nightly still no that SHA. #811 unchanged. Nothing in #759–#839 closed.
+- Probe 1: Home / walk open / Nodes list on PGlite (200 walks, 1,200-Node heavy walk).
+  - Default Home: **1 RPC**, counts **3.9–8.3 ms**. Extra queries **0.2–0.3 ms**, signing batched. Not N+1.
+  - Home **search**: JS filter, up to **100 sequential RPCs**. [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840).
+  - Walk open still unbounded; DB **0.67 / 1.57 / 0.74 ms** for 1,200 / 3,600 / 1,200 rows. Comment: [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773#issuecomment-7475558568).
+  - Nodes list CSV reloads full details + cues cap 20,000 (5,000 cues **6.2 ms**).
+- Top-15 unchanged.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-architecture/watch-11.md
 
 ## Do not do
 
