@@ -519,7 +519,7 @@ Evidence: `qa-evidence` `293d995c` `239-*`.
 
 `origin/master` still `e2712a0f`. No closes.
 
-Node drag: Audit pin 050 moved 80×60 px in 304 ms. Undo restored the exact box (468 ms). Redo put it back. In-session history works; reload still empty (#846). Commented. Desktop pin hit target **21.5 px** (under 44). Did not file a new issue.
+Node drag: Audit pin 050 moved 80×60 px in 304 ms. Undo restored the exact box (468 ms). Redo put it back. In-session history works; reload still empty (#846). Commented. Desktop pin hit target **21.5 px** (under 44). Filed [#852](https://github.com/IsaiahCalvo/Walkthu/issues/852).
 
 Evidence: `qa-evidence` `4fb709f3` `240-*`.
 
