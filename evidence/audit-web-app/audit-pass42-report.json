@@ -1,0 +1,22 @@
+{
+  "timings": [
+    {
+      "name": "open-walk",
+      "ms": 1462
+    },
+    {
+      "name": "open-comments-rail",
+      "ms": 508
+    }
+  ],
+  "comments": {
+    "button": 1,
+    "panel": "Comments\nComment on page 1\nOpen 1\nResolved 0\nSheet 1\nYou\n2 h ago\n\nLobby camera still blocked\n\nReply\nResolve",
+    "composer": 0
+  },
+  "category": {
+    "popupText": "Category\nDefault\n— None —\n•••\n4\n94%\n1\n/\n2\nCategory\nNo category",
+    "controls": 1,
+    "menu": ""
+  }
+}
