@@ -1,0 +1,399 @@
+{
+  "when": "2026-12-07T09:24:47.660Z",
+  "spend_usd": 0,
+  "note": "Product fallback = extractActionItemTitles (verb at start, owner/due always null). Rule = walk-summary.mjs DEVICE/ROOM/ACTION_ANYWHERE. No Gemini/OpenAI.",
+  "totals": {
+    "fallback": {
+      "ids": {
+        "hit": 2,
+        "n": 9,
+        "pct": 22
+      },
+      "rooms": {
+        "hit": 0,
+        "n": 6,
+        "pct": 0
+      },
+      "actions": {
+        "hit": 3,
+        "n": 7,
+        "pct": 43
+      },
+      "owners": {
+        "hit": 0,
+        "n": 1,
+        "pct": 0
+      },
+      "dues": {
+        "hit": 0,
+        "n": 3,
+        "pct": 0
+      }
+    },
+    "rule": {
+      "ids": {
+        "hit": 9,
+        "n": 9,
+        "pct": 100
+      },
+      "rooms": {
+        "hit": 6,
+        "n": 6,
+        "pct": 100
+      },
+      "actions": {
+        "hit": 7,
+        "n": 7,
+        "pct": 100
+      },
+      "owners": {
+        "hit": 1,
+        "n": 1,
+        "pct": 100
+      },
+      "dues": {
+        "hit": 3,
+        "n": 3,
+        "pct": 100
+      }
+    }
+  },
+  "walks": [
+    {
+      "id": "w1",
+      "title": "Level 2 doors, 12 minutes",
+      "transcript": "We're on level 2 by the east stair. Door 4.2 closer is missing, need to replace the lock. 310H-R1409 reader is kind of loose. Confirm power at door D-117 with Maria tomorrow. Rev. A drawings still show the old strike. Like we said, Door 4.2 needs a closer before turnover.",
+      "fallback_actions": [
+        {
+          "owner": null,
+          "title": "Confirm power at door D-117 with Maria tomorrow",
+          "due": null,
+          "evidenceQuote": "Confirm power at door D-117 with Maria tomorrow"
+        }
+      ],
+      "rule_actions": [
+        {
+          "owner": null,
+          "title": "Door 4.2 closer is missing, need to replace the lock",
+          "due": null,
+          "evidenceQuote": "Door 4.2 closer is missing, need to replace the lock."
+        },
+        {
+          "owner": "Maria",
+          "title": "Confirm power at door D-117 with Maria tomorrow",
+          "due": "tomorrow",
+          "evidenceQuote": "Confirm power at door D-117 with Maria tomorrow."
+        },
+        {
+          "owner": null,
+          "title": "we said, Door 4.2 needs a closer before turnover",
+          "due": "before turnover",
+          "evidenceQuote": "we said, Door 4.2 needs a closer before turnover."
+        }
+      ],
+      "fallback_summary": "We're on level 2 by the east stair Door 4.2 closer is missing, need to replace the lock",
+      "rule_summary": "Walked level 2, east stair. 3 issues: missing; loose; still show the old. 3 follow-ups.",
+      "fallback": {
+        "ids": {
+          "hit": [
+            "D-117"
+          ],
+          "miss": [
+            "Door 4.2",
+            "310H-R1409"
+          ],
+          "n": 3
+        },
+        "rooms": {
+          "hit": [],
+          "miss": [
+            "level 2",
+            "east stair"
+          ],
+          "n": 2
+        },
+        "actions": {
+          "hit": [
+            "confirm power D-117"
+          ],
+          "miss": [
+            "replace lock",
+            "closer before turnover"
+          ],
+          "n": 3
+        },
+        "owners": {
+          "hit": [],
+          "miss": [
+            "Maria"
+          ],
+          "n": 1
+        },
+        "dues": {
+          "hit": [],
+          "miss": [
+            "tomorrow",
+            "before turnover"
+          ],
+          "n": 2
+        }
+      },
+      "rule": {
+        "ids": {
+          "hit": [
+            "Door 4.2",
+            "310H-R1409",
+            "D-117"
+          ],
+          "miss": [],
+          "n": 3
+        },
+        "rooms": {
+          "hit": [
+            "level 2",
+            "east stair"
+          ],
+          "miss": [],
+          "n": 2
+        },
+        "actions": {
+          "hit": [
+            "replace lock",
+            "confirm power D-117",
+            "closer before turnover"
+          ],
+          "miss": [],
+          "n": 3
+        },
+        "owners": {
+          "hit": [
+            "Maria"
+          ],
+          "miss": [],
+          "n": 1
+        },
+        "dues": {
+          "hit": [
+            "tomorrow",
+            "before turnover"
+          ],
+          "miss": [],
+          "n": 2
+        }
+      }
+    },
+    {
+      "id": "w2",
+      "title": "Cameras and VAV, 8 minutes",
+      "transcript": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift. VAV-12 on floor 2 is noisy. Follow up on Rev. A for the mechanical penthouse. No action on AP-3. Um, D-118, uh, no damage.",
+      "fallback_actions": [
+        {
+          "owner": null,
+          "title": "Follow up on Rev",
+          "due": null,
+          "evidenceQuote": "Follow up on Rev"
+        }
+      ],
+      "rule_actions": [
+        {
+          "owner": null,
+          "title": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift",
+          "due": "tomorrow",
+          "evidenceQuote": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift."
+        },
+        {
+          "owner": null,
+          "title": "Follow up on Rev A for the mechanical penthouse",
+          "due": null,
+          "evidenceQuote": "Follow up on Rev A for the mechanical penthouse."
+        }
+      ],
+      "fallback_summary": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift VAV-12 on floor 2 is noisy",
+      "rule_summary": "Walked second floor, floor 2, mechanical penthouse. 2 issues: noisy; no damage. 2 follow-ups.",
+      "fallback": {
+        "ids": {
+          "hit": [],
+          "miss": [
+            "CAM-12",
+            "VAV-12",
+            "AP-3",
+            "D-118"
+          ],
+          "n": 4
+        },
+        "rooms": {
+          "hit": [],
+          "miss": [
+            "second floor",
+            "floor 2",
+            "mechanical penthouse"
+          ],
+          "n": 3
+        },
+        "actions": {
+          "hit": [
+            "follow up Rev. A"
+          ],
+          "miss": [
+            "check CAM-12 tomorrow"
+          ],
+          "n": 2
+        },
+        "owners": {
+          "hit": [],
+          "miss": [],
+          "n": 0
+        },
+        "dues": {
+          "hit": [],
+          "miss": [
+            "tomorrow"
+          ],
+          "n": 1
+        }
+      },
+      "rule": {
+        "ids": {
+          "hit": [
+            "CAM-12",
+            "VAV-12",
+            "AP-3",
+            "D-118"
+          ],
+          "miss": [],
+          "n": 4
+        },
+        "rooms": {
+          "hit": [
+            "second floor",
+            "floor 2",
+            "mechanical penthouse"
+          ],
+          "miss": [],
+          "n": 3
+        },
+        "actions": {
+          "hit": [
+            "check CAM-12 tomorrow",
+            "follow up Rev. A"
+          ],
+          "miss": [],
+          "n": 2
+        },
+        "owners": {
+          "hit": [],
+          "miss": [],
+          "n": 0
+        },
+        "dues": {
+          "hit": [
+            "tomorrow"
+          ],
+          "miss": [],
+          "n": 1
+        }
+      }
+    },
+    {
+      "id": "w3",
+      "title": "Spanish mix, 6 minutes",
+      "transcript": "Puerta D-117, lector sí. Cables jalados sí en D-117. Revisión A, puerta cuatro punto dos still open. Need to replace the lock at Door 4.2. Confirm power at door D-117. Smoke detector 4 third floor tested.",
+      "fallback_actions": [
+        {
+          "owner": null,
+          "title": "Confirm power at door D-117",
+          "due": null,
+          "evidenceQuote": "Confirm power at door D-117"
+        }
+      ],
+      "rule_actions": [
+        {
+          "owner": null,
+          "title": "Need to replace the lock at Door 4.2",
+          "due": null,
+          "evidenceQuote": "Need to replace the lock at Door 4.2."
+        },
+        {
+          "owner": null,
+          "title": "Confirm power at door D-117",
+          "due": null,
+          "evidenceQuote": "Confirm power at door D-117."
+        }
+      ],
+      "fallback_summary": "Puerta D-117, lector sí Cables jalados sí en D-117",
+      "rule_summary": "Walked third floor. 2 issues: Cables jalados; still open. 2 follow-ups.",
+      "fallback": {
+        "ids": {
+          "hit": [
+            "D-117"
+          ],
+          "miss": [
+            "Door 4.2"
+          ],
+          "n": 2
+        },
+        "rooms": {
+          "hit": [],
+          "miss": [
+            "third floor"
+          ],
+          "n": 1
+        },
+        "actions": {
+          "hit": [
+            "confirm power D-117"
+          ],
+          "miss": [
+            "replace lock Door 4.2"
+          ],
+          "n": 2
+        },
+        "owners": {
+          "hit": [],
+          "miss": [],
+          "n": 0
+        },
+        "dues": {
+          "hit": [],
+          "miss": [],
+          "n": 0
+        }
+      },
+      "rule": {
+        "ids": {
+          "hit": [
+            "D-117",
+            "Door 4.2"
+          ],
+          "miss": [],
+          "n": 2
+        },
+        "rooms": {
+          "hit": [
+            "third floor"
+          ],
+          "miss": [],
+          "n": 1
+        },
+        "actions": {
+          "hit": [
+            "replace lock Door 4.2",
+            "confirm power D-117"
+          ],
+          "miss": [],
+          "n": 2
+        },
+        "owners": {
+          "hit": [],
+          "miss": [],
+          "n": 0
+        },
+        "dues": {
+          "hit": [],
+          "miss": [],
+          "n": 0
+        }
+      }
+    }
+  ]
+}

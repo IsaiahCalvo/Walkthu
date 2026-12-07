@@ -283,3 +283,12 @@ See `ai-harness/results/watch2-walkthru-stt.md` and `contracts/walkthru-stt.json
 ## Watch 2 probes 8–11
 
 Contracts drafted under `audit-notes/contracts/` (notes only). Grammar-v2 8/48 classified on Survey (`watch2-grammar-misses.md`). Offline: chunk store keeps the take except the last 1–2 s; Transcribe waits. Cost: `paid-ai-guard` is server-side; same session cannot skip it; no org $ cap (#843); in-flight seconds are process-local (#839).
+
+## Watch 2 probes 12–16 (2026-12-07T09:30Z)
+
+`master` still `e2712a0f`. Spend $0.
+
+- **12 Competitors:** Fieldwire voice→task, Procore cite/stage, Mitti photo/voice hazard, OpenSpace Autolocation, Bluebeam MCP+OCR. Comment #755 #845 #754. Do not refile those compare tickets.
+- **13 Summary score:** fallback IDs 2/9, rooms 0/6, actions 3/7, owners 0/1, dues 0/3 vs rules 100%. Same as #794/#795. See `ai-harness/results/watch2-summary-score.md`.
+- **15 Privacy:** Transcribe/Summary send the recording and transcript (spoken names) with no first-use consent (Survey has one). Walkthru `/privacy` names vendors, omits OpenAI 30-day store.
+- **16 Re-verify:** #836 #837 #839 #843 still true. Live spend $0.
