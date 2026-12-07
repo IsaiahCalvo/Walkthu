@@ -1,0 +1,39 @@
+{
+  "measuredAt": "2026-12-07T08:21:00Z",
+  "productCommit": "40c870b8",
+  "masterHead": "e2712a0f",
+  "home": {
+    "listCellCssPx": { "width": 88, "height": 62 },
+    "listCell2xPx": { "width": 176, "height": 124 },
+    "defaultPageSize": 50,
+    "imgLoading": "eager",
+    "fetchPriority": "high"
+  },
+  "pdfPreview": {
+    "maxEdgePx": 1280,
+    "maxBytes": 307200,
+    "route": "/api/floor-assets/:id/preview",
+    "cacheControl": "private, max-age=604800, immutable"
+  },
+  "rasterFloorOnHome": {
+    "src": "signed original via storageUrlSigner.signedAssetUrl",
+    "maxUploadBytes": 104857600,
+    "previewDerivative": false
+  },
+  "photoUpload": {
+    "cameraQuality": 0.82,
+    "libraryCompress": 0.85,
+    "resizeOps": [],
+    "webCapBytes": 104857600,
+    "thumbDerivative": false,
+    "homeLoadsNodePhotos": false
+  },
+  "liveThumbnail": {
+    "maxSidePx": 720,
+    "networkBytesOnHome": 0,
+    "deviceOnly": true
+  },
+  "firstHomePdfWorstKiB": 15000,
+  "firstHomePdfIf176pxKiB": 600,
+  "savingKiB": 14400
+}
