@@ -71,16 +71,24 @@ const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as co
 
 
 /**
- * The panel opens and shuts on a clip that slides its right edge out from
- * the strip and back (SUITE-RULES Motion: clip, not width). It starts shut
- * each time it is drawn (@starting-style) and glides on the panel time,
- * which Reduce motion sets to 0. Only above a phone: there the whole rail
- * slides (globals.css, [data-phone-rail]). The other three sides reach far
- * out, so menus are never cut.
+ * The panel opens and shuts by sliding out from under the strip while its
+ * contents hold still, so only its right edge moves (SUITE-RULES Motion:
+ * transform, not width or clip). Both moves are translates, which the
+ * browser runs off the main thread like the drawing's glide beside it, so
+ * the edge and the drawing keep in step even while the panel's pages
+ * mount (#958). A clip-path glide waited on the main thread and fell a
+ * frame or two behind. It starts shut each time it is drawn
+ * (@starting-style) and glides on the panel time, which Reduce motion sets
+ * to 0. Only above a phone: there the whole rail slides (globals.css,
+ * [data-phone-rail]). 320px is the panel's width (SIDE_PANEL_WIDTH).
  */
-const PANEL_CLIP = {
-  open: "transition-[clip-path] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[clip-path:inset(-9999px_0px_-9999px_0px)] sm:starting:[clip-path:inset(-9999px_100%_-9999px_0px)]",
-  shut: "transition-[clip-path] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[clip-path:inset(-9999px_100%_-9999px_0px)]",
+const PANEL_SLIDE = {
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:0px_0px] sm:starting:[translate:-320px_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:-320px_0px]",
+};
+const PANEL_CONTENTS_HOLD = {
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:0px_0px] sm:starting:[translate:320px_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:320px_0px]",
 };
 export function FloorRail({
   walkthroughId,
@@ -154,7 +162,7 @@ export function FloorRail({
   // Neither the slot nor the rail animates its width (SUITE-RULES Motion).
   // The slot takes its new width at once and the drawing column beside it
   // glides over from its old place (lib/panel-glide.ts); the panel's right
-  // edge glides on a clip (PANEL_CLIP).
+  // edge slides out from under the strip (PANEL_SLIDE).
   const slotRef = useRef<HTMLDivElement | null>(null);
   const slotWasCollapsed = useRef(isCollapsed);
   useLayoutEffect(() => {
@@ -224,8 +232,10 @@ export function FloorRail({
       // popup is intentionally allowed to extend leftward into rail
       // territory and be visually covered).
       // No fill of its own above a phone: the strip and the panel bring
-      // theirs, so the panel's clip shows the glide (PANEL_CLIP).
-      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] max-sm:bg-[var(--bg-chrome)] ${
+      // theirs. Its left edge cuts off the panel while it waits under the
+      // strip (PANEL_SLIDE); the other three sides reach far out, so menus
+      // are never cut.
+      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] max-sm:bg-[var(--bg-chrome)] sm:[clip-path:inset(-9999px_-9999px_-9999px_0px)] ${
         isCollapsed && !panelLeaving ? "max-sm:hidden" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
       }`}
       style={{
@@ -234,7 +244,7 @@ export function FloorRail({
       }}
     >
       <div
-        className={`flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${SIDE_STRIP_SHORT_SCREEN}`}
+        className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${SIDE_STRIP_SHORT_SCREEN}`}
       >
         <div className={`${SIDE_STRIP_TABS} shrink-0`}>
           {railTabs.map((tab) => {
@@ -276,10 +286,14 @@ export function FloorRail({
             data-testid="floor-rail-panel"
             inert={panelLeaving || undefined}
             className={`${panelShown ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${
-              panelLeaving ? PANEL_CLIP.shut : PANEL_CLIP.open
+              panelLeaving ? PANEL_SLIDE.shut : PANEL_SLIDE.open
             }`}
           >
-          <div className="flex min-h-0 w-full flex-1 flex-col sm:w-[320px] sm:shrink-0">
+          <div
+            className={`flex min-h-0 w-full flex-1 flex-col sm:w-[320px] sm:shrink-0 ${
+              panelLeaving ? PANEL_CONTENTS_HOLD.shut : PANEL_CONTENTS_HOLD.open
+            }`}
+          >
             <SidePanelHead
               title={activeLabel}
               onClose={() => setIsCollapsed(true)}
