@@ -175,7 +175,9 @@ export function buildMarkupRows(
         text: (annotation.stroke.text?.value ?? annotation.stroke.textMarkup?.text ?? "")
           .replace(/\s+/g, " ")
           .trim(),
-        color: annotation.stroke.color || null,
+        // A picture has no ink colour of its own (its frame colour is a
+        // default), so its dot stays the quiet grey, as in Survey.
+        color: kind === "image" ? null : annotation.stroke.color || null,
         updatedAt: annotation.updated_at,
         measure: markupMeasure(annotation, size),
         center: markupCenter(annotation),

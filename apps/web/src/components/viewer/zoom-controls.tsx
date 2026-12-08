@@ -5,6 +5,7 @@ import { ZoomFitMenu } from "./zoom-fit-menu";
 import { ZoomPageControl } from "./zoom-page-control";
 import { ZoomPercentControl } from "./zoom-percent-control";
 import type { ZoomMode } from "./zoom-controls-model";
+import { useLiveScale, type LiveScale } from "./viewer-live-scale";
 
 export {
   FIT_OPTIONS,
@@ -14,6 +15,8 @@ export {
 
 type Props = {
   scale: number;
+  /** The plan's live scale, ahead of `scale` during a wheel or pinch (#849). */
+  liveScale?: LiveScale;
   zoomMode: ZoomMode;
   activePageNumber: number;
   pageCount: number;
@@ -32,6 +35,7 @@ type Props = {
 
 export function ZoomControls({
   scale,
+  liveScale,
   zoomMode,
   activePageNumber,
   pageCount,
@@ -47,7 +51,7 @@ export function ZoomControls({
   showPageControl = true,
   showFitControl = true,
 }: Props) {
-  const percentValue = Math.round(scale * 100);
+  const percentValue = Math.round(useLiveScale(liveScale, scale) * 100);
 
   return (
     <div

@@ -292,6 +292,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     scrollPerfRef,
     applyLiveTransform,
     startPanFrameMonitor,
+    liveScale,
   } = useViewerTransformSession({
     initialViewerSession,
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
@@ -711,6 +712,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                       railControls={
                         <ZoomControls
                           scale={transform.scale}
+                          liveScale={liveScale}
                           zoomMode={zoomMode}
                           activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
                           pageCount={sheetEntries.length}

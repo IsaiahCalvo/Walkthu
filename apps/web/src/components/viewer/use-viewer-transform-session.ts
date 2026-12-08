@@ -21,6 +21,7 @@ import {
   type ViewerSessionSnapshot,
 } from "./viewer-session";
 import type { ViewerPanFrameMonitor } from "./use-viewer-wheel-navigation";
+import { createLiveScale } from "./viewer-live-scale";
 
 type ViewerSize = {
   w: number;
@@ -62,6 +63,7 @@ export function useViewerTransformSession({
     () => initialViewerSession?.transform ?? { tx: 0, ty: 0, scale: 1 },
   );
   const transformRef = useRef(transformState);
+  const [liveScale] = useState(() => createLiveScale(transformState.scale));
   const transformSyncTimerRef = useRef<number | null>(null);
   const willChangeIdleTimerRef = useRef<number | null>(null);
   const userMovedRef = useRef(Boolean(initialViewerSession?.transform));
@@ -104,6 +106,7 @@ export function useViewerTransformSession({
     (next: ViewerTransform, options?: { immediate?: boolean }) => {
       transformRef.current = next;
       userMovedRef.current = true;
+      liveScale.set(next.scale);
       const layer = zoomLayerRef.current;
       if (layer) {
         if (!options?.immediate && layer.style.willChange !== "transform") {
@@ -153,8 +156,12 @@ export function useViewerTransformSession({
         );
       }, TRANSFORM_REACT_SYNC_DELAY_MS);
     },
-    [setTransform],
+    [liveScale, setTransform],
   );
+
+  useEffect(() => {
+    liveScale.set(transformState.scale);
+  }, [liveScale, transformState.scale]);
 
   useEffect(() => {
     return () => {
@@ -234,6 +241,7 @@ export function useViewerTransformSession({
     scrollPerfRef,
     applyLiveTransform,
     startPanFrameMonitor,
+    liveScale,
   };
 }
 
