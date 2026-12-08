@@ -82,8 +82,19 @@ export function markupKind(annotation: AnnotationRecord): MarkupKind {
     if (stroke.text.kind === "callout" || stroke.text.kind === "stamp") return stroke.text.kind;
     return "text";
   }
-  if (stroke.shape) return stroke.shape.kind;
+  if (stroke.shape) {
+    // The Arrow tool draws a line whose end wears a head (as in Survey), so
+    // a line with a head on either end is listed as the Arrow it looks like.
+    if (stroke.shape.kind === "line" && (hasHead(stroke.shape.arrowheadStyle) || hasHead(stroke.shape.startArrowheadStyle))) {
+      return "arrow";
+    }
+    return stroke.shape.kind;
+  }
   return annotation.kind;
+}
+
+function hasHead(style: string | undefined): boolean {
+  return Boolean(style) && style !== "none";
 }
 
 function markupCenter(annotation: AnnotationRecord) {
