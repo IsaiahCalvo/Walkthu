@@ -15,7 +15,7 @@ import { deriveWalkthroughName } from "@walkthrough/shared";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { UploadProgressOverlay } from "./upload-progress-overlay";
 import { ShareModal } from "@/components/viewer/share-modal";
-import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
+import { shownReason, uploadAndCreateWalkthrough } from "@/lib/upload-flow";
 import { driveSourceOf } from "@/lib/drive-source";
 import {
   applyWalkthroughStatDeltas,
@@ -561,7 +561,7 @@ export function HomeTabContent({
         code: result.code,
       });
       setPhase("error");
-      setErrorMessage(result.reason);
+      setErrorMessage(shownReason(result.reason));
       return;
     }
 

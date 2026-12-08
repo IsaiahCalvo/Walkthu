@@ -54,3 +54,10 @@ export function parseUsageBytes(value: unknown): number {
   }
   return 0;
 }
+
+// The plan-limit refusal is the one quota answer meant for the person. Any
+// other failure carries raw database text (sometimes "", from a HEAD count),
+// which callers swap for a plain message (Walkthu #929).
+export function isStorageLimitReason(reason: string): boolean {
+  return /^This upload would exceed the \d+(\.\d+)? GB storage limit for your plan\.$/.test(reason);
+}
