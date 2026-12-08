@@ -101,21 +101,25 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
   const [detail, setDetail] = useState<ProjectAssetLists | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  // Only a pull shows the spinner. A first load that turns the spinner off
+  // during a row glide leaves it stuck on iOS.
+  const [pulling, setPulling] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
     const fail = () => {
       if (!controller.signal.aborted) {
+        setPulling(false);
         setError(project ? "Could not load this project. Pull to try again." : "Could not load projects. Pull to try again.");
       }
     };
     if (project) {
       void loadProject(project.id, controller.signal)
-        .then((next) => { if (!controller.signal.aborted) setDetail(next); })
+        .then((next) => { if (!controller.signal.aborted) { setPulling(false); setDetail(next); } })
         .catch(fail);
     } else {
       void loadPage(offset, controller.signal)
-        .then((next) => { if (!controller.signal.aborted) setPage(next); })
+        .then((next) => { if (!controller.signal.aborted) { setPulling(false); setPage(next); } })
         .catch(fail);
     }
     return () => controller.abort();
@@ -256,8 +260,8 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
       </HomeHeader>
       <ListPanel>
         <ScrollView
-          refreshControl={<RefreshControl refreshing={!loaded && !error} tintColor={colors.inkMuted}
-            onRefresh={() => { resetPage(); refresh((value) => value + 1); }} />}
+          refreshControl={<RefreshControl refreshing={pulling} tintColor={colors.inkMuted}
+            onRefresh={() => { setPulling(true); setError(null); refresh((value) => value + 1); }} />}
         >
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           {!project && page && (all.length > 0 || looseCount > 0) && entries.length === 0 && !showLoose ? (
