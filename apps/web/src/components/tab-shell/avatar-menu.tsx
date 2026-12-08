@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { useRouter } from "next/navigation";
 import { signOutAction } from "@/app/auth/actions";
 import { isWebFeatureOn, webReleaseChannel } from "@/lib/release-channel";
@@ -27,6 +28,10 @@ export function AvatarMenu({ user, onOpenSettings }: Props) {
   // The menu slides back up and fades on the menu exit time when it closes.
   const [shown, leaving] = useExitPresence(open);
   const ref = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef, onClose: closeMenu });
   const router = useRouter();
   // The panel only renders after a click, never on the server, so reading the
   // per-browser flag override here cannot cause a hydration mismatch.
@@ -60,6 +65,7 @@ export function AvatarMenu({ user, onOpenSettings }: Props) {
       {/* The picture covers the whole button, so it paints the hover and
           press steps itself: panel, raised on hover, ground on press. */}
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label="User menu"
@@ -72,6 +78,8 @@ export function AvatarMenu({ user, onOpenSettings }: Props) {
       </button>
       {shown ? (
         <div
+          ref={menuRef}
+          onKeyDown={menuKeys}
           data-testid={leaving ? undefined : "avatar-menu-panel"}
           data-menu-motion=""
           {...leavingProps(leaving)}

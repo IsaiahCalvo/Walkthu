@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { signOutAction } from "@/app/auth/actions";
 import type { SettingsUser, HomeSection } from "./home-types";
 import { PICK_OFF, PICK_ON } from "./home-control-classes";
@@ -133,6 +134,9 @@ function ProfileMenu({ user, surveyUrl, plotUrl, onChange, onStorage }: {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef: trigger, onClose: closeMenu, rows: "[data-menu-row]" });
   const name = user.displayName?.trim() || user.email || "Account";
   const initials = avatarInitials(name);
   useEffect(() => {
@@ -165,17 +169,17 @@ function ProfileMenu({ user, surveyUrl, plotUrl, onChange, onStorage }: {
         </span>
       </button>
       {open && (
-        <div className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] max-sm:bottom-auto max-sm:left-auto max-sm:right-0 max-sm:top-full max-sm:mt-1">
+        <div ref={menuRef} onKeyDown={menuKeys} className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] max-sm:bottom-auto max-sm:left-auto max-sm:right-0 max-sm:top-full max-sm:mt-1">
           <div className="truncate border-b border-[var(--rule)] px-2 py-2 text-xs">{name}</div>
-          <button type="button" className={`${ROW} !w-full sm:!hidden`}
+          <button type="button" data-menu-row className={`${ROW} !w-full sm:!hidden`}
             onClick={() => { setOpen(false); onChange("archive"); }}>
             <ArchiveIcon /> Archive
           </button>
-          <button className={`${ROW} !w-full`} onClick={() => { setOpen(false); onChange("settings"); }}>Settings / Account</button>
-          <button className={`${ROW} !w-full`} onClick={() => { setOpen(false); onStorage?.(); }}>Connected Storage</button>
-          <a className={`${ROW} !w-full`} href={surveyUrl} data-state-control>Open Survey</a>
-          <a className={`${ROW} !w-full`} href={plotUrl} data-state-control>Open Plot</a>
-          <form action={signOutAction}><button type="submit" className={`${ROW} !w-full text-[var(--danger-text)]`}>Sign out</button></form>
+          <button type="button" data-menu-row className={`${ROW} !w-full`} onClick={() => { setOpen(false); onChange("settings"); }}>Settings / Account</button>
+          <button type="button" data-menu-row className={`${ROW} !w-full`} onClick={() => { setOpen(false); onStorage?.(); }}>Connected Storage</button>
+          <a data-menu-row className={`${ROW} !w-full`} href={surveyUrl} data-state-control>Open Survey</a>
+          <a data-menu-row className={`${ROW} !w-full`} href={plotUrl} data-state-control>Open Plot</a>
+          <form action={signOutAction}><button type="submit" data-menu-row className={`${ROW} !w-full text-[var(--danger-text)]`}>Sign out</button></form>
         </div>
       )}
     </div>

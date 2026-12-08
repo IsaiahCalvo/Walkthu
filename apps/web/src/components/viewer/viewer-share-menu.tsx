@@ -1,7 +1,8 @@
 "use client";
 
 import { leavingProps, useExitPresence } from "./use-exit-presence";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { nodeListFileName } from "@/lib/node-list-export";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
@@ -85,6 +86,10 @@ export function ViewerShareMenu({
   // for an account, and there are no nodes to list.
   const deviceFile = useIsDeviceFile();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const menuKeys = useMenuKeyboard({ open: menuOpen, menuRef, triggerRef, onClose: closeMenu });
   // Mounted with the top bar, not the menu, so saving back on its own keeps
   // running while the menu is shut.
   const saveBack = useFloorSaveBack({ walkthroughId, floors, activeFloorId, title, enabled: !deviceFile });
@@ -116,6 +121,8 @@ export function ViewerShareMenu({
       <div ref={rootRef} className="relative flex">
         {menuShown ? (
           <div
+            ref={menuRef}
+            onKeyDown={menuKeys}
             role={menuLeaving ? undefined : "menu"}
             aria-label={menuLeaving ? undefined : "Share or export"}
             data-rail-menu=""
@@ -212,6 +219,7 @@ export function ViewerShareMenu({
         <span className="inline-flex" data-tip="Share or export" data-tip-side="below">
           <button
             type="button"
+            ref={triggerRef}
             data-testid="viewer-share-button"
             aria-label={attention ? "Share or export: OneDrive needs you" : "Share or export"}
             aria-haspopup="menu"
