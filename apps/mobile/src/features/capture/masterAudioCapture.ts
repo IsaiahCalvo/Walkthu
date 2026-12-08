@@ -4,6 +4,7 @@ import {
   beginAudioCaptureIntent,
   finalizeAudioCaptureIntent,
   listAudioCaptureIntents,
+  markAudioCaptureIntentUnfinished,
   recordAudioCaptureIntentFailure,
 } from "@/storage/localDatabase";
 import {
@@ -11,7 +12,12 @@ import {
   inspectWalkthroughAudioFile,
   walkthroughAudioLocalPath,
 } from "@/storage/walkthroughFiles";
-import { measureAudioFileDurationMs } from "./audioFileDuration";
+import {
+  inspectMp4Layout,
+  measureAudioFileDurationMs,
+  type Mp4Layout,
+} from "./audioFileDuration";
+import { noteUnfinishedTake, UNFINISHED_TAKE_MARK } from "./unfinishedTakes";
 
 const activeRecordingIds = new Set<string>();
 
@@ -138,16 +144,20 @@ export async function recoverMasterAudioCaptureIntents(
   ownerId: string,
   options?: {
     measureDurationMs?: (localPath: string) => Promise<number | null>;
+    inspectLayout?: (localPath: string) => Promise<Mp4Layout>;
   },
 ) {
   const intents = await listAudioCaptureIntents(ownerId);
   let recovered = 0;
   let failed = 0;
   const measureDuration = options?.measureDurationMs ?? measureAudioFileDurationMs;
+  const inspectLayout = options?.inspectLayout ?? inspectMp4Layout;
 
   for (const intent of intents) {
     if (intent.owner_id !== ownerId) continue;
     if (isActiveRecordingId(intent.id)) continue;
+    // Set aside on an earlier open: it has no playable sound (#939).
+    if (intent.last_error_message === UNFINISHED_TAKE_MARK) continue;
     try {
       const existing = await inspectWalkthroughAudioFile(intent.local_path);
       const file =
@@ -163,11 +173,27 @@ export async function recoverMasterAudioCaptureIntents(
       } catch {
         measuredMs = null;
       }
-      if (
-        measuredMs !== null &&
-        Number.isFinite(measuredMs) &&
-        measuredMs > 0
-      ) {
+      const playable =
+        measuredMs !== null && Number.isFinite(measuredMs) && measuredMs > 0;
+      // No length could be read: if the file is an MP4 without its index,
+      // the app was killed mid-take and nothing can play it as it is. Never
+      // upload it; set it aside (record and file kept) and tell the person
+      // (Walkthu #939).
+      if (!playable) {
+        let layout: Mp4Layout = "unknown";
+        try {
+          layout = await inspectLayout(file.localPath);
+        } catch {
+          layout = "unknown";
+        }
+        if (layout === "unfinished") {
+          await markAudioCaptureIntentUnfinished(intent.id);
+          noteUnfinishedTake();
+          failed += 1;
+          continue;
+        }
+      }
+      if (playable && measuredMs !== null) {
         const roundedMeasuredMs = Math.round(measuredMs);
         if (roundedMeasuredMs !== intent.duration_ms) {
           const startedAtMs = Date.parse(intent.started_at);

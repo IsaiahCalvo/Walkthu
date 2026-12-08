@@ -55,6 +55,27 @@ export function glideBy(
 }
 
 /**
+ * Like glideBy, but adds to any glide still running on `node` instead of
+ * replacing it, so a second change mid-glide carries on from where the node
+ * is drawn, with no snap.
+ */
+export function glideByAdding(
+  node: HTMLElement,
+  dx: number,
+  dy: number,
+  duration: number = MOTION_MS.collapse,
+): Animation | null {
+  if (!canGlide(node)) return null;
+  if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return null;
+  return node.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0px 0px" }], {
+    duration,
+    easing: EASE_OUT,
+    id: GLIDE_ID,
+    composite: "add",
+  });
+}
+
+/**
  * Draws `node` back at `from` (viewport terms) and slides it to where it is
  * now. Read `node` at rest: end any glide on it first (stopGlide).
  */

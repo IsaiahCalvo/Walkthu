@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   autoUpdate,
   arrow,
@@ -12,7 +12,13 @@ import {
   type Middleware,
   type Placement,
 } from "@floating-ui/react";
-import { panelGlideClipRect } from "@/lib/panel-glide";
+import {
+  followPanelGlides,
+  panelGlideClipRect,
+  panelGlideFollowing,
+  panelGlideRestingRect,
+  rebasePanelGlideFollow,
+} from "@/lib/panel-glide";
 import { usePhoneWidth } from "../use-phone-width";
 
 const STABLE_PIN_BASE = 22;
@@ -313,6 +319,11 @@ export function usePopupFloatingPosition({
   // Virtual reference for Floating UI. Returns a square at the pin's visual
   // center sized to match the pin's actual on-screen size. Hover scale is
   // intentionally excluded so the popup does not wobble as the pin hovers.
+  // The card, once mounted. While a side panel glides the drawing, the card
+  // glides with its Node on the same timeline (lib/panel-glide.ts), so the
+  // card is placed against where its Node will rest, not where it is drawn.
+  const cardRef = useRef<HTMLElement | null>(null);
+  const [card, setCard] = useState<HTMLElement | null>(null);
   const stableReference = useMemo(() => {
     if (!pinElement) return null;
     const size = STABLE_PIN_BASE * pinVisualScale;
@@ -320,7 +331,9 @@ export function usePopupFloatingPosition({
     return {
       contextElement: pinElement,
       getBoundingClientRect: () => {
-        const r = pinElement.getBoundingClientRect();
+        const r = panelGlideFollowing(cardRef.current)
+          ? panelGlideRestingRect(pinElement)
+          : pinElement.getBoundingClientRect();
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
         return {
@@ -383,7 +396,10 @@ export function usePopupFloatingPosition({
       pinElement?.closest<HTMLElement>("[data-popup-portal]") ??
       portalRoot;
 
-    const gliding = () => (boundary ? panelGlideClipRect(boundary) : null);
+    // A card gliding with its Node is placed for where the glide ends, so it
+    // keeps inside the viewport's new edges; else inside where it is drawn.
+    const gliding = () =>
+      boundary && !panelGlideFollowing(cardRef.current) ? panelGlideClipRect(boundary) : null;
     return popupPlacementMiddleware({
       gap: pinGapPx,
       boundary,
@@ -407,7 +423,7 @@ export function usePopupFloatingPosition({
     });
   }, [arrowElement, boundary, pinElement, pinGapPx, popupScale, portalRoot]);
 
-  const { refs, floatingStyles, context, placement } = useFloating({
+  const { refs, floatingStyles, context, placement, x, y } = useFloating({
     open: true,
     // animationFrame:true recomputes per frame so the popup tracks the pin
     // through canvas zoom/pan, which happens through CSS transforms.
@@ -419,9 +435,23 @@ export function usePopupFloatingPosition({
   const setFloatingRef = useCallback(
     (element: HTMLDivElement | null) => {
       refs.setFloating(element);
+      cardRef.current = element;
+      setCard(element);
     },
     [refs],
   );
+
+  useEffect(() => {
+    if (!card || !pinElement) return;
+    return followPanelGlides(card, pinElement);
+  }, [card, pinElement]);
+
+  // A new place written mid-glide: glide on to it from the same moment, in
+  // the same frame, so the card never jumps (Walkthu #932).
+  useLayoutEffect(() => {
+    const node = cardRef.current;
+    if (node && panelGlideFollowing(node)) rebasePanelGlideFollow(node);
+  }, [x, y]);
 
   // Floating UI requires virtual references to be set via
   // setPositionReference; elements.reference only accepts real DOM nodes.
