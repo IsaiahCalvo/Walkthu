@@ -665,8 +665,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   data-active-page-key={activePageKey ?? undefined}
                   // Clipped with clip-path, not overflow: when a panel takes
                   // its room, the drawing keeps showing in the strip until
-                  // the panel slides over it (lib/panel-glide.ts).
+                  // the panel slides over it (lib/panel-glide.ts). The left
+                  // rail draws over it, so it never hides its left strip.
                   data-panel-glide="clip"
+                  data-panel-glide-over="left"
                   style={{ touchAction: "none" }}
                   className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] [clip-path:inset(0)] ${
                     activeTool === "pan"
