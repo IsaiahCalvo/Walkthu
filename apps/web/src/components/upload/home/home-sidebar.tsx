@@ -70,11 +70,13 @@ export function EditorialSidebar({
         )}
         {nightly ? NIGHTLY_NAME : "Walkthru"}
       </p>
-      {!loading && <div className="mb-3 flex items-center gap-1.5 px-0.5 text-[11px] max-sm:hidden" aria-label="Switch app">
+      {/* Shown on the first load too: its links don't wait on data, and
+          hiding it dropped the menu below by its height when it came in. */}
+      <div className="mb-3 flex items-center gap-1.5 px-0.5 text-[11px] max-sm:hidden" aria-label="Switch app">
         <a href={surveyUrl} className={APP_LINK}>Survey</a>
         <span aria-current="page" className="font-semibold">Walkthru</span>
         <a href={plotUrl} className={APP_LINK}>Plot</a>
-      </div>}
+      </div>
       {items.map((it) => {
         const active = section === it.id;
         return (
