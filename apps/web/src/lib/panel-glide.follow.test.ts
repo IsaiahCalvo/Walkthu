@@ -116,6 +116,37 @@ describe("a Node card glides with its Node (#932)", () => {
     expect(fake.on(card)).toEqual([anim]);
   });
 
+  it("takes the drawing's start time once it is known, so a busy page never holds it back", async () => {
+    // Each glide waits for its start time, as on a busy page: the drawing's
+    // starts on the compositor while the card's still waits.
+    type Pending = { startTime: number | null; playState: string; ready: Promise<void>; start: (at: number) => void };
+    const proto = HTMLElement.prototype as unknown as { animate: (...args: unknown[]) => Pending };
+    const fakeAnimate = proto.animate;
+    proto.animate = function (this: HTMLElement, ...args: unknown[]) {
+      const anim = fakeAnimate.apply(this, args);
+      anim.startTime = null;
+      anim.playState = "running";
+      anim.ready = new Promise<void>((resolve) => {
+        anim.start = (at) => {
+          anim.startTime = at;
+          resolve();
+        };
+      });
+      return anim;
+    };
+    const { card, layer } = drawingWithCard();
+    const glide = beginPanelGlide(scope)!;
+    room = 380;
+    glide.play();
+    const [lead] = fake.on(layer) as unknown as Pending[];
+    const [follow] = fake.on(card) as unknown as Pending[];
+    expect(lead).toBeTruthy();
+    expect(follow.startTime).toBeNull();
+    lead.start(1234);
+    await lead.ready;
+    expect(follow.startTime).toBe(1234);
+  });
+
   it("holds beside its Node when the glide ends before script places it, then lets go", () => {
     const { card, cardAt } = drawingWithCard();
     const glide = beginPanelGlide(scope)!;

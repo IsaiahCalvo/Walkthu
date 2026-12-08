@@ -204,8 +204,7 @@ function followFrames(state: FollowState): Keyframe[] {
 /**
  * Starts `card` on a fresh glide from `from` (where it is drawn) to `to`,
  * both viewport corners, against where its script places it now (`base`).
- * Every glide started in one task shares one start time, so a card started
- * with the drawing's glide stays on it.
+ * shareLayerStart then puts it on the drawing's start time.
  */
 function startFollow(card: HTMLElement, from: Corner, to: Corner) {
   runningGlide(card, PANEL_FOLLOW_ID)?.cancel();
@@ -234,6 +233,28 @@ const FOLLOW_TIMING: KeyframeAnimationOptions = {
   id: PANEL_FOLLOW_ID,
   fill: "forwards",
 };
+
+/**
+ * Puts each card that follows an anchor in `layer` on the drawing's own
+ * start time. On a busy page the drawing's glide can start on the
+ * compositor while the card's still waits for its start; the card then
+ * shows its first frame (its old place) as the drawing moves on. Once the
+ * drawing's start is known, the card takes it and catches up at once.
+ */
+function shareLayerStart(layer: HTMLElement, cards: HTMLElement[]) {
+  const lead = runningGlide(layer);
+  if (!lead || !cards.length) return;
+  const align = () => {
+    if (lead.playState === "idle" || lead.startTime == null) return;
+    cards.forEach((card) => {
+      const follow = runningGlide(card, PANEL_FOLLOW_ID);
+      if (!follow || follow.playState === "idle" || follow.startTime === lead.startTime) return;
+      follow.startTime = lead.startTime;
+    });
+  };
+  if (lead.startTime != null) align();
+  else lead.ready?.then(align, () => undefined);
+}
 
 function settled(state: FollowState | undefined) {
   return !state || (Math.abs(state.end.x) < 0.5 && Math.abs(state.end.y) < 0.5);
@@ -426,7 +447,9 @@ export function beginPanelGlide(scope: HTMLElement | null | undefined): PanelGli
       layers.forEach((layer, i) => {
         const before = layerBefore[i];
         let layerRest = rectOf(layer);
+        const cardsInLayer = followed.filter(({ anchor }) => layer.contains(anchor)).map(({ card }) => card);
         glideLayer(layer, before);
+        shareLayerStart(layer, cardsInLayer);
         // The viewer refits the page to its new size after this runs: in the
         // same frame, or late when script is busy. Glide on to wherever that
         // refit puts the drawing. Only for the next two frames: a later pan
@@ -455,6 +478,7 @@ export function beginPanelGlide(scope: HTMLElement | null | undefined): PanelGli
           });
           layerRest = rectOf(layer);
           glideLayer(layer, layerNow);
+          shareLayerStart(layer, cardsInLayer);
         });
         refit.observe(layer, { attributes: true, attributeFilter: ["style"] });
         if (typeof requestAnimationFrame === "function") {
