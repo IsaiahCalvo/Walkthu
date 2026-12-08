@@ -553,7 +553,7 @@ export function CaptureScreen({
     try {
       await reloadLocalContent();
     } catch {
-      setSyncMessage("Note saved on this phone. Pull to refresh the list.");
+      setSyncMessage("Note saved on this device. Pull to refresh the list.");
     }
   }
 
