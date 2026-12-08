@@ -5,7 +5,7 @@ import { webReleaseChannel } from "@/lib/release-channel";
 import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 import { importHref } from "@/lib/suite/import-link";
 import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
-import type { ProjectAsset, ProjectAssets, ProjectEntry } from "@/lib/suite/project-types";
+import { isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry } from "@/lib/suite/project-types";
 import type { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { BUTTON, PAGE_COUNT, buttonClass } from "./home-control-classes";
 import { AssetTable, DetailPlaceholder, TABLE_ROW } from "./projects-panel-parts";
@@ -61,9 +61,10 @@ export function ProjectDetailBody({
     .map(({ transferId, title }) => ({ id: transferId, name: title || "Job package" }))
     .filter(matches);
 
+  const loose = isLooseSurveyDocuments(project.id);
   return (
     <div className="flex flex-col gap-5">
-      <AssetTable title="Documents" entries={detail.walks.filter(matches)}
+      {!loose && <AssetTable title="Documents" entries={detail.walks.filter(matches)}
         emptyText={search ? "No Walkthru documents match." : "No Walkthru documents yet."} render={(entry) => (
         <Link
           className={`${TABLE_ROW} cursor-pointer`}
@@ -72,9 +73,9 @@ export function ProjectDetailBody({
         >
           <span className="min-w-0 flex-1 truncate">{entry.name}</span>
         </Link>
-      )} />
+      )} />}
       <AssetTable title="Survey documents" entries={detail.documents.filter((entry) => entry.id === selectedDocumentId || matches(entry))}
-        emptyText={search ? "No Survey documents match." : undefined} selectedId={selectedDocumentId} render={(entry) => (
+        emptyText={search ? "No Survey documents match." : loose ? "No Survey documents outside a project." : undefined} selectedId={selectedDocumentId} render={(entry) => (
           <CrossAppRow entry={entry} app="Survey" project={project} transferId={matchingTransfer(entry, "survey")}
             importing={importing} onImportPdf={onImportPdf ? () => onImportPdf(entry) : undefined} />
         )} />
@@ -107,8 +108,10 @@ function CrossAppRow({ entry, app, project, transferId, importing, onImportPdf }
   onImportPdf?: () => void;
 }) {
   const channel = webReleaseChannel();
+  // Survey opens a project's drawing from ?project=&doc=, and one in no project from ?docId=.
   const open = app === "Survey"
-    ? `${surveyAppUrl(channel)}/?${new URLSearchParams({ project: project.id, doc: entry.id })}`
+    ? `${surveyAppUrl(channel)}/?${new URLSearchParams(isLooseSurveyDocuments(project.id)
+      ? { docId: entry.id } : { project: project.id, doc: entry.id })}`
     : plotAppUrl(channel, { project: project.id, job: entry.id });
   const transfer = entry.transferId ?? transferId;
   const canImport = project.role !== "viewer";
