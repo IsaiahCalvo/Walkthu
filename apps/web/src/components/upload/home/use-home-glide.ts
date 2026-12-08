@@ -31,7 +31,9 @@ import { MOTION_MS } from "@/lib/motion";
  *  - the page head's buttons and search field (`data-home-control`) slide
  *    to their new places when Select mode swaps buttons in or out (the
  *    search field moved ~128px in one frame, tester on PR 902); a button
- *    that comes fades in.
+ *    that comes fades in, and one that goes (Share and Delete, on leaving
+ *    Select mode) stays drawn where it was while it fades out on the menu
+ *    exit time, so it never just vanishes (tester on PR 910).
  *
  * Mark walkthroughs `data-home-card={id}` and notices `data-home-notice`.
  * The snapshot is read while React renders the change, before it commits,
@@ -44,7 +46,7 @@ type Snapshot = {
   section: Box | null;
   cards: Map<string, Box>;
   notices: Map<string, { node: HTMLElement; rect: DOMRect }>;
-  controls: Map<string, Box>;
+  controls: Map<string, { node: HTMLElement; rect: DOMRect }>;
 };
 
 export function useHomeGlide({
@@ -86,11 +88,14 @@ export function useHomeGlide({
       if (!before.notices.has(notice.dataset.homeNotice ?? "")) fadeIn(notice, MOTION_MS.collapse);
     }
 
-    const controls = Array.from(main.querySelectorAll<HTMLElement>("[data-home-control]"));
+    for (const { node, rect } of before.controls.values()) {
+      if (!node.isConnected) playExitGhost(node, main, rect, MOTION_MS.menuExit);
+    }
+    const controls = Array.from(main.querySelectorAll<HTMLElement>("[data-home-control]:not([data-exit-ghost])"));
     controls.forEach(stopGlide);
     const controlsNow = controls.map((control) => [control, boxOf(control)] as const);
     for (const [control, now] of controlsNow) {
-      const from = before.controls.get(control.dataset.homeControl ?? "");
+      const from = before.controls.get(control.dataset.homeControl ?? "")?.rect;
       if (from) glideBy(control, from.left - now.left, from.top - now.top, MOTION_MS.collapse);
       else fadeIn(control, MOTION_MS.collapse);
     }
@@ -142,9 +147,9 @@ function snapshot(
   for (const notice of main.querySelectorAll<HTMLElement>("[data-home-notice]:not([data-exit-ghost])")) {
     notices.set(notice.dataset.homeNotice ?? "", { node: notice, rect: notice.getBoundingClientRect() });
   }
-  const controls = new Map<string, Box>();
-  for (const control of main.querySelectorAll<HTMLElement>("[data-home-control]")) {
-    controls.set(control.dataset.homeControl ?? "", boxOf(control));
+  const controls = new Map<string, { node: HTMLElement; rect: DOMRect }>();
+  for (const control of main.querySelectorAll<HTMLElement>("[data-home-control]:not([data-exit-ghost])")) {
+    controls.set(control.dataset.homeControl ?? "", { node: control, rect: control.getBoundingClientRect() });
   }
   return { key, results, section: section ? boxOf(section) : null, cards, notices, controls };
 }
