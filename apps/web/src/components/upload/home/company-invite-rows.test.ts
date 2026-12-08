@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companyInviteIsLive } from "@/lib/organizations";
+import { companyInviteIsLive } from "@/lib/company-invite-state";
 import { companyInviteEndWords } from "./settings-enterprise-workspace-section";
 
 const NOW = Date.parse("2026-12-08T12:00:00Z");

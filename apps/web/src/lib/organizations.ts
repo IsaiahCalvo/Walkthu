@@ -1,4 +1,7 @@
 import { randomBytes } from "crypto";
+import { companyInviteIsLive } from "./company-invite-state";
+
+export { companyInviteIsLive };
 
 export type OrganizationRole = "owner" | "admin" | "member";
 export type OrganizationBillingStatus =
@@ -315,16 +318,4 @@ async function listOrganizationInvites(
     createdAt: invite.created_at,
     expiresAt: invite.expires_at ?? null,
   }));
-}
-
-/** A pending Company invite that can still be accepted. An ended one holds
- * no seat (invites retest Dec 8). */
-export function companyInviteIsLive(
-  invite: Pick<OrganizationInvite, "status" | "expiresAt">,
-  now = Date.now(),
-): boolean {
-  if (invite.status !== "pending") return false;
-  if (!invite.expiresAt) return true;
-  const end = Date.parse(invite.expiresAt);
-  return !Number.isFinite(end) || end > now;
 }

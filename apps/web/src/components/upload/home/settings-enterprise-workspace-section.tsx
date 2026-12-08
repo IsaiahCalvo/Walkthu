@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   cancelOrganizationInviteAction,
@@ -8,7 +8,8 @@ import {
   removeOrganizationMemberAction,
   updateOrganizationMemberRoleAction,
 } from "@/app/actions/account-actions";
-import { companyInviteIsLive, type OrganizationWorkspace } from "@/lib/organizations";
+import type { OrganizationWorkspace } from "@/lib/organizations";
+import { companyInviteIsLive } from "@/lib/company-invite-state";
 import { shortDate } from "@/lib/walkthrough-invites";
 import { FIELD, SELECT_FIELD, buttonClass } from "./home-control-classes";
 import { FieldDesc, FieldRow, SettingsBlock } from "./settings-controls";
@@ -51,8 +52,12 @@ export function EnterpriseWorkspaceSection({
     (invite) => invite.email.toLowerCase() === typedEmail && companyInviteIsLive(invite),
   );
   const canInvite = openSeats > 0 || typedIsLiveInvite;
+  const emailFieldRef = useRef<HTMLInputElement>(null);
 
   function inviteMember(target?: { email: string; role: OrganizationRole }) {
+    // The buttons stay enabled (aria-disabled) while sending, so keyboard
+    // focus stays on them instead of dropping to the page.
+    if (teamPending) return;
     startTeamTransition(async () => {
       setMessage(null);
       setInviteLink(null);
@@ -65,7 +70,11 @@ export function EnterpriseWorkspaceSection({
         setMessage(result.reason);
         return;
       }
-      if (!target) setInviteEmail("");
+      if (!target) {
+        setInviteEmail("");
+        // Invite turns off once the field is empty: keep focus on the field.
+        emailFieldRef.current?.focus();
+      }
       const absoluteInviteUrl = result.inviteUrl.startsWith("http")
         ? result.inviteUrl
         : `${window.location.origin}${result.inviteUrl}`;
@@ -234,6 +243,7 @@ export function EnterpriseWorkspaceSection({
           <div className="flex w-full max-w-[620px] flex-col gap-2">
             <div className="flex flex-wrap gap-2">
               <input
+                ref={emailFieldRef}
                 value={inviteEmail}
                 onChange={(event) => setInviteEmail(event.target.value)}
                 className={`min-w-[240px] flex-1 px-3 py-2 text-[14px] ${FIELD}`}
@@ -262,7 +272,8 @@ export function EnterpriseWorkspaceSection({
               <button
                 type="button"
                 onClick={() => inviteMember()}
-                disabled={teamPending || !inviteEmail.trim() || !canInvite}
+                disabled={!inviteEmail.trim() || !canInvite}
+                aria-disabled={teamPending || undefined}
                 aria-busy={teamPending}
                 data-tone="accent"
                 className={buttonClass("primary", "md")}
@@ -287,7 +298,8 @@ export function EnterpriseWorkspaceSection({
                       type="button"
                       onClick={() => inviteMember({ email: invite.email, role: invite.role })}
                       // An ended invite needs an open seat for its new link.
-                      disabled={teamPending || (!companyInviteIsLive(invite) && openSeats <= 0)}
+                      disabled={!companyInviteIsLive(invite) && openSeats <= 0}
+                      aria-disabled={teamPending || undefined}
                       className={buttonClass("ghost", "md")}
                     >
                       Resend invite
