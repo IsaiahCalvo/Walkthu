@@ -34,7 +34,7 @@ const PAGE_SIZE = 50;
  * drawings from Survey's suite asset list (as Walkthru web and Plot show
  * them). If that list can't be read, the Walkthru documents still show.
  */
-async function loadProject(projectId: string, signal: AbortSignal): Promise<ProjectAssetLists> {
+async function loadProject(projectId: string, signal: AbortSignal): Promise<ProjectAssetLists & { othersFailed?: boolean }> {
   const db = supabase.schema("public");
   if (isLooseSurveyDocuments(projectId)) {
     const { data, error } = await looseSurveyDocuments(signal, "id,name");
@@ -48,7 +48,7 @@ async function loadProject(projectId: string, signal: AbortSignal): Promise<Proj
   if (walks.error) throw walks.error;
   return {
     walks: assetRows(walks.data, "walkthrough_id"),
-    ...(others.error ? { surveyDocuments: [], plotDrawings: [] } : otherAppAssets(others.data)),
+    ...(others.error ? { surveyDocuments: [], plotDrawings: [], othersFailed: true } : otherAppAssets(others.data)),
   };
 }
 
@@ -98,7 +98,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
   const [offset, setOffset] = useState(0);
   const [revision, refresh] = useState(0);
   const [page, setPage] = useState<Page | null>(null);
-  const [detail, setDetail] = useState<ProjectAssetLists | null>(null);
+  const [detail, setDetail] = useState<(ProjectAssetLists & { othersFailed?: boolean }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
@@ -189,7 +189,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
 
   // Rows that arrive or leave (a load, a search, an error) glide in place.
   useLayoutGlide(
-    `${project?.id ?? ""}:${loaded}:${error ?? ""}:${project ? (shown ? assetCount(shown) : -1) : entries.length}`,
+    `${project?.id ?? ""}:${loaded}:${error ?? ""}:${detail?.othersFailed ? "partial" : ""}:${project ? (shown ? assetCount(shown) : -1) : entries.length}`,
     reduceMotion,
   );
 
@@ -266,11 +266,20 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
           {!project && page && all.length === 0 && looseCount === 0 ? (
             <EmptyState Icon={Folder} title="No projects yet" text="Projects you make in Survey or Plot show here." />
           ) : null}
-          {project && detail && assetCount(detail) === 0 ? (
-            <EmptyState Icon={FileText} title="No documents here yet"
-              text="Walkthru documents, Survey documents and Plot drawings in this project show here." />
+          {project && detail?.othersFailed ? (
+            <Text accessibilityRole="alert" style={styles.error}>
+              Could not load Survey documents and Plot drawings. Pull to try again.
+            </Text>
           ) : null}
-          {project && shown && detail && assetCount(detail) > 0 ? [
+          {project && detail && assetCount(detail) === 0 && !detail.othersFailed ? (
+            looseProject ? (
+              <EmptyState Icon={FileText} title="No Survey documents outside a project" />
+            ) : (
+              <EmptyState Icon={FileText} title="No documents here yet"
+                text="Walkthru documents, Survey documents and Plot drawings in this project show here." />
+            )
+          ) : null}
+          {project && shown && detail && (assetCount(detail) > 0 || detail.othersFailed) ? [
             looseProject ? null : assetSection("Walkthru documents", shown.walks, (entry, index) => (
               <View key={entry.id} style={[styles.row, index > 0 && styles.rowDivider]}>
                 <Pressable
