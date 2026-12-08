@@ -144,17 +144,23 @@ describe("phone rails slide on the panel time (KAL-865)", () => {
     }
   });
 
-  it("resizes the Notes slot and the pin sidebar on the rail's own glide", () => {
+  // #911: none of them animates width or right any more. Each takes its new
+  // size or place at once and is marked for the panel glide, which plays the
+  // move on the panel time (panel-glide-911.test.tsx checks each glide).
+  it("resizes the Notes slot and moves the pin sidebar and Properties on the panel glide, never width or right", () => {
     const viewer = readFileSync(path.resolve(__dirname, "walkthrough-viewer.tsx"), "utf8");
-    expect(viewer).toMatch(
-      /w-\[var\(--notes-rail-width,0px\)\] overflow-hidden bg-\[var\(--bg-canvas\)\] transition-\[width\] duration-\[var\(--motion-panel\)\] ease-\[var\(--ease-out\)\]/,
-    );
-    expect(viewer).toMatch(
-      /right-\[var\(--notes-rail-width,0px\)\] z-\[80\] transition-\[right\] duration-\[var\(--motion-panel\)\] ease-\[var\(--ease-out\)\]/,
-    );
+    const slot = viewer.match(/id=\{notesRailRootId\}[\s\S]*?\/>/)?.[0] ?? "";
+    expect(slot).toContain('data-panel-glide="clip"');
+    expect(slot).toContain("w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(0)] max-sm:[clip-path:none]");
+    expect(slot).not.toMatch(/transition-\[width\]|overflow-hidden/);
+    const sidebar = viewer.match(/id=\{pinSidebarRootId\}[\s\S]*?\/>/)?.[0] ?? "";
+    expect(sidebar).toContain('data-panel-glide="move"');
+    expect(sidebar).toContain("right-[var(--notes-rail-width,0px)] z-[80]");
+    expect(sidebar).not.toMatch(/transition-\[right\]/);
     const properties = readFileSync(path.resolve(__dirname, "properties-panel/properties-panel.tsx"), "utf8");
-    expect(properties).toContain(
-      "right-[calc(var(--notes-rail-width,48px)+16px)] transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)]",
-    );
+    const aside = properties.match(/data-testid="properties-panel"[\s\S]*?className="[^"]*"/)?.[0] ?? "";
+    expect(aside).toContain('data-panel-glide="move"');
+    expect(aside).toContain("md:right-[calc(var(--notes-rail-width,48px)+16px)]");
+    expect(aside).not.toMatch(/transition-\[right\]/);
   });
 });

@@ -99,7 +99,10 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
       role="complementary"
       aria-label="Properties"
       data-testid="properties-panel"
-      className="fixed inset-x-0 bottom-0 z-[85] max-h-[65dvh] overflow-y-auto rounded-t-lg border border-[var(--border-2)] bg-[var(--bg-elev-2)] pb-[env(safe-area-inset-bottom)] text-xs text-[var(--text-secondary)] shadow-[var(--shadow-float)] md:left-auto md:bottom-auto md:top-28 md:w-[260px] md:rounded-md md:pb-0 md:right-[calc(var(--notes-rail-width,48px)+16px)] transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)]"
+      // Beside the right rail: it takes its new place at once when the rail
+      // opens or closes and slides over on the panel time (lib/panel-glide.ts).
+      data-panel-glide="move"
+      className="fixed inset-x-0 bottom-0 z-[85] max-h-[65dvh] overflow-y-auto rounded-t-lg border border-[var(--border-2)] bg-[var(--bg-elev-2)] pb-[env(safe-area-inset-bottom)] text-xs text-[var(--text-secondary)] shadow-[var(--shadow-float)] md:left-auto md:bottom-auto md:top-28 md:w-[260px] md:rounded-md md:pb-0 md:right-[calc(var(--notes-rail-width,48px)+16px)]"
     >
       <header className="flex items-start justify-between gap-2 border-b border-[var(--border-2)] px-3 py-2">
         <div>

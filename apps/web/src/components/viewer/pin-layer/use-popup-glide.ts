@@ -15,17 +15,19 @@ const OUTSIDE = 24;
  * in one frame, and Floating UI then moves it so its pin-facing edge stays by
  * the Node. Here:
  *
- *  - the taller card opens from its old bounds to its new ones (a clip that
- *    folds away on --motion-panel), so the edge by the Node stays put and the
- *    far edge glides out; when Floating UI moves the card a moment later the
- *    clip is re-aimed from the same old bounds, keeping its progress;
+ *  - the taller or wider card opens from its old bounds to its new ones (a
+ *    clip that folds away on --motion-panel), so the edge by the Node stays
+ *    put and the far edges glide out; the pill's round ends turn into the
+ *    card's corners on the same glide; when Floating UI moves the card a
+ *    moment later the clip is re-aimed from the same old bounds, keeping its
+ *    progress;
  *  - the new body fades in over the panel time;
  *  - the card fades in on the menu time when it opens, and when it closes it
  *    stays drawn, lifeless, while it fades out on the menu exit time.
  *
- * The width already eases between the pill and the card (popup-styles.ts),
- * so only the height is clipped. Reduce motion, or no Web Animations: the
- * card changes at once, as before. Give the returned ref to the card.
+ * Nothing animates the card's width or height (SUITE-RULES Motion): both
+ * change at once and the clip does the glide. Reduce motion, or no Web
+ * Animations: the card changes at once. Give the returned ref to the card.
  */
 export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElement | undefined) {
   const cardRef = useRef<HTMLElement | null>(null);
@@ -40,10 +42,12 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
   // The card's bounds as drawn before a stage change, read while React
   // renders the change (the DOM still shows the old stage).
   const committedStage = useRef(stage);
-  const before = useRef<{ stage: string; rect: DOMRect } | null>(null);
+  const before = useRef<{ stage: string; from: string; rect: DOMRect } | null>(null);
   if (stage !== committedStage.current && before.current?.stage !== stage) {
     const card = cardRef.current;
-    before.current = card && canGlide(card) ? { stage, rect: card.getBoundingClientRect() } : null;
+    before.current = card && canGlide(card)
+      ? { stage, from: committedStage.current, rect: card.getBoundingClientRect() }
+      : null;
   }
 
   useLayoutEffect(() => {
@@ -61,24 +65,35 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
 
     const factor = scale > 0 ? scale : 1;
     let reveal: Animation | null = null;
-    let aimed = { top: 0, bottom: 0 };
+    let aimed = { top: 0, right: 0, bottom: 0, left: 0 };
+    // The pill is fully round: its corner is half its height.
+    const corner = (cardStage: string, height: number) =>
+      cardStage === "compact-pill" ? Math.round(height / 2 / factor) : CORNER;
     const aim = () => {
       const now = card.getBoundingClientRect();
-      const top = Math.max(0, old.rect.top - now.top) / factor;
-      const bottom = Math.max(0, now.bottom - old.rect.bottom) / factor;
-      if (reveal && Math.abs(top - aimed.top) < 1 && Math.abs(bottom - aimed.bottom) < 1) return;
+      const next = {
+        top: Math.max(0, old.rect.top - now.top) / factor,
+        right: Math.max(0, now.right - old.rect.right) / factor,
+        bottom: Math.max(0, now.bottom - old.rect.bottom) / factor,
+        left: Math.max(0, old.rect.left - now.left) / factor,
+      };
+      const same = (Object.keys(next) as (keyof typeof next)[]).every(
+        (side) => Math.abs(next[side] - aimed[side]) < 1,
+      );
+      if (reveal && same) return;
       const elapsed = reveal ? Number(reveal.currentTime ?? 0) : 0;
       reveal?.cancel();
       reveal = null;
-      aimed = { top, bottom };
-      if (top < 0.5 && bottom < 0.5) return;
-      // The open side stays a little outside the box, so the arrow to the
+      aimed = next;
+      if (Object.values(next).every((inset) => inset < 0.5)) return;
+      const { top, right, bottom, left } = next;
+      // The open sides stay a little outside the box, so the arrow to the
       // Node and the shadow are never cut while it plays.
       const edge = (inset: number) => (inset >= 0.5 ? inset : -OUTSIDE);
       reveal = card.animate(
         [
-          { clipPath: `inset(${edge(top)}px -${OUTSIDE}px ${edge(bottom)}px -${OUTSIDE}px round ${CORNER}px)` },
-          { clipPath: `inset(-${OUTSIDE}px round ${CORNER}px)` },
+          { clipPath: `inset(${edge(top)}px ${edge(right)}px ${edge(bottom)}px ${edge(left)}px round ${corner(old.from, old.rect.height)}px)` },
+          { clipPath: `inset(-${OUTSIDE}px round ${corner(stage, now.height)}px)` },
         ],
         { duration: MOTION_MS.panel, easing: EASE_OUT, id: REVEAL_ID },
       );

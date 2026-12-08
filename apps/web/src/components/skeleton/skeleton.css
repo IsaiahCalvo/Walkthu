@@ -2,12 +2,13 @@
    2026-10-20 after studying Drawboard PDF), the standard Walkthru matches
    (KAL-850). Placeholders are shaped like the real rows so nothing moves when
    the data lands. The whole group waits SKELETON_SHOW_AFTER_MS (fast loads
-   show nothing), then fades in over 240ms. Blocks stay still: no shimmer, no
-   pulse, anywhere. */
+   show nothing), then fades in on the panel time (--motion-panel, 200ms,
+   SUITE-RULES Motion; 0 under Reduce motion). Blocks stay still: no shimmer,
+   no pulse, anywhere. */
 .sk {
   --sk-base: var(--surface-3);
   opacity: 0;
-  animation: skIn 240ms ease-out both;
+  animation: skIn var(--motion-panel, 200ms) var(--ease-out, ease-out) both;
   animation-delay: 300ms;
 }
 .sk[data-sk-immediate="true"] {
@@ -44,7 +45,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sk {
-    animation-duration: 1ms;
+    animation-duration: 0ms;
   }
 }
 
@@ -147,7 +148,7 @@
   overflow: hidden;
   background: color-mix(in srgb, var(--text-3) 22%, transparent);
   opacity: 0;
-  animation: quietLoadingIn 220ms ease-out both;
+  animation: quietLoadingIn var(--motion-panel, 200ms) var(--ease-out, ease-out) both;
   animation-delay: 300ms;
   pointer-events: none;
 }
@@ -172,7 +173,7 @@
   letter-spacing: 0;
   color: var(--text-3);
   opacity: 0;
-  animation: quietLoadingIn 220ms ease-out both;
+  animation: quietLoadingIn var(--motion-panel, 200ms) var(--ease-out, ease-out) both;
   animation-delay: 300ms;
 }
 .quiet-loading-stack .quiet-loading-text {
@@ -197,7 +198,7 @@
 @media (prefers-reduced-motion: reduce) {
   .quiet-loading-text,
   .quiet-loading-bar {
-    animation-duration: 1ms;
+    animation-duration: 0ms;
   }
   .quiet-loading-bar::after {
     animation: none;
