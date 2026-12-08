@@ -6,7 +6,7 @@ import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/wal
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useViewerActiveState } from "./viewer-active-state";
 
-// The live Excel node list (Nightly flag `onedrive`). KAL-644 syncs it on a
+// The live Excel node list (flag `onedrive`). KAL-644 syncs it on a
 // press. KAL-756 keeps it in step on its own while the walk is open, as
 // Survey's Live sync does: a change to a Node syncs a little after the last
 // one, and a change made in Excel is found by a light check about once a

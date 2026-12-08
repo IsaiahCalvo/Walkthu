@@ -6,7 +6,7 @@ import { driveCall, isDriveError } from "@/lib/microsoft-drive";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
 
-// Save back to OneDrive (Nightly flag `onedrive`, KAL-730): a floor whose
+// Save back to OneDrive (flag `onedrive`, KAL-730): a floor whose
 // plan was opened from OneDrive keeps a link to that file, and the marked-up
 // PDF can be written back over it. The bytes go from the browser straight to
 // Microsoft's upload link; these actions only read and keep the link.

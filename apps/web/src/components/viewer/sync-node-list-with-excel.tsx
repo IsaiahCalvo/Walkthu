@@ -17,7 +17,7 @@ function syncedAgo(at: string | null, now: number): string {
 }
 
 /**
- * Sync node list with Excel (Nightly flag `onedrive`, KAL-644 slice 4): one
+ * Sync node list with Excel (flag `onedrive`, KAL-644 slice 4): one
  * live workbook per walkthrough in OneDrive › Walkthru. Node, Location and
  * Notes changed in Excel come in; everything else is written from Walkthru.
  * It keeps in step on its own while the walk is open (KAL-756); the work
