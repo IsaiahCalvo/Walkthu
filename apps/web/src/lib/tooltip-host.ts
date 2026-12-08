@@ -15,7 +15,8 @@
  *   TOOLTIP_DELAY_MS; one hovered within TOOLTIP_WARM_MS of the last hiding
  *   shows with no wait.
  * - Keyboard focus shows the chip at once. Escape hides it.
- * - Touch and pen never raise a chip.
+ * - Touch and pen never raise a chip, and neither does a mouse-type event on
+ *   a device with no way to hover (a phone, or a phone emulated with touch).
  * - A press hides the chip until the pointer leaves the control, so it never
  *   sits over the menu the control just opened.
  * - The chip is aria-hidden. A control named only by its `title` gets that
@@ -206,8 +207,20 @@ export function installTooltipHost(win: Window = window): () => void {
     }, TOOLTIP_DELAY_MS);
   };
 
+  // A device where nothing can hover is a touch device: its chips would only
+  // ever come from stray mouse-type events, and a chip that comes that way
+  // has no hover to leave, so it stays over the page (#924: the Home tab's
+  // chip sat over the Documents link at 360 and 390 wide).
+  const noHover = () => {
+    try {
+      return win.matchMedia?.("(any-hover: none)").matches === true;
+    } catch {
+      return false;
+    }
+  };
+
   const onPointerOver = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse") return;
+    if (event.pointerType !== "mouse" || noHover()) return;
     const target = tipTarget(event.target);
     if (target === current) return;
     if (!target) {
