@@ -17,7 +17,7 @@ import { DetailPlaceholder, ProjectListPane } from "./projects-panel-parts";
 import { ProjectDetailBody } from "./projects-detail";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
-type Loaded<T> = { path: string; data: T } | { path: string; error: true };
+type Loaded<T> = { path: string; data: T } | { path: string; error: true; status?: number };
 
 /**
  * Home's Projects, built as Survey's (ProjectsFolderTree): on a desktop the
@@ -86,6 +86,9 @@ export function ProjectsPanel({
 
   const detail = detailResult?.path === detailPath && "data" in detailResult ? detailResult.data : null;
   const detailFailed = detailResult?.path === detailPath && "error" in detailResult;
+  // The server answers 403 or 404 for a project this account can't open:
+  // trying again can't help, so say so and offer Home (#965).
+  const detailDenied = detailFailed && "status" in detailResult! && (detailResult.status === 403 || detailResult.status === 404);
   const activeDocument = linkedProjectId && !picked && detail?.documents.some(({ id }) => id === initialDocumentId)
     ? initialDocumentId : null;
   useEffect(() => {
@@ -291,13 +294,21 @@ export function ProjectsPanel({
           ) : linkedProjectId && detailFailed ? (
             <div className="space-y-2 px-[18px] py-3">
               <button type="button" className={BUTTON} onClick={showAllProjects}>All projects</button>
-              <div role="alert" className="flex items-center gap-3">
-                <p className={PAGE_COUNT}>Could not load this project.</p>
-                <button type="button" className={BUTTON} onClick={() => {
-                  setDetailResult(null);
-                  setDetailAttempt((value) => value + 1);
-                }}>Try again</button>
-              </div>
+              {detailDenied ? (
+                <div role="alert" className="space-y-2">
+                  <p className="text-[13px] font-semibold text-[var(--ink)]">Project not found</p>
+                  <p className={PAGE_COUNT}>It may have been deleted, or you may not have access.</p>
+                  <Link href="/" className={BUTTON}>Go to Home</Link>
+                </div>
+              ) : (
+                <div role="alert" className="flex items-center gap-3">
+                  <p className={PAGE_COUNT}>Could not load this project.</p>
+                  <button type="button" className={BUTTON} onClick={() => {
+                    setDetailResult(null);
+                    setDetailAttempt((value) => value + 1);
+                  }}>Try again</button>
+                </div>
+              )}
             </div>
           ) : !linkedProjectId && list && total === 0 ? (
             <p className={`px-4 py-10 text-center ${PAGE_COUNT}`}>No projects yet.</p>
@@ -314,7 +325,10 @@ function load<T>(path: string, set: (result: Loaded<T>) => void): () => void {
   const controller = new AbortController();
   fetch(path, { signal: controller.signal })
     .then(async (response) => {
-      if (!response.ok) throw new Error("Project request failed");
+      if (!response.ok) {
+        if (!controller.signal.aborted) set({ path, error: true, status: response.status });
+        return;
+      }
       const data = (await response.json()) as T;
       if (!controller.signal.aborted) set({ path, data });
     })

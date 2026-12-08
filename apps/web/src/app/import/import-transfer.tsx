@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BUTTON, PAGE_COUNT, PAGE_TITLE } from "@/components/upload/home/home-control-classes";
 import { SUITE_UUID } from "@/lib/suite/suite-transfer";
@@ -57,7 +58,13 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
   return (
     <main className="mx-auto max-w-lg space-y-4 p-6">
       <h1 className={PAGE_TITLE}>Import document</h1>
-      {!valid ? <p role="alert">This import link is invalid.</p> : error ? (
+      {!valid ? (
+        // A bad link has nothing to retry: offer the way back (#965).
+        <>
+          <p role="alert">This import link is invalid.</p>
+          <Link href="/" className={BUTTON}>Go to Home</Link>
+        </>
+      ) : error ? (
         <>
           <p role="alert" className="text-[var(--danger-text)]">{error}</p>
           <button type="button" className={BUTTON} onClick={() => {
