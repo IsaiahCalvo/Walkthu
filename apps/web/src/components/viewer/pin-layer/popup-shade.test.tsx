@@ -115,6 +115,23 @@ describe("the Node card's shadow follows its grow (PR 960)", () => {
     expect(shell.isConnected).toBe(false);
   });
 
+  it("keeps the shell while a slowed reveal is still running past the drop time (PR 960 at 6e65e44)", () => {
+    const view = render(<Card stage="compact-mid" root={root} />);
+    const card = view.getByTestId("pin-popup");
+    view.rerender(<Card stage="full" root={root} />);
+    const shell = root.querySelector<HTMLElement>("[data-popup-shell]")!;
+    const reveal = fake.on(card).find((anim) => anim.id === "popup-reveal")! as unknown as { playState: string; finish: () => void };
+    reveal.playState = "running";
+    act(() => {
+      vi.advanceTimersByTime(MOTION_MS.panel + 150);
+    });
+    expect(shell.isConnected).toBe(true);
+    expect(card.style.boxShadow).toBe("none");
+    act(() => reveal.finish());
+    expect(shell.isConnected).toBe(false);
+    expect(card.style.boxShadow).toBe("0 18px 48px rgba(0, 0, 0, 0.45)");
+  });
+
   it("adds nothing under Reduce motion", () => {
     setReducedMotion(true);
     const view = render(<Card stage="compact-mid" root={root} />);

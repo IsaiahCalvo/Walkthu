@@ -250,7 +250,10 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
     const stop = window.setTimeout(() => watcher?.disconnect(), MOTION_MS.panel);
     const drop = window.setTimeout(() => {
       ghost?.remove();
-      endShell();
+      // A busy page can run the reveal past this wall-clock time; the shell
+      // then stays until the reveal's own end, or the card would show the
+      // body with its shadow cut off (tester, PR 960 at 6e65e44, CPU 4x).
+      if (reveal?.playState !== "running") endShell();
     }, MOTION_MS.panel + 100);
     return () => {
       watcher?.disconnect();
