@@ -64,6 +64,17 @@ function authPage(error: string, next: string, view?: "create" | "forgot"): stri
   return `/auth?${parts.join("&")}`;
 }
 
+/**
+ * Back to sign-in with a note that is not an error (#928): it shows neutral,
+ * never in the red box. `step=confirm` is a sign-up waiting on its email.
+ */
+function authNotice(notice: string, next: string, step?: "confirm"): string {
+  const parts = [`notice=${encodeURIComponent(notice)}`];
+  if (step) parts.push(`step=${step}`);
+  if (next !== "/") parts.push(`next=${encodeURIComponent(next)}`);
+  return `/auth?${parts.join("&")}`;
+}
+
 function captchaOptions(formData: FormData): { captchaToken?: string } {
   const token = formData.get("cf-turnstile-response");
   return typeof token === "string" && token.trim() ? { captchaToken: token.trim() } : {};
@@ -235,7 +246,10 @@ export async function signUpAction(formData: FormData) {
   if (rejectedCode === "weak_password") {
     redirect(authPage(PASSWORD_REFUSED_MESSAGE, next, "create"));
   }
-  redirect(authPage(SIGN_UP_RESULT_MESSAGE, next));
+  // The email they just typed waits in the sign-in box (a short cookie, never
+  // the address, so the reply stays the same for a new and a known email).
+  await rememberSignInEmail(email);
+  redirect(authNotice(SIGN_UP_RESULT_MESSAGE, next, "confirm"));
 }
 
 function authErrorCode(error: unknown): unknown {
@@ -272,7 +286,7 @@ export async function requestPasswordResetAction(formData: FormData) {
   if (rejectedCode === "captcha_failed") {
     redirect(authPage(CAPTCHA_FAILED_MESSAGE, nextFrom(formData), "forgot"));
   }
-  redirect(`/auth?error=${encodeURIComponent(RESET_REQUEST_MESSAGE)}`);
+  redirect(authNotice(RESET_REQUEST_MESSAGE, "/"));
 }
 
 export async function updatePasswordAction(formData: FormData) {

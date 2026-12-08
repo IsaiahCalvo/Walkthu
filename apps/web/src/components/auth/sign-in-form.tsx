@@ -6,6 +6,7 @@ import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { SIGN_IN_TIMEOUT_MESSAGE } from "@/lib/auth-errors";
 import {
   AUTH_ERROR,
+  AUTH_NOTE,
   AUTH_INPUT,
   AUTH_LABEL,
   AUTH_PRIMARY,
@@ -24,6 +25,10 @@ type SignInFormProps = {
   next: string;
   typedEmail: string;
   serverError?: string;
+  /** A note that is not an error ("check your email"); shown neutral. */
+  serverNotice?: string;
+  /** Just signed up: greet as Survey does, never "Welcome back" (#928). */
+  justSignedUp?: boolean;
   timeoutMs?: number;
 };
 
@@ -31,6 +36,8 @@ function SignInFormFields({
   next,
   typedEmail,
   serverError,
+  serverNotice,
+  justSignedUp,
   timeoutMs,
   timedOut,
   onTimedOutChange,
@@ -38,6 +45,8 @@ function SignInFormFields({
   next: string;
   typedEmail: string;
   serverError?: string;
+  serverNotice?: string;
+  justSignedUp?: boolean;
   timeoutMs: number;
   timedOut: boolean;
   onTimedOutChange: (value: boolean) => void;
@@ -58,11 +67,24 @@ function SignInFormFields({
   return (
     <>
       {next === "/" ? null : <input type="hidden" name="next" value={next} />}
-      <h1 className={AUTH_TITLE}>Welcome back</h1>
-      <p className={AUTH_SUB}>Sign in to your {SUITE_ACCOUNT_NAME}</p>
+      {justSignedUp ? (
+        <>
+          <h1 className={AUTH_TITLE}>Check your email</h1>
+          <p className={AUTH_SUB}>Verify your account to finish signing up</p>
+        </>
+      ) : (
+        <>
+          <h1 className={AUTH_TITLE}>Welcome back</h1>
+          <p className={AUTH_SUB}>Sign in to your {SUITE_ACCOUNT_NAME}</p>
+        </>
+      )}
       {visibleError ? (
         <p role="alert" className={AUTH_ERROR}>
           {visibleError}
+        </p>
+      ) : serverNotice ? (
+        <p role="status" className={AUTH_NOTE}>
+          {serverNotice}
         </p>
       ) : null}
       <label className={AUTH_LABEL} htmlFor="signin-email">
@@ -106,6 +128,8 @@ export function SignInForm({
   next,
   typedEmail,
   serverError,
+  serverNotice,
+  justSignedUp,
   timeoutMs = CLIENT_SIGN_IN_TIMEOUT_MS,
 }: SignInFormProps) {
   const [timedOut, setTimedOut] = useState(false);
@@ -116,6 +140,8 @@ export function SignInForm({
         next={next}
         typedEmail={typedEmail}
         serverError={serverError}
+        serverNotice={serverNotice}
+        justSignedUp={justSignedUp}
         timeoutMs={timeoutMs}
         timedOut={timedOut}
         onTimedOutChange={setTimedOut}
