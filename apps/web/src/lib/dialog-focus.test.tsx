@@ -78,6 +78,40 @@ describe("a dialog keeps focus (#951)", () => {
   });
 });
 
+describe("a native modal dialog (#951, tester on 956)", () => {
+  it("is closed before focus goes back, since the page behind an open modal takes no focus", () => {
+    function Modal({ onClose }: { onClose: () => void }) {
+      const ref = useRef<HTMLDialogElement>(null);
+      useDialogFocus(ref);
+      return <dialog ref={ref} open><button type="button" onClick={onClose}>Close</button></dialog>;
+    }
+    function Page() {
+      const [open, setOpen] = useState(true);
+      return <>{open ? <Modal onClose={() => setOpen(false)} /> : null}</>;
+    }
+    const opener = document.createElement("button");
+    document.body.appendChild(opener);
+    opener.focus();
+    const closed: string[] = [];
+    const close = HTMLDialogElement.prototype.close;
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+      closed.push(document.activeElement === opener ? "focus already back" : "closed first");
+      this.open = false;
+    };
+    try {
+      render(<Page />);
+      const button = screen.getByRole("button", { name: "Close" });
+      button.focus();
+      fireEvent.click(button);
+      expect(closed).toEqual(["closed first"]);
+      expect(document.activeElement).toBe(opener);
+    } finally {
+      HTMLDialogElement.prototype.close = close;
+      opener.remove();
+    }
+  });
+});
+
 describe("the View card comes after its button (#951)", () => {
   it("so the first Tab from View goes into the card", async () => {
     const { container } = render(

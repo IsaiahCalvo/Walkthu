@@ -14,10 +14,17 @@ import { tabStops } from "./menu-keyboard";
 export function useDialogFocus(dialogRef: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const before = document.activeElement as HTMLElement | null;
+    const node = dialogRef.current;
     return () => {
+      // While a modal dialog is open the page behind it is inert and
+      // focus() there does nothing, so close it first (#951, tester on 956).
+      const dialog = node ?? dialogRef.current;
+      if (typeof HTMLDialogElement !== "undefined" && dialog instanceof HTMLDialogElement && dialog.open) {
+        dialog.close?.();
+      }
       if (before && before !== document.body && before.isConnected) before.focus({ preventScroll: true });
     };
-  }, []);
+  }, [dialogRef]);
 
   return useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
