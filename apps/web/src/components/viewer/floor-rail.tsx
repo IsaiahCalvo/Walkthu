@@ -220,7 +220,7 @@ export function FloorRail({
         {footerAction || syncStatusOn ? (
           <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1">
             {footerAction}
-            {/* Nightly "sync-status": Survey's sync status at the rail's foot. */}
+            {/* Flag "sync-status": Survey's sync status at the rail's foot. */}
             {syncStatusOn ? (
               <div className={footerAction ? "mt-1 border-t border-[var(--rule)] pt-1" : undefined}>
                 <SyncStatusRailFoot walkthroughId={walkthroughId} />
