@@ -23,7 +23,7 @@ import {
 } from "@/lib/walkthrough-invites";
 import { orUnreachable } from "@/lib/server-reach";
 import { MOTION_MS } from "@/lib/motion";
-import { fadeIn, glideBy, stopGlide } from "@/lib/layout-glide";
+import { fadeIn, glideByAdding } from "@/lib/layout-glide";
 import {
   DIALOG_INPUT,
   DIALOG_LABEL,
@@ -43,12 +43,34 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
   const [sending, setSending] = useState(false);
   const hostRef = useRef<HTMLElement>(null);
   const lastTops = useRef<Map<string, number> | null>(null);
+  const lastScroll = useRef<number | null>(null);
+
+  // The dialog's scroll box: when it gets shorter while scrolled down, the
+  // browser pulls it back up and everything in it drops at once. Track where
+  // it was, so that drop can glide too. Your own scrolling just moves the mark.
+  useEffect(() => {
+    const box = hostRef.current?.parentElement;
+    if (!box) return;
+    const onScroll = () => {
+      lastScroll.current = box.scrollTop;
+    };
+    box.addEventListener("scroll", onScroll, { passive: true });
+    return () => box.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Nothing jumps (SUITE-RULES Motion): when a note shows or a row comes or
   // goes, what sits below glides to its new place and a new row fades in.
   useLayoutEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+    const box = host.parentElement;
+    if (box) {
+      // Pulled back up by the browser in this change: glide the drop.
+      if (lastScroll.current !== null) {
+        glideByAdding(host, 0, box.scrollTop - lastScroll.current, MOTION_MS.panel);
+      }
+      lastScroll.current = box.scrollTop;
+    }
     const next = new Map<string, number>();
     for (const node of host.querySelectorAll<HTMLElement>("[data-glide-key]")) {
       const key = node.dataset.glideKey ?? "";
@@ -61,8 +83,9 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
       if (before === undefined) {
         if (lastTops.current) fadeIn(node, MOTION_MS.panel);
       } else if (Math.abs(before - top) >= 0.5) {
-        stopGlide(node);
-        glideBy(node, 0, before - top, MOTION_MS.panel);
+        // Added to any glide still running, so it goes on from where the
+        // part is drawn now instead of snapping back to its old layout place.
+        glideByAdding(node, 0, before - top, MOTION_MS.panel);
       }
       next.set(key, top);
     }
