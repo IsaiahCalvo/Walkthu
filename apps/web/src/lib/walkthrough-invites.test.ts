@@ -26,20 +26,26 @@ describe("walkthrough invites", () => {
     expect(normalizeInviteEmail("  A@B.Co ")).toBe("a@b.co");
   });
 
-  it("says whether the person joined, or when it was sent", () => {
-    expect(inviteStatusLine(inviteFromRow(row), NOW)).toBe("Invited, email not sent");
+  it("uses Survey's words: Pending with its end date, then Active", () => {
+    expect(inviteStatusLine(inviteFromRow(row), NOW)).toBe("Pending · Email not sent");
     expect(
-      inviteStatusLine(inviteFromRow({ ...row, last_sent_at: "2026-12-03T11:30:00Z" }), NOW),
-    ).toBe("Invited, sent 30 min ago");
+      inviteStatusLine(
+        inviteFromRow(
+          { ...row, last_sent_at: "2026-12-03T11:30:00Z", expires_at: "2026-12-10T11:30:00Z" },
+          NOW,
+        ),
+        NOW,
+      ),
+    ).toBe("Pending · Expires Dec 10");
     expect(
       inviteStatusLine(inviteFromRow({ ...row, accepted_at: "2026-12-03T11:00:00Z" }), NOW),
-    ).toBe("Joined");
+    ).toBe("Active");
   });
 
   it("an unopened invite ends at its expiry; an opened one never does", () => {
     const ended = { ...row, expires_at: "2026-12-03T11:00:00Z" };
     expect(inviteFromRow(ended, NOW).state).toBe("expired");
-    expect(inviteStatusLine(inviteFromRow(ended, NOW), NOW)).toContain("Invite ended");
+    expect(inviteStatusLine(inviteFromRow(ended, NOW), NOW)).toBe("Expired · Resend it to give them 7 more days.");
     expect(inviteFromRow({ ...ended, accepted_at: "2026-12-02T00:00:00Z" }, NOW).state).toBe("joined");
     expect(inviteFromRow({ ...row, expires_at: "2026-12-10T12:00:00Z" }, NOW).state).toBe("invited");
   });

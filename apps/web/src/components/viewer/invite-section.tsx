@@ -14,7 +14,8 @@ import {
   resendWalkthroughInviteAction,
 } from "@/app/actions/walkthrough-invite-actions";
 import {
-  inviteStatusLine,
+  inviteStatusDetail,
+  inviteStatusWord,
   type WalkthroughInvite,
   type WalkthroughInviteRole,
 } from "@/lib/walkthrough-invites";
@@ -33,6 +34,7 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
+  const [sending, setSending] = useState(false);
 
   // Loading the list never blocks Send: the placeholder rows show instead.
   useEffect(() => {
@@ -70,10 +72,12 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
       setError("Enter an email address.");
       return;
     }
+    setSending(true);
     startTransition(async () => {
       const result = await orUnreachable(
         inviteToWalkthroughAction({ walkthroughId, email: typed, role }),
       );
+      setSending(false);
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -98,7 +102,7 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
         return;
       }
       replace(result.invite);
-      setNote(`Sent again to ${invite.email}.`);
+      setNote(`Invite to ${invite.email} resent.`);
     });
   }
 
@@ -115,11 +119,7 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
         return;
       }
       replace(result.invite);
-      setNote(
-        next === "editor"
-          ? `${invite.email} can now edit.`
-          : `${invite.email} can now only view.`,
-      );
+      setNote(`Updated ${invite.email} to ${next === "editor" ? "Editor" : "Viewer"}.`);
     });
   }
 
@@ -133,7 +133,7 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
         return;
       }
       setInvites((prev) => (prev ?? []).filter((row) => row.id !== invite.id));
-      setNote(`${invite.email} no longer has access.`);
+      setNote(invite.state === "joined" ? `Removed ${invite.email}.` : "Invite revoked.");
     });
   }
 
@@ -157,13 +157,13 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
             className={`${DIALOG_INPUT} min-w-[180px] flex-1`}
           />
           <select
-            aria-label="Access"
+            aria-label="Permission"
             value={role}
             onChange={(e) => setRole(e.target.value as WalkthroughInviteRole)}
             className={DIALOG_SELECT}
           >
-            <option value="viewer">Can view</option>
-            <option value="editor">Can edit</option>
+            <option value="viewer">Viewer</option>
+            <option value="editor">Editor</option>
           </select>
           <button
             type="submit"
@@ -171,7 +171,7 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
             data-tone="accent"
             className={buttonClass("primary", "md")}
           >
-            Send invite
+            {sending ? "Sending invite…" : `Send ${role} invite`}
           </button>
         </form>
         <div aria-live="polite">
@@ -212,25 +212,30 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
               >
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[var(--ink)]">{invite.email}</div>
-                  <div
-                    className={
-                      invite.state === "joined"
-                        ? "text-[var(--ok)]"
-                        : "text-[var(--ink-muted)]"
-                    }
-                  >
-                    {inviteStatusLine(invite)}
+                  <div className="text-[var(--ink-muted)]">
+                    <span
+                      className={
+                        invite.state === "joined"
+                          ? "text-[var(--ink-soft)]"
+                          : invite.state === "invited"
+                            ? "text-[var(--warn)]"
+                            : undefined
+                      }
+                    >
+                      {inviteStatusWord(invite)}
+                    </span>
+                    {inviteStatusDetail(invite) ? ` · ${inviteStatusDetail(invite)}` : null}
                   </div>
                 </div>
                 <select
-                  aria-label={`Access for ${invite.email}`}
+                  aria-label={`Permission for ${invite.email}`}
                   value={invite.role}
                   disabled={busy}
                   onChange={(e) => changeRole(invite, e.target.value as WalkthroughInviteRole)}
                   className={DIALOG_SELECT}
                 >
-                  <option value="viewer">Can view</option>
-                  <option value="editor">Can edit</option>
+                  <option value="viewer">Viewer</option>
+                  <option value="editor">Editor</option>
                 </select>
                 {invite.state !== "joined" ? (
                   <button
@@ -239,7 +244,7 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
                     disabled={busy}
                     className={buttonClass("ghost")}
                   >
-                    Resend
+                    Resend invite
                   </button>
                 ) : null}
                 <button
@@ -248,7 +253,7 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
                   disabled={busy}
                   className={buttonClass("danger-outline")}
                 >
-                  Remove
+                  {invite.state === "joined" ? "Remove access" : "Revoke invite"}
                 </button>
               </li>
             ))}
