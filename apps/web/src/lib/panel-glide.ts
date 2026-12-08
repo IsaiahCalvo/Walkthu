@@ -218,6 +218,9 @@ function startFollow(card: HTMLElement, from: Corner, to: Corner) {
   const state = { from, start, end };
   followStates.set(card, state);
   const anim = card.animate(followFrames(state), FOLLOW_TIMING);
+  // Start it now, not when the compositor gets to it (see shareLayerStart).
+  const now = document.timeline?.currentTime;
+  if (now != null) anim.startTime = now;
   settleWhenPlaced(card, anim);
 }
 
@@ -236,14 +239,18 @@ const FOLLOW_TIMING: KeyframeAnimationOptions = {
 
 /**
  * Puts each card that follows an anchor in `layer` on the drawing's own
- * start time. On a busy page the drawing's glide can start on the
- * compositor while the card's still waits for its start; the card then
- * shows its first frame (its old place) as the drawing moves on. Once the
- * drawing's start is known, the card takes it and catches up at once.
+ * start time, given now. Left to wait for its start, a glide on a busy page
+ * starts when the compositor gets to it, and each re-aim of the card (its
+ * script places it anew, 2 or 3 times in the first 150 ms) sends it back to
+ * waiting: the card then holds its old place on screen as the drawing moves
+ * on (Walkthu #932). With a start time both run on one clock from this
+ * frame: a late first paint skips ahead in both, together.
  */
 function shareLayerStart(layer: HTMLElement, cards: HTMLElement[]) {
   const lead = runningGlide(layer);
   if (!lead || !cards.length) return;
+  const now = document.timeline?.currentTime;
+  if (lead.startTime == null && lead.playState !== "idle" && now != null) lead.startTime = now;
   const align = () => {
     if (lead.playState === "idle" || lead.startTime == null) return;
     cards.forEach((card) => {

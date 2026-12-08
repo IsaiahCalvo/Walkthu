@@ -147,6 +147,36 @@ describe("a Node card glides with its Node (#932)", () => {
     expect(follow.startTime).toBe(1234);
   });
 
+  it("starts the card and the drawing on this frame's time, never waiting on the compositor", () => {
+    // A re-aim while the card's glide still waits for its start sent it
+    // back to waiting, and the card held its old place on screen as the
+    // drawing moved on (#932, c33afdd trace). Both now start at once.
+    type Pending = { startTime: number | null; playState: string };
+    const proto = HTMLElement.prototype as unknown as { animate: (...args: unknown[]) => Pending };
+    const fakeAnimate = proto.animate;
+    proto.animate = function (this: HTMLElement, ...args: unknown[]) {
+      const anim = fakeAnimate.apply(this, args);
+      anim.startTime = null;
+      anim.playState = "running";
+      return anim;
+    };
+    const timeline = Object.getOwnPropertyDescriptor(document, "timeline");
+    Object.defineProperty(document, "timeline", { configurable: true, value: { currentTime: 4321 } });
+    try {
+      const { card, layer } = drawingWithCard();
+      const glide = beginPanelGlide(scope)!;
+      room = 380;
+      glide.play();
+      const [lead] = fake.on(layer) as unknown as Pending[];
+      const [follow] = fake.on(card) as unknown as Pending[];
+      expect(lead.startTime).toBe(4321);
+      expect(follow.startTime).toBe(4321);
+    } finally {
+      if (timeline) Object.defineProperty(document, "timeline", timeline);
+      else delete (document as unknown as { timeline?: unknown }).timeline;
+    }
+  });
+
   it("holds beside its Node when the glide ends before script places it, then lets go", () => {
     const { card, cardAt } = drawingWithCard();
     const glide = beginPanelGlide(scope)!;
