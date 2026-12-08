@@ -7,6 +7,7 @@ import { SELECT_MODE_OPTIONS, getSelectModeIconName } from "@/vendor/survey-sele
 import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-context";
 import { usePhoneWidth } from "./use-phone-width";
 import { useSubRowExitGhost } from "./use-sub-row-exit-ghost";
+import { useToolRowRoom } from "./use-tool-row-room";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
 import { PenTypeMenu } from "./pen-type-picker";
@@ -639,6 +640,7 @@ export function ViewerToolbar({
   const hasSubRow = touchLasso ||
     (!isReadonly && (annotationToolOn || strokePicked || nodePicked || activeGroup === "node"));
   const motionEnabled = activeViewer.isActive && !isPhone;
+  useToolRowRoom(subRowPortalTarget ?? null, hasSubRow && !isPhone);
   const [toolSlot, setToolSlot] = useState<HTMLDivElement | null>(null);
   const [toolLayer, setToolLayer] = useState<HTMLDivElement | null>(null);
   const [settingsRow, setSettingsRow] = useState<HTMLDivElement | null>(null);

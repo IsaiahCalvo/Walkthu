@@ -72,7 +72,8 @@ export function useViewerInitialCentering({
     // 36 x 24 in sheet opens whole rather than as a corner at 100%.
     // Refit when pages get their real sizes or the viewer gets wider or
     // narrower, but not when only its height changes: a tool's sub-row
-    // opening must not move the page under the pointer.
+    // opening only moves the page down by the row's height (#947), it never
+    // rescales it under the pointer.
     let fittedFor: { layerW: number; layerH: number; viewportW: number } | null = null;
     let settledFor: string | null = null;
     // Grid, Double, Cover and Across move every page. Track the layout so a

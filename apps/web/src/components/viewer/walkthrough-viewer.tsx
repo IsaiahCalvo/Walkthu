@@ -653,9 +653,11 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
               />
 
+              {/* A tool's options row takes its own band above the plan
+                  (use-tool-row-room.ts, #947): the plan sits below it. */}
               <div
                 data-document-pill-host
-                className="relative min-h-0 flex-1"
+                className="relative min-h-0 flex-1 mt-[var(--tool-row-room,0px)]"
               >
                 <div
                   ref={viewportRef}
