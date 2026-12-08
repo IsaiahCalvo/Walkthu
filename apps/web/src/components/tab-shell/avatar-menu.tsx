@@ -61,7 +61,7 @@ export function AvatarMenu({ user, onOpenSettings }: Props) {
   }
 
   return (
-    <div ref={ref} className="relative" data-testid="avatar-menu">
+    <div ref={ref} className="relative shrink-0" data-testid="avatar-menu">
       {/* The picture covers the whole button, so it paints the hover and
           press steps itself: panel, raised on hover, ground on press. */}
       <button

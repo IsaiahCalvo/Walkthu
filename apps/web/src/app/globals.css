@@ -1064,6 +1064,26 @@ html[data-focus-ring="keyboard"]
   }
 }
 
+/* A finger needs 44px (#955, phone and tablet pass). Every menu row grows
+   to that on a touch screen or a phone-wide window. Outside the layer, so it
+   beats a row's own fixed height. */
+@media (pointer: coarse), (max-width: 767px) {
+  .menu-row {
+    min-height: 44px;
+  }
+}
+
+/* A small control on a touch screen takes a 44px hit area around itself,
+   with no change to how it looks. Its box must be positioned (relative or
+   absolute) and must not clip (no overflow hidden). */
+@media (pointer: coarse) {
+  .touch-hit::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
+  }
+}
+
 /* A ticked checkbox is coral, as Survey's (KAL-810). */
 input[type="checkbox"] {
   accent-color: var(--accent);

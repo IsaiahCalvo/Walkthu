@@ -13,7 +13,7 @@ import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 // The Survey and Plot words above the menu: a text link's hover and press
 // are its ink, on the state time (#945).
 const APP_LINK =
-  "rounded-[3px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] active:text-[var(--ink-soft)] active:duration-0";
+  "touch-hit relative rounded-[3px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] active:text-[var(--ink-soft)] active:duration-0";
 
 const ROW =
   "group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:w-auto max-sm:shrink-0 max-md:h-auto max-md:min-h-[44px]";
@@ -160,7 +160,7 @@ function ProfileMenu({ user, surveyUrl, plotUrl, onChange, onStorage }: {
   return (
     <div ref={ref} className="relative mt-2.5 border-t border-[var(--rule)] pt-2 max-sm:mt-0 max-sm:border-0 max-sm:pt-0">
       <button ref={trigger} type="button" aria-label="Account menu" aria-expanded={open}
-        className={`${ROW} h-auto py-1.5 ${PICK_OFF}`} onClick={() => setOpen(!open)}>
+        className={`${ROW} h-auto py-1.5 max-sm:min-w-[44px] max-sm:justify-center ${PICK_OFF}`} onClick={() => setOpen(!open)}>
         <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
           style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
         <span className="min-w-0 max-sm:hidden">

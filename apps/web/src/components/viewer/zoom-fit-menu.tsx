@@ -146,7 +146,7 @@ export function ZoomFitMenu({
   return (
     <div
       ref={menuRef}
-      className={`relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-9 items-center"}`}
+      className={`relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-9 items-center pointer-coarse:h-11"}`}
     >
       <button
         ref={fitButtonRef}
@@ -163,7 +163,7 @@ export function ZoomFitMenu({
         aria-haspopup={viewCard ? "dialog" : undefined}
         aria-expanded={fitOpen}
         data-active={zoomMode !== "custom"}
-        className={`${railOpen ? "h-8" : "h-6"} rounded-[5px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9"}`}
+        className={`${railOpen ? "h-8" : "h-6"} rounded-[5px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9 pointer-coarse:h-11 pointer-coarse:w-11"}`}
       >
         {railOpen ? (
           <>
