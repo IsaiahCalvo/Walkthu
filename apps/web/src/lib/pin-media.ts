@@ -8,6 +8,7 @@ import {
   finalizeWalkthroughMediaAction,
   getSignedReadUrlForMediaAssetAction,
 } from "@/app/actions/media-actions";
+import { drawablePhoto } from "@/lib/heic-photo";
 
 const MAX_BYTES = 100 * 1024 * 1024; // 100 MB cap, matches Phase 2.
 const SUPPORTED_IMAGE_EXT = ["png", "jpg", "jpeg", "heic", "webp", "gif"];
@@ -240,9 +241,10 @@ export async function uploadPinMedia(args: {
   // retry requests a fresh pair (the previous one is soft-deleted inside
   // prepAndUpload before this returns). Cap retries at 1 to avoid looping
   // on a real outage.
-  let attempt = await prepAndUpload({ nodeId, kind, file, onProgress });
+  const upload = kind === "photo" ? await drawablePhoto(file) : file;
+  let attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress });
   if (!attempt.ok && attempt.transient) {
-    attempt = await prepAndUpload({ nodeId, kind, file, onProgress });
+    attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress });
   }
   if (!attempt.ok) {
     return { ok: false, reason: attempt.reason, code: attempt.code };
@@ -295,9 +297,10 @@ export async function uploadWalkthroughMedia(args: {
     return { ok: false, reason: "File too large â€” 100 MB max.", code: "too_large" };
   }
 
-  let attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file, onProgress });
+  const upload = kind === "photo" ? await drawablePhoto(file) : file;
+  let attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });
   if (!attempt.ok && attempt.transient) {
-    attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file, onProgress });
+    attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });
   }
   if (!attempt.ok) {
     return { ok: false, reason: attempt.reason, code: attempt.code };

@@ -243,6 +243,49 @@ describe("Company invites, owner protection, and seat math (#589, #590)", () => 
     expect(invite.status).toBe(condition === "revoked" ? "revoked" : "pending");
   });
 
+  it("inviting a pending address again sends the same invite, so the first link still opens", async () => {
+    const first = await inviteOrganizationMemberAction({ organizationId: "org-1", email: "olive@company.test", role: "member" });
+    expect(first.ok).toBe(true);
+    const firstToken = mockState.db.organization_invites[0].token;
+
+    const again = await inviteOrganizationMemberAction({ organizationId: "org-1", email: "Olive@company.test", role: "admin" });
+    expect(again).toMatchObject({ ok: true, inviteUrl: `/invites/${firstToken}` });
+    expect(mockState.db.organization_invites).toHaveLength(1);
+    expect(mockState.db.organization_invites[0]).toMatchObject({ token: firstToken, role: "admin", status: "pending" });
+    expect(mockState.sentEmails).toHaveLength(2);
+
+    // One seat left after the owner and this invite: re-sending doesn't take a second one.
+    mockState.db.organizations[0].seat_count = 2;
+    expect((await inviteOrganizationMemberAction({ organizationId: "org-1", email: "olive@company.test", role: "member" })).ok).toBe(true);
+  });
+
+  it("an ended invite gets a new link when invited again", async () => {
+    mockState.db.organization_invites.push({
+      id: "old", organization_id: "org-1", invited_email: "olive@company.test",
+      role: "member", status: "pending", token: "old-token", expires_at: "2025-01-01T00:00:00Z",
+    });
+    const result = await inviteOrganizationMemberAction({ organizationId: "org-1", email: "olive@company.test", role: "member" });
+    expect(result.ok).toBe(true);
+    expect(mockState.db.organization_invites[0].token).not.toBe("old-token");
+  });
+
+  it("an ended invite holds no seat", async () => {
+    // Owner plus one ended invite on a 2-seat team: a new person still fits.
+    mockState.db.organizations[0].seat_count = 2;
+    mockState.db.organization_invites.push({
+      id: "ended", organization_id: "org-1", invited_email: "gone@company.test",
+      role: "member", status: "pending", token: "ended-token", expires_at: "2025-01-01T00:00:00Z",
+    });
+    const result = await inviteOrganizationMemberAction({ organizationId: "org-1", email: "new@company.test", role: "member" });
+    expect(result.ok).toBe(true);
+    expect(result.ok && result.resent).toBe(false);
+  });
+
+  it("uses the walk invite's words for a bad address", async () => {
+    expect(await inviteOrganizationMemberAction({ organizationId: "org-1", email: "olive", role: "member" }))
+      .toEqual({ ok: false, reason: "Enter a full email address, like name@example.com." });
+  });
+
   it("blocks inviting an email that already belongs to an active Company member (#589)", async () => {
     const result = await inviteOrganizationMemberAction({
       organizationId: "org-1",

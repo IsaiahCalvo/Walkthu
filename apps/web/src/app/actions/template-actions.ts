@@ -137,9 +137,9 @@ function timestamp() {
 
 function cleanRecipientEmail(value: string): string | { reason: string } {
   const email = value.trim().toLowerCase();
-  if (!email) return { reason: "Recipient email is required." };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { reason: "Enter a valid recipient email." };
+  // The walk share's words (walkthrough-invite-actions.ts), so both say it alike.
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { reason: "Enter a full email address, like name@example.com." };
   }
   return email;
 }
@@ -1163,7 +1163,7 @@ export async function shareTemplateLibraryItemAction(input: {
     return { ok: false, reason: recipientEmail.reason };
   }
   if ((user.email ?? "").trim().toLowerCase() === recipientEmail) {
-    return { ok: false, reason: "Choose someone else to share with." };
+    return { ok: false, reason: "That's your own email. You already have this." };
   }
 
   let payload: TemplateSharePayload;
@@ -1229,6 +1229,35 @@ export async function shareTemplateLibraryItemAction(input: {
     payload = {
       kind: "category",
       nodeType: snapshotNodeType(nodeTypeRow),
+    };
+  }
+
+  // One pending share per item and person (invites retest Dec 8, W2): a
+  // second share made a second row, and they saw the item twice under
+  // Shared with me.
+  let pendingQuery = supabase
+    .from("template_share_invites")
+    .select("id")
+    .eq("sender_id", user.id)
+    .eq("recipient_email", recipientEmail)
+    .eq("kind", input.kind)
+    .eq("status", "pending")
+    .limit(1);
+  pendingQuery = sourceNodeTypeId
+    ? pendingQuery.eq("source_node_type_id", sourceNodeTypeId)
+    : pendingQuery.eq("source_template_id", sourceTemplateId ?? "");
+  const { data: pending, error: pendingError } = await pendingQuery;
+  if (isMissingTemplateShareInviteTableError(pendingError)) {
+    return {
+      ok: false,
+      reason: "Template sharing needs the latest database migration.",
+    };
+  }
+  if (pendingError) return { ok: false, reason: pendingError.message };
+  if ((pending ?? []).length > 0) {
+    return {
+      ok: false,
+      reason: `${recipientEmail} already has this waiting under Shared with me.`,
     };
   }
 

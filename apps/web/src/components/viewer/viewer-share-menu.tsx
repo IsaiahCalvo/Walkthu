@@ -14,6 +14,7 @@ import { ShareModal } from "./share-modal";
 import { useGuestSession } from "@/lib/use-guest-session";
 import { SaveNodeListToOneDrive } from "./save-node-list-to-onedrive";
 import { SavePdfToOneDrive } from "./save-pdf-to-onedrive";
+import { SavePdfToGoogleDrive } from "./save-pdf-to-google-drive";
 import { SendToPlotMenuItem } from "./send-to-plot-menu-item";
 import { SaveBackToOneDrive } from "./save-back-to-onedrive";
 import { useFloorSaveBack } from "./use-floor-save-back";
@@ -172,6 +173,14 @@ export function ViewerShareMenu({
             />
             {deviceFile ? null : (
               <SavePdfToOneDrive
+                walkthroughId={walkthroughId}
+                floors={floors}
+                activeFloorId={activeFloorId}
+                title={title}
+              />
+            )}
+            {deviceFile ? null : (
+              <SavePdfToGoogleDrive
                 walkthroughId={walkthroughId}
                 floors={floors}
                 activeFloorId={activeFloorId}

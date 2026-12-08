@@ -20,7 +20,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, radii, radius } from "@/theme";
 import { useReduceMotion } from "@/lib/motion";
-import { SHEET, hitPad } from "@/phoneLayout";
+import { SHEET, buttonHitPad } from "@/phoneLayout";
 
 // Survey's sheet curve, cubic-bezier(0.32, 0.72, 0, 1): 260ms up, 220ms down.
 const SHEET_EASE = Easing.bezier(...SHEET.curve);
@@ -52,7 +52,7 @@ export function Button({
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
-      hitSlop={compact ? hitPad(28) : undefined}
+      hitSlop={buttonHitPad(size)}
       style={({ pressed }) => [
         styles.button,
         compact && styles.compact,

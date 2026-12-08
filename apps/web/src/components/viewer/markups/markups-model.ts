@@ -16,6 +16,7 @@ export const MARKUP_KINDS = [
   ["callout", "Callout", "Callouts"],
   ["text", "Text box", "Text boxes"],
   ["stamp", "Stamp", "Stamps"],
+  ["image", "Image", "Images"],
   ["text-highlight", "Text highlight", "Text highlights"],
   ["text-underline", "Text underline", "Text underlines"],
   ["text-strikeout", "Text strikeout", "Text strikeouts"],
@@ -82,6 +83,8 @@ export function markupKind(annotation: AnnotationRecord): MarkupKind {
     if (stroke.text.kind === "callout" || stroke.text.kind === "stamp") return stroke.text.kind;
     return "text";
   }
+  // A picture is drawn on a rect frame, but it is listed as what it is.
+  if (stroke.image) return "image";
   if (stroke.shape) {
     // The Arrow tool draws a line whose end wears a head (as in Survey), so
     // a line with a head on either end is listed as the Arrow it looks like.
