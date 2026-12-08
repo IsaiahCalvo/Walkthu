@@ -59,6 +59,14 @@ describe("Company invites on a full team", () => {
     expect((liveResend as HTMLButtonElement).disabled).toBe(false);
     expect(liveResend.getAttribute("aria-disabled")).toBe("true");
     expect(document.activeElement).toBe(liveResend);
+    // Busy look (suite rules): the pressed button shows the spinner and the
+    // progress cursor and keeps its words in place; the others don't spin.
+    expect(liveResend.getAttribute("aria-busy")).toBe("true");
+    expect(liveResend.querySelector(".app-spinner")).not.toBeNull();
+    expect(liveResend.className).toContain("aria-disabled:cursor-progress");
+    expect(liveResend.textContent).toBe("Resend invite");
+    expect(endedResend.querySelector(".app-spinner")).toBeNull();
+    expect(screen.getByRole("button", { name: "Invite" }).getAttribute("aria-busy")).toBeNull();
 
     // A second press while sending does nothing.
     await act(async () => { fireEvent.click(liveResend); });
@@ -69,6 +77,8 @@ describe("Company invites on a full team", () => {
     });
     await waitFor(() => expect(screen.getByText(/again\. The link they already have still works\./)).toBeTruthy());
     expect(document.activeElement).toBe(liveResend);
+    expect(liveResend.getAttribute("aria-busy")).toBeNull();
+    expect(liveResend.querySelector(".app-spinner")).toBeNull();
   });
 
   it("typing a live pending address turns Invite on; an ended one doesn't", () => {
