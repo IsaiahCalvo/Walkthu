@@ -5,6 +5,7 @@ import type {
   TranscriptCueRecord,
   WalkthroughDetails,
 } from "@/lib/walkthrough-read-model/types";
+import { pageOrderKey, type PageOrderReference } from "@/lib/page-order";
 
 /**
  * The node list a design engineer takes into Plot: one row per node with
@@ -40,6 +41,8 @@ export type NodeListInput = Pick<
   WalkthroughDetails,
   "floors" | "nodes" | "nodeTypes" | "nodeMedia" | "nodeAudio" | "nodeNotes" | "audioRanges"
 > & {
+  /** The walk's page list (#690): rows on deleted pages are left out, and Page is the page's spot. */
+  pageOrder?: readonly PageOrderReference[];
   /** Current walkthrough name; used for the Plan column on single-plan walks after rename (#376). */
   walkthroughName?: string;
   transcriptCues: Pick<TranscriptCueRecord, "start_ms" | "end_ms" | "text">[];
@@ -97,6 +100,37 @@ function clip(text: string) {
   return text.length > MAX_CELL_CHARS ? `${text.slice(0, MAX_CELL_CHARS - 1)}…` : text;
 }
 
+/**
+ * Each page's number as the Pages panel shows it, by page key: its spot among
+ * its plan's pages that are not deleted, or null for a deleted page (#690). A
+ * saved list names every page, so the spot is exact. Entries for an older
+ * file of a plan no longer apply, and a page the list does not name keeps its
+ * file number.
+ */
+export function nodeListPageNumbers(
+  floors: readonly Pick<NodeListInput["floors"][number], "id" | "active_asset_id">[],
+  pageOrder: readonly PageOrderReference[] = [],
+) {
+  const activeAsset = new Map(floors.map((floor) => [floor.id.toLowerCase(), floor.active_asset_id?.toLowerCase()]));
+  const shown = new Map<string, number>();
+  const numbers = new Map<string, number | null>();
+  for (const page of pageOrder) {
+    const floorId = page.floorId.toLowerCase();
+    const assetId = activeAsset.get(floorId);
+    if (!assetId || page.assetId.toLowerCase() !== assetId) continue;
+    const key = pageOrderKey({ floorId, pageIndex: page.pageIndex });
+    if (numbers.has(key)) continue;
+    if (page.hidden) {
+      numbers.set(key, null);
+      continue;
+    }
+    const spot = (shown.get(floorId) ?? 0) + 1;
+    shown.set(floorId, spot);
+    numbers.set(key, spot);
+  }
+  return numbers;
+}
+
 // "Node 2" before "Node 10", and C-1-02 before C-1-10.
 const byName = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
@@ -119,21 +153,28 @@ export function buildNodeListRows(
     rangesByNode.set(range.node_id, list);
   }
   const cues = [...input.transcriptCues].sort((a, b) => a.start_ms - b.start_ms);
+  const pageNumbers = nodeListPageNumbers(input.floors, input.pageOrder);
 
   const nodes = input.nodes
-    .map((node, order) => ({ node, order }))
+    .map((node, order) => {
+      const listed = pageNumbers.get(
+        pageOrderKey({ floorId: node.floor_id.toLowerCase(), pageIndex: node.pageIndex }),
+      );
+      return { node, order, page: listed === undefined ? node.pageIndex + 1 : listed };
+    })
+    .filter((entry): entry is typeof entry & { page: number } => entry.page !== null)
     .sort((a, b) => {
       const floorA = floorOrder.get(a.node.floor_id)?.index ?? Number.MAX_SAFE_INTEGER;
       const floorB = floorOrder.get(b.node.floor_id)?.index ?? Number.MAX_SAFE_INTEGER;
       return (
         floorA - floorB ||
-        a.node.pageIndex - b.node.pageIndex ||
+        a.page - b.page ||
         byName.compare(a.node.title, b.node.title) ||
         a.order - b.order
       );
     });
 
-  return nodes.map(({ node }, index) => {
+  return nodes.map(({ node, page }, index) => {
     const ranges = [...(rangesByNode.get(node.id) ?? [])].sort(
       (a, b) => a.start_ms - b.start_ms,
     );
@@ -149,7 +190,7 @@ export function buildNodeListRows(
       node.title,
       (node.nodeTypeId && typeNames.get(node.nodeTypeId)) || "",
       floorOrder.get(node.floor_id)?.name ?? "",
-      String(node.pageIndex + 1),
+      String(page),
       node.building ?? "",
       node.wing ?? "",
       node.floorLabel ?? "",
