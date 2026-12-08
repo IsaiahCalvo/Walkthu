@@ -66,3 +66,18 @@ it("still counts a Space that opens a box on key up", () => {
   key("keyup", " ");
   expect(ring()).toBe("keyboard");
 });
+
+// Codex on #969 (fourth look): a Shift tap while Space is held must not
+// clear it; the browser still presses the button on Space up.
+it("still counts a held Space after a Shift, Control, Alt or Meta tap", () => {
+  for (const modifier of ["Shift", "Control", "Alt", "Meta"]) {
+    window.dispatchEvent(new Event("pointerdown"));
+    opener.focus();
+    key("keydown", " ");
+    key("keydown", modifier);
+    key("keyup", modifier);
+    inBox.focus();
+    key("keyup", " ");
+    expect(ring(), modifier).toBe("keyboard");
+  }
+});

@@ -28,6 +28,8 @@ const NAVIGATION_KEYS = new Set([
   "PageUp",
   "PageDown",
 ]);
+/** Keys that only change another key; they move nothing and end no watch. */
+const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
 /** Keys that press the focused control. Space presses on key up. */
 const ACTIVATION_KEYS = new Set(["Enter", " "]);
 
@@ -100,6 +102,8 @@ export function installFocusRingSource(win: Window = window): () => void {
     }
   };
   const onKeyDown = (event: KeyboardEvent) => {
+    // A Shift tap while Space is held: the browser still presses on Space up.
+    if (MODIFIER_KEYS.has(event.key)) return;
     // A new key ends the last key's watch: an Escape that shuts a box and
     // sends focus back must not count as an earlier Enter's move (Codex, #969).
     stopWatching();
