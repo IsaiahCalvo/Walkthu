@@ -63,6 +63,7 @@ import type { ToolId } from "./viewer-toolbar";
 import { HATCH_PATTERNS, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { LINE_OPACITY_TOOLS, showsFillOpacity } from "./suite-opacity";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useScrollEdges } from "./scroll-more-hint";
 import {
   CalloutHeadPill,
   ColourCluster,
@@ -787,6 +788,8 @@ function StampControl({
   const custom = useCustomStamps();
   const deviceFile = useIsDeviceFile();
   const [open, setOpen] = useState(false);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const edges = useScrollEdges(listRef, open);
   const [draft, setDraft] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement | null>(null);
@@ -840,7 +843,17 @@ function StampControl({
         <span className="chrome-pill__chevron" aria-hidden="true"><PillChevron /></span>
       </button>
       {open ? (
-        <Popover placement={placement} className="w-[264px] max-h-[70vh] overflow-y-auto p-2">
+        <Popover placement={placement} className="w-[264px] overflow-hidden">
+          {/* No painted scrollbars, so a fade shows that more stamps are
+              above or below (#800), as in the shortcuts list (#782). */}
+          <div className="relative">
+          <div
+            aria-hidden="true"
+            data-testid="stamp-picker-more-above"
+            data-shown={edges.above ? "true" : "false"}
+            className={`pointer-events-none absolute inset-x-0 top-0 z-[1] h-6 bg-gradient-to-b from-[var(--surface-2)] to-transparent transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${edges.above ? "opacity-100" : "opacity-0"}`}
+          />
+          <div ref={listRef} data-testid="stamp-picker-list" className="max-h-[70vh] overflow-y-auto p-2">
           <div className="mb-1.5 px-1 text-[12px] font-semibold text-[var(--text-primary)]">Site stamps</div>
           <div role="listbox" aria-label="Stamps" className="grid grid-cols-2 gap-1.5">
             {STAMP_PRESETS.map((text) => (
@@ -960,6 +973,14 @@ function StampControl({
               {saveError}
             </div>
           ) : null}
+          </div>
+          <div
+            aria-hidden="true"
+            data-testid="stamp-picker-more-below"
+            data-shown={edges.below ? "true" : "false"}
+            className={`pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-10 bg-gradient-to-t from-[var(--surface-2)] to-transparent transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${edges.below ? "opacity-100" : "opacity-0"}`}
+          />
+          </div>
         </Popover>
       ) : null}
     </div>

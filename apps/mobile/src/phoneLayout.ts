@@ -91,6 +91,18 @@ export function hitPad(painted: number, target: number = TOUCH_TARGET): number {
   return Math.max(0, Math.ceil((target - painted) / 2));
 }
 
+/** Painted heights of the shared Button: Survey's 40px, and its 28px compact header button. */
+export const BUTTON_HEIGHT = { regular: 40, compact: 28 } as const;
+
+/**
+ * The shared Button's hit pad: both sizes reach the touch target, so a
+ * gloved thumb on New, Record or Back gets 44 points without the painted
+ * button changing size (#823).
+ */
+export function buttonHitPad(size: keyof typeof BUTTON_HEIGHT): number {
+  return hitPad(BUTTON_HEIGHT[size]);
+}
+
 export type HomeTab = "walkthroughs" | "projects" | "templates";
 
 /**
