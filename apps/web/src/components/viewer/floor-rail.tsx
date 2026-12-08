@@ -267,13 +267,24 @@ export function FloorRail({
         </div>
         {footerAction || syncStatusOn ? (
           <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1">
-            {footerAction}
-            {/* Flag "sync-status": Survey's sync status at the rail's foot. */}
-            {syncStatusOn ? (
-              <div className={footerAction ? "mt-1 border-t border-[var(--rule)] pt-1" : undefined}>
-                <SyncStatusRailFoot walkthroughId={walkthroughId} />
+            {/* The line between the foot's buttons and the sync status shows
+                only when a button is there: footerAction can render only
+                layers, and then the foot's own top line is the one line
+                (#971, as Survey's rail foot). */}
+            {footerAction ? (
+              <div
+                data-rail-foot-actions=""
+                className={
+                  syncStatusOn
+                    ? "border-[var(--rule)] has-[button]:mb-1 has-[button]:border-b has-[button]:pb-1"
+                    : undefined
+                }
+              >
+                {footerAction}
               </div>
             ) : null}
+            {/* Flag "sync-status": Survey's sync status at the rail's foot. */}
+            {syncStatusOn ? <SyncStatusRailFoot walkthroughId={walkthroughId} /> : null}
           </div>
         ) : null}
       </div>
