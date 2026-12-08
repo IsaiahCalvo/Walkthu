@@ -9,7 +9,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FloorRail } from "./floor-rail";
-import { PANEL_EXIT_MS } from "./use-exit-presence";
 
 // The left rail's own panels load PDFs and talk to the server; this file is
 // about the rail's frame, so each panel is a stub.
