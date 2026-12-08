@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useDialogFocus } from "@/lib/dialog-focus";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
@@ -70,6 +71,13 @@ export function CreateTemplateForm({
 }) {
   const trimmedLength = name.trim().length;
   const tooLong = trimmedLength > MAX_TEMPLATE_NAME_LENGTH;
+  const card = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  // Walkthru's dialog focus rule (#951): Tab stays inside, and closing gives
+  // focus back to New template. Focus the field only after the hook has noted
+  // the opener; autoFocus would run first and leave nothing to give back to.
+  const keepFocus = useDialogFocus(card);
+  useLayoutEffect(() => field.current?.focus({ preventScroll: true }), []);
   // A dialog over the page, in Survey's dialog look, so naming a new template
   // never pushes the three cards down (KAL-917 tester note).
   return (
@@ -79,7 +87,20 @@ export function CreateTemplateForm({
         if (event.target === event.currentTarget && !pending) onCancel();
       }}
     >
-      <div role="dialog" aria-modal="true" aria-labelledby="new-template-title" className={`${DIALOG_CARD} max-w-[420px]`}>
+      <div
+        ref={card}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="new-template-title"
+        className={`${DIALOG_CARD} max-w-[420px]`}
+        onKeyDown={(event) => {
+          keepFocus(event);
+          if (event.key === "Escape" && !event.defaultPrevented) {
+            event.preventDefault();
+            onCancel();
+          }
+        }}
+      >
         <div className={DIALOG_HEAD}>
           <h2 id="new-template-title" className={DIALOG_TITLE}>New template</h2>
         </div>
@@ -87,12 +108,11 @@ export function CreateTemplateForm({
           <label className="block">
             <span className={DIALOG_LABEL}>Name your template</span>
             <input
-              autoFocus
+              ref={field}
               value={name}
               onChange={(event) => onNameChange(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && name.trim() && !pending) onCreate();
-                if (event.key === "Escape") onCancel();
               }}
               aria-invalid={tooLong || undefined}
               placeholder="e.g. Lighting plan"
