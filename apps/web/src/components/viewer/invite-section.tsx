@@ -227,8 +227,8 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
             className={`${DIALOG_INPUT} mt-2`}
           />
           <p className="mt-2 text-[11px] leading-[1.4] text-[var(--ink-muted)]">
-            We email them a link. They sign in or make a free account with that email to open
-            the walk as {role === "editor" ? "an editor" : "a viewer"}.
+            They get an email with a link to join as {role === "editor" ? "Editor" : "Viewer"}.
+            They sign in or make a free account with that email to open the walk.
           </p>
         </div>
         <div>
