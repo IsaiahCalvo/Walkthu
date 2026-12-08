@@ -770,11 +770,15 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   the rail's own edge (use-rail-edge-glide.ts): closing, the
                   clip keeps painting the strip it gave up, so the closing
                   panel is never cut off at once. It clips with clip-path,
-                  never overflow, so it can paint past its own edge. */}
+                  never overflow, so it can paint past its own edge. At rest
+                  it clips only its right side (#970): a clip-path clips
+                  fixed children too, and the View card and other popovers
+                  open left of the rail, out of this slot. The rail's aside
+                  clips its own left edge, so nothing else shows there. */}
               <div
                 id={notesRailRootId}
                 data-panel-glide="clip"
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(0)] max-sm:[clip-path:none]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] max-sm:[clip-path:none]"
               />
               {/* Portal target for the per-pin sidebar. It sits left of the
                   right rail: under the rail its close button could not be
