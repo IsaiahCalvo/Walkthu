@@ -176,3 +176,32 @@ describe("Projects opened from a link (?project=, ?doc=)", () => {
     }
   });
 });
+
+it("leads with your Survey documents in no project, opened by their own link", async () => {
+  const docId = "00000000-0000-4000-8000-000000000033";
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(Response.json({
+      projects: [], nextOffset: null, previousOffset: null, looseSurveyCount: 1,
+    }))
+    .mockResolvedValueOnce(Response.json({
+      project: { id: "survey-documents", name: "Survey documents", role: "loose" },
+      walks: [], documents: [{ id: docId, name: "Loose plan" }], drawings: [],
+    }));
+  vi.stubGlobal("fetch", fetch);
+  render(<ProjectsPanel onFile={vi.fn()} />);
+
+  expect(fetch.mock.calls[0][0]).toBe("/api/suite/projects?offset=0&survey=1");
+  expect(screen.queryByText("No projects yet.")).toBeNull();
+  fireEvent.click(await screen.findByRole("button", { name: "Survey documents" }));
+  const detail = within(screen.getByTestId("project-detail"));
+  expect(await detail.findByText("Loose plan")).toBeTruthy();
+  expect(fetch.mock.calls[1][0]).toBe("/api/suite/projects?project=survey-documents");
+  expect(detail.getByRole("link", { name: "Open in Survey" }).getAttribute("href"))
+    .toBe(`https://survey.kalvoe.com/?docId=${docId}`);
+  expect(detail.getByRole("button", { name: "Import PDF into Walkthru" })).toBeTruthy();
+  expect(detail.queryByRole("region", { name: "Documents" })).toBeNull();
+  expect(detail.queryByRole("region", { name: "Plot drawings" })).toBeNull();
+  expect(detail.queryByRole("button", { name: "Share / Members" })).toBeNull();
+  expect(detail.queryByRole("button", { name: "New / Import in project" })).toBeNull();
+  expect(detail.queryByRole("link", { name: "Project details" })).toBeNull();
+});

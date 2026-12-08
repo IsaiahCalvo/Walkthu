@@ -89,7 +89,13 @@ export function SettingsView({
   return (
     <div
       className={`${DIALOG_SCRIM} z-[120] max-sm:px-0`}
-      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose?.(); }}
+      onMouseDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        // Stop the browser's own mousedown focus step, which would move focus
+        // to the scrim's spot (nothing) after it was handed back to your picture.
+        event.preventDefault();
+        onClose?.();
+      }}
     >
       <div
         role="dialog"

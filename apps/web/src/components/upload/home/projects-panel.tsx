@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { webReleaseChannel } from "@/lib/release-channel";
 import { surveyAppUrl } from "@/lib/suite-apps";
 import { newProjectWalk } from "@/lib/suite/project-client";
-import type { ProjectAsset, ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
+import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { createClient } from "@/utils/supabase/client";
 import { BUTTON, BUTTON_PRIMARY, PAGE_CARD, PAGE_COUNT, PAGE_TITLE } from "./home-control-classes";
@@ -66,7 +66,7 @@ export function ProjectsPanel({
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState("");
 
-  const listPath = `/api/suite/projects?offset=${offset}`;
+  const listPath = `/api/suite/projects?offset=${offset}&survey=1`;
   const list = listResult?.path === listPath && "data" in listResult ? listResult.data : null;
   const listFailed = listResult?.path === listPath && "error" in listResult;
   const linkedPath = !picked && linkedProjectId ? `/api/suite/projects?project=${encodeURIComponent(linkedProjectId)}` : null;
@@ -79,7 +79,7 @@ export function ProjectsPanel({
   useEffect(() => load(listPath, setListResult, userId), [listPath, listAttempt, userId]);
   useEffect(() => (detailPath ? load(detailPath, setDetailResult, userId) : undefined), [detailPath, detailAttempt, userId]);
   useEffect(() => {
-    if (!project || project.role === "viewer") return;
+    if (!project || project.role === "viewer" || isLooseSurveyDocuments(project.id)) return;
     let live = true;
     listSuiteTransfers(project.id)
       .then(({ transfers: found }) => { if (live) setTransfers({ projectId: project.id, list: found }); })
@@ -100,16 +100,23 @@ export function ProjectsPanel({
   }, [activeDocument]);
   const shownTransfers = project && transfers?.projectId === project.id ? transfers.list : [];
   const needle = query.trim().toLowerCase();
+  // "Survey documents" (yours, in no project) leads the first page's list.
+  const showLoose = Boolean(list?.looseSurveyCount) &&
+    (!needle || `${LOOSE_SURVEY_DOCUMENTS.name} not in a project`.toLowerCase().includes(needle));
   const shownProjects = list
-    ? list.projects.filter((entry) => !needle || entry.name.toLowerCase().includes(needle))
+    ? [
+      ...(showLoose ? [LOOSE_SURVEY_DOCUMENTS] : []),
+      ...list.projects.filter((entry) => !needle || entry.name.toLowerCase().includes(needle)),
+    ]
     : null;
+  const loose = isLooseSurveyDocuments(project?.id);
   const total = list?.projects.length ?? 0;
   const count = list
     ? `${total}${list.nextOffset !== null ? "+" : ""} project${total === 1 ? "" : "s"}`
     : " ";
   const emptyText = !list
     ? null
-    : total === 0
+    : total === 0 && !list.looseSurveyCount
       ? "No projects yet."
       : shownProjects?.length === 0
         ? "No projects match your search."
@@ -142,10 +149,12 @@ export function ProjectsPanel({
     setImporting(true);
     setImportError("");
     try {
-      const { data, error } = await createClient().schema("public").from("documents").select("file_path")
-        .eq("id", entry.id).eq("project_id", projectId).is("user_archived_at", null).maybeSingle();
+      const inProject = !isLooseSurveyDocuments(projectId);
+      const query = createClient().schema("public").from("documents").select("file_path")
+        .eq("id", entry.id).is("user_archived_at", null);
+      const { data, error } = await (inProject ? query.eq("project_id", projectId) : query.is("project_id", null)).maybeSingle();
       if (error || !data?.file_path) throw new Error("Could not find the Survey PDF.");
-      onFile(await downloadSurveyPdf(entry.name, data.file_path), projectId);
+      onFile(await downloadSurveyPdf(entry.name, data.file_path), inProject ? projectId : undefined);
     } catch (error) {
       setImportError(error instanceof Error ? error.message : "Could not import the Survey document.");
     } finally {
@@ -243,6 +252,7 @@ export function ProjectsPanel({
                     All projects
                   </button>
                   {linkedProjectId === project.id ? <span aria-current="page">{project.name}</span>
+                    : loose ? <span>Not in a project</span>
                     : <Link href={`/survey-projects/${project.id}`} className="hover:underline">Project details</Link>}
                 </nav>
                 <div className="flex flex-wrap items-center gap-2">
@@ -250,11 +260,11 @@ export function ProjectsPanel({
                     {project.name}
                   </h2>
                   <HomeSearchField label="Search documents" value={documentQuery} onChange={setDocumentQuery} />
-                  <button type="button" className={BUTTON} aria-expanded={shareOpen} onClick={() => {
+                  {!loose && <button type="button" className={BUTTON} aria-expanded={shareOpen} onClick={() => {
                     setCopyStatus("");
                     setSharedProjectId(shareOpen ? null : project.id);
-                  }}>Share / Members</button>
-                  {project.role !== "viewer" && (onFile ? (
+                  }}>Share / Members</button>}
+                  {!loose && project.role !== "viewer" && (onFile ? (
                     <button type="button" className={BUTTON_PRIMARY} aria-label="New / Import in project"
                       onClick={() => setPicker({ project })}>New / Import</button>
                   ) : (
