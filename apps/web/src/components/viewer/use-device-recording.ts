@@ -203,7 +203,10 @@ export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolea
       }
     };
 
-    void recover(!enabled);
+    // A quick reopen retries once on both paths (#913): a take is only
+    // treated as abandoned once its last chunk is old enough, so a take
+    // another tab is still recording stays fresh and is left alone.
+    void recover(true);
     return () => {
       cancelled = true;
       window.clearTimeout(retry);
@@ -315,5 +318,6 @@ export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolea
     finishTake,
     refreshOtherDevices,
     deviceId: device?.id ?? null,
+    deviceLabel: device?.label ?? null,
   };
 }

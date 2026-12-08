@@ -280,6 +280,23 @@ export function appendPauseSpan(input: {
   return spans;
 }
 
+/**
+ * Labels that repeat get a number, in the order given (#914): two iPhones on
+ * one walk read "Safari on iPhone 1", "Safari on iPhone 2". A label that
+ * shows once is left as it is.
+ */
+export function numberRepeatedLabels(labels: readonly string[]): string[] {
+  const total = new Map<string, number>();
+  for (const label of labels) total.set(label, (total.get(label) ?? 0) + 1);
+  const seen = new Map<string, number>();
+  return labels.map((label) => {
+    if ((total.get(label) ?? 0) < 2) return label;
+    const n = (seen.get(label) ?? 0) + 1;
+    seen.set(label, n);
+    return `${label} ${n}`;
+  });
+}
+
 /** Short device name for the top bar: "Chrome on Mac", "Safari on iPhone". */
 export function deviceLabelFromUserAgent(userAgent: string, maxTouchPoints = 0): string {
   const ua = userAgent;
