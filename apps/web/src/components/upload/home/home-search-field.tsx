@@ -7,13 +7,16 @@ export function HomeSearchField({
   label,
   value,
   onChange,
+  controlKey,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  /** Home's page head glides its controls by this key (use-home-glide). */
+  controlKey?: string;
 }) {
   return (
-    <label className="relative block w-[240px] max-sm:w-full">
+    <label className="relative block w-[240px] max-sm:w-full" data-home-control={controlKey}>
       <span className="sr-only">{label}</span>
       <svg
         aria-hidden="true"

@@ -1,9 +1,10 @@
 "use client";
 
-import { cloneElement, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useRef, type ReactElement, type ReactNode } from "react";
 import { MediaIcon } from "./popup-icon-row";
 import { SidePanelHead } from "../side-panel-head";
 import { PANEL_EXIT_MS, useExitPresence } from "../use-exit-presence";
+import { railHoldsOpenWidth, useRailEdgeGlide } from "../use-rail-edge-glide";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
@@ -106,6 +107,11 @@ export function GlobalWorkspaceRail({
   // phone toggle stays under the rail while the rail slides in over it.
   const [bodyShown, leaving] = useExitPresence(open, PANEL_EXIT_MS);
   const [toggleShown] = useExitPresence(!open, PANEL_EXIT_MS);
+  // The width never animates: it changes at once (closing, once the fold
+  // ends) and the rail's left edge glides on a clip (use-rail-edge-glide).
+  const asideRef = useRef<HTMLElement | null>(null);
+  useRailEdgeGlide(asideRef, open, leaving, "left", SIDE_OPEN_WIDTH - SIDE_STRIP_WIDTH);
+  const wide = railHoldsOpenWidth(open, leaving);
   return (
     <>
       {toggleShown ? (
@@ -120,6 +126,7 @@ export function GlobalWorkspaceRail({
         </button>
       ) : null}
       <aside
+        ref={asideRef}
         data-testid="global-workspace-panel"
         data-open={open}
         // Phone: the rail slides in from the right and back out (globals.css,
@@ -129,10 +136,10 @@ export function GlobalWorkspaceRail({
         // Survey's right rail: the strip of icons stays on the right edge and
         // the open panel sits to its left. On phone (<640px) the closed strip
         // hides behind the floating toggle so the plan gets full width (#372).
-        className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
+        className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] ${
           open || leaving ? "" : "max-sm:hidden"
         }`}
-        style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100vw" }}
+        style={{ width: wide ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100vw" }}
       >
       {/* A small phone (360x572) or one held sideways (about 340px tall) has
           less height than the strip's icons and zoom controls: there the
