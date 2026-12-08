@@ -117,7 +117,7 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
       {state.kind === "error" || exportError ? (
         <p role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">
           {state.kind === "error" ? state.text : exportError}
-          {state.kind === "error" && state.gone ? " Unlink it, or save a new copy with Save PDF to OneDrive." : null}
+          {state.kind === "error" && state.gone ? " Unlink it, or save a new copy with Save PDF to OneDrive / SharePoint." : null}
         </p>
       ) : null}
       {state.kind === "conflict" ? (
