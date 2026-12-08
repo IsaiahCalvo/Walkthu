@@ -196,3 +196,98 @@ export async function measureAudioFileDurationMs(
   if (fromPlayer !== null && fromPlayer > 0) return fromPlayer;
   return probeDurationFromContainerBytes(uri);
 }
+
+/**
+ * Whether an MP4 / M4A file was finished. The recorder writes the file's
+ * index (`moov`) only when it stops, so a take cut off by the app being
+ * killed has its sound (`mdat`) but no index, and nothing can play it
+ * (FFmpeg: "moov atom not found"). Walkthu #939.
+ *
+ * - "finished": an MP4 that has its `moov` box.
+ * - "unfinished": an MP4 (`ftyp` first) with no `moov` box.
+ * - "unknown": not an MP4, or the boxes could not be read.
+ */
+export type Mp4Layout = "finished" | "unfinished" | "unknown";
+
+const MAX_TOP_LEVEL_BOXES = 64;
+
+export function mp4LayoutFromTopLevelTypes(types: readonly string[]): Mp4Layout {
+  if (types[0] !== "ftyp") return "unknown";
+  return types.includes("moov") ? "finished" : "unfinished";
+}
+
+const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+export function base64Bytes(text: string): Uint8Array {
+  const clean = text.replace(/[^A-Za-z0-9+/]/g, "");
+  const out = new Uint8Array(Math.floor((clean.length * 3) / 4));
+  let bits = 0;
+  let value = 0;
+  let index = 0;
+  for (const char of clean) {
+    value = (value << 6) | BASE64.indexOf(char);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out[index++] = (value >> bits) & 0xff;
+    }
+  }
+  return out.subarray(0, index);
+}
+
+/**
+ * Walks an MP4's top-level box headers (16 bytes read at each box) and
+ * returns their types in order. Reads only headers, so a long take costs a
+ * few small reads, never the whole file.
+ */
+export async function readMp4TopLevelTypes(
+  uri: string,
+  readBytes: (position: number, length: number) => Promise<Uint8Array>,
+  fileSize: number,
+): Promise<string[]> {
+  const types: string[] = [];
+  let offset = 0;
+  while (offset + 8 <= fileSize && types.length < MAX_TOP_LEVEL_BOXES) {
+    const head = await readBytes(offset, Math.min(16, fileSize - offset));
+    if (head.byteLength < 8) break;
+    const view = new DataView(head.buffer, head.byteOffset, head.byteLength);
+    const rawSize = view.getUint32(0, false);
+    const type = String.fromCharCode(head[4], head[5], head[6], head[7]);
+    types.push(type);
+    let size = rawSize;
+    if (rawSize === 1) {
+      if (head.byteLength < 16) break;
+      size = view.getUint32(8, false) * 2 ** 32 + view.getUint32(12, false);
+    } else if (rawSize === 0) {
+      break; // runs to the end of the file
+    }
+    if (size < 8) break;
+    offset += size;
+  }
+  return types;
+}
+
+export async function inspectMp4Layout(uri: string): Promise<Mp4Layout> {
+  try {
+    const FileSystem = await import("expo-file-system/legacy");
+    const info = await FileSystem.getInfoAsync(uri);
+    if (!info.exists || info.isDirectory || !info.size || info.size < 8) {
+      return "unknown";
+    }
+    const types = await readMp4TopLevelTypes(
+      uri,
+      async (position, length) =>
+        base64Bytes(
+          await FileSystem.readAsStringAsync(uri, {
+            encoding: FileSystem.EncodingType.Base64,
+            position,
+            length,
+          }),
+        ),
+      info.size,
+    );
+    return mp4LayoutFromTopLevelTypes(types);
+  } catch {
+    return "unknown";
+  }
+}

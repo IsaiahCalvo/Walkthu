@@ -1947,6 +1947,23 @@ export async function recordAudioCaptureIntentFailure(
   );
 }
 
+/**
+ * Drops a capture intent whose file can never play (the app was killed
+ * before the recorder wrote the file's index), with the node times that
+ * pointed into it, so recovery never queues it for upload (Walkthu #939).
+ * The file itself is left on disk.
+ */
+export async function discardAudioCaptureIntent(id: string) {
+  const db = await database();
+  await runInLocalTransaction(db, async (transaction) => {
+    await transaction.runAsync(
+      "delete from audio_ranges where recording_id = ? and queued = 0",
+      [id],
+    );
+    await transaction.runAsync("delete from audio_capture_intents where id = ?", [id]);
+  });
+}
+
 export async function finalizeAudioCaptureIntent(input: {
   id: string;
   fileSizeBytes: number;

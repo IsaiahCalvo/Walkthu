@@ -25,6 +25,7 @@ import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
 import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
 import { OrphanedRecordingBar } from "@/features/capture/OrphanedRecordingBar";
+import { onUnfinishedTakes, unfinishedTakesMessage } from "@/features/capture/unfinishedTakes";
 import { startSyncCoordinatorController } from "@/sync/syncCoordinator";
 import { TabBar, type HomeTab } from "@/features/shell/TabBar";
 import { TemplatesTab } from "@/features/home/TemplatesTab";
@@ -143,6 +144,16 @@ function AppShell() {
     if (!session?.access_token) return;
     syncCoordinatorRef.current?.resume();
   }, [session?.user.id, session?.access_token]);
+
+  // A take cut off by the app closing has no playable sound; recovery drops
+  // it and this tells the person once (Walkthu #939).
+  useEffect(
+    () =>
+      onUnfinishedTakes((count) => {
+        Alert.alert(count === 1 ? "Recording not saved" : "Recordings not saved", unfinishedTakesMessage(count));
+      }),
+    [],
+  );
 
   const accountName = String(session?.user.user_metadata?.full_name ?? session?.user.user_metadata?.name ?? "").trim();
   const avatar = avatarInitials(accountName, session?.user.email);
