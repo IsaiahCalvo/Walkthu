@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useState, type Dispatch, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 import { viewerScopeForId } from "../viewer-scope";
+import { beginPanelGlide } from "@/lib/panel-glide";
 import { usePhoneWidth } from "../use-phone-width";
 import type {
   ActionItemRecord,
@@ -144,19 +145,34 @@ export function GlobalWorkspacePanel({
   // useLayoutEffect widens the rail container synchronously before paint so
   // the first click into the panel is never clipped or intercepted by the canvas (#378).
   // The width lives on this viewer's own root (viewer-scope.ts), so another
-  // drawing tab's rail never moves this one's canvas.
+  // drawing tab's rail never moves this one's canvas. What it moves takes
+  // its new room at once and glides over from its old place on the panel
+  // time (lib/panel-glide.ts); nothing animates `right` or `width`.
   const isPhone = usePhoneWidth();
   useLayoutEffect(() => {
     const scope = viewerScopeForId(portalRootId);
     if (!scope) return;
+    const width = isPhone ? "0px" : open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH;
+    if (scope.style.getPropertyValue("--notes-rail-width") === width) return;
+    // The first write matches the viewer's own default (viewer-room.css),
+    // so there is nothing to glide from on mount.
+    const glide = scope.style.getPropertyValue("--notes-rail-width")
+      ? beginPanelGlide(scope)
+      : null;
     scope.style.setProperty(
       "--notes-rail-width",
-      isPhone ? "0px" : open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH,
+      width,
     );
-    return () => {
-      scope.style.removeProperty("--notes-rail-width");
-    };
+    glide?.play();
   }, [open, isPhone, portalRootId]);
+  // Cleared only when the rail goes: clearing it between two widths would
+  // hide the old width from the glide above.
+  useLayoutEffect(() => {
+    const scope = viewerScopeForId(portalRootId);
+    return () => {
+      scope?.style.removeProperty("--notes-rail-width");
+    };
+  }, [portalRootId]);
 
   function openTab(tabId: WorkspaceTab) {
     setActiveTab(tabId);

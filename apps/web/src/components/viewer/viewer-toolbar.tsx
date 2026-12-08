@@ -662,10 +662,13 @@ export function ViewerToolbar({
     <div
       ref={setSettingsRowRef}
       style={settingsFadeStyle}
+      // Its tools glide to the row's new middle when a side panel opens;
+      // while they fit, the row lets them show past its new end meanwhile.
+      data-panel-glide-unclip
       data-testid="viewer-tool-subrow"
       className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:h-12 max-sm:px-2 pointer-coarse:h-12"
     >
-      <div ref={setSettings} className="mx-auto flex w-max shrink-0 items-center gap-1.5"
+      <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
         {touchLasso ? (
           <div role="group" aria-label="Lasso options" className="flex items-center gap-1.5">

@@ -754,12 +754,12 @@
   justify-content: center;
   padding: 0 12px;
   pointer-events: none;
-  transition:
-    right var(--motion-panel) var(--ease-out),
-    bottom var(--motion-panel) var(--ease-out);
+  /* Transform only (SUITE-RULES Motion). A side panel moves the pill in one
+     glide from panel-glide.ts; the pinned tools bar lifts it on translate. */
+  transition: translate var(--motion-panel) var(--ease-out);
 }
 [data-document-pill-host]:has([data-favorite-dock-shell="bottom"]) .document-view-pill-wrap {
-  bottom: 60px;
+  translate: 0 -48px;
 }
 /* suite-match: on desktop the right rail carries page and fit, as in Survey. */
 @media (min-width: 640px) {

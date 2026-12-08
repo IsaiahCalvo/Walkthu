@@ -259,13 +259,14 @@ export function HomeIndex({
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-[5px] max-sm:contents">
-          <HomeSearchField label="Search documents" value={query} onChange={setQuery} />
+          <HomeSearchField label="Search documents" value={query} onChange={setQuery} controlKey="search" />
           <div className="flex flex-wrap items-center gap-[5px] max-sm:col-span-2">
             {selectMode && selectedCount > 0 ? (
               <>
                 <button
                   type="button"
                   data-testid="share-selected-button"
+                  data-home-control="share"
                   onClick={onShareSelected}
                   disabled={selectedCount !== 1}
                   title={
@@ -280,6 +281,7 @@ export function HomeIndex({
                 <button
                   type="button"
                   data-testid="delete-selected-button"
+                  data-home-control="delete"
                   onClick={onDeleteSelected}
                   disabled={selectionHasUndeletable}
                   title={selectionHasUndeletable ? WALKTHROUGH_DELETE_NOT_ALLOWED : undefined}
@@ -295,6 +297,7 @@ export function HomeIndex({
             <button
               type="button"
               data-testid="select-mode-toggle"
+              data-home-control="select"
               onClick={() => (selectMode ? onExitSelectMode() : onEnterSelectMode())}
               className={BUTTON}
             >
@@ -304,6 +307,7 @@ export function HomeIndex({
             {oneDriveOn && !onNewImport ? (
               <button
                 type="button"
+                data-home-control="onedrive"
                 onClick={() => setDriveOpen(true)}
                 disabled={uploadDisabled}
                 className={BUTTON}
@@ -315,6 +319,7 @@ export function HomeIndex({
             <button
               type="button"
               data-testid="home-upload-button"
+              data-home-control="upload"
               onClick={onNewImport ?? (() => fileInputRef.current?.click())}
               disabled={uploadDisabled}
               className={BUTTON_PRIMARY}

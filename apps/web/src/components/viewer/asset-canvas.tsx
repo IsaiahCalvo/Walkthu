@@ -122,6 +122,8 @@ export function AssetCanvas({
               signedUrl={asset.signedUrl}
               format={format}
               alt={asset.original_filename}
+              width={asset.width}
+              height={asset.height}
             />
           </div>
         )}
