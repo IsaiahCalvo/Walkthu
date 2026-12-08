@@ -47,6 +47,7 @@ import { PANEL_EXIT_MS } from "./use-exit-presence";
 import { railHoldsOpenWidth } from "./use-rail-edge-glide";
 
 const source = (file: string) => readFileSync(path.resolve(__dirname, file), "utf8");
+const PANEL_SLIDE_TIMING = "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)]";
 
 /** jsdom lays nothing out: the node reports the box `place()` gives it now. */
 function placed(node: HTMLElement, place: () => { left: number; width: number }) {
@@ -162,30 +163,67 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     expect(screen.getByTestId("floor-rail-slot").style.width).toBe("");
     expect(fake.on(dock)[0].keyframes).toEqual([{ translate: "-320px 0px" }, { translate: "0px 0px" }]);
     expect(column.style.overflowClipMargin).toBe("320px");
-    // The panel opens on a clip from the strip's edge, never a width change.
+    // The drawing glides on the panel time and curve, the same ones the
+    // panel's slide below takes (#958).
+    expect(fake.on(dock)[0].options).toMatchObject({ duration: 200, easing: "cubic-bezier(0.33, 1, 0.68, 1)", id: PANEL_GLIDE_ID });
+    // The panel slides out from under the strip, never a width change, and
+    // its contents slide back the same amount, so only its edge moves.
     const rail = screen.getByTestId("floor-rail");
     expect(rail.className).not.toMatch(/transition-\[width\]/);
     expect(rail.style.width).toBe("368px");
     const panel = screen.getByTestId("floor-rail-panel");
-    expect(panel.className).toContain("transition-[clip-path] duration-[var(--motion-panel)] ease-[var(--ease-out)]");
-    expect(panel.className).toContain("sm:[clip-path:inset(-9999px_0px_-9999px_0px)]");
-    expect(panel.className).toContain("sm:starting:[clip-path:inset(-9999px_100%_-9999px_0px)]");
+    const contents = panel.firstElementChild as HTMLElement;
+    expect(panel.className).toContain(PANEL_SLIDE_TIMING);
+    expect(panel.className).toContain("sm:[translate:0px_0px]");
+    expect(panel.className).toContain("sm:starting:[translate:-320px_0px]");
+    expect(panel.className).not.toContain("clip-path");
+    expect(contents.className).toContain(PANEL_SLIDE_TIMING);
+    expect(contents.className).toContain("sm:[translate:0px_0px]");
+    expect(contents.className).toContain("sm:starting:[translate:320px_0px]");
   });
 
-  it("closing, folds the panel shut on its clip while the rail keeps its width", async () => {
-    mount();
+  it("closing, slides the panel back under the strip while the rail keeps its width", async () => {
+    const { dock } = mount();
     await act(async () => {});
     fireEvent.click(screen.getByRole("button", { name: "Pages" }));
     fireEvent.click(screen.getByRole("button", { name: "Close Pages" }));
     const rail = screen.getByTestId("floor-rail");
     const panel = screen.getByTestId("floor-rail-panel");
+    const contents = panel.firstElementChild as HTMLElement;
     expect(rail.style.width).toBe("368px");
-    expect(panel.className).toContain("sm:[clip-path:inset(-9999px_100%_-9999px_0px)]");
-    expect(panel.className).not.toContain("sm:[clip-path:inset(-9999px_0px_-9999px_0px)]");
+    const back = fake.on(dock).at(-1)!;
+    expect(back.keyframes).toEqual([{ translate: "320px 0px" }, { translate: "0px 0px" }]);
+    expect(back.options).toMatchObject({ duration: 200, easing: "cubic-bezier(0.33, 1, 0.68, 1)", id: PANEL_GLIDE_ID });
+    expect(panel.className).toContain(PANEL_SLIDE_TIMING);
+    expect(panel.className).toContain("sm:[translate:-320px_0px]");
+    expect(panel.className).not.toContain("sm:[translate:0px_0px]");
+    expect(contents.className).toContain(PANEL_SLIDE_TIMING);
+    expect(contents.className).toContain("sm:[translate:320px_0px]");
+    expect(contents.className).not.toContain("sm:[translate:0px_0px]");
     act(() => {
       vi.advanceTimersByTime(PANEL_EXIT_MS);
     });
     expect(rail.style.width).toBe("48px");
+  });
+
+  it("under Reduce motion, opens and shuts Pages at once: no glide, and the slide takes no time", async () => {
+    setReducedMotion(true);
+    const { dock } = mount();
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+    const rail = screen.getByTestId("floor-rail");
+    const panel = screen.getByTestId("floor-rail-panel");
+    expect(rail.style.width).toBe("368px");
+    expect(fake.on(dock)).toHaveLength(0);
+    // The slide's time is the panel time, which Reduce motion sets to 0.
+    expect(panel.className).toContain(PANEL_SLIDE_TIMING);
+    expect((panel.firstElementChild as HTMLElement).className).toContain(PANEL_SLIDE_TIMING);
+    const reduce = source("../../app/globals.css").match(/@media \(prefers-reduced-motion: reduce\) \{\s*:root \{[^}]*\}/)?.[0] ?? "";
+    expect(reduce).toContain("--motion-panel: 0ms;");
+
+    fireEvent.click(screen.getByRole("button", { name: "Close Pages" }));
+    expect(rail.style.width).toBe("48px");
+    expect(fake.on(dock)).toHaveLength(0);
   });
 });
 
