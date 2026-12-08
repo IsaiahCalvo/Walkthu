@@ -1,16 +1,17 @@
 // @vitest-environment jsdom
 
-// PR 960 round 2 (tester): on a grow the card's moving sides start at the
-// pill's old bounds, so the card's own clip cut its shadow into a hard band
-// the width of the pill. While it glides the shadow comes from a lifeless
-// copy under the card, clipped the same way, in a layer whose drop-shadow is
-// the card's shadow; the card draws none until both stop together.
+// PR 960 (tester): on a grow the card's moving sides start at the pill's old
+// bounds, so the card's own clip cut its shadow into a hard band the width of
+// the pill. While it glides the card draws no shadow and only its body is
+// clipped; the shadow is the card's own box-shadow on a lifeless shell under
+// it whose box glides from the old bounds to the new ones, corners included.
+// At the end the shell is the card, so nothing is handed off.
 
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installFakeAnimations, setReducedMotion } from "@/test/fake-animations";
 import { MOTION_MS } from "@/lib/motion";
-import { dropShadowFromBoxShadow, usePopupGlide } from "./use-popup-glide";
+import { scaleBoxShadow, usePopupGlide } from "./use-popup-glide";
 
 let drawn = { top: 300 };
 
@@ -58,80 +59,65 @@ afterEach(() => {
 });
 
 describe("the Node card's shadow follows its grow (PR 960)", () => {
-  it("turns a box-shadow into the same drop-shadow, scaled to the screen", () => {
-    expect(dropShadowFromBoxShadow("rgba(0, 0, 0, 0.45) 0px 18px 48px 0px")).toBe(
-      "drop-shadow(0px 18px 24px rgba(0, 0, 0, 0.45))",
-    );
-    expect(dropShadowFromBoxShadow("0 18px 48px rgba(0, 0, 0, 0.45)", 0.5)).toBe(
-      "drop-shadow(0px 9px 12px rgba(0, 0, 0, 0.45))",
-    );
-    // drop-shadow's blur is a standard deviation: half the box-shadow's
-    // number draws the same shadow (checked side by side in Chromium).
-    // Two shadows; a ring and an inset one are not shadows to carry.
-    expect(
-      dropShadowFromBoxShadow("rgb(1, 2, 3) 0px 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 4px 8px 0px, rgb(0, 0, 0) 0px 2px 4px 0px inset"),
-    ).toBe("drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.2))");
-    expect(dropShadowFromBoxShadow("none")).toBeNull();
-    expect(dropShadowFromBoxShadow("")).toBeNull();
+  it("scales the card's box-shadow to the screen and leaves colours alone", () => {
+    expect(scaleBoxShadow("rgba(0, 0, 0, 0.45) 0px 18px 48px 0px")).toBe("rgba(0, 0, 0, 0.45) 0px 18px 48px 0px");
+    expect(scaleBoxShadow("rgba(0, 0, 0, 0.45) 0px 18px 48px 0px", 0.5)).toBe("rgba(0, 0, 0, 0.45) 0px 9px 24px 0px");
+    expect(scaleBoxShadow("none")).toBeNull();
+    expect(scaleBoxShadow("")).toBeNull();
   });
 
-  it("draws the shadow from a copy clipped like the card, under it, and hands it back on the same frame", async () => {
+  it("draws the card's shadow on a shell that glides from the old bounds to the card, then hands nothing off", async () => {
     const view = render(<Card stage="compact-mid" root={root} />);
     const card = view.getByTestId("pin-popup");
     view.rerender(<Card stage="full" root={root} />);
 
-    const layer = root.querySelector<HTMLElement>("[data-popup-shade]")!;
-    expect(layer).not.toBeNull();
-    expect(layer.style.filter).toContain("drop-shadow(0px 18px 24px");
-    // The whole popup layer: a layer with no size dropped the shadow in some frames.
-    expect(layer.style.inset).toBe("0px");
-    expect(layer.style.pointerEvents).toBe("none");
-    expect(layer.getAttribute("aria-hidden")).toBe("true");
-    // Under the card: before it in the layer, on the card's z-index.
-    expect(layer.style.zIndex).toBe("10");
-    expect(layer.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-
-    const copy = layer.firstElementChild as HTMLElement;
-    expect(copy.childElementCount).toBe(0);
-    expect(copy.hasAttribute("data-testid")).toBe(false);
-    expect(copy.hasAttribute("data-pin-id")).toBe(false);
-    expect(copy.hasAttribute("data-exit-ghost")).toBe(false);
-    expect(copy.style.boxShadow).toBe("none");
+    const shell = root.querySelector<HTMLElement>("[data-popup-shell]")!;
+    expect(shell).not.toBeNull();
+    expect(shell.childElementCount).toBe(0);
+    expect(shell.style.boxShadow).toBe("0 18px 48px rgba(0, 0, 0, 0.45)");
+    expect(shell.style.pointerEvents).toBe("none");
+    expect(shell.getAttribute("aria-hidden")).toBe("true");
+    expect(shell.style.zIndex).toBe("10");
+    // The card draws no shadow meanwhile, and none is animated.
+    expect(card.style.boxShadow).toBe("none");
+    expect(fake.on(card).filter((anim) => anim.keyframes.some((frame) => "boxShadow" in frame))).toHaveLength(0);
 
     const reveal = fake.on(card).find((anim) => anim.id === "popup-reveal")!;
-    // The still sides sit on the card's edge so its round corners show.
+    // Only the body is clipped: the still sides sit on the card's edge so its round corners show.
     expect(reveal.keyframes).toEqual([
       { clipPath: "inset(0px 0px 160px 0px round 8px)" },
       { clipPath: "inset(0px round 8px)" },
     ]);
-    const [clip] = fake.on(copy);
-    expect(clip.keyframes).toEqual(reveal.keyframes);
-    expect(clip.options).toMatchObject({ duration: MOTION_MS.panel, easing: reveal.options.easing });
-    // The card draws no shadow of its own meanwhile, and none is animated.
-    expect(card.style.boxShadow).toBe("none");
-    expect(fake.on(card).filter((anim) => anim.keyframes.some((frame) => "boxShadow" in frame))).toHaveLength(0);
+    const [glide] = fake.on(shell);
+    expect(glide.keyframes).toEqual([
+      { transform: "translate(100px, 300px)", width: "220px", height: "40px", borderRadius: "8px" },
+      { transform: "translate(100px, 300px)", width: "220px", height: "200px", borderRadius: "8px" },
+    ]);
+    expect(glide.options).toMatchObject({ duration: MOTION_MS.panel, easing: reveal.options.easing });
 
-    // Floating UI moves the card: the copy is clipped again, from the same place.
+    // Floating UI lifts the card: the shell glides again, from the same old bounds.
     drawn = { top: 140 };
     await act(async () => {
       card.style.top = "140px";
       await Promise.resolve();
     });
     const reaimed = fake.on(card).filter((anim) => anim.id === "popup-reveal").at(-1)!;
-    expect(clip.cancelled).toBe(true);
-    expect(fake.on(copy).at(-1)!.keyframes).toEqual(reaimed.keyframes);
-    expect(copy.style.top).toBe("140px");
-    expect(root.querySelectorAll("[data-popup-shade]")).toHaveLength(1);
+    expect(glide.cancelled).toBe(true);
+    expect(fake.on(shell).at(-1)!.keyframes).toEqual([
+      { transform: "translate(100px, 300px)", width: "220px", height: "40px", borderRadius: "8px" },
+      { transform: "translate(100px, 140px)", width: "220px", height: "200px", borderRadius: "8px" },
+    ]);
+    expect(root.querySelectorAll("[data-popup-shell]")).toHaveLength(1);
 
     reaimed.finish();
     expect(card.style.boxShadow).toBe("0 18px 48px rgba(0, 0, 0, 0.45)");
-    expect(layer.isConnected).toBe(false);
+    expect(shell.isConnected).toBe(false);
   });
 
   it("adds nothing under Reduce motion", () => {
     setReducedMotion(true);
     const view = render(<Card stage="compact-mid" root={root} />);
     view.rerender(<Card stage="full" root={root} />);
-    expect(root.querySelector("[data-popup-shade]")).toBeNull();
+    expect(root.querySelector("[data-popup-shell]")).toBeNull();
   });
 });

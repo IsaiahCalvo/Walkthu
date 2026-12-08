@@ -125,64 +125,70 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
     };
     // On a grow the moving sides start at the old bounds, so the card's own
     // clip cut its shadow into a hard band the width of the pill (tester,
-    // PR 960). While it glides the card draws no shadow; a lifeless,
-    // empty copy of it, clipped the same way, sits just under it in a layer
-    // whose drop-shadow is the card's shadow, so the shadow follows the
-    // growing shape, round corners and all. Both stop on the same frame.
-    const shadow = dropShadowOf(card, factor);
-    let shade: { layer: HTMLElement; copy: HTMLElement; clip: Animation | null; ownShadow: string } | null = null;
-    const endShade = () => {
-      if (!shade) return;
-      shade.clip?.cancel();
-      card.style.boxShadow = shade.ownShadow;
-      shade.layer.remove();
-      shade = null;
+    // PR 960). While it glides the card draws no shadow and only its body is
+    // clipped. The shadow is the card's own box-shadow on a lifeless, empty
+    // shell under it whose box glides from the old bounds to the new ones,
+    // corners included, so every frame is a real shadow under a real rounded
+    // box, and at the end the shell is the card: nothing to hand off. The
+    // shell is out of the page and can't be reached, so its size changing
+    // moves nothing else (SUITE-RULES Motion: nothing jumps).
+    const shadow = shadowOf(card, factor);
+    let shell: { node: HTMLElement; glide: Animation | null; ownShadow: string } | null = null;
+    const endShell = () => {
+      if (!shell) return;
+      shell.glide?.cancel();
+      card.style.boxShadow = shell.ownShadow;
+      shell.node.remove();
+      shell = null;
     };
-    const aimShade = (frames: Keyframe[], elapsed: number) => {
+    const aimShell = (now: DOMRect, insets: { top: number; right: number; bottom: number; left: number }, elapsed: number) => {
       const root = rootRef.current;
       if (!shadow || !root?.isConnected || !card.parentNode) return;
-      if (!shade) {
-        const layer = document.createElement("div");
-        layer.setAttribute("aria-hidden", "true");
-        layer.setAttribute("data-popup-shade", "");
-        // The whole popup layer, so the copy sits where the card does. A
-        // layer with no size of its own drew the filter from a stale area,
-        // dropping the shadow in some frames (tester, PR 960 round 4).
-        Object.assign(layer.style, {
+      if (!shell) {
+        const node = document.createElement("div");
+        node.setAttribute("aria-hidden", "true");
+        node.setAttribute("data-popup-shell", "");
+        Object.assign(node.style, {
           position: "absolute",
-          inset: "0",
+          left: "0",
+          top: "0",
           zIndex: "10",
           pointerEvents: "none",
-          filter: shadow,
+          boxShadow: shadow,
         });
-        const copy = lifeless(card.cloneNode(false) as HTMLElement);
-        // Not the fold's ghost: nothing looks for this one.
-        copy.removeAttribute("data-exit-ghost");
-        layer.appendChild(copy);
         // Just under the card: before its portal node, on the same z-index.
         const host = card.parentNode.parentNode === root ? card.parentNode : card;
-        if (host.parentNode === root) root.insertBefore(layer, host);
-        else root.appendChild(layer);
+        if (host.parentNode === root) root.insertBefore(node, host);
+        else root.appendChild(node);
         // Inline, not an animation: the card's only animation stays its clip.
         const ownShadow = card.style.boxShadow;
         card.style.boxShadow = "none";
-        shade = { layer, copy, clip: null, ownShadow };
+        shell = { node, glide: null, ownShadow };
       }
-      // Floating UI may have moved the card: the copy takes its place and size.
-      shade.copy.style.cssText = card.style.cssText;
-      Object.assign(shade.copy.style, {
-        width: `${card.offsetWidth}px`,
-        height: `${card.offsetHeight}px`,
-        boxShadow: "none",
-        pointerEvents: "none",
+      // In the popup layer's own pixels (the card is drawn scaled; the shell
+      // is not, so its shadow and corners are scaled to match).
+      const base = root.getBoundingClientRect();
+      const x = now.left - base.left - root.clientLeft;
+      const y = now.top - base.top - root.clientTop;
+      const box = (top: number, right: number, bottom: number, left: number, radius: number) => ({
+        transform: `translate(${round(x + left * factor)}px, ${round(y + top * factor)}px)`,
+        width: `${round(Math.max(0, now.width - (left + right) * factor))}px`,
+        height: `${round(Math.max(0, now.height - (top + bottom) * factor))}px`,
+        borderRadius: `${round(radius * factor)}px`,
       });
-      shade.clip?.cancel();
-      shade.clip = shade.copy.animate(frames, { duration: MOTION_MS.panel, easing: EASE_OUT, fill: "forwards" });
-      shade.clip.currentTime = elapsed;
+      shell.glide?.cancel();
+      shell.glide = shell.node.animate(
+        [
+          box(insets.top, insets.right, insets.bottom, insets.left, corner(old.from, old.rect.height)),
+          box(0, 0, 0, 0, corner(stage, now.height)),
+        ],
+        { duration: MOTION_MS.panel, easing: EASE_OUT, fill: "forwards" },
+      );
+      shell.glide.currentTime = elapsed;
       const done = reveal;
       if (done) {
         done.onfinish = () => {
-          if (reveal === done) endShade();
+          if (reveal === done) endShell();
         };
       }
     };
@@ -204,12 +210,12 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
       reveal = null;
       aimed = next;
       if (Object.values(next).every((inset) => inset < 0.5)) {
-        endShade();
+        endShell();
         return;
       }
       const { top, right, bottom, left } = next;
-      // With no shade to draw the shadow, the sides that don't move stay
-      // outside the box so the card's own shadow is never cut. With a shade
+      // With no shell to draw the shadow, the sides that don't move stay
+      // outside the box so the card's own shadow is never cut. With a shell
       // they sit on the card's edge, so its round corners show where a
       // moving side meets a still one (tester, PR 960 round 3).
       const out = shadow ? 0 : OUTSIDE;
@@ -220,7 +226,7 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
       ];
       reveal = card.animate(frames, { duration: MOTION_MS.panel, easing: EASE_OUT, id: REVEAL_ID });
       reveal.currentTime = elapsed;
-      aimShade(frames, elapsed);
+      aimShell(now, next, elapsed);
     };
     aim();
     // Floating UI writes the card's new place into its style once it has
@@ -231,14 +237,14 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
     const stop = window.setTimeout(() => watcher?.disconnect(), MOTION_MS.panel);
     const drop = window.setTimeout(() => {
       ghost?.remove();
-      endShade();
+      endShell();
     }, MOTION_MS.panel + 100);
     return () => {
       watcher?.disconnect();
       window.clearTimeout(stop);
       window.clearTimeout(drop);
       ghost?.remove();
-      endShade();
+      endShell();
     };
   }, [stage, scale]);
 
@@ -258,46 +264,21 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
   return setCardRef;
 }
 
+const round = (n: number) => Math.round(n * 100) / 100;
+
 /**
- * The card's box-shadow as a drop-shadow filter in screen pixels (the card is
- * drawn at `factor`; the shade layer is not scaled). Null when it has none.
- * Exported for tests.
+ * The card's box-shadow in screen pixels (the card is drawn at `factor`; the
+ * shell is not scaled). Null when it has none. Exported for tests.
  */
-export function dropShadowOf(card: HTMLElement, factor: number) {
+export function shadowOf(card: HTMLElement, factor: number) {
   if (typeof getComputedStyle !== "function") return null;
-  return dropShadowFromBoxShadow(getComputedStyle(card).boxShadow, factor);
+  return scaleBoxShadow(getComputedStyle(card).boxShadow, factor);
 }
 
-export function dropShadowFromBoxShadow(boxShadow: string | null | undefined, factor = 1) {
+export function scaleBoxShadow(boxShadow: string | null | undefined, factor = 1) {
   if (!boxShadow || boxShadow === "none") return null;
-  // Split on the commas between shadows, not those inside a colour.
-  const parts: string[] = [];
-  let depth = 0;
-  let start = 0;
-  for (let i = 0; i < boxShadow.length; i += 1) {
-    const ch = boxShadow[i];
-    if (ch === "(") depth += 1;
-    else if (ch === ")") depth -= 1;
-    else if (ch === "," && depth === 0) {
-      parts.push(boxShadow.slice(start, i));
-      start = i + 1;
-    }
-  }
-  parts.push(boxShadow.slice(start));
-  const filters: string[] = [];
-  for (const part of parts) {
-    if (/\binset\b/.test(part)) continue;
-    const color = part.match(/(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i)?.[0] ?? "";
-    const lengths = (part.replace(color, "").match(/-?[\d.]+px|\b0\b/g) ?? []).map((n) => parseFloat(n));
-    const [x = 0, y = 0, blur = 0] = lengths;
-    // A ring (no offset, no blur, only spread) is the card's own edge, not a shadow.
-    if (blur === 0 && x === 0 && y === 0) continue;
-    const px = (n: number) => `${Math.round(n * factor * 100) / 100}px`;
-    // drop-shadow's blur is a standard deviation, half a box-shadow's blur
-    // radius: the same number would draw a cloud twice as wide.
-    filters.push(`drop-shadow(${px(x)} ${px(y)} ${px(blur / 2)}${color ? ` ${color}` : ""})`);
-  }
-  return filters.length ? filters.join(" ") : null;
+  if (factor === 1) return boxShadow;
+  return boxShadow.replace(/(-?\d*\.?\d+)px/g, (_, n: string) => `${round(parseFloat(n) * factor)}px`);
 }
 
 /** A card no one can reach, find in tests or read aloud: for drawing only. */
