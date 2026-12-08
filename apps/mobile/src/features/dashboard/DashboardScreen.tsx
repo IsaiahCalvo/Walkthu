@@ -23,7 +23,7 @@ import { walkthroughNameProblem } from "@/storage/walkthroughName";
 import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
 import { fonts, radii, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { Button, SheetModal } from "@/components/ui";
+import { Button, SheetModal, useFocusWhenOpen } from "@/components/ui";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
 import { ICON_STROKE, LIST_PANEL, SHEET, countLabel } from "@/phoneLayout";
@@ -65,6 +65,7 @@ export function DashboardScreen({
   const [menuFor, setMenuFor] = useState<LocalWalkthrough | null>(null);
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<LocalWalkthrough | null>(null);
+  const renameRef = useFocusWhenOpen(renaming !== null);
   const [draftName, setDraftName] = useState("");
   const [renameError, setRenameError] = useState<string | null>(null);
   const [savingName, setSavingName] = useState(false);
@@ -358,13 +359,13 @@ export function DashboardScreen({
         }
       >
         <TextInput
+          ref={renameRef}
           accessibilityLabel="Document name"
           value={draftName}
           onChangeText={(text) => {
             setDraftName(text);
             setRenameError(null);
           }}
-          autoFocus
           selectTextOnFocus
           maxLength={240}
           returnKeyType="done"

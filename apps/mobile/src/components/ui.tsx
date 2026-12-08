@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
 import {
   Animated,
+  Dimensions,
   Easing,
   Keyboard,
-  KeyboardAvoidingView,
+  LayoutAnimation,
   Modal,
   Platform,
   Pressable,
@@ -11,7 +12,9 @@ import {
   StyleSheet,
   Text,
   View,
+  type KeyboardEvent,
   type StyleProp,
+  TextInput,
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -146,17 +149,50 @@ export function Sheet({
   const [mounted, setMounted] = useState(visible);
   const shown = useRef({ title, children, footer });
   if (visible) shown.current = { title, children, footer };
-  // With the keyboard up the home-bar inset sits under the keyboard, so the
-  // sheet drops it rather than leaving a gap above the keys.
-  const [keyboardUp, setKeyboardUp] = useState(false);
+  // The sheet sits on the keyboard. React Native's KeyboardAvoidingView missed
+  // it inside a native Modal: a field that takes focus as the sheet opens fires
+  // the keyboard event before the view has measured itself, so it added no
+  // room and the field stayed behind the keys. Instead, read the keyboard's
+  // top edge straight from the event (and from Keyboard.metrics() in case it
+  // was already up) and lift the sheet by that much, timed with the keyboard.
+  // With the keyboard up the home-bar inset sits under it, so the sheet drops it.
+  const [keyboardHeight, setKeyboardHeight] = useState(() => keyboardOverlap(Keyboard.metrics()?.screenY));
+  const keyboardUp = keyboardHeight > 0;
+  const keyboardNow = useRef(keyboardHeight);
   useEffect(() => {
-    const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", () => setKeyboardUp(true));
-    const hide = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", () => setKeyboardUp(false));
-    return () => {
-      show.remove();
-      hide.remove();
+    const move = (next: number, duration?: number) => {
+      if (keyboardNow.current === next) return;
+      keyboardNow.current = next;
+      if (!reduceMotion) {
+        const ms = duration && duration > 10 ? duration : 250;
+        LayoutAnimation.configureNext({ duration: ms, update: { duration: ms, type: LayoutAnimation.Types.keyboard } });
+      }
+      setKeyboardHeight(next);
     };
-  }, []);
+    const onFrame = (event: KeyboardEvent) => move(keyboardOverlap(event.endCoordinates.screenY), event.duration);
+    const onHide = (event?: KeyboardEvent) => move(0, event?.duration);
+    const subs =
+      Platform.OS === "ios"
+        ? [
+            Keyboard.addListener("keyboardWillChangeFrame", onFrame),
+            Keyboard.addListener("keyboardWillShow", onFrame),
+            Keyboard.addListener("keyboardDidShow", onFrame),
+            Keyboard.addListener("keyboardWillHide", onHide),
+          ]
+        : [
+            Keyboard.addListener("keyboardDidShow", () => {
+              keyboardNow.current = 1;
+              setKeyboardHeight(1);
+            }),
+            Keyboard.addListener("keyboardDidHide", () => {
+              keyboardNow.current = 0;
+              setKeyboardHeight(0);
+            }),
+          ];
+    const now = Keyboard.metrics();
+    if (now) move(keyboardOverlap(now.screenY));
+    return () => subs.forEach((sub) => sub.remove());
+  }, [reduceMotion]);
   const onExitedRef = useRef(onExited);
   useEffect(() => {
     onExitedRef.current = onExited;
@@ -185,10 +221,7 @@ export function Sheet({
   // camera, or the next sheet) while another is still closing.
   return (
     <View style={styles.sheetLayer} pointerEvents={visible ? "auto" : "none"}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={styles.sheetBackdrop}
-      >
+      <View style={[styles.sheetBackdrop, Platform.OS === "ios" ? { paddingBottom: keyboardHeight } : null]}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, { opacity: slide }]} />
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
         <Animated.View
@@ -216,9 +249,33 @@ export function Sheet({
           </ScrollView>
           {shown.current.footer ? <View style={styles.sheetFooter}>{shown.current.footer}</View> : null}
         </Animated.View>
-      </KeyboardAvoidingView>
+      </View>
     </View>
   );
+}
+
+/** How far a keyboard whose top edge is at screenY covers the window (iOS). */
+function keyboardOverlap(screenY: number | undefined): number {
+  if (Platform.OS !== "ios" || screenY === undefined) return 0;
+  return Math.max(0, Math.round(Dimensions.get("window").height - screenY));
+}
+
+/**
+ * For a field in a sheet: focus it once the sheet has finished sliding up.
+ * Focusing during the slide (autoFocus) raced the opening Modal: the keyboard
+ * came up before the sheet knew where it was, and the first letters typed
+ * could be lost.
+ */
+export function useFocusWhenOpen(open: boolean): RefObject<ComponentRef<typeof TextInput> | null> {
+  const ref = useRef<ComponentRef<typeof TextInput> | null>(null);
+  const reduceMotion = useReduceMotion();
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => ref.current?.focus(), reduceMotion ? 50 : SHEET.openMs + 20);
+    return () => clearTimeout(timer);
+    // reduceMotion is read when the sheet opens, not watched.
+  }, [open]);
+  return ref;
 }
 
 /**

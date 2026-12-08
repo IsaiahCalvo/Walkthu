@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight, LayoutTemplate, Plus, Search } from "lucide-
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/lib/supabase";
 import { fonts, radius } from "@/theme";
-import { Button, SheetModal } from "@/components/ui";
+import { Button, SheetModal, useFocusWhenOpen } from "@/components/ui";
 import { addCategory, createTemplate } from "@/lib/templateEdits";
 import { makeStyles, useTheme } from "@/appearance";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
@@ -65,6 +65,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   const [pulling, setPulling] = useState(false);
   const [offline, setOffline] = useState(false);
   const [naming, setNaming] = useState<{ kind: "template" } | { kind: "category"; templateId: string; templateName: string } | null>(null);
+  const nameRef = useFocusWhenOpen(naming !== null);
   const [draftName, setDraftName] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -213,12 +214,12 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
         </View>}
       >
         <TextInput
+          ref={nameRef}
           accessibilityLabel={naming?.kind === "category" ? "Category name" : "Template name"}
           placeholder={naming?.kind === "category" ? "Category name, such as Camera" : "Template name"}
           placeholderTextColor={colors.inkMuted}
           value={draftName}
           onChangeText={(text) => { setDraftName(text); setNameError(null); }}
-          autoFocus
           maxLength={80}
           editable={!saving}
           returnKeyType="done"
