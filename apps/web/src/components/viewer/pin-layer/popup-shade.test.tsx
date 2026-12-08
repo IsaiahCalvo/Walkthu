@@ -84,9 +84,10 @@ describe("the Node card's shadow follows its grow (PR 960)", () => {
 
     const reveal = fake.on(card).find((anim) => anim.id === "popup-reveal")!;
     // Only the body is clipped: the still sides sit on the card's edge so its round corners show.
+    // The pin keeps the clip on the main thread, in step with the shell.
     expect(reveal.keyframes).toEqual([
-      { clipPath: "inset(0px 0px 160px 0px round 8px)" },
-      { clipPath: "inset(0px round 8px)" },
+      { clipPath: "inset(0px 0px 160px 0px round 8px)", "--popup-glide-pin": "0" },
+      { clipPath: "inset(0px round 8px)", "--popup-glide-pin": "1" },
     ]);
     const [glide] = fake.on(shell);
     expect(glide.keyframes).toEqual([

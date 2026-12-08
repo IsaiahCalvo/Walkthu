@@ -225,10 +225,18 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
       // moving side meets a still one (tester, PR 960 round 3).
       const out = shadow ? 0 : OUTSIDE;
       const edge = (inset: number) => (inset >= 0.5 ? inset : -out);
-      const frames = [
+      const frames: Keyframe[] = [
         { clipPath: `inset(${edge(top)}px ${edge(right)}px ${edge(bottom)}px ${edge(left)}px round ${corner(old.from, old.rect.height)}px)` },
         { clipPath: `inset(${out ? `-${out}` : 0}px round ${corner(stage, now.height)}px)` },
       ];
+      if (shadow) {
+        // Chrome can run a clip-path animation off the main thread, but the
+        // shell's size animation always runs on it, so on a busy page the
+        // body ran ahead of its shadow (tester, PR 960 at 72dc3a9). A custom
+        // property can't run there, so it keeps the whole clip with the shell.
+        frames[0][GLIDE_PIN] = "0";
+        frames[1][GLIDE_PIN] = "1";
+      }
       reveal = card.animate(frames, { duration: MOTION_MS.panel, easing: EASE_OUT, id: REVEAL_ID });
       reveal.currentTime = elapsed;
       aimShell(now, next, elapsed);
@@ -269,6 +277,8 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
   return setCardRef;
 }
 
+/** Keeps the card's clip on the main thread with the shell. Paints nothing. */
+export const GLIDE_PIN = "--popup-glide-pin";
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** Trims a pair of insets that add up past the box, from the larger one. Exported for tests. */
