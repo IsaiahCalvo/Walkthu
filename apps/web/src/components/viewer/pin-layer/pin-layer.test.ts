@@ -1167,8 +1167,8 @@ describe("popup-styles", () => {
     expect(POPUP_CARD_CLASS).toContain("border-[var(--divider-on-surface)]");
     // #911: the width never animates. It changes at once between stages and
     // the card opens from its old bounds on a clip glide (use-popup-glide.ts,
-    // popup-width-glide.test.tsx).
-    expect(POPUP_CARD_CLASS).not.toMatch(/transition-\[width\]|transition-all|\btransition\b/);
+    // popup-width-glide.test.tsx). Colour and opacity transitions stay allowed.
+    expect(POPUP_CARD_CLASS).not.toMatch(/transition-\[[^\]]*\bwidth\b[^\]]*\]|transition-all/);
   });
 
   // 03.5-09 polish round 5: pill 200 → 160, mid/full 280 → 220.

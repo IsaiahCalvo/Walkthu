@@ -27,15 +27,44 @@ function box(node: HTMLElement, place: () => { left: number; width: number }) {
   return node;
 }
 
+// The markers come from the real markup, not from this file: each box below
+// copies the data-panel-glide value (or its absence) from the element's
+// opening tag in the component source, so the fixture glides only if the real
+// Notes slot, pin sidebar slot and Properties panel are marked.
+function realTag(file: string, anchor: string) {
+  const source = readFileSync(path.resolve(__dirname, file), "utf8");
+  const at = source.indexOf(anchor);
+  expect(at, `${anchor} in ${file}`).toBeGreaterThan(-1);
+  const start = source.lastIndexOf("<", at);
+  const end = source.indexOf(">", at);
+  return source.slice(start, end + 1);
+}
+
+const REAL = {
+  slot: realTag("walkthrough-viewer.tsx", "id={notesRailRootId}"),
+  sidebar: realTag("walkthrough-viewer.tsx", "id={pinSidebarRootId}"),
+  properties: realTag("properties-panel/properties-panel.tsx", 'data-testid="properties-panel"'),
+};
+
+function markOf(tag: string) {
+  return /data-panel-glide="([a-z]+)"/.exec(tag)?.[1] ?? null;
+}
+
+function marked(node: HTMLElement, tag: string) {
+  const mark = markOf(tag);
+  if (mark) node.setAttribute("data-panel-glide", mark);
+  return node;
+}
+
 function viewer() {
   const scope = document.createElement("div");
   scope.setAttribute("data-viewer-scope", "");
-  const slot = box(document.createElement("div"), () => ({ left: VIEW - rail, width: rail }));
-  slot.setAttribute("data-panel-glide", "clip");
-  const sidebar = box(document.createElement("div"), () => ({ left: VIEW - rail, width: 0 }));
-  sidebar.setAttribute("data-panel-glide", "move");
-  const properties = box(document.createElement("aside"), () => ({ left: VIEW - rail - 16 - 260, width: 260 }));
-  properties.setAttribute("data-panel-glide", "move");
+  const slot = marked(box(document.createElement("div"), () => ({ left: VIEW - rail, width: rail })), REAL.slot);
+  const sidebar = marked(box(document.createElement("div"), () => ({ left: VIEW - rail, width: 0 })), REAL.sidebar);
+  const properties = marked(
+    box(document.createElement("aside"), () => ({ left: VIEW - rail - 16 - 260, width: 260 })),
+    REAL.properties,
+  );
   scope.append(slot, sidebar, properties);
   document.body.appendChild(scope);
   return { scope, slot, sidebar, properties };
@@ -63,6 +92,15 @@ function moveRail(scope: HTMLElement, to: number) {
 const glides = (node: Element) => fake.on(node).filter((anim) => anim.id === PANEL_GLIDE_ID);
 
 describe("the right rail's neighbours glide on the panel time, never width or right (#911)", () => {
+  it("the real Notes slot clips, the pin sidebar slot and Properties move, and none transitions width or right", () => {
+    expect(markOf(REAL.slot)).toBe("clip");
+    expect(markOf(REAL.sidebar)).toBe("move");
+    expect(markOf(REAL.properties)).toBe("move");
+    for (const tag of Object.values(REAL)) {
+      expect(tag).not.toMatch(/transition-\[[^\]]*\b(width|right)\b[^\]]*\]|transition-all/);
+    }
+  });
+
   it("closing: the Notes slot keeps painting the strip it gave up and folds its clip to its new edge", () => {
     const { scope, slot } = viewer();
     moveRail(scope, 48);

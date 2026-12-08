@@ -62,8 +62,12 @@ afterEach(() => {
 const reveals = (node: Element) => fake.on(node).filter((anim) => anim.id === "popup-reveal");
 
 describe("the Node card grows from the pill on a clip glide, never a width transition (#911)", () => {
-  it("the stage classes change the width at once: no transition on the card", () => {
-    expect(POPUP_CARD_CLASS).not.toMatch(/transition/);
+  it("the stage classes change the width at once: no width transition on the card", () => {
+    // Colour and opacity may still transition (suite rules); width and
+    // transition-all never do.
+    expect(POPUP_CARD_CLASS).not.toMatch(/transition-\[[^\]]*\bwidth\b[^\]]*\]|transition-all/);
+    expect("transition-opacity").not.toMatch(/transition-\[[^\]]*\bwidth\b[^\]]*\]|transition-all/);
+    expect("transition-[width]").toMatch(/transition-\[[^\]]*\bwidth\b[^\]]*\]|transition-all/);
     expect(POPUP_CARD_STAGE_CLASS["compact-pill"]).toContain("w-[160px]");
     expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("w-[220px]");
   });
