@@ -42,6 +42,8 @@ const CLIP = '[data-panel-glide="clip"]';
 const LAYER = "[data-panel-glide-layer]";
 const HOST = "[data-panel-glide-host]";
 const UNCLIP = "[data-panel-glide-unclip]";
+/** A panel whose own CSS slide runs on the glides' clock (#958). */
+const SYNC = "[data-panel-glide-sync]";
 
 type Rect = { left: number; top: number; right: number; bottom: number; width: number; height: number };
 type Insets = { top: number; right: number; bottom: number; left: number };
@@ -324,12 +326,23 @@ function insetCss(inset: Insets) {
   return `inset(${inset.top}px ${inset.right}px ${inset.bottom}px ${inset.left}px)`;
 }
 
+/**
+ * Every panel glide starts on this frame's time, the frame the panel moves
+ * in. Left to wait for its start, it starts when the compositor gets to it,
+ * and the viewer's refit (which starts the drawing's glide anew) sends it
+ * back to waiting: the drawing then held its old place for a frame or two
+ * while the Pages panel's edge left on time, and a gap opened between them
+ * (Walkthru #958, tester on 963).
+ */
 function animate(node: HTMLElement, keyframes: Keyframe[]) {
-  return node.animate(keyframes, {
+  const anim = node.animate(keyframes, {
     duration: MOTION_MS.panel,
     easing: EASE_OUT,
     id: PANEL_GLIDE_ID,
   });
+  const now = document.timeline?.currentTime;
+  if (anim && anim.startTime == null && anim.playState !== "idle" && now != null) anim.startTime = now;
+  return anim;
 }
 
 /** Draws `layer` at `before` (viewport terms) and lets it glide to where it is now. */
@@ -494,6 +507,32 @@ export function beginPanelGlide(scope: HTMLElement | null | undefined): PanelGli
           window.setTimeout(() => refit.disconnect(), 50);
         }
       });
+
+      // The panel's own slide is a CSS transition, which the browser starts
+      // a frame or two after this one, later on open (the panel is drawn
+      // first) than on close. Put that slide and every glide started here on
+      // one clock: this frame's time now, then the next frame's, the first
+      // one painted (#958). The drawing and the panel's edge leave together.
+      const pinnedAt = document.timeline?.currentTime;
+      if (pinnedAt != null) {
+        const synced = Array.from(scope.querySelectorAll<HTMLElement>(SYNC));
+        const slides = synced.flatMap((node) =>
+          (node.getAnimations?.() ?? []).filter((anim) => anim.playState !== "idle" && anim.id !== PANEL_GLIDE_ID),
+        );
+        slides.forEach((anim) => {
+          anim.startTime = pinnedAt;
+        });
+        if (typeof requestAnimationFrame === "function") {
+          requestAnimationFrame((frame) => {
+            const glides = [...movers, ...clips, ...layers, ...followed.map(({ card }) => card)].flatMap((node) =>
+              (node.getAnimations?.() ?? []).filter((anim) => anim.id === PANEL_GLIDE_ID || anim.id === PANEL_FOLLOW_ID),
+            );
+            [...glides, ...slides].forEach((anim) => {
+              if (anim.playState !== "idle" && anim.startTime === pinnedAt) anim.startTime = frame;
+            });
+          });
+        }
+      }
 
       if (reach >= 0.5) {
         scope.querySelectorAll<HTMLElement>(HOST).forEach((host) => {

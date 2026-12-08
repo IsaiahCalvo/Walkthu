@@ -284,12 +284,14 @@ export function FloorRail({
           outer box clips them. */}
           <div
             data-testid="floor-rail-panel"
+            data-panel-glide-sync=""
             inert={panelLeaving || undefined}
             className={`${panelShown ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${
               panelLeaving ? PANEL_SLIDE.shut : PANEL_SLIDE.open
             }`}
           >
           <div
+            data-panel-glide-sync=""
             className={`flex min-h-0 w-full flex-1 flex-col sm:w-[320px] sm:shrink-0 ${
               panelLeaving ? PANEL_CONTENTS_HOLD.shut : PANEL_CONTENTS_HOLD.open
             }`}
