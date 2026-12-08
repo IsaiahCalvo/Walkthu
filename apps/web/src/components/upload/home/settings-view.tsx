@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { swapSurface } from "@/lib/surface-swap";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type { SettingsUser } from "./home-types";
-import { ConnectedSignInMethods } from "./connected-sign-in-methods";
+import { ConnectedServices } from "./connected-services";
 import { AccountSection } from "./settings-account-section";
 import { AppearanceSection } from "./settings-appearance-section";
 import { CaptureAudioSection } from "./settings-capture-section";
 import { ManageAccountSection } from "./settings-manage-account-section";
-import { PAGE_CARD, PAGE_COUNT, PAGE_TITLE, PICK_OFF, PICK_ON } from "./home-control-classes";
+import { PICK_OFF, PICK_ON } from "./home-control-classes";
+import { DIALOG_CARD, DIALOG_CLOSE, DIALOG_SCRIM } from "@/components/dialog-look";
 
 // ───────────────────────────────────────────────────────────────────────────
 // Settings
@@ -21,7 +22,8 @@ import { PAGE_CARD, PAGE_COUNT, PAGE_TITLE, PICK_OFF, PICK_ON } from "./home-con
 // Names and order follow Survey's Settings: General first (Profile,
 // Appearance, then the account itself), the app's own tool settings next,
 // Subscription after them.
-export type SettingsSection = "general" | "nodes" | "capture" | "subscription";
+// Connected services sits where Survey has it, before Subscription (KAL-917).
+export type SettingsSection = "general" | "nodes" | "capture" | "connected" | "subscription";
 
 export function SettingsView({
   user,
@@ -29,12 +31,15 @@ export function SettingsView({
   section: controlledSection,
   onSectionChange,
   onWorkspaceChanged,
+  onClose,
 }: {
   user: SettingsUser;
   workspace: OrganizationWorkspace | null;
   section?: SettingsSection;
   onSectionChange?: (section: SettingsSection) => void;
   onWorkspaceChanged?: () => Promise<void> | void;
+  /** Closes the dialog (×, Escape or a click on the scrim). */
+  onClose?: () => void;
 }) {
   const [internalSection, setInternalSection] = useState<SettingsSection>("general");
   const section = controlledSection ?? internalSection;
@@ -47,22 +52,45 @@ export function SettingsView({
     { id: "general", label: "General" },
     { id: "nodes", label: "Nodes" },
     { id: "capture", label: "Capture & Audio" },
+    { id: "connected", label: "Connected services" },
     { id: "subscription", label: "Subscription" },
   ];
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
 
-  // Survey's Settings (KAL-789): a card with the sections listed on the left
-  // in 32px rows of 13px words, and each section's 15px headings on the
-  // right. Walkthru keeps it on Home, under its own page head.
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!onClose) return;
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  // Survey's Settings (KAL-789, KAL-917): a dialog over Home titled Settings,
+  // with an × at the top right, the sections listed on the left in 32px rows
+  // of 13px words, and each section on the right.
   return (
-    <div className="flex min-h-full w-full flex-col" style={{ background: "var(--paper-deep)" }}>
-      <header className="shrink-0 px-[18px] pb-3 pt-4 max-sm:px-3 max-sm:py-2">
-        <h1 className={PAGE_TITLE}>Settings</h1>
-        <p className={`mt-2 max-sm:hidden ${PAGE_COUNT}`}>{currentLabel}</p>
-      </header>
+    <div
+      className={`${DIALOG_SCRIM} z-[120] max-sm:px-0`}
+      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose?.(); }}
+    >
       <div
-        className={`mx-2 mb-2 grid flex-1 grid-cols-[200px_minmax(0,1fr)] overflow-clip max-sm:mx-0 max-sm:mb-0 max-sm:grid-cols-1 max-sm:rounded-none max-sm:border-x-0 ${PAGE_CARD}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-dialog-title"
+        className={`${DIALOG_CARD} flex h-[min(760px,calc(100dvh-140px))] max-w-[900px] flex-col max-sm:h-[100dvh] max-sm:rounded-none max-sm:border-0`}
       >
+        <header className="flex shrink-0 items-center justify-between border-b border-[var(--rule)] px-[18px] py-4">
+          <h1 id="settings-dialog-title" className="text-[18px] font-bold tracking-[-0.015em] text-[var(--ink)]">Settings</h1>
+          {onClose ? (
+            <button ref={closeRef} type="button" aria-label="Close settings" className={DIALOG_CLOSE} onClick={onClose}>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+            </button>
+          ) : null}
+        </header>
+      <div className="grid min-h-0 flex-1 grid-cols-[200px_minmax(0,1fr)] max-sm:grid-cols-1 max-sm:grid-rows-[auto_minmax(0,1fr)]">
         <aside
           aria-label="Settings navigation"
           className="border-r max-sm:border-b max-sm:border-r-0"
@@ -92,15 +120,15 @@ export function SettingsView({
         </aside>
 
         <main
-          className="min-w-0 max-w-[760px] px-6 py-5 max-sm:px-4"
+          className="min-h-0 min-w-0 overflow-y-auto px-6 py-5 max-sm:px-4"
           data-surface="settings"
           data-surface-current=""
         >
           <h2 className="sr-only">{currentLabel}</h2>
           {section === "general" ? (
-            <AccountSection user={user}>
-              <ConnectedSignInMethods />
-            </AccountSection>
+            <AccountSection user={user} />
+          ) : section === "connected" ? (
+            <ConnectedServices email={user.email ?? ""} />
           ) : section === "nodes" ? (
             <AppearanceSection user={user} />
           ) : section === "subscription" ? (
@@ -113,6 +141,7 @@ export function SettingsView({
             <CaptureAudioSection user={user} />
           )}
         </main>
+      </div>
       </div>
     </div>
   );

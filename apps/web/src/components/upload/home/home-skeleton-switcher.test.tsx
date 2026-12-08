@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// Walkthru 944 tester follow-up (Dec 8): Home's first load hid the Survey /
-// Walkthru / Plot row above the menu, so the menu dropped by the row's height
-// (31px) when the documents came in. The row now shows from the first paint.
+// KAL-917 (Isaiah, Dec 8): no Survey / Walkthru / Plot app tabs in any app.
+// The menu below the name keeps its place between the first load and the
+// loaded list (Walkthru 944).
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { EditorialSidebar } from "./home-sidebar";
@@ -10,14 +10,13 @@ vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
 
 afterEach(cleanup);
 
-it("keeps the app row on the first load, so the menu below never moves", () => {
+it("has no app tabs, and the menu keeps its place from the first load", () => {
   const { container, rerender } = render(
     <EditorialSidebar section="home" onChange={vi.fn()} templateCount={0} walkthroughCount={0} loading />,
   );
-  const loadingRow = container.querySelector('[aria-label="Switch app"]');
-  expect(loadingRow).not.toBeNull();
-  expect(screen.getByRole("link", { name: "Survey" })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Plot" })).toBeTruthy();
+  expect(container.querySelector('[aria-label="Switch app"]')).toBeNull();
+  expect(screen.queryByRole("link", { name: "Survey" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Plot" })).toBeNull();
   const before = Array.from(container.querySelector("nav")!.children).map((child) => child.tagName + (child.getAttribute("aria-label") ?? ""));
   rerender(<EditorialSidebar section="home" onChange={vi.fn()} templateCount={2} walkthroughCount={3} />);
   const after = Array.from(container.querySelector("nav")!.children).map((child) => child.tagName + (child.getAttribute("aria-label") ?? ""));
