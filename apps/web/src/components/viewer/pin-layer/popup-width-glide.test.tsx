@@ -79,8 +79,8 @@ describe("the Node card grows from the pill on a clip glide, never a width trans
     view.rerender(<Card stage="compact-mid" root={root} />);
     const [first] = reveals(card);
     expect(first.keyframes).toEqual([
-      { clipPath: "inset(-24px 60px 80px -24px round 20px)" },
-      { clipPath: "inset(-24px round 8px)" },
+      { clipPath: "inset(-90px 60px 80px -90px round 20px)" },
+      { clipPath: "inset(-90px round 8px)" },
     ]);
     expect(first.options).toMatchObject({ duration: MOTION_MS.panel, easing: EASE_OUT });
 
@@ -92,8 +92,8 @@ describe("the Node card grows from the pill on a clip glide, never a width trans
     });
     const last = reveals(card).at(-1)!;
     expect(last.keyframes).toEqual([
-      { clipPath: "inset(-24px 30px 80px 30px round 20px)" },
-      { clipPath: "inset(-24px round 8px)" },
+      { clipPath: "inset(-90px 30px 80px 30px round 20px)" },
+      { clipPath: "inset(-90px round 8px)" },
     ]);
     expect(last.options).toMatchObject({ duration: MOTION_MS.panel, easing: EASE_OUT });
     expect(first.cancelled).toBe(true);
@@ -123,7 +123,7 @@ describe("the Node card grows from the pill on a clip glide, never a width trans
     const folds = () => fake.on(ghost).filter((anim) => anim.id === "popup-fold");
     const [first] = folds();
     expect(first.keyframes).toEqual([
-      { clipPath: "inset(-24px round 8px)", opacity: 1 },
+      { clipPath: "inset(-90px round 8px)", opacity: 1 },
       { clipPath: "inset(0px 60px 80px 0px round 20px)", opacity: 0 },
     ]);
     expect(first.options).toMatchObject({ duration: MOTION_MS.panel, easing: EASE_OUT });
@@ -135,7 +135,7 @@ describe("the Node card grows from the pill on a clip glide, never a width trans
       await Promise.resolve();
     });
     expect(folds().at(-1)!.keyframes).toEqual([
-      { clipPath: "inset(-24px round 8px)", opacity: 1 },
+      { clipPath: "inset(-90px round 8px)", opacity: 1 },
       { clipPath: "inset(0px 30px 80px 30px round 20px)", opacity: 0 },
     ]);
     expect(first.cancelled).toBe(true);
