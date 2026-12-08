@@ -4,6 +4,9 @@
  * shows one notice. Kept until something listens, so a notice found before
  * the screen is up is not lost.
  */
+/** Set on a capture intent whose file has no playable sound, so recovery leaves it alone. */
+export const UNFINISHED_TAKE_MARK = "unfinished-take";
+
 type Listener = (count: number) => void;
 
 let pending = 0;

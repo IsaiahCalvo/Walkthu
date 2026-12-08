@@ -2,9 +2,9 @@ import { sanitizeOutboxErrorMessage } from "@walkthrough/shared";
 import { createUuid } from "@/lib/ids";
 import {
   beginAudioCaptureIntent,
-  discardAudioCaptureIntent,
   finalizeAudioCaptureIntent,
   listAudioCaptureIntents,
+  markAudioCaptureIntentUnfinished,
   recordAudioCaptureIntentFailure,
 } from "@/storage/localDatabase";
 import {
@@ -17,7 +17,7 @@ import {
   measureAudioFileDurationMs,
   type Mp4Layout,
 } from "./audioFileDuration";
-import { noteUnfinishedTake } from "./unfinishedTakes";
+import { noteUnfinishedTake, UNFINISHED_TAKE_MARK } from "./unfinishedTakes";
 
 const activeRecordingIds = new Set<string>();
 
@@ -156,6 +156,8 @@ export async function recoverMasterAudioCaptureIntents(
   for (const intent of intents) {
     if (intent.owner_id !== ownerId) continue;
     if (isActiveRecordingId(intent.id)) continue;
+    // Set aside on an earlier open: it has no playable sound (#939).
+    if (intent.last_error_message === UNFINISHED_TAKE_MARK) continue;
     try {
       const existing = await inspectWalkthroughAudioFile(intent.local_path);
       const file =
@@ -174,8 +176,9 @@ export async function recoverMasterAudioCaptureIntents(
       const playable =
         measuredMs !== null && Number.isFinite(measuredMs) && measuredMs > 0;
       // No length could be read: if the file is an MP4 without its index,
-      // the app was killed mid-take and nothing can ever play it. Never
-      // upload it; drop the take and tell the person (Walkthu #939).
+      // the app was killed mid-take and nothing can play it as it is. Never
+      // upload it; set it aside (record and file kept) and tell the person
+      // (Walkthu #939).
       if (!playable) {
         let layout: Mp4Layout = "unknown";
         try {
@@ -184,7 +187,7 @@ export async function recoverMasterAudioCaptureIntents(
           layout = "unknown";
         }
         if (layout === "unfinished") {
-          await discardAudioCaptureIntent(intent.id);
+          await markAudioCaptureIntentUnfinished(intent.id);
           noteUnfinishedTake();
           failed += 1;
           continue;

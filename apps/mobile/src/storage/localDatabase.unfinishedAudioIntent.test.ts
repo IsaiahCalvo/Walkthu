@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-// Walkthu #939: an unplayable take is dropped with its unqueued node times.
+// Walkthu #939: an unplayable take is set aside, never deleted, so its
+// record, node times and file stay for a later rebuild.
 
 const sqliteMock = vi.hoisted(() => {
   const db = {
@@ -32,17 +33,18 @@ beforeEach(() => {
   sqliteMock.openDatabaseAsync.mockReset().mockResolvedValue(sqliteMock.db);
 });
 
-it("drops the intent and its unqueued audio ranges in one transaction", async () => {
-  const { discardAudioCaptureIntent } = await import("./localDatabase");
+it("marks the intent unfinished and deletes nothing", async () => {
+  const { markAudioCaptureIntentUnfinished } = await import("./localDatabase");
   sqliteMock.db.runAsync.mockClear();
-  sqliteMock.db.withExclusiveTransactionAsync.mockClear();
 
-  await discardAudioCaptureIntent("rec-1");
+  await markAudioCaptureIntentUnfinished("rec-1");
 
-  expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
-  const calls = sqliteMock.db.runAsync.mock.calls.map(([sql, params]) => [String(sql), params]);
-  expect(calls).toEqual([
-    ["delete from audio_ranges where recording_id = ? and queued = 0", ["rec-1"]],
-    ["delete from audio_capture_intents where id = ?", ["rec-1"]],
+  const calls = sqliteMock.db.runAsync.mock.calls.map(([sql, params]) => [
+    String(sql).replace(/\s+/g, " ").trim(),
+    params,
   ]);
+  expect(calls).toEqual([
+    ["update audio_capture_intents set last_error_message = ? where id = ?", ["unfinished-take", "rec-1"]],
+  ]);
+  expect(calls.some(([sql]) => String(sql).includes("delete"))).toBe(false);
 });

@@ -1,4 +1,5 @@
 import type { PlanMark } from "@/features/capture/marks";
+import { UNFINISHED_TAKE_MARK } from "@/features/capture/unfinishedTakes";
 import * as SQLite from "expo-sqlite";
 import type {
   OutboxFailureCode,
@@ -1948,20 +1949,19 @@ export async function recordAudioCaptureIntentFailure(
 }
 
 /**
- * Drops a capture intent whose file can never play (the app was killed
- * before the recorder wrote the file's index), with the node times that
- * pointed into it, so recovery never queues it for upload (Walkthu #939).
- * The file itself is left on disk.
+ * Marks a capture intent whose file can't play (the app was killed before
+ * the recorder wrote the file's index), so recovery never queues it for
+ * upload (Walkthu #939). The record, its node times and the file all stay,
+ * so the sound can still be rebuilt from the file later.
  */
-export async function discardAudioCaptureIntent(id: string) {
+export async function markAudioCaptureIntentUnfinished(id: string) {
   const db = await database();
-  await runInLocalTransaction(db, async (transaction) => {
-    await transaction.runAsync(
-      "delete from audio_ranges where recording_id = ? and queued = 0",
-      [id],
-    );
-    await transaction.runAsync("delete from audio_capture_intents where id = ?", [id]);
-  });
+  await db.runAsync(
+    `update audio_capture_intents
+     set last_error_message = ?
+     where id = ?`,
+    [UNFINISHED_TAKE_MARK, id],
+  );
 }
 
 export async function finalizeAudioCaptureIntent(input: {

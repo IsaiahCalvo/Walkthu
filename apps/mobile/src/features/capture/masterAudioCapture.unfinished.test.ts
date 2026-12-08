@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   beginAudioCaptureIntent: vi.fn(),
   copyIntoWalkthroughAudio: vi.fn(),
   createUuid: vi.fn(),
-  discardAudioCaptureIntent: vi.fn(),
+  markAudioCaptureIntentUnfinished: vi.fn(),
   finalizeAudioCaptureIntent: vi.fn(),
   inspectWalkthroughAudioFile: vi.fn(),
   listAudioCaptureIntents: vi.fn(),
@@ -19,7 +19,7 @@ vi.mock("@/lib/ids", () => ({ createUuid: mocks.createUuid }));
 
 vi.mock("@/storage/localDatabase", () => ({
   beginAudioCaptureIntent: mocks.beginAudioCaptureIntent,
-  discardAudioCaptureIntent: mocks.discardAudioCaptureIntent,
+  markAudioCaptureIntentUnfinished: mocks.markAudioCaptureIntentUnfinished,
   finalizeAudioCaptureIntent: mocks.finalizeAudioCaptureIntent,
   listAudioCaptureIntents: mocks.listAudioCaptureIntents,
   recordAudioCaptureIntentFailure: mocks.recordAudioCaptureIntentFailure,
@@ -66,7 +66,7 @@ beforeEach(() => {
     contentType: "audio/mp4" as const,
   });
   mocks.createUuid.mockReset().mockReturnValue(recordingId);
-  mocks.discardAudioCaptureIntent.mockReset().mockResolvedValue(undefined);
+  mocks.markAudioCaptureIntentUnfinished.mockReset().mockResolvedValue(undefined);
   mocks.finalizeAudioCaptureIntent.mockReset().mockResolvedValue(recordingId);
   mocks.inspectWalkthroughAudioFile.mockReset().mockResolvedValue(null);
   mocks.listAudioCaptureIntents.mockReset().mockResolvedValue([intent]);
@@ -75,14 +75,14 @@ beforeEach(() => {
 });
 
 describe("a take cut off by the app being killed (#939)", () => {
-  it("is never queued for upload, and the person is told", async () => {
+  it("is never queued for upload, is set aside (record kept), and the person is told", async () => {
     const result = await recoverMasterAudioCaptureIntents("owner-1", {
       measureDurationMs: async () => null,
       inspectLayout: async () => "unfinished",
     });
     expect(result).toEqual({ recovered: 0, failed: 1 });
     expect(mocks.finalizeAudioCaptureIntent).not.toHaveBeenCalled();
-    expect(mocks.discardAudioCaptureIntent).toHaveBeenCalledWith(recordingId);
+    expect(mocks.markAudioCaptureIntentUnfinished).toHaveBeenCalledWith(recordingId);
     expect(notices).toEqual([1]);
   });
 
@@ -113,7 +113,23 @@ describe("a take cut off by the app being killed (#939)", () => {
       inspectLayout: async () => "finished",
     });
     expect(result).toEqual({ recovered: 1, failed: 0 });
-    expect(mocks.discardAudioCaptureIntent).not.toHaveBeenCalled();
+    expect(mocks.markAudioCaptureIntentUnfinished).not.toHaveBeenCalled();
+    expect(notices).toEqual([]);
+  });
+
+  it("is skipped on later opens, with no second notice", async () => {
+    mocks.listAudioCaptureIntents.mockResolvedValue([
+      { ...intent, last_error_message: "unfinished-take" },
+    ]);
+    const inspectLayout = vi.fn(async () => "unfinished" as const);
+    const result = await recoverMasterAudioCaptureIntents("owner-1", {
+      measureDurationMs: async () => null,
+      inspectLayout,
+    });
+    expect(result).toEqual({ recovered: 0, failed: 0 });
+    expect(mocks.copyIntoWalkthroughAudio).not.toHaveBeenCalled();
+    expect(mocks.finalizeAudioCaptureIntent).not.toHaveBeenCalled();
+    expect(mocks.markAudioCaptureIntentUnfinished).not.toHaveBeenCalled();
     expect(notices).toEqual([]);
   });
 
@@ -125,6 +141,6 @@ describe("a take cut off by the app being killed (#939)", () => {
       },
     });
     expect(result).toEqual({ recovered: 1, failed: 0 });
-    expect(mocks.discardAudioCaptureIntent).not.toHaveBeenCalled();
+    expect(mocks.markAudioCaptureIntentUnfinished).not.toHaveBeenCalled();
   });
 });
