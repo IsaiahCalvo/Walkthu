@@ -75,7 +75,7 @@ export async function listWalkthroughInvitesAction(input: {
   }
   return {
     ok: true,
-    invites: ((data as WalkthroughInviteRow[] | null) ?? []).map(inviteFromRow),
+    invites: ((data as WalkthroughInviteRow[] | null) ?? []).map((row) => inviteFromRow(row)),
   };
 }
 
@@ -113,7 +113,7 @@ export async function inviteToWalkthroughAction(input: {
     (row) => normalizeInviteEmail(row.invitee_email) === email,
   );
   if (existing && !existing.revoked_at) {
-    return { ok: false, reason: `${email} is already invited. Use Resend invite to email them again.` };
+    return { ok: false, reason: `${email} is already invited. Press Resend invite to email them again.` };
   }
 
   const write = existing

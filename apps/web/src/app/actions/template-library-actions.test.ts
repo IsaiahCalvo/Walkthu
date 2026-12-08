@@ -335,6 +335,48 @@ describe("template library server actions", () => {
     });
   });
 
+  it("refuses a second pending share of the same item to the same person", async () => {
+    const first = await shareTemplateLibraryItemAction({
+      kind: "template",
+      templateId: "template-1",
+      recipientEmail: "friend@example.com",
+    });
+    expect(first.ok).toBe(true);
+
+    const second = await shareTemplateLibraryItemAction({
+      kind: "template",
+      templateId: "template-1",
+      recipientEmail: " Friend@Example.com ",
+    });
+    expect(second).toEqual({
+      ok: false,
+      reason: "friend@example.com already has this waiting under Shared with me.",
+    });
+    expect(mockState.db.template_share_invites).toHaveLength(1);
+
+    // Once they answer it, a new share goes through again.
+    mockState.db.template_share_invites[0].status = "accepted";
+    const third = await shareTemplateLibraryItemAction({
+      kind: "template",
+      templateId: "template-1",
+      recipientEmail: "friend@example.com",
+    });
+    expect(third.ok).toBe(true);
+    expect(mockState.db.template_share_invites).toHaveLength(2);
+  });
+
+  it("uses the walk share's words for a bad address and for your own", async () => {
+    expect(await shareTemplateLibraryItemAction({
+      kind: "template", templateId: "template-1", recipientEmail: "nope",
+    })).toEqual({ ok: false, reason: "Enter a full email address, like name@example.com." });
+    expect(await shareTemplateLibraryItemAction({
+      kind: "template", templateId: "template-1", recipientEmail: "",
+    })).toEqual({ ok: false, reason: "Enter a full email address, like name@example.com." });
+    expect(await shareTemplateLibraryItemAction({
+      kind: "template", templateId: "template-1", recipientEmail: "owner@example.com",
+    })).toEqual({ ok: false, reason: "That's your own email. You already have this." });
+  });
+
   it("creates share invites as snapshots instead of live recipient access", async () => {
     const result = await shareTemplateLibraryItemAction({
       kind: "template",
