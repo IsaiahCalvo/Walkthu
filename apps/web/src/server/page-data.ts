@@ -6,7 +6,10 @@ import {
   isBlockedFromNightly,
   webReleaseChannel,
 } from "@/lib/release-channel";
-import { SIGN_IN_EMAIL_COOKIE } from "@/lib/sign-in-email-cookie";
+import {
+  SIGN_IN_EMAIL_COOKIE,
+  SIGN_IN_EMAIL_PAGE_DATA_COOKIE,
+} from "@/lib/sign-in-email-cookie";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { getTemplates, getWalkthroughsPage } from "@/lib/walkthroughs";
 import {
@@ -52,7 +55,10 @@ export async function handleBootstrapRequest(): Promise<Response> {
 
 export async function handleAuthStateRequest(): Promise<Response> {
   const store = await cookies();
-  const typedEmail = store.get(SIGN_IN_EMAIL_COOKIE)?.value ?? "";
+  const typedEmail =
+    store.get(SIGN_IN_EMAIL_PAGE_DATA_COOKIE)?.value ??
+    store.get(SIGN_IN_EMAIL_COOKIE)?.value ??
+    "";
   return Response.json({
     typedEmail,
     oauthProviders: enabledOAuthProviders(),
