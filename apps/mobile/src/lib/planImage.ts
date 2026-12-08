@@ -84,7 +84,11 @@ async function download(floorId: string, entry: PlanPage): Promise<string | null
   await FileSystem.makeDirectoryAsync(folder, { intermediates: true });
   const temporary = target + ".download";
   try {
-    const result = await FileSystem.downloadAsync(signed.signedUrl, temporary);
+    // Loading the visible plan should use the active app session. iOS can
+    // fail to start the legacy background request even when the URL is valid.
+    const result = await FileSystem.downloadAsync(signed.signedUrl, temporary, {
+      sessionType: FileSystem.FileSystemSessionType.FOREGROUND,
+    });
     if (result.status !== 200) return null;
     await FileSystem.moveAsync({ from: temporary, to: target });
     return target;

@@ -548,6 +548,19 @@ async function replayOutboxPlan(
   switch (plan.action) {
     case "insert": {
       assertQueuedOwner(plan.payload, ownerId);
+      if (plan.entity === "walkthrough") {
+        await ownerGuard.assertActive();
+        // ON CONFLICT needs SELECT permission on the proposed row. The read
+        // policy checks whether the walkthrough exists, so a first upsert fails.
+        const { error } = await replayClient.from("walkthroughs").insert(plan.payload);
+        if (error?.code !== "23505") return { error };
+
+        const query = replayClient.from("walkthroughs").select("id")
+          .eq("id", plan.entityId).eq("owner_id", ownerId).is("deleted_at", null);
+        if (typeof plan.payload.client_id === "string") query.eq("client_id", plan.payload.client_id);
+        const existing = await query.maybeSingle();
+        return { error: existing.error ?? (existing.data ? null : error) };
+      }
       const identity = insertIdentity(plan.payload);
       const protectsExistingRow = Boolean(identity && isRevisionedEntity(plan.entity));
       if (identity && isRevisionedEntity(plan.entity)) {
@@ -558,7 +571,7 @@ async function replayOutboxPlan(
         .from(plan.table)
         .upsert(plan.payload, {
           onConflict: "id",
-          ...(protectsExistingRow || plan.entity === "walkthrough" ? { ignoreDuplicates: true } : {}),
+          ...(protectsExistingRow ? { ignoreDuplicates: true } : {}),
         });
       if (result.error) return { error: result.error };
       if (!identity || !isRevisionedEntity(plan.entity)) {
