@@ -1,0 +1,173 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type { UserIdentity } from "@supabase/supabase-js";
+import { connectDrive, driveCall, driveConnectionStatus, isDriveError, type DriveProvider } from "@/lib/microsoft-drive";
+import { createClient } from "@/utils/supabase/client";
+import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
+
+// Settings > Connected services, built as Survey's (KAL-917, Isaiah
+// 2026-12-08): one row per account, each with ONE state and ONE button.
+// Survey showed Microsoft twice (OneDrive "Reconnect" and a sign-in "Unlink"),
+// so it read as linked and not linked at once. A row here joins the drive
+// (OneDrive or Google Drive) and the sign-in method of the same company.
+
+type Drive = { connected: boolean; email: string | null; reconnect?: boolean };
+type Company = { key: "microsoft" | "google"; label: string; identity: "azure" | "google"; drive: DriveProvider; driveName: string };
+
+const COMPANIES: Company[] = [
+  { key: "microsoft", label: "Microsoft", identity: "azure", drive: "msgraph", driveName: "OneDrive" },
+  { key: "google", label: "Google", identity: "google", drive: "google", driveName: "Google Drive" },
+];
+
+export type AccountRow = {
+  key: "kalvoe" | Company["key"];
+  label: string;
+  state: "signed-in" | "linked" | "reconnect" | "none";
+  status: string;
+  action: "link" | "unlink" | "reconnect" | null;
+  unlinkBlocked?: boolean;
+};
+
+/** The rows, from what the account has linked. Pure, so tests can pin it. */
+export function accountRows(
+  email: string,
+  identities: readonly Pick<UserIdentity, "provider" | "identity_data">[],
+  drives: Partial<Record<Company["key"], Drive>>,
+): AccountRow[] {
+  const rows: AccountRow[] = [
+    { key: "kalvoe", label: "Kal Voe account", state: "signed-in", status: `Signed in as ${email}`, action: null },
+  ];
+  for (const company of COMPANIES) {
+    const signIns = identities.filter(({ provider }) => provider === company.identity);
+    const drive = drives[company.key];
+    if (drive?.reconnect) {
+      rows.push({
+        key: company.key, label: company.label, state: "reconnect", action: "reconnect",
+        status: `Sign-in ran out. Reconnect to keep ${company.driveName} working.`,
+      });
+    } else if (drive?.connected || signIns.length) {
+      const who = drive?.email || (signIns[0]?.identity_data?.email as string | undefined) || `your ${company.label} account`;
+      const uses = [signIns.length ? "sign-in" : null, drive?.connected ? company.driveName : null].filter(Boolean).join(" and ");
+      rows.push({
+        key: company.key, label: company.label, state: "linked", action: "unlink",
+        status: `Linked as ${who} · ${uses}`,
+        // Its only way in, and no drive to let go of: unlinking would lock them out.
+        unlinkBlocked: !drive?.connected && signIns.length > 0 && identities.length <= 1,
+      });
+    } else {
+      rows.push({ key: company.key, label: company.label, state: "none", action: "link", status: "Not linked" });
+    }
+  }
+  return rows;
+}
+
+export function ConnectedServices({ email }: { email: string }) {
+  const [identities, setIdentities] = useState<UserIdentity[] | null>(null);
+  const [drives, setDrives] = useState<Partial<Record<Company["key"], Drive>>>({});
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const client = createClient();
+    const [ids, ...statuses] = await Promise.all([
+      client.auth.getUserIdentities(),
+      ...COMPANIES.map((company) => driveConnectionStatus(client, company.drive)),
+    ]);
+    if (ids.error) throw ids.error;
+    setIdentities(ids.data.identities);
+    const next: Partial<Record<Company["key"], Drive>> = {};
+    COMPANIES.forEach((company, index) => {
+      const status = statuses[index];
+      next[company.key] = isDriveError(status)
+        ? { connected: false, email: null, reconnect: status.code === "reconnect" }
+        : status;
+    });
+    setDrives(next);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    load().catch(() => { if (!cancelled) setError("Could not load your linked accounts."); });
+    return () => { cancelled = true; };
+  }, [load]);
+
+  async function act(row: AccountRow) {
+    const company = COMPANIES.find(({ key }) => key === row.key);
+    if (!company) return;
+    setBusy(true);
+    setError("");
+    try {
+      const client = createClient();
+      if (row.action === "link" || row.action === "reconnect") {
+        const done = await connectDrive(client, company.drive);
+        if (!done.ok) throw new Error(done.error);
+      } else {
+        if (drives[company.key]?.connected) {
+          const off = await driveCall(client, "disconnect", { provider: company.drive });
+          if (isDriveError(off)) throw new Error(off.error);
+        }
+        const latest = await client.auth.getUserIdentities();
+        if (latest.error) throw latest.error;
+        for (const identity of latest.data.identities.filter(({ provider }) => provider === company.identity)) {
+          if (latest.data.identities.length < 2) break;
+          const { error: unlinkError } = await client.auth.unlinkIdentity(identity);
+          if (unlinkError) throw unlinkError;
+        }
+      }
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `Could not update ${row.label}.`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const rows = identities ? accountRows(email, identities, drives) : null;
+  return (
+    <section aria-labelledby="connected-services-heading">
+      <h3 id="connected-services-heading" className="text-[15px] font-semibold text-[var(--ink)]">Connected services</h3>
+      <p className={`mt-1 ${PAGE_COUNT}`}>The accounts linked to your Kal Voe account.</p>
+      {error ? <p role="alert" className="mt-3 text-[12px] text-[var(--danger-text)]">{error}</p> : null}
+      <div className="mt-4 grid gap-3">
+        {rows ? rows.map((row) => (
+          <div key={row.key} data-linked-account={row.key} data-state={row.state}
+            className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[6px] border border-[var(--rule)] bg-[var(--bg-elev-3)]">
+                {row.key === "kalvoe" ? <span className="size-2.5 rounded-full bg-[var(--accent)]" /> : row.key === "microsoft" ? <MicrosoftMark /> : <GoogleMark />}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[14px] font-semibold text-[var(--ink)]">{row.label}</span>
+                <span className={`block text-[12px] ${row.state === "reconnect" ? "text-[var(--warn)]" : row.state === "none" ? "text-[var(--ink-muted)]" : "text-[var(--accent)]"}`}>
+                  {row.state === "reconnect" ? "⚠ " : ""}{row.status}
+                </span>
+              </span>
+            </div>
+            {row.action ? (
+              <button type="button" className={row.action === "reconnect" ? BUTTON_PRIMARY : BUTTON}
+                disabled={busy || row.unlinkBlocked}
+                aria-label={row.action === "unlink" ? `Unlink ${row.label}` : undefined}
+                onClick={() => void act(row)}>
+                {row.action === "reconnect" ? "Reconnect" : row.action === "unlink" ? "Unlink" : `Link ${row.label}`}
+              </button>
+            ) : null}
+          </div>
+        )) : !error ? (
+          [0, 1, 2].map((n) => <div key={n} aria-hidden="true" className="h-[62px] rounded-[10px] bg-[var(--bg-elev-2)]" />)
+        ) : null}
+      </div>
+      {rows?.some((row) => row.unlinkBlocked) ? (
+        <p className={`mt-2 ${PAGE_COUNT}`}>An account you sign in with stays linked until you link another.</p>
+      ) : null}
+    </section>
+  );
+}
+
+function MicrosoftMark() {
+  return <svg width="16" height="16" viewBox="0 0 16 16"><rect width="7.5" height="7.5" fill="#f25022" /><rect x="8.5" width="7.5" height="7.5" fill="#7fba00" /><rect y="8.5" width="7.5" height="7.5" fill="#00a4ef" /><rect x="8.5" y="8.5" width="7.5" height="7.5" fill="#ffb900" /></svg>;
+}
+
+function GoogleMark() {
+  return <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" /><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></svg>;
+}

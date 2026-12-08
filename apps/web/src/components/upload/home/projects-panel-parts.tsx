@@ -1,9 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { DIALOG_INPUT } from "@/components/dialog-look";
+import { createSuiteProject } from "@/lib/suite/project-client";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
-import { BUTTON, LABEL, PAGE_CARD, PAGE_COUNT, PICK_ON } from "./home-control-classes";
+import { BUTTON, BUTTON_PRIMARY, LABEL, PAGE_CARD, PAGE_COUNT, PICK_ON } from "./home-control-classes";
 
 /** A project row in the list pane: Survey's projects-list-row, name only. */
 const LIST_ROW =
@@ -40,7 +42,10 @@ export function ProjectListPane({
   onPick,
   onRetry,
   footer,
+  onProjectCreated,
 }: {
+  /** Survey's list card opens with "+ New project" (KAL-917). */
+  onProjectCreated?: (project: ProjectEntry) => void;
   projects: ProjectEntry[] | null;
   loading: boolean;
   failed: boolean;
@@ -58,6 +63,7 @@ export function ProjectListPane({
         hiddenOnPhone ? "max-md:hidden" : ""
       }`}
     >
+      {onProjectCreated ? <NewProjectHead onCreated={onProjectCreated} /> : null}
       <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
         {loading ? <PlaceholderRows count={6} rowClass={LIST_ROW} label="Loading projects…" /> : null}
         {failed ? (
@@ -85,6 +91,44 @@ export function ProjectListPane({
       </div>
       {footer}
     </section>
+  );
+}
+
+function NewProjectHead({ onCreated }: { onCreated: (project: ProjectEntry) => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <div className="shrink-0 pb-2">
+      <div className="flex min-h-9 items-center">
+        <button type="button" className={BUTTON_PRIMARY} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span aria-hidden="true" className="text-[14px] leading-none">+</span> New project
+        </button>
+      </div>
+      {open ? (
+        <form className="mt-2 grid gap-2" onSubmit={(event) => {
+          event.preventDefault();
+          setBusy(true);
+          setError("");
+          void createSuiteProject(name.trim()).then((entry) => {
+            setBusy(false);
+            setOpen(false);
+            setName("");
+            onCreated(entry);
+          }, (failure: Error) => { setBusy(false); setError(failure.message); });
+        }}>
+          <input autoFocus className={DIALOG_INPUT} aria-label="Project name" placeholder="Project name" required maxLength={200}
+            value={name} onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }} />
+          <div className="flex justify-end gap-[5px]">
+            <button type="button" className={BUTTON} onClick={() => setOpen(false)}>Cancel</button>
+            <button type="submit" className={BUTTON_PRIMARY} disabled={busy || !name.trim()}>Create project</button>
+          </div>
+          {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
+        </form>
+      ) : null}
+    </div>
   );
 }
 

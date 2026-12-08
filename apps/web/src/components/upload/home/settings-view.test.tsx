@@ -40,7 +40,7 @@ describe("SettingsView", () => {
     );
     const nav = screen.getByLabelText("Settings navigation");
     const labels = Array.from(nav.querySelectorAll("button")).map((b) => b.textContent);
-    expect(labels).toEqual(["General", "Nodes", "Capture & Audio", "Subscription"]);
+    expect(labels).toEqual(["General", "Nodes", "Capture & Audio", "Connected services", "Subscription"]);
     expect(screen.getByText("Account settings")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Subscription" }));
     expect(screen.getByText("Manage account settings")).toBeTruthy();

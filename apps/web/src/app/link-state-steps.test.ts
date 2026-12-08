@@ -32,12 +32,10 @@ describe("links drawn as buttons take the button steps (#945)", () => {
     expect(AUTH_LINK).toContain("duration-[var(--motion-state)]");
   });
 
-  it("the Home rail's Survey and Plot links have hover and press, and the menu rows opt in", () => {
-    expect(homeSidebar).toMatch(/const APP_LINK =\s*"[^"]*hover:text-\[var\(--ink\)\][^"]*active:text-\[var\(--ink-soft\)\]/);
-    expect(homeSidebar).toMatch(/<a href=\{surveyUrl\} className=\{APP_LINK\}>Survey<\/a>/);
-    expect(homeSidebar).toMatch(/<a href=\{plotUrl\} className=\{APP_LINK\}>Plot<\/a>/);
-    expect(homeSidebar).toMatch(/href=\{surveyUrl\} data-state-control>Open Survey/);
-    expect(homeSidebar).toMatch(/href=\{plotUrl\} data-state-control>Open Plot/);
+  it("the Home rail has no app links (KAL-917); its menu rows are menu items, so they take the menu's hover and press", () => {
+    expect(homeSidebar).not.toMatch(/Open Survey|Open Plot|APP_LINK/);
+    expect(homeSidebar).toContain('role="menu" aria-label="Account"');
+    expect(homeSidebar).toContain('role="menuitem" data-menu-row');
   });
 });
 
