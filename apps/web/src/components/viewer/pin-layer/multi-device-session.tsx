@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   groupOverlappingRecordings,
+  numberRepeatedLabels,
   pickBestAudioSegments,
   stitchSessionTranscript,
   type BestAudioSegment,
@@ -48,8 +49,21 @@ export function sessionFor(
   return (group ?? []).map((recording) => byId.get(recording.id)!).filter(Boolean);
 }
 
-export function deviceName(recording: AudioRecordingRecord): string {
+function deviceLabel(recording: AudioRecordingRecord): string {
   return recording.device_label ?? "A device";
+}
+
+/**
+ * The device's name within its session. Two devices of the same kind get a
+ * number in start order, so their takes can be told apart (#914).
+ */
+export function deviceName(
+  recording: AudioRecordingRecord,
+  session: readonly AudioRecordingRecord[] = [recording],
+): string {
+  const index = session.findIndex((r) => r.id === recording.id);
+  if (index < 0) return deviceLabel(recording);
+  return numberRepeatedLabels(session.map(deviceLabel))[index];
 }
 
 type Played = { segment: BestAudioSegment; index: number };
@@ -161,7 +175,7 @@ function BestAudioPlayer({
   }
 
   const nowDevice = now
-    ? deviceName(session.find((r) => r.id === now.segment.recordingId)!)
+    ? deviceName(session.find((r) => r.id === now.segment.recordingId)!, session)
     : null;
   const ready = Object.keys(urls).length > 0;
 
@@ -219,7 +233,7 @@ export function sessionTranscriptText(
   const out: string[] = [];
   let device: string | null = null;
   for (const line of lines) {
-    const name = deviceName(session.find((r) => r.id === line.textRecordingId) ?? session[0]);
+    const name = deviceName(session.find((r) => r.id === line.textRecordingId) ?? session[0], session);
     if (name !== device) {
       out.push(`${out.length > 0 ? "\n" : ""}[${formatDuration(line.playMs)}] ${name}`);
       device = name;
@@ -285,13 +299,14 @@ function SessionTranscript({
       </div>
       {missing.length > 0 ? (
         <p className="text-[11px] text-[var(--text-muted)]">
-          {`No transcript yet from ${missing.map(deviceName).join(", ")}. Its parts use another device's words until it's transcribed.`}
+          {`No transcript yet from ${missing.map((recording) => deviceName(recording, session)).join(", ")}. Its parts use another device's words until it's transcribed.`}
         </p>
       ) : null}
       <ol className="flex max-h-64 flex-col overflow-y-auto">
         {lines.map((line, index) => {
           const name = deviceName(
             session.find((r) => r.id === line.textRecordingId) ?? session[0],
+            session,
           );
           const firstFromDevice =
             index === 0 || lines[index - 1].textRecordingId !== line.textRecordingId;
@@ -340,7 +355,7 @@ export function MultiDeviceSession({
   const [enabled] = useState(() => isWebFeatureOn("multi-device-recording"));
   const session = useMemo(() => sessionFor(recordings, selected), [recordings, selected]);
   if (!enabled || session.length < 2) return null;
-  const names = session.map(deviceName);
+  const names = numberRepeatedLabels(session.map(deviceLabel));
   return (
     <div
       className="flex flex-col gap-2 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-2"

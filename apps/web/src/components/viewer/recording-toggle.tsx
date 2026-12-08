@@ -801,6 +801,7 @@ export function RecordingToggle({
       isPending={isPending}
       isUploading={isUploading}
       otherDevices={deviceRecording.otherDevices}
+      ownDeviceLabel={deviceRecording.deviceLabel}
       error={error}
       errorTone={errorTone}
       onStart={handleStart}
