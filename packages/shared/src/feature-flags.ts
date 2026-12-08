@@ -105,7 +105,8 @@ export const FEATURE_FLAGS = Object.freeze({
   "multi-device-recording": Object.freeze({
     label:
       "Record on several devices: one walk records on your phone, iPad and the web at once; if one dies, the others keep going and playback uses the clearest one",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "view-strip": Object.freeze({
     label:

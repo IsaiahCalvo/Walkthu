@@ -1,4 +1,4 @@
-// One walk can be recorded on several devices at once (Nightly flag
+// One walk can be recorded on several devices at once (flag
 // `multi-device-recording`). Each device makes its own recording. They line up
 // by the clock: the server stamps each start, and pauses are kept as audio
 // positions, so any moment of any recording maps to one shared timeline.

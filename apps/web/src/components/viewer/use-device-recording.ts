@@ -30,7 +30,8 @@ import { claimRecordingTab } from "@/lib/recording-tab-lock";
 import { isWebFeatureOn } from "@/lib/release-channel";
 
 // Offline takes are backed up as they record on both release channels.
-// Device details, other devices' takes and server traces are Nightly features.
+// Device details, other devices' takes and server traces follow the
+// multi-device-recording flag.
 
 type StartResult =
   // `existingStartedAt`: the server handed back a take that was already
@@ -121,7 +122,7 @@ async function recoverAbandonedTakes(
     }
     const traced = !multiDevice || (await sendTrace(take));
     await dropChunkTake(take.recordingId);
-    // Keep Nightly trace data for a later retry once the row exists.
+    // Keep trace data for a later retry once the row exists.
     if (!traced) {
       await saveChunkTake(take);
     }

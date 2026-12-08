@@ -15,7 +15,7 @@ import { isWebFeatureOn } from "@/lib/release-channel";
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
 import { formatDuration } from "./audio-recorder";
 
-// One walk recorded on several devices (Nightly flag multi-device-recording).
+// One walk recorded on several devices (flag multi-device-recording).
 // Under the Audio tab's pager: which devices recorded this stretch, and a
 // player that plays the clearest device for each part, moving to another
 // device where one stopped or died, and one transcript that takes each

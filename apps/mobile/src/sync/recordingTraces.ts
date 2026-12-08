@@ -3,7 +3,7 @@ import type { RecordingLevelProfile } from "@walkthrough/shared";
 import { createUuid } from "@/lib/ids";
 import { mobileAppUrl } from "@/lib/env";
 
-// The phone app's half of "record one walk on several devices" (Nightly flag
+// The phone app's half of "record one walk on several devices" (flag
 // multi-device-recording). Each recording keeps which device made it and how
 // loud the voice was each second. The server needs the recording row first,
 // so the trace waits on the phone until the audio has synced, then goes to
