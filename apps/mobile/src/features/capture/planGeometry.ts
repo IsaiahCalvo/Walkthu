@@ -7,6 +7,19 @@ export function fitPage(box: { width: number; height: number }, aspect: number, 
 }
 
 /**
+ * How far to slide a Node's name sideways so all of it stays on the page.
+ * The name sits centred under the dot at `centre` (points from the page's
+ * left edge); `width` is the name's drawn width. A name wider than the page
+ * centres on the page.
+ */
+export function tagShift(centre: number, width: number, pageWidth: number) {
+  if (!(width > 0) || !(pageWidth > 0)) return 0;
+  if (width >= pageWidth) return pageWidth / 2 - centre;
+  const half = width / 2;
+  return Math.min(Math.max(centre, half), pageWidth - half) - centre;
+}
+
+/**
  * Where a dragged node lands, as a share of the page (0 to 1). `start` is the
  * node's spot in percent of the page; `dx`/`dy` are the finger's travel in
  * screen points at pinch `zoom`. A drop past an edge stays on the page.
