@@ -264,6 +264,16 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
             onRefresh={() => { setPulling(true); setError(null); refresh((value) => value + 1); }} />}
         >
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+          {/* The first load holds the rows' room with grey rows of their size, so nothing pops in. */}
+          {!loaded && !error ? [0, 1, 2, 3].map((index) => (
+            <View key={index} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+              style={[styles.row, styles.rowMain, index > 0 && styles.rowDivider]}>
+              <View style={styles.rowText}>
+                <View style={[styles.placeholderBar, { width: `${62 - index * 9}%` }]} />
+                <View style={[styles.placeholderBar, styles.placeholderMeta]} />
+              </View>
+            </View>
+          )) : null}
           {!project && page && (all.length > 0 || looseCount > 0) && entries.length === 0 && !showLoose ? (
             <EmptyState Icon={Search} title={`No project matches “${search.trim()}”`} />
           ) : null}
@@ -365,6 +375,8 @@ const useStyles = makeStyles((colors) => ({
   action: { justifyContent: "center", paddingHorizontal: 12 },
   actionText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   pressed: { backgroundColor: colors.pressed },
+  placeholderBar: { height: 12, borderRadius: 3, backgroundColor: colors.rule },
+  placeholderMeta: { marginTop: 8, height: 9, width: "34%" },
   // A section per app: Walkthru's own documents first, then Survey's and Plot's.
   section: { borderBottomWidth: 1, borderColor: colors.rule },
   sectionHead: { paddingHorizontal: 10, paddingTop: 12, paddingBottom: 4 },

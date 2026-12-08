@@ -55,6 +55,9 @@ export function DashboardScreen({
   const styles = useStyles();
   const [walkthroughs, setWalkthroughs] = useState<LocalWalkthrough[]>([]);
   const [loading, setLoading] = useState(true);
+  // Only a pull shows the pull spinner. Driven by every load, it pushed the
+  // list down on open and then snapped it back up when the load ended.
+  const [pulling, setPulling] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<WalkthroughSort>("edited");
@@ -152,6 +155,7 @@ export function DashboardScreen({
       setSyncMessage(result.message);
     } finally {
       setLoading(false);
+      setPulling(false);
     }
   }
 
@@ -213,7 +217,8 @@ export function DashboardScreen({
         <FlatList
           data={shown}
           keyExtractor={(walkthrough) => walkthrough.id}
-          refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.inkMuted} />}
+          refreshControl={<RefreshControl refreshing={pulling}
+            onRefresh={() => { setPulling(true); void refresh(); }} tintColor={colors.inkMuted} />}
           ListHeaderComponent={(
             <>
               {loading && walkthroughs.length === 0 ? <ActivityIndicator style={styles.loading} color={colors.inkMuted} /> : null}
