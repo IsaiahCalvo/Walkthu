@@ -85,6 +85,7 @@ export function ConfirmDialog({
   const confirmButton = useRef<HTMLButtonElement>(null);
   // Tab stays inside the box, and focus goes back to what opened it (#967).
   const keepFocus = useDialogFocus(card);
+  const pressedGround = useRef(false);
   // Focus the answer only after useDialogFocus has noted the opener:
   // autoFocus would run first and leave nothing to give focus back to.
   useLayoutEffect(() => confirmButton.current?.focus({ preventScroll: true }), []);
@@ -93,14 +94,20 @@ export function ConfirmDialog({
       className={`${DIALOG_SCRIM} z-[220]`}
       // React passes portal events up to the row that opened the box; stop
       // them so a click here never also picks or drags that row.
-      onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => {
         event.stopPropagation();
-        if (event.target !== event.currentTarget) return;
+        pressedGround.current = event.target === event.currentTarget;
         // No mousedown after this, so the press doesn't move focus to the
         // page once the box is gone: focus goes back to its opener (#967).
-        event.preventDefault();
-        onCancel();
+        if (pressedGround.current) event.preventDefault();
+      }}
+      // The ground closes the box on the click, not the press: closed on the
+      // press, a tap's click landed on the link under it (tester on 968).
+      onClick={(event) => {
+        event.stopPropagation();
+        const ground = pressedGround.current && event.target === event.currentTarget;
+        pressedGround.current = false;
+        if (ground) onCancel();
       }}
     >
       <div
@@ -109,6 +116,9 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby={options.message ? "confirm-dialog-message" : undefined}
+        // A press on the title or the message focuses the box, not the page,
+        // so Escape still closes it (tester on 968).
+        tabIndex={-1}
         onKeyDown={(event) => {
           event.stopPropagation();
           if (event.key === "Escape") {
@@ -118,7 +128,7 @@ export function ConfirmDialog({
           }
           keepFocus(event);
         }}
-        className={`${DIALOG_CARD} max-w-[380px]`}
+        className={`${DIALOG_CARD} max-w-[380px] outline-none`}
       >
         {/* Survey's DialogCard: the message sits in the head, 8px under the title. */}
         <div className={DIALOG_HEAD}>

@@ -69,6 +69,42 @@ it("keeps the press on the dark ground from also moving focus, so it goes back t
     scrim.dispatchEvent(press);
   });
   expect(press.defaultPrevented).toBe(true);
+  act(() => fireEvent.click(scrim));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(document.activeElement).toBe(opener);
+});
+
+// Tester on 968, phone 390: a tap on the ground over the "Walkthru home"
+// link closed the box on the press, and the tap's click then opened Home.
+it("closes on the click, not the press, so a tap's click lands on the ground", () => {
+  open();
+  const scrim = screen.getByRole("alertdialog").parentElement!;
+  act(() => {
+    scrim.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+  });
+  expect(screen.getByRole("alertdialog")).toBeTruthy();
+  act(() => fireEvent.click(scrim));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+});
+
+it("stays open when a press starts in the box and lets go on the ground", () => {
+  open();
+  const box = screen.getByRole("alertdialog");
+  act(() => {
+    screen.getByRole("heading").dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+  });
+  act(() => fireEvent.click(box.parentElement!));
+  expect(screen.getByRole("alertdialog")).toBe(box);
+});
+
+// Tester on 968: a press on the title sent focus to the page while the box
+// stayed open, and Escape no longer closed it.
+it("takes focus itself on a press on its words, so Escape still closes it", () => {
+  const opener = open();
+  const box = screen.getByRole("alertdialog");
+  expect(box.tabIndex).toBe(-1);
+  box.focus();
+  fireEvent.keyDown(box, { key: "Escape" });
   expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(document.activeElement).toBe(opener);
 });
