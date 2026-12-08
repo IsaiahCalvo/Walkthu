@@ -136,6 +136,7 @@ export function TabStrip({
   // during the render that changes them, before React commits it.
   const activeTab = state.tabs[state.activeIndex];
   const activeKey = activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : "home";
+  const activeWalkthroughId = activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : null;
   const tabSetKey = [compactHome ? "c" : "w", activeKey, ...[...drawings].sort()].join("|");
   const flip = useRef<{ key: string; before: TabSnapshot | null }>({ key: tabSetKey, before: null });
   if (flip.current.key !== tabSetKey) {
@@ -233,6 +234,7 @@ export function TabStrip({
       {showNightlyBadge ? <NightlyTabBadge /> : null}
       {state.activeIndex !== 0 && <AvatarMenu
         user={user}
+        walkthroughId={activeWalkthroughId}
         onOpenSettings={() => {
           actions.setActive(0);
         }}

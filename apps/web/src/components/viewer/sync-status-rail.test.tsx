@@ -161,3 +161,25 @@ describe("countWaitingChanges", () => {
     expect(count).toBe(2);
   });
 });
+
+// Owner 2026-12-08: the sync status is the dot on your picture, not a chip.
+describe("SyncStatusControl as the avatar's dot", () => {
+  it("is an 8px dot with a ring on a 20px target, amber while saving (no spinner)", () => {
+    const status = syncStatusView({ online: true, waiting: 1 });
+    render(<SyncStatusControl status={status} badge />);
+    const button = screen.getByRole("button", { name: /^Saving\./ });
+    expect(button.getAttribute("data-sync-badge")).toBe("syncing");
+    expect(button.className).toContain("h-5 w-5");
+    const dot = button.querySelector("span[aria-hidden='true']") as HTMLElement;
+    expect(dot.className).toContain("h-2 w-2");
+    expect(dot.className).toContain("border-2");
+    expect(dot.style.background).toBe("var(--warn)");
+  });
+
+  it("opens the same details card below it", () => {
+    render(<SyncStatusControl status={syncStatusView({ online: false, waiting: 2 })} badge />);
+    fireEvent.click(screen.getByRole("button", { name: /^Offline/ }));
+    const card = screen.getByRole("dialog", { name: "Sync status details" });
+    expect(card.className).toContain("wt-menu-in");
+  });
+});

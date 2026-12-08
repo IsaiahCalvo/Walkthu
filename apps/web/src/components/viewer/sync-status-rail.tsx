@@ -8,7 +8,7 @@ import { Spinner } from "@/components/spinner";
 import { SIDE_STRIP_BUTTON } from "./side-rail-look";
 import { useExitPresence } from "./use-exit-presence";
 import { useSyncStatus } from "./use-sync-status";
-import { useViewerMode } from "./viewer-mode";
+import { useSyncTracked } from "@/lib/sync-badge-target";
 
 // Flag "sync-status": Survey's SyncStatusChip in its compact form, the one
 // Survey shows at the foot of its icon rail (src/components/SyncStatusChip.jsx,
@@ -18,31 +18,38 @@ import { useViewerMode } from "./viewer-mode";
 // "Up to date"), showing the current status, detail sentence, and a Retry now
 // action (SUITE-RULES, "Menu text and save status", issue #414).
 
-/** Gated wrapper: the flag, an account plan (not a PDF kept on this device), edit mode. */
-export function SyncStatusRailFoot({ walkthroughId }: { walkthroughId: string }) {
+// Owner 2026-12-08: the rail foot no longer shows it. The dot sits on your
+// picture in the tab strip (AvatarMenu), as Survey's sits on its avatar; the
+// viewer only says which open walk syncs (lib/sync-badge-target).
+
+/** Gated wrapper for the avatar: the flag, and a walk the viewer edits from the account. */
+export function SyncStatusAvatarBadge({ walkthroughId }: { walkthroughId: string | null }) {
   const flagOn = useWebFeatureOn("sync-status");
-  const { mode, deviceFile } = useViewerMode();
-  const shown = flagOn && mode === "edit" && !deviceFile;
-  const { status, retry } = useSyncStatus(walkthroughId, shown);
+  const tracked = useSyncTracked(walkthroughId);
+  const shown = flagOn && tracked && Boolean(walkthroughId);
+  const { status, retry } = useSyncStatus(walkthroughId ?? "", shown);
   if (!shown) return null;
-  return <SyncStatusControl status={status} onRetry={retry} />;
+  return <SyncStatusControl status={status} onRetry={retry} badge />;
 }
 
 export function SyncStatusControl({
   status,
   onRetry,
+  badge = false,
 }: {
   status: SyncStatusView;
   onRetry?: () => void;
+  /** The small dot on your picture, its card opening below it. */
+  badge?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [shown, leaving] = useExitPresence(open);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const { refs, floatingStyles } = useFloating<HTMLButtonElement>({
-    placement: "right-end",
+    placement: badge ? "bottom-end" : "right-end",
     strategy: "fixed",
     transform: false,
-    middleware: [offset(13), shift({ padding: 8 })],
+    middleware: [offset(badge ? 8 : 13), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
   });
 
@@ -81,11 +88,12 @@ export function SyncStatusControl({
         aria-expanded={open}
         aria-controls={open ? "sync-status-details" : undefined}
         data-tip={open ? "" : status.label}
-        data-tip-side="right"
+        data-tip-side={badge ? "below" : "right"}
+        data-sync-badge={badge ? status.state : undefined}
         onClick={activate}
-        className={SIDE_STRIP_BUTTON}
+        className={badge ? BADGE_BUTTON : SIDE_STRIP_BUTTON}
       >
-        <StatusMark status={status} />
+        {badge ? <BadgeDot status={status} /> : <StatusMark status={status} />}
       </button>
       {/* Read out when the words change, never on every poll. */}
       <span aria-live="polite" className="sr-only">
@@ -99,6 +107,7 @@ export function SyncStatusControl({
           onClose={() => setOpen(false)}
           position={floatingStyles}
           setCard={refs.setFloating}
+          below={badge}
         />
       ) : null}
     </div>
@@ -113,6 +122,7 @@ function DetailsCard({
   onClose,
   position,
   setCard,
+  below = false,
 }: {
   status: SyncStatusView;
   leaving: boolean;
@@ -120,6 +130,8 @@ function DetailsCard({
   onClose: () => void;
   position: CSSProperties;
   setCard: (node: HTMLDivElement | null) => void;
+  /** Opens under the avatar, sliding down like the menus. */
+  below?: boolean;
 }) {
   return (
     <div
@@ -130,8 +142,12 @@ function DetailsCard({
       aria-label="Sync status details"
       className={`z-[200] flex w-[min(320px,calc(100vw-32px))] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-1)] py-[7px] pl-[10px] pr-2 text-[12px] text-[var(--text-1)] shadow-[var(--shadow-popover)] ${
         leaving
-          ? "pointer-events-none [animation:wt-card-out-left_var(--motion-menu-exit)_var(--ease-in)_forwards]"
-          : "[animation:wt-card-in-left_var(--motion-menu)_var(--ease-out)]"
+          ? below
+            ? "pointer-events-none [animation:wt-menu-out_var(--motion-menu-exit)_var(--ease-in)_forwards]"
+            : "pointer-events-none [animation:wt-card-out-left_var(--motion-menu-exit)_var(--ease-in)_forwards]"
+          : below
+            ? "[animation:wt-menu-in_var(--motion-menu)_var(--ease-out)]"
+            : "[animation:wt-card-in-left_var(--motion-menu)_var(--ease-out)]"
       }`}
     >
       <span data-sync-message="" className="min-w-0 flex-1 leading-[1.3]">
@@ -154,6 +170,22 @@ function DetailsCard({
         </button>
       ) : null}
     </div>
+  );
+}
+
+// A 20px target round an 8px dot with a 2px ring of the tab strip's own fill,
+// as Survey's avatar badge (SyncStatusChip.jsx, BadgeSyncStatusDot).
+const BADGE_BUTTON =
+  "grid h-5 w-5 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0";
+
+/** The avatar's dot. No spinner here: Saving shows as the amber dot. */
+function BadgeDot({ status }: { status: SyncStatusView }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="box-content block h-2 w-2 rounded-full border-2 border-[var(--bg-chrome)] transition-[background-color] duration-[var(--motion-state)] ease-[var(--ease-state)]"
+      style={{ background: status.dot }}
+    />
   );
 }
 
