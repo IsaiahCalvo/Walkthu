@@ -21,7 +21,7 @@ import { useNodeSheetSync } from "./use-node-sheet-sync";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile, useViewerMode } from "./viewer-mode";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
-import { ShareMenuSeparator } from "./share-menu-icons";
+import { DownloadRowIcon, ShareMenuSeparator } from "./share-menu-icons";
 
 type Props = {
   walkthroughId: string;
@@ -185,7 +185,7 @@ export function ViewerShareMenu({
                   onClick={downloadNodeList}
                   className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
                 >
-                  <ListIcon className="h-4 w-4" />
+                  <DownloadRowIcon />
                   Download Excel (.xlsx)
                 </a>
                 <a
