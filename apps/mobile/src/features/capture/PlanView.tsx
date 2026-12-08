@@ -22,7 +22,7 @@ import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { DEFAULT_NODE_RING, nodeTypeColor } from "./CategoryChips";
-import { boundPlan, dropSpot, fitPage, zoomAt } from "./planGeometry";
+import { boundPlan, dropSpot, fitPage, tagShift, zoomAt } from "./planGeometry";
 
 const NODE = 22;
 
@@ -372,6 +372,7 @@ function NodeMarker({
 }) {
   const styles = useStyles();
   const [offset, setOffset] = useState<{ dx: number; dy: number } | null>(null);
+  const [tagWidth, setTagWidth] = useState(0);
   const latest = useRef({ node, page, onTap, onMove, onDragging });
   latest.current = { node, page, onTap, onMove, onDragging };
   // After a drop, hold the node where the finger left it until the saved
@@ -426,7 +427,10 @@ function NodeMarker({
     });
   }, [zoom]);
 
-  const left = (node.x / 100) * page.width - 50 + (offset?.dx ?? 0);
+  const centre = (node.x / 100) * page.width + (offset?.dx ?? 0);
+  const left = centre - 50;
+  // A Node near the page's side keeps its whole name on the page (#888).
+  const shift = tagShift(centre, tagWidth, page.width);
   const top = (node.y / 100) * page.height - NODE / 2 + (offset?.dy ?? 0);
   return (
     // The outer box only centres the tag under the dot; the grip is the dot
@@ -443,7 +447,11 @@ function NodeMarker({
         {...responder.panHandlers}
       >
         <View style={[styles.node, { borderColor: ring }, selected && styles.nodeSelected]} />
-        <Text style={[styles.tag, selected && styles.tagSelected]} numberOfLines={1}>
+        <Text
+          style={[styles.tag, selected && styles.tagSelected, shift !== 0 && { transform: [{ translateX: shift }] }]}
+          numberOfLines={1}
+          onLayout={(event) => setTagWidth(event.nativeEvent.layout.width)}
+        >
           {node.title}
         </Text>
       </View>
