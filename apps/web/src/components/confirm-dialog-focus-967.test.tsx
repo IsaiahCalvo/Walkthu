@@ -60,3 +60,15 @@ it("gives focus back to the button that opened it on Cancel and on Escape", () =
   expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(document.activeElement).toBe(opener);
 });
+
+it("keeps the press on the dark ground from also moving focus, so it goes back to the opener", () => {
+  const opener = open();
+  const scrim = screen.getByRole("alertdialog").parentElement!;
+  const press = new MouseEvent("pointerdown", { bubbles: true, cancelable: true });
+  act(() => {
+    scrim.dispatchEvent(press);
+  });
+  expect(press.defaultPrevented).toBe(true);
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(document.activeElement).toBe(opener);
+});

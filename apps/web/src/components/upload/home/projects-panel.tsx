@@ -298,7 +298,7 @@ export function ProjectsPanel({
                 <div role="alert" className="space-y-2">
                   <p className="text-[13px] font-semibold text-[var(--ink)]">Project not found</p>
                   <p className={PAGE_COUNT}>It may have been deleted, or you may not have access.</p>
-                  <Link href="/" className={BUTTON}>Go to Home</Link>
+                  <Link href="/" className={BUTTON} data-state-control>Go to Home</Link>
                 </div>
               ) : (
                 <div role="alert" className="flex items-center gap-3">

@@ -21,7 +21,10 @@ describe("a bad import link (#965)", () => {
   it("offers Home, since there is nothing to retry", () => {
     render(<ImportTransfer projectId="not-a-project" transferId="nope" userId="u1" />);
     expect(screen.getByRole("alert").textContent).toBe("This import link is invalid.");
-    expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/");
+    const home = screen.getByRole("link", { name: "Go to Home" });
+    expect(home.getAttribute("href")).toBe("/");
+    // Drawn as a button, it takes the button's hover and press tint.
+    expect(home.hasAttribute("data-state-control")).toBe(true);
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 });
@@ -39,7 +42,9 @@ describe("a project you can't open (#965)", () => {
     const detail = within(screen.getByTestId("project-detail"));
     expect(await detail.findByText("Project not found")).toBeTruthy();
     expect(detail.getByText("It may have been deleted, or you may not have access.")).toBeTruthy();
-    expect(detail.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/");
+    const home = detail.getByRole("link", { name: "Go to Home" });
+    expect(home.getAttribute("href")).toBe("/");
+    expect(home.hasAttribute("data-state-control")).toBe(true);
     expect(detail.queryByRole("button", { name: "Try again" })).toBeNull();
     expect(detail.queryByText("Could not load this project.")).toBeNull();
   });

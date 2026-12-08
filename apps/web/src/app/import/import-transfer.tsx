@@ -62,7 +62,7 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
         // A bad link has nothing to retry: offer the way back (#965).
         <>
           <p role="alert">This import link is invalid.</p>
-          <Link href="/" className={BUTTON}>Go to Home</Link>
+          <Link href="/" className={BUTTON} data-state-control>Go to Home</Link>
         </>
       ) : error ? (
         <>

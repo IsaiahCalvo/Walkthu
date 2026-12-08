@@ -96,7 +96,11 @@ export function ConfirmDialog({
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => {
         event.stopPropagation();
-        if (event.target === event.currentTarget) onCancel();
+        if (event.target !== event.currentTarget) return;
+        // No mousedown after this, so the press doesn't move focus to the
+        // page once the box is gone: focus goes back to its opener (#967).
+        event.preventDefault();
+        onCancel();
       }}
     >
       <div
