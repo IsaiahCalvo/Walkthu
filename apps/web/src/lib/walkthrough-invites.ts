@@ -41,6 +41,14 @@ export function inviteExpiryFrom(now = Date.now()): string {
   return new Date(now + INVITE_LIFETIME_MS).toISOString();
 }
 
+/** The longest note an invite email carries, as in Survey (INVITE_MESSAGE_MAX). */
+export const INVITE_MESSAGE_MAX = 500;
+
+/** The note as it goes out: trimmed and no longer than Survey allows. */
+export function cleanInviteMessage(value: unknown): string {
+  return typeof value === "string" ? value.trim().slice(0, INVITE_MESSAGE_MAX) : "";
+}
+
 /** A second email to the same person waits this long. */
 export const RESEND_COOLDOWN_MS = 60_000;
 

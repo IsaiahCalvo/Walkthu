@@ -1,11 +1,12 @@
 "use client";
 
-// Share > Invite by email (#645). The owner types an email and picks Viewer
-// or Editor; Walkthru emails the person a link. The list below shows each
-// invite, whether the person has opened the walk yet, and when it was last
-// sent. A Viewer only looks; an Editor changes the walk like a team member.
+// Share > Invite by email (#645). Laid out as Survey's Share window: the
+// Permission (Viewer or Editor) on top, then the email, an optional message
+// that shows in the email, and Send. Walkthru emails the person a link. The
+// list below shows each invite and whether the person has opened the walk.
+// A Viewer only looks; an Editor changes the walk like a team member.
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import {
   changeWalkthroughInviteRoleAction,
   inviteToWalkthroughAction,
@@ -14,14 +15,18 @@ import {
   resendWalkthroughInviteAction,
 } from "@/app/actions/walkthrough-invite-actions";
 import {
+  INVITE_MESSAGE_MAX,
   inviteStatusDetail,
   inviteStatusWord,
   type WalkthroughInvite,
   type WalkthroughInviteRole,
 } from "@/lib/walkthrough-invites";
 import { orUnreachable } from "@/lib/server-reach";
+import { MOTION_MS } from "@/lib/motion";
+import { fadeIn, glideBy, stopGlide } from "@/lib/layout-glide";
 import {
   DIALOG_INPUT,
+  DIALOG_LABEL,
   DIALOG_SECTION,
   DIALOG_SELECT,
   buttonClass,
@@ -31,10 +36,38 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
   const [invites, setInvites] = useState<WalkthroughInvite[] | null>(null);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<WalkthroughInviteRole>("viewer");
+  const [message, setMessage] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
   const [sending, setSending] = useState(false);
+  const hostRef = useRef<HTMLElement>(null);
+  const lastTops = useRef<Map<string, number> | null>(null);
+
+  // Nothing jumps (SUITE-RULES Motion): when a note shows or a row comes or
+  // goes, what sits below glides to its new place and a new row fades in.
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const next = new Map<string, number>();
+    for (const node of host.querySelectorAll<HTMLElement>("[data-glide-key]")) {
+      const key = node.dataset.glideKey ?? "";
+      // offsetTop is where layout puts it, so a glide still running doesn't
+      // skew it. A row is measured against the list it sits in, so it never
+      // glides twice when the whole list moves.
+      const holder = node.parentElement?.closest<HTMLElement>("[data-glide-key]");
+      const top = layoutTop(node, host) - (holder ? layoutTop(holder, host) : 0);
+      const before = lastTops.current?.get(key);
+      if (before === undefined) {
+        if (lastTops.current) fadeIn(node, MOTION_MS.panel);
+      } else if (Math.abs(before - top) >= 0.5) {
+        stopGlide(node);
+        glideBy(node, 0, before - top, MOTION_MS.panel);
+      }
+      next.set(key, top);
+    }
+    lastTops.current = next;
+  });
 
   // Loading the list never blocks Send: the placeholder rows show instead.
   useEffect(() => {
@@ -75,7 +108,7 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
     setSending(true);
     startTransition(async () => {
       const result = await orUnreachable(
-        inviteToWalkthroughAction({ walkthroughId, email: typed, role }),
+        inviteToWalkthroughAction({ walkthroughId, email: typed, role, message }),
       );
       setSending(false);
       if (!result.ok) {
@@ -84,6 +117,7 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
       }
       replace(result.invite);
       setEmail("");
+      setMessage("");
       if (result.emailSent) {
         setNote(`Invite sent to ${result.invite.email}.`);
       } else {
@@ -138,15 +172,28 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
   }
 
   return (
-    <section className="mt-4 space-y-5" data-testid="invite-section">
-      <div>
-        <h3 className={DIALOG_SECTION}>Invite by email</h3>
-        <p className="mt-1 text-[12px] leading-5 text-[var(--ink-muted)]">
-          We email them a link. They sign in or make a free account with that email to open
-          the walk.
-        </p>
-        <form onSubmit={send} className="mt-2 flex flex-wrap items-center gap-2" noValidate>
+    <section ref={hostRef} className="relative mt-4 space-y-5" data-testid="invite-section">
+      <form onSubmit={send} className="space-y-4" noValidate>
+        <div className="flex items-center gap-3">
+          <label htmlFor="invite-permission" className={DIALOG_LABEL}>
+            Permission
+          </label>
+          <select
+            id="invite-permission"
+            value={role}
+            onChange={(e) => setRole(e.target.value as WalkthroughInviteRole)}
+            className={`${DIALOG_SELECT} w-[104px]`}
+          >
+            <option value="viewer">Viewer</option>
+            <option value="editor">Editor</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="invite-email" className={`${DIALOG_SECTION} block`}>
+            Invite by email
+          </label>
           <input
+            id="invite-email"
             type="email"
             inputMode="email"
             autoComplete="off"
@@ -154,17 +201,43 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
             placeholder="name@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={`${DIALOG_INPUT} min-w-[180px] flex-1`}
+            className={`${DIALOG_INPUT} mt-2`}
           />
-          <select
-            aria-label="Permission"
-            value={role}
-            onChange={(e) => setRole(e.target.value as WalkthroughInviteRole)}
-            className={DIALOG_SELECT}
-          >
-            <option value="viewer">Viewer</option>
-            <option value="editor">Editor</option>
-          </select>
+          <p className="mt-2 text-[11px] leading-[1.4] text-[var(--ink-muted)]">
+            We email them a link. They sign in or make a free account with that email to open
+            the walk as {role === "editor" ? "an editor" : "a viewer"}.
+          </p>
+        </div>
+        <div>
+          <div className="flex items-baseline justify-between">
+            <label htmlFor="invite-message" className={DIALOG_SECTION}>
+              Message (optional)
+            </label>
+            <span className="text-[11px] tabular-nums text-[var(--ink-muted)]">
+              {message.length}/{INVITE_MESSAGE_MAX}
+            </span>
+          </div>
+          <textarea
+            id="invite-message"
+            aria-label="Message"
+            rows={2}
+            maxLength={INVITE_MESSAGE_MAX}
+            placeholder="Add a note to the invite email"
+            value={message}
+            onChange={(e) => setMessage(e.target.value.slice(0, INVITE_MESSAGE_MAX))}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && e.shiftKey) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
+            className={`${DIALOG_INPUT} mt-2 h-auto min-h-[52px] resize-y py-2 leading-[1.45]`}
+          />
+          <p className="mt-2 text-[11px] leading-[1.4] text-[var(--ink-muted)]">
+            Shows in the email as a note from you. Shift+Enter sends.
+          </p>
+        </div>
+        <div data-glide-key="send" className="flex justify-end">
           <button
             type="submit"
             disabled={busy}
@@ -173,18 +246,22 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
           >
             {sending ? "Sending invite…" : `Send ${role} invite`}
           </button>
-        </form>
+        </div>
         <div aria-live="polite">
-          {note ? <p className="mt-2 text-[12px] text-[var(--ink-muted)]">{note}</p> : null}
+          {note ? (
+            <p data-glide-key="note" className="text-[12px] text-[var(--ink-muted)]">
+              {note}
+            </p>
+          ) : null}
           {error ? (
-            <p role="alert" className="mt-2 text-[12px] text-[var(--danger-text)]">
+            <p data-glide-key="error" role="alert" className="text-[12px] text-[var(--danger-text)]">
               {error}
             </p>
           ) : null}
         </div>
-      </div>
+      </form>
 
-      <div>
+      <div data-glide-key="list">
         <h3 className={DIALOG_SECTION}>
           People invited{invites ? ` (${invites.length})` : ""}
         </h3>
@@ -208,6 +285,7 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
               <li
                 key={invite.id}
                 data-testid="invite-row"
+                data-glide-key={`row:${invite.id}`}
                 className="flex flex-wrap items-center gap-2 border-b border-[var(--rule)] py-2.5 text-[12px] last:border-b-0"
               >
                 <div className="min-w-0 flex-1">
@@ -262,4 +340,19 @@ export function InviteSection({ walkthroughId, open }: { walkthroughId: string; 
       </div>
     </section>
   );
+}
+
+/** A node's top as layout places it inside host, ignoring any translate. */
+function layoutTop(node: HTMLElement, host: HTMLElement): number {
+  let top = 0;
+  let at: HTMLElement | null = node;
+  while (at && at !== host) {
+    top += at.offsetTop;
+    const parent = at.offsetParent as HTMLElement | null;
+    if (parent && parent !== host && !host.contains(parent)) {
+      return top - host.offsetTop;
+    }
+    at = parent;
+  }
+  return top;
 }

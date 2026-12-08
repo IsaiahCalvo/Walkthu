@@ -80,6 +80,7 @@ describe("Invite by email", () => {
 
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "friend@example.com" } });
     fireEvent.change(screen.getByLabelText("Permission"), { target: { value: "editor" } });
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "  See you Monday.  " } });
     fireEvent.click(screen.getByRole("button", { name: "Send editor invite" }));
 
     await screen.findByText("Invite sent to friend@example.com.");
@@ -87,7 +88,10 @@ describe("Invite by email", () => {
       walkthroughId: "wt-1",
       email: "friend@example.com",
       role: "editor",
+      message: "  See you Monday.  ",
     });
+    // The message box empties after a send, like the email box.
+    expect((screen.getByLabelText("Message") as HTMLTextAreaElement).value).toBe("");
     expect(screen.getAllByTestId("invite-row")).toHaveLength(1);
     expect((screen.getByLabelText("Email address") as HTMLInputElement).value).toBe("");
   });
