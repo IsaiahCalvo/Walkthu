@@ -58,15 +58,30 @@ export function SettingsView({
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
 
   const closeRef = useRef<HTMLButtonElement>(null);
+  // The parent passes a fresh onClose each render; read it through a ref so a
+  // re-render never pulls focus back to the × (or re-adds the key listener).
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
-    if (!onClose) return;
+    onCloseRef.current = onClose;
+  }, [onClose]);
+  const hasClose = Boolean(onClose);
+  useEffect(() => {
+    if (!hasClose) return;
     closeRef.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current?.();
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      // Closed: the menu row that opened Settings is gone, so focus goes back
+      // to your picture, as in Survey. Only when focus was left on nothing,
+      // so a StrictMode re-run (the dialog still up) leaves it on the ×.
+      const active = document.activeElement;
+      if (active && active !== document.body) return;
+      document.querySelector<HTMLElement>('button[aria-label="Account menu"]')?.focus({ preventScroll: true });
+    };
+  }, [hasClose]);
 
   // Survey's Settings (KAL-789, KAL-917): a dialog over Home titled Settings,
   // with an × at the top right, the sections listed on the left in 32px rows
