@@ -7,7 +7,10 @@
  * down while it holds focus (a tool shortcut, Delete, Escape), so a mouse user
  * who uses shortcuts gets rings at random. Here a press (mouse, pen or finger)
  * turns rings off; Tab, or an arrow / Home / End / Page key that moves focus,
- * turns them back on. Any other key leaves the choice alone.
+ * turns them back on. Enter and Space count too, but only when they move
+ * focus (they open a dialog or a menu that takes it, #969). Escape and every
+ * other key leave the choice alone: a mouse user who shuts a menu with Escape
+ * must not get a ring on its opener (owner's report, 2026-10-26).
  *
  * Published as <html data-focus-ring="pointer|keyboard">; globals.css reads
  * it. No attribute until the first input, so the browser's own rule applies
@@ -25,6 +28,8 @@ const NAVIGATION_KEYS = new Set([
   "PageUp",
   "PageDown",
 ]);
+/** Keys that press the focused control. Space presses on key up. */
+const ACTIVATION_KEYS = new Set(["Enter", " "]);
 
 export type FocusKeySource = "keyboard" | "maybe-keyboard" | null;
 
@@ -34,7 +39,7 @@ type KeyLike = Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey">;
 export function focusSourceFromKey(event: KeyLike): FocusKeySource {
   if (event.metaKey || event.ctrlKey || event.altKey) return null;
   if (event.key === "Tab") return "keyboard";
-  return NAVIGATION_KEYS.has(event.key) ? "maybe-keyboard" : null;
+  return NAVIGATION_KEYS.has(event.key) || ACTIVATION_KEYS.has(event.key) ? "maybe-keyboard" : null;
 }
 
 function setSource(doc: Document, source: "pointer" | "keyboard") {
@@ -54,8 +59,23 @@ export function installFocusRingSource(win: Window = window): () => void {
 
   const onPointerDown = () => {
     pendingKeyFocus = null;
+    spaceFrom = null;
     setSource(doc, "pointer");
   };
+  // A focus change in the task after the key means the key moved focus.
+  const checkSoon = (before: Element | null) => {
+    if (timer !== null) win.clearTimeout(timer);
+    pendingKeyFocus = before;
+    timer = win.setTimeout(() => {
+      timer = null;
+      if (pendingKeyFocus === before && doc.activeElement !== before) {
+        setSource(doc, "keyboard");
+      }
+      pendingKeyFocus = null;
+    }, 0);
+  };
+  // Where focus was when Space went down: a button presses on Space's key up.
+  let spaceFrom: Element | null = null;
   const onKeyDown = (event: KeyboardEvent) => {
     const source = focusSourceFromKey(event);
     if (source === "keyboard") {
@@ -66,22 +86,25 @@ export function installFocusRingSource(win: Window = window): () => void {
     // An arrow key only counts when it moves focus (a menu, a list). On the
     // plan it pans the page and must not light the toolbar.
     const before = doc.activeElement;
-    pendingKeyFocus = before;
-    timer = win.setTimeout(() => {
-      timer = null;
-      if (pendingKeyFocus === before && doc.activeElement !== before) {
-        setSource(doc, "keyboard");
-      }
-      pendingKeyFocus = null;
-    }, 0);
+    if (event.key === " ") spaceFrom = before;
+    checkSoon(before);
+  };
+  const onKeyUp = (event: KeyboardEvent) => {
+    if (event.key !== " " || spaceFrom === null) return;
+    const before = spaceFrom;
+    spaceFrom = null;
+    if (doc.activeElement === before) checkSoon(before);
+    else setSource(doc, "keyboard");
   };
 
   const options = { capture: true, passive: true } as const;
   win.addEventListener("pointerdown", onPointerDown, options);
   win.addEventListener("keydown", onKeyDown, options);
+  win.addEventListener("keyup", onKeyUp, options);
   return () => {
     if (timer !== null) win.clearTimeout(timer);
     win.removeEventListener("pointerdown", onPointerDown, options);
     win.removeEventListener("keydown", onKeyDown, options);
+    win.removeEventListener("keyup", onKeyUp, options);
   };
 }
