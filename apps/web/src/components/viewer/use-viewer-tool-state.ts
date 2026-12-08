@@ -14,6 +14,22 @@ const READONLY_TOOL_IDS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
 const BLOCKING_ESCAPE_OVERLAY_SELECTOR =
   'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [data-testid="pin-popup"], [data-testid="pin-sidebar"][data-open="true"], [data-laser-layer]';
 
+const SPACE_PRESSES =
+  'button, summary, [role="button"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="option"], input[type="checkbox"], input[type="radio"]';
+
+/**
+ * Space on a control reached with the keyboard presses it, as everywhere
+ * else (#957). Hold-Space-to-pan was eating it on every button in a walk. A
+ * control last clicked with the mouse still lets Space pan, so a mouse user
+ * who just picked a tool can hold Space as before (lib/focus-ring-source.ts
+ * says how focus last moved).
+ */
+function spacePressesFocusedControl(target: EventTarget | null): boolean {
+  if (typeof document === "undefined") return false;
+  if (document.documentElement.getAttribute("data-focus-ring") !== "keyboard") return false;
+  return target instanceof Element && target.matches(SPACE_PRESSES) && !target.matches(":disabled");
+}
+
 function normalizeToolForMode(tool: ToolId, readonly: boolean): ToolId {
   return readonly && !READONLY_TOOL_IDS.has(tool) ? "select" : tool;
 }
@@ -110,6 +126,7 @@ export function useViewerToolState({
       }
 
       if (isSpacePanHotkey(event.key, event.code)) {
+        if (spacePressesFocusedControl(event.target)) return;
         event.preventDefault();
         if (event.repeat) return;
         if (spacePanRestoreToolRef.current || activeToolRef.current === "pan") {

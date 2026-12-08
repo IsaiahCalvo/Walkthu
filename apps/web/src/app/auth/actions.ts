@@ -370,8 +370,11 @@ export async function signInWithOAuthAction(formData: FormData) {
   redirect(url);
 }
 
-export async function signOutAction() {
+export async function signOutAction(formData?: FormData) {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/auth");
+  // "Sign out and switch" (a walk shared with another email) comes back to
+  // the walk after the next sign-in.
+  const next = formData ? nextFrom(formData) : "/";
+  redirect(next === "/" ? "/auth" : `/auth?next=${encodeURIComponent(next)}`);
 }

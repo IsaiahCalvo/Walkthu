@@ -6,6 +6,7 @@ import { timeAgo } from "@/lib/time-ago";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import dynamic from "next/dynamic";
 import type { NodeSheetSync } from "./use-node-sheet-sync";
+import { FolderRowIcon } from "./share-menu-icons";
 
 const SaveDialog = dynamic(() => import("@/components/upload/onedrive-save-dialog").then((module) => module.OneDriveSaveDialog), { ssr: false });
 
@@ -49,7 +50,7 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
       </button>
       {!link && title ? (
         <button type="button" role="menuitem" disabled={busy || choose} className={item} onClick={() => setChoose(true)}>
-          <SheetIcon className="h-4 w-4 shrink-0" /> Choose a location for live Excel
+          <FolderRowIcon /> Choose a location for live Excel
         </button>
       ) : null}
       {choose && title ? (
@@ -101,7 +102,7 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
 
 function SheetIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon="sheet">
       <rect x="4" y="4" width="16" height="16" rx="2" />
       <path d="M4 10h16M4 15h16M10 4v16" />
     </svg>

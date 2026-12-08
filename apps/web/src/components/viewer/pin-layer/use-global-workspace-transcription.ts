@@ -282,7 +282,12 @@ export function useGlobalWorkspaceTranscription({
       ? null
       : transcriptionReady.cloud && !cloudAllowed
         ? "Transcription isn’t part of this plan."
-        : "Transcription isn’t turned on yet. Your recording is saved, and you can transcribe it once it is.",
+        : recordingId
+          ? "Transcription isn’t turned on yet. Your recording is saved, and you can transcribe it once it is."
+          : hasActiveRecording
+            ? "Transcription isn’t turned on yet."
+            // No recording on this walk: say so, not that one is saved (#965).
+            : "No recording yet, so there is nothing to transcribe.",
     status,
     transcriptionButtonLabel,
     transcriptionError: transcriptionError ?? durableTranscriptionError,

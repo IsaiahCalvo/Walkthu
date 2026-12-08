@@ -33,7 +33,25 @@
         --font-geist-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         --font-geist-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       }
+      /* The frame paints before the app's code runs (SUITE-RULES "Show the
+         frame at once", #954): a signed-in person on Home or a walk sees the
+         tab strip at once, the same size as the real one, and the app draws
+         over it when it mounts. */
+      html[data-boot-frame="shell"] #root:empty::before {
+        content: "";
+        display: block;
+        box-sizing: border-box;
+        height: 32px;
+        border-bottom: 1px solid var(--border-1, #2c2c2f);
+        background: var(--bg-chrome, #1c1c1e);
+      }
+      @media (pointer: coarse), (max-width: 767px) {
+        html[data-boot-frame="shell"] #root:empty::before {
+          height: 44px;
+        }
+      }
     </style>
+    <script src="/boot-frame.js"></script>
   </head>
   <body class="h-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
     <div id="root" class="h-full"></div>

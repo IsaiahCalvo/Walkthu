@@ -66,7 +66,7 @@ export function SavePdfToOneDrive({
         className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress disabled:opacity-60"
       >
         <CloudIcon className="h-4 w-4 shrink-0" />
-        Save PDF to OneDrive
+        Save PDF to OneDrive / SharePoint
       </button>
       {state.kind === "busy" ? <p className="px-2.5 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
       {exportError ? (
@@ -76,7 +76,7 @@ export function SavePdfToOneDrive({
       ) : null}
       {picking ? (
         <OneDriveSaveDialog
-          heading="Save PDF to OneDrive or SharePoint"
+          heading="Save PDF to OneDrive / SharePoint"
           defaultName={state.name}
           bytes={state.bytes}
           onSaved={(saved) => setState({ kind: "done", ...saved })}

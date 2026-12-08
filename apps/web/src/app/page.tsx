@@ -46,10 +46,10 @@ export default async function Home() {
                 {SESSION_CHECK_UNAVAILABLE_MESSAGE}
               </p>
             ) : null}
-            <Link href="/auth" className={AUTH_PRIMARY}>
+            <Link href="/auth" className={AUTH_PRIMARY} data-state-control>
               Sign in
             </Link>
-            <Link href="/auth?view=create" className={AUTH_PROVIDER}>
+            <Link href="/auth?view=create" className={AUTH_PROVIDER} data-state-control>
               Create account
             </Link>
             <div className={AUTH_FOOT}>
@@ -94,7 +94,7 @@ export default async function Home() {
           <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
             Ask the person who shared it for a new link.
           </p>
-          <Link href="/auth" className={`${AUTH_PRIMARY} pointer-coarse:min-h-11`}>
+          <Link href="/auth" className={`${AUTH_PRIMARY} pointer-coarse:min-h-11`} data-state-control>
             Sign in
           </Link>
         </section>

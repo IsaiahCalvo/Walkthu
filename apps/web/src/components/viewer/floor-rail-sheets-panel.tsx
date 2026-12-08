@@ -785,7 +785,7 @@ export function SheetsPanel({
                 aria-haspopup="menu"
                 // Survey's round page button sits in the page's own corner and always
                 // shows, so a touch screen can reach it.
-                className="absolute bottom-[10px] right-[max(10px,calc(50%-90px))] z-[2] flex h-6 w-6 items-center justify-center rounded-full bg-[var(--bg-elev-3)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
+                className="touch-hit absolute bottom-[10px] right-[max(10px,calc(50%-90px))] z-[2] flex h-6 w-6 items-center justify-center rounded-full bg-[var(--bg-elev-3)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
                 data-open={menu?.key === entry.key}
                 onClick={(event) => {
                   const rect = event.currentTarget.getBoundingClientRect();

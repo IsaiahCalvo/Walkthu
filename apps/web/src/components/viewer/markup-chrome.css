@@ -1110,9 +1110,10 @@
 
 
 
-/* The tool options row lies over the top of the plan, so it never pushes the
-   plan. On the desktop it fades in where it sits (and fades out in place:
-   useLeavingRow). On a phone it drops in from under the header and slides
+/* On the desktop the tool options row takes its own band above the plan,
+   and the plan glides down to make room (use-tool-row-room.ts, #947). The
+   row fades in where it sits (and fades out in place: useLeavingRow). On a
+   phone it still lies over the plan. On a phone it drops in from under the header and slides
    back up when it goes (use-sub-row-exit-ghost.ts); the two floating corner
    buttons (pages, notes) glide down below it on the same frame and the same
    time, so they never cover an option and stay tappable (#518, #519, #520).

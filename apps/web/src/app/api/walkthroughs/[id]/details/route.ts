@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth";
+import { isWrongAccountForWalkthrough } from "@/lib/walkthrough-wrong-account";
 import { PRIVATE_DETAILS_API_CACHE } from "@/lib/http-cache";
 import {
   createServerTiming,
@@ -20,7 +21,7 @@ export async function GET(
   ctx: { params: Params },
 ): Promise<Response> {
   const timing = createServerTiming();
-  await timing.measure("auth", () => requireUser());
+  const user = await timing.measure("auth", () => requireUser());
   const { id } = await timing.measure("params", () => ctx.params);
   const detailLevel = timing.measureSync("parse", () =>
     new URL(request.url).searchParams.get("level") === "initial"
@@ -46,8 +47,15 @@ export async function GET(
     throw error;
   }
   if (!details) {
+    // Followed an invite email while signed in with another account: say so,
+    // as Survey's invite page does, instead of "not found".
+    const wrongAccount = await timing.measure("invite", () =>
+      isWrongAccountForWalkthrough(id, user?.email ?? null),
+    );
     return jsonWithServerTiming(
-      { error: "Walkthrough not found" },
+      wrongAccount
+        ? { error: "Walkthrough not found", reason: "wrong_account" }
+        : { error: "Walkthrough not found" },
       timing,
       { status: 404 },
     );

@@ -653,9 +653,11 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
               />
 
+              {/* A tool's options row takes its own band above the plan
+                  (use-tool-row-room.ts, #947): the plan sits below it. */}
               <div
                 data-document-pill-host
-                className="relative min-h-0 flex-1"
+                className="relative min-h-0 flex-1 mt-[var(--tool-row-room,0px)]"
               >
                 <div
                   ref={viewportRef}
@@ -663,8 +665,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   data-active-page-key={activePageKey ?? undefined}
                   // Clipped with clip-path, not overflow: when a panel takes
                   // its room, the drawing keeps showing in the strip until
-                  // the panel slides over it (lib/panel-glide.ts).
+                  // the panel slides over it (lib/panel-glide.ts). The left
+                  // rail draws over it, so it never hides its left strip.
                   data-panel-glide="clip"
+                  data-panel-glide-over="left"
                   style={{ touchAction: "none" }}
                   className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] [clip-path:inset(0)] ${
                     activeTool === "pan"
@@ -766,11 +770,15 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   the rail's own edge (use-rail-edge-glide.ts): closing, the
                   clip keeps painting the strip it gave up, so the closing
                   panel is never cut off at once. It clips with clip-path,
-                  never overflow, so it can paint past its own edge. */}
+                  never overflow, so it can paint past its own edge. At rest
+                  it clips only its right side (#970): a clip-path clips
+                  fixed children too, and the View card and other popovers
+                  open left of the rail, out of this slot. The rail's aside
+                  clips its own left edge, so nothing else shows there. */}
               <div
                 id={notesRailRootId}
                 data-panel-glide="clip"
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(0)] max-sm:[clip-path:none]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] max-sm:[clip-path:none]"
               />
               {/* Portal target for the per-pin sidebar. It sits left of the
                   right rail: under the rail its close button could not be
