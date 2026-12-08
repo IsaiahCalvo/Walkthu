@@ -182,4 +182,19 @@ describe("SyncStatusControl as the avatar's dot", () => {
     const card = screen.getByRole("dialog", { name: "Sync status details" });
     expect(card.className).toContain("wt-menu-in");
   });
+
+  it("draws its card at the page's top level, above the viewer's toolbar and rail", () => {
+    const onRetry = vi.fn();
+    const { container } = render(
+      <SyncStatusControl status={syncStatusView({ online: false, waiting: 2 })} onRetry={onRetry} badge />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^Offline/ }));
+    const card = screen.getByRole("dialog", { name: "Sync status details" });
+    expect(container.contains(card)).toBe(false);
+    // A press inside the moved card is not a press outside: it stays open.
+    fireEvent.pointerDown(card);
+    expect(screen.getByRole("dialog", { name: "Sync status details" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Retry now" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });

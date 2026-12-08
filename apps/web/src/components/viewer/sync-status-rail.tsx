@@ -1,6 +1,6 @@
 "use client";
 
-import { autoUpdate, offset, shift, useFloating } from "@floating-ui/react";
+import { autoUpdate, FloatingPortal, offset, shift, useFloating } from "@floating-ui/react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { SyncStatusView } from "@/lib/sync-status";
@@ -56,7 +56,9 @@ export function SyncStatusControl({
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (rootRef.current?.contains(target) || refs.floating.current?.contains(target)) return;
+      setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -71,7 +73,7 @@ export function SyncStatusControl({
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [open, refs.domReference]);
+  }, [open, refs.domReference, refs.floating]);
 
   const activate = () => {
     setOpen((value) => !value);
@@ -100,15 +102,30 @@ export function SyncStatusControl({
         {status.label}
       </span>
       {shown ? (
-        <DetailsCard
-          status={status}
-          leaving={leaving}
-          onRetry={onRetry}
-          onClose={() => setOpen(false)}
-          position={floatingStyles}
-          setCard={refs.setFloating}
-          below={badge}
-        />
+        badge ? (
+          // The tab strip's avatar sits in a lower layer than the viewer's
+          // toolbar and right rail, so a card left inside it draws under them.
+          <FloatingPortal>
+            <DetailsCard
+              status={status}
+              leaving={leaving}
+              onRetry={onRetry}
+              onClose={() => setOpen(false)}
+              position={floatingStyles}
+              setCard={refs.setFloating}
+              below
+            />
+          </FloatingPortal>
+        ) : (
+          <DetailsCard
+            status={status}
+            leaving={leaving}
+            onRetry={onRetry}
+            onClose={() => setOpen(false)}
+            position={floatingStyles}
+            setCard={refs.setFloating}
+          />
+        )
       ) : null}
     </div>
   );
