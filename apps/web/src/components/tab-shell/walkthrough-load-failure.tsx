@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { signOutAction } from "@/app/auth/actions";
 
 /**
  * Anchor the compact notice to the plan below the main toolbar.
@@ -89,4 +90,52 @@ export function WalkthroughLoadFailure({
     </div>
   );
   return compact ? <InViewerArea>{box}</InViewerArea> : box;
+}
+
+/**
+ * A walk shared with another email, opened from the invite while signed in
+ * with this account. Same words and way out as Survey's invite page: sign out,
+ * then sign back in with the invited email and land on this walk again.
+ */
+export function WalkthroughWrongAccount({
+  walkthroughId,
+  signOut = signOutAction,
+}: {
+  walkthroughId: string;
+  signOut?: (formData: FormData) => void | Promise<void>;
+}) {
+  return (
+    <div className="flex h-full items-center justify-center bg-[var(--bg-canvas)] px-6">
+      <div role="alert" className="max-w-md text-center" data-wrong-account>
+        <h1 className="text-lg font-semibold text-[var(--text-primary)]">
+          Wrong account
+        </h1>
+        <p className="mt-1 text-sm text-[var(--text-muted)]">
+          This walk was shared with a different email address. Sign out and
+          sign back in with the invited email to open it.
+        </p>
+        <div className="mt-3 flex items-center justify-center gap-2">
+          <Link
+            href="/"
+            className="inline-block rounded border border-[var(--border-2)] px-3 py-1.5 text-sm text-[var(--text-primary)]"
+          >
+            Go to Home
+          </Link>
+          <form action={signOut}>
+            <input
+              type="hidden"
+              name="next"
+              value={`/walkthroughs/${encodeURIComponent(walkthroughId)}`}
+            />
+            <button
+              type="submit"
+              className="rounded bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-[var(--on-accent)]"
+            >
+              Sign out and switch
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
 }

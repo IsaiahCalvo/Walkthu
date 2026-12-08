@@ -11,7 +11,10 @@ import {
   takePrefetchedWalkthroughDetails,
 } from "@/lib/walkthrough-open-warmup";
 import { WalkthroughLoading } from "./walkthrough-loading";
-import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
+import {
+  WalkthroughLoadFailure,
+  WalkthroughWrongAccount,
+} from "./walkthrough-load-failure";
 import {
   selectedBootstrapPreview,
   withBootstrapPreviewUrl,
@@ -27,6 +30,7 @@ type LoadState =
   | { status: "loading"; walkthroughId: string }
   | { status: "ready"; walkthroughId: string; details: WalkthroughDetails }
   | { status: "not-found"; walkthroughId: string }
+  | { status: "wrong-account"; walkthroughId: string }
   | { status: "error"; walkthroughId: string };
 
 type PreviewState =
@@ -97,7 +101,14 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
             signal: controller.signal,
           }));
         if (response.status === 404) {
-          setLoadState({ status: "not-found", walkthroughId });
+          const body = (await response.json().catch(() => null)) as {
+            reason?: string;
+          } | null;
+          if (controller.signal.aborted) return;
+          setLoadState({
+            status: body?.reason === "wrong_account" ? "wrong-account" : "not-found",
+            walkthroughId,
+          });
           return;
         }
         if (!response.ok) throw new Error("Walkthrough request failed.");
@@ -182,6 +193,9 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
         homeLink
       />
     );
+  }
+  if (currentLoadState.status === "wrong-account") {
+    return <WalkthroughWrongAccount walkthroughId={walkthroughId} />;
   }
   if (currentLoadState.status === "error") {
     return (
