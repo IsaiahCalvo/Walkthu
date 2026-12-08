@@ -122,6 +122,14 @@ export async function putSignedUploads(
   if (firstFailure !== undefined) throw firstFailure;
 }
 
+const SAVE_FAILED_REASON = "Couldn\u2019t save this plan. Try again.";
+
+// A failure must always say something: an empty reason hid the error and its
+// Retry on Home (Walkthu #929).
+export function shownReason(reason: string | null | undefined): string {
+  return reason?.trim() ? reason : SAVE_FAILED_REASON;
+}
+
 const UNREACHABLE_REASON =
   "Couldn\u2019t reach Walkthru to save this plan. Check your connection and try again.";
 
@@ -219,7 +227,7 @@ export async function uploadAndCreateWalkthrough({
       : undefined,
   }).catch(() => ({ ok: false as const, reason: UNREACHABLE_REASON }));
   if (!prep.ok) {
-    return { ok: false, reason: prep.reason, code: "server" };
+    return { ok: false, reason: shownReason(prep.reason), code: "server" };
   }
 
   // Step 2: Browser → Storage direct PUT via XHR (gives us upload progress).
@@ -374,7 +382,7 @@ export async function uploadFloorPlanToWalkthrough({
       : undefined,
   });
   if (!prep.ok) {
-    return { ok: false, reason: prep.reason, code: "server" };
+    return { ok: false, reason: shownReason(prep.reason), code: "server" };
   }
 
   try {
