@@ -1,0 +1,72 @@
+"use client";
+
+import { useEffect } from "react";
+import { createClient as createBrowserSupabase } from "@/utils/supabase/client";
+
+// A Walkthru Pro or Kal Voe Suite plan bought on kalvoe.com, or through
+// Walkthru's own checkout, is turned on by asking the server to check the
+// buyer's plan (KAL-856). Home and the Subscription settings both ask, so a
+// buyer sees Pro as soon as Walkthru opens, not only after opening
+// Settings > Subscription. When the server changes the plan, a fresh session
+// carries it, and the page reloads to show it.
+
+const RETRY_DELAY_MS = 3000;
+const TRIES_AFTER_CHECKOUT = 6;
+
+// Home and Settings can mount together; they share one check at a time.
+let inFlight: Promise<void> | null = null;
+
+export function resetSuitePlanSyncForTests() {
+  inFlight = null;
+}
+
+type SyncDeps = {
+  fetchImpl?: typeof fetch;
+  refreshSession?: () => Promise<unknown>;
+  reload?: () => void;
+  wait?: (ms: number) => Promise<void>;
+  search?: string;
+  isCancelled?: () => boolean;
+};
+
+export async function runSuitePlanSync(deps: SyncDeps = {}): Promise<boolean> {
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const refreshSession =
+    deps.refreshSession ?? (() => createBrowserSupabase().auth.refreshSession());
+  const reload = deps.reload ?? (() => window.location.reload());
+  const wait =
+    deps.wait ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const search = deps.search ?? window.location.search;
+  const isCancelled = deps.isCancelled ?? (() => false);
+
+  // Right after a checkout, Stripe's notice can reach billing a few seconds
+  // after the buyer is sent back, so keep looking for a short while.
+  const justPaid = new URLSearchParams(search).get("billing") === "success";
+  const tries = justPaid ? TRIES_AFTER_CHECKOUT : 1;
+
+  for (let attempt = 0; attempt < tries && !isCancelled(); attempt += 1) {
+    if (attempt > 0) await wait(RETRY_DELAY_MS);
+    try {
+      const response = await fetchImpl("/api/billing/suite-sync", { method: "POST" });
+      const body = (await response.json().catch(() => null)) as { changed?: boolean } | null;
+      if (isCancelled() || !body?.changed) continue;
+      await refreshSession();
+      if (!isCancelled()) reload();
+      return true;
+    } catch {
+      // The plan check is best effort; the next visit tries again.
+    }
+  }
+  return false;
+}
+
+export function useSuitePlanSync(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled || inFlight) return;
+    inFlight = runSuitePlanSync()
+      .then(() => undefined)
+      .finally(() => {
+        inFlight = null;
+      });
+  }, [enabled]);
+}

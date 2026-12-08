@@ -56,6 +56,7 @@ import { DocumentSendDialog } from "./home/document-send-dialog";
 import { NewDocumentPicker } from "./home/new-document-picker";
 import { ProjectsPanel } from "./home/projects-panel";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
+import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
@@ -172,6 +173,9 @@ export function HomeTabContent({
   >(null);
   const duplicatingRef = useRef(false);
   const router = useRouter();
+  // A plan bought on kalvoe.com, or through Walkthru's checkout (which sends
+  // the buyer back here), turns on as soon as Walkthru opens (KAL-856).
+  useSuitePlanSync(user.accountPlan !== "developer");
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<HomeStatusFilter>("all");
