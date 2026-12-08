@@ -2,7 +2,7 @@
 
 import { renderHook, waitFor } from "@testing-library/react";
 import { IDBFactory } from "fake-indexeddb";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   endWalkthroughRecordingAction,
   saveOfflineRecordingAction,
@@ -21,6 +21,11 @@ import {
 import { LIVE_TAKE_GRACE_MS, listChunkTakes, readTakeAudio } from "@/lib/recording-chunk-store";
 import { uploadWalkthroughRecording } from "@/lib/walkthrough-audio";
 import { useDeviceRecording } from "./use-device-recording";
+
+// Multi-device recording is on by default now. This file pins the one-device
+// path, so it turns that flag off.
+beforeEach(() => window.localStorage.setItem("walkthrough.flag.multi-device-recording", "0"));
+afterEach(() => window.localStorage.removeItem("walkthrough.flag.multi-device-recording"));
 
 vi.mock("@/app/actions/audio-actions", () => ({
   endWalkthroughRecordingAction: vi.fn(),
