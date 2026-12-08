@@ -50,6 +50,8 @@ export const metadata: Metadata = {
 type AuthPageProps = {
   searchParams: Promise<{
     error?: string;
+    notice?: string;
+    step?: string;
     view?: string;
     next?: string;
     domain?: string;
@@ -57,8 +59,8 @@ type AuthPageProps = {
 };
 
 export default async function AuthPage({ searchParams }: AuthPageProps) {
-  const { error, view, next: nextParam, domain } = await searchParams;
-  const typedEmail = error
+  const { error, notice, step, view, next: nextParam, domain } = await searchParams;
+  const typedEmail = error || notice
     ? ((await cookies()).get(SIGN_IN_EMAIL_COOKIE)?.value ?? "")
     : "";
   // Where sign-in returns to, such as a Company invite. Home when unset.
@@ -203,6 +205,8 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 next={next}
                 typedEmail={typedEmail}
                 serverError={error}
+                serverNotice={notice}
+                justSignedUp={step === "confirm" && !error}
               />
             )}
 
