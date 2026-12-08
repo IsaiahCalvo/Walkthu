@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { DIALOG_HEAD, DIALOG_INPUT, DIALOG_NATIVE, DIALOG_TITLE } from "@/components/dialog-look";
 import { DialogCloseButton } from "@/components/dialog-close-button";
+import { useDialogFocus } from "@/lib/dialog-focus";
 import { createClient } from "@/utils/supabase/client";
 import { connectMicrosoft, isDriveError, microsoftStatus } from "@/lib/microsoft-drive";
 import { webReleaseChannel } from "@/lib/release-channel";
@@ -96,6 +97,7 @@ export async function downloadSurveyPdf(name: string, path: string): Promise<Fil
 
 export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onProjectCreated, storageOnly }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const keepFocus = useDialogFocus(dialog);
   const [source, setSource] = useState<Source | null>(null);
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState("");
@@ -180,6 +182,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
 
   return (
     <dialog ref={dialog} aria-labelledby="new-document-heading" className={`${DIALOG_NATIVE} w-[560px] max-h-[85dvh] overflow-y-auto`}
+      onKeyDown={keepFocus}
       onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
       <header className={DIALOG_HEAD}>
         <h2 id="new-document-heading" className={DIALOG_TITLE}>{storageOnly ? "Connected Storage" : "New / Import"}</h2>

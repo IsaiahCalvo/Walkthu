@@ -44,18 +44,34 @@ export function ZoomPercentControl({
     onZoomPercentChange(nextPercent);
   }
 
+  const zoomOut = (
+    <button
+      type="button"
+      onClick={onZoomOut}
+      aria-label="Zoom out"
+      className="flex h-6 w-6 items-center justify-center rounded text-[13px] max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 12h14" /></svg>
+    </button>
+  );
+  const zoomIn = (
+    <button
+      type="button"
+      onClick={onZoomIn}
+      aria-label="Zoom in"
+      className="flex h-6 w-6 items-center justify-center rounded text-[13px] max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+    </button>
+  );
+
   return (
     <div
       className={`flex ${railOpen ? "h-8 min-w-[92px] items-center justify-center gap-0.5 px-1" : "flex-col items-center gap-0.5"}`}
     >
-      <button
-        type="button"
-        onClick={onZoomOut}
-        aria-label="Zoom out"
-        className={`flex h-6 w-6 items-center justify-center rounded text-[13px] max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] ${railOpen ? "" : "order-last"}`}
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 12h14" /></svg>
-      </button>
+      {/* Tab follows the screen (#953): on the closed rail the buttons
+          stand in a column, Zoom in on top; in a row, Zoom out leads. */}
+      {railOpen ? zoomOut : zoomIn}
       {isEditingPercent ? (
         <span className="inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]">
           <input
@@ -91,14 +107,7 @@ export function ZoomPercentControl({
           {percentLabel}
         </span>
       )}
-      <button
-        type="button"
-        onClick={onZoomIn}
-        aria-label="Zoom in"
-        className={`flex h-6 w-6 items-center justify-center rounded text-[13px] max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] ${railOpen ? "" : "order-first"}`}
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-      </button>
+      {railOpen ? zoomIn : zoomOut}
     </div>
   );
 }

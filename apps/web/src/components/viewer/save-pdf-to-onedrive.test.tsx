@@ -54,8 +54,8 @@ describe("SavePdfToOneDrive", () => {
     saveToOneDrive.mockResolvedValue({ name: "Level 2 (annotated) 1.pdf", webUrl: "https://od.example/p" });
     render(<SavePdfToOneDrive {...props} />);
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Save PDF to OneDrive" }));
-    expect(await screen.findByRole("dialog", { name: "Save PDF to OneDrive or SharePoint" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Save PDF to OneDrive / SharePoint" }));
+    expect(await screen.findByRole("dialog", { name: "Save PDF to OneDrive / SharePoint" })).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Collier" }));
     expect(await screen.findByText("Save in Collier")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Save here" }));
@@ -75,7 +75,7 @@ describe("SavePdfToOneDrive", () => {
     pdfState = { status: "error", error: "The source PDF is too large to export safely." };
     render(<SavePdfToOneDrive {...props} />);
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Save PDF to OneDrive" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Save PDF to OneDrive / SharePoint" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe("The source PDF is too large to export safely.");
     expect(saveToOneDrive).not.toHaveBeenCalled();

@@ -402,7 +402,7 @@ export function HomeIndex({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(f)}
-                className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 max-sm:h-auto max-sm:min-h-[44px] max-sm:shrink-0 max-sm:whitespace-nowrap max-sm:px-3 ${
+                className={`inline-flex h-6 items-center justify-center gap-1.5 rounded-full px-2.5 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-3 max-sm:h-auto max-sm:min-w-[44px] max-sm:min-h-[44px] max-sm:shrink-0 max-sm:whitespace-nowrap max-sm:px-3 ${
                   active ? PICK_ON : "cursor-pointer bg-[var(--paper-deep)] text-[var(--ink-soft)]"
                 }`}
               >

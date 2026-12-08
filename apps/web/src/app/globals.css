@@ -696,6 +696,9 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
     cursor: default;
   }
 
+  /* data-state-control: a link drawn as a button or a menu row (Sign in on
+     the landing page, Open Survey in the account menu) takes the same rest,
+     hover and press steps as a button (#945). */
   :where(
       button,
       [role="button"],
@@ -705,7 +708,8 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
       [role="menuitemcheckbox"],
       [role="option"],
       [role="switch"],
-      summary
+      summary,
+      [data-state-control]
     ) {
     transition-property: color, background-color, border-color, box-shadow, opacity;
     transition-duration: var(--motion-state);
@@ -756,6 +760,31 @@ html[data-focus-ring="pointer"]
   outline: none;
 }
 
+/* A text field reached with Tab shows the same 2px ring as every other
+   control (SUITE-RULES "Keyboard focus always shows"; suite keyboard pass,
+   Dec 8). Its edge colour alone was the only sign before. A field clicked
+   into keeps its edge only: "never on a mouse click". Beats a field's own
+   outline-none. */
+html[data-focus-ring="keyboard"]
+  :is(
+    textarea,
+    [contenteditable="true"],
+    input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="button"],
+        [type="submit"],
+        [type="reset"],
+        [type="color"],
+        [type="file"],
+        [type="hidden"]
+      )
+  ):focus-visible {
+  outline: 2px solid var(--focus, rgba(232, 231, 226, 0.75));
+  outline-offset: 1px;
+}
+
 :where(
     button,
     [role="button"],
@@ -765,7 +794,8 @@ html[data-focus-ring="pointer"]
     [role="menuitemcheckbox"],
     [role="option"],
     [role="switch"],
-    summary
+    summary,
+    [data-state-control]
   ):where(:not(:disabled, [aria-disabled="true"], [data-plain-states])) {
   --state-fill-hover: var(--state-hover);
   --state-fill-press: var(--state-pressed);
@@ -875,7 +905,8 @@ html[data-focus-ring="pointer"]
       [role="menuitemcheckbox"],
       [role="option"],
       [role="switch"],
-      summary
+      summary,
+      [data-state-control]
     ):where(
       :not(:disabled, [aria-disabled="true"], [data-plain-states], [class*="hover:bg-"])
     ):hover {
@@ -901,7 +932,8 @@ html[data-focus-ring="pointer"]
     [role="menuitemcheckbox"],
     [role="option"],
     [role="switch"],
-    summary
+    summary,
+    [data-state-control]
   ):where(
     :not(:disabled, [aria-disabled="true"], [data-plain-states], [class*="active:bg-"])
   ):active {
@@ -1029,6 +1061,26 @@ html[data-focus-ring="pointer"]
     font: var(--menu-font);
     padding-inline: var(--menu-item-pad-x);
     column-gap: var(--menu-item-gap);
+  }
+}
+
+/* A finger needs 44px (#955, phone and tablet pass). Every menu row grows
+   to that on a touch screen or a phone-wide window. Outside the layer, so it
+   beats a row's own fixed height. */
+@media (pointer: coarse), (max-width: 767px) {
+  .menu-row {
+    min-height: 44px;
+  }
+}
+
+/* A small control on a touch screen takes a 44px hit area around itself,
+   with no change to how it looks. Its box must be positioned (relative or
+   absolute) and must not clip (no overflow hidden). */
+@media (pointer: coarse) {
+  .touch-hit::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
   }
 }
 
