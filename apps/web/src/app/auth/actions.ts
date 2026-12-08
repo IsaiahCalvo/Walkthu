@@ -27,7 +27,10 @@ import {
   sessionNeedsCompanySignIn,
 } from "@/lib/company-sign-in";
 import { passwordMeetsRules } from "@/lib/password-rules";
-import { SIGN_IN_EMAIL_COOKIE } from "@/lib/sign-in-email-cookie";
+import {
+  SIGN_IN_EMAIL_COOKIE,
+  SIGN_IN_EMAIL_PAGE_DATA_COOKIE,
+} from "@/lib/sign-in-email-cookie";
 import { createClient } from "@/utils/supabase/server";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -82,12 +85,19 @@ function captchaOptions(formData: FormData): { captchaToken?: string } {
 
 async function rememberSignInEmail(email: string) {
   if (!email) return;
-  (await cookies()).set(SIGN_IN_EMAIL_COOKIE, email.slice(0, 320), {
+  const store = await cookies();
+  const options = {
     maxAge: 120,
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
-    path: "/auth",
+  };
+  store.set(SIGN_IN_EMAIL_COOKIE, email.slice(0, 320), { ...options, path: "/auth" });
+  // The Vite /auth page (the one production serves) asks
+  // /api/_page-data/auth-state for it, which the /auth cookie never reaches.
+  store.set(SIGN_IN_EMAIL_PAGE_DATA_COOKIE, email.slice(0, 320), {
+    ...options,
+    path: "/api/_page-data",
   });
 }
 
