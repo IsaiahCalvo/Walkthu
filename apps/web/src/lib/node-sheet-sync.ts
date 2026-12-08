@@ -1,6 +1,6 @@
 /**
- * A live Excel workbook of a walkthrough's node list (KAL-644 slice 4, Nightly
- * flag `onedrive`). "Sync with Excel" reads the workbook, brings in what was
+ * A live Excel workbook of a walkthrough's node list (KAL-644 slice 4, flag
+ * `onedrive`). "Sync with Excel" reads the workbook, brings in what was
  * changed there, and writes the workbook again from Walkthru.
  *
  * Plain rules, no guessing (docs/suite/SUITE-RULES.md):
