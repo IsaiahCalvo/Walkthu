@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import {
@@ -12,6 +12,7 @@ import {
   DIALOG_TITLE,
   buttonClass,
 } from "@/components/dialog-look";
+import { useDialogFocus } from "@/lib/dialog-focus";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 
 export type ConfirmOptions = {
@@ -80,30 +81,54 @@ export function ConfirmDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const card = useRef<HTMLDivElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
+  // Tab stays inside the box, and focus goes back to what opened it (#967).
+  const keepFocus = useDialogFocus(card);
+  const pressedGround = useRef(false);
+  // Focus the answer only after useDialogFocus has noted the opener:
+  // autoFocus would run first and leave nothing to give focus back to.
+  useLayoutEffect(() => confirmButton.current?.focus({ preventScroll: true }), []);
   return (
     <div
       className={`${DIALOG_SCRIM} z-[220]`}
       // React passes portal events up to the row that opened the box; stop
       // them so a click here never also picks or drags that row.
-      onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => {
         event.stopPropagation();
-        if (event.target === event.currentTarget) onCancel();
+        pressedGround.current = event.target === event.currentTarget;
+        // No mousedown after this, so the press doesn't move focus to the
+        // page once the box is gone: focus goes back to its opener (#967).
+        if (pressedGround.current) event.preventDefault();
+      }}
+      // The ground closes the box on the click, not the press: closed on the
+      // press, a tap's click landed on the link under it (tester on 968).
+      onClick={(event) => {
+        event.stopPropagation();
+        const ground = pressedGround.current && event.target === event.currentTarget;
+        pressedGround.current = false;
+        if (ground) onCancel();
       }}
     >
       <div
+        ref={card}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby={options.message ? "confirm-dialog-message" : undefined}
+        // A press on the title or the message focuses the box, not the page,
+        // so Escape still closes it (tester on 968).
+        tabIndex={-1}
         onKeyDown={(event) => {
           event.stopPropagation();
           if (event.key === "Escape") {
             event.preventDefault();
             onCancel();
+            return;
           }
+          keepFocus(event);
         }}
-        className={`${DIALOG_CARD} max-w-[380px]`}
+        className={`${DIALOG_CARD} max-w-[380px] outline-none`}
       >
         {/* Survey's DialogCard: the message sits in the head, 8px under the title. */}
         <div className={DIALOG_HEAD}>
@@ -124,8 +149,8 @@ export function ConfirmDialog({
             Cancel
           </button>
           <button
+            ref={confirmButton}
             type="button"
-            autoFocus
             onClick={onConfirm}
             className={buttonClass(options.danger ? "danger" : "primary")}
           >
