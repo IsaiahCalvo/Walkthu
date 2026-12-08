@@ -192,8 +192,48 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
         };
       }
     };
+    // Walkthru #976: when the card flips to the Node's other side (the Node
+    // near the top, so the card opens under it while the pill sat above), the
+    // old and new bounds don't meet, and any clip between them is a hard line
+    // across the leaving or the coming one, with its shadow cut to a box. So
+    // a flip is one cross-fade on the same panel time instead: the old copy
+    // fades out where it was and the new card fades in where it is, neither
+    // clipped, each with its whole shadow.
+    let crossed = false;
+    const crossFade = () => {
+      crossed = true;
+      const shown = reveal ? Number(reveal.currentTime ?? 0) : 0;
+      reveal?.cancel();
+      reveal = null;
+      endShell();
+      const coming = card.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: MOTION_MS.panel,
+        easing: EASE_OUT,
+        id: REVEAL_ID,
+      });
+      coming.currentTime = shown;
+      reveal = coming;
+      if (!ghost) return;
+      const gone = fold ? Number(fold.currentTime ?? 0) : 0;
+      fold?.cancel();
+      if (!ghost.isConnected) rootRef.current?.appendChild(ghost);
+      const leaving = ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: MOTION_MS.panel,
+        easing: EASE_OUT,
+        id: FOLD_ID,
+        fill: "forwards",
+      });
+      leaving.currentTime = gone;
+      fold = leaving;
+      leaving.onfinish = () => ghost.remove();
+    };
     const aim = () => {
+      if (crossed) return;
       const now = card.getBoundingClientRect();
+      if (apart(old.rect, now)) {
+        crossFade();
+        return;
+      }
       aimFold(now);
       const next = {
         top: Math.max(0, old.rect.top - now.top) / factor,
@@ -201,10 +241,10 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
         bottom: Math.max(0, now.bottom - old.rect.bottom) / factor,
         left: Math.max(0, old.rect.left - now.left) / factor,
       };
-      // When the card flips to the Node's other side, the old bounds miss it
-      // altogether: start from the edge nearest them, at no size, so the
-      // clip and the shell grow from the same line (tester, PR 960 round 6:
-      // the shell ran up to 20px ahead of the body on a card opening below).
+      // Insets that add up past the card (a flip cross-fades above, but a
+      // re-aim can still land insets wider than the box) start from the edge
+      // nearest the old bounds, at no size, so the clip and the shell grow
+      // from the same line (tester, PR 960 round 6).
       fitInside(next, now.width / factor, now.height / factor);
       const same = (Object.keys(next) as (keyof typeof next)[]).every(
         (side) => Math.abs(next[side] - aimed[side]) < 1,
@@ -278,6 +318,17 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
   }, []);
 
   return setCardRef;
+}
+
+/** True when two boxes don't overlap: the card flipped sides. Exported for tests. */
+export function apart(
+  a: { top: number; right: number; bottom: number; left: number },
+  b: { top: number; right: number; bottom: number; left: number },
+) {
+  return (
+    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) < 0.5 ||
+    Math.min(a.right, b.right) - Math.max(a.left, b.left) < 0.5
+  );
 }
 
 /** Keeps the card's clip on the main thread with the shell. Paints nothing. */

@@ -15,6 +15,7 @@ import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-lo
 import { useReorderGlide } from "@/lib/drag-motion";
 import { reopenRailAfterReload } from "./viewer-session";
 import { PaperSweep } from "@/components/skeleton/skeleton";
+import { railPageShape, useRailPageShapes } from "./rail-page-shapes";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
@@ -65,7 +66,14 @@ function SheetThumbnail({
     entry.blank && entry.widthPt && entry.heightPt
       ? { width: entry.widthPt, height: entry.heightPt }
       : null;
-  const shape = picked ?? thumbnail;
+  // Walkthru #977: the page's own shape from the viewer's PDF geometry comes
+  // before its picture, so the box never changes shape when the picture lands.
+  const shapes = useRailPageShapes();
+  const fileShape =
+    entry.assetFormat === "pdf"
+      ? railPageShape(shapes, entry.floorId, entry.sourcePageIndex ?? entry.pageIndex)
+      : undefined;
+  const shape = picked ?? fileShape ?? thumbnail;
   const ratio =
     shape?.width && shape.height
       ? ((quarterTurn ? shape.width : shape.height) /
