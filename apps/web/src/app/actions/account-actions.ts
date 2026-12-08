@@ -184,6 +184,8 @@ export type InviteOrganizationMemberResult =
       email: string;
       emailSent: boolean;
       emailReason?: string;
+      /** True when a live pending invite was sent again (its link still works). */
+      resent?: boolean;
     }
   | { ok: false; reason: string };
 
@@ -212,9 +214,11 @@ async function assertOrganizationSeatAvailable(
   organizationId: string,
   options?: { excludeInviteId?: string },
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
+  // An ended invite can't be accepted, so it holds no seat (invites retest
+  // Dec 8): count only pending invites that haven't ended.
   let pendingInvitesQuery = supabase
     .from("organization_invites")
-    .select("id", { count: "exact", head: true })
+    .select("id,expires_at")
     .eq("organization_id", organizationId)
     .eq("status", "pending");
   if (options?.excludeInviteId) {
@@ -226,7 +230,7 @@ async function assertOrganizationSeatAvailable(
   const [
     { data: organization, error: orgErr },
     { count: activeMembers, error: memberErr },
-    { count: pendingInvites, error: inviteErr },
+    { data: pendingInviteRows, error: inviteErr },
   ] = await Promise.all([
     supabase
       .from("organizations")
@@ -243,9 +247,13 @@ async function assertOrganizationSeatAvailable(
   if (orgErr) return { ok: false, reason: orgErr.message };
   if (memberErr) return { ok: false, reason: memberErr.message };
   if (inviteErr) return { ok: false, reason: inviteErr.message };
+  const now = Date.now();
+  const pendingInvites = (
+    (pendingInviteRows as Array<{ expires_at: string | null }> | null) ?? []
+  ).filter((row) => !row.expires_at || Date.parse(row.expires_at) > now).length;
   const seats = seatAvailability({
     activeMembers: activeMembers ?? 0,
-    pendingInvites: pendingInvites ?? 0,
+    pendingInvites,
     paidSeats: organization?.seat_count ?? 0,
   });
   if (!seats.hasOpenSeat) {
@@ -374,6 +382,7 @@ export async function inviteOrganizationMemberAction(input: {
     inviteUrl: invitePath,
     emailSent: emailResult.sent,
     emailReason: emailResult.sent ? undefined : emailResult.reason,
+    resent: stillOpen,
   };
 }
 

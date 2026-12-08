@@ -269,6 +269,18 @@ describe("Company invites, owner protection, and seat math (#589, #590)", () => 
     expect(mockState.db.organization_invites[0].token).not.toBe("old-token");
   });
 
+  it("an ended invite holds no seat", async () => {
+    // Owner plus one ended invite on a 2-seat team: a new person still fits.
+    mockState.db.organizations[0].seat_count = 2;
+    mockState.db.organization_invites.push({
+      id: "ended", organization_id: "org-1", invited_email: "gone@company.test",
+      role: "member", status: "pending", token: "ended-token", expires_at: "2025-01-01T00:00:00Z",
+    });
+    const result = await inviteOrganizationMemberAction({ organizationId: "org-1", email: "new@company.test", role: "member" });
+    expect(result.ok).toBe(true);
+    expect(result.ok && result.resent).toBe(false);
+  });
+
   it("uses the walk invite's words for a bad address", async () => {
     expect(await inviteOrganizationMemberAction({ organizationId: "org-1", email: "olive", role: "member" }))
       .toEqual({ ok: false, reason: "Enter a full email address, like name@example.com." });

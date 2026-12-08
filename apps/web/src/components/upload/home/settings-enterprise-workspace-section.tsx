@@ -8,7 +8,7 @@ import {
   removeOrganizationMemberAction,
   updateOrganizationMemberRoleAction,
 } from "@/app/actions/account-actions";
-import type { OrganizationWorkspace } from "@/lib/organizations";
+import { companyInviteIsLive, type OrganizationWorkspace } from "@/lib/organizations";
 import { shortDate } from "@/lib/walkthrough-invites";
 import { FIELD, SELECT_FIELD, buttonClass } from "./home-control-classes";
 import { FieldDesc, FieldRow, SettingsBlock } from "./settings-controls";
@@ -44,27 +44,37 @@ export function EnterpriseWorkspaceSection({
     workspace.seatCount - workspace.activeMembers - workspace.pendingInvites,
   );
 
-  function inviteMember() {
+  // Sending a live pending invite again takes no new seat, so it works on a
+  // full team too (invites retest Dec 8).
+  const typedEmail = inviteEmail.trim().toLowerCase();
+  const typedIsLiveInvite = workspace.invites.some(
+    (invite) => invite.email.toLowerCase() === typedEmail && companyInviteIsLive(invite),
+  );
+  const canInvite = openSeats > 0 || typedIsLiveInvite;
+
+  function inviteMember(target?: { email: string; role: OrganizationRole }) {
     startTeamTransition(async () => {
       setMessage(null);
       setInviteLink(null);
       const result = await inviteOrganizationMemberAction({
         organizationId: workspace.id,
-        email: inviteEmail,
-        role: inviteRole,
+        email: target?.email ?? inviteEmail,
+        role: (target?.role ?? inviteRole) === "admin" ? "admin" : "member",
       });
       if (!result.ok) {
         setMessage(result.reason);
         return;
       }
-      setInviteEmail("");
+      if (!target) setInviteEmail("");
       const absoluteInviteUrl = result.inviteUrl.startsWith("http")
         ? result.inviteUrl
         : `${window.location.origin}${result.inviteUrl}`;
       setInviteLink(absoluteInviteUrl);
       setMessage(
         result.emailSent
-          ? `Invite emailed to ${result.email}. Any earlier link to them no longer works.`
+          ? result.resent
+            ? `Invite emailed to ${result.email} again. The link they already have still works.`
+            : `Invite emailed to ${result.email}.`
           : `No email was sent: ${result.emailReason ?? "email isn't set up yet."} Copy the link below and send it to ${result.email} yourself.`,
       );
       await onWorkspaceChanged?.();
@@ -251,8 +261,8 @@ export function EnterpriseWorkspaceSection({
               </select>
               <button
                 type="button"
-                onClick={inviteMember}
-                disabled={teamPending || !inviteEmail.trim() || openSeats <= 0}
+                onClick={() => inviteMember()}
+                disabled={teamPending || !inviteEmail.trim() || !canInvite}
                 aria-busy={teamPending}
                 data-tone="accent"
                 className={buttonClass("primary", "md")}
@@ -273,6 +283,15 @@ export function EnterpriseWorkspaceSection({
                       Pending: {invite.email} · {roleLabel(invite.role)}
                       {companyInviteEndWords(invite.expiresAt)}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => inviteMember({ email: invite.email, role: invite.role })}
+                      // An ended invite needs an open seat for its new link.
+                      disabled={teamPending || (!companyInviteIsLive(invite) && openSeats <= 0)}
+                      className={buttonClass("ghost", "md")}
+                    >
+                      Resend invite
+                    </button>
                     <button
                       type="button"
                       onClick={() => cancelInvite(invite.id, invite.email)}
@@ -314,6 +333,6 @@ export function companyInviteEndWords(expiresAt: string | null | undefined, now 
   if (!expiresAt) return "";
   const end = Date.parse(expiresAt);
   if (!Number.isFinite(end)) return "";
-  if (end <= now) return " · Expired. Invite them again for a new link.";
+  if (end <= now) return " · Expired. Press Resend invite for a new link.";
   return ` · Expires ${shortDate(expiresAt, now)}`;
 }
