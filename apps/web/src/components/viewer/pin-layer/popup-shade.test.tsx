@@ -83,8 +83,8 @@ describe("the Node card's shadow follows its grow (PR 960)", () => {
     const layer = root.querySelector<HTMLElement>("[data-popup-shade]")!;
     expect(layer).not.toBeNull();
     expect(layer.style.filter).toContain("drop-shadow(0px 18px 24px");
-    // No size of its own: the filter covers only the copy and its shadow.
-    expect([layer.style.width, layer.style.height]).toEqual(["0px", "0px"]);
+    // The whole popup layer: a layer with no size dropped the shadow in some frames.
+    expect(layer.style.inset).toBe("0px");
     expect(layer.style.pointerEvents).toBe("none");
     expect(layer.getAttribute("aria-hidden")).toBe("true");
     // Under the card: before it in the layer, on the card's z-index.

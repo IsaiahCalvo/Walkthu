@@ -145,16 +145,12 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
         const layer = document.createElement("div");
         layer.setAttribute("aria-hidden", "true");
         layer.setAttribute("data-popup-shade", "");
-        // No size of its own, so the filter only covers the copy and its
-        // shadow, not the whole viewer; still the copy's containing block,
-        // at the same corner as the card's.
+        // The whole popup layer, so the copy sits where the card does. A
+        // layer with no size of its own drew the filter from a stale area,
+        // dropping the shadow in some frames (tester, PR 960 round 4).
         Object.assign(layer.style, {
           position: "absolute",
-          left: "0",
-          top: "0",
-          width: "0",
-          height: "0",
-          overflow: "visible",
+          inset: "0",
           zIndex: "10",
           pointerEvents: "none",
           filter: shadow,
