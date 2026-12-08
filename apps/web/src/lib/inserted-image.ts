@@ -201,7 +201,8 @@ export function requestInsertImage(request: InsertImageRequest) {
 }
 
 /** Opens the file picker; the chosen picture goes to the stroke layer. */
-export function pickImageToInsert(walkthroughId: string) {
+/** `onPicked` runs once a file is chosen, not when the picker is cancelled. */
+export function pickImageToInsert(walkthroughId: string, onPicked?: () => void) {
   const input = document.createElement("input");
   input.type = "file";
   input.accept = "image/png,image/jpeg,image/gif,image/webp";
@@ -211,7 +212,9 @@ export function pickImageToInsert(walkthroughId: string) {
     () => {
       const file = input.files?.[0];
       input.remove();
-      if (file) requestInsertImage({ walkthroughId, file });
+      if (!file) return;
+      onPicked?.();
+      requestInsertImage({ walkthroughId, file });
     },
     { once: true },
   );

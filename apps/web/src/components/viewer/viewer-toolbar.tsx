@@ -839,7 +839,11 @@ export function ViewerToolbar({
                                 type="button"
                                 aria-label="Add an image"
                                 onClick={() => {
-                                  if (activeViewer.walkthroughId) pickImageToInsert(activeViewer.walkthroughId);
+                                  // A chosen picture leaves Stamp (or any tool) for Select, so
+                                  // the next click picks the picture, never stamps (#801).
+                                  if (activeViewer.walkthroughId) {
+                                    pickImageToInsert(activeViewer.walkthroughId, () => handleClick("select"));
+                                  }
                                 }}
                                 className={TOOL_BUTTON}
                               >
