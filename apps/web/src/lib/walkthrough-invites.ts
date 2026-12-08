@@ -86,21 +86,37 @@ export function inviteRoleLabel(role: WalkthroughInviteRole): string {
   return role === "editor" ? "Editor" : "Viewer";
 }
 
-/** The line under an invite: "Joined", or when it was last sent. */
-export function inviteStatusLine(invite: WalkthroughInvite, now = Date.now()): string {
-  if (invite.state === "joined") return "Joined";
-  if (invite.state === "expired") return "Invite ended. Resend it to give them 7 more days.";
-  if (!invite.lastSentAt) return "Invited, email not sent";
-  return `Invited, sent ${timeAgo(invite.lastSentAt, now)}`;
+/** The invite's status word, as in Survey's Share > Manage access:
+ * "Active" once the person has opened the walk, "Pending" until then,
+ * "Expired" when nobody opened it in time. */
+export function inviteStatusWord(invite: WalkthroughInvite): "Active" | "Pending" | "Expired" {
+  if (invite.state === "joined") return "Active";
+  if (invite.state === "expired") return "Expired";
+  return "Pending";
 }
 
-function timeAgo(iso: string, now: number): string {
-  const ms = now - Date.parse(iso);
-  if (!Number.isFinite(ms) || ms < 60_000) return "just now";
-  const minutes = Math.floor(ms / 60_000);
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
-  const days = Math.floor(hours / 24);
-  return days === 1 ? "yesterday" : `${days} days ago`;
+/** The words after the status: when a pending invite ends ("Expires Dec 15",
+ * as in Survey), or what to do about one that ended. */
+export function inviteStatusDetail(invite: WalkthroughInvite, now = Date.now()): string {
+  if (invite.state === "joined") return "";
+  if (invite.state === "expired") return "Resend it to give them 7 more days.";
+  if (!invite.lastSentAt) return "Email not sent";
+  return invite.expiresAt ? `Expires ${shortDate(invite.expiresAt, now)}` : "";
+}
+
+/** The whole line under an invite: "Active", "Pending · Expires Dec 15". */
+export function inviteStatusLine(invite: WalkthroughInvite, now = Date.now()): string {
+  const detail = inviteStatusDetail(invite, now);
+  return detail ? `${inviteStatusWord(invite)} · ${detail}` : inviteStatusWord(invite);
+}
+
+// Survey's shortDate: "Dec 15", with the year only when it isn't this year.
+function shortDate(iso: string, now: number): string {
+  const date = new Date(iso);
+  const sameYear = date.getFullYear() === new Date(now).getFullYear();
+  return date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    ...(sameYear ? {} : { year: "numeric" }),
+  });
 }
