@@ -50,6 +50,7 @@ import {
   usePdfPageGeometry,
   type PdfPageGeometryPreparationResult,
 } from "./use-pdf-page-geometry";
+import { publishRailPageShapes } from "./rail-page-shapes";
 
 // CRITICAL — set in the SAME module as <Document/> mount per react-pdf v10 docs.
 // CRITICAL — public/-hosted path NOT bundler-resolved; sidesteps the Turbopack
@@ -272,6 +273,9 @@ function PdfRendererSession({
     handlePageLoadSuccess,
     preparePageGeometry,
   } = usePdfPageGeometry({ file: sessionFile, firstPageReady, isActive });
+  useEffect(() => {
+    publishRailPageShapes(floorId, defaultPageSize, pageSizes);
+  }, [defaultPageSize, floorId, pageSizes]);
   const documentColumnWidth =
     (pageSizes[0]?.width ?? defaultPageSize?.width ?? SHIMMER_WIDTH_PX) * scale;
 
