@@ -35,6 +35,8 @@ export type OrganizationInvite = {
   status: "pending" | "accepted" | "revoked" | "expired";
   token: string;
   createdAt: string;
+  /** When an unopened invite ends. Older rows may have none. */
+  expiresAt?: string | null;
 };
 
 export type OrganizationWorkspace = OrganizationSummary & {
@@ -284,7 +286,7 @@ async function listOrganizationInvites(
 ): Promise<OrganizationInvite[]> {
   const selected = supabase
     .from("organization_invites")
-    .select?.("id,invited_email,role,status,token,created_at") as {
+    .select?.("id,invited_email,role,status,token,created_at,expires_at") as {
     eq?: (column: string, value: unknown) => unknown;
   };
   const byOrg = selected.eq?.("organization_id", organizationId) as {
@@ -301,6 +303,7 @@ async function listOrganizationInvites(
       status: "pending" | "accepted" | "revoked" | "expired";
       token: string;
       created_at: string;
+      expires_at?: string | null;
     }>
   >(pending.order?.("created_at", { ascending: false }) ?? pending);
   return (data ?? []).map((invite) => ({
@@ -310,5 +313,6 @@ async function listOrganizationInvites(
     status: invite.status,
     token: invite.token,
     createdAt: invite.created_at,
+    expiresAt: invite.expires_at ?? null,
   }));
 }

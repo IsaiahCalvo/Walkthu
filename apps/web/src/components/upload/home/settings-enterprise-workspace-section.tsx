@@ -9,6 +9,7 @@ import {
   updateOrganizationMemberRoleAction,
 } from "@/app/actions/account-actions";
 import type { OrganizationWorkspace } from "@/lib/organizations";
+import { shortDate } from "@/lib/walkthrough-invites";
 import { FIELD, SELECT_FIELD, buttonClass } from "./home-control-classes";
 import { FieldDesc, FieldRow, SettingsBlock } from "./settings-controls";
 
@@ -270,6 +271,7 @@ export function EnterpriseWorkspaceSection({
                   >
                     <span className="min-w-0 flex-1 truncate">
                       Pending: {invite.email} · {roleLabel(invite.role)}
+                      {companyInviteEndWords(invite.expiresAt)}
                     </span>
                     <button
                       type="button"
@@ -304,4 +306,14 @@ export function EnterpriseWorkspaceSection({
       </FieldRow>
     </SettingsBlock>
   );
+}
+
+// The end date on a pending Company invite, as Walkthru's walk invites show
+// it ("Expires Dec 15", Survey's shortDate).
+export function companyInviteEndWords(expiresAt: string | null | undefined, now = Date.now()): string {
+  if (!expiresAt) return "";
+  const end = Date.parse(expiresAt);
+  if (!Number.isFinite(end)) return "";
+  if (end <= now) return " · Expired. Invite them again for a new link.";
+  return ` · Expires ${shortDate(expiresAt, now)}`;
 }

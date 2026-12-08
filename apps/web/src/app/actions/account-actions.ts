@@ -273,7 +273,9 @@ export async function inviteOrganizationMemberAction(input: {
   }
 
   const email = normalizeInviteEmail(input.email);
-  if (!isValidInviteEmail(email)) return { ok: false, reason: "Enter a valid email." };
+  if (!isValidInviteEmail(email)) {
+    return { ok: false, reason: "Enter a full email address, like name@example.com." };
+  }
 
   const supabase = createSupabaseAdminClient();
   const { data: organization, error: organizationError } = await supabase
@@ -312,10 +314,33 @@ export async function inviteOrganizationMemberAction(input: {
     };
   }
 
-  const seatCheck = await assertOrganizationSeatAvailable(supabase, input.organizationId);
+  // Inviting an address that already has a live pending invite sends that
+  // invite again: it keeps its token, so the link already emailed still
+  // opens (invites retest Dec 8, W3). It doesn't take a second seat.
+  const { data: existingInvite, error: existingInviteError } = await supabase
+    .from("organization_invites")
+    .select("id,token,status,expires_at")
+    .eq("organization_id", input.organizationId)
+    .eq("invited_email", email)
+    .maybeSingle();
+  if (existingInviteError) return { ok: false, reason: existingInviteError.message };
+  const live = existingInvite as
+    | { id: string; token: string | null; status: string; expires_at: string | null }
+    | null;
+  const stillOpen =
+    live?.status === "pending" &&
+    typeof live.token === "string" &&
+    live.token.length > 0 &&
+    (!live.expires_at || Date.parse(live.expires_at) > Date.now());
+
+  const seatCheck = await assertOrganizationSeatAvailable(
+    supabase,
+    input.organizationId,
+    stillOpen && live ? { excludeInviteId: live.id } : undefined,
+  );
   if (!seatCheck.ok) return seatCheck;
 
-  const token = createInviteToken();
+  const token = stillOpen && live?.token ? live.token : createInviteToken();
   const { data: inviteRow, error } = await supabase.from("organization_invites").upsert(
     {
       organization_id: input.organizationId,
