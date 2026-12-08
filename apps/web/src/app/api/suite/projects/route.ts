@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { planConfigFor } from "@/lib/account-plan";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
-import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
+import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectEntry } from "@/lib/suite/project-types";
 
 const PAGE_SIZE = 50;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -29,6 +29,13 @@ export async function GET(request: Request): Promise<Response> {
   const user = await getCurrentUser();
   if (!user || user.isGuest) return fail(401);
   const params = new URL(request.url).searchParams;
+  if (isLooseSurveyDocuments(params.get("project"))) {
+    const { data, error } = await looseSurveyDocuments(user.id, "id,name");
+    if (error) return fail(502);
+    return NextResponse.json({
+      project: LOOSE_SURVEY_DOCUMENTS, walks: [], documents: assets(data, "id"), drawings: [],
+    }, { headers });
+  }
   const projectId = params.get("project");
   const walkId = params.get("walk");
   const offset = Number(params.get("offset") ?? 0);
@@ -91,6 +98,9 @@ export async function GET(request: Request): Promise<Response> {
     .order("project_id").range(offset, offset + PAGE_SIZE);
   if (error) return fail(502);
   const rows: { project_id: string; name: string; role: string }[] = data ?? [];
+  const loose = offset === 0 && params.get("survey") === "1"
+    ? await looseSurveyDocuments(user.id, "id", true)
+    : null;
   const projects: ProjectEntry[] = rows.slice(0, PAGE_SIZE).map(({ project_id: id, name, role }) => ({ id, name, role }));
   let linkedProjectId: string | undefined;
   if (walkId) {
@@ -110,7 +120,22 @@ export async function GET(request: Request): Promise<Response> {
     projects, linkedProjectId,
     nextOffset: rows.length > PAGE_SIZE ? offset + PAGE_SIZE : null,
     previousOffset: offset > 0 ? Math.max(0, offset - PAGE_SIZE) : null,
+    ...(loose && !loose.error ? { looseSurveyCount: loose.count ?? 0 } : {}),
   }, { headers });
+}
+
+/** Your own live Survey documents in no project, as Survey's Documents page counts them. */
+async function looseSurveyDocuments(userId: string, columns: string, head = false) {
+  const supabase = await createClient();
+  return supabase.schema("public").from("documents")
+    .select(columns, head ? { head: true, count: "exact" } : undefined)
+    .eq("user_id", userId)
+    .is("project_id", null)
+    .eq("archived", false)
+    .is("superseded_by", null)
+    .is("user_archived_at", null)
+    .order("name")
+    .order("id");
 }
 
 export async function POST(request: Request): Promise<Response> {

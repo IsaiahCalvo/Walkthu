@@ -159,3 +159,27 @@ it("can create a free-plan unlinked document once a document is archived", async
   expect(mocks.filter.is).toHaveBeenCalledWith("archived_at", null);
   expect(mocks.rpc).not.toHaveBeenCalled();
 });
+
+it("lists your own Survey documents in no project as the Survey documents entry", async () => {
+  mocks.filter.order.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({ data: [{ id, name: "Loose plan" }], error: null });
+  const response = await GET(new Request(url + "?project=survey-documents"));
+  expect(mocks.from).toHaveBeenCalledWith("documents");
+  expect(mocks.filter.eq).toHaveBeenCalledWith("user_id", "user-1");
+  expect(mocks.filter.is).toHaveBeenCalledWith("project_id", null);
+  expect(mocks.rpc).not.toHaveBeenCalled();
+  await expect(response.json()).resolves.toEqual({
+    project: { id: "survey-documents", name: "Survey documents", role: "loose" },
+    walks: [], documents: [{ id, name: "Loose plan" }], drawings: [],
+  });
+});
+
+it("counts the loose Survey documents on the first page only when asked", async () => {
+  mocks.rpc.mockReturnValueOnce(mocks.filter);
+  mocks.filter.range.mockResolvedValueOnce({ data: [], error: null });
+  // plot_my_projects orders twice, then the loose count orders twice.
+  mocks.filter.order.mockReturnValueOnce(mocks.filter).mockReturnValueOnce(mocks.filter)
+    .mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({ count: 26, error: null });
+  const response = await GET(new Request(url + "?offset=0&survey=1"));
+  expect(mocks.filter.select).toHaveBeenCalledWith("id", { head: true, count: "exact" });
+  await expect(response.json()).resolves.toMatchObject({ projects: [], looseSurveyCount: 26 });
+});
