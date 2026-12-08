@@ -760,6 +760,31 @@ html[data-focus-ring="pointer"]
   outline: none;
 }
 
+/* A text field reached with Tab shows the same 2px ring as every other
+   control (SUITE-RULES "Keyboard focus always shows"; suite keyboard pass,
+   Dec 8). Its edge colour alone was the only sign before. A field clicked
+   into keeps its edge only: "never on a mouse click". Beats a field's own
+   outline-none. */
+html[data-focus-ring="keyboard"]
+  :is(
+    textarea,
+    [contenteditable="true"],
+    input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="button"],
+        [type="submit"],
+        [type="reset"],
+        [type="color"],
+        [type="file"],
+        [type="hidden"]
+      )
+  ):focus-visible {
+  outline: 2px solid var(--focus, rgba(232, 231, 226, 0.75));
+  outline-offset: 1px;
+}
+
 :where(
     button,
     [role="button"],
