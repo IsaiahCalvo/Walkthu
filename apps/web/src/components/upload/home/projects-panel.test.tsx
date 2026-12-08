@@ -200,6 +200,7 @@ it("leads with your Survey documents in no project, opened by their own link", a
     .toBe(`https://survey.kalvoe.com/?docId=${docId}`);
   expect(detail.getByRole("button", { name: "Import PDF into Walkthru" })).toBeTruthy();
   expect(detail.queryByRole("region", { name: "Documents" })).toBeNull();
+  expect(detail.queryByRole("region", { name: "Plot drawings" })).toBeNull();
   expect(detail.queryByRole("button", { name: "Share / Members" })).toBeNull();
   expect(detail.queryByRole("button", { name: "New / Import in project" })).toBeNull();
   expect(detail.queryByRole("link", { name: "Project details" })).toBeNull();

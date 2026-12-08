@@ -79,10 +79,10 @@ export function ProjectDetailBody({
           <CrossAppRow entry={entry} app="Survey" project={project} transferId={matchingTransfer(entry, "survey")}
             importing={importing} onImportPdf={onImportPdf ? () => onImportPdf(entry) : undefined} />
         )} />
-      <AssetTable title="Plot drawings" entries={detail.drawings.filter(matches)}
+      {!loose && <AssetTable title="Plot drawings" entries={detail.drawings.filter(matches)}
         emptyText={search ? "No Plot drawings match." : undefined} render={(entry) => (
         <CrossAppRow entry={entry} app="Plot" project={project} transferId={matchingTransfer(entry, "plot")} />
-      )} />
+      )} />}
       {available.length ? (
         <AssetTable
           title="Ready to import"
