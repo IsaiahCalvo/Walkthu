@@ -5,6 +5,7 @@ import { canGlide, fadeIn } from "@/lib/layout-glide";
 import { EASE_IN, EASE_OUT, MOTION_MS } from "@/lib/motion";
 
 const REVEAL_ID = "popup-reveal";
+const FOLD_ID = "popup-fold";
 const CORNER = 8;
 const OUTSIDE = 24;
 
@@ -21,6 +22,10 @@ const OUTSIDE = 24;
  *    card's corners on the same glide; when Floating UI moves the card a
  *    moment later the clip is re-aimed from the same old bounds, keeping its
  *    progress;
+ *  - a smaller card (clearing its title turns it back into the pill) is the
+ *    same glide the other way: a lifeless copy of the old card stays drawn
+ *    where it was and folds its clip from its old bounds to the new card's
+ *    while it fades out, so the far edges glide in instead of snapping;
  *  - the new body fades in over the panel time;
  *  - the card fades in on the menu time when it opens, and when it closes it
  *    stays drawn, lifeless, while it fades out on the menu exit time.
@@ -42,11 +47,17 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
   // The card's bounds as drawn before a stage change, read while React
   // renders the change (the DOM still shows the old stage).
   const committedStage = useRef(stage);
-  const before = useRef<{ stage: string; from: string; rect: DOMRect } | null>(null);
+  const before = useRef<{ stage: string; from: string; rect: DOMRect; copy: HTMLElement } | null>(null);
   if (stage !== committedStage.current && before.current?.stage !== stage) {
     const card = cardRef.current;
     before.current = card && canGlide(card)
-      ? { stage, from: committedStage.current, rect: card.getBoundingClientRect() }
+      ? {
+          stage,
+          from: committedStage.current,
+          rect: card.getBoundingClientRect(),
+          // Only drawn if the new card is smaller on some side.
+          copy: card.cloneNode(true) as HTMLElement,
+        }
       : null;
   }
 
@@ -66,11 +77,51 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
     const factor = scale > 0 ? scale : 1;
     let reveal: Animation | null = null;
     let aimed = { top: 0, right: 0, bottom: 0, left: 0 };
+    let fold: Animation | null = null;
+    let folded = { top: 0, right: 0, bottom: 0, left: 0 };
+    const ghost = rootRef.current && rootRef.current.isConnected ? lifeless(old.copy) : null;
     // The pill is fully round: its corner is half its height.
     const corner = (cardStage: string, height: number) =>
       cardStage === "compact-pill" ? Math.round(height / 2 / factor) : CORNER;
+    // The old card's copy folds from its own bounds to the new card's.
+    const aimFold = (now: DOMRect) => {
+      if (!ghost) return;
+      const next = {
+        top: Math.max(0, now.top - old.rect.top) / factor,
+        right: Math.max(0, old.rect.right - now.right) / factor,
+        bottom: Math.max(0, old.rect.bottom - now.bottom) / factor,
+        left: Math.max(0, now.left - old.rect.left) / factor,
+      };
+      const same = (Object.keys(next) as (keyof typeof next)[]).every(
+        (side) => Math.abs(next[side] - folded[side]) < 1,
+      );
+      if (fold && same) return;
+      const elapsed = fold ? Number(fold.currentTime ?? 0) : 0;
+      fold?.cancel();
+      fold = null;
+      folded = next;
+      if (Object.values(next).every((inset) => inset < 0.5)) {
+        ghost.remove();
+        return;
+      }
+      if (!ghost.isConnected) rootRef.current?.appendChild(ghost);
+      const { top, right, bottom, left } = next;
+      fold = ghost.animate(
+        [
+          { clipPath: `inset(-${OUTSIDE}px round ${corner(old.from, old.rect.height)}px)`, opacity: 1 },
+          { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${corner(stage, now.height)}px)`, opacity: 0 },
+        ],
+        { duration: MOTION_MS.panel, easing: EASE_OUT, id: FOLD_ID, fill: "forwards" },
+      );
+      fold.currentTime = elapsed;
+      const done = fold;
+      done.onfinish = () => {
+        if (fold === done) ghost.remove();
+      };
+    };
     const aim = () => {
       const now = card.getBoundingClientRect();
+      aimFold(now);
       const next = {
         top: Math.max(0, old.rect.top - now.top) / factor,
         right: Math.max(0, now.right - old.rect.right) / factor,
@@ -106,9 +157,12 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
       typeof MutationObserver === "function" ? new MutationObserver(aim) : null;
     watcher?.observe(card, { attributes: true, attributeFilter: ["style"] });
     const stop = window.setTimeout(() => watcher?.disconnect(), MOTION_MS.panel);
+    const drop = window.setTimeout(() => ghost?.remove(), MOTION_MS.panel + 100);
     return () => {
       watcher?.disconnect();
       window.clearTimeout(stop);
+      window.clearTimeout(drop);
+      ghost?.remove();
     };
   }, [stage, scale]);
 
@@ -128,17 +182,25 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
   return setCardRef;
 }
 
-/** The closed card, lifeless, fading out where it was drawn. */
-export function playPopupExit(card: HTMLElement, root: HTMLElement) {
-  if (card.isConnected || !root.isConnected) return;
+/** A card no one can reach, find in tests or read aloud: for drawing only. */
+function lifeless(card: HTMLElement) {
   card.removeAttribute("data-testid");
   card.removeAttribute("data-pin-id");
   card.removeAttribute("data-popup-stage");
+  card.removeAttribute("id");
   card.querySelectorAll("[data-testid]").forEach((el) => el.removeAttribute("data-testid"));
+  card.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
   card.setAttribute("data-exit-ghost", "");
   card.setAttribute("aria-hidden", "true");
   card.setAttribute("inert", "");
   card.style.pointerEvents = "none";
+  return card;
+}
+
+/** The closed card, lifeless, fading out where it was drawn. */
+export function playPopupExit(card: HTMLElement, root: HTMLElement) {
+  if (card.isConnected || !root.isConnected) return;
+  lifeless(card);
   root.appendChild(card);
   const fade = card.animate([{ opacity: 1 }, { opacity: 0 }], {
     duration: MOTION_MS.menuExit,

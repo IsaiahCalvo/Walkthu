@@ -108,11 +108,51 @@ describe("the Node card grows from the pill on a clip glide, never a width trans
     expect(fade.options.duration).toBe(MOTION_MS.panel);
   });
 
+  it("card back to pill: a lifeless copy of the card folds from its bounds to the pill's while it fades, and is gone after", async () => {
+    const view = render(<Card stage="compact-mid" root={root} />);
+    const card = view.getByTestId("pin-popup");
+    // Clearing the title: the card becomes the pill at once.
+    view.rerender(<Card stage="compact-pill" root={root} />);
+    expect(reveals(card)).toHaveLength(0);
+    const ghost = root.querySelector<HTMLElement>("[data-exit-ghost]")!;
+    expect(ghost).not.toBeNull();
+    expect(ghost.getAttribute("data-testid")).toBeNull();
+    expect(ghost.getAttribute("aria-hidden")).toBe("true");
+    expect(ghost.hasAttribute("inert")).toBe(true);
+    expect(ghost.querySelector("section")?.textContent).toBe("Card body");
+    const folds = () => fake.on(ghost).filter((anim) => anim.id === "popup-fold");
+    const [first] = folds();
+    expect(first.keyframes).toEqual([
+      { clipPath: "inset(-24px round 8px)", opacity: 1 },
+      { clipPath: "inset(0px 60px 80px 0px round 20px)", opacity: 0 },
+    ]);
+    expect(first.options).toMatchObject({ duration: MOTION_MS.panel, easing: EASE_OUT });
+
+    // Floating UI centres the pill on the Node: 30px further right.
+    place = { left: 130 };
+    await act(async () => {
+      card.style.transform = "translate(130px, 300px)";
+      await Promise.resolve();
+    });
+    expect(folds().at(-1)!.keyframes).toEqual([
+      { clipPath: "inset(-24px round 8px)", opacity: 1 },
+      { clipPath: "inset(0px 30px 80px 30px round 20px)", opacity: 0 },
+    ]);
+    expect(first.cancelled).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(MOTION_MS.panel + 100);
+    });
+    expect(root.querySelector("[data-exit-ghost]")).toBeNull();
+  });
+
   it("changes at once under Reduce motion", () => {
     setReducedMotion(true);
     const view = render(<Card stage="compact-pill" root={root} />);
     const card = view.getByTestId("pin-popup");
     view.rerender(<Card stage="compact-mid" root={root} />);
     expect(reveals(card)).toHaveLength(0);
+    view.rerender(<Card stage="compact-pill" root={root} />);
+    expect(root.querySelector("[data-exit-ghost]")).toBeNull();
   });
 });
