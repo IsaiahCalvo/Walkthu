@@ -116,7 +116,8 @@ export const FEATURE_FLAGS = Object.freeze({
   "sync-status": Object.freeze({
     label:
       "Sync status at the foot of the left rail: Saved, Saving, or Offline with how many changes wait on this device",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   ruler: Object.freeze({
     label:
