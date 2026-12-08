@@ -3,7 +3,7 @@
 import type { RecordingLevelProfile, RecordingPauseSpan } from "@walkthrough/shared";
 
 /**
- * Audio kept on this device during offline or Nightly multi-device
+ * Audio kept on this device during offline or multi-device
  * recording. A battery that dies, a crash
  * or a closed laptop then loses at most the last second or two: the next time
  * the walkthrough opens on this device, the take is put back together and

@@ -61,7 +61,7 @@ export function useViewerAudioSession({
     string | null
   >(initialActiveRecording?.paused_at ?? null);
   const activeRecordingIdAtLoad = useRef(initialActiveRecording?.id ?? null);
-  // Several devices on one walk (Nightly flag multi-device-recording): a
+  // Several devices on one walk (flag multi-device-recording): a
   // recording another device is making is not this device's to pause or
   // stop. The top bar shows it as "Recording on <device>" instead. Only
   // decided when the server knew the device (the field is present).

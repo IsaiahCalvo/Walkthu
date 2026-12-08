@@ -4,6 +4,11 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// Multi-device recording is on by default now. This file pins the one-device
+// path, so it turns that flag off.
+beforeEach(() => window.localStorage.setItem("walkthrough.flag.multi-device-recording", "0"));
+afterEach(() => window.localStorage.removeItem("walkthrough.flag.multi-device-recording"));
+
 const mocks = vi.hoisted(() => ({
   startAction: vi.fn(),
   endAction: vi.fn(),

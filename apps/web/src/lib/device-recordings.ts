@@ -4,7 +4,7 @@ import type { createClient } from "@/utils/supabase/server";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
-// Several devices can record one walk at once (Nightly flag
+// Several devices can record one walk at once (flag
 // `multi-device-recording`). These read the device columns on
 // audio_recordings. Until the database has them, every read here reports
 // "unavailable" so callers fall back to one recording per walk.

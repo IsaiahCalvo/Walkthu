@@ -447,7 +447,7 @@ export async function getWalkthroughDetails(
   };
 }
 
-// Several devices on one walk (Nightly flag multi-device-recording): which
+// Several devices on one walk (flag multi-device-recording): which
 // device made each recording, its pauses and loudness trace. A separate read
 // so the page still loads before the database has these columns.
 async function withDeviceFields(
