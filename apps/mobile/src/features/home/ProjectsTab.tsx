@@ -1,35 +1,79 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { ChevronLeft, ChevronRight, FileText, Folder, Search } from "lucide-react-native";
 import { plotProjectUrl, plotWalkUrl } from "@walkthrough/shared";
 import { makeStyles, useTheme } from "@/appearance";
 import { fonts, radii } from "@/theme";
-import { Button } from "@/components/ui";
+import { Button, SectionLabel } from "@/components/ui";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
 import { ICON_STROKE, LIST_PANEL, countLabel } from "@/phoneLayout";
 import { mobileAppUrl } from "@/lib/env";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
+import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
+import {
+  assetCount,
+  assetRows,
+  filterAssets,
+  isLooseSurveyDocuments,
+  LOOSE_SURVEY_DOCUMENTS,
+  otherAppAssets,
+  plotDrawingUrl,
+  surveyDocumentUrl,
+  surveyLibraryDocumentUrl,
+  type ProjectAssetLists,
+  type ProjectAssetRow,
+} from "@/lib/projectAssets";
 import { supabase } from "@/lib/supabase";
 
-type Entry = { id: string; name: string };
-type Page = { entries: Entry[]; hasNext: boolean };
+type Entry = ProjectAssetRow;
+type Page = { entries: Entry[]; hasNext: boolean; looseSurveyCount: number };
 const PAGE_SIZE = 50;
 
-async function loadPage(projectId: string | null, offset: number, signal: AbortSignal): Promise<Page> {
+/**
+ * One project's Walkthru documents, plus its Survey documents and Plot
+ * drawings from Survey's suite asset list (as Walkthru web and Plot show
+ * them). If that list can't be read, the Walkthru documents still show.
+ */
+async function loadProject(projectId: string, signal: AbortSignal): Promise<ProjectAssetLists> {
   const db = supabase.schema("public");
-  if (projectId) {
-    const { data, error } = await db.rpc("list_project_walkthroughs", {
-      p_project_id: projectId,
-    }).abortSignal(signal);
+  if (isLooseSurveyDocuments(projectId)) {
+    const { data, error } = await looseSurveyDocuments(signal, "id,name");
     if (error) throw error;
-    return {
-      entries: (data ?? []).map((row: { walkthrough_id: string; name: string }) => ({
-        id: row.walkthrough_id,
-        name: row.name,
-      })),
-      hasNext: false,
-    };
+    return { walks: [], surveyDocuments: assetRows(data), plotDrawings: [] };
   }
+  const [walks, others] = await Promise.all([
+    db.rpc("list_project_walkthroughs", { p_project_id: projectId }).abortSignal(signal),
+    db.rpc("suite_list_project_assets", { p_project_id: projectId }).abortSignal(signal),
+  ]);
+  if (walks.error) throw walks.error;
+  return {
+    walks: assetRows(walks.data, "walkthrough_id"),
+    ...(others.error ? { surveyDocuments: [], plotDrawings: [] } : otherAppAssets(others.data)),
+  };
+}
+
+/** Your own live Survey documents in no project, as Survey's Documents page counts them. */
+async function looseSurveyDocuments(signal: AbortSignal, columns: string, head = false) {
+  const { data: { session } } = await supabase.auth.getSession();
+  const userId = session?.user.id ?? "";
+  return supabase.schema("public").from("documents")
+    .select(columns, head ? { head: true, count: "exact" } : undefined)
+    .eq("user_id", userId)
+    .is("project_id", null)
+    .eq("archived", false)
+    .is("superseded_by", null)
+    .is("user_archived_at", null)
+    .order("name")
+    .order("id")
+    .abortSignal(signal);
+}
+
+async function loadPage(offset: number, signal: AbortSignal): Promise<Page> {
+  const db = supabase.schema("public");
+  // The loose Survey documents row sits at the top of the first page only.
+  const loose = offset === 0
+    ? await looseSurveyDocuments(signal, "id", true).catch(() => null)
+    : null;
   const { data, error } = await db.from("projects")
     .select("id,name")
     .is("user_archived_at", null)
@@ -39,33 +83,47 @@ async function loadPage(projectId: string | null, offset: number, signal: AbortS
     .abortSignal(signal);
   if (error) throw error;
   const rows = data ?? [];
-  return { entries: rows.slice(0, PAGE_SIZE), hasNext: rows.length > PAGE_SIZE };
+  return {
+    entries: rows.slice(0, PAGE_SIZE),
+    hasNext: rows.length > PAGE_SIZE,
+    looseSurveyCount: loose && !loose.error ? loose.count ?? 0 : 0,
+  };
 }
 
 export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: () => void }) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const reduceMotion = useReduceMotion();
   const [project, setProject] = useState<Entry | null>(null);
   const [offset, setOffset] = useState(0);
   const [revision, refresh] = useState(0);
   const [page, setPage] = useState<Page | null>(null);
+  const [detail, setDetail] = useState<ProjectAssetLists | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
-    void loadPage(project?.id ?? null, offset, controller.signal)
-      .then((next) => {
-        if (!controller.signal.aborted) setPage(next);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setError("Could not load projects. Pull to try again.");
-      });
+    const fail = () => {
+      if (!controller.signal.aborted) {
+        setError(project ? "Could not load this project. Pull to try again." : "Could not load projects. Pull to try again.");
+      }
+    };
+    if (project) {
+      void loadProject(project.id, controller.signal)
+        .then((next) => { if (!controller.signal.aborted) setDetail(next); })
+        .catch(fail);
+    } else {
+      void loadPage(offset, controller.signal)
+        .then((next) => { if (!controller.signal.aborted) setPage(next); })
+        .catch(fail);
+    }
     return () => controller.abort();
   }, [project, offset, revision]);
 
   function resetPage() {
     setPage(null);
+    setDetail(null);
     setError(null);
   }
 
@@ -91,6 +149,12 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
     });
   }
 
+  function openOtherApp(url: string, app: "Survey" | "Plot") {
+    void Linking.openURL(url).catch(() => {
+      setError(`Could not open the document in ${app}.`);
+    });
+  }
+
   function openInPlot(projectId: string) {
     void Linking.openURL(plotProjectUrl(projectId)).catch(() => {
       setError("Could not open the project in Plot.");
@@ -112,6 +176,54 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
     const query = search.trim().toLowerCase();
     return query ? all.filter((entry) => entry.name.toLowerCase().includes(query)) : all;
   }, [all, search]);
+  const shown = useMemo(() => (detail ? filterAssets(detail, search) : null), [detail, search]);
+  const loaded = project ? detail !== null : page !== null;
+  const looseCount = page?.looseSurveyCount ?? 0;
+  const showLoose = !project && looseCount > 0 && (() => {
+    const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const text = `${LOOSE_SURVEY_DOCUMENTS.name} not in a project`.toLowerCase();
+    return words.every((word) => text.includes(word));
+  })();
+  const looseProject = isLooseSurveyDocuments(project?.id);
+  const channel = mobileReleaseChannel();
+
+  // Rows that arrive or leave (a load, a search, an error) glide in place.
+  useLayoutGlide(
+    `${project?.id ?? ""}:${loaded}:${error ?? ""}:${project ? (shown ? assetCount(shown) : -1) : entries.length}`,
+    reduceMotion,
+  );
+
+  const assetSection = (
+    title: string,
+    rows: Entry[],
+    renderRow: (entry: Entry, index: number) => ReactNode,
+    emptyText?: string,
+  ) => (rows.length || emptyText ? (
+    <View key={title} style={styles.section}>
+      <View style={styles.sectionHead}><SectionLabel>{title}</SectionLabel></View>
+      {rows.length ? rows.map(renderRow) : <Text style={styles.sectionEmpty}>{emptyText}</Text>}
+    </View>
+  ) : null);
+
+  const otherAppRow = (app: "Survey" | "Plot", projectId: string) => (entry: Entry, index: number) => (
+    <Pressable
+      key={entry.id}
+      accessibilityRole="link"
+      accessibilityLabel={`Open ${entry.name} in ${app}`}
+      onPress={() => openOtherApp(app === "Survey"
+        ? isLooseSurveyDocuments(projectId)
+          ? surveyLibraryDocumentUrl(channel, entry.id)
+          : surveyDocumentUrl(channel, projectId, entry.id)
+        : plotDrawingUrl(channel, projectId, entry.id), app)}
+      style={({ pressed }) => [styles.row, styles.rowMain, index > 0 && styles.rowDivider, pressed && styles.pressed]}
+    >
+      <View style={styles.rowText}>
+        <Text style={styles.rowTitle} numberOfLines={1}>{entry.name}</Text>
+        <Text style={styles.rowMeta}>Opens in {app}</Text>
+      </View>
+      <ChevronRight size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+    </Pressable>
+  );
 
   return (
     <View style={styles.screen}>
@@ -135,7 +247,8 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
               <Text style={styles.backText}>Projects</Text>
             </Pressable>
             <View style={styles.grow} />
-            <Button size="compact" label="Open in Plot" onPress={() => openInPlot(project.id)} />
+            {isLooseSurveyDocuments(project.id) ? null
+              : <Button size="compact" label="Open in Plot" onPress={() => openInPlot(project.id)} />}
           </>
         ) : (
           <SearchField value={search} onChangeText={setSearch} placeholder="Search projects" />
@@ -143,47 +256,65 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
       </HomeHeader>
       <ListPanel>
         <ScrollView
-          refreshControl={<RefreshControl refreshing={!page && !error} tintColor={colors.inkMuted}
+          refreshControl={<RefreshControl refreshing={!loaded && !error} tintColor={colors.inkMuted}
             onRefresh={() => { resetPage(); refresh((value) => value + 1); }} />}
         >
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-          {page && all.length > 0 && entries.length === 0 ? (
+          {!project && page && (all.length > 0 || looseCount > 0) && entries.length === 0 && !showLoose ? (
             <EmptyState Icon={Search} title={`No project matches “${search.trim()}”`} />
           ) : null}
-          {page && all.length === 0 ? (
-            project ? (
-              <EmptyState Icon={FileText} title="No documents here yet" text="Documents linked to this project show here." />
-            ) : (
-              <EmptyState Icon={Folder} title="No projects yet" text="Projects you make in Survey or Plot show here." />
-            )
+          {!project && page && all.length === 0 && looseCount === 0 ? (
+            <EmptyState Icon={Folder} title="No projects yet" text="Projects you make in Survey or Plot show here." />
           ) : null}
-          {entries.map((entry, index) => project ? (
-            <View key={entry.id} style={[styles.row, index > 0 && styles.rowDivider]}>
-              <Pressable
-                accessibilityRole="link"
-                onPress={() => openWalk(project.id, entry.id)}
-                style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
-              >
-                <View style={styles.rowText}>
-                  <Text style={styles.rowTitle} numberOfLines={1}>{entry.name}</Text>
-                  <Text style={styles.rowMeta}>Opens in your browser</Text>
-                </View>
-              </Pressable>
-              <Pressable
-                accessibilityRole="link"
-                accessibilityLabel={`Send ${entry.name} to Plot`}
-                onPress={() => sendToPlot(project.id, entry.id)}
-                style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-              >
-                <Text style={styles.actionText}>Send to Plot</Text>
-              </Pressable>
-            </View>
-          ) : (
+          {project && detail && assetCount(detail) === 0 ? (
+            <EmptyState Icon={FileText} title="No documents here yet"
+              text="Walkthru documents, Survey documents and Plot drawings in this project show here." />
+          ) : null}
+          {project && shown && detail && assetCount(detail) > 0 ? [
+            looseProject ? null : assetSection("Walkthru documents", shown.walks, (entry, index) => (
+              <View key={entry.id} style={[styles.row, index > 0 && styles.rowDivider]}>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => openWalk(project.id, entry.id)}
+                  style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
+                >
+                  <View style={styles.rowText}>
+                    <Text style={styles.rowTitle} numberOfLines={1}>{entry.name}</Text>
+                    <Text style={styles.rowMeta}>Opens in your browser</Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel={`Send ${entry.name} to Plot`}
+                  onPress={() => sendToPlot(project.id, entry.id)}
+                  style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+                >
+                  <Text style={styles.actionText}>Send to Plot</Text>
+                </Pressable>
+              </View>
+            ), "No Walkthru documents yet."),
+            assetSection("Survey documents", shown.surveyDocuments, otherAppRow("Survey", project.id)),
+            assetSection("Plot drawings", shown.plotDrawings, otherAppRow("Plot", project.id)),
+          ] : null}
+          {showLoose ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => selectProject({ ...LOOSE_SURVEY_DOCUMENTS })}
+              style={({ pressed }) => [styles.row, styles.rowMain, pressed && styles.pressed]}
+            >
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle} numberOfLines={1}>{LOOSE_SURVEY_DOCUMENTS.name}</Text>
+                <Text style={styles.rowMeta}>Not in a project · {countLabel(looseCount, "document")}</Text>
+              </View>
+              <ChevronRight size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+            </Pressable>
+          ) : null}
+          {!project ? entries.map((entry, index) => (
             <Pressable
               key={entry.id}
               accessibilityRole="button"
               onPress={() => selectProject(entry)}
-              style={({ pressed }) => [styles.row, styles.rowMain, index > 0 && styles.rowDivider, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.row, styles.rowMain, (index > 0 || showLoose) && styles.rowDivider, pressed && styles.pressed]}
             >
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle} numberOfLines={1}>{entry.name}</Text>
@@ -191,7 +322,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
               </View>
               <ChevronRight size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
             </Pressable>
-          ))}
+          )) : null}
           {!project && page && (offset > 0 || page.hasNext) ? (
             <View style={styles.pages}>
               {offset > 0 ? <Button size="compact" label="Previous" onPress={() => turnPage(offset - PAGE_SIZE)} /> : null}
@@ -221,5 +352,9 @@ const useStyles = makeStyles((colors) => ({
   action: { justifyContent: "center", paddingHorizontal: 12 },
   actionText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   pressed: { backgroundColor: colors.pressed },
+  // A section per app: Walkthru's own documents first, then Survey's and Plot's.
+  section: { borderBottomWidth: 1, borderColor: colors.rule },
+  sectionHead: { paddingHorizontal: 10, paddingTop: 12, paddingBottom: 4 },
+  sectionEmpty: { paddingHorizontal: 10, paddingBottom: 12, fontFamily: fonts.medium, fontSize: LIST_PANEL.meta, color: colors.inkMuted },
   pages: { flexDirection: "row", justifyContent: "center", gap: 8, padding: 10, borderTopWidth: 1, borderColor: colors.rule },
 }));
