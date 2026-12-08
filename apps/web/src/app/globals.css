@@ -696,6 +696,9 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
     cursor: default;
   }
 
+  /* data-state-control: a link drawn as a button or a menu row (Sign in on
+     the landing page, Open Survey in the account menu) takes the same rest,
+     hover and press steps as a button (#945). */
   :where(
       button,
       [role="button"],
@@ -705,7 +708,8 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
       [role="menuitemcheckbox"],
       [role="option"],
       [role="switch"],
-      summary
+      summary,
+      [data-state-control]
     ) {
     transition-property: color, background-color, border-color, box-shadow, opacity;
     transition-duration: var(--motion-state);
@@ -765,7 +769,8 @@ html[data-focus-ring="pointer"]
     [role="menuitemcheckbox"],
     [role="option"],
     [role="switch"],
-    summary
+    summary,
+    [data-state-control]
   ):where(:not(:disabled, [aria-disabled="true"], [data-plain-states])) {
   --state-fill-hover: var(--state-hover);
   --state-fill-press: var(--state-pressed);
@@ -875,7 +880,8 @@ html[data-focus-ring="pointer"]
       [role="menuitemcheckbox"],
       [role="option"],
       [role="switch"],
-      summary
+      summary,
+      [data-state-control]
     ):where(
       :not(:disabled, [aria-disabled="true"], [data-plain-states], [class*="hover:bg-"])
     ):hover {
@@ -901,7 +907,8 @@ html[data-focus-ring="pointer"]
     [role="menuitemcheckbox"],
     [role="option"],
     [role="switch"],
-    summary
+    summary,
+    [data-state-control]
   ):where(
     :not(:disabled, [aria-disabled="true"], [data-plain-states], [class*="active:bg-"])
   ):active {

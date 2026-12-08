@@ -57,6 +57,8 @@ export function AvatarMenu({ user, onOpenSettings }: Props) {
 
   return (
     <div ref={ref} className="relative" data-testid="avatar-menu">
+      {/* The picture covers the whole button, so it paints the hover and
+          press steps itself: panel, raised on hover, ground on press. */}
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -64,7 +66,7 @@ export function AvatarMenu({ user, onOpenSettings }: Props) {
         aria-expanded={open}
         className="group relative flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] after:absolute after:-inset-2 after:content-[''] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:after:hidden max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:after:hidden"
       >
-        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[10px] font-medium group-hover:bg-[var(--bg-elev-2)]">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[10px] font-medium transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] group-hover:bg-[var(--bg-elev-2)] group-active:bg-[var(--bg-canvas-deep)] group-active:duration-0">
           {initial}
         </span>
       </button>

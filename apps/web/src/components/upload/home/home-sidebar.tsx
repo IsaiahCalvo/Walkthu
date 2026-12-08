@@ -9,6 +9,11 @@ import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 // Survey's side menu (KAL-789): a 168px column on the ground, the app's name
 // on top, 29px rows of 12px words with a 14px icon, and the chosen row in
 // raised-2.
+// The Survey and Plot words above the menu: a text link's hover and press
+// are its ink, on the state time (#945).
+const APP_LINK =
+  "rounded-[3px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] active:text-[var(--ink-soft)] active:duration-0";
+
 const ROW =
   "group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:w-auto max-sm:shrink-0 max-md:h-auto max-md:min-h-[44px]";
 
@@ -65,9 +70,9 @@ export function EditorialSidebar({
         {nightly ? NIGHTLY_NAME : "Walkthru"}
       </p>
       {!loading && <div className="mb-3 flex items-center gap-1.5 px-0.5 text-[11px] max-sm:hidden" aria-label="Switch app">
-        <a href={surveyUrl}>Survey</a>
+        <a href={surveyUrl} className={APP_LINK}>Survey</a>
         <span aria-current="page" className="font-semibold">Walkthru</span>
-        <a href={plotUrl}>Plot</a>
+        <a href={plotUrl} className={APP_LINK}>Plot</a>
       </div>}
       {items.map((it) => {
         const active = section === it.id;
@@ -168,8 +173,8 @@ function ProfileMenu({ user, surveyUrl, plotUrl, onChange, onStorage }: {
           </button>
           <button className={`${ROW} !w-full`} onClick={() => { setOpen(false); onChange("settings"); }}>Settings / Account</button>
           <button className={`${ROW} !w-full`} onClick={() => { setOpen(false); onStorage?.(); }}>Connected Storage</button>
-          <a className={`${ROW} !w-full`} href={surveyUrl}>Open Survey</a>
-          <a className={`${ROW} !w-full`} href={plotUrl}>Open Plot</a>
+          <a className={`${ROW} !w-full`} href={surveyUrl} data-state-control>Open Survey</a>
+          <a className={`${ROW} !w-full`} href={plotUrl} data-state-control>Open Plot</a>
           <form action={signOutAction}><button type="submit" className={`${ROW} !w-full text-[var(--danger-text)]`}>Sign out</button></form>
         </div>
       )}
