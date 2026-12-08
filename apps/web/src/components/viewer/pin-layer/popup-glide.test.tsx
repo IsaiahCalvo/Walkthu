@@ -72,8 +72,8 @@ describe("the Node card opens to its new size instead of jumping (KAL-865)", () 
     // The taller card, still at its old top (Floating UI has not moved it yet).
     view.rerender(<Card stage="full" root={root} />);
     expect(clipFrames(card)[0]).toEqual([
-      { clipPath: "inset(-24px -24px 160px -24px round 8px)" },
-      { clipPath: "inset(-24px round 8px)" },
+      { clipPath: "inset(-90px -90px 160px -90px round 8px)" },
+      { clipPath: "inset(-90px round 8px)" },
     ]);
     const reveal = fake.on(card).find((anim) => anim.id === "popup-reveal")!;
     expect(reveal.options.duration).toBe(MOTION_MS.panel);
@@ -85,8 +85,8 @@ describe("the Node card opens to its new size instead of jumping (KAL-865)", () 
       await Promise.resolve();
     });
     expect(clipFrames(card).at(-1)).toEqual([
-      { clipPath: "inset(160px -24px -24px -24px round 8px)" },
-      { clipPath: "inset(-24px round 8px)" },
+      { clipPath: "inset(160px -90px -90px -90px round 8px)" },
+      { clipPath: "inset(-90px round 8px)" },
     ]);
     expect(reveal.cancelled).toBe(true);
   });

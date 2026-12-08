@@ -7,7 +7,11 @@ import { EASE_IN, EASE_OUT, MOTION_MS } from "@/lib/motion";
 const REVEAL_ID = "popup-reveal";
 const FOLD_ID = "popup-fold";
 const CORNER = 8;
-const OUTSIDE = 24;
+// How far outside the card its clip sits on every side that is not moving.
+// The card's shadow (--shadow-float: 0 18px 48px) paints 54px above, 72px to
+// each side and 90px below; a closer clip cut it into a faint hard-edged box
+// round the card for the whole glide (tester, PR 944 round 2; #959).
+const OUTSIDE = 90;
 
 /**
  * The Node card never jumps between its sizes (owner 2026-12-02; SUITE-RULES
@@ -119,6 +123,75 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
         if (fold === done) ghost.remove();
       };
     };
+    // On a grow the moving sides start at the old bounds, so the card's own
+    // clip cut its shadow into a hard band the width of the pill (tester,
+    // PR 960). While it glides the card draws no shadow and only its body is
+    // clipped. The shadow is the card's own box-shadow on a lifeless, empty
+    // shell under it whose box glides from the old bounds to the new ones,
+    // corners included, so every frame is a real shadow under a real rounded
+    // box, and at the end the shell is the card: nothing to hand off. The
+    // shell is out of the page and can't be reached, so its size changing
+    // moves nothing else (SUITE-RULES Motion: nothing jumps).
+    const shadow = shadowOf(card, factor);
+    let shell: { node: HTMLElement; glide: Animation | null; ownShadow: string } | null = null;
+    const endShell = () => {
+      if (!shell) return;
+      shell.glide?.cancel();
+      card.style.boxShadow = shell.ownShadow;
+      shell.node.remove();
+      shell = null;
+    };
+    const aimShell = (now: DOMRect, insets: { top: number; right: number; bottom: number; left: number }, elapsed: number) => {
+      const root = rootRef.current;
+      if (!shadow || !root?.isConnected || !card.parentNode) return;
+      if (!shell) {
+        const node = document.createElement("div");
+        node.setAttribute("aria-hidden", "true");
+        node.setAttribute("data-popup-shell", "");
+        Object.assign(node.style, {
+          position: "absolute",
+          left: "0",
+          top: "0",
+          zIndex: "10",
+          pointerEvents: "none",
+          boxShadow: shadow,
+        });
+        // Just under the card: before its portal node, on the same z-index.
+        const host = card.parentNode.parentNode === root ? card.parentNode : card;
+        if (host.parentNode === root) root.insertBefore(node, host);
+        else root.appendChild(node);
+        // Inline, not an animation: the card's only animation stays its clip.
+        const ownShadow = card.style.boxShadow;
+        card.style.boxShadow = "none";
+        shell = { node, glide: null, ownShadow };
+      }
+      // In the popup layer's own pixels (the card is drawn scaled; the shell
+      // is not, so its shadow and corners are scaled to match).
+      const base = root.getBoundingClientRect();
+      const x = now.left - base.left - root.clientLeft;
+      const y = now.top - base.top - root.clientTop;
+      const box = (top: number, right: number, bottom: number, left: number, radius: number) => ({
+        transform: `translate(${round(x + left * factor)}px, ${round(y + top * factor)}px)`,
+        width: `${round(Math.max(0, now.width - (left + right) * factor))}px`,
+        height: `${round(Math.max(0, now.height - (top + bottom) * factor))}px`,
+        borderRadius: `${round(radius * factor)}px`,
+      });
+      shell.glide?.cancel();
+      shell.glide = shell.node.animate(
+        [
+          box(insets.top, insets.right, insets.bottom, insets.left, corner(old.from, old.rect.height)),
+          box(0, 0, 0, 0, corner(stage, now.height)),
+        ],
+        { duration: MOTION_MS.panel, easing: EASE_OUT, fill: "forwards" },
+      );
+      shell.glide.currentTime = elapsed;
+      const done = reveal;
+      if (done) {
+        done.onfinish = () => {
+          if (reveal === done) endShell();
+        };
+      }
+    };
     const aim = () => {
       const now = card.getBoundingClientRect();
       aimFold(now);
@@ -128,6 +201,11 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
         bottom: Math.max(0, now.bottom - old.rect.bottom) / factor,
         left: Math.max(0, old.rect.left - now.left) / factor,
       };
+      // When the card flips to the Node's other side, the old bounds miss it
+      // altogether: start from the edge nearest them, at no size, so the
+      // clip and the shell grow from the same line (tester, PR 960 round 6:
+      // the shell ran up to 20px ahead of the body on a card opening below).
+      fitInside(next, now.width / factor, now.height / factor);
       const same = (Object.keys(next) as (keyof typeof next)[]).every(
         (side) => Math.abs(next[side] - aimed[side]) < 1,
       );
@@ -136,19 +214,32 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
       reveal?.cancel();
       reveal = null;
       aimed = next;
-      if (Object.values(next).every((inset) => inset < 0.5)) return;
+      if (Object.values(next).every((inset) => inset < 0.5)) {
+        endShell();
+        return;
+      }
       const { top, right, bottom, left } = next;
-      // The open sides stay a little outside the box, so the arrow to the
-      // Node and the shadow are never cut while it plays.
-      const edge = (inset: number) => (inset >= 0.5 ? inset : -OUTSIDE);
-      reveal = card.animate(
-        [
-          { clipPath: `inset(${edge(top)}px ${edge(right)}px ${edge(bottom)}px ${edge(left)}px round ${corner(old.from, old.rect.height)}px)` },
-          { clipPath: `inset(-${OUTSIDE}px round ${corner(stage, now.height)}px)` },
-        ],
-        { duration: MOTION_MS.panel, easing: EASE_OUT, id: REVEAL_ID },
-      );
+      // With no shell to draw the shadow, the sides that don't move stay
+      // outside the box so the card's own shadow is never cut. With a shell
+      // they sit on the card's edge, so its round corners show where a
+      // moving side meets a still one (tester, PR 960 round 3).
+      const out = shadow ? 0 : OUTSIDE;
+      const edge = (inset: number) => (inset >= 0.5 ? inset : -out);
+      const frames: Keyframe[] = [
+        { clipPath: `inset(${edge(top)}px ${edge(right)}px ${edge(bottom)}px ${edge(left)}px round ${corner(old.from, old.rect.height)}px)` },
+        { clipPath: `inset(${out ? `-${out}` : 0}px round ${corner(stage, now.height)}px)` },
+      ];
+      if (shadow) {
+        // Chrome can run a clip-path animation off the main thread, but the
+        // shell's size animation always runs on it, so on a busy page the
+        // body ran ahead of its shadow (tester, PR 960 at 72dc3a9). A custom
+        // property can't run there, so it keeps the whole clip with the shell.
+        frames[0][GLIDE_PIN] = "0";
+        frames[1][GLIDE_PIN] = "1";
+      }
+      reveal = card.animate(frames, { duration: MOTION_MS.panel, easing: EASE_OUT, id: REVEAL_ID });
       reveal.currentTime = elapsed;
+      aimShell(now, next, elapsed);
     };
     aim();
     // Floating UI writes the card's new place into its style once it has
@@ -157,12 +248,19 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
       typeof MutationObserver === "function" ? new MutationObserver(aim) : null;
     watcher?.observe(card, { attributes: true, attributeFilter: ["style"] });
     const stop = window.setTimeout(() => watcher?.disconnect(), MOTION_MS.panel);
-    const drop = window.setTimeout(() => ghost?.remove(), MOTION_MS.panel + 100);
+    const drop = window.setTimeout(() => {
+      ghost?.remove();
+      // A busy page can run the reveal past this wall-clock time; the shell
+      // then stays until the reveal's own end, or the card would show the
+      // body with its shadow cut off (tester, PR 960 at 6e65e44, CPU 4x).
+      if (reveal?.playState !== "running") endShell();
+    }, MOTION_MS.panel + 100);
     return () => {
       watcher?.disconnect();
       window.clearTimeout(stop);
       window.clearTimeout(drop);
       ghost?.remove();
+      endShell();
     };
   }, [stage, scale]);
 
@@ -180,6 +278,38 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
   }, []);
 
   return setCardRef;
+}
+
+/** Keeps the card's clip on the main thread with the shell. Paints nothing. */
+export const GLIDE_PIN = "--popup-glide-pin";
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/** Trims a pair of insets that add up past the box, from the larger one. Exported for tests. */
+export function fitInside(insets: { top: number; right: number; bottom: number; left: number }, width: number, height: number) {
+  const trim = (a: "top" | "left", b: "bottom" | "right", size: number) => {
+    const excess = insets[a] + insets[b] - size;
+    if (excess <= 0) return;
+    if (insets[a] >= insets[b]) insets[a] = Math.max(0, insets[a] - excess);
+    else insets[b] = Math.max(0, insets[b] - excess);
+  };
+  trim("top", "bottom", height);
+  trim("left", "right", width);
+  return insets;
+}
+
+/**
+ * The card's box-shadow in screen pixels (the card is drawn at `factor`; the
+ * shell is not scaled). Null when it has none. Exported for tests.
+ */
+export function shadowOf(card: HTMLElement, factor: number) {
+  if (typeof getComputedStyle !== "function") return null;
+  return scaleBoxShadow(getComputedStyle(card).boxShadow, factor);
+}
+
+export function scaleBoxShadow(boxShadow: string | null | undefined, factor = 1) {
+  if (!boxShadow || boxShadow === "none") return null;
+  if (factor === 1) return boxShadow;
+  return boxShadow.replace(/(-?\d*\.?\d+)px/g, (_, n: string) => `${round(parseFloat(n) * factor)}px`);
 }
 
 /** A card no one can reach, find in tests or read aloud: for drawing only. */
