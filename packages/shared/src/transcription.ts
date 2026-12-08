@@ -1,3 +1,5 @@
+import { writeSpokenIds } from "./spoken-ids";
+
 export type AudioTranscriptionStatus =
   | "not_started"
   | "transcribing"
@@ -19,6 +21,9 @@ export function cleanTranscriptText(text: string): string {
     .map(removeSimpleRepeatedStarts)
     .map((sentence) => sentence.replace(/\s+/g, " ").trim())
     .filter(Boolean)
+    // A tag heard as words is written as a tag (#889): "CAM two dash
+    // fourteen" -> "CAM-2-14". The Original transcript stays as heard.
+    .map(writeSpokenIds)
     .map(capitalizeFirst)
     .join(" ");
 }
