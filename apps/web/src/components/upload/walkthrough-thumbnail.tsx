@@ -327,8 +327,9 @@ function ImageThumbnail({
         src={url}
         alt={alt}
         data-thumbnail-rotation={rotation || undefined}
-        loading="eager"
-        fetchPriority="high"
+        // Home lists 50 walks; only the cards on screen should fetch at
+        // first, and not ahead of the app's own code (#853).
+        loading="lazy"
         decoding="async"
         className={quarterTurn ? "object-contain" : "h-full w-full object-contain"}
         style={rotatedImageStyle(rotation)}

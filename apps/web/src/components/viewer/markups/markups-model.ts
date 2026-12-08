@@ -70,7 +70,20 @@ export type MarkupRow = {
   center: { xPct: number; yPct: number } | null;
 };
 
+// A stroke saved by an older or a broken client can name a shape or kind this
+// list doesn't know (or carry a shape that isn't an object). It is listed as
+// a Pen stroke rather than taking the whole viewer down.
 export function markupKind(annotation: AnnotationRecord): MarkupKind {
+  const kind = rawMarkupKind(annotation);
+  if (isMarkupKind(kind)) return kind;
+  return isMarkupKind(annotation.kind) ? annotation.kind : "pen";
+}
+
+function isMarkupKind(kind: unknown): kind is MarkupKind {
+  return typeof kind === "string" && Object.prototype.hasOwnProperty.call(KIND_ORDER, kind);
+}
+
+function rawMarkupKind(annotation: AnnotationRecord): string {
   const stroke = annotation.stroke;
   if (stroke.measure) return "measure";
   if (stroke.textMarkup) {
@@ -85,7 +98,7 @@ export function markupKind(annotation: AnnotationRecord): MarkupKind {
   }
   // A picture is drawn on a rect frame, but it is listed as what it is.
   if (stroke.image) return "image";
-  if (stroke.shape) {
+  if (stroke.shape && typeof stroke.shape === "object") {
     // The Arrow tool draws a line whose end wears a head (as in Survey), so
     // a line with a head on either end is listed as the Arrow it looks like.
     if (stroke.shape.kind === "line" && (hasHead(stroke.shape.arrowheadStyle) || hasHead(stroke.shape.startArrowheadStyle))) {

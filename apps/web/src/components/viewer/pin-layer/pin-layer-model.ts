@@ -59,7 +59,15 @@ export function bucketPinLayerNodesByPage(
     if (pageNodes) pageNodes.push(node);
     else buckets.set(key, [node]);
   }
+  for (const pageNodes of buckets.values()) pageNodes.sort(compareReadingOrder);
   return buckets;
+}
+
+// Nodes sit on the page in reading order, top to bottom, then left to right,
+// so Tab walks them the way the plan reads and the order stays put when a
+// Node is edited (the server list comes newest edit first).
+function compareReadingOrder(a: NodeRecord, b: NodeRecord): number {
+  return a.yPct - b.yPct || a.xPct - b.xPct || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
 export function getPinLayerPageNodes(
