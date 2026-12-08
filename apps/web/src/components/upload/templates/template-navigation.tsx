@@ -84,7 +84,11 @@ export function CreateTemplateForm({
     <div
       className={`${DIALOG_SCRIM} z-[120]`}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !pending) onCancel();
+        if (event.target !== event.currentTarget || pending) return;
+        // Keep the browser's mousedown focus step from undoing the hand-back
+        // to New template.
+        event.preventDefault();
+        onCancel();
       }}
     >
       <div
