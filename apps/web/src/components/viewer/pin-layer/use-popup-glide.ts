@@ -6,7 +6,6 @@ import { EASE_IN, EASE_OUT, MOTION_MS } from "@/lib/motion";
 
 const REVEAL_ID = "popup-reveal";
 const FOLD_ID = "popup-fold";
-const SHADE_ID = "popup-shade-off";
 const CORNER = 8;
 // How far outside the card its clip sits on every side that is not moving.
 // The card's shadow (--shadow-float: 0 18px 48px) paints 54px above, 72px to
@@ -131,11 +130,11 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
     // whose drop-shadow is the card's shadow, so the shadow follows the
     // growing shape, round corners and all. Both stop on the same frame.
     const shadow = dropShadowOf(card, factor);
-    let shade: { layer: HTMLElement; copy: HTMLElement; clip: Animation | null; off: Animation } | null = null;
+    let shade: { layer: HTMLElement; copy: HTMLElement; clip: Animation | null; ownShadow: string } | null = null;
     const endShade = () => {
       if (!shade) return;
       shade.clip?.cancel();
-      shade.off.cancel();
+      card.style.boxShadow = shade.ownShadow;
       shade.layer.remove();
       shade = null;
     };
@@ -146,7 +145,20 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
         const layer = document.createElement("div");
         layer.setAttribute("aria-hidden", "true");
         layer.setAttribute("data-popup-shade", "");
-        Object.assign(layer.style, { position: "absolute", inset: "0", zIndex: "10", pointerEvents: "none", filter: shadow });
+        // No size of its own, so the filter only covers the copy and its
+        // shadow, not the whole viewer; still the copy's containing block,
+        // at the same corner as the card's.
+        Object.assign(layer.style, {
+          position: "absolute",
+          left: "0",
+          top: "0",
+          width: "0",
+          height: "0",
+          overflow: "visible",
+          zIndex: "10",
+          pointerEvents: "none",
+          filter: shadow,
+        });
         const copy = lifeless(card.cloneNode(false) as HTMLElement);
         // Not the fold's ghost: nothing looks for this one.
         copy.removeAttribute("data-exit-ghost");
@@ -155,8 +167,10 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
         const host = card.parentNode.parentNode === root ? card.parentNode : card;
         if (host.parentNode === root) root.insertBefore(layer, host);
         else root.appendChild(layer);
-        const off = card.animate([{ boxShadow: "none" }, { boxShadow: "none" }], { duration: MOTION_MS.panel, id: SHADE_ID, fill: "forwards" });
-        shade = { layer, copy, clip: null, off };
+        // Inline, not an animation: the card's only animation stays its clip.
+        const ownShadow = card.style.boxShadow;
+        card.style.boxShadow = "none";
+        shade = { layer, copy, clip: null, ownShadow };
       }
       // Floating UI may have moved the card: the copy takes its place and size.
       shade.copy.style.cssText = card.style.cssText;
@@ -198,12 +212,15 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
         return;
       }
       const { top, right, bottom, left } = next;
-      // The open sides stay a little outside the box, so the arrow to the
-      // Node and the shadow are never cut while it plays.
-      const edge = (inset: number) => (inset >= 0.5 ? inset : -OUTSIDE);
+      // With no shade to draw the shadow, the sides that don't move stay
+      // outside the box so the card's own shadow is never cut. With a shade
+      // they sit on the card's edge, so its round corners show where a
+      // moving side meets a still one (tester, PR 960 round 3).
+      const out = shadow ? 0 : OUTSIDE;
+      const edge = (inset: number) => (inset >= 0.5 ? inset : -out);
       const frames = [
         { clipPath: `inset(${edge(top)}px ${edge(right)}px ${edge(bottom)}px ${edge(left)}px round ${corner(old.from, old.rect.height)}px)` },
-        { clipPath: `inset(-${OUTSIDE}px round ${corner(stage, now.height)}px)` },
+        { clipPath: `inset(${out ? `-${out}` : 0}px round ${corner(stage, now.height)}px)` },
       ];
       reveal = card.animate(frames, { duration: MOTION_MS.panel, easing: EASE_OUT, id: REVEAL_ID });
       reveal.currentTime = elapsed;
@@ -280,7 +297,9 @@ export function dropShadowFromBoxShadow(boxShadow: string | null | undefined, fa
     // A ring (no offset, no blur, only spread) is the card's own edge, not a shadow.
     if (blur === 0 && x === 0 && y === 0) continue;
     const px = (n: number) => `${Math.round(n * factor * 100) / 100}px`;
-    filters.push(`drop-shadow(${px(x)} ${px(y)} ${px(blur)}${color ? ` ${color}` : ""})`);
+    // drop-shadow's blur is a standard deviation, half a box-shadow's blur
+    // radius: the same number would draw a cloud twice as wide.
+    filters.push(`drop-shadow(${px(x)} ${px(y)} ${px(blur / 2)}${color ? ` ${color}` : ""})`);
   }
   return filters.length ? filters.join(" ") : null;
 }

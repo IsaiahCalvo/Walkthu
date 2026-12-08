@@ -60,15 +60,17 @@ afterEach(() => {
 describe("the Node card's shadow follows its grow (PR 960)", () => {
   it("turns a box-shadow into the same drop-shadow, scaled to the screen", () => {
     expect(dropShadowFromBoxShadow("rgba(0, 0, 0, 0.45) 0px 18px 48px 0px")).toBe(
-      "drop-shadow(0px 18px 48px rgba(0, 0, 0, 0.45))",
+      "drop-shadow(0px 18px 24px rgba(0, 0, 0, 0.45))",
     );
     expect(dropShadowFromBoxShadow("0 18px 48px rgba(0, 0, 0, 0.45)", 0.5)).toBe(
-      "drop-shadow(0px 9px 24px rgba(0, 0, 0, 0.45))",
+      "drop-shadow(0px 9px 12px rgba(0, 0, 0, 0.45))",
     );
+    // drop-shadow's blur is a standard deviation: half the box-shadow's
+    // number draws the same shadow (checked side by side in Chromium).
     // Two shadows; a ring and an inset one are not shadows to carry.
     expect(
       dropShadowFromBoxShadow("rgb(1, 2, 3) 0px 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 4px 8px 0px, rgb(0, 0, 0) 0px 2px 4px 0px inset"),
-    ).toBe("drop-shadow(0px 4px 8px rgba(0, 0, 0, 0.2))");
+    ).toBe("drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.2))");
     expect(dropShadowFromBoxShadow("none")).toBeNull();
     expect(dropShadowFromBoxShadow("")).toBeNull();
   });
@@ -80,7 +82,9 @@ describe("the Node card's shadow follows its grow (PR 960)", () => {
 
     const layer = root.querySelector<HTMLElement>("[data-popup-shade]")!;
     expect(layer).not.toBeNull();
-    expect(layer.style.filter).toContain("drop-shadow(0px 18px 48px");
+    expect(layer.style.filter).toContain("drop-shadow(0px 18px 24px");
+    // No size of its own: the filter covers only the copy and its shadow.
+    expect([layer.style.width, layer.style.height]).toEqual(["0px", "0px"]);
     expect(layer.style.pointerEvents).toBe("none");
     expect(layer.getAttribute("aria-hidden")).toBe("true");
     // Under the card: before it in the layer, on the card's z-index.
@@ -95,12 +99,17 @@ describe("the Node card's shadow follows its grow (PR 960)", () => {
     expect(copy.style.boxShadow).toBe("none");
 
     const reveal = fake.on(card).find((anim) => anim.id === "popup-reveal")!;
+    // The still sides sit on the card's edge so its round corners show.
+    expect(reveal.keyframes).toEqual([
+      { clipPath: "inset(0px 0px 160px 0px round 8px)" },
+      { clipPath: "inset(0px round 8px)" },
+    ]);
     const [clip] = fake.on(copy);
     expect(clip.keyframes).toEqual(reveal.keyframes);
     expect(clip.options).toMatchObject({ duration: MOTION_MS.panel, easing: reveal.options.easing });
-    const off = fake.on(card).find((anim) => anim.id === "popup-shade-off")!;
-    expect(off.keyframes).toEqual([{ boxShadow: "none" }, { boxShadow: "none" }]);
-    expect(off.options).toMatchObject({ duration: MOTION_MS.panel, fill: "forwards" });
+    // The card draws no shadow of its own meanwhile, and none is animated.
+    expect(card.style.boxShadow).toBe("none");
+    expect(fake.on(card).filter((anim) => anim.keyframes.some((frame) => "boxShadow" in frame))).toHaveLength(0);
 
     // Floating UI moves the card: the copy is clipped again, from the same place.
     drawn = { top: 140 };
@@ -115,7 +124,7 @@ describe("the Node card's shadow follows its grow (PR 960)", () => {
     expect(root.querySelectorAll("[data-popup-shade]")).toHaveLength(1);
 
     reaimed.finish();
-    expect(off.cancelled).toBe(true);
+    expect(card.style.boxShadow).toBe("0 18px 48px rgba(0, 0, 0, 0.45)");
     expect(layer.isConnected).toBe(false);
   });
 
