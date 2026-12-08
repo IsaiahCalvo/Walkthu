@@ -184,6 +184,8 @@ export type InviteOrganizationMemberResult =
       email: string;
       emailSent: boolean;
       emailReason?: string;
+      /** True when a live pending invite was sent again (its link still works). */
+      resent?: boolean;
     }
   | { ok: false; reason: string };
 
@@ -212,9 +214,11 @@ async function assertOrganizationSeatAvailable(
   organizationId: string,
   options?: { excludeInviteId?: string },
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
+  // An ended invite can't be accepted, so it holds no seat (invites retest
+  // Dec 8): count only pending invites that haven't ended.
   let pendingInvitesQuery = supabase
     .from("organization_invites")
-    .select("id", { count: "exact", head: true })
+    .select("id,expires_at")
     .eq("organization_id", organizationId)
     .eq("status", "pending");
   if (options?.excludeInviteId) {
@@ -226,7 +230,7 @@ async function assertOrganizationSeatAvailable(
   const [
     { data: organization, error: orgErr },
     { count: activeMembers, error: memberErr },
-    { count: pendingInvites, error: inviteErr },
+    { data: pendingInviteRows, error: inviteErr },
   ] = await Promise.all([
     supabase
       .from("organizations")
@@ -243,9 +247,13 @@ async function assertOrganizationSeatAvailable(
   if (orgErr) return { ok: false, reason: orgErr.message };
   if (memberErr) return { ok: false, reason: memberErr.message };
   if (inviteErr) return { ok: false, reason: inviteErr.message };
+  const now = Date.now();
+  const pendingInvites = (
+    (pendingInviteRows as Array<{ expires_at: string | null }> | null) ?? []
+  ).filter((row) => !row.expires_at || Date.parse(row.expires_at) > now).length;
   const seats = seatAvailability({
     activeMembers: activeMembers ?? 0,
-    pendingInvites: pendingInvites ?? 0,
+    pendingInvites,
     paidSeats: organization?.seat_count ?? 0,
   });
   if (!seats.hasOpenSeat) {
@@ -273,7 +281,9 @@ export async function inviteOrganizationMemberAction(input: {
   }
 
   const email = normalizeInviteEmail(input.email);
-  if (!isValidInviteEmail(email)) return { ok: false, reason: "Enter a valid email." };
+  if (!isValidInviteEmail(email)) {
+    return { ok: false, reason: "Enter a full email address, like name@example.com." };
+  }
 
   const supabase = createSupabaseAdminClient();
   const { data: organization, error: organizationError } = await supabase
@@ -312,10 +322,33 @@ export async function inviteOrganizationMemberAction(input: {
     };
   }
 
-  const seatCheck = await assertOrganizationSeatAvailable(supabase, input.organizationId);
+  // Inviting an address that already has a live pending invite sends that
+  // invite again: it keeps its token, so the link already emailed still
+  // opens (invites retest Dec 8, W3). It doesn't take a second seat.
+  const { data: existingInvite, error: existingInviteError } = await supabase
+    .from("organization_invites")
+    .select("id,token,status,expires_at")
+    .eq("organization_id", input.organizationId)
+    .eq("invited_email", email)
+    .maybeSingle();
+  if (existingInviteError) return { ok: false, reason: existingInviteError.message };
+  const live = existingInvite as
+    | { id: string; token: string | null; status: string; expires_at: string | null }
+    | null;
+  const stillOpen =
+    live?.status === "pending" &&
+    typeof live.token === "string" &&
+    live.token.length > 0 &&
+    (!live.expires_at || Date.parse(live.expires_at) > Date.now());
+
+  const seatCheck = await assertOrganizationSeatAvailable(
+    supabase,
+    input.organizationId,
+    stillOpen && live ? { excludeInviteId: live.id } : undefined,
+  );
   if (!seatCheck.ok) return seatCheck;
 
-  const token = createInviteToken();
+  const token = stillOpen && live?.token ? live.token : createInviteToken();
   const { data: inviteRow, error } = await supabase.from("organization_invites").upsert(
     {
       organization_id: input.organizationId,
@@ -349,6 +382,7 @@ export async function inviteOrganizationMemberAction(input: {
     inviteUrl: invitePath,
     emailSent: emailResult.sent,
     emailReason: emailResult.sent ? undefined : emailResult.reason,
+    resent: stillOpen,
   };
 }
 

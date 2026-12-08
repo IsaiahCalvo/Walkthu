@@ -119,7 +119,7 @@ export function inviteStatusLine(invite: WalkthroughInvite, now = Date.now()): s
 }
 
 // Survey's shortDate: "Dec 15", with the year only when it isn't this year.
-function shortDate(iso: string, now: number): string {
+export function shortDate(iso: string, now: number): string {
   const date = new Date(iso);
   const sameYear = date.getFullYear() === new Date(now).getFullYear();
   return date.toLocaleDateString(undefined, {

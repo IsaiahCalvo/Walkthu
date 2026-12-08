@@ -109,6 +109,21 @@ describe("Invite by email", () => {
     expect(fake.state.calls).toContainEqual({ table: "walkthrough_shares", op: "is", args: ["revoked_at", null] });
   });
 
+  it("lists an unopened invite past its end date as expired, wherever it sits in the list", async () => {
+    // .map(inviteFromRow) once passed the row's index as "now", so nothing
+    // ever counted as ended (invites retest Dec 8, W1).
+    queue("walkthrough_shares:select", {
+      data: [
+        { ...ROW, expires_at: "2099-01-01T00:00:00Z" },
+        { ...ROW, id: "inv-2", expires_at: "2026-12-05T00:00:00Z" },
+        { ...ROW, id: "inv-3", expires_at: "2026-12-05T00:00:00Z" },
+      ],
+      error: null,
+    });
+    const result = await listWalkthroughInvitesAction({ walkthroughId: "wt-1" });
+    expect(result.ok && result.invites.map((i) => i.state)).toEqual(["invited", "expired", "expired"]);
+  });
+
   it("refuses a bad address and your own address before touching the database", async () => {
     const bad = await inviteToWalkthroughAction({ walkthroughId: "wt-1", email: "nope", role: "viewer" });
     expect(bad.ok).toBe(false);

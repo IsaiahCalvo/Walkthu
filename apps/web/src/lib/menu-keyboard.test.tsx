@@ -114,7 +114,7 @@ describe("Home's account menu from the keyboard (#952)", () => {
     fireEvent.keyDown(active()!, { key: "End" });
     expect(label(active())).toBe("Sign out");
     fireEvent.keyDown(active()!, { key: "Escape" });
-    expect(screen.queryByRole("button", { name: "Settings / Account" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Settings / Account" })).toBeNull();
     expect(active()).toBe(button);
   });
 });

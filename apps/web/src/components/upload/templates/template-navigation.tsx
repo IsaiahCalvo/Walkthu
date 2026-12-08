@@ -154,8 +154,11 @@ export function TemplateListSidebar({
       <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
         <path d="M8 3v10M3 8h10" />
       </svg>
-      New
-      {selectMode ? null : <span aria-hidden="true">&nbsp;template</span>}
+      {/* One flex child, so the button's gap sits only after the icon. */}
+      <span>
+        New
+        {selectMode ? null : <span aria-hidden="true"> template</span>}
+      </span>
     </button>
   ) : null;
   return (

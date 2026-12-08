@@ -78,8 +78,10 @@ describe("Home and Settings sections crossfade (KAL-865)", () => {
 
   it("marks the one section on screen as the surface, on Home and in Settings", () => {
     const home = source("./upload/home-tab-content.tsx");
-    for (const section of ["templates", "settings", "home"]) {
-      expect(home).toContain(`data-surface-current={homeSection === "${section}" ? "" : undefined}`);
+    // Settings opens as a dialog over Home (KAL-917), so Home keeps the list
+    // section behind it as the surface.
+    for (const section of ["templates", "home"]) {
+      expect(home).toContain(`data-surface-current={shownSection === "${section}" ? "" : undefined}`);
     }
     expect(home).toContain('swapSurface("home", apply)');
     const settings = source("./upload/home/settings-view.tsx");

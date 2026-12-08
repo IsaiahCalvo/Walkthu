@@ -642,6 +642,16 @@ export function useTemplateEditorActions({
     setShareDialog(null);
   }
 
+  // A share that went through says so (invites retest Dec 8, W2): the dialog
+  // closed with no word before, so the sender couldn't tell it worked.
+  // The words stay while the toast fades out; only `shown` turns off.
+  const [shareNotice, setShareNotice] = useState<{ text: string; shown: boolean }>({ text: "", shown: false });
+  useEffect(() => {
+    if (!shareNotice.shown) return;
+    const timer = window.setTimeout(() => setShareNotice((was) => ({ ...was, shown: false })), 3000);
+    return () => window.clearTimeout(timer);
+  }, [shareNotice]);
+
   function confirmShareDialog(recipientEmail: string) {
     const dialog = shareDialog;
     if (!dialog || dialog.itemIds.length === 0) return;
@@ -659,6 +669,7 @@ export function useTemplateEditorActions({
         }
       }
       setShareDialog(null);
+      setShareNotice({ text: `Shared with ${recipientEmail.trim().toLowerCase()}.`, shown: true });
       if (dialog.kind === "template") {
         setSelectedTemplateIds([]);
         setTemplateSelectMode(false);
@@ -998,6 +1009,7 @@ export function useTemplateEditorActions({
 
   return {
     confirmDialog,
+    shareNotice,
     templates,
     selectedTemplateId,
     selectedTypeId,

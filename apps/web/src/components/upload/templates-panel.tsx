@@ -286,6 +286,18 @@ export function TemplatesPanel({
         Node set to icon only
       </div>
 
+      <div
+        aria-live="polite"
+        // The same toast look, for a template or category share that went through.
+        className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-[8px] border border-[var(--rule)] bg-[var(--bg-elev-1)] px-3.5 py-[9px] text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition-[opacity,translate] ${
+          editorActions.shareNotice.shown
+            ? "translate-y-0 opacity-100 duration-[var(--motion-toast)] ease-[var(--ease-out)]"
+            : "pointer-events-none translate-y-2 opacity-0 duration-[var(--motion-toast-exit)] ease-[var(--ease-in)]"
+        }`}
+      >
+        {editorActions.shareNotice.text}
+      </div>
+
       {creating && !atTemplateLimit ? (
         <CreateTemplateForm
           name={newName}
@@ -306,9 +318,10 @@ export function TemplatesPanel({
         />
       ) : null}
 
-      {/* Survey's Templates page (KAL-789): the list, the open template and
-          its node's look sit in cards side by side on the ground. */}
-      <div className="grid flex-1 items-start gap-2 px-2 pb-2 max-sm:px-0 lg:grid-cols-[260px_minmax(0,1fr)]">
+      {/* Survey's Templates page (KAL-789, KAL-917): three cards side by side
+          on the ground, all the full height of the page: the list, the open
+          template with its Categories, and the picked Category's Node look. */}
+      <div className={`grid flex-1 items-stretch gap-2 px-2 pb-2 max-sm:px-0 ${selectedTemplate ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`}>
         <TemplateListSidebar
           templates={listedTemplates}
           searching={templateNeedle.length > 0}
@@ -358,7 +371,7 @@ export function TemplatesPanel({
                 onCancelRename={cancelTemplateRename}
               />
 
-              <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_260px_240px]">
+              <div className="p-5">
                 <TemplateCategoryGrid
                   nodeTypes={selectedTemplate.nodeTypes}
                   selectedTypeId={selectedType?.id ?? null}
@@ -383,65 +396,75 @@ export function TemplatesPanel({
                   onDeleteSelected={deleteSelectedCategories}
                 />
 
-                <TemplateAppearanceEditor
-                  selectedType={selectedType}
-                  ringColor={ringColor}
-                  fillColor={fillColor}
-                  textColor={textColor}
-                  glyph={glyph}
-                  iconMode={iconMode}
-                  iconOffsetX={iconOffsetX}
-                  iconOffsetY={iconOffsetY}
-                  iconScale={iconScale}
-                  renamingTypeId={renamingTypeId}
-                  renameDraft={renameDraft}
-                  openSection={openSection}
-                  iconOnlyMode={iconOnlyMode}
-                  pulseAdjustIconButton={pulseAdjustIconButton}
-                  uploadingIcon={uploadingIcon}
-                  pending={pending}
-                  isAppearanceDirty={isAppearanceDirty}
-                  framingOpen={framingOpen}
-                  fileInputRef={fileInputRef}
-                  iconUploadAccept={ICON_UPLOAD_ACCEPT}
-                  onRenameDraftChange={setRenameDraft}
-                  onStartRename={startTypeRename}
-                  onCancelRename={cancelTypeRename}
-                  onCommitRename={commitTypeRename}
-                  onRingColorChange={setRingColor}
-                  onFillColorChange={setFillColor}
-                  onTextColorChange={setTextColor}
-                  onGlyphChange={setGlyph}
-                  onIconModeChange={setIconModeAndSync}
-                  onIconOffsetXChange={setIconOffsetX}
-                  onIconOffsetYChange={setIconOffsetY}
-                  onIconScaleChange={setIconScale}
-                  onToggleColorSection={toggleColorSection}
-                  onFramingOpenChange={setFramingOpen}
-                  onUploadIcon={(file) => void uploadIcon(file)}
-                  onClearIcon={clearIcon}
-                  onCancelEdits={cancelEdits}
-                  onSaveAppearance={() =>
-                    saveAppearance({
-                      state: {
-                        ringColor,
-                        fillColor,
-                        textColor,
-                        glyph,
-                        iconMode,
-                        iconOffsetX,
-                        iconOffsetY,
-                        iconScale,
-                      },
-                      iconOnlyMode,
-                    })
-                  }
-                  onResetAppearance={resetAppearance}
-                />
+
               </div>
             </>
           )}
         </section>
+
+        {selectedTemplate ? (
+          <aside
+            aria-label="Node look"
+            data-testid="template-appearance-card"
+            className={`grid min-w-0 content-start gap-4 overflow-y-auto p-4 ${PAGE_CARD}`}
+          >
+                  <TemplateAppearanceEditor
+                    selectedType={selectedType}
+                    ringColor={ringColor}
+                    fillColor={fillColor}
+                    textColor={textColor}
+                    glyph={glyph}
+                    iconMode={iconMode}
+                    iconOffsetX={iconOffsetX}
+                    iconOffsetY={iconOffsetY}
+                    iconScale={iconScale}
+                    renamingTypeId={renamingTypeId}
+                    renameDraft={renameDraft}
+                    openSection={openSection}
+                    iconOnlyMode={iconOnlyMode}
+                    pulseAdjustIconButton={pulseAdjustIconButton}
+                    uploadingIcon={uploadingIcon}
+                    pending={pending}
+                    isAppearanceDirty={isAppearanceDirty}
+                    framingOpen={framingOpen}
+                    fileInputRef={fileInputRef}
+                    iconUploadAccept={ICON_UPLOAD_ACCEPT}
+                    onRenameDraftChange={setRenameDraft}
+                    onStartRename={startTypeRename}
+                    onCancelRename={cancelTypeRename}
+                    onCommitRename={commitTypeRename}
+                    onRingColorChange={setRingColor}
+                    onFillColorChange={setFillColor}
+                    onTextColorChange={setTextColor}
+                    onGlyphChange={setGlyph}
+                    onIconModeChange={setIconModeAndSync}
+                    onIconOffsetXChange={setIconOffsetX}
+                    onIconOffsetYChange={setIconOffsetY}
+                    onIconScaleChange={setIconScale}
+                    onToggleColorSection={toggleColorSection}
+                    onFramingOpenChange={setFramingOpen}
+                    onUploadIcon={(file) => void uploadIcon(file)}
+                    onClearIcon={clearIcon}
+                    onCancelEdits={cancelEdits}
+                    onSaveAppearance={() =>
+                      saveAppearance({
+                        state: {
+                          ringColor,
+                          fillColor,
+                          textColor,
+                          glyph,
+                          iconMode,
+                          iconOffsetX,
+                          iconOffsetY,
+                          iconScale,
+                        },
+                        iconOnlyMode,
+                      })
+                    }
+                    onResetAppearance={resetAppearance}
+                  />
+          </aside>
+        ) : null}
       </div>
 
       {shareDialog ? (

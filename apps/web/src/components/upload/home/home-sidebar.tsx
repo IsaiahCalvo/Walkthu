@@ -5,15 +5,14 @@ import { signOutAction } from "@/app/auth/actions";
 import type { SettingsUser, HomeSection } from "./home-types";
 import { PICK_OFF, PICK_ON } from "./home-control-classes";
 import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-channel";
-import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 
 // Survey's side menu (KAL-789): a 168px column on the ground, the app's name
 // on top, 29px rows of 12px words with a 14px icon, and the chosen row in
 // raised-2.
-// The Survey and Plot words above the menu: a text link's hover and press
-// are its ink, on the state time (#945).
-const APP_LINK =
-  "touch-hit relative rounded-[3px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] active:text-[var(--ink-soft)] active:duration-0";
+// Survey's menu rows: 13px words, 10px inset, 10px between icon and words,
+// a 15px quiet icon (SUITE-RULES "Menu text").
+const MENU_ROW =
+  "group relative flex h-8 w-full items-center gap-2.5 rounded-[6px] px-2.5 text-left text-[13px] leading-4 [&>svg]:size-[15px] [&>svg]:shrink-0 [&>svg]:text-[var(--ink-muted)] pointer-coarse:min-h-[44px] " + PICK_OFF;
 
 const ROW =
   "group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:w-auto max-sm:shrink-0 max-md:h-auto max-md:min-h-[44px]";
@@ -48,8 +47,6 @@ export function EditorialSidebar({
   ];
   const channel = webReleaseChannel();
   const nightly = channel === "nightly";
-  const surveyUrl = surveyAppUrl(channel);
-  const plotUrl = plotAppUrl(channel);
 
   return (
     // z-10: sticky makes the side column its own layer, so without a place
@@ -73,13 +70,6 @@ export function EditorialSidebar({
         )}
         {nightly ? NIGHTLY_NAME : "Walkthru"}
       </p>
-      {/* Shown on the first load too: its links don't wait on data, and
-          hiding it dropped the menu below by its height when it came in. */}
-      <div className="mb-3 flex items-center gap-1.5 px-0.5 text-[11px] max-sm:hidden" aria-label="Switch app">
-        <a href={surveyUrl} className={APP_LINK}>Survey</a>
-        <span aria-current="page" className="font-semibold">Walkthru</span>
-        <a href={plotUrl} className={APP_LINK}>Plot</a>
-      </div>
       {items.map((it) => {
         const active = section === it.id;
         return (
@@ -123,16 +113,14 @@ export function EditorialSidebar({
           </span>
           <span className="min-w-0 flex-1 truncate">Archive</span>
         </button>
-        {user && <ProfileMenu user={user} surveyUrl={surveyUrl} plotUrl={plotUrl} onChange={onChange} onStorage={onStorage} />}
+        {user && <ProfileMenu user={user} onChange={onChange} onStorage={onStorage} />}
       </div>
     </nav>
   );
 }
 
-function ProfileMenu({ user, surveyUrl, plotUrl, onChange, onStorage }: {
+function ProfileMenu({ user, onChange, onStorage }: {
   user: SettingsUser;
-  surveyUrl: string;
-  plotUrl: string;
   onChange: (section: HomeSection) => void;
   onStorage?: () => void;
 }) {
@@ -142,8 +130,9 @@ function ProfileMenu({ user, surveyUrl, plotUrl, onChange, onStorage }: {
   const menuRef = useRef<HTMLDivElement>(null);
   const closeMenu = useCallback(() => setOpen(false), []);
   const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef: trigger, onClose: closeMenu, rows: "[data-menu-row]" });
-  const name = user.displayName?.trim() || user.email || "Account";
+  const name = user.displayName?.trim() || user.email?.split("@")[0] || "Account";
   const initials = avatarInitials(name);
+  const online = useOnline();
   useEffect(() => {
     if (!open) return;
     function outside(event: PointerEvent) {
@@ -170,21 +159,36 @@ function ProfileMenu({ user, surveyUrl, plotUrl, onChange, onStorage }: {
           style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
         <span className="min-w-0 max-sm:hidden">
           <span className="block truncate text-[11.5px] font-semibold leading-tight">{name}</span>
-          <span className="block capitalize text-[10px] text-[var(--ink-muted)]">{user.accountPlan} plan</span>
+          <span className="block text-[10px] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
         </span>
       </button>
       {open && (
-        <div ref={menuRef} onKeyDown={menuKeys} className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] max-sm:bottom-auto max-sm:left-auto max-sm:right-0 max-sm:top-full max-sm:mt-1">
-          <div className="truncate border-b border-[var(--rule)] px-2 py-2 text-xs">{name}</div>
-          <button type="button" data-menu-row className={`${ROW} !w-full sm:!hidden`}
+        <div ref={menuRef} role="menu" aria-label="Account" onKeyDown={menuKeys} className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] max-sm:bottom-auto max-sm:left-auto max-sm:right-0 max-sm:top-full max-sm:mt-1">
+          {/* Survey's account menu (KAL-917): your picture, name and email on
+              top, then one row per place, each with its icon. */}
+          <div className="-m-1 mb-1 flex items-center gap-2.5 border-b border-[var(--rule)] p-3">
+            <span aria-hidden="true" className="grid size-[34px] shrink-0 place-items-center rounded-full text-[13px] font-semibold"
+              style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-[13px] font-semibold">{name}</span>
+              {user.email ? <span className="block truncate text-[11px] text-[var(--ink-muted)]">{user.email}</span> : null}
+            </span>
+          </div>
+          <button type="button" role="menuitem" data-menu-row className={`${MENU_ROW} sm:!hidden`}
             onClick={() => { setOpen(false); onChange("archive"); }}>
             <ArchiveIcon /> Archive
           </button>
-          <button type="button" data-menu-row className={`${ROW} !w-full`} onClick={() => { setOpen(false); onChange("settings"); }}>Settings / Account</button>
-          <button type="button" data-menu-row className={`${ROW} !w-full`} onClick={() => { setOpen(false); onStorage?.(); }}>Connected Storage</button>
-          <a data-menu-row className={`${ROW} !w-full`} href={surveyUrl} data-state-control>Open Survey</a>
-          <a data-menu-row className={`${ROW} !w-full`} href={plotUrl} data-state-control>Open Plot</a>
-          <form action={signOutAction}><button type="submit" data-menu-row className={`${ROW} !w-full text-[var(--danger-text)]`}>Sign out</button></form>
+          <button type="button" role="menuitem" data-menu-row className={MENU_ROW} onClick={() => { setOpen(false); onChange("settings"); }}>
+            <SettingsIcon /> Settings / Account
+          </button>
+          <button type="button" role="menuitem" data-menu-row className={MENU_ROW} onClick={() => { setOpen(false); onStorage?.(); }}>
+            <StorageIcon /> Connected Storage
+          </button>
+          <form action={signOutAction} onSubmit={forgetKeptHome}>
+            <button type="submit" role="menuitem" data-danger="true" data-menu-row className={`${MENU_ROW} text-[var(--danger-text)] [&>svg]:!text-[var(--danger)]`}>
+              <SignOutIcon /> Sign out
+            </button>
+          </form>
         </div>
       )}
     </div>
@@ -235,6 +239,46 @@ function TemplatesIcon() {
 
 function ProjectsIcon() {
   return <svg {...iconProps}><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.5L10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" /></svg>;
+}
+
+/** Signing out takes this device's kept copies of Home with it. */
+function forgetKeptHome() {
+  try {
+    const storage = globalThis.localStorage;
+    for (let i = storage.length - 1; i >= 0; i -= 1) {
+      const key = storage.key(i);
+      if (key?.startsWith("walkthru.home.")) storage.removeItem(key);
+    }
+  } catch {
+    // Storage blocked: nothing kept.
+  }
+}
+
+function useOnline() {
+  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
+  return online;
+}
+
+function SettingsIcon() {
+  return <svg {...iconProps} aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>;
+}
+
+function StorageIcon() {
+  return <svg {...iconProps} aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></svg>;
+}
+
+function SignOutIcon() {
+  return <svg {...iconProps} aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>;
 }
 
 function ArchiveIcon() {

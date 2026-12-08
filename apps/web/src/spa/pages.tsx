@@ -83,6 +83,31 @@ function LoadingScreen() {
   );
 }
 
+const KEPT_HOME = "walkthru.home.data.v1:";
+
+/** The last Home answer kept for this account, if it was a full Home. */
+export function readKeptHome(userId: string): any | null {
+  try {
+    const raw = globalThis.localStorage?.getItem(KEPT_HOME + userId);
+    const data = raw ? JSON.parse(raw) : null;
+    return data?.kind === "home" && Array.isArray(data.walkthroughs) && data.user?.id === userId ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function keepHome(userId: string, data: any) {
+  try {
+    if (data?.kind === "home" && Array.isArray(data.walkthroughs) && data.user?.id === userId) {
+      globalThis.localStorage?.setItem(KEPT_HOME + userId, JSON.stringify(data));
+    } else {
+      globalThis.localStorage?.removeItem(KEPT_HOME + userId);
+    }
+  } catch {
+    // Storage full or blocked: Home still loads, only not at once.
+  }
+}
+
 export function HomeRoute({
   user,
   bootstrapped = true,
@@ -107,6 +132,11 @@ export function HomeRoute({
       return;
     }
     let cancelled = false;
+    // Home shows at once, as Survey's does (KAL-917): this account's last
+    // Home (documents, templates) is drawn first and the fresh one replaces
+    // it when it comes. Offline, the kept one stays up.
+    const keptHome = readKeptHome(user.id);
+    if (keptHome) setState(keptHome);
     fetch("/api/_page-data/home", { credentials: "same-origin" })
       .then((res) => res.json())
       .then((data) => {
@@ -115,10 +145,11 @@ export function HomeRoute({
           navigateTo(data.redirectTo, { replace: true });
           return;
         }
+        keepHome(user.id, data);
         setState(data);
       })
       .catch(() => {
-        if (!cancelled) setState({ kind: "error" });
+        if (!cancelled && !keptHome) setState({ kind: "error" });
       });
     return () => {
       cancelled = true;
