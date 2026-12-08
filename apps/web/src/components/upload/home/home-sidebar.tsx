@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { signOutAction } from "@/app/auth/actions";
 import type { SettingsUser, HomeSection } from "./home-types";
 import { PICK_OFF, PICK_ON } from "./home-control-classes";
@@ -9,6 +10,11 @@ import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 // Survey's side menu (KAL-789): a 168px column on the ground, the app's name
 // on top, 29px rows of 12px words with a 14px icon, and the chosen row in
 // raised-2.
+// The Survey and Plot words above the menu: a text link's hover and press
+// are its ink, on the state time (#945).
+const APP_LINK =
+  "touch-hit relative rounded-[3px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] active:text-[var(--ink-soft)] active:duration-0";
+
 const ROW =
   "group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:w-auto max-sm:shrink-0 max-md:h-auto max-md:min-h-[44px]";
 
@@ -65,9 +71,9 @@ export function EditorialSidebar({
         {nightly ? NIGHTLY_NAME : "Walkthru"}
       </p>
       {!loading && <div className="mb-3 flex items-center gap-1.5 px-0.5 text-[11px] max-sm:hidden" aria-label="Switch app">
-        <a href={surveyUrl}>Survey</a>
+        <a href={surveyUrl} className={APP_LINK}>Survey</a>
         <span aria-current="page" className="font-semibold">Walkthru</span>
-        <a href={plotUrl}>Plot</a>
+        <a href={plotUrl} className={APP_LINK}>Plot</a>
       </div>}
       {items.map((it) => {
         const active = section === it.id;
@@ -128,6 +134,9 @@ function ProfileMenu({ user, surveyUrl, plotUrl, onChange, onStorage }: {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef: trigger, onClose: closeMenu, rows: "[data-menu-row]" });
   const name = user.displayName?.trim() || user.email || "Account";
   const initials = avatarInitials(name);
   useEffect(() => {
@@ -151,7 +160,7 @@ function ProfileMenu({ user, surveyUrl, plotUrl, onChange, onStorage }: {
   return (
     <div ref={ref} className="relative mt-2.5 border-t border-[var(--rule)] pt-2 max-sm:mt-0 max-sm:border-0 max-sm:pt-0">
       <button ref={trigger} type="button" aria-label="Account menu" aria-expanded={open}
-        className={`${ROW} h-auto py-1.5 ${PICK_OFF}`} onClick={() => setOpen(!open)}>
+        className={`${ROW} h-auto py-1.5 max-sm:min-w-[44px] max-sm:justify-center ${PICK_OFF}`} onClick={() => setOpen(!open)}>
         <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
           style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
         <span className="min-w-0 max-sm:hidden">
@@ -160,17 +169,17 @@ function ProfileMenu({ user, surveyUrl, plotUrl, onChange, onStorage }: {
         </span>
       </button>
       {open && (
-        <div className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] max-sm:bottom-auto max-sm:left-auto max-sm:right-0 max-sm:top-full max-sm:mt-1">
+        <div ref={menuRef} onKeyDown={menuKeys} className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] max-sm:bottom-auto max-sm:left-auto max-sm:right-0 max-sm:top-full max-sm:mt-1">
           <div className="truncate border-b border-[var(--rule)] px-2 py-2 text-xs">{name}</div>
-          <button type="button" className={`${ROW} !w-full sm:!hidden`}
+          <button type="button" data-menu-row className={`${ROW} !w-full sm:!hidden`}
             onClick={() => { setOpen(false); onChange("archive"); }}>
             <ArchiveIcon /> Archive
           </button>
-          <button className={`${ROW} !w-full`} onClick={() => { setOpen(false); onChange("settings"); }}>Settings / Account</button>
-          <button className={`${ROW} !w-full`} onClick={() => { setOpen(false); onStorage?.(); }}>Connected Storage</button>
-          <a className={`${ROW} !w-full`} href={surveyUrl}>Open Survey</a>
-          <a className={`${ROW} !w-full`} href={plotUrl}>Open Plot</a>
-          <form action={signOutAction}><button type="submit" className={`${ROW} !w-full text-[var(--danger-text)]`}>Sign out</button></form>
+          <button type="button" data-menu-row className={`${ROW} !w-full`} onClick={() => { setOpen(false); onChange("settings"); }}>Settings / Account</button>
+          <button type="button" data-menu-row className={`${ROW} !w-full`} onClick={() => { setOpen(false); onStorage?.(); }}>Connected Storage</button>
+          <a data-menu-row className={`${ROW} !w-full`} href={surveyUrl} data-state-control>Open Survey</a>
+          <a data-menu-row className={`${ROW} !w-full`} href={plotUrl} data-state-control>Open Plot</a>
+          <form action={signOutAction}><button type="submit" data-menu-row className={`${ROW} !w-full text-[var(--danger-text)]`}>Sign out</button></form>
         </div>
       )}
     </div>

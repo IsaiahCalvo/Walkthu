@@ -1000,26 +1000,40 @@ export function FavoriteToolsDock({
                 : "h-[46px] w-max max-w-full flex-row justify-center"
             }`}
           >
+            {/* Tab follows the screen (#953): Settings, the pins, +, then
+                Move, the same order the order-N classes draw them in. */}
             <button
-              ref={handleRef}
+              ref={controlRef}
               type="button"
-              aria-label="Move pinned tools"
-              aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown"
-              title="Drag pinned tools, or use arrow keys"
-              onPointerDown={handlePointerDown}
-              onKeyDown={handleDockKeyDown}
-              className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
-                vertical ? "order-5 h-8 w-8" : "order-5 h-9 w-7"
-              } max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
+              aria-label={
+                menuOpen ? "Close tool set settings" : "Open tool set settings"
+              }
+              aria-expanded={menuOpen}
+              title="Tool set settings"
+              data-control-state={menuOpen ? "open" : "closed"}
+              onClick={() => {
+                if (menuOpen) closeControl();
+                else setMenuOpen(true);
+              }}
+              className={`order-1 flex items-center justify-center rounded transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
+                menuOpen || editing
+                  ? "bg-[var(--bg-elev-2)] text-[var(--accent)]"
+                  : "text-[var(--text-muted)]"
+              } ${vertical ? "h-8 w-8" : "h-9 w-8"} max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
             >
-              <GripIcon vertical={vertical} />
+              <MorphIcon
+                icon={Settings}
+                size={16}
+                strokeWidth={1.5}
+                reducedMotion="user"
+              />
             </button>
 
             <span
               className={
                 vertical
-                  ? "order-4 mx-1 mt-1 h-px w-7 bg-[var(--border-1)]"
-                  : "order-4 mx-1 h-8 w-px bg-[var(--border-1)]"
+                  ? "order-2 mx-1 mb-1 h-px w-7 bg-[var(--border-1)]"
+                  : "order-2 mx-1 h-8 w-px bg-[var(--border-1)]"
               }
             />
 
@@ -1124,36 +1138,24 @@ export function FavoriteToolsDock({
             <span
               className={
                 vertical
-                  ? "order-2 mx-1 mb-1 h-px w-7 bg-[var(--border-1)]"
-                  : "order-2 mx-1 h-8 w-px bg-[var(--border-1)]"
+                  ? "order-4 mx-1 mt-1 h-px w-7 bg-[var(--border-1)]"
+                  : "order-4 mx-1 h-8 w-px bg-[var(--border-1)]"
               }
             />
 
             <button
-              ref={controlRef}
+              ref={handleRef}
               type="button"
-              aria-label={
-                menuOpen ? "Close tool set settings" : "Open tool set settings"
-              }
-              aria-expanded={menuOpen}
-              title="Tool set settings"
-              data-control-state={menuOpen ? "open" : "closed"}
-              onClick={() => {
-                if (menuOpen) closeControl();
-                else setMenuOpen(true);
-              }}
-              className={`order-1 flex items-center justify-center rounded transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
-                menuOpen || editing
-                  ? "bg-[var(--bg-elev-2)] text-[var(--accent)]"
-                  : "text-[var(--text-muted)]"
-              } ${vertical ? "h-8 w-8" : "h-9 w-8"} max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
+              aria-label="Move pinned tools"
+              aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown"
+              title="Drag pinned tools, or use arrow keys"
+              onPointerDown={handlePointerDown}
+              onKeyDown={handleDockKeyDown}
+              className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
+                vertical ? "order-5 h-8 w-8" : "order-5 h-9 w-7"
+              } max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
             >
-              <MorphIcon
-                icon={Settings}
-                size={16}
-                strokeWidth={1.5}
-                reducedMotion="user"
-              />
+              <GripIcon vertical={vertical} />
             </button>
 
             {menuOpen ? (

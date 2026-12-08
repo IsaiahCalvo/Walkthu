@@ -140,10 +140,10 @@ export function HomeRoute({
           <section className={AUTH_CARD}>
             <h1 className={AUTH_TITLE}>{WALKTHRU_TAGLINE}</h1>
             <p className={AUTH_SUB}>{WALKTHRU_INTRO}</p>
-            <Link href={next ? `/auth?next=${next}` : "/auth"} className={AUTH_PRIMARY}>
+            <Link href={next ? `/auth?next=${next}` : "/auth"} className={AUTH_PRIMARY} data-state-control>
               Sign in
             </Link>
-            <Link href={next ? `/auth?view=create&next=${next}` : "/auth?view=create"} className={AUTH_PROVIDER}>
+            <Link href={next ? `/auth?view=create&next=${next}` : "/auth?view=create"} className={AUTH_PROVIDER} data-state-control>
               Create account
             </Link>
             <div className={AUTH_FOOT}>
@@ -172,7 +172,7 @@ export function HomeRoute({
           <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
             Ask the person who shared it for a new link.
           </p>
-          <Link href="/auth" className={`${AUTH_PRIMARY} pointer-coarse:min-h-11`}>
+          <Link href="/auth" className={`${AUTH_PRIMARY} pointer-coarse:min-h-11`} data-state-control>
             Sign in
           </Link>
         </section>

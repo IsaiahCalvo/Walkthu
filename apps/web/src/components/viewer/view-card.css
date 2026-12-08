@@ -212,9 +212,10 @@
   transition-duration: 0s;
 }
 
-@media (pointer: coarse) {
+/* A finger needs 44px (#955). */
+@media (pointer: coarse), (max-width: 767px) {
   .view-card-calm__cell {
-    height: 40px;
+    height: 44px;
   }
   .view-card-calm__tool {
     height: 52px;
