@@ -43,7 +43,7 @@ type View =
  * sign-in the person already gave Survey (same account, same database); if
  * there is none yet, Connect Microsoft opens Microsoft's consent page.
  */
-export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) => void; onClose: () => void }) {
+export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Microsoft" }: { onPicked: (file: File) => void; onClose: () => void; connectLabel?: string }) {
   const [view, setView] = useState<View>({ kind: "checking" });
   const [scope, setScope] = useState<DriveView>("all");
   const [filter, setFilter] = useState("");
@@ -231,7 +231,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
               onClick={connect}
               className={`mt-4 ${buttonClass("primary", "md")}`}
             >
-              Connect Microsoft
+              {connectLabel}
             </button>
             <MicrosoftCodeBox onDone={codeDone} />
           </div>

@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => {
       publicEnvDefine[`process.env.${key}`] = JSON.stringify(value);
     }
   }
+  publicEnvDefine["process.env.NEXT_PUBLIC_GOOGLE_PICKER_API_KEY"] ??= '""';
   publicEnvDefine["process.env.NODE_ENV"] = JSON.stringify(
     mode === "development" ? "development" : "production",
   );

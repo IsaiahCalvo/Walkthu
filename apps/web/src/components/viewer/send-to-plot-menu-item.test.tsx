@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SendToPlotMenuItem, fileNameFrom } from "./send-to-plot-menu-item";
 
 const suiteOn = vi.fn(() => true);
-vi.mock("@/lib/release-channel", () => ({ isWebFeatureOn: () => suiteOn() }));
+vi.mock(import("@/lib/release-channel"), async (load) => ({
+  ...await load(),
+  isWebFeatureOn: () => suiteOn(),
+}));
 
 const upload = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/suite/suite-transfer", async (load) => ({
@@ -24,6 +27,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   fetchMock.mockReset();
 });
@@ -79,7 +83,11 @@ describe("fileNameFrom", () => {
   });
 });
 
-it.each(["Plot", "Survey"])("sends the job to its linked project and opens %s", async (app) => {
+it.each([
+  ["Plot", "https://plot.kalvoe.com/?nightly=1&"],
+  ["Survey", "https://survey-nightly.kalvoe.com/?"],
+])("sends the job to its linked project and opens %s Nightly", async (app, url) => {
+  vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", "nightly");
   const projectId = "00000000-0000-4000-8000-000000000011";
   const transferId = "00000000-0000-4000-8000-000000000022";
   const location = { href: "" };
@@ -102,7 +110,7 @@ it.each(["Plot", "Survey"])("sends the job to its linked project and opens %s", 
   expect(upload).toHaveBeenCalledWith({
     projectId, targetApp: app.toLowerCase(), title: "Site walk", blob: expect.any(Blob), sourceId: "walk",
   });
-  expect(location.href).toBe(`https://${app.toLowerCase()}.kalvoe.com/?project=${projectId}&transfer=${transferId}`);
+  expect(location.href).toBe(`${url}project=${projectId}&transfer=${transferId}`);
   expect(popup.opener).toBeNull();
   expect(done).toHaveBeenCalledOnce();
   expect(fetchMock).toHaveBeenCalledTimes(3);

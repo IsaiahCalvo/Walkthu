@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTabState } from "./tab-state";
 import { TabStrip } from "./tab-strip";
@@ -17,6 +17,7 @@ import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry"
 import { WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
 import { closeTabAndActivateFallback } from "./tab-shell-close";
+import { layerPresence, useLayerFadeOver } from "./use-layer-fade-over";
 
 type Props = {
   user: {
@@ -30,6 +31,9 @@ type Props = {
   isNightly?: boolean;
   children: React.ReactNode;
 };
+
+/** The route's own layer (Home, a loading or failed walkthrough). */
+const ROUTE_LAYER = "__route__";
 
 export function TabShell({ user, isNightly, children }: Props) {
   const tab = useTabState(user.id);
@@ -99,6 +103,12 @@ export function TabShell({ user, isNightly, children }: Props) {
     warmWalkthrough,
     closeWalkthroughViewer,
   });
+  const viewerOnScreen = Boolean(activeWalkthroughId && hasActiveWalkthroughViewer);
+  const activeLayerKey = viewerOnScreen && activeWalkthroughId ? activeWalkthroughId : ROUTE_LAYER;
+  const layersRef = useRef<HTMLDivElement>(null);
+  const leavingLayerKey = useLayerFadeOver(activeLayerKey, layersRef);
+  const routeLayer = layerPresence(ROUTE_LAYER, activeLayerKey, leavingLayerKey);
+
   const closeTabWithViewerCleanup = (index: number) => {
     closeTabAndActivateFallback({
       tabs: tab.tabs,
@@ -129,27 +139,18 @@ export function TabShell({ user, isNightly, children }: Props) {
         onActivateHome={activateHome}
         onActivateWalkthrough={activateWalkthrough}
       />
-      <div className="relative flex-1 min-h-0 overflow-hidden">
+      <div ref={layersRef} className="relative flex-1 min-h-0 overflow-hidden">
         {/* Route-rendered content (Home page when active, the
             `<WalkthroughMount>` trigger which renders null when a
             walkthrough is the active route). Hidden whenever a walkthrough
             tab is active so the route's loading skeleton can't briefly
             flash over the already-mounted viewer during navigation. */}
         <div
+          data-tab-layer={ROUTE_LAYER}
           className="absolute inset-0 min-h-0 flex flex-col"
-          style={{
-            visibility:
-              activeWalkthroughId && hasActiveWalkthroughViewer
-                ? "hidden"
-                : "visible",
-            pointerEvents:
-              activeWalkthroughId && hasActiveWalkthroughViewer ? "none" : "auto",
-          }}
-          aria-hidden={
-            activeWalkthroughId && hasActiveWalkthroughViewer
-              ? true
-              : undefined
-          }
+          style={routeLayer.style}
+          aria-hidden={routeLayer.ariaHidden}
+          inert={routeLayer.inert}
         >
           {activeWalkthroughId && hasActiveWalkthroughViewer ? (
             cachedHomeChildren
@@ -181,15 +182,15 @@ export function TabShell({ user, isNightly, children }: Props) {
           const loadError = viewerLoadErrors.get(id) ?? null;
           const isRefreshingEmpty = isEmpty && warmingWalkthroughIds.has(id);
           const failedEmptyRefresh = isEmpty && loadError?.stage === "initial";
+          const layer = layerPresence(id, activeLayerKey, leavingLayerKey);
           return (
             <div
               key={id}
+              data-tab-layer={id}
               className="absolute inset-0 min-h-0 flex flex-col"
-              style={{
-                visibility: id === activeWalkthroughId ? "visible" : "hidden",
-                pointerEvents: id === activeWalkthroughId ? "auto" : "none",
-              }}
-              aria-hidden={id === activeWalkthroughId ? undefined : true}
+              style={layer.style}
+              aria-hidden={layer.ariaHidden}
+              inert={layer.inert}
             >
               {isRefreshingEmpty ? (
                 <WalkthroughLoading name={details.name} />

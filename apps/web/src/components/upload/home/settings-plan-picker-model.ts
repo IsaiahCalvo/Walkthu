@@ -22,12 +22,12 @@ export type PlanTierCardDetails = {
 
 const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   free: {
-    featureLimit: "2 walks / 1 template",
+    featureLimit: "2 active documents / 1 template",
     transcription:
       "Cloud access depends on account; server-local when configured",
     storage: "2 GB",
     features: [
-      "Create walkthroughs",
+      "Create documents",
       "Floor plans and images",
       "Default node placement",
       "Photos, video, notes, audio",
@@ -41,7 +41,7 @@ const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
       "Cloud access depends on account; server-local when configured",
     storage: "100 GB",
     features: [
-      "Unlimited walkthroughs",
+      "Unlimited documents",
       "Templates + node styles",
       "Transcription access by account configuration",
       "Transcript + summary",

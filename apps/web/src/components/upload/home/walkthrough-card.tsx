@@ -80,7 +80,7 @@ export function WalkthroughCard({
 
   if (layout === "grid") {
     return (
-      <div className="group relative flex self-start">
+      <div className="group relative flex self-start" data-home-card={w.id}>
       <button
         type="button"
         onClick={onClick}
@@ -161,7 +161,7 @@ export function WalkthroughCard({
   // edge in its cell, with no margin round it, and the list draws the line
   // between rows.
   return (
-    <div className="group relative grid">
+    <div className="group relative grid" data-home-card={w.id}>
     <button
       type="button"
       onClick={onClick}

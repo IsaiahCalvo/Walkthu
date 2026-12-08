@@ -1,4 +1,8 @@
-export function importSignInHref(projectId: string, transferId: string) {
-  const query = new URLSearchParams({ project: projectId, transfer: transferId });
-  return `/auth?${new URLSearchParams({ next: `/import?${query}` })}`;
+export function importHref(project: string, source: { transfer: string } | { plotJob: string }) {
+  return `/import?${new URLSearchParams({ project, ...source })}`;
+}
+
+export function importSignInHref(projectId: string, transferId: string, plotJobId = "") {
+  const source = transferId || !plotJobId ? { transfer: transferId } : { plotJob: plotJobId };
+  return `/auth?${new URLSearchParams({ next: importHref(projectId, source) })}`;
 }

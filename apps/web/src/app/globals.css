@@ -1403,6 +1403,40 @@ dialog[data-leaving]::backdrop {
   animation-name: wt-menu-out-up;
 }
 
+/* A content surface swap (lib/surface-swap.ts): Home's sections, Settings'
+   sections. Only the surface named for this swap fades, old out and new in
+   over the same bounds, on the panel time; the rest of the page changes at
+   once, as it would without a transition. */
+@keyframes wt-surface-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wt-surface-out {
+  to {
+    opacity: 0;
+  }
+}
+html[data-surface-swap]::view-transition-old(root) {
+  display: none;
+}
+html[data-surface-swap]::view-transition-new(root) {
+  animation: none;
+}
+html[data-surface-swap="home"] [data-surface="home"][data-surface-current],
+html[data-surface-swap="settings"] [data-surface="settings"][data-surface-current] {
+  view-transition-name: wt-surface;
+}
+html[data-surface-swap]::view-transition-group(wt-surface) {
+  animation: none;
+}
+html[data-surface-swap]::view-transition-old(wt-surface) {
+  animation: wt-surface-out var(--motion-panel) var(--ease-out) both;
+}
+html[data-surface-swap]::view-transition-new(wt-surface) {
+  animation: wt-surface-in var(--motion-panel) var(--ease-out) both;
+}
+
 /* The opening bar and its caption live in components/skeleton/skeleton.css
    (Survey's QuietLoading, KAL-850). */
 

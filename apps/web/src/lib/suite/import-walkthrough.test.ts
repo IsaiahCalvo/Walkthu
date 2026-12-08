@@ -1,11 +1,11 @@
 import JSZip from "jszip";
 import { PDFDocument } from "pdf-lib";
-import { beforeEach, expect, it, vi } from "vitest";
-import { importSuiteWalkthrough } from "./import-walkthrough";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { importPlotWalkthrough, importSuiteWalkthrough } from "./import-walkthrough";
 import { parseImportKvjob } from "./import-kvjob";
 
 const mocks = vi.hoisted(() => ({
-  download: vi.fn(), rpc: vi.fn(), insert: vi.fn(), update: vi.fn(),
+  download: vi.fn(), rpc: vi.fn(), invoke: vi.fn(), insert: vi.fn(), update: vi.fn(),
   first: vi.fn(), second: vi.fn(), rename: vi.fn(), remove: vi.fn(), link: vi.fn(),
 }));
 vi.mock("./suite-transfer", async (load) => ({
@@ -14,6 +14,7 @@ vi.mock("./suite-transfer", async (load) => ({
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
     schema: () => ({ rpc: mocks.rpc }),
+    functions: { invoke: mocks.invoke },
     from: (table: string) => ({
       insert: (rows: unknown) => mocks.insert(table, rows),
       update: (rows: unknown) => ({ eq: (key: string, value: string) => mocks.update(table, rows, key, value) }),
@@ -87,4 +88,44 @@ it("rolls the new walk back if an editable node cannot be saved", async () => {
   await expect(importSuiteWalkthrough(id, id, "signed-in-user")).rejects.toThrow(/editable nodes/);
   expect(mocks.link).not.toHaveBeenCalled();
   expect(mocks.remove).toHaveBeenCalledWith(["walk"]);
+});
+
+
+afterEach(() => vi.unstubAllGlobals());
+
+it("uses the signed Plot cloud file when there is no suite transfer, and imports the selected background PDF page", async () => {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([200, 300]);
+  pdf.addPage([350, 400]);
+  const bytes = await pdf.save();
+  const drawing = JSON.stringify({
+    kind: "plot.plt", version: 2, project: { name: "School drawing" },
+    files: { f1: Buffer.from(bytes).toString("base64") },
+    sections: [{ sheets: [
+      { name: "Cover", viewport: { underlay: null } },
+      { name: "First floor", viewport: { underlay: { source: {
+        kind: "pdf", mimeType: "application/pdf", bytesBase64: "plot-file:f1", page: 2,
+      } } } },
+    ] }],
+  });
+  const jobs = { eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn().mockResolvedValue({ data: { name: "School drawing" } }) };
+  mocks.rpc.mockResolvedValueOnce({ data: true }).mockReturnValueOnce(jobs);
+  const url = "http://localhost/job.plt?sig=example";
+  mocks.invoke.mockResolvedValueOnce({ data: { stored: true, bytes: new Blob([drawing]).size, url } });
+  const fetch = vi.fn(async () => new Response(drawing));
+  vi.stubGlobal("fetch", fetch);
+
+  const jobId = "00000000-0000-4000-8000-000000000002";
+  await expect(importPlotWalkthrough(id, jobId, "signed-in-user")).resolves.toBe("walk");
+  expect(jobs.eq.mock.calls).toEqual([["project_id", id], ["id", jobId]]);
+  expect(mocks.invoke).toHaveBeenCalledWith("plot-job-file", { body: { op: "download", jobId } });
+  expect(fetch).toHaveBeenCalledWith(url, { cache: "no-store", redirect: "error" });
+  expect(mocks.download).not.toHaveBeenCalled();
+
+  const { file } = mocks.first.mock.calls[0][0] as { file: File };
+  const imported = await PDFDocument.load(await file.arrayBuffer());
+  expect(imported.getPageCount()).toBe(1);
+  expect(imported.getPage(0).getWidth()).toBe(350);
+  expect(mocks.rename).toHaveBeenCalledWith({ walkthroughId: "walk", name: "School drawing" });
+  expect(mocks.link).toHaveBeenCalledWith(id, "walk");
 });

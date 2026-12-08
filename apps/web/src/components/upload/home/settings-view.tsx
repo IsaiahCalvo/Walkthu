@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { swapSurface } from "@/lib/surface-swap";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type { SettingsUser } from "./home-types";
 import { ConnectedSignInMethods } from "./connected-sign-in-methods";
@@ -76,7 +77,9 @@ export function SettingsView({
                   key={s.id}
                   type="button"
                   aria-current={active ? "page" : undefined}
-                  onClick={() => setSection(s.id)}
+                  onClick={() => {
+                    if (s.id !== section) swapSurface("settings", () => setSection(s.id));
+                  }}
                   className={`flex h-8 items-center rounded-[6px] px-2.5 text-left text-[13px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:shrink-0 max-sm:whitespace-nowrap max-md:h-auto max-md:min-h-[44px] ${
                     active ? PICK_ON : PICK_OFF
                   }`}
@@ -88,7 +91,11 @@ export function SettingsView({
           </div>
         </aside>
 
-        <main className="min-w-0 max-w-[760px] px-6 py-5 max-sm:px-4">
+        <main
+          className="min-w-0 max-w-[760px] px-6 py-5 max-sm:px-4"
+          data-surface="settings"
+          data-surface-current=""
+        >
           <h2 className="sr-only">{currentLabel}</h2>
           {section === "general" ? (
             <AccountSection user={user}>

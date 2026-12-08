@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, ReactNode, RefObject } from "react";
+import { canGlide } from "@/lib/layout-glide";
+import { MOTION_MS } from "@/lib/motion";
 import { AudioCarousel } from "./audio-carousel";
 import { AudioRangeControls } from "./audio-range-controls";
 import { MediaCarousel } from "./media-carousel";
@@ -99,6 +101,7 @@ export function PinSidebarPanel({
   const showInner = open && node !== null;
   const nodeId = node?.id ?? null;
   const asideRef = useRef<HTMLElement>(null);
+  const contentRef = useRetainedSidebarContent(showInner, asideRef);
   const titleRef = useRef<HTMLInputElement>(null);
   const pendingFocus = useRef<{ frame: number | null; timer: number | null }>({
     frame: null,
@@ -182,7 +185,10 @@ export function PinSidebarPanel({
       inert={!open || undefined}
     >
       {showInner && node && (
-        <>
+        // display: contents, so the header, rows and body stay the aside's
+        // own flex rows; the wrapper is only the one node that is kept on
+        // screen while the closing sidebar slides out.
+        <div ref={contentRef} className="contents">
           <header className={SIDEBAR_HEAD_CLASS}>
             <NodeTitleInput
               ref={titleRef}
@@ -302,7 +308,7 @@ export function PinSidebarPanel({
               </div>
             </section>
           </div>
-        </>
+        </div>
       )}
       <MediaLightbox
         open={lightboxIndex !== null}
@@ -312,4 +318,43 @@ export function PinSidebarPanel({
       />
     </aside>
   );
+}
+
+/**
+ * The sidebar slides out with what it showed, not as an empty shell (owner
+ * 2026-12-02: nothing cuts). On close React drops the content at once (the
+ * node is gone), but leaves the removed subtree intact, so its wrapper goes
+ * back into the sliding aside as a lifeless copy: no test ids, hidden from
+ * assistive tech, no focus or clicks. It is dropped when the slide ends, or
+ * at once if the sidebar opens again. Reduce motion: no copy, as before.
+ */
+export function useRetainedSidebarContent(
+  showInner: boolean,
+  asideRef: RefObject<HTMLElement | null>,
+) {
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const lastContent = useRef<HTMLDivElement | null>(null);
+  const wasShown = useRef(showInner);
+  const dropTimer = useRef(0);
+  useLayoutEffect(() => {
+    const aside = asideRef.current;
+    const was = wasShown.current;
+    wasShown.current = showInner;
+    if (showInner) {
+      if (contentRef.current) lastContent.current = contentRef.current;
+      aside?.querySelectorAll(":scope > [data-exit-ghost]").forEach((ghost) => ghost.remove());
+      return;
+    }
+    const content = lastContent.current;
+    lastContent.current = null;
+    if (!was || !aside || !content || content.isConnected || !canGlide(aside)) return;
+    content.querySelectorAll("[data-testid]").forEach((el) => el.removeAttribute("data-testid"));
+    content.setAttribute("data-exit-ghost", "");
+    content.setAttribute("aria-hidden", "true");
+    content.setAttribute("inert", "");
+    aside.insertBefore(content, aside.firstChild);
+    window.clearTimeout(dropTimer.current);
+    dropTimer.current = window.setTimeout(() => content.remove(), MOTION_MS.panel + 50);
+  });
+  return contentRef;
 }

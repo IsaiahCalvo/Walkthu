@@ -44,6 +44,7 @@ describe("security headers", () => {
     const callbackHash = createHash("sha256").update(callbackScript).digest("base64");
     expect(directives.get("script-src")).toEqual([
       "'self'", "'wasm-unsafe-eval'", `'sha256-${callbackHash}'`, "https://challenges.cloudflare.com",
+      "https://accounts.google.com/gsi/client", "https://apis.google.com",
     ]);
     expect(directives.get("connect-src")).toContain("wss://cvamwtpsuvxvjdnotbeg.supabase.co");
     expect(directives.get("connect-src")).toContain("https://*.r2.cloudflarestorage.com");

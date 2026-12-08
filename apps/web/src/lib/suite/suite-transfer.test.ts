@@ -11,7 +11,10 @@ vi.mock("@/lib/env", () => ({
 const projectId = "00000000-0000-4000-8000-000000000001";
 const transferId = "00000000-0000-4000-8000-000000000002";
 const objectUrl = "https://storage.r2.cloudflarestorage.com/job?signature=example";
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 
 it.each(["plot", "survey"] as const)("reserves, uploads and commits a package to %s", async (targetApp) => {
   const fetchMock = vi.fn()
@@ -31,7 +34,20 @@ it.each(["plot", "survey"] as const)("reserves, uploads and commits a package to
     method: "PUT", redirect: "error", headers: { "Content-Type": "application/zip" }, body: blob,
   }]);
   expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toEqual({ op: "commit", transferId, bytes: 3 });
-  expect(suiteTransferUrl(targetApp, projectId, transferId)).toBe(`https://${targetApp}.kalvoe.com/?project=${projectId}&transfer=${transferId}`);
+});
+
+it.each([
+  ["survey", "nightly", "https://survey-nightly.kalvoe.com/?"],
+  ["survey", "stable", "https://survey.kalvoe.com/?"],
+  ["plot", "nightly", "https://plot.kalvoe.com/?nightly=1&"],
+  ["plot", "stable", "https://plot.kalvoe.com/?nightly=0&"],
+] as const)("opens %s on the %s channel", (app, channel, url) => {
+  const expected = `${url}project=${projectId}&transfer=${transferId}`;
+  vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", channel === "nightly" ? "stable" : "nightly");
+  expect(suiteTransferUrl(app, projectId, transferId, channel)).toBe(expected);
+
+  vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", channel);
+  expect(suiteTransferUrl(app, projectId, transferId)).toBe(expected);
 });
 
 it("downloads without sending the JWT to storage and rejects the wrong project", async () => {

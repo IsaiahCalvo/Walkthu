@@ -161,7 +161,7 @@ export const PLAN_CONFIGS: Record<AccountPlan, PlanConfig> = {
     storageGb: 2,
     dynamicAiUsageBilling: false,
     features: [
-      "Create walkthroughs",
+      "Create documents",
       "Upload floor plans and images",
       "Default node placement",
       "Photos, videos, notes, and audio recording",
@@ -181,7 +181,7 @@ export const PLAN_CONFIGS: Record<AccountPlan, PlanConfig> = {
     storageGb: 100,
     dynamicAiUsageBilling: false,
     features: [
-      "Unlimited walkthroughs",
+      "Unlimited documents",
       "Templates and custom node styles",
       "Cloud transcription",
       "Raw and cleaned transcripts",

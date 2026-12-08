@@ -6,6 +6,7 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
 import { useHomeLayout } from "./use-home-layout";
+import { useHomeGlide } from "./use-home-glide";
 import { LIST_COLUMNS, WalkthroughCard } from "./walkthrough-card";
 import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
 import { HomeSearchField } from "./home-search-field";
@@ -47,6 +48,7 @@ export const PLAN_FILE_ACCEPT =
 
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
+  userId,
   walkthroughs,
   searchResults = null,
   isSearchingWalkthroughs = false,
@@ -74,11 +76,13 @@ export function HomeIndex({
   onLoadMoreWalkthroughs,
   onJumpToTemplates,
   onUpload,
+  onNewImport,
   uploadDisabled,
   uploadError,
   onRetryUpload,
 }: {
   initialUpdatedAtReferenceTimeMs: number;
+  userId?: string;
   walkthroughs: Walkthrough[];
   searchResults?: Walkthrough[] | null;
   isSearchingWalkthroughs?: boolean;
@@ -108,6 +112,7 @@ export function HomeIndex({
   onLoadMoreWalkthroughs: () => void;
   onJumpToTemplates: () => void;
   onUpload: (f: File) => void;
+  onNewImport?: () => void;
   uploadDisabled: boolean;
   uploadError: string | null;
   onRetryUpload: () => void;
@@ -122,6 +127,9 @@ export function HomeIndex({
   const [cardMenu, setCardMenu] = useState<WalkthroughCardMenuState | null>(null);
   const closeCardMenu = useCallback(() => setCardMenu(null), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
   const [driveOpen, setDriveOpen] = useState(false);
   const oneDriveOn = useWebFeatureOn("onedrive");
@@ -214,9 +222,31 @@ export function HomeIndex({
     setPreviewOpen(true);
   };
 
+  const showListHeader = layout === "list" && filtered.length > 0;
+  const resultsKind = isEmpty
+    ? "first"
+    : filtered.length === 0
+      ? isSearchingWalkthroughs
+        ? "searching"
+        : "none"
+      : layout;
+  const glideKey = [
+    resultsKind,
+    filtered.map((w) => w.id).join(","),
+    deleteError ? "delete-error" : "",
+    actionNotice ? "action-notice" : "",
+    uploadError ? "upload-error" : "",
+    selectMode && selectedCount > 0 ? "bulk" : "",
+    selectMode ? "select" : "",
+    showListHeader ? "list-head" : "",
+    hasMoreWalkthroughs || loadMoreWalkthroughsError ? "more" : "",
+  ].join("|");
+  useHomeGlide({ mainRef, sectionRef, resultsRef, glideKey, resultsKind });
+
   return (
     <main
-      className="flex min-h-0 w-full flex-1 flex-col"
+      ref={mainRef}
+      className="relative flex min-h-0 w-full flex-1 flex-col"
       style={{ background: "var(--paper-deep)" }}
     >
       {/* Survey's page head (KAL-789): a 20px title and its count on the
@@ -271,7 +301,7 @@ export function HomeIndex({
               {selectMode ? "Cancel" : "Select"}
             </button>
             )}
-            {oneDriveOn ? (
+            {oneDriveOn && !onNewImport ? (
               <button
                 type="button"
                 onClick={() => setDriveOpen(true)}
@@ -285,14 +315,14 @@ export function HomeIndex({
             <button
               type="button"
               data-testid="home-upload-button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={onNewImport ?? (() => fileInputRef.current?.click())}
               disabled={uploadDisabled}
               className={BUTTON_PRIMARY}
             >
               <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
               </svg>
-              Upload
+              New / Import
             </button>
             <input
               ref={fileInputRef}
@@ -313,15 +343,15 @@ export function HomeIndex({
       </header>
 
       {deleteError ? (
-        <Notice kind="error">Couldn&rsquo;t delete: {deleteError}</Notice>
+        <Notice kind="error" name="delete-error">Couldn&rsquo;t delete: {deleteError}</Notice>
       ) : null}
       {actionNotice ? (
-        <Notice kind={actionNotice.kind} testId="home-action-notice">
+        <Notice kind={actionNotice.kind} name="action-notice" testId="home-action-notice">
           {actionNotice.text}
         </Notice>
       ) : null}
       {uploadError ? (
-        <Notice kind="error">
+        <Notice kind="error" name="upload-error">
           <span className="min-w-0 flex-1">{uploadError}</span>
           <button type="button" onClick={onRetryUpload} className={BUTTON}>
             Retry
@@ -332,6 +362,7 @@ export function HomeIndex({
       {/* The list's card is also the drop target for a new plan: under a
           dragged file it takes the selected fill and a 2px coral outline. */}
       <section
+        ref={sectionRef}
         className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} max-sm:mx-0 max-sm:mb-0 max-sm:rounded-none max-sm:border-x-0 ${
           showPreview ? "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
         }`}
@@ -412,7 +443,7 @@ export function HomeIndex({
           </div>
         </div>
 
-        {layout === "list" && filtered.length > 0 ? (
+        {showListHeader ? (
           <div
             role="presentation"
             className={`grid h-[41px] shrink-0 items-center border-y max-sm:hidden ${LIST_COLUMNS} ${showPreview ? LIST_COLUMNS_PREVIEW : ""}`}
@@ -429,13 +460,13 @@ export function HomeIndex({
           </div>
         ) : null}
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div ref={resultsRef} className="min-h-0 flex-1 overflow-y-auto">
           {isEmpty ? (
             <FirstWalkthrough
               templateCount={templates.length}
               uploadDisabled={uploadDisabled}
-              oneDriveOn={oneDriveOn}
-              onUpload={() => fileInputRef.current?.click()}
+              oneDriveOn={oneDriveOn && !onNewImport}
+              onUpload={onNewImport ?? (() => fileInputRef.current?.click())}
               onOneDrive={() => setDriveOpen(true)}
               onJumpToTemplates={onJumpToTemplates}
             />
@@ -562,6 +593,7 @@ export function HomeIndex({
               ?.can_delete !== false
           }
           onClose={closeCardMenu}
+          canArchive={userId ? sourceWalkthroughs.find((item) => item.id === cardMenu.walkthroughId)?.owner_id === userId : undefined}
           onAction={(action, id) => {
             const walkthrough = sourceWalkthroughs.find((item) => item.id === id);
             if (walkthrough) onWalkthroughAction(action, walkthrough);
@@ -574,16 +606,20 @@ export function HomeIndex({
 
 function Notice({
   kind,
+  name,
   testId,
   children,
 }: {
   kind: "busy" | "error";
+  /** Which notice this is, for the glide (use-home-glide.ts). */
+  name: string;
   testId?: string;
   children: ReactNode;
 }) {
   return (
     <div
       role={kind === "error" ? "alert" : "status"}
+      data-home-notice={name}
       data-testid={testId}
       className="mx-2 mb-2 flex items-center gap-3 rounded-[6px] border px-3 py-2 text-[12px] max-sm:mx-3"
       style={{
@@ -644,7 +680,7 @@ function FirstWalkthrough({
       </div>
       <div className="flex flex-wrap items-center justify-center gap-[5px]">
         <button type="button" onClick={onUpload} disabled={uploadDisabled} className={BUTTON_PRIMARY}>
-          Upload a plan
+          New document
         </button>
         {oneDriveOn ? (
           <button type="button" onClick={onOneDrive} disabled={uploadDisabled} className={BUTTON}>

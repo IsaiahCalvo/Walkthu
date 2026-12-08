@@ -20,3 +20,11 @@ it("hands a signed-in user the exact project and transfer", async () => {
     props: { projectId: project, transferId: transfer, userId: "signed-in-user" },
   });
 });
+
+
+it("keeps a Plot cloud job link across sign-in", async () => {
+  vi.mocked(getCurrentUser).mockResolvedValueOnce(null);
+  await expect(ImportPage({ searchParams: Promise.resolve({ project, plotJob: transfer }) })).rejects.toMatchObject({
+    url: `/auth?next=${encodeURIComponent(`/import?project=${project}&plotJob=${transfer}`)}`,
+  });
+});

@@ -50,7 +50,7 @@ describe("walkthrough card menu", () => {
     renderHome({ onWalkthroughAction });
     fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    expect(items).toEqual(["Open", "Rename…", "Duplicate", "Share…", "Delete…"]);
+    expect(items).toEqual(["Open", "Rename…", "Duplicate", "Share…", "Send to Survey", "Send to Plot", "Archive", "Delete…"]);
     fireEvent.click(screen.getByRole("menuitem", { name: "Rename…" }));
     expect(onWalkthroughAction).toHaveBeenCalledWith("rename", card);
     expect(screen.queryByRole("menu")).toBeNull();
@@ -143,7 +143,7 @@ describe("RenameWalkthroughDialog", () => {
     const onSave = vi.fn().mockResolvedValueOnce("Name is too long.").mockResolvedValueOnce(null);
     const onClose = vi.fn();
     render(<RenameWalkthroughDialog initialName="Lobby walk" onSave={onSave} onClose={onClose} />);
-    const input = screen.getByLabelText("Walkthrough name");
+    const input = screen.getByLabelText("Document name");
     fireEvent.change(input, { target: { value: "  Lobby walk 2  " } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("alert")).toBeTruthy();
@@ -157,7 +157,7 @@ describe("RenameWalkthroughDialog", () => {
     const onSave = vi.fn();
     const onClose = vi.fn();
     render(<RenameWalkthroughDialog initialName="Lobby walk" onSave={onSave} onClose={onClose} />);
-    const input = screen.getByLabelText("Walkthrough name");
+    const input = screen.getByLabelText("Document name");
     fireEvent.change(input, { target: { value: "   " } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("alert").textContent).toBe("Name cannot be blank.");

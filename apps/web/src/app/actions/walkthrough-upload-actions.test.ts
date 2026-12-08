@@ -77,8 +77,11 @@ function successfulAdminRpc(name: string) {
   });
 }
 const mockWalkthroughCountResult = vi.fn();
+function walkthroughCountFilters(count: () => Promise<{ count: number; error: null }>) {
+  return { is: vi.fn(() => ({ is: vi.fn(count) })) };
+}
 const mockWalkthroughIs = vi.fn(() => mockWalkthroughCountResult());
-const mockWalkthroughEq = vi.fn(() => ({ is: mockWalkthroughIs }));
+const mockWalkthroughEq = vi.fn(() => ({ is: () => ({ is: mockWalkthroughIs }) }));
 const mockWalkthroughSelect = vi.fn(() => ({ eq: mockWalkthroughEq }));
 const mockFrom = vi.fn((table: string) => {
   if (table === "walkthroughs") {
@@ -127,6 +130,20 @@ describe("walkthrough upload quota actions", () => {
     });
   });
 
+  it("releases a free document slot when one document is archived", async () => {
+    const rows = [{ archived_at: null }, { archived_at: null as string | null }];
+    mockWalkthroughCountResult.mockImplementation(async () => ({
+      count: rows.filter((row) => row.archived_at === null).length, error: null,
+    }));
+    const upload = () => createSignedUploadUrlAction({ fileName: "floor.png", fileSize: 1024, fileType: "image/png" });
+    await expect(upload()).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("2 active documents") });
+    expect(mockRpc).not.toHaveBeenCalled();
+
+    rows[1].archived_at = "2026-12-07";
+    await upload();
+    expect(mockRpc).toHaveBeenCalledWith("get_walkthrough_storage_usage_bytes");
+  });
+
   it("blocks new floor-plan upload before storage signing when aggregate usage exceeds plan quota", async () => {
     const result = await createSignedUploadUrlAction({
       fileName: "floor.png",
@@ -142,6 +159,7 @@ describe("walkthrough upload quota actions", () => {
       count: "exact",
       head: true,
     });
+    expect(mockWalkthroughIs).toHaveBeenCalledWith("archived_at", null);
     expect(mockRpc).toHaveBeenCalledWith("get_walkthrough_storage_usage_bytes");
     expect(mockStorageFrom).not.toHaveBeenCalled();
   });
@@ -258,9 +276,7 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
         if (table === "walkthroughs") {
           return {
             select: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                is: vi.fn(() => Promise.resolve({ count: 0, error: null })),
-              })),
+              eq: vi.fn(() => walkthroughCountFilters(async () => ({ count: 0, error: null }))),
             })),
           };
         }
@@ -344,9 +360,7 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
         if (table === "walkthroughs") {
           return {
             select: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                is: vi.fn(() => Promise.resolve({ count: 0, error: null })),
-              })),
+              eq: vi.fn(() => walkthroughCountFilters(async () => ({ count: 0, error: null }))),
             })),
           };
         }
@@ -421,9 +435,7 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
         if (table === "walkthroughs") {
           return {
             select: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                is: vi.fn(async () => ({ count: 0, error: null })),
-              })),
+              eq: vi.fn(() => walkthroughCountFilters(async () => ({ count: 0, error: null }))),
             })),
           };
         }
@@ -480,9 +492,7 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
         if (table === "walkthroughs") {
           return {
             select: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                is: vi.fn(async () => ({ count: 0, error: null })),
-              })),
+              eq: vi.fn(() => walkthroughCountFilters(async () => ({ count: 0, error: null }))),
             })),
           };
         }
