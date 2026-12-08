@@ -23,6 +23,10 @@
  * - `data-panel-glide-unclip`: a scrolling row whose children glide. While
  *   its content fits, it stops clipping for the glide, so a child sliding
  *   in from its old place is not cut off at the row's new edge.
+ * - A follower (`followPanelGlides`): a card placed by script next to a
+ *   thing inside a glide layer (the Node card by its Node). It glides with
+ *   its anchor on the same timeline, so it never waits on script while the
+ *   drawing moves (Walkthu #932).
  *
  * Nothing plays under Reduce motion or without Web Animations (jsdom): the
  * change then lands at once.
@@ -31,6 +35,7 @@ import { canGlide } from "./layout-glide";
 import { EASE_OUT, MOTION_MS } from "./motion";
 
 export const PANEL_GLIDE_ID = "panel-glide";
+export const PANEL_FOLLOW_ID = "panel-glide-follow";
 
 const MOVE = '[data-panel-glide="move"]';
 const CLIP = '[data-panel-glide="clip"]';
@@ -54,6 +59,33 @@ function stopPanelGlide(node: Element) {
   (node as HTMLElement).getAnimations?.().forEach((anim) => {
     if (anim.id === PANEL_GLIDE_ID) anim.cancel();
   });
+}
+
+function runningGlide(node: Element, id = PANEL_GLIDE_ID): Animation | undefined {
+  return (node as HTMLElement).getAnimations?.().find((anim) => anim.id === id);
+}
+
+/** Two px values from a computed `translate` ("12px 3px", "12px", "none"). */
+function parseTranslate(value: string | null | undefined) {
+  const parts = (value ?? "").trim().split(/\s+/).map((part) => Number.parseFloat(part));
+  const x = Number.isFinite(parts[0]) ? parts[0] : 0;
+  const y = Number.isFinite(parts[1]) ? parts[1] : 0;
+  return { x, y };
+}
+
+function parseScale(value: string | null | undefined) {
+  const k = Number.parseFloat((value ?? "").trim().split(/\s+/)[0] ?? "");
+  return Number.isFinite(k) && k > 0 ? k : 1;
+}
+
+/** The layer's top-left corner in viewport terms, as its glide's transform origin. */
+function layerOrigin(layer: HTMLElement) {
+  const parent = layer.offsetParent as HTMLElement | null;
+  const parentRect = parent ? parent.getBoundingClientRect() : { left: 0, top: 0 };
+  return {
+    x: parentRect.left + (parent?.clientLeft ?? 0) + layer.offsetLeft,
+    y: parentRect.top + (parent?.clientTop ?? 0) + layer.offsetTop,
+  };
 }
 
 /** The px insets of a computed `inset(...)` clip-path, or none. */
@@ -98,6 +130,196 @@ export function panelGlideClipRect(node: Element): Rect | null {
   return visibleRect(node);
 }
 
+/**
+ * Where a node inside a glide layer will rest once the layer's glide ends:
+ * its drawn box with the glide's translate and scale taken off. Same as its
+ * drawn box when no glide plays.
+ */
+export function panelGlideRestingRect(node: Element): Rect {
+  const rect = rectOf(node);
+  const layer = node.closest<HTMLElement>(LAYER);
+  if (!layer || !runningGlide(layer)) return rect;
+  const style = getComputedStyle(layer);
+  const t = parseTranslate(style.translate);
+  const k = parseScale(style.scale);
+  const o = layerOrigin(layer);
+  const left = o.x + (rect.left - o.x - t.x) / k;
+  const top = o.y + (rect.top - o.y - t.y) / k;
+  const width = rect.width / k;
+  const height = rect.height / k;
+  return { left, top, right: left + width, bottom: top + height, width, height };
+}
+
+/** Where a box resting at `rest` inside `layer` is drawn under the layer's running glide. */
+function drawnUnderGlide(layer: HTMLElement, rest: Rect): Rect {
+  if (!runningGlide(layer)) return rest;
+  const style = getComputedStyle(layer);
+  const t = parseTranslate(style.translate);
+  const k = parseScale(style.scale);
+  const o = layerOrigin(layer);
+  const left = o.x + t.x + k * (rest.left - o.x);
+  const top = o.y + t.y + k * (rest.top - o.y);
+  const width = rest.width * k;
+  const height = rest.height * k;
+  return { left, top, right: left + width, bottom: top + height, width, height };
+}
+
+type Follower = { card: HTMLElement; anchor: HTMLElement };
+type Corner = { left: number; top: number };
+type FollowState = { from: Corner; start: { x: number; y: number }; end: { x: number; y: number } };
+
+const followers = new Set<Follower>();
+const followStates = new WeakMap<HTMLElement, FollowState>();
+
+/**
+ * Lets `card` (placed by script beside `anchor`) glide with its anchor when
+ * a side panel moves the drawing. Script lags while the panel's content
+ * mounts; an animation on the card keeps it beside its Node on every frame.
+ * Returns the stop.
+ */
+export function followPanelGlides(card: HTMLElement, anchor: HTMLElement): () => void {
+  const follower = { card, anchor };
+  followers.add(follower);
+  return () => {
+    followers.delete(follower);
+  };
+}
+
+/** Whether `card` is gliding with its anchor now. */
+export function panelGlideFollowing(card: Element | null | undefined): boolean {
+  return !!card && !!runningGlide(card, PANEL_FOLLOW_ID);
+}
+
+function centre(rect: Rect) {
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
+function followFrames(state: FollowState): Keyframe[] {
+  return [
+    { translate: `${state.start.x}px ${state.start.y}px` },
+    { translate: `${state.end.x}px ${state.end.y}px` },
+  ];
+}
+
+/**
+ * Starts `card` on a fresh glide from `from` (where it is drawn) to `to`,
+ * both viewport corners, against where its script places it now (`base`).
+ * shareLayerStart then puts it on the drawing's start time.
+ */
+function startFollow(card: HTMLElement, from: Corner, to: Corner) {
+  runningGlide(card, PANEL_FOLLOW_ID)?.cancel();
+  const base = rectOf(card);
+  const start = { x: from.left - base.left, y: from.top - base.top };
+  const end = { x: to.left - base.left, y: to.top - base.top };
+  if (Math.max(Math.abs(start.x), Math.abs(start.y), Math.abs(end.x), Math.abs(end.y)) < 0.5) {
+    followStates.delete(card);
+    return;
+  }
+  const state = { from, start, end };
+  followStates.set(card, state);
+  const anim = card.animate(followFrames(state), FOLLOW_TIMING);
+  // Start it now, not when the compositor gets to it (see shareLayerStart).
+  const now = document.timeline?.currentTime;
+  if (now != null) anim.startTime = now;
+  settleWhenPlaced(card, anim);
+}
+
+/**
+ * The glide holds its last frame (fill forwards): when script is still busy
+ * as it ends, the card stays beside its Node instead of dropping back to
+ * the place script last gave it. Once script has placed it there (the glide
+ * ends on no offset), the glide is let go.
+ */
+const FOLLOW_TIMING: KeyframeAnimationOptions = {
+  duration: MOTION_MS.panel,
+  easing: EASE_OUT,
+  id: PANEL_FOLLOW_ID,
+  fill: "forwards",
+};
+
+/**
+ * Puts each card that follows an anchor in `layer` on the drawing's own
+ * start time, given now. Left to wait for its start, a glide on a busy page
+ * starts when the compositor gets to it, and each re-aim of the card (its
+ * script places it anew, 2 or 3 times in the first 150 ms) sends it back to
+ * waiting: the card then holds its old place on screen as the drawing moves
+ * on (Walkthu #932). With a start time both run on one clock from this
+ * frame: a late first paint skips ahead in both, together.
+ */
+function shareLayerStart(layer: HTMLElement, cards: HTMLElement[]) {
+  const lead = runningGlide(layer);
+  if (!lead || !cards.length) return;
+  const now = document.timeline?.currentTime;
+  if (lead.startTime == null && lead.playState !== "idle" && now != null) lead.startTime = now;
+  const align = () => {
+    if (lead.playState === "idle" || lead.startTime == null) return;
+    cards.forEach((card) => {
+      const follow = runningGlide(card, PANEL_FOLLOW_ID);
+      if (!follow || follow.playState === "idle" || follow.startTime === lead.startTime) return;
+      follow.startTime = lead.startTime;
+    });
+  };
+  if (lead.startTime != null) align();
+  else lead.ready?.then(align, () => undefined);
+}
+
+function settled(state: FollowState | undefined) {
+  return !state || (Math.abs(state.end.x) < 0.5 && Math.abs(state.end.y) < 0.5);
+}
+
+function settleWhenPlaced(card: HTMLElement, anim: Animation) {
+  anim.onfinish = () => {
+    if (!settled(followStates.get(card))) return;
+    anim.cancel();
+    followStates.delete(card);
+  };
+}
+
+/**
+ * The card's script placed it anew mid-glide (against its anchor's resting
+ * place). The same glide is re-aimed to land there, keeping its time: the
+ * card goes on from where it started, never back to the start.
+ */
+export function rebasePanelGlideFollow(card: HTMLElement) {
+  const anim = runningGlide(card, PANEL_FOLLOW_ID);
+  const state = followStates.get(card);
+  if (!anim || !state) return;
+  // Where script placed the card: where it is drawn, less the glide's offset now.
+  const shown = parseTranslate(getComputedStyle(card).translate);
+  const drawn = rectOf(card);
+  const base = { left: drawn.left - shown.x, top: drawn.top - shown.y };
+  const start = { x: state.from.left - base.left, y: state.from.top - base.top };
+  const end = { x: 0, y: 0 };
+  const moved = Math.max(
+    Math.abs(start.x - state.start.x),
+    Math.abs(start.y - state.start.y),
+    Math.abs(end.x - state.end.x),
+    Math.abs(end.y - state.end.y),
+  );
+  if (moved < 0.5) return;
+  state.start = start;
+  state.end = end;
+  // Re-aim the running glide in place. A new animation would start pending
+  // at time 0, and a re-aim every frame would hold the card at its start.
+  // A glide that already ended and held its last frame: script has now
+  // placed the card there, so let it go.
+  if (anim.playState === "finished") {
+    anim.cancel();
+    followStates.delete(card);
+    return;
+  }
+  const effect = anim.effect as KeyframeEffect | null;
+  if (effect && typeof effect.setKeyframes === "function") {
+    effect.setKeyframes(followFrames(state));
+    return;
+  }
+  const elapsed = Number(anim.currentTime ?? 0);
+  anim.cancel();
+  const next = card.animate(followFrames(state), FOLLOW_TIMING);
+  next.currentTime = elapsed;
+  settleWhenPlaced(card, next);
+}
+
 function insetCss(inset: Insets) {
   return `inset(${inset.top}px ${inset.right}px ${inset.bottom}px ${inset.left}px)`;
 }
@@ -117,10 +339,7 @@ function glideLayer(layer: HTMLElement, before: Rect) {
   if (!drawn(before) || !drawn(after) || after.width === 0) return;
   // The layer's own transform-origin is its top-left corner (0 0); the
   // translate and scale below share it, so they act around the same point.
-  const parent = layer.offsetParent as HTMLElement | null;
-  const parentRect = parent ? parent.getBoundingClientRect() : { left: 0, top: 0 };
-  const originX = parentRect.left + (parent?.clientLeft ?? 0) + layer.offsetLeft;
-  const originY = parentRect.top + (parent?.clientTop ?? 0) + layer.offsetTop;
+  const { x: originX, y: originY } = layerOrigin(layer);
   let k = before.width / after.width;
   if (Math.abs(k - 1) < 0.001) k = 1;
   const dx = before.left - originX - k * (after.left - originX);
@@ -164,6 +383,25 @@ export function beginPanelGlide(scope: HTMLElement | null | undefined): PanelGli
   const moverBefore = movers.map(rectOf);
   const clipBefore = clips.map(visibleRect);
   const layerBefore = layers.map(rectOf);
+  const followed = Array.from(followers).filter(
+    ({ card, anchor }) => card.isConnected && scope.contains(anchor) && !!anchor.closest(LAYER),
+  );
+  const followBefore = followed.map(({ card, anchor }) => ({ card: rectOf(card), anchor: rectOf(anchor) }));
+  // A card glides by its anchor's move: from where it is drawn to that
+  // place plus the anchor's move to rest. Call with the anchors at rest.
+  const anchorRest: Rect[] = [];
+  const followAnchor = (index: number, cardFrom: Rect, anchorFrom: Rect) => {
+    const { card, anchor } = followed[index];
+    const rest = rectOf(anchor);
+    anchorRest[index] = rest;
+    const from = centre(anchorFrom);
+    const to = centre(rest);
+    startFollow(
+      card,
+      { left: cardFrom.left, top: cardFrom.top },
+      { left: cardFrom.left + to.x - from.x, top: cardFrom.top + to.y - from.y },
+    );
+  };
   return {
     play() {
       // Measure the new layout at rest: a glide still playing would skew it.
@@ -171,6 +409,7 @@ export function beginPanelGlide(scope: HTMLElement | null | undefined): PanelGli
       clips.forEach(stopPanelGlide);
       layers.forEach(stopPanelGlide);
       const moverAfter = movers.map(rectOf);
+      followed.forEach((_, index) => followAnchor(index, followBefore[index].card, followBefore[index].anchor));
       const clipAfter = clips.map(rectOf);
       let reach = 0;
 
@@ -214,13 +453,40 @@ export function beginPanelGlide(scope: HTMLElement | null | undefined): PanelGli
 
       layers.forEach((layer, i) => {
         const before = layerBefore[i];
+        let layerRest = rectOf(layer);
+        const cardsInLayer = followed.filter(({ anchor }) => layer.contains(anchor)).map(({ card }) => card);
         glideLayer(layer, before);
-        // The viewer refits the page to its new size in a ResizeObserver,
-        // after this runs but before the frame is painted. Glide from the
-        // same old place to wherever that refit puts the drawing. Only for
-        // this frame: a later pan or zoom is the user's, not the panel's.
+        shareLayerStart(layer, cardsInLayer);
+        // The viewer refits the page to its new size after this runs: in the
+        // same frame, or late when script is busy. Glide on to wherever that
+        // refit puts the drawing. Only for the next two frames: a later pan
+        // or zoom is the user's, not the panel's.
         if (typeof MutationObserver !== "function") return;
-        const refit = new MutationObserver(() => glideLayer(layer, before));
+        const refit = new MutationObserver(() => {
+          // The refit can land late, after frames of the glide have shown
+          // (the panel's content mounting holds script up). Go on from
+          // where the drawing and its cards are drawn now, never back to
+          // where they were: one motion, no snap.
+          // The style already holds the refit; the glide still runs from the
+          // old rest, so where things were drawn a moment ago is the old
+          // rest under the glide's offset now.
+          const layerNow = drawnUnderGlide(layer, layerRest);
+          const inLayer = followed
+            .map((follower, index) => ({ ...follower, index }))
+            .filter(({ anchor, index }) => layer.contains(anchor) && anchorRest[index]);
+          const drawnNow = inLayer.map(({ card, index }) => ({
+            card: rectOf(card),
+            anchor: drawnUnderGlide(layer, anchorRest[index]),
+          }));
+          stopPanelGlide(layer);
+          inLayer.forEach(({ card, index }, i) => {
+            runningGlide(card, PANEL_FOLLOW_ID)?.cancel();
+            followAnchor(index, drawnNow[i].card, drawnNow[i].anchor);
+          });
+          layerRest = rectOf(layer);
+          glideLayer(layer, layerNow);
+          shareLayerStart(layer, cardsInLayer);
+        });
         refit.observe(layer, { attributes: true, attributeFilter: ["style"] });
         if (typeof requestAnimationFrame === "function") {
           requestAnimationFrame(() => requestAnimationFrame(() => refit.disconnect()));
