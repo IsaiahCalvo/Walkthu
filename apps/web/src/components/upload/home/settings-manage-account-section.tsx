@@ -1,8 +1,7 @@
 "use client";
 
 import { buttonClass } from "./home-control-classes";
-import { useEffect, useState, useTransition } from "react";
-import { createClient as createBrowserSupabase } from "@/utils/supabase/client";
+import { useState, useTransition } from "react";
 import type { BillingPlanId } from "@/lib/account-plan";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type { SettingsUser } from "./home-types";
@@ -17,6 +16,7 @@ import {
   billingPlanDisplayLabel,
   CURRENT_PLAN_TRANSCRIPTION_COPY,
 } from "./settings-plan-picker-model";
+import { useSuitePlanSync } from "./use-suite-plan-sync";
 
 export function ManageAccountSection({
   user,
@@ -35,36 +35,9 @@ export function ManageAccountSection({
     user.accountPlan === "pro" || user.accountPlan === "enterprise";
   const isDeveloper = user.accountPlan === "developer";
 
-  // A Walkthru Pro or Kal Voe Suite plan bought on kalvoe.com, or through the
-  // checkout below, is turned on here (KAL-856). When the server changes the
-  // plan, a fresh session carries it, and the page reloads to show it.
-  useEffect(() => {
-    if (isDeveloper) return;
-    let cancelled = false;
-    // Right after a checkout, Stripe's notice can reach billing a few seconds
-    // after the buyer is sent back, so keep looking for a short while.
-    const justPaid =
-      new URLSearchParams(window.location.search).get("billing") === "success";
-    const tries = justPaid ? 6 : 1;
-    void (async () => {
-      for (let attempt = 0; attempt < tries && !cancelled; attempt += 1) {
-        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 3000));
-        try {
-          const response = await fetch("/api/billing/suite-sync", { method: "POST" });
-          const body = (await response.json().catch(() => null)) as { changed?: boolean } | null;
-          if (cancelled || !body?.changed) continue;
-          await createBrowserSupabase().auth.refreshSession();
-          if (!cancelled) window.location.reload();
-          return;
-        } catch {
-          // The plan check is best effort; the next visit tries again.
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isDeveloper]);
+  // Opening Subscription checks the plan again (KAL-856); Home checks it
+  // when Walkthru opens.
+  useSuitePlanSync(!isDeveloper);
 
   async function openBillingEndpoint(
     endpoint: "checkout" | "portal",
