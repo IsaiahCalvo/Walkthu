@@ -4,9 +4,17 @@ import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
 import { HomeSearchField } from "../home/home-search-field";
 import {
+  DIALOG_BODY,
+  DIALOG_CARD,
+  DIALOG_FOOT,
+  DIALOG_HEAD,
+  DIALOG_INPUT,
+  DIALOG_LABEL,
+  DIALOG_SCRIM,
+  DIALOG_TITLE,
+} from "@/components/dialog-look";
+import {
   BUTTON_PRIMARY,
-  FIELD,
-  LABEL,
   PAGE_CARD,
   PAGE_COUNT,
   PAGE_TITLE,
@@ -62,43 +70,59 @@ export function CreateTemplateForm({
 }) {
   const trimmedLength = name.trim().length;
   const tooLong = trimmedLength > MAX_TEMPLATE_NAME_LENGTH;
+  // A dialog over the page, in Survey's dialog look, so naming a new template
+  // never pushes the three cards down (KAL-917 tester note).
   return (
-    <div className={`mx-2 mb-2 flex items-end gap-[5px] p-3 max-sm:mx-0 ${PAGE_CARD}`}>
-      <label className="flex-1">
-        <span className={LABEL}>Name your template</span>
-        <input
-          autoFocus
-          value={name}
-          onChange={(event) => onNameChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && name.trim() && !pending) onCreate();
-            if (event.key === "Escape") onCancel();
-          }}
-          aria-invalid={tooLong || undefined}
-          placeholder="e.g. Lighting plan"
-          className={`mt-1.5 block h-8 w-full rounded-[6px] bg-[var(--paper)] px-2.5 text-[13px] text-[var(--ink)] ${FIELD}`}
-        />
-        {tooLong ? (
-          <span
-            role="status"
-            className="mt-1 block text-[11px]"
-            style={{ color: "var(--danger-text)" }}
+    <div
+      className={`${DIALOG_SCRIM} z-[120]`}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !pending) onCancel();
+      }}
+    >
+      <div role="dialog" aria-modal="true" aria-labelledby="new-template-title" className={`${DIALOG_CARD} max-w-[420px]`}>
+        <div className={DIALOG_HEAD}>
+          <h2 id="new-template-title" className={DIALOG_TITLE}>New template</h2>
+        </div>
+        <div className={DIALOG_BODY}>
+          <label className="block">
+            <span className={DIALOG_LABEL}>Name your template</span>
+            <input
+              autoFocus
+              value={name}
+              onChange={(event) => onNameChange(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && name.trim() && !pending) onCreate();
+                if (event.key === "Escape") onCancel();
+              }}
+              aria-invalid={tooLong || undefined}
+              placeholder="e.g. Lighting plan"
+              className={`mt-1.5 ${DIALOG_INPUT}`}
+            />
+            {tooLong ? (
+              <span
+                role="status"
+                className="mt-1 block text-[11px]"
+                style={{ color: "var(--danger-text)" }}
+              >
+                Template name is too long ({trimmedLength}/{MAX_TEMPLATE_NAME_LENGTH} chars).
+              </span>
+            ) : null}
+          </label>
+        </div>
+        <div className={DIALOG_FOOT}>
+          <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={pending || !name.trim()}
+            onClick={onCreate}
+            className={buttonClass("primary", "md")}
           >
-            Template name is too long ({trimmedLength}/{MAX_TEMPLATE_NAME_LENGTH} chars).
-          </span>
-        ) : null}
-      </label>
-      <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
-        Cancel
-      </button>
-      <button
-        type="button"
-        disabled={pending || !name.trim()}
-        onClick={onCreate}
-        className={buttonClass("primary", "md")}
-      >
-        Create
-      </button>
+            Create
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
