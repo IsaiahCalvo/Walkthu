@@ -69,15 +69,32 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
       </svg>
     ),
   },
+  // One icon per app it sends to (SUITE-RULES "One icon for one thing"):
+  // Lucide clipboard-check is Survey, drafting-compass is Plot. On a 24 box,
+  // stroke 1.95 draws as thick as the 16 box's 1.3 at this size.
   {
     action: "send-survey",
     label: "Send to Survey",
-    icon: <svg {...ICON}><path d="M3 8h9M8 4l4 4-4 4" /></svg>,
+    icon: (
+      <svg {...ICON} viewBox="0 0 24 24" strokeWidth={1.95} data-icon="clipboard-check">
+        <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+        <path d="m9 14 2 2 4-4" />
+      </svg>
+    ),
   },
   {
     action: "send-plot",
     label: "Send to Plot",
-    icon: <svg {...ICON}><path d="M3 8h9M8 4l4 4-4 4" /></svg>,
+    icon: (
+      <svg {...ICON} viewBox="0 0 24 24" strokeWidth={1.95} data-icon="drafting-compass">
+        <path d="m12.99 6.74 1.93 3.44" />
+        <path d="M19.136 12a10 10 0 0 1-14.271 0" />
+        <path d="m21 21-2.16-3.84" />
+        <path d="m3 21 8.02-14.26" />
+        <circle cx="12" cy="5" r="2" />
+      </svg>
+    ),
   },
   {
     action: "archive",
