@@ -78,7 +78,9 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
   const load = useCallback(async (request: { folder?: string; search?: string; folderLink?: string }, title: string) => {
     setFilter("");
     setView({ kind: "busy", text: request.search ? "Searching…" : "Opening…" });
-    const res = await browseDrive(createClient(), { ...request, kind: "plan" });
+    // No kind: Survey's driveBrowse already lists PDFs and Visio drawings,
+    // and its request check refuses any kind it doesn't know (#916).
+    const res = await browseDrive(createClient(), request);
     if (isDriveError(res)) {
       setView({ kind: "error", error: res.error, reconnect: res.code === "reconnect" || res.code === "not_connected", resume: request.folder ? parentFolder(request.folder) ?? "" : undefined });
       return;

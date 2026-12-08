@@ -272,7 +272,7 @@ export const isSharePointDirectory = (folder: string) => folder.startsWith(SHARE
 /** `recent` with an empty search lists the newest plans the sign-in reaches. */
 export async function browseDrive(
   client: FunctionsClient,
-  request: { folder?: string; search?: string; folderLink?: string; recent?: boolean; kind?: "plan" },
+  request: { folder?: string; search?: string; folderLink?: string; recent?: boolean },
 ): Promise<DriveAnswer<DriveListing>> {
   if (!request.folderLink && request.folder === SHAREPOINT_SITES) {
     const result = await driveCall<{ sites: { id: string; name: string }[] }>(
