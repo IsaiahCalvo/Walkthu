@@ -23,7 +23,7 @@ import { walkthroughNameProblem } from "@/storage/walkthroughName";
 import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
 import { fonts, radii, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { Button, SheetModal } from "@/components/ui";
+import { Button, SheetModal, useFocusWhenOpen } from "@/components/ui";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
 import { ICON_STROKE, LIST_PANEL, SHEET, countLabel } from "@/phoneLayout";
@@ -55,6 +55,9 @@ export function DashboardScreen({
   const styles = useStyles();
   const [walkthroughs, setWalkthroughs] = useState<LocalWalkthrough[]>([]);
   const [loading, setLoading] = useState(true);
+  // Only a pull shows the pull spinner. Driven by every load, it pushed the
+  // list down on open and then snapped it back up when the load ended.
+  const [pulling, setPulling] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<WalkthroughSort>("edited");
@@ -62,6 +65,7 @@ export function DashboardScreen({
   const [menuFor, setMenuFor] = useState<LocalWalkthrough | null>(null);
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<LocalWalkthrough | null>(null);
+  const renameRef = useFocusWhenOpen(renaming !== null);
   const [draftName, setDraftName] = useState("");
   const [renameError, setRenameError] = useState<string | null>(null);
   const [savingName, setSavingName] = useState(false);
@@ -152,6 +156,7 @@ export function DashboardScreen({
       setSyncMessage(result.message);
     } finally {
       setLoading(false);
+      setPulling(false);
     }
   }
 
@@ -213,7 +218,8 @@ export function DashboardScreen({
         <FlatList
           data={shown}
           keyExtractor={(walkthrough) => walkthrough.id}
-          refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.inkMuted} />}
+          refreshControl={<RefreshControl refreshing={pulling}
+            onRefresh={() => { setPulling(true); void refresh(); }} tintColor={colors.inkMuted} />}
           ListHeaderComponent={(
             <>
               {loading && walkthroughs.length === 0 ? <ActivityIndicator style={styles.loading} color={colors.inkMuted} /> : null}
@@ -353,13 +359,13 @@ export function DashboardScreen({
         }
       >
         <TextInput
+          ref={renameRef}
           accessibilityLabel="Document name"
           value={draftName}
           onChangeText={(text) => {
             setDraftName(text);
             setRenameError(null);
           }}
-          autoFocus
           selectTextOnFocus
           maxLength={240}
           returnKeyType="done"

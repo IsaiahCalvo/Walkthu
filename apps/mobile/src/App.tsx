@@ -203,7 +203,7 @@ function AppShell() {
                   ) : tab === "projects" ? (
                     <ProjectsTab key={session.user.id} avatar={avatar} onAvatar={() => setAccountOpen(true)} />
                   ) : (
-                    <TemplatesTab userId={session.user.id} avatar={avatar} onAvatar={() => setAccountOpen(true)} />
+                    <TemplatesTab userId={session.user.id} plan={session.user.app_metadata?.account_plan} avatar={avatar} onAvatar={() => setAccountOpen(true)} />
                   )}
                 </SafeAreaView>
                 {/* Documents, Projects, Templates on every channel, as Survey and the web (KAL-917). */}
