@@ -263,17 +263,23 @@ function SheetPageMenu({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  // What had focus when the menu opened (the page's options button), so Escape
+  // can give focus back to it (Walkthru tester, Dec 8: focus fell to the page
+  // body). Read once, at the first render: the effect below moves focus into
+  // the menu, and React's development double run would read the menu row.
+  const [opener] = useState(() =>
+    document.activeElement instanceof HTMLElement ? document.activeElement : null,
+  );
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) onClose();
     };
-    // The page's options button, so Escape can give focus back to it (Walkthru
-    // tester, Dec 8: focus fell to the page body).
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       onClose();
-      if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
+      if (opener?.isConnected && opener !== document.body && !ref.current?.contains(opener)) {
+        opener.focus({ preventScroll: true });
+      }
     };
     window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("keydown", onKeyDown);
@@ -282,7 +288,7 @@ function SheetPageMenu({
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [onClose]);
+  }, [onClose, opener]);
 
   const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
   const rows =

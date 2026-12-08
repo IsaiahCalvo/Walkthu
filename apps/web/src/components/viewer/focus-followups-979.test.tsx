@@ -3,7 +3,7 @@
 // Enter left focus on the page body (its opener goes away with the open), and
 // Escape on a page's options menu left focus on the body, not on its button.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { useRef, useState } from "react";
+import { StrictMode, useEffect, useRef, useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SheetsPanel } from "./floor-rail-sheets-panel";
 import type { SheetEntry } from "./floor-rail-model";
@@ -65,6 +65,48 @@ function openFromKeyboard() {
   });
 }
 
+// As in floor-rail.tsx: the opener fades out (useExitPresence) and goes away
+// after the open, so it is still on the page when the sheet opens.
+function FadingOpenerSheet() {
+  const [open, setOpen] = useState(false);
+  const [openerShown, setOpenerShown] = useState(true);
+  const ref = useRef<HTMLElement | null>(null);
+  usePhoneSheetEscape({ open, sheetRef: ref, onClose: () => setOpen(false), reopenTestId: "reopen" });
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() => setOpenerShown(false), 200);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+  return (
+    <>
+      {openerShown ? (
+        <button type="button" data-testid="reopen" onClick={() => setOpen(true)}>
+          Open pages and panels
+        </button>
+      ) : null}
+      <aside ref={ref} data-open={open}>
+        <input aria-label="Search" />
+        <button type="button">Page 1</button>
+      </aside>
+    </>
+  );
+}
+
+it("takes focus from an opener that is still fading out", () => {
+  render(<FadingOpenerSheet />);
+  const opener = screen.getByTestId("reopen");
+  opener.focus();
+  act(() => opener.click());
+  act(() => {
+    vi.advanceTimersByTime(0);
+  });
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Page 1" }));
+  act(() => {
+    vi.advanceTimersByTime(200);
+  });
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Page 1" }));
+});
+
 it("a phone sheet that opens with focus nowhere puts it on its first button, not a field", () => {
   render(<Sheet />);
   openFromKeyboard();
@@ -111,9 +153,12 @@ function sheet(key: string, sheetNumber: number): SheetEntry {
   };
 }
 
-it("Escape on a page's options menu gives focus back to its button", () => {
+it.each([
+  ["", false],
+  [" under React's development double run", true],
+])("Escape on a page's options menu gives focus back to its button%s", (_, strict) => {
   vi.useRealTimers();
-  render(
+  const panel = (
     <SheetsPanel
       entries={[sheet("f:0", 1), sheet("f:1", 2)]}
       activePageKey={null}
@@ -121,8 +166,9 @@ it("Escape on a page's options menu gives focus back to its button", () => {
       onThumbnailVisible={vi.fn()}
       onJump={vi.fn()}
       pageActions={{ onMovePage: vi.fn(), onDeletePages: vi.fn() }}
-    />,
+    />
   );
+  render(strict ? <StrictMode>{panel}</StrictMode> : panel);
   const options = screen.getByRole("button", { name: "Page 2 options" });
   options.focus();
   fireEvent.click(options);
