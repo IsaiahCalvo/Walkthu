@@ -95,3 +95,45 @@ it("stops waiting at a press", () => {
   inBox.focus();
   expect(ring()).toBe("pointer");
 });
+
+// Codex on #969: an Enter that moved nothing, then an Escape that shuts a box
+// and sends focus back inside the window, must not turn rings on.
+it("never counts an Escape focus return as an earlier key's move", () => {
+  down("Enter");
+  vi.advanceTimersByTime(50);
+  down("Escape");
+  inBox.focus();
+  expect(ring()).toBe("pointer");
+  down("ArrowDown");
+  vi.advanceTimersByTime(50);
+  down("Escape");
+  opener.focus();
+  expect(ring()).toBe("pointer");
+});
+
+it("counts a move a microtask later", async () => {
+  down("Enter");
+  queueMicrotask(() => inBox.focus());
+  await Promise.resolve();
+  expect(ring()).toBe("keyboard");
+});
+
+it("counts a move a frame later", () => {
+  down("Enter");
+  requestAnimationFrame(() => inBox.focus());
+  vi.advanceTimersToNextFrame();
+  expect(ring()).toBe("keyboard");
+});
+
+it("counts a move at 299 ms and not at 301 ms", () => {
+  down("Enter");
+  setTimeout(() => inBox.focus(), LATE_FOCUS_MS - 1);
+  vi.advanceTimersByTime(LATE_FOCUS_MS - 1);
+  expect(ring()).toBe("keyboard");
+  window.dispatchEvent(new Event("pointerdown"));
+  opener.focus();
+  down("Enter");
+  setTimeout(() => inBox.focus(), LATE_FOCUS_MS + 1);
+  vi.advanceTimersByTime(LATE_FOCUS_MS + 1);
+  expect(ring()).toBe("pointer");
+});
