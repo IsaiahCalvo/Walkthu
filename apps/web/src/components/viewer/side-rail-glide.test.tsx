@@ -151,7 +151,7 @@ describe("phone rails slide on the panel time (KAL-865)", () => {
     const viewer = readFileSync(path.resolve(__dirname, "walkthrough-viewer.tsx"), "utf8");
     const slot = viewer.match(/id=\{notesRailRootId\}[\s\S]*?\/>/)?.[0] ?? "";
     expect(slot).toContain('data-panel-glide="clip"');
-    expect(slot).toContain("w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(0)] max-sm:[clip-path:none]");
+    expect(slot).toContain("w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] max-sm:[clip-path:none]");
     expect(slot).not.toMatch(/transition-\[width\]|overflow-hidden/);
     const sidebar = viewer.match(/id=\{pinSidebarRootId\}[\s\S]*?\/>/)?.[0] ?? "";
     expect(sidebar).toContain('data-panel-glide="move"');

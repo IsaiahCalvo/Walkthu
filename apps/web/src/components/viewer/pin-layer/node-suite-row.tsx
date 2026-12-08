@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { NODE_LOCATION_MAX, formatSuiteLocation } from "@walkthrough/shared";
 import { saveNodeChange } from "./node-change-outbox";
 import { currentLocation, rememberSavedLocation } from "./node-location-overrides";
@@ -12,7 +12,7 @@ import { useIsReadonly } from "../viewer-mode";
 const ROW_CLASS =
   "flex flex-col gap-0.5 px-2 py-1 border-b-[1px] border-[var(--divider-on-surface)] text-[11px] text-[var(--text-on-surface-muted)]";
 const INPUT_CLASS =
-  "min-w-0 w-full rounded-sm bg-transparent py-0.5 text-[12px] text-[var(--text-on-surface)] outline-none placeholder:text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] focus-visible:ring-1 focus-visible:ring-[var(--accent)] disabled:cursor-default disabled:opacity-60";
+  "min-w-0 w-full rounded-sm bg-transparent py-0.5 pointer-coarse:min-h-11 text-[12px] text-[var(--text-on-surface)] outline-none placeholder:text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] focus-visible:ring-1 focus-visible:ring-[var(--accent)] disabled:cursor-default disabled:opacity-60";
 
 export type NodeSuiteRowProps = {
   walkthroughId: string;
@@ -29,6 +29,9 @@ export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
   const [value, setValue] = useState(saved);
   const [lastSaved, setLastSaved] = useState(saved);
   const [error, setError] = useState<string | null>(null);
+  // Escape drops the edit: the blur it causes runs before the put-back value
+  // lands, so it must not save what was typed (#972).
+  const dropping = useRef(false);
   const [pending, startTransition] = useTransition();
   const readonly = useIsReadonly();
   const unsaved = isUnsavedNodeId(node.id);
@@ -39,6 +42,10 @@ export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
   });
 
   function save() {
+    if (dropping.current) {
+      dropping.current = false;
+      return;
+    }
     const next = value.trim();
     if (next === lastSaved.trim()) return;
     startTransition(async () => {
@@ -75,6 +82,7 @@ export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
         onKeyDown={(event) => {
           if (event.key === "Enter") event.currentTarget.blur();
           if (event.key === "Escape") {
+            dropping.current = true;
             setValue(lastSaved);
             event.currentTarget.blur();
           }
