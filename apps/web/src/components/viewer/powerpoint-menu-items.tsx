@@ -6,6 +6,7 @@ import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { saveBlob } from "./export-download";
 import { usePdfExport } from "./use-pdf-export";
+import { CloudRowIcon, DownloadRowIcon } from "./share-menu-icons";
 
 const SaveDialog = dynamic(() => import("@/components/upload/onedrive-save-dialog").then((module) => module.OneDriveSaveDialog), { ssr: false });
 const item = "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]";
@@ -68,8 +69,8 @@ export function PowerPointMenuItems({ walkthroughId, title, floors, activeFloorI
   const savedUrl = safeHttpsUrl(saved?.webUrl);
   return (
     <>
-      <button type="button" role="menuitem" className={item} disabled={busy || Boolean(deck)} onClick={() => void make(false)}>Download PowerPoint (.pptx)</button>
-      {cloud ? <button type="button" role="menuitem" className={item} disabled={busy || Boolean(deck)} onClick={() => void make(true)}>Save PowerPoint to OneDrive / SharePoint</button> : null}
+      <button type="button" role="menuitem" className={item} disabled={busy || Boolean(deck)} onClick={() => void make(false)}><DownloadRowIcon />Download PowerPoint (.pptx)</button>
+      {cloud ? <button type="button" role="menuitem" className={item} disabled={busy || Boolean(deck)} onClick={() => void make(true)}><CloudRowIcon />Save PowerPoint to OneDrive / SharePoint</button> : null}
       {busy ? <p role="status" className="px-2.5 text-xs">Making PowerPoint…</p> : null}
       {error ? <p role="alert" className="px-2.5 text-xs">{error}</p> : null}
       {saved ? <p className="px-2.5 text-xs">Saved {savedUrl ? <a href={savedUrl} target="_blank" rel="noreferrer">{saved.name}</a> : saved.name}</p> : null}

@@ -21,6 +21,7 @@ import { useNodeSheetSync } from "./use-node-sheet-sync";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile, useViewerMode } from "./viewer-mode";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
+import { ShareMenuSeparator } from "./share-menu-icons";
 
 type Props = {
   walkthroughId: string;
@@ -122,7 +123,9 @@ export function ViewerShareMenu({
             {...leavingProps(menuLeaving)}
             // Opens down from the top bar, right edges lined up, as Survey's
             // export menu does. A short screen scrolls the menu, not the page.
-            className="absolute right-0 top-full z-[90] mt-2 max-h-[calc(100dvh-64px)] w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"
+            // As wide as its longest row, as Survey's, so no label wraps
+            // (#900); never wider than the screen.
+            className="absolute right-0 top-full z-[90] mt-2 max-h-[calc(100dvh-64px)] w-max min-w-56 max-w-[min(22rem,calc(100vw-16px))] overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"
           >
             {guestSession || editInvite ? null : (
               <button
@@ -139,6 +142,10 @@ export function ViewerShareMenu({
                 Share walkthrough
               </button>
             )}
+            {/* Groups, each after a line as in Survey's export menu (#900):
+                share, the PDF, PowerPoint, the plan saved back, the node
+                list, then sending to another app. */}
+            {guestSession || editInvite ? null : <ShareMenuSeparator />}
             <PdfExportButton
               walkthroughId={walkthroughId}
               floors={floors}
@@ -164,8 +171,10 @@ export function ViewerShareMenu({
                 title={title}
               />
             )}
+            {deviceFile ? null : <ShareMenuSeparator />}
             {deviceFile ? null : <PowerPointMenuItems walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId} onDone={() => setMenuOpen(false)} />}
             {deviceFile ? null : <SaveBackToOneDrive saveBack={saveBack} />}
+            {deviceFile ? null : <ShareMenuSeparator />}
             {deviceFile ? null : (
               <div>
                 <a
@@ -196,6 +205,7 @@ export function ViewerShareMenu({
             )}
             {deviceFile ? null : <SaveNodeListToOneDrive walkthroughId={walkthroughId} />}
             {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
+            {deviceFile || guestSession || editInvite ? null : <ShareMenuSeparator />}
             {deviceFile || guestSession || editInvite ? null : <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} />}
           </div>
         ) : null}
