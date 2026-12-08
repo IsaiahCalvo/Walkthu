@@ -7,7 +7,11 @@ import { EASE_IN, EASE_OUT, MOTION_MS } from "@/lib/motion";
 const REVEAL_ID = "popup-reveal";
 const FOLD_ID = "popup-fold";
 const CORNER = 8;
-const OUTSIDE = 24;
+// How far outside the card its clip sits on every side that is not moving.
+// The card's shadow (--shadow-float: 0 18px 48px) paints 54px above, 72px to
+// each side and 90px below; a closer clip cut it into a faint hard-edged box
+// round the card for the whole glide (tester, PR 944 round 2; #959).
+const OUTSIDE = 90;
 
 /**
  * The Node card never jumps between its sizes (owner 2026-12-02; SUITE-RULES
