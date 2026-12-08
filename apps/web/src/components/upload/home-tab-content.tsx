@@ -98,6 +98,7 @@ function parseSettingsSection(value: string | null | undefined): SettingsSection
     value === "general" ||
     value === "nodes" ||
     value === "capture" ||
+    value === "connected" ||
     value === "subscription"
   ) {
     return value;
@@ -200,6 +201,14 @@ export function HomeTabContent({
   const [homeSection, setHomeSection] = useState<HomeSection>(() => {
     return requestedHomeSection;
   });
+  // Settings opens as a dialog over the section it was opened from, as
+  // Survey's does (KAL-917); that section stays drawn behind it.
+  const [listSection, setListSection] = useState<Exclude<HomeSection, "settings">>(() =>
+    requestedHomeSection === "settings" ? "home" : requestedHomeSection);
+  useEffect(() => {
+    if (homeSection !== "settings") setListSection(homeSection);
+  }, [homeSection]);
+  const shownSection = homeSection === "settings" ? listSection : homeSection;
   const [settingsSection, setSettingsSection] = useState<SettingsSection>(() => {
     return parseSettingsSection(searchParams?.get("tab")) ?? "general";
   });
@@ -232,7 +241,9 @@ export function HomeTabContent({
       }
       setHomeSection(next);
     };
-    if (next === homeSection) apply();
+    // Settings is a dialog with its own fade, so going in or out of it does
+    // not cross-fade the section behind it.
+    if (next === homeSection || next === "settings" || homeSection === "settings") apply();
     else swapSurface("home", apply);
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     if (next !== "projects") {
@@ -862,18 +873,16 @@ export function HomeTabContent({
     [displayedSearchResults, visibleWalkthroughs, searchQuery, statusFilter],
   );
   const sidebarWalkthroughCount =
-    homeSection === "home" ? filteredWalkthroughs.length : visibleWalkthroughs.length;
+    shownSection === "home" ? filteredWalkthroughs.length : visibleWalkthroughs.length;
 
   return (
     <div
       data-testid="home-tab-content"
       style={homeSurface}
-      className={`flex h-full min-h-0 max-sm:flex-col ${
-        homeSection === "settings" ? "overflow-y-scroll" : ""
-      }`}
+      className="flex h-full min-h-0 max-sm:flex-col"
     >
       <EditorialSidebar
-        section={homeSection}
+        section={shownSection}
         onChange={selectHomeSection}
         user={user}
         onStorage={() => setPicker("storage")}
@@ -881,17 +890,18 @@ export function HomeTabContent({
         walkthroughCount={sidebarWalkthroughCount}
       />
 
-      {homeSection === "projects" ? <ProjectsPanel
+      {shownSection === "projects" ? <ProjectsPanel
         key={JSON.stringify([linkedProjectId, linkedDocId])}
         initialProjectId={linkedProjectId}
         initialDocumentId={linkedDocId}
         editableWalkIds={visibleWalkthroughs.map(({ id }) => id)}
+        userId={user.id}
         onFile={(file, projectId) => { void handleUpload(file, projectId); }}
         uploadError={errorMessage}
         onRetry={() => { if (selected) void handleUpload(selected, uploadProjectId); }}
       /> : null}
 
-      {homeSection === "archive" && <ArchivePanel onRestore={() => router.refresh()} />}
+      {shownSection === "archive" && <ArchivePanel onRestore={() => router.refresh()} />}
       {picker && <NewDocumentPicker
         storageOnly={picker === "storage"}
         onClose={() => setPicker(null)}
@@ -911,9 +921,9 @@ export function HomeTabContent({
         <div
           className="min-h-0 flex-1"
           data-surface="home"
-          data-surface-current={homeSection === "templates" ? "" : undefined}
-          style={{ display: homeSection === "templates" ? "block" : "none" }}
-          aria-hidden={homeSection === "templates" ? undefined : true}
+          data-surface-current={shownSection === "templates" ? "" : undefined}
+          style={{ display: shownSection === "templates" ? "block" : "none" }}
+          aria-hidden={shownSection === "templates" ? undefined : true}
         >
           <main className="min-h-0 h-full overflow-y-auto">
             <DynamicLoadErrorBoundary
@@ -931,29 +941,22 @@ export function HomeTabContent({
           </main>
         </div>
       ) : null}
-      <div
-        className="min-h-full flex-1"
-        data-surface="home"
-        data-surface-current={homeSection === "settings" ? "" : undefined}
-        style={{ display: homeSection === "settings" ? "block" : "none" }}
-        aria-hidden={homeSection === "settings" ? undefined : true}
-      >
-        <main className="min-h-full">
-          <SettingsView
-            user={user}
-            workspace={workspace}
-            section={settingsSection}
-            onSectionChange={setSettingsSection}
-            onWorkspaceChanged={refreshWorkspace}
-          />
-        </main>
-      </div>
+      {homeSection === "settings" ? (
+        <SettingsView
+          user={user}
+          workspace={workspace}
+          section={settingsSection}
+          onSectionChange={setSettingsSection}
+          onWorkspaceChanged={refreshWorkspace}
+          onClose={() => selectHomeSection(listSection)}
+        />
+      ) : null}
       <div
         className="min-h-0 flex-1"
         data-surface="home"
-        data-surface-current={homeSection === "home" ? "" : undefined}
-        style={{ display: homeSection === "home" ? "flex" : "none" }}
-        aria-hidden={homeSection === "home" ? undefined : true}
+        data-surface-current={shownSection === "home" ? "" : undefined}
+        style={{ display: shownSection === "home" ? "flex" : "none" }}
+        aria-hidden={shownSection === "home" ? undefined : true}
       >
         <HomeIndex
           userId={user.id}

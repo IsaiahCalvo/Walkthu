@@ -2,7 +2,8 @@
 
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { browserAuthCookies, usesSharedAuth, watchSharedAccount } from "@/lib/supabase/kalvoe-shared-auth-storage";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
+import { bootFrameShown, markFrameReady } from "@/lib/boot-frame";
 import { AppViewport } from "@/components/app-viewport";
 import type { TranscriptionReady } from "@/lib/transcription-ready";
 import { CrashReporter } from "@/components/crash/crash-reporter";
@@ -132,6 +133,9 @@ const NO_TRANSCRIPTION: TranscriptionReady = { cloud: false, local: false };
 function SpaShell() {
   const { refreshNonce } = useRouterLocation();
   const [bootstrap, setBootstrap] = useState<BootstrapPayload | null>(null);
+  // index.html's frame (#954) shows until the account is known; the quiet
+  // loading screen would paint over it with a blank page in between.
+  const [holdBootFrame] = useState(() => bootFrameShown());
 
   useEffect(() => {
     let cancelled = false;
@@ -192,7 +196,14 @@ function SpaShell() {
   const isNightly = bootstrap?.isNightly ?? webReleaseChannel() === "nightly";
   const blockedFromNightly = bootstrap?.blockedFromNightly ?? false;
 
-  const content = (
+  // Signed in, the workspace marks it once its own strip and page draw
+  // (FrameReady in tab-shell-route-gate.tsx). Anyone else has no frame to
+  // wait for.
+  useLayoutEffect(() => {
+    if (bootstrap && (!bootstrap.user || bootstrap.blockedFromNightly)) markFrameReady();
+  }, [bootstrap]);
+
+  const content = !bootstrapped && holdBootFrame ? null : (
     <RouteSwitch
       user={user}
       bootstrapped={bootstrapped}

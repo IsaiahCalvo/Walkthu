@@ -50,10 +50,116 @@
           height: 44px;
         }
       }
+      /* The whole frame, not just the strip (#954): the tab strip, then
+         Home's side menu (a row under the strip on a phone) or a walk's bar
+         and side rails, at the real sizes (home-sidebar.tsx,
+         walkthrough-loading.tsx). It sits behind #root, so the app draws
+         over it, and stays until the app's own frame is up (SpaApp marks
+         data-frame-ready), so it never goes away and then comes back. */
+      #boot-frame {
+        display: none;
+      }
+      html[data-boot-frame="shell"]:not([data-frame-ready]) {
+        background: var(--bg-canvas-deep, #131315);
+      }
+      html[data-boot-frame="shell"]:not([data-frame-ready]) #root {
+        position: relative;
+        z-index: 1;
+      }
+      html[data-boot-frame="shell"]:not([data-frame-ready]) #boot-frame {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        display: flex;
+        flex-direction: column;
+        pointer-events: none;
+      }
+      #boot-frame div {
+        box-sizing: border-box;
+      }
+      #boot-frame .boot-strip {
+        flex: none;
+        height: 32px;
+        border-bottom: 1px solid var(--border-1, #2c2c2f);
+        background: var(--bg-chrome, #131315);
+      }
+      #boot-frame .boot-body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        background: var(--paper-deep, #131315);
+      }
+      #boot-frame .boot-home-menu {
+        display: none;
+        flex: none;
+        width: 168px;
+        border-right: 1px solid var(--rule, #2c2c2f);
+      }
+      #boot-frame .boot-walk-bar,
+      #boot-frame .boot-walk-rail {
+        display: none;
+        flex: none;
+        background: var(--bg-elev-1, #1c1c1e);
+      }
+      html[data-boot-page="home"] #boot-frame .boot-home-menu {
+        display: block;
+      }
+      html[data-boot-page="walk"] #boot-frame .boot-body {
+        flex-direction: column;
+        background: var(--bg-canvas-deep, #131315);
+      }
+      html[data-boot-page="walk"] #boot-frame .boot-walk-bar {
+        display: block;
+        height: 36px;
+        border-bottom: 1px solid var(--rule, #2c2c2f);
+      }
+      #boot-frame .boot-walk-row {
+        display: none;
+      }
+      html[data-boot-page="walk"] #boot-frame .boot-walk-row {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+      }
+      html[data-boot-page="walk"] #boot-frame .boot-walk-rail {
+        display: block;
+        width: 48px;
+      }
+      #boot-frame .boot-walk-rail:first-child {
+        border-right: 1px solid var(--rule, #2c2c2f);
+      }
+      #boot-frame .boot-walk-rail:last-child {
+        margin-left: auto;
+        border-left: 1px solid var(--rule, #2c2c2f);
+      }
+      @media (pointer: coarse), (max-width: 767px) {
+        #boot-frame .boot-strip {
+          height: 44px;
+        }
+      }
+      @media (max-width: 639px) {
+        html[data-boot-page="home"] #boot-frame .boot-body {
+          flex-direction: column;
+        }
+        html[data-boot-page="home"] #boot-frame .boot-home-menu {
+          width: 100%;
+          height: 57px;
+          border-right: 0;
+          border-bottom: 1px solid var(--rule, #2c2c2f);
+        }
+      }
     </style>
     <script src="/boot-frame.js"></script>
   </head>
   <body class="h-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div id="boot-frame" aria-hidden="true">
+      <div class="boot-strip"></div>
+      <div class="boot-body">
+        <div class="boot-home-menu"></div>
+        <div class="boot-walk-bar"></div>
+        <div class="boot-walk-row"><div class="boot-walk-rail"></div><div class="boot-walk-rail"></div></div>
+      </div>
+    </div>
     <div id="root" class="h-full"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

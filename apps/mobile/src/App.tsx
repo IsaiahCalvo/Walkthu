@@ -36,7 +36,6 @@ import { AccountMenu } from "@/components/home";
 import { avatarInitials } from "@/phoneLayout";
 
 const MULTI_DEVICE_RECORDING = isMobileFeatureOn("multi-device-recording");
-const SUITE_PROJECTS = isMobileFeatureOn("suite");
 
 export default function App() {
   return (
@@ -207,7 +206,8 @@ function AppShell() {
                     <TemplatesTab userId={session.user.id} avatar={avatar} onAvatar={() => setAccountOpen(true)} />
                   )}
                 </SafeAreaView>
-                <TabBar tab={tab} onChange={setTab} projectsEnabled={SUITE_PROJECTS} />
+                {/* Documents, Projects, Templates on every channel, as Survey and the web (KAL-917). */}
+                <TabBar tab={tab} onChange={setTab} projectsEnabled />
               </>
             )}
             <AccountMenu

@@ -32,7 +32,10 @@ export function ProjectsPanel({
   onFile,
   uploadError,
   onRetry,
+  userId = null,
 }: {
+  /** Whose kept copies to draw first; none kept without it. */
+  userId?: string | null;
   editableWalkIds?: string[];
   /** A link's ?project=: that project opens at once, even on a phone. */
   initialProjectId?: string | null;
@@ -73,8 +76,8 @@ export function ProjectsPanel({
   const project = picked ?? linkedEntry ?? (linkedProjectId ? null : wide ? list?.projects[0] ?? null : null);
   const detailPath = linkedPath ?? (project ? `/api/suite/projects?project=${encodeURIComponent(project.id)}` : null);
 
-  useEffect(() => load(listPath, setListResult), [listPath, listAttempt]);
-  useEffect(() => (detailPath ? load(detailPath, setDetailResult) : undefined), [detailPath, detailAttempt]);
+  useEffect(() => load(listPath, setListResult, userId), [listPath, listAttempt, userId]);
+  useEffect(() => (detailPath ? load(detailPath, setDetailResult, userId) : undefined), [detailPath, detailAttempt, userId]);
   useEffect(() => {
     if (!project || project.role === "viewer") return;
     let live = true;
@@ -196,7 +199,8 @@ export function ProjectsPanel({
         </div>
         <div className={`flex flex-wrap items-center justify-end gap-[5px] max-sm:w-full max-sm:justify-start ${showDetailOnPhone ? "max-md:hidden" : ""}`}>
           <HomeSearchField label="Search projects" value={query} onChange={setQuery} />
-          {onFile && <button type="button" className={BUTTON_PRIMARY} onClick={() => setPicker({ project: null })}>New / Import</button>}
+          {/* Survey's Projects head holds search only: + New project opens the
+              list card, and New / Import sits on the picked project (KAL-917). */}
         </div>
       </header>
       {uploadError && <div role="alert" className="flex items-center gap-2 px-[18px] pb-3 text-sm text-[var(--danger-text)]">
@@ -222,6 +226,7 @@ export function ProjectsPanel({
             setListAttempt((value) => value + 1);
           }}
           footer={paging}
+          onProjectCreated={(entry) => router.push(`/survey-projects/${entry.id}`)}
         />
         <section
           aria-label={project ? project.name : "Project"}
@@ -321,19 +326,54 @@ export function ProjectsPanel({
   );
 }
 
-function load<T>(path: string, set: (result: Loaded<T>) => void): () => void {
+// Projects show at once, as Survey's do (KAL-917): the last answer for each
+// list or project is kept for this account (in memory and on this device)
+// and drawn first; the fresh answer replaces it when it comes. Offline, the
+// kept copy stays up instead of an error.
+const kept = new Map<string, unknown>();
+const KEEP_PREFIX = "walkthru.home.projects.v1:";
+
+function keptCopy<T>(key: string): T | undefined {
+  if (kept.has(key)) return kept.get(key) as T;
+  try {
+    const raw = globalThis.localStorage?.getItem(KEEP_PREFIX + key);
+    if (raw) {
+      const value = JSON.parse(raw) as T;
+      kept.set(key, value);
+      return value;
+    }
+  } catch {
+    // Storage blocked or bad JSON: no kept copy.
+  }
+  return undefined;
+}
+
+function keep(key: string, value: unknown) {
+  kept.set(key, value);
+  try {
+    globalThis.localStorage?.setItem(KEEP_PREFIX + key, JSON.stringify(value));
+  } catch {
+    // Storage full or blocked: the copy in memory still works this session.
+  }
+}
+
+function load<T>(path: string, set: (result: Loaded<T>) => void, scope: string | null = null): () => void {
   const controller = new AbortController();
+  const key = scope ? `${scope}:${path}` : null;
+  const copy = key ? keptCopy<T>(key) : undefined;
+  if (copy !== undefined) set({ path, data: copy });
   fetch(path, { signal: controller.signal })
     .then(async (response) => {
       if (!response.ok) {
-        if (!controller.signal.aborted) set({ path, error: true, status: response.status });
+        if (!controller.signal.aborted && copy === undefined) set({ path, error: true, status: response.status });
         return;
       }
       const data = (await response.json()) as T;
+      if (key) keep(key, data);
       if (!controller.signal.aborted) set({ path, data });
     })
     .catch(() => {
-      if (!controller.signal.aborted) set({ path, error: true });
+      if (!controller.signal.aborted && copy === undefined) set({ path, error: true });
     });
   return () => controller.abort();
 }

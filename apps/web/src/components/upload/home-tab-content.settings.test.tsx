@@ -73,7 +73,9 @@ describe("HomeTabContent settings layout", () => {
     expect(screen.getByText("Project p12, document pdf-2")).toBeTruthy();
   });
 
-  it("keeps outer-page scrolling and forwards the server reference time", () => {
+  // KAL-917: Settings is a dialog over Home, as Survey's is; the section it
+  // was opened from stays drawn behind it.
+  it("opens Settings as a dialog over Home and forwards the server reference time", () => {
     render(
       <HomeTabContent
         initialUpdatedAtReferenceTimeMs={Date.parse("2026-07-13T12:00:00Z")}
@@ -96,22 +98,17 @@ describe("HomeTabContent settings layout", () => {
       />,
     );
 
-    const settingsPanel = screen.getByText("Settings content").closest("main");
-    const settingsSection = settingsPanel?.parentElement;
     const homePage = screen.getByTestId("home-tab-content");
     const homeNavigation = screen.getByRole("navigation", {
       name: "Home navigation",
     });
 
-    expect(homePage.classList.contains("overflow-y-scroll")).toBe(true);
+    expect(screen.getByText("Settings content")).toBeTruthy();
+    expect(homePage.classList.contains("overflow-y-scroll")).toBe(false);
     expect(homeNavigation.className).toMatch(/\bsticky\b/);
     expect(homeNavigation.className).toMatch(/\btop-0\b/);
-    expect(homeNavigation.className).not.toMatch(/overflow-y-(?:auto|scroll)/);
-    expect(settingsPanel?.className).not.toMatch(/overflow-y-(?:auto|scroll)/);
-    expect(settingsSection?.className).not.toMatch(/overflow-y-(?:auto|scroll)/);
-    expect(homePage.style.scrollbarGutter).toBe("");
-    expect(settingsPanel?.style.scrollbarGutter).toBe("");
-    expect(settingsSection?.style.scrollbarGutter).toBe("");
+    // Home behind the dialog keeps its own section picked in the menu.
+    expect(screen.getByRole("button", { name: "Documents" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByTestId("home-reference-time").textContent).toBe(
       String(Date.parse("2026-07-13T12:00:00Z")),
     );
