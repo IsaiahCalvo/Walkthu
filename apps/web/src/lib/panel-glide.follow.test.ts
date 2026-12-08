@@ -116,6 +116,38 @@ describe("a Node card glides with its Node (#932)", () => {
     expect(fake.on(card)).toEqual([anim]);
   });
 
+  it("holds beside its Node when the glide ends before script places it, then lets go", () => {
+    const { card, cardAt } = drawingWithCard();
+    const glide = beginPanelGlide(scope)!;
+    room = 380;
+    glide.play();
+    const [anim] = fake.on(card);
+    expect(anim.options).toMatchObject({ fill: "forwards" });
+    // Script is still busy as the glide ends: the card keeps its last frame.
+    anim.finish();
+    expect(anim.cancelled).toBe(false);
+    expect(panelGlideFollowing(card)).toBe(true);
+    // Script places the card beside its Node: the held glide is let go.
+    cardAt.left = 250;
+    (anim as unknown as { playState: string }).playState = "finished";
+    rebasePanelGlideFollow(card);
+    expect(anim.cancelled).toBe(true);
+    expect(fake.on(card)).toEqual([]);
+  });
+
+  it("lets go at the end once script placed it mid-glide", () => {
+    const { card, cardAt } = drawingWithCard();
+    const glide = beginPanelGlide(scope)!;
+    room = 380;
+    glide.play();
+    cardAt.left = 250;
+    rebasePanelGlideFollow(card);
+    const [anim] = fake.on(card);
+    anim.finish();
+    expect(anim.cancelled).toBe(true);
+    expect(panelGlideFollowing(card)).toBe(false);
+  });
+
   it("follows a refit of the drawing in the same frame", async () => {
     const { layer, card } = drawingWithCard();
     let extra = 0;

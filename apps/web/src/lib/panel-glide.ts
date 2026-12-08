@@ -218,7 +218,33 @@ function startFollow(card: HTMLElement, from: Corner, to: Corner) {
   }
   const state = { from, start, end };
   followStates.set(card, state);
-  card.animate(followFrames(state), { duration: MOTION_MS.panel, easing: EASE_OUT, id: PANEL_FOLLOW_ID });
+  const anim = card.animate(followFrames(state), FOLLOW_TIMING);
+  settleWhenPlaced(card, anim);
+}
+
+/**
+ * The glide holds its last frame (fill forwards): when script is still busy
+ * as it ends, the card stays beside its Node instead of dropping back to
+ * the place script last gave it. Once script has placed it there (the glide
+ * ends on no offset), the glide is let go.
+ */
+const FOLLOW_TIMING: KeyframeAnimationOptions = {
+  duration: MOTION_MS.panel,
+  easing: EASE_OUT,
+  id: PANEL_FOLLOW_ID,
+  fill: "forwards",
+};
+
+function settled(state: FollowState | undefined) {
+  return !state || (Math.abs(state.end.x) < 0.5 && Math.abs(state.end.y) < 0.5);
+}
+
+function settleWhenPlaced(card: HTMLElement, anim: Animation) {
+  anim.onfinish = () => {
+    if (!settled(followStates.get(card))) return;
+    anim.cancel();
+    followStates.delete(card);
+  };
 }
 
 /**
@@ -247,6 +273,13 @@ export function rebasePanelGlideFollow(card: HTMLElement) {
   state.end = end;
   // Re-aim the running glide in place. A new animation would start pending
   // at time 0, and a re-aim every frame would hold the card at its start.
+  // A glide that already ended and held its last frame: script has now
+  // placed the card there, so let it go.
+  if (anim.playState === "finished") {
+    anim.cancel();
+    followStates.delete(card);
+    return;
+  }
   const effect = anim.effect as KeyframeEffect | null;
   if (effect && typeof effect.setKeyframes === "function") {
     effect.setKeyframes(followFrames(state));
@@ -254,8 +287,9 @@ export function rebasePanelGlideFollow(card: HTMLElement) {
   }
   const elapsed = Number(anim.currentTime ?? 0);
   anim.cancel();
-  const next = card.animate(followFrames(state), { duration: MOTION_MS.panel, easing: EASE_OUT, id: PANEL_FOLLOW_ID });
+  const next = card.animate(followFrames(state), FOLLOW_TIMING);
   next.currentTime = elapsed;
+  settleWhenPlaced(card, next);
 }
 
 function insetCss(inset: Insets) {
