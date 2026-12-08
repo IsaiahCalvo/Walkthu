@@ -148,6 +148,58 @@ export function ZoomFitMenu({
       ref={menuRef}
       className={`relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-9 items-center"}`}
     >
+      <button
+        ref={fitButtonRef}
+        type="button"
+        onClick={() => {
+          if (!fitOpen && placement === "rail") {
+            updateRailMenuStyle();
+          }
+          setFitOpen((open) => !open);
+        }}
+        aria-label={viewCard ? "View" : "Fit options"}
+        data-tip={viewCard && !fitOpen ? "View" : undefined}
+        data-tip-side={viewCard ? "left" : undefined}
+        aria-haspopup={viewCard ? "dialog" : undefined}
+        aria-expanded={fitOpen}
+        data-active={zoomMode !== "custom"}
+        className={`${railOpen ? "h-8" : "h-6"} rounded-[5px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9"}`}
+      >
+        {railOpen ? (
+          <>
+            <FitIcon mode={selectedFitMode} />
+            <span>{viewCard ? "View" : getFitLabel(zoomMode)}</span>
+          </>
+        ) : null}
+        <svg
+          viewBox="0 0 12 12"
+          aria-hidden="true"
+          className={
+            railOpen
+              ? "h-3 w-3"
+              : "absolute left-0.5 top-1/2 h-3 w-3 -translate-y-1/2"
+          }
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.8"
+        >
+          {!railOpen ? (
+            <path d="M7.5 2.5 4 6l3.5 3.5" />
+          ) : fitOpen ? (
+            <path d="M2.5 4.5 6 8 9.5 4.5" />
+          ) : (
+            <path d="M2.5 7.5 6 4 9.5 7.5" />
+          )}
+        </svg>
+        {!railOpen ? (
+          <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
+            <FitIcon mode={selectedFitMode} />
+          </span>
+        ) : null}
+      </button>
+      {/* The card comes after its button, so Tab from View goes into it (#951). */}
       {menuShown ? (
         <div
           ref={panelRef}
@@ -218,57 +270,6 @@ export function ZoomFitMenu({
           ) : null}
         </div>
       ) : null}
-      <button
-        ref={fitButtonRef}
-        type="button"
-        onClick={() => {
-          if (!fitOpen && placement === "rail") {
-            updateRailMenuStyle();
-          }
-          setFitOpen((open) => !open);
-        }}
-        aria-label={viewCard ? "View" : "Fit options"}
-        data-tip={viewCard && !fitOpen ? "View" : undefined}
-        data-tip-side={viewCard ? "left" : undefined}
-        aria-haspopup={viewCard ? "dialog" : undefined}
-        aria-expanded={fitOpen}
-        data-active={zoomMode !== "custom"}
-        className={`${railOpen ? "h-8" : "h-6"} rounded-[5px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9"}`}
-      >
-        {railOpen ? (
-          <>
-            <FitIcon mode={selectedFitMode} />
-            <span>{viewCard ? "View" : getFitLabel(zoomMode)}</span>
-          </>
-        ) : null}
-        <svg
-          viewBox="0 0 12 12"
-          aria-hidden="true"
-          className={
-            railOpen
-              ? "h-3 w-3"
-              : "absolute left-0.5 top-1/2 h-3 w-3 -translate-y-1/2"
-          }
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="1.8"
-        >
-          {!railOpen ? (
-            <path d="M7.5 2.5 4 6l3.5 3.5" />
-          ) : fitOpen ? (
-            <path d="M2.5 4.5 6 8 9.5 4.5" />
-          ) : (
-            <path d="M2.5 7.5 6 4 9.5 7.5" />
-          )}
-        </svg>
-        {!railOpen ? (
-          <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
-            <FitIcon mode={selectedFitMode} />
-          </span>
-        ) : null}
-      </button>
     </div>
   );
 }

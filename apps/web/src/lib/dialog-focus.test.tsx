@@ -1,0 +1,96 @@
+// @vitest-environment jsdom
+// Walkthru #951 (suite keyboard pass, Dec 8): Escape on New / Import sent
+// focus to the page, Tab left the dialog once a round, and the View card's
+// first Tab landed on the page. Focus now goes back to the button that
+// opened the dialog, Tab wraps inside it, and the View card comes after its
+// button, so Tab from View goes into it.
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useRef, useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { useDialogFocus } from "./dialog-focus";
+import { tabStops } from "./menu-keyboard";
+import { ZoomFitMenu } from "@/components/viewer/zoom-fit-menu";
+
+vi.mock("@/lib/release-channel", () => ({
+  isWebFeatureOn: (key: string) => ["view-strip", "page-grid", "dark-pages"].includes(key),
+}));
+
+afterEach(cleanup);
+
+function Dialog({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const keepFocus = useDialogFocus(ref);
+  return (
+    <div ref={ref} role="dialog" aria-label="New" onKeyDown={keepFocus}>
+      <button type="button" onClick={onClose}>Close</button>
+      <input aria-label="Name" />
+      <button type="button" disabled>Busy</button>
+      <button type="button">Plot</button>
+    </div>
+  );
+}
+
+function Opener() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>New / Import</button>
+      <button type="button">Next on the page</button>
+      {open ? <Dialog onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
+describe("a dialog keeps focus (#951)", () => {
+  it("wraps Tab and Shift+Tab inside it", () => {
+    render(<Opener />);
+    const opener = screen.getByRole("button", { name: "New / Import" });
+    opener.focus();
+    fireEvent.click(opener);
+    const close = screen.getByRole("button", { name: "Close" });
+    const plot = screen.getByRole("button", { name: "Plot" });
+    plot.focus();
+    fireEvent.keyDown(plot, { key: "Tab" });
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(plot);
+  });
+
+  it("leaves a Tab in the middle to the browser", () => {
+    render(<Opener />);
+    fireEvent.click(screen.getByRole("button", { name: "New / Import" }));
+    const close = screen.getByRole("button", { name: "Close" });
+    close.focus();
+    const event = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    close.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it("gives focus back to the button that opened it when it goes", () => {
+    render(<Opener />);
+    const opener = screen.getByRole("button", { name: "New / Import" });
+    opener.focus();
+    fireEvent.click(opener);
+    screen.getByRole("button", { name: "Plot" }).focus();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+});
+
+describe("the View card comes after its button (#951)", () => {
+  it("so the first Tab from View goes into the card", async () => {
+    const { container } = render(
+      <ZoomFitMenu zoomMode="fit-page" placement="floating" railOpen={false} onFitPage={vi.fn()} onFitWidth={vi.fn()} onFitHeight={vi.fn()} />,
+    );
+    await act(async () => {});
+    const view = screen.getByRole("button", { name: "View" });
+    fireEvent.click(view);
+    await act(async () => {});
+    const card = screen.getByRole("dialog", { name: "View" });
+    const stops = tabStops(container as HTMLElement);
+    const next = stops[stops.indexOf(view) + 1];
+    expect(next).toBeTruthy();
+    expect(card.contains(next!)).toBe(true);
+  });
+});

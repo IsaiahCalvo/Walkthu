@@ -20,10 +20,15 @@ export function menuRows(menu: HTMLElement | null, rows: string = ROWS): HTMLEle
 const STOPS =
   'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-function tabStops(menu: HTMLElement | null): HTMLElement[] {
-  if (!menu) return [];
-  return Array.from(menu.querySelectorAll<HTMLElement>(STOPS)).filter(
-    (node) => !node.matches(":disabled") && !node.closest("[inert]") && shown(node),
+/** What Tab stops on inside `root` now, in markup order. */
+export function tabStops(root: HTMLElement | null): HTMLElement[] {
+  if (!root) return [];
+  return Array.from(root.querySelectorAll<HTMLElement>(STOPS)).filter(
+    (node) =>
+      node.tabIndex >= 0 &&
+      !node.matches(':disabled, input[type="hidden"]') &&
+      !node.closest("[inert]") &&
+      shown(node),
   );
 }
 
