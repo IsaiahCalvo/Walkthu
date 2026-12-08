@@ -49,33 +49,44 @@ function setSource(doc: Document, source: "pointer" | "keyboard") {
   }
 }
 
+/**
+ * How long after a key a focus move still counts as that key's. A dialog or
+ * menu can take focus a microtask, a frame or its opening motion later.
+ */
+export const LATE_FOCUS_MS = 300;
+
 /** Starts listening. Returns a function that stops. */
 export function installFocusRingSource(win: Window = window): () => void {
   const doc = win.document;
-  // The element that held focus when a navigation key went down; a focus
-  // change in that same task means the key moved focus.
-  let pendingKeyFocus: Element | null = null;
+  // Where focus was when a key that may move it went down. A focus change
+  // soon after means the key moved focus.
+  let pending: { before: Element | null } | null = null;
   let timer: number | null = null;
+  // Where focus was when Space went down: a button presses on Space's key up.
+  let spaceFrom: Element | null = null;
+
+  const stopWatching = () => {
+    pending = null;
+    if (timer !== null) win.clearTimeout(timer);
+    timer = null;
+  };
+  const watch = (before: Element | null) => {
+    stopWatching();
+    pending = { before };
+    timer = win.setTimeout(stopWatching, LATE_FOCUS_MS);
+  };
 
   const onPointerDown = () => {
-    pendingKeyFocus = null;
+    stopWatching();
     spaceFrom = null;
     setSource(doc, "pointer");
   };
-  // A focus change in the task after the key means the key moved focus.
-  const checkSoon = (before: Element | null) => {
-    if (timer !== null) win.clearTimeout(timer);
-    pendingKeyFocus = before;
-    timer = win.setTimeout(() => {
-      timer = null;
-      if (pendingKeyFocus === before && doc.activeElement !== before) {
-        setSource(doc, "keyboard");
-      }
-      pendingKeyFocus = null;
-    }, 0);
+  const onFocusIn = () => {
+    if (pending && doc.activeElement !== pending.before) {
+      stopWatching();
+      setSource(doc, "keyboard");
+    }
   };
-  // Where focus was when Space went down: a button presses on Space's key up.
-  let spaceFrom: Element | null = null;
   const onKeyDown = (event: KeyboardEvent) => {
     const source = focusSourceFromKey(event);
     if (source === "keyboard") {
@@ -87,13 +98,13 @@ export function installFocusRingSource(win: Window = window): () => void {
     // plan it pans the page and must not light the toolbar.
     const before = doc.activeElement;
     if (event.key === " ") spaceFrom = before;
-    checkSoon(before);
+    watch(before);
   };
   const onKeyUp = (event: KeyboardEvent) => {
     if (event.key !== " " || spaceFrom === null) return;
     const before = spaceFrom;
     spaceFrom = null;
-    if (doc.activeElement === before) checkSoon(before);
+    if (doc.activeElement === before) watch(before);
     else setSource(doc, "keyboard");
   };
 
@@ -101,10 +112,12 @@ export function installFocusRingSource(win: Window = window): () => void {
   win.addEventListener("pointerdown", onPointerDown, options);
   win.addEventListener("keydown", onKeyDown, options);
   win.addEventListener("keyup", onKeyUp, options);
+  win.addEventListener("focusin", onFocusIn, options);
   return () => {
-    if (timer !== null) win.clearTimeout(timer);
+    stopWatching();
     win.removeEventListener("pointerdown", onPointerDown, options);
     win.removeEventListener("keydown", onKeyDown, options);
     win.removeEventListener("keyup", onKeyUp, options);
+    win.removeEventListener("focusin", onFocusIn, options);
   };
 }

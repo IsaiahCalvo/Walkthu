@@ -5,7 +5,7 @@
 // moves nothing, and Escape, still leave rings off, so a mouse user who uses
 // shortcuts never gets one (owner's report, 2026-10-26).
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { focusSourceFromKey, installFocusRingSource } from "./focus-ring-source";
+import { LATE_FOCUS_MS, focusSourceFromKey, installFocusRingSource } from "./focus-ring-source";
 
 const ring = () => document.documentElement.getAttribute("data-focus-ring");
 const down = (key: string) => window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
@@ -69,5 +69,29 @@ it("leaves rings off when Escape closes a box and focus goes back", () => {
   down("Escape");
   opener.focus();
   vi.runAllTimers();
+  expect(ring()).toBe("pointer");
+});
+
+// Codex on #969: a dialog can take focus a microtask, a frame or its opening
+// motion after the key, past the next task.
+it("counts a focus move that comes late, after a frame", () => {
+  down("Enter");
+  vi.advanceTimersByTime(16);
+  expect(ring()).toBe("pointer");
+  inBox.focus();
+  expect(ring()).toBe("keyboard");
+});
+
+it("stops waiting once the late window is over", () => {
+  down("Enter");
+  vi.advanceTimersByTime(LATE_FOCUS_MS + 1);
+  inBox.focus();
+  expect(ring()).toBe("pointer");
+});
+
+it("stops waiting at a press", () => {
+  down("Enter");
+  window.dispatchEvent(new Event("pointerdown"));
+  inBox.focus();
   expect(ring()).toBe("pointer");
 });
