@@ -93,8 +93,10 @@
   height: 18px;
 }
 
+/* Not while pressed: this rule outranks the press below, and a press must
+   never look the same as hover (SUITE-RULES, "The states"). */
 @media (hover: hover) {
-  .view-card-calm__cell:not([aria-checked="true"]):not([aria-disabled="true"]):hover {
+  .view-card-calm__cell:not([aria-checked="true"]):not([aria-disabled="true"]):not(:active):hover {
     background: var(--surface-3);
     color: var(--text-1);
   }
