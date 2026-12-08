@@ -121,3 +121,14 @@ describe("the Node card's shadow follows its grow (PR 960)", () => {
     expect(root.querySelector("[data-popup-shell]")).toBeNull();
   });
 });
+
+describe("a card that flips to the Node's other side (PR 960 round 6)", () => {
+  it("starts from the edge nearest the old bounds, at no size, so clip and shell grow from one line", async () => {
+    const { fitInside } = await import("./use-popup-glide");
+    // The pill sat 20px above the card's top: the bottom inset ran past the card.
+    expect(fitInside({ top: 0, right: 0, bottom: 220, left: 0 }, 220, 200)).toEqual({ top: 0, right: 0, bottom: 200, left: 0 });
+    expect(fitInside({ top: 230, right: 10, bottom: 0, left: 10 }, 220, 200)).toEqual({ top: 200, right: 10, bottom: 0, left: 10 });
+    // Overlapping bounds are left alone.
+    expect(fitInside({ top: 0, right: 0, bottom: 160, left: 0 }, 220, 200)).toEqual({ top: 0, right: 0, bottom: 160, left: 0 });
+  });
+});

@@ -201,6 +201,11 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
         bottom: Math.max(0, now.bottom - old.rect.bottom) / factor,
         left: Math.max(0, old.rect.left - now.left) / factor,
       };
+      // When the card flips to the Node's other side, the old bounds miss it
+      // altogether: start from the edge nearest them, at no size, so the
+      // clip and the shell grow from the same line (tester, PR 960 round 6:
+      // the shell ran up to 20px ahead of the body on a card opening below).
+      fitInside(next, now.width / factor, now.height / factor);
       const same = (Object.keys(next) as (keyof typeof next)[]).every(
         (side) => Math.abs(next[side] - aimed[side]) < 1,
       );
@@ -265,6 +270,19 @@ export function usePopupGlide(stage: string, scale: number, portalRoot: HTMLElem
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
+
+/** Trims a pair of insets that add up past the box, from the larger one. Exported for tests. */
+export function fitInside(insets: { top: number; right: number; bottom: number; left: number }, width: number, height: number) {
+  const trim = (a: "top" | "left", b: "bottom" | "right", size: number) => {
+    const excess = insets[a] + insets[b] - size;
+    if (excess <= 0) return;
+    if (insets[a] >= insets[b]) insets[a] = Math.max(0, insets[a] - excess);
+    else insets[b] = Math.max(0, insets[b] - excess);
+  };
+  trim("top", "bottom", height);
+  trim("left", "right", width);
+  return insets;
+}
 
 /**
  * The card's box-shadow in screen pixels (the card is drawn at `factor`; the
