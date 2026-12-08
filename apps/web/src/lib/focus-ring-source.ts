@@ -76,10 +76,22 @@ export function installFocusRingSource(win: Window = window): () => void {
     timer = win.setTimeout(stopWatching, LATE_FOCUS_MS);
   };
 
-  const onPointerDown = () => {
+  // A press, leaving the window or hiding the page ends every watch: focus
+  // that moves after that is not the key's (Codex, #969).
+  const endAll = () => {
     stopWatching();
     spaceFrom = null;
+  };
+  const onPointerDown = () => {
+    endAll();
     setSource(doc, "pointer");
+  };
+  // Capture on window also sees every element's blur; only the window's own counts.
+  const onWindowBlur = (event: FocusEvent) => {
+    if (!(event.target as Partial<Node> | null)?.nodeType) endAll();
+  };
+  const onVisibility = () => {
+    if (doc.visibilityState === "hidden") endAll();
   };
   const onFocusIn = () => {
     if (pending && doc.activeElement !== pending.before) {
@@ -91,6 +103,9 @@ export function installFocusRingSource(win: Window = window): () => void {
     // A new key ends the last key's watch: an Escape that shuts a box and
     // sends focus back must not count as an earlier Enter's move (Codex, #969).
     stopWatching();
+    // Any other key also ends a held Space: Space, Escape, then Space up
+    // must not count Escape's focus return as Space's press.
+    if (event.key !== " ") spaceFrom = null;
     const source = focusSourceFromKey(event);
     if (source === "keyboard") {
       setSource(doc, "keyboard");
@@ -116,11 +131,15 @@ export function installFocusRingSource(win: Window = window): () => void {
   win.addEventListener("keydown", onKeyDown, options);
   win.addEventListener("keyup", onKeyUp, options);
   win.addEventListener("focusin", onFocusIn, options);
+  win.addEventListener("blur", onWindowBlur, options);
+  doc.addEventListener("visibilitychange", onVisibility, options);
   return () => {
     stopWatching();
     win.removeEventListener("pointerdown", onPointerDown, options);
     win.removeEventListener("keydown", onKeyDown, options);
     win.removeEventListener("keyup", onKeyUp, options);
     win.removeEventListener("focusin", onFocusIn, options);
+    win.removeEventListener("blur", onWindowBlur, options);
+    doc.removeEventListener("visibilitychange", onVisibility, options);
   };
 }
