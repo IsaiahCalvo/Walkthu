@@ -108,3 +108,17 @@ it("takes focus itself on a press on its words, so Escape still closes it", () =
   expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(document.activeElement).toBe(opener);
 });
+
+// Tester on 968: a press that starts on the ground and lets go in the box
+// closed it, since the browser aims that click at the ground.
+it("stays open when a press starts on the ground and lets go in the box", () => {
+  open();
+  const box = screen.getByRole("alertdialog");
+  const scrim = box.parentElement!;
+  act(() => {
+    scrim.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+    screen.getByRole("heading").dispatchEvent(new MouseEvent("pointerup", { bubbles: true, cancelable: true }));
+  });
+  act(() => fireEvent.click(scrim));
+  expect(screen.getByRole("alertdialog")).toBe(box);
+});

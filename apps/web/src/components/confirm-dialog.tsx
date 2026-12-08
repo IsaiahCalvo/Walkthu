@@ -101,6 +101,11 @@ export function ConfirmDialog({
         // page once the box is gone: focus goes back to its opener (#967).
         if (pressedGround.current) event.preventDefault();
       }}
+      // A press that lets go inside the box is not a click on the ground,
+      // though the browser aims that click at the ground (tester on 968).
+      onPointerUp={(event) => {
+        if (event.target !== event.currentTarget) pressedGround.current = false;
+      }}
       // The ground closes the box on the click, not the press: closed on the
       // press, a tap's click landed on the link under it (tester on 968).
       onClick={(event) => {
