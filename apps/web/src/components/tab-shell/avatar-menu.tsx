@@ -7,11 +7,14 @@ import { signOutAction } from "@/app/auth/actions";
 import { isWebFeatureOn, webReleaseChannel } from "@/lib/release-channel";
 import { surveyAppUrl } from "@/lib/suite-apps";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
+import { SyncStatusAvatarBadge } from "@/components/viewer/sync-status-rail";
 
 type Props = {
   user: { id: string; email: string | null; displayName: string | null };
   /** Switch the tab shell back to Home before navigating to Settings (#371). */
   onOpenSettings?: () => void;
+  /** The open walk: its sync state shows as the dot on your picture. */
+  walkthroughId?: string | null;
 };
 
 // Rows take the shared menu row (13px words, 16px line, 10px inset), as
@@ -23,7 +26,7 @@ const ROW_BASE =
 const ROW = `${ROW_BASE} flex h-7 items-center leading-4 pointer-coarse:h-11 max-md:h-11`;
 const ROW_TWO_LINES = `${ROW_BASE} block py-1.5 leading-4 pointer-coarse:min-h-11 max-md:min-h-11`;
 
-export function AvatarMenu({ user, onOpenSettings }: Props) {
+export function AvatarMenu({ user, onOpenSettings, walkthroughId = null }: Props) {
   const [open, setOpen] = useState(false);
   // The menu slides back up and fades on the menu exit time when it closes.
   const [shown, leaving] = useExitPresence(open);
@@ -76,6 +79,17 @@ export function AvatarMenu({ user, onOpenSettings }: Props) {
           {initial}
         </span>
       </button>
+      {/* Owner 2026-12-08: the sync dot on your picture, on its edge at 4:30
+          (the face's centre plus r/sqrt(2) each way, less half the 20px
+          target), as Survey's. The face stays 24px when the button grows
+          to 44px for a thumb, so it is placed from the centre. */}
+      <div
+        data-avatar-sync-badge=""
+        className="absolute z-[1]"
+        style={{ left: "calc(50% - 1.51px)", top: "calc(50% - 1.51px)" }}
+      >
+        <SyncStatusAvatarBadge walkthroughId={walkthroughId} />
+      </div>
       {shown ? (
         <div
           ref={menuRef}

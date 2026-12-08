@@ -22,7 +22,7 @@ import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 import { isPhoneWidth, usePhoneWidth } from "./use-phone-width";
 import { usePhoneSheetEscape } from "./use-phone-sheet-escape";
 import { useViewerMode } from "./viewer-mode";
-import { SyncStatusRailFoot } from "./sync-status-rail";
+import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
 import { takeRailToReopen } from "./viewer-session";
 import { PANEL_EXIT_MS, useExitPresence } from "./use-exit-presence";
@@ -117,7 +117,10 @@ export function FloorRail({
   // Comments live in an account; a PDF kept on this device has none.
   const { deviceFile, mode } = useViewerMode();
   const commentsOn = !deviceFile && mode === "edit";
+  // Owner 2026-12-08: the sync status shows as the dot on your picture in the
+  // tab strip, not at this rail's foot. The rail only says this walk syncs.
   const syncStatusOn = useWebFeatureOn("sync-status") && !deviceFile && mode === "edit";
+  useSyncBadgeTarget(walkthroughId, syncStatusOn);
   const railTabs = [...tabs, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])];
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
@@ -275,26 +278,9 @@ export function FloorRail({
             );
           })}
         </div>
-        {footerAction || syncStatusOn ? (
+        {footerAction ? (
           <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1">
-            {/* The line between the foot's buttons and the sync status shows
-                only when a button is there: footerAction can render only
-                layers, and then the foot's own top line is the one line
-                (#971, as Survey's rail foot). */}
-            {footerAction ? (
-              <div
-                data-rail-foot-actions=""
-                className={
-                  syncStatusOn
-                    ? "border-[var(--rule)] has-[button]:mb-1 has-[button]:border-b has-[button]:pb-1"
-                    : undefined
-                }
-              >
-                {footerAction}
-              </div>
-            ) : null}
-            {/* Flag "sync-status": Survey's sync status at the rail's foot. */}
-            {syncStatusOn ? <SyncStatusRailFoot walkthroughId={walkthroughId} /> : null}
+            <div data-rail-foot-actions="">{footerAction}</div>
           </div>
         ) : null}
       </div>
