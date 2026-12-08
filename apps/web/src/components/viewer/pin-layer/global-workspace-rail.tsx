@@ -1,10 +1,11 @@
 "use client";
 
-import { cloneElement, useRef, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useCallback, useRef, type ReactElement, type ReactNode } from "react";
 import { MediaIcon } from "./popup-icon-row";
 import { SidePanelHead } from "../side-panel-head";
 import { PANEL_EXIT_MS, useExitPresence } from "../use-exit-presence";
 import { railHoldsOpenWidth, useRailEdgeGlide } from "../use-rail-edge-glide";
+import { usePhoneSheetEscape } from "../use-phone-sheet-escape";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
@@ -111,6 +112,13 @@ export function GlobalWorkspaceRail({
   // ends) and the rail's left edge glides on a clip (use-rail-edge-glide).
   const asideRef = useRef<HTMLElement | null>(null);
   useRailEdgeGlide(asideRef, open, leaving, "left", SIDE_OPEN_WIDTH - SIDE_STRIP_WIDTH);
+  const closeSheet = useCallback(() => onOpenChange(false), [onOpenChange]);
+  usePhoneSheetEscape({
+    open,
+    sheetRef: asideRef,
+    onClose: closeSheet,
+    reopenTestId: "phone-right-rail-toggle",
+  });
   const wide = railHoldsOpenWidth(open, leaving);
   return (
     <>

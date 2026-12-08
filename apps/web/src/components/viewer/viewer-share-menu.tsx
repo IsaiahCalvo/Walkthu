@@ -246,6 +246,7 @@ export function ViewerShareMenu({
           walkthroughId={walkthroughId}
           open={shareOpen}
           onClose={() => setShareOpen(false)}
+          returnFocusRef={triggerRef}
         />
       )}
     </>

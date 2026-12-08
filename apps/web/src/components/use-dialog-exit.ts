@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { MOTION_MS, prefersReducedMotion } from "@/lib/motion";
 
 /**
@@ -9,29 +9,57 @@ import { MOTION_MS, prefersReducedMotion } from "@/lib/motion";
  * its fading scrim (globals.css, dialog[data-leaving]) and only then does
  * the browser close it. Opening again mid-exit keeps it open. Under Reduce
  * motion it closes at once.
+ *
+ * When it closes, focus goes back to what opened it (Walkthru tester, Dec 8:
+ * Escape on the Share dialog left focus on the page body). The browser gives
+ * focus back to the element focused before showModal, but a dialog opened
+ * from a menu row loses that row with the menu, so focus fell to the body.
+ * Then `returnFocus` (the menu's own button) takes it instead.
  */
 export function useNativeDialogPresence(
   dialogRef: RefObject<HTMLDialogElement | null>,
   open: boolean,
+  returnFocus?: RefObject<HTMLElement | null>,
 ) {
+  const opener = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    const close = () => {
+      dialog.close();
+      giveFocusBack(dialog, opener.current, returnFocus?.current ?? null);
+      opener.current = null;
+    };
     if (open) {
       dialog.removeAttribute("data-leaving");
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        const active = document.activeElement;
+        opener.current =
+          active instanceof HTMLElement && active !== document.body && !dialog.contains(active)
+            ? active
+            : null;
+        dialog.showModal();
+      }
       return;
     }
     if (!dialog.open) return;
     if (prefersReducedMotion()) {
-      dialog.close();
+      close();
       return;
     }
     dialog.setAttribute("data-leaving", "");
     const timer = window.setTimeout(() => {
       dialog.removeAttribute("data-leaving");
-      dialog.close();
+      close();
     }, MOTION_MS.dialogExit);
     return () => window.clearTimeout(timer);
-  }, [dialogRef, open]);
+  }, [dialogRef, open, returnFocus]);
+}
+
+/** Only steps in when the browser left focus nowhere (the body) or in the closed dialog. */
+function giveFocusBack(dialog: HTMLElement, opener: HTMLElement | null, fallback: HTMLElement | null) {
+  const active = document.activeElement;
+  if (active && active !== document.body && !dialog.contains(active)) return;
+  const target = opener?.isConnected ? opener : fallback?.isConnected ? fallback : null;
+  target?.focus({ preventScroll: true });
 }

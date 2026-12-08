@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type RefObject } from "react";
 import {
   createShareLinkAction,
   listShareLinksAction,
@@ -38,9 +38,11 @@ type Props = {
   walkthroughId: string;
   open: boolean;
   onClose: () => void;
+  /** Takes focus back on close when what opened it is gone (a menu row). */
+  returnFocusRef?: RefObject<HTMLElement | null>;
 };
 
-export function ShareModal({ walkthroughId, open, onClose }: Props) {
+export function ShareModal({ walkthroughId, open, onClose, returnFocusRef }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [section, setSection] = useState<ShareModalSection>("public-link");
   const [active, setActive] = useState<ShareLinkRecord[]>([]);
@@ -54,7 +56,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
   const guestLinksOn = useWebFeatureOn("guest-edit-links");
 
   // showModal, and a close that fades out on the dialog exit time.
-  useNativeDialogPresence(dialogRef, open);
+  useNativeDialogPresence(dialogRef, open, returnFocusRef);
 
   useEffect(() => {
     if (!open) return;

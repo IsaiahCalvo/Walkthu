@@ -20,6 +20,7 @@ import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 import { isPhoneWidth, usePhoneWidth } from "./use-phone-width";
+import { usePhoneSheetEscape } from "./use-phone-sheet-escape";
 import { useViewerMode } from "./viewer-mode";
 import { SyncStatusRailFoot } from "./sync-status-rail";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
@@ -164,6 +165,14 @@ export function FloorRail({
   // glides over from its old place (lib/panel-glide.ts); the panel's right
   // edge slides out from under the strip (PANEL_SLIDE).
   const slotRef = useRef<HTMLDivElement | null>(null);
+  const railRef = useRef<HTMLElement | null>(null);
+  const closeSheet = useCallback(() => setIsCollapsed(true), [setIsCollapsed]);
+  usePhoneSheetEscape({
+    open: !isCollapsed,
+    sheetRef: railRef,
+    onClose: closeSheet,
+    reopenTestId: "phone-left-rail-toggle",
+  });
   const slotWasCollapsed = useRef(isCollapsed);
   useLayoutEffect(() => {
     const wasCollapsed = slotWasCollapsed.current;
@@ -221,6 +230,7 @@ export function FloorRail({
       </button>
     ) : null}
     <aside
+      ref={railRef}
       data-testid="floor-rail"
       data-open={!isCollapsed}
       // Phone: the rail slides in from the left and back out (globals.css,
