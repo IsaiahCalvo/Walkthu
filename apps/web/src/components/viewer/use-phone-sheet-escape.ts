@@ -29,6 +29,25 @@ export function usePhoneSheetEscape({
     closeRef.current = onClose;
   }, [onClose]);
 
+  // The button that opened the sheet goes away with the open, so focus would
+  // fall to the page (Walkthru tester, Dec 8). On a phone, a sheet that opens
+  // with focus nowhere takes it on its first button (never a field, which
+  // would bring up the phone's keyboard).
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    const opened = open && !wasOpen.current;
+    wasOpen.current = open;
+    if (!opened || !isPhoneWidth()) return;
+    const timer = window.setTimeout(() => {
+      const active = document.activeElement;
+      if (active && active !== document.body && active.isConnected) return;
+      sheetRef.current
+        ?.querySelector<HTMLElement>("button:not(:disabled)")
+        ?.focus({ preventScroll: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [open, sheetRef]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {

@@ -267,8 +267,13 @@ function SheetPageMenu({
     const onPointerDown = (event: PointerEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) onClose();
     };
+    // The page's options button, so Escape can give focus back to it (Walkthru
+    // tester, Dec 8: focus fell to the page body).
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape") return;
+      onClose();
+      if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
     };
     window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("keydown", onKeyDown);
