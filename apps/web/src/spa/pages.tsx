@@ -26,6 +26,7 @@ import {
   AUTH_INPUT,
   AUTH_LABEL,
   AUTH_LINK,
+  AUTH_NOTE,
   AUTH_PAGE,
   AUTH_PRIMARY,
   AUTH_PROVIDER,
@@ -228,6 +229,10 @@ export function AuthRoute({
 } = {}) {
   const searchParams = useSearchParams();
   const error = searchParams.get("error") ?? undefined;
+  // A note that is not an error (sign-up received, reset link sent) comes in
+  // ?notice=, with ?step=confirm after Create an account (Walkthu #928).
+  const notice = searchParams.get("notice") ?? undefined;
+  const justSignedUp = searchParams.get("step") === "confirm" && !error;
   const view = searchParams.get("view") ?? undefined;
   const nextParam = searchParams.get("next") ?? undefined;
   const domain = searchParams.get("domain") ?? undefined;
@@ -240,7 +245,7 @@ export function AuthRoute({
 
   useEffect(() => {
     setSubmitError(null);
-  }, [view, error]);
+  }, [view, error, notice]);
 
   useEffect(() => {
     if (bootstrapOAuthProviders !== undefined) {
@@ -249,8 +254,10 @@ export function AuthRoute({
   }, [bootstrapOAuthProviders]);
 
   useEffect(() => {
-    const needsAuthState = Boolean(error) || bootstrapOAuthProviders === undefined;
-    if (!error) {
+    // The email typed before an error or a notice is kept in a cookie.
+    const keepsEmail = Boolean(error || notice);
+    const needsAuthState = keepsEmail || bootstrapOAuthProviders === undefined;
+    if (!keepsEmail) {
       setTypedEmail("");
     }
     if (!needsAuthState) {
@@ -261,7 +268,7 @@ export function AuthRoute({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
-        if (error && typeof data.typedEmail === "string") {
+        if (keepsEmail && typeof data.typedEmail === "string") {
           setTypedEmail(data.typedEmail);
         }
         if (Array.isArray(data.oauthProviders)) {
@@ -272,7 +279,7 @@ export function AuthRoute({
     return () => {
       cancelled = true;
     };
-  }, [error, bootstrapOAuthProviders]);
+  }, [error, notice, bootstrapOAuthProviders]);
 
   const next = safeNextPath(nextParam);
   const nextField = next === "/" ? null : <input type="hidden" name="next" value={next} />;
@@ -293,6 +300,10 @@ export function AuthRoute({
   const errorBox = displayError ? (
     <p role="alert" className={AUTH_ERROR}>
       {displayError}
+    </p>
+  ) : notice ? (
+    <p role="status" className={AUTH_NOTE}>
+      {notice}
     </p>
   ) : null;
   const backToSignIn = (
@@ -474,8 +485,12 @@ export function AuthRoute({
                 )}
               >
                 {nextField}
-                <h1 className={AUTH_TITLE}>Welcome back</h1>
-                <p className={AUTH_SUB}>Sign in to your {SUITE_ACCOUNT_NAME}</p>
+                <h1 className={AUTH_TITLE}>{justSignedUp ? "Check your email" : "Welcome back"}</h1>
+                <p className={AUTH_SUB}>
+                  {justSignedUp
+                    ? "Verify your account to finish signing up"
+                    : `Sign in to your ${SUITE_ACCOUNT_NAME}`}
+                </p>
                 {errorBox}
                 <label className={AUTH_LABEL} htmlFor="signin-email">
                   Email
