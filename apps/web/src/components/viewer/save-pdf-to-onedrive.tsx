@@ -17,7 +17,7 @@ type State =
   | { kind: "done"; name: string; webUrl: string | null; place: string };
 
 /**
- * Save PDF to OneDrive (Nightly flag `onedrive`): the same marked-up PDF as
+ * Save PDF to OneDrive (flag `onedrive`): the same marked-up PDF as
  * Download PDF, saved to a folder you pick in OneDrive, SharePoint or Teams
  * (KAL-759; OneDrive › Walkthru the first time) with the Microsoft sign-in
  * Survey already holds.

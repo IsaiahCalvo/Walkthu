@@ -133,7 +133,7 @@ function chooseBackgroundRecording(): Promise<boolean> {
   });
 }
 
-// Several devices can record one walk (Nightly flag multi-device-recording).
+// Several devices can record one walk (flag multi-device-recording).
 // The phone notes how loud the voice is each second, so the clearest device
 // can be picked for each stretch with no audio work in the cloud.
 const MULTI_DEVICE_RECORDING = isMobileFeatureOn("multi-device-recording");

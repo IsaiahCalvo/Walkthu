@@ -12,6 +12,7 @@ import {
   type Middleware,
   type Placement,
 } from "@floating-ui/react";
+import { panelGlideClipRect } from "@/lib/panel-glide";
 import { usePhoneWidth } from "../use-phone-width";
 
 const STABLE_PIN_BASE = 22;
@@ -209,6 +210,7 @@ export function computePopupBoundaryPadding({
 export function popupPlacementMiddleware({
   gap,
   boundary,
+  getBoundaryRect,
   arrowElement,
   getObstacles,
   getViewportRect,
@@ -216,6 +218,11 @@ export function popupPlacementMiddleware({
 }: {
   gap: number;
   boundary?: HTMLElement;
+  /**
+   * Where the boundary is drawn right now, when that differs from its box
+   * (a side panel's glide is still playing); null to use `boundary` itself.
+   */
+  getBoundaryRect?: () => RectBox | null;
   arrowElement?: SVGSVGElement | null;
   getObstacles?: () => readonly PopupObstacle[];
   getViewportRect?: () => RectBox | null;
@@ -231,11 +238,16 @@ export function popupPlacementMiddleware({
     return computePopupBoundaryPadding({ viewport, floating, obstacles, squeeze });
   };
 
+  const boundaryNow = () => {
+    const rect = getBoundaryRect?.();
+    return rect ? { x: rect.left, y: rect.top, width: rect.width, height: rect.height } : boundary;
+  };
+
   return [
     offset(gap),
     flip((state) => ({
       padding: resolvePadding(state.rects.floating),
-      boundary,
+      boundary: boundaryNow(),
       fallbackPlacements: POPUP_FALLBACK_PLACEMENTS,
       // Judge a side by the room out from the node only; shift() below keeps
       // the card inside along that side, as Survey clamps its bar.
@@ -249,7 +261,7 @@ export function popupPlacementMiddleware({
     // default crossAxis:false is what keeps it from sliding over the node.
     shift((state) => ({
       padding: resolvePadding(state.rects.floating),
-      boundary,
+      boundary: boundaryNow(),
     })),
     // On a short screen (a phone held sideways, a small phone) no side had
     // room for the full card: its head slid under the tool options row and
@@ -257,7 +269,7 @@ export function popupPlacementMiddleware({
     // on its side, and its tab body gives up the height (popup-styles.ts).
     size((state) => ({
       padding: resolvePadding(state.rects.floating, false),
-      boundary,
+      boundary: boundaryNow(),
       apply({ availableHeight, elements }) {
         const style = (elements.floating as HTMLElement | undefined)?.style;
         if (!style || typeof style.setProperty !== "function") return;
@@ -267,6 +279,24 @@ export function popupPlacementMiddleware({
     })),
     ...(arrowElement ? [arrow({ element: arrowElement })] : []),
   ];
+}
+
+/**
+ * autoUpdate only re-places the card when its node moves. A side panel's
+ * glide also moves the edges the card keeps inside, so this re-places it on
+ * every frame of a glide on `boundary`, and once more when the glide ends.
+ * Returns the stop.
+ */
+export function followPanelGlide(boundary: Element, update: () => void): () => void {
+  if (typeof requestAnimationFrame !== "function") return () => {};
+  let gliding = false;
+  let frame = requestAnimationFrame(function watch() {
+    const now = panelGlideClipRect(boundary) !== null;
+    if (now || gliding) update();
+    gliding = now;
+    frame = requestAnimationFrame(watch);
+  });
+  return () => cancelAnimationFrame(frame);
 }
 
 export function usePopupFloatingPosition({
@@ -320,6 +350,15 @@ export function usePopupFloatingPosition({
   // pin at 11px (zoom 0.5) -> 4px; pin at 38px (zoom 3) -> about 14px.
   const pinGapPx = 8 * pinVisualScale;
 
+  // The drawing's viewport. While a side panel glides, its box already has
+  // its new edges but it is still drawn on the old ones (lib/panel-glide.ts),
+  // and the drawing glides with it; the card keeps inside where it is drawn,
+  // so it follows its node the whole way (tester on PR 910).
+  const boundary = useMemo(
+    () => pinElement?.closest<HTMLElement>('[data-testid="viewer-viewport"]') ?? undefined,
+    [pinElement],
+  );
+
   // Memoized so useFloating does not re-initialize each render. With
   // animationFrame:true, that would create a render feedback loop.
   const whileElementsMounted = useCallback(
@@ -327,28 +366,34 @@ export function usePopupFloatingPosition({
       reference: Parameters<typeof autoUpdate>[0],
       floating: HTMLElement,
       updateFn: () => void,
-    ) => autoUpdate(reference, floating, updateFn, { animationFrame: true }),
-    [],
+    ) => {
+      const stop = autoUpdate(reference, floating, updateFn, { animationFrame: true });
+      const stopFollowing = boundary ? followPanelGlide(boundary, updateFn) : () => {};
+      return () => {
+        stopFollowing();
+        stop();
+      };
+    },
+    [boundary],
   );
 
   const middleware = useMemo(() => {
-    const boundary =
-      pinElement?.closest<HTMLElement>('[data-testid="viewer-viewport"]') ??
-      undefined;
     const portalScope =
       boundary?.closest<HTMLElement>("[data-popup-portal]") ??
       pinElement?.closest<HTMLElement>("[data-popup-portal]") ??
       portalRoot;
 
+    const gliding = () => (boundary ? panelGlideClipRect(boundary) : null);
     return popupPlacementMiddleware({
       gap: pinGapPx,
       boundary,
+      getBoundaryRect: gliding,
       arrowElement,
       scale: popupScale,
       getObstacles: () => getPopupObstacleRects(portalScope),
       getViewportRect: () =>
         boundary
-          ? rectBoxFromDomRect(boundary.getBoundingClientRect())
+          ? (gliding() ?? rectBoxFromDomRect(boundary.getBoundingClientRect()))
           : typeof window !== "undefined"
             ? {
                 left: 0,
@@ -360,7 +405,7 @@ export function usePopupFloatingPosition({
               }
             : null,
     });
-  }, [arrowElement, pinElement, pinGapPx, popupScale, portalRoot]);
+  }, [arrowElement, boundary, pinElement, pinGapPx, popupScale, portalRoot]);
 
   const { refs, floatingStyles, context, placement } = useFloating({
     open: true,

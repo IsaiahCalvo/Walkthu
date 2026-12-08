@@ -78,7 +78,9 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
   const load = useCallback(async (request: { folder?: string; search?: string; folderLink?: string }, title: string) => {
     setFilter("");
     setView({ kind: "busy", text: request.search ? "Searching…" : "Opening…" });
-    const res = await browseDrive(createClient(), { ...request, kind: "plan" });
+    // No kind: Survey's driveBrowse already lists PDFs and Visio drawings,
+    // and its request check refuses any kind it doesn't know (#916).
+    const res = await browseDrive(createClient(), request);
     if (isDriveError(res)) {
       setView({ kind: "error", error: res.error, reconnect: res.code === "reconnect" || res.code === "not_connected", resume: request.folder ? parentFolder(request.folder) ?? "" : undefined });
       return;
@@ -283,9 +285,13 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
               else if (atSiteList) void load({ folder: "" }, "OneDrive");
             }} /> : null}
             {!view.search ? (
-              <input value={filter} onChange={(event) => setFilter(event.target.value)}
-                aria-label="Filter this location" placeholder="Filter this location"
-                className={`${DIALOG_INPUT} mx-[18px] mb-2`} />
+              // The inset sits on a wrapper: a full-width input with side
+              // margins runs past the dialog's edge (#919).
+              <div className="px-[18px] pb-2" data-testid="drive-filter-row">
+                <input value={filter} onChange={(event) => setFilter(event.target.value)}
+                  aria-label="Filter this location" placeholder="Filter this location"
+                  className={DIALOG_INPUT} />
+              </div>
             ) : null}
             {showRecent ? null : (
               <div className="flex h-9 items-center gap-2 px-[18px] text-[12px]" style={{ color: "var(--ink-muted)" }}>

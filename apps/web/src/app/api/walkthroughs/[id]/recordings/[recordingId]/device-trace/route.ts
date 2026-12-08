@@ -1,7 +1,7 @@
 import { cleanDeviceTrace } from "@/lib/device-recordings";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 
-// The phone app's half of "record one walk on several devices" (Nightly flag
+// The phone app's half of "record one walk on several devices" (flag
 // multi-device-recording): after a recording uploads, the app sends which
 // device made it and its voice loudness trace. Kept apart from finalize-upload
 // so an older database (no device columns) or a refused trace never holds up

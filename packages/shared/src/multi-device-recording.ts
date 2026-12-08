@@ -1,4 +1,4 @@
-// One walk can be recorded on several devices at once (Nightly flag
+// One walk can be recorded on several devices at once (flag
 // `multi-device-recording`). Each device makes its own recording. They line up
 // by the clock: the server stamps each start, and pauses are kept as audio
 // positions, so any moment of any recording maps to one shared timeline.
@@ -278,6 +278,23 @@ export function appendPauseSpan(input: {
   const ms = Math.max(0, input.resumedAt.getTime() - paused);
   if (ms > 0) spans.push({ offsetMs, ms });
   return spans;
+}
+
+/**
+ * Labels that repeat get a number, in the order given (#914): two iPhones on
+ * one walk read "Safari on iPhone 1", "Safari on iPhone 2". A label that
+ * shows once is left as it is.
+ */
+export function numberRepeatedLabels(labels: readonly string[]): string[] {
+  const total = new Map<string, number>();
+  for (const label of labels) total.set(label, (total.get(label) ?? 0) + 1);
+  const seen = new Map<string, number>();
+  return labels.map((label) => {
+    if ((total.get(label) ?? 0) < 2) return label;
+    const n = (seen.get(label) ?? 0) + 1;
+    seen.set(label, n);
+    return `${label} ${n}`;
+  });
 }
 
 /** Short device name for the top bar: "Chrome on Mac", "Safari on iPhone". */

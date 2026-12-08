@@ -27,7 +27,10 @@ import {
   sessionNeedsCompanySignIn,
 } from "@/lib/company-sign-in";
 import { passwordMeetsRules } from "@/lib/password-rules";
-import { SIGN_IN_EMAIL_COOKIE } from "@/lib/sign-in-email-cookie";
+import {
+  SIGN_IN_EMAIL_COOKIE,
+  SIGN_IN_EMAIL_PAGE_DATA_COOKIE,
+} from "@/lib/sign-in-email-cookie";
 import { createClient } from "@/utils/supabase/server";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -64,6 +67,17 @@ function authPage(error: string, next: string, view?: "create" | "forgot"): stri
   return `/auth?${parts.join("&")}`;
 }
 
+/**
+ * Back to sign-in with a note that is not an error (#928): it shows neutral,
+ * never in the red box. `step=confirm` is a sign-up waiting on its email.
+ */
+function authNotice(notice: string, next: string, step?: "confirm"): string {
+  const parts = [`notice=${encodeURIComponent(notice)}`];
+  if (step) parts.push(`step=${step}`);
+  if (next !== "/") parts.push(`next=${encodeURIComponent(next)}`);
+  return `/auth?${parts.join("&")}`;
+}
+
 function captchaOptions(formData: FormData): { captchaToken?: string } {
   const token = formData.get("cf-turnstile-response");
   return typeof token === "string" && token.trim() ? { captchaToken: token.trim() } : {};
@@ -71,12 +85,19 @@ function captchaOptions(formData: FormData): { captchaToken?: string } {
 
 async function rememberSignInEmail(email: string) {
   if (!email) return;
-  (await cookies()).set(SIGN_IN_EMAIL_COOKIE, email.slice(0, 320), {
+  const store = await cookies();
+  const options = {
     maxAge: 120,
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
-    path: "/auth",
+  };
+  store.set(SIGN_IN_EMAIL_COOKIE, email.slice(0, 320), { ...options, path: "/auth" });
+  // The Vite /auth page (the one production serves) asks
+  // /api/_page-data/auth-state for it, which the /auth cookie never reaches.
+  store.set(SIGN_IN_EMAIL_PAGE_DATA_COOKIE, email.slice(0, 320), {
+    ...options,
+    path: "/api/_page-data",
   });
 }
 
@@ -235,7 +256,10 @@ export async function signUpAction(formData: FormData) {
   if (rejectedCode === "weak_password") {
     redirect(authPage(PASSWORD_REFUSED_MESSAGE, next, "create"));
   }
-  redirect(authPage(SIGN_UP_RESULT_MESSAGE, next));
+  // The email they just typed waits in the sign-in box (a short cookie, never
+  // the address, so the reply stays the same for a new and a known email).
+  await rememberSignInEmail(email);
+  redirect(authNotice(SIGN_UP_RESULT_MESSAGE, next, "confirm"));
 }
 
 function authErrorCode(error: unknown): unknown {
@@ -272,7 +296,7 @@ export async function requestPasswordResetAction(formData: FormData) {
   if (rejectedCode === "captcha_failed") {
     redirect(authPage(CAPTCHA_FAILED_MESSAGE, nextFrom(formData), "forgot"));
   }
-  redirect(`/auth?error=${encodeURIComponent(RESET_REQUEST_MESSAGE)}`);
+  redirect(authNotice(RESET_REQUEST_MESSAGE, "/"));
 }
 
 export async function updatePasswordAction(formData: FormData) {

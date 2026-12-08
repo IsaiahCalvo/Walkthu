@@ -17,7 +17,7 @@ export function saveBackLine(saveBack: Pick<FloorSaveBack, "link" | "dirtySince"
 }
 
 /**
- * The share menu's Save back to OneDrive row (Nightly flag `onedrive`,
+ * The share menu's Save back to OneDrive row (flag `onedrive`,
  * KAL-730, KAL-754): a floor whose plan was opened from OneDrive writes the
  * marked-up PDF back over that file, on a press or on its own a few minutes
  * after a change, as Survey does. If someone changed the file there since,

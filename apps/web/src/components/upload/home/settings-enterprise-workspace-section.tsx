@@ -14,6 +14,11 @@ import { FieldDesc, FieldRow, SettingsBlock } from "./settings-controls";
 
 type OrganizationRole = "admin" | "member";
 
+// The role words Survey's Company panel shows: Owner, Admin, Member.
+function roleLabel(role: string): string {
+  return role === "owner" ? "Owner" : role === "admin" ? "Admin" : "Member";
+}
+
 export function EnterpriseWorkspaceSection({
   workspace,
   pending,
@@ -169,8 +174,10 @@ export function EnterpriseWorkspaceSection({
                 <div className="truncate text-[13px]">
                   {member.email ?? member.userId}
                 </div>
+                {/* Shown as Survey's Company panel shows it (Member, Admin);
+                    capitalize leaves the stored word in the text. */}
                 <div
-                  className="text-[11px] font-semibold"
+                  className="text-[11px] font-semibold capitalize"
                   style={{ color: "var(--ink-quiet)" }}
                 >
                   {member.role}
@@ -246,13 +253,8 @@ export function EnterpriseWorkspaceSection({
                 onClick={inviteMember}
                 disabled={teamPending || !inviteEmail.trim() || openSeats <= 0}
                 aria-busy={teamPending}
-                className="px-4 py-2 text-[13px] font-medium disabled:opacity-55"
-                style={{
-                  border: "1px solid var(--ink)",
-                  borderRadius: 8,
-                  background: "var(--ink)",
-                  color: "var(--paper)",
-                }}
+                data-tone="accent"
+                className={buttonClass("primary", "md")}
               >
                 Invite
               </button>
@@ -267,7 +269,7 @@ export function EnterpriseWorkspaceSection({
                     style={{ color: "var(--ink-muted)" }}
                   >
                     <span className="min-w-0 flex-1 truncate">
-                      Pending: {invite.email} / {invite.role}
+                      Pending: {invite.email} · {roleLabel(invite.role)}
                     </span>
                     <button
                       type="button"

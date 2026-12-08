@@ -10,7 +10,7 @@ import { useExitPresence } from "./use-exit-presence";
 import { useSyncStatus } from "./use-sync-status";
 import { useViewerMode } from "./viewer-mode";
 
-// Nightly "sync-status": Survey's SyncStatusChip in its compact form, the one
+// Flag "sync-status": Survey's SyncStatusChip in its compact form, the one
 // Survey shows at the foot of its icon rail (src/components/SyncStatusChip.jsx,
 // CompactSyncStatusChip). A 10px dot (a 14px spinner while syncing) on a
 // button that hovers like the rail's other buttons, the words in its tooltip.

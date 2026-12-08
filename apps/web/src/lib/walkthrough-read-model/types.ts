@@ -290,7 +290,7 @@ export type AudioRecordingRecord = {
   ended_at: string | null;
   paused_at: string | null;
   paused_duration_ms: number;
-  // Several devices on one walk (Nightly flag multi-device-recording). Set
+  // Several devices on one walk (flag multi-device-recording). Set
   // only when the database has the device columns; absent otherwise.
   device_id?: string | null;
   device_label?: string | null;

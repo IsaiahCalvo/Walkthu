@@ -164,6 +164,23 @@ describe("Invite by email", () => {
     });
   });
 
+  it("puts the inviter's message in the email, trimmed and capped as in Survey", async () => {
+    queue("walkthrough_shares:select", { data: [], error: null });
+    queue("walkthrough_shares:insert", { data: ROW, error: null });
+    queue("walkthroughs:select", { data: { name: "Collier NYC" }, error: null });
+    queue("walkthrough_shares:update", { data: ROW, error: null });
+
+    await inviteToWalkthroughAction({
+      walkthroughId: "wt-1",
+      email: "friend@example.com",
+      role: "viewer",
+      message: `  ${"a".repeat(600)}  `,
+    });
+
+    const body = (fake.state.invoke.mock.calls[0][1] as { body: { data: { message?: string } } }).body;
+    expect(body.data.message).toBe("a".repeat(500));
+  });
+
   it("keeps the invite but says so when the email can't go out", async () => {
     queue("walkthrough_shares:select", { data: [], error: null });
     queue("walkthrough_shares:insert", { data: ROW, error: null });

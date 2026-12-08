@@ -9,6 +9,7 @@ import { createSuiteProject, linkProjectWalk } from "@/lib/suite/project-client"
 import type { ProjectList } from "@/lib/suite/project-types";
 import { suiteTransferUrl, uploadSuiteTransfer } from "@/lib/suite/suite-transfer";
 import { fileNameFrom, saveBlob } from "./export-download";
+import { DownloadRowIcon, SendToPlotIcon, SendToSurveyIcon } from "./share-menu-icons";
 
 export { fileNameFrom } from "./export-download";
 
@@ -114,9 +115,9 @@ export function SendToPlotMenuItem({ walkthroughId, title, onDone, initialTarget
   return (
     <div className="flex flex-col text-xs">
       <button type="button" role="menuitem" className={ROW} disabled={busy} data-testid="send-to-plot"
-        onClick={() => void loadProjects("plot")}>Send to Plot</button>
+        onClick={() => void loadProjects("plot")}><SendToPlotIcon />Send to Plot</button>
       <button type="button" role="menuitem" className={ROW} disabled={busy}
-        onClick={() => void loadProjects("survey")}>Send to Survey</button>
+        onClick={() => void loadProjects("survey")}><SendToSurveyIcon />Send to Survey</button>
       {target && projects ? (
         <div className="flex flex-col gap-2 px-2.5 py-2">
           <label className="flex flex-col gap-1">
@@ -148,7 +149,7 @@ export function SendToPlotMenuItem({ walkthroughId, title, onDone, initialTarget
         </div>
       ) : null}
       <button type="button" role="menuitem" className={ROW} disabled={busy}
-        onClick={() => void send(null)}>Download job file (.kvjob)</button>
+        onClick={() => void send(null)}><DownloadRowIcon />Download job file (.kvjob)</button>
       {busy ? <p role="status" className="flex items-center gap-2 px-2.5"><Spinner />Working…</p> : null}
       {openUrl ? <a className={BUTTON} href={openUrl} target="_blank" rel="noreferrer">Open transferred job</a> : null}
       {error ? <p role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">{error}</p> : null}

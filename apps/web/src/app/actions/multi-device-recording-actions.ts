@@ -13,7 +13,7 @@ import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
 import { startWalkthroughRecordingAction } from "./audio-actions";
 
-// Several devices recording one walk at once (Nightly flag
+// Several devices recording one walk at once (flag
 // `multi-device-recording`). Each device opens its own recording; the
 // database allows one open recording per device per walk. When the database
 // doesn't have the device columns yet, Start falls back to the one-per-walk

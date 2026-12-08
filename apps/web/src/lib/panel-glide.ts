@@ -86,6 +86,18 @@ function visibleRect(node: Element): Rect {
   };
 }
 
+/**
+ * Where a clip box is drawn while its panel glide plays, or null when none
+ * is playing. Things laid out against the box (the Node card keeps inside
+ * the drawing's viewport) use it so they follow the drawing mid-glide
+ * instead of jumping to the box's new edges at once.
+ */
+export function panelGlideClipRect(node: Element): Rect | null {
+  const running = (node as HTMLElement).getAnimations?.().some((anim) => anim.id === PANEL_GLIDE_ID);
+  if (!running) return null;
+  return visibleRect(node);
+}
+
 function insetCss(inset: Insets) {
   return `inset(${inset.top}px ${inset.right}px ${inset.bottom}px ${inset.left}px)`;
 }

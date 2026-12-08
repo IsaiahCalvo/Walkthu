@@ -11,7 +11,10 @@ import {
 } from "@/lib/floor-assets";
 import { createClient } from "@/utils/supabase/server";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
-import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
+import {
+  assertWalkthroughStorageAvailable,
+  isStorageLimitReason,
+} from "@/lib/storage-quota";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import {
   MAX_PDF_PREVIEW_BYTES,
@@ -85,6 +88,17 @@ const ALLOWED_FLOOR_ASSET_MIME = new Set([
 function isMissingCombinedPdfRpc(error: { code?: string } | null) {
   return error?.code === "PGRST202";
 }
+// Shown when a check before the upload fails on the database. Never show the
+// raw database text: it can be technical, or empty (a HEAD count has no body),
+// which left Home with no message and no Retry (Walkthu #929).
+const UPLOAD_SAVE_FAILED_REASON = "Couldn\u2019t save this plan. Try again.";
+
+function plainQuotaFailure(reason: string): { ok: false; reason: string } {
+  if (isStorageLimitReason(reason)) return { ok: false, reason };
+  console.error("[upload] storage usage check failed", { message: reason });
+  return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
+}
+
 async function assertCanCreateWalkthrough(input: {
   supabase: Awaited<ReturnType<typeof createClient>>;
   userId: string;
@@ -98,7 +112,10 @@ async function assertCanCreateWalkthrough(input: {
     .eq("owner_id", input.userId)
     .is("deleted_at", null)
     .is("archived_at", null);
-  if (error) return { ok: false, reason: error.message };
+  if (error) {
+    console.error("[upload] document count failed", { message: error.message });
+    return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
+  }
   if ((count ?? 0) >= limit) {
     return {
       ok: false,
@@ -231,7 +248,7 @@ export async function createSignedUploadUrlAction(
     plan: user.accountPlan,
     additionalBytes: input.fileSize + (preview?.fileSize ?? 0),
   });
-  if (!storageQuota.ok) return storageQuota;
+  if (!storageQuota.ok) return plainQuotaFailure(storageQuota.reason);
 
   const walkthroughId = randomUUID();
   const floorId = randomUUID();
@@ -503,7 +520,7 @@ export async function createExistingFloorUploadUrlAction(
     plan: user.accountPlan,
     additionalBytes: input.fileSize + (preview?.fileSize ?? 0),
   });
-  if (!storageQuota.ok) return storageQuota;
+  if (!storageQuota.ok) return plainQuotaFailure(storageQuota.reason);
 
   const walkthroughId = access.walkthroughId;
   const floorId = randomUUID();

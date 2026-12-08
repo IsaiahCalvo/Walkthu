@@ -100,12 +100,14 @@ export const FEATURE_FLAGS = Object.freeze({
   onedrive: Object.freeze({
     label:
       "OneDrive and SharePoint: open a plan from OneDrive, SharePoint or Teams, save the node list there, and keep a live Excel node list in step, with the Microsoft sign-in on your Kal Voe account",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "multi-device-recording": Object.freeze({
     label:
       "Record on several devices: one walk records on your phone, iPad and the web at once; if one dies, the others keep going and playback uses the clearest one",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "view-strip": Object.freeze({
     label:
@@ -116,7 +118,8 @@ export const FEATURE_FLAGS = Object.freeze({
   "sync-status": Object.freeze({
     label:
       "Sync status at the foot of the left rail: Saved, Saving, or Offline with how many changes wait on this device",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   ruler: Object.freeze({
     label:

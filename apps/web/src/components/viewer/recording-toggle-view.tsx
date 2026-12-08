@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { numberRepeatedLabels } from "@walkthrough/shared";
 import { WalkthroughWave } from "./walkthrough-wave";
 import { formatElapsed } from "./recording-toggle-model";
 
@@ -12,6 +13,7 @@ export function RecordingToggleView({
   isPending,
   isUploading,
   otherDevices = [],
+  ownDeviceLabel = null,
   error,
   errorTone = "danger",
   onStart,
@@ -31,6 +33,8 @@ export function RecordingToggleView({
   isUploading: boolean;
   /** Other devices recording this walk (multi-device recording). */
   otherDevices?: readonly { recordingId: string; label: string; paused: boolean }[];
+  /** This device's own label, so a device of the same kind reads "another" (#914). */
+  ownDeviceLabel?: string | null;
   error: string | null;
   /** "info" for good news that still needs saying (KAL-684: kept on the device). */
   errorTone?: "danger" | "info";
@@ -40,13 +44,13 @@ export function RecordingToggleView({
   onStop: () => void;
   onDismissError?: () => void;
 }) {
-  const devicesText = otherDevicesText(otherDevices, isRecording);
+  const devicesText = otherDevicesText(otherDevices, isRecording, ownDeviceLabel);
   return (
     <div className="flex items-center gap-2" data-testid="recording-toggle">
       {devicesText ? (
         <span
           data-testid="other-device-recordings"
-          title={otherDevices.map((device) => device.label).join(", ")}
+          title={numberRepeatedLabels(otherDevices.map((device) => device.label)).join(", ")}
           className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]"
         >
           <span
@@ -195,14 +199,22 @@ export function RecordingToggleView({
   );
 }
 
-/** "Recording on Safari on iPhone", "Also on 2 other devices". */
+/**
+ * "Recording on Safari on iPhone", "Also on 2 other devices". A device of the
+ * same kind as this one reads "another Safari on iPhone" (#914).
+ */
 export function otherDevicesText(
   devices: readonly { label: string }[],
   isRecording: boolean,
+  ownLabel: string | null = null,
 ): { long: string; short: string } | null {
   if (devices.length === 0) return null;
   const who =
-    devices.length === 1 ? devices[0].label : `${devices.length} other devices`;
+    devices.length > 1
+      ? `${devices.length} other devices`
+      : devices[0].label === ownLabel
+        ? `another ${devices[0].label}`
+        : devices[0].label;
   return {
     long: isRecording ? `Also on ${who}` : `Recording on ${who}`,
     short: `+${devices.length}`,

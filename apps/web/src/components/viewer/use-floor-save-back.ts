@@ -8,7 +8,7 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { usePdfExport, type BuiltPdf, type PdfExportStatus } from "./use-pdf-export";
 import { useViewerActiveState } from "./viewer-active-state";
 
-// Save back to OneDrive (Nightly flag `onedrive`). KAL-730 writes the marked-up
+// Save back to OneDrive (flag `onedrive`). KAL-730 writes the marked-up
 // PDF over the OneDrive file a floor came from when you press it. KAL-754 adds
 // Survey's (and Drawboard's) timer: a change to the plan starts it, and when it
 // runs out Walkthru saves back on its own. A change someone made in OneDrive

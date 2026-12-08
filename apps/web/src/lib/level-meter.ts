@@ -4,7 +4,7 @@ import { LEVEL_PROFILE_STEP_MS, levelFromDbfs } from "@walkthrough/shared";
 
 /**
  * Notes how loud the voice is, once a second, while a walkthrough records
- * (Nightly flag `multi-device-recording`). When several devices record one
+ * (flag `multi-device-recording`). When several devices record one
  * walk, this trace picks the clearest device for each stretch with no audio
  * work in the cloud. Nothing is kept while paused, so value N is second N of
  * the audio itself.

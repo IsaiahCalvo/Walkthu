@@ -12,6 +12,7 @@ import {
   INVITE_ROW_COLUMNS,
   inviteExpiryFrom,
   inviteFromRow,
+  cleanInviteMessage,
   inviteRoleLabel,
   isInviteRole,
   isValidInviteEmail,
@@ -82,6 +83,8 @@ export async function inviteToWalkthroughAction(input: {
   walkthroughId: string;
   email: string;
   role: WalkthroughInviteRole;
+  /** The inviter's own note, shown in the email (Survey's Message box). */
+  message?: string;
 }): Promise<InviteToWalkthroughResult> {
   const user = await requireUser();
   const email = normalizeInviteEmail(String(input.email ?? ""));
@@ -110,7 +113,7 @@ export async function inviteToWalkthroughAction(input: {
     (row) => normalizeInviteEmail(row.invitee_email) === email,
   );
   if (existing && !existing.revoked_at) {
-    return { ok: false, reason: `${email} is already invited. Use Resend to email them again.` };
+    return { ok: false, reason: `${email} is already invited. Use Resend invite to email them again.` };
   }
 
   const write = existing
@@ -146,7 +149,7 @@ export async function inviteToWalkthroughAction(input: {
   }
 
   const row = saved as WalkthroughInviteRow;
-  const sent = await emailInvite(supabase, user, access.walkthroughId, row);
+  const sent = await emailInvite(supabase, user, access.walkthroughId, row, cleanInviteMessage(input.message));
   return {
     ok: true,
     invite: inviteFromRow(sent.row),
@@ -239,6 +242,7 @@ async function emailInvite(
   user: { email: string | null; displayName: string | null },
   walkthroughId: string,
   row: WalkthroughInviteRow,
+  message = "",
 ): Promise<{ sent: true; row: WalkthroughInviteRow } | { sent: false; reason: string; row: WalkthroughInviteRow }> {
   const base = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/+$/, "");
   if (!base) return { sent: false, reason: "The app address isn't set up.", row };
@@ -264,6 +268,7 @@ async function emailInvite(
       walkthroughName,
       role,
       inviteUrl: `${base}/walkthroughs/${walkthroughId}`,
+      ...(message ? { message } : {}),
     },
   });
   if (!result.sent) return { sent: false, reason: result.reason, row };

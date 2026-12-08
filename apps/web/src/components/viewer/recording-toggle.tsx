@@ -100,7 +100,7 @@ export function RecordingToggle({
   const streamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const micSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
-  // Several devices on one walk (Nightly flag multi-device-recording).
+  // Several devices on one walk (flag multi-device-recording).
   const deviceRecording = useDeviceRecording(
     walkthroughId,
     !isDeviceWalkthrough(walkthroughId),
@@ -510,7 +510,7 @@ export function RecordingToggle({
       }
 
       // Back up offline takes as they record so a tab close or crash keeps
-      // the saved audio. Nightly also backs up multi-device takes.
+      // the saved audio. Multi-device takes are backed up too.
       const onChunk = await deviceRecording
         .beginTake({
           recordingId: result.recordingId,
@@ -801,6 +801,7 @@ export function RecordingToggle({
       isPending={isPending}
       isUploading={isUploading}
       otherDevices={deviceRecording.otherDevices}
+      ownDeviceLabel={deviceRecording.deviceLabel}
       error={error}
       errorTone={errorTone}
       onStart={handleStart}

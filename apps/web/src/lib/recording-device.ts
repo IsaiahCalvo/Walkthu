@@ -1,7 +1,7 @@
 import { deviceLabelFromUserAgent } from "@walkthrough/shared";
 
 // Which device this browser is, for recording one walk on several devices at
-// once (Nightly flag `multi-device-recording`). The id stays on the device, so
+// once (flag `multi-device-recording`). The id stays on the device, so
 // a reload or a second tab on the same browser counts as the same device: one
 // browser can only hold the microphone in one place usefully.
 const DEVICE_ID_KEY = "walkthru:recording-device-id";

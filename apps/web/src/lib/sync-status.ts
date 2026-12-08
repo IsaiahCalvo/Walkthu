@@ -1,4 +1,4 @@
-// Sync status (Nightly "sync-status"): Survey's SyncStatusChip at the foot of
+// Sync status (flag "sync-status"): Survey's SyncStatusChip at the foot of
 // the left rail. What it says comes from two facts: is this device online,
 // and how many changes wait on it to go up (Nodes, marks, notes, comments,
 // photos and recordings kept by the offline outboxes).

@@ -37,3 +37,11 @@ export const AUTH_FOOT =
 
 export const AUTH_ERROR =
   "mt-4 rounded-[6px] border border-[var(--destructive)] bg-[var(--destructive-bg)] px-3 py-2 text-[12.5px] leading-[1.5] text-[var(--ink)]";
+
+/**
+ * A note that is not an error, such as "check your email" after sign-up
+ * (#928). Red is for errors only (SUITE-RULES colours), so this sits on the
+ * raised grey with a plain line, as Survey's auth message does.
+ */
+export const AUTH_NOTE =
+  "mt-4 rounded-[6px] border border-[var(--rule)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12.5px] leading-[1.5] text-[var(--ink)]";
