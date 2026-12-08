@@ -99,6 +99,23 @@ describe("a Node card glides with its Node (#932)", () => {
     expect(next.currentTime).toBe(70);
   });
 
+  it("re-aims the running glide in place, keeping its time, and only when the place moved", () => {
+    const { card, cardAt } = drawingWithCard();
+    const glide = beginPanelGlide(scope)!;
+    room = 380;
+    glide.play();
+    const [anim] = fake.on(card);
+    const setKeyframes = vi.fn();
+    (anim as unknown as { effect: unknown }).effect = { setKeyframes };
+    // Script re-places the card each frame; the place moves once.
+    cardAt.left = 250;
+    rebasePanelGlideFollow(card);
+    rebasePanelGlideFollow(card);
+    expect(setKeyframes).toHaveBeenCalledTimes(1);
+    expect(setKeyframes).toHaveBeenCalledWith([{ translate: "190px 0px" }, { translate: "0px 0px" }]);
+    expect(fake.on(card)).toEqual([anim]);
+  });
+
   it("follows a refit of the drawing in the same frame", async () => {
     const { layer, card } = drawingWithCard();
     let extra = 0;
@@ -107,11 +124,47 @@ describe("a Node card glides with its Node (#932)", () => {
     room = 380;
     glide.play();
     // The viewer refits the page to its new width before the frame paints.
+    // The layer's glide is at its start: drawn 190px right of its rest.
+    vi.spyOn(window, "getComputedStyle").mockImplementation(
+      (target: Element) =>
+        (target === layer ? { translate: "190px 0px", scale: "1" } : { translate: "none", scale: "none" }) as CSSStyleDeclaration,
+    );
     extra = 40;
     layer.style.transform = "translate(-40px, 0px)";
     await Promise.resolve();
     const [anim] = fake.on(card);
     expect(anim.keyframes).toEqual([{ translate: "0px 0px" }, { translate: "-230px 0px" }]);
+  });
+
+  it("goes on from where it is drawn when the refit lands late", async () => {
+    const { layer, card } = drawingWithCard();
+    let extra = 0;
+    placed(layer.firstElementChild as HTMLElement, () => ({ left: 400 - room / 2 - extra, top: 300, width: 22, height: 22 }));
+    const glide = beginPanelGlide(scope)!;
+    room = 380;
+    glide.play();
+    // 120 ms in, the layer is drawn 40px right of its rest and the card
+    // 150px left of where it started, on the same path.
+    vi.spyOn(window, "getComputedStyle").mockImplementation(
+      (target: Element) =>
+        (target === layer ? { translate: "40px 0px", scale: "1" } : { translate: "none", scale: "none" }) as CSSStyleDeclaration,
+    );
+    (card as HTMLElement).getBoundingClientRect = () =>
+      ({ left: 290, top: 260, width: 300, height: 200, right: 590, bottom: 460, x: 290, y: 260, toJSON() {} }) as DOMRect;
+    const drawnCard = card.getBoundingClientRect.bind(card);
+    extra = 60;
+    layer.style.transform = "translate(-60px, 0px)";
+    // Script hasn't moved the card: once its glide stops, it sits at 440.
+    card.getBoundingClientRect = () => {
+      const rect = drawnCard();
+      return fake.on(card).length ? rect : ({ ...rect, left: 440, x: 440, right: 740 } as DOMRect);
+    };
+    await Promise.resolve();
+    const anims = fake.on(card);
+    const anim = anims[anims.length - 1];
+    // From where it is drawn (290) to its Node's new rest plus the same gap:
+    // the Node was drawn at 250 (210 + 40) and now rests at 150, so 100px on.
+    expect(anim.keyframes).toEqual([{ translate: "-150px 0px" }, { translate: "-250px 0px" }]);
   });
 
   it("does nothing for a card whose Node did not move", () => {
