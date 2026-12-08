@@ -763,18 +763,26 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
               {/* On a phone the slot stays rail-wide and the open panel floats
                   left over the drawing, so the slot must not clip it there.
-                  It resizes on the rail's own glide: a slot that jumped to
-                  the closed width would cut the closing panel off at once. */}
+                  The slot takes its new width at once and its clip glides
+                  its left edge on the panel time (lib/panel-glide.ts), with
+                  the rail's own edge (use-rail-edge-glide.ts): closing, the
+                  clip keeps painting the strip it gave up, so the closing
+                  panel is never cut off at once. It clips with clip-path,
+                  never overflow, so it can paint past its own edge. */}
               <div
                 id={notesRailRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] max-sm:overflow-visible"
+                data-panel-glide="clip"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(0)] max-sm:[clip-path:none]"
               />
               {/* Portal target for the per-pin sidebar. It sits left of the
                   right rail: under the rail its close button could not be
-                  reached (iPad, no Escape key). */}
+                  reached (iPad, no Escape key). It takes its new place at
+                  once when the rail opens or closes and slides over from the
+                  old one on the panel time (lib/panel-glide.ts). */}
               <div
                 id={pinSidebarRootId}
-                className="pointer-events-none absolute inset-y-0 right-[var(--notes-rail-width,0px)] z-[80] transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)] max-sm:inset-x-0 max-sm:right-0"
+                data-panel-glide="move"
+                className="pointer-events-none absolute inset-y-0 right-[var(--notes-rail-width,0px)] z-[80] max-sm:inset-x-0 max-sm:right-0"
               />
             </div>
           </div>

@@ -53,10 +53,17 @@ describe("shared motion names", () => {
   it("side panels move on the panel time", () => {
     for (const path of [
       "../components/viewer/floor-rail.tsx",
-      "../components/viewer/walkthrough-viewer.tsx",
       "../components/viewer/zoom-controls.tsx",
     ]) {
       expect(read(path), path).toContain("duration-[var(--motion-panel)] ease-[var(--ease-out)]");
     }
+    // #911: the viewer's Notes slot and pin sidebar slot no longer animate
+    // width or right; the panel glide moves them on MOTION_MS.panel with
+    // EASE_OUT (lib/panel-glide.ts, checked in panel-glide-911.test.tsx).
+    const viewer = read("../components/viewer/walkthrough-viewer.tsx");
+    expect(viewer).not.toMatch(/transition-\[(width|right)\]/);
+    expect(viewer).toContain('data-panel-glide="clip"');
+    expect(viewer).toContain('data-panel-glide="move"');
+    expect(read("../lib/panel-glide.ts")).toMatch(/duration: MOTION_MS\.panel,\s*easing: EASE_OUT,/);
   });
 });

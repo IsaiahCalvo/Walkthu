@@ -1165,8 +1165,10 @@ describe("popup-styles", () => {
     expect(POPUP_CARD_CLASS).toContain("bg-[var(--surface-card)]");
     expect(POPUP_CARD_CLASS).toContain("shadow-[var(--shadow-float)]");
     expect(POPUP_CARD_CLASS).toContain("border-[var(--divider-on-surface)]");
-    // Plan 06: transition-[width] smooths the stage-1 → stage-2 200→280 jump.
-    expect(POPUP_CARD_CLASS).toContain("transition-[width]");
+    // #911: the width never animates. It changes at once between stages and
+    // the card opens from its old bounds on a clip glide (use-popup-glide.ts,
+    // popup-width-glide.test.tsx). Colour and opacity transitions stay allowed.
+    expect(POPUP_CARD_CLASS).not.toMatch(/transition-\[[^\]]*\bwidth\b[^\]]*\]|transition-all/);
   });
 
   // 03.5-09 polish round 5: pill 200 → 160, mid/full 280 → 220.

@@ -32,9 +32,13 @@ describe("Survey's skeletons (KAL-850)", () => {
     expect(css).toMatch(/\.sk-block\.is-paper \{[^}]*12%[^}]*border-radius: 2px;/s);
   });
 
-  it("waits 300ms, then fades in over 240ms", () => {
+  // #911: the fade takes the panel time (SUITE-RULES Motion), not 240ms.
+  it("waits 300ms, then fades in on the panel time, at once under Reduce motion", () => {
     expect(SKELETON_SHOW_AFTER_MS).toBe(300);
-    expect(css).toMatch(/\.sk \{[^}]*animation: skIn 240ms ease-out both;[^}]*animation-delay: 300ms;/s);
+    expect(css).toMatch(
+      /\.sk \{[^}]*animation: skIn var\(--motion-panel, 200ms\) var\(--ease-out, ease-out\) both;[^}]*animation-delay: 300ms;/s,
+    );
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.sk \{\s*animation-duration: 0ms;/);
   });
 
   it("announces one status and hides its blocks from screen readers", () => {

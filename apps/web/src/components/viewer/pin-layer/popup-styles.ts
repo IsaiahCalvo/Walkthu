@@ -8,11 +8,13 @@
 //
 // Phase 03.5-06: width is now stage-driven (see POPUP_CARD_STAGE_CLASS below).
 // The card matches Survey's selection quick bar and marker tap card: panel
-// fill, a 1px line, 8px corners, the floating shadow. transition-[width]
-// lets Floating UI re-anchor during the pill-to-card width change instead of
-// snapping. Corners stay per stage so the empty pill can stay round.
+// fill, a 1px line, 8px corners, the floating shadow. The width never
+// animates (SUITE-RULES Motion): it changes at once between stages, and the
+// card opens from its old bounds on a clip-path glide while the new body
+// fades in, both on --motion-panel (use-popup-glide.ts). Corners stay per
+// stage so the empty pill can stay round.
 export const POPUP_CARD_CLASS =
-  "z-10 bg-[var(--surface-card)] border border-[var(--divider-on-surface)] shadow-[var(--shadow-float)] text-[var(--text-on-surface)] overflow-hidden transition-[width] duration-[var(--motion-state)] ease-[var(--ease-state)]";
+  "z-10 bg-[var(--surface-card)] border border-[var(--divider-on-surface)] shadow-[var(--shadow-float)] text-[var(--text-on-surface)] overflow-hidden";
 
 // Per-stage width and corners. The card stages share one width so typing
 // never reflows it; only the empty pill is narrower and fully round.
