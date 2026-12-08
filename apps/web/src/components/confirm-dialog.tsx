@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import {
@@ -12,6 +12,7 @@ import {
   DIALOG_TITLE,
   buttonClass,
 } from "@/components/dialog-look";
+import { useDialogFocus } from "@/lib/dialog-focus";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 
 export type ConfirmOptions = {
@@ -80,6 +81,13 @@ export function ConfirmDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const card = useRef<HTMLDivElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
+  // Tab stays inside the box, and focus goes back to what opened it (#967).
+  const keepFocus = useDialogFocus(card);
+  // Focus the answer only after useDialogFocus has noted the opener:
+  // autoFocus would run first and leave nothing to give focus back to.
+  useLayoutEffect(() => confirmButton.current?.focus({ preventScroll: true }), []);
   return (
     <div
       className={`${DIALOG_SCRIM} z-[220]`}
@@ -92,6 +100,7 @@ export function ConfirmDialog({
       }}
     >
       <div
+        ref={card}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
@@ -101,7 +110,9 @@ export function ConfirmDialog({
           if (event.key === "Escape") {
             event.preventDefault();
             onCancel();
+            return;
           }
+          keepFocus(event);
         }}
         className={`${DIALOG_CARD} max-w-[380px]`}
       >
@@ -124,8 +135,8 @@ export function ConfirmDialog({
             Cancel
           </button>
           <button
+            ref={confirmButton}
             type="button"
-            autoFocus
             onClick={onConfirm}
             className={buttonClass(options.danger ? "danger" : "primary")}
           >
