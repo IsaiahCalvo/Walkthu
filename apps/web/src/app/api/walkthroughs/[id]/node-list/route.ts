@@ -69,6 +69,7 @@ export async function GET(
   const input: NodeListInput = {
     walkthroughName: details.name,
     floors: details.floors,
+    pageOrder: details.pageOrder,
     nodes: details.nodes,
     nodeTypes: details.nodeTypes,
     nodeMedia: details.nodeMedia,

@@ -8,6 +8,7 @@ import { cacheRemoteWalkthroughs, refreshWalkthroughNodes, refreshWalkthroughPho
 
 const mocks = vi.hoisted(() => {
   const tableApi = {
+    insert: vi.fn(),
     upsert: vi.fn(),
     update: vi.fn(),
     select: vi.fn(),
@@ -431,12 +432,14 @@ describe("mobile sync outbox replay", () => {
   it("replays a new walkthrough online without overwriting a prior replay", async () => {
     const payload = { id: "new-walk", owner_id: "owner-1", name: "West wing", client_id: "new-walk", status: "draft" };
     mocks.from.mockReturnValue(mocks.tableApi);
+    mocks.tableApi.insert.mockResolvedValue({ error: null });
     mocks.listOutboxOperations.mockResolvedValue([queuedOperation({
       entity: "walkthrough", entity_id: payload.id, operation: "insert", payload: JSON.stringify(payload),
     })]);
     expect(await syncOutbox("owner-1")).toMatchObject({ synced: 1, failed: 0 });
     expect(mocks.from).toHaveBeenCalledWith("walkthroughs");
-    expect(mocks.tableApi.upsert).toHaveBeenCalledWith(payload, { onConflict: "id", ignoreDuplicates: true });
+    expect(mocks.tableApi.insert).toHaveBeenCalledWith(payload);
+    expect(mocks.tableApi.upsert).not.toHaveBeenCalled();
   });
 
   it("replays eraser, undo and redo through revisioned soft-delete and restore", async () => {

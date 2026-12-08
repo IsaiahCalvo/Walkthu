@@ -7,12 +7,14 @@
   try {
     var bootPath = location.pathname;
     var bootCookies = document.cookie;
+    var bootPage = bootPath === "/" ? "home" : /^\/walkthroughs\/[^/]+\/?$/.test(bootPath) ? "walk" : null;
     if (
-      (bootPath === "/" || /^\/walkthroughs\/[^/]+\/?$/.test(bootPath)) &&
+      bootPage &&
       /(?:^|;\s*)(?:kv_sb_auth|sb-[^=;]+-auth-token)(?:\.\d+)?=/.test(bootCookies) &&
       !/(?:^|;\s*)wt_preview_signed_out=/.test(bootCookies)
     ) {
       document.documentElement.setAttribute("data-boot-frame", "shell");
+      document.documentElement.setAttribute("data-boot-page", bootPage);
     }
   } catch (error) {}
 })();

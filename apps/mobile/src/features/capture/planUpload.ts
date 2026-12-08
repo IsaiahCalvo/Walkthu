@@ -23,16 +23,25 @@ export async function pickPlan() {
 
 export type SelectedPlan = NonNullable<Awaited<ReturnType<typeof pickPlan>>>;
 
+type MultipartFile = {
+  name: string;
+  type: string;
+  bytes: () => Promise<Uint8Array>;
+};
+
 export async function uploadPlan(walkthroughId: string, userId: string, plan: SelectedPlan, preview?: string) {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session || session.user.id !== userId) throw new Error("Sign in again to upload the plan.");
-  const form = new FormData();
+  // Expo fetch accepts file-like parts with bytes(). React Native's Blob rejects typed arrays.
+  const form = new FormData() as FormData & { append(key: string, file: MultipartFile): void };
   form.append("name", plan.name.replace(/\.[^.]+$/, "").slice(0, 120) || "Floor plan");
-  form.append("file", new Blob([await plan.file.arrayBuffer()], { type: plan.mediaType }), plan.name);
+  form.append("file", { name: plan.name, type: plan.mediaType, bytes: () => plan.file.bytes() });
   if (preview) {
-    form.append("preview", new Blob([Uint8Array.from(atob(preview), (character) => character.charCodeAt(0))], {
+    form.append("preview", {
+      name: "first-page.jpg",
       type: "image/jpeg",
-    }), "first-page.jpg");
+      bytes: async () => Uint8Array.from(atob(preview), (character) => character.charCodeAt(0)),
+    });
   }
   const response = await fetch(new URL(`/api/agent/walkthroughs/${walkthroughId}/floors`, mobileAppUrl()).href, {
     method: "POST",

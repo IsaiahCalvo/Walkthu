@@ -19,6 +19,7 @@ import {
   resetToolKey,
 } from "./tool-key-bindings";
 import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
+import { useScrollEdges } from "./scroll-more-hint";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { ToolId } from "./viewer-toolbar";
 
@@ -145,6 +146,8 @@ export function KeyboardShortcutsSheet() {
   const suiteMatch = useWebFeatureOn("suite-match");
   const openRef = useRef(open);
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const edges = useScrollEdges(listRef, open);
   useEffect(() => {
     openRef.current = open;
     if (open) closeRef.current?.focus();
@@ -208,7 +211,14 @@ export function KeyboardShortcutsSheet() {
             </svg>
           </button>
         </div>
-        <div className="overflow-y-auto px-[18px] py-2">
+        <div className="relative flex min-h-0 flex-1 flex-col">
+        <div
+          aria-hidden="true"
+          data-testid="keyboard-shortcuts-more-above"
+          data-shown={edges.above ? "true" : "false"}
+          className={`pointer-events-none absolute inset-x-0 top-0 z-[1] h-6 bg-gradient-to-b from-[var(--paper)] to-transparent transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${edges.above ? "opacity-100" : "opacity-0"}`}
+        />
+        <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-[18px] py-2">
           {keyboardShortcutSections({ fitKeys: suiteMatch }).map((section) => (
             <section key={section.title} className="py-2">
               <h3 className="pb-1 text-[13px] font-semibold text-[var(--ink)]">
@@ -242,6 +252,13 @@ export function KeyboardShortcutsSheet() {
               ) : null}
             </section>
           ))}
+        </div>
+        <div
+          aria-hidden="true"
+          data-testid="keyboard-shortcuts-more-below"
+          data-shown={edges.below ? "true" : "false"}
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-10 bg-gradient-to-t from-[var(--paper)] to-transparent transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${edges.below ? "opacity-100" : "opacity-0"}`}
+        />
         </div>
       </div>
     </div>
