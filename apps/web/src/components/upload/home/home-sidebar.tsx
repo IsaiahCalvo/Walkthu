@@ -52,9 +52,12 @@ export function EditorialSidebar({
   const plotUrl = plotAppUrl(channel);
 
   return (
+    // z-10: sticky makes the side column its own layer, so without a place
+    // above the panel beside it, the account menu that opens from its foot
+    // was drawn under that panel past the column's edge (#962).
     <nav
       aria-label="Home navigation"
-      className="sticky top-0 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 max-sm:static max-sm:h-auto max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:border-r-0 max-sm:border-b max-sm:px-2 max-sm:py-1.5"
+      className="sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 max-sm:static max-sm:h-auto max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:border-r-0 max-sm:border-b max-sm:px-2 max-sm:py-1.5"
       style={{ background: "var(--paper-deep)", borderColor: "var(--rule)" }}
     >
       <p
