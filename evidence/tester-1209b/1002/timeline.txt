@@ -1,0 +1,10 @@
+Walkthru Nightly, made-up walk "Chain-1209-A Depot", Chrome on Linux, mobile emulation 360x800 (isMobile, hasTouch), Dec 9 2026.
+Network cut: POST requests to the app's /api/ held 2 s, then dropped with a connection reset (Playwright route), browser still online.
+
+12:08 PM ET  Node DOOR-A1 Location "Exam A" -> "MidSave-É 1209B", card closed. One POST dropped.
++7 s         status label: "Up to date. Everything is backed up to the cloud."
++15 s        status label: "Saving. Changes are saved locally and backing up now."  (connection restored here)
++20 s        status label: "Saved locally. 1 change is safe locally and waiting to back up."  (red dot on the account avatar)
++20 s .. +4 min  unchanged. Only POST .../asset-urls requests every ~30 s; no node-actions save request.
+Tap the status dot, then the retry icon: one POST .../node-actions/updateNodeAction, then "Up to date".
+The status dot is a 20x20 px touch target at this size.
