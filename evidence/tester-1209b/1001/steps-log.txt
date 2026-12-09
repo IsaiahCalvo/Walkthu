@@ -1,0 +1,12 @@
+Walkthru Nightly, made-up walk "Chain-1209-A Depot" (2 pages, 3 nodes), Dec 9 2026.
+Chrome on Linux, mobile emulation 360x800 (isMobile, hasTouch); external-keyboard keys sent with the page keyboard.
+Node A = CAM-A1 (has a note). Node B = IC-A1.
+
+Run 1 (about 12:05 PM ET)
+ 1. Node B tag changed IC-A1 -> UNDO-1209B (node label "Node UNDO-1209B"). Undo button enabled.
+ 2. Select tool, tap Node A, press Delete -> "Are you sure you want to delete "CAM-A1"? This node has notes attached to it." (screenshot 1)
+ 3. Ctrl+Z with the dialog open. The dialog stays open.
+ 4. Keep Node. Node labels on the page: CAM-A1, IC-A1, DOOR-A1. Node B is IC-A1 again; Redo is now enabled (screenshot 2).
+Run 2 (about 12:07 PM ET)
+ Same steps with tag UNDO-1209B2. After Ctrl+Z and Keep Node the label is IC-A1 again.
+The toolbar Undo button is covered by the dialog overlay at this size, so only the keyboard shortcut reaches it.
