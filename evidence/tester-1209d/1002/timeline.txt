@@ -1,0 +1,12 @@
+Walkthru Nightly (walkthu-nightly.vercel.app), Chrome on Linux 1280x800, Dec 9 2026 about 3:43-3:48 PM ET. Made-up walk "Chain-1209-A Depot" (12 plans), node NOTE-1.
+Cut: POST requests to /api/ held 2 s, then dropped with a connection reset (browser stays online). Restored at 23 s.
+t = seconds after closing the node card.
+before  status "Up to date. Everything is backed up to the cloud."
+0s   Location changed to "MidSave-E 1209D" (accented E in the run), card closed. One updateNodeAction POST goes out at about 2 s and is dropped.
+8s-23s  status "Up to date. Everything is backed up to the cloud." (every 3 s)
+23s  connection restored
+43s  status "Saving. Changes are saved locally and backing up now."
+53s  status "Saved locally. 1 change is safe locally and waiting to back up."
+53s-243s  same "Saved locally" at every 10 s check (220 s after the connection came back).
+Requests after the restore: node-sheet, floor-drive, annotation-layer and multi-device-recording actions at about 30 s, 37 s and 47 s (5 each), and one asset-urls; no updateNodeAction after the first one.
+After that: status popover > retry: status goes to "Up to date" within 4 s.
