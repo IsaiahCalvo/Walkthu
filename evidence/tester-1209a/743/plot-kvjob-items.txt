@@ -1,0 +1,9 @@
+Plot Nightly .kvjob (Download Survey package), Chain-1209-A Depot, Dec 9 2026. items (tag/location/floor/notes):
+{"tag": "CAM-A1", "location": "Lobby A", "floor": "1", "notes": "Chain-1209-A note: aim at front door"}
+{"tag": "DOOR-A1", "location": "Exam A", "floor": "1", "notes": "Door note A: keep closed"}
+{"tag": "IC-A1", "location": "MDF A", "floor": "1", "notes": null}
+
+For comparison, Walkthru Nightly .kvjob of the original walk (notes is an array):
+{"tag": "CAM-A1", "location": "Lobby A", "floor": null, "notes": ["Chain-1209-A note: aim at front door"]}
+{"tag": "DOOR-A1", "location": "Exam A", "floor": null, "notes": ["Door note A: keep closed"]}
+{"tag": "IC-A1", "location": "MDF A", "floor": null, "notes": null}
