@@ -1,0 +1,5 @@
+Walkthru Nightly, Dec 8 2026, about 10:12-10:20 PM ET, Chrome on Linux 1280x800. Made-up walk "Chain-1208-E ..." (44-page PDF).
+Run 1 (10:14 PM): Node "4" had tag set to UNDO-TEST-E; selected CAM-É1 (has notes) -> Delete -> "Are you sure you want to delete" dialog open
+  Ctrl+Z pressed with dialog open -> dialog still open; behind it Node UNDO-TEST-E count 0, Node "4" count 1
+  Keep Node -> CAM-É1 still there, but tag stays reverted to "4"
+Run 2 (10:20 PM): same with UNDO-TEST-E2 -> after Ctrl+Z in dialog + Keep Node, card shows "Node 4" (screenshots 1-3)
