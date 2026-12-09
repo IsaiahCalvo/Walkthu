@@ -1,0 +1,11 @@
+Walkthru Nightly, Dec 8 2026, Chrome on Linux 1280x800. Made-up walk "Chain-1208-E ...".
+The save request for a Node edit was cut (Playwright route: POST to the app's /api/ held 2 s then aborted with connection reset). The browser stayed online.
+Run 2 (about 10:22-10:26 PM ET), seconds from the edit:
+  0s   Location of a DUP-1 node changed to "MidSave-É cut 2"
+  2s   node-actions save request sent;  4s  request failed (connection reset)
+  8s   status: "Up to date"   <- shown after the failed save
+  20s  status: "Saving..."; network restored (route removed)
+  35s .. 200s  status: "Saved locally" (1 change is safe locally and waiting to back up); NO further node-actions request in 180 s
+  ~3.5 min: pressed Retry in the status popover -> node-actions request 200 -> "Up to date"
+Run 1 (about 10:13-10:19 PM ET): same, stayed "Saved locally" from ~10:14 until Retry was pressed at 10:19:41 (about 5 min). Retry fixed it at once.
+For comparison, a real offline cut (context offline, then online) synced on its own within 15 s.
