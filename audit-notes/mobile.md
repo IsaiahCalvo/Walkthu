@@ -546,6 +546,10 @@ Evidence: Walkthru `qa-evidence` `3f05299b` `evidence/audit-mobile/w3/parity/`. 
 
 Comments `#2191` `#2192`. No new issue. W3 probes 1–6 **DONE**. Do not invent more probes. Wait for the 3h window-end timer.
 
+### W3 02:50 UTC tick — idle
+
+Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Expo web `:8099` 000; Supabase `:54421` 000. Waiting on the 3h window-end timer.
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
