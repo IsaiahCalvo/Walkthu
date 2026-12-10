@@ -1,0 +1,57 @@
+{
+  "measuredAt": "2026-12-10T23:00:30Z",
+  "productCommit": "d16d60b2",
+  "vercelJsonGit": {
+    "**": false,
+    "master": true
+  },
+  "walkthrough": {
+    "projectId": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "live": false,
+    "latestDeployment": {
+      "id": "dpl_HShrUgyoSs1kDxtjySdHmt9gLoZq",
+      "sha": "950eeeeea7d2c4e783f165fd3332edf9c2e6f240",
+      "ref": "qa-evidence",
+      "state": "CANCELED",
+      "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+    },
+    "masterD16d60b2": {
+      "id": "dpl_87pKu7EDDjSw2rfi9K3575BMZeuc",
+      "state": "CANCELED",
+      "target": "production"
+    },
+    "recentCanceled": [
+      { "sha": "950eeeee", "id": "dpl_HShrUgyoSs1kDxtjySdHmt9gLoZq", "ref": "qa-evidence" },
+      { "sha": "1c3135db", "id": "dpl_9Zd3sGbeudmTewqoBt3XAmjUCHgz", "ref": "qa-evidence" },
+      { "sha": "48cbe625", "id": "dpl_89oaGgzW4Mx4fKwcanX4kgLr57ZK", "ref": "qa-evidence" },
+      { "sha": "d6a30984", "id": "dpl_f5pmwPMQTEF4zctE4UNG2dWGnMqb", "ref": "qa-evidence" }
+    ],
+    "lastReady": {
+      "sha": "956bcf95",
+      "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+    }
+  },
+  "nightly": {
+    "latestReady": {
+      "sha": "d16d60b2",
+      "id": "dpl_Gnn6nfDR8ikohxy5EoKDez9iELha"
+    },
+    "qaEvidence": "BLOCKED (listed 3f70044f dpl_96FTobZn1joRZcf6b7CEihM6r5wn)"
+  },
+  "heapAtTick": {
+    "elapsedSec": 1172,
+    "heapMb": 9.41,
+    "dom": 958,
+    "listeners": 811,
+    "documents": 12,
+    "net": 50
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbMs": 60,
+    "cmaps": "404 no-store",
+    "appChunk": "app-B0Zvs1pa.js"
+  }
+}
