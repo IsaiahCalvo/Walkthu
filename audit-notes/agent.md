@@ -37,6 +37,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.7 | Watcher 2026-12-10 03:00 UTC + idle-tick (2) replay: 10 Camera **on B01**, `device photo`, export, share | Next idle probe: (2) **100-item batch** on B01 (`--at` ×100 or `--from` JSON), then photo/export/share. Do not duplicate #779 / #776 / #2109 |
 | 8.8 | Watcher 2026-12-10 06:00 UTC + idle-tick (2) **100-item batch** | Next idle probe: (2) **Excel export** (`plot schedule export`) then share. Do not duplicate #892 / #2109 / #776 |
 | 8.9 | Watcher 2026-12-10 09:00 UTC + idle-tick (2) **Excel export** | Next idle probe: (2) **Survey→Plot field-return** (local `job field-changes` / made-up kvjob; no live Survey). Do not duplicate #910 / #776 / #794 |
+| 8.10 | Watcher 2026-12-10 12:00 UTC + idle-tick (2) **Survey→Plot field-return** | Next idle probe: (2) **Plot `job check`** (local Pass13; no live). Do not duplicate #778 / #779 / #2109 |
 
 ---
 
@@ -566,7 +567,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-10 **09:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `e2bfcca` (KAL-922 browser-test wait only). **No agent-surface diffs.** Excel: `export camera` fails; `export camera-grid` 200 rows / 33 printed headers (Block Name, Cables, Installation Detail). Patching Excel still has Cable+Typical (#794 stays closed). Share still missing (#776).
+Baseline SHAs (watcher 2026-12-10 **12:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `e2bfcca` (unchanged). **No agent-surface diffs.** Field-return: `import-kvjob` refuses Survey origin; `field-changes --accept all` applied move / location / tag / new Verkada CD43 / redline; skipped Category-only Camera (#778); stuffed kvjob photo ignored (#779 / #2109). Closed #674 still holds (Location landed in `fields.location`).
 
 Recheck recipe (every few hours, no live sign-in):
 
@@ -578,12 +579,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**. Next: **Survey→Plot field-return** (local `job field-changes` / made-up kvjob; no live Survey). Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**. Next: **Plot `job check`** (local, no live). Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**. Next: **Survey→Plot field-return**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**. Next: **Plot `job check`**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -666,7 +667,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**. Next: field-return.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**. Next: Plot `job check`.
 
 ---
 
@@ -812,3 +813,20 @@ CLI cost stays ~1.1 s per process; a 100-row add is not slower than a 1-row add 
 | `plot share` / `job share` | — | No command #776 |
 
 Filed [Plot #910](https://github.com/IsaiahCalvo/Plot/issues/910). Commented #776. Did not reopen #794. Leftover xlsx: `/tmp/audit-pass14/`.
+
+---
+
+## 22. Survey→Plot field-return (idle-tick probe 2 replay)
+
+2026-12-10 12:00 UTC. Reused Pass13 (200 cameras on B01). Mutated `/tmp/audit-pass13/out/pass13.kvjob` → `/tmp/audit-pass15/survey-return.kvjob` (`sourceApp: survey`). No live Survey. Plot `593f749`.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| `job import-kvjob` on Survey zip | 1.21 s | **Fail-closed:** *This job file comes from Survey. … Use Import field changes* |
+| `job field-changes` (list) | 1.01 s | 6 suggestions: move C-1-01, location C-1-02 → Lobby 101, retag C-1-03 → C-FIELD-03, new C-2-06 Camera (no Block), new C-2-07 Verkada CD43, redline on B01 |
+| `job field-changes --accept all` | 1.35 s | Applied 5. Skipped C-2-06 (*add it by hand*). `changed: true` |
+| After accept | — | C-1-01 `at` [6.564, 1]; C-1-02 `fields.location` Lobby 101; C-FIELD-03; C-2-07 on B01 with Gym; redline `field-mark-survey-red-1` on B01. 201 devices |
+| Relist same zip | 1.08 s | 1 left: new C-2-06 Camera (#778) |
+| Stuffed `media/photo-1.png` | — | **Never listed.** C-2-07 has no photo. `field-changes.ts` has no media path (#779 / #2109) |
+
+Closed Plot #674 still holds: Location is in `device list` → `fields.location` (not a top-level `location` key). Did not file a new ticket. Comments: [Plot #778](https://github.com/IsaiahCalvo/Plot/issues/778#issuecomment-7585332017), [Plot #779](https://github.com/IsaiahCalvo/Plot/issues/779#issuecomment-7585332028), [Survey #2109](https://github.com/IsaiahCalvo/Survey/issues/2109#issuecomment-7585331985). Leftover: `/tmp/audit-pass15/survey-return.kvjob`.
