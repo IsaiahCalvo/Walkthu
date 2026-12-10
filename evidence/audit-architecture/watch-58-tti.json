@@ -1,0 +1,217 @@
+{
+  "measuredAt": "2026-12-10T05:21:00.675Z",
+  "productCommit": "29e3048e",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "appChunk": "app-B0Zvs1pa.js",
+  "throttling": {
+    "puppeteerCdp": {
+      "offline": false,
+      "latency": 562.5,
+      "downloadThroughput": 188744,
+      "uploadThroughput": 86400,
+      "connectionType": "cellular3g",
+      "cpu": 4,
+      "viewport": "412x823"
+    }
+  },
+  "puppeteer": {
+    "home": {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "status": 200,
+      "readySelector": "button, a, input",
+      "readyMs": 5134,
+      "timing": {
+        "ttfb": 584,
+        "domInteractive": 1222,
+        "domContentLoaded": 4419,
+        "load": 4419
+      },
+      "title": "Walkthru",
+      "path": "/"
+    },
+    "tryShell": {
+      "url": "https://walkthru-ey6.pages.dev/try",
+      "status": 200,
+      "readySelector": "[data-testid=device-open]",
+      "readyMs": 4524,
+      "timing": {
+        "ttfb": 564,
+        "domInteractive": 1307,
+        "domContentLoaded": 4397,
+        "load": 4398
+      },
+      "title": "Walkthru",
+      "path": "/try"
+    },
+    "walkOpen": {
+      "afterUploadMs": 3265,
+      "found": "recording-toggle",
+      "title": "Walkthru",
+      "path": "/try?file=1f366381-582f-4850-9d31-194d015e33ab",
+      "bodySnippet": "Files On this device only. Sign in 1 / 1 tiny Start Opening tiny\u2026 4"
+    },
+    "record": {
+      "visible": true,
+      "fromUploadMs": 3265
+    }
+  },
+  "homeResources": [
+    {
+      "name": "boot-frame.js",
+      "url": "https://walkthru-ey6.pages.dev/boot-frame.js",
+      "transferSize": 822,
+      "encodedBodySize": 522,
+      "duration": 596
+    },
+    {
+      "name": "app-B0Zvs1pa.js",
+      "url": "https://walkthru-ey6.pages.dev/assets/app-B0Zvs1pa.js",
+      "transferSize": 175821,
+      "encodedBodySize": 175521,
+      "duration": 3591
+    },
+    {
+      "name": "vendor-editor-BYEsJdUD.js",
+      "url": "https://walkthru-ey6.pages.dev/assets/vendor-editor-BYEsJdUD.js",
+      "transferSize": 155593,
+      "encodedBodySize": 155293,
+      "duration": 3476
+    },
+    {
+      "name": "vendor-pdfjs-D1Jhe0SC.js",
+      "url": "https://walkthru-ey6.pages.dev/assets/vendor-pdfjs-D1Jhe0SC.js",
+      "transferSize": 123820,
+      "encodedBodySize": 123520,
+      "duration": 3143
+    },
+    {
+      "name": "vendor-supabase-DzH-GSKa.js",
+      "url": "https://walkthru-ey6.pages.dev/assets/vendor-supabase-DzH-GSKa.js",
+      "transferSize": 55376,
+      "encodedBodySize": 55076,
+      "duration": 2046
+    },
+    {
+      "name": "vendor-pdfjs-rptWOpCb.css",
+      "url": "https://walkthru-ey6.pages.dev/assets/vendor-pdfjs-rptWOpCb.css",
+      "transferSize": 2278,
+      "encodedBodySize": 1978,
+      "duration": 749
+    },
+    {
+      "name": "app-Bp2CW_4c.css",
+      "url": "https://walkthru-ey6.pages.dev/assets/app-Bp2CW_4c.css",
+      "transferSize": 24581,
+      "encodedBodySize": 24281,
+      "duration": 1408
+    },
+    {
+      "name": "manifest.webmanifest",
+      "url": "https://walkthru-ey6.pages.dev/manifest.webmanifest",
+      "transferSize": 536,
+      "encodedBodySize": 236,
+      "duration": 764
+    }
+  ],
+  "resources": [
+    {
+      "name": "app-B0Zvs1pa.js",
+      "url": "https://walkthru-ey6.pages.dev/assets/app-B0Zvs1pa.js",
+      "transferSize": 175732,
+      "encodedBodySize": 175432,
+      "duration": 3588
+    },
+    {
+      "name": "vendor-pdfjs-D1Jhe0SC.js",
+      "url": "https://walkthru-ey6.pages.dev/assets/vendor-pdfjs-D1Jhe0SC.js",
+      "transferSize": 123879,
+      "encodedBodySize": 123579,
+      "duration": 3142
+    },
+    {
+      "name": "vendor-editor-BYEsJdUD.js",
+      "url": "https://walkthru-ey6.pages.dev/assets/vendor-editor-BYEsJdUD.js",
+      "transferSize": 155522,
+      "encodedBodySize": 155222,
+      "duration": 3476
+    },
+    {
+      "name": "vendor-supabase-DzH-GSKa.js",
+      "url": "https://walkthru-ey6.pages.dev/assets/vendor-supabase-DzH-GSKa.js",
+      "transferSize": 55376,
+      "encodedBodySize": 55076,
+      "duration": 2037
+    },
+    {
+      "name": "vendor-pdfjs-rptWOpCb.css",
+      "url": "https://walkthru-ey6.pages.dev/assets/vendor-pdfjs-rptWOpCb.css",
+      "transferSize": 2278,
+      "encodedBodySize": 1978,
+      "duration": 739
+    },
+    {
+      "name": "app-Bp2CW_4c.css",
+      "url": "https://walkthru-ey6.pages.dev/assets/app-Bp2CW_4c.css",
+      "transferSize": 24581,
+      "encodedBodySize": 24281,
+      "duration": 1399
+    },
+    {
+      "name": "pdfjs-assets-DEX9bnor.js",
+      "url": "https://walkthru-ey6.pages.dev/assets/pdfjs-assets-DEX9bnor.js",
+      "transferSize": 482,
+      "encodedBodySize": 182,
+      "duration": 627
+    }
+  ],
+  "cacheDisabled": true,
+  "sameBrowserCached": {
+    "note": "Second Chrome, HTTP cache ON. Home then /try like watch-48. /try 1.5s is warm JS, not a cold /try.",
+    "homeReadyMs": 5122,
+    "tryReadyMs": 1563,
+    "homeTiming": {
+      "ttfb": 583,
+      "domInteractive": 1236,
+      "domContentLoaded": 4415,
+      "load": 4415
+    },
+    "tryTiming": {
+      "ttfb": 564,
+      "domInteractive": 1202,
+      "domContentLoaded": 1396,
+      "load": 1398
+    }
+  },
+  "liveChunks": {
+    "app-B0Zvs1pa.js": {
+      "raw": 590909,
+      "gzip": 176005
+    },
+    "vendor-editor-BYEsJdUD.js": {
+      "raw": 494148,
+      "gzip": 153548
+    },
+    "vendor-pdfjs-D1Jhe0SC.js": {
+      "raw": 420381,
+      "gzip": 122802
+    },
+    "vendor-supabase-DzH-GSKa.js": {
+      "raw": 216128,
+      "gzip": 55584
+    }
+  },
+  "recheck": {
+    "originMaster": "29e3048e6fd7613b18c80fe3c2bfaefd6bcefe46",
+    "nightly": "READY dpl_4W8Qpp1yWLqnhb5GynAGr4zpHmg5 of 29e3048e master",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbMs": 254,
+    "cmaps": "404 no-store UniJIS-UCS2-H",
+    "homePreloads": [
+      "vendor-editor-BYEsJdUD.js",
+      "vendor-pdfjs-D1Jhe0SC.js"
+    ],
+    "leftoverVercelWatch57": "CANCELED dpl_4skXLz74eCwXh4CxDGENs835odNN bfe241d8"
+  },
+  "lighthouseNote": "Not re-run; SHA unchanged vs watch-48. Simulate TTI 1.56s is boot-frame. Unused JS 439 KiB."
+}
