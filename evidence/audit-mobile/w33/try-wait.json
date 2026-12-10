@@ -1,0 +1,18 @@
+{
+  "wall": 8584,
+  "facts": {
+    "inner": "Files On this device only. Sign in 1 / 1 sample-floor-plan Start 4",
+    "canvases": [
+      {
+        "w": 1688,
+        "h": 1093
+      },
+      {
+        "w": 3517,
+        "h": 2276
+      }
+    ],
+    "imgs": 0
+  },
+  "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/try-pdf-390-wait8.png"
+}

@@ -1,0 +1,2568 @@
+{
+  "walk": [
+    {
+      "label": "home-390",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/",
+      "throttle": false,
+      "dclMs": 411,
+      "usableMs": 2046,
+      "wall": 2106,
+      "gotoErr": null,
+      "usable": {
+        "ok": true,
+        "ms": 1635,
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Ph"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 412
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 1776
+          }
+        ],
+        "fp": 412,
+        "fcp": 1776,
+        "dcl": 409,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it"
+      },
+      "hit": {
+        "vis": 9,
+        "under44": 9,
+        "samples": [
+          {
+            "t": "Sign in",
+            "w": 316,
+            "h": 40
+          },
+          {
+            "t": "Create account",
+            "w": 316,
+            "h": 40
+          },
+          {
+            "t": "Try it with no account",
+            "w": 136,
+            "h": 25
+          },
+          {
+            "t": "Privacy Policy",
+            "w": 76,
+            "h": 19
+          },
+          {
+            "t": "Terms of Service",
+            "w": 92,
+            "h": 19
+          },
+          {
+            "t": "Pricing",
+            "w": 39,
+            "h": 19
+          },
+          {
+            "t": "Docs",
+            "w": 28,
+            "h": 19
+          },
+          {
+            "t": "About Kal Voe",
+            "w": 79,
+            "h": 19
+          },
+          {
+            "t": "Contact",
+            "w": 43,
+            "h": 19
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Sign in",
+          "href": "/auth"
+        },
+        {
+          "t": "Create account",
+          "href": "/auth?view=create"
+        },
+        {
+          "t": "Try it with no account",
+          "href": "/try"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "https://kalvoe.com/privacy"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "https://kalvoe.com/terms"
+        },
+        {
+          "t": "Pricing",
+          "href": "https://kalvoe.com/pricing"
+        },
+        {
+          "t": "Docs",
+          "href": "https://kalvoe.com/docs/walkthru"
+        },
+        {
+          "t": "About Kal Voe",
+          "href": "https://kalvoe.com"
+        },
+        {
+          "t": "Contact",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/home-390.png"
+    },
+    {
+      "label": "try-390",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/try",
+      "throttle": false,
+      "dclMs": 367,
+      "usableMs": 403,
+      "wall": 468,
+      "gotoErr": null,
+      "usable": {
+        "ok": true,
+        "ms": 36,
+        "text": "Walkthru On this device 0 Sign in Mark up a PDF 0 files · no account needed. Files stay in this browser. Open a PDF A walkthrough with nodes, photos, recording and sharing needs an"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 372
+          }
+        ],
+        "fp": 372,
+        "fcp": null,
+        "dcl": 366,
+        "resCount": 245,
+        "transfer": 10021381,
+        "inner": "Walkthru On this device 0 Sign in Mark up a PDF 0 files · no account needed. Files stay in this browser. Open a PDF A walkthrough with nodes, photos, recording and sharing needs an account. Create one"
+      },
+      "hit": {
+        "vis": 4,
+        "under44": 2,
+        "samples": [
+          {
+            "t": "Walkthru home",
+            "w": 99,
+            "h": 21
+          },
+          {
+            "t": "Create one",
+            "w": 65,
+            "h": 17
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Sign in",
+          "href": "/auth"
+        },
+        {
+          "t": "Create one",
+          "href": "/auth?view=create"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/try-390.png"
+    },
+    {
+      "label": "privacy-390",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/privacy",
+      "throttle": false,
+      "dclMs": 338,
+      "usableMs": 376,
+      "wall": 463,
+      "gotoErr": null,
+      "usable": {
+        "ok": true,
+        "ms": 38,
+        "text": "Walkthru Back to Walkthru Privacy Policy Terms of Service Privacy Policy Walkthru (walkthru.kalvoe.com) · Effective November 2, 2026 · Last updated November 2, 2026 Who we are Walk"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 340
+          }
+        ],
+        "fp": 340,
+        "fcp": null,
+        "dcl": 336,
+        "resCount": 245,
+        "transfer": 10021381,
+        "inner": "Walkthru Back to Walkthru Privacy Policy Terms of Service Privacy Policy Walkthru (walkthru.kalvoe.com) · Effective November 2, 2026 · Last updated November 2, 2026 Who we are Walkthru is run by Kal Voe LLC, a New Jersey"
+      },
+      "hit": {
+        "vis": 4,
+        "under44": 4,
+        "samples": [
+          {
+            "t": "Walkthru home",
+            "w": 112,
+            "h": 30
+          },
+          {
+            "t": "Back to Walkthru",
+            "w": 104,
+            "h": 20
+          },
+          {
+            "t": "Privacy Policy",
+            "w": 82,
+            "h": 20
+          },
+          {
+            "t": "Terms of Service",
+            "w": 100,
+            "h": 20
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Back to Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "/privacy"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "/terms"
+        },
+        {
+          "t": "isaiahcalvo123@gmail.com",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "/terms"
+        },
+        {
+          "t": "isaiahcalvo123@gmail.com",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        },
+        {
+          "t": "Kal Voe",
+          "href": "https://kalvoe.com"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/privacy-390.png"
+    },
+    {
+      "label": "terms-390",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/terms",
+      "throttle": false,
+      "dclMs": 352,
+      "usableMs": 395,
+      "wall": 475,
+      "gotoErr": null,
+      "usable": {
+        "ok": true,
+        "ms": 43,
+        "text": "Walkthru Back to Walkthru Privacy Policy Terms of Service Terms of Service Walkthru (walkthru.kalvoe.com) · Effective November 2, 2026 · Last updated November 2, 2026 Who you are a"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 356
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 392
+          }
+        ],
+        "fp": 356,
+        "fcp": 392,
+        "dcl": 351,
+        "resCount": 245,
+        "transfer": 10021381,
+        "inner": "Walkthru Back to Walkthru Privacy Policy Terms of Service Terms of Service Walkthru (walkthru.kalvoe.com) · Effective November 2, 2026 · Last updated November 2, 2026 Who you are agreeing with Walkthru is run by Kal Voe "
+      },
+      "hit": {
+        "vis": 4,
+        "under44": 4,
+        "samples": [
+          {
+            "t": "Walkthru home",
+            "w": 112,
+            "h": 30
+          },
+          {
+            "t": "Back to Walkthru",
+            "w": 104,
+            "h": 20
+          },
+          {
+            "t": "Privacy Policy",
+            "w": 82,
+            "h": 20
+          },
+          {
+            "t": "Terms of Service",
+            "w": 100,
+            "h": 20
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Back to Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "/privacy"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "/terms"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "/privacy"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "/privacy"
+        },
+        {
+          "t": "isaiahcalvo123@gmail.com",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        },
+        {
+          "t": "isaiahcalvo123@gmail.com",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        },
+        {
+          "t": "Kal Voe",
+          "href": "https://kalvoe.com"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/terms-390.png"
+    },
+    {
+      "label": "guest-390",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/guest",
+      "throttle": false,
+      "dclMs": 340,
+      "usableMs": null,
+      "wall": 8456,
+      "gotoErr": null,
+      "usable": {
+        "ok": false,
+        "ms": 8075,
+        "text": ""
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 344
+          }
+        ],
+        "fp": 344,
+        "fcp": null,
+        "dcl": 339,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": ""
+      },
+      "hit": {
+        "vis": 0,
+        "under44": 0,
+        "samples": []
+      },
+      "hrefs": [],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/guest-390.png"
+    },
+    {
+      "label": "shared-390",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/shared/not-a-token",
+      "throttle": false,
+      "dclMs": 414,
+      "usableMs": null,
+      "wall": 8511,
+      "gotoErr": null,
+      "usable": {
+        "ok": false,
+        "ms": 8061,
+        "text": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 420
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 456
+          }
+        ],
+        "fp": 420,
+        "fcp": 456,
+        "dcl": 412,
+        "resCount": 249,
+        "transfer": 10023067,
+        "inner": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "hit": {
+        "vis": 1,
+        "under44": 1,
+        "samples": [
+          {
+            "t": "Go home",
+            "w": 98,
+            "h": 40
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Go home",
+          "href": "/"
+        }
+      ],
+      "net": {
+        "reqs": 250,
+        "encoded": 10027220,
+        "finished": 249
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/shared-390.png"
+    },
+    {
+      "label": "auth-390",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/auth",
+      "throttle": false,
+      "dclMs": 370,
+      "usableMs": 410,
+      "wall": 488,
+      "gotoErr": null,
+      "usable": {
+        "ok": true,
+        "ms": 40,
+        "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in or Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The sa"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 372
+          }
+        ],
+        "fp": 372,
+        "fcp": null,
+        "dcl": 369,
+        "resCount": 245,
+        "transfer": 10021381,
+        "inner": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in or Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Su"
+      },
+      "hit": {
+        "vis": 13,
+        "under44": 13,
+        "samples": [
+          {
+            "t": "Walkthru home",
+            "w": 121,
+            "h": 32
+          },
+          {
+            "t": "INPUT",
+            "w": 316,
+            "h": 38
+          },
+          {
+            "t": "INPUT",
+            "w": 316,
+            "h": 38
+          },
+          {
+            "t": "Sign in",
+            "w": 316,
+            "h": 40
+          },
+          {
+            "t": "Sign in with your company's sign-in",
+            "w": 221,
+            "h": 25
+          },
+          {
+            "t": "Create an account",
+            "w": 113,
+            "h": 25
+          },
+          {
+            "t": "Forgot password?",
+            "w": 110,
+            "h": 27
+          },
+          {
+            "t": "Privacy Policy",
+            "w": 76,
+            "h": 19
+          },
+          {
+            "t": "Terms of Service",
+            "w": 92,
+            "h": 19
+          },
+          {
+            "t": "Pricing",
+            "w": 39,
+            "h": 19
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Sign in with your company's sign-in",
+          "href": "/auth?view=company"
+        },
+        {
+          "t": "Create an account",
+          "href": "/auth?view=create"
+        },
+        {
+          "t": "Forgot password?",
+          "href": "/auth?view=forgot"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "https://kalvoe.com/privacy"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "https://kalvoe.com/terms"
+        },
+        {
+          "t": "Pricing",
+          "href": "https://kalvoe.com/pricing"
+        },
+        {
+          "t": "Docs",
+          "href": "https://kalvoe.com/docs/walkthru"
+        },
+        {
+          "t": "About Kal Voe",
+          "href": "https://kalvoe.com"
+        },
+        {
+          "t": "Contact",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        }
+      ],
+      "net": {
+        "reqs": 250,
+        "encoded": 10027110,
+        "finished": 249
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/auth-390.png"
+    },
+    {
+      "label": "pricing-390",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/pricing",
+      "throttle": false,
+      "dclMs": 355,
+      "usableMs": null,
+      "wall": 8458,
+      "gotoErr": null,
+      "usable": {
+        "ok": false,
+        "ms": 8057,
+        "text": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 360
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 384
+          }
+        ],
+        "fp": 360,
+        "fcp": 384,
+        "dcl": 354,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "hit": {
+        "vis": 1,
+        "under44": 1,
+        "samples": [
+          {
+            "t": "Go home",
+            "w": 98,
+            "h": 40
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Go home",
+          "href": "/"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/pricing-390.png"
+    },
+    {
+      "label": "help-390",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/help",
+      "throttle": false,
+      "dclMs": 343,
+      "usableMs": null,
+      "wall": 8443,
+      "gotoErr": null,
+      "usable": {
+        "ok": false,
+        "ms": 8058,
+        "text": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 348
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 368
+          }
+        ],
+        "fp": 348,
+        "fcp": 368,
+        "dcl": 342,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "hit": {
+        "vis": 1,
+        "under44": 1,
+        "samples": [
+          {
+            "t": "Go home",
+            "w": 98,
+            "h": 40
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Go home",
+          "href": "/"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/help-390.png"
+    },
+    {
+      "label": "docs-390",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/docs/walkthru",
+      "throttle": false,
+      "dclMs": 364,
+      "usableMs": null,
+      "wall": 8466,
+      "gotoErr": null,
+      "usable": {
+        "ok": false,
+        "ms": 8058,
+        "text": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 368
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 392
+          }
+        ],
+        "fp": 368,
+        "fcp": 392,
+        "dcl": 363,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "hit": {
+        "vis": 1,
+        "under44": 1,
+        "samples": [
+          {
+            "t": "Go home",
+            "w": 98,
+            "h": 40
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Go home",
+          "href": "/"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/docs-390.png"
+    },
+    {
+      "label": "home-820",
+      "size": {
+        "width": 820,
+        "height": 1180,
+        "isMobile": false
+      },
+      "route": "/",
+      "throttle": false,
+      "dclMs": 344,
+      "usableMs": 770,
+      "wall": 863,
+      "gotoErr": null,
+      "usable": {
+        "ok": true,
+        "ms": 426,
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Ph"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 348
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 396
+          }
+        ],
+        "fp": 348,
+        "fcp": 396,
+        "dcl": 342,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it"
+      },
+      "hit": {
+        "vis": 9,
+        "under44": 9,
+        "samples": [
+          {
+            "t": "Sign in",
+            "w": 350,
+            "h": 40
+          },
+          {
+            "t": "Create account",
+            "w": 350,
+            "h": 40
+          },
+          {
+            "t": "Try it with no account",
+            "w": 136,
+            "h": 25
+          },
+          {
+            "t": "Privacy Policy",
+            "w": 76,
+            "h": 19
+          },
+          {
+            "t": "Terms of Service",
+            "w": 92,
+            "h": 19
+          },
+          {
+            "t": "Pricing",
+            "w": 39,
+            "h": 19
+          },
+          {
+            "t": "Docs",
+            "w": 28,
+            "h": 19
+          },
+          {
+            "t": "About Kal Voe",
+            "w": 79,
+            "h": 19
+          },
+          {
+            "t": "Contact",
+            "w": 43,
+            "h": 19
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Sign in",
+          "href": "/auth"
+        },
+        {
+          "t": "Create account",
+          "href": "/auth?view=create"
+        },
+        {
+          "t": "Try it with no account",
+          "href": "/try"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "https://kalvoe.com/privacy"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "https://kalvoe.com/terms"
+        },
+        {
+          "t": "Pricing",
+          "href": "https://kalvoe.com/pricing"
+        },
+        {
+          "t": "Docs",
+          "href": "https://kalvoe.com/docs/walkthru"
+        },
+        {
+          "t": "About Kal Voe",
+          "href": "https://kalvoe.com"
+        },
+        {
+          "t": "Contact",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/home-820.png"
+    },
+    {
+      "label": "try-820",
+      "size": {
+        "width": 820,
+        "height": 1180,
+        "isMobile": false
+      },
+      "route": "/try",
+      "throttle": false,
+      "dclMs": 356,
+      "usableMs": 394,
+      "wall": 503,
+      "gotoErr": null,
+      "usable": {
+        "ok": true,
+        "ms": 38,
+        "text": "Walkthru On this device 0 Sign in Mark up a PDF 0 files · no account needed. Files stay in this browser. Open a PDF A walkthrough with nodes, photos, recording and sharing needs an"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 360
+          }
+        ],
+        "fp": 360,
+        "fcp": null,
+        "dcl": 354,
+        "resCount": 245,
+        "transfer": 10021381,
+        "inner": "Walkthru On this device 0 Sign in Mark up a PDF 0 files · no account needed. Files stay in this browser. Open a PDF A walkthrough with nodes, photos, recording and sharing needs an account. Create one"
+      },
+      "hit": {
+        "vis": 4,
+        "under44": 2,
+        "samples": [
+          {
+            "t": "Walkthru home",
+            "w": 99,
+            "h": 21
+          },
+          {
+            "t": "Create one",
+            "w": 65,
+            "h": 17
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Sign in",
+          "href": "/auth"
+        },
+        {
+          "t": "Create one",
+          "href": "/auth?view=create"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/try-820.png"
+    },
+    {
+      "label": "privacy-820",
+      "size": {
+        "width": 820,
+        "height": 1180,
+        "isMobile": false
+      },
+      "route": "/privacy",
+      "throttle": false,
+      "dclMs": 394,
+      "usableMs": 433,
+      "wall": 592,
+      "gotoErr": null,
+      "usable": {
+        "ok": true,
+        "ms": 39,
+        "text": "Walkthru Back to Walkthru Privacy Policy Terms of Service Privacy Policy Walkthru (walkthru.kalvoe.com) · Effective November 2, 2026 · Last updated November 2, 2026 Who we are Walk"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 400
+          }
+        ],
+        "fp": 400,
+        "fcp": null,
+        "dcl": 393,
+        "resCount": 245,
+        "transfer": 10021381,
+        "inner": "Walkthru Back to Walkthru Privacy Policy Terms of Service Privacy Policy Walkthru (walkthru.kalvoe.com) · Effective November 2, 2026 · Last updated November 2, 2026 Who we are Walkthru is run by Kal Voe LLC, a New Jersey"
+      },
+      "hit": {
+        "vis": 4,
+        "under44": 4,
+        "samples": [
+          {
+            "t": "Walkthru home",
+            "w": 112,
+            "h": 30
+          },
+          {
+            "t": "Back to Walkthru",
+            "w": 104,
+            "h": 20
+          },
+          {
+            "t": "Privacy Policy",
+            "w": 82,
+            "h": 20
+          },
+          {
+            "t": "Terms of Service",
+            "w": 100,
+            "h": 20
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Back to Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "/privacy"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "/terms"
+        },
+        {
+          "t": "isaiahcalvo123@gmail.com",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "/terms"
+        },
+        {
+          "t": "isaiahcalvo123@gmail.com",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        },
+        {
+          "t": "Kal Voe",
+          "href": "https://kalvoe.com"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/privacy-820.png"
+    },
+    {
+      "label": "terms-820",
+      "size": {
+        "width": 820,
+        "height": 1180,
+        "isMobile": false
+      },
+      "route": "/terms",
+      "throttle": false,
+      "dclMs": 336,
+      "usableMs": 379,
+      "wall": 535,
+      "gotoErr": null,
+      "usable": {
+        "ok": true,
+        "ms": 43,
+        "text": "Walkthru Back to Walkthru Privacy Policy Terms of Service Terms of Service Walkthru (walkthru.kalvoe.com) · Effective November 2, 2026 · Last updated November 2, 2026 Who you are a"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 340
+          }
+        ],
+        "fp": 340,
+        "fcp": null,
+        "dcl": 336,
+        "resCount": 245,
+        "transfer": 10021381,
+        "inner": "Walkthru Back to Walkthru Privacy Policy Terms of Service Terms of Service Walkthru (walkthru.kalvoe.com) · Effective November 2, 2026 · Last updated November 2, 2026 Who you are agreeing with Walkthru is run by Kal Voe "
+      },
+      "hit": {
+        "vis": 5,
+        "under44": 5,
+        "samples": [
+          {
+            "t": "Walkthru home",
+            "w": 112,
+            "h": 30
+          },
+          {
+            "t": "Back to Walkthru",
+            "w": 104,
+            "h": 20
+          },
+          {
+            "t": "Privacy Policy",
+            "w": 82,
+            "h": 20
+          },
+          {
+            "t": "Terms of Service",
+            "w": 100,
+            "h": 20
+          },
+          {
+            "t": "Privacy Policy",
+            "w": 94,
+            "h": 20
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Back to Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "/privacy"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "/terms"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "/privacy"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "/privacy"
+        },
+        {
+          "t": "isaiahcalvo123@gmail.com",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        },
+        {
+          "t": "isaiahcalvo123@gmail.com",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        },
+        {
+          "t": "Kal Voe",
+          "href": "https://kalvoe.com"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/terms-820.png"
+    },
+    {
+      "label": "guest-820",
+      "size": {
+        "width": 820,
+        "height": 1180,
+        "isMobile": false
+      },
+      "route": "/guest",
+      "throttle": false,
+      "dclMs": 332,
+      "usableMs": null,
+      "wall": 8458,
+      "gotoErr": null,
+      "usable": {
+        "ok": false,
+        "ms": 8059,
+        "text": ""
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 336
+          }
+        ],
+        "fp": 336,
+        "fcp": null,
+        "dcl": 330,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": ""
+      },
+      "hit": {
+        "vis": 0,
+        "under44": 0,
+        "samples": []
+      },
+      "hrefs": [],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/guest-820.png"
+    },
+    {
+      "label": "shared-820",
+      "size": {
+        "width": 820,
+        "height": 1180,
+        "isMobile": false
+      },
+      "route": "/shared/not-a-token",
+      "throttle": false,
+      "dclMs": 375,
+      "usableMs": null,
+      "wall": 8511,
+      "gotoErr": null,
+      "usable": {
+        "ok": false,
+        "ms": 8052,
+        "text": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 380
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 416
+          }
+        ],
+        "fp": 380,
+        "fcp": 416,
+        "dcl": 374,
+        "resCount": 249,
+        "transfer": 10023067,
+        "inner": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "hit": {
+        "vis": 1,
+        "under44": 1,
+        "samples": [
+          {
+            "t": "Go home",
+            "w": 98,
+            "h": 40
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Go home",
+          "href": "/"
+        }
+      ],
+      "net": {
+        "reqs": 250,
+        "encoded": 10027220,
+        "finished": 249
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/shared-820.png"
+    },
+    {
+      "label": "auth-820",
+      "size": {
+        "width": 820,
+        "height": 1180,
+        "isMobile": false
+      },
+      "route": "/auth",
+      "throttle": false,
+      "dclMs": 365,
+      "usableMs": 404,
+      "wall": 516,
+      "gotoErr": null,
+      "usable": {
+        "ok": true,
+        "ms": 39,
+        "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in or Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The sa"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 368
+          }
+        ],
+        "fp": 368,
+        "fcp": null,
+        "dcl": 364,
+        "resCount": 245,
+        "transfer": 10021381,
+        "inner": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in or Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Su"
+      },
+      "hit": {
+        "vis": 13,
+        "under44": 13,
+        "samples": [
+          {
+            "t": "Walkthru home",
+            "w": 121,
+            "h": 32
+          },
+          {
+            "t": "INPUT",
+            "w": 350,
+            "h": 38
+          },
+          {
+            "t": "INPUT",
+            "w": 350,
+            "h": 38
+          },
+          {
+            "t": "Sign in",
+            "w": 350,
+            "h": 40
+          },
+          {
+            "t": "Sign in with your company's sign-in",
+            "w": 221,
+            "h": 25
+          },
+          {
+            "t": "Create an account",
+            "w": 113,
+            "h": 25
+          },
+          {
+            "t": "Forgot password?",
+            "w": 110,
+            "h": 27
+          },
+          {
+            "t": "Privacy Policy",
+            "w": 76,
+            "h": 19
+          },
+          {
+            "t": "Terms of Service",
+            "w": 92,
+            "h": 19
+          },
+          {
+            "t": "Pricing",
+            "w": 39,
+            "h": 19
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Sign in with your company's sign-in",
+          "href": "/auth?view=company"
+        },
+        {
+          "t": "Create an account",
+          "href": "/auth?view=create"
+        },
+        {
+          "t": "Forgot password?",
+          "href": "/auth?view=forgot"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "https://kalvoe.com/privacy"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "https://kalvoe.com/terms"
+        },
+        {
+          "t": "Pricing",
+          "href": "https://kalvoe.com/pricing"
+        },
+        {
+          "t": "Docs",
+          "href": "https://kalvoe.com/docs/walkthru"
+        },
+        {
+          "t": "About Kal Voe",
+          "href": "https://kalvoe.com"
+        },
+        {
+          "t": "Contact",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        }
+      ],
+      "net": {
+        "reqs": 250,
+        "encoded": 10027110,
+        "finished": 249
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/auth-820.png"
+    },
+    {
+      "label": "pricing-820",
+      "size": {
+        "width": 820,
+        "height": 1180,
+        "isMobile": false
+      },
+      "route": "/pricing",
+      "throttle": false,
+      "dclMs": 310,
+      "usableMs": null,
+      "wall": 8436,
+      "gotoErr": null,
+      "usable": {
+        "ok": false,
+        "ms": 8055,
+        "text": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 312
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 332
+          }
+        ],
+        "fp": 312,
+        "fcp": 332,
+        "dcl": 309,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "hit": {
+        "vis": 1,
+        "under44": 1,
+        "samples": [
+          {
+            "t": "Go home",
+            "w": 98,
+            "h": 40
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Go home",
+          "href": "/"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/pricing-820.png"
+    },
+    {
+      "label": "help-820",
+      "size": {
+        "width": 820,
+        "height": 1180,
+        "isMobile": false
+      },
+      "route": "/help",
+      "throttle": false,
+      "dclMs": 328,
+      "usableMs": null,
+      "wall": 8458,
+      "gotoErr": null,
+      "usable": {
+        "ok": false,
+        "ms": 8055,
+        "text": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 332
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 352
+          }
+        ],
+        "fp": 332,
+        "fcp": 352,
+        "dcl": 326,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "hit": {
+        "vis": 1,
+        "under44": 1,
+        "samples": [
+          {
+            "t": "Go home",
+            "w": 98,
+            "h": 40
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Go home",
+          "href": "/"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/help-820.png"
+    },
+    {
+      "label": "docs-820",
+      "size": {
+        "width": 820,
+        "height": 1180,
+        "isMobile": false
+      },
+      "route": "/docs/walkthru",
+      "throttle": false,
+      "dclMs": 342,
+      "usableMs": null,
+      "wall": 8477,
+      "gotoErr": null,
+      "usable": {
+        "ok": false,
+        "ms": 8057,
+        "text": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 348
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 368
+          }
+        ],
+        "fp": 348,
+        "fcp": 368,
+        "dcl": 341,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": "This page isn't here The link may be old or mistyped. Go home"
+      },
+      "hit": {
+        "vis": 1,
+        "under44": 1,
+        "samples": [
+          {
+            "t": "Go home",
+            "w": 98,
+            "h": 40
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Go home",
+          "href": "/"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/docs-820.png"
+    },
+    {
+      "label": "home-844ls",
+      "size": {
+        "width": 844,
+        "height": 390,
+        "isMobile": true
+      },
+      "route": "/",
+      "throttle": false,
+      "dclMs": 351,
+      "usableMs": 777,
+      "wall": 834,
+      "gotoErr": null,
+      "usable": {
+        "ok": true,
+        "ms": 426,
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Ph"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 356
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 408
+          }
+        ],
+        "fp": 356,
+        "fcp": 408,
+        "dcl": 350,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it"
+      },
+      "hit": {
+        "vis": 3,
+        "under44": 3,
+        "samples": [
+          {
+            "t": "Sign in",
+            "w": 350,
+            "h": 40
+          },
+          {
+            "t": "Create account",
+            "w": 350,
+            "h": 40
+          },
+          {
+            "t": "Try it with no account",
+            "w": 136,
+            "h": 25
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Sign in",
+          "href": "/auth"
+        },
+        {
+          "t": "Create account",
+          "href": "/auth?view=create"
+        },
+        {
+          "t": "Try it with no account",
+          "href": "/try"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "https://kalvoe.com/privacy"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "https://kalvoe.com/terms"
+        },
+        {
+          "t": "Pricing",
+          "href": "https://kalvoe.com/pricing"
+        },
+        {
+          "t": "Docs",
+          "href": "https://kalvoe.com/docs/walkthru"
+        },
+        {
+          "t": "About Kal Voe",
+          "href": "https://kalvoe.com"
+        },
+        {
+          "t": "Contact",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/home-844ls.png"
+    },
+    {
+      "label": "try-pdf-390",
+      "dclMs": null,
+      "wall": 539,
+      "opened": true,
+      "before": {
+        "vis": 4,
+        "under44": 2,
+        "samples": [
+          {
+            "t": "Walkthru home",
+            "w": 99,
+            "h": 21
+          },
+          {
+            "t": "Create one",
+            "w": 65,
+            "h": 17
+          }
+        ]
+      },
+      "hit": {
+        "vis": 2,
+        "under44": 0,
+        "samples": []
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 360
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 392
+          }
+        ],
+        "fp": 360,
+        "fcp": 392,
+        "dcl": 357,
+        "resCount": 248,
+        "transfer": 10114153,
+        "inner": "Files On this device only. Sign in Walkthrough Loading floor plan… Opening Walkthrough…"
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/try-pdf-390.png"
+    },
+    {
+      "label": "try-pdf-820",
+      "dclMs": null,
+      "wall": 831,
+      "opened": true,
+      "before": {
+        "vis": 4,
+        "under44": 2,
+        "samples": [
+          {
+            "t": "Walkthru home",
+            "w": 99,
+            "h": 21
+          },
+          {
+            "t": "Create one",
+            "w": 65,
+            "h": 17
+          }
+        ]
+      },
+      "hit": {
+        "vis": 2,
+        "under44": 0,
+        "samples": []
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 592
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 620
+          }
+        ],
+        "fp": 592,
+        "fcp": 620,
+        "dcl": 585,
+        "resCount": 250,
+        "transfer": 10138793,
+        "inner": "Files Kept on this device only. Sign in to keep it in your account. Sign in Walkthrough Loading floor plan… Opening Walkthrough…"
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/try-pdf-820.png"
+    },
+    {
+      "label": "expo-8099",
+      "wall": 1243,
+      "usable": {
+        "ok": true,
+        "ms": 425,
+        "text": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account to open your walkthroughs. Continue with Google Continue with Microsoft Your walkthroughs save on t"
+      },
+      "hit": {
+        "vis": 2,
+        "under44": 0,
+        "samples": []
+      },
+      "hrefs": [
+        {
+          "t": "Walkthrough\nWalk the site.\nDrop nodes as",
+          "href": null
+        },
+        {
+          "t": "Walkthrough\nWalk the site.\nDrop nodes as",
+          "href": null
+        },
+        {
+          "t": "Walkthrough\nWalk the site.\nDrop nodes as",
+          "href": null
+        },
+        {
+          "t": "Walkthrough\nWalk the site.\nDrop nodes as",
+          "href": null
+        },
+        {
+          "t": "Walkthrough\nWalk the site.\nDrop nodes as",
+          "href": null
+        },
+        {
+          "t": "Walkthrough\nWalk the site.\nDrop nodes as",
+          "href": null
+        },
+        {
+          "t": "Walkthrough\nWalk the site.\nDrop nodes as",
+          "href": null
+        },
+        {
+          "t": "Your walkthroughs save on this device an",
+          "href": null
+        }
+      ],
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/expo-8099.png"
+    }
+  ],
+  "walkSlow": [
+    {
+      "label": "home-390-fast3g",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/",
+      "throttle": true,
+      "dclMs": 40001,
+      "usableMs": 50885,
+      "wall": 50964,
+      "gotoErr": "page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:3000/\", waiting until \"domcontentloaded\"\n",
+      "usable": {
+        "ok": true,
+        "ms": 10884,
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Ph"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 50080
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 50820
+          }
+        ],
+        "fp": 50080,
+        "fcp": 50820,
+        "dcl": 50065,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it"
+      },
+      "hit": {
+        "vis": 9,
+        "under44": 9,
+        "samples": [
+          {
+            "t": "Sign in",
+            "w": 316,
+            "h": 40
+          },
+          {
+            "t": "Create account",
+            "w": 316,
+            "h": 40
+          },
+          {
+            "t": "Try it with no account",
+            "w": 136,
+            "h": 25
+          },
+          {
+            "t": "Privacy Policy",
+            "w": 76,
+            "h": 19
+          },
+          {
+            "t": "Terms of Service",
+            "w": 92,
+            "h": 19
+          },
+          {
+            "t": "Pricing",
+            "w": 39,
+            "h": 19
+          },
+          {
+            "t": "Docs",
+            "w": 28,
+            "h": 19
+          },
+          {
+            "t": "About Kal Voe",
+            "w": 79,
+            "h": 19
+          },
+          {
+            "t": "Contact",
+            "w": 43,
+            "h": 19
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Sign in",
+          "href": "/auth"
+        },
+        {
+          "t": "Create account",
+          "href": "/auth?view=create"
+        },
+        {
+          "t": "Try it with no account",
+          "href": "/try"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "https://kalvoe.com/privacy"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "https://kalvoe.com/terms"
+        },
+        {
+          "t": "Pricing",
+          "href": "https://kalvoe.com/pricing"
+        },
+        {
+          "t": "Docs",
+          "href": "https://kalvoe.com/docs/walkthru"
+        },
+        {
+          "t": "About Kal Voe",
+          "href": "https://kalvoe.com"
+        },
+        {
+          "t": "Contact",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/home-390-fast3g.png"
+    },
+    {
+      "label": "try-390-fast3g",
+      "size": {
+        "width": 390,
+        "height": 844,
+        "isMobile": true
+      },
+      "route": "/try",
+      "throttle": true,
+      "dclMs": 40000,
+      "usableMs": 50074,
+      "wall": 50200,
+      "gotoErr": "page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:3000/try\", waiting until \"domcontentloaded\"\n",
+      "usable": {
+        "ok": true,
+        "ms": 10074,
+        "text": "Walkthru On this device 0 Sign in Mark up a PDF 0 files · no account needed. Files stay in this browser. Open a PDF A walkthrough with nodes, photos, recording and sharing needs an"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 49968
+          }
+        ],
+        "fp": 49968,
+        "fcp": null,
+        "dcl": 49951,
+        "resCount": 245,
+        "transfer": 10021381,
+        "inner": "Walkthru On this device 0 Sign in Mark up a PDF 0 files · no account needed. Files stay in this browser. Open a PDF A walkthrough with nodes, photos, recording and sharing needs an account. Create one"
+      },
+      "hit": {
+        "vis": 4,
+        "under44": 2,
+        "samples": [
+          {
+            "t": "Walkthru home",
+            "w": 99,
+            "h": 21
+          },
+          {
+            "t": "Create one",
+            "w": 65,
+            "h": 17
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Walkthru",
+          "href": "/"
+        },
+        {
+          "t": "Sign in",
+          "href": "/auth"
+        },
+        {
+          "t": "Create one",
+          "href": "/auth?view=create"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10025988,
+        "finished": 245
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/try-390-fast3g.png"
+    },
+    {
+      "label": "home-820-fast3g",
+      "size": {
+        "width": 820,
+        "height": 1180,
+        "isMobile": false
+      },
+      "route": "/",
+      "throttle": true,
+      "dclMs": 40000,
+      "usableMs": 50920,
+      "wall": 51035,
+      "gotoErr": "page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:3000/\", waiting until \"domcontentloaded\"\n",
+      "usable": {
+        "ok": true,
+        "ms": 10920,
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Ph"
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 50120
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 50872
+          }
+        ],
+        "fp": 50120,
+        "fcp": 50872,
+        "dcl": 50102,
+        "resCount": 247,
+        "transfer": 10022351,
+        "inner": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it"
+      },
+      "hit": {
+        "vis": 9,
+        "under44": 9,
+        "samples": [
+          {
+            "t": "Sign in",
+            "w": 350,
+            "h": 40
+          },
+          {
+            "t": "Create account",
+            "w": 350,
+            "h": 40
+          },
+          {
+            "t": "Try it with no account",
+            "w": 136,
+            "h": 25
+          },
+          {
+            "t": "Privacy Policy",
+            "w": 76,
+            "h": 19
+          },
+          {
+            "t": "Terms of Service",
+            "w": 92,
+            "h": 19
+          },
+          {
+            "t": "Pricing",
+            "w": 39,
+            "h": 19
+          },
+          {
+            "t": "Docs",
+            "w": 28,
+            "h": 19
+          },
+          {
+            "t": "About Kal Voe",
+            "w": 79,
+            "h": 19
+          },
+          {
+            "t": "Contact",
+            "w": 43,
+            "h": 19
+          }
+        ]
+      },
+      "hrefs": [
+        {
+          "t": "Sign in",
+          "href": "/auth"
+        },
+        {
+          "t": "Create account",
+          "href": "/auth?view=create"
+        },
+        {
+          "t": "Try it with no account",
+          "href": "/try"
+        },
+        {
+          "t": "Privacy Policy",
+          "href": "https://kalvoe.com/privacy"
+        },
+        {
+          "t": "Terms of Service",
+          "href": "https://kalvoe.com/terms"
+        },
+        {
+          "t": "Pricing",
+          "href": "https://kalvoe.com/pricing"
+        },
+        {
+          "t": "Docs",
+          "href": "https://kalvoe.com/docs/walkthru"
+        },
+        {
+          "t": "About Kal Voe",
+          "href": "https://kalvoe.com"
+        },
+        {
+          "t": "Contact",
+          "href": "mailto:isaiahcalvo123@gmail.com"
+        }
+      ],
+      "net": {
+        "reqs": 248,
+        "encoded": 10026698,
+        "finished": 247
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/walk/home-820-fast3g.png"
+    }
+  ],
+  "cold": [
+    {
+      "name": "survey",
+      "url": "http://127.0.0.1:5199/mobile",
+      "dclMs": 3451,
+      "usableMs": null,
+      "wall": 40128,
+      "gotoErr": null,
+      "usable": {
+        "ok": false,
+        "ms": 36575,
+        "text": ""
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 644
+          },
+          {
+            "name": "first-contentful-paint",
+            "ms": 656
+          }
+        ],
+        "fp": 644,
+        "fcp": 656,
+        "dcl": 3450,
+        "resCount": 123,
+        "transfer": 4981995,
+        "inner": ""
+      },
+      "net": {
+        "reqs": 294,
+        "encoded": 5007292,
+        "finished": 123
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/cold/survey-fast3g.png"
+    },
+    {
+      "name": "plot",
+      "url": "http://127.0.0.1:5173/?plot=Plot%20Test/Test.plt",
+      "dclMs": 40000,
+      "usableMs": null,
+      "wall": 40081,
+      "gotoErr": "page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:5173/?plot=Plot%20Test/Test.plt\", waiting until \"domcontentloaded\"\n",
+      "usable": {
+        "ok": false,
+        "ms": 9,
+        "text": ""
+      },
+      "paint": {
+        "list": [
+          {
+            "name": "first-paint",
+            "ms": 6492
+          }
+        ],
+        "fp": 6492,
+        "fcp": null,
+        "dcl": 0,
+        "resCount": 140,
+        "transfer": 7420570,
+        "inner": ""
+      },
+      "net": {
+        "reqs": 644,
+        "encoded": 7420741,
+        "finished": 141
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w33/cold/plot-fast3g.png"
+    }
+  ],
+  "offline": [
+    {
+      "name": "survey",
+      "head": {
+        "title": "Survey",
+        "url": "http://127.0.0.1:5199/mobile",
+        "manifest": null,
+        "apple": "/apple-touch-icon.png",
+        "theme": "#131315",
+        "sw": {
+          "supported": true,
+          "regs": 0,
+          "controller": false,
+          "scopes": []
+        }
+      },
+      "fetches": [
+        {
+          "url": "http://127.0.0.1:5199/manifest.json",
+          "status": 200,
+          "ct": "application/json",
+          "len": 599,
+          "isHtml": false,
+          "head": "{\n  \"short_name\": \"Survey\",\n  \"name\": \"Survey\",\n  \"icons\": [\n    {\n      \"src\": \"favicon.ico\",\n      \"sizes\": \"64x64 32x32 24x24 16x16\",\n   "
+        },
+        {
+          "url": "http://127.0.0.1:5199/manifest.webmanifest",
+          "status": 200,
+          "ct": "text/html",
+          "len": 14064,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html>\n  <head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react-refresh\";\ninjectIntoGlobalHook(windo"
+        },
+        {
+          "url": "http://127.0.0.1:5199/sw.js",
+          "status": 200,
+          "ct": "text/html",
+          "len": 14064,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html>\n  <head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react-refresh\";\ninjectIntoGlobalHook(windo"
+        },
+        {
+          "url": "http://127.0.0.1:5199/service-worker.js",
+          "status": 200,
+          "ct": "text/html",
+          "len": 14064,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html>\n  <head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react-refresh\";\ninjectIntoGlobalHook(windo"
+        }
+      ],
+      "off": {
+        "ms": 3184,
+        "err": "page.reload: net::ERR_INTERNET_DISCONNECTED\nCall log:\n  - waiting for navigation until \"domcontentloaded\"\n",
+        "title": "",
+        "url": "http://127.0.0.1:5199/mobile",
+        "body": ""
+      },
+      "onlinePng": "/tmp/qa-evidence/evidence/audit-mobile/w33/offline/survey-online.png",
+      "offlinePng": "/tmp/qa-evidence/evidence/audit-mobile/w33/offline/survey-offline.png"
+    },
+    {
+      "name": "plot",
+      "head": {
+        "title": "Plot",
+        "url": "http://127.0.0.1:5173/",
+        "manifest": null,
+        "apple": "/apple-touch-icon.png",
+        "theme": null,
+        "sw": {
+          "supported": true,
+          "regs": 0,
+          "controller": false,
+          "scopes": []
+        }
+      },
+      "fetches": [
+        {
+          "url": "http://127.0.0.1:5173/manifest.json",
+          "status": 200,
+          "ct": "text/html",
+          "len": 1205,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta na"
+        },
+        {
+          "url": "http://127.0.0.1:5173/manifest.webmanifest",
+          "status": 200,
+          "ct": "text/html",
+          "len": 1205,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta na"
+        },
+        {
+          "url": "http://127.0.0.1:5173/sw.js",
+          "status": 200,
+          "ct": "text/html",
+          "len": 1205,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta na"
+        },
+        {
+          "url": "http://127.0.0.1:5173/service-worker.js",
+          "status": 200,
+          "ct": "text/html",
+          "len": 1205,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta na"
+        }
+      ],
+      "off": {
+        "ms": 3979,
+        "err": "page.reload: net::ERR_INTERNET_DISCONNECTED\nCall log:\n  - waiting for navigation until \"domcontentloaded\"\n",
+        "title": "",
+        "url": "http://127.0.0.1:5173/",
+        "body": ""
+      },
+      "onlinePng": "/tmp/qa-evidence/evidence/audit-mobile/w33/offline/plot-online.png",
+      "offlinePng": "/tmp/qa-evidence/evidence/audit-mobile/w33/offline/plot-offline.png"
+    },
+    {
+      "name": "walk-web",
+      "head": {
+        "title": "Walkthru",
+        "url": "http://127.0.0.1:3000/",
+        "manifest": "/manifest.webmanifest",
+        "apple": "/apple-touch-icon.png",
+        "theme": null,
+        "sw": {
+          "supported": true,
+          "regs": 0,
+          "controller": false,
+          "scopes": []
+        }
+      },
+      "fetches": [
+        {
+          "url": "http://127.0.0.1:3000/manifest.json",
+          "status": 200,
+          "ct": "text/html",
+          "len": 6443,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react"
+        },
+        {
+          "url": "http://127.0.0.1:3000/manifest.webmanifest",
+          "status": 200,
+          "ct": "application/manifest+json; charset=utf-8",
+          "len": 473,
+          "isHtml": false,
+          "head": "{\"name\":\"Walkthru\",\"short_name\":\"Walkthru\",\"description\":\"Walk the site with your plans. Every note lands on the right spot.\",\"start_url\":\"/"
+        },
+        {
+          "url": "http://127.0.0.1:3000/sw.js",
+          "status": 200,
+          "ct": "text/html",
+          "len": 6443,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react"
+        },
+        {
+          "url": "http://127.0.0.1:3000/service-worker.js",
+          "status": 200,
+          "ct": "text/html",
+          "len": 6443,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react"
+        },
+        {
+          "url": "http://127.0.0.1:3000/manifest.webmanifest",
+          "status": 200,
+          "ct": "application/manifest+json; charset=utf-8",
+          "len": 473,
+          "isHtml": false,
+          "head": "{\"name\":\"Walkthru\",\"short_name\":\"Walkthru\",\"description\":\"Walk the site with your plans. Every note lands on the right spot.\",\"start_url\":\"/"
+        },
+        {
+          "url": "http://127.0.0.1:3000/manifest.webmanifest",
+          "status": 200,
+          "ct": "application/manifest+json; charset=utf-8",
+          "len": 473,
+          "isHtml": false,
+          "head": "{\"name\":\"Walkthru\",\"short_name\":\"Walkthru\",\"description\":\"Walk the site with your plans. Every note lands on the right spot.\",\"start_url\":\"/"
+        }
+      ],
+      "off": {
+        "ms": 2414,
+        "err": "page.reload: net::ERR_INTERNET_DISCONNECTED\nCall log:\n  - waiting for navigation until \"domcontentloaded\"\n",
+        "title": "",
+        "url": "http://127.0.0.1:3000/",
+        "body": ""
+      },
+      "onlinePng": "/tmp/qa-evidence/evidence/audit-mobile/w33/offline/walk-web-online.png",
+      "offlinePng": "/tmp/qa-evidence/evidence/audit-mobile/w33/offline/walk-web-offline.png"
+    },
+    {
+      "name": "walk-expo",
+      "head": {
+        "title": "Walkthrough",
+        "url": "http://127.0.0.1:8099/",
+        "manifest": null,
+        "apple": null,
+        "theme": null,
+        "sw": {
+          "supported": true,
+          "regs": 0,
+          "controller": false,
+          "scopes": []
+        }
+      },
+      "fetches": [
+        {
+          "url": "http://127.0.0.1:8099/manifest.json",
+          "status": 200,
+          "ct": "text/html",
+          "len": 1261,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta "
+        },
+        {
+          "url": "http://127.0.0.1:8099/manifest.webmanifest",
+          "status": 200,
+          "ct": "text/html",
+          "len": 1261,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta "
+        },
+        {
+          "url": "http://127.0.0.1:8099/sw.js",
+          "status": 200,
+          "ct": "text/html",
+          "len": 1261,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta "
+        },
+        {
+          "url": "http://127.0.0.1:8099/service-worker.js",
+          "status": 200,
+          "ct": "text/html",
+          "len": 1261,
+          "isHtml": true,
+          "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta "
+        }
+      ],
+      "off": {
+        "ms": 2793,
+        "err": "page.reload: net::ERR_INTERNET_DISCONNECTED\nCall log:\n  - waiting for navigation until \"domcontentloaded\"\n",
+        "title": "",
+        "url": "http://127.0.0.1:8099/",
+        "body": ""
+      },
+      "onlinePng": "/tmp/qa-evidence/evidence/audit-mobile/w33/offline/walk-expo-online.png",
+      "offlinePng": "/tmp/qa-evidence/evidence/audit-mobile/w33/offline/walk-expo-offline.png"
+    }
+  ],
+  "at": "2026-12-10T07:48:45.723Z"
+}
