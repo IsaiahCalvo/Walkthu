@@ -1,0 +1,19 @@
+{
+  "pass": "W15",
+  "when": "2026-12-10T04:46:20Z",
+  "guest": true,
+  "password": false,
+  "liveSignIn": false,
+  "productPR": false,
+  "totalMs": 102173,
+  "cameraFollowMs": 11747,
+  "cameraMoreMs": 4628,
+  "pinch": {
+    "survey390": { "ms": 9273, "w": [326, 970, 313, 3107], "drewOnPinch": -1, "pan": false, "momentum": false },
+    "surveyIpad": { "ms": 9506, "w": [684, 2036, 657, 6520, 760], "drewOnPinch": 0, "zoom": "533%", "pan": false },
+    "walkthru390": { "ms": 6063, "w": [330, 664, 330, 1650], "drewOnPinch": 0, "maxX": 5, "pan": false },
+    "walkthruIpad": { "ms": 6200, "w": [760, 1501, 760, 3800], "drewOnPinch": 0, "maxX": 5 },
+    "plot390": { "ms": 8466, "w": [378, 1125, 363, 3603], "drewOnPinch": 0, "pan": true, "momentum": true, "viewport": true },
+    "plotIpad": { "ms": 8480, "w": [377, 377, 377], "zoom": "12%", "desk": true, "pinchNoop": true }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "startedAt": "2026-12-10T04:47:18.447Z",
+  "names": [],
+  "allRail": [
+    {
+      "name": "Back to documents",
+      "y": 1
+    },
+    {
+      "name": "Export",
+      "y": 1
+    },
+    {
+      "name": "Pan",
+      "y": 93
+    },
+    {
+      "name": "Rectangle Select",
+      "y": 126
+    },
+    {
+      "name": "Draw",
+      "y": 171
+    },
+    {
+      "name": "Shapes",
+      "y": 204
+    },
+    {
+      "name": "Text",
+      "y": 237
+    },
+    {
+      "name": "More document options",
+      "y": 686
+    },
+    {
+      "name": "History",
+      "y": 719
+    },
+    {
+      "name": "Not saved. 1 active user",
+      "y": 752
+    },
+    {
+      "name": "Open spaces",
+      "y": 806
+    }
+  ],
+  "clickedRail": {
+    "name": "Rectangle Select",
+    "y": 126
+  },
+  "chooser": false,
+  "inputs": [
+    {
+      "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx",
+      "capture": null,
+      "hidden": false
+    },
+    {
+      "accept": "application/pdf",
+      "capture": null,
+      "hidden": false
+    }
+  ],
+  "body": "1 / 1 U Box Lasso Text No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+  "ms": 11747
+}
