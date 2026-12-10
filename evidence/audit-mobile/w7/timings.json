@@ -1,0 +1,43 @@
+{
+  "pass": "W7",
+  "when": "2026-12-10T03:30:00Z",
+  "device": "Chromium 390x844 hasTouch isMobile",
+  "guest": true,
+  "password": false,
+  "liveSignIn": false,
+  "firstPassMs": 456599,
+  "followUpMs": 134816,
+  "pages": {
+    "surveyGuestMs": 1578,
+    "surveySampleMs": 2006,
+    "surveyAddMs": 155,
+    "surveyAfterAdd": "1 / 2 pages",
+    "walkthruMs": 1389,
+    "walkthruTapPage2Ms": 67,
+    "walkthruPageCounts": { "0": 1, "1": 1, "2": 1 },
+    "walkthruAddButtons": []
+  },
+  "nodes": {
+    "planMs": 1693,
+    "openNodeMs": 209,
+    "openFromListMs": 84,
+    "renameMs": 3349,
+    "moveUndoRestored": true,
+    "markupUndo2Redo1": true,
+    "surveyMarkupUndo2Redo1": true
+  },
+  "search": {
+    "walkthruFindRoof": true,
+    "walkthruMiss": true,
+    "walkthruJump": true
+  },
+  "perf": {
+    "nodes": 200,
+    "idleFps": 62,
+    "idleHeapMb": 62,
+    "busyFps": 62,
+    "busyHeapMb": 57,
+    "tapLobbyMs": 30311,
+    "tapN100Ms": 30452
+  }
+}
