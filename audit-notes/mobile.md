@@ -1056,6 +1056,30 @@ Survey Vite `:5199` guest `/mobile` `device-files=1`. Plot Vite `:5173` guest **
 
 Comments: [#2463](https://github.com/IsaiahCalvo/Survey/issues/2463#issuecomment-7578922624) [#898](https://github.com/IsaiahCalvo/Plot/issues/898#issuecomment-7578922655) [#2483](https://github.com/IsaiahCalvo/Survey/issues/2483#issuecomment-7578922629) [#2131](https://github.com/IsaiahCalvo/Survey/issues/2131#issuecomment-7578922634) [#889](https://github.com/IsaiahCalvo/Plot/issues/889#issuecomment-7578922971) [#888](https://github.com/IsaiahCalvo/Plot/issues/888#issuecomment-7578923029) [#2262](https://github.com/IsaiahCalvo/Survey/issues/2262#issuecomment-7578922972).
 
+### W33 Walkthru public surfaces + cold Fast 3G bytes + offline (~07:50 UTC)
+
+Walkthru **web** Vite `:3000` (local `npx vite`, not committed). Expo `:8099` Sign in only. Survey `:5199` guest `/mobile`. Plot `:5173` guest **Plot Test**. Stub `:54421` 200. Phone 390×844 `isMobile`; iPad 820×1180 `isMobile` false. Fast 3G = 562.5 ms RTT, 1.6 Mbps / 750 kbps + CPU **4×**, empty cache. Guest / Plot Test / no password. No product PR. Harness stayed in `/tmp/audit-mobile`. SHAs Survey `2790cd5` / Plot live `593f749` / Walkthu `d16d60b2` — same as W25, so **skip** [#2453](https://github.com/IsaiahCalvo/Survey/issues/2453) and Plot [#904](https://github.com/IsaiahCalvo/Plot/issues/904). Evidence [`7fd92a71`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w33/). W25 had **no** Fast 3G numbers; compare W24 / unthrottled W25.
+
+No in-app `/pricing` or `/help` (404 “This page isn't here”). Footer Pricing / Docs / Privacy / Terms go to `kalvoe.com`. In-app `/privacy` and `/terms` work when opened directly.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Walkthru web `/` 390 / 820 | **2106** / **863** | Sign in, Create account, Try it. Footer 19 px leftover height. [390](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/walk/home-390.png?raw=true) [820](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/walk/home-820.png?raw=true) |
+| Walkthru `/try` 390 | **468** | Mark up a PDF / Open a PDF. Logo **99×21**, Create one **65×17**. [try](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/walk/try-390.png?raw=true) |
+| `/try` + sample PDF | wall **8584** after wait | Viewer **1 / 1 sample-floor-plan**, canvases 1688×1093 and 3517×2276. [plan](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/walk/try-pdf-390-wait8.png?raw=true) |
+| `/privacy` `/terms` | **~400–600** | Full policy. [privacy](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/walk/privacy-390.png?raw=true) |
+| `/guest` no hash | **8456** | Blank spinner. New [#1036](https://github.com/IsaiahCalvo/Walkthu/issues/1036). [guest](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/walk/guest-390.png?raw=true) |
+| `/shared/not-a-token` | **8511** | “This page isn't here”. Expo leftover [#883](https://github.com/IsaiahCalvo/Walkthu/issues/883). [shared](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/walk/shared-390.png?raw=true) |
+| Landscape 844×390 home | **834** | Try it **on screen**; footer still clipped leftover [#735](https://github.com/IsaiahCalvo/Walkthu/issues/735). [ls](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/walk/home-844ls.png?raw=true) |
+| Web `/` Fast 3G 4× | **50964**; 10.0 MB; **248** reqs | FP **50080**. New [#1035](https://github.com/IsaiahCalvo/Walkthu/issues/1035). [slow](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/walk/home-390-fast3g.png?raw=true) |
+| Survey cold Fast 3G | TTI **never**; **4.75 MB**; **294** reqs | FP **644**. W25 unthrottled **3487**. Leftover [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253). [splash](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/cold/survey-fast3g.png?raw=true) |
+| Plot cold Fast 3G | TTI **never**; **7.08 MB**; **644** reqs | FP **6492**. W25 unthrottled **3809**. Leftover [#891](https://github.com/IsaiahCalvo/Plot/issues/891). [blank](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/cold/plot-fast3g.png?raw=true) |
+| Offline reload all four | SW regs **0** | `ERR_INTERNET_DISCONNECTED`. Leftover [#2192](https://github.com/IsaiahCalvo/Survey/issues/2192) [#895](https://github.com/IsaiahCalvo/Plot/issues/895) [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759). Walkthru web **does** serve JSON `/manifest.webmanifest` (473 B). [Survey](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w33/offline/survey-offline.png?raw=true) |
+
+**New issues:** Walkthu [#1035](https://github.com/IsaiahCalvo/Walkthu/issues/1035) (web Fast 3G 10 MB / 248 reqs / ~50 s), [#1036](https://github.com/IsaiahCalvo/Walkthu/issues/1036) (`/guest` spinner until `getSession`).
+
+Comments: [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253#issuecomment-7579159755) [#891](https://github.com/IsaiahCalvo/Plot/issues/891#issuecomment-7579159813) [#2192](https://github.com/IsaiahCalvo/Survey/issues/2192#issuecomment-7579159724) [#895](https://github.com/IsaiahCalvo/Plot/issues/895#issuecomment-7579159737) [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759#issuecomment-7579160147) [#735](https://github.com/IsaiahCalvo/Walkthu/issues/735#issuecomment-7579160165) [#883](https://github.com/IsaiahCalvo/Walkthu/issues/883#issuecomment-7579160181) [#831](https://github.com/IsaiahCalvo/Walkthu/issues/831#issuecomment-7579160174).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
