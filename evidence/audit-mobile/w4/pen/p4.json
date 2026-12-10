@@ -1,0 +1,270 @@
+{
+  "ms": 3043,
+  "nav": {
+    "status": 200,
+    "ms": 1333
+  },
+  "drew": true,
+  "box": {
+    "x": 215,
+    "y": 354
+  },
+  "finger": {
+    "ok": true,
+    "tag": "DIV",
+    "cls": "css-view-g5y9jx r-bottom-1p0dtai r-left-1d2f490 r-position-u8s1d r-right-zchlnj "
+  },
+  "palm": {
+    "ok": true,
+    "tag": "DIV",
+    "cls": "css-view-g5y9jx r-bottom-1p0dtai r-left-1d2f490 r-position-u8s1d r-right-zchlnj "
+  },
+  "pen": {
+    "ok": true,
+    "tag": "DIV",
+    "cls": "css-view-g5y9jx r-bottom-1p0dtai r-left-1d2f490 r-position-u8s1d r-right-zchlnj "
+  },
+  "tools": [
+    "Back to documents",
+    "Previous page",
+    "Page 1 of 1. Show all pages",
+    "Next page",
+    "Undo markup",
+    "Redo markup",
+    "Sync now",
+    "pen",
+    "line",
+    "arrow",
+    "callout",
+    "eraser",
+    "Select",
+    "Place nodes",
+    "Draw",
+    "Photo or video",
+    "Notes",
+    "All nodes",
+    "Capture menu",
+    "Node Lobby door",
+    "Notes, 0",
+    "Category for new nodes",
+    "Start recording"
+  ],
+  "hasHighlighter": false,
+  "ink": {
+    "before": 22,
+    "afterFinger": 23,
+    "afterPalm": 23,
+    "afterPen": 24,
+    "fingerDelta": 1,
+    "palmDelta": 0,
+    "penDelta": 1,
+    "last": [
+      {
+        "dLen": 14,
+        "sw": 1.5,
+        "w": 5,
+        "h": 10,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 14,
+        "sw": 1.5,
+        "w": 4,
+        "h": 8,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 12,
+        "sw": 1.5,
+        "w": 6,
+        "h": 3,
+        "stroke": "#9a9a97"
+      },
+      {
+        "dLen": 13,
+        "sw": 1.5,
+        "w": 4,
+        "h": 8,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 13,
+        "sw": 1.5,
+        "w": 3,
+        "h": 7,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 56,
+        "sw": 1.5,
+        "w": 11,
+        "h": 7,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 14,
+        "sw": 1.5,
+        "w": 3,
+        "h": 7,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 54,
+        "sw": 1.5,
+        "w": 11,
+        "h": 7,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 50,
+        "sw": 1.5,
+        "w": 13,
+        "h": 6,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 10,
+        "sw": 1.5,
+        "w": 4,
+        "h": 4,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 51,
+        "sw": 1.5,
+        "w": 13,
+        "h": 6,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 9,
+        "sw": 1.5,
+        "w": 4,
+        "h": 4,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 132,
+        "sw": 1.5,
+        "w": 12,
+        "h": 12,
+        "stroke": "#d2d1cc"
+      },
+      {
+        "dLen": 9,
+        "sw": 1.5,
+        "w": 3,
+        "h": 3,
+        "stroke": "#e07a5e"
+      },
+      {
+        "dLen": 128,
+        "sw": 1.5,
+        "w": 14,
+        "h": 14,
+        "stroke": "#e07a5e"
+      },
+      {
+        "dLen": 178,
+        "sw": 1.5,
+        "w": 14,
+        "h": 11,
+        "stroke": "#d2d1cc"
+      },
+      {
+        "dLen": 113,
+        "sw": 1.5,
+        "w": 13,
+        "h": 13,
+        "stroke": "#d2d1cc"
+      },
+      {
+        "dLen": 23,
+        "sw": 1.5,
+        "w": 4,
+        "h": 4,
+        "stroke": "#d2d1cc"
+      },
+      {
+        "dLen": 9,
+        "sw": 1.5,
+        "w": 0,
+        "h": 0,
+        "stroke": "#d2d1cc"
+      },
+      {
+        "dLen": 9,
+        "sw": 1.5,
+        "w": 0,
+        "h": 0,
+        "stroke": "#d2d1cc"
+      },
+      {
+        "dLen": 224,
+        "sw": 3,
+        "w": 119,
+        "h": 14,
+        "stroke": "#ba4f2c"
+      },
+      {
+        "dLen": 242,
+        "sw": 3,
+        "w": 119,
+        "h": 14,
+        "stroke": "#ba4f2c"
+      },
+      {
+        "dLen": 115,
+        "sw": 1.5,
+        "w": 17,
+        "h": 16,
+        "stroke": "#e8e7e2"
+      },
+      {
+        "dLen": 12,
+        "sw": 1.5,
+        "w": 6,
+        "h": 3,
+        "stroke": "#9a9a97"
+      }
+    ]
+  },
+  "bodyBefore": "1 / 1\nLobby door\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord",
+  "logs": [
+    {
+      "t": 1009,
+      "type": "warning",
+      "text": "Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle ex"
+    },
+    {
+      "t": 2078,
+      "type": "pageerror",
+      "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+    },
+    {
+      "t": 2079,
+      "type": "pageerror",
+      "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+    },
+    {
+      "t": 2438,
+      "type": "pageerror",
+      "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+    },
+    {
+      "t": 2438,
+      "type": "pageerror",
+      "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+    },
+    {
+      "t": 2789,
+      "type": "pageerror",
+      "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+    },
+    {
+      "t": 2790,
+      "type": "pageerror",
+      "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+    }
+  ]
+}

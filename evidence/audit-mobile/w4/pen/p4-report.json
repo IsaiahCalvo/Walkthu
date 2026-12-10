@@ -1,0 +1,824 @@
+{
+  "startedAt": "2026-12-10T02:57:00.627Z",
+  "probes": {
+    "p4": {
+      "ms": 3043,
+      "nav": {
+        "status": 200,
+        "ms": 1333
+      },
+      "drew": true,
+      "box": {
+        "x": 215,
+        "y": 354
+      },
+      "finger": {
+        "ok": true,
+        "tag": "DIV",
+        "cls": "css-view-g5y9jx r-bottom-1p0dtai r-left-1d2f490 r-position-u8s1d r-right-zchlnj "
+      },
+      "palm": {
+        "ok": true,
+        "tag": "DIV",
+        "cls": "css-view-g5y9jx r-bottom-1p0dtai r-left-1d2f490 r-position-u8s1d r-right-zchlnj "
+      },
+      "pen": {
+        "ok": true,
+        "tag": "DIV",
+        "cls": "css-view-g5y9jx r-bottom-1p0dtai r-left-1d2f490 r-position-u8s1d r-right-zchlnj "
+      },
+      "tools": [
+        "Back to documents",
+        "Previous page",
+        "Page 1 of 1. Show all pages",
+        "Next page",
+        "Undo markup",
+        "Redo markup",
+        "Sync now",
+        "pen",
+        "line",
+        "arrow",
+        "callout",
+        "eraser",
+        "Select",
+        "Place nodes",
+        "Draw",
+        "Photo or video",
+        "Notes",
+        "All nodes",
+        "Capture menu",
+        "Node Lobby door",
+        "Notes, 0",
+        "Category for new nodes",
+        "Start recording"
+      ],
+      "hasHighlighter": false,
+      "ink": {
+        "before": 22,
+        "afterFinger": 23,
+        "afterPalm": 23,
+        "afterPen": 24,
+        "fingerDelta": 1,
+        "palmDelta": 0,
+        "penDelta": 1,
+        "last": [
+          {
+            "dLen": 14,
+            "sw": 1.5,
+            "w": 5,
+            "h": 10,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 14,
+            "sw": 1.5,
+            "w": 4,
+            "h": 8,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 12,
+            "sw": 1.5,
+            "w": 6,
+            "h": 3,
+            "stroke": "#9a9a97"
+          },
+          {
+            "dLen": 13,
+            "sw": 1.5,
+            "w": 4,
+            "h": 8,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 13,
+            "sw": 1.5,
+            "w": 3,
+            "h": 7,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 56,
+            "sw": 1.5,
+            "w": 11,
+            "h": 7,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 14,
+            "sw": 1.5,
+            "w": 3,
+            "h": 7,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 54,
+            "sw": 1.5,
+            "w": 11,
+            "h": 7,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 50,
+            "sw": 1.5,
+            "w": 13,
+            "h": 6,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 10,
+            "sw": 1.5,
+            "w": 4,
+            "h": 4,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 51,
+            "sw": 1.5,
+            "w": 13,
+            "h": 6,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 9,
+            "sw": 1.5,
+            "w": 4,
+            "h": 4,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 132,
+            "sw": 1.5,
+            "w": 12,
+            "h": 12,
+            "stroke": "#d2d1cc"
+          },
+          {
+            "dLen": 9,
+            "sw": 1.5,
+            "w": 3,
+            "h": 3,
+            "stroke": "#e07a5e"
+          },
+          {
+            "dLen": 128,
+            "sw": 1.5,
+            "w": 14,
+            "h": 14,
+            "stroke": "#e07a5e"
+          },
+          {
+            "dLen": 178,
+            "sw": 1.5,
+            "w": 14,
+            "h": 11,
+            "stroke": "#d2d1cc"
+          },
+          {
+            "dLen": 113,
+            "sw": 1.5,
+            "w": 13,
+            "h": 13,
+            "stroke": "#d2d1cc"
+          },
+          {
+            "dLen": 23,
+            "sw": 1.5,
+            "w": 4,
+            "h": 4,
+            "stroke": "#d2d1cc"
+          },
+          {
+            "dLen": 9,
+            "sw": 1.5,
+            "w": 0,
+            "h": 0,
+            "stroke": "#d2d1cc"
+          },
+          {
+            "dLen": 9,
+            "sw": 1.5,
+            "w": 0,
+            "h": 0,
+            "stroke": "#d2d1cc"
+          },
+          {
+            "dLen": 224,
+            "sw": 3,
+            "w": 119,
+            "h": 14,
+            "stroke": "#ba4f2c"
+          },
+          {
+            "dLen": 242,
+            "sw": 3,
+            "w": 119,
+            "h": 14,
+            "stroke": "#ba4f2c"
+          },
+          {
+            "dLen": 115,
+            "sw": 1.5,
+            "w": 17,
+            "h": 16,
+            "stroke": "#e8e7e2"
+          },
+          {
+            "dLen": 12,
+            "sw": 1.5,
+            "w": 6,
+            "h": 3,
+            "stroke": "#9a9a97"
+          }
+        ]
+      },
+      "bodyBefore": "1 / 1\nLobby door\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord",
+      "logs": [
+        {
+          "t": 1009,
+          "type": "warning",
+          "text": "Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle ex"
+        },
+        {
+          "t": 2078,
+          "type": "pageerror",
+          "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+        },
+        {
+          "t": 2079,
+          "type": "pageerror",
+          "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+        },
+        {
+          "t": 2438,
+          "type": "pageerror",
+          "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+        },
+        {
+          "t": 2438,
+          "type": "pageerror",
+          "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+        },
+        {
+          "t": 2789,
+          "type": "pageerror",
+          "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+        },
+        {
+          "t": 2790,
+          "type": "pageerror",
+          "text": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+        }
+      ]
+    },
+    "p5": {
+      "nav": {
+        "empty": {
+          "status": 200,
+          "ms": 1332
+        },
+        "small": {
+          "status": 200,
+          "ms": 1309
+        },
+        "huge": {
+          "status": 200,
+          "ms": 1321
+        }
+      },
+      "reject": {
+        "clicked": true,
+        "hadChooser": true,
+        "pickMs": 1518,
+        "fatBytes": 109223025,
+        "dialogs": [],
+        "text": "1 / 1\nUpload Floor Plan (PDF or Image)\n1 node is on other pages.\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord",
+        "emptyText": "1 / 1\nUpload Floor Plan (PDF or Image)\n1 node is on other pages.\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord"
+      },
+      "small": {
+        "pickMs": 10623,
+        "fileBytes": 10468,
+        "mid": {
+          "text": "1 / 1\nUploading…\n1 node is on other pages.\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord",
+          "inkCount": 22,
+          "ink": [
+            {
+              "dLen": 14,
+              "sw": 1.5,
+              "w": 5,
+              "h": 10,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 14,
+              "sw": 1.5,
+              "w": 4,
+              "h": 8,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 12,
+              "sw": 1.5,
+              "w": 6,
+              "h": 3,
+              "stroke": "#9a9a97"
+            },
+            {
+              "dLen": 13,
+              "sw": 1.5,
+              "w": 4,
+              "h": 8,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 13,
+              "sw": 1.5,
+              "w": 3,
+              "h": 7,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 56,
+              "sw": 1.5,
+              "w": 11,
+              "h": 7,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 14,
+              "sw": 1.5,
+              "w": 3,
+              "h": 7,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 54,
+              "sw": 1.5,
+              "w": 11,
+              "h": 7,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 50,
+              "sw": 1.5,
+              "w": 13,
+              "h": 6,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 10,
+              "sw": 1.5,
+              "w": 4,
+              "h": 4,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 51,
+              "sw": 1.5,
+              "w": 13,
+              "h": 6,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 9,
+              "sw": 1.5,
+              "w": 4,
+              "h": 4,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 132,
+              "sw": 1.5,
+              "w": 12,
+              "h": 12,
+              "stroke": "#e07a5e"
+            },
+            {
+              "dLen": 9,
+              "sw": 1.5,
+              "w": 3,
+              "h": 3,
+              "stroke": "#d2d1cc"
+            },
+            {
+              "dLen": 128,
+              "sw": 1.5,
+              "w": 14,
+              "h": 14,
+              "stroke": "#d2d1cc"
+            },
+            {
+              "dLen": 178,
+              "sw": 1.5,
+              "w": 14,
+              "h": 11,
+              "stroke": "#d2d1cc"
+            },
+            {
+              "dLen": 113,
+              "sw": 1.5,
+              "w": 13,
+              "h": 13,
+              "stroke": "#d2d1cc"
+            },
+            {
+              "dLen": 23,
+              "sw": 1.5,
+              "w": 4,
+              "h": 4,
+              "stroke": "#d2d1cc"
+            },
+            {
+              "dLen": 9,
+              "sw": 1.5,
+              "w": 0,
+              "h": 0,
+              "stroke": "#d2d1cc"
+            },
+            {
+              "dLen": 9,
+              "sw": 1.5,
+              "w": 0,
+              "h": 0,
+              "stroke": "#d2d1cc"
+            },
+            {
+              "dLen": 115,
+              "sw": 1.5,
+              "w": 17,
+              "h": 16,
+              "stroke": "#e8e7e2"
+            },
+            {
+              "dLen": 12,
+              "sw": 1.5,
+              "w": 6,
+              "h": 3,
+              "stroke": "#9a9a97"
+            }
+          ],
+          "buttons": [
+            {
+              "name": "Back to documents",
+              "w": 44,
+              "h": 44,
+              "x": 2,
+              "y": 0
+            },
+            {
+              "name": "Previous page",
+              "w": 28,
+              "h": 44,
+              "x": 67,
+              "y": 0
+            },
+            {
+              "name": "Page 1 of 1. Show all pages",
+              "w": 112,
+              "h": 28,
+              "x": 95,
+              "y": 8
+            },
+            {
+              "name": "Next page",
+              "w": 28,
+              "h": 44,
+              "x": 207,
+              "y": 0
+            },
+            {
+              "name": "Undo markup",
+              "w": 44,
+              "h": 44,
+              "x": 256,
+              "y": 0
+            },
+            {
+              "name": "Redo markup",
+              "w": 44,
+              "h": 44,
+              "x": 300,
+              "y": 0
+            },
+            {
+              "name": "Sync now",
+              "w": 44,
+              "h": 44,
+              "x": 344,
+              "y": 0
+            },
+            {
+              "name": "Select",
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 52
+            },
+            {
+              "name": "Place nodes",
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 85
+            },
+            {
+              "name": "Draw",
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 118
+            },
+            {
+              "name": "Photo or video",
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 161
+            },
+            {
+              "name": "Notes",
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 194
+            },
+            {
+              "name": "All nodes",
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 227
+            },
+            {
+              "name": "Capture menu",
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 707
+            },
+            {
+              "name": "Uploading…",
+              "w": 102,
+              "h": 40,
+              "x": 162,
+              "y": 374
+            },
+            {
+              "name": "Notes, 0",
+              "w": 30,
+              "h": 30,
+              "x": 10,
+              "y": 804
+            },
+            {
+              "name": "Category for new nodes",
+              "w": 132,
+              "h": 30,
+              "x": 129,
+              "y": 804
+            },
+            {
+              "name": "Start recording",
+              "w": 82,
+              "h": 30,
+              "x": 298,
+              "y": 804
+            }
+          ],
+          "injectBytes": null,
+          "injects": [],
+          "heap": {
+            "usedMB": 42,
+            "totalMB": 53,
+            "limitMB": 4192
+          }
+        },
+        "late": {
+          "text": "1 / 1\nUploading…\n1 node is on other pages.\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord",
+          "injectBytes": null,
+          "injects": [],
+          "heap": {
+            "usedMB": 42,
+            "totalMB": 53,
+            "limitMB": 4192
+          }
+        },
+        "dialogs": []
+      },
+      "huge": {
+        "pickMs": 12073,
+        "crashed": false,
+        "injectBytes": null,
+        "injects": [],
+        "heap": {
+          "usedMB": 42,
+          "totalMB": 53,
+          "limitMB": 4192
+        },
+        "text": "1 / 1\nUploading…\n1 node is on other pages.\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord",
+        "logs": [
+          {
+            "t": 19210,
+            "type": "warning",
+            "text": "Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle ex"
+          }
+        ]
+      },
+      "ms": 28697
+    },
+    "p6": {
+      "ms": 8909,
+      "nav": {
+        "status": 200,
+        "ms": 1315
+      },
+      "timings": {
+        "projectsMs": 775,
+        "templatesMs": 757,
+        "settingsMs": 1248,
+        "openMs": 1358,
+        "tabNav": {
+          "status": 200,
+          "ms": 1311
+        }
+      },
+      "settingsTap": true,
+      "hits": {
+        "new": {
+          "name": "New",
+          "w": 63,
+          "h": 28,
+          "x": 315,
+          "y": 54
+        },
+        "rail": [
+          {
+            "name": "Select",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 52
+          },
+          {
+            "name": "Place nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 85
+          },
+          {
+            "name": "Draw",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 118
+          },
+          {
+            "name": "Photo or video",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 161
+          },
+          {
+            "name": "Notes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 194
+          },
+          {
+            "name": "All nodes",
+            "w": 28,
+            "h": 28,
+            "x": 4,
+            "y": 227
+          },
+          {
+            "name": "Notes, 0",
+            "w": 30,
+            "h": 30,
+            "x": 10,
+            "y": 804
+          }
+        ],
+        "tabs": [
+          {
+            "name": "Search documents",
+            "w": 163,
+            "h": 16,
+            "x": 33,
+            "y": 60
+          },
+          {
+            "name": "Documents",
+            "w": 127,
+            "h": 48,
+            "x": 4,
+            "y": 793
+          },
+          {
+            "name": "Projects",
+            "w": 127,
+            "h": 48,
+            "x": 131,
+            "y": 793
+          },
+          {
+            "name": "Templates",
+            "w": 127,
+            "h": 48,
+            "x": 259,
+            "y": 793
+          }
+        ]
+      },
+      "homeText": "Documents\n1 document\nLast edited\nNew\nOffline. Local capture remains queued.\nCedar Studio QA\nIn progress · Collier NYC · Dec 7, 2026\nDocuments\nProjects\nTemplates",
+      "projectsText": "Projects\n1 project\nCollier NYC\nDocuments in this project\nDocuments\nProjects\nTemplates",
+      "templatesText": "Templates\n1 template\nNew\nNew nodes on this device use these Categories. Edit colours and icons on the web.\nDoors\n1 category\nDocuments\nProjects\nTemplates",
+      "settingsText": "Templates\n1 template\nNew\nNew nodes on this device use these Categories. Edit colours and icons on the web.\nDoors\n1 category\nDocuments\nProjects\nTemplates",
+      "planText": "1 / 1\nLobby door\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord",
+      "drawTools": [
+        "pen",
+        "line",
+        "arrow",
+        "callout",
+        "eraser"
+      ],
+      "tabletText": "Documents\n1 document\nLast edited\nNew\nOffline. Local capture remains queued.\nCedar Studio QA\nIn progress · Collier NYC · Dec 7, 2026\nDocuments\nProjects\nTemplates",
+      "tabletButtons": [
+        {
+          "name": "Account",
+          "w": 28,
+          "h": 28,
+          "x": 780,
+          "y": 14
+        },
+        {
+          "name": "Search documents",
+          "w": 586,
+          "h": 16,
+          "x": 40,
+          "y": 60
+        },
+        {
+          "name": "Last edited",
+          "w": 98,
+          "h": 28,
+          "x": 641,
+          "y": 54
+        },
+        {
+          "name": "New",
+          "w": 63,
+          "h": 28,
+          "x": 745,
+          "y": 54
+        },
+        {
+          "name": "More for Cedar Studio QA",
+          "w": 36,
+          "h": 70,
+          "x": 11,
+          "y": 148
+        },
+        {
+          "name": "Cedar Studio QAIn progress · Collier NYC · Dec 7",
+          "w": 762,
+          "h": 70,
+          "x": 47,
+          "y": 148
+        },
+        {
+          "name": "Documents",
+          "w": 271,
+          "h": 48,
+          "x": 4,
+          "y": 1129
+        },
+        {
+          "name": "Projects",
+          "w": 271,
+          "h": 48,
+          "x": 275,
+          "y": 1129
+        },
+        {
+          "name": "Templates",
+          "w": 271,
+          "h": 48,
+          "x": 545,
+          "y": 1129
+        }
+      ],
+      "logs": [
+        {
+          "t": 36774,
+          "type": "warning",
+          "text": "Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle ex"
+        }
+      ]
+    }
+  },
+  "totalMs": 40753
+}

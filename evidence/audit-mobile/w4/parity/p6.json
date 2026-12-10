@@ -1,0 +1,193 @@
+{
+  "ms": 8909,
+  "nav": {
+    "status": 200,
+    "ms": 1315
+  },
+  "timings": {
+    "projectsMs": 775,
+    "templatesMs": 757,
+    "settingsMs": 1248,
+    "openMs": 1358,
+    "tabNav": {
+      "status": 200,
+      "ms": 1311
+    }
+  },
+  "settingsTap": true,
+  "hits": {
+    "new": {
+      "name": "New",
+      "w": 63,
+      "h": 28,
+      "x": 315,
+      "y": 54
+    },
+    "rail": [
+      {
+        "name": "Select",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 52
+      },
+      {
+        "name": "Place nodes",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 85
+      },
+      {
+        "name": "Draw",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 118
+      },
+      {
+        "name": "Photo or video",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 161
+      },
+      {
+        "name": "Notes",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 194
+      },
+      {
+        "name": "All nodes",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 227
+      },
+      {
+        "name": "Notes, 0",
+        "w": 30,
+        "h": 30,
+        "x": 10,
+        "y": 804
+      }
+    ],
+    "tabs": [
+      {
+        "name": "Search documents",
+        "w": 163,
+        "h": 16,
+        "x": 33,
+        "y": 60
+      },
+      {
+        "name": "Documents",
+        "w": 127,
+        "h": 48,
+        "x": 4,
+        "y": 793
+      },
+      {
+        "name": "Projects",
+        "w": 127,
+        "h": 48,
+        "x": 131,
+        "y": 793
+      },
+      {
+        "name": "Templates",
+        "w": 127,
+        "h": 48,
+        "x": 259,
+        "y": 793
+      }
+    ]
+  },
+  "homeText": "Documents\n1 document\nLast edited\nNew\nOffline. Local capture remains queued.\nCedar Studio QA\nIn progress \u00b7 Collier NYC \u00b7 Dec 7, 2026\nDocuments\nProjects\nTemplates",
+  "projectsText": "Projects\n1 project\nCollier NYC\nDocuments in this project\nDocuments\nProjects\nTemplates",
+  "templatesText": "Templates\n1 template\nNew\nNew nodes on this device use these Categories. Edit colours and icons on the web.\nDoors\n1 category\nDocuments\nProjects\nTemplates",
+  "settingsText": "Templates\n1 template\nNew\nNew nodes on this device use these Categories. Edit colours and icons on the web.\nDoors\n1 category\nDocuments\nProjects\nTemplates",
+  "planText": "1 / 1\nLobby door\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord",
+  "drawTools": [
+    "pen",
+    "line",
+    "arrow",
+    "callout",
+    "eraser"
+  ],
+  "tabletText": "Documents\n1 document\nLast edited\nNew\nOffline. Local capture remains queued.\nCedar Studio QA\nIn progress \u00b7 Collier NYC \u00b7 Dec 7, 2026\nDocuments\nProjects\nTemplates",
+  "tabletButtons": [
+    {
+      "name": "Account",
+      "w": 28,
+      "h": 28,
+      "x": 780,
+      "y": 14
+    },
+    {
+      "name": "Search documents",
+      "w": 586,
+      "h": 16,
+      "x": 40,
+      "y": 60
+    },
+    {
+      "name": "Last edited",
+      "w": 98,
+      "h": 28,
+      "x": 641,
+      "y": 54
+    },
+    {
+      "name": "New",
+      "w": 63,
+      "h": 28,
+      "x": 745,
+      "y": 54
+    },
+    {
+      "name": "More for Cedar Studio QA",
+      "w": 36,
+      "h": 70,
+      "x": 11,
+      "y": 148
+    },
+    {
+      "name": "Cedar Studio QAIn progress \u00b7 Collier NYC \u00b7 Dec 7",
+      "w": 762,
+      "h": 70,
+      "x": 47,
+      "y": 148
+    },
+    {
+      "name": "Documents",
+      "w": 271,
+      "h": 48,
+      "x": 4,
+      "y": 1129
+    },
+    {
+      "name": "Projects",
+      "w": 271,
+      "h": 48,
+      "x": 275,
+      "y": 1129
+    },
+    {
+      "name": "Templates",
+      "w": 271,
+      "h": 48,
+      "x": 545,
+      "y": 1129
+    }
+  ],
+  "logs": [
+    {
+      "t": 36774,
+      "type": "warning",
+      "text": "Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle ex"
+    }
+  ]
+}

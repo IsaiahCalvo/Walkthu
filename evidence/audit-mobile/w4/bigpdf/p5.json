@@ -1,0 +1,95 @@
+{
+  "startedAt": "2026-12-10T02:59:53.186Z",
+  "reject": {
+    "navMs": 1267,
+    "pickMs": 2574,
+    "fatBytes": 109223025,
+    "after": {
+      "text": "1 / 1\nUpload Floor Plan (PDF or Image)\n1 node is on other pages.\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord",
+      "injectBytes": null,
+      "injects": [],
+      "alerts": [
+        {
+          "title": "Floor plan upload",
+          "message": "Choose a PDF, PNG, JPEG or WebP file up to 10 MB."
+        }
+      ],
+      "heap": 42
+    },
+    "logs": [
+      {
+        "type": "warning",
+        "text": "Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle exec pod install` first. Read more about autolinking: https://"
+      }
+    ]
+  },
+  "small": {
+    "navMs": 1234,
+    "waitMs": 1572,
+    "fileBytes": 10468,
+    "saw": {
+      "text": "1 / 1\nUploading\u2026\n1 node is on other pages.\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord",
+      "injectBytes": 13995,
+      "injects": [
+        {
+          "at": 1796871598671,
+          "bytes": 13995,
+          "preview": "window.renderPlanPreview(\"JVBERi0xLjQKMSAwIG9iajw8IC9UeXBlIC9DYXRhbG9nIC9QYWdlcyAyIDAgUiA+PmVuZG9iagoyIDAgb2JqPDwgL1R5cG"
+        }
+      ],
+      "alerts": [],
+      "heap": 42
+    },
+    "logs": [
+      {
+        "type": "log",
+        "text": "[audit-fs] base64 uri=blob:http://127.0.0.1:8099/6be866f4-9e33-48a9-9ada-3f2e34f5d9c4 size=10468 bytes=13960 ms=0"
+      },
+      {
+        "type": "log",
+        "text": "[audit-webview] inject bytes=13995"
+      }
+    ]
+  },
+  "huge": {
+    "navMs": 1210,
+    "waitMs": 3206,
+    "crashed": false,
+    "saw": {
+      "text": "1 / 1\nUploading\u2026\n1 node is on other pages.\nWorn tracker\nSwitch it on and hold it near this device.\nFind tracker\nNo category\nRecord",
+      "injectBytes": 145630735,
+      "injects": [
+        {
+          "at": 1796871604611,
+          "bytes": 145630735,
+          "preview": "window.renderPlanPreview(\"JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZy"
+        }
+      ],
+      "alerts": [],
+      "heap": 672
+    },
+    "logs": [
+      {
+        "type": "log",
+        "text": "[audit-fs] base64 uri=blob:http://127.0.0.1:8099/ded9426f-cdd1-4c34-b33c-7a9e93df751d size=109223025 bytes=145630700 ms=2861"
+      },
+      {
+        "type": "log",
+        "text": "[audit-webview] inject bytes=145630735"
+      }
+    ]
+  },
+  "settings": {
+    "navMs": 1232,
+    "accountCount": 1,
+    "openMs": 1652,
+    "settings": {
+      "text": "Settings\nAccount\nSigned in as\naudit@local.test\nWith\nEmail\nSync\nNodes, notes, photos and recordings save on this device first and send to the web when the device is online.\nSync now\nAbout\nWalkthrough\nVersion\n0.2.0 \u00b7 nightly\nPrivacy Policy\nTerms of Service\nSign out\nDelete account",
+      "injectBytes": null,
+      "injects": [],
+      "alerts": [],
+      "heap": 41
+    }
+  },
+  "totalMs": 14595
+}
