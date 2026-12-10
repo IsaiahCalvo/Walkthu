@@ -1,0 +1,1504 @@
+{
+  "startedAt": "2026-12-10T03:03:11.097Z",
+  "totalMs": 136117,
+  "offline": {
+    "ms": 109874,
+    "survey": {
+      "guestMs": 1567,
+      "sampleMs": 2036,
+      "homeOnline": {
+        "banners": [],
+        "longCssHits": [
+          "/* The live sheet panel (SheetSyncButton.jsx). A floating ca\u2026(12457)",
+          ":root {\n  --mobile-bottom-inset: max(10px, var(--native-safe\u2026(189964)",
+          "/* =========================================================\u2026(264235)"
+        ],
+        "hasConflict": false,
+        "body": "Documents 0 files Sign in Last edited New / Import No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Documents Projects Templates"
+      },
+      "before": {
+        "paths": 75,
+        "longPaths": 50,
+        "rustStrokes": 0,
+        "canvases": 2
+      },
+      "afterOnlineStroke": {
+        "paths": 77,
+        "longPaths": 52,
+        "rustStrokes": 0,
+        "canvases": 4
+      },
+      "midBanners": {
+        "banners": [],
+        "longCssHits": [
+          "/* The live sheet panel (SheetSyncButton.jsx). A floating ca\u2026(12457)",
+          ":root {\n  --mobile-bottom-inset: max(10px, var(--native-safe\u2026(189964)",
+          "/* =========================================================\u2026(264235)",
+          "/* src/components/collab/StorageFailureBanner.css\n * Phase 2\u2026(13121)"
+        ],
+        "hasConflict": false,
+        "body": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in"
+      },
+      "afterOfflineStroke": {
+        "paths": 79,
+        "longPaths": 54,
+        "rustStrokes": 0,
+        "canvases": 4
+      },
+      "afterReconnect": {
+        "paths": 79,
+        "longPaths": 54,
+        "rustStrokes": 0,
+        "canvases": 4
+      },
+      "reconnectBanners": {
+        "banners": [],
+        "longCssHits": [
+          "/* The live sheet panel (SheetSyncButton.jsx). A floating ca\u2026(12457)",
+          ":root {\n  --mobile-bottom-inset: max(10px, var(--native-safe\u2026(189964)",
+          "/* =========================================================\u2026(264235)",
+          "/* src/components/collab/StorageFailureBanner.css\n * Phase 2\u2026(13121)"
+        ],
+        "hasConflict": false,
+        "body": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in"
+      },
+      "lost": false,
+      "keptOffline": true
+    },
+    "walkthru": {
+      "homeMs": 1315,
+      "homeOnline": {
+        "banners": [],
+        "hasConflict": false,
+        "body": "Documents 1 document AL Last edited New Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026 Documents Projects Templates"
+      },
+      "planMs": 961,
+      "before": {
+        "paths": 32,
+        "longPaths": 22,
+        "rustStrokes": 0,
+        "canvases": 0
+      },
+      "afterOnlineStroke": {
+        "paths": 33,
+        "longPaths": 23,
+        "rustStrokes": 1,
+        "canvases": 0
+      },
+      "planOfflineBanners": {
+        "banners": [],
+        "hasConflict": false,
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+      },
+      "afterOfflineStroke": {
+        "paths": 34,
+        "longPaths": 24,
+        "rustStrokes": 2,
+        "canvases": 0
+      },
+      "noteTyped": "Basement note while radio is off",
+      "afterSyncOffline": {
+        "banners": [],
+        "hasConflict": false,
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record Notes Done Add note"
+      },
+      "homeOffline": {
+        "banners": [],
+        "hasConflict": false,
+        "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record Notes Done Add note"
+      },
+      "homeReconnect": {
+        "banners": [],
+        "hasConflict": false,
+        "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+      },
+      "planReconnectMs": 945,
+      "planReconnectInk": {
+        "paths": 32,
+        "longPaths": 22,
+        "rustStrokes": 0,
+        "canvases": 0
+      },
+      "planReconnectBanners": {
+        "banners": [],
+        "hasConflict": false,
+        "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+      },
+      "noteStillThere": false,
+      "notesAfterReconnect": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record Notes Done Add note",
+      "afterSyncOnline": {
+        "banners": [],
+        "hasConflict": false,
+        "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+      },
+      "lostInk": true
+    }
+  },
+  "a11y": {
+    "survey": {
+      "openMs": 1560,
+      "home": {
+        "tally": {
+          "controls": 9,
+          "iconOnly": 1,
+          "unlabeledIcons": 0,
+          "noName": 0,
+          "namedIcons": [
+            "Select"
+          ],
+          "under44": [
+            {
+              "name": "Sign in",
+              "w": 66.4,
+              "h": 28
+            },
+            {
+              "name": "New / Import",
+              "w": 112.5,
+              "h": 28
+            },
+            {
+              "name": "Try a sample drawing",
+              "w": 135.4,
+              "h": 28
+            }
+          ],
+          "htmlFs": 16,
+          "bodyFs": 16
+        },
+        "lowContrast": []
+      },
+      "sampleMs": 1973,
+      "plan": {
+        "tally": {
+          "controls": 29,
+          "iconOnly": 17,
+          "unlabeledIcons": 2,
+          "noName": 5,
+          "namedIcons": [
+            "Back to documents",
+            "Export",
+            "Previous page",
+            "Zoom and fit options",
+            "Zoom out",
+            "Zoom in",
+            "Next page",
+            "Undo",
+            "Redo",
+            "Draw",
+            "Text",
+            "More document options",
+            "History",
+            "Open spaces",
+            "Open survey"
+          ],
+          "under44": [
+            {
+              "name": "Zoom out",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Zoom in",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Pan",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Rectangle Select",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Draw",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Shapes",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Text",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "More document options",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "History",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Not saved. 1 active user",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Try a sample drawing",
+              "w": 135.4,
+              "h": 28
+            },
+            {
+              "name": "Open spaces",
+              "w": 30,
+              "h": 30
+            },
+            {
+              "name": "Open pages, search, and bookmarks",
+              "w": 124,
+              "h": 30
+            },
+            {
+              "name": "Open survey",
+              "w": 30,
+              "h": 30
+            },
+            {
+              "name": "Sign in",
+              "w": 41.3,
+              "h": 18.8
+            }
+          ],
+          "htmlFs": 16,
+          "bodyFs": 16
+        },
+        "lowContrast": []
+      },
+      "scale200": {
+        "scaleMethod": "setEmulatedOSTextScale",
+        "htmlFs": 16,
+        "bodyFs": 16,
+        "titleSample": "Documents 0 files Sign in Last edited New / Import No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Documents Projects Templates"
+      }
+    },
+    "walkthru": {
+      "openMs": 1315,
+      "home": {
+        "tally": {
+          "controls": 8,
+          "iconOnly": 1,
+          "unlabeledIcons": 0,
+          "noName": 0,
+          "namedIcons": [
+            "More for Cedar Studio QA"
+          ],
+          "under44": [
+            {
+              "name": "Account",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Last edited",
+              "w": 98.2,
+              "h": 28
+            },
+            {
+              "name": "New",
+              "w": 62.5,
+              "h": 28
+            },
+            {
+              "name": "More for Cedar Studio QA",
+              "w": 36,
+              "h": 70
+            }
+          ],
+          "htmlFs": 16,
+          "bodyFs": 16
+        },
+        "lowContrast": [
+          {
+            "text": "AL",
+            "color": [
+              0,
+              0,
+              0
+            ],
+            "bg": [
+              44,
+              44,
+              47
+            ],
+            "ratio": 1.51
+          },
+          {
+            "text": "Last edited",
+            "color": [
+              0,
+              0,
+              0
+            ],
+            "bg": [
+              19,
+              19,
+              21
+            ],
+            "ratio": 1.13
+          },
+          {
+            "text": "Documents",
+            "color": [
+              0,
+              0,
+              0
+            ],
+            "bg": [
+              44,
+              44,
+              47
+            ],
+            "ratio": 1.51
+          },
+          {
+            "text": "Projects",
+            "color": [
+              0,
+              0,
+              0
+            ],
+            "bg": [
+              19,
+              19,
+              21
+            ],
+            "ratio": 1.13
+          },
+          {
+            "text": "Templates",
+            "color": [
+              0,
+              0,
+              0
+            ],
+            "bg": [
+              19,
+              19,
+              21
+            ],
+            "ratio": 1.13
+          }
+        ]
+      },
+      "plan": {
+        "tally": {
+          "controls": 18,
+          "iconOnly": 15,
+          "unlabeledIcons": 0,
+          "noName": 0,
+          "namedIcons": [
+            "Back to documents",
+            "Previous page",
+            "Page 1 of 1. Show all pages",
+            "Next page",
+            "Undo markup",
+            "Redo markup",
+            "Sync now",
+            "Select",
+            "Place nodes",
+            "Draw",
+            "Photo or video",
+            "Notes",
+            "All nodes",
+            "Capture menu",
+            "Notes, 0"
+          ],
+          "under44": [
+            {
+              "name": "Previous page",
+              "w": 28,
+              "h": 44
+            },
+            {
+              "name": "Page 1 of 1. Show all pages",
+              "w": 112,
+              "h": 28
+            },
+            {
+              "name": "Next page",
+              "w": 28,
+              "h": 44
+            },
+            {
+              "name": "Select",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Place nodes",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Draw",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Photo or video",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Notes",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "All nodes",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Capture menu",
+              "w": 28,
+              "h": 28
+            },
+            {
+              "name": "Node Lobby door",
+              "w": 60.5,
+              "h": 40
+            },
+            {
+              "name": "Notes, 0",
+              "w": 30,
+              "h": 30
+            },
+            {
+              "name": "Category for new nodes",
+              "w": 132.1,
+              "h": 30
+            },
+            {
+              "name": "Start recording",
+              "w": 81.9,
+              "h": 30
+            }
+          ],
+          "htmlFs": 16,
+          "bodyFs": 16
+        },
+        "lowContrast": [
+          {
+            "text": "1 / 1",
+            "color": [
+              0,
+              0,
+              0
+            ],
+            "bg": [
+              28,
+              28,
+              30
+            ],
+            "ratio": 1.23
+          },
+          {
+            "text": "No category",
+            "color": [
+              0,
+              0,
+              0
+            ],
+            "bg": [
+              28,
+              28,
+              30
+            ],
+            "ratio": 1.23
+          },
+          {
+            "text": "Record",
+            "color": [
+              0,
+              0,
+              0
+            ],
+            "bg": [
+              28,
+              28,
+              30
+            ],
+            "ratio": 1.23
+          }
+        ]
+      },
+      "scale200": {
+        "scaleMethod": "setEmulatedOSTextScale",
+        "htmlFs": 16,
+        "bodyFs": 16,
+        "titleSample": "Documents 1 document AL Last edited New Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026 Documents Projects Templates"
+      }
+    },
+    "ms": 9900
+  },
+  "keyboard": {
+    "w390": {
+      "survey": {
+        "openMs": 1560,
+        "search": {
+          "hits": [
+            {
+              "name": "Documents",
+              "w": 125,
+              "h": 23,
+              "y0": 14,
+              "y1": 37,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Select",
+              "w": 44,
+              "h": 44,
+              "y0": 6,
+              "y1": 50,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Sign in",
+              "w": 66,
+              "h": 28,
+              "y0": 14,
+              "y1": 42,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Last edited",
+              "w": 101,
+              "h": 44,
+              "y0": 46,
+              "y1": 90,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Documents",
+              "w": 130,
+              "h": 48,
+              "y0": 793,
+              "y1": 841,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Projects",
+              "w": 130,
+              "h": 48,
+              "y0": 793,
+              "y1": 841,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Templates",
+              "w": 130,
+              "h": 48,
+              "y0": 793,
+              "y1": 841,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            }
+          ],
+          "field": null,
+          "kbTop": 508,
+          "innerHeight": 844
+        },
+        "sampleMs": 1976,
+        "plan": {
+          "hits": [
+            {
+              "name": "Back to documents",
+              "w": 44,
+              "h": 44,
+              "y0": 1,
+              "y1": 45,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Export",
+              "w": 44,
+              "h": 44,
+              "y0": 1,
+              "y1": 45,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Previous page",
+              "w": 44,
+              "h": 44,
+              "y0": 1,
+              "y1": 45,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Jump to page",
+              "w": 61,
+              "h": 44,
+              "y0": 1,
+              "y1": 45,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Zoom and fit options",
+              "w": 44,
+              "h": 44,
+              "y0": 1,
+              "y1": 45,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Zoom out",
+              "w": 28,
+              "h": 28,
+              "y0": 46,
+              "y1": 74,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Zoom in",
+              "w": 28,
+              "h": 28,
+              "y0": 46,
+              "y1": 74,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Next page",
+              "w": 44,
+              "h": 44,
+              "y0": 1,
+              "y1": 45,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Undo",
+              "w": 44,
+              "h": 44,
+              "y0": 1,
+              "y1": 45,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Redo",
+              "w": 44,
+              "h": 44,
+              "y0": 1,
+              "y1": 45,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "More document options",
+              "w": 28,
+              "h": 28,
+              "y0": 686,
+              "y1": 714,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "History",
+              "w": 28,
+              "h": 28,
+              "y0": 719,
+              "y1": 747,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "Not saved. 1 active user",
+              "w": 28,
+              "h": 28,
+              "y0": 752,
+              "y1": 780,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "Open spaces",
+              "w": 30,
+              "h": 30,
+              "y0": 806,
+              "y1": 836,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Open pages, search, and bookmarks",
+              "w": 124,
+              "h": 30,
+              "y0": 806,
+              "y1": 836,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Open survey",
+              "w": 30,
+              "h": 30,
+              "y0": 806,
+              "y1": 836,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            }
+          ],
+          "field": null,
+          "kbTop": 508,
+          "innerHeight": 844
+        }
+      },
+      "walkthru": {
+        "homeMs": 1310,
+        "search": {
+          "hits": [
+            {
+              "name": "Documents",
+              "w": 123,
+              "h": 28,
+              "y0": 14,
+              "y1": 42,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Account",
+              "w": 28,
+              "h": 28,
+              "y0": 14,
+              "y1": 42,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Documents",
+              "w": 127,
+              "h": 48,
+              "y0": 793,
+              "y1": 841,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Projects",
+              "w": 127,
+              "h": 48,
+              "y0": 793,
+              "y1": 841,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Templates",
+              "w": 127,
+              "h": 48,
+              "y0": 793,
+              "y1": 841,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            }
+          ],
+          "field": {
+            "tag": "INPUT",
+            "y0": 60,
+            "y1": 76,
+            "coveredByKb": false
+          },
+          "kbTop": 508,
+          "innerHeight": 844
+        },
+        "planMs": 1340,
+        "notes": {
+          "hits": [
+            {
+              "name": "Back to documents",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Previous page",
+              "w": 28,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Page 1 of 1. Show all pages",
+              "w": 112,
+              "h": 28,
+              "y0": 8,
+              "y1": 36,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Next page",
+              "w": 28,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Undo markup",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Redo markup",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Sync now",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Capture menu",
+              "w": 28,
+              "h": 28,
+              "y0": 707,
+              "y1": 735,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "Notes, 0",
+              "w": 30,
+              "h": 30,
+              "y0": 804,
+              "y1": 834,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Category for new nodes",
+              "w": 132,
+              "h": 30,
+              "y0": 804,
+              "y1": 834,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Start recording",
+              "w": 82,
+              "h": 30,
+              "y0": 804,
+              "y1": 834,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Done",
+              "w": 32,
+              "h": 17,
+              "y0": 620,
+              "y1": 637,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "",
+              "w": 358,
+              "h": 96,
+              "y0": 667,
+              "y1": 763,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "Add note",
+              "w": 262,
+              "h": 40,
+              "y0": 792,
+              "y1": 832,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Paste",
+              "w": 40,
+              "h": 40,
+              "y0": 792,
+              "y1": 832,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Copy",
+              "w": 40,
+              "h": 40,
+              "y0": 792,
+              "y1": 832,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            }
+          ],
+          "field": {
+            "tag": "TEXTAREA",
+            "y0": 667,
+            "y1": 763,
+            "coveredByKb": true
+          },
+          "kbTop": 508,
+          "innerHeight": 844
+        }
+      }
+    },
+    "w360": {
+      "survey": {
+        "openMs": 1522,
+        "search": {
+          "hits": [
+            {
+              "name": "Documents",
+              "w": 125,
+              "h": 23,
+              "y0": 14,
+              "y1": 37,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Select",
+              "w": 44,
+              "h": 44,
+              "y0": 6,
+              "y1": 50,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Sign in",
+              "w": 66,
+              "h": 28,
+              "y0": 14,
+              "y1": 42,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Last edited",
+              "w": 101,
+              "h": 44,
+              "y0": 46,
+              "y1": 90,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Documents",
+              "w": 120,
+              "h": 48,
+              "y0": 729,
+              "y1": 777,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Projects",
+              "w": 120,
+              "h": 48,
+              "y0": 729,
+              "y1": 777,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Templates",
+              "w": 120,
+              "h": 48,
+              "y0": 729,
+              "y1": 777,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            }
+          ],
+          "field": null,
+          "kbTop": 480,
+          "innerHeight": 780
+        },
+        "sampleMs": 1994,
+        "plan": {
+          "hits": [
+            {
+              "name": "Back to documents",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Export",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Previous page",
+              "w": 44,
+              "h": 44,
+              "y0": 45,
+              "y1": 89,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Jump to page",
+              "w": 45,
+              "h": 44,
+              "y0": 45,
+              "y1": 89,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Zoom and fit options",
+              "w": 44,
+              "h": 44,
+              "y0": 45,
+              "y1": 89,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Next page",
+              "w": 44,
+              "h": 44,
+              "y0": 45,
+              "y1": 89,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Undo",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Redo",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "More document options",
+              "w": 28,
+              "h": 28,
+              "y0": 622,
+              "y1": 650,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "History",
+              "w": 28,
+              "h": 28,
+              "y0": 655,
+              "y1": 683,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "Not saved. 1 active user",
+              "w": 28,
+              "h": 28,
+              "y0": 688,
+              "y1": 716,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "Open spaces",
+              "w": 30,
+              "h": 30,
+              "y0": 742,
+              "y1": 772,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Open pages, search, and bookmarks",
+              "w": 124,
+              "h": 30,
+              "y0": 742,
+              "y1": 772,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Open survey",
+              "w": 30,
+              "h": 30,
+              "y0": 742,
+              "y1": 772,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            }
+          ],
+          "field": null,
+          "kbTop": 480,
+          "innerHeight": 780
+        }
+      },
+      "walkthru": {
+        "homeMs": 1295,
+        "search": {
+          "hits": [
+            {
+              "name": "Documents",
+              "w": 123,
+              "h": 28,
+              "y0": 14,
+              "y1": 42,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Account",
+              "w": 28,
+              "h": 28,
+              "y0": 14,
+              "y1": 42,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Documents",
+              "w": 117,
+              "h": 48,
+              "y0": 729,
+              "y1": 777,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Projects",
+              "w": 117,
+              "h": 48,
+              "y0": 729,
+              "y1": 777,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Templates",
+              "w": 117,
+              "h": 48,
+              "y0": 729,
+              "y1": 777,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            }
+          ],
+          "field": {
+            "tag": "INPUT",
+            "y0": 60,
+            "y1": 76,
+            "coveredByKb": false
+          },
+          "kbTop": 480,
+          "innerHeight": 780
+        },
+        "planMs": 1303,
+        "notes": {
+          "hits": [
+            {
+              "name": "Back to documents",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Previous page",
+              "w": 28,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Page 1 of 1. Show all pages",
+              "w": 112,
+              "h": 28,
+              "y0": 8,
+              "y1": 36,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Next page",
+              "w": 28,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Undo markup",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Redo markup",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Sync now",
+              "w": 44,
+              "h": 44,
+              "y0": 0,
+              "y1": 44,
+              "inNotch": true,
+              "inHome": false,
+              "inKb": false
+            },
+            {
+              "name": "Capture menu",
+              "w": 28,
+              "h": 28,
+              "y0": 643,
+              "y1": 671,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "Notes, 0",
+              "w": 30,
+              "h": 30,
+              "y0": 740,
+              "y1": 770,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Category for new nodes",
+              "w": 132,
+              "h": 30,
+              "y0": 740,
+              "y1": 770,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Start recording",
+              "w": 82,
+              "h": 30,
+              "y0": 740,
+              "y1": 770,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Done",
+              "w": 32,
+              "h": 17,
+              "y0": 556,
+              "y1": 573,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "",
+              "w": 328,
+              "h": 96,
+              "y0": 603,
+              "y1": 699,
+              "inNotch": false,
+              "inHome": false,
+              "inKb": true
+            },
+            {
+              "name": "Add note",
+              "w": 232,
+              "h": 40,
+              "y0": 728,
+              "y1": 768,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Paste",
+              "w": 40,
+              "h": 40,
+              "y0": 728,
+              "y1": 768,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            },
+            {
+              "name": "Copy",
+              "w": 40,
+              "h": 40,
+              "y0": 728,
+              "y1": 768,
+              "inNotch": false,
+              "inHome": true,
+              "inKb": true
+            }
+          ],
+          "field": {
+            "tag": "TEXTAREA",
+            "y0": 603,
+            "y1": 699,
+            "coveredByKb": true
+          },
+          "kbTop": 480,
+          "innerHeight": 780
+        }
+      }
+    },
+    "ms": 16248
+  }
+}
