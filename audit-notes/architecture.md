@@ -1026,6 +1026,24 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/e6460a8fcc7efe6e5b95eec94e
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/aea36b199322f7c3e93e0c56c4aab843beda5de1/evidence/audit-architecture/watch-77.md
 
+### Watch window 8 close (11:43 UTC)
+
+3-hour slice ended. Recurring cycle + 3h timers unsubscribed. Last work on close was the 60-min heap harvest (watch-78). Master did not move after `d16d60b2`.
+
+- `origin/master` still **`d16d60b2`**. Live Pages still `app-B0Zvs1pa.js` (`29e3048e` web JS). Nightly READY of that SHA (`dpl_Gnn6nfDR8ikohxy5EoKDez9iELha`). `qa-evidence` Nightly **BLOCKED**.
+- Nothing in #759–#891 closed. Do **not** close #761 (Home still preloads editor+pdfjs; Fast 3G first control **5,163 ms**; cold `/try` **4,519 ms**), #853 (lazy live; 1280 px remains), #886 (cmaps 404 no-store), #764 (pdfium **4,626,775 B**), #759 (manifest **473 B** Function).
+- Heap vs Plot #789 (watch-78): **0 DOM/min** over 60.3 min (EXIT 0, 3,617 s, 89 samples). Do not close [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7584829764) (mount cost). Do not file a leak.
+- Hosting (watch-73): variable **~$2.81/user/mo**, almost all `gpt-transcribe` **$2.70**. Poll still **78%** of Functions.
+- #1020: advisor off PRs + verify concurrency landed. Path-filter and mobile split **not**. Do not close #818 / #772.
+- [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) stays filed. Do not re-hand.
+- Top-15 still **1 → 15**. Row 2 TTI updated watch-72. Row 6 query numbers from watch-69. Row 10 from #1020. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 69–78 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture (harvest: https://github.com/IsaiahCalvo/Walkthu/blob/62dacfd47cdc792dab4a463f965d249b058522ec/evidence/audit-architecture/watch-78.md)
+
+## Watch window 9 (24/7, 3-hour slices)
+
+Started 2026-12-10 ~11:43 UTC. Recurring 20 min. First tick rechecks master/Nightly, then restarts the architecture probe rotation (Supabase query audit). #817 is closed. #1011 is filed; do not re-hand.
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
