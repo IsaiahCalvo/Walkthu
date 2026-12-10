@@ -1140,7 +1140,7 @@ Leftover [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) (PDF engine /
 
 **New issues:** none.
 
-Comments: [#755](https://github.com/IsaiahCalvo/Walkthu/issues/755) [#802](https://github.com/IsaiahCalvo/Walkthu/issues/802) [#1014](https://github.com/IsaiahCalvo/Walkthu/issues/1014) [#786](https://github.com/IsaiahCalvo/Walkthu/issues/786) [#2119](https://github.com/IsaiahCalvo/Survey/issues/2119) [#2120](https://github.com/IsaiahCalvo/Survey/issues/2120) [#798](https://github.com/IsaiahCalvo/Plot/issues/798) [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) [#775](https://github.com/IsaiahCalvo/Plot/issues/775).
+Comments: [#755](https://github.com/IsaiahCalvo/Walkthu/issues/755#issuecomment-7579300106) [#802](https://github.com/IsaiahCalvo/Walkthu/issues/802#issuecomment-7579300073) [#1014](https://github.com/IsaiahCalvo/Walkthu/issues/1014#issuecomment-7579300071) [#786](https://github.com/IsaiahCalvo/Walkthu/issues/786#issuecomment-7579300078) [#2119](https://github.com/IsaiahCalvo/Survey/issues/2119#issuecomment-7579300376) [#2120](https://github.com/IsaiahCalvo/Survey/issues/2120#issuecomment-7579300371) [#798](https://github.com/IsaiahCalvo/Plot/issues/798#issuecomment-7579300380) [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761#issuecomment-7579300360) [#775](https://github.com/IsaiahCalvo/Plot/issues/775#issuecomment-7579300633). Also [#1032](https://github.com/IsaiahCalvo/Walkthu/issues/1032#issuecomment-7579188681) [#1035](https://github.com/IsaiahCalvo/Walkthu/issues/1035#issuecomment-7579188671) cross-link.
 
 ### W2 window table (14:01–~16:57 UTC)
 
