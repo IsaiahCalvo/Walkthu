@@ -1,0 +1,141 @@
+{
+  "measuredAt": "2026-12-10T23:41:20Z",
+  "productCommit": "d16d60b2",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "when": "only while transcriptionJob.presentation.isActive === true; loadAiJobStatus also runs once on recordingId change",
+  "route": "GET /api/walkthroughs/{id}/ai-jobs requireUser + loadAiJobsForWalkthrough (AI_JOB_STATUS_SELECT, limit=1 on this URL)",
+  "unsignedAiJobs": {
+    "http": 307,
+    "location": "/auth",
+    "url": "/api/walkthroughs/{id}/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+    "ttfbSec": [
+      0.422547,
+      0.308729,
+      0.338432,
+      0.31616,
+      0.45028,
+      0.308186
+    ],
+    "medianMs": 327,
+    "firstMs": 423,
+    "laterRangeMs": [
+      308,
+      450
+    ]
+  },
+  "staticHome": {
+    "http": 200,
+    "ttfbSec": [
+      0.041172,
+      0.050696,
+      0.064328
+    ],
+    "medianMs": 51
+  },
+  "tryIdle36s": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36483,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "heapHarvest": {
+    "measuredAt": "2026-12-10T23:41:00.958Z",
+    "productCommit": "d16d60b2",
+    "liveJs": "29e3048e",
+    "origin": "https://walkthru-ey6.pages.dev",
+    "session": "walkthu-heap-114",
+    "samples": 89,
+    "elapsedSec": 3623,
+    "exit": 0,
+    "gapsSec": [
+      [
+        2073,
+        2392
+      ],
+      [
+        3264,
+        3592
+      ]
+    ],
+    "key": {
+      "pdfOpen": {
+        "s": 1,
+        "heap": 6556576,
+        "nodes": 738,
+        "listeners": 639,
+        "docs": 12,
+        "net": 48
+      },
+      "afterInject": {
+        "s": 1,
+        "heap": 6728080,
+        "nodes": 938,
+        "listeners": 641,
+        "docs": 12,
+        "net": 49
+      },
+      "pdfCanvas": {
+        "s": 1,
+        "heap": 8361896,
+        "nodes": 957,
+        "listeners": 811,
+        "docs": 12,
+        "net": 50
+      },
+      "t8": {
+        "s": 481,
+        "heap": 9398876,
+        "nodes": 964,
+        "listeners": 812,
+        "docs": 12,
+        "net": 50
+      },
+      "last": {
+        "s": 3623,
+        "heap": 9407836,
+        "nodes": 958,
+        "listeners": 811,
+        "docs": 12,
+        "net": 50
+      }
+    },
+    "t8ToLast": {
+      "idleMin": 52.4,
+      "heapDeltaB": 8960,
+      "domDelta": -6,
+      "listenerDelta": -1,
+      "docsDelta": 0,
+      "netFrozen": true
+    }
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "qaEvidenceNightly": "BLOCKED dpl_96FTobZn1joRZcf6b7CEihM6r5wn 3f70044f",
+    "liveApp": "app-B0Zvs1pa.js",
+    "homePreloads": [
+      "/assets/vendor-editor-BYEsJdUD.js",
+      "/assets/vendor-pdfjs-D1Jhe0SC.js"
+    ],
+    "pdfium": {
+      "bytes": 4626775,
+      "cache": "public, max-age=0, must-revalidate",
+      "ttfbSec": 0.134402
+    },
+    "manifest": {
+      "bytes": 473,
+      "ttfbSec": 0.285108,
+      "http": 200,
+      "cache": "(none)"
+    },
+    "cmaps": {
+      "http": 404,
+      "cache": "no-store"
+    },
+    "leftoverVercel": "latest still CANCELED dpl_HShrUgyoSs1kDxtjySdHmt9gLoZq 950eeeee (watch-114); watch-115 91f31de1 and watch-116 fd6382a9 not listed yet"
+  }
+}
