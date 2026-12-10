@@ -14,7 +14,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | Do | Issue | Saving (KiB / ms / $ / min) | Effort |
 | ---: | --- | --- | --- |
 | 1 | [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Drop unused `pdfium.wasm` from the deploy | **4,518 KiB raw / 2,079 KiB gzip** off every deploy and every walk that would revalidate it (`max-age=0`) | S |
-| 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | Live Home still modulepreloads editor **494 KiB** + pdfjs **420 KiB**. `app-B0Zvs1pa.js` **591 KiB** (was 515). HTML **7,215 B**. Extra preloads: events / action-client / suite-apps. pptx **276 KiB** and visio **20 KiB** stay lazy. Fast 3G TTI was **8.5 / 5.7 / 5.1 s** | M |
+| 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | Live Home still modulepreloads editor **483 KiB raw / 152 KiB** + pdfjs **411 / 121**. `app-B0Zvs1pa.js` **577 / 171**. Unused JS **439 KiB**. Applied Fast 3G first control **5,080 ms** (watch-14 4,895). Lighthouse TTI **1.56 s** is the `boot-frame`, not app-ready. `/try` record toggle **3,158 ms** | M |
 | 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
 | 4 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) Ship `manifest.webmanifest` as a static file; inline signed-out bootstrap | **2 Functions / visit** (manifest **473 B**, no Cache-Control, TTFB **413 ms**; bootstrap **201 B** warm **72–74 ms**). Auth-state **53 B** warm **54–59 ms**. Static `/` **50–76 ms**. After 20 min idle, other Function 404s **329–562 ms** | S |
 | 5 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | Carousel still original / eager. Busy 12 MP JPEG 0.82 **2,573 KiB** → 160×120 **5 KiB**. HEIC (#991) is re-encoded JPEG before upload. Pro **250 GB** include covers 10–100 DAU of originals so **$0** there; over include **$0.09/GB**. R2 reads **$0** | M |
@@ -741,6 +741,16 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9acaf9a7343d200e6225d8b113
 - Home: lazy first paint **~3,000 KiB** for 10 visible 300 KiB cards (was 15,000 eager). Comments: [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813#issuecomment-7573817795), [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853#issuecomment-7573817820). Top-15 rows 5 and 15 updated.
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/fa4f27f725268ebe005b87de7b20327c39da0125/evidence/audit-architecture/watch-47.md
+
+### Cycle 4 / watch-48 (03:21 UTC)
+
+Isaiah: if the 56 px Node strip and oversized Home previews are not issues, leave text to file. They already are [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) and [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853). Did **not** open a third. Comments restated upload-time thumbnail variants + watch-47 sizes: [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813#issuecomment-7573841520), [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853#issuecomment-7573841501).
+
+- `origin/master` still **`29e3048e`**. Nightly READY of that SHA. Nothing in #759–#891 to close.
+- Fast 3G + 4× CPU on production Pages. Home first control **5,080 ms**. `/try` shell **1,558 ms**. Tiny PDF → record toggle **3,158 ms**.
+- Lighthouse 13.7 simulate TTI **1.56 s** / perf 0.99 is the HTML `boot-frame`. Unused JS still **439 KiB** (editor+app+pdfjs+supabase). [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761#issuecomment-7573866887) stays open. Top-15 row 2 updated.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/3c429498721bbde935f994e22aea6d3ef37c3ce9/evidence/audit-architecture/watch-48.md
 
 ## Do not do
 
