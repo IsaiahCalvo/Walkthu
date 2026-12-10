@@ -1,0 +1,17 @@
+{
+  "pass": "W10",
+  "when": "2026-12-10T03:58:00Z",
+  "guest": true,
+  "password": false,
+  "liveSignIn": false,
+  "totalMs": 31336,
+  "survey": {
+    "360": { "homeMs": 1827, "sampleMs": 1980, "ms": 6324 },
+    "390": { "homeMs": 1736, "sampleMs": 1984, "ms": 9621, "pinch": { "fps": 58, "avgMs": 17.2, "max": 33.4, "n": 68, "wall": 1205 }, "pan": { "fps": 60, "n": 15 } },
+    "430": { "homeMs": 1760, "sampleMs": 1988, "ms": 6246 },
+    "1440": { "homeMs": 1739, "sampleMs": 2008, "ms": 6906, "zoom": "96%" }
+  },
+  "phoneToolbar": "28x28 left rail Pan/Select/Draw/Shapes/Text; Draw opens Pen/Highlighter/Eraser; Shapes Rectangle grabbers+rotate+Duplicate/Delete",
+  "offline390": "strokes kept; copy still try-out / Sign in to save; no keep-working",
+  "w1010": { "openMs": 1453, "ms": 2031, "hasAdd": false, "hasDelete": false, "hasReorder": false, "fixLanded": false }
+}
