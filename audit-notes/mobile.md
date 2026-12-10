@@ -873,6 +873,20 @@ Comments: [#2453](https://github.com/IsaiahCalvo/Survey/issues/2453#issuecomment
 
 Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Expo web `:8099` 200; mock `:54521` 404; Plot Vite `:5173` 200; local stub `:54421` 200 (not Kong). Waiting on the 3h window-end timer.
 
+### W22 heap snapshots + Plot iPad open + phone camera (~06:31 UTC)
+
+Survey Vite `:5199` guest `/mobile`. Plot Vite `:5173` guest **Plot Test**. **Backend: local stub `:54421` (GET / 200, not Kong; Docker still missing).** Walkthru mock `:54521` 404 on `/`; Expo web `:8099` **refused** this VM. Evidence [`b8400f50`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w22/). Guest / made-up Cedar Studio QA. No password. No product PR. No Nightly sign-in. SHAs Survey `2790cd5` / Plot live `593f749` / Walkthru `d16d60b2`.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Survey heap 0 / 100 / 300 strokes | open **3447**; 300-stroke loop **104060** | CDP JS heap **29 → 211 → 1489 MB** (~6.4 MB/stroke 100–300, matches W21 ~6.5). Canvas pixels flat after 100. `data:image` **0 MB**. 100-stroke snapshot **8.0 M** nodes vs **0.73 M** at 0: 1.45 M Arrays, 1.61 M numbers, same path `d` kept **200–256 copies**. Undo cap 100 does not explain growth after 100. Cause: full-page `toObject()` clones each stroke. Comment [#2453](https://github.com/IsaiahCalvo/Survey/issues/2453#issuecomment-7577480317). [300 strokes](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w22/heap/survey-300-metrics.png?raw=true) |
+| Plot iPad 820×1180 open | phone wall **4805** / Find **3427**; iPad **4616** / **3027** | Warm, not W21’s **27321**. **1802** Vite `/src` modules; HTML ~570 KB; FP **76–100 ms**; DCL ~3 s from the module graph. `/api/plots/open` **42695 B** twice; `/api/vendor-art` **19690029 B** leftover [#798](https://github.com/IsaiahCalvo/Plot/issues/798#issuecomment-7577480318). iPad chrome is desk leftover `#889`. Comment [#777](https://github.com/IsaiahCalvo/Plot/issues/777#issuecomment-7577480328). [iPad](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w22/plot-ipad/ipad-820.png?raw=true) |
+| Phone camera / 12 MP / EXIF | Survey flags **3539**; Plot underlay **3510** | Survey guest still no Camera leftover [#2456](https://github.com/IsaiahCalvo/Survey/issues/2456#issuecomment-7577480613). Forced event creates `capture=environment`. Desktop Take photo **does** show denied copy leftover [#2255](https://github.com/IsaiahCalvo/Survey/issues/2255#issuecomment-7577480341). Plot pickers have **no capture** — new [#904](https://github.com/IsaiahCalvo/Plot/issues/904). 4032×3024 EXIF 6 → 3024×4032 in this Chromium. Walkthru Expo down; code still Alert + `manipulateAsync` empty ops leftover [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873#issuecomment-7577480574) [#877](https://github.com/IsaiahCalvo/Walkthu/issues/877#issuecomment-7577480569). [denied](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w22/camera/survey-denied.png?raw=true) [Plot underlay](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w22/camera/plot-12mp-underlay.png?raw=true) |
+
+**New issues:** Plot [#904](https://github.com/IsaiahCalvo/Plot/issues/904) phone picture pickers never open the camera.
+
+Comments: [#2453](https://github.com/IsaiahCalvo/Survey/issues/2453#issuecomment-7577480317) [#777](https://github.com/IsaiahCalvo/Plot/issues/777#issuecomment-7577480328) [#798](https://github.com/IsaiahCalvo/Plot/issues/798#issuecomment-7577480318) [#2255](https://github.com/IsaiahCalvo/Survey/issues/2255#issuecomment-7577480341) [#2456](https://github.com/IsaiahCalvo/Survey/issues/2456#issuecomment-7577480613) [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873#issuecomment-7577480574) [#877](https://github.com/IsaiahCalvo/Walkthu/issues/877#issuecomment-7577480569).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
