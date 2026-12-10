@@ -1,0 +1,134 @@
+{
+  "under44": 14,
+  "sample": [
+    {
+      "name": "Document tools",
+      "w": 36,
+      "h": 797,
+      "x": 0,
+      "y": 47,
+      "tag": "ASIDE"
+    },
+    {
+      "name": "Pan",
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 93,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "Rectangle Select",
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 126,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "Draw",
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 171,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "Shapes",
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 204,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "Text",
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 237,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "More document options",
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 686,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "History",
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 719,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "Not saved. 1 active user",
+      "w": 28,
+      "h": 28,
+      "x": 4,
+      "y": 752,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "Try a sample drawing",
+      "w": 135.4,
+      "h": 28,
+      "x": 145,
+      "y": 351,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "Open spaces",
+      "w": 30,
+      "h": 30,
+      "x": 20,
+      "y": 806,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "Open pages, search, and bookmarks",
+      "w": 124,
+      "h": 30,
+      "x": 133,
+      "y": 806,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "Open survey",
+      "w": 30,
+      "h": 30,
+      "x": 340,
+      "y": 806,
+      "tag": "BUTTON"
+    },
+    {
+      "name": "Sign in",
+      "w": 41.3,
+      "h": 18.8,
+      "x": 318,
+      "y": 124,
+      "tag": "BUTTON"
+    }
+  ],
+  "hitCount": 24,
+  "top": {
+    "name": "Sample floor plan.pdf",
+    "w": 390,
+    "h": 47,
+    "x": 0,
+    "y": 0,
+    "tag": "HEADER"
+  },
+  "bot": {
+    "name": "Document tools",
+    "w": 36,
+    "h": 797,
+    "x": 0,
+    "y": 47,
+    "tag": "ASIDE"
+  }
+}

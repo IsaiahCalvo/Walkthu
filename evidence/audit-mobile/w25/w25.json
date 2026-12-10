@@ -1,0 +1,581 @@
+{
+  "endedAt": "2026-12-10T06:43:24.524Z",
+  "surveyPhone": {
+    "app": "survey",
+    "label": "phone",
+    "openMs": 3487,
+    "wall": 6639,
+    "paths0": 75,
+    "paths1": 77,
+    "inkKept": true,
+    "strokeLand": {
+      "top": {
+        "name": "Sample floor plan.pdf",
+        "w": 844,
+        "h": 47,
+        "x": 0,
+        "y": 0,
+        "tag": "HEADER"
+      },
+      "vh": 390,
+      "snippet": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+      "hasTryOut": true,
+      "dialog": []
+    },
+    "dialogBefore": {
+      "dialog": [],
+      "snippet": "1 / 1 U 3 pt 1 / 1 pages 1 Add Paste Select No documents yet Upload a PDF to start marking it up. New / Import Try a sam"
+    },
+    "dialogAfter": {
+      "dialog": [],
+      "snippet": "1 / 1 U 3 pt 1 / 1 pages 1 Add Paste Select No documents yet Upload a PDF to start marking it up. New / Import Try a sam",
+      "stuck": true
+    },
+    "pngStroke": "/tmp/qa-evidence/evidence/audit-mobile/w25/orient/survey-phone-midstroke.png",
+    "pngDialog": "/tmp/qa-evidence/evidence/audit-mobile/w25/orient/survey-phone-middialog.png"
+  },
+  "plotPhone": {
+    "app": "plot",
+    "label": "phone",
+    "openMs": 3809,
+    "wall": 6887,
+    "paths0": 627,
+    "paths1": 636,
+    "inkKept": true,
+    "strokeLand": {
+      "top": {
+        "name": "Open jobs",
+        "w": 645,
+        "h": 35,
+        "x": 0,
+        "y": 0,
+        "tag": "NAV"
+      },
+      "vh": 390,
+      "hasFind": false,
+      "hasIssue": true,
+      "snippet": "Home Plot Test Issue Revision 0 B B01 Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done Opacity 100% Selecting Pen N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Dra"
+    },
+    "dialogBefore": {
+      "dialog": [
+        {
+          "cls": "phone-drawer",
+          "w": 390,
+          "h": 450,
+          "y": 338
+        },
+        {
+          "cls": "phone-drawer-body",
+          "w": 390,
+          "h": 406,
+          "y": 382
+        }
+      ],
+      "snippet": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 Opacity 100% N Note: . . . Systems Description Page in S"
+    },
+    "dialogAfter": {
+      "dialog": [],
+      "snippet": "Home Plot Test Issue Revision 0 B B01 Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done Opacity 100% Selecting",
+      "stuck": true
+    },
+    "pngStroke": "/tmp/qa-evidence/evidence/audit-mobile/w25/orient/plot-phone-midstroke.png",
+    "pngDialog": "/tmp/qa-evidence/evidence/audit-mobile/w25/orient/plot-phone-middialog.png"
+  },
+  "surveyIpad": {
+    "app": "survey",
+    "label": "ipad",
+    "openMs": 3427,
+    "wall": 6976,
+    "paths0": 88,
+    "paths1": 90,
+    "inkKept": true,
+    "strokeLand": {
+      "top": {
+        "name": "Home",
+        "w": 168,
+        "h": 32,
+        "x": 0,
+        "y": 0,
+        "tag": "DIV"
+      },
+      "vh": 820,
+      "snippet": "Home Sample floor plan.pdf 3 pt Survey Documents Projects Templates Archive Sign in Documents 0 files New / Import File Project Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. ",
+      "hasTryOut": false,
+      "dialog": []
+    },
+    "dialogBefore": {
+      "dialog": [],
+      "snippet": "Home Sample floor plan.pdf Pages 1 3 pt Survey Documents Projects Templates Archive Sign in Documents 0 files New / Impo"
+    },
+    "dialogAfter": {
+      "dialog": [],
+      "snippet": "Home Sample floor plan.pdf Pages 1 3 pt Survey Documents Projects Templates Archive Sign in Documents 0 files New / Impo",
+      "stuck": true
+    },
+    "pngStroke": "/tmp/qa-evidence/evidence/audit-mobile/w25/orient/survey-ipad-midstroke.png",
+    "pngDialog": "/tmp/qa-evidence/evidence/audit-mobile/w25/orient/survey-ipad-middialog.png"
+  },
+  "plotIpad": {
+    "app": "plot",
+    "label": "ipad",
+    "openMs": 3725,
+    "wall": 6666,
+    "paths0": 635,
+    "paths1": 635,
+    "inkKept": true,
+    "strokeLand": {
+      "top": {
+        "name": "Open jobs",
+        "w": 981,
+        "h": 35,
+        "x": 0,
+        "y": 0,
+        "tag": "NAV"
+      },
+      "vh": 820,
+      "hasFind": false,
+      "hasIssue": true,
+      "snippet": "Home Plot Test Issue Revision 0 B B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 4"
+    },
+    "dialogBefore": {
+      "dialog": [
+        {
+          "cls": "save-details",
+          "w": 300,
+          "h": 115,
+          "y": 45
+        }
+      ],
+      "snippet": "Home Plot Test Issue Revision 0 Save status details Up to date Plot saves every change to the job file as you work. B B01 N Note: . . . Syst"
+    },
+    "dialogAfter": {
+      "dialog": [
+        {
+          "cls": "save-details",
+          "w": 300,
+          "h": 115,
+          "y": 45
+        }
+      ],
+      "snippet": "Home Plot Test Issue Revision 0 Save status details Up to date Plot saves every change to the job file as you work. B B01 N Note: . . . Syst",
+      "stuck": true
+    },
+    "pngStroke": "/tmp/qa-evidence/evidence/audit-mobile/w25/orient/plot-ipad-midstroke.png",
+    "pngDialog": "/tmp/qa-evidence/evidence/audit-mobile/w25/orient/plot-ipad-middialog.png"
+  },
+  "surveySafe": {
+    "openMs": 3381,
+    "wall": 5019,
+    "meta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
+    "env0": {
+      "top": "0px",
+      "right": "0px",
+      "bottom": "0px",
+      "left": "0px"
+    },
+    "envNotch": {
+      "top": "0px",
+      "right": "0px",
+      "bottom": "0px",
+      "left": "0px"
+    },
+    "insets": {
+      "top": 47,
+      "left": 0,
+      "right": 0,
+      "bottom": 34
+    },
+    "inNotch": [
+      {
+        "name": "Sample floor plan.pdf",
+        "w": 390,
+        "h": 47,
+        "x": 0,
+        "y": 0,
+        "tag": "HEADER"
+      },
+      {
+        "name": "Back to documents",
+        "w": 44,
+        "h": 44,
+        "x": 0,
+        "y": 1,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Export",
+        "w": 44,
+        "h": 44,
+        "x": 44,
+        "y": 1,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Previous page",
+        "w": 44,
+        "h": 44,
+        "x": 95,
+        "y": 1,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Jump to page",
+        "w": 61,
+        "h": 44,
+        "x": 143,
+        "y": 1,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Zoom and fit options",
+        "w": 44,
+        "h": 44,
+        "x": 206,
+        "y": 1,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Next page",
+        "w": 44,
+        "h": 44,
+        "x": 251,
+        "y": 1,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Undo",
+        "w": 44,
+        "h": 44,
+        "x": 302,
+        "y": 1,
+        "tag": "BUTTON"
+      }
+    ],
+    "inHome": [
+      {
+        "name": "Document tools",
+        "w": 36,
+        "h": 797,
+        "x": 0,
+        "y": 47,
+        "tag": "ASIDE"
+      },
+      {
+        "name": "Open spaces",
+        "w": 30,
+        "h": 30,
+        "x": 20,
+        "y": 806,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Open pages, search, and bookmarks",
+        "w": 124,
+        "h": 30,
+        "x": 133,
+        "y": 806,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Open survey",
+        "w": 30,
+        "h": 30,
+        "x": 340,
+        "y": 806,
+        "tag": "BUTTON"
+      }
+    ],
+    "top": {
+      "name": "Sample floor plan.pdf",
+      "w": 390,
+      "h": 47,
+      "x": 0,
+      "y": 0,
+      "tag": "HEADER"
+    },
+    "bot": {
+      "name": "Document tools",
+      "w": 36,
+      "h": 797,
+      "x": 0,
+      "y": 47,
+      "tag": "ASIDE"
+    },
+    "under44": 14,
+    "hitCount": 24,
+    "under44Sample": [
+      {
+        "name": "Document tools",
+        "w": 36,
+        "h": 797,
+        "x": 0,
+        "y": 47,
+        "tag": "ASIDE"
+      },
+      {
+        "name": "Pan",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 93,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Rectangle Select",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 126,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Draw",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 171,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Shapes",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 204,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Text",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 237,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "More document options",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 686,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "History",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 719,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Not saved. 1 active user",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 752,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Try a sample drawing",
+        "w": 135.4,
+        "h": 28,
+        "x": 145,
+        "y": 351,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Open spaces",
+        "w": 30,
+        "h": 30,
+        "x": 20,
+        "y": 806,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Open pages, search, and bookmarks",
+        "w": 124,
+        "h": 30,
+        "x": 133,
+        "y": 806,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Open survey",
+        "w": 30,
+        "h": 30,
+        "x": 340,
+        "y": 806,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Sign in",
+        "w": 41.3,
+        "h": 18.8,
+        "x": 318,
+        "y": 124,
+        "tag": "BUTTON"
+      }
+    ],
+    "landTop": {
+      "name": "Sample floor plan.pdf",
+      "w": 844,
+      "h": 47,
+      "x": 0,
+      "y": 0,
+      "tag": "HEADER"
+    },
+    "landMeta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
+    "landEnv": {
+      "top": "0px",
+      "right": "0px",
+      "bottom": "0px",
+      "left": "0px"
+    },
+    "pngNotch": "/tmp/qa-evidence/evidence/audit-mobile/w25/safe/survey-390-notch.png",
+    "pngLand": "/tmp/qa-evidence/evidence/audit-mobile/w25/safe/survey-844-notch.png",
+    "pngHits": "/tmp/qa-evidence/evidence/audit-mobile/w25/hits/survey-390-hits.png"
+  },
+  "plotSafe": {
+    "openMs": 3933,
+    "wall": 5726,
+    "meta": "width=device-width, initial-scale=1",
+    "env0": {
+      "top": "0px",
+      "right": "0px",
+      "bottom": "0px",
+      "left": "0px"
+    },
+    "envNotch": {
+      "top": "0px",
+      "right": "0px",
+      "bottom": "0px",
+      "left": "0px"
+    },
+    "inNotch": [
+      {
+        "name": "B01 · Pages",
+        "w": 67,
+        "h": 44,
+        "x": 8,
+        "y": 8,
+        "tag": "BUTTON"
+      }
+    ],
+    "inHome": [
+      {
+        "name": "Sections",
+        "w": 390,
+        "h": 56,
+        "x": 0,
+        "y": 789,
+        "tag": "NAV"
+      },
+      {
+        "name": "Find",
+        "w": 65,
+        "h": 56,
+        "x": 0,
+        "y": 789,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Pages",
+        "w": 65,
+        "h": 56,
+        "x": 65,
+        "y": 789,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Template",
+        "w": 65,
+        "h": 56,
+        "x": 130,
+        "y": 789,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Tools",
+        "w": 65,
+        "h": 56,
+        "x": 195,
+        "y": 789,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "Layers",
+        "w": 65,
+        "h": 56,
+        "x": 260,
+        "y": 789,
+        "tag": "BUTTON"
+      },
+      {
+        "name": "File",
+        "w": 65,
+        "h": 56,
+        "x": 325,
+        "y": 789,
+        "tag": "BUTTON"
+      }
+    ],
+    "top": {
+      "name": "B01 · Pages",
+      "w": 67,
+      "h": 44,
+      "x": 8,
+      "y": 8,
+      "tag": "BUTTON"
+    },
+    "bot": {
+      "name": "Sections",
+      "w": 390,
+      "h": 56,
+      "x": 0,
+      "y": 789,
+      "tag": "NAV"
+    },
+    "under44": 3,
+    "hitCount": 11,
+    "under44Sample": [
+      {
+        "name": "Keynote 1",
+        "w": 66.7,
+        "h": 5.4,
+        "x": 313,
+        "y": 82,
+        "tag": "TEXTAREA"
+      },
+      {
+        "name": "Keynote 2",
+        "w": 66.7,
+        "h": 5.4,
+        "x": 313,
+        "y": 87,
+        "tag": "TEXTAREA"
+      },
+      {
+        "name": "Keynote 3",
+        "w": 66.7,
+        "h": 2.7,
+        "x": 313,
+        "y": 92,
+        "tag": "TEXTAREA"
+      }
+    ],
+    "landTop": {
+      "name": "Open jobs",
+      "w": 645,
+      "h": 35,
+      "x": 0,
+      "y": 0,
+      "tag": "NAV"
+    },
+    "landHasIssue": true,
+    "landHasFind": false,
+    "pngNotch": "/tmp/qa-evidence/evidence/audit-mobile/w25/safe/plot-390-notch.png",
+    "pngLand": "/tmp/qa-evidence/evidence/audit-mobile/w25/safe/plot-844-notch.png",
+    "pngHits": "/tmp/qa-evidence/evidence/audit-mobile/w25/hits/plot-390-hits.png"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "under44": 3,
+  "sample": [
+    {
+      "name": "Keynote 1",
+      "w": 66.7,
+      "h": 5.4,
+      "x": 313,
+      "y": 82,
+      "tag": "TEXTAREA"
+    },
+    {
+      "name": "Keynote 2",
+      "w": 66.7,
+      "h": 5.4,
+      "x": 313,
+      "y": 87,
+      "tag": "TEXTAREA"
+    },
+    {
+      "name": "Keynote 3",
+      "w": 66.7,
+      "h": 2.7,
+      "x": 313,
+      "y": 92,
+      "tag": "TEXTAREA"
+    }
+  ],
+  "hitCount": 11,
+  "top": {
+    "name": "B01 · Pages",
+    "w": 67,
+    "h": 44,
+    "x": 8,
+    "y": 8,
+    "tag": "BUTTON"
+  },
+  "bot": {
+    "name": "Sections",
+    "w": 390,
+    "h": 56,
+    "x": 0,
+    "y": 789,
+    "tag": "NAV"
+  }
+}
