@@ -38,6 +38,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.8 | Watcher 2026-12-10 06:00 UTC + idle-tick (2) **100-item batch** | Next idle probe: (2) **Excel export** (`plot schedule export`) then share. Do not duplicate #892 / #2109 / #776 |
 | 8.9 | Watcher 2026-12-10 09:00 UTC + idle-tick (2) **Excel export** | Next idle probe: (2) **Survey→Plot field-return** (local `job field-changes` / made-up kvjob; no live Survey). Do not duplicate #910 / #776 / #794 |
 | 8.10 | Watcher 2026-12-10 12:00 UTC + idle-tick (2) **Survey→Plot field-return** | Next idle probe: (2) **Plot `job check`** (local Pass13; no live). Do not duplicate #778 / #779 / #2109 |
+| 8.11 | Watcher 2026-12-10 15:00 UTC + idle-tick (2) **Plot `job check`** | Next idle probe: (2) **Walkthru mocked create+PDF** (no live auth). Do not duplicate #911 / #764 / #778 |
 
 ---
 
@@ -565,9 +566,9 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 ### 12.3 Watch list (re-run the timed script on each fix)
 
-Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
+Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-10 **12:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `e2bfcca` (unchanged). **No agent-surface diffs.** Field-return: `import-kvjob` refuses Survey origin; `field-changes --accept all` applied move / location / tag / new Verkada CD43 / redline; skipped Category-only Camera (#778); stuffed kvjob photo ignored (#779 / #2109). Closed #674 still holds (Location landed in `fields.location`).
+Baseline SHAs (watcher 2026-12-10 **15:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `e2bfcca` (unchanged). **No agent-surface diffs.** `job check` JSON matches desk Issue warnings (301). Envelope `ok: true` while `result.ok` is false — [Plot #911](https://github.com/IsaiahCalvo/Plot/issues/911).
 
 Recheck recipe (every few hours, no live sign-in):
 
@@ -579,12 +580,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**. Next: **Plot `job check`** (local, no live). Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**. Next: **Walkthru mocked create+PDF** (no live auth). Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**. Next: **Plot `job check`**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**. Next: **Walkthru mocked create+PDF**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -667,7 +668,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**. Next: Plot `job check`.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**. Next: Walkthru mocked create+PDF.
 
 ---
 
@@ -830,3 +831,19 @@ Filed [Plot #910](https://github.com/IsaiahCalvo/Plot/issues/910). Commented #77
 | Stuffed `media/photo-1.png` | — | **Never listed.** C-2-07 has no photo. `field-changes.ts` has no media path (#779 / #2109) |
 
 Closed Plot #674 still holds: Location is in `device list` → `fields.location` (not a top-level `location` key). Did not file a new ticket. Comments: [Plot #778](https://github.com/IsaiahCalvo/Plot/issues/778#issuecomment-7585332017), [Plot #779](https://github.com/IsaiahCalvo/Plot/issues/779#issuecomment-7585332028), [Survey #2109](https://github.com/IsaiahCalvo/Survey/issues/2109#issuecomment-7585331985). Leftover: `/tmp/audit-pass15/survey-return.kvjob`.
+
+---
+
+## 23. Plot job check (idle-tick probe 2 replay)
+
+2026-12-10 15:00 UTC. Reused Pass13 (201 cameras on B01 after field-return). Plot `593f749`. No production sign-in.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| `job check Pass13` | **3.68 s** | Envelope `ok: true`. **`result.ok: false`**. 23 pages. `cables.noLength: 201` (names first 10). `issue.failing: 301` |
+| `job check --all` | 3.12 s | Tag collisions expand 43/43. **`firstNoLength` still 10 of 201** |
+| `job issue --from 1 --to 1` | 1.28 s | PDF 67 KB. **Same 301 warnings** as `issue.failing` (201 not landed, 99 sit on one spot, 1 print no length) |
+
+Desk Issue list ≡ `checks.issue.failing`. Structured `checks` (links, bookmarks, cones, tags, …) all `ok` except cables + issue. MCP has no dedicated check tool (`plot_run_command`). Envelope `ok` means the command ran, not that the set passed.
+
+Filed [Plot #911](https://github.com/IsaiahCalvo/Plot/issues/911). Commented [#764](https://github.com/IsaiahCalvo/Plot/issues/764#issuecomment-7590339497). Did not duplicate #778 / #779 / #2109. Leftover: `/tmp/audit-pass16/check.json`.
