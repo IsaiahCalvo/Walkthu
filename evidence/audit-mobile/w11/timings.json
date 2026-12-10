@@ -1,0 +1,37 @@
+{
+  "pass": "W11",
+  "when": "2026-12-10T04:00:00Z",
+  "guest": true,
+  "password": false,
+  "liveSignIn": false,
+  "totalMs": 82378,
+  "sizes": ["768x1024", "1024x768", "1024x1366", "1366x1024", "1440x900"],
+  "survey": {
+    "chrome": "desktop sidebar at every tablet size (short side >= 600)",
+    "768p": { "homeMs": 1832, "sampleMs": 2194, "ms": 7840, "zoom": "52%", "rotateKept": true },
+    "768l": { "homeMs": 1802, "sampleMs": 2156, "ms": 4216, "zoom": "73%" },
+    "1024p": { "homeMs": 1800, "sampleMs": 2138, "ms": 8103, "zoom": "73%", "rotateKept": true },
+    "1024l": { "homeMs": 1801, "sampleMs": 2158, "ms": 4296, "zoom": "100%" },
+    "1440": { "homeMs": 1782, "sampleMs": 2228, "ms": 6802, "zoom": "96%" },
+    "kb": "Tab focus-visible 2px ring; letter chips (Polygon G / Polyline K / Measure); Ctrl+Z no mark delta (stroke missed canvas)"
+  },
+  "walkthru": {
+    "chrome": "stretched phone at 768 and 1024 portrait+landscape, including 1440 Expo web",
+    "768p": { "homeMs": 1230, "planMs": 879, "ms": 3540, "rotateKept": true },
+    "768l": { "homeMs": 1198, "planMs": 889, "ms": 2309 },
+    "1024p": { "homeMs": 1202, "planMs": 865, "ms": 3716, "rotateKept": true },
+    "1024l": { "homeMs": 1212, "planMs": 850, "ms": 2376 },
+    "1440": { "homeMs": 1187, "planMs": 841, "ms": 2446 },
+    "kb": "Tab ring true; no zoom %; no Highlighter; Worn tracker still covers plan"
+  },
+  "plot": {
+    "chrome": "desk (not is-phone) from 768 up; phone is below 768",
+    "768p": { "homeMs": 2542, "jobMs": 2596, "ms": 8367, "zoom": "11%", "rotateKept": true, "rotateChrome": "medium" },
+    "768l": { "homeMs": 2409, "jobMs": 2478, "ms": 6288 },
+    "1024p": { "homeMs": 2306, "jobMs": 2569, "ms": 8407, "zoom": "18%", "rotateKept": true, "rotateChrome": "wide" },
+    "1024l": { "homeMs": 2539, "jobMs": 2538, "ms": 6429 },
+    "1440": { "homeMs": 2392, "jobMs": 2373, "ms": 6774, "zoom": "30%" },
+    "kb": "Tab 2px ring; Annotate flyout lists D/T/K/P/HL; rotate/Tab lands Viewport"
+  },
+  "newIssue": false
+}
