@@ -1,0 +1,121 @@
+{
+  "startedAt": "2026-12-10T05:12:42.686Z",
+  "follow": {
+    "surveyPdf": {
+      "afterGuest": {
+        "pill": null,
+        "n": null,
+        "cur": null,
+        "canvases": 0,
+        "pageDivs": 0,
+        "heapMB": 64,
+        "body": "Documents 0 files Sign in Last edited New / Import No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Documents Projects Templates"
+      },
+      "inputs": 2,
+      "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx",
+      "setFilesMs": 7,
+      "chooser": false,
+      "first": true,
+      "firstPageMs": 4,
+      "stats0": {
+        "pill": "1 / 52",
+        "n": 52,
+        "cur": 1,
+        "canvases": 4,
+        "pageDivs": 52,
+        "heapMB": 153,
+        "body": "1 / 52 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in fat-52p-lite.pdf On this device · Dec 10, 2026 · 15.0 KB Pages"
+      },
+      "scroll": {
+        "n": 44,
+        "fps": 22,
+        "p95": 116.7,
+        "max": 116.7
+      },
+      "statsScroll": {
+        "pill": "11 / 52",
+        "n": 52,
+        "cur": 11,
+        "canvases": 4,
+        "pageDivs": 52,
+        "heapMB": 164,
+        "body": "11 / 52 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in fat-52p-lite.pdf On this device · Dec 10, 2026 · 15.0 KB Pages"
+      },
+      "statsLast": {
+        "pill": "12 / 52",
+        "n": 52,
+        "cur": 12,
+        "canvases": 4,
+        "pageDivs": 52,
+        "heapMB": 150,
+        "body": "12 / 52 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in fat-52p-lite.pdf On this device · Dec 10, 2026 · 15.0 KB Pages"
+      },
+      "lazy": true,
+      "ms": 13123
+    },
+    "surveyExport": {
+      "downloads": [
+        {
+          "suggested": "Sample floor plan-annotated.pdf",
+          "bytes": 3337,
+          "head": "%PDF-1.7"
+        }
+      ],
+      "shares": [],
+      "exportAs": "Export as\nDownload PDF\nMarks\nAnnotated\nFlattened\nPlain\n\nMarks stay editable in Acrobat, B",
+      "dropdown": [],
+      "body": "1\n/ 1\nThese files are only on this device. Sign in to keep them safe and use them anywhere.\nSign in\nSample\n floor plan.pdf\nOn this device · Dec 10, 2026 · 3.1 KB\nPages\nDownloaded Sample floor plan-ann",
+      "ms": 6343,
+      "mode": "download"
+    },
+    "plot": {
+      "downloads": [
+        {
+          "suggested": "Plot Test.pdf",
+          "bytes": 69938,
+          "head": "%PDF-1.7"
+        }
+      ],
+      "shares": [],
+      "fileTap": true,
+      "fileBody": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for whic",
+      "fileBtns": [
+        "Export…",
+        "Import from OneDrive / SharePoint",
+        "Import from OneDrive / SharePoint",
+        "Share or export",
+        "Sign in to share…",
+        "Export PDF",
+        "Export PowerPoint (.pptx)",
+        "Export Excel Schedules (.xlsx)",
+        "Export Visio (.vsdx)",
+        "Export CAD (.dxf)",
+        "Save to OneDrive / SharePoint",
+        "Download Survey package (.kvjob)",
+        "Prints",
+        "Export PDF",
+        "Export",
+        "Save to OneDrive / SharePoint"
+      ],
+      "tappedExport": false,
+      "tappedExportEllipsis": false,
+      "afterExport": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied",
+      "inputs": 6,
+      "tappedImport": false,
+      "chooser": false,
+      "afterImport": "B01 Give a DXF, DWG, or SVG file. N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensa",
+      "pill": "of 1",
+      "ms": 224629,
+      "mode": "download"
+    },
+    "walkthru": {
+      "inputs": 0,
+      "exportBtn": 0,
+      "tappedPages": true,
+      "pagesBody": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record Pages · 3 Done Page 1 1 node Page 2 1 node Page 3 1 node",
+      "add": 0,
+      "ms": 1826
+    }
+  },
+  "totalMs": 246130
+}
