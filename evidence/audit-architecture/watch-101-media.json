@@ -1,0 +1,196 @@
+{
+  "measuredAt": "2026-12-10T18:40:25.761Z",
+  "productCommit": "d16d60b2",
+  "jpegEncodes": [
+    {
+      "w": 4032,
+      "h": 3024,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 72202,
+      "ms": 94
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 13000,
+      "ms": 9
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 6160,
+      "ms": 4
+    },
+    {
+      "w": 160,
+      "h": 120,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 880,
+      "ms": 0
+    },
+    {
+      "w": 176,
+      "h": 124,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 892,
+      "ms": 0
+    },
+    {
+      "w": 88,
+      "h": 62,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 796,
+      "ms": 0
+    },
+    {
+      "w": 4032,
+      "h": 3024,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 2573395,
+      "ms": 78
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 462536,
+      "ms": 13
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 203316,
+      "ms": 6
+    },
+    {
+      "w": 160,
+      "h": 120,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 5434,
+      "ms": 0
+    },
+    {
+      "w": 176,
+      "h": 124,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 5994,
+      "ms": 0
+    },
+    {
+      "w": 88,
+      "h": 62,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 2136,
+      "ms": 0
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 6160,
+      "ms": 4,
+      "role": "pdf-preview-cap"
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 203316,
+      "ms": 6,
+      "role": "pdf-preview-cap"
+    }
+  ],
+  "modeled": {
+    "listCellCss": "88\u00d762 (72\u00d762 on max-sm)",
+    "loading": "lazy",
+    "previewCapBytes": 307200,
+    "visibleRowsPhone844": 10,
+    "visibleRowsDesktop800": 10,
+    "firstPaintPdfHomeKiB": {
+      "phone": 3000,
+      "desktop": 3000,
+      "all50Eager": 15000,
+      "all50At12KiB": 600
+    }
+  },
+  "notes": {
+    "camera": "takePictureAsync quality 0.82, no resize",
+    "library": "manipulateAsync compress 0.85, empty ops, no resize",
+    "webPin": "original File, 100 MB cap, no thumb row",
+    "heic": "heicPhotoToJpeg quality 0.82 before upload; stored JPEG may be larger than the HEIC",
+    "pdfPreview": "first-page.jpg max 1280 px / 300 KiB",
+    "carousel": "signed original, loading eager, 56\u201380 px object-cover",
+    "home": "lazy img; still /preview 1280/300 KiB or original raster"
+  },
+  "liveUnsigned": {
+    "floorPreview": {
+      "http": 404,
+      "ttfb": 0.729528,
+      "bytes": 17,
+      "cache": "",
+      "location": "",
+      "ttfbSec": [
+        0.729528
+      ],
+      "medianMs": 730,
+      "firstMs": 730
+    },
+    "firstPagePreview": {
+      "http": 404,
+      "ttfb": 0.708353,
+      "bytes": 17,
+      "cache": "",
+      "location": "",
+      "ttfbSec": [
+        0.708353
+      ],
+      "medianMs": 708,
+      "firstMs": 708
+    }
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "homePreloads": [
+      "/assets/vendor-editor-BYEsJdUD.js",
+      "/assets/vendor-pdfjs-D1Jhe0SC.js"
+    ],
+    "pdfium": {
+      "bytes": 4626775,
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    "manifest": {
+      "bytes": 473,
+      "ttfbSec": 0.326333,
+      "http": 200
+    },
+    "cmaps": {
+      "http": 404,
+      "cache": "no-store",
+      "ttfbSec": 0.450756
+    },
+    "leftoverVercel": "CANCELED dpl_3mieqwtxpcKU7TtNBM3j4Hfu64TA 5da9e9b7 (watch-100)",
+    "homeLoadingOnMaster": "lazy",
+    "carouselLoading": "eager",
+    "maxPreviewEdgePx": 1280,
+    "maxPreviewBytes": 307200
+  }
+}
