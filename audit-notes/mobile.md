@@ -622,6 +622,25 @@ Expo web `:8099` + mock `:54521` still up (throwaway `/tmp/walkthru-expo-web`, n
 
 Comments: [#786](https://github.com/IsaiahCalvo/Walkthu/issues/786#issuecomment-7574092845) [#802](https://github.com/IsaiahCalvo/Walkthu/issues/802#issuecomment-7574092857) [#841](https://github.com/IsaiahCalvo/Walkthu/issues/841#issuecomment-7574092851) [#863](https://github.com/IsaiahCalvo/Walkthu/issues/863#issuecomment-7574092848) [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264#issuecomment-7574093057) [#2170](https://github.com/IsaiahCalvo/Survey/issues/2170#issuecomment-7574093062) [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253#issuecomment-7574093090).
 
+### W9 live Plot phone vs desktop + Survey Fast 3G cold (~03:53 UTC)
+
+Plot Vite `127.0.0.1:5173` (`PLOT_JOBS_ROOT=/tmp/plot-jobs`, throwaway **Plot Test**). Survey Vite `:5199`. No Plot product PR. Guest / made-up only. No password. Never signed in to plot.kalvoe.com / Nightly. First pass **223283 ms** + follow-up **275743 ms**. Evidence `qa-evidence` [`9029f588`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w9/).
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Documents | home 360 **14605 ms**; 390 **14570**; 430 **14505**; desk **3801 ms** | Desk 1440: Documents ledger, **Plot Test**, Preview, **Open… / New / Import**. New dialog: Start blank / Survey / Walkthru / OneDrive / Upload Visio PDF kvjob Excel. Phone 360/390/430 session-restores **into the job** (B01), not the ledger. File sheet has a **Home** row (did not land in follow-up). |
+| Page view | job 390 **22584 ms**; 1440 **4149 ms** | Phone sheet is a tiny card: 360 **388×259**, 390 **422×281**, 430 **466×311**, then empty grey to the 56 px bar (`#757`). Desk sheet **1040×693** + right rail **Place the floor plan**. |
+| Pens | follow-up tools list | Phone Tools: **Select / Measure / Cloud / Text / Callout / Pen / Line / Erase**. **No Highlighter, no Rectangle.** Desk dock has rectangle + Highlighter. New Plot [#887](https://github.com/IsaiahCalvo/Plot/issues/887). |
+| Handles | phone tap | Tap on the rectangle selects **Viewport** (“Double-click to work on the plan”). **0** grabbers. New Plot [#888](https://github.com/IsaiahCalvo/Plot/issues/888). Source leftover `#739` (`HANDLE_PX` 8 vs kit 5.5). |
+| Pinch | 390 **1201 ms** | **60 FPS** (n=71, avg 16.7, max 16.8). Pan 60 FPS. Zooms inside the tiny card only. |
+| File / New Import | File tap true | Phone File first screen ends at **Add a Page**; last rows (New / Import, Open another, About) sit under the bar (`#754`). **No Settings** (`#814`). Desk File menu has New / Import…, Settings…, Keyboard shortcuts. Loop bar appears once a tool is armed (`#760`). |
+| Measure | phone **127 ms** taps | Measure tile exists; taps hit Viewport (`#888`). No length readout. |
+| Survey #2253 Fast 3G cold | **92388 ms** | First usable **never**. 2 s and 90 s: gold logo on `rgb(19,19,21)`, no Welcome back / Documents. Same ticket, splash not empty `#root`. |
+
+**New issues:** Plot [#887](https://github.com/IsaiahCalvo/Plot/issues/887) phone Tools missing Highlighter/Rectangle. Plot [#888](https://github.com/IsaiahCalvo/Plot/issues/888) phone tap selects Viewport (double-click).
+
+Comments: [#757](https://github.com/IsaiahCalvo/Plot/issues/757#issuecomment-7574397783) [#754](https://github.com/IsaiahCalvo/Plot/issues/754#issuecomment-7574397776) [#814](https://github.com/IsaiahCalvo/Plot/issues/814#issuecomment-7574397790) [#760](https://github.com/IsaiahCalvo/Plot/issues/760#issuecomment-7574397786) [#739](https://github.com/IsaiahCalvo/Plot/issues/739#issuecomment-7574398012) [#886](https://github.com/IsaiahCalvo/Plot/issues/886#issuecomment-7574398021) [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253#issuecomment-7574398007).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
