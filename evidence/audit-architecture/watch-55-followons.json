@@ -1,0 +1,43 @@
+{
+  "measuredAt": "2026-12-10T04:35:55.394Z",
+  "productCommit": "29e3048e6fd7613b18c80fe3c2bfaefd6bcefe46",
+  "live": {
+    "pdfiumWasmBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.432,
+    "homePreloads": ["vendor-editor-BYEsJdUD.js", "vendor-pdfjs-D1Jhe0SC.js"],
+    "unsignedHomeSearch": {
+      "http": 307,
+      "location": "/auth",
+      "firstTtfbSec": 0.281,
+      "warmTtfbSec": 0.294
+    },
+    "staticHomeTtfbSec": [0.04, 0.048]
+  },
+  "nightly": {
+    "latestMaster": {
+      "id": "dpl_4W8Qpp1yWLqnhb5GynAGr4zpHmg5",
+      "sha": "29e3048e6fd7613b18c80fe3c2bfaefd6bcefe46",
+      "state": "READY"
+    },
+    "qaEvidence": "BLOCKED"
+  },
+  "leftoverVercelWalkthrough": {
+    "vercelJsonGit": { "**": false, "master": true },
+    "watch54EvidencePush": {
+      "id": "dpl_8sGQXvzFSY6En6eNMm3vU3YyN1kw",
+      "sha": "f3260f056d3869fb804cf627a606d00f37cb3ff2",
+      "ref": "qa-evidence",
+      "state": "CANCELED"
+    }
+  },
+  "queryAudit": {
+    "maxSearchScanBatches": 100,
+    "maxRows": 1000,
+    "homeSearchSeed": { "calls": 2, "rowsTouched": 201, "wallMs": 4 },
+    "nodesUnbounded": { "rows": 1200, "execMs": 0.662 },
+    "mediaUnbounded": { "rows": 3600, "execMs": 1.959 },
+    "nodesLimit1000": { "rows": 1000, "execMs": 0.837, "dropped": 200 },
+    "nodesOnePage": { "rows": 24, "execMs": 0.034 }
+  }
+}
