@@ -1,0 +1,671 @@
+{
+  "startedAt": "2026-12-10T05:35:49.880Z",
+  "backend": "local-stub-54421-not-kong",
+  "probes": {
+    "net": {
+      "survey": {
+        "app": "survey",
+        "backend": "local-stub-54421-not-kong",
+        "posts": [
+          {
+            "t": 1089,
+            "m": "POST",
+            "u": "/rest/v1/rpc/get_my_feature_flags"
+          }
+        ],
+        "openMs": 3895,
+        "before": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 78,
+          "canvas": 2,
+          "nodes": 0,
+          "note": "",
+          "text": "1 / 1 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3.1 KB",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "box": {
+          "cx": 197,
+          "cy": 406
+        },
+        "fast3gAt": 3981,
+        "stroke": {
+          "tag": "svg"
+        },
+        "placed": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 85,
+          "canvas": 2,
+          "nodes": 0,
+          "note": "",
+          "text": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "offlineAt": 4334,
+        "stroke2": {
+          "tag": "svg"
+        },
+        "midOffline": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 86,
+          "canvas": 4,
+          "nodes": 0,
+          "note": "",
+          "text": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "after10s": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 86,
+          "canvas": 4,
+          "nodes": 0,
+          "note": "",
+          "text": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "onlineAt": 14549,
+        "afterOnline": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 86,
+          "canvas": 4,
+          "nodes": 0,
+          "note": "",
+          "text": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "lost": false,
+        "ms": 15415
+      },
+      "walkthru": {
+        "app": "walkthru",
+        "backend": "local-stub-54421-not-kong",
+        "posts": [],
+        "openMs": 1216,
+        "before": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 32,
+          "canvas": 0,
+          "nodes": 2,
+          "note": "",
+          "text": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "box": {
+          "cx": 197,
+          "cy": 374
+        },
+        "fast3gAt": 1283,
+        "placed": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 32,
+          "canvas": 0,
+          "nodes": 2,
+          "note": "",
+          "text": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "offlineAt": 1461,
+        "midOffline": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 37,
+          "canvas": 0,
+          "nodes": 2,
+          "note": "",
+          "text": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker 1 No category Record Notes Done All notes Whol",
+          "htmlPx": 16,
+          "banner": true
+        },
+        "after10s": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 37,
+          "canvas": 0,
+          "nodes": 2,
+          "note": "",
+          "text": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker 1 No category Record Notes Done All notes Whol",
+          "htmlPx": 16,
+          "banner": true
+        },
+        "onlineAt": 11721,
+        "afterOnline": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 37,
+          "canvas": 0,
+          "nodes": 2,
+          "note": "",
+          "text": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker 1 No category Record Notes Done All notes Whol",
+          "htmlPx": 16,
+          "banner": true
+        },
+        "lost": false,
+        "ms": 12581
+      },
+      "plot": {
+        "app": "plot",
+        "backend": "local-stub-54421-not-kong",
+        "posts": [
+          {
+            "t": 3358,
+            "m": "POST",
+            "u": "/api/plots/open"
+          },
+          {
+            "t": 3364,
+            "m": "POST",
+            "u": "/api/plots/open"
+          },
+          {
+            "t": 4260,
+            "m": "POST",
+            "u": "/api/plots/save"
+          },
+          {
+            "t": 6269,
+            "m": "POST",
+            "u": "/api/plots/save"
+          },
+          {
+            "t": 10277,
+            "m": "POST",
+            "u": "/api/plots/save"
+          },
+          {
+            "t": 14166,
+            "m": "POST",
+            "u": "/api/plots/save"
+          }
+        ],
+        "openMs": 3793,
+        "before": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 614,
+          "canvas": 0,
+          "nodes": 0,
+          "note": "Home run each cable to the closet the Ca",
+          "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION ",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "box": {
+          "cx": 176,
+          "cy": 231
+        },
+        "fast3gAt": 3884,
+        "placed": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 609,
+          "canvas": 0,
+          "nodes": 0,
+          "note": "w20 flaky note",
+          "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION ",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "offlineAt": 4040,
+        "midOffline": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 615,
+          "canvas": 0,
+          "nodes": 0,
+          "note": "w20 flaky note",
+          "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION ",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "after10s": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 615,
+          "canvas": 0,
+          "nodes": 0,
+          "note": "w20 flaky note",
+          "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION ",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "onlineAt": 14161,
+        "afterOnline": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 615,
+          "canvas": 0,
+          "nodes": 0,
+          "note": "w20 flaky note",
+          "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION ",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "lost": false,
+        "ms": 15024
+      }
+    },
+    "planLoad": {
+      "homeMs": 1779,
+      "planLoadMs": 30016,
+      "canvas": false,
+      "body": "1 / – U These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.",
+      "ms": 31930
+    },
+    "plotPlanLoad": {
+      "homeMs": 2475,
+      "planLoadMs": 85000,
+      "find": false,
+      "body": "",
+      "ms": 87525
+    },
+    "bg": {
+      "survey": {
+        "app": "survey",
+        "posts": [
+          {
+            "t": 1113,
+            "m": "POST",
+            "u": "/rest/v1/rpc/get_my_feature_flags"
+          }
+        ],
+        "openMs": 3884,
+        "before": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 85,
+          "canvas": 2,
+          "nodes": 0,
+          "note": "",
+          "text": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "postsBeforeHide": 1,
+        "after": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 85,
+          "canvas": 2,
+          "nodes": 0,
+          "note": "",
+          "text": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "visLog": [
+          {
+            "t": 1796881116832,
+            "vis": "hidden"
+          },
+          {
+            "t": 1796881176835,
+            "vis": "visible"
+          }
+        ],
+        "postsDuring": [],
+        "dup": false,
+        "kept": true,
+        "ms": 64331
+      },
+      "walkthru": {
+        "app": "walkthru",
+        "posts": [],
+        "openMs": 1200,
+        "before": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 37,
+          "canvas": 0,
+          "nodes": 2,
+          "note": "w20 bg note",
+          "text": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record Notes Done Add note",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "postsBeforeHide": 0,
+        "after": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 37,
+          "canvas": 0,
+          "nodes": 2,
+          "note": "w20 bg note",
+          "text": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record Notes Done Add note",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "visLog": [
+          {
+            "t": 1796881178276,
+            "vis": "hidden"
+          },
+          {
+            "t": 1796881238278,
+            "vis": "visible"
+          }
+        ],
+        "postsDuring": [],
+        "dup": false,
+        "kept": true,
+        "ms": 61411
+      },
+      "plot": {
+        "app": "plot",
+        "posts": [
+          {
+            "t": 3281,
+            "m": "POST",
+            "u": "/api/plots/open"
+          },
+          {
+            "t": 3285,
+            "m": "POST",
+            "u": "/api/plots/open"
+          },
+          {
+            "t": 4168,
+            "m": "POST",
+            "u": "/api/plots/save"
+          }
+        ],
+        "openMs": 3713,
+        "before": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 609,
+          "canvas": 0,
+          "nodes": 0,
+          "note": "w20 bg keynote",
+          "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION ",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "postsBeforeHide": 2,
+        "after": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 609,
+          "canvas": 0,
+          "nodes": 0,
+          "note": "w20 bg keynote",
+          "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION ",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "visLog": [
+          {
+            "t": 1796881242240,
+            "vis": "hidden"
+          },
+          {
+            "t": 1796881302242,
+            "vis": "visible"
+          }
+        ],
+        "postsDuring": [
+          {
+            "t": 4168,
+            "m": "POST",
+            "u": "/api/plots/save"
+          }
+        ],
+        "dup": false,
+        "kept": true,
+        "ms": 63955
+      }
+    },
+    "text": {
+      "survey-os130": {
+        "app": "survey",
+        "mode": "os130",
+        "openMs": 3863,
+        "osMethod": "setEmulatedOSTextScale",
+        "scan": {
+          "htmlPx": 16,
+          "overlap": [
+            {
+              "a": "Sample floor plan.pdf On this ",
+              "b": "More",
+              "ox": 44,
+              "oy": 36
+            }
+          ],
+          "clipped": [],
+          "zoom": ""
+        },
+        "snap": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 78,
+          "canvas": 2,
+          "nodes": 0,
+          "note": "",
+          "text": "1 / 1 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3.1 KB",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "ms": 4238
+      },
+      "walkthru-os130": {
+        "app": "walkthru",
+        "mode": "os130",
+        "openMs": 1217,
+        "osMethod": "setEmulatedOSTextScale",
+        "scan": {
+          "htmlPx": 16,
+          "overlap": [],
+          "clipped": [],
+          "zoom": ""
+        },
+        "snap": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 32,
+          "canvas": 0,
+          "nodes": 2,
+          "note": "",
+          "text": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "ms": 1600
+      },
+      "plot-os130": {
+        "app": "plot",
+        "mode": "os130",
+        "openMs": 3704,
+        "osMethod": "setEmulatedOSTextScale",
+        "scan": {
+          "htmlPx": 16,
+          "overlap": [],
+          "clipped": [],
+          "zoom": ""
+        },
+        "snap": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 614,
+          "canvas": 0,
+          "nodes": 0,
+          "note": "w20 bg keynote",
+          "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION ",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "ms": 4093
+      },
+      "survey-os200": {
+        "app": "survey",
+        "mode": "os200",
+        "openMs": 3915,
+        "osMethod": "setEmulatedOSTextScale",
+        "scan": {
+          "htmlPx": 16,
+          "overlap": [
+            {
+              "a": "Sample floor plan.pdf On this ",
+              "b": "More",
+              "ox": 44,
+              "oy": 36
+            }
+          ],
+          "clipped": [],
+          "zoom": ""
+        },
+        "snap": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 78,
+          "canvas": 2,
+          "nodes": 0,
+          "note": "",
+          "text": "1 / 1 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3.1 KB",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "ms": 4280
+      },
+      "walkthru-os200": {
+        "app": "walkthru",
+        "mode": "os200",
+        "openMs": 1204,
+        "osMethod": "setEmulatedOSTextScale",
+        "scan": {
+          "htmlPx": 16,
+          "overlap": [],
+          "clipped": [],
+          "zoom": ""
+        },
+        "snap": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 32,
+          "canvas": 0,
+          "nodes": 2,
+          "note": "",
+          "text": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "ms": 1569
+      },
+      "plot-os200": {
+        "app": "plot",
+        "mode": "os200",
+        "openMs": 3665,
+        "osMethod": "setEmulatedOSTextScale",
+        "scan": {
+          "htmlPx": 16,
+          "overlap": [],
+          "clipped": [],
+          "zoom": ""
+        },
+        "snap": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 614,
+          "canvas": 0,
+          "nodes": 0,
+          "note": "w20 bg keynote",
+          "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION ",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "ms": 4044
+      },
+      "survey-browser200": {
+        "app": "survey",
+        "mode": "browser200",
+        "openMs": 3693,
+        "zoomMethod": "setPageScaleFactor",
+        "scan": {
+          "htmlPx": 16,
+          "overlap": [
+            {
+              "a": "Sample floor plan.pdf On this ",
+              "b": "More",
+              "ox": 44,
+              "oy": 36
+            }
+          ],
+          "clipped": [],
+          "zoom": ""
+        },
+        "snap": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 78,
+          "canvas": 2,
+          "nodes": 0,
+          "note": "",
+          "text": "1 / 1 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3.1 KB",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "ms": 4061
+      },
+      "walkthru-browser200": {
+        "app": "walkthru",
+        "mode": "browser200",
+        "openMs": 1188,
+        "zoomMethod": "setPageScaleFactor",
+        "scan": {
+          "htmlPx": 16,
+          "overlap": [],
+          "clipped": [],
+          "zoom": ""
+        },
+        "snap": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 32,
+          "canvas": 0,
+          "nodes": 2,
+          "note": "",
+          "text": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "ms": 1548
+      },
+      "plot-browser200": {
+        "app": "plot",
+        "mode": "browser200",
+        "openMs": 3577,
+        "zoomMethod": "setPageScaleFactor",
+        "scan": {
+          "htmlPx": 16,
+          "overlap": [],
+          "clipped": [],
+          "zoom": ""
+        },
+        "snap": {
+          "vis": "visible",
+          "hidden": false,
+          "paths": 614,
+          "canvas": 0,
+          "nodes": 0,
+          "note": "w20 bg keynote",
+          "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION ",
+          "htmlPx": 16,
+          "banner": false
+        },
+        "ms": 3963
+      }
+    }
+  },
+  "totalMs": 381996
+}
