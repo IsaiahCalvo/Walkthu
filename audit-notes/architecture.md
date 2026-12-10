@@ -17,7 +17,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | Live Home still modulepreloads editor **494 KiB** + pdfjs **420 KiB**. `app-B0Zvs1pa.js` **591 KiB** (was 515). HTML **7,215 B**. Extra preloads: events / action-client / suite-apps. pptx **276 KiB** and visio **20 KiB** stay lazy. Fast 3G TTI was **8.5 / 5.7 / 5.1 s** | M |
 | 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
 | 4 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) Ship `manifest.webmanifest` as a static file; inline signed-out bootstrap | **2 Functions / visit** (manifest **473 B**, no Cache-Control, TTFB **413 ms**; bootstrap **201 B** warm **72–74 ms**). Auth-state **53 B** warm **54–59 ms**. Static `/` **50–76 ms**. After 20 min idle, other Function 404s **329–562 ms** | S |
-| 5 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | **~1,500 KiB → ~20 KiB** per visible photo. Pro **250 GB** egress include covers 10 DAU (~25 GB) and ~100 DAU (~246 GB) so **$0** there; over include **$0.09/GB** (~$0.22/user/mo originals). R2 reads **$0** | M |
+| 5 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | Carousel still original / eager. Busy 12 MP JPEG 0.82 **2,573 KiB** → 160×120 **5 KiB**. HEIC (#991) is re-encoded JPEG before upload. Pro **250 GB** include covers 10–100 DAU of originals so **$0** there; over include **$0.09/GB**. R2 reads **$0** | M |
 | 6 | [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Raise/remove silent `max_rows`; page-scope details | **~2,042 KiB / 807 KiB gzip** off details JSON; **2,600 photos + 200 Nodes** no longer dropped. Remeasured: unbounded nodes **0.65 ms / 1,200**, media **2.25 ms / 3,600**, `limit 1000` **0.95 ms / 1,000**. One page is **0.035 ms / 24** (`nodes_walkthrough_page_idx` exists). Nightly suite-fields is a second unbounded nodes select **0.66 ms** | M |
 | 7 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (30 icons after #732, not 2,359) | Barrel **279 KiB** ESM + **1,460 KiB** icon modules vs **15.5 KiB** for the 30 used. Metro has no lucide alias. **6** Geist TTFs **566 KiB**; `700Bold` (**91 KiB**) is used on Home titles — keep it | S |
 | 8 | [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Retry deleted-media purge in the 03:00 cron (raise the 50 cap) | Stops bulk photo delete holding **~5.4 GiB for 72 days**. 1-day undo grace stays. Everyday grace is cheap (~120 MiB at 10 DAU) | S |
@@ -27,7 +27,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 12 | [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) Mount pin tooltips for the current page (or on hover) only | **~180 ms** of 4×-CPU commit (230 ms → ~10 ms); **1,000 → ~24** `useFloating` trees. CSS pan of 1,000 pins is already 60 fps | M |
 | 13 | [#816](https://github.com/IsaiahCalvo/Walkthu/issues/816) Lock the web Node outbox across tabs | Stops last-write-wins dropping an offline Node move. Two-tab race **27 / 80** dropped; sequential **0**. Recording already has `navigator.locks`. **0 KiB** | M |
 | 14 | [#886](https://github.com/IsaiahCalvo/Walkthu/issues/886) Long-cache `/cmaps` and `/standard_fonts` hits (Function already 404s misses) | CID `/try` now paints (#864 closed). Live cmap still **`max-age=0`**: **225 B / 506 ms**. Hashed worker is 1y / ~70 ms. Misses stay 404 no-store | S |
-| 15 | [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853) Serve ~160 px thumbs in Home cards (lazy already landed) | `loading="lazy"` is live (`e68d95cb`). Cards still fetch **1280 px / ~300 KiB** preview (or the original). **~14 MB** off a 50-card Home if those become 160 px | S |
+| 15 | [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853) Serve ~160 px thumbs in Home cards (lazy already landed) | `loading="lazy"` is live. First paint ~10 visible × 300 KiB = **~3,000 KiB** (was 15,000 eager). Cards still 1280 px / cap 300 KiB. Ten 176×124 JPEGs would be **~60 KiB** | S |
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
@@ -733,6 +733,14 @@ Realtime remeasure on `29e3048e`:
 - No new issue. Transcription 4 s poll stays #769.
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9acaf9a7343d200e6225d8b1136db58f3ff9597e/evidence/audit-architecture/watch-46.md
+
+### Cycle 3 / watch-47 (03:20 UTC)
+
+- `origin/master` still **`29e3048e`**. Nightly READY of that SHA. Nothing in #759–#891 to close.
+- Storage: camera/library/web pin still store ≈ upload (no Node thumbs). HEIC is JPEG 0.82 before upload. Busy 12 MP encode **2,573,395 B** / 69 ms; 160×120 **5,434 B**. PDF preview still 1280 / 300 KiB (sine 1280×720 = **203 KiB**).
+- Home: lazy first paint **~3,000 KiB** for 10 visible 300 KiB cards (was 15,000 eager). Comments: [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813#issuecomment-7573817795), [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853#issuecomment-7573817820). Top-15 rows 5 and 15 updated.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/fa4f27f725268ebe005b87de7b20327c39da0125/evidence/audit-architecture/watch-47.md
 
 ## Do not do
 
