@@ -773,9 +773,9 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/f7dd4c243903a79527a9bd8455
 
 Leftover follow-ons on `29e3048e`. Nothing in #759–#891 to close. 60-min heap still running: at **751 s** heap **9.41 MB**, DOM **958**, listeners **811** (flat vs t8). Harvest ~04:28 UTC.
 
-- [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763): leftover `walkthrough` still CANCELED on watch-50 `f7dd4c24` (`dpl_FwvHrhD3PWzZXLgQBAPpawF33ybi`) and master `29e3048e` (`dpl_JLambCy6MVKPEX2uEjSJBTMKU1sz`). `vercel.json` still `master: true`. Last READY `956bcf95`.
-- [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840): still **100** sequential RPCs. Unsigned `GET /api/walkthroughs/home?q=test` **307** first **325 ms**, warm median **56 ms** vs static **44 ms**.
-- [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769): still **4 s** poll. Unsigned `…/ai-jobs` **307** first **416 ms**, warm median **302 ms**.
+- [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763#issuecomment-7574190014): leftover `walkthrough` still CANCELED on watch-50 `f7dd4c24` (`dpl_FwvHrhD3PWzZXLgQBAPpawF33ybi`), this evidence push `904d7506` (`dpl_2q9nrvDNSYTkVLxQYYUMW2bmUcPM`), and master `29e3048e` (`dpl_JLambCy6MVKPEX2uEjSJBTMKU1sz`). `vercel.json` still `master: true`. Last READY `956bcf95`.
+- [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840#issuecomment-7574190026): still **100** sequential RPCs. Unsigned `GET /api/walkthroughs/home?q=test` **307** first **325 ms**, warm median **56 ms** vs static **44 ms**.
+- [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7574190118): still **4 s** poll. Unsigned `…/ai-jobs` **307** first **416 ms**, warm median **302 ms**.
 - $0 STT size step, same JFK 11 s + 21.8 s field TTS. Quantized WASM: tiny **8/10** field words (miss Verkada, Fixed Dome; WER **13%**, 0.23×), **base.en 9/10** (miss Verkada; WER **8.7%**, 0.46×, ~9 min for 20 min walk), small.en **fits** but **1.33×** realtime (~27 min) and still misses Verkada (WER **10.9%**). None got the brand. Base is the useful bump; small is not.
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/904d7506dcfc711b51271678592aff5213a0291f/evidence/audit-architecture/watch-51.md
