@@ -943,6 +943,24 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/4910cbbac19a1913f1750cac7d
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/c92e79c04cce57d9e9d613ce56d927e3fcdaf3c6/evidence/audit-architecture/watch-68.md
 
+### Watch window 7 close (08:42 UTC)
+
+3-hour slice ended. Recurring cycle + 3h timers unsubscribed. No new probe on close — last tick was heap harvest + poll (watch-68). Master did not move after `d16d60b2`.
+
+- `origin/master` still **`d16d60b2`**. Live Pages still `app-B0Zvs1pa.js` (`29e3048e` web JS). Nightly READY of that SHA (`dpl_Gnn6nfDR8ikohxy5EoKDez9iELha`). `qa-evidence` Nightly **BLOCKED**.
+- Nothing in #759–#891 closed. Do **not** close #761 (Home still preloads editor+pdfjs; Fast 3G first control **5,147 ms**; cold `/try` **4,521 ms**), #853 (lazy live; 1280 px remains), #886 (cmaps 404 no-store), #764 (pdfium **4,626,775 B**), #759 (manifest **473 B** Function).
+- Heap vs Plot #789 (watch-68): **0 DOM/min** over 60.1 min. Do not close #767 (mount cost). Do not file a leak.
+- Hosting (watch-64): variable **~$2.81/user/mo**, almost all `gpt-transcribe` **$2.70**. Poll still **78%** of Functions.
+- #1020: advisor off PRs + verify concurrency landed. Path-filter and mobile split **not**. Do not close #818 / #772.
+- [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) stays filed. Do not re-hand.
+- Top-15 still **1 → 15**. Row 2 TTI updated watch-63. Row 6 query numbers from watch-60. Row 10 from #1020. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 60–68 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture
+
+## Watch window 8 (24/7, 3-hour slices)
+
+Started 2026-12-10 ~08:42 UTC. Recurring 20 min. First tick rechecks master/Nightly, then restarts the architecture probe rotation (Supabase query audit). #817 is closed. #1011 is filed; do not re-hand.
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
