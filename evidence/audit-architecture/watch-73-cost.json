@@ -1,0 +1,75 @@
+{
+  "measuredAt": "2026-12-10T10:21:30Z",
+  "productCommit": "d16d60b2",
+  "assumptions": {
+    "walksPerDay": 1,
+    "homeLoadsPerDay": 2,
+    "audioMinutesPerWalk": 20,
+    "photosPerWalk": 8,
+    "photoMiBTypical": 1.5,
+    "photoMiBBusy12mp": 2.573,
+    "photoUrlChurnLoads": 7,
+    "days": 30,
+    "homePreviewCardsVisible": 10,
+    "cloudAi": true,
+    "openaiKeyPresent": true,
+    "dualPass": false,
+    "assemblyAiCompare": false,
+    "pollIntervalMs": 4000
+  },
+  "pricesFetchedAt": "2026-12-10T10:21:00Z",
+  "prices": {
+    "openaiGptTranscribePerMin": 0.0045,
+    "openaiGpt4oMiniTranscribePerMin": 0.003,
+    "openaiDiarizeHoldPerMin": 0.02,
+    "notesGpt6LunaCentsPer3_4MinWalk": 0.06,
+    "cloudflareFunctionsFreePerDay": 100000,
+    "cloudflareWorkersPaid": {
+      "subscriptionUsd": 5,
+      "includedRequests": 10000000,
+      "perMillionUsd": 0.3
+    },
+    "supabaseProUsd": 25,
+    "supabaseProEgressGb": 250,
+    "supabaseEgressPerGbUsd": 0.09,
+    "supabaseProStorageGb": 100
+  },
+  "sources": {
+    "openaiCode": "origin/master apps/web/src/lib/openai-transcription-provider.ts PRICE_PER_MINUTE gpt-transcribe 0.0045, gpt-4o-mini-transcribe 0.003",
+    "openaiPublic": "https://developers.openai.com/api/docs/pricing.md 2026-12-10T10:21Z | gpt-transcribe | Transcription | $0.0045 / minute | gpt-4o-mini-transcribe estimated $0.003 / minute. openai.com/api/pricing/ still lists GPT-Transcribe $0.0045/min / $0.00008/s",
+    "cloudflare": "https://developers.cloudflare.com/workers/platform/pricing/ 2026-12-10T10:20Z Free 100,000 per day; Paid $5 + 10 million included + $0.30/M; static assets free unlimited",
+    "supabase": "https://supabase.com/pricing 2026-12-10T10:20Z Pro $25, 250 GB egress then $0.09/GB, 100 GB file storage",
+    "poll": "use-global-workspace-transcription.ts AI_JOB_POLL_INTERVAL_MS=4000"
+  },
+  "perUserMonth": {
+    "sttUsd": 2.7,
+    "notesUsd": 0.106,
+    "onDeviceWhisperBaseEnUsd": 0,
+    "miniTranscribeUsd": 1.8,
+    "dualPassExtraUsdIfOn": 12,
+    "functions": 11580,
+    "photoEgressGbTypical": 2.46,
+    "photoEgressGbBusy": 4.22,
+    "storageKeptGbTypical": 0.36,
+    "variableUsdOnProTypical": 2.81
+  },
+  "functionsSplit": {
+    "transcriptionPoll": 9000,
+    "homePreviewsLazy": 600,
+    "photoProxyIfR2Miss": 1680,
+    "assetUrls": 150,
+    "manifestAndBootstrap": 150
+  },
+  "dauBreakEvenFunctions": 259,
+  "priceDeltaVsWatch64": "none",
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha of d16d60b2",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbMs": 296,
+    "cmaps": "404 no-store ttfb 0.324",
+    "appChunk": "app-B0Zvs1pa.js",
+    "leftoverVercel": "CANCELED dpl_8xxqics5WwHjMvciL6X66ARLBZYg 98bcceb9"
+  }
+}
