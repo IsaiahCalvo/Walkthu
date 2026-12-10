@@ -1,0 +1,132 @@
+{
+  "startedAt": "2026-12-10T06:28:30.252Z",
+  "source": {
+    "src12": {
+      "bytes": 71701,
+      "width": 4032,
+      "height": 3024,
+      "orientation": 6
+    },
+    "srcSmall": {
+      "bytes": 3110,
+      "width": 800,
+      "height": 600,
+      "orientation": 6
+    },
+    "note": "EXIF Orientation=6 (90° CW). Do not commit the 12 MP original if huge; keep sizes in JSON."
+  },
+  "survey": {
+    "app": "survey",
+    "openDefaultMs": 3468,
+    "defaultInputs": [
+      {
+        "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx",
+        "capture": null,
+        "name": null,
+        "data": [],
+        "hidden": true
+      },
+      {
+        "accept": "application/pdf",
+        "capture": null,
+        "name": null,
+        "data": [],
+        "hidden": true
+      }
+    ],
+    "defaultHasCameraText": false,
+    "openFlagMs": 3399,
+    "inputsAfterArm": [
+      {
+        "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx",
+        "capture": null,
+        "name": null,
+        "data": [],
+        "hidden": true
+      },
+      {
+        "accept": "application/pdf",
+        "capture": null,
+        "name": null,
+        "data": [],
+        "hidden": true
+      }
+    ],
+    "chooserOpened": false,
+    "deniedText": "1\n/ 1\nU\nNo documents yet\nUpload a PDF to start marking it up.\nNew / Import\nTry a sample drawing\nTake photo\nSurvey is not allowed to use the camera. Allow it in the browser, or choose a file.\nCancel\nChoose file\nPages\nThis is a try-out. Sign in to save your marks.\nSign in",
+    "deniedHasCopy": true
+  },
+  "plot": {
+    "app": "plot",
+    "openMs": 5313,
+    "inputs": [
+      {
+        "accept": ".vssx,.vsx,.dxf,.dwg,.svg",
+        "capture": null,
+        "name": null,
+        "data": [
+          "data-custom-block-file"
+        ],
+        "hidden": false
+      },
+      {
+        "accept": ".png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "name": null,
+        "data": [
+          "data-custom-block-file"
+        ],
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "name": null,
+        "data": [
+          "data-underlay-file"
+        ],
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "name": null,
+        "data": [
+          "data-underlay-file"
+        ],
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "name": null,
+        "data": [
+          "data-underlay-file"
+        ],
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "name": null,
+        "data": [
+          "data-underlay-file",
+          "data-underlay-proxy"
+        ],
+        "hidden": false
+      }
+    ],
+    "captureInputs": [],
+    "hasCapture": false,
+    "chooserOpened": false,
+    "uploadMs": null,
+    "after": null,
+    "bodyHasPhoto": false
+  },
+  "walkthru": {
+    "app": "walkthru",
+    "reachable": false,
+    "error": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8099/\nCall log:\n  - navigating to \"http://127.0.0.1:8099/\", waiting until \"domcontentloaded\"\n",
+    "openMs": null
+  }
+}

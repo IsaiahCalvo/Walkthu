@@ -1,0 +1,182 @@
+{
+  "startedAt": "2026-12-10T06:19:14.395Z",
+  "backend": "plot-local-files",
+  "phone": {
+    "label": "phone-390",
+    "size": {
+      "width": 390,
+      "height": 844
+    },
+    "navMs": 35,
+    "dclMs": 121,
+    "findMs": 3427,
+    "wallMs": 4805,
+    "firstPaint": {
+      "dcl": 3346.5999999999767,
+      "load": null,
+      "ttfb": 12.599999999976717,
+      "transfer": 1505,
+      "encoded": 1205,
+      "decoded": 1205,
+      "fcp": null,
+      "fp": 100
+    },
+    "requests": 1847,
+    "srcModules": 1802,
+    "api": [
+      {
+        "url": "http://127.0.0.1:5173/api/tool-settings",
+        "status": 200,
+        "len": "140"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/typicals-library",
+        "status": 200,
+        "len": "112"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/notes-library",
+        "status": 200,
+        "len": "79"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/vendor-art",
+        "status": 200,
+        "len": "19690029"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/jobs-root",
+        "status": 200,
+        "len": "29"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/jobs",
+        "status": 200,
+        "len": "28"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/plots",
+        "status": 200,
+        "len": "304"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/plots/open",
+        "status": 200,
+        "len": "42695"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/plots/open",
+        "status": 200,
+        "len": "42695"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/plots/patching-xlsx-edits?path=Plot%20Test%2FTest.plt",
+        "status": 200,
+        "len": "15"
+      }
+    ],
+    "htmlLen": 570132,
+    "bodyText": "B01\nN\n\nNote:\n\n.\n.\n.\nSystems Description\nPage in Set\n1 of 1\nDrawing Number\nB01\nDrawing Size\n11x17\nDrawing Scale\nNTS\nPlot Test\nPage B01\nREVISION\n#\nDATE\nDESCRIPTION\nBY\nEASTERN DATACOMM, LLC\n44 Commerce Way, Hackensack, NJ 07601\n888-902-4091 · easterndatacomm.com\nThis drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for wh",
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w22/plot-ipad/phone-390.png",
+    "srcSample": [
+      "http://127.0.0.1:5173/src/styles/app.css",
+      "http://127.0.0.1:5173/src/main.ts",
+      "http://127.0.0.1:5173/src/suite/teams.ts",
+      "http://127.0.0.1:5173/src/document/visio-export.ts",
+      "http://127.0.0.1:5173/src/suite/microsoft-excel-sync.ts",
+      "http://127.0.0.1:5173/src/shell/onedrive-modal.ts",
+      "http://127.0.0.1:5173/src/shell/google-drive-picker.ts",
+      "http://127.0.0.1:5173/src/suite/microsoft-drive.ts"
+    ],
+    "resourceTiming": null
+  },
+  "ipad": {
+    "label": "ipad-820",
+    "size": {
+      "width": 820,
+      "height": 1180
+    },
+    "navMs": 19,
+    "dclMs": 63,
+    "findMs": 3027,
+    "wallMs": 4616,
+    "firstPaint": {
+      "dcl": 2965.2000000000116,
+      "load": null,
+      "ttfb": 7.100000000034925,
+      "transfer": 1505,
+      "encoded": 1205,
+      "decoded": 1205,
+      "fcp": null,
+      "fp": 76
+    },
+    "requests": 1849,
+    "srcModules": 1802,
+    "api": [
+      {
+        "url": "http://127.0.0.1:5173/api/tool-settings",
+        "status": 200,
+        "len": "140"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/typicals-library",
+        "status": 200,
+        "len": "112"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/notes-library",
+        "status": 200,
+        "len": "79"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/vendor-art",
+        "status": 200,
+        "len": "19690029"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/jobs-root",
+        "status": 200,
+        "len": "29"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/jobs",
+        "status": 200,
+        "len": "28"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/plots",
+        "status": 200,
+        "len": "304"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/plots/open",
+        "status": 200,
+        "len": "42695"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/plots/open",
+        "status": 200,
+        "len": "42695"
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/plots/patching-xlsx-edits?path=Plot%20Test%2FTest.plt",
+        "status": 200,
+        "len": "15"
+      }
+    ],
+    "htmlLen": 570109,
+    "bodyText": "Home\nPlot Test\nIssue Revision 0\nB\nB01\nN\n\nNote:\n\n.\n.\n.\nSystems Description\nPage in Set\n1 of 1\nDrawing Number\nB01\nDrawing Size\n11x17\nDrawing Scale\nNTS\nPlot Test\nPage B01\nREVISION\n#\nDATE\nDESCRIPTION\nBY\nEASTERN DATACOMM, LLC\n44 Commerce Way, Hackensack, NJ 07601\n888-902-4091 · easterndatacomm.com\nThis drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or ",
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w22/plot-ipad/ipad-820.png",
+    "srcSample": [
+      "http://127.0.0.1:5173/src/styles/app.css",
+      "http://127.0.0.1:5173/src/main.ts",
+      "http://127.0.0.1:5173/src/suite/teams.ts",
+      "http://127.0.0.1:5173/src/document/visio-export.ts",
+      "http://127.0.0.1:5173/src/suite/microsoft-excel-sync.ts",
+      "http://127.0.0.1:5173/src/shell/onedrive-modal.ts",
+      "http://127.0.0.1:5173/src/shell/google-drive-picker.ts",
+      "http://127.0.0.1:5173/src/suite/microsoft-drive.ts"
+    ],
+    "resourceTiming": null
+  }
+}

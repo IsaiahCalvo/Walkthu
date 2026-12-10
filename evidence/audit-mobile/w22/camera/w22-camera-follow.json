@@ -1,0 +1,135 @@
+{
+  "endedAt": "2026-12-10T06:29:16.448Z",
+  "jpegBytes": 71701,
+  "survey": {
+    "openMs": 3539,
+    "hasCamera": false,
+    "inputs": [
+      {
+        "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx",
+        "capture": null,
+        "data": []
+      },
+      {
+        "accept": "application/pdf",
+        "capture": null,
+        "data": []
+      },
+      {
+        "accept": "image/*",
+        "capture": "environment",
+        "data": [
+          "data-image-camera-input"
+        ]
+      }
+    ],
+    "chooserOpened": true,
+    "uploadMs": 2509,
+    "after": {
+      "imgs": [],
+      "canvases": [
+        {
+          "w": 652,
+          "h": 421
+        },
+        {
+          "w": 0,
+          "h": 0
+        },
+        {
+          "w": 300,
+          "h": 150
+        },
+        {
+          "w": 300,
+          "h": 150
+        }
+      ],
+      "imgCount": 0
+    },
+    "railHasCamera": false
+  },
+  "plot": {
+    "openMs": 3510,
+    "inputs": [
+      {
+        "accept": ".vssx,.vsx,.dxf,.dwg,.svg",
+        "capture": null,
+        "data": [
+          "data-custom-block-file"
+        ]
+      },
+      {
+        "accept": ".png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "data": [
+          "data-custom-block-file"
+        ]
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "data": [
+          "data-underlay-file"
+        ]
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "data": [
+          "data-underlay-file"
+        ]
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "data": [
+          "data-underlay-file"
+        ]
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "data": [
+          "data-underlay-file",
+          "data-underlay-proxy"
+        ]
+      }
+    ],
+    "capture": false,
+    "used": "underlay",
+    "uploadMs": 3009,
+    "after": {
+      "imgs": [
+        {
+          "naturalWidth": 3024,
+          "naturalHeight": 4032
+        },
+        {
+          "naturalWidth": 3024,
+          "naturalHeight": 4032
+        },
+        {
+          "naturalWidth": 300,
+          "naturalHeight": 64
+        }
+      ],
+      "body": "Viewport\nZoom and pan set what prints. Lock the view to keep it.\nLock view\nDone\nB01\nN\n\nNote:\n\n.\n.\n.\nSystems Description\nPage in Set\n1 of 1\nDrawing Number\nB01\nDrawing Size\n11x17\nDrawing Scale\nNTS\nPlot Test\nPage B01\nREVISION\n#\nDATE\nDESCRIPTION\nBY\nEASTERN DATACOMM, LLC\n44 Commerce Way, Hackensack, NJ 07601\n888-902-4091 · easterndatacomm.com\nThis drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.\nFind\nPages\nTemplate\nTools\nLayers\nFile"
+    }
+  },
+  "exif": {
+    "none": {
+      "w": 3024,
+      "h": 4032
+    },
+    "fromImage": {
+      "w": 3024,
+      "h": 4032
+    },
+    "default": {
+      "w": 3024,
+      "h": 4032
+    },
+    "fileBytes": 71701
+  }
+}

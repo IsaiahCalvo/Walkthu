@@ -1,0 +1,26 @@
+{
+  "note": "300-stroke full heap dump skipped (592 MB snapshot at 100 already hit Node string-length limits). CDP Performance.enable metrics at 0/100/300. 100-stroke snapshot streamed in Python (not JSON.parse).",
+  "cdpJSHeapMB": { "0": 28.8, "100": 210.7, "300": 1489.8 },
+  "perStrokeMB": { "0to100": 1.82, "100to300": 6.4 },
+  "dom": {
+    "0": { "paths": 75, "canvases": 2, "canvasPixels": 274492, "htmlLen": 1374783, "nodes": 870 },
+    "100": { "paths": 275, "canvases": 4, "canvasPixels": 364492, "htmlLen": 1959429, "nodes": 1341 },
+    "300": { "paths": 675, "canvases": 4, "canvasPixels": 364492, "htmlLen": 3127697, "nodes": 2349 }
+  },
+  "snapshot": {
+    "0": { "bytesOnDisk": 138244008, "nodeCount": 731678, "dataImageMB": 0, "ExternalStringDataMB": 124, "ArrayCount": 43186 },
+    "100": {
+      "bytesOnDisk": 620234695,
+      "nodeCount": 8003245,
+      "dataImageMB": 0,
+      "ExternalStringDataMB": 124,
+      "ArrayCount": 1451581,
+      "heapNumberCount": 1605522,
+      "stringCount": 1803936,
+      "samePathDCopies": "256 down to ~200 for successive Pen strokes (older d strings have more copies)"
+    }
+  },
+  "ruledOut": ["on-screen canvas bitmaps (pixels flat after 100)", "data:image PNG snapshots (0 MB)", "ExternalStringData PDF/source (124 MB both snapshots)", "Y.UndoManager historyCap 100 (heap still accelerates after 100 strokes)"],
+  "retained": "Cloned SVG/Fabric path `d` strings plus millions of Array/Number objects from full-page toObject() saves each stroke (quadratic).",
+  "recommendedFix": "Persist only the new path (a delta) on each stroke. Do not canvas.toObject() the whole page into Yjs/React/undo. Stop cloning path d strings. Compact Yjs. Keep undo as ids, not full JSON."
+}

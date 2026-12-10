@@ -1,0 +1,123 @@
+{
+  "openMs": 3447,
+  "samples": [
+    {
+      "strokes": 0,
+      "mem": {
+        "usedJSHeapSize": 42100000,
+        "totalJSHeapSize": 44700000,
+        "jsHeapSizeLimit": 3760000000,
+        "canvases": 2,
+        "canvasPixels": 274492,
+        "canvasSizes": [
+          {
+            "w": 652,
+            "h": 421
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "paths": 75,
+        "svgs": 44,
+        "imgs": 0,
+        "nodes": 503,
+        "htmlLen": 1374783,
+        "JSHeapUsedSize": 0,
+        "JSHeapTotalSize": 0,
+        "Nodes": 0,
+        "usedMB": 40.1,
+        "cdpMB": 0
+      },
+      "JSHeapUsedSize": 30236768,
+      "JSHeapTotalSize": 53866496,
+      "Nodes": 870,
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w22/heap/survey-0-metrics.png"
+    },
+    {
+      "strokes": 100,
+      "mem": {
+        "usedJSHeapSize": 42100000,
+        "totalJSHeapSize": 44700000,
+        "jsHeapSizeLimit": 3760000000,
+        "canvases": 4,
+        "canvasPixels": 364492,
+        "canvasSizes": [
+          {
+            "w": 652,
+            "h": 421
+          },
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 300,
+            "h": 150
+          },
+          {
+            "w": 300,
+            "h": 150
+          }
+        ],
+        "paths": 275,
+        "svgs": 44,
+        "imgs": 0,
+        "nodes": 1002,
+        "htmlLen": 1959429,
+        "JSHeapUsedSize": 0,
+        "JSHeapTotalSize": 0,
+        "Nodes": 0,
+        "usedMB": 40.1,
+        "cdpMB": 0
+      },
+      "JSHeapUsedSize": 220984724,
+      "JSHeapTotalSize": 283594752,
+      "Nodes": 1341,
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w22/heap/survey-100-metrics.png"
+    },
+    {
+      "strokes": 300,
+      "mem": {
+        "usedJSHeapSize": 42100000,
+        "totalJSHeapSize": 44700000,
+        "jsHeapSizeLimit": 3760000000,
+        "canvases": 4,
+        "canvasPixels": 364492,
+        "canvasSizes": [
+          {
+            "w": 652,
+            "h": 421
+          },
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 300,
+            "h": 150
+          },
+          {
+            "w": 300,
+            "h": 150
+          }
+        ],
+        "paths": 675,
+        "svgs": 44,
+        "imgs": 0,
+        "nodes": 2002,
+        "htmlLen": 3127697,
+        "JSHeapUsedSize": 0,
+        "JSHeapTotalSize": 0,
+        "Nodes": 0,
+        "usedMB": 40.1,
+        "cdpMB": 0
+      },
+      "JSHeapUsedSize": 1562150780,
+      "JSHeapTotalSize": 1617764352,
+      "Nodes": 2349,
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w22/heap/survey-300-metrics.png"
+    }
+  ]
+}

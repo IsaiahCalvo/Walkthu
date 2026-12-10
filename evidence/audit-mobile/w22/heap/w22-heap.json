@@ -1,0 +1,119 @@
+{
+  "startedAt": "2026-12-10T06:19:05.211Z",
+  "samples": [
+    {
+      "strokes": 0,
+      "openMs": 4869,
+      "mem": {
+        "usedJSHeapSize": 42100000,
+        "totalJSHeapSize": 44700000,
+        "jsHeapSizeLimit": 3760000000,
+        "canvases": 2,
+        "canvasPixels": 274492,
+        "canvasSizes": [
+          {
+            "w": 652,
+            "h": 421
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "paths": 75,
+        "svgs": 44,
+        "imgs": 0,
+        "nodes": 503,
+        "htmlLen": 1374783,
+        "JSHeapUsedSize": 0,
+        "JSHeapTotalSize": 0,
+        "Nodes": 0,
+        "usedMB": 40.1,
+        "cdpMB": 0
+      },
+      "snap": {
+        "file": "/tmp/qa-evidence/evidence/audit-mobile/w22/heap/survey-0.heapsnapshot",
+        "bytes": 138244008,
+        "ms": 3873
+      },
+      "summary": {
+        "status": 0,
+        "stdout": "{\n  \"summaryPath\": \"/tmp/qa-evidence/evidence/audit-mobile/w22/heap/survey-0.summary.json\",\n  \"nodeCount\": 731678,\n  \"dataImageMB\": 0,\n  \"top5\": [\n    {\n      \"key\": \"native:system / ExternalStringData\",\n      \"type\": \"native\",\n      \"name\": \"system / ExternalStringData\",\n      \"count\": 6738,\n      \"self\": 130066006,\n      \"selfMB\": 124\n    },\n    {\n      \"key\": \"code:system / InstructionStream\",\n      \"type\": \"code\",\n      \"name\": \"system / InstructionStream\",\n      \"count\": 1805,\n      \"self\": 4765760,\n      \"selfMB\": 4.5\n    },\n    {\n      \"key\": \"code:system / BytecodeArray\",\n      \"type\": \"code\",\n      \"name\": \"system / BytecodeArray\",\n      \"count\": 7599,\n      \"self\": 2239120,\n      \"selfMB\": 2.1\n    },\n    {\n      \"key\": \"code:(script line ends)\",\n      \"type\": \"code\",\n      \"name\": \"(script line ends)\",\n      \"count\": 835,\n      \"self\": 2028860,\n      \"selfMB\": 1.9\n    },\n    {\n      \"key\": \"array:\",\n      \"type\": \"array\",\n      \"name\": \"\",\n      \"count\": 21613,\n      \"self\": 1347284,\n      \"selfMB\": 1.3\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w22/heap/survey-0.png",
+      "box": {
+        "x": 50,
+        "y": 317.015625,
+        "w": 326,
+        "h": 210.9375,
+        "tag": "CANVAS",
+        "cx": 180.4,
+        "cy": 411.9375
+      },
+      "at": "2026-12-10T06:19:17.089Z"
+    },
+    {
+      "strokes": 100,
+      "openMs": 4869,
+      "mem": {
+        "usedJSHeapSize": 42100000,
+        "totalJSHeapSize": 44700000,
+        "jsHeapSizeLimit": 3760000000,
+        "canvases": 4,
+        "canvasPixels": 364492,
+        "canvasSizes": [
+          {
+            "w": 652,
+            "h": 421
+          },
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 300,
+            "h": 150
+          },
+          {
+            "w": 300,
+            "h": 150
+          }
+        ],
+        "paths": 275,
+        "svgs": 44,
+        "imgs": 0,
+        "nodes": 1002,
+        "htmlLen": 1959429,
+        "JSHeapUsedSize": 0,
+        "JSHeapTotalSize": 0,
+        "Nodes": 0,
+        "usedMB": 40.1,
+        "cdpMB": 0
+      },
+      "snap": {
+        "file": "/tmp/qa-evidence/evidence/audit-mobile/w22/heap/survey-100.heapsnapshot",
+        "bytes": 620234695,
+        "ms": 18431
+      },
+      "summary": {
+        "skippedParse": true,
+        "bytes": 620234695,
+        "reason": "snapshot too large to JSON.parse"
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w22/heap/survey-100.png",
+      "box": {
+        "x": 50,
+        "y": 317.015625,
+        "w": 326,
+        "h": 210.9375,
+        "tag": "CANVAS",
+        "cx": 180.4,
+        "cy": 411.9375
+      },
+      "at": "2026-12-10T06:20:05.173Z"
+    }
+  ],
+  "endedAt": "2026-12-10T06:22:43.221Z",
+  "sampling": null
+}

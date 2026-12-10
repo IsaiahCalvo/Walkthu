@@ -1,0 +1,230 @@
+{
+  "file": "/tmp/qa-evidence/evidence/audit-mobile/w22/heap/survey-0.heapsnapshot",
+  "bytesOnDisk": 138244008,
+  "nodeCount": 731678,
+  "edgeCount": 3067029,
+  "stringCount": 175399,
+  "dataImageCount": 22,
+  "dataImageBytes": 21193,
+  "dataImageMB": 0,
+  "topSelf": [
+    {
+      "key": "native:system / ExternalStringData",
+      "type": "native",
+      "name": "system / ExternalStringData",
+      "count": 6738,
+      "self": 130066006,
+      "selfMB": 124
+    },
+    {
+      "key": "code:system / InstructionStream",
+      "type": "code",
+      "name": "system / InstructionStream",
+      "count": 1805,
+      "self": 4765760,
+      "selfMB": 4.5
+    },
+    {
+      "key": "code:system / BytecodeArray",
+      "type": "code",
+      "name": "system / BytecodeArray",
+      "count": 7599,
+      "self": 2239120,
+      "selfMB": 2.1
+    },
+    {
+      "key": "code:(script line ends)",
+      "type": "code",
+      "name": "(script line ends)",
+      "count": 835,
+      "self": 2028860,
+      "selfMB": 1.9
+    },
+    {
+      "key": "array:",
+      "type": "array",
+      "name": "",
+      "count": 21613,
+      "self": 1347284,
+      "selfMB": 1.3
+    },
+    {
+      "key": "array:(object elements)",
+      "type": "array",
+      "name": "(object elements)",
+      "count": 41596,
+      "self": 1213756,
+      "selfMB": 1.2
+    },
+    {
+      "key": "native:blink::ImmutableCSSPropertyValueSet",
+      "type": "native",
+      "name": "blink::ImmutableCSSPropertyValueSet",
+      "count": 5824,
+      "self": 1069120,
+      "selfMB": 1
+    },
+    {
+      "key": "code:system / TrustedByteArray",
+      "type": "code",
+      "name": "system / TrustedByteArray",
+      "count": 4796,
+      "self": 845480,
+      "selfMB": 0.8
+    },
+    {
+      "key": "object:Object",
+      "type": "object",
+      "name": "Object",
+      "count": 28721,
+      "self": 793624,
+      "selfMB": 0.8
+    },
+    {
+      "key": "object shape:system / Map",
+      "type": "object shape",
+      "name": "system / Map",
+      "count": 17608,
+      "self": 708448,
+      "selfMB": 0.7
+    },
+    {
+      "key": "code:system / ScopeInfo",
+      "type": "code",
+      "name": "system / ScopeInfo",
+      "count": 8643,
+      "self": 695448,
+      "selfMB": 0.7
+    },
+    {
+      "key": "object:Array",
+      "type": "object",
+      "name": "Array",
+      "count": 43186,
+      "self": 691156,
+      "selfMB": 0.7
+    },
+    {
+      "key": "native:JSModuleScript",
+      "type": "native",
+      "name": "JSModuleScript",
+      "count": 1331,
+      "self": 606936,
+      "selfMB": 0.6
+    },
+    {
+      "key": "object shape:system / DescriptorArray",
+      "type": "object shape",
+      "name": "system / DescriptorArray",
+      "count": 5639,
+      "self": 569200,
+      "selfMB": 0.5
+    },
+    {
+      "key": "code:(constant pool)",
+      "type": "code",
+      "name": "(constant pool)",
+      "count": 8292,
+      "self": 540088,
+      "selfMB": 0.5
+    }
+  ],
+  "interesting": [
+    {
+      "key": "native:system / JSArrayBufferData",
+      "type": "native",
+      "name": "system / JSArrayBufferData",
+      "count": 165,
+      "self": 502840
+    },
+    {
+      "key": "native:Path2D",
+      "type": "native",
+      "name": "Path2D",
+      "count": 99,
+      "self": 57816
+    },
+    {
+      "key": "native:ArrayBuffer",
+      "type": "native",
+      "name": "ArrayBuffer",
+      "count": 124,
+      "self": 13392
+    },
+    {
+      "key": "string:url(\"data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3c!--%20H\u2026",
+      "type": "string",
+      "name": "url(\"data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3c!--%20H\u2026",
+      "count": 4,
+      "self": 12528
+    },
+    {
+      "key": "native:blink::LayoutSVGPath",
+      "type": "native",
+      "name": "blink::LayoutSVGPath",
+      "count": 58,
+      "self": 11600
+    },
+    {
+      "key": "native:SVGPathElement",
+      "type": "native",
+      "name": "SVGPathElement",
+      "count": 91,
+      "self": 11424
+    },
+    {
+      "key": "native:CanvasRenderingContext2D",
+      "type": "native",
+      "name": "CanvasRenderingContext2D",
+      "count": 4,
+      "self": 7568
+    },
+    {
+      "key": "string:url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0\u2026",
+      "type": "string",
+      "name": "url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0\u2026",
+      "count": 4,
+      "self": 6240
+    },
+    {
+      "key": "string:url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0\u2026",
+      "type": "string",
+      "name": "url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0\u2026",
+      "count": 4,
+      "self": 4512
+    },
+    {
+      "key": "native:blink::StylePath",
+      "type": "native",
+      "name": "blink::StylePath",
+      "count": 62,
+      "self": 4464
+    },
+    {
+      "key": "string:data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20xmlns=\u2026",
+      "type": "string",
+      "name": "data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20xmlns=\u2026",
+      "count": 1,
+      "self": 4160
+    },
+    {
+      "key": "native:blink::SVGAnimatedPath",
+      "type": "native",
+      "name": "blink::SVGAnimatedPath",
+      "count": 91,
+      "self": 3640
+    },
+    {
+      "key": "string:data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3c!--%20Hyperl\u2026",
+      "type": "string",
+      "name": "data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3c!--%20Hyperl\u2026",
+      "count": 1,
+      "self": 3288
+    }
+  ],
+  "nameHints": {
+    "yjsHits": 428872,
+    "fabricHits": 51016,
+    "undoHits": 25628
+  }
+}
