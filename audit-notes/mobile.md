@@ -480,7 +480,34 @@ PR #884 (KAL-913 stylus overlay) merged to master 17:20; this Expo web throwaway
 
 Comments `#786` `#841` `#802` Survey `#2110`. No new issue.
 
-Next: **W3 probe 5** big 50+ page / 100 MB-class PDF.
+### W3 probe 4 recheck (2026-12-10, before probe 5)
+
+Pulled Walkthu `master` `29e3048e` (KAL-913 / PR #884 `createMarkupPointerGuard` is an ancestor) and Survey `main` `c27c2d7` (#2265 stylus is an ancestor). No Expo web this VM (`node_modules` missing; docker absent). Palm/touch replayed in-process from `stylus-palm-guard.ts`. Survey Vite 5199 guest path only for probe 5.
+
+| Check | Result |
+| --- | --- |
+| Touch still inks on Walkthru | **Yes** (finger 10×10 → `start` then `commit`). Palm 40×40 → `ignore`. |
+| Palm rejection | **Fixed in source** (`width>30 \|\| height>30` ignore; 350 ms post-pen grace). |
+| Highlighter / handles | **Still missing** (`DrawTool` still pen/line/arrow/callout/eraser). |
+
+Comments: [#786 still reproduces](https://github.com/IsaiahCalvo/Walkthu/issues/786#issuecomment-7572887237). [#841 palm fixed; finger still inks](https://github.com/IsaiahCalvo/Walkthu/issues/841#issuecomment-7572885738).
+
+### W3 probe 5 DONE (~02:35 UTC) — big 50+ page / 100 MB PDF
+
+Evidence: Walkthru `qa-evidence` `2ce9a0b9` `evidence/audit-mobile/w3/bigpdf/`. Survey Vite **9047 ms** open + ~9 s page-jump. Guest path (Continue without an account, `device-files`, no password). Walkthru Expo **not running**; phone PDF path from `master` source. Made-up file `/tmp/audit-mobile-pass5/fat-52p.pdf` **109,223,025 bytes · 52 pages**.
+
+| | Survey `/mobile` 390 | Walkthru phone (source, no Expo) |
+| --- | --- | --- |
+| Open | first canvas **3188 ms**, pill **1 / 52**, listed **109.22 MB** on this device | `PdfPlanPreview` `injectJavaScript(JSON.stringify(entire base64))` then page-1 JPEG only |
+| Last page | jump **52 / 52** in **993 ms**; canvases on 49–52 | later pages are Linear [KAL-890](https://linear.app/kal-voe/issue/KAL-890/open-every-page-of-a-pdf-uploaded-in-walkthru-mobile) |
+| Memory | JS heap 68 → 268 → **489 MB**; **no warning** | ~145 MB of JS source in one inject + 30 s timeout |
+| Crash | **none** | would OOM / timeout on a 100 MB-class file |
+| Scroll jank | viewer **59.5 FPS**, p95 **16.8 ms**, max **33.4 ms** (8 lazy canvases) | n/a this tick |
+| Time | 9047 ms + ~9 s | source-only |
+
+New: Walkthru [#1006](https://github.com/IsaiahCalvo/Walkthu/issues/1006) whole-file WebView inject. Comment Linear KAL-890. Survey **no new issue** (this file opens). Not re-filed as a Linear duplicate of KAL-890.
+
+Next: **W3 probe 6** Walkthru vs Survey parity matrix. Do not invent more probes after 6.
 
 ### W2 window table (14:01–~16:57 UTC)
 
