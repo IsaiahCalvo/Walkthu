@@ -1,0 +1,12 @@
+  --non-interactive is not supported, use $CI=1 instead
+Starting project at /agent/repos/Walkthu/apps/mobile
+CommandError: It looks like you're trying to use web support but don't have the required
+dependencies installed.
+
+Install react-native-web@^0.21.4 by running:
+
+npx expo install react-native-web
+
+If you're not using web, please ensure you remove the "web" string from the
+platforms array in the project Expo config.
+

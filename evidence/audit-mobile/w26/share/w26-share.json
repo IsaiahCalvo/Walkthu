@@ -1,0 +1,185 @@
+{
+  "endedAt": "2026-12-10T06:46:42.748Z",
+  "survey": {
+    "openMs": 3420,
+    "wall": 6092,
+    "share0": {
+      "canShare": false,
+      "share": false
+    },
+    "exportCount": 1,
+    "exportMenu": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages Export PDF Sample floor plan.pdf Export as Download PDF Marks Annotated Flattened Plain Marks stay editable in Acrobat, Bluebeam and Survey. Pages All pages 1 This page Page 1 1 Pages with marks 0 Choose pages 1 page · editable marks Cancel Export This is a try-out. Sign in to save your marks. Sig",
+    "downloads": [],
+    "inputsHome": [
+      {
+        "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "",
+        "hidden": true
+      },
+      {
+        "accept": "application/pdf",
+        "capture": null,
+        "multiple": true,
+        "id": "",
+        "name": "",
+        "cls": "",
+        "hidden": true
+      }
+    ],
+    "inputsImport": [
+      {
+        "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "",
+        "hidden": true
+      },
+      {
+        "accept": "application/pdf",
+        "capture": null,
+        "multiple": true,
+        "id": "",
+        "name": "",
+        "cls": "",
+        "hidden": true
+      }
+    ],
+    "importText": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages Export PDF Sample floor plan.pdf Export as Download PDF Marks Annotated Flattened Plain Marks stay editable in Acrobat, Bluebeam and Survey. Pages All pages 1 This page Page 1 1 Pages with marks 0 Choose pages 1 page · editable marks Cancel Export This is a ",
+    "pngExport": "/tmp/qa-evidence/evidence/audit-mobile/w26/share/survey-390-export.png",
+    "pngAfter": "/tmp/qa-evidence/evidence/audit-mobile/w26/share/survey-390-export-after.png",
+    "pngImport": "/tmp/qa-evidence/evidence/audit-mobile/w26/picker/survey-390-import.png"
+  },
+  "plot": {
+    "openMs": 3478,
+    "wall": 5287,
+    "share0": {
+      "canShare": false,
+      "share": false
+    },
+    "fileText": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared. Find Pages Template Tools Layers File Plot Test Test.plt Home Back to your projec",
+    "exportOpen": true,
+    "exportText": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for whic",
+    "inputs": [
+      {
+        "accept": ".vssx,.vsx,.dxf,.dwg,.svg",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "sr-file",
+        "hidden": false
+      },
+      {
+        "accept": ".png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "sr-file",
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "sr-file",
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "sr-file",
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "sr-file",
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "",
+        "hidden": false
+      }
+    ],
+    "inputs2": [
+      {
+        "accept": ".vssx,.vsx,.dxf,.dwg,.svg",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "sr-file",
+        "hidden": false
+      },
+      {
+        "accept": ".png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "sr-file",
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "sr-file",
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "sr-file",
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "sr-file",
+        "hidden": false
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "multiple": false,
+        "id": "",
+        "name": "",
+        "cls": "",
+        "hidden": false
+      }
+    ],
+    "importClicked": true,
+    "pngFile": "/tmp/qa-evidence/evidence/audit-mobile/w26/share/plot-390-file.png",
+    "pngExport": "/tmp/qa-evidence/evidence/audit-mobile/w26/share/plot-390-export.png",
+    "pngImport": "/tmp/qa-evidence/evidence/audit-mobile/w26/picker/plot-390-import.png"
+  }
+}

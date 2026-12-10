@@ -1,0 +1,90 @@
+{
+  "endedAt": "2026-12-10T06:47:57.327Z",
+  "survey": {
+    "openMs": 3432,
+    "wall": 10974,
+    "toast": {
+      "x": 59,
+      "y": 115,
+      "width": 242.703125,
+      "height": 37.6875
+    },
+    "downloadPdf": {
+      "x": 28.301292419433594,
+      "y": 121.54302215576172,
+      "width": 316.42810821533203,
+      "height": 15.971138000488281
+    },
+    "download": {
+      "name": "Sample floor plan-annotated.pdf",
+      "dest": "/tmp/qa-evidence/evidence/audit-mobile/w26/share/Sample floor plan-annotated.pdf",
+      "failure": null
+    },
+    "picker": null,
+    "inputs": [
+      {
+        "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx",
+        "capture": null,
+        "multiple": false
+      },
+      {
+        "accept": "application/pdf",
+        "capture": null,
+        "multiple": true
+      }
+    ],
+    "pngExport": "/tmp/qa-evidence/evidence/audit-mobile/w26/share/survey-390-exported.png",
+    "pngHome": "/tmp/qa-evidence/evidence/audit-mobile/w26/picker/survey-390-home-import.png"
+  },
+  "plot": {
+    "openMs": 3536,
+    "wall": 10559,
+    "download": {
+      "name": "Plot Test.pdf",
+      "dest": "/tmp/qa-evidence/evidence/audit-mobile/w26/share/Plot Test.pdf",
+      "failure": null
+    },
+    "chooser": false,
+    "inputs": [
+      {
+        "accept": ".vssx,.vsx,.dxf,.dwg,.svg",
+        "capture": null,
+        "hidden": false,
+        "cls": "sr-file"
+      },
+      {
+        "accept": ".png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "hidden": false,
+        "cls": "sr-file"
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "hidden": false,
+        "cls": "sr-file"
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "hidden": false,
+        "cls": "sr-file"
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "hidden": false,
+        "cls": "sr-file"
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "hidden": false,
+        "cls": ""
+      }
+    ],
+    "pngFile": "/tmp/qa-evidence/evidence/audit-mobile/w26/share/plot-390-file-open.png",
+    "pngExport": "/tmp/qa-evidence/evidence/audit-mobile/w26/share/plot-390-exported.png",
+    "pngImport": "/tmp/qa-evidence/evidence/audit-mobile/w26/picker/plot-390-file-scrolled.png"
+  }
+}

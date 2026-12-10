@@ -1,0 +1,65 @@
+{
+  "endedAt": "2026-12-10T06:50:00.110Z",
+  "survey": {
+    "openMs": 1464,
+    "pngHome": "/tmp/qa-evidence/evidence/audit-mobile/w26/picker/survey-guest-home.png",
+    "chooser": null,
+    "inputs": [
+      {
+        "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx",
+        "capture": null,
+        "multiple": false
+      },
+      {
+        "accept": "application/pdf",
+        "capture": null,
+        "multiple": true
+      },
+      {
+        "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx,.kvjob",
+        "capture": null,
+        "multiple": false
+      }
+    ],
+    "body": "Documents 0 files Sign in Last edited New / Import No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Documents Projects Templates New / Import New project From your Kal Voe account Sign in to see your Kal Voe files From Cloud Storage Sign in to use OneDrive, SharePoint, or Google Drive. From this device Choose a file PDF",
+    "pngAfter": "/tmp/qa-evidence/evidence/audit-mobile/w26/picker/survey-guest-upload.png",
+    "wall": 6597
+  },
+  "plot": {
+    "openMs": 3527,
+    "chooser": true,
+    "inputs": [
+      {
+        "accept": ".vssx,.vsx,.dxf,.dwg,.svg",
+        "capture": null
+      },
+      {
+        "accept": ".png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null
+      },
+      {
+        "accept": ".vsdx,.pdf,.kvjob,.xlsx,.xls,.csv",
+        "capture": null
+      }
+    ],
+    "body": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for whic",
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w26/picker/plot-new-import.png",
+    "wall": 4673
+  }
+}

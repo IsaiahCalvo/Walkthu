@@ -1,0 +1,20 @@
+› Installing 2 SDK 58.0.0 compatible native modules using npm
+> npm install
+
+added 19 packages, and audited 1312 packages in 7s
+
+254 packages are looking for funding
+  run `npm fund` for details
+
+25 vulnerabilities (21 moderate, 4 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.

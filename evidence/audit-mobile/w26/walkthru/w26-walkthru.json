@@ -1,0 +1,154 @@
+{
+  "endedAt": "2026-12-10T06:49:34.166Z",
+  "nav": 200,
+  "openMs": 14690,
+  "wall": 16423,
+  "body": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account to open your walkthroughs. Continue with Google Continue with Microsoft Your walkthroughs save on this device and sync when it is online. Privacy Policy Terms of Service",
+  "htmlLen": 6998,
+  "mem0": {
+    "usedJSHeapSize": 42100000,
+    "totalJSHeapSize": 50400000,
+    "jsHeapSizeLimit": 3760000000,
+    "canvases": 0,
+    "canvasPixels": 0,
+    "canvasSizes": [],
+    "paths": 4,
+    "svgs": 3,
+    "imgs": 0,
+    "nodes": 67,
+    "htmlLen": 6998,
+    "JSHeapUsedSize": 0,
+    "JSHeapTotalSize": 0,
+    "Nodes": 0,
+    "usedMB": 40.1,
+    "cdpMB": 0
+  },
+  "mem1": {
+    "usedJSHeapSize": 42100000,
+    "totalJSHeapSize": 50400000,
+    "jsHeapSizeLimit": 3760000000,
+    "canvases": 0,
+    "canvasPixels": 0,
+    "canvasSizes": [],
+    "paths": 4,
+    "svgs": 3,
+    "imgs": 0,
+    "nodes": 68,
+    "htmlLen": 7171,
+    "JSHeapUsedSize": 0,
+    "JSHeapTotalSize": 0,
+    "Nodes": 0,
+    "usedMB": 40.1,
+    "cdpMB": 0
+  },
+  "hit0": {
+    "total": 5,
+    "under": 1,
+    "items": [
+      {
+        "text": "Walkthrough",
+        "w": 342,
+        "h": 30,
+        "x": 24,
+        "y": 24,
+        "under": true
+      },
+      {
+        "text": "Continue with Google",
+        "w": 342,
+        "h": 50,
+        "x": 24,
+        "y": 416,
+        "under": false
+      },
+      {
+        "text": "Continue with Microsoft",
+        "w": 342,
+        "h": 50,
+        "x": 24,
+        "y": 476,
+        "under": false
+      },
+      {
+        "text": "Privacy Policy",
+        "w": 98,
+        "h": 44,
+        "x": 86,
+        "y": 772,
+        "under": false
+      },
+      {
+        "text": "Terms of Service",
+        "w": 113,
+        "h": 44,
+        "x": 192,
+        "y": 772,
+        "under": false
+      }
+    ]
+  },
+  "vp": {
+    "content": "width=device-width, initial-scale=1, shrink-to-fit=no",
+    "padTop": "0px",
+    "padBottom": "0px",
+    "envTop": ""
+  },
+  "camCount": 0,
+  "ink": {
+    "before": 0,
+    "after": 0
+  },
+  "pinch": null,
+  "landText": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account to open your walkthroughs. Continue with Google Continue with Microsoft Your walkthroughs save on this device and sync when it is online. Privacy Policy Terms of Service",
+  "errors": [],
+  "png0": "/tmp/qa-evidence/evidence/audit-mobile/w26/walkthru/open-390.png",
+  "pngCam": null,
+  "pngLand": "/tmp/qa-evidence/evidence/audit-mobile/w26/walkthru/land-844.png",
+  "pngNotch": "/tmp/qa-evidence/evidence/audit-mobile/w26/walkthru/notch.png",
+  "hitNotch": {
+    "total": 5,
+    "under": 1,
+    "items": [
+      {
+        "text": "Walkthrough",
+        "w": 342,
+        "h": 30,
+        "x": 24,
+        "y": 71,
+        "under": true
+      },
+      {
+        "text": "Continue with Google",
+        "w": 342,
+        "h": 50,
+        "x": 24,
+        "y": 423,
+        "under": false
+      },
+      {
+        "text": "Continue with Microsoft",
+        "w": 342,
+        "h": 50,
+        "x": 24,
+        "y": 483,
+        "under": false
+      },
+      {
+        "text": "Privacy Policy",
+        "w": 98,
+        "h": 44,
+        "x": 86,
+        "y": 738,
+        "under": false
+      },
+      {
+        "text": "Terms of Service",
+        "w": 113,
+        "h": 44,
+        "x": 192,
+        "y": 738,
+        "under": false
+      }
+    ]
+  }
+}
