@@ -1,0 +1,34 @@
+{
+  "walk": {
+    "pngBefore": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/walkthru-signin.png",
+    "back": {
+      "ms": 407,
+      "before": {
+        "url": "http://127.0.0.1:8099/",
+        "hist": 2
+      },
+      "after": {
+        "url": "about:blank",
+        "blank": true,
+        "text": ""
+      }
+    },
+    "pngAfter": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/walkthru-signin-after.png"
+  },
+  "plotPages": {
+    "pagesPng": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/plot-pages.png",
+    "pagesBack": {
+      "ms": 420,
+      "before": {
+        "url": "http://127.0.0.1:5173/",
+        "hist": 2
+      },
+      "after": {
+        "url": "about:blank",
+        "blank": true,
+        "text": ""
+      }
+    },
+    "pagesAfter": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/plot-pages-after.png"
+  }
+}

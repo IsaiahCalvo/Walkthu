@@ -1,0 +1,611 @@
+{
+  "endedAt": "2026-12-10T07:10:07.267Z",
+  "hideMs": 60000,
+  "surveyOpenMs": 3553,
+  "surveyPwa": {
+    "name": "survey",
+    "head": {
+      "title": "Survey",
+      "url": "http://127.0.0.1:5199/mobile",
+      "manifestHref": null,
+      "apple": "/apple-touch-icon.png",
+      "theme": "#131315",
+      "capable": null,
+      "appleMeta": null,
+      "displayMode": "browser",
+      "links": [
+        {
+          "rel": "icon",
+          "href": "/favicon.svg",
+          "sizes": null
+        },
+        {
+          "rel": "icon",
+          "href": "/favicon.ico",
+          "sizes": "16x16 32x32 48x48 64x64"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/apple-touch-icon.png",
+          "sizes": null
+        }
+      ],
+      "metas": [
+        {
+          "name": "theme-color",
+          "content": "#131315"
+        }
+      ],
+      "sw": {
+        "supported": true,
+        "regs": 0,
+        "controller": false,
+        "scopes": []
+      }
+    },
+    "fetches": [
+      {
+        "url": "http://127.0.0.1:5199/manifest.json",
+        "status": 200,
+        "ct": "application/json",
+        "len": 599,
+        "isHtml": false,
+        "json": {
+          "short_name": "Survey",
+          "name": "Survey",
+          "icons": [
+            {
+              "src": "favicon.ico",
+              "sizes": "64x64 32x32 24x24 16x16",
+              "type": "image/x-icon"
+            },
+            {
+              "src": "logo192.png",
+              "type": "image/png",
+              "sizes": "192x192"
+            },
+            {
+              "src": "logo512.png",
+              "type": "image/png",
+              "sizes": "512x512"
+            },
+            {
+              "src": "maskable-512.png",
+              "type": "image/png",
+              "sizes": "512x512",
+              "purpose": "maskable"
+            }
+          ],
+          "start_url": ".",
+          "display": "standalone",
+          "theme_color": "#131315",
+          "background_color": "#131315"
+        },
+        "head": "{\n  \"short_name\": \"Survey\",\n  \"name\": \"Survey\",\n  \"icons\": [\n    {\n      \"src\": \"favicon.ico\",\n      \"sizes\": \"64x64 32x32 24x24 16x16\",\n      \"type\": \"image/x-"
+      },
+      {
+        "url": "http://127.0.0.1:5199/manifest.webmanifest",
+        "status": 200,
+        "ct": "text/html",
+        "len": 14064,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html>\n  <head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react-refresh\";\ninjectIntoGlobalHook(window);\nwindow.$RefreshR"
+      },
+      {
+        "url": "http://127.0.0.1:5199/sw.js",
+        "status": 200,
+        "ct": "text/html",
+        "len": 14064,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html>\n  <head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react-refresh\";\ninjectIntoGlobalHook(window);\nwindow.$RefreshR"
+      },
+      {
+        "url": "http://127.0.0.1:5199/service-worker.js",
+        "status": 200,
+        "ct": "text/html",
+        "len": 14064,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html>\n  <head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react-refresh\";\ninjectIntoGlobalHook(window);\nwindow.$RefreshR"
+      },
+      {
+        "url": "http://127.0.0.1:5199/apple-touch-icon.png",
+        "status": 200,
+        "ct": "image/png",
+        "len": 3160,
+        "isHtml": false,
+        "json": null,
+        "head": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000�\u0000\u0000\u0000�\b\u0002\u0000\u0000\u0000���e\u0000\u0000\u0000\tpHYs\u0000\u0000,K\u0000\u0000,K\u0001�=��\u0000\u0000\f�IDATx���w��\u001d��X��n.�M��F�f�n�=��\u0001)X\u0004-\u0018Q\b�á��\b�T\r��bO/T\u0010D��U[IՖ���}am�E����׳6Ms�g��y�g��9�\u0017Iv����g��]#"
+      },
+      {
+        "url": "http://127.0.0.1:5199/icon-192.png",
+        "status": 200,
+        "ct": "text/html",
+        "len": 14064,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html>\n  <head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react-refresh\";\ninjectIntoGlobalHook(window);\nwindow.$RefreshR"
+      },
+      {
+        "url": "http://127.0.0.1:5199/icon-512.png",
+        "status": 200,
+        "ct": "text/html",
+        "len": 14064,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html>\n  <head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react-refresh\";\ninjectIntoGlobalHook(window);\nwindow.$RefreshR"
+      },
+      {
+        "url": "http://127.0.0.1:5199/logo192.png",
+        "status": 200,
+        "ct": "image/png",
+        "len": 4762,
+        "isHtml": false,
+        "json": null,
+        "head": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000�\u0000\u0000\u0000�\b\u0006\u0000\u0000\u0000R�l\u0007\u0000\u0000\u0000\tpHYs\u0000\u0000,K\u0000\u0000,K\u0001�=��\u0000\u0000\u0013XIDATx��]itU�\u0015��\u0016\ro�\u0000\t\u0019 \u0001\u0012 �\u0011\u0002�$\u0010�\u0004\u0004�V\u0005\u0015\u0005\u0014�2X�\t\u0005\u0011�.��D�@&\u0001�m�Tk+���:,Q��\u001fN�?U럺\\\u000eUO��H4�!���|��ַ�ὗ���߽�"
+      },
+      {
+        "url": "http://127.0.0.1:5199/logo512.png",
+        "status": 200,
+        "ct": "image/png",
+        "len": 15289,
+        "isHtml": false,
+        "json": null,
+        "head": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0002\u0000\u0000\u0000\u0002\u0000\b\u0006\u0000\u0000\u0000�x��\u0000\u0000\u0000\tpHYs\u0000\u0000,K\u0000\u0000,K\u0001�=��\u0000\u0000 \u0000IDATx���\t|V՝��G۾��\u0002ɳe\u000f�IH\u0002\t��\u0004���\u0004\u0002�\b*\u0002\u0016�\u0014Y\u0014\u0011D�\u0005E\u0016�\u0015Q@6qcq)Zu�]�]Ľ���O�әN�δ�t��;�N�{�\u0017ЈIx�<Ͻ���������\n"
+      }
+    ],
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/pwa/survey-online.png"
+  },
+  "surveyOffline": {
+    "ms": 60,
+    "err": "page.reload: net::ERR_INTERNET_DISCONNECTED\nCall log:\n  - waiting for navigation until \"domcontentloaded\"\n",
+    "title": "",
+    "url": "http://127.0.0.1:5199/mobile",
+    "body": "",
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/pwa/survey-offline.png"
+  },
+  "surveyInkBefore": {
+    "paths0": 75,
+    "paths1": 77,
+    "box": {
+      "x": 50,
+      "y": 317.015625,
+      "w": 326,
+      "h": 210.9375,
+      "tag": "CANVAS",
+      "cx": 180.4,
+      "cy": 411.9375
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/resume/survey-before.png"
+  },
+  "surveyResume": {
+    "label": "survey-sample",
+    "visBefore": "visible",
+    "visAfter": "visible",
+    "hiddenMs": 60002,
+    "netN": 2,
+    "net": [
+      {
+        "t": 1796886615970,
+        "path": "/@vite/client",
+        "type": "script"
+      },
+      {
+        "t": 1796886615978,
+        "path": "/node_modules/vite/dist/client/env.mjs",
+        "type": "script"
+      }
+    ],
+    "netPaths": [
+      "/@vite/client",
+      "/node_modules/vite/dist/client/env.mjs"
+    ]
+  },
+  "surveyInkAfter": {
+    "paths2": 77,
+    "kept": true,
+    "url": "http://127.0.0.1:5199/mobile",
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/resume/survey-after.png"
+  },
+  "surveyBackHub": {
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/survey-hub-sheet.png",
+    "sheet": {
+      "ms": 436,
+      "before": {
+        "url": "http://127.0.0.1:5199/mobile",
+        "hist": 2,
+        "text": "Documents 0 files Sign in Last edited New / Import No documents yet Upload a PDF"
+      },
+      "after": {
+        "url": "about:blank",
+        "hist": 2,
+        "text": "",
+        "blank": true
+      }
+    },
+    "afterPng": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/survey-hub-after.png"
+  },
+  "surveyBackExport": {
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/survey-export.png",
+    "back": {
+      "ms": 435,
+      "before": {
+        "url": "http://127.0.0.1:5199/mobile",
+        "hist": 2,
+        "text": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a"
+      },
+      "after": {
+        "url": "about:blank",
+        "hist": 2,
+        "text": "",
+        "blank": true
+      }
+    },
+    "afterPng": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/survey-export-after.png"
+  },
+  "surveyBackFlag": {
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/survey-flag-export.png",
+    "back": {
+      "ms": 404,
+      "before": {
+        "url": "http://127.0.0.1:5199/mobile",
+        "hist": 3,
+        "text": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a"
+      },
+      "after": {
+        "url": "http://127.0.0.1:5199/mobile",
+        "hist": 3,
+        "text": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a",
+        "blank": false
+      }
+    },
+    "afterPng": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/survey-flag-export-after.png",
+    "leave": {
+      "ms": 405,
+      "before": {
+        "url": "http://127.0.0.1:5199/mobile",
+        "hist": 3,
+        "text": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a"
+      },
+      "after": {
+        "url": "http://127.0.0.1:5199/mobile",
+        "hist": 3,
+        "text": "Documents 0 files Sign in Last edited New / Import No documents yet Upload a PDF",
+        "blank": false
+      }
+    },
+    "leavePng": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/survey-flag-leave.png"
+  },
+  "plotOpenMs": 3492,
+  "plotPwa": {
+    "name": "plot",
+    "head": {
+      "title": "Plot",
+      "url": "http://127.0.0.1:5173/",
+      "manifestHref": null,
+      "apple": "/apple-touch-icon.png",
+      "theme": null,
+      "capable": null,
+      "appleMeta": null,
+      "displayMode": "browser",
+      "links": [
+        {
+          "rel": "icon",
+          "href": "/favicon.ico",
+          "sizes": "16x16 32x32 48x48"
+        },
+        {
+          "rel": "icon",
+          "href": "/favicon.svg",
+          "sizes": null
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/apple-touch-icon.png",
+          "sizes": null
+        }
+      ],
+      "metas": [],
+      "sw": {
+        "supported": true,
+        "regs": 0,
+        "controller": false,
+        "scopes": []
+      }
+    },
+    "fetches": [
+      {
+        "url": "http://127.0.0.1:5173/manifest.json",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1205,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" conten"
+      },
+      {
+        "url": "http://127.0.0.1:5173/manifest.webmanifest",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1205,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" conten"
+      },
+      {
+        "url": "http://127.0.0.1:5173/sw.js",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1205,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" conten"
+      },
+      {
+        "url": "http://127.0.0.1:5173/service-worker.js",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1205,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" conten"
+      },
+      {
+        "url": "http://127.0.0.1:5173/apple-touch-icon.png",
+        "status": 200,
+        "ct": "image/png",
+        "len": 2076,
+        "isHtml": false,
+        "json": null,
+        "head": "�PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000�\u0000\u0000\u0000�\b\u0002\u0000\u0000\u0000���e\u0000\u0000\u0000\tpHYs\u0000\u0000,K\u0000\u0000,K\u0001�=��\u0000\u0000\b=IDATx���oTU\u0018��?L;ӝi����t\u0001� \b��\u0016:�+���\u00180J�(\u0012��\u0002u�\u0006��\u0016ꃾʓQ�B|\u0010A�Q\u0014#���\u0002�ZQ�+3�iʴ3g�:���\u001eJ�9��̯w�9�9ߗ�r%\u0001\\"
+      },
+      {
+        "url": "http://127.0.0.1:5173/icon-192.png",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1205,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" conten"
+      },
+      {
+        "url": "http://127.0.0.1:5173/icon-512.png",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1205,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" conten"
+      },
+      {
+        "url": "http://127.0.0.1:5173/logo192.png",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1205,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" conten"
+      },
+      {
+        "url": "http://127.0.0.1:5173/logo512.png",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1205,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" conten"
+      }
+    ],
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/pwa/plot-online.png"
+  },
+  "plotOffline": {
+    "ms": 35,
+    "err": "page.reload: net::ERR_INTERNET_DISCONNECTED\nCall log:\n  - waiting for navigation until \"domcontentloaded\"\n",
+    "title": "",
+    "url": "http://127.0.0.1:5173/",
+    "body": "",
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/pwa/plot-offline.png"
+  },
+  "plotInkBefore": {
+    "paths0": 631,
+    "paths1": 640,
+    "box": {
+      "x": 5.776545524597168,
+      "y": 149.38827514648438,
+      "w": 377.99853515625,
+      "h": 377.9985656738281,
+      "tag": "svg",
+      "cx": 156.97595958709718,
+      "cy": 319.48762969970704
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/resume/plot-before.png"
+  },
+  "plotResume": {
+    "label": "plot-test",
+    "visBefore": "visible",
+    "visAfter": "visible",
+    "hiddenMs": 60005,
+    "netN": 2,
+    "net": [
+      {
+        "t": 1796886758390,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886758606,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      }
+    ],
+    "netPaths": [
+      "/api/agent/revision",
+      "/api/agent/revision"
+    ]
+  },
+  "plotInkAfter": {
+    "paths2": 640,
+    "kept": true,
+    "url": "http://127.0.0.1:5173/",
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/resume/plot-after.png"
+  },
+  "plotBackFile": {
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/plot-file.png",
+    "back": {
+      "ms": 419,
+      "before": {
+        "url": "http://127.0.0.1:5173/",
+        "hist": 2,
+        "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Draw"
+      },
+      "after": {
+        "url": "about:blank",
+        "hist": 2,
+        "text": "",
+        "blank": true
+      }
+    },
+    "afterPng": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/plot-file-after.png"
+  },
+  "walkOpenMs": 875,
+  "walkPwa": {
+    "name": "walkthru",
+    "head": {
+      "title": "Walkthrough",
+      "url": "http://127.0.0.1:8099/",
+      "manifestHref": null,
+      "apple": null,
+      "theme": null,
+      "capable": null,
+      "appleMeta": null,
+      "displayMode": "browser",
+      "links": [],
+      "metas": [],
+      "sw": {
+        "supported": true,
+        "regs": 0,
+        "controller": false,
+        "scopes": []
+      }
+    },
+    "fetches": [
+      {
+        "url": "http://127.0.0.1:8099/manifest.json",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1261,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" cont"
+      },
+      {
+        "url": "http://127.0.0.1:8099/manifest.webmanifest",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1261,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" cont"
+      },
+      {
+        "url": "http://127.0.0.1:8099/sw.js",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1261,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" cont"
+      },
+      {
+        "url": "http://127.0.0.1:8099/service-worker.js",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1261,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" cont"
+      },
+      {
+        "url": "http://127.0.0.1:8099/apple-touch-icon.png",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1261,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" cont"
+      },
+      {
+        "url": "http://127.0.0.1:8099/icon-192.png",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1261,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" cont"
+      },
+      {
+        "url": "http://127.0.0.1:8099/icon-512.png",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1261,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" cont"
+      },
+      {
+        "url": "http://127.0.0.1:8099/logo192.png",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1261,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" cont"
+      },
+      {
+        "url": "http://127.0.0.1:8099/logo512.png",
+        "status": 200,
+        "ct": "text/html",
+        "len": 1261,
+        "isHtml": true,
+        "json": null,
+        "head": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta httpEquiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n    <meta name=\"viewport\" cont"
+      }
+    ],
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/pwa/walkthru-online.png"
+  },
+  "walkOffline": {
+    "ms": 28,
+    "err": "page.reload: net::ERR_INTERNET_DISCONNECTED\nCall log:\n  - waiting for navigation until \"domcontentloaded\"\n",
+    "title": "",
+    "url": "http://127.0.0.1:8099/",
+    "body": "",
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/pwa/walkthru-offline.png"
+  },
+  "walkResume": {
+    "label": "walk-signin",
+    "visBefore": "visible",
+    "visAfter": "visible",
+    "hiddenMs": 60044,
+    "netN": 0,
+    "net": [],
+    "netPaths": [],
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/resume/walkthru-after.png"
+  },
+  "walkBack": {
+    "ms": 427,
+    "before": {
+      "url": "chrome-error://chromewebdata/",
+      "hist": 2,
+      "text": ""
+    },
+    "after": {
+      "url": "about:blank",
+      "hist": 2,
+      "text": "",
+      "blank": true
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w29/back/walkthru-after.png"
+  }
+}
