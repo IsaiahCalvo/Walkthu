@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` **6,839** lines (`PageStrokeOverlay` **4,827**), #763 leftover Vercel `walkthrough` still CANCELED on every evidence push (watch-50 `f7dd4c24` and master `29e3048e`; last READY `956bcf95`; `vercel.json` still `master: true`), #840 Home search 100 RPC loop (still 100; 200-walk miss **2** calls / **5 ms**; unsigned `?q=` 307 warm **56 ms**), #769 transcription poll **15 / min** Function (unsigned 307 first **416 ms**, warm median **302 ms**), [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs `asset-urls` **~15 / hour** (unsigned 307 median **66 ms**; PDF TTL still 5 min), [#891](https://github.com/IsaiahCalvo/Walkthu/issues/891) JSZip still **96,024 B** plus fflate (`visio-import-B8su044F.js` **10,754 B**) plus exceljs lazy **930 KiB**, [#762](https://github.com/IsaiahCalvo/Walkthu/issues/762) storage proxy unsigned miss **404 22 B** first **262 ms** / warm **50 ms**, #821 Storage RLS still **7 `EXISTS`** and **no** `media_assets(storage_path)` index, #775 Google Fonts still render-blocking (**64,136 B / 3 GETs** English Home). Closed with live proof: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) hashed worker 1y **70 ms**, [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) missing `/assets` is 404 no-store, [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CID `/try` paints (**1,163** non-white px), [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly READY of `master` only (`qa-evidence` BLOCKED). #853 is row 15 (lazy done; 1280 px not).
+Follow-ons after 15 (not in the working set): [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) on-device Whisper base.en default (**$2.70/user/mo**; filed, do not re-hand), #783 jsdom (**208.6 s** wall, **304** files median **178 ms** vs node **7.5 ms**), #768 `stroke-layer.tsx` **6,839** lines (`PageStrokeOverlay` **4,827**), #763 leftover Vercel `walkthrough` still CANCELED on every evidence push (watch-50 `f7dd4c24` and master `29e3048e`; last READY `956bcf95`; `vercel.json` still `master: true`), #840 Home search 100 RPC loop (still 100; 200-walk miss **2** calls / **5 ms**; unsigned `?q=` 307 warm **56 ms**), #769 transcription poll **15 / min** Function (unsigned 307 first **416 ms**, warm median **302 ms**), [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs `asset-urls` **~15 / hour** (unsigned 307 median **66 ms**; PDF TTL still 5 min), [#891](https://github.com/IsaiahCalvo/Walkthu/issues/891) JSZip still **96,024 B** plus fflate (`visio-import-B8su044F.js` **10,754 B**) plus exceljs lazy **930 KiB**, [#762](https://github.com/IsaiahCalvo/Walkthu/issues/762) storage proxy unsigned miss **404 22 B** first **262 ms** / warm **50 ms**, #821 Storage RLS still **7 `EXISTS`** and **no** `media_assets(storage_path)` index, #775 Google Fonts still render-blocking (**64,136 B / 3 GETs** English Home). Closed with live proof: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) hashed worker 1y **70 ms**, [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) missing `/assets` is 404 no-store, [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CID `/try` paints (**1,163** non-white px), [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly READY of `master` only (`qa-evidence` BLOCKED). #853 is row 15 (lazy done; 1280 px not).
 
 ## Searched before filing
 
@@ -66,6 +66,7 @@ High:
 - [#818](https://github.com/IsaiahCalvo/Walkthu/issues/818) verify.yml is 12.5 min per push/PR and currently billing-blocked (pass 6)
 - [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Deleted photo files purge 50 per night; cron does not retry (pass 7)
 - [#820](https://github.com/IsaiahCalvo/Walkthu/issues/820) Pages Function bundle is 5.9 MiB / 1.13 MiB gzip (pass 7)
+- [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) On-device Whisper base.en default, cloud opt-in (watch-52 draft, Isaiah filed 2026-12-10)
 
 Medium:
 
@@ -786,79 +787,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/904d7506dcfc711b5127167859
 - [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868#issuecomment-7574251931): PDF TTL still **5 min**, ~**15 / hour**. Unsigned POST **307**, median **66 ms** vs static **39 ms**.
 - [#891](https://github.com/IsaiahCalvo/Walkthu/issues/891#issuecomment-7574251940): JSZip still **96,024 B**. Visio hash moved to `visio-import-B8su044F.js` **10,754 B**. exceljs lazy **929,905 B**.
 - [#762](https://github.com/IsaiahCalvo/Walkthu/issues/762#issuecomment-7574251905): unsigned proxy miss **404 22 B**, first **262 ms**, warm **50 ms**.
-- Searched GitHub (`on-device`, `whisper.cpp`, `Xenova`, `[Audit-Arch] transcri`) and Linear Walkthru. **No issue** is “on-device Whisper base.en as default, cloud opt-in”. Sisters: #843 (server whisper.cpp), #857 (hints), #766 (dual-pass). Settings still **Not shipped**. Draft below — Isaiah to file. Did **not** open it.
+- Searched GitHub (`on-device`, `whisper.cpp`, `Xenova`, `[Audit-Arch] transcri`) and Linear Walkthru. **No issue** yet at that tick. Isaiah filed it as [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) at 03:46 UTC. Do not re-hand. Comment only if new data.
 - Heap at **932 s** still **9.41 MB / 958 DOM**. 60-min not in yet.
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9d53356a3cbb8082a17abf92360861d6c16d7ae7/evidence/audit-architecture/watch-52.md
 
-## Leave for Isaiah to file (watch-52)
+## Filed as [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) (watch-52 draft)
 
-No GitHub issue already covers this. Do not merge into #843 (that ticket is **server** `whisper.cpp` / $50 pocket). Pair with #857 for brand hints.
-
-```md
-# [Audit-Arch] Ship on-device Whisper base.en as the default transcription, with cloud as an opt-in fallback
-
-## Severity
-
-high (money)
-
-## Steps
-
-1. Settings → Device-local pack is still **Not shipped**. Default Transcribe is cloud `gpt-transcribe`.
-2. Measure quantized WASM `Xenova/whisper-{tiny,base,small}.en` in Chrome on the same two clips (JFK 11 s demo + 21.8 s field TTS of the bench walk hints).
-3. Do not call a live OpenAI key. Prices are list `$0.0045/min` × 600 min = **$2.70/user/mo**.
-
-## What went wrong
-
-Cloud STT is almost all of variable hosting (**$2.70/user/mo** of ~$2.81). The device pack is not shipped. Browser Whisper already runs in this audit VM. **base.en** is the size that helps field words without going slower than realtime on desktop WASM. **small.en** fits and is not worth it. None of the three spelled **Verkada**.
-
-### WER and timing (watch-51, unthrottled WASM)
-
-Same JFK 11 s (WER **0%** on all three — not field language) and 21.82 s field clip.
-
-| Model | Field transcribe | vs realtime | 20 min walk | Field WER | Distinctive hits (10) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| tiny.en | 5.1 s | 0.23× | ~4.7 min | **13%** | **8 / 10** (miss Verkada, Fixed Dome → *fixed-tone*) |
-| **base.en** | **10.0 s** | **0.46×** | **~9.1 min** | **8.7%** | **9 / 10** (miss Verkada → *Vercata*) |
-| small.en | 29.0 s | **1.33×** | ~26.6 min | **10.9%** | **9 / 10** (miss Verkada → *Vercotta*) |
-
-tiny also said *Vercada*. Brand miss is the same class as #857 / #889 (IDs as words).
-
-### Phone 4×-CPU estimate
-
-Direct 4× measure exists only for tiny.en JFK (watch-50): **17.5 s / 1.59×** vs unthrottled **4.35 s / 0.40×** → ratio **4.02×**. Apply that ratio to the field clip:
-
-| Model | Est. 4× field | Est. vs realtime | Est. 20 min walk on a slow phone |
-| --- | ---: | ---: | ---: |
-| tiny.en | 21 s | 0.94× | ~19 min |
-| **base.en** | **40 s** | **1.84×** | **~37 min** (after the walk, not live) |
-| small.en | 117 s | 5.35× | ~107 min |
-
-WebGPU adapter was **null** here. Chrome `SpeechRecognition` is Google cloud, not on-device.
-
-## Expected behavior
-
-Default Transcribe is **on-device Whisper base.en** (browser WASM or the existing `whisper-cli` pack pointed at base.en). Cloud `gpt-transcribe` is an **opt-in fallback** (bad audio, user toggle, or brand-critical walks). Dual-pass stays off (#766).
-
-Brand names: feed the same hint list to the local model (#857: `--prompt` / transformers `initial_prompt`), **and** a cheap post-correction pass over Node titles + `manufacturer-hints.json` so *Vercata* / *Vercada* / *Vercotta* become **Verkada** without a cloud round trip.
-
-## Recommended fix
-
-1. Ship quantized `whisper-base.en` as the device pack (settings today: Not shipped). Lazy-load transformers.js; do not put it on Home.
-2. Flip default Auto from OpenAI-first to on-device. Keep cloud behind an explicit control.
-3. Pass walk hints into the local prompt; post-correct against Node titles and the manufacturer list.
-4. Do not default to small.en (slower than realtime, same Verkada miss).
-
-**Expected saving:** **$2.70/user/mo** of `gpt-transcribe` when the walk stays on-device (600 min × $0.0045). Notes `gpt-6-luna` (~$0.11) can stay. Also drops the 4 s `/ai-jobs` poll (#769) for those walks.
-
-## Evidence
-
-- https://github.com/IsaiahCalvo/Walkthu/blob/904d7506dcfc711b51271678592aff5213a0291f/evidence/audit-architecture/watch-51.md
-- https://github.com/IsaiahCalvo/Walkthu/blob/904d7506dcfc711b51271678592aff5213a0291f/evidence/audit-architecture/watch-51-whisper-models.json
-- Watch-50 4× tiny: https://github.com/IsaiahCalvo/Walkthu/blob/f7dd4c243903a79527a9bd8455bf1d24d9e7666f/evidence/audit-architecture/watch-50.md
-
-Sisters (do not close / do not merge): #843 server whisper.cpp, #857 hints, #766 dual-pass, #769 poll.
-```
+Isaiah filed the on-device Whisper base.en default / cloud opt-in ticket at 03:46 UTC. Do **not** re-hand. Comment only if new WER, timing, or cost data lands. Sisters remain #843, #857, #766, #769.
 
 ### Cycle 9 / watch-53 (04:00 UTC)
 
