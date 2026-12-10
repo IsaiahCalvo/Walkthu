@@ -1,0 +1,162 @@
+{
+  "measuredAt": "2026-12-10T08:40:36.209Z",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "productCommit": "d16d60b2",
+  "inject": {
+    "pins": 100,
+    "photos": 100,
+    "jpegBytes": 790
+  },
+  "tOpen": {
+    "t": "2026-12-10T07:40:32.311Z",
+    "elapsedSec": 1,
+    "label": "pdf-open",
+    "cdp": {
+      "JSHeapUsedSize": 6574600,
+      "Nodes": 738,
+      "JSEventListeners": 641,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 10504442,
+      "jsHeapTotal": 11527562,
+      "nodes": 425,
+      "pins": 0,
+      "photos": 0,
+      "canvases": 0,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=1fc6f5e2-0d6b-46c4-a739-eb461cc4e212"
+    },
+    "net": {
+      "req": 48,
+      "fail": 0
+    }
+  },
+  "tInject": {
+    "t": "2026-12-10T07:40:32.350Z",
+    "elapsedSec": 1,
+    "label": "after-inject",
+    "cdp": {
+      "JSHeapUsedSize": 6798936,
+      "Nodes": 938,
+      "JSEventListeners": 641,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 10504442,
+      "jsHeapTotal": 11527562,
+      "nodes": 625,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 0,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=1fc6f5e2-0d6b-46c4-a739-eb461cc4e212"
+    },
+    "net": {
+      "req": 49,
+      "fail": 0
+    }
+  },
+  "tCanvas": {
+    "t": "2026-12-10T07:40:32.711Z",
+    "elapsedSec": 1,
+    "label": "pdf-canvas",
+    "cdp": {
+      "JSHeapUsedSize": 8175248,
+      "Nodes": 962,
+      "JSEventListeners": 808,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 11471346,
+      "jsHeapTotal": 12095894,
+      "nodes": 644,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 1,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=1fc6f5e2-0d6b-46c4-a739-eb461cc4e212"
+    },
+    "net": {
+      "req": 50,
+      "fail": 0
+    }
+  },
+  "t8": {
+    "t": "2026-12-10T07:48:32.621Z",
+    "elapsedSec": 481,
+    "label": "t8-interactive",
+    "cdp": {
+      "JSHeapUsedSize": 8377520,
+      "Nodes": 964,
+      "JSEventListeners": 812,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 11525598,
+      "jsHeapTotal": 12268662,
+      "nodes": 650,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": true,
+      "path": "/try?file=1fc6f5e2-0d6b-46c4-a739-eb461cc4e212"
+    },
+    "net": {
+      "req": 50,
+      "fail": 0
+    }
+  },
+  "last": {
+    "t": "2026-12-10T08:40:36.208Z",
+    "elapsedSec": 3604,
+    "label": "idle-3604s",
+    "cdp": {
+      "JSHeapUsedSize": 8390576,
+      "Nodes": 958,
+      "JSEventListeners": 811,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 11538884,
+      "jsHeapTotal": 12051820,
+      "nodes": 646,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=1fc6f5e2-0d6b-46c4-a739-eb461cc4e212"
+    },
+    "net": {
+      "req": 50,
+      "fail": 0
+    }
+  },
+  "elapsedSec": 3604,
+  "samples": 89,
+  "harvest": {
+    "exit": 0,
+    "elapsedSec": 3604,
+    "samples": 89,
+    "hungGap": "3274s -> 3604s CDP, metrics matched plateau",
+    "heapDeltaT8ToLastB": 13056,
+    "domDeltaT8ToLast": -6
+  },
+  "recheck": {
+    "originMaster": "d16d60b2",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfium": 4626775,
+    "manifest": {
+      "bytes": 473,
+      "ttfbSec": 0.241
+    },
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_EqbBvPKor94YP4d7xtkzc6LdAHAa 9a006e60"
+  }
+}

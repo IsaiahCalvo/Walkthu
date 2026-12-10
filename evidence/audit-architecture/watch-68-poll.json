@@ -1,0 +1,13 @@
+{
+  "measuredAt": "2026-12-10T08:40:30Z",
+  "productCommit": "d16d60b2",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "unsignedAiJobs": {
+    "http": 307,
+    "location": "/auth",
+    "ttfbSec": [0.266, 0.062, 0.622, 0.062, 0.248, 0.479],
+    "medianMs": 257
+  },
+  "staticHomeTtfbSec": 0.057
+}
