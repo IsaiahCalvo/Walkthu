@@ -1,0 +1,115 @@
+{
+  "pass": "W9",
+  "when": "2026-12-10T03:52:00Z",
+  "guest": true,
+  "password": false,
+  "liveSignIn": false,
+  "totalMs": 223283,
+  "followUpMs": 275743,
+  "plot": "http://127.0.0.1:5173 PLOT_JOBS_ROOT=/tmp/plot-jobs Plot Test/Test.plt",
+  "homeOpenMs": {
+    "home360": 14605,
+    "home390": 14570,
+    "home430": 14505,
+    "home1440": 3801
+  },
+  "jobOpenMs": {
+    "job360": 22632,
+    "job390": 22584,
+    "job430": 22656,
+    "job1440": 4149
+  },
+  "sheetPx": {
+    "360": {
+      "w": 388,
+      "h": 259,
+      "x": -6,
+      "y": 66
+    },
+    "390": {
+      "w": 422,
+      "h": 281,
+      "x": -7,
+      "y": 66
+    },
+    "430": {
+      "w": 466,
+      "h": 311,
+      "x": -8,
+      "y": 65
+    },
+    "1440": {
+      "w": 1040,
+      "h": 693,
+      "x": 68,
+      "y": 115
+    }
+  },
+  "pinch390": {
+    "fps": 60,
+    "avgMs": 16.7,
+    "p95": 16.7,
+    "max": 16.8,
+    "n": 71,
+    "wall": 1202
+  },
+  "pan390": {
+    "fps": 60,
+    "avgMs": 16.7,
+    "p95": 16.7,
+    "max": 16.7,
+    "n": 14,
+    "wall": 266
+  },
+  "fileCover390": {
+    "barY": 788,
+    "loop": null,
+    "rowCount": 16,
+    "last": {
+      "name": "About Plot Credits and licenses",
+      "y": 1274,
+      "h": 52,
+      "bottom": 1326
+    },
+    "hiddenUnderBar": [
+      "Add a Page A new Page in Section B",
+      "Save to OneDrive / SharePoint",
+      "Import job file (.kvjob) Bring in pages and Blocks from Plot",
+      "Import field changes Bring back edits from Survey",
+      "History Every step, to go back or forward",
+      "Annotations Everything drawn on this Page",
+      "New / Import Start a Document or Project, or bring in a file",
+      "Open another Document Any Document you saved",
+      "About Plot Credits and licenses"
+    ]
+  },
+  "phoneTools": [
+    "Select",
+    "Measure",
+    "Cloud",
+    "Text box",
+    "Callout",
+    "Pen",
+    "Line",
+    "Erase",
+    "Wall",
+    "Opening",
+    "Location",
+    "Location divider",
+    "Pathway",
+    "Undo",
+    "Redo",
+    "Fit Page"
+  ],
+  "phoneMissingVsDesk": [
+    "Highlighter",
+    "Rectangle"
+  ],
+  "surveyFast3g": {
+    "never": true,
+    "ms": 92388,
+    "firstUsableMs": null,
+    "bg": "rgb(19, 19, 21)",
+    "at2s": "gold logo splash"
+  }
+}
