@@ -1,0 +1,258 @@
+{
+  "startedAt": "2026-12-10T05:21:07.805Z",
+  "plotJob": {
+    "360": {
+      "openMs": 47861,
+      "body": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM,",
+      "hits": {
+        "total": 10,
+        "under44": 3,
+        "under": [
+          {
+            "name": "Keynote 1",
+            "unnamed": false,
+            "w": 61,
+            "h": 5,
+            "x": 289,
+            "y": 80,
+            "under44": true,
+            "aria": "Keynote 1"
+          },
+          {
+            "name": "Keynote 2",
+            "unnamed": false,
+            "w": 61,
+            "h": 5,
+            "x": 289,
+            "y": 85,
+            "under44": true,
+            "aria": "Keynote 2"
+          },
+          {
+            "name": "Keynote 3",
+            "unnamed": false,
+            "w": 61,
+            "h": 2,
+            "x": 289,
+            "y": 90,
+            "under44": true,
+            "aria": "Keynote 3"
+          }
+        ],
+        "unnamed": [],
+        "ariaToolbar": [
+          "B01 · Pages",
+          "Keynote 1",
+          "Keynote 2",
+          "Keynote 3",
+          "Find",
+          "Pages",
+          "Template",
+          "Tools",
+          "Layers",
+          "File"
+        ]
+      }
+    },
+    "390": {
+      "openMs": 47894,
+      "body": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM,",
+      "hits": {
+        "total": 10,
+        "under44": 3,
+        "under": [
+          {
+            "name": "Keynote 1",
+            "unnamed": false,
+            "w": 67,
+            "h": 5,
+            "x": 313,
+            "y": 82,
+            "under44": true,
+            "aria": "Keynote 1"
+          },
+          {
+            "name": "Keynote 2",
+            "unnamed": false,
+            "w": 67,
+            "h": 5,
+            "x": 313,
+            "y": 87,
+            "under44": true,
+            "aria": "Keynote 2"
+          },
+          {
+            "name": "Keynote 3",
+            "unnamed": false,
+            "w": 67,
+            "h": 3,
+            "x": 313,
+            "y": 92,
+            "under44": true,
+            "aria": "Keynote 3"
+          }
+        ],
+        "unnamed": [],
+        "ariaToolbar": [
+          "B01 · Pages",
+          "Keynote 1",
+          "Keynote 2",
+          "Keynote 3",
+          "Find",
+          "Pages",
+          "Template",
+          "Tools",
+          "Layers",
+          "File"
+        ]
+      }
+    }
+  },
+  "kbShrink": {
+    "surveySearch": {
+      "shot": "survey-search-shrink-390",
+      "full": {
+        "tag": "INPUT",
+        "name": "Search documents...",
+        "y0": 57,
+        "y1": 79,
+        "innerH": 844,
+        "visH": 844,
+        "inView": true
+      },
+      "shrunk": {
+        "tag": "INPUT",
+        "name": "Search documents...",
+        "y0": 57,
+        "y1": 79,
+        "innerH": 508,
+        "visH": 508,
+        "inView": true
+      },
+      "lost": false,
+      "jumped": false,
+      "restored": {
+        "tag": "INPUT",
+        "name": "Search documents...",
+        "y0": 57,
+        "y1": 79,
+        "innerH": 844,
+        "visH": 844,
+        "inView": true
+      },
+      "lostOnClose": false
+    },
+    "walkthruNotes": {
+      "shot": "walkthru-notes-shrink-360",
+      "full": {
+        "tag": "TEXTAREA",
+        "name": "A note for the whole walkthrough",
+        "y0": 623,
+        "y1": 719,
+        "innerH": 800,
+        "visH": 800,
+        "inView": true
+      },
+      "shrunk": {
+        "tag": "TEXTAREA",
+        "name": "A note for the whole walkthrough",
+        "y0": 287,
+        "y1": 383,
+        "innerH": 464,
+        "visH": 464,
+        "inView": true
+      },
+      "lost": false,
+      "jumped": true,
+      "restored": {
+        "tag": "TEXTAREA",
+        "name": "A note for the whole walkthrough",
+        "y0": 623,
+        "y1": 719,
+        "innerH": 800,
+        "visH": 800,
+        "inView": true
+      },
+      "lostOnClose": false
+    },
+    "plotKeynote": {
+      "shot": "plot-keynote-shrink-390",
+      "knOk": 1,
+      "full": {
+        "tag": "TEXTAREA",
+        "name": "Keynote 1",
+        "y0": 82,
+        "y1": 87,
+        "innerH": 844,
+        "visH": 844,
+        "inView": true
+      },
+      "shrunk": {
+        "tag": "TEXTAREA",
+        "name": "Keynote 1",
+        "y0": 82,
+        "y1": 87,
+        "innerH": 508,
+        "visH": 508,
+        "inView": true
+      },
+      "lost": false,
+      "jumped": false,
+      "restored": {
+        "tag": "TEXTAREA",
+        "name": "Keynote 1",
+        "y0": 82,
+        "y1": 87,
+        "innerH": 844,
+        "visH": 844,
+        "inView": true
+      },
+      "lostOnClose": false,
+      "findTapped": true,
+      "afterFind": {
+        "tag": "INPUT",
+        "name": "Find",
+        "y0": 6,
+        "y1": 34,
+        "innerH": 844,
+        "visH": 844,
+        "inView": true
+      }
+    },
+    "surveyIssue": {
+      "shot": "survey-issue-shrink-390",
+      "issue": false,
+      "body": "1 / 1 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3.1 KB Pages",
+      "full": {
+        "tag": "BODY",
+        "name": "1 / 1 These files are only on this device. Sign in",
+        "y0": 0,
+        "y1": 844,
+        "innerH": 844,
+        "visH": 844,
+        "inView": true
+      },
+      "shrunk": {
+        "tag": "BODY",
+        "name": "1 / 1 These files are only on this device. Sign in",
+        "y0": 0,
+        "y1": 508,
+        "innerH": 508,
+        "visH": 508,
+        "inView": true
+      },
+      "lost": false,
+      "jumped": false,
+      "restored": {
+        "tag": "BODY",
+        "name": "1 / 1 These files are only on this device. Sign in",
+        "y0": 0,
+        "y1": 844,
+        "innerH": 844,
+        "visH": 844,
+        "inView": true
+      },
+      "lostOnClose": false
+    }
+  }
+}
