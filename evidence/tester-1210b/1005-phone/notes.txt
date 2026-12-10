@@ -1,0 +1,7 @@
+Walkthru Nightly, Dec 9 2026, about 9:20-9:55 PM ET, Chrome on Linux, phone emulation (isMobile, hasTouch) 360x800, 390x844 and 430x932. Made-up walks.
+Walk B "Chain-1210-A Cedar Depot" (PDF · 2 plans) has 0 Nodes. Walk A "Chain-1210-A Count" has 2 Nodes, walk C "Chain-1209-A Depot" has 4.
+Left picture in each file: B's Home thumbnail after B was opened alone (bare plan). Right picture: B's Home thumbnail after B was opened while A (and C) were open in other tabs.
+390: with A open, B's thumbnail gets 1 stray Node; with A, C and a third walk open it gets 4. They sit above and below the plan, outside the page.
+360 and 430: with A and C open, B gets 2 stray Nodes (one above the plan, one on it or below it).
+On desktop (1280x800) the stray Nodes sat inside the plan, in the other walk's positions; on a phone they land in the wrong places.
+The Home row still says "0 nodes" (390-home-row-says-0-nodes.png).
