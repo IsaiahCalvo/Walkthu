@@ -1,0 +1,58 @@
+{
+  "measuredAt": "2026-12-10T20:45:20Z",
+  "window": 11,
+  "productCommit": "d16d60b2",
+  "liveJs": "29e3048e",
+  "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+  "nightly": {
+    "latestReady": {
+      "sha": "d16d60b2",
+      "id": "dpl_Gnn6nfDR8ikohxy5EoKDez9iELha"
+    },
+    "qaEvidence": "BLOCKED dpl_96FTobZn1joRZcf6b7CEihM6r5wn 3f70044f"
+  },
+  "live": {
+    "appChunk": "app-B0Zvs1pa.js",
+    "homePreloads": [
+      "/assets/vendor-editor-BYEsJdUD.js",
+      "/assets/vendor-pdfjs-D1Jhe0SC.js"
+    ],
+    "manifest": {
+      "http": 200,
+      "bytes": 473,
+      "ttfbSec": 0.100969,
+      "cache": "(none)"
+    },
+    "pdfium": {
+      "http": 200,
+      "bytes": 4626775,
+      "ttfbSec": 0.087388,
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    "cmaps": {
+      "http": 404,
+      "bytes": 0,
+      "ttfbSec": 0.093410,
+      "cache": "no-store"
+    }
+  },
+  "leftoverVercel": {
+    "latest": "CANCELED dpl_vkdCRGQNv87AvTjKNxQ2Ww1pQcta d5dd362c",
+    "watch104to107": "a0286d2d / 2dfaf560 / eb7707cd / 162fe275 not listed yet",
+    "lastReady": "956bcf95 dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+  },
+  "slice": {
+    "watches": "99-107",
+    "ttiMs": 5160,
+    "tryMs": 4515,
+    "recordMs": 3259,
+    "costUserMo": 2.81,
+    "heap": {
+      "session": "walkthu-heap-104",
+      "exit": 0,
+      "elapsedSec": 3601,
+      "samples": 88,
+      "domPerMin": 0
+    }
+  }
+}
