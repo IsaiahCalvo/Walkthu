@@ -1,0 +1,1112 @@
+{
+  "endedAt": "2026-12-10T07:01:21.240Z",
+  "survey": {
+    "wall": 4082,
+    "os200": {
+      "vw": 390,
+      "vh": 844,
+      "htmlFs": 16,
+      "bodyBg": "rgb(19, 19, 21)",
+      "htmlTheme": null,
+      "scheme": "dark",
+      "overflow": [],
+      "clipped": [],
+      "samples": [
+        {
+          "label": "Documents",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "22px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 125,
+          "h": 23
+        },
+        {
+          "label": "Select",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "11px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Sign in",
+          "color": "rgb(106, 166, 246)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 66,
+          "h": 28
+        },
+        {
+          "label": "Search documents...",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "16px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 95,
+          "h": 22
+        },
+        {
+          "label": "Last edited",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "11px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 101,
+          "h": 44
+        },
+        {
+          "label": "New / Import",
+          "color": "rgb(10, 20, 36)",
+          "bg": "rgb(106, 166, 246)",
+          "fs": "11px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 113,
+          "h": 28
+        },
+        {
+          "label": "New / Import",
+          "color": "rgb(10, 20, 36)",
+          "bg": "rgb(106, 166, 246)",
+          "fs": "11px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 109,
+          "h": 44
+        },
+        {
+          "label": "Try a sample drawing",
+          "color": "rgb(183, 190, 201)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "11px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 135,
+          "h": 28
+        }
+      ],
+      "texts": [
+        {
+          "t": "",
+          "fs": "13px",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "13px",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Documents",
+          "fs": "12px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgb(43, 48, 59)"
+        },
+        {
+          "t": "Projects",
+          "fs": "12px",
+          "color": "rgb(149, 158, 174)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Templates",
+          "fs": "12px",
+          "color": "rgb(149, 158, 174)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Archive",
+          "fs": "12px",
+          "color": "rgb(149, 158, 174)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Sign in",
+          "fs": "12px",
+          "color": "rgb(106, 166, 246)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Documents 0 files",
+          "fs": "13px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Documents",
+          "fs": "22px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "0 files",
+          "fs": "11px",
+          "color": "rgb(149, 158, 174)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "11px",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Sign in",
+          "fs": "12px",
+          "color": "rgb(106, 166, 246)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "h1": "Documents"
+    },
+    "pngOs": "/tmp/qa-evidence/evidence/audit-mobile/w28/theme/survey-dark-os200.png",
+    "root32": {
+      "vw": 390,
+      "vh": 844,
+      "htmlFs": 32,
+      "bodyBg": "rgb(19, 19, 21)",
+      "htmlTheme": null,
+      "scheme": "dark",
+      "overflow": [],
+      "clipped": [],
+      "samples": [
+        {
+          "label": "Documents",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "22px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 125,
+          "h": 23
+        },
+        {
+          "label": "Select",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "11px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Sign in",
+          "color": "rgb(106, 166, 246)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 66,
+          "h": 28
+        },
+        {
+          "label": "Search documents...",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "16px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 95,
+          "h": 22
+        },
+        {
+          "label": "Last edited",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "11px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 101,
+          "h": 44
+        },
+        {
+          "label": "New / Import",
+          "color": "rgb(10, 20, 36)",
+          "bg": "rgb(106, 166, 246)",
+          "fs": "11px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 113,
+          "h": 28
+        },
+        {
+          "label": "New / Import",
+          "color": "rgb(10, 20, 36)",
+          "bg": "rgb(106, 166, 246)",
+          "fs": "11px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 109,
+          "h": 44
+        },
+        {
+          "label": "Try a sample drawing",
+          "color": "rgb(183, 190, 201)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "11px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 135,
+          "h": 28
+        }
+      ],
+      "texts": [
+        {
+          "t": "",
+          "fs": "13px",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "13px",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Documents",
+          "fs": "12px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgb(43, 48, 59)"
+        },
+        {
+          "t": "Projects",
+          "fs": "12px",
+          "color": "rgb(149, 158, 174)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Templates",
+          "fs": "12px",
+          "color": "rgb(149, 158, 174)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Archive",
+          "fs": "12px",
+          "color": "rgb(149, 158, 174)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Sign in",
+          "fs": "12px",
+          "color": "rgb(106, 166, 246)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Documents 0 files",
+          "fs": "13px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Documents",
+          "fs": "22px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "0 files",
+          "fs": "11px",
+          "color": "rgb(149, 158, 174)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "11px",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Sign in",
+          "fs": "12px",
+          "color": "rgb(106, 166, 246)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "h1": "Documents"
+    },
+    "pngRoot": "/tmp/qa-evidence/evidence/audit-mobile/w28/theme/survey-dark-root32.png",
+    "sample": {
+      "vw": 390,
+      "vh": 844,
+      "htmlFs": 32,
+      "bodyBg": "rgb(19, 19, 21)",
+      "htmlTheme": null,
+      "scheme": "dark",
+      "overflow": [],
+      "clipped": [],
+      "samples": [
+        {
+          "label": "Sample floor plan.pdf",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgb(33, 37, 46)",
+          "fs": "32px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 390,
+          "h": 47
+        },
+        {
+          "label": "Back to documents",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "13.3333px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Export",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "13.3333px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Previous page",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "13.3333px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Jump to page",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "11px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 61,
+          "h": 44
+        },
+        {
+          "label": "Zoom and fit options",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "13.3333px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Next page",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "13.3333px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Undo",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "13.3333px",
+          "ff": "-apple-system, BlinkMacSystemFont, \"Sego",
+          "w": 44,
+          "h": 44
+        }
+      ],
+      "texts": [
+        {
+          "t": "",
+          "fs": "13.3333px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "13.3333px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "13.3333px",
+          "color": "rgba(183, 190, 201, 0.36)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "1 / 1",
+          "fs": "11px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "13.3333px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "13.3333px",
+          "color": "rgb(183, 190, 201)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "13.3333px",
+          "color": "rgb(183, 190, 201)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "14px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "14px",
+          "color": "rgb(183, 190, 201)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "14px",
+          "color": "rgb(183, 190, 201)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "14px",
+          "color": "rgb(183, 190, 201)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "14px",
+          "color": "rgb(218, 223, 232)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "h1": "Documents"
+    },
+    "pngSample": "/tmp/qa-evidence/evidence/audit-mobile/w28/theme/survey-sample-root32.png"
+  },
+  "plot": {
+    "wall": 7630,
+    "def": {
+      "vw": 390,
+      "vh": 844,
+      "htmlFs": 16,
+      "bodyBg": "rgb(244, 244, 246)",
+      "htmlTheme": "light",
+      "scheme": "dark",
+      "overflow": [
+        {
+          "label": "Page B1",
+          "x": -7,
+          "y": 66,
+          "w": 422,
+          "h": 281,
+          "right": 415,
+          "bottom": 347
+        }
+      ],
+      "clipped": [],
+      "samples": [
+        {
+          "label": "B01 · Pages",
+          "color": "rgb(19, 19, 19)",
+          "bg": "rgb(255, 255, 255)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 67,
+          "h": 44
+        },
+        {
+          "label": "Page B1",
+          "color": "rgb(19, 19, 19)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 422,
+          "h": 281
+        },
+        {
+          "label": "Keynote 1",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "18.2982px",
+          "ff": "Arial, \"Liberation Sans\", sans-serif",
+          "w": 67,
+          "h": 5
+        },
+        {
+          "label": "Keynote 2",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "18.2982px",
+          "ff": "Arial, \"Liberation Sans\", sans-serif",
+          "w": 67,
+          "h": 5
+        },
+        {
+          "label": "Keynote 3",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "18.2982px",
+          "ff": "Arial, \"Liberation Sans\", sans-serif",
+          "w": 67,
+          "h": 3
+        },
+        {
+          "label": "Sections",
+          "color": "rgb(19, 19, 19)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 390,
+          "h": 56
+        },
+        {
+          "label": "Find",
+          "color": "rgb(102, 102, 102)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 65,
+          "h": 56
+        },
+        {
+          "label": "Pages",
+          "color": "rgb(102, 102, 102)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 65,
+          "h": 56
+        }
+      ],
+      "texts": [
+        {
+          "t": "Home",
+          "fs": "12px",
+          "color": "rgb(102, 102, 102)",
+          "bg": "rgb(244, 244, 246)"
+        },
+        {
+          "t": "Plot Test",
+          "fs": "12px",
+          "color": "rgb(19, 19, 19)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "12px",
+          "color": "rgb(102, 102, 102)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "12px",
+          "color": "rgb(102, 102, 102)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Plot Test",
+          "fs": "11px",
+          "color": "rgb(102, 102, 102)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Project settings…",
+          "fs": "13px",
+          "color": "rgb(19, 19, 19)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Save as job template…",
+          "fs": "13px",
+          "color": "rgb(19, 19, 19)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Save nowCtrl S",
+          "fs": "13px",
+          "color": "rgb(19, 19, 19)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Add a Page",
+          "fs": "13px",
+          "color": "rgb(19, 19, 19)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Export…",
+          "fs": "13px",
+          "color": "rgb(19, 19, 19)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Import from OneDrive / SharePoint",
+          "fs": "13px",
+          "color": "rgb(19, 19, 19)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Import field changes…",
+          "fs": "13px",
+          "color": "rgb(19, 19, 19)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "h1": null
+    },
+    "pngDef": "/tmp/qa-evidence/evidence/audit-mobile/w28/theme/plot-osdark-default.png",
+    "dark": {
+      "vw": 390,
+      "vh": 844,
+      "htmlFs": 16,
+      "bodyBg": "rgb(19, 19, 21)",
+      "htmlTheme": "dark",
+      "scheme": "dark",
+      "overflow": [
+        {
+          "label": "Page B1",
+          "x": -7,
+          "y": 66,
+          "w": 422,
+          "h": 281,
+          "right": 415,
+          "bottom": 347
+        }
+      ],
+      "clipped": [],
+      "samples": [
+        {
+          "label": "B01 · Pages",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgb(28, 28, 30)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 67,
+          "h": 44
+        },
+        {
+          "label": "Page B1",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 422,
+          "h": 281
+        },
+        {
+          "label": "Keynote 1",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "18.2982px",
+          "ff": "Arial, \"Liberation Sans\", sans-serif",
+          "w": 67,
+          "h": 5
+        },
+        {
+          "label": "Keynote 2",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "18.2982px",
+          "ff": "Arial, \"Liberation Sans\", sans-serif",
+          "w": 67,
+          "h": 5
+        },
+        {
+          "label": "Keynote 3",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "18.2982px",
+          "ff": "Arial, \"Liberation Sans\", sans-serif",
+          "w": 67,
+          "h": 3
+        },
+        {
+          "label": "Sections",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 390,
+          "h": 56
+        },
+        {
+          "label": "Find",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 65,
+          "h": 56
+        },
+        {
+          "label": "Pages",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 65,
+          "h": 56
+        }
+      ],
+      "texts": [
+        {
+          "t": "Home",
+          "fs": "12px",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgb(19, 19, 21)"
+        },
+        {
+          "t": "Plot Test",
+          "fs": "12px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "12px",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "12px",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Plot Test",
+          "fs": "11px",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Project settings…",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Save as job template…",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Save nowCtrl S",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Add a Page",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Export…",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Import from OneDrive / SharePoint",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Import field changes…",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "h1": null
+    },
+    "pngDark": "/tmp/qa-evidence/evidence/audit-mobile/w28/theme/plot-dark-os200.png",
+    "root32": {
+      "vw": 390,
+      "vh": 844,
+      "htmlFs": 32,
+      "bodyBg": "rgb(19, 19, 21)",
+      "htmlTheme": "dark",
+      "scheme": "dark",
+      "overflow": [
+        {
+          "label": "Page B1",
+          "x": -7,
+          "y": 66,
+          "w": 422,
+          "h": 281,
+          "right": 415,
+          "bottom": 347
+        }
+      ],
+      "clipped": [],
+      "samples": [
+        {
+          "label": "B01 · Pages",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgb(28, 28, 30)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 67,
+          "h": 44
+        },
+        {
+          "label": "Page B1",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 422,
+          "h": 281
+        },
+        {
+          "label": "Keynote 1",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "18.2982px",
+          "ff": "Arial, \"Liberation Sans\", sans-serif",
+          "w": 67,
+          "h": 5
+        },
+        {
+          "label": "Keynote 2",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "18.2982px",
+          "ff": "Arial, \"Liberation Sans\", sans-serif",
+          "w": 67,
+          "h": 5
+        },
+        {
+          "label": "Keynote 3",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "18.2982px",
+          "ff": "Arial, \"Liberation Sans\", sans-serif",
+          "w": 67,
+          "h": 3
+        },
+        {
+          "label": "Sections",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 390,
+          "h": 56
+        },
+        {
+          "label": "Find",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 65,
+          "h": 56
+        },
+        {
+          "label": "Pages",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "12px",
+          "ff": "Geist, system-ui, \"Segoe UI\", Roboto, -a",
+          "w": 65,
+          "h": 56
+        }
+      ],
+      "texts": [
+        {
+          "t": "Home",
+          "fs": "12px",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgb(19, 19, 21)"
+        },
+        {
+          "t": "Plot Test",
+          "fs": "12px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "12px",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "",
+          "fs": "12px",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Plot Test",
+          "fs": "11px",
+          "color": "rgb(154, 154, 151)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Project settings…",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Save as job template…",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Save nowCtrl S",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Add a Page",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Export…",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Import from OneDrive / SharePoint",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "t": "Import field changes…",
+          "fs": "13px",
+          "color": "rgb(232, 231, 226)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "h1": null
+    },
+    "pngRoot": "/tmp/qa-evidence/evidence/audit-mobile/w28/theme/plot-dark-root32.png"
+  },
+  "walkthru": {
+    "wall": 1205,
+    "os200": {
+      "vw": 390,
+      "vh": 844,
+      "htmlFs": 16,
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "htmlTheme": null,
+      "scheme": "dark",
+      "overflow": [],
+      "clipped": [],
+      "samples": [
+        {
+          "label": "Walkthrough",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "16px",
+          "ff": "\"Times New Roman\"",
+          "w": 342,
+          "h": 30
+        },
+        {
+          "label": "Continue with Google",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgb(28, 28, 30)",
+          "fs": "13.3333px",
+          "ff": "Arial",
+          "w": 342,
+          "h": 50
+        },
+        {
+          "label": "Continue with Microsoft",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgb(28, 28, 30)",
+          "fs": "13.3333px",
+          "ff": "Arial",
+          "w": 342,
+          "h": 50
+        }
+      ],
+      "texts": [
+        {
+          "t": "Continue with Google",
+          "fs": "13.3333px",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgb(28, 28, 30)"
+        },
+        {
+          "t": "Continue with Microsoft",
+          "fs": "13.3333px",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgb(28, 28, 30)"
+        }
+      ],
+      "h1": null
+    },
+    "pngOs": "/tmp/qa-evidence/evidence/audit-mobile/w28/theme/walkthru-dark-os200.png",
+    "root32": {
+      "vw": 390,
+      "vh": 844,
+      "htmlFs": 32,
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "htmlTheme": null,
+      "scheme": "dark",
+      "overflow": [],
+      "clipped": [],
+      "samples": [
+        {
+          "label": "Walkthrough",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "fs": "32px",
+          "ff": "\"Times New Roman\"",
+          "w": 342,
+          "h": 30
+        },
+        {
+          "label": "Continue with Google",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgb(28, 28, 30)",
+          "fs": "13.3333px",
+          "ff": "Arial",
+          "w": 342,
+          "h": 50
+        },
+        {
+          "label": "Continue with Microsoft",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgb(28, 28, 30)",
+          "fs": "13.3333px",
+          "ff": "Arial",
+          "w": 342,
+          "h": 50
+        }
+      ],
+      "texts": [
+        {
+          "t": "Continue with Google",
+          "fs": "13.3333px",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgb(28, 28, 30)"
+        },
+        {
+          "t": "Continue with Microsoft",
+          "fs": "13.3333px",
+          "color": "rgb(0, 0, 0)",
+          "bg": "rgb(28, 28, 30)"
+        }
+      ],
+      "h1": null
+    },
+    "pngRoot": "/tmp/qa-evidence/evidence/audit-mobile/w28/theme/walkthru-dark-root32.png"
+  }
+}

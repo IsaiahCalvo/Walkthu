@@ -1,0 +1,614 @@
+{
+  "endedAt": "2026-12-10T07:03:48.706Z",
+  "idleMs": 30000,
+  "survey": {
+    "readyMs": 6319,
+    "before": {
+      "timers": {
+        "intervals": [
+          {
+            "ms": 30000,
+            "src": "() => {\n\t\t\t\tif (socket.readyState === socket.OPEN) socket.send(JSON.stringify({ "
+          },
+          {
+            "ms": 1000,
+            "src": "() => {\n\t\tconst now = Date.now();\n\t\tconst visible = document.visibilityState !=="
+          },
+          {
+            "ms": 30000,
+            "src": "() => this._autoRefreshTokenTick()"
+          },
+          {
+            "ms": 1000,
+            "src": "() => {\n\t\t\t// Never mid-gesture: its style read forced a whole-document style pa"
+          },
+          {
+            "ms": 1000,
+            "src": "() => {\n\t\t\t// Never mid-gesture: its style read forced a whole-document style pa"
+          }
+        ],
+        "timeouts": 45,
+        "raf": 140,
+        "cleared": 1
+      },
+      "long": 16,
+      "now": 6475.600000000093
+    },
+    "after": {
+      "timers": {
+        "intervals": [
+          {
+            "ms": 30000,
+            "src": "() => {\n\t\t\t\tif (socket.readyState === socket.OPEN) socket.send(JSON.stringify({ "
+          },
+          {
+            "ms": 1000,
+            "src": "() => {\n\t\tconst now = Date.now();\n\t\tconst visible = document.visibilityState !=="
+          },
+          {
+            "ms": 30000,
+            "src": "() => this._autoRefreshTokenTick()"
+          },
+          {
+            "ms": 1000,
+            "src": "() => {\n\t\t\t// Never mid-gesture: its style read forced a whole-document style pa"
+          },
+          {
+            "ms": 1000,
+            "src": "() => {\n\t\t\t// Never mid-gesture: its style read forced a whole-document style pa"
+          }
+        ],
+        "timeouts": 57,
+        "raf": 651,
+        "cleared": 1
+      },
+      "longN": 16,
+      "longTotalMs": 2927,
+      "longMax": 455,
+      "long": [
+        {
+          "name": "self",
+          "dur": 455,
+          "start": 1217
+        },
+        {
+          "name": "self",
+          "dur": 399,
+          "start": 1752
+        },
+        {
+          "name": "self",
+          "dur": 107,
+          "start": 2261
+        },
+        {
+          "name": "self",
+          "dur": 191,
+          "start": 2855
+        },
+        {
+          "name": "self",
+          "dur": 184,
+          "start": 4056
+        },
+        {
+          "name": "self",
+          "dur": 53,
+          "start": 4289
+        },
+        {
+          "name": "self",
+          "dur": 294,
+          "start": 4378
+        },
+        {
+          "name": "self",
+          "dur": 72,
+          "start": 4700
+        },
+        {
+          "name": "self",
+          "dur": 226,
+          "start": 4777
+        },
+        {
+          "name": "self",
+          "dur": 52,
+          "start": 5018
+        },
+        {
+          "name": "self",
+          "dur": 53,
+          "start": 5393
+        },
+        {
+          "name": "self",
+          "dur": 244,
+          "start": 5463
+        },
+        {
+          "name": "self",
+          "dur": 55,
+          "start": 5720
+        },
+        {
+          "name": "self",
+          "dur": 113,
+          "start": 5797
+        },
+        {
+          "name": "self",
+          "dur": 310,
+          "start": 5957
+        },
+        {
+          "name": "self",
+          "dur": 119,
+          "start": 6317
+        }
+      ],
+      "now": 36482
+    },
+    "metrics": {
+      "Timestamp": 3111.599346,
+      "AudioHandlers": 0,
+      "AudioWorkletProcessors": 0,
+      "Documents": 5,
+      "Frames": 5,
+      "JSEventListeners": 1133,
+      "LayoutObjects": 254,
+      "MediaKeySessions": 0,
+      "MediaKeys": 0,
+      "Nodes": 718,
+      "Resources": 23,
+      "ContextLifecycleStateObservers": 28,
+      "V8PerContextDatas": 2,
+      "WorkerGlobalScopes": 2,
+      "UACSSResources": 0,
+      "RTCPeerConnections": 0,
+      "ResourceFetchers": 7,
+      "AdSubframes": 0,
+      "DetachedScriptStates": 0,
+      "ArrayBufferContents": 187,
+      "LayoutCount": 29,
+      "RecalcStyleCount": 125,
+      "LayoutDuration": 0.032764,
+      "RecalcStyleDuration": 0.225651,
+      "DevToolsCommandDuration": 0.101608,
+      "ScriptDuration": 3.660122,
+      "V8CompileDuration": 0.002173,
+      "TaskDuration": 6.045627,
+      "TaskOtherDuration": 2.023309,
+      "ThreadTime": 28.703914,
+      "ProcessTime": 31.32,
+      "JSHeapUsedSize": 27476544,
+      "JSHeapTotalSize": 29351936,
+      "FirstMeaningfulPaint": 0,
+      "DomContentLoaded": 3075.259677,
+      "NavigationStart": 3075.114307
+    },
+    "idleNet": [
+      {
+        "t": 1796886130665,
+        "path": "/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs",
+        "type": "script"
+      },
+      {
+        "t": 1796886130868,
+        "path": "/@vite/client",
+        "type": "script"
+      },
+      {
+        "t": 1796886130876,
+        "path": "/node_modules/vite/dist/client/env.mjs",
+        "type": "script"
+      }
+    ],
+    "idleNetN": 3,
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w28/idle/survey-idle.png"
+  },
+  "plot": {
+    "readyMs": 5441,
+    "before": {
+      "timers": {
+        "intervals": [
+          {
+            "ms": 30000,
+            "src": "() => {\n\t\t\t\tif (socket.readyState === socket.OPEN) socket.send(JSON.stringify({ "
+          },
+          {
+            "ms": 1000,
+            "src": "() => void followOutsideEdits()"
+          },
+          {
+            "ms": 60000,
+            "src": "() => {\n\t\tif (typeof document !== \"undefined\" && document.hidden) return;\n\t\tlast"
+          },
+          {
+            "ms": 30000,
+            "src": "() => this._autoRefreshTokenTick()"
+          }
+        ],
+        "timeouts": 29,
+        "raf": 25,
+        "cleared": 1
+      },
+      "long": 8,
+      "now": 5473
+    },
+    "after": {
+      "timers": {
+        "intervals": [
+          {
+            "ms": 30000,
+            "src": "() => {\n\t\t\t\tif (socket.readyState === socket.OPEN) socket.send(JSON.stringify({ "
+          },
+          {
+            "ms": 1000,
+            "src": "() => void followOutsideEdits()"
+          },
+          {
+            "ms": 60000,
+            "src": "() => {\n\t\tif (typeof document !== \"undefined\" && document.hidden) return;\n\t\tlast"
+          },
+          {
+            "ms": 30000,
+            "src": "() => this._autoRefreshTokenTick()"
+          }
+        ],
+        "timeouts": 35,
+        "raf": 36,
+        "cleared": 1
+      },
+      "longN": 10,
+      "longTotalMs": 3480,
+      "longMax": 1167,
+      "long": [
+        {
+          "name": "self",
+          "dur": 57,
+          "start": 2386
+        },
+        {
+          "name": "self",
+          "dur": 655,
+          "start": 2443
+        },
+        {
+          "name": "self",
+          "dur": 190,
+          "start": 3765
+        },
+        {
+          "name": "self",
+          "dur": 546,
+          "start": 3972
+        },
+        {
+          "name": "self",
+          "dur": 175,
+          "start": 4529
+        },
+        {
+          "name": "self",
+          "dur": 51,
+          "start": 4743
+        },
+        {
+          "name": "self",
+          "dur": 420,
+          "start": 4840
+        },
+        {
+          "name": "self",
+          "dur": 95,
+          "start": 5322
+        },
+        {
+          "name": "self",
+          "dur": 1167,
+          "start": 5505
+        },
+        {
+          "name": "self",
+          "dur": 124,
+          "start": 7138
+        }
+      ],
+      "now": 35480.89999999991
+    },
+    "metrics": {
+      "Timestamp": 3147.283989,
+      "AudioHandlers": 0,
+      "AudioWorkletProcessors": 0,
+      "Documents": 3,
+      "Frames": 3,
+      "JSEventListeners": 1051,
+      "LayoutObjects": 1047,
+      "MediaKeySessions": 0,
+      "MediaKeys": 0,
+      "Nodes": 9352,
+      "Resources": 17,
+      "ContextLifecycleStateObservers": 20,
+      "V8PerContextDatas": 2,
+      "WorkerGlobalScopes": 1,
+      "UACSSResources": 0,
+      "RTCPeerConnections": 0,
+      "ResourceFetchers": 4,
+      "AdSubframes": 0,
+      "DetachedScriptStates": 0,
+      "ArrayBufferContents": 46,
+      "LayoutCount": 22,
+      "RecalcStyleCount": 36,
+      "LayoutDuration": 0.06131,
+      "RecalcStyleDuration": 0.177135,
+      "DevToolsCommandDuration": 0.127686,
+      "ScriptDuration": 1.088697,
+      "V8CompileDuration": 0.000009,
+      "TaskDuration": 6.079529,
+      "TaskOtherDuration": 4.624692,
+      "ThreadTime": 27.87825,
+      "ProcessTime": 31.47,
+      "JSHeapUsedSize": 108248044,
+      "JSHeapTotalSize": 111230976,
+      "FirstMeaningfulPaint": 3117.132961,
+      "DomContentLoaded": 3114.881304,
+      "NavigationStart": 3111.80007
+    },
+    "idleNet": [
+      {
+        "t": 1796886165833,
+        "path": "/node_modules/vite/dist/client/env.mjs",
+        "type": "script"
+      },
+      {
+        "t": 1796886165833,
+        "path": "/src/document/underlay-display.ts",
+        "type": "script"
+      },
+      {
+        "t": 1796886165834,
+        "path": "/src/sheet/underlay-tone.ts",
+        "type": "script"
+      },
+      {
+        "t": 1796886165838,
+        "path": "/src/document/layers.ts",
+        "type": "script"
+      },
+      {
+        "t": 1796886167062,
+        "path": "/src/document/paper-fonts/liberation-narrow.ts",
+        "type": "script"
+      },
+      {
+        "t": 1796886167074,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886167142,
+        "path": "/node_modules/pdfjs-dist/build/pdf.worker.min.mjs",
+        "type": "script"
+      },
+      {
+        "t": 1796886167376,
+        "path": "/@vite/client",
+        "type": "script"
+      },
+      {
+        "t": 1796886167386,
+        "path": "/node_modules/vite/dist/client/env.mjs",
+        "type": "script"
+      },
+      {
+        "t": 1796886167407,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886168412,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886169407,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886170409,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886171408,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886172408,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886173408,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886174409,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886175408,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886176407,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886177407,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886178407,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886179406,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886180407,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886181407,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886182407,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886183408,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886184408,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886185410,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886186408,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      },
+      {
+        "t": 1796886187408,
+        "path": "/api/agent/revision",
+        "type": "fetch"
+      }
+    ],
+    "idleNetN": 38,
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w28/idle/plot-idle.png"
+  },
+  "walkthru": {
+    "readyMs": 2457,
+    "before": {
+      "timers": {
+        "intervals": [
+          {
+            "ms": 30000,
+            "src": "() => this._autoRefreshTokenTick()"
+          },
+          {
+            "ms": 20000,
+            "src": "() => {\n        if (this._state === \"open\") {\n          this._ws.send('{\"type\":\""
+          }
+        ],
+        "timeouts": 10,
+        "raf": 1,
+        "cleared": 0
+      },
+      "long": 3,
+      "now": 2462.2999999998137
+    },
+    "after": {
+      "timers": {
+        "intervals": [
+          {
+            "ms": 30000,
+            "src": "() => this._autoRefreshTokenTick()"
+          },
+          {
+            "ms": 20000,
+            "src": "() => {\n        if (this._state === \"open\") {\n          this._ws.send('{\"type\":\""
+          }
+        ],
+        "timeouts": 10,
+        "raf": 1,
+        "cleared": 0
+      },
+      "longN": 3,
+      "longTotalMs": 1940,
+      "longMax": 1829,
+      "long": [
+        {
+          "name": "self",
+          "dur": 1829,
+          "start": 360
+        },
+        {
+          "name": "self",
+          "dur": 55,
+          "start": 2196
+        },
+        {
+          "name": "self",
+          "dur": 56,
+          "start": 2365
+        }
+      ],
+      "now": 32476
+    },
+    "metrics": {
+      "Timestamp": 3179.979791,
+      "AudioHandlers": 0,
+      "AudioWorkletProcessors": 0,
+      "Documents": 1,
+      "Frames": 1,
+      "JSEventListeners": 216,
+      "LayoutObjects": 68,
+      "MediaKeySessions": 0,
+      "MediaKeys": 0,
+      "Nodes": 106,
+      "Resources": 7,
+      "ContextLifecycleStateObservers": 5,
+      "V8PerContextDatas": 2,
+      "WorkerGlobalScopes": 0,
+      "UACSSResources": 0,
+      "RTCPeerConnections": 0,
+      "ResourceFetchers": 1,
+      "AdSubframes": 0,
+      "DetachedScriptStates": 0,
+      "ArrayBufferContents": 1,
+      "LayoutCount": 10,
+      "RecalcStyleCount": 12,
+      "LayoutDuration": 0.005321,
+      "RecalcStyleDuration": 0.007794,
+      "DevToolsCommandDuration": 0.057291,
+      "ScriptDuration": 2.002929,
+      "V8CompileDuration": 0.001263,
+      "TaskDuration": 2.231267,
+      "TaskOtherDuration": 0.156669,
+      "ThreadTime": 25.093468,
+      "ProcessTime": 26.16,
+      "JSHeapUsedSize": 26227068,
+      "JSHeapTotalSize": 27947008,
+      "FirstMeaningfulPaint": 3149.943891,
+      "DomContentLoaded": 3149.68722,
+      "NavigationStart": 3147.499441
+    },
+    "idleNet": [],
+    "idleNetN": 0,
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w28/idle/walkthru-idle.png"
+  }
+}
