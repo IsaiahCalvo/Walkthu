@@ -887,6 +887,19 @@ Survey Vite `:5199` guest `/mobile`. Plot Vite `:5173` guest **Plot Test**. **Ba
 
 Comments: [#2453](https://github.com/IsaiahCalvo/Survey/issues/2453#issuecomment-7577480317) [#777](https://github.com/IsaiahCalvo/Plot/issues/777#issuecomment-7577480328) [#798](https://github.com/IsaiahCalvo/Plot/issues/798#issuecomment-7577480318) [#2255](https://github.com/IsaiahCalvo/Survey/issues/2255#issuecomment-7577480341) [#2456](https://github.com/IsaiahCalvo/Survey/issues/2456#issuecomment-7577480613) [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873#issuecomment-7577480574) [#877](https://github.com/IsaiahCalvo/Walkthu/issues/877#issuecomment-7577480569).
 
+### W23 phone screen reader headings (~06:33 UTC)
+
+Survey Vite `:5199` guest sample. Plot Vite `:5173` guest **Plot Test**. Stub `:54421` 200. Expo web still down. Evidence [`767e22af`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w23/). Guest / made-up Cedar Studio QA. No password. No product PR.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Survey plan SR names + headings | **3536** | 29 named visible controls, **0 unnamed**. `aria-live` try-out status. H1 “Documents” is **inert** 0×0 (not in the tree). Leftover flyout unnamed `#2464` not open this pass. [plan](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w23/a11y/survey-plan.png?raw=true) |
+| Plot job SR headings | **3568** | 13 named dock controls, 0 unnamed. **40 headings** still in the document with **no `aria-hidden` / `inert`**: Pages, Template, Cameras IP58, Unplaced0, Settings, … all 0×0. New [#905](https://github.com/IsaiahCalvo/Plot/issues/905). [job](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w23/a11y/plot-job.png?raw=true) |
+
+**New issues:** Plot [#905](https://github.com/IsaiahCalvo/Plot/issues/905) hidden panel headings in the screen-reader tree.
+
+No comments on leftovers this window (flyout `#2464` not opened).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
