@@ -1,0 +1,44 @@
+{
+  "node5": {
+    "files": [
+      "src/lib/motion.test.ts",
+      "src/lib/env.test.ts",
+      "src/lib/password-rules.test.ts",
+      "src/lib/release-channel.test.ts",
+      "src/app/motion-tokens.test.ts"
+    ],
+    "times_s": [
+      1.01,
+      0.96,
+      0.97
+    ],
+    "median_s": 0.97,
+    "mean_s": 0.98,
+    "last": {
+      "exit": 0,
+      "stderr_tail": "",
+      "stdout_tail": "\n RUN  v4.1.10 /agent/repos/Walkthu/apps/web\n\n\n Test Files  5 passed (5)\n      Tests  19 passed (19)\n   Start at  04:34:30\n   Duration  403ms (transform 360ms, setup 63ms, import 476ms, tests 21ms, environment 0ms)\n\n"
+    }
+  },
+  "jsdom5": {
+    "files": [
+      "src/components/toast-stack.test.tsx",
+      "src/components/overlay-exit.test.tsx",
+      "src/components/app-viewport.test.tsx",
+      "src/app/guest/guest-join.test.tsx",
+      "src/components/dynamic-load-error-boundary.test.tsx"
+    ],
+    "times_s": [
+      2.49,
+      2.48,
+      2.45
+    ],
+    "median_s": 2.48,
+    "mean_s": 2.47,
+    "last": {
+      "exit": 0,
+      "stderr_tail": "",
+      "stdout_tail": "\n RUN  v4.1.10 /agent/repos/Walkthu/apps/web\n\n\n Test Files  5 passed (5)\n      Tests  26 passed (26)\n   Start at  04:34:36\n   Duration  1.92s (transform 883ms, setup 112ms, import 1.49s, tests 732ms, environment 2.72s)\n\n"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "wallSec": 208.33,
+  "numTotalTests": 4179,
+  "numPassedTests": 4177,
+  "numFailedTests": 2,
+  "filesRun": 714,
+  "env": {
+    "node": {
+      "files": 403,
+      "median_ms": 8.2,
+      "p90_ms": 98.7,
+      "max_ms": 28009.4,
+      "max_file": "src/lib/annotation-mutation-postgres.test.ts",
+      "mean_ms": 501.6
+    },
+    "node-pragma": {
+      "files": 7,
+      "median_ms": 3.3,
+      "p90_ms": 131.6,
+      "max_ms": 278.4,
+      "max_file": "src/app/actions/node-sheet-actions.test.ts",
+      "mean_ms": 60.2
+    },
+    "jsdom": {
+      "files": 304,
+      "median_ms": 159.7,
+      "p90_ms": 522.5,
+      "max_ms": 2472.6,
+      "max_file": "src/components/viewer/stroke-layer/stroke-layer-shapes.test.tsx",
+      "mean_ms": 227.4
+    }
+  },
+  "fails": [
+    {
+      "file": "src/components/viewer/send-to-plot-menu-item.test.tsx",
+      "title": "sends the job to its linked project and opens Plot",
+      "msg": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ { \u2026(5) } ]\n\nReceived:\n\n  1st vi.fn() call:\n\n@@ -1,8 +1,12 @@\n  [\n    {\n-     \"blob\": Any<Blob>,\n+     \"blob\": Blob {\n+       Symbol(kHandle): Blob {},\n+       Symbol(kLength): 3,\n+       Symbol(kType): \"text/plain;charset=utf-8\",\n+     },\n      \"projectId\": \"00000000-0000-4000-8000-000000000011\",\n      \"sourceId\": \"walk\",\n      \"tar"
+    },
+    {
+      "file": "src/components/viewer/send-to-plot-menu-item.test.tsx",
+      "title": "sends the job to its linked project and opens Survey",
+      "msg": "AssertionError: expected \"vi.fn()\" to be called with arguments: [ { \u2026(5) } ]\n\nReceived:\n\n  1st vi.fn() call:\n\n  [\n    {\n-     \"blob\": Any<Blob>,\n+     \"blob\": Blob {\n+       Symbol(kHandle): Blob {},\n+       Symbol(kLength): 3,\n+       Symbol(kType): \"text/plain;charset=utf-8\",\n+     },\n      \"projectId\": \"00000000-0000-4000-8000-000000000011\",\n      \"sourceId\": \"walk\",\n-     \"targetApp\": \"survey\""
+    }
+  ]
+}

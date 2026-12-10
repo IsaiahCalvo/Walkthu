@@ -1,0 +1,18 @@
+{
+  "productCommit": "29e3048e6fd7613b18c80fe3c2bfaefd6bcefe46",
+  "strokeLayerTsxLines": 6839,
+  "strokeLayerTsxBytes": 265962,
+  "pageStrokeOverlayLines": 4824,
+  "pageStrokeOverlayStart": 1624,
+  "pageStrokeOverlayEnd": 6447,
+  "folderFiles": 90,
+  "folderLines": 24871,
+  "folderBytes": 900272,
+  "liveViewer": {
+    "hash": "walkthrough-viewer-j0oMcbKf.js",
+    "rawBytes": 944759,
+    "gzipBytes": 276312,
+    "cacheControl": "public, max-age=31536000, immutable",
+    "homeModulepreload": false
+  }
+}
