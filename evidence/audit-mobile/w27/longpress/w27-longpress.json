@@ -1,0 +1,315 @@
+{
+  "endedAt": "2026-12-10T06:55:14.061Z",
+  "survey": {
+    "openMs": 4223,
+    "wall": 9052,
+    "sheet": {
+      "menus": [
+        {
+          "role": "listbox",
+          "label": "Zoom and fit mode",
+          "text": "",
+          "w": 104,
+          "h": 132
+        },
+        {
+          "role": "menu",
+          "label": "Page 1 actions",
+          "text": "Page 1 Paste in place Select all on page Set page scale Insert page Copy or move page Rotate or mirror page Delete page",
+          "w": 260,
+          "h": 364
+        }
+      ],
+      "selection": "",
+      "body": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in Page 1 Paste in place Select all on page Set page scale Insert page Copy or move page Rotate or mirror page Delete page"
+    },
+    "pagesMenu": {
+      "menus": [
+        {
+          "role": "listbox",
+          "label": "Zoom and fit mode",
+          "text": "",
+          "w": 104,
+          "h": 132
+        }
+      ],
+      "selection": "",
+      "body": "1 / 1 U 1 / 1 pages 1 Add Paste Select No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in"
+    },
+    "list": {
+      "menus": [
+        {
+          "role": "listbox",
+          "label": "Zoom and fit mode",
+          "text": "",
+          "w": 104,
+          "h": 132
+        }
+      ],
+      "selection": "",
+      "body": "1 / – U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Opening Sample floor plan… Pages This is a try-out. Sign in to save your marks. Sign in"
+    },
+    "pngSheet": "/tmp/qa-evidence/evidence/audit-mobile/w27/longpress/survey-sheet.png",
+    "pngPages": "/tmp/qa-evidence/evidence/audit-mobile/w27/longpress/survey-pages.png",
+    "pngList": "/tmp/qa-evidence/evidence/audit-mobile/w27/longpress/survey-list.png"
+  },
+  "plot": {
+    "openMs": 5055,
+    "wall": 7678,
+    "sheet": {
+      "menus": [
+        {
+          "role": "menu",
+          "label": null,
+          "text": " Plot Test Project settings… Save as job template… Save nowCtrl S Add a Page Export… Import from OneDrive / SharePoint I",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Page B01",
+          "text": " Page B01 Rename Duplicate… Plot draws this Page, so it has no copy. Floor ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Elements",
+          "text": " Elements WallW ↵OpeningOP ↵LocationZ ↵Location dividerDV ↵PathwayPW ↵ ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Lines",
+          "text": " Lines LineL ↵PolylinePL ↵ArcU ↵SplineSPL ↵ArrowA ↵ ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Annotations",
+          "text": " Annotations RectangleR ↵CircleC ↵Circle tangent to 2TTR ↵Circle tangent to 3TTT ↵PolygonPOL ↵CloudG ↵HatchH ↵ ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Annotate",
+          "text": " Annotate DimensionD ↵MeasureDI ↵Text boxT ↵CalloutK ↵Match lineML ↵ArrowA ↵PenP ↵HighlighterHL ↵Freehand ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Place",
+          "text": " Place Import plan or data… Import from OneDrive / SharePointMap background…Import SVG…Calibrate Drawing ScaleCrop planX",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Modify",
+          "text": " Modify MoveM ↵CopyCO ↵StretchS ↵RotateRO ↵ScaleSC ↵MirrorMI ↵ArrayAR ↵Polar arrayPath arrayARRAYPATHAlignAL ↵OffsetO ↵ ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Edit",
+          "text": " Edit TrimX ↵ExtendEX ↵LengthenLEN ↵EraseE ↵FilletF ↵ChamferCHA ↵JoinJ ↵ExplodeBreakBR ↵DivideDIV ↵Match propertiesMA ↵G",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Toolbar size",
+          "text": " Toolbars Large toolbarsSmall toolbarsHide toolbars ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": null,
+          "label": "Tools",
+          "text": " SelectMeasureCloudText boxCalloutPenLineEraseElementsWallOpeningLocationLocation dividerPathwayView Undo Redo Fit Page ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Share or export",
+          "text": "Sign in to share…Send to SurveySend to WalkthruExport PDFExport PowerPoint (.pptx)Export Excel Schedules (.xlsx)Export V",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Account",
+          "text": "Sign in…Connected Accounts…Settings…",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Snap",
+          "text": " Snap to SnappingF3 Floor plan lines Lock to 45° Snap trackingF11 Polar trackingF10 OrthoF8 Polar angle 90°45°30°22.5°15",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Zoom",
+          "text": " Fit Fit pageCtrl 0Fit widthCtrl 1Fit heightCtrl 2 Zoom Zoom inCtrl + Zoom outCtrl − Zoom to selection⇧ Z Zoom extentsZE",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": null,
+          "label": "File",
+          "text": " Plot Test Test.plt HomeBack to your projects and documents Issue RevisionIssue a drawing set Export PDF Camera Schedule",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": null,
+          "text": "Paste Paste in place Paste at point Select all Copy picture of this view Layers Arrange Plan Resize everything by ratio…",
+          "w": 220,
+          "h": 278
+        }
+      ],
+      "selection": "",
+      "body": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the pr"
+    },
+    "pagesMenu": {
+      "menus": [
+        {
+          "role": "menu",
+          "label": null,
+          "text": " Plot Test Project settings… Save as job template… Save nowCtrl S Add a Page Export… Import from OneDrive / SharePoint I",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Page B01",
+          "text": " Page B01 Rename Duplicate… Plot draws this Page, so it has no copy. Floor ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Elements",
+          "text": " Elements WallW ↵OpeningOP ↵LocationZ ↵Location dividerDV ↵PathwayPW ↵ ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Lines",
+          "text": " Lines LineL ↵PolylinePL ↵ArcU ↵SplineSPL ↵ArrowA ↵ ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Annotations",
+          "text": " Annotations RectangleR ↵CircleC ↵Circle tangent to 2TTR ↵Circle tangent to 3TTT ↵PolygonPOL ↵CloudG ↵HatchH ↵ ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Annotate",
+          "text": " Annotate DimensionD ↵MeasureDI ↵Text boxT ↵CalloutK ↵Match lineML ↵ArrowA ↵PenP ↵HighlighterHL ↵Freehand ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Place",
+          "text": " Place Import plan or data… Import from OneDrive / SharePointMap background…Import SVG…Calibrate Drawing ScaleCrop planX",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Modify",
+          "text": " Modify MoveM ↵CopyCO ↵StretchS ↵RotateRO ↵ScaleSC ↵MirrorMI ↵ArrayAR ↵Polar arrayPath arrayARRAYPATHAlignAL ↵OffsetO ↵ ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Edit",
+          "text": " Edit TrimX ↵ExtendEX ↵LengthenLEN ↵EraseE ↵FilletF ↵ChamferCHA ↵JoinJ ↵ExplodeBreakBR ↵DivideDIV ↵Match propertiesMA ↵G",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Toolbar size",
+          "text": " Toolbars Large toolbarsSmall toolbarsHide toolbars ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": null,
+          "label": "Tools",
+          "text": " SelectMeasureCloudText boxCalloutPenLineEraseElementsWallOpeningLocationLocation dividerPathwayView Undo Redo Fit Page ",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Share or export",
+          "text": "Sign in to share…Send to SurveySend to WalkthruExport PDFExport PowerPoint (.pptx)Export Excel Schedules (.xlsx)Export V",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Account",
+          "text": "Sign in…Connected Accounts…Settings…",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Snap",
+          "text": " Snap to SnappingF3 Floor plan lines Lock to 45° Snap trackingF11 Polar trackingF10 OrthoF8 Polar angle 90°45°30°22.5°15",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": "menu",
+          "label": "Zoom",
+          "text": " Fit Fit pageCtrl 0Fit widthCtrl 1Fit heightCtrl 2 Zoom Zoom inCtrl + Zoom outCtrl − Zoom to selection⇧ Z Zoom extentsZE",
+          "w": 0,
+          "h": 0
+        },
+        {
+          "role": null,
+          "label": "File",
+          "text": " Plot Test Test.plt HomeBack to your projects and documents Issue RevisionIssue a drawing set Export PDF Camera Schedule",
+          "w": 0,
+          "h": 0
+        }
+      ],
+      "selection": "",
+      "body": "Pages A Cover B Floor plans B01 Page B01 C Risers D Schedules B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 0"
+    },
+    "pngSheet": "/tmp/qa-evidence/evidence/audit-mobile/w27/longpress/plot-sheet.png",
+    "pngPages": "/tmp/qa-evidence/evidence/audit-mobile/w27/longpress/plot-pages.png"
+  },
+  "walkthru": {
+    "openMs": 849,
+    "wall": 2095,
+    "text": {
+      "menus": [],
+      "selection": "",
+      "body": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account to open your walkthroughs. Continue with Google Continue with Microsoft Your walkthroughs save on this device and sync when it is online. Privacy Policy Terms of Service"
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w27/longpress/walkthru-signin.png"
+  }
+}

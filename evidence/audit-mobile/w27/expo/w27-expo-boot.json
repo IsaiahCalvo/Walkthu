@@ -1,0 +1,207 @@
+{
+  "endedAt": "2026-12-10T06:53:40.170Z",
+  "nav": 200,
+  "domMs": 797,
+  "usableMs": 1231,
+  "wall": 2088,
+  "fonts": "loaded",
+  "htmlLen": 6998,
+  "totalBytes": 13482986,
+  "totalMB": 12.86,
+  "byType": {
+    "document": {
+      "n": 1,
+      "bytes": 1261
+    },
+    "script": {
+      "n": 1,
+      "bytes": 12915361
+    },
+    "font": {
+      "n": 6,
+      "bytes": 566364
+    }
+  },
+  "biggest": [
+    {
+      "url": "http://127.0.0.1:8099/apps/mobile/index.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=app&unstable_transformProfile=hermes-stable",
+      "path": "/apps/mobile/index.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.rou",
+      "method": "GET",
+      "resource": "script",
+      "status": 200,
+      "bytes": 12915361,
+      "ct": "application/javascript; charset=UTF-8",
+      "start": 0,
+      "responseEnd": 298
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist-mono%2F500Medium/GeistMono_500Medium.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist-mono%2F",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 101552,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 181
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist-mono%2F400Regular/GeistMono_400Regular.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist-mono%2F",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 101464,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 181
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F600SemiBold/Geist_600SemiBold.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F600Se",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 90896,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 180
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F700Bold/Geist_700Bold.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F700Bo",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 90852,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 180
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F500Medium/Geist_500Medium.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F500Me",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 90832,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 180
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F400Regular/Geist_400Regular.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F400Re",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 90768,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 180
+    },
+    {
+      "url": "http://127.0.0.1:8099/",
+      "path": "/",
+      "method": "GET",
+      "resource": "document",
+      "status": 200,
+      "bytes": 1261,
+      "ct": "text/html",
+      "start": 1,
+      "responseEnd": 6
+    }
+  ],
+  "reqCount": 8,
+  "reqs": [
+    {
+      "url": "http://127.0.0.1:8099/",
+      "path": "/",
+      "method": "GET",
+      "resource": "document",
+      "status": 200,
+      "bytes": 1261,
+      "ct": "text/html",
+      "start": 1,
+      "responseEnd": 6
+    },
+    {
+      "url": "http://127.0.0.1:8099/apps/mobile/index.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=app&unstable_transformProfile=hermes-stable",
+      "path": "/apps/mobile/index.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.rou",
+      "method": "GET",
+      "resource": "script",
+      "status": 200,
+      "bytes": 12915361,
+      "ct": "application/javascript; charset=UTF-8",
+      "start": 0,
+      "responseEnd": 298
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F400Regular/Geist_400Regular.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F400Re",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 90768,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 180
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F500Medium/Geist_500Medium.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F500Me",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 90832,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 180
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F600SemiBold/Geist_600SemiBold.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F600Se",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 90896,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 180
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F700Bold/Geist_700Bold.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist%2F700Bo",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 90852,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 180
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist-mono%2F400Regular/GeistMono_400Regular.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist-mono%2F",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 101464,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 181
+    },
+    {
+      "url": "http://127.0.0.1:8099/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist-mono%2F500Medium/GeistMono_500Medium.ttf",
+      "path": "/assets/?unstable_path=.%2F..%2F..%2Fnode_modules%2F%40expo-google-fonts%2Fgeist-mono%2F",
+      "method": "GET",
+      "resource": "font",
+      "status": 200,
+      "bytes": 101552,
+      "ct": "font/ttf",
+      "start": 2,
+      "responseEnd": 181
+    }
+  ],
+  "png": "/tmp/qa-evidence/evidence/audit-mobile/w27/expo/signin-after-boot.png"
+}

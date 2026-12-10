@@ -1,0 +1,66 @@
+{
+  "endedAt": "2026-12-10T06:56:39.441Z",
+  "gzip": {
+    "curlMs": 212,
+    "raw": 12915361,
+    "gz": 1873286,
+    "rawMB": 12.32,
+    "gzMB": 1.79
+  },
+  "slow": {
+    "domMs": 11535,
+    "usableMs": 15989,
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w27/expo/signin-fast3g.png",
+    "reqs": [
+      {
+        "path": "/",
+        "resource": "document",
+        "bytes": 1261,
+        "responseEnd": 569
+      },
+      {
+        "path": "/apps/mobile/index.bundle",
+        "resource": "script",
+        "bytes": 12915361,
+        "responseEnd": 8993
+      },
+      {
+        "path": "/assets/",
+        "resource": "font",
+        "bytes": 90768,
+        "responseEnd": 3154
+      },
+      {
+        "path": "/assets/",
+        "resource": "font",
+        "bytes": 90832,
+        "responseEnd": 3159
+      },
+      {
+        "path": "/assets/",
+        "resource": "font",
+        "bytes": 90896,
+        "responseEnd": 3165
+      },
+      {
+        "path": "/assets/",
+        "resource": "font",
+        "bytes": 90852,
+        "responseEnd": 3170
+      },
+      {
+        "path": "/assets/",
+        "resource": "font",
+        "bytes": 101464,
+        "responseEnd": 3276
+      },
+      {
+        "path": "/assets/",
+        "resource": "font",
+        "bytes": 101552,
+        "responseEnd": 3283
+      }
+    ],
+    "totalBytes": 13482986
+  }
+}

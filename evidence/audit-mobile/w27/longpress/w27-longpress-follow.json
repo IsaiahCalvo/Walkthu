@@ -1,0 +1,91 @@
+{
+  "endedAt": "2026-12-10T06:56:34.702Z",
+  "surveyThumb": {
+    "menus": [],
+    "selection": ""
+  },
+  "pngThumb": "/tmp/qa-evidence/evidence/audit-mobile/w27/longpress/survey-page-thumb.png",
+  "home": 1,
+  "pngHome": "/tmp/qa-evidence/evidence/audit-mobile/w27/longpress/survey-hub-after-back.png",
+  "plotRow": {
+    "menus": [
+      {
+        "role": "menu",
+        "label": null,
+        "text": "Paste Paste in place Paste at point Select all Copy picture of this view Layers Arrange Plan Resize everything by ratio…",
+        "w": 220,
+        "h": 278
+      },
+      {
+        "role": "menuitem",
+        "label": null,
+        "text": "Paste",
+        "w": 212,
+        "h": 28
+      },
+      {
+        "role": "menuitem",
+        "label": null,
+        "text": "Paste in place",
+        "w": 212,
+        "h": 28
+      },
+      {
+        "role": "menuitem",
+        "label": null,
+        "text": "Paste at point",
+        "w": 212,
+        "h": 28
+      },
+      {
+        "role": "menuitem",
+        "label": null,
+        "text": "Select all",
+        "w": 212,
+        "h": 28
+      },
+      {
+        "role": "menuitem",
+        "label": null,
+        "text": "Copy picture of this view",
+        "w": 212,
+        "h": 28
+      },
+      {
+        "role": "menuitem",
+        "label": null,
+        "text": "Layers",
+        "w": 212,
+        "h": 28
+      },
+      {
+        "role": "menuitem",
+        "label": null,
+        "text": "Arrange",
+        "w": 212,
+        "h": 28
+      },
+      {
+        "role": "menuitem",
+        "label": null,
+        "text": "Plan",
+        "w": 212,
+        "h": 28
+      },
+      {
+        "role": "menuitem",
+        "label": null,
+        "text": "Resize everything by ratio…",
+        "w": 212,
+        "h": 28
+      }
+    ],
+    "selection": ""
+  },
+  "pngRow": "/tmp/qa-evidence/evidence/audit-mobile/w27/longpress/plot-page-row.png",
+  "plotFile": {
+    "menus": [],
+    "selection": ""
+  },
+  "pngFile": "/tmp/qa-evidence/evidence/audit-mobile/w27/longpress/plot-file-row.png"
+}
