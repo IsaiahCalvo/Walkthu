@@ -761,6 +761,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/3c429498721bbde935f994e22a
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/f44feebcfb65f526faa1fda4d9ca2cd8dbaed339/evidence/audit-architecture/watch-49.md
 
+### Cycle 6 / watch-50 (03:25 UTC)
+
+- `origin/master` still **`29e3048e`**. Nightly READY of that SHA. Nothing in #759–#891 to close.
+- Memory vs Plot #789 on production `/try` + 100 replica pins/photos. t8 (8 min): DOM **958 → 964** (**0.8 / min**), listeners **811 → 812**, heap **8.31 → 9.41 MB**. Plot was **+16k DOM / min**. Not that leak. #767 stays mount cost. 60-min idle sampler still running (`walkthu-heap-60`, harvest timer ~04:23 UTC).
+- $0 STT: device pack **not shipped**. Browser `Xenova/whisper-tiny.en` WASM on JFK 11 s: **4.35 s** unthrottled (**0.40×** realtime, ~8 min for a 20 min walk), **17.5 s** at 4× CPU (**1.59×**, ~32 min for 20 min). WebGPU adapter **null** here. Chrome `SpeechRecognition` is present but is Google cloud, not on-device. Existing server-local `whisper-cli` pack is $0 API on Walkthru CPU. No new issue.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/f7dd4c243903a79527a9bd8455bf1d24d9e7666f/evidence/audit-architecture/watch-50.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
