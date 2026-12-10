@@ -509,6 +509,43 @@ New: Walkthru [#1006](https://github.com/IsaiahCalvo/Walkthu/issues/1006) whole-
 
 Next: **W3 probe 6** Walkthru vs Survey parity matrix. Do not invent more probes after 6.
 
+### W3 probe 6 DONE (~02:39 UTC) — parity matrix + closed recheck
+
+Evidence: Walkthru `qa-evidence` `3f05299b` `evidence/audit-mobile/w3/parity/`. Survey guest Vite **13743 ms** (+ tab tap follow-up). No password. Walkthru Expo **not running**; Walkthru cells from `master` `29e3048e` source.
+
+**Timings (Survey `/mobile`, this VM):** welcome **1389 ms**, Continue without an account **20 ms**, sample open **949 ms**, zoom menu **351 ms**, landscape sample **1896 ms**, tablet home **1431 ms**.
+
+| Row | Survey live 390 | Walkthru phone (source / last Expo) | Spec winner | Already owned |
+| --- | --- | --- | --- | --- |
+| Sign-in | Email + password + Google + SSO visible | Email/password + Google/Microsoft/Apple in `AuthScreen` | Survey form, Walkthru dark | `#790` |
+| Home | Documents IA; **New / Import 113×28**; no offline banner (guest) | compact **New** 28 + hitSlop; no Archive | New name + 44 paint | `#823` / `#2168` `#2264` |
+| Bottom nav | Documents / Projects / Templates **48** tall | same three tabs after KAL-906 | both | — |
+| Projects | **+ New project** (tap) | no Send to Survey; Plot exists | Survey New + Walkthru send | `#787` |
+| Templates | **+ New template** | “edit on the web” leftover | Survey | `#789` |
+| Account | guest Sign in (no Archive menu) | no Archive | Survey Archive | `#861` |
+| Settings | n/a guest | Sync now in SettingsTab | Survey sections + Sync | `#784` |
+| Plan | 28 px unlabeled rail; Pages 30; **no Record** | Record; railChip **28**; Worn tracker Nightly-only | Record + 44 labelled rail | `#802` `#2168` `#860` |
+| Draw | Pen / Highlighter / Eraser icons + 3 pt | pen/line/arrow/callout/eraser; **no highlighter** | Survey tools, 44 chips | `#786` |
+| Handles | present (Select) | none | Survey | `#786` |
+| Polygon | not in guest Draw strip | missing | Survey + `#2146` | `#786` `#2146` |
+| Pinch / % | menu **27% stuck** through plus/minus | no %; zoomAt 1–5 | Survey chrome that tells the truth + Walkthru FPS | `#2232` still broken `#802` `#2110` `#2170` |
+| Landscape | Draw tools clip (`#2131`); Pages stays | source Record in dock | keep Record + draw | `#2131` |
+| Tablet 820 | **desktop sidebar** | stretched phone tokens | phone chrome | `#2191` `#842` |
+| PWA | no manifest link; `/sw.js` is HTML | native store; splash `#131315` | installable `/mobile` | `#2192`; `#865` stays closed |
+| 100 MB PDF | opens (probe 5) | whole-file WebView inject | Survey lazy canvases | `#1006` KAL-890 |
+
+**Closed recheck**
+
+| Issue | Verdict |
+| --- | --- |
+| Survey [#2232](https://github.com/IsaiahCalvo/Survey/issues/2232) | **Still broken.** 27% through plus/minus. [Comment](https://github.com/IsaiahCalvo/Survey/issues/2232#issuecomment-7573047022). Not re-filed. |
+| Walkthru [#823](https://github.com/IsaiahCalvo/Walkthu/issues/823) | Closed as 44-point hitSlop; **paint still 28/30**. [Comment](https://github.com/IsaiahCalvo/Walkthu/issues/823#issuecomment-7573047035). Not reopened. |
+| Walkthru [#888](https://github.com/IsaiahCalvo/Walkthu/issues/888) | Source still has `tagShift`. Stays closed. |
+| Walkthru [#865](https://github.com/IsaiahCalvo/Walkthu/issues/865) | Splash plugin `#131315` on master. Stays closed. |
+| Survey `#2145`, Walkthru `#634` | Stay closed (dup / AppState). |
+
+Comments `#2191` `#2192`. No new issue. W3 probes 1–6 **DONE**. Do not invent more probes. Wait for the 3h window-end timer.
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
