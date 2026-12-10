@@ -1,0 +1,175 @@
+{
+  "measuredAt": "2026-12-10T22:48:39.294Z",
+  "productCommit": "d16d60b2",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "session": "walkthu-heap-114",
+  "samples": [
+    {
+      "t": "2026-12-10T22:40:39.091Z",
+      "elapsedSec": 1,
+      "label": "pdf-open",
+      "cdp": {
+        "JSHeapUsedSize": 6556576,
+        "Nodes": 738,
+        "JSEventListeners": 639,
+        "Documents": 12
+      },
+      "page": {
+        "jsHeapUsed": 9741431,
+        "jsHeapTotal": 10479259,
+        "nodes": 425,
+        "pins": 0,
+        "photos": 0,
+        "canvases": 0,
+        "popups": 0,
+        "accountNeeded": false,
+        "path": "/try?file=f40a66a1-76c7-4d0e-ba2b-a223fbba2f02"
+      },
+      "net": {
+        "req": 48,
+        "fail": 0
+      }
+    },
+    {
+      "t": "2026-12-10T22:40:39.130Z",
+      "elapsedSec": 1,
+      "label": "after-inject",
+      "cdp": {
+        "JSHeapUsedSize": 6728080,
+        "Nodes": 938,
+        "JSEventListeners": 641,
+        "Documents": 12
+      },
+      "page": {
+        "jsHeapUsed": 9741431,
+        "jsHeapTotal": 10479259,
+        "nodes": 625,
+        "pins": 100,
+        "photos": 100,
+        "canvases": 0,
+        "popups": 0,
+        "accountNeeded": false,
+        "path": "/try?file=f40a66a1-76c7-4d0e-ba2b-a223fbba2f02"
+      },
+      "net": {
+        "req": 49,
+        "fail": 0
+      }
+    },
+    {
+      "t": "2026-12-10T22:40:39.336Z",
+      "elapsedSec": 1,
+      "label": "pdf-canvas",
+      "cdp": {
+        "JSHeapUsedSize": 8361896,
+        "Nodes": 957,
+        "JSEventListeners": 811,
+        "Documents": 12
+      },
+      "page": {
+        "jsHeapUsed": 11605826,
+        "jsHeapTotal": 12337738,
+        "nodes": 646,
+        "pins": 100,
+        "photos": 100,
+        "canvases": 2,
+        "popups": 0,
+        "accountNeeded": false,
+        "path": "/try?file=f40a66a1-76c7-4d0e-ba2b-a223fbba2f02"
+      },
+      "net": {
+        "req": 50,
+        "fail": 0
+      }
+    },
+    {
+      "t": "2026-12-10T22:48:39.294Z",
+      "elapsedSec": 481,
+      "label": "t8-interactive",
+      "cdp": {
+        "JSHeapUsedSize": 9398876,
+        "Nodes": 964,
+        "JSEventListeners": 812,
+        "Documents": 12
+      },
+      "page": {
+        "jsHeapUsed": 12547027,
+        "jsHeapTotal": 13460663,
+        "nodes": 650,
+        "pins": 100,
+        "photos": 100,
+        "canvases": 2,
+        "popups": 0,
+        "accountNeeded": true,
+        "path": "/try?file=f40a66a1-76c7-4d0e-ba2b-a223fbba2f02"
+      },
+      "net": {
+        "req": 50,
+        "fail": 0
+      }
+    },
+    {
+      "t": "2026-12-10T22:49:09.342Z",
+      "elapsedSec": 511,
+      "label": "idle-511s",
+      "cdp": {
+        "JSHeapUsedSize": 9407836,
+        "Nodes": 958,
+        "JSEventListeners": 811,
+        "Documents": 12
+      },
+      "page": {
+        "jsHeapUsed": 12556217,
+        "jsHeapTotal": 13473197,
+        "nodes": 646,
+        "pins": 100,
+        "photos": 100,
+        "canvases": 2,
+        "popups": 0,
+        "accountNeeded": false,
+        "path": "/try?file=f40a66a1-76c7-4d0e-ba2b-a223fbba2f02"
+      },
+      "net": {
+        "req": 50,
+        "fail": 0
+      }
+    }
+  ],
+  "canvasToT8": {
+    "idleMin": 8.0,
+    "heapDeltaB": 1036980,
+    "domDelta": 7,
+    "listenerDelta": 1,
+    "docsDelta": 0,
+    "netFrozen": true
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "homePreloads": [
+      "/assets/vendor-editor-BYEsJdUD.js",
+      "/assets/vendor-pdfjs-D1Jhe0SC.js"
+    ],
+    "pdfium": {
+      "http": 200,
+      "bytes": 4626775,
+      "cache": "public, max-age=0, must-revalidate",
+      "path": "/embedpdf/pdfium.wasm",
+      "ttfb": 0.095857
+    },
+    "manifest": {
+      "http": 200,
+      "bytes": 473,
+      "cache": "",
+      "ttfb": 0.077656
+    },
+    "cmaps": {
+      "http": 404,
+      "bytes": 0,
+      "cache": "no-store",
+      "ttfb": 0.366958
+    },
+    "leftoverVercel": "CANCELED dpl_9Zd3sGbeudmTewqoBt3XAmjUCHgz 1c3135db (watch-113)"
+  }
+}
