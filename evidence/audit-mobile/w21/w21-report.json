@@ -1,0 +1,2306 @@
+{
+  "startedAt": "2026-12-10T05:45:48.130Z",
+  "backend": "local-stub-54421-not-kong",
+  "kit": {
+    "visual": 5.5,
+    "mousePad": 20,
+    "touchPad": 44,
+    "penPad": 32
+  },
+  "drawMs": 300000,
+  "probes": {
+    "gest": {
+      "survey-390": {
+        "app": "survey",
+        "size": "390",
+        "backend": "local-stub-54421-not-kong",
+        "openMs": 3980,
+        "arm": {
+          "draw": true,
+          "pen": true
+        },
+        "box": {
+          "x": 154,
+          "y": 397,
+          "w": 326,
+          "h": 211,
+          "tag": "CANVAS",
+          "cx": 213,
+          "cy": 423
+        },
+        "kind": {
+          "text": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3.1 KB Pages",
+          "htmlPhone": false,
+          "looksDesk": false,
+          "hasWorn": false,
+          "hasTryOut": true,
+          "vw": 390,
+          "vh": 844
+        },
+        "before": {
+          "ink": {
+            "paths": 61,
+            "canvases": 2
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "CANVAS",
+              "w": 326,
+              "h": 211,
+              "x": 50,
+              "y": 317,
+              "transform": "none",
+              "area": 68765.625
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 390,
+              "h": 844
+            }
+          }
+        },
+        "pinchInHow": "synthesizePinchGesture",
+        "afterIn": {
+          "ink": {
+            "paths": 60,
+            "canvases": 2
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "CANVAS",
+              "w": 970,
+              "h": 628,
+              "x": -272,
+              "y": 109,
+              "transform": "none",
+              "area": 609025.39453125
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 390,
+              "h": 844
+            }
+          }
+        },
+        "drewOnPinch": -1,
+        "pinchOutHow": "synthesizePinchGesture",
+        "afterOut": {
+          "ink": {
+            "paths": 60,
+            "canvases": 2
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "CANVAS",
+              "w": 354,
+              "h": 229,
+              "x": 36,
+              "y": 308,
+              "transform": "none",
+              "area": 81122.61791992188
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 390,
+              "h": 844
+            }
+          }
+        },
+        "panHow": "twoTouch",
+        "pan": {
+          "x0": 36,
+          "y0": 308,
+          "x1": 50,
+          "y1": 289,
+          "inkDelta": 0
+        },
+        "panned": true,
+        "twoFingerInked": false,
+        "lp": {
+          "afterHold": {
+            "menus": [
+              "Zoom and fit mode"
+            ],
+            "selection": "",
+            "body": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3.1 KB Pages Pen P"
+          },
+          "afterCtx": {
+            "menus": [
+              "Zoom and fit mode",
+              "Annotation Cut Copy Paste Duplicate Delete Lock Bring to front Bring forward Send backward Send to b"
+            ],
+            "selection": "",
+            "body": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3.1 KB Pages Annotation Cut Copy Paste Duplicate Delete Lock "
+          }
+        },
+        "inkBeforePen": {
+          "paths": 62,
+          "canvases": 4
+        },
+        "arm2": {
+          "draw": true,
+          "pen": true
+        },
+        "inkAfterPen": {
+          "paths": 64,
+          "canvases": 4
+        },
+        "penDelta": 2,
+        "palm80": {
+          "ok": true,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "inkAfterPalm80": {
+          "paths": 64,
+          "canvases": 4
+        },
+        "palm80Delta": 0,
+        "palm120": {
+          "ok": true,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "inkAfterPalm120": {
+          "paths": 64,
+          "canvases": 4
+        },
+        "palm120Delta": 0,
+        "penPointer": {
+          "ok": true,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "inkAfterPenPtr": {
+          "paths": 65,
+          "canvases": 4
+        },
+        "penPtrDelta": 1,
+        "handles": {
+          "hitCount": 0,
+          "hits": [],
+          "blueCount": 0,
+          "blue": [],
+          "vis": null,
+          "pad": null,
+          "vsKit": {
+            "visual": null,
+            "kitVisual": 5.5,
+            "pad": null,
+            "kitMouse": 20,
+            "kitTouch": 44
+          }
+        },
+        "body": "1 / 1 2 pt Solid These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3.1 KB Pages",
+        "ms": 9756
+      },
+      "survey-ipad": {
+        "app": "survey",
+        "size": "ipad",
+        "backend": "local-stub-54421-not-kong",
+        "openMs": 3681,
+        "arm": {
+          "draw": true,
+          "pen": true
+        },
+        "box": {
+          "x": 287,
+          "y": 575,
+          "w": 684,
+          "h": 443,
+          "tag": "CANVAS",
+          "cx": 410,
+          "cy": 629
+        },
+        "kind": {
+          "text": "Home Sample floor plan.pdf 3 pt Survey Documents Projects Templates Archive Sign in Documents 1 file New / Import These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in File Last edited ↓ Sample floor plan.pdf 5:45 AM Dec 10, 2026 Preview Sample floor plan.pdf On this device · 3.1 KB Last edited Dec 10, 2026 Uploaded De",
+          "htmlPhone": false,
+          "looksDesk": true,
+          "hasWorn": false,
+          "hasTryOut": true,
+          "vw": 820,
+          "vh": 1180
+        },
+        "before": {
+          "ink": {
+            "paths": 75,
+            "canvases": 2
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "CANVAS",
+              "w": 684,
+              "h": 443,
+              "x": 68,
+              "y": 407,
+              "transform": "none",
+              "area": 302723.4375
+            },
+            "zoomText": "56%",
+            "scale": 1,
+            "inner": {
+              "w": 820,
+              "h": 1180
+            }
+          }
+        },
+        "pinchInHow": "synthesizePinchGesture",
+        "afterIn": {
+          "ink": {
+            "paths": 75,
+            "canvases": 2
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "CANVAS",
+              "w": 2036,
+              "h": 1317,
+              "x": -608,
+              "y": -31,
+              "transform": "none",
+              "area": 2681142.643798828
+            },
+            "zoomText": "166%",
+            "scale": 1,
+            "inner": {
+              "w": 820,
+              "h": 1180
+            }
+          }
+        },
+        "drewOnPinch": 0,
+        "pinchOutHow": "synthesizePinchGesture",
+        "afterOut": {
+          "ink": {
+            "paths": 75,
+            "canvases": 2
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "CANVAS",
+              "w": 743,
+              "h": 481,
+              "x": 38,
+              "y": 388,
+              "transform": "none",
+              "area": 357117.35595703125
+            },
+            "zoomText": "61%",
+            "scale": 1,
+            "inner": {
+              "w": 820,
+              "h": 1180
+            }
+          }
+        },
+        "panHow": "twoTouch",
+        "pan": {
+          "x0": 38,
+          "y0": 388,
+          "x1": 87,
+          "y1": 369,
+          "inkDelta": 0
+        },
+        "panned": true,
+        "twoFingerInked": false,
+        "lp": {
+          "afterHold": {
+            "menus": [],
+            "selection": "",
+            "body": "Home Sample floor plan.pdf 3 pt Survey Documents Projects Templates Archive Sign in Documents 1 file New / Import These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in File Last ed"
+          },
+          "afterCtx": {
+            "menus": [
+              "Lock Arrange"
+            ],
+            "selection": "",
+            "body": "Home Sample floor plan.pdf 3 pt Survey Documents Projects Templates Archive Sign in Documents 1 file New / Import These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in File Last ed"
+          }
+        },
+        "inkBeforePen": {
+          "paths": 92,
+          "canvases": 4
+        },
+        "arm2": {
+          "draw": true,
+          "pen": true
+        },
+        "inkAfterPen": {
+          "paths": 79,
+          "canvases": 4
+        },
+        "penDelta": -13,
+        "palm80": {
+          "ok": true,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "inkAfterPalm80": {
+          "paths": 79,
+          "canvases": 4
+        },
+        "palm80Delta": 0,
+        "palm120": {
+          "ok": true,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "inkAfterPalm120": {
+          "paths": 79,
+          "canvases": 4
+        },
+        "palm120Delta": 0,
+        "penPointer": {
+          "ok": true,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "inkAfterPenPtr": {
+          "paths": 80,
+          "canvases": 4
+        },
+        "penPtrDelta": 1,
+        "handles": {
+          "hitCount": 0,
+          "hits": [],
+          "blueCount": 0,
+          "blue": [],
+          "vis": null,
+          "pad": null,
+          "vsKit": {
+            "visual": null,
+            "kitVisual": 5.5,
+            "pad": null,
+            "kitMouse": 20,
+            "kitTouch": 44
+          }
+        },
+        "body": "Home Sample floor plan.pdf 2 pt Solid Survey Documents Projects Templates Archive Sign in Documents 1 file New / Import These files are only on this device. Sign in to keep them safe and use them anyw",
+        "ms": 10114
+      },
+      "walkthru-390": {
+        "app": "walkthru",
+        "size": "390",
+        "backend": "local-stub-54421-not-kong",
+        "openMs": 1186,
+        "arm": {
+          "draw": true,
+          "pen": false
+        },
+        "box": {
+          "x": 154,
+          "y": 382,
+          "w": 330,
+          "h": 248,
+          "tag": "svg",
+          "cx": 213,
+          "cy": 412
+        },
+        "kind": {
+          "text": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+          "htmlPhone": false,
+          "looksDesk": false,
+          "hasWorn": true,
+          "hasTryOut": false,
+          "vw": 390,
+          "vh": 844
+        },
+        "before": {
+          "ink": {
+            "paths": 22,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 330,
+              "h": 248,
+              "x": 48,
+              "y": 288,
+              "transform": "none",
+              "area": 81840
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 390,
+              "h": 844
+            }
+          }
+        },
+        "pinchInHow": "synthesizePinchGesture",
+        "afterIn": {
+          "ink": {
+            "paths": 22,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 664,
+              "h": 499,
+              "x": -119,
+              "y": 162,
+              "transform": "none",
+              "area": 331000.9282490015
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 390,
+              "h": 844
+            }
+          }
+        },
+        "drewOnPinch": 0,
+        "pinchOutHow": "synthesizePinchGesture",
+        "afterOut": {
+          "ink": {
+            "paths": 22,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 330,
+              "h": 248,
+              "x": 48,
+              "y": 288,
+              "transform": "none",
+              "area": 81840
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 390,
+              "h": 844
+            }
+          }
+        },
+        "panHow": "twoTouch",
+        "pan": {
+          "x0": 48,
+          "y0": 288,
+          "x1": 48,
+          "y1": 288,
+          "inkDelta": 0
+        },
+        "panned": false,
+        "twoFingerInked": false,
+        "lp": {
+          "afterHold": {
+            "menus": [],
+            "selection": "",
+            "body": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+          },
+          "afterCtx": {
+            "menus": [],
+            "selection": "",
+            "body": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+          }
+        },
+        "inkBeforePen": {
+          "paths": 22,
+          "canvases": 0
+        },
+        "arm2": {
+          "draw": true,
+          "pen": false
+        },
+        "inkAfterPen": {
+          "paths": 22,
+          "canvases": 0
+        },
+        "penDelta": 0,
+        "palm80": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "css-view-g5y9jx r-backgroundColor-1niwhz"
+        },
+        "inkAfterPalm80": {
+          "paths": 22,
+          "canvases": 0
+        },
+        "palm80Delta": 0,
+        "palm120": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "css-view-g5y9jx r-backgroundColor-1niwhz"
+        },
+        "inkAfterPalm120": {
+          "paths": 22,
+          "canvases": 0
+        },
+        "palm120Delta": 0,
+        "penPointer": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "css-view-g5y9jx r-backgroundColor-1niwhz"
+        },
+        "inkAfterPenPtr": {
+          "paths": 22,
+          "canvases": 0
+        },
+        "penPtrDelta": 0,
+        "handles": {
+          "hitCount": 0,
+          "hits": [],
+          "blueCount": 0,
+          "blue": [],
+          "vis": null,
+          "pad": null,
+          "vsKit": {
+            "visual": null,
+            "kitVisual": 5.5,
+            "pad": null,
+            "kitMouse": 20,
+            "kitTouch": 44
+          }
+        },
+        "body": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+        "ms": 4760
+      },
+      "walkthru-ipad": {
+        "app": "walkthru",
+        "size": "ipad",
+        "backend": "local-stub-54421-not-kong",
+        "openMs": 1197,
+        "arm": {
+          "draw": true,
+          "pen": false
+        },
+        "box": {
+          "x": 291,
+          "y": 512,
+          "w": 760,
+          "h": 570,
+          "tag": "svg",
+          "cx": 428,
+          "cy": 580
+        },
+        "kind": {
+          "text": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+          "htmlPhone": false,
+          "looksDesk": false,
+          "hasWorn": true,
+          "hasTryOut": false,
+          "vw": 820,
+          "vh": 1180
+        },
+        "before": {
+          "ink": {
+            "paths": 22,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 760,
+              "h": 570,
+              "x": 48,
+              "y": 295,
+              "transform": "none",
+              "area": 433200
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 820,
+              "h": 1180
+            }
+          }
+        },
+        "pinchInHow": "synthesizePinchGesture",
+        "afterIn": {
+          "ink": {
+            "paths": 22,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 1593,
+              "h": 1195,
+              "x": -369,
+              "y": -11,
+              "transform": "none",
+              "area": 1904012.522029519
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 820,
+              "h": 1180
+            }
+          }
+        },
+        "drewOnPinch": 0,
+        "pinchOutHow": "synthesizePinchGesture",
+        "afterOut": {
+          "ink": {
+            "paths": 22,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 760,
+              "h": 570,
+              "x": 48,
+              "y": 295,
+              "transform": "none",
+              "area": 433200
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 820,
+              "h": 1180
+            }
+          }
+        },
+        "panHow": "twoTouch",
+        "pan": {
+          "x0": 48,
+          "y0": 295,
+          "x1": 48,
+          "y1": 295,
+          "inkDelta": 0
+        },
+        "panned": false,
+        "twoFingerInked": false,
+        "lp": {
+          "afterHold": {
+            "menus": [],
+            "selection": "",
+            "body": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+          },
+          "afterCtx": {
+            "menus": [],
+            "selection": "",
+            "body": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+          }
+        },
+        "inkBeforePen": {
+          "paths": 22,
+          "canvases": 0
+        },
+        "arm2": {
+          "draw": true,
+          "pen": false
+        },
+        "inkAfterPen": {
+          "paths": 22,
+          "canvases": 0
+        },
+        "penDelta": 0,
+        "palm80": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "css-view-g5y9jx r-backgroundColor-1niwhz"
+        },
+        "inkAfterPalm80": {
+          "paths": 22,
+          "canvases": 0
+        },
+        "palm80Delta": 0,
+        "palm120": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "css-view-g5y9jx r-backgroundColor-1niwhz"
+        },
+        "inkAfterPalm120": {
+          "paths": 22,
+          "canvases": 0
+        },
+        "palm120Delta": 0,
+        "penPointer": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "css-view-g5y9jx r-backgroundColor-1niwhz"
+        },
+        "inkAfterPenPtr": {
+          "paths": 22,
+          "canvases": 0
+        },
+        "penPtrDelta": 0,
+        "handles": {
+          "hitCount": 0,
+          "hits": [],
+          "blueCount": 0,
+          "blue": [],
+          "vis": null,
+          "pad": null,
+          "vsKit": {
+            "visual": null,
+            "kitVisual": 5.5,
+            "pad": null,
+            "kitMouse": 20,
+            "kitTouch": 44
+          }
+        },
+        "body": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+        "ms": 4963
+      },
+      "plot-390": {
+        "app": "plot",
+        "size": "390",
+        "backend": "local-stub-54421-not-kong",
+        "openMs": 3921,
+        "arm": {
+          "tools": true,
+          "pen": true
+        },
+        "box": {
+          "x": 127,
+          "y": 277,
+          "w": 378,
+          "h": 378,
+          "tag": "svg",
+          "cx": 195,
+          "cy": 322
+        },
+        "kind": {
+          "text": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the pr",
+          "htmlPhone": true,
+          "looksDesk": false,
+          "hasWorn": false,
+          "hasTryOut": false,
+          "vw": 390,
+          "vh": 844
+        },
+        "before": {
+          "ink": {
+            "paths": 492,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 378,
+              "h": 378,
+              "x": 6,
+              "y": 133,
+              "transform": "none",
+              "area": 142882.89258027077
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 390,
+              "h": 844
+            }
+          }
+        },
+        "pinchInHow": "synthesizePinchGesture",
+        "afterIn": {
+          "ink": {
+            "paths": 492,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 1125,
+              "h": 1125,
+              "x": -368,
+              "y": -239,
+              "transform": "none",
+              "area": 1265453.0698042512
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 390,
+              "h": 844
+            }
+          }
+        },
+        "drewOnPinch": 0,
+        "pinchOutHow": "synthesizePinchGesture",
+        "afterOut": {
+          "ink": {
+            "paths": 492,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 411,
+              "h": 411,
+              "x": -11,
+              "y": 117,
+              "transform": "none",
+              "area": 168556.26652305946
+            },
+            "zoomText": null,
+            "scale": 1,
+            "inner": {
+              "w": 390,
+              "h": 844
+            }
+          }
+        },
+        "panHow": "twoTouch",
+        "pan": {
+          "x0": -11,
+          "y0": 117,
+          "x1": 99,
+          "y1": 37,
+          "inkDelta": 0
+        },
+        "panned": true,
+        "twoFingerInked": false,
+        "lp": {
+          "afterHold": {
+            "menus": [
+              "Paste Paste in place Paste at point Select all Copy picture of this view Layers Arrange Resize every"
+            ],
+            "selection": "",
+            "body": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION"
+          },
+          "afterCtx": {
+            "menus": [
+              "Paste Paste in place Paste at point Select all Copy picture of this view Layers Arrange Resize every"
+            ],
+            "selection": "",
+            "body": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION"
+          }
+        },
+        "inkBeforePen": {
+          "paths": 492,
+          "canvases": 0
+        },
+        "arm2": {
+          "tools": true,
+          "pen": false
+        },
+        "inkAfterPen": {
+          "paths": 492,
+          "canvases": 0
+        },
+        "penDelta": 0,
+        "palm80": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "viewport-hit is-live   "
+        },
+        "inkAfterPalm80": {
+          "paths": 492,
+          "canvases": 0
+        },
+        "palm80Delta": 0,
+        "palm120": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "viewport-hit is-live   "
+        },
+        "inkAfterPalm120": {
+          "paths": 492,
+          "canvases": 0
+        },
+        "palm120Delta": 0,
+        "penPointer": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "viewport-hit is-live   "
+        },
+        "inkAfterPenPtr": {
+          "paths": 492,
+          "canvases": 0
+        },
+        "penPtrDelta": 0,
+        "handles": {
+          "hitCount": 1,
+          "hits": [
+            {
+              "name": "[object SVGAnimatedString]",
+              "w": 410.6,
+              "h": 291.4,
+              "vis": true
+            }
+          ],
+          "blueCount": 0,
+          "blue": [],
+          "vis": null,
+          "pad": 410.6,
+          "vsKit": {
+            "visual": null,
+            "kitVisual": 5.5,
+            "pad": 410.6,
+            "kitMouse": 20,
+            "kitTouch": 44
+          }
+        },
+        "body": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Te",
+        "ms": 7791
+      },
+      "plot-ipad": {
+        "app": "plot",
+        "size": "ipad",
+        "backend": "local-stub-54421-not-kong",
+        "openMs": 27321,
+        "arm": {
+          "tools": false,
+          "pen": false
+        },
+        "box": {
+          "x": 202,
+          "y": 611,
+          "w": 377,
+          "h": 377,
+          "tag": "svg",
+          "cx": 270,
+          "cy": 657
+        },
+        "kind": {
+          "text": "Home Plot Test Issue Revision 0 B B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subje",
+          "htmlPhone": true,
+          "looksDesk": true,
+          "hasWorn": false,
+          "hasTryOut": false,
+          "vw": 820,
+          "vh": 1180
+        },
+        "before": {
+          "ink": {
+            "paths": 492,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 377,
+              "h": 377,
+              "x": 81,
+              "y": 468,
+              "transform": "none",
+              "area": 141759.9023554707
+            },
+            "zoomText": "12%",
+            "scale": 1,
+            "inner": {
+              "w": 820,
+              "h": 1180
+            }
+          }
+        },
+        "pinchInHow": "synthesizePinchGesture",
+        "afterIn": {
+          "ink": {
+            "paths": 492,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 377,
+              "h": 377,
+              "x": 81,
+              "y": 468,
+              "transform": "none",
+              "area": 141759.9023554707
+            },
+            "zoomText": "12%",
+            "scale": 1,
+            "inner": {
+              "w": 820,
+              "h": 1180
+            }
+          }
+        },
+        "drewOnPinch": 0,
+        "pinchOutHow": "synthesizePinchGesture",
+        "afterOut": {
+          "ink": {
+            "paths": 492,
+            "canvases": 0
+          },
+          "sheet": {
+            "sheet": {
+              "tag": "svg",
+              "w": 377,
+              "h": 377,
+              "x": 81,
+              "y": 614,
+              "transform": "none",
+              "area": 141759.913845649
+            },
+            "zoomText": "12%",
+            "scale": 1,
+            "inner": {
+              "w": 820,
+              "h": 1180
+            }
+          }
+        },
+        "panHow": "twoTouch",
+        "pan": {
+          "x0": 81,
+          "y0": 614,
+          "x1": 81,
+          "y1": 614,
+          "inkDelta": 0
+        },
+        "panned": false,
+        "twoFingerInked": false,
+        "lp": {
+          "afterHold": {
+            "menus": [
+              "Copy Ctrl C Cut Ctrl X Paste Ctrl V Duplicate Ctrl D Delete Del Select similar Transform Group Ctrl "
+            ],
+            "selection": "",
+            "body": "Home Plot Test Issue Revision 0 B B01 Opacity 100% N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DA"
+          },
+          "afterCtx": {
+            "menus": [
+              "Copy Ctrl C Cut Ctrl X Paste Ctrl V Duplicate Ctrl D Delete Del Select similar Transform Group Ctrl "
+            ],
+            "selection": "",
+            "body": "Home Plot Test Issue Revision 0 B B01 Opacity 100% Selecting Rectangle N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCR"
+          }
+        },
+        "inkBeforePen": {
+          "paths": 498,
+          "canvases": 0
+        },
+        "arm2": {
+          "tools": false,
+          "pen": false
+        },
+        "inkAfterPen": {
+          "paths": 498,
+          "canvases": 0
+        },
+        "penDelta": 0,
+        "palm80": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "desk"
+        },
+        "inkAfterPalm80": {
+          "paths": 498,
+          "canvases": 0
+        },
+        "palm80Delta": 0,
+        "palm120": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "desk"
+        },
+        "inkAfterPalm120": {
+          "paths": 498,
+          "canvases": 0
+        },
+        "palm120Delta": 0,
+        "penPointer": {
+          "ok": true,
+          "tag": "DIV",
+          "cls": "desk"
+        },
+        "inkAfterPenPtr": {
+          "paths": 498,
+          "canvases": 0
+        },
+        "penPtrDelta": 0,
+        "handles": {
+          "hitCount": 1,
+          "hits": [
+            {
+              "name": "[object SVGAnimatedString]",
+              "w": 376.5,
+              "h": 267.3,
+              "vis": true
+            }
+          ],
+          "blueCount": 0,
+          "blue": [],
+          "vis": null,
+          "pad": 376.5,
+          "vsKit": {
+            "visual": null,
+            "kitVisual": 5.5,
+            "pad": 376.5,
+            "kitMouse": 20,
+            "kitTouch": 44
+          }
+        },
+        "body": "Home Plot Test Issue Revision 0 B B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EAS",
+        "ms": 31460
+      },
+      "survey-desk1440": {
+        "app": "survey",
+        "size": "desk1440",
+        "openMs": 3801,
+        "handles": {
+          "hitCount": 0,
+          "hits": [],
+          "blueCount": 0,
+          "blue": [],
+          "vis": null,
+          "pad": null,
+          "vsKit": {
+            "visual": null,
+            "kitVisual": 5.5,
+            "pad": null,
+            "kitMouse": 20,
+            "kitTouch": 44
+          }
+        },
+        "ms": 5615
+      }
+    },
+    "land": {
+      "survey": {
+        "app": "survey",
+        "backend": "local-stub-54421-not-kong",
+        "openMs": 3803,
+        "arm": {
+          "draw": true,
+          "pen": true
+        },
+        "notchHow": {
+          "method": "setSafeAreaInsetsOverride"
+        },
+        "safeBefore": {
+          "meta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
+          "envTop": "",
+          "envBottom": "",
+          "envLeft": "",
+          "envRight": "",
+          "inner": {
+            "w": 390,
+            "h": 844
+          },
+          "headerTop": 0,
+          "dockBottom": null,
+          "underNotch": [],
+          "topChrome": [
+            {
+              "name": "Back to documents",
+              "top": 48,
+              "bottom": 92
+            },
+            {
+              "name": "Export",
+              "top": 48,
+              "bottom": 92
+            },
+            {
+              "name": "Previous page",
+              "top": 48,
+              "bottom": 92
+            },
+            {
+              "name": "Jump to page",
+              "top": 48,
+              "bottom": 92
+            },
+            {
+              "name": "Zoom and fit options",
+              "top": 48,
+              "bottom": 92
+            },
+            {
+              "name": "Next page",
+              "top": 48,
+              "bottom": 92
+            },
+            {
+              "name": "Undo",
+              "top": 48,
+              "bottom": 92
+            },
+            {
+              "name": "Redo",
+              "top": 48,
+              "bottom": 92
+            }
+          ]
+        },
+        "box": {
+          "x": 154,
+          "y": 409,
+          "w": 326,
+          "h": 211,
+          "tag": "CANVAS",
+          "cx": 213,
+          "cy": 435
+        },
+        "ink0": {
+          "paths": 61,
+          "canvases": 2
+        },
+        "ink1": {
+          "paths": 63,
+          "canvases": 4
+        },
+        "notchLand": {
+          "method": "setSafeAreaInsetsOverride"
+        },
+        "afterLand": {
+          "ink": {
+            "paths": 63,
+            "canvases": 4
+          },
+          "size": {
+            "w": 844,
+            "h": 390
+          },
+          "kind": {
+            "text": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3.1 KB Pages",
+            "htmlPhone": false,
+            "looksDesk": false,
+            "hasWorn": false,
+            "hasTryOut": true,
+            "vw": 844,
+            "vh": 390
+          },
+          "safe": {
+            "meta": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover",
+            "envTop": "",
+            "envBottom": "",
+            "envLeft": "",
+            "envRight": "",
+            "inner": {
+              "w": 844,
+              "h": 390
+            },
+            "headerTop": 0,
+            "dockBottom": null,
+            "underNotch": [
+              {
+                "name": "Back to documents",
+                "top": 1,
+                "bottom": 45
+              },
+              {
+                "name": "Export",
+                "top": 1,
+                "bottom": 45
+              },
+              {
+                "name": "Previous page",
+                "top": 1,
+                "bottom": 45
+              },
+              {
+                "name": "Jump to page",
+                "top": 1,
+                "bottom": 45
+              },
+              {
+                "name": "Zoom and fit options",
+                "top": 1,
+                "bottom": 45
+              },
+              {
+                "name": "Zoom out",
+                "top": 46,
+                "bottom": 74
+              },
+              {
+                "name": "Zoom in",
+                "top": 46,
+                "bottom": 74
+              },
+              {
+                "name": "Next page",
+                "top": 1,
+                "bottom": 45
+              }
+            ],
+            "topChrome": [
+              {
+                "name": "Back to documents",
+                "top": 1,
+                "bottom": 45
+              },
+              {
+                "name": "Export",
+                "top": 1,
+                "bottom": 45
+              },
+              {
+                "name": "Previous page",
+                "top": 1,
+                "bottom": 45
+              },
+              {
+                "name": "Jump to page",
+                "top": 1,
+                "bottom": 45
+              },
+              {
+                "name": "Zoom and fit options",
+                "top": 1,
+                "bottom": 45
+              },
+              {
+                "name": "Zoom out",
+                "top": 46,
+                "bottom": 74
+              },
+              {
+                "name": "Zoom in",
+                "top": 46,
+                "bottom": 74
+              },
+              {
+                "name": "Next page",
+                "top": 1,
+                "bottom": 45
+              }
+            ]
+          }
+        },
+        "kept": true,
+        "deskOnLand": false,
+        "back": {
+          "ink": {
+            "paths": 63,
+            "canvases": 4
+          },
+          "size": {
+            "w": 390,
+            "h": 844
+          },
+          "kind": {
+            "text": "1 / 1 3 pt These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in Sample floor plan.pdf On this device · Dec 10, 2026 · 3.1 KB Pages",
+            "htmlPhone": false,
+            "looksDesk": false,
+            "hasWorn": false,
+            "hasTryOut": true,
+            "vw": 390,
+            "vh": 844
+          }
+        },
+        "ms": 5422
+      },
+      "walkthru": {
+        "app": "walkthru",
+        "backend": "local-stub-54421-not-kong",
+        "openMs": 1203,
+        "arm": {
+          "draw": true,
+          "pen": false
+        },
+        "notchHow": {
+          "method": "setSafeAreaInsetsOverride"
+        },
+        "safeBefore": {
+          "meta": "width=device-width, initial-scale=1, shrink-to-fit=no",
+          "envTop": "",
+          "envBottom": "",
+          "envLeft": "",
+          "envRight": "",
+          "inner": {
+            "w": 390,
+            "h": 844
+          },
+          "headerTop": null,
+          "dockBottom": null,
+          "underNotch": [],
+          "topChrome": [
+            {
+              "name": "Back to documents",
+              "top": 47,
+              "bottom": 91
+            },
+            {
+              "name": "Previous page",
+              "top": 47,
+              "bottom": 91
+            },
+            {
+              "name": "Page 1 of 3. Show all pages",
+              "top": 55,
+              "bottom": 83
+            },
+            {
+              "name": "Next page",
+              "top": 47,
+              "bottom": 91
+            },
+            {
+              "name": "Undo markup",
+              "top": 47,
+              "bottom": 91
+            },
+            {
+              "name": "Redo markup",
+              "top": 47,
+              "bottom": 91
+            },
+            {
+              "name": "Sync now",
+              "top": 47,
+              "bottom": 91
+            }
+          ]
+        },
+        "box": {
+          "x": 154,
+          "y": 388,
+          "w": 330,
+          "h": 248,
+          "tag": "svg",
+          "cx": 213,
+          "cy": 418
+        },
+        "ink0": {
+          "paths": 22,
+          "canvases": 0
+        },
+        "ink1": {
+          "paths": 23,
+          "canvases": 0
+        },
+        "notchLand": {
+          "method": "setSafeAreaInsetsOverride"
+        },
+        "afterLand": {
+          "ink": {
+            "paths": 23,
+            "canvases": 0
+          },
+          "size": {
+            "w": 844,
+            "h": 390
+          },
+          "kind": {
+            "text": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+            "htmlPhone": false,
+            "looksDesk": false,
+            "hasWorn": true,
+            "hasTryOut": false,
+            "vw": 844,
+            "vh": 390
+          },
+          "safe": {
+            "meta": "width=device-width, initial-scale=1, shrink-to-fit=no",
+            "envTop": "",
+            "envBottom": "",
+            "envLeft": "",
+            "envRight": "",
+            "inner": {
+              "w": 844,
+              "h": 390
+            },
+            "headerTop": null,
+            "dockBottom": null,
+            "underNotch": [
+              {
+                "name": "Back to documents",
+                "top": 0,
+                "bottom": 44
+              },
+              {
+                "name": "Previous page",
+                "top": 0,
+                "bottom": 44
+              },
+              {
+                "name": "Page 1 of 3. Show all pages",
+                "top": 8,
+                "bottom": 36
+              },
+              {
+                "name": "Next page",
+                "top": 0,
+                "bottom": 44
+              },
+              {
+                "name": "Undo markup",
+                "top": 0,
+                "bottom": 44
+              },
+              {
+                "name": "Redo markup",
+                "top": 0,
+                "bottom": 44
+              },
+              {
+                "name": "Sync now",
+                "top": 0,
+                "bottom": 44
+              }
+            ],
+            "topChrome": [
+              {
+                "name": "Back to documents",
+                "top": 0,
+                "bottom": 44
+              },
+              {
+                "name": "Previous page",
+                "top": 0,
+                "bottom": 44
+              },
+              {
+                "name": "Page 1 of 3. Show all pages",
+                "top": 8,
+                "bottom": 36
+              },
+              {
+                "name": "Next page",
+                "top": 0,
+                "bottom": 44
+              },
+              {
+                "name": "Undo markup",
+                "top": 0,
+                "bottom": 44
+              },
+              {
+                "name": "Redo markup",
+                "top": 0,
+                "bottom": 44
+              },
+              {
+                "name": "Sync now",
+                "top": 0,
+                "bottom": 44
+              },
+              {
+                "name": "pen",
+                "top": 52,
+                "bottom": 74
+              }
+            ]
+          }
+        },
+        "kept": true,
+        "deskOnLand": false,
+        "back": {
+          "ink": {
+            "paths": 23,
+            "canvases": 0
+          },
+          "size": {
+            "w": 390,
+            "h": 844
+          },
+          "kind": {
+            "text": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+            "htmlPhone": false,
+            "looksDesk": false,
+            "hasWorn": true,
+            "hasTryOut": false,
+            "vw": 390,
+            "vh": 844
+          }
+        },
+        "ms": 2373
+      },
+      "plot": {
+        "app": "plot",
+        "backend": "local-stub-54421-not-kong",
+        "openMs": 3993,
+        "arm": {
+          "tools": true,
+          "pen": true
+        },
+        "notchHow": {
+          "method": "setSafeAreaInsetsOverride"
+        },
+        "safeBefore": {
+          "meta": "width=device-width, initial-scale=1",
+          "envTop": "",
+          "envBottom": "",
+          "envLeft": "",
+          "envRight": "",
+          "inner": {
+            "w": 390,
+            "h": 844
+          },
+          "headerTop": 0,
+          "dockBottom": 0,
+          "underNotch": [
+            {
+              "name": "B01 · Pages",
+              "top": 8,
+              "bottom": 52
+            }
+          ],
+          "topChrome": [
+            {
+              "name": "B01 · Pages",
+              "top": 8,
+              "bottom": 52
+            }
+          ]
+        },
+        "box": {
+          "x": 127,
+          "y": 278,
+          "w": 378,
+          "h": 378,
+          "tag": "svg",
+          "cx": 195,
+          "cy": 323
+        },
+        "ink0": {
+          "paths": 492,
+          "canvases": 0
+        },
+        "ink1": {
+          "paths": 492,
+          "canvases": 0
+        },
+        "notchLand": {
+          "method": "setSafeAreaInsetsOverride"
+        },
+        "afterLand": {
+          "ink": {
+            "paths": 492,
+            "canvases": 0
+          },
+          "size": {
+            "w": 844,
+            "h": 390
+          },
+          "kind": {
+            "text": "Home Plot Test Issue Revision 0 B B01 Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easternd",
+            "htmlPhone": true,
+            "looksDesk": true,
+            "hasWorn": false,
+            "hasTryOut": false,
+            "vw": 844,
+            "vh": 390
+          },
+          "safe": {
+            "meta": "width=device-width, initial-scale=1",
+            "envTop": "",
+            "envBottom": "",
+            "envLeft": "",
+            "envRight": "",
+            "inner": {
+              "w": 844,
+              "h": 390
+            },
+            "headerTop": 0,
+            "dockBottom": 0,
+            "underNotch": [
+              {
+                "name": "Home",
+                "top": 0,
+                "bottom": 35
+              },
+              {
+                "name": "Plot Test",
+                "top": 2,
+                "bottom": 35
+              },
+              {
+                "name": "Close Plot Test",
+                "top": 9,
+                "bottom": 29
+              },
+              {
+                "name": "Share or export",
+                "top": 4,
+                "bottom": 32
+              },
+              {
+                "name": "Issue Revision 0",
+                "top": 4,
+                "bottom": 32
+              },
+              {
+                "name": "Account and Settings",
+                "top": 6,
+                "bottom": 30
+              },
+              {
+                "name": "Up to date. Plot saves every change ",
+                "top": 17,
+                "bottom": 37
+              },
+              {
+                "name": "Menu",
+                "top": 41,
+                "bottom": 75
+              }
+            ],
+            "topChrome": [
+              {
+                "name": "Home",
+                "top": 0,
+                "bottom": 35
+              },
+              {
+                "name": "Plot Test",
+                "top": 2,
+                "bottom": 35
+              },
+              {
+                "name": "Close Plot Test",
+                "top": 9,
+                "bottom": 29
+              },
+              {
+                "name": "Share or export",
+                "top": 4,
+                "bottom": 32
+              },
+              {
+                "name": "Issue Revision 0",
+                "top": 4,
+                "bottom": 32
+              },
+              {
+                "name": "Account and Settings",
+                "top": 6,
+                "bottom": 30
+              },
+              {
+                "name": "Up to date. Plot saves every change ",
+                "top": 17,
+                "bottom": 37
+              },
+              {
+                "name": "Menu",
+                "top": 41,
+                "bottom": 75
+              }
+            ]
+          }
+        },
+        "kept": true,
+        "deskOnLand": false,
+        "back": {
+          "ink": {
+            "paths": 492,
+            "canvases": 0
+          },
+          "size": {
+            "w": 390,
+            "h": 844
+          },
+          "kind": {
+            "text": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the pr",
+            "htmlPhone": true,
+            "looksDesk": false,
+            "hasWorn": false,
+            "hasTryOut": false,
+            "vw": 390,
+            "vh": 844
+          }
+        },
+        "ms": 5456
+      }
+    },
+    "leak": {
+      "survey": {
+        "app": "survey",
+        "backend": "local-stub-54421-not-kong",
+        "samples": [
+          {
+            "t": 0,
+            "usedMb": 151.7,
+            "totalMb": 168.9,
+            "dom": 569,
+            "paths": 61,
+            "canvases": 2,
+            "cdpUsedMb": 83.3,
+            "cdpNodes": 1061
+          },
+          {
+            "t": 4266,
+            "strokes": 1,
+            "usedMb": 148.7,
+            "totalMb": 173.2,
+            "dom": 577,
+            "paths": 63,
+            "canvases": 4,
+            "cdpUsedMb": 80.3,
+            "cdpNodes": 1077
+          },
+          {
+            "t": 60007,
+            "strokes": 175,
+            "usedMb": 801.6,
+            "totalMb": 846.7,
+            "dom": 1447,
+            "paths": 411,
+            "canvases": 4,
+            "cdpUsedMb": 733.2,
+            "cdpNodes": 1914
+          },
+          {
+            "t": 90084,
+            "strokes": 247,
+            "usedMb": 1301.1,
+            "totalMb": 1344.6,
+            "dom": 1807,
+            "paths": 555,
+            "canvases": 4,
+            "cdpUsedMb": 1232.8,
+            "cdpNodes": 2270
+          },
+          {
+            "t": 120092,
+            "strokes": 308,
+            "usedMb": 1420.7,
+            "totalMb": 1866,
+            "dom": 2112,
+            "paths": 677,
+            "canvases": 4,
+            "cdpUsedMb": 1352.3,
+            "cdpNodes": 2545
+          },
+          {
+            "t": 150030,
+            "strokes": 364,
+            "usedMb": 1732.5,
+            "totalMb": 2219.8,
+            "dom": 2392,
+            "paths": 789,
+            "canvases": 4,
+            "cdpUsedMb": 1664.1,
+            "cdpNodes": 2819
+          },
+          {
+            "t": 180001,
+            "strokes": 416,
+            "usedMb": 2401.8,
+            "totalMb": 2597,
+            "dom": 2652,
+            "paths": 893,
+            "canvases": 4,
+            "cdpUsedMb": 2333.4,
+            "cdpNodes": 3086
+          },
+          {
+            "t": 210373,
+            "strokes": 464,
+            "usedMb": 3211.9,
+            "totalMb": 3264.2,
+            "dom": 2892,
+            "paths": 989,
+            "canvases": 4,
+            "cdpUsedMb": 3143.6,
+            "cdpNodes": 3344
+          },
+          {
+            "t": 240694,
+            "strokes": 506,
+            "usedMb": 3092.8,
+            "totalMb": 3338.3,
+            "dom": 3102,
+            "paths": 1073,
+            "canvases": 4,
+            "cdpUsedMb": 3024.4,
+            "cdpNodes": 3544
+          },
+          {
+            "t": 270302,
+            "strokes": 543,
+            "usedMb": 3631.6,
+            "totalMb": 3680.4,
+            "dom": 3287,
+            "paths": 1147,
+            "canvases": 4,
+            "cdpUsedMb": 3563.2,
+            "cdpNodes": 3715
+          },
+          {
+            "t": 301867,
+            "strokes": 573,
+            "usedMb": 3894,
+            "totalMb": 3946.5,
+            "dom": 3437,
+            "paths": 1207,
+            "canvases": 4,
+            "cdpUsedMb": 3825.6,
+            "cdpNodes": 3861
+          }
+        ],
+        "openMs": 3673,
+        "arm": {
+          "draw": true,
+          "pen": true
+        },
+        "box": {
+          "x": 154,
+          "y": 397,
+          "w": 326,
+          "h": 211,
+          "tag": "CANVAS",
+          "cx": 213,
+          "cy": 423
+        },
+        "heap0": {
+          "usedMb": 151.7,
+          "totalMb": 168.9,
+          "dom": 569,
+          "paths": 61,
+          "canvases": 2,
+          "cdpUsedMb": 83.3,
+          "cdpNodes": 1061
+        },
+        "strokes": 576,
+        "heap1": {
+          "usedMb": 3923.2,
+          "totalMb": 3983,
+          "dom": 3452,
+          "paths": 1213,
+          "canvases": 4,
+          "cdpUsedMb": 3854.8,
+          "cdpNodes": 3876
+        },
+        "delta": {
+          "heapMb": 3771.5,
+          "cdpMb": 3771.5,
+          "dom": 2883,
+          "nodes": 2815,
+          "paths": 1152
+        },
+        "crash": false,
+        "ms": 306128
+      },
+      "walkthru": {
+        "app": "walkthru",
+        "backend": "local-stub-54421-not-kong",
+        "samples": [
+          {
+            "t": 0,
+            "usedMb": 41.6,
+            "totalMb": 53.7,
+            "dom": 145,
+            "paths": 22,
+            "canvases": 0,
+            "cdpUsedMb": 30.1,
+            "cdpNodes": 219
+          },
+          {
+            "t": 1576,
+            "strokes": 1,
+            "usedMb": 42.9,
+            "totalMb": 54.2,
+            "dom": 147,
+            "paths": 23,
+            "canvases": 0,
+            "cdpUsedMb": 31.4,
+            "cdpNodes": 223
+          },
+          {
+            "t": 60081,
+            "strokes": 223,
+            "usedMb": 124.9,
+            "totalMb": 184.8,
+            "dom": 591,
+            "paths": 245,
+            "canvases": 0,
+            "cdpUsedMb": 113.4,
+            "cdpNodes": 702
+          },
+          {
+            "t": 90027,
+            "strokes": 329,
+            "usedMb": 130,
+            "totalMb": 186,
+            "dom": 803,
+            "paths": 351,
+            "canvases": 0,
+            "cdpUsedMb": 118.4,
+            "cdpNodes": 900
+          },
+          {
+            "t": 120198,
+            "strokes": 430,
+            "usedMb": 93.5,
+            "totalMb": 190,
+            "dom": 1005,
+            "paths": 452,
+            "canvases": 0,
+            "cdpUsedMb": 54.7,
+            "cdpNodes": 1082
+          },
+          {
+            "t": 150223,
+            "strokes": 521,
+            "usedMb": 82.8,
+            "totalMb": 191.2,
+            "dom": 1187,
+            "paths": 543,
+            "canvases": 0,
+            "cdpUsedMb": 71.2,
+            "cdpNodes": 1266
+          },
+          {
+            "t": 180268,
+            "strokes": 605,
+            "usedMb": 102,
+            "totalMb": 194,
+            "dom": 1355,
+            "paths": 627,
+            "canvases": 0,
+            "cdpUsedMb": 90.4,
+            "cdpNodes": 1438
+          },
+          {
+            "t": 210177,
+            "strokes": 681,
+            "usedMb": 131.6,
+            "totalMb": 204.2,
+            "dom": 1507,
+            "paths": 703,
+            "canvases": 0,
+            "cdpUsedMb": 120.1,
+            "cdpNodes": 1594
+          },
+          {
+            "t": 240329,
+            "strokes": 752,
+            "usedMb": 63,
+            "totalMb": 184,
+            "dom": 1649,
+            "paths": 774,
+            "canvases": 0,
+            "cdpUsedMb": 51.5,
+            "cdpNodes": 1722
+          },
+          {
+            "t": 270313,
+            "strokes": 819,
+            "usedMb": 88.6,
+            "totalMb": 186.7,
+            "dom": 1783,
+            "paths": 841,
+            "canvases": 0,
+            "cdpUsedMb": 77.1,
+            "cdpNodes": 1860
+          },
+          {
+            "t": 300149,
+            "strokes": 882,
+            "usedMb": 102,
+            "totalMb": 195,
+            "dom": 1909,
+            "paths": 904,
+            "canvases": 0,
+            "cdpUsedMb": 90.4,
+            "cdpNodes": 1986
+          }
+        ],
+        "openMs": 1201,
+        "arm": {
+          "draw": true,
+          "pen": false
+        },
+        "box": {
+          "x": 154,
+          "y": 382,
+          "w": 330,
+          "h": 248,
+          "tag": "svg",
+          "cx": 213,
+          "cy": 412
+        },
+        "heap0": {
+          "usedMb": 41.6,
+          "totalMb": 53.7,
+          "dom": 145,
+          "paths": 22,
+          "canvases": 0,
+          "cdpUsedMb": 30.1,
+          "cdpNodes": 219
+        },
+        "strokes": 885,
+        "heap1": {
+          "usedMb": 124.7,
+          "totalMb": 195,
+          "dom": 1915,
+          "paths": 907,
+          "canvases": 0,
+          "cdpUsedMb": 113,
+          "cdpNodes": 1998
+        },
+        "delta": {
+          "heapMb": 83.1,
+          "cdpMb": 82.9,
+          "dom": 1770,
+          "nodes": 1779,
+          "paths": 885
+        },
+        "crash": false,
+        "ms": 301838
+      },
+      "plot": {
+        "app": "plot",
+        "backend": "local-stub-54421-not-kong",
+        "samples": [
+          {
+            "t": 0,
+            "usedMb": 297.1,
+            "totalMb": 342.4,
+            "dom": 3777,
+            "paths": 492,
+            "canvases": 0,
+            "cdpUsedMb": 184.4,
+            "cdpNodes": 17000
+          },
+          {
+            "t": 4242,
+            "strokes": 1,
+            "usedMb": 297.3,
+            "totalMb": 342.5,
+            "dom": 3780,
+            "paths": 492,
+            "canvases": 0,
+            "cdpUsedMb": 184.5,
+            "cdpNodes": 17007
+          },
+          {
+            "t": 60090,
+            "strokes": 247,
+            "usedMb": 253.5,
+            "totalMb": 255.3,
+            "dom": 3776,
+            "paths": 492,
+            "canvases": 0,
+            "cdpUsedMb": 161.9,
+            "cdpNodes": 10017
+          },
+          {
+            "t": 90188,
+            "strokes": 380,
+            "usedMb": 253.6,
+            "totalMb": 254.8,
+            "dom": 3776,
+            "paths": 492,
+            "canvases": 0,
+            "cdpUsedMb": 162,
+            "cdpNodes": 9709
+          },
+          {
+            "t": 120136,
+            "strokes": 513,
+            "usedMb": 253.8,
+            "totalMb": 255.1,
+            "dom": 3776,
+            "paths": 492,
+            "canvases": 0,
+            "cdpUsedMb": 162.2,
+            "cdpNodes": 9702
+          },
+          {
+            "t": 150069,
+            "strokes": 646,
+            "usedMb": 254,
+            "totalMb": 255.6,
+            "dom": 3776,
+            "paths": 492,
+            "canvases": 0,
+            "cdpUsedMb": 162.4,
+            "cdpNodes": 9401
+          },
+          {
+            "t": 180168,
+            "strokes": 779,
+            "usedMb": 254.4,
+            "totalMb": 255.9,
+            "dom": 3776,
+            "paths": 492,
+            "canvases": 0,
+            "cdpUsedMb": 162.7,
+            "cdpNodes": 10332
+          },
+          {
+            "t": 210016,
+            "strokes": 911,
+            "usedMb": 253.8,
+            "totalMb": 255.3,
+            "dom": 3776,
+            "paths": 492,
+            "canvases": 0,
+            "cdpUsedMb": 162.2,
+            "cdpNodes": 10038
+          },
+          {
+            "t": 240215,
+            "strokes": 1044,
+            "usedMb": 252.7,
+            "totalMb": 255.1,
+            "dom": 3776,
+            "paths": 492,
+            "canvases": 0,
+            "cdpUsedMb": 161.1,
+            "cdpNodes": 9744
+          },
+          {
+            "t": 270114,
+            "strokes": 1177,
+            "usedMb": 252.4,
+            "totalMb": 255.1,
+            "dom": 3776,
+            "paths": 492,
+            "canvases": 0,
+            "cdpUsedMb": 160.8,
+            "cdpNodes": 9646
+          },
+          {
+            "t": 300112,
+            "strokes": 1310,
+            "usedMb": 252.9,
+            "totalMb": 255.6,
+            "dom": 3776,
+            "paths": 492,
+            "canvases": 0,
+            "cdpUsedMb": 161.3,
+            "cdpNodes": 9541
+          }
+        ],
+        "openMs": 3858,
+        "arm": {
+          "tools": true,
+          "pen": true
+        },
+        "box": {
+          "x": 127,
+          "y": 215,
+          "w": 378,
+          "h": 378,
+          "tag": "svg",
+          "cx": 195,
+          "cy": 260
+        },
+        "heap0": {
+          "usedMb": 297.1,
+          "totalMb": 342.4,
+          "dom": 3777,
+          "paths": 492,
+          "canvases": 0,
+          "cdpUsedMb": 184.4,
+          "cdpNodes": 17000
+        },
+        "strokes": 1328,
+        "heap1": {
+          "usedMb": 252.5,
+          "totalMb": 255.3,
+          "dom": 3776,
+          "paths": 492,
+          "canvases": 0,
+          "cdpUsedMb": 160.9,
+          "cdpNodes": 9667
+        },
+        "delta": {
+          "heapMb": -44.6,
+          "cdpMb": -23.5,
+          "dom": -1,
+          "nodes": -7333,
+          "paths": 0
+        },
+        "crash": false,
+        "ms": 304324
+      }
+    }
+  },
+  "totalMs": 1000416,
+  "fatal": null
+}
