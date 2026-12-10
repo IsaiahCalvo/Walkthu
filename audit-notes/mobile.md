@@ -917,6 +917,26 @@ Survey Vite `:5199` guest `/mobile`. Plot Vite `:5173` guest **Plot Test**. Stub
 
 Comments: [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253#issuecomment-7577666154) [#891](https://github.com/IsaiahCalvo/Plot/issues/891#issuecomment-7577666174) [#888](https://github.com/IsaiahCalvo/Plot/issues/888#issuecomment-7577666182) [#757](https://github.com/IsaiahCalvo/Plot/issues/757#issuecomment-7577666150) [#1022](https://github.com/IsaiahCalvo/Walkthu/issues/1022#issuecomment-7577666452).
 
+### W25 rotate mid-stroke/dialog + notch + 44 px hits (~06:44 UTC)
+
+Survey Vite `:5199` guest `/mobile`. Plot Vite `:5173` guest **Plot Test**. Stub `:54421` 200. Expo web `:8099` still down. Evidence [`94ecb2ff`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w25/). Guest / made-up Cedar Studio QA. No password. No product PR. Notch = CDP `setSafeAreaInsetsOverride` 47/34 portrait, 47 left landscape. `env(safe-area-inset-*)` stayed **0 px** in this Chromium (same as W21). SHAs Survey `2790cd5` / Plot live `593f749` / Walkthru `d16d60b2`.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Survey phone 390→844 mid-stroke | open **3487**; wall **6639** | Finger down, rotate, finger up. Paths **75→77**. Red stroke **kept**. Landscape is leftover postage-stamp page + left rail (`#2131`). Header **y=0**, 47 px tall (`#2347`). [mid-stroke](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w25/orient/survey-phone-midstroke.png?raw=true) |
+| Survey phone mid-dialog (Pages) | same pass | Pages sheet **stays** after rotate (Add / Paste / Select). Try-out chip sits on it. Not a stuck overlay. [Pages](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w25/orient/survey-phone-middialog.png?raw=true) |
+| Plot phone 390→844 mid-stroke | open **3809**; wall **6887** | Paths **627→636**. Ink **kept** (selected polyline). Chrome **jumps to desk** Issue Revision leftover `#889`. Viewport HUD still up. [mid-stroke](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w25/orient/plot-phone-midstroke.png?raw=true) |
+| Plot phone mid-dialog (File) | same pass | Portrait File is `.phone-drawer` **390×450**. After rotate the drawer is **gone** (`dialog=[]`); desk File never replaces it. New data on `#889`. |
+| Survey iPad 820→1180 | open **3427** | Paths **88→90**. Ink kept. Landscape is **desktop** leftover `#2191`. [iPad](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w25/orient/survey-ipad-midstroke.png?raw=true) |
+| Plot iPad 820→1180 | open **3725** | Already desk. Paths **635→635** (no new stroke this rotate; earlier phone pass had already saved ink into Test.plt). `#889`. |
+| Survey notch + hits 390 | open **3487** class | Meta **has** `viewport-fit=cover`. `env()` **0**. Header / Back / Export / Jump sit at **y=1** in the 47 px band leftover `#2347`. **14 / 24** visible controls under 44 px: rail **28×28**, dock **30×30**, Sign in **41×19**. Jump to page is now **61×44** (chevron leftover `#2133` may be the inner glyph only). [390](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w25/hits/survey-390-hits.png?raw=true) [844](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w25/safe/survey-844-notch.png?raw=true) |
+| Plot notch + hits 390 | open **3809** class | Meta **`width=device-width, initial-scale=1`** — no `viewport-fit=cover` leftover `#894`. `env()` **0**. B01 chip **67×44 at y=8** in the 47 px band. Dock Find…File **44×56**. The three sub-44 hits are title-block Keynote textareas **5 px** tall, not chrome. Landscape 844 is desk `#889`. [390](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w25/safe/plot-390-notch.png?raw=true) |
+| Walkthru | Expo down | `apps/web/index.html` already has `viewport-fit=cover`. No live 390 this window. |
+
+**New issues:** none. Ink was not lost. Toolbar / File-sheet problems are leftovers `#2131` `#889`. Hits leftover `#2168`. Notch leftover `#2347` `#894`.
+
+Comments: [#2131](https://github.com/IsaiahCalvo/Survey/issues/2131#issuecomment-7577748150) [#2168](https://github.com/IsaiahCalvo/Survey/issues/2168#issuecomment-7577748161) [#2133](https://github.com/IsaiahCalvo/Survey/issues/2133#issuecomment-7577748160) [#2347](https://github.com/IsaiahCalvo/Survey/issues/2347#issuecomment-7577748185) [#889](https://github.com/IsaiahCalvo/Plot/issues/889#issuecomment-7577748393) [#894](https://github.com/IsaiahCalvo/Plot/issues/894#issuecomment-7577748402) [#2191](https://github.com/IsaiahCalvo/Survey/issues/2191#issuecomment-7577748397).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
