@@ -905,6 +905,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/317aaddd7d5b1a8b9cabba0cc9
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/2df8b06f3a2e201582587cd4baf951e19579f226/evidence/audit-architecture/watch-63.md
 
+### Cycle 5 / watch-64 (07:20 UTC)
+
+- `origin/master` still **`d16d60b2`**. Nightly READY of that SHA. Live Pages still `app-B0Zvs1pa.js`. Nothing in #759–#891 to close. pdfium still **4,626,775 B**. Manifest **473 B** Function, TTFB **337 ms**.
+- Hosting $: public prices unchanged vs watch-59. Variable still **~$2.81/user/mo**, almost all STT **$2.70**. Poll still **78%** of Functions. CF Free 100k/day to **~259 DAU**. Comments: [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7578487630), [#766](https://github.com/IsaiahCalvo/Walkthu/issues/766#issuecomment-7578487652). No [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) comment (price confirmation already on watch-59; no new data). Leftover `walkthrough` CANCELED on tester `91ef8594` (`dpl_Egr8zCBw2bisomJL4HLvQEYTuQd7`).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/38d534c2b47d4b1c6f356bfe4441331bd5ee3cc5/evidence/audit-architecture/watch-64.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
