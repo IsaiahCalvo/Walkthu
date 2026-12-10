@@ -1,0 +1,3074 @@
+{
+  "startedAt": "2026-12-10T05:19:16.677Z",
+  "probes": {
+    "hits": {
+      "survey-home-390": {
+        "app": "survey",
+        "screen": "home",
+        "size": "390",
+        "openMs": 1807,
+        "hits": {
+          "total": 10,
+          "under44": 4,
+          "under": [
+            {
+              "name": "Sign in",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 66,
+              "h": 28,
+              "x": 312,
+              "y": 14,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Search documents...",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 95,
+              "h": 22,
+              "x": 43,
+              "y": 57,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "New / Import",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 113,
+              "h": 28,
+              "x": 265,
+              "y": 54,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Try a sample drawing",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 135,
+              "h": 28,
+              "x": 127,
+              "y": 304,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "unnamed": [],
+          "iconOnly": [
+            "Select"
+          ],
+          "vw": 390,
+          "vh": 844
+        },
+        "tabs": [
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Sign in",
+            "y": 14,
+            "x": 312,
+            "covered": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "Search documents...",
+            "y": 57,
+            "x": 43,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Last edited",
+            "y": 46,
+            "x": 156,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 54,
+            "x": 265,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 250,
+            "x": 141,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Try a sample drawing",
+            "y": 304,
+            "x": 127,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 793,
+            "x": 0,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Projects",
+            "y": 793,
+            "x": 130,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Templates",
+            "y": 793,
+            "x": 260,
+            "covered": true
+          }
+        ],
+        "ms": 2002
+      },
+      "survey-plan-390": {
+        "app": "survey",
+        "screen": "plan",
+        "size": "390",
+        "openMs": 3264,
+        "hits": {
+          "total": 28,
+          "under44": 14,
+          "under": [
+            {
+              "name": "Zoom out",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 143,
+              "y": 46,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Zoom in",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 219,
+              "y": 46,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Pan",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 93,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Rectangle Select",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 126,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Draw",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 171,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Shapes",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 204,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Text",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 237,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "More document options",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 719,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "History",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 752,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Sign in",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 55,
+              "h": 28,
+              "x": 303,
+              "y": 181,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "More",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 44,
+              "h": 36,
+              "x": 51,
+              "y": 254,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Open spaces",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 30,
+              "h": 30,
+              "x": 20,
+              "y": 806,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Open pages, search, and bookmarks",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 124,
+              "h": 30,
+              "x": 133,
+              "y": 806,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Open survey",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 30,
+              "h": 30,
+              "x": 340,
+              "y": 806,
+              "under44": true,
+              "iconOnly": true
+            }
+          ],
+          "unnamed": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 104,
+              "h": 44,
+              "x": 143,
+              "y": 81,
+              "under44": false,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 104,
+              "h": 44,
+              "x": 143,
+              "y": 125,
+              "under44": false,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 104,
+              "h": 44,
+              "x": 143,
+              "y": 169,
+              "under44": false,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 104,
+              "h": 44,
+              "x": 143,
+              "y": 213,
+              "under44": false,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 104,
+              "h": 44,
+              "x": 143,
+              "y": 257,
+              "under44": false,
+              "iconOnly": false
+            }
+          ],
+          "iconOnly": [
+            "Back to documents",
+            "Export",
+            "Previous page",
+            "Zoom and fit options",
+            "Zoom out",
+            "Zoom in",
+            "Next page",
+            "Undo",
+            "Redo",
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "More document options",
+            "History",
+            "More",
+            "Open spaces",
+            "Open survey"
+          ],
+          "vw": 390,
+          "vh": 844
+        },
+        "tabs": [
+          {
+            "tag": "DIV",
+            "name": "",
+            "y": 47,
+            "x": 36,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Open spaces",
+            "y": 806,
+            "x": 20,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Open pages, search, and bookmarks",
+            "y": 806,
+            "x": 133,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Open survey",
+            "y": 806,
+            "x": 340,
+            "covered": true
+          },
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Back to documents",
+            "y": 1,
+            "x": 0,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Export",
+            "y": 1,
+            "x": 44,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Jump to page",
+            "y": 1,
+            "x": 143,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Zoom and fit options",
+            "y": 1,
+            "x": 206,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Pan",
+            "y": 93,
+            "x": 4,
+            "covered": false
+          }
+        ],
+        "ms": 3563
+      },
+      "walkthru-home-390": {
+        "app": "walkthru",
+        "screen": "home",
+        "size": "390",
+        "openMs": 1136,
+        "hits": {
+          "total": 2,
+          "under44": 0,
+          "under": [],
+          "unnamed": [],
+          "iconOnly": [],
+          "vw": 390,
+          "vh": 844
+        },
+        "tabs": [
+          {
+            "tag": "DIV",
+            "name": "Walkthrough",
+            "y": 24,
+            "x": 24,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Continue with Google",
+            "y": 416,
+            "x": 24,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Continue with Microsoft",
+            "y": 476,
+            "x": 24,
+            "covered": true
+          },
+          {
+            "tag": "DIV",
+            "name": "Privacy Policy",
+            "y": 772,
+            "x": 89,
+            "covered": true
+          },
+          {
+            "tag": "DIV",
+            "name": "Terms of Service",
+            "y": 772,
+            "x": 191,
+            "covered": true
+          },
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "DIV",
+            "name": "Walkthrough",
+            "y": 24,
+            "x": 24,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Continue with Google",
+            "y": 416,
+            "x": 24,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Continue with Microsoft",
+            "y": 476,
+            "x": 24,
+            "covered": true
+          },
+          {
+            "tag": "DIV",
+            "name": "Privacy Policy",
+            "y": 772,
+            "x": 89,
+            "covered": true
+          }
+        ],
+        "ms": 1313
+      },
+      "walkthru-plan-390": {
+        "app": "walkthru",
+        "screen": "plan",
+        "size": "390",
+        "openMs": 1177,
+        "hits": {
+          "total": 18,
+          "under44": 14,
+          "under": [
+            {
+              "name": "Previous page",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 44,
+              "x": 67,
+              "y": 0,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Page 1 of 3. Show all pages",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 112,
+              "h": 28,
+              "x": 95,
+              "y": 8,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Next page",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 44,
+              "x": 207,
+              "y": 0,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Select",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 52,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Place nodes",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 85,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Draw",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 118,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Photo or video",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 161,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Notes",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 194,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "All nodes",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 227,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Capture menu",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 707,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Node Lobby door",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 61,
+              "h": 40,
+              "x": 90,
+              "y": 328,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Notes, 0",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 30,
+              "h": 30,
+              "x": 10,
+              "y": 804,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Category for new nodes",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 132,
+              "h": 30,
+              "x": 129,
+              "y": 804,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Start recording",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 82,
+              "h": 30,
+              "x": 298,
+              "y": 804,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "unnamed": [],
+          "iconOnly": [
+            "Back to documents",
+            "Previous page",
+            "Next page",
+            "Undo markup",
+            "Redo markup",
+            "Sync now",
+            "Select",
+            "Place nodes",
+            "Draw",
+            "Photo or video",
+            "Notes",
+            "All nodes",
+            "Capture menu",
+            "Notes, 0"
+          ],
+          "vw": 390,
+          "vh": 844
+        },
+        "tabs": [
+          {
+            "tag": "BUTTON",
+            "name": "Back to documents",
+            "y": 0,
+            "x": 2,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Page 1 of 3. Show all pages",
+            "y": 8,
+            "x": 95,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Next page",
+            "y": 0,
+            "x": 207,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Sync now",
+            "y": 0,
+            "x": 344,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Select",
+            "y": 52,
+            "x": 4,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Place nodes",
+            "y": 85,
+            "x": 4,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Draw",
+            "y": 118,
+            "x": 4,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Photo or video",
+            "y": 161,
+            "x": 4,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Notes",
+            "y": 194,
+            "x": 4,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "All nodes",
+            "y": 227,
+            "x": 4,
+            "covered": false
+          }
+        ],
+        "ms": 1324
+      },
+      "plot-home-390": {
+        "app": "plot",
+        "screen": "home",
+        "size": "390",
+        "openMs": 2512,
+        "hits": {
+          "total": 9,
+          "under44": 6,
+          "under": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 113,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 146,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 179,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 212,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Open…",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 79,
+              "h": 28,
+              "x": 12,
+              "y": 147,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "New / Import",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 114,
+              "h": 28,
+              "x": 96,
+              "y": 147,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "unnamed": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 113,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 146,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 179,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 212,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "iconOnly": [],
+          "vw": 390,
+          "vh": 844
+        },
+        "tabs": [
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 52,
+            "x": 10,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Projects",
+            "y": 52,
+            "x": 115,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Templates",
+            "y": 52,
+            "x": 200,
+            "covered": false
+          },
+          {
+            "tag": "SUMMARY",
+            "name": "Account menu",
+            "y": 4,
+            "x": 336,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Open…",
+            "y": 147,
+            "x": 12,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 147,
+            "x": 96,
+            "covered": false
+          },
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 52,
+            "x": 10,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Projects",
+            "y": 52,
+            "x": 115,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Templates",
+            "y": 52,
+            "x": 200,
+            "covered": false
+          }
+        ],
+        "ms": 3281
+      },
+      "plot-job-390": {
+        "app": "plot",
+        "screen": "job",
+        "size": "390",
+        "openMs": 2390,
+        "hits": {
+          "total": 9,
+          "under44": 6,
+          "under": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 113,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 146,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 179,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 212,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Open…",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 79,
+              "h": 28,
+              "x": 12,
+              "y": 147,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "New / Import",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 114,
+              "h": 28,
+              "x": 96,
+              "y": 147,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "unnamed": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 113,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 146,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 179,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 117,
+              "y": 212,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "iconOnly": [],
+          "vw": 390,
+          "vh": 844
+        },
+        "tabs": [
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 52,
+            "x": 10,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Projects",
+            "y": 52,
+            "x": 115,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Templates",
+            "y": 52,
+            "x": 200,
+            "covered": false
+          },
+          {
+            "tag": "SUMMARY",
+            "name": "Account menu",
+            "y": 4,
+            "x": 336,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Open…",
+            "y": 147,
+            "x": 12,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 147,
+            "x": 96,
+            "covered": false
+          },
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 52,
+            "x": 10,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Projects",
+            "y": 52,
+            "x": 115,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Templates",
+            "y": 52,
+            "x": 200,
+            "covered": false
+          }
+        ],
+        "ms": 3004
+      },
+      "survey-home-360": {
+        "app": "survey",
+        "screen": "home",
+        "size": "360",
+        "openMs": 1714,
+        "hits": {
+          "total": 10,
+          "under44": 4,
+          "under": [
+            {
+              "name": "Sign in",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 66,
+              "h": 28,
+              "x": 282,
+              "y": 14,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Search documents...",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 65,
+              "h": 22,
+              "x": 43,
+              "y": 57,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "New / Import",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 113,
+              "h": 28,
+              "x": 235,
+              "y": 54,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Try a sample drawing",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 135,
+              "h": 28,
+              "x": 112,
+              "y": 304,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "unnamed": [],
+          "iconOnly": [
+            "Select"
+          ],
+          "vw": 360,
+          "vh": 800
+        },
+        "tabs": [
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Sign in",
+            "y": 14,
+            "x": 282,
+            "covered": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "Search documents...",
+            "y": 57,
+            "x": 43,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Last edited",
+            "y": 46,
+            "x": 126,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 54,
+            "x": 235,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 250,
+            "x": 126,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Try a sample drawing",
+            "y": 304,
+            "x": 112,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 749,
+            "x": 0,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Projects",
+            "y": 749,
+            "x": 120,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Templates",
+            "y": 749,
+            "x": 240,
+            "covered": true
+          }
+        ],
+        "ms": 1860
+      },
+      "survey-plan-360": {
+        "app": "survey",
+        "screen": "plan",
+        "size": "360",
+        "openMs": 3313,
+        "hits": {
+          "total": 28,
+          "under44": 14,
+          "under": [
+            {
+              "name": "Zoom out",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 136,
+              "y": 90,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Zoom in",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 196,
+              "y": 90,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Pan",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 137,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Rectangle Select",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 170,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Draw",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 215,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Shapes",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 248,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Text",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 281,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "More document options",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 675,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "History",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 708,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Sign in",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 55,
+              "h": 28,
+              "x": 273,
+              "y": 225,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "More",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 44,
+              "h": 36,
+              "x": 51,
+              "y": 298,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Open spaces",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 30,
+              "h": 30,
+              "x": 20,
+              "y": 762,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Open pages, search, and bookmarks",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 124,
+              "h": 30,
+              "x": 118,
+              "y": 762,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Open survey",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 30,
+              "h": 30,
+              "x": 310,
+              "y": 762,
+              "under44": true,
+              "iconOnly": true
+            }
+          ],
+          "unnamed": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 88,
+              "h": 44,
+              "x": 136,
+              "y": 125,
+              "under44": false,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 88,
+              "h": 44,
+              "x": 136,
+              "y": 169,
+              "under44": false,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 88,
+              "h": 44,
+              "x": 136,
+              "y": 213,
+              "under44": false,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 88,
+              "h": 44,
+              "x": 136,
+              "y": 257,
+              "under44": false,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 88,
+              "h": 44,
+              "x": 136,
+              "y": 301,
+              "under44": false,
+              "iconOnly": false
+            }
+          ],
+          "iconOnly": [
+            "Back to documents",
+            "Export",
+            "Previous page",
+            "Zoom and fit options",
+            "Zoom out",
+            "Zoom in",
+            "Next page",
+            "Undo",
+            "Redo",
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "More document options",
+            "History",
+            "More",
+            "Open spaces",
+            "Open survey"
+          ],
+          "vw": 360,
+          "vh": 800
+        },
+        "tabs": [
+          {
+            "tag": "DIV",
+            "name": "",
+            "y": 91,
+            "x": 36,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Open spaces",
+            "y": 762,
+            "x": 20,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Open pages, search, and bookmarks",
+            "y": 762,
+            "x": 118,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Open survey",
+            "y": 762,
+            "x": 310,
+            "covered": true
+          },
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Back to documents",
+            "y": 0,
+            "x": 0,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Export",
+            "y": 0,
+            "x": 44,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Jump to page",
+            "y": 45,
+            "x": 136,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Zoom and fit options",
+            "y": 45,
+            "x": 183,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Pan",
+            "y": 137,
+            "x": 4,
+            "covered": false
+          }
+        ],
+        "ms": 3624
+      },
+      "walkthru-home-360": {
+        "app": "walkthru",
+        "screen": "home",
+        "size": "360",
+        "openMs": 1182,
+        "hits": {
+          "total": 2,
+          "under44": 0,
+          "under": [],
+          "unnamed": [],
+          "iconOnly": [],
+          "vw": 360,
+          "vh": 800
+        },
+        "tabs": [
+          {
+            "tag": "DIV",
+            "name": "Walkthrough",
+            "y": 24,
+            "x": 24,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Continue with Google",
+            "y": 394,
+            "x": 24,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Continue with Microsoft",
+            "y": 454,
+            "x": 24,
+            "covered": true
+          },
+          {
+            "tag": "DIV",
+            "name": "Privacy Policy",
+            "y": 728,
+            "x": 74,
+            "covered": true
+          },
+          {
+            "tag": "DIV",
+            "name": "Terms of Service",
+            "y": 728,
+            "x": 176,
+            "covered": true
+          },
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "DIV",
+            "name": "Walkthrough",
+            "y": 24,
+            "x": 24,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Continue with Google",
+            "y": 394,
+            "x": 24,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Continue with Microsoft",
+            "y": 454,
+            "x": 24,
+            "covered": true
+          },
+          {
+            "tag": "DIV",
+            "name": "Privacy Policy",
+            "y": 728,
+            "x": 74,
+            "covered": true
+          }
+        ],
+        "ms": 1335
+      },
+      "walkthru-plan-360": {
+        "app": "walkthru",
+        "screen": "plan",
+        "size": "360",
+        "openMs": 1160,
+        "hits": {
+          "total": 18,
+          "under44": 14,
+          "under": [
+            {
+              "name": "Previous page",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 44,
+              "x": 52,
+              "y": 0,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Page 1 of 3. Show all pages",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 112,
+              "h": 28,
+              "x": 80,
+              "y": 8,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Next page",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 44,
+              "x": 192,
+              "y": 0,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Select",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 52,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Place nodes",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 85,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Draw",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 118,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Photo or video",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 161,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Notes",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 194,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "All nodes",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 227,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Capture menu",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 28,
+              "h": 28,
+              "x": 4,
+              "y": 663,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Node Lobby door",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 61,
+              "h": 40,
+              "x": 84,
+              "y": 311,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Notes, 0",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 30,
+              "h": 30,
+              "x": 10,
+              "y": 760,
+              "under44": true,
+              "iconOnly": true
+            },
+            {
+              "name": "Category for new nodes",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 132,
+              "h": 30,
+              "x": 114,
+              "y": 760,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Start recording",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 82,
+              "h": 30,
+              "x": 268,
+              "y": 760,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "unnamed": [],
+          "iconOnly": [
+            "Back to documents",
+            "Previous page",
+            "Next page",
+            "Undo markup",
+            "Redo markup",
+            "Sync now",
+            "Select",
+            "Place nodes",
+            "Draw",
+            "Photo or video",
+            "Notes",
+            "All nodes",
+            "Capture menu",
+            "Notes, 0"
+          ],
+          "vw": 360,
+          "vh": 800
+        },
+        "tabs": [
+          {
+            "tag": "BUTTON",
+            "name": "Back to documents",
+            "y": 0,
+            "x": 2,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Page 1 of 3. Show all pages",
+            "y": 8,
+            "x": 80,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Next page",
+            "y": 0,
+            "x": 192,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Sync now",
+            "y": 0,
+            "x": 314,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Select",
+            "y": 52,
+            "x": 4,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Place nodes",
+            "y": 85,
+            "x": 4,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Draw",
+            "y": 118,
+            "x": 4,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Photo or video",
+            "y": 161,
+            "x": 4,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Notes",
+            "y": 194,
+            "x": 4,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "All nodes",
+            "y": 227,
+            "x": 4,
+            "covered": false
+          }
+        ],
+        "ms": 1307
+      },
+      "plot-home-360": {
+        "app": "plot",
+        "screen": "home",
+        "size": "360",
+        "openMs": 2365,
+        "hits": {
+          "total": 9,
+          "under44": 6,
+          "under": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 113,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 146,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 179,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 212,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Open…",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 79,
+              "h": 28,
+              "x": 12,
+              "y": 147,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "New / Import",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 114,
+              "h": 28,
+              "x": 96,
+              "y": 147,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "unnamed": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 113,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 146,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 179,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 212,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "iconOnly": [],
+          "vw": 360,
+          "vh": 800
+        },
+        "tabs": [
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 52,
+            "x": 10,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Projects",
+            "y": 52,
+            "x": 115,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Templates",
+            "y": 52,
+            "x": 200,
+            "covered": false
+          },
+          {
+            "tag": "SUMMARY",
+            "name": "Account menu",
+            "y": 4,
+            "x": 306,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Open…",
+            "y": 147,
+            "x": 12,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 147,
+            "x": 96,
+            "covered": false
+          },
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 52,
+            "x": 10,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Projects",
+            "y": 52,
+            "x": 115,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Templates",
+            "y": 52,
+            "x": 200,
+            "covered": false
+          }
+        ],
+        "ms": 3139
+      },
+      "plot-job-360": {
+        "app": "plot",
+        "screen": "job",
+        "size": "360",
+        "openMs": 2341,
+        "hits": {
+          "total": 9,
+          "under44": 6,
+          "under": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 113,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 146,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 179,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 212,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "Open…",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 79,
+              "h": 28,
+              "x": 12,
+              "y": 147,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "New / Import",
+              "unnamed": false,
+              "noAriaIcon": false,
+              "w": 114,
+              "h": 28,
+              "x": 96,
+              "y": 147,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "unnamed": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 113,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 146,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 179,
+              "under44": true,
+              "iconOnly": false
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "noAriaIcon": true,
+              "w": 250,
+              "h": 32,
+              "x": 87,
+              "y": 212,
+              "under44": true,
+              "iconOnly": false
+            }
+          ],
+          "iconOnly": [],
+          "vw": 360,
+          "vh": 800
+        },
+        "tabs": [
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 52,
+            "x": 10,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Projects",
+            "y": 52,
+            "x": 115,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Templates",
+            "y": 52,
+            "x": 200,
+            "covered": false
+          },
+          {
+            "tag": "SUMMARY",
+            "name": "Account menu",
+            "y": 4,
+            "x": 306,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Open…",
+            "y": 147,
+            "x": 12,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 147,
+            "x": 96,
+            "covered": false
+          },
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 52,
+            "x": 10,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Projects",
+            "y": 52,
+            "x": 115,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Templates",
+            "y": 52,
+            "x": 200,
+            "covered": false
+          }
+        ],
+        "ms": 2778
+      }
+    },
+    "kb": {
+      "survey-search-390": {
+        "app": "survey",
+        "field": "search",
+        "size": "390",
+        "before": {
+          "name": "Documents 0 files Sign in Last edited New / Import",
+          "tag": "BODY",
+          "y0": 0,
+          "y1": 844,
+          "kbTop": 844,
+          "covered": false,
+          "gap": 0,
+          "visH": 844,
+          "innerH": 844
+        },
+        "after": {
+          "name": "Documents 0 files Sign in Last edited New / Import",
+          "tag": "BODY",
+          "y0": 0,
+          "y1": 844,
+          "kbTop": 508,
+          "covered": true,
+          "gap": -336,
+          "visH": 844,
+          "innerH": 844
+        },
+        "tabsKb": [
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Sign in",
+            "y": 14,
+            "x": 312,
+            "covered": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "Search documents...",
+            "y": 57,
+            "x": 43,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Last edited",
+            "y": 46,
+            "x": 156,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 54,
+            "x": 265,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 250,
+            "x": 141,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Try a sample drawing",
+            "y": 304,
+            "x": 127,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 793,
+            "x": 0,
+            "covered": true
+          }
+        ],
+        "jump": 0,
+        "ms": 1860
+      },
+      "survey-search-360": {
+        "app": "survey",
+        "field": "search",
+        "size": "360",
+        "before": {
+          "name": "Documents 0 files Sign in Last edited New / Import",
+          "tag": "BODY",
+          "y0": 0,
+          "y1": 800,
+          "kbTop": 800,
+          "covered": false,
+          "gap": 0,
+          "visH": 800,
+          "innerH": 800
+        },
+        "after": {
+          "name": "Documents 0 files Sign in Last edited New / Import",
+          "tag": "BODY",
+          "y0": 0,
+          "y1": 800,
+          "kbTop": 464,
+          "covered": true,
+          "gap": -336,
+          "visH": 800,
+          "innerH": 800
+        },
+        "tabsKb": [
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Sign in",
+            "y": 14,
+            "x": 282,
+            "covered": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "Search documents...",
+            "y": 57,
+            "x": 43,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Last edited",
+            "y": 46,
+            "x": 126,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 54,
+            "x": 235,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 250,
+            "x": 126,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Try a sample drawing",
+            "y": 304,
+            "x": 112,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 749,
+            "x": 0,
+            "covered": true
+          }
+        ],
+        "jump": 0,
+        "ms": 1888
+      },
+      "walkthru-notes-390": {
+        "app": "walkthru",
+        "field": "notes",
+        "size": "390",
+        "before": {
+          "name": "A note for the whole walkthrough",
+          "tag": "TEXTAREA",
+          "y0": 667,
+          "y1": 763,
+          "kbTop": 844,
+          "covered": false,
+          "gap": 81,
+          "visH": 844,
+          "innerH": 844
+        },
+        "after": {
+          "name": "A note for the whole walkthrough",
+          "tag": "TEXTAREA",
+          "y0": 667,
+          "y1": 763,
+          "kbTop": 508,
+          "covered": true,
+          "gap": -255,
+          "visH": 844,
+          "innerH": 844
+        },
+        "tabsKb": [
+          {
+            "tag": "BUTTON",
+            "name": "Paste",
+            "y": 792,
+            "x": 286,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Copy",
+            "y": 792,
+            "x": 334,
+            "covered": true
+          },
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Back to documents",
+            "y": 0,
+            "x": 2,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Page 1 of 3. Show all pages",
+            "y": 8,
+            "x": 95,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Next page",
+            "y": 0,
+            "x": 207,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Sync now",
+            "y": 0,
+            "x": 344,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Select",
+            "y": 52,
+            "x": 4,
+            "covered": false
+          }
+        ],
+        "jump": 0,
+        "ms": 1386
+      },
+      "walkthru-notes-360": {
+        "app": "walkthru",
+        "field": "notes",
+        "size": "360",
+        "before": {
+          "name": "A note for the whole walkthrough",
+          "tag": "TEXTAREA",
+          "y0": 623,
+          "y1": 719,
+          "kbTop": 800,
+          "covered": false,
+          "gap": 81,
+          "visH": 800,
+          "innerH": 800
+        },
+        "after": {
+          "name": "A note for the whole walkthrough",
+          "tag": "TEXTAREA",
+          "y0": 623,
+          "y1": 719,
+          "kbTop": 464,
+          "covered": true,
+          "gap": -255,
+          "visH": 800,
+          "innerH": 800
+        },
+        "tabsKb": [
+          {
+            "tag": "BUTTON",
+            "name": "Paste",
+            "y": 748,
+            "x": 256,
+            "covered": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Copy",
+            "y": 748,
+            "x": 304,
+            "covered": true
+          },
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Back to documents",
+            "y": 0,
+            "x": 2,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Page 1 of 3. Show all pages",
+            "y": 8,
+            "x": 80,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Next page",
+            "y": 0,
+            "x": 192,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Sync now",
+            "y": 0,
+            "x": 314,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Select",
+            "y": 52,
+            "x": 4,
+            "covered": false
+          }
+        ],
+        "jump": 0,
+        "ms": 1359
+      },
+      "plot-search-390": {
+        "app": "plot",
+        "field": "search",
+        "size": "390",
+        "before": {
+          "name": "N Note: . . . Systems Description Page in Set 1 of",
+          "tag": "DIV",
+          "y0": 60,
+          "y1": 788,
+          "kbTop": 844,
+          "covered": false,
+          "gap": 56,
+          "visH": 844,
+          "innerH": 844
+        },
+        "after": {
+          "name": "N Note: . . . Systems Description Page in Set 1 of",
+          "tag": "DIV",
+          "y0": 60,
+          "y1": 788,
+          "kbTop": 508,
+          "covered": true,
+          "gap": -280,
+          "visH": 844,
+          "innerH": 844
+        },
+        "tabsKb": [
+          {
+            "tag": "BUTTON",
+            "name": "B01 · Pages",
+            "y": 8,
+            "x": 8,
+            "covered": false
+          },
+          {
+            "tag": "DIV",
+            "name": "N Note: . . . Systems Description Page i",
+            "y": 60,
+            "x": 0,
+            "covered": true
+          },
+          {
+            "tag": "INPUT",
+            "name": "Keynote number",
+            "y": 82,
+            "x": 308,
+            "covered": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "Keynote 1",
+            "y": 82,
+            "x": 313,
+            "covered": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "Keynote number",
+            "y": 87,
+            "x": 308,
+            "covered": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "Keynote 2",
+            "y": 87,
+            "x": 313,
+            "covered": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "Keynote number",
+            "y": 92,
+            "x": 308,
+            "covered": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "Keynote 3",
+            "y": 92,
+            "x": 313,
+            "covered": false
+          }
+        ],
+        "jump": 0,
+        "ms": 3629
+      },
+      "plot-keynote-360": {
+        "app": "plot",
+        "field": "keynote",
+        "size": "360",
+        "before": {
+          "name": "Documents Projects Templates G Documents Open… New",
+          "tag": "BODY",
+          "y0": 0,
+          "y1": 800,
+          "kbTop": 800,
+          "covered": false,
+          "gap": 0,
+          "visH": 800,
+          "innerH": 800
+        },
+        "after": {
+          "name": "Documents Projects Templates G Documents Open… New",
+          "tag": "BODY",
+          "y0": 0,
+          "y1": 800,
+          "kbTop": 464,
+          "covered": true,
+          "gap": -336,
+          "visH": 800,
+          "innerH": 800
+        },
+        "tabsKb": [
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 52,
+            "x": 10,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Projects",
+            "y": 52,
+            "x": 115,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Templates",
+            "y": 52,
+            "x": 200,
+            "covered": false
+          },
+          {
+            "tag": "SUMMARY",
+            "name": "Account menu",
+            "y": 4,
+            "x": 306,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Open…",
+            "y": 147,
+            "x": 12,
+            "covered": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "New / Import",
+            "y": 147,
+            "x": 96,
+            "covered": false
+          },
+          {
+            "name": "(body)",
+            "tag": "BODY",
+            "y": 0
+          },
+          {
+            "tag": "BUTTON",
+            "name": "Documents",
+            "y": 52,
+            "x": 10,
+            "covered": false
+          }
+        ],
+        "jump": 0,
+        "ms": 2952
+      }
+    },
+    "pinch": {
+      "survey": {
+        "app": "survey",
+        "openMs": 3768,
+        "box": {
+          "cx": 213,
+          "cy": 422,
+          "w": 326,
+          "h": 211
+        },
+        "z0": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 326,
+          "htmlZoom": ""
+        },
+        "pinchHow": "synthesizePinchGesture",
+        "zIn": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 889,
+          "htmlZoom": ""
+        },
+        "pinchOutHow": "synthesizePinchGesture",
+        "zOut": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 325,
+          "htmlZoom": ""
+        },
+        "planZoomed": true,
+        "pageZoomed": false,
+        "ms": 5305
+      },
+      "walkthru": {
+        "app": "walkthru",
+        "openMs": 1181,
+        "box": {
+          "cx": 213,
+          "cy": 394,
+          "w": 330,
+          "h": 248
+        },
+        "z0": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 330,
+          "htmlZoom": ""
+        },
+        "pinchHow": "synthesizePinchGesture",
+        "zIn": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 649,
+          "htmlZoom": ""
+        },
+        "pinchOutHow": "synthesizePinchGesture",
+        "zOut": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 660,
+          "htmlZoom": ""
+        },
+        "planZoomed": true,
+        "pageZoomed": false,
+        "ms": 2554
+      },
+      "plot": {
+        "app": "plot",
+        "openMs": 2356,
+        "box": {
+          "cx": 180,
+          "cy": 360,
+          "w": 0,
+          "h": 0
+        },
+        "z0": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 0,
+          "htmlZoom": ""
+        },
+        "pinchHow": "synthesizePinchGesture",
+        "zIn": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 422,
+          "htmlZoom": ""
+        },
+        "pinchOutHow": "synthesizePinchGesture",
+        "zOut": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 422,
+          "htmlZoom": ""
+        },
+        "planZoomed": true,
+        "pageZoomed": false,
+        "ms": 3955
+      }
+    },
+    "dbltap": {
+      "survey": {
+        "app": "survey",
+        "z0": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 325,
+          "htmlZoom": ""
+        },
+        "z1": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 325,
+          "htmlZoom": ""
+        },
+        "planZoomed": false,
+        "pageZoomed": false,
+        "ms": 515
+      },
+      "walkthru": {
+        "app": "walkthru",
+        "z0": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 660,
+          "htmlZoom": ""
+        },
+        "z1": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 330,
+          "htmlZoom": ""
+        },
+        "planZoomed": false,
+        "pageZoomed": false,
+        "ms": 492
+      },
+      "plot": {
+        "app": "plot",
+        "z0": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 422,
+          "htmlZoom": ""
+        },
+        "z1": {
+          "scale": 1,
+          "vvW": 390,
+          "innerW": 390,
+          "sheetW": 422,
+          "htmlZoom": ""
+        },
+        "planZoomed": false,
+        "pageZoomed": false,
+        "ms": 504
+      }
+    }
+  },
+  "totalMs": 55387
+}
