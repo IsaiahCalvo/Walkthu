@@ -1329,6 +1329,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/48cbe62516a25e7881c93d5a56
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/1c3135dbab91c276b91cd36fd90c51e4f6223b3d/evidence/audit-architecture/watch-113.md
 
+### Cycle 6 / watch-114 (22:40 UTC)
+
+- `origin/master` still **`d16d60b2`**. Nightly READY of that SHA. Live Pages still `app-B0Zvs1pa.js`. Nothing in #759–#891 to close. pdfium still **4,626,775 B**. Manifest **473 B** Function, TTFB **78 ms**. Leftover `walkthrough` CANCELED on watch-113 `1c3135db` (`dpl_9Zd3sGbeudmTewqoBt3XAmjUCHgz`). Last READY still `956bcf95`.
+- Memory vs Plot #789 on production `/try` + 100 replica pins/photos. t8 (8 min): DOM **957 → 964** (**0.88 / min**), listeners **811 → 812**, heap **8.36 → 9.40 MB**. Plot was **+16k DOM / min**. Not that leak. [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7603181666) stays mount cost. 60-min idle sampler still running (`walkthu-heap-114`, harvest ~23:40 UTC). Older heap sessions left alive.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/950eeeeea7d2c4e783f165fd3332edf9c2e6f240/evidence/audit-architecture/watch-114.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
