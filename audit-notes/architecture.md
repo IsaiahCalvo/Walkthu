@@ -752,6 +752,15 @@ Isaiah: if the 56 px Node strip and oversized Home previews are not issues, leav
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/3c429498721bbde935f994e22aea6d3ef37c3ce9/evidence/audit-architecture/watch-48.md
 
+### Cycle 5 / watch-49 (03:24 UTC)
+
+- `origin/master` still **`29e3048e`**. Nightly READY of that SHA. Nothing in #759–#891 to close.
+- Hosting $ remeasured (public prices 2026-12-10). Variable is still **~$2.81/user/mo**, almost all `gpt-transcribe` **$2.70**. Dual-pass still **+$12** if on. CF Functions **$0** at 10/100 DAU; Free 100k/day now holds to **~259 DAU** (Home lazy cut previews 3,000 → 600).
+- Function split: poll **9,000 (78%)**, photo proxy **1,680**, Home preview **600**, asset-urls **150**, manifest/bootstrap **150**. Total **~11,580**.
+- 100 DAU of **2.57 MiB** originals would overage Pro egress (**~$15** / **~$0.15/user**). Typical 1.5 MiB stays inside 250 GB. Comments: [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7573891944), [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813#issuecomment-7573891948). No new issue.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/f44feebcfb65f526faa1fda4d9ca2cd8dbaed339/evidence/audit-architecture/watch-49.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
