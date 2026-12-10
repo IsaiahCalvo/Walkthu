@@ -1,0 +1,267 @@
+{
+  "skipHeap": "same SHAs as W25; skip #2453 and #904 retest",
+  "survey120": {
+    "firstMs": 4431,
+    "appeared": "page",
+    "pill": [
+      "1",
+      "120"
+    ],
+    "pageDivs": 120,
+    "canvases": 8,
+    "jank": {
+      "n": 6,
+      "over50": 6,
+      "totalMs": 2092,
+      "max": 535,
+      "sample": [
+        {
+          "name": "self",
+          "dur": 247,
+          "start": 9556
+        },
+        {
+          "name": "self",
+          "dur": 530,
+          "start": 9857
+        },
+        {
+          "name": "self",
+          "dur": 237,
+          "start": 10430
+        },
+        {
+          "name": "self",
+          "dur": 280,
+          "start": 10735
+        },
+        {
+          "name": "self",
+          "dur": 263,
+          "start": 11047
+        },
+        {
+          "name": "self",
+          "dur": 535,
+          "start": 11366
+        }
+      ]
+    },
+    "heap": [
+      40.1,
+      40.1,
+      40.1
+    ],
+    "wall": 12629
+  },
+  "surveyLarge": {
+    "firstMs": 4250,
+    "appeared": "page",
+    "pill": [
+      "1",
+      "1"
+    ],
+    "canvases": 2,
+    "canvasSizes": [
+      "652×843",
+      "0×0"
+    ],
+    "jank": {
+      "n": 0,
+      "over50": 0,
+      "totalMs": 0,
+      "max": 0,
+      "sample": []
+    },
+    "heap": [
+      40.1,
+      40.1
+    ],
+    "wall": 10103
+  },
+  "surveyPkg": {
+    "firstMs": 4974,
+    "appeared": "page",
+    "pill": [
+      "1",
+      "36"
+    ],
+    "pageDivs": 36,
+    "canvases": 12,
+    "jank": {
+      "n": 6,
+      "over50": 6,
+      "totalMs": 2204,
+      "max": 662,
+      "sample": [
+        {
+          "name": "self",
+          "dur": 204,
+          "start": 12221
+        },
+        {
+          "name": "self",
+          "dur": 234,
+          "start": 12507
+        },
+        {
+          "name": "self",
+          "dur": 287,
+          "start": 12794
+        },
+        {
+          "name": "self",
+          "dur": 662,
+          "start": 13191
+        },
+        {
+          "name": "self",
+          "dur": 611,
+          "start": 14024
+        },
+        {
+          "name": "self",
+          "dur": 206,
+          "start": 14684
+        }
+      ]
+    },
+    "heap": [
+      40.1,
+      40.1
+    ],
+    "wall": 15398
+  },
+  "plotBig": {
+    "firstMs": 5730,
+    "jank": {
+      "n": 0,
+      "over50": 0,
+      "totalMs": 0,
+      "max": 0,
+      "sample": []
+    },
+    "heap": [
+      272.8,
+      272.8
+    ],
+    "importMsg": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the pr",
+    "wall": 17912
+  },
+  "orient": {
+    "survey": {
+      "paths": [
+        77,
+        77,
+        77
+      ],
+      "zoom": [
+        null,
+        null,
+        null
+      ],
+      "vw": [
+        390,
+        844,
+        390
+      ],
+      "keptPaths": true,
+      "landSnippet": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+      "backTools": [
+        "Back to documents",
+        "Export",
+        "Previous page",
+        "Jump to page",
+        "Zoom and fit options",
+        "Zoom out",
+        "Zoom in",
+        "Fit page",
+        "Fit width",
+        "Fit height"
+      ]
+    },
+    "plot": {
+      "paths": [
+        639,
+        639,
+        639
+      ],
+      "zoom": [
+        null,
+        "100",
+        null
+      ],
+      "vw": [
+        390,
+        844,
+        390
+      ],
+      "keptPaths": true,
+      "landSnippet": "Home Plot Test Issue Revision 0 B B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DAT",
+      "backTools": [
+        "B01 · Pages",
+        "Find",
+        "Pages",
+        "Template",
+        "Tools",
+        "Layers",
+        "File"
+      ]
+    },
+    "walk": {
+      "paths": [
+        5,
+        4,
+        4
+      ],
+      "zoom": [
+        null,
+        null,
+        null
+      ],
+      "vw": [
+        390,
+        844,
+        390
+      ],
+      "keptPaths": false,
+      "landSnippet": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account to open your walkthroughs. Continue with Google Continue with Microsoft Your walkthroughs save on t",
+      "backTools": [
+        "Continue with Google",
+        "Continue with Microsoft"
+      ]
+    }
+  },
+  "export": {
+    "survey": {
+      "openMs": 3464,
+      "wall": 3959,
+      "formats": {
+        "pdf": true,
+        "png": false,
+        "jpeg": false,
+        "image": false,
+        "share": false
+      },
+      "download": {
+        "name": "Sample floor plan-annotated.pdf",
+        "bytes": 3149,
+        "failure": null,
+        "dest": "/tmp/qa-evidence/evidence/audit-mobile/w32/export/Sample floor plan-annotated.pdf"
+      },
+      "share": {
+        "canShare": false,
+        "canShareFile": false
+      }
+    },
+    "plot": {
+      "openMs": 3416,
+      "wall": 4572,
+      "download": {
+        "name": "Plot Test.pdf",
+        "bytes": 2307519,
+        "failure": null
+      }
+    }
+  }
+}

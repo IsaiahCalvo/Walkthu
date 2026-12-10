@@ -1,0 +1,523 @@
+{
+  "endedAt": "2026-12-10T07:38:19.996Z",
+  "skipHeap": "same SHAs as W25; skip #2453 and #904 retest",
+  "shas": {
+    "survey": "2790cd5",
+    "plot": "593f749",
+    "walkthu": "d16d60b2"
+  },
+  "survey120": {
+    "label": "survey-120",
+    "file": "spike-120-pages.pdf",
+    "bytes": 84271,
+    "homeMs": 2546,
+    "firstMs": 4431,
+    "appeared": "page",
+    "facts": {
+      "pill": [
+        "1",
+        "120"
+      ],
+      "textSlice": "1 / 120 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in spike-120 -pages.pdf On this device · Dec 10, 2026 · 84.3 KB Pages",
+      "pageDivs": 120,
+      "canvases": 8,
+      "canvasSizes": [
+        "652×843",
+        "0×0",
+        "300×150",
+        "0×0",
+        "300×150",
+        "0×0"
+      ],
+      "scrollH": 51443,
+      "clientH": 751,
+      "vw": 390,
+      "vh": 844
+    },
+    "facts2": {
+      "pill": [
+        "4",
+        "120"
+      ],
+      "textSlice": "4 / 120 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in spike-120 -pages.pdf On this device · Dec 10, 2026 · 84.3 KB Pages",
+      "pageDivs": 120,
+      "canvases": 10,
+      "canvasSizes": [
+        "652×843",
+        "0×0",
+        "652×843",
+        "0×0",
+        "652×843",
+        "0×0"
+      ],
+      "scrollH": 51443,
+      "clientH": 751,
+      "vw": 390,
+      "vh": 844
+    },
+    "jank": {
+      "n": 6,
+      "over50": 6,
+      "totalMs": 2092,
+      "max": 535,
+      "sample": [
+        {
+          "name": "self",
+          "dur": 247,
+          "start": 9556
+        },
+        {
+          "name": "self",
+          "dur": 530,
+          "start": 9857
+        },
+        {
+          "name": "self",
+          "dur": 237,
+          "start": 10430
+        },
+        {
+          "name": "self",
+          "dur": 280,
+          "start": 10735
+        },
+        {
+          "name": "self",
+          "dur": 263,
+          "start": 11047
+        },
+        {
+          "name": "self",
+          "dur": 535,
+          "start": 11366
+        }
+      ]
+    },
+    "heap0": 40.1,
+    "heap1": 40.1,
+    "heap2": 40.1,
+    "cdpPeak": 0,
+    "wall": 12629,
+    "png1": "/tmp/qa-evidence/evidence/audit-mobile/w32/big/survey-120-p1.png",
+    "png2": "/tmp/qa-evidence/evidence/audit-mobile/w32/big/survey-120-scrolled.png"
+  },
+  "surveyLarge": {
+    "label": "survey-large",
+    "file": "spike-large-sheet.pdf",
+    "bytes": 5747,
+    "homeMs": 2570,
+    "firstMs": 4250,
+    "appeared": "page",
+    "facts": {
+      "pill": [
+        "1",
+        "1"
+      ],
+      "textSlice": "1 / 1 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in spike-large -sheet.pdf On this device · Dec 10, 2026 · 5.7 KB Pages",
+      "pageDivs": 1,
+      "canvases": 2,
+      "canvasSizes": [
+        "652×843",
+        "0×0"
+      ],
+      "scrollH": 795,
+      "clientH": 751,
+      "vw": 390,
+      "vh": 844
+    },
+    "facts2": {
+      "pill": [
+        "1",
+        "1"
+      ],
+      "textSlice": "1 / 1 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in spike-large -sheet.pdf On this device · Dec 10, 2026 · 5.7 KB Pages",
+      "pageDivs": 1,
+      "canvases": 2,
+      "canvasSizes": [
+        "652×843",
+        "0×0"
+      ],
+      "scrollH": 795,
+      "clientH": 751,
+      "vw": 390,
+      "vh": 844
+    },
+    "jank": {
+      "n": 0,
+      "over50": 0,
+      "totalMs": 0,
+      "max": 0,
+      "sample": []
+    },
+    "heap0": 40.1,
+    "heap1": 40.1,
+    "heap2": 40.1,
+    "cdpPeak": 0,
+    "wall": 10103,
+    "png1": "/tmp/qa-evidence/evidence/audit-mobile/w32/big/survey-large-p1.png",
+    "png2": "/tmp/qa-evidence/evidence/audit-mobile/w32/big/survey-large-scrolled.png"
+  },
+  "surveyPkg": {
+    "label": "survey-pkg2",
+    "file": "package2-rev4.pdf",
+    "bytes": 6311068,
+    "homeMs": 2640,
+    "firstMs": 4974,
+    "appeared": "page",
+    "facts": {
+      "pill": [
+        "1",
+        "36"
+      ],
+      "textSlice": "1 / 36 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in package2 -rev4.pdf On this device · Dec 10, 2026 · 6.31 MB Pages",
+      "pageDivs": 36,
+      "canvases": 12,
+      "canvasSizes": [
+        "300×150",
+        "0×0",
+        "300×150",
+        "0×0",
+        "300×150",
+        "0×0"
+      ],
+      "scrollH": 7756,
+      "clientH": 751,
+      "vw": 390,
+      "vh": 844
+    },
+    "facts2": {
+      "pill": [
+        "6",
+        "36"
+      ],
+      "textSlice": "6 / 36 These files are only on this device. Sign in to keep them safe and use them anywhere. Sign in package2 -rev4.pdf On this device · Dec 10, 2026 · 6.31 MB Pages",
+      "pageDivs": 36,
+      "canvases": 12,
+      "canvasSizes": [
+        "300×150",
+        "0×0",
+        "300×150",
+        "0×0",
+        "300×150",
+        "0×0"
+      ],
+      "scrollH": 7756,
+      "clientH": 751,
+      "vw": 390,
+      "vh": 844
+    },
+    "jank": {
+      "n": 6,
+      "over50": 6,
+      "totalMs": 2204,
+      "max": 662,
+      "sample": [
+        {
+          "name": "self",
+          "dur": 204,
+          "start": 12221
+        },
+        {
+          "name": "self",
+          "dur": 234,
+          "start": 12507
+        },
+        {
+          "name": "self",
+          "dur": 287,
+          "start": 12794
+        },
+        {
+          "name": "self",
+          "dur": 662,
+          "start": 13191
+        },
+        {
+          "name": "self",
+          "dur": 611,
+          "start": 14024
+        },
+        {
+          "name": "self",
+          "dur": 206,
+          "start": 14684
+        }
+      ]
+    },
+    "heap0": 40.1,
+    "heap1": 40.1,
+    "heap2": 40.1,
+    "cdpPeak": 0,
+    "wall": 15398,
+    "png1": "/tmp/qa-evidence/evidence/audit-mobile/w32/big/survey-pkg2-p1.png",
+    "png2": "/tmp/qa-evidence/evidence/audit-mobile/w32/big/survey-pkg2-scrolled.png"
+  },
+  "plotBig": {
+    "find": "find",
+    "firstMs": 5730,
+    "heap1": 272.8,
+    "heap2": 272.8,
+    "jank": {
+      "n": 0,
+      "over50": 0,
+      "totalMs": 0,
+      "max": 0,
+      "sample": []
+    },
+    "importMsg": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the pr",
+    "wall": 17912,
+    "png1": "/tmp/qa-evidence/evidence/audit-mobile/w32/big/plot-p1.png",
+    "png2": "/tmp/qa-evidence/evidence/audit-mobile/w32/big/plot-scrolled.png",
+    "pngImp": "/tmp/qa-evidence/evidence/audit-mobile/w32/big/plot-import.png"
+  },
+  "orient": {
+    "survey": {
+      "label": "survey",
+      "before": {
+        "vw": 390,
+        "vh": 844,
+        "zoom": null,
+        "selected": [
+          "Snapping",
+          "Draw",
+          "Pen",
+          "Red"
+        ],
+        "tools": [
+          "Back to documents",
+          "Export",
+          "Previous page",
+          "Jump to page",
+          "Zoom and fit options",
+          "Zoom out",
+          "Zoom in",
+          "Fit page",
+          "Fit width",
+          "Fit height"
+        ],
+        "paths": 77,
+        "snippet": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in"
+      },
+      "land": {
+        "vw": 844,
+        "vh": 390,
+        "zoom": null,
+        "selected": [
+          "Snapping",
+          "Draw",
+          "Pen",
+          "Red"
+        ],
+        "tools": [
+          "Back to documents",
+          "Export",
+          "Previous page",
+          "Jump to page",
+          "Zoom and fit options",
+          "Zoom out",
+          "Zoom in",
+          "Fit page",
+          "Fit width",
+          "Fit height"
+        ],
+        "paths": 77,
+        "snippet": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in"
+      },
+      "back": {
+        "vw": 390,
+        "vh": 844,
+        "zoom": null,
+        "selected": [
+          "Snapping",
+          "Draw",
+          "Pen",
+          "Red"
+        ],
+        "tools": [
+          "Back to documents",
+          "Export",
+          "Previous page",
+          "Jump to page",
+          "Zoom and fit options",
+          "Zoom out",
+          "Zoom in",
+          "Fit page",
+          "Fit width",
+          "Fit height"
+        ],
+        "paths": 77,
+        "snippet": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in"
+      },
+      "keptPaths": true,
+      "chromeBack": true,
+      "pngP": "/tmp/qa-evidence/evidence/audit-mobile/w32/orient/survey-portrait.png",
+      "pngL": "/tmp/qa-evidence/evidence/audit-mobile/w32/orient/survey-land.png",
+      "pngB": "/tmp/qa-evidence/evidence/audit-mobile/w32/orient/survey-back.png"
+    },
+    "plot": {
+      "label": "plot",
+      "before": {
+        "vw": 390,
+        "vh": 844,
+        "zoom": null,
+        "selected": [
+          "Select",
+          "Select",
+          "Photo",
+          "Off",
+          "Photo",
+          "Light"
+        ],
+        "tools": [
+          "B01 · Pages",
+          "Find",
+          "Pages",
+          "Template",
+          "Tools",
+          "Layers",
+          "File"
+        ],
+        "paths": 639,
+        "snippet": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM,"
+      },
+      "land": {
+        "vw": 844,
+        "vh": 390,
+        "zoom": "100",
+        "selected": [
+          "Select",
+          "Select",
+          "Photo",
+          "Off",
+          "Photo",
+          "Light"
+        ],
+        "tools": [
+          "Home",
+          "Plot Test",
+          "Close Plot Test",
+          "Share or export",
+          "Issue Revision 0",
+          "Account and Settings",
+          "Up to date. Plot saves every",
+          "Menu",
+          "Home",
+          "Pages"
+        ],
+        "paths": 639,
+        "snippet": "Home Plot Test Issue Revision 0 B B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DAT"
+      },
+      "back": {
+        "vw": 390,
+        "vh": 844,
+        "zoom": null,
+        "selected": [
+          "Select",
+          "Select",
+          "Photo",
+          "Off",
+          "Photo",
+          "Light"
+        ],
+        "tools": [
+          "B01 · Pages",
+          "Find",
+          "Pages",
+          "Template",
+          "Tools",
+          "Layers",
+          "File"
+        ],
+        "paths": 639,
+        "snippet": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM,"
+      },
+      "keptPaths": true,
+      "chromeBack": true,
+      "pngP": "/tmp/qa-evidence/evidence/audit-mobile/w32/orient/plot-portrait.png",
+      "pngL": "/tmp/qa-evidence/evidence/audit-mobile/w32/orient/plot-land.png",
+      "pngB": "/tmp/qa-evidence/evidence/audit-mobile/w32/orient/plot-back.png"
+    },
+    "walk": {
+      "label": "walkthru",
+      "before": {
+        "vw": 390,
+        "vh": 844,
+        "zoom": null,
+        "selected": [],
+        "tools": [
+          "Continue with Google",
+          "Continue with Microsoft"
+        ],
+        "paths": 5,
+        "snippet": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account to open your walkthroughs. Continue with Google Continue with Microsoft Your walkthroughs save on t"
+      },
+      "land": {
+        "vw": 844,
+        "vh": 390,
+        "zoom": null,
+        "selected": [],
+        "tools": [
+          "Continue with Google",
+          "Continue with Microsoft"
+        ],
+        "paths": 4,
+        "snippet": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account to open your walkthroughs. Continue with Google Continue with Microsoft Your walkthroughs save on t"
+      },
+      "back": {
+        "vw": 390,
+        "vh": 844,
+        "zoom": null,
+        "selected": [],
+        "tools": [
+          "Continue with Google",
+          "Continue with Microsoft"
+        ],
+        "paths": 4,
+        "snippet": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account to open your walkthroughs. Continue with Google Continue with Microsoft Your walkthroughs save on t"
+      },
+      "keptPaths": false,
+      "chromeBack": true,
+      "pngP": "/tmp/qa-evidence/evidence/audit-mobile/w32/orient/walkthru-portrait.png",
+      "pngL": "/tmp/qa-evidence/evidence/audit-mobile/w32/orient/walkthru-land.png",
+      "pngB": "/tmp/qa-evidence/evidence/audit-mobile/w32/orient/walkthru-back.png"
+    }
+  },
+  "export": {
+    "survey": {
+      "openMs": 3464,
+      "wall": 3959,
+      "sheet": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages Export PDF Sample floor plan.pdf Export as Download PDF Marks Annotated Flattened Plain Marks stay editable in Acrobat, Bluebeam and Survey. Pages All pages 1 This page Page 1 1 Pages with marks 0 Choose pages 1 page · editable marks Cancel Export This is a try-out. Sign in to save your marks. Sig",
+      "formats": {
+        "pdf": true,
+        "png": false,
+        "jpeg": false,
+        "image": false,
+        "share": false
+      },
+      "download": {
+        "name": "Sample floor plan-annotated.pdf",
+        "bytes": 3149,
+        "failure": null,
+        "dest": "/tmp/qa-evidence/evidence/audit-mobile/w32/export/Sample floor plan-annotated.pdf"
+      },
+      "share": {
+        "canShare": false,
+        "canShareFile": false
+      },
+      "pngSheet": "/tmp/qa-evidence/evidence/audit-mobile/w32/export/survey-sheet.png",
+      "pngAfter": "/tmp/qa-evidence/evidence/audit-mobile/w32/export/survey-after.png"
+    },
+    "plot": {
+      "openMs": 3416,
+      "wall": 4572,
+      "sheet": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 076",
+      "download": {
+        "name": "Plot Test.pdf",
+        "bytes": 2307519,
+        "failure": null
+      },
+      "pngSheet": "/tmp/qa-evidence/evidence/audit-mobile/w32/export/plot-sheet.png",
+      "pngAfter": "/tmp/qa-evidence/evidence/audit-mobile/w32/export/plot-after.png"
+    }
+  }
+}
