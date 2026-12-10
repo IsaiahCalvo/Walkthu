@@ -710,6 +710,25 @@ Survey Vite `:5199` guest `/mobile`. Expo web `:8099`. Plot Vite `:5173` guest *
 
 Comments: [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253#issuecomment-7575010675) [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264#issuecomment-7575010681) [#2123](https://github.com/IsaiahCalvo/Survey/issues/2123#issuecomment-7575010673) [#863](https://github.com/IsaiahCalvo/Walkthu/issues/863#issuecomment-7575010663) [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873#issuecomment-7575010900) [#888](https://github.com/IsaiahCalvo/Plot/issues/888#issuecomment-7575010901) [#789](https://github.com/IsaiahCalvo/Plot/issues/789#issuecomment-7575010909).
 
+### W14 retest sweep + real Walkthru 10 min ink (~04:42 UTC)
+
+Survey Vite `:5199` guest `/mobile`. Expo web `:8099`. Plot Vite `:5173` guest **Plot Test**. Docker still **no**. Playwright Chromium 390×844 hasTouch (landscape 844×390, tablet 768). Fast 3G 20 s confirm only. Walkthru endurance unthrottled. Sweep **68996 ms** + Plot/notes retry **36913** + File retry **5563** + ink **603311** ≈ **715 s**. Evidence `qa-evidence` [`aa9caf63`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w14/). Guest / made-up Cedar Studio QA only. No password. No product PR. No Nightly sign-in.
+
+SHAs **unchanged** vs W13: Walkthu `origin/master` `29e3048e`, Survey `origin/main` `c27c2d7`, Plot live `f31cd00`. **No GitHub retest comments** — none of the listed leftovers moved.
+
+W13 Walkthru 10 min miss fixed: `planBox` = largest visible `canvas|img|svg` with w/h > 80 (cream plan **330×248**), not the first 20×20 SVG. Prove stroke path delta **+1**, then **884** strokes over **600 s**.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Fast 3G 20 s confirm | Survey **20260 ms**; Plot **25059** | Survey still **never** usable — gold logo on `rgb(19,19,21)` (`#2253`). Plot still **never** — empty grey/white, `goto` timeout (`#891`). |
+| Walkthru 10 min ink/heap | **603311 ms**; prove **2311** | Paths **22 → 907** (+**885**). Heap **41.9 → 78.0 MB** (+**36.1**), CDP **30.4 → 66.4**, peak **128.7**, GC oscillated ~53–129. **No crash.** Not a Survey-style monotonic leak (`#2453` stands on Survey only). [after](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w14/ink/10min-after.png?raw=true) |
+| Survey 390 leftovers | **5023 ms** | Rail **12** hits ≤30 px (`#2168`). Try-out / Sign in while offline; marks kept (`#2264`). |
+| Walkthru 390 leftovers | **2897** + notes **2021** | Pages · 3, no add/delete/reorder (`#1010`). Notes textarea 667–763 covered by 336 px OSK (`#871`). Offline **silent** (`#863`). Photo → Add media, no Saving (`#873`). OS text scale 2, html still **16 px** (`#870`). Landscape Worn tracker (`#860`). |
+| Plot 390 leftovers | open **23057**; File **5563** | Tools: Select / Measure / Cloud / Text box / Callout / Pen / Line / Erase — **no Hl / Rect** (`#887`). Viewport banner after stroke (`#888`). Sheet **378×378** top-clamped (`#757`). File sheet last rows under dock (`#754`); **no Settings** (`#814`). Offline **silent** (`#892`). |
+| Plot landscape / 768 | land **4625**; 768 **4839** | 844×390 job is **desk** (Issue Revision + inspector) (`#889`). 768 docs header smash **Nproject** (`#884`). |
+
+**New issues:** none. **Comments:** none (nothing moved).
+
 ### W3 03:53 UTC tick — idle
 
 Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Expo web `:8099` 200; mock `:54521` 404; Plot Vite `:5173` 200; Supabase `:54421` 000. Waiting on the 3h window-end timer.
