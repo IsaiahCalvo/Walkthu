@@ -1,0 +1,12 @@
+{
+  "result": {
+    "fatal": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Comments' })\n\n    at /tmp/p21-c.mjs:50:56"
+  },
+  "notes": [
+    "[2026-12-10T05:00:01.134Z] vera share e2e-viewer@example.com|rev=false|acc=false",
+    "[2026-12-10T05:00:36.750Z] FATAL locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Comments' })\n\n    at /tmp/p21-c.mjs:50:56",
+    "[2026-12-10T05:00:36.993Z] shares end e2e-editor@example.com|rev=true || e2e-viewer@example.com|rev=true",
+    "[2026-12-10T05:00:37.057Z] orgs=0",
+    "[2026-12-10T05:00:37.131Z] p13=null|null"
+  ]
+}

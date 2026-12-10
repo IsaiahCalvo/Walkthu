@@ -1,0 +1,213 @@
+{
+  "timings": {
+    "create-public-link": 1632,
+    "invite-vera-viewer": 2594,
+    "invite-eddie-editor": 2584,
+    "create-guest-link": 2034,
+    "eddie-open-walk": 3324,
+    "vera-open-walk": 3342,
+    "public-open": 3314,
+    "olive-add-pin": 2553,
+    "olive-move-pin": 1666,
+    "olive-comment": 2074,
+    "live-wait": 6000,
+    "reload-others": 5045,
+    "revoke-eddie": 1550,
+    "revoke-public": 1091,
+    "revoke-guest": 3000,
+    "revoke-reload": 3999,
+    "walk-total": 71285,
+    "plot-total": 10394,
+    "create-org": 2556,
+    "invite-org-eddie": 2581,
+    "eddie-join-org": 2551,
+    "org-total": 68639
+  },
+  "result": {
+    "walk": {
+      "oliveOpen": {
+        "pins": 1,
+        "body": "Home Untitled walkthrough E Up to date Untitled walkthrough Start C 4 164% 1 / 1"
+      },
+      "shareTabs": [
+        "Public link",
+        "Invite by email",
+        "Guest edit"
+      ],
+      "viewUrl": "http://127.0.0.1:3000/shared/Cg0fLmKahkbJ35EfMa9evfd2foDweERz",
+      "sharesAfterInvite": "e2e-viewer@example.com|viewer|rev=false|acc=false || e2e-editor@example.com|editor|rev=false|acc=false",
+      "guestUrl": "",
+      "eddieOpen": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc",
+        "pins": 1,
+        "body": "Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1"
+      },
+      "veraOpen": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc",
+        "pins": 1,
+        "body": "Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1"
+      },
+      "publicOpen": {
+        "url": "http://127.0.0.1:3000/shared/Cg0fLmKahkbJ35EfMa9evfd2foDweERz",
+        "pins": 1,
+        "body": "Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1"
+      },
+      "live": {
+        "eddiePins": 1,
+        "veraPins": 1,
+        "publicPins": 1,
+        "guestPins": 0,
+        "eddieBody": "Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1",
+        "veraBody": "Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1",
+        "publicBody": "Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1",
+        "eddieHasComment": false,
+        "veraHasComment": false,
+        "publicHasComment": false,
+        "sqlNodes": "1",
+        "sqlComments": "1"
+      },
+      "reload": {
+        "eddiePins": 1,
+        "veraPins": 1,
+        "publicPins": 1,
+        "guestPins": 0,
+        "eddieBody": "Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1",
+        "veraBody": "Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1",
+        "publicBody": "Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1",
+        "eddieHasComment": false,
+        "veraHasComment": false,
+        "publicHasComment": false
+      },
+      "revokeLive": {
+        "eddieUrl": "http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc",
+        "eddiePins": 1,
+        "eddieBody": "Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1",
+        "publicUrl": "http://127.0.0.1:3000/shared/Cg0fLmKahkbJ35EfMa9evfd2foDweERz",
+        "publicBody": "Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1",
+        "guestBody": "",
+        "shares": "e2e-viewer@example.com|viewer|rev=false|acc=false || e2e-editor@example.com|editor|rev=true|acc=false"
+      },
+      "revokeReload": {
+        "eddieUrl": "http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc",
+        "eddieBody": "Home Untitled walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home",
+        "eddiePins": 0,
+        "publicUrl": "http://127.0.0.1:3000/shared/Cg0fLmKahkbJ35EfMa9evfd2foDweERz",
+        "publicBody": "This page isn't here The link may be old or mistyped. Go home",
+        "guestBody": ""
+      }
+    },
+    "plot": {
+      "oliveHome": {
+        "url": "http://127.0.0.1:5174/",
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+      },
+      "fileMenu": "no File button; body=Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "hasShareWord": false,
+      "eddieJobUrl": {
+        "url": "http://127.0.0.1:5174/",
+        "body": "Plot File P12Pass12Plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P12Pass12Plot Sheet B1 REVISION # DATE DESCRIPTION BY EASTERN DAT"
+      },
+      "eddiePlotsApi": {
+        "status": 200,
+        "body": "{\"plots\":[{\"name\":\"P12Pass12Plot.plt\",\"path\":\"P12Pass12Job/P12Pass12Plot.plt\",\"jobFolder\":\"P12Pass12Job\"}]}"
+      }
+    },
+    "org": {
+      "surveyBefore": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Untitled walkthrough.",
+      "sqlAfterCreate": "d0196b77-24e9-49d9-827e-d3ed7c44b6cc|P21 Audit Co 307e|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+      "surveyAfterCreate": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Untitled walkthrough.pdf 1 mark P13 Audit 240566 15 mins ago 4:39 AM Dec 10, 2026 Add label clickable-link-test.pdf P13 A",
+      "invites": "e2e-editor@example.com|member|acc=false",
+      "eddieSurveyCompany": "Home Survey Documents All files 4 Shared by me 0 Shared with me 4 Labels No labels yet Projects Templates Archive EE Eddie Editor Synced · Free Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Untitled walkthrough.pdf 1 mark P13 Audit 240566 — 4:39 AM Dec 10, 2026 Add label clickable-link-test.pdf P13 Audit 240",
+      "members": "c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner|active || f2caad08-b3bf-421c-a1b6-a659d03390d1|member|active",
+      "walkthruOliveSettings": "Home Untitled walkthrough Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you override at send time. Default expiry Per share 24h 3d 7",
+      "walkthruEddieSettings": "Home Untitled walkthrough Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you override at send time. Default expiry Per share 24h 3d ",
+      "eddieWalkHome": "Home Untitled walkthrough Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+      "eddieSeesOliveWalkOnHome": true,
+      "plotEddie": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "plotHasCompany": false,
+      "orgId": "d0196b77-24e9-49d9-827e-d3ed7c44b6cc",
+      "eddieSeesP13ViaCompany": 0,
+      "eddieSeesSeed": 2,
+      "orgsEnd": "",
+      "p13End": "null|null",
+      "collabEnd": "c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner || 75797577-218c-443c-84bb-757ca95a6316|viewer || f2caad08-b3bf-421c-a1b6-a659d03390d1|editor"
+    },
+    "sql": {
+      "nodes": "1",
+      "comments": "1",
+      "shares": "e2e-viewer@example.com|viewer|rev=false|acc=false || e2e-editor@example.com|editor|rev=true|acc=false",
+      "shareLinks": "1|revoked=1",
+      "guestLinks": "0"
+    }
+  },
+  "notes": [
+    "[2026-12-10T04:53:55.014Z] db postgres",
+    "[2026-12-10T04:53:55.123Z] nodes0=1 comments0=1",
+    "[2026-12-10T04:53:55.183Z] orgs0=0",
+    "[2026-12-10T04:53:55.239Z] walk org_id=null",
+    "[2026-12-10T04:53:55.301Z] p13 company=null|null",
+    "[2026-12-10T04:53:55.305Z] harness grep ",
+    "[2026-12-10T04:53:56.646Z] olive walk signin form",
+    "[2026-12-10T04:53:58.444Z] share tabs [\"Public link\",\"Invite by email\",\"Guest edit\"]",
+    "[2026-12-10T04:54:00.355Z] create-public-link=1632ms",
+    "[2026-12-10T04:54:00.363Z] viewUrl http://127.0.0.1:3000/shared/Cg0fLmKahkbJ35EfMa9evfd2foDweERz",
+    "[2026-12-10T04:54:03.718Z] invite-vera-viewer=2594ms",
+    "[2026-12-10T04:54:03.722Z] invite vera dlg Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Permission Viewer Editor Invite by email They get an email with a link to join as Viewer. They sign in or make a free account with that email to open the walk. Message (optional) 0/500 Shows in the email as a note from you. Shift+Enter sends. Send viewer invite e2e-viewer@",
+    "[2026-12-10T04:54:06.335Z] invite-eddie-editor=2584ms",
+    "[2026-12-10T04:54:06.338Z] invite eddie dlg Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Permission Viewer Editor Invite by email They get an email with a link to join as Editor. They sign in or make a free account with that email to open the walk. Message (optional) 0/500 Shows in the email as a note from you. Shift+Enter sends. Send editor invite e2e-editor@example.com can open the walk once they sign in with this email, but the app address isn't set up. ",
+    "[2026-12-10T04:54:06.743Z] shares e2e-viewer@example.com|viewer|rev=false|acc=false || e2e-editor@example.com|editor|rev=false|acc=false",
+    "[2026-12-10T04:54:09.242Z] create-guest-link=2034ms",
+    "[2026-12-10T04:54:17.243Z] guestUrl ",
+    "[2026-12-10T04:54:18.537Z] eddie walk form",
+    "[2026-12-10T04:54:21.039Z] eddie-open-walk=3324ms",
+    "[2026-12-10T04:54:21.044Z] eddie open {\"url\":\"http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc\",\"pins\":1,\"body\":\"Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1\"}",
+    "[2026-12-10T04:54:22.005Z] vera walk form",
+    "[2026-12-10T04:54:24.508Z] vera-open-walk=3342ms",
+    "[2026-12-10T04:54:24.515Z] vera open {\"url\":\"http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc\",\"pins\":1,\"body\":\"Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1\"}",
+    "[2026-12-10T04:54:28.147Z] public-open=3314ms",
+    "[2026-12-10T04:54:28.165Z] public open {\"url\":\"http://127.0.0.1:3000/shared/Cg0fLmKahkbJ35EfMa9evfd2foDweERz\",\"pins\":1,\"body\":\"Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1\"}",
+    "[2026-12-10T04:54:28.420Z] before sql nodes=1 comments=1 olivePins=1",
+    "[2026-12-10T04:54:31.394Z] olive-add-pin=2553ms",
+    "[2026-12-10T04:54:31.529Z] after add pin sql=1 olivePins=2",
+    "[2026-12-10T04:54:33.450Z] olive-move-pin=1666ms",
+    "[2026-12-10T04:54:35.980Z] olive-comment=2074ms",
+    "[2026-12-10T04:54:36.045Z] comments sql=1",
+    "[2026-12-10T04:54:42.243Z] live-wait=6000ms",
+    "[2026-12-10T04:54:42.430Z] LIVE {\"eddiePins\":1,\"veraPins\":1,\"publicPins\":1,\"guestPins\":0,\"eddieBody\":\"Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1\",\"veraBody\":\"Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1\",\"publicBody\":\"Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1\",\"eddieHasComment\":false,\"veraHasComment\":false,\"publicHasComment\":false,\"sqlNodes\":\"1\",\"sqlComments\":\"1\"}",
+    "[2026-12-10T04:54:48.020Z] reload-others=5045ms",
+    "[2026-12-10T04:54:48.076Z] RELOAD {\"eddiePins\":1,\"veraPins\":1,\"publicPins\":1,\"guestPins\":0,\"eddieBody\":\"Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1\",\"veraBody\":\"Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1\",\"publicBody\":\"Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1\",\"eddieHasComment\":false,\"veraHasComment\":false,\"publicHasComment\":false}",
+    "[2026-12-10T04:54:51.204Z] revoke-eddie=1550ms",
+    "[2026-12-10T04:54:51.265Z] after revoke shares e2e-viewer@example.com|viewer|rev=false|acc=false || e2e-editor@example.com|editor|rev=true|acc=false",
+    "[2026-12-10T04:54:52.404Z] revoke-public=1091ms",
+    "[2026-12-10T04:54:55.462Z] revoke-guest=3000ms",
+    "[2026-12-10T04:55:01.827Z] REVOKE LIVE {\"eddieUrl\":\"http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc\",\"eddiePins\":1,\"eddieBody\":\"Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1\",\"publicUrl\":\"http://127.0.0.1:3000/shared/Cg0fLmKahkbJ35EfMa9evfd2foDweERz\",\"publicBody\":\"Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1\",\"guestBody\":\"\",\"shares\":\"e2e-viewer@example.com|viewer|rev=false|acc=false || e2e-editor@example.com|editor|rev=true|acc=false\"}",
+    "[2026-12-10T04:55:06.386Z] revoke-reload=3999ms",
+    "[2026-12-10T04:55:06.424Z] REVOKE RELOAD {\"eddieUrl\":\"http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc\",\"eddieBody\":\"Home Untitled walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home\",\"eddiePins\":0,\"publicUrl\":\"http://127.0.0.1:3000/shared/Cg0fLmKahkbJ35EfMa9evfd2foDweERz\",\"publicBody\":\"This page isn't here The link may be old or mistyped. Go home\",\"guestBody\":\"\"}",
+    "[2026-12-10T04:55:06.961Z] walk-total=71285ms",
+    "[2026-12-10T04:55:09.787Z] plot olive {\"url\":\"http://127.0.0.1:5174/\",\"body\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt\"}",
+    "[2026-12-10T04:55:13.939Z] no File button; body=Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "[2026-12-10T04:55:17.133Z] plot eddie job {\"url\":\"http://127.0.0.1:5174/\",\"body\":\"Plot File P12Pass12Plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P12Pass12Plot Sheet B1 REVISION # DATE DESCRIPTION BY EASTERN DAT\"}",
+    "[2026-12-10T04:55:17.355Z] plot eddie /api/plots {\"status\":200,\"body\":\"{\\\"plots\\\":[{\\\"name\\\":\\\"P12Pass12Plot.plt\\\",\\\"path\\\":\\\"P12Pass12Job/P12Pass12Plot.plt\\\",\\\"jobFolder\\\":\\\"P12Pass12Job\\\"}]}\"}",
+    "[2026-12-10T04:55:17.355Z] plot-total=10394ms",
+    "[2026-12-10T04:55:21.360Z] survey company before Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Untitled walkthrough.",
+    "[2026-12-10T04:55:23.916Z] create-org=2556ms",
+    "[2026-12-10T04:55:23.976Z] orgs d0196b77-24e9-49d9-827e-d3ed7c44b6cc|P21 Audit Co 307e|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+    "[2026-12-10T04:55:26.836Z] invite-org-eddie=2581ms",
+    "[2026-12-10T04:55:26.895Z] org invites e2e-editor@example.com|member|acc=false",
+    "[2026-12-10T04:55:30.820Z] eddie survey company Home Survey Documents All files 4 Shared by me 0 Shared with me 4 Labels No labels yet Projects Templates Archive EE Eddie Editor Synced · Free Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Untitled walkthrough.pdf 1 mark P13 Audit 240566 — 4:39 AM Dec 10, 2026 Add label clickable-link-test.pdf P13 Audit 240",
+    "[2026-12-10T04:55:33.653Z] eddie-join-org=2551ms",
+    "[2026-12-10T04:55:33.711Z] members c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner|active || f2caad08-b3bf-421c-a1b6-a659d03390d1|member|active",
+    "[2026-12-10T04:55:44.832Z] walkthru olive settings Home Untitled walkthrough Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Em",
+    "[2026-12-10T04:55:59.095Z] walkthru eddie settings Home Untitled walkthrough Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares E",
+    "[2026-12-10T04:56:09.856Z] eddie walk home sees untitled=true Home Untitled walkthrough Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+    "[2026-12-10T04:56:11.815Z] plot org words=false Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "[2026-12-10T04:56:12.050Z] eddie collab before f2caad08-b3bf-421c-a1b6-a659d03390d1|editor",
+    "[2026-12-10T04:56:12.227Z] stripped eddie collab; company_access=",
+    "[2026-12-10T04:56:21.595Z] eddie sees P13=0 seed=2 body=Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name La",
+    "[2026-12-10T04:56:22.093Z] restored P13 collab/company c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner || 75797577-218c-443c-84bb-757ca95a6316|viewer || f2caad08-b3bf-421c-a1b6-a659d03390d1|editor",
+    "[2026-12-10T04:56:25.994Z] cleanup orgs= p13=null|null collab=c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner || 75797577-218c-443c-84bb-757ca95a6316|viewer || f2caad08-b3bf-421c-a1b6-a659d03390d1|editor",
+    "[2026-12-10T04:56:25.994Z] org-total=68639ms",
+    "[2026-12-10T04:56:26.303Z] sql end {\"nodes\":\"1\",\"comments\":\"1\",\"shares\":\"e2e-viewer@example.com|viewer|rev=false|acc=false || e2e-editor@example.com|editor|rev=true|acc=false\",\"shareLinks\":\"1|revoked=1\",\"guestLinks\":\"0\"}",
+    "[2026-12-10T04:56:26.315Z] harness-end clean"
+  ]
+}

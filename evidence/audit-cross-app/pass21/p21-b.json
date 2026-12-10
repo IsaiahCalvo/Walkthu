@@ -1,0 +1,73 @@
+{
+  "timings": {
+    "place-pin": 3604,
+    "move-pin": 1708,
+    "post-comment": 2551
+  },
+  "result": {
+    "viewUrl": "http://127.0.0.1:3000/shared/O52frdK6qzx32GlZQdTmprv6d6OmIilU",
+    "before": {
+      "olivePins": 1,
+      "veraPins": 1,
+      "publicPins": 1,
+      "sqlNodes": "1",
+      "sqlComments": "1"
+    },
+    "afterPin": {
+      "olivePins": 1,
+      "sqlNodes": "1"
+    },
+    "pinPos": "5017005a-bcb1-47e7-af5d-e5062b58277a|0.489|0.435|P19 Camera pin",
+    "afterComment": {
+      "sqlComments": "2",
+      "panel": "Open 2 Resolved 0 Sheet 1 You Just now P21 page comment 307e Reply Resolve Sheet 1 You 1 h ago P15 Walkthru comment for #2199 Reply Resolve"
+    },
+    "live": {
+      "veraPins": 1,
+      "publicPins": 1,
+      "veraHasComment": false,
+      "publicHasComment": false,
+      "veraBody": "Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1",
+      "publicBody": "Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1"
+    },
+    "reload": {
+      "veraPins": 1,
+      "publicPins": 1,
+      "veraHasComment": false,
+      "publicHasComment": false,
+      "veraBody": "Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1",
+      "publicBody": "Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1"
+    },
+    "p13Access": "d8226551-baaf-46af-8d79-60a3ad6432e1|viewer",
+    "members": "c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner|active || f2caad08-b3bf-421c-a1b6-a659d03390d1|member|active",
+    "collab": "c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner|invite || 75797577-218c-443c-84bb-757ca95a6316|viewer|invite || f2caad08-b3bf-421c-a1b6-a659d03390d1|editor|invite",
+    "eddieSeesP13": 0,
+    "eddieProjects": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Ph",
+    "cleanup": {
+      "orgs": "1",
+      "p13": "d8226551-baaf-46af-8d79-60a3ad6432e1|viewer",
+      "collab": "c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner || 75797577-218c-443c-84bb-757ca95a6316|viewer || f2caad08-b3bf-421c-a1b6-a659d03390d1|editor",
+      "shares": "e2e-editor@example.com|rev=true || e2e-viewer@example.com|rev=true"
+    }
+  },
+  "notes": [
+    "[2026-12-10T04:58:27.292Z] nodes0=1 comments0=1",
+    "[2026-12-10T04:58:32.181Z] viewUrl http://127.0.0.1:3000/shared/O52frdK6qzx32GlZQdTmprv6d6OmIilU",
+    "[2026-12-10T04:58:37.835Z] before {\"olivePins\":1,\"veraPins\":1,\"publicPins\":1,\"sqlNodes\":\"1\",\"sqlComments\":\"1\"}",
+    "[2026-12-10T04:58:41.873Z] place-pin=3604ms",
+    "[2026-12-10T04:58:41.931Z] after pin {\"olivePins\":1,\"sqlNodes\":\"1\"}",
+    "[2026-12-10T04:58:43.778Z] move-pin=1708ms",
+    "[2026-12-10T04:58:43.853Z] pin pos 5017005a-bcb1-47e7-af5d-e5062b58277a|0.489|0.435|P19 Camera pin",
+    "[2026-12-10T04:58:46.746Z] post-comment=2551ms",
+    "[2026-12-10T04:58:46.811Z] after comment {\"sqlComments\":\"2\",\"panel\":\"Open 2 Resolved 0 Sheet 1 You Just now P21 page comment 307e Reply Resolve Sheet 1 You 1 h ago P15 Walkthru comment for #2199 Reply Resolve\"}",
+    "[2026-12-10T04:58:53.954Z] LIVE {\"veraPins\":1,\"publicPins\":1,\"veraHasComment\":false,\"publicHasComment\":false,\"veraBody\":\"Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1\",\"publicBody\":\"Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1\"}",
+    "[2026-12-10T04:58:58.407Z] RELOAD {\"veraPins\":1,\"publicPins\":1,\"veraHasComment\":false,\"publicHasComment\":false,\"veraBody\":\"Home Untitled walkthrough E Untitled walkthrough View only. Ask the owner if you need to edit. C 164% 1 / 1\",\"publicBody\":\"Untitled walkthrough Read-only share view. Shared 12/10/2026, expires in 7 days 150% 1 / 1\"}",
+    "[2026-12-10T04:59:04.838Z] orgId d8226551-baaf-46af-8d79-60a3ad6432e1",
+    "[2026-12-10T04:59:12.011Z] p13 access d8226551-baaf-46af-8d79-60a3ad6432e1|viewer",
+    "[2026-12-10T04:59:17.839Z] members c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner|active || f2caad08-b3bf-421c-a1b6-a659d03390d1|member|active",
+    "[2026-12-10T04:59:17.917Z] collab c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner|invite || 75797577-218c-443c-84bb-757ca95a6316|viewer|invite || f2caad08-b3bf-421c-a1b6-a659d03390d1|editor|invite",
+    "[2026-12-10T04:59:18.060Z] after strip invite collab c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner|invite || 75797577-218c-443c-84bb-757ca95a6316|viewer|invite",
+    "[2026-12-10T04:59:27.390Z] eddieSeesP13=0 Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Ph",
+    "[2026-12-10T04:59:28.287Z] cleanup {\"orgs\":\"1\",\"p13\":\"d8226551-baaf-46af-8d79-60a3ad6432e1|viewer\",\"collab\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed|owner || 75797577-218c-443c-84bb-757ca95a6316|viewer || f2caad08-b3bf-421c-a1b6-a659d03390d1|editor\",\"shares\":\"e2e-editor@example.com|rev=true || e2e-viewer@example.com|rev=true\"}"
+  ]
+}
