@@ -1,0 +1,18 @@
+Walkthru Nightly, Dec 9 2026, 9:40-9:47 PM ET. Chrome (headless) on a Linux box, 16 GB RAM, load average 0.6-3.0, desktop 1280x800 and phone emulation 390x844.
+Site latency from the box: time to first byte 50-100 ms.
+File: a Plot "Survey package" (.kvjob), 2.29 MB, 13 pages (PDFs), 4 devices. The same file every run.
+Path: Documents > New / Import > From this device > Choose file. Timer starts when the file is chosen and stops when the new walk shows "1 / 13".
+
+run              to walk URL   to "1 / 13" shown   requests   walk tabs open at the end (incl. the new walk)
+desktop run 1    68.9 s        69.7 s              143        1
+desktop run 2    37.3 s        38.2 s              123        2
+desktop run 3    40.9 s        41.5 s              115        3
+phone 390 run 1  109.3 s       110.1 s             137        1
+phone 390 run 2  49.9 s        50.5 s              115        1
+
+Where the time goes (desktop run 3, same shape in the others):
+- The 13 pages are handled one after another, never more than 2 requests at once.
+- Per page: 2 calls to the walkthrough-upload-actions endpoint (about 0.85 s each, 26 calls, 22 s in total),
+  2 uploads to storage (26 PUTs, 5.9 s in total), 1 floor_assets read, 1 auth check, and the PDF worker file fetched twice (26 fetches).
+- The first request starts about 3.7 s after the file is chosen and the last ends at 43 s.
+- Slowest single calls: 1.2-3.0 s (upload-actions).
