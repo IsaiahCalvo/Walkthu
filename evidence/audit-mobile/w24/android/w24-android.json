@@ -1,0 +1,342 @@
+{
+  "endedAt": "2026-12-10T06:35:59.497Z",
+  "rows": [
+    {
+      "app": "survey",
+      "size": "android-360",
+      "openMs": 3527,
+      "wallMs": 6021,
+      "inked": true,
+      "paths0": 75,
+      "paths1": 77,
+      "handles": {
+        "handleNodes": [],
+        "pathCount": 79
+      },
+      "pinch": {
+        "ms": 865,
+        "before": {
+          "scale": 1,
+          "innerW": 360,
+          "sheet": {
+            "w": 296,
+            "h": 191.515625,
+            "tag": "CANVAS"
+          }
+        },
+        "after": {
+          "scale": 1,
+          "sheet": {
+            "w": 880.890625,
+            "h": 569.984375,
+            "tag": "CANVAS"
+          }
+        },
+        "pageZoomed": false,
+        "sheetGrew": true
+      },
+      "chrome": {
+        "hasFind": false,
+        "hasDocuments": false,
+        "hasIssueRevision": false,
+        "hasTryOut": true,
+        "hasPen": true,
+        "snippet": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in"
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w24/android/survey-android-360.png"
+    },
+    {
+      "app": "plot",
+      "size": "android-360",
+      "openMs": 4058,
+      "wallMs": 5739,
+      "inked": false,
+      "paths0": 627,
+      "paths1": 627,
+      "handles": {
+        "handleNodes": [],
+        "pathCount": 627
+      },
+      "pinch": {
+        "ms": 754,
+        "before": {
+          "scale": 1,
+          "innerW": 360,
+          "sheet": {
+            "w": 388.1951904296875,
+            "h": 258.7967834472656,
+            "tag": "svg"
+          }
+        },
+        "after": {
+          "scale": 1,
+          "sheet": {
+            "w": 388.1951904296875,
+            "h": 258.7967834472656,
+            "tag": "svg"
+          }
+        },
+        "pageZoomed": false,
+        "sheetGrew": false
+      },
+      "chrome": {
+        "hasFind": true,
+        "hasDocuments": false,
+        "hasIssueRevision": false,
+        "hasTryOut": false,
+        "hasPen": false,
+        "snippet": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 076"
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w24/android/plot-android-360.png"
+    },
+    {
+      "app": "survey",
+      "size": "android-412",
+      "openMs": 3409,
+      "wallMs": 5864,
+      "inked": true,
+      "paths0": 75,
+      "paths1": 77,
+      "handles": {
+        "handleNodes": [],
+        "pathCount": 79
+      },
+      "pinch": {
+        "ms": 829,
+        "before": {
+          "scale": 1,
+          "innerW": 412,
+          "sheet": {
+            "w": 348,
+            "h": 225.171875,
+            "tag": "CANVAS"
+          }
+        },
+        "after": {
+          "scale": 1,
+          "sheet": {
+            "w": 1035.640625,
+            "h": 670.125,
+            "tag": "CANVAS"
+          }
+        },
+        "pageZoomed": false,
+        "sheetGrew": true
+      },
+      "chrome": {
+        "hasFind": false,
+        "hasDocuments": false,
+        "hasIssueRevision": false,
+        "hasTryOut": true,
+        "hasPen": true,
+        "snippet": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in"
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w24/android/survey-android-412.png"
+    },
+    {
+      "app": "plot",
+      "size": "android-412",
+      "openMs": 3969,
+      "wallMs": 5672,
+      "inked": false,
+      "paths0": 627,
+      "paths1": 627,
+      "handles": {
+        "handleNodes": [],
+        "pathCount": 627
+      },
+      "pinch": {
+        "ms": 723,
+        "before": {
+          "scale": 1,
+          "innerW": 412,
+          "sheet": {
+            "w": 446.20135498046875,
+            "h": 297.4675598144531,
+            "tag": "svg"
+          }
+        },
+        "after": {
+          "scale": 1,
+          "sheet": {
+            "w": 446.20135498046875,
+            "h": 297.4675598144531,
+            "tag": "svg"
+          }
+        },
+        "pageZoomed": false,
+        "sheetGrew": false
+      },
+      "chrome": {
+        "hasFind": true,
+        "hasDocuments": false,
+        "hasIssueRevision": false,
+        "hasTryOut": false,
+        "hasPen": false,
+        "snippet": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 076"
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w24/android/plot-android-412.png"
+    },
+    {
+      "app": "survey",
+      "size": "desk-1280",
+      "openMs": 3495,
+      "wallMs": 6073,
+      "inked": true,
+      "paths0": 88,
+      "paths1": 90,
+      "handles": {
+        "handleNodes": [
+          {
+            "w": 28,
+            "h": 28,
+            "cls": "chrome-control",
+            "tag": "BUTTON"
+          },
+          {
+            "w": 16,
+            "h": 28,
+            "cls": "chrome-control",
+            "tag": "BUTTON"
+          },
+          {
+            "w": 28,
+            "h": 28,
+            "cls": "btn chrome-control chrome-history",
+            "tag": "BUTTON"
+          },
+          {
+            "w": 28,
+            "h": 28,
+            "cls": "btn chrome-control chrome-history",
+            "tag": "BUTTON"
+          },
+          {
+            "w": 28,
+            "h": 28,
+            "cls": "btn chrome-control btn-default",
+            "tag": "BUTTON"
+          },
+          {
+            "w": 28,
+            "h": 28,
+            "cls": "btn chrome-control btn-default",
+            "tag": "BUTTON"
+          },
+          {
+            "w": 28,
+            "h": 28,
+            "cls": "btn chrome-control btn-active",
+            "tag": "BUTTON"
+          },
+          {
+            "w": 28,
+            "h": 28,
+            "cls": "btn chrome-control btn-default",
+            "tag": "BUTTON"
+          },
+          {
+            "w": 28,
+            "h": 28,
+            "cls": "btn chrome-control btn-default",
+            "tag": "BUTTON"
+          },
+          {
+            "w": 16.8,
+            "h": 16.8,
+            "cls": "btn chrome-control btn-default",
+            "tag": "BUTTON"
+          },
+          {
+            "w": 28,
+            "h": 28,
+            "cls": "btn chrome-subcontrol btn-active",
+            "tag": "BUTTON"
+          },
+          {
+            "w": 28,
+            "h": 28,
+            "cls": "btn chrome-subcontrol btn-ghost",
+            "tag": "BUTTON"
+          }
+        ],
+        "pathCount": 92
+      },
+      "pinch": {
+        "ms": 836,
+        "before": {
+          "scale": 1,
+          "innerW": 1280,
+          "sheet": {
+            "w": 1007.125,
+            "h": 651.65625,
+            "tag": "CANVAS"
+          }
+        },
+        "after": {
+          "scale": 1,
+          "sheet": {
+            "w": 2997.203125,
+            "h": 1939.359375,
+            "tag": "CANVAS"
+          }
+        },
+        "pageZoomed": false,
+        "sheetGrew": true
+      },
+      "chrome": {
+        "hasFind": false,
+        "hasDocuments": true,
+        "hasIssueRevision": false,
+        "hasTryOut": true,
+        "hasPen": true,
+        "snippet": "Home Sample floor plan.pdf 3 pt Survey Documents Projects Templates Archive Sign in Documents 0 files New / Import File Project Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. "
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w24/android/survey-desk-1280.png"
+    },
+    {
+      "app": "plot",
+      "size": "desk-1280",
+      "openMs": 27151,
+      "wallMs": 28868,
+      "inked": false,
+      "paths0": 627,
+      "paths1": 627,
+      "handles": {
+        "handleNodes": [],
+        "pathCount": 627
+      },
+      "pinch": {
+        "ms": 743,
+        "before": {
+          "scale": 1,
+          "innerW": 1280,
+          "sheet": {
+            "w": 880.0000610351562,
+            "h": 586.6666870117188,
+            "tag": "svg"
+          }
+        },
+        "after": {
+          "scale": 1,
+          "sheet": {
+            "w": 880.0000610351562,
+            "h": 586.6666870117188,
+            "tag": "svg"
+          }
+        },
+        "pageZoomed": false,
+        "sheetGrew": false
+      },
+      "chrome": {
+        "hasFind": false,
+        "hasDocuments": false,
+        "hasIssueRevision": true,
+        "hasTryOut": false,
+        "hasPen": true,
+        "snippet": "Home Plot Test Issue Revision 0 B B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 4"
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w24/android/plot-desk-1280.png"
+    }
+  ]
+}

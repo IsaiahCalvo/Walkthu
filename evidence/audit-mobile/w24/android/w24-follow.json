@@ -1,0 +1,521 @@
+{
+  "endedAt": "2026-12-10T06:37:42.005Z",
+  "plot": {
+    "openMs": 3438,
+    "start": {
+      "focus": "sheet",
+      "zoomPercent": " Plot TestTest.plt Sign in to share…Send",
+      "banner": null,
+      "toolsOpen": false,
+      "hasPenBtn": true,
+      "sheet": {
+        "w": 0,
+        "h": 0,
+        "tag": "svg",
+        "cls": "[object SVGAnimatedString]"
+      },
+      "viewport": {
+        "w": 348,
+        "h": 247,
+        "tag": "DIV",
+        "cls": "viewport-hit    "
+      },
+      "plan": {
+        "w": 185.3,
+        "h": 247,
+        "tag": "IMG",
+        "cls": "underlay-graphic"
+      },
+      "handles": [
+        {
+          "w": 0,
+          "h": 0,
+          "tag": "SPAN",
+          "cls": "panel-resize"
+        }
+      ],
+      "paths": 627,
+      "notif": {
+        "Notification": "function",
+        "permission": "denied",
+        "sw": true,
+        "push": false
+      }
+    },
+    "afterTools": {
+      "focus": "sheet",
+      "zoomPercent": " Plot TestTest.plt Sign in to share…Send",
+      "banner": null,
+      "toolsOpen": true,
+      "hasPenBtn": true,
+      "sheet": {
+        "w": 0,
+        "h": 0,
+        "tag": "svg",
+        "cls": "[object SVGAnimatedString]"
+      },
+      "viewport": {
+        "w": 348,
+        "h": 247,
+        "tag": "DIV",
+        "cls": "viewport-hit    "
+      },
+      "plan": {
+        "w": 185.3,
+        "h": 247,
+        "tag": "IMG",
+        "cls": "underlay-picture-tone"
+      },
+      "handles": [
+        {
+          "w": 0,
+          "h": 0,
+          "tag": "SPAN",
+          "cls": "panel-resize"
+        }
+      ],
+      "paths": 627,
+      "notif": {
+        "Notification": "function",
+        "permission": "denied",
+        "sw": true,
+        "push": false
+      }
+    },
+    "penClicked": true,
+    "afterPen": {
+      "focus": "viewport",
+      "zoomPercent": "Opacity 100%",
+      "banner": "Viewport",
+      "toolsOpen": false,
+      "hasPenBtn": true,
+      "sheet": {
+        "w": 0,
+        "h": 0,
+        "tag": "svg",
+        "cls": "[object SVGAnimatedString]"
+      },
+      "viewport": {
+        "w": 348,
+        "h": 247,
+        "tag": "DIV",
+        "cls": "viewport-hit is-live   "
+      },
+      "plan": {
+        "w": 185.3,
+        "h": 247,
+        "tag": "IMG",
+        "cls": "underlay-picture-tone"
+      },
+      "handles": [
+        {
+          "w": 0,
+          "h": 0,
+          "tag": "SPAN",
+          "cls": "panel-resize"
+        }
+      ],
+      "paths": 623,
+      "notif": {
+        "Notification": "function",
+        "permission": "denied",
+        "sw": true,
+        "push": false
+      }
+    },
+    "paths0": 623,
+    "paths1": 632,
+    "inked": true,
+    "pinchSheet": {
+      "before": {
+        "focus": "viewport",
+        "zoomPercent": "Opacity 100%",
+        "banner": "Viewport",
+        "toolsOpen": false,
+        "hasPenBtn": true,
+        "sheet": {
+          "w": 0,
+          "h": 0,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "viewport": {
+          "w": 348,
+          "h": 247,
+          "tag": "DIV",
+          "cls": "viewport-hit is-live   "
+        },
+        "plan": {
+          "w": 185.3,
+          "h": 247,
+          "tag": "IMG",
+          "cls": "underlay-picture-tone"
+        },
+        "handles": [
+          {
+            "w": 0,
+            "h": 0,
+            "tag": "SPAN",
+            "cls": "panel-resize"
+          },
+          {
+            "w": 12.6,
+            "h": 3.6,
+            "tag": "rect",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 3.6,
+            "h": 12.6,
+            "tag": "rect",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 12.6,
+            "h": 3.6,
+            "tag": "rect",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 3.6,
+            "h": 12.6,
+            "tag": "rect",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 4.9,
+            "h": 4.9,
+            "tag": "circle",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 4.9,
+            "h": 4.9,
+            "tag": "circle",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 4.9,
+            "h": 4.9,
+            "tag": "circle",
+            "cls": "[object SVGAnimatedString]"
+          }
+        ],
+        "paths": 632,
+        "notif": {
+          "Notification": "function",
+          "permission": "denied",
+          "sw": true,
+          "push": false
+        }
+      },
+      "after": {
+        "focus": "viewport",
+        "zoomPercent": "Opacity 100%",
+        "banner": "Viewport",
+        "toolsOpen": false,
+        "hasPenBtn": true,
+        "sheet": {
+          "w": 0,
+          "h": 0,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "viewport": {
+          "w": 348,
+          "h": 247,
+          "tag": "DIV",
+          "cls": "viewport-hit is-live   "
+        },
+        "plan": {
+          "w": 551.4,
+          "h": 735.2,
+          "tag": "IMG",
+          "cls": "underlay-picture-tone"
+        },
+        "handles": [
+          {
+            "w": 0,
+            "h": 0,
+            "tag": "SPAN",
+            "cls": "panel-resize"
+          },
+          {
+            "w": 28,
+            "h": 8,
+            "tag": "rect",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 8,
+            "h": 28,
+            "tag": "rect",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 28,
+            "h": 8,
+            "tag": "rect",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 8,
+            "h": 28,
+            "tag": "rect",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 11,
+            "h": 11,
+            "tag": "circle",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 11,
+            "h": 11,
+            "tag": "circle",
+            "cls": "[object SVGAnimatedString]"
+          },
+          {
+            "w": 11,
+            "h": 11,
+            "tag": "circle",
+            "cls": "[object SVGAnimatedString]"
+          }
+        ],
+        "paths": 632,
+        "notif": {
+          "Notification": "function",
+          "permission": "denied",
+          "sw": true,
+          "push": false
+        }
+      },
+      "grew": false,
+      "planGrew": true,
+      "percentChanged": false
+    },
+    "afterDbl": {
+      "focus": "viewport",
+      "zoomPercent": " Plot TestTest.plt Sign in to share…Send",
+      "banner": "Viewport",
+      "toolsOpen": false,
+      "hasPenBtn": true,
+      "sheet": {
+        "w": 0,
+        "h": 0,
+        "tag": "svg",
+        "cls": "[object SVGAnimatedString]"
+      },
+      "viewport": {
+        "w": 348,
+        "h": 247,
+        "tag": "DIV",
+        "cls": "viewport-hit is-live   "
+      },
+      "plan": {
+        "w": 551.4,
+        "h": 735.2,
+        "tag": "IMG",
+        "cls": "underlay-picture-tone"
+      },
+      "handles": [
+        {
+          "w": 0,
+          "h": 0,
+          "tag": "SPAN",
+          "cls": "panel-resize"
+        }
+      ],
+      "paths": 631,
+      "notif": {
+        "Notification": "function",
+        "permission": "denied",
+        "sw": true,
+        "push": false
+      }
+    },
+    "pinchVp": {
+      "before": {
+        "focus": "viewport",
+        "zoomPercent": " Plot TestTest.plt Sign in to share…Send",
+        "banner": "Viewport",
+        "toolsOpen": false,
+        "hasPenBtn": true,
+        "sheet": {
+          "w": 0,
+          "h": 0,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "viewport": {
+          "w": 348,
+          "h": 247,
+          "tag": "DIV",
+          "cls": "viewport-hit is-live   "
+        },
+        "plan": {
+          "w": 551.4,
+          "h": 735.2,
+          "tag": "IMG",
+          "cls": "underlay-picture-tone"
+        },
+        "handles": [
+          {
+            "w": 0,
+            "h": 0,
+            "tag": "SPAN",
+            "cls": "panel-resize"
+          }
+        ],
+        "paths": 631,
+        "notif": {
+          "Notification": "function",
+          "permission": "denied",
+          "sw": true,
+          "push": false
+        }
+      },
+      "after": {
+        "focus": "viewport",
+        "zoomPercent": " Plot TestTest.plt Sign in to share…Send",
+        "banner": "Viewport",
+        "toolsOpen": false,
+        "hasPenBtn": true,
+        "sheet": {
+          "w": 0,
+          "h": 0,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "viewport": {
+          "w": 348,
+          "h": 247,
+          "tag": "DIV",
+          "cls": "viewport-hit is-live   "
+        },
+        "plan": {
+          "w": 1640.9,
+          "h": 2187.9,
+          "tag": "IMG",
+          "cls": "underlay-picture-tone"
+        },
+        "handles": [
+          {
+            "w": 0,
+            "h": 0,
+            "tag": "SPAN",
+            "cls": "panel-resize"
+          }
+        ],
+        "paths": 631,
+        "notif": {
+          "Notification": "function",
+          "permission": "denied",
+          "sw": true,
+          "push": false
+        }
+      },
+      "grew": false,
+      "planGrew": true,
+      "percentChanged": false
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w24/android/plot-360-tools-pen.png",
+    "push": {
+      "Notification": "function",
+      "permission": "denied",
+      "sw": true,
+      "push": false
+    }
+  },
+  "survey": {
+    "openMs": 3434,
+    "paths0": 75,
+    "paths1": 77,
+    "inked": true,
+    "sel": {
+      "circles": [
+        {
+          "tag": "rect",
+          "w": 8,
+          "h": 11,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "tag": "rect",
+          "w": 8,
+          "h": 11,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "tag": "circle",
+          "w": 17,
+          "h": 17,
+          "cls": "[object SVGAnimatedString]"
+        }
+      ],
+      "canvases": 4,
+      "paths": 71,
+      "snippet": "1 / 1 U Box Lasso Text No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your mar"
+    },
+    "pinch": {
+      "before": {
+        "focus": null,
+        "zoomPercent": "1/ 124%Fit pageFit widthFit heightPage g",
+        "banner": null,
+        "toolsOpen": false,
+        "hasPenBtn": false,
+        "sheet": {
+          "w": 17,
+          "h": 17,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "viewport": null,
+        "plan": null,
+        "handles": [],
+        "paths": 71,
+        "notif": {
+          "Notification": "function",
+          "permission": "denied",
+          "sw": true,
+          "push": false
+        }
+      },
+      "after": {
+        "focus": null,
+        "zoomPercent": "1/ 172%Fit pageFit widthFit heightPage g",
+        "banner": null,
+        "toolsOpen": false,
+        "hasPenBtn": false,
+        "sheet": {
+          "w": 17,
+          "h": 17,
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]"
+        },
+        "viewport": null,
+        "plan": null,
+        "handles": [],
+        "paths": 70,
+        "notif": {
+          "Notification": "function",
+          "permission": "denied",
+          "sw": true,
+          "push": false
+        }
+      },
+      "grew": false,
+      "planGrew": false,
+      "percentChanged": true
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w24/android/survey-360-select.png",
+    "push": {
+      "Notification": "function",
+      "permission": "denied",
+      "sw": true,
+      "push": false,
+      "permissionFn": "function"
+    }
+  }
+}

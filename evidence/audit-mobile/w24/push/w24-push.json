@@ -1,0 +1,25 @@
+{
+  "endedAt": "2026-12-10T06:35:00.000Z",
+  "code": {
+    "survey": "No Notification.requestPermission, no pushManager, no serviceWorker.register in src/. AccountSettings.profileNotification is a session-label string, not OS push.",
+    "plot": "No Notification.requestPermission, no pushManager, no serviceWorker.register in src/.",
+    "walkthru": "No expo-notifications, no Notification.requestPermission, no pushManager. Tracker addNotification is BLE protocol, not OS push."
+  },
+  "localRuntime": "Playwright on local Vite. window.Notification / navigator.serviceWorker.pushManager not used by app code.",
+  "competitors": [
+    {
+      "name": "Procore",
+      "surface": "iOS Inspections",
+      "what": "Lock screen and Notification Center alerts when inspections are created, assigned, due, overdue, or closed. Settings → Change Push Notification Settings → Inspections Notifications toggle.",
+      "url": "https://v2.support.procore.com/product-manuals/inspections-ios/tutorials/manage-push-notifications-for-inspections-ios/"
+    },
+    {
+      "name": "Bluebeam",
+      "surface": "Studio Sessions markup",
+      "what": "Studio Session Settings → Permissions → Markup Alert can be Allow. Notification Preferences also cover popup and email so a person does not miss session activity. Bluebeam Cloud has an iOS/Android app.",
+      "url": "https://support.bluebeam.com/studio/how-to/set-notifications-and-alerts.html"
+    }
+  ],
+  "fieldwire": "No public help hit on this pass for Fieldwire mobile push. Not used as evidence.",
+  "suiteGap": "A Survey mark, Walkthru note, or Plot job change never appears on the phone lock screen. Guest local apps have no permission prompt and no SW."
+}

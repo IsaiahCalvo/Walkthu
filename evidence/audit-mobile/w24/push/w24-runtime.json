@@ -1,0 +1,15 @@
+{
+  "plot": {
+    "Notification": "function",
+    "permission": "denied",
+    "sw": true,
+    "push": false
+  },
+  "survey": {
+    "Notification": "function",
+    "permission": "denied",
+    "sw": true,
+    "push": false,
+    "permissionFn": "function"
+  }
+}

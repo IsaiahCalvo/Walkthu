@@ -1,0 +1,84 @@
+{
+  "endedAt": "2026-12-10T06:39:36.225Z",
+  "cpu": 4,
+  "net": "Fast 3G",
+  "viewport": "360x800",
+  "survey": {
+    "app": "survey",
+    "dclMs": 3447,
+    "homeMs": 33528,
+    "usableMs": null,
+    "wall": 33595,
+    "gotSample": false,
+    "inked": false,
+    "opening": false,
+    "paint1": {
+      "list": [
+        {
+          "name": "first-paint",
+          "ms": 644
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 660
+        }
+      ],
+      "fp": 644,
+      "fcp": 660,
+      "dcl": 3441,
+      "inner": ""
+    },
+    "paint2": {
+      "list": [
+        {
+          "name": "first-paint",
+          "ms": 644
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 660
+        }
+      ],
+      "fp": 644,
+      "fcp": 660,
+      "dcl": 3441,
+      "inner": ""
+    },
+    "sampleWait": null,
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w24/slow/survey-360-4x-fast3g.png"
+  },
+  "plot": {
+    "app": "plot",
+    "dclMs": 35001,
+    "usableMs": null,
+    "wall": 65078,
+    "usable": false,
+    "inked": false,
+    "blank": true,
+    "paint1": {
+      "list": [
+        {
+          "name": "first-paint",
+          "ms": 6508
+        }
+      ],
+      "fp": 6508,
+      "fcp": null,
+      "dcl": 0,
+      "inner": ""
+    },
+    "paint2": {
+      "list": [
+        {
+          "name": "first-paint",
+          "ms": 6508
+        }
+      ],
+      "fp": 6508,
+      "fcp": null,
+      "dcl": 0,
+      "inner": ""
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w24/slow/plot-360-4x-fast3g.png"
+  }
+}
