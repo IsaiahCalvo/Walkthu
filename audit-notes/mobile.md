@@ -824,6 +824,21 @@ Docker **still not installed**; `e2e:stack:up` cannot start Kong. Local stub on 
 
 Comments: [#2464](https://github.com/IsaiahCalvo/Survey/issues/2464#issuecomment-7576133704) [#2465](https://github.com/IsaiahCalvo/Survey/issues/2465#issuecomment-7576133705).
 
+### W19 PWA + deep links + contrast + Plot open profile (~05:33 UTC)
+
+Survey Vite `:5199` guest `/mobile`. Expo web `:8099`. Plot Vite `:5173` guest **Plot Test**. **Backend: local stub `:54421` (GET / 200, not Kong; Docker still missing).** Walkthru mock `:54521` 404 on `/`. Plot jobs are local files, not that stub. First pass **58390 ms** + follow **35001 ms**. Evidence [`8b8cabc1`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w19/). Guest / made-up Cedar Studio QA. No password. No product PR. No Nightly sign-in. SHAs unchanged (`29e3048e` / `c27c2d7` / `f31cd00`).
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| PWA / A2HS / splash / offline | **9700 ms** | Survey: `manifest.json` standalone + 192/512/maskable but **no** `rel=manifest`, no splash (`apple-touch-startup-image` 0), no `apple-mobile-web-app-capable`; `/sw.js` HTML; offline **dino** (`#2192`). Walkthru Expo: all manifest/sw/icon paths HTML (`#759`; `#865` stays closed). Plot: same as W16 (`#895`). Standalone `matchMedia` mock does not change chrome. [offline](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w19/pwa/survey-offline.png?raw=true) |
+| Deep links 390 | invite/guest/project **~650** splash; **8 s** follow | `/invite/…` signed out → Sign in to accept (`#2262`). `?guest=` / `?project=` signed out **and** after Continue without an account → empty Documents, query ignored. Walkthru `/shared/…` → Google/Microsoft (`#883`). `?auditPlan=1` opens Lobby door. Plot `?plot=Plot Test/Test.plt` lands **B01** (**3428 ms**). [invite](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w19/deeplink/invite-8s.png?raw=true) |
+| Dark / contrast / forced-colors | Survey dark **3631**; Plot dark **3433**; Walkthru **1189** | Dark+`prefers-contrast: more` readable. Walkthru computed 17× `color:#000` is RN-web false fail. **Forced-colors:** Survey rail glyphs empty — new [#2467](https://github.com/IsaiahCalvo/Survey/issues/2467). Walkthru plan sheet **black** — new [#1021](https://github.com/IsaiahCalvo/Walkthu/issues/1021). Plot dock still labelled; sheet visible. Plot ignores OS dark (stays light). `#2169` sun wash not re-filed. |
+| Plot job open profile | warm Find **2969**; intercepted **4893 / 4699** | POST `/api/plots/open` **8–9 ms**, **43044 B**. DCL **2010–3161 ms** from **~1800** Vite `/src/*.ts` modules. Remaining ~1 s is `openJob` + `settlePlansOnOpen` + first render. W18 11.5 s was cold Vite, not PLT parse. Commented [#777](https://github.com/IsaiahCalvo/Plot/issues/777#issuecomment-7576227829). |
+
+**New issues:** Survey [#2467](https://github.com/IsaiahCalvo/Survey/issues/2467) forced-colors rail. Walkthru [#1021](https://github.com/IsaiahCalvo/Walkthu/issues/1021) forced-colors plan.
+
+Comments: [#777](https://github.com/IsaiahCalvo/Plot/issues/777#issuecomment-7576227829) [#2192](https://github.com/IsaiahCalvo/Survey/issues/2192#issuecomment-7576227832) [#895](https://github.com/IsaiahCalvo/Plot/issues/895#issuecomment-7576228169) [#2262](https://github.com/IsaiahCalvo/Survey/issues/2262#issuecomment-7576228168) [#883](https://github.com/IsaiahCalvo/Walkthu/issues/883#issuecomment-7576228156).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
