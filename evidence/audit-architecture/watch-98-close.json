@@ -1,0 +1,18 @@
+{
+  "measuredAt": "2026-12-10T17:44:37Z",
+  "window": 10,
+  "productCommit": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+  "liveApp": "app-B0Zvs1pa.js",
+  "liveJs": "29e3048e",
+  "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+  "qaEvidenceNightly": "BLOCKED",
+  "pdfium": {"bytes": 4626775, "cache": "public, max-age=0, must-revalidate"},
+  "manifest": {"bytes": 473, "ttfbSec": 0.054188, "http": 200, "cache": "(none)"},
+  "cmaps": {"http": 404, "cache": "no-store", "ttfbSec": 0.082477},
+  "homePreloads": ["/assets/vendor-editor-BYEsJdUD.js", "/assets/vendor-pdfjs-D1Jhe0SC.js"],
+  "leftoverLatest": "CANCELED dpl_2Lh5jyDiZs5Nq5QsyT5TpAydRXZR 5a46f804",
+  "lastReady": "956bcf95 dpl_9HR2R9jGftck1px9YR9BVKFhgRQe",
+  "heapHarvest": "watch-97 EXIT 0 3621s 90 samples",
+  "closedIssues": [],
+  "doNotClose": [759, 761, 764, 767, 769, 813, 817, 853, 886, 840, 763]
+}
