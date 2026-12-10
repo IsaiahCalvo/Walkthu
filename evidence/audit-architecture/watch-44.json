@@ -1,0 +1,137 @@
+{
+  "master": "29e3048e",
+  "html_bytes": 7215,
+  "scripts": [
+    "/assets/app-B0Zvs1pa.js"
+  ],
+  "rows": [
+    {
+      "path": "/assets/action-client-E7BrHJMn.js",
+      "http": 200,
+      "bytes": 3711,
+      "ttfb_ms": 68.5,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "application/javascript"
+    },
+    {
+      "path": "/assets/app-B0Zvs1pa.js",
+      "http": 200,
+      "bytes": 590909,
+      "ttfb_ms": 89.0,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "application/javascript"
+    },
+    {
+      "path": "/assets/app-Bp2CW_4c.css",
+      "http": 200,
+      "bytes": 135035,
+      "ttfb_ms": 74.4,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "text/css; charset=utf-8"
+    },
+    {
+      "path": "/assets/client-CpniHVZu.js",
+      "http": 200,
+      "bytes": 24718,
+      "ttfb_ms": 70.8,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "application/javascript"
+    },
+    {
+      "path": "/assets/modulepreload-polyfill-Dezn_h7o.js",
+      "http": 200,
+      "bytes": 698,
+      "ttfb_ms": 79.2,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "application/javascript"
+    },
+    {
+      "path": "/assets/release-channel-ikdtHuvi.js",
+      "http": 200,
+      "bytes": 564,
+      "ttfb_ms": 76.3,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "application/javascript"
+    },
+    {
+      "path": "/assets/rolldown-runtime-aKtaBQYM.js",
+      "http": 200,
+      "bytes": 1084,
+      "ttfb_ms": 78.7,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "application/javascript"
+    },
+    {
+      "path": "/assets/suite-apps-TR3PKfl8.js",
+      "http": 200,
+      "bytes": 346,
+      "ttfb_ms": 85.4,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "application/javascript"
+    },
+    {
+      "path": "/assets/vendor-editor-BYEsJdUD.js",
+      "http": 200,
+      "bytes": 494148,
+      "ttfb_ms": 77.7,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "application/javascript"
+    },
+    {
+      "path": "/assets/vendor-pdfjs-D1Jhe0SC.js",
+      "http": 200,
+      "bytes": 420381,
+      "ttfb_ms": 75.7,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "application/javascript"
+    },
+    {
+      "path": "/assets/vendor-pdfjs-rptWOpCb.css",
+      "http": 200,
+      "bytes": 9098,
+      "ttfb_ms": 60.1,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "text/css; charset=utf-8"
+    },
+    {
+      "path": "/assets/vendor-supabase-DzH-GSKa.js",
+      "http": 200,
+      "bytes": 216128,
+      "ttfb_ms": 70.1,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "application/javascript"
+    },
+    {
+      "path": "/assets/walkthrough-events-BKAe9itN.js",
+      "http": 200,
+      "bytes": 2837,
+      "ttfb_ms": 76.9,
+      "cache": "public, max-age=31536000, immutable",
+      "ctype": "application/javascript"
+    },
+    {
+      "path": "/cmaps/Adobe-Japan1-0.bcmap",
+      "http": 200,
+      "bytes": 225,
+      "ttfb_ms": 506.4,
+      "cache": "public, max-age=0, must-revalidate",
+      "ctype": "application/octet-stream"
+    },
+    {
+      "path": "/embedpdf/pdfium.wasm",
+      "http": 200,
+      "bytes": 4626775,
+      "ttfb_ms": 338.2,
+      "cache": "public, max-age=0, must-revalidate",
+      "ctype": "application/wasm"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "http": 200,
+      "bytes": 473,
+      "ttfb_ms": 413.1,
+      "cache": "",
+      "ctype": "application/manifest+json; charset=utf-8"
+    }
+  ]
+}
