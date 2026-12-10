@@ -591,6 +591,21 @@ Expo web `:8099` + mock `:54521` still up (throwaway `/tmp/walkthru-expo-web`, n
 
 Comments: [#877](https://github.com/IsaiahCalvo/Walkthu/issues/877#issuecomment-7573711934) [#2255](https://github.com/IsaiahCalvo/Survey/issues/2255#issuecomment-7573711987) [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873#issuecomment-7573712015) [#791](https://github.com/IsaiahCalvo/Walkthu/issues/791#issuecomment-7573712342) [#2259](https://github.com/IsaiahCalvo/Survey/issues/2259#issuecomment-7573712403) [#2131](https://github.com/IsaiahCalvo/Survey/issues/2131#issuecomment-7573712440) [#2191](https://github.com/IsaiahCalvo/Survey/issues/2191#issuecomment-7573712333) [#842](https://github.com/IsaiahCalvo/Walkthu/issues/842#issuecomment-7573712993) [#860](https://github.com/IsaiahCalvo/Walkthu/issues/860#issuecomment-7573712963) [#2169](https://github.com/IsaiahCalvo/Survey/issues/2169#issuecomment-7573713030).
 
+### W7 live pages / nodes / search / 200-pin perf (~03:31 UTC)
+
+Expo web `:8099` + mock `:54521` still up (throwaway `/tmp/walkthru-expo-web`, never pushed). Survey Vite `:5199` guest. Docker still **no**. Playwright Chromium 390×844, hasTouch. First pass **456599 ms** + follow-up **134816 ms**. Evidence `qa-evidence` [`4c6bf27c`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w7/). Guest / made-up Cedar Studio QA only. No password. No product PR.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Multi-page | first **224488 ms**; Survey Add **155 ms**; Walkthru tap Page 2 **67 ms** | Survey hub **+ Add / Paste / Select**; Add 1/1 → **1 / 2 pages**; Page ⋮ Cut / Duplicate / Rotate / **Delete**. Walkthru **Pages · 3**, Page 1/2/3 each **1 node**, **no Add/Delete/Reorder**. Switch works (2/3, Stair A). #690 closed leftover **cannot run** on phone (no Delete). |
+| Node / tag | first **132005 ms**; open from list **84 ms**; rename **3349 ms** | Tag + Location + Category sheet. Rename **Lobby door → Lobby door renamed**. Drag 22,28 → 46,57; snackbar Undo restores **22,28** (`lastMove` is **1-deep**). Markup Undo×2 + Redo both apps **true**. Not filed (phone snackbar vs markup stack; Survey has no Nodes). |
+| Search | Walkthru list + Roof / miss / jump (Survey Search tab **Search text**) | Walkthru **Find a Tag, Category or Location**: Roof → **Roof hatch p. 3**; `no-such-tag` empty; tap Lobby jumps to page 1. No new search gap. |
+| 200 Nodes | follow-up **64906 ms** | **200** live pin buttons, `byPage.0 = 200`. Idle rAF **62 FPS** / heap **62 MB**. Named-pin tap **~30 s** timeout (overlapping `N-1!` labels). Comment `#767` `#773` `#803` (200 &lt; 1000 cap, no silent drop). |
+
+**New issue:** Walkthru [#1010](https://github.com/IsaiahCalvo/Walkthu/issues/1010) phone Pages sheet cannot add, reorder, or delete a page.
+
+Comments: [#690](https://github.com/IsaiahCalvo/Walkthu/issues/690#issuecomment-7574010993) [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7574010988) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773#issuecomment-7574010997) [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803#issuecomment-7574010994).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
