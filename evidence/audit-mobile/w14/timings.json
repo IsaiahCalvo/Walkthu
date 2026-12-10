@@ -1,0 +1,63 @@
+{
+  "pass": "W14",
+  "when": "2026-12-10T04:41:40Z",
+  "guest": true,
+  "password": false,
+  "liveSignIn": false,
+  "productPR": false,
+  "shas": {
+    "walkthruMaster": "29e3048e6fd7613b18c80fe3c2bfaefd6bcefe46",
+    "surveyMain": "c27c2d7c6a3002af37340bd2996cf63a1dcb6d95",
+    "plotLive": "f31cd0019482ebbca0b8d691ab65f5ab2cf97553"
+  },
+  "shaMovedVsW13": false,
+  "sweepMs": 68996,
+  "plotRetryMs": 36913,
+  "fileRetryMs": 5563,
+  "inkMs": 603311,
+  "totalMs": 714783,
+  "cpu": 4,
+  "net": "Fast3G 562.5ms RTT 1.6Mbps/750kbps (20s confirm)",
+  "cold20s": {
+    "survey": { "firstUsableMs": null, "never": true, "ms": 20260, "note": "gold logo on rgb(19,19,21); leftover #2253" },
+    "plot": { "firstUsableMs": null, "never": true, "ms": 25059, "note": "empty grey/white, goto timeout; leftover #891" }
+  },
+  "walkthruInk10min": {
+    "openMs": 1234,
+    "proveDeltaPaths": 1,
+    "box": "largest svg 330x248 (not 20x20 icon)",
+    "strokes": 884,
+    "paths": [22, 907],
+    "deltaPaths": 885,
+    "heap0": 41.9,
+    "heap10": 78.0,
+    "deltaMb": 36.1,
+    "cdp0": 30.4,
+    "cdp10": 66.4,
+    "peakHeapMb": 128.7,
+    "crashed": false,
+    "gc": "oscillated ~53–129 MB; not a monotonic leak"
+  },
+  "retest": {
+    "Walkthu#1010": "unchanged — Pages sheet Page 1/2/3 + Done; no add/delete/reorder",
+    "Walkthu#871": "unchanged — notes textarea bottom 667–763 covered by 336px OSK (kbTop 508)",
+    "Walkthu#863": "unchanged — offline silent; no airplane/queued chrome",
+    "Walkthu#873": "unchanged — Photo tap Add media Cancel/Camera/Photo library; no Saving/queued",
+    "Walkthu#860": "unchanged — landscape Worn tracker still on plan",
+    "Walkthu#870": "unchanged — setEmulatedOSTextScale 2; html font-size still 16px; layout unchanged",
+    "Plot#887": "unchanged — Tools Select/Measure/Cloud/Text box/Callout/Pen/Line/Erase; no Highlight/Rectangle",
+    "Plot#888": "unchanged — Viewport banner after pen/stroke (W14 first sweep)",
+    "Plot#889": "unchanged — 844x390 job is desk (Issue Revision + inspector), not phone dock",
+    "Plot#891": "unchanged — Fast 3G 20s never usable",
+    "Plot#892": "unchanged — offline silent",
+    "Plot#757": "unchanged — sheet 378x378 pinned to top; large empty grey below",
+    "Plot#754": "unchanged — File sheet last rows sit under the dock (visible through Add a Page)",
+    "Plot#814": "unchanged — File sheet has no Settings row",
+    "Plot#884": "unchanged — 768 docs header smash Nproject",
+    "Survey#2453": "not re-run (SHA unchanged); leftover stands",
+    "Survey#2253": "unchanged — Fast 3G 20s gold logo never usable",
+    "Survey#2264": "unchanged — try-out Sign in to save while offline; marks kept",
+    "Survey#2168": "unchanged — 12 rail/dock hits ≤30px (Pan/Select/Draw 28x28)"
+  },
+  "commentsPosted": []
+}

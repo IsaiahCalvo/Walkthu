@@ -1,0 +1,581 @@
+{
+  "startedAt": "2026-12-10T04:31:36.716Z",
+  "durationTargetMs": 600000,
+  "samples": [
+    {
+      "i": 20,
+      "at": 10933,
+      "ink": {
+        "paths": 43,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 89.6,
+        "cdpHeapMB": 78
+      }
+    },
+    {
+      "i": 40,
+      "at": 22291,
+      "ink": {
+        "paths": 63,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 75.8,
+        "cdpHeapMB": 64.3
+      }
+    },
+    {
+      "i": 60,
+      "at": 33668,
+      "ink": {
+        "paths": 83,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 55.3,
+        "cdpHeapMB": 43.7
+      }
+    },
+    {
+      "i": 80,
+      "at": 45043,
+      "ink": {
+        "paths": 103,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 125.5,
+        "cdpHeapMB": 113.9
+      }
+    },
+    {
+      "i": 100,
+      "at": 56657,
+      "ink": {
+        "paths": 123,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 124.1,
+        "cdpHeapMB": 112.6
+      }
+    },
+    {
+      "i": 120,
+      "at": 68108,
+      "ink": {
+        "paths": 143,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 122.7,
+        "cdpHeapMB": 111.1
+      }
+    },
+    {
+      "i": 140,
+      "at": 79692,
+      "ink": {
+        "paths": 163,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 121.7,
+        "cdpHeapMB": 110.1
+      }
+    },
+    {
+      "i": 160,
+      "at": 91382,
+      "ink": {
+        "paths": 183,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 112.5,
+        "cdpHeapMB": 100.9
+      }
+    },
+    {
+      "i": 180,
+      "at": 103129,
+      "ink": {
+        "paths": 203,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 127.8,
+        "cdpHeapMB": 116.2
+      }
+    },
+    {
+      "i": 200,
+      "at": 114756,
+      "ink": {
+        "paths": 223,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 61.5,
+        "cdpHeapMB": 50
+      }
+    },
+    {
+      "i": 220,
+      "at": 126566,
+      "ink": {
+        "paths": 243,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 90.2,
+        "cdpHeapMB": 78.7
+      }
+    },
+    {
+      "i": 240,
+      "at": 138383,
+      "ink": {
+        "paths": 263,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 120.1,
+        "cdpHeapMB": 108.5
+      }
+    },
+    {
+      "i": 260,
+      "at": 150407,
+      "ink": {
+        "paths": 283,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 73.4,
+        "cdpHeapMB": 61.8
+      }
+    },
+    {
+      "i": 280,
+      "at": 162436,
+      "ink": {
+        "paths": 303,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 90,
+        "cdpHeapMB": 78.4
+      }
+    },
+    {
+      "i": 300,
+      "at": 174588,
+      "ink": {
+        "paths": 323,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 54.6,
+        "cdpHeapMB": 43
+      }
+    },
+    {
+      "i": 320,
+      "at": 186743,
+      "ink": {
+        "paths": 343,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 85.5,
+        "cdpHeapMB": 73.9
+      }
+    },
+    {
+      "i": 340,
+      "at": 199010,
+      "ink": {
+        "paths": 363,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 55.8,
+        "cdpHeapMB": 44.2
+      }
+    },
+    {
+      "i": 360,
+      "at": 211414,
+      "ink": {
+        "paths": 383,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 94.1,
+        "cdpHeapMB": 82.5
+      }
+    },
+    {
+      "i": 380,
+      "at": 223829,
+      "ink": {
+        "paths": 403,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 80.9,
+        "cdpHeapMB": 69.3
+      }
+    },
+    {
+      "i": 400,
+      "at": 236411,
+      "ink": {
+        "paths": 423,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 96.8,
+        "cdpHeapMB": 85.2
+      }
+    },
+    {
+      "i": 420,
+      "at": 249211,
+      "ink": {
+        "paths": 443,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 102.5,
+        "cdpHeapMB": 90.9
+      }
+    },
+    {
+      "i": 440,
+      "at": 262251,
+      "ink": {
+        "paths": 463,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 111.1,
+        "cdpHeapMB": 99.6
+      }
+    },
+    {
+      "i": 460,
+      "at": 275204,
+      "ink": {
+        "paths": 483,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 111.8,
+        "cdpHeapMB": 100.2
+      }
+    },
+    {
+      "i": 480,
+      "at": 288482,
+      "ink": {
+        "paths": 503,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 58.9,
+        "cdpHeapMB": 47.4
+      }
+    },
+    {
+      "i": 500,
+      "at": 301905,
+      "ink": {
+        "paths": 523,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 91.7,
+        "cdpHeapMB": 80.1
+      }
+    },
+    {
+      "i": 520,
+      "at": 316206,
+      "ink": {
+        "paths": 543,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 108.3,
+        "cdpHeapMB": 96.7
+      }
+    },
+    {
+      "i": 540,
+      "at": 330285,
+      "ink": {
+        "paths": 563,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 68.9,
+        "cdpHeapMB": 57.3
+      }
+    },
+    {
+      "i": 560,
+      "at": 344780,
+      "ink": {
+        "paths": 583,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 107.1,
+        "cdpHeapMB": 95.5
+      }
+    },
+    {
+      "i": 580,
+      "at": 359400,
+      "ink": {
+        "paths": 603,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 61.8,
+        "cdpHeapMB": 50.2
+      }
+    },
+    {
+      "i": 600,
+      "at": 374012,
+      "ink": {
+        "paths": 623,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 103.6,
+        "cdpHeapMB": 92
+      }
+    },
+    {
+      "i": 620,
+      "at": 388968,
+      "ink": {
+        "paths": 643,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 84.1,
+        "cdpHeapMB": 72.6
+      }
+    },
+    {
+      "i": 640,
+      "at": 403905,
+      "ink": {
+        "paths": 663,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 72,
+        "cdpHeapMB": 60.4
+      }
+    },
+    {
+      "i": 660,
+      "at": 419030,
+      "ink": {
+        "paths": 683,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 128.7,
+        "cdpHeapMB": 117.1
+      }
+    },
+    {
+      "i": 680,
+      "at": 434425,
+      "ink": {
+        "paths": 703,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 103.7,
+        "cdpHeapMB": 92.1
+      }
+    },
+    {
+      "i": 700,
+      "at": 449689,
+      "ink": {
+        "paths": 723,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 95,
+        "cdpHeapMB": 83.5
+      }
+    },
+    {
+      "i": 720,
+      "at": 465294,
+      "ink": {
+        "paths": 743,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 83.8,
+        "cdpHeapMB": 72.2
+      }
+    },
+    {
+      "i": 740,
+      "at": 481112,
+      "ink": {
+        "paths": 763,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 64.2,
+        "cdpHeapMB": 52.7
+      }
+    },
+    {
+      "i": 760,
+      "at": 497087,
+      "ink": {
+        "paths": 783,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 64.3,
+        "cdpHeapMB": 52.7
+      }
+    },
+    {
+      "i": 780,
+      "at": 513195,
+      "ink": {
+        "paths": 803,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 52.8,
+        "cdpHeapMB": 41.2
+      }
+    },
+    {
+      "i": 800,
+      "at": 529612,
+      "ink": {
+        "paths": 823,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 60.7,
+        "cdpHeapMB": 49.1
+      }
+    },
+    {
+      "i": 820,
+      "at": 546234,
+      "ink": {
+        "paths": 843,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 102.6,
+        "cdpHeapMB": 91
+      }
+    },
+    {
+      "i": 840,
+      "at": 562763,
+      "ink": {
+        "paths": 863,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 113.9,
+        "cdpHeapMB": 102.3
+      }
+    },
+    {
+      "i": 860,
+      "at": 579633,
+      "ink": {
+        "paths": 883,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 73,
+        "cdpHeapMB": 61.4
+      }
+    },
+    {
+      "i": 880,
+      "at": 596760,
+      "ink": {
+        "paths": 903,
+        "canvases": 0
+      },
+      "heap": {
+        "jsHeapUsedMB": 84.7,
+        "cdpHeapMB": 73.1
+      }
+    }
+  ],
+  "openMs": 1357,
+  "tappedDraw": true,
+  "tappedPen": false,
+  "box": {
+    "x": 140,
+    "y": 382,
+    "w": 330,
+    "h": 248,
+    "tag": "svg",
+    "cands": [
+      {
+        "tag": "svg",
+        "w": 330,
+        "h": 248,
+        "x": 48,
+        "y": 288,
+        "bottom": 535.5,
+        "area": 81840
+      }
+    ]
+  },
+  "ink0": {
+    "paths": 22,
+    "canvases": 0
+  },
+  "heap0": {
+    "jsHeapUsedMB": 41.9,
+    "cdpHeapMB": 30.4
+  },
+  "inkProve": {
+    "paths": 23,
+    "canvases": 0
+  },
+  "proveDelta": 1,
+  "strokes": 884,
+  "inkEnd": {
+    "paths": 907,
+    "canvases": 0
+  },
+  "heapEnd": {
+    "jsHeapUsedMB": 78,
+    "cdpHeapMB": 66.4
+  },
+  "loopMs": 600681,
+  "deltaPaths": 885,
+  "deltaHeapMB": 36.1,
+  "totalMs": 603311
+}

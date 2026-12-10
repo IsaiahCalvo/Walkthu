@@ -1,0 +1,233 @@
+{
+  "startedAt": "2026-12-10T04:31:59.783Z",
+  "probes": {
+    "plot390": {
+      "issues": [
+        887,
+        888,
+        757,
+        754,
+        814,
+        892
+      ],
+      "openMs": 23057,
+      "htmlPhone": true,
+      "sheet": {
+        "tag": "svg",
+        "w": 378,
+        "h": 378,
+        "y": 72,
+        "area": 142882.89258027077
+      },
+      "body": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared. F",
+      "viewport": false,
+      "tappedTools": true,
+      "phoneTiles": [
+        "Select",
+        "Measure",
+        "Cloud",
+        "Text box",
+        "Callout",
+        "Pen",
+        "Line",
+        "Erase",
+        "Wall",
+        "Opening",
+        "Location",
+        "Location divider",
+        "Pathway",
+        "Undo",
+        "Redo",
+        "Fit Page",
+        "Close File",
+        "HomeBack to your projects and documents",
+        "Issue RevisionIssue a drawing set",
+        "Export PDF",
+        "Camera Schedule",
+        "Patching Schedule",
+        "Export",
+        "Save nowSaves the job file now",
+        "Add a PageA new Page in Section B",
+        "Save to OneDrive / SharePoint",
+        "Import job file (.kvjob)Bring in pages and Blocks from Plot or Walkthru",
+        "Import field changesBring back edits from Survey",
+        "Rename",
+        "HistoryEvery step, to go back or forward"
+      ],
+      "hasHl": false,
+      "hasRect": false,
+      "toolNames": [
+        "Select",
+        "Measure",
+        "Cloud",
+        "Text box",
+        "Callout",
+        "Pen",
+        "Line",
+        "Erase",
+        "Opening"
+      ],
+      "tappedPen": true,
+      "bodyAfterPen": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · ea",
+      "viewportAfterPen": false,
+      "tappedFile": false,
+      "fileText": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for whic",
+      "fileHasSettings": false,
+      "fileHasNew": false,
+      "fileLastHidden": [],
+      "fileRows": [
+        {
+          "name": "Close File",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "HomeBack to your projects and documents",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Issue RevisionIssue a drawing set",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Export PDF",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Camera Schedule",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Patching Schedule",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Export",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Save nowSaves the job file now",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Add a PageA new Page in Section B",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Save to OneDrive / SharePoint",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Import job file (.kvjob)Bring in pages a",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Import field changesBring back edits fro",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Rename",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "HistoryEvery step, to go back or forward",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "AnnotationsEverything drawn on this Page",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "New / ImportStart a Document or Project,",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "Open another DocumentAny Document you sa",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        },
+        {
+          "name": "About PlotCredits and licenses",
+          "top": 0,
+          "bottom": 0,
+          "underBar": false
+        }
+      ],
+      "offBody": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com Th",
+      "offTold": false,
+      "ms": 25219
+    },
+    "plotLand": {
+      "issue": 889,
+      "openMs": 4465,
+      "htmlPhone": true,
+      "bp": "narrow",
+      "hasIssue": true,
+      "hasPhoneStops": 7,
+      "body": "Home Plot Test Issue Revision 0 B B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easternd",
+      "ms": 4625
+    },
+    "plot768": {
+      "issue": 884,
+      "openMs": 4206,
+      "tappedHome": true,
+      "htmlPhone": false,
+      "body": "Home Plot Test Documents Projects Templates Archive G Guest On this device Documents 1 document Search Documents Open… New / Import Name Project Saved ↓ Plot Test Local drawings 3:39 AM Preview Plot Test Local drawings · 1 page Project Local drawings Last saved Dec 10, 2026, 3:39 AM Open Double-click a row to open it",
+      "headers": [],
+      "smashed": false,
+      "ms": 4839
+    },
+    "walkthruNotes": {
+      "issue": 871,
+      "tappedNode": true,
+      "tappedNotes": true,
+      "hasTextarea": true,
+      "notesVsKb": {
+        "kbTop": 508,
+        "fields": [
+          {
+            "tag": "TEXTAREA",
+            "name": "A note for the whole walkthrough",
+            "top": 667,
+            "bottom": 763,
+            "covered": true
+          }
+        ]
+      },
+      "ms": 2021
+    }
+  },
+  "totalMs": 36913
+}

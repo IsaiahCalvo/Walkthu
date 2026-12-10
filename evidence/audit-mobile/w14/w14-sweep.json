@@ -1,0 +1,572 @@
+{
+  "startedAt": "2026-12-10T04:30:02.522Z",
+  "shas": {
+    "walkthruMaster": "29e3048e6fd7613b18c80fe3c2bfaefd6bcefe46",
+    "surveyMain": "c27c2d7c6a3002af37340bd2996cf63a1dcb6d95",
+    "plotLive": "f31cd0019482ebbca0b8d691ab65f5ab2cf97553"
+  },
+  "probes": {
+    "survey390": {
+      "issues": [
+        2168,
+        2264
+      ],
+      "openMs": 3757,
+      "under44": [
+        {
+          "name": "Zoom out",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Zoom in",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Pan",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Rectangle Select",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Draw",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Shapes",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Text",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "More document options",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "History",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Not saved. 1 active user",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Try a sample drawing",
+          "w": 135,
+          "h": 28
+        },
+        {
+          "name": "Open spaces",
+          "w": 30,
+          "h": 30
+        },
+        {
+          "name": "Open pages, search, and bookmarks",
+          "w": 124,
+          "h": 30
+        },
+        {
+          "name": "Open survey",
+          "w": 30,
+          "h": 30
+        },
+        {
+          "name": "Sign in",
+          "w": 41,
+          "h": 19
+        }
+      ],
+      "rail28": [
+        {
+          "name": "Zoom out",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Zoom in",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Pan",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Rectangle Select",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Draw",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Shapes",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Text",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "History",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "name": "Try a sample drawing",
+          "w": 135,
+          "h": 28
+        },
+        {
+          "name": "Open spaces",
+          "w": 30,
+          "h": 30
+        },
+        {
+          "name": "Open pages, search, and bookmarks",
+          "w": 124,
+          "h": 30
+        },
+        {
+          "name": "Open survey",
+          "w": 30,
+          "h": 30
+        }
+      ],
+      "body": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+      "tryOut": true,
+      "tappedDraw": true,
+      "tappedPen": true,
+      "box": {
+        "x": 164,
+        "y": 406,
+        "w": 326,
+        "h": 211,
+        "tag": "CANVAS",
+        "cands": [
+          {
+            "tag": "CANVAS",
+            "w": 326,
+            "h": 211,
+            "x": 50,
+            "y": 317,
+            "bottom": 527.953125,
+            "area": 68765.625
+          },
+          {
+            "tag": "svg",
+            "w": 326,
+            "h": 211,
+            "x": 50,
+            "y": 317,
+            "bottom": 527.953125,
+            "area": 68765.625
+          }
+        ]
+      },
+      "ink0": {
+        "paths": 50,
+        "canvases": 2
+      },
+      "ink1": {
+        "paths": 52,
+        "canvases": 4
+      },
+      "offBody": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+      "offTold": false,
+      "tryOutOff": true,
+      "ms": 5023
+    },
+    "surveyCold": {
+      "app": "survey",
+      "poll": [
+        {
+          "at": 2076,
+          "text": "",
+          "bg": "rgb(19, 19, 21)"
+        },
+        {
+          "at": 4162,
+          "text": "",
+          "bg": "rgb(19, 19, 21)"
+        },
+        {
+          "at": 6165,
+          "text": "",
+          "bg": "rgb(19, 19, 21)"
+        },
+        {
+          "at": 8169,
+          "text": "",
+          "bg": "rgb(19, 19, 21)"
+        },
+        {
+          "at": 10174,
+          "text": "",
+          "bg": "rgb(19, 19, 21)"
+        },
+        {
+          "at": 12178,
+          "text": "",
+          "bg": "rgb(19, 19, 21)"
+        },
+        {
+          "at": 14182,
+          "text": "",
+          "bg": "rgb(19, 19, 21)"
+        },
+        {
+          "at": 16183,
+          "text": "",
+          "bg": "rgb(19, 19, 21)"
+        },
+        {
+          "at": 18187,
+          "text": "",
+          "bg": "rgb(19, 19, 21)"
+        },
+        {
+          "at": 20189,
+          "text": "",
+          "bg": "rgb(19, 19, 21)"
+        }
+      ],
+      "goto": "dom",
+      "never": true,
+      "ms": 20260,
+      "endText": "",
+      "endBg": "rgb(19, 19, 21)"
+    },
+    "walkthru390": {
+      "issues": [
+        1010,
+        871,
+        870,
+        863,
+        873
+      ],
+      "openMs": 1247,
+      "tappedPages": true,
+      "pageBtns": [
+        "Back to documents",
+        "Previous page",
+        "Page 1 of 3. Show all pages",
+        "Next page",
+        "Undo markup",
+        "Redo markup",
+        "Sync now",
+        "Select",
+        "Place nodes",
+        "Draw",
+        "Photo or video",
+        "Notes",
+        "All nodes",
+        "Capture menu",
+        "Node Lobby door",
+        "Notes, 0",
+        "Category for new nodes",
+        "Start recording",
+        "Done",
+        "Page 1, 1 node",
+        "Page 2, 1 node",
+        "Page 3, 1 node"
+      ],
+      "hasAdd": false,
+      "hasDelete": false,
+      "hasReorder": false,
+      "pageText": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record Pages · 3 Done Page 1 1 node Page 2 1 node Page 3 1 node",
+      "tappedNotes": true,
+      "notesFocused": {
+        "tag": "DIV",
+        "name": "Close",
+        "y0": 0,
+        "y1": 844,
+        "kbTop": 508,
+        "covered": true
+      },
+      "osMethod": "setEmulatedOSTextScale",
+      "htmlPx": 16,
+      "tappedDraw": true,
+      "tappedPen": false,
+      "bodyOn": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+      "bodyOff": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+      "offTold": false,
+      "tappedPhoto": true,
+      "photoAlerts": [
+        {
+          "title": "Add media",
+          "message": "",
+          "buttons": [
+            "Cancel",
+            "Camera",
+            "Photo library"
+          ]
+        }
+      ],
+      "hasSaving": false,
+      "ms": 2897
+    },
+    "walkthruLand": {
+      "issue": 860,
+      "openMs": 1252,
+      "body": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+      "worn": true,
+      "record": true,
+      "ms": 1378
+    },
+    "plot390": {
+      "issues": [
+        887,
+        888,
+        757,
+        754,
+        814,
+        892
+      ],
+      "openMs": 2745,
+      "htmlPhone": false,
+      "sheet": {
+        "w": 0,
+        "h": 0,
+        "tag": "svg"
+      },
+      "body": "Documents Projects Templates G Documents Open… New / Import Loading Projects…",
+      "viewport": false,
+      "tappedTools": true,
+      "toolNames": [
+        "Open another Document…",
+        "Select",
+        "Opening",
+        "OpeningOP ↵",
+        "Line",
+        "Polyline",
+        "Line",
+        "Lines tools",
+        "LineL ↵",
+        "PolylinePL ↵",
+        "SplineSPL ↵",
+        "Rectangle",
+        "Cloud",
+        "Rectangle",
+        "RectangleR ↵",
+        "CloudG ↵",
+        "Callout",
+        "Text box",
+        "Measure",
+        "MeasureDI ↵"
+      ],
+      "hasHl": false,
+      "hasRect": true,
+      "tappedPen": true,
+      "tappedFile": false,
+      "fileText": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 Opacity 100% N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This draw",
+      "fileHasSettings": false,
+      "fileHasNew": false,
+      "fileLastHidden": [],
+      "tappedPen2": false,
+      "box": {
+        "x": 138,
+        "y": 292,
+        "w": 378,
+        "h": 378,
+        "tag": "svg",
+        "cands": [
+          {
+            "tag": "svg",
+            "w": 378,
+            "h": 378,
+            "x": 6,
+            "y": 133,
+            "bottom": 511.3868103027344,
+            "area": 142882.89258027077
+          },
+          {
+            "tag": "svg",
+            "w": 422,
+            "h": 281,
+            "x": -7,
+            "y": 127,
+            "bottom": 408.10687255859375,
+            "area": 118531.6106995102
+          },
+          {
+            "tag": "svg",
+            "w": 378,
+            "h": 268,
+            "x": 6,
+            "y": 133,
+            "bottom": 401.7166748046875,
+            "area": 101427.7420116216
+          },
+          {
+            "tag": "svg",
+            "w": 378,
+            "h": 268,
+            "x": 6,
+            "y": 133,
+            "bottom": 401.7166748046875,
+            "area": 101427.7420116216
+          },
+          {
+            "tag": "svg",
+            "w": 378,
+            "h": 268,
+            "x": 6,
+            "y": 133,
+            "bottom": 401.7166748046875,
+            "area": 101427.7420116216
+          }
+        ]
+      },
+      "ink0": {
+        "paths": 490,
+        "canvases": 0
+      },
+      "ink1": {
+        "paths": 490,
+        "canvases": 0
+      },
+      "bodyAfterStroke": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION",
+      "viewportAfter": true,
+      "offBody": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION ",
+      "offTold": false,
+      "ms": 5115
+    },
+    "plotLand": {
+      "issue": 889,
+      "openMs": 2533,
+      "htmlPhone": false,
+      "bp": "desk-stack is-landing",
+      "hasIssue": false,
+      "body": "Documents Projects Templates Archive G Guest On this device Documents Open… New / Import Loading Projects…",
+      "ms": 3316
+    },
+    "plot768": {
+      "issue": 884,
+      "htmlPhone": true,
+      "body": "Home Plot Test Issue Revision 0 B B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easternd",
+      "smashed": false,
+      "headers": [
+        "#",
+        "DATE",
+        "DESCRIPTION",
+        "BY"
+      ],
+      "ms": 3245
+    },
+    "plotCold": {
+      "app": "plot",
+      "poll": [
+        {
+          "at": 2061,
+          "text": "",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "at": 8597,
+          "text": "",
+          "bg": "rgb(244, 244, 246)"
+        },
+        {
+          "at": 10602,
+          "text": "",
+          "bg": "rgb(244, 244, 246)"
+        },
+        {
+          "at": 12605,
+          "text": "",
+          "bg": "rgb(244, 244, 246)"
+        },
+        {
+          "at": 14608,
+          "text": "",
+          "bg": "rgb(244, 244, 246)"
+        },
+        {
+          "at": 16612,
+          "text": "",
+          "bg": "rgb(244, 244, 246)"
+        },
+        {
+          "at": 18614,
+          "text": "",
+          "bg": "rgb(244, 244, 246)"
+        },
+        {
+          "at": 20617,
+          "text": "",
+          "bg": "rgb(244, 244, 246)"
+        },
+        {
+          "at": 22619,
+          "text": "",
+          "bg": "rgb(244, 244, 246)"
+        },
+        {
+          "at": 24622,
+          "text": "",
+          "bg": "rgb(244, 244, 246)"
+        }
+      ],
+      "goto": "err:TimeoutError: page.goto: Timeout 25000ms exceeded.\nCall log:\n  - navig",
+      "never": true,
+      "ms": 25059,
+      "endText": "",
+      "endBg": "rgb(244, 244, 246)"
+    },
+    "inkProve": {
+      "issue": "ink-prove",
+      "openMs": 1234,
+      "tappedDraw": true,
+      "tappedPen": false,
+      "box": {
+        "x": 164,
+        "y": 392,
+        "w": 330,
+        "h": 248,
+        "tag": "svg",
+        "cands": [
+          {
+            "tag": "svg",
+            "w": 330,
+            "h": 248,
+            "x": 48,
+            "y": 288,
+            "bottom": 535.5,
+            "area": 81840
+          }
+        ]
+      },
+      "ink0": {
+        "paths": 22,
+        "canvases": 0
+      },
+      "ink1": {
+        "paths": 23,
+        "canvases": 0
+      },
+      "delta": 1,
+      "body": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+      "ms": 2311
+    }
+  },
+  "totalMs": 68996
+}
