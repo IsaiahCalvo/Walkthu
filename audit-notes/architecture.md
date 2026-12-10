@@ -857,6 +857,23 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/ce579b604dfcfad670ef5cb799
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/956dab1b35fbb2b8316ab241892a8ab7f95eea8b/evidence/audit-architecture/watch-59.md
 
+### Watch window 6 close (05:41 UTC)
+
+3-hour slice ended. Recurring cycle + 3h timers unsubscribed. No new probe on close — last tick was hosting $ (watch-59). Master did not move.
+
+- `origin/master` still **`29e3048e`**. Live Pages `app-B0Zvs1pa.js` **590,909 B**. Nightly READY of that SHA (`dpl_4W8Qpp1yWLqnhb5GynAGr4zpHmg5`). `qa-evidence` Nightly **BLOCKED**.
+- Nothing in #759–#891 closed. Do **not** close #761 (Home still preloads editor+pdfjs; Fast 3G first control **5,134 ms**; cold `/try` **4,524 ms**), #853 (lazy live; 1280 px remains), #886 (cmaps 404 no-store), #764 (pdfium **4,626,775 B**), #759 (manifest **473 B** Function).
+- Heap vs Plot #789 (watch-54): **0 DOM/min** over 61.1 min. Do not close #767 (mount cost). Do not file a leak.
+- Hosting (watch-59): variable **~$2.81/user/mo**, almost all `gpt-transcribe` **$2.70**. Public API pricing now lists that rate. Poll still **78%** of Functions.
+- Isaiah filed [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) (on-device Whisper base.en default). Do not re-hand. Price confirmation only on watch-59.
+- Top-15 still **1 → 15**. Row 2 TTI updated watch-58. Row 6 query numbers from watch-55. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 45–59 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture
+
+## Watch window 7 (24/7, 3-hour slices)
+
+Started 2026-12-10 ~05:41 UTC. Recurring 20 min. First tick rechecks master/Nightly, then restarts the architecture probe rotation (Supabase query audit). #817 is closed. #1011 is filed; do not re-hand.
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
