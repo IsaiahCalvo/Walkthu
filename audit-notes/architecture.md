@@ -721,6 +721,19 @@ Started 2026-12-10 ~02:41 UTC. Recurring 20 min. First tick rechecks master/Nigh
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/368b3f9e0ecea36c0959d5df5c901157f48255ba/evidence/audit-architecture/watch-45.md
 
+### Cycle 2 / watch-46 (03:04 UTC; pulled forward)
+
+Isaiah: the silent 1,000-row cap is data loss. Already filed as [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803#issuecomment-7573504692). Did **not** open a second issue. Today's numbers: unbounded **1,200 / 0.65 ms**, `limit 1000` **1,000 / 0.95 ms**, **200 nodes dropped**; media would drop **2,600** of **3,600**. Fix: `.range()` / page-scope, then raise `max_rows`, and show a truncated load.
+
+Realtime remeasure on `29e3048e`:
+
+- Home signed-out, 36 s: **0** websockets / **0** frames.
+- Comments rail: **1** channel per walk (`annotation_comments`), **1** socket (two walks = **2** topics / **1** socket). Heartbeat **25 s → 2.4 / min** idle. `Math.random()` still in the topic.
+- Hide &lt; 15 s × 10: **0** reconnects. Hide ≥ 15 s × 10: **10** JOIN/LEAVE pairs, not a storm. Visible reconnect cap **60 s** (jitter to **75 s**).
+- No new issue. Transcription 4 s poll stays #769.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9acaf9a7343d200e6225d8b1136db58f3ff9597e/evidence/audit-architecture/watch-46.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
