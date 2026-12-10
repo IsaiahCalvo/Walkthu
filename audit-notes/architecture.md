@@ -867,7 +867,7 @@ Sisters (do not close / do not merge): #843 server whisper.cpp, #857 hints, #766
 - [#821](https://github.com/IsaiahCalvo/Walkthu/issues/821#issuecomment-7574551945): storage helper still **7 `EXISTS`**. No `media_assets(storage_path)` or `floor_assets(storage_path)` index. Transcripts / movement_paths / node_types icons already indexed.
 - Heap at **1952 s** still **9.41 MB / 958 DOM**. 60-min not in yet.
 
-Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/a819cbcc3215e8d9ad41f1227332bd54e44a13d52/evidence/audit-architecture/watch-53.md
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/a819cbccaac8b5e547949fbb0e8eaa4330777361/evidence/audit-architecture/watch-53.md
 
 ## Do not do
 
