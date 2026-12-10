@@ -1,0 +1,86 @@
+{
+  "measuredAt": "2026-12-10T03:25:00Z",
+  "productCommit": "29e3048e",
+  "assumptions": {
+    "walksPerDay": 1,
+    "homeLoadsPerDay": 2,
+    "audioMinutesPerWalk": 20,
+    "photosPerWalk": 8,
+    "photoMiBTypical": 1.5,
+    "photoMiBBusy12mp": 2.573,
+    "photoUrlChurnLoads": 7,
+    "days": 30,
+    "homePreviewCardsVisible": 10,
+    "cloudAi": true,
+    "openaiKeyPresent": true,
+    "dualPass": false,
+    "assemblyAiCompare": false
+  },
+  "pricesFetchedAt": "2026-12-10",
+  "prices": {
+    "openaiGptTranscribePerMin": 0.0045,
+    "openaiGpt4oMiniTranscribePerMin": 0.003,
+    "openaiDiarizeHoldPerMin": 0.02,
+    "deepgramNova3PaygoPerMin": 0.0048,
+    "notesGpt6LunaCentsPer3_4MinWalk": 0.06,
+    "cloudflareFunctionsFreePerDay": 100000,
+    "cloudflareWorkersPaid": {
+      "subscriptionUsd": 5,
+      "includedRequests": 10000000,
+      "perMillionUsd": 0.3
+    },
+    "supabaseProUsd": 25,
+    "supabaseProEgressGb": 250,
+    "supabaseEgressPerGbUsd": 0.09,
+    "supabaseProStorageGb": 100,
+    "supabaseProRealtimeMessages": 5000000,
+    "r2StandardStorageFrom2027": 0.0185
+  },
+  "sources": {
+    "openaiCode": "apps/web/src/lib/openai-transcription-provider.ts PRICE_PER_MINUTE, checked in-code 2026-12-01; LiteLLM listing 2026-12-09 still $0.0045. Official pricing page 2026-12-10 lists live transcribe ($0.017/min) not gpt-transcribe.",
+    "deepgram": "https://deepgram.com/pricing 2026-12-10 Nova-3 monolingual paygo $0.0048/min",
+    "cloudflare": "https://developers.cloudflare.com/workers/platform/pricing/ 2026-12-10 Free 100k/day; Paid $5 + 10M + $0.30/M; static unlimited $0",
+    "supabase": "https://supabase.com/pricing 2026-12-10 Pro $25, 250 GB egress then $0.09/GB, 100 GB storage, 5M realtime",
+    "notesBench": "scripts/ai-bench/README.md 3.4 min walk"
+  },
+  "perUserMonth": {
+    "sttUsd": 2.7,
+    "notesUsd": 0.106,
+    "dualPassExtraUsdIfOn": 12,
+    "functions": 11580,
+    "photoEgressGbTypical": 2.46,
+    "photoEgressGbBusy": 4.22,
+    "storageKeptGbTypical": 0.36,
+    "realtimeMessages": 1440,
+    "variableUsdOnProTypical": 2.81
+  },
+  "functionsSplit": {
+    "transcriptionPoll": 9000,
+    "homePreviewsLazy": 600,
+    "photoProxyIfR2Miss": 1680,
+    "assetUrls": 150,
+    "manifestAndBootstrap": 150
+  },
+  "dau": {
+    "10": {
+      "functionsPerDay": 3860,
+      "egressGbTypical": 24.6,
+      "egressGbBusy": 42.2,
+      "sttUsd": 27,
+      "proFloorPerUserUsd": 2.5,
+      "egressOverageUsd": 0
+    },
+    "100": {
+      "functionsPerDay": 38600,
+      "egressGbTypical": 246,
+      "egressGbBusy": 422,
+      "sttUsd": 270,
+      "proFloorPerUserUsd": 0.25,
+      "egressOverageUsdBusy": 15.49
+    },
+    "259": {
+      "functionsPerDay": 100000,
+      "note": "Cloudflare Free 100k/day with lazy Home + poll"
+    }
+  }
+}
