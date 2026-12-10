@@ -1,0 +1,55 @@
+{
+  "measuredAt": "2026-12-10T08:01:00Z",
+  "productCommit": "d16d60b2",
+  "vercelJsonGit": {
+    "**": false,
+    "master": true
+  },
+  "walkthrough": {
+    "projectId": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "live": false,
+    "latestDeployment": {
+      "id": "dpl_EqbBvPKor94YP4d7xtkzc6LdAHAa",
+      "sha": "9a006e60",
+      "ref": "qa-evidence",
+      "state": "CANCELED"
+    },
+    "masterD16d60b2": {
+      "id": "dpl_87pKu7EDDjSw2rfi9K3575BMZeuc",
+      "state": "CANCELED",
+      "target": "production"
+    },
+    "watch61": {
+      "sha": "9a0ceeb4",
+      "id": "dpl_9RAHeoJCtnD2svjac6epqbbamfCP",
+      "state": "CANCELED"
+    },
+    "watch63to65": "no walkthrough record yet for 2df8b06f / 38d534c2 / 56011a58",
+    "lastReady": {
+      "sha": "956bcf95",
+      "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+    }
+  },
+  "nightly": {
+    "latestReady": {
+      "sha": "d16d60b2",
+      "id": "dpl_Gnn6nfDR8ikohxy5EoKDez9iELha"
+    },
+    "qaEvidence": "BLOCKED (listed 3f70044f dpl_96FTobZn1joRZcf6b7CEihM6r5wn)"
+  },
+  "heapAtTick": {
+    "elapsedSec": 1202,
+    "JSHeapUsedSize": 8390576,
+    "Nodes": 958,
+    "JSEventListeners": 811,
+    "Documents": 12,
+    "net": 50,
+    "harvestEta": "2026-12-10T08:40:31Z"
+  },
+  "recheck": {
+    "pdfium": 4626775,
+    "manifest": { "bytes": 473, "ttfbSec": 0.403 },
+    "cmaps": "404 no-store ttfb 0.455",
+    "liveApp": "app-B0Zvs1pa.js"
+  }
+}
