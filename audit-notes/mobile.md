@@ -562,6 +562,20 @@ Expo web **came up** on this VM: throwaway worktree `/tmp/walkthru-expo-web` (ne
 
 Comments (no new issues): [#786 still no highlighter](https://github.com/IsaiahCalvo/Walkthu/issues/786#issuecomment-7573436443). [#841 palm live-fixed; finger still inks](https://github.com/IsaiahCalvo/Walkthu/issues/841#issuecomment-7573436405). [#1006 145 MB inject](https://github.com/IsaiahCalvo/Walkthu/issues/1006#issuecomment-7573436424). [#823 paint still 28/30](https://github.com/IsaiahCalvo/Walkthu/issues/823#issuecomment-7573436402).
 
+### W5 live offline / a11y / keyboard 360+390 (~03:07 UTC)
+
+Expo web `:8099` + mock `:54521` still up (throwaway `/tmp/walkthru-expo-web`, never pushed). Survey Vite `:5199` guest. Docker still **no**, real `:54421` down. Playwright Chromium 390×844 and 360×780, hasTouch. Total **136117 ms**. Evidence `qa-evidence` [`a4970661`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w5/). Guest / made-up Cedar Studio QA only. No password. No product PR.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Offline + resume | **109874 ms** (Survey guest 1567+2036; Walkthru home 1315, plan 961) | Survey: online zigzag then offline zigzag **kept** (longPaths 50→52→54→54, lost=false). Copy stays “This is a try-out. Sign in to save your marks.” — no keep-working / syncing (`#2264`). Walkthru: second rust zigzag inks while offline; plan **silent** (`#863`). No Keep yours (`#885`). Reload of `?auditPlan=1` remounts mock session (ink/note gone) — harness, not closed `#611`. |
+| A11y + 200% | **9900 ms** | Walkthru plan icons all named. Survey plan 2 unlabeled icons + 5 nameless (ghost hit targets on overlay; visible tools are named). Survey Select still list glyph 44×44 (`#2245`). Both apps `html`/`body` **16 px** at OS text 200% (`#870` `#2251`). Computed black-on-dark ratios are RN-web `color` artifacts; screenshots are readable light type — **not filed**. |
+| Keyboard + safe 360/390 | **16248 ms** | Search at top **not** covered (input y0 60). Walkthru Notes textarea **covered** on 390 (667–763 vs kb 508) and 360 (603–699 vs kb 480) (`#871`). Survey still has no walk Notes sheet (`#2224`). Worn tracker still above Record (`#860`). **New:** Walkthru Documents Search / Last edited / New **collide at 360** (390 fits). Survey 360 truncates the placeholder, does not overlap. |
+
+**New issue:** Walkthru [#1008](https://github.com/IsaiahCalvo/Walkthu/issues/1008) Documents toolbar collides at 360.
+
+Comments: [#863](https://github.com/IsaiahCalvo/Walkthu/issues/863#issuecomment-7573580665) [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264#issuecomment-7573580599) [#885](https://github.com/IsaiahCalvo/Walkthu/issues/885#issuecomment-7573580758) [#870](https://github.com/IsaiahCalvo/Walkthu/issues/870#issuecomment-7573580600) [#2251](https://github.com/IsaiahCalvo/Survey/issues/2251#issuecomment-7573581047) [#2245](https://github.com/IsaiahCalvo/Survey/issues/2245#issuecomment-7573581057) [#871](https://github.com/IsaiahCalvo/Walkthu/issues/871#issuecomment-7573581114) [#2224](https://github.com/IsaiahCalvo/Survey/issues/2224#issuecomment-7573581219) [#860](https://github.com/IsaiahCalvo/Walkthu/issues/860#issuecomment-7573581636) [#823](https://github.com/IsaiahCalvo/Walkthu/issues/823#issuecomment-7573581764) (paint still 28/30, not reopened).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
