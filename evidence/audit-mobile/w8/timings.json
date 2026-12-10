@@ -1,0 +1,41 @@
+{
+  "pass": "W8",
+  "when": "2026-12-10T03:36:00Z",
+  "device": "Chromium 390x844 hasTouch; Survey desktop 1440x900",
+  "guest": true,
+  "password": false,
+  "liveSignIn": false,
+  "firstPassMs": 32777,
+  "followUpMs": 19612,
+  "pen": {
+    "survey390": "red 3pt zigzag; Draw strip Pen / Highlighter / Eraser",
+    "survey1440": "red zigzag + rectangle on sample",
+    "walkthru390": "coral zigzag after PointerEvent; tray Pen Line Arrow Callout Eraser; no Highlighter"
+  },
+  "handles": {
+    "survey390": "after Rectangle: 4 corners + 4 edge pills + rotate + Duplicate/Delete",
+    "survey1440": "rectangle drawn; handles present on phone shot survey-390-rect.png",
+    "walkthru390": "Select on zigzag: 0 resize/rotate grabbers"
+  },
+  "pinch": {
+    "survey390_first": { "fps": 58, "avgMs": 17.4, "p95": 16.8, "max": 33.3, "n": 23 },
+    "survey390_follow": { "fps": 59, "avgMs": 16.9, "p95": 16.8, "max": 33.4, "n": 73, "wall": 1271 },
+    "survey390_pan": { "fps": 60, "avgMs": 16.7, "n": 17 },
+    "walkthru390_first": { "fps": 60, "avgMs": 16.7, "n": 19 },
+    "walkthru390_follow": { "fps": 60, "avgMs": 16.7, "max": 16.8, "n": 65, "wall": 1108 },
+    "walkthru390_pan": { "fps": 60, "n": 16 },
+    "walkthruZoomPercent": false
+  },
+  "offline": {
+    "survey": "second zigzag kept; copy still try-out / Sign in; no keep-working banner",
+    "walkthru": "offline zigzag kept; plan silent; no queued/syncing line"
+  },
+  "poorSignalOpenWalk": {
+    "profile": "Chrome Fast 3G after open (562.5 ms RTT, 1.6 Mbps / 750 kbps)",
+    "surveyDrawMs": 301,
+    "surveyNextMs": 10,
+    "walkthruDrawMs": 252,
+    "walkthruSyncMs": 7,
+    "poorSignalBanner": false
+  }
+}

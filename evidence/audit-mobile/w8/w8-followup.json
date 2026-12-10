@@ -1,0 +1,75 @@
+{
+  "startedAt": "2026-12-10T03:34:57.683Z",
+  "surveyOpenMs": 3540,
+  "shapesNames": [
+    "Rectangle Select",
+    "Shapes",
+    "Rectangle",
+    "Ellipse",
+    "Polygon",
+    "Cloud",
+    "Polyline",
+    "Line",
+    "Arrow",
+    "Line width: 2 pt",
+    "Line style: Solid",
+    "More Rectangle settings"
+  ],
+  "phoneHandles": {
+    "hitCount": 0,
+    "hits": [],
+    "blueCount": 0,
+    "blue": [],
+    "rotate": 0
+  },
+  "phoneHandles2": {
+    "hitCount": 0,
+    "hits": [],
+    "blueCount": 0,
+    "blue": [],
+    "rotate": 0
+  },
+  "rotateCount": 0,
+  "surveyPhoneMs": 5799,
+  "deskOpenMs": 3509,
+  "deskHandles": {
+    "hitCount": 0,
+    "hits": [],
+    "blueCount": 0,
+    "blue": [],
+    "rotate": 0
+  },
+  "deskRotate": 0,
+  "surveyDeskMs": 5524,
+  "wtStroke": {
+    "ok": true,
+    "tag": "DIV"
+  },
+  "wtHandles": {
+    "hitCount": 0,
+    "hits": [],
+    "blueCount": 0,
+    "blue": [],
+    "rotate": 0
+  },
+  "wtPinchHow": "synthesizePinchGesture",
+  "wtPinch": {
+    "fps": 60,
+    "avgMs": 16.7,
+    "p95": 16.7,
+    "max": 16.8,
+    "n": 65,
+    "wall": 1108
+  },
+  "walkthruMs": 3188,
+  "sPinch": {
+    "fps": 59,
+    "avgMs": 16.9,
+    "p95": 16.8,
+    "max": 33.4,
+    "n": 73,
+    "wall": 1271
+  },
+  "surveyPinchMs": 4868,
+  "totalMs": 19612
+}
