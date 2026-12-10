@@ -641,6 +641,25 @@ Plot Vite `127.0.0.1:5173` (`PLOT_JOBS_ROOT=/tmp/plot-jobs`, throwaway **Plot Te
 
 Comments: [#757](https://github.com/IsaiahCalvo/Plot/issues/757#issuecomment-7574397783) [#754](https://github.com/IsaiahCalvo/Plot/issues/754#issuecomment-7574397776) [#814](https://github.com/IsaiahCalvo/Plot/issues/814#issuecomment-7574397790) [#760](https://github.com/IsaiahCalvo/Plot/issues/760#issuecomment-7574397786) [#739](https://github.com/IsaiahCalvo/Plot/issues/739#issuecomment-7574398012) [#886](https://github.com/IsaiahCalvo/Plot/issues/886#issuecomment-7574398021) [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253#issuecomment-7574398007).
 
+### W10 live Survey 360/390/430 vs 1440 + Walkthru #1010 recheck (~03:54 UTC)
+
+Survey Vite `:5199` guest `/mobile`. Expo web `:8099` + mock `:54521`. Docker still **no**. Playwright Chromium 360×780 / 390×844 / 430×932 hasTouch vs Survey desktop 1440×900. First pass **31336 ms**. Evidence `qa-evidence` [`b3144a3a`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w10/). Guest / made-up Cedar Studio QA only. No password. No product PR. `origin/master` still `29e3048e` (no #1010 fix).
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Documents list | home 360 **1827 ms**; 390 **1736**; 430 **1760**; 1440 **1739** | Phone: empty guest ledger, Search, Last edited, **New / Import** 113×28, Try a sample, bottom **Documents / Projects / Templates** 48 tall. 360 Search truncates “Search do…” but does not collide. Desk 1440: sidebar + File / Project / Last edited / Size, drag-PDF copy. |
+| Editor toolbar | sample 360 **1980 ms**; 390 **1984**; 430 **1988**; 1440 **2008** | Phone: unlabeled **28×28** left rail (Pan / Select / Draw / Shapes / Text) + 1/1 + try-out chip + Pages dock (`#2168`). Desk: top dock + **96%** zoom rail. |
+| Pens / highlighter / shapes | Draw / Pen / Hl / Shapes / Rect taps **true** on every size | Phone Draw strip: Pen / Highlighter / Eraser. Red 3 pt + yellow highlight. Desk same tools on the top dock. |
+| Selection handles | Rect **203 ms** (390) | Phone: 4 corners + 4 edge pills + rotate + **Duplicate / Delete 40×40**. Desk: same grabbers + a color/stroke mini bar. Selector counted 2 labeled buttons; painted corners are in the shot. |
+| Measure | Measure tap **true** | Phone flyout **Length / Area / Perimeter / Page scale…** 170×44 at y=679; rail Measure still **28×28** (`#2134`). Pages pill y=806 — flyout not covered this tick (`#2405` leftover). Desk Measure is a top-dock icon. |
+| Pinch + pan | pinch wall **1205 ms**; pan **284 ms** | 390: pinch **58 FPS** (n=68, avg 17.2, p95 16.8, **max 33.4 ms**). Pan **60 FPS**. Sheet zooms. `zoomText` null on phone. Same hitch as W8, not the old 650–884 ms (`#2170`). |
+| Offline / reconnect | 390 offline in the 9621 ms pass | Online highlighter + rectangle kept. After `setOffline` copy still **try-out / Sign in to save**. Reconnect same chip (`#2264`). |
+| Walkthru #1010 | open **1453 ms**; sheet **2031 ms** | **Pages · 3**, Page 1/2/3 each **1 node**, Done. `hasAdd` / `hasDelete` / `hasReorder` all **false**. No fix on `29e3048e`. |
+
+**New issue:** none (all unique gaps already owned).
+
+Comments: [#1010](https://github.com/IsaiahCalvo/Walkthu/issues/1010#issuecomment-7574448724) [#2168](https://github.com/IsaiahCalvo/Survey/issues/2168#issuecomment-7574448728) [#2134](https://github.com/IsaiahCalvo/Survey/issues/2134#issuecomment-7574448763) [#2170](https://github.com/IsaiahCalvo/Survey/issues/2170#issuecomment-7574448729) [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264#issuecomment-7574449347) [#2405](https://github.com/IsaiahCalvo/Survey/issues/2405#issuecomment-7574449329).
+
 ### W3 03:53 UTC tick — idle
 
 Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Expo web `:8099` 200; mock `:54521` 404; Plot Vite `:5173` 200; Supabase `:54421` 000. Waiting on the 3h window-end timer.
