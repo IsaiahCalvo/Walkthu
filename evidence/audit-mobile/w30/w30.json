@@ -1,0 +1,1023 @@
+{
+  "endedAt": "2026-12-10T07:20:28.441Z",
+  "shas": {
+    "survey": "2790cd5",
+    "plot": "593f749",
+    "walkthu": "d16d60b2"
+  },
+  "skipHeap": "same SHAs as W25; skip #2453 and #904 retest",
+  "jpeg": {
+    "bytes": 71701,
+    "width": 4032,
+    "height": 3024,
+    "orientation": 6
+  },
+  "heicBytes": 718114,
+  "surveyInk": {
+    "openMs": 3599,
+    "wallMs": 7347,
+    "box": {
+      "x": 68,
+      "y": 407.1875,
+      "w": 684,
+      "h": 442.578125,
+      "tag": "CANVAS",
+      "cx": 341.6,
+      "cy": 606.34765625
+    },
+    "before": {
+      "paths": 93,
+      "last": [
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 23,
+          "bbox": {
+            "x": 9,
+            "y": 7,
+            "w": 6,
+            "h": 8
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 42,
+          "bbox": {
+            "x": 4,
+            "y": 4,
+            "w": 16,
+            "h": 16
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 46,
+          "bbox": {
+            "x": 5,
+            "y": 3,
+            "w": 14,
+            "h": 16
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 13,
+          "bbox": {
+            "x": 5,
+            "y": 7,
+            "w": 14,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 191,
+          "bbox": {
+            "x": 1.8944305181503296,
+            "y": 2,
+            "w": 20.10556983947754,
+            "h": 20
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": "currentColor",
+          "stroke": null,
+          "dLen": 4439,
+          "bbox": {
+            "x": 4.500077724456787,
+            "y": 9.5,
+            "w": 38.999847412109375,
+            "h": 17
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": "currentColor",
+          "stroke": null,
+          "dLen": 4567,
+          "bbox": {
+            "x": 5.250756740570068,
+            "y": 9.701157569885254,
+            "w": 38.17523956298828,
+            "h": 16.689517974853516
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": "currentColor",
+          "stroke": null,
+          "dLen": 4566,
+          "bbox": {
+            "x": 4.1785407066345215,
+            "y": 10.250192642211914,
+            "w": 39.61820602416992,
+            "h": 15.863698959350586
+          },
+          "cls": null
+        }
+      ],
+      "zoom": "56",
+      "drawMode": null,
+      "penType": "pro",
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "afterLight": {
+      "paths": 92,
+      "last": [
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 16,
+          "bbox": {
+            "x": 6,
+            "y": 9,
+            "w": 12,
+            "h": 6
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 15,
+          "bbox": {
+            "x": 6,
+            "y": 9,
+            "w": 12,
+            "h": 6
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 16,
+          "bbox": {
+            "x": 9,
+            "y": 6,
+            "w": 6,
+            "h": 12
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 23,
+          "bbox": {
+            "x": 9,
+            "y": 7,
+            "w": 6,
+            "h": 8
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 42,
+          "bbox": {
+            "x": 4,
+            "y": 4,
+            "w": 16,
+            "h": 16
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 46,
+          "bbox": {
+            "x": 5,
+            "y": 3,
+            "w": 14,
+            "h": 16
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 13,
+          "bbox": {
+            "x": 5,
+            "y": 7,
+            "w": 14,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 124,
+          "bbox": {
+            "x": 2,
+            "y": 2.006685972213745,
+            "w": 19.99331283569336,
+            "h": 19.98331642150879
+          },
+          "cls": null
+        }
+      ],
+      "zoom": "56",
+      "drawMode": "pen",
+      "penType": "pro",
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "afterHeavy": {
+      "paths": 94,
+      "last": [
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 16,
+          "bbox": {
+            "x": 6,
+            "y": 9,
+            "w": 12,
+            "h": 6
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 15,
+          "bbox": {
+            "x": 6,
+            "y": 9,
+            "w": 12,
+            "h": 6
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 16,
+          "bbox": {
+            "x": 9,
+            "y": 6,
+            "w": 6,
+            "h": 12
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 23,
+          "bbox": {
+            "x": 9,
+            "y": 7,
+            "w": 6,
+            "h": 8
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 42,
+          "bbox": {
+            "x": 4,
+            "y": 4,
+            "w": 16,
+            "h": 16
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 46,
+          "bbox": {
+            "x": 5,
+            "y": 3,
+            "w": 14,
+            "h": 16
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 13,
+          "bbox": {
+            "x": 5,
+            "y": 7,
+            "w": 14,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": "1.5",
+          "fill": null,
+          "stroke": "currentColor",
+          "dLen": 124,
+          "bbox": {
+            "x": 2,
+            "y": 2.006685972213745,
+            "w": 19.99331283569336,
+            "h": 19.98331642150879
+          },
+          "cls": null
+        }
+      ],
+      "zoom": "56",
+      "drawMode": "pen",
+      "penType": "pro",
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "pressureGrew": true,
+    "palm": {
+      "before": 94,
+      "after": 96,
+      "scrollBefore": {
+        "x": 0,
+        "y": 0,
+        "zoom": "56"
+      },
+      "scrollAfter": {
+        "x": 0,
+        "y": 0,
+        "zoom": "56"
+      }
+    },
+    "twoFinger": {
+      "before": 96,
+      "after": 96,
+      "undid": false
+    },
+    "drawMode": "pen",
+    "penType": "pro"
+  },
+  "plotInk": {
+    "openMs": 27171,
+    "wallMs": 36062,
+    "where": "tools",
+    "box": {
+      "x": 80.72623443603516,
+      "y": 468.3631286621094,
+      "w": 376.5101623535156,
+      "h": 376.5101623535156,
+      "tag": "svg",
+      "cx": 231.3302993774414,
+      "cy": 637.7927017211914
+    },
+    "before": {
+      "paths": 639,
+      "last": [
+        {
+          "sw": "4.5",
+          "fill": null,
+          "stroke": null,
+          "dLen": 20,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph-halo"
+        },
+        {
+          "sw": "2",
+          "fill": null,
+          "stroke": null,
+          "dLen": 20,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph"
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 23,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 11,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 23,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 11,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": "4.5",
+          "fill": null,
+          "stroke": null,
+          "dLen": 30,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph-halo"
+        },
+        {
+          "sw": "2",
+          "fill": null,
+          "stroke": null,
+          "dLen": 30,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph"
+        }
+      ],
+      "zoom": "100",
+      "drawMode": null,
+      "penType": null,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "afterLight": {
+      "paths": 639,
+      "last": [
+        {
+          "sw": "4.5",
+          "fill": null,
+          "stroke": null,
+          "dLen": 20,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph-halo"
+        },
+        {
+          "sw": "2",
+          "fill": null,
+          "stroke": null,
+          "dLen": 20,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph"
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 23,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 11,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 23,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 11,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": "4.5",
+          "fill": null,
+          "stroke": null,
+          "dLen": 30,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph-halo"
+        },
+        {
+          "sw": "2",
+          "fill": null,
+          "stroke": null,
+          "dLen": 30,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph"
+        }
+      ],
+      "zoom": "100",
+      "drawMode": null,
+      "penType": null,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "afterHeavy": {
+      "paths": 639,
+      "last": [
+        {
+          "sw": "4.5",
+          "fill": null,
+          "stroke": null,
+          "dLen": 20,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph-halo"
+        },
+        {
+          "sw": "2",
+          "fill": null,
+          "stroke": null,
+          "dLen": 20,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph"
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 23,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 11,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 23,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": null,
+          "fill": null,
+          "stroke": null,
+          "dLen": 11,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": null
+        },
+        {
+          "sw": "4.5",
+          "fill": null,
+          "stroke": null,
+          "dLen": 30,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph-halo"
+        },
+        {
+          "sw": "2",
+          "fill": null,
+          "stroke": null,
+          "dLen": 30,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "cls": "snap-glyph"
+        }
+      ],
+      "zoom": "100",
+      "drawMode": null,
+      "penType": null,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "pressureGrew": false,
+    "palm": {
+      "before": 639,
+      "after": 639
+    },
+    "twoFinger": {
+      "before": 639,
+      "after": 639,
+      "undid": false
+    }
+  },
+  "surveyPic": {
+    "openMs": 1497,
+    "inputs": [
+      {
+        "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx",
+        "capture": null,
+        "data": []
+      },
+      {
+        "accept": "application/pdf",
+        "capture": null,
+        "data": []
+      },
+      {
+        "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx,.kvjob",
+        "capture": null,
+        "data": []
+      }
+    ],
+    "jpegMs": 4015,
+    "jpegAfter": {
+      "text": "Documents\n0 files\nSign in\nLast edited\nNew / Import\nNo documents yet\nUpload a PDF to start marking it up.\nNew / Import\nTry a sample drawing\nDocuments\nProjects\nTemplates\nNew / Import\nNew project\nFrom your Kal Voe account\nSign in to see your Kal Voe files\nFrom Cloud Storage\n\nSign in to use OneDrive, SharePoint, or Google Drive.\n\nFrom this device\nChoose a file\nPDF, Visio, Excel, Kal Voe job (.kvjob)\nChoose a PDF, Excel workbook, Visio drawing.",
+      "imgs": [],
+      "canvases": []
+    },
+    "mem0": {
+      "usedJSHeapSize": 42100000,
+      "totalJSHeapSize": 44700000,
+      "jsHeapSizeLimit": 3760000000,
+      "canvases": 0,
+      "canvasPixels": 0,
+      "canvasSizes": [],
+      "paths": 43,
+      "svgs": 22,
+      "imgs": 0,
+      "nodes": 300,
+      "htmlLen": 1155597,
+      "JSHeapUsedSize": 0,
+      "JSHeapTotalSize": 0,
+      "Nodes": 0,
+      "usedMB": 40.1,
+      "cdpMB": 0
+    },
+    "memJpeg": {
+      "usedJSHeapSize": 42100000,
+      "totalJSHeapSize": 44700000,
+      "jsHeapSizeLimit": 3760000000,
+      "canvases": 0,
+      "canvasPixels": 0,
+      "canvasSizes": [],
+      "paths": 43,
+      "svgs": 22,
+      "imgs": 0,
+      "nodes": 332,
+      "htmlLen": 1332839,
+      "JSHeapUsedSize": 0,
+      "JSHeapTotalSize": 0,
+      "Nodes": 0,
+      "usedMB": 40.1,
+      "cdpMB": 0
+    },
+    "heicMs": 4008,
+    "heicErr": null,
+    "heicAfter": {
+      "text": "Documents\n0 files\nSign in\nLast edited\nNew / Import\nNo documents yet\nUpload a PDF to start marking it up.\nNew / Import\nTry a sample drawing\nDocuments\nProjects\nTemplates\nNew / Import\nNew project\nFrom your Kal Voe account\nSign in to see your Kal Voe files\nFrom Cloud Storage\n\nSign in to use OneDrive, SharePoint, or Google Drive.\n\nFrom this device\nChoose a file\nPDF, Visio, Excel, Kal Voe job (.kvjob)",
+      "imgs": []
+    },
+    "memHeic": {
+      "usedJSHeapSize": 42100000,
+      "totalJSHeapSize": 44700000,
+      "jsHeapSizeLimit": 3760000000,
+      "canvases": 0,
+      "canvasPixels": 0,
+      "canvasSizes": [],
+      "paths": 43,
+      "svgs": 22,
+      "imgs": 0,
+      "nodes": 329,
+      "htmlLen": 1332555,
+      "JSHeapUsedSize": 0,
+      "JSHeapTotalSize": 0,
+      "Nodes": 0,
+      "usedMB": 40.1,
+      "cdpMB": 0
+    },
+    "decodeJpeg": {
+      "bytes": 71701,
+      "none": {
+        "w": 3024,
+        "h": 4032
+      },
+      "fromImage": {
+        "w": 3024,
+        "h": 4032
+      },
+      "default": {
+        "w": 3024,
+        "h": 4032
+      }
+    },
+    "decodeHeic": {
+      "bytes": 718114,
+      "none": {
+        "err": "InvalidStateError: The source image could not be decoded."
+      },
+      "fromImage": {
+        "err": "InvalidStateError: The source image could not be decoded."
+      },
+      "default": {
+        "err": "InvalidStateError: The source image could not be decoded."
+      }
+    }
+  },
+  "plotPic": {
+    "openMs": 3627,
+    "inputs": [
+      {
+        "accept": ".vssx,.vsx,.dxf,.dwg,.svg",
+        "capture": null,
+        "data": [
+          "data-custom-block-file"
+        ]
+      },
+      {
+        "accept": ".png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "data": [
+          "data-custom-block-file"
+        ]
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "data": [
+          "data-underlay-file"
+        ]
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "data": [
+          "data-underlay-file"
+        ]
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "data": [
+          "data-underlay-file"
+        ]
+      },
+      {
+        "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+        "capture": null,
+        "data": [
+          "data-underlay-file",
+          "data-underlay-proxy"
+        ]
+      }
+    ],
+    "jpegMs": 3516,
+    "jpegAfter": {
+      "text": "Viewport\nZoom and pan set what prints. Lock the view to keep it.\nLock view\nDone\nB01\nN\n\nNote:\n\n.\n.\n.\nSystems Description\nPage in Set\n1 of 1\nDrawing Number\nB01\nDrawing Size\n11x17\nDrawing Scale\nNTS\nPlot Test\nPage B01\nREVISION\n#\nDATE\nDESCRIPTION\nBY\nEASTERN DATACOMM, LLC\n44 Commerce Way, Hackensack, NJ 07601\n888-902-4091 · easterndatacomm.com\nThis drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.\nFind\nPages\nTemplate\nTools\nLayers\nFile",
+      "imgs": [
+        {
+          "w": 3024,
+          "h": 4032
+        },
+        {
+          "w": 3024,
+          "h": 4032
+        },
+        {
+          "w": 300,
+          "h": 64
+        }
+      ]
+    },
+    "mem0": {
+      "usedJSHeapSize": 286000000,
+      "totalJSHeapSize": 342000000,
+      "jsHeapSizeLimit": 3760000000,
+      "canvases": 0,
+      "canvasPixels": 0,
+      "canvasSizes": [],
+      "paths": 639,
+      "svgs": 445,
+      "imgs": 2,
+      "nodes": 3915,
+      "htmlLen": 678530,
+      "JSHeapUsedSize": 0,
+      "JSHeapTotalSize": 0,
+      "Nodes": 0,
+      "usedMB": 272.8,
+      "cdpMB": 0
+    },
+    "memJpeg": {
+      "usedJSHeapSize": 286000000,
+      "totalJSHeapSize": 342000000,
+      "jsHeapSizeLimit": 3760000000,
+      "canvases": 0,
+      "canvasPixels": 0,
+      "canvasSizes": [],
+      "paths": 639,
+      "svgs": 446,
+      "imgs": 3,
+      "nodes": 3924,
+      "htmlLen": 679465,
+      "JSHeapUsedSize": 0,
+      "JSHeapTotalSize": 0,
+      "Nodes": 0,
+      "usedMB": 272.8,
+      "cdpMB": 0
+    },
+    "heicMs": 4009,
+    "heicErr": null,
+    "heicAfter": {
+      "text": "Viewport\nZoom and pan set what prints. Lock the view to keep it.\nLock view\nDone\nB01\nN\n\nNote:\n\n.\n.\n.\nSystems Description\nPage in Set\n1 of 1\nDrawing Number\nB01\nDrawing Size\n11x17\nDrawing Scale\nNTS\nPlot Test\nPage B01\nREVISION\n#\nDATE\nDESCRIPTION\nBY\nEASTERN DATACOMM, LLC\n44 Commerce Way, Hackensack, NJ 07601\n888-902-4091 · easterndatacomm.com\nThis drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared.\nFind\nPages\nTemplate\nTools\nLayers\nFile",
+      "imgs": [
+        {
+          "w": 1280,
+          "h": 854
+        },
+        {
+          "w": 1280,
+          "h": 854
+        },
+        {
+          "w": 300,
+          "h": 64
+        }
+      ]
+    },
+    "memHeic": {
+      "usedJSHeapSize": 286000000,
+      "totalJSHeapSize": 342000000,
+      "jsHeapSizeLimit": 3760000000,
+      "canvases": 0,
+      "canvasPixels": 0,
+      "canvasSizes": [],
+      "paths": 639,
+      "svgs": 446,
+      "imgs": 3,
+      "nodes": 3925,
+      "htmlLen": 2997545,
+      "JSHeapUsedSize": 0,
+      "JSHeapTotalSize": 0,
+      "Nodes": 0,
+      "usedMB": 272.8,
+      "cdpMB": 0
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "ms": 2621,
+  "canvas": true,
+  "after": {
+    "text": "1\n/ 1\nThese files are only on this device. Sign in to keep them safe and use them anywhere.\nSign in\norient6\n-12mp-red.pdf\nOn this device · Dec 10, 2026 · 72.2 KB\nPages",
+    "title": "Survey",
+    "files": null,
+    "photo": {
+      "w": 3024,
+      "h": 4032,
+      "orient": "from-image"
+    },
+    "canvases": [
+      {
+        "w": 652,
+        "h": 869
+      },
+      {
+        "w": 0,
+        "h": 0
+      }
+    ],
+    "imgs": [
+      {
+        "w": 750,
+        "h": 1000,
+        "alt": ""
+      }
+    ],
+    "auth": false
+  },
+  "mem0": 40.1,
+  "mem1": 40.1,
+  "cdp0": 0,
+  "cdp1": 0
+}

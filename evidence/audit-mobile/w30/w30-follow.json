@@ -1,0 +1,115 @@
+{
+  "endedAt": "2026-12-10T07:21:59.775Z",
+  "jpeg": {
+    "bytes": 71702,
+    "width": 4032,
+    "height": 3024,
+    "orientation": 6
+  },
+  "survey": {
+    "openMs": 1449,
+    "copyHasPhoto": true,
+    "inputs": [
+      {
+        "accept": "application/pdf,image/*,application/pdf,.pdf,.xlsx,.xlsm,.vsdx",
+        "capture": null
+      },
+      {
+        "accept": "application/pdf",
+        "capture": null
+      },
+      {
+        "accept": "application/pdf,.pdf,.xlsx,.xlsm,.vsdx,.kvjob,application/pdf,image/*",
+        "capture": null
+      }
+    ],
+    "jpegMs": 18,
+    "appeared": "msg",
+    "jpegAfter": {
+      "text": "Documents\n0 files\nSign in\nLast edited\nNew / Import\nNo documents yet\nUpload a PDF to start marking it up.\nNew / Import\nTry a sample drawing\nDocuments\nProjects\nTemplates\nNew / Import\nNew project\nFrom your Kal Voe account\nSign in to see your Kal Voe files\nFrom Cloud Storage\n\nSign in to use OneDrive, SharePoint, or Google Drive.\n\nFrom this device\nChoose a file\nPDF, Visio, Excel, Kal Voe job (.kvjob), or photo\n\nImporting into Survey…",
+      "files": "0",
+      "imgs": [],
+      "canvases": []
+    },
+    "mem0": 40.1,
+    "memJpeg": 40.1,
+    "heicMs": 39,
+    "heicAppeared": "msg",
+    "heicAfter": {
+      "text": "Documents\n0 files\nSign in\nLast edited\nNew / Import\nNo documents yet\nUpload a PDF to start marking it up.\nNew / Import\nTry a sample drawing\nDocuments\nProjects\nTemplates\nNew / Import\nNew project\nFrom your Kal Voe account\nSign in to see your Kal Voe files\nFrom Cloud Storage\n\nSign in to use OneDrive, SharePoint, or Google Drive.\n\nFrom this device\nChoose a file\nPDF, Visio, Excel, Kal Voe job (.kvjob), or photo\n\nSurvey can't read “sample.heic”. Try a JPG or PNG.",
+      "imgs": []
+    },
+    "memHeic": 40.1
+  },
+  "plotPen": {
+    "openMs": 4711,
+    "tools": [
+      {
+        "label": "Open jobs",
+        "x": 0,
+        "y": 0,
+        "w": 621,
+        "h": 35
+      },
+      {
+        "label": "Panels",
+        "x": 0,
+        "y": 36,
+        "w": 44,
+        "h": 1144
+      },
+      {
+        "label": "Tools",
+        "x": 52,
+        "y": 1072,
+        "w": 206,
+        "h": 92
+      },
+      {
+        "label": "Properties",
+        "x": 512,
+        "y": 36,
+        "w": 264,
+        "h": 1144
+      },
+      {
+        "label": "Plot Test · open file Test.plt · click for the Project settings",
+        "x": 525,
+        "y": 44,
+        "w": 207,
+        "h": 34
+      }
+    ],
+    "before": 639,
+    "mid": 639,
+    "after": 639,
+    "probes": [
+      "w30pen pen 0.07999999821186066 0 8",
+      "w30pen pen 0.9200000166893005 0 50"
+    ]
+  },
+  "pressure": {
+    "logs": [
+      "w30pen pen 0.11999999731779099 8",
+      "w30penmv pen 0.11999999731779099",
+      "w30penmv pen 0.11999999731779099",
+      "w30penmv pen 0.11999999731779099",
+      "w30penmv pen 0.11999999731779099",
+      "w30penmv pen 0.11999999731779099",
+      "w30penmv pen 0.11999999731779099",
+      "w30penmv pen 0.11999999731779099",
+      "w30penmv pen 0.11999999731779099",
+      "w30penmv pen 0.11999999731779099",
+      "w30pen pen 0.8799999952316284 50",
+      "w30penmv pen 0.8799999952316284",
+      "w30penmv pen 0.8799999952316284",
+      "w30penmv pen 0.8799999952316284",
+      "w30penmv pen 0.8799999952316284",
+      "w30penmv pen 0.8799999952316284",
+      "w30penmv pen 0.8799999952316284",
+      "w30penmv pen 0.8799999952316284",
+      "w30penmv pen 0.8799999952316284",
+      "w30penmv pen 0.8799999952316284"
+    ]
+  }
+}

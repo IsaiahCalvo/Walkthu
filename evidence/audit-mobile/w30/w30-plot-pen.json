@@ -1,0 +1,266 @@
+{
+  "penCount": 1,
+  "armed": [
+    {
+      "tool": "select",
+      "label": "Select"
+    },
+    {
+      "tool": "select",
+      "label": "Select"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "pan",
+      "pressed": "false",
+      "r": {
+        "x": 70,
+        "y": 1074,
+        "w": 28,
+        "h": 28
+      }
+    },
+    {
+      "tool": "select",
+      "pressed": "true",
+      "r": {
+        "x": 100,
+        "y": 1074,
+        "w": 28,
+        "h": 28
+      }
+    },
+    {
+      "tool": "wall",
+      "pressed": "false",
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "opening",
+      "pressed": "false",
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "zone",
+      "pressed": "false",
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "divider",
+      "pressed": "false",
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "wall",
+      "pressed": "false",
+      "r": {
+        "x": 136,
+        "y": 1074,
+        "w": 28,
+        "h": 28
+      }
+    },
+    {
+      "tool": "wall",
+      "pressed": null,
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "opening",
+      "pressed": null,
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "zone",
+      "pressed": null,
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "divider",
+      "pressed": null,
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "pathway",
+      "pressed": null,
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "line",
+      "pressed": "false",
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "polyline",
+      "pressed": "false",
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "arc",
+      "pressed": "false",
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "arrow",
+      "pressed": "false",
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "line",
+      "pressed": "false",
+      "r": {
+        "x": 188,
+        "y": 1074,
+        "w": 28,
+        "h": 28
+      }
+    },
+    {
+      "tool": "line",
+      "pressed": null,
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "polyline",
+      "pressed": null,
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "arc",
+      "pressed": null,
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "spline",
+      "pressed": null,
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "arrow",
+      "pressed": null,
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "rectangle",
+      "pressed": "false",
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "tool": "circle",
+      "pressed": "false",
+      "r": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    }
+  ],
+  "paths0": 639,
+  "paths1": 639,
+  "box": {
+    "x": 80.72623443603516,
+    "y": 468.3631286621094,
+    "w": 376.5101623535156,
+    "h": 376.5101623535156,
+    "tag": "svg",
+    "cx": 231.3302993774414,
+    "cy": 637.7927017211914
+  }
+}
