@@ -34,7 +34,7 @@ on:
 
 concurrency:
   group: supabase-advisor
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   advisor:
@@ -50,7 +50,7 @@ jobs:
           version: 2.109.0
 
       - name: Check remote advisor secrets
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        if: github.ref == 'refs/heads/master'
         id: advisor_secrets
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
