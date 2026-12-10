@@ -1,0 +1,153 @@
+{
+  "measuredAt": "2026-12-10T03:39:22.163Z",
+  "note": "Same JFK 11s clip as watch-50, plus a 22s field-words TTS clip (edge-tts GuyNeural) using the bench walk hints.",
+  "results": [
+    {
+      "model": "Xenova/whisper-tiny.en",
+      "clip": "jfk",
+      "elapsedMs": 3869,
+      "loadMs": 1214,
+      "transcribeMs": 2539,
+      "audioSec": 11,
+      "realtimeFactor": 0.23,
+      "twentyMinWalkMin": 4.6,
+      "text": " And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+      "error": null,
+      "werPct": 0,
+      "werDist": 0,
+      "refWords": 22,
+      "fieldHits": [],
+      "fieldMiss": []
+    },
+    {
+      "model": "Xenova/whisper-tiny.en",
+      "clip": "field",
+      "elapsedMs": 6464,
+      "loadMs": 1243,
+      "transcribeMs": 5087,
+      "audioSec": 21.82,
+      "realtimeFactor": 0.23,
+      "twentyMinWalkMin": 4.7,
+      "text": " Last stop, the loading dock. One PTZ camera, outdoor rated. This is IDF3. All new runs are CAT 6A. Cameras are Vercada. Conference Room 304 needs a wireless access point. Put a card reader on Stair B and a fixed-tone camera at the lobby entrance.",
+      "error": null,
+      "werPct": 13,
+      "werDist": 6,
+      "refWords": 46,
+      "fieldHits": [
+        "PTZ",
+        "Camera",
+        "IDF-3",
+        "IDF3",
+        "Cat 6A",
+        "Conference Room 304",
+        "Wireless Access Point",
+        "Card Reader",
+        "Stair B",
+        "Lobby"
+      ],
+      "fieldMiss": [
+        "Cat6A",
+        "Verkada",
+        "Fixed Dome"
+      ]
+    },
+    {
+      "model": "Xenova/whisper-base.en",
+      "clip": "jfk",
+      "elapsedMs": 6456,
+      "loadMs": 1485,
+      "transcribeMs": 4843,
+      "audioSec": 11,
+      "realtimeFactor": 0.44,
+      "twentyMinWalkMin": 8.8,
+      "text": " And so my fellow Americans, ask not what your country can do for you, ask what you can do for your country.",
+      "error": null,
+      "werPct": 0,
+      "werDist": 0,
+      "refWords": 22,
+      "fieldHits": [],
+      "fieldMiss": []
+    },
+    {
+      "model": "Xenova/whisper-base.en",
+      "clip": "field",
+      "elapsedMs": 11616,
+      "loadMs": 1499,
+      "transcribeMs": 9973,
+      "audioSec": 21.82,
+      "realtimeFactor": 0.46,
+      "twentyMinWalkMin": 9.1,
+      "text": " Last stop, the loading dock. 1 PTZ camera, outdoor rated. This is IDF3. All new runs are CAT6A. Cameras are Vercata. Conference room 304 needs a wireless access point. Put a card reader on stair B and a fixed dome camera at the lobby entrance.",
+      "error": null,
+      "werPct": 8.7,
+      "werDist": 4,
+      "refWords": 46,
+      "fieldHits": [
+        "PTZ",
+        "Camera",
+        "IDF-3",
+        "IDF3",
+        "Cat6A",
+        "Conference Room 304",
+        "Wireless Access Point",
+        "Card Reader",
+        "Stair B",
+        "Fixed Dome",
+        "Lobby"
+      ],
+      "fieldMiss": [
+        "Cat 6A",
+        "Verkada"
+      ]
+    },
+    {
+      "model": "Xenova/whisper-small.en",
+      "clip": "jfk",
+      "elapsedMs": 17556,
+      "loadMs": 3013,
+      "transcribeMs": 14412,
+      "audioSec": 11,
+      "realtimeFactor": 1.31,
+      "twentyMinWalkMin": 26.2,
+      "text": " And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country.",
+      "error": null,
+      "werPct": 0,
+      "werDist": 0,
+      "refWords": 22,
+      "fieldHits": [],
+      "fieldMiss": []
+    },
+    {
+      "model": "Xenova/whisper-small.en",
+      "clip": "field",
+      "elapsedMs": 32105,
+      "loadMs": 2936,
+      "transcribeMs": 28985,
+      "audioSec": 21.82,
+      "realtimeFactor": 1.33,
+      "twentyMinWalkMin": 26.6,
+      "text": " Last stop, the loading dock. One PTZ camera, outdoor rated. This is IDF3. All new runs are CAT 6A. Cameras are Vercotta. Conference room 304 needs a wireless access point. Put a card reader on stair B and a fixed dome camera at the lobby entrance.",
+      "error": null,
+      "werPct": 10.9,
+      "werDist": 5,
+      "refWords": 46,
+      "fieldHits": [
+        "PTZ",
+        "Camera",
+        "IDF-3",
+        "IDF3",
+        "Cat 6A",
+        "Conference Room 304",
+        "Wireless Access Point",
+        "Card Reader",
+        "Stair B",
+        "Fixed Dome",
+        "Lobby"
+      ],
+      "fieldMiss": [
+        "Cat6A",
+        "Verkada"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "measuredAt": "2026-12-10T03:40:00.000Z",
+  "productCommit": "29e3048e6fd7613b18c80fe3c2bfaefd6bcefe46",
+  "host": "https://walkthru-ey6.pages.dev",
+  "nightly": {
+    "project": "walkthu-nightly",
+    "latestMaster": {
+      "id": "dpl_4W8Qpp1yWLqnhb5GynAGr4zpHmg5",
+      "sha": "29e3048e6fd7613b18c80fe3c2bfaefd6bcefe46",
+      "state": "READY",
+      "target": "production"
+    },
+    "qaEvidence": "BLOCKED (latest listed qa-evidence rows remain BLOCKED; no READY of f7dd4c24)"
+  },
+  "leftoverVercelWalkthrough": {
+    "projectId": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "vercelJsonGit": { "**": false, "master": true },
+    "latestQaEvidence": {
+      "id": "dpl_FwvHrhD3PWzZXLgQBAPpawF33ybi",
+      "sha": "f7dd4c243903a79527a9bd8455bf1d24d9e7666f",
+      "ref": "qa-evidence",
+      "state": "CANCELED"
+    },
+    "masterOf29e3048e": {
+      "id": "dpl_JLambCy6MVKPEX2uEjSJBTMKU1sz",
+      "sha": "29e3048e6fd7613b18c80fe3c2bfaefd6bcefe46",
+      "ref": "master",
+      "target": "production",
+      "state": "CANCELED"
+    },
+    "lastReadyProduction": {
+      "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe",
+      "sha": "956bcf9511b6ca329f12231a6f37135524ae7d7c",
+      "state": "READY"
+    }
+  },
+  "search840": {
+    "MAX_SEARCH_SCAN_BATCHES": 100,
+    "file": "apps/web/src/lib/walkthrough-read-model/list.ts",
+    "rpc": "get_walkthrough_home_summary (no name/address argument)",
+    "pgliteWatch45": { "calls": 2, "rowsTouched": 201, "wallMs": 5, "seedWalks": 200 },
+    "unsignedHomeQ": {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+      "http": 307,
+      "location": "/auth",
+      "firstTtfbSec": 0.325,
+      "warmTtfbSec": [0.073, 0.058, 0.056, 0.065, 0.048, 0.047],
+      "warmMedianSec": 0.056,
+      "staticSlashTtfbSec": 0.044
+    }
+  },
+  "poll769": {
+    "AI_JOB_POLL_INTERVAL_MS": 4000,
+    "file": "apps/web/src/components/viewer/pin-layer/use-global-workspace-transcription.ts",
+    "pollsPerMin": 15,
+    "unsignedAiJobs": {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=11111111-2222-3333-4444-555555555555&limit=1",
+      "http": 307,
+      "location": "/auth",
+      "firstTtfbSec": 0.416,
+      "warmTtfbSec": [0.357, 0.302, 0.284, 0.499, 0.374, 0.049],
+      "warmMedianSec": 0.302
+    }
+  },
+  "heapStillRunning": {
+    "pid": 7013,
+    "startedAt": "2026-12-10T03:28:08Z",
+    "harvestTimer": "~04:23 UTC",
+    "latestAtWrite": {
+      "elapsedSec": 751,
+      "heapMB": 9.41,
+      "nodes": 958,
+      "listeners": 811,
+      "documents": 12
+    }
+  }
+}
