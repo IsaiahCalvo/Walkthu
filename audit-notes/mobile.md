@@ -1080,6 +1080,68 @@ No in-app `/pricing` or `/help` (404 “This page isn't here”). Footer Pricing
 
 Comments: [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253#issuecomment-7579159755) [#891](https://github.com/IsaiahCalvo/Plot/issues/891#issuecomment-7579159813) [#2192](https://github.com/IsaiahCalvo/Survey/issues/2192#issuecomment-7579159724) [#895](https://github.com/IsaiahCalvo/Plot/issues/895#issuecomment-7579159737) [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759#issuecomment-7579160147) [#735](https://github.com/IsaiahCalvo/Walkthu/issues/735#issuecomment-7579160165) [#883](https://github.com/IsaiahCalvo/Walkthu/issues/883#issuecomment-7579160181) [#831](https://github.com/IsaiahCalvo/Walkthu/issues/831#issuecomment-7579160174).
 
+### W34 Walkthru `/try` depth + phone JS chunks (~07:56 UTC)
+
+Walkthru **web** Vite `:3000` `/try` (DeviceTry, no account). Expo `:8099` Sign in only. Survey `:5199` guest `/mobile`. Plot `:5173` guest **Plot Test**. Stub `:54421` 200. Phone 390×844 `isMobile`; iPad 820×1180 `isMobile` false. CPU **4×** on try/parity steps (no Fast 3G this window). Guest / Plot Test / no password. No product PR. Harness `/tmp/audit-mobile`. SHAs Survey `2790cd5` / Plot live `593f749` / Walkthu `d16d60b2` — same as W25, so **skip** [#2453](https://github.com/IsaiahCalvo/Survey/issues/2453) and Plot [#904](https://github.com/IsaiahCalvo/Plot/issues/904). Evidence [`qa-evidence/w34`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w34/). W33 leftover: [#1035](https://github.com/IsaiahCalvo/Walkthu/issues/1035) overlaps Expo [#1032](https://github.com/IsaiahCalvo/Walkthu/issues/1032) (12.3 MB bundle) — cross-linked.
+
+#### `/try` at 4× CPU
+
+| Step | 390 ms | 820 ms | Result |
+| --- | ---: | ---: | --- |
+| Open PDF | **8041** | **8003** | Viewer 1/1 sample-floor-plan. Tools all **44×44** including **Pan tool**. Zoom string `100%75%50%25%Off`. iPad also **Zoom in / Zoom out** 44×44 and live **42% → 121%**. |
+| Node tool | 801 | 913 | Toast **“Nodes need an account. Sign in to use them.”** 0 nodes. Leftover [#755](https://github.com/IsaiahCalvo/Walkthu/issues/755). [toast](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w34/try/390-node.png?raw=true) |
+| Photo | 635 | 627 | 0 file inputs (photos live on node popups, blocked by #755). |
+| Pinch | 769 | 784 | Phone sheet **358×232 → 1021×661**. iPad **691×447 → 1972×1276**. Same idea as Survey **326×211 → 930×602** (176%). [pinch](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w34/try/390-pinch.png?raw=true) |
+| Two-finger pan | 811 | 969 | Size unchanged (pan, not zoom). Plot canvases empty (SVG sheet); Viewport HUD leftover [#888](https://github.com/IsaiahCalvo/Plot/issues/888). |
+| Pen (first pass) | 1011 | 1434 | Tapping “Pen tool” missed — chrome groups it under **Draw tools**. |
+| Draw → Pen follow-up | ~11 s wall | — | After Draw tools, Pen **inks** (paths 51→52). [ink](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w34/try/390-draw-pen.png?raw=true) |
+| Handles | 696 | 862 | 11 / 14 small circles (plan art + 4–5 px after select). Leftover [#684](https://github.com/IsaiahCalvo/Walkthu/issues/684). |
+| Long-press | 1121 | 1151 | Page menu Paste / Insert / Duplicate / Rotate / Delete. Survey same idea (Paste in place / Insert). [menu](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w34/try/390-longpress.png?raw=true) |
+
+Survey open **5926**. Plot open **6202**. Web `/try` has Pan + zoom percents; Expo still does not ([#1014](https://github.com/IsaiahCalvo/Walkthu/issues/1014) [#802](https://github.com/IsaiahCalvo/Walkthu/issues/802)).
+
+#### Five biggest JS chunks (phone cold, empty cache, unthrottled)
+
+Dev Vite / Metro, not production gzip. Architecture targets:
+
+**Survey `/mobile` — 1331 files, 70.2 MB encoded**
+
+1. `src/PDFViewer.jsx` **6.27 MB** (disk 2.25 MB; leftover [#2119](https://github.com/IsaiahCalvo/Survey/issues/2119))
+2. `pdfjs-dist` legacy **3.22 MB**
+3. `react-dom_client` **3.13 MB**
+4. `pdf-lib` **2.44 MB**
+5. `src/components/SVGAnnotationLayer.jsx` **1.57 MB**
+
+Then supabase-js 1.27, fabric 1.21 ([#2120](https://github.com/IsaiahCalvo/Survey/issues/2120)), PageAnnotationLayer 1.14, hashed `module-7cP4kCzS` = **@supabase/auth-js 2.118** 1.08, yjs 1.01. App-source group **50.9 MB**.
+
+**Plot Plot Test — 1848 files, 119.5 MB encoded**
+
+1. `GET /api/vendor-art` **19.7 MB** JSON, not JS. Leftover [#798](https://github.com/IsaiahCalvo/Plot/issues/798)
+2. `camera-art.ts` **9.81 MB** (disk 1.62 MB inline SVG/art)
+3. `verkada-board-art.ts` **3.95 MB**
+4. `GET /api/plots/open` **2.46 MB × 2**
+5. `pdf-lib` **2.44 MB** (then supabase-js 2.42, pdfjs 2.42)
+
+jspreadsheet-ce 1.39 + jsuites 1.33 leftover [#775](https://github.com/IsaiahCalvo/Plot/issues/775). App-source group **83.0 MB**.
+
+**Walkthru web `/try` — 246 files, 10.0 MB encoded** (same 10 MB as [#1035](https://github.com/IsaiahCalvo/Walkthu/issues/1035))
+
+1. `react-dom_client` **2.82 MB**
+2. hashed `dist-DtmjAeDO.js` **2.24 MB** — **@supabase/functions-js + supabase-js** (tslib inject at head)
+3. `martinez-polygon-clipping` **211 KB**
+4. `/@vite/client` **210 KB** (dev)
+5. `globals.css` **190 KB** (not JS); next JS is `react` 130 KB, `crosscheck.ts` 128 KB, `@supabase/ssr` 128 KB
+
+Leftover [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) (PDF engine / notes on Home in prod). Dev `/try` is dominated by unminified React + the whole supabase client.
+
+**Walkthru Expo web Sign in — 1 file**
+
+- `index.bundle` Content-Length **12,914,916 B** (12.3 MB). CDP encoded **1.77 MB**. Same leftover [#1032](https://github.com/IsaiahCalvo/Walkthu/issues/1032) / native [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804).
+
+**New issues:** none.
+
+Comments: [#755](https://github.com/IsaiahCalvo/Walkthu/issues/755) [#802](https://github.com/IsaiahCalvo/Walkthu/issues/802) [#1014](https://github.com/IsaiahCalvo/Walkthu/issues/1014) [#786](https://github.com/IsaiahCalvo/Walkthu/issues/786) [#2119](https://github.com/IsaiahCalvo/Survey/issues/2119) [#2120](https://github.com/IsaiahCalvo/Survey/issues/2120) [#798](https://github.com/IsaiahCalvo/Plot/issues/798) [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) [#775](https://github.com/IsaiahCalvo/Plot/issues/775).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
