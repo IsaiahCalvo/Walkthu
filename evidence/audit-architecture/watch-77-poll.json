@@ -1,0 +1,60 @@
+{
+  "measuredAt": "2026-12-10T11:40:30Z",
+  "productCommit": "d16d60b2",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "when": "only while transcriptionJob.presentation.isActive === true; loadAiJobStatus also runs once on recordingId change",
+  "unsignedAiJobs": {
+    "http": 307,
+    "location": "/auth",
+    "url": "/api/walkthroughs/{id}/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+    "ttfbSec": [
+      0.391,
+      0.254,
+      0.051,
+      0.456,
+      0.048,
+      0.049
+    ],
+    "medianMs": 152,
+    "firstMs": 391
+  },
+  "staticHome": {
+    "http": 200,
+    "ttfbSec": [
+      0.063,
+      0.039,
+      0.04
+    ],
+    "medianMs": 40
+  },
+  "tryIdle36s": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36224,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "heapAtTick": {
+    "elapsedSec": 3617,
+    "JSHeapUsedSize": 8083312,
+    "heapMb": 8.08,
+    "Nodes": 958,
+    "JSEventListeners": 811,
+    "Documents": 12,
+    "net": 51
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "pdfiumCache": "public, max-age=0, must-revalidate",
+    "manifestBytes": 473,
+    "manifestTtfbMs": 296,
+    "cmaps": "404 no-store",
+    "leftoverLatest": "CANCELED dpl_ATsGGnvnthH7QhWULfyj3viM8qFW 4edef7b8; a4d9f226/e6460a8f not listed yet"
+  }
+}
