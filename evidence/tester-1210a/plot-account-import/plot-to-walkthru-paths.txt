@@ -1,0 +1,21 @@
+Plot -> Walkthru, same Plot document "Chain-1210-A Cedar Depot" (Plot Nightly, 13 sheets, 4 devices), Dec 9 2026 about 8:38-8:40 PM ET, Walkthru Nightly, Chrome on Linux 1280x800.
+
+Plot document (source): 4 devices
+  CAM-1210    Camera    B02  Location "Cedar Lobby"           note "Cedar note: camera faces lobby doors"
+  DOOR-1210   Door      B02  Location "Cedar Exam"            note "Cedar note: door needs card reader"
+  IC-1210     Intercom  B02  Location "Cedar MDF"
+  CAM-1210-2  Camera    B03  Location "Cedar Conference 202"  note "Cedar note: 2nd floor camera, ceiling mount"
+
+A) Walkthru > Projects > Chain-1210-A > New / Import > From your Kal Voe account > Plot > "Chain-1210-A Cedar Depot" > Import into Walkthru
+   new walk opens in 8.1 s
+   walk details after 16 s and again after ~3 min: floors 2, nodes 0, notes 0
+   Home row: 0 nodes
+
+B) Plot > Export > Download Survey package (.kvjob), then Walkthru > New / Import > From this device > Choose file (same document, same minute)
+   new walk opens in 40.9 s
+   walk details: floors 13, nodes 4
+     CAM-1210-2  Location "Cedar Conference 202"
+     CAM-1210    Location "Cedar Lobby"
+     DOOR-1210   Location "Cedar Exam"
+     IC-1210     Location "Cedar MDF"
+   (notes are dropped on this path too: that part is #743)

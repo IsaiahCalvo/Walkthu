@@ -1,0 +1,17 @@
+Walkthru Nightly, Dec 9 2026, about 8:14-8:25 PM ET, Chrome on Linux. Made-up walk "Chain-1210-A Count" (2-page PDF).
+Home count read from the Home data the page loads (walk row "stats.nodes"), plus the Home row and Preview on screen.
+
+8:15:06 PM  CNT-P1 on page 1, CNT-P2 on page 2           Home nodes = 2
+8:15:26 PM  Pages > Page 2 options > Delete page          (saved)
+8:15:45 PM                                                Home nodes = 1   (correct)
+8:17:34 PM  new Node on page 1, default name "Node 3"     Home nodes = 2   (correct; desktop Preview shows 2)
+8:19:41 PM  Page 1 options > Blank page below, CNT-B2 on it (default name "Node 4")  Home nodes = 3
+8:19:48 PM  Page 2 options > Delete page (the blank page) Home nodes = 2   (correct, within ~5 s)
+
+Walk details after the deletes: page order keeps both deleted pages as hidden:true, and the nodes stay with them:
+  CNT-P1 @ page 0, Node 3 @ page 0, CNT-P2 @ page 1 (hidden), CNT-B2 @ page 1000001 (hidden, blank)
+So Undo can bring them back, Home now leaves them out, and new default names still count them (Node 3, Node 4).
+
+Phone 390x844 (fresh start, same account), 8:22 PM ET: Home rows say Chain-1210-A Count 2 nodes, Chain-1210-A Cedar Depot 4 nodes, Chain-1209-E Pages 2 nodes. Desktop says the same.
+
+Chain-1209-E Pages (from my Dec 9 6:05-6:20 PM comment): no edits since 6:12 PM ET. Home said 3 at about 6:20 PM. Now desktop and phone both say 2 (Node 1 and Node 3 visible; Node 2 kept on the hidden page 2).
