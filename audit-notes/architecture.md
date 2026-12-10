@@ -825,6 +825,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/f3260f056d3869fb804cf627a6
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/1216ea39c634a8c8b75397a20664451a3887f6db/evidence/audit-architecture/watch-55.md
 
+### Cycle 12 / watch-56 (04:40 UTC)
+
+- `origin/master` still **`29e3048e`**. Nightly READY of that SHA. Nothing in #759–#891 to close. pdfium still **4,626,775 B**. Manifest **473 B** Function, TTFB **71 ms**.
+- Realtime: still **one** `.channel(` (`annotation_comments`). Signed-out Home and `/try` 36 s: **0** websockets / **0** frames. Heartbeat **2.4 / min** only after Comments start. Sleep/wake is not a storm (15 s grace). No nodes/presence channel — [#827](https://github.com/IsaiahCalvo/Walkthu/issues/827#issuecomment-7575284269).
+- [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7575284246): jobs still HTTP **4 s / 15 per min**. `/try` idle **0** `/ai-jobs`. Leftover `walkthrough` CANCELED on watch-55 `1216ea39` (`dpl_7WsUAaiobqcdQPDpZAPnNRsgYwvn`).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/185e4e8b0c15e3c4f9367ff82c592e6e9c2400b4/evidence/audit-architecture/watch-56.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
