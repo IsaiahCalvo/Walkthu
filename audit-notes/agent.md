@@ -39,6 +39,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.9 | Watcher 2026-12-10 09:00 UTC + idle-tick (2) **Excel export** | Next idle probe: (2) **Survey→Plot field-return** (local `job field-changes` / made-up kvjob; no live Survey). Do not duplicate #910 / #776 / #794 |
 | 8.10 | Watcher 2026-12-10 12:00 UTC + idle-tick (2) **Survey→Plot field-return** | Next idle probe: (2) **Plot `job check`** (local Pass13; no live). Do not duplicate #778 / #779 / #2109 |
 | 8.11 | Watcher 2026-12-10 15:00 UTC + idle-tick (2) **Plot `job check`** | Next idle probe: (2) **Walkthru mocked create+PDF** (no live auth). Do not duplicate #911 / #764 / #778 |
+| 8.12 | Watcher 2026-12-10 18:00 UTC + idle-tick (2) **Walkthru mocked create+PDF** | Next idle probe: (2) **Survey mocked create+PDF** / hubPreview (no live auth). Do not duplicate #747 / #750 / #752 |
 
 ---
 
@@ -566,9 +567,9 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 ### 12.3 Watch list (re-run the timed script on each fix)
 
-Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
+Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-10 **15:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `e2bfcca` (unchanged). **No agent-surface diffs.** `job check` JSON matches desk Issue warnings (301). Envelope `ok: true` while `result.ok` is false — [Plot #911](https://github.com/IsaiahCalvo/Plot/issues/911).
+Baseline SHAs (watcher 2026-12-10 **18:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `e2bfcca` (unchanged). **No agent-surface diffs.** Walkthru mocked create+PDF still works for a tiny plan; photo / Category / 64 KiB cap unchanged (#747 / #750 / #752).
 
 Recheck recipe (every few hours, no live sign-in):
 
@@ -580,12 +581,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**. Next: **Walkthru mocked create+PDF** (no live auth). Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**. Next: **Survey mocked create+PDF** / `?hubPreview=1` (no live auth). Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**. Next: **Walkthru mocked create+PDF**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**. Next: **Survey mocked create+PDF**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -668,7 +669,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**. Next: Walkthru mocked create+PDF.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**. Next: Survey mocked create+PDF.
 
 ---
 
@@ -847,3 +848,22 @@ Closed Plot #674 still holds: Location is in `device list` → `fields.location`
 Desk Issue list ≡ `checks.issue.failing`. Structured `checks` (links, bookmarks, cones, tags, …) all `ok` except cables + issue. MCP has no dedicated check tool (`plot_run_command`). Envelope `ok` means the command ran, not that the set passed.
 
 Filed [Plot #911](https://github.com/IsaiahCalvo/Plot/issues/911). Commented [#764](https://github.com/IsaiahCalvo/Plot/issues/764#issuecomment-7590339497). Did not duplicate #778 / #779 / #2109. Leftover: `/tmp/audit-pass16/check.json`.
+
+---
+
+## 24. Walkthru mocked create+PDF (idle-tick probe 2 replay)
+
+2026-12-10 18:00 UTC. `handleServerRequest` + made-up JWT (`signed.user.jwt`, `pass18-local@example.test`). No live auth. Walkthru `d16d60b2`.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| `walkthru_create_walkthrough` | 22 ms | OK. Walk `Pass18 School` |
+| `walkthru_add_floor` 1-page PDF | **12 ms** | OK. `pageCount: 1` (fits under 64 KiB) |
+| `walkthru_add_photo` | 2 ms | **Unknown or missing tool name.** #747 |
+| `create_node` + `nodeTypeId` UUID | 4 ms | **Category not found.** #750 |
+| `create_node` + `category: "Camera"` | 2 ms | Strict schema rejects extra key #750 |
+| `create_node` omit Category | 3 ms | OK |
+| `walkthru_export_kvjob` | 3 ms | OK (descriptor) |
+| MCP `add_floor` 70 KB base64 | 2 ms | **413** JSON body exceeds 64 KiB #752 |
+
+Create+PDF works for a tiny plan. A real floor still cannot go through MCP. Photo and Camera-by-name still block the rest of the script. Did not file a new ticket. Comments: [#747](https://github.com/IsaiahCalvo/Walkthu/issues/747#issuecomment-7595517095), [#750](https://github.com/IsaiahCalvo/Walkthu/issues/750#issuecomment-7595517092), [#752](https://github.com/IsaiahCalvo/Walkthu/issues/752#issuecomment-7595517157).
