@@ -1,0 +1,296 @@
+[
+  {
+    "name": "survey",
+    "url": "http://127.0.0.1:5199/mobile",
+    "wall": 3992,
+    "count": 1331,
+    "total": 70242015,
+    "topFiles": [
+      {
+        "name": "src/PDFViewer.jsx",
+        "kind": "app",
+        "bytes": 6265419,
+        "url": "http://127.0.0.1:5199/src/PDFViewer.jsx"
+      },
+      {
+        "name": "pdfjs-dist_legacy_build_pdf__mjs",
+        "kind": "vite-dep",
+        "bytes": 3220561,
+        "url": "http://127.0.0.1:5199/node_modules/.vite/deps/pdfjs-dist_legacy_build_pdf__mjs.js?v=75ddc326"
+      },
+      {
+        "name": "react-dom_client",
+        "kind": "vite-dep",
+        "bytes": 3132582,
+        "url": "http://127.0.0.1:5199/node_modules/.vite/deps/react-dom_client.js?v=cd964e63"
+      },
+      {
+        "name": "pdf-lib",
+        "kind": "vite-dep",
+        "bytes": 2437003,
+        "url": "http://127.0.0.1:5199/node_modules/.vite/deps/pdf-lib.js?v=07a27e9e"
+      },
+      {
+        "name": "src/components/SVGAnnotationLayer.jsx",
+        "kind": "app",
+        "bytes": 1573614,
+        "url": "http://127.0.0.1:5199/src/components/SVGAnnotationLayer.jsx"
+      },
+      {
+        "name": "@supabase_supabase-js",
+        "kind": "vite-dep",
+        "bytes": 1267142,
+        "url": "http://127.0.0.1:5199/node_modules/.vite/deps/@supabase_supabase-js.js?v=186008aa"
+      },
+      {
+        "name": "fabric",
+        "kind": "vite-dep",
+        "bytes": 1207288,
+        "url": "http://127.0.0.1:5199/node_modules/.vite/deps/fabric.js?v=a839c536"
+      },
+      {
+        "name": "src/PageAnnotationLayer.jsx",
+        "kind": "app",
+        "bytes": 1142372,
+        "url": "http://127.0.0.1:5199/src/PageAnnotationLayer.jsx"
+      }
+    ],
+    "topGroups": [
+      {
+        "name": "app-source",
+        "bytes": 50862102
+      },
+      {
+        "name": "pdfjs-dist_legacy_build_pdf__mjs",
+        "bytes": 3220561
+      },
+      {
+        "name": "react-dom_client",
+        "bytes": 3132582
+      },
+      {
+        "name": "pdf-lib",
+        "bytes": 2437003
+      },
+      {
+        "name": "@supabase_supabase-js",
+        "bytes": 1267142
+      },
+      {
+        "name": "fabric",
+        "bytes": 1207288
+      },
+      {
+        "name": "module-7cP4kCzS",
+        "bytes": 1081732
+      },
+      {
+        "name": "yjs-BGxGA0eU",
+        "bytes": 1011308
+      }
+    ]
+  },
+  {
+    "name": "plot",
+    "url": "http://127.0.0.1:5173/?plot=Plot%20Test/Test.plt",
+    "wall": 5925,
+    "count": 1848,
+    "total": 119504046,
+    "topFiles": [
+      {
+        "name": "/api/vendor-art",
+        "kind": "other",
+        "bytes": 19690204,
+        "url": "http://127.0.0.1:5173/api/vendor-art"
+      },
+      {
+        "name": "src/document/typical-gen/symbols/camera-art.ts",
+        "kind": "app",
+        "bytes": 9812065,
+        "url": "http://127.0.0.1:5173/src/document/typical-gen/symbols/camera-art.ts"
+      },
+      {
+        "name": "src/document/panel-layout/verkada-board-art.ts",
+        "kind": "app",
+        "bytes": 3953323,
+        "url": "http://127.0.0.1:5173/src/document/panel-layout/verkada-board-art.ts"
+      },
+      {
+        "name": "/api/plots/open",
+        "kind": "other",
+        "bytes": 2458160,
+        "url": "http://127.0.0.1:5173/api/plots/open"
+      },
+      {
+        "name": "/api/plots/open",
+        "kind": "other",
+        "bytes": 2458160,
+        "url": "http://127.0.0.1:5173/api/plots/open"
+      },
+      {
+        "name": "pdf-lib",
+        "kind": "vite-dep",
+        "bytes": 2439621,
+        "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdf-lib.js?v=895c3708"
+      },
+      {
+        "name": "@supabase_supabase-js",
+        "kind": "vite-dep",
+        "bytes": 2420172,
+        "url": "http://127.0.0.1:5173/node_modules/.vite/deps/@supabase_supabase-js.js?v=0f780c6f"
+      },
+      {
+        "name": "pdfjs-dist",
+        "kind": "vite-dep",
+        "bytes": 2417211,
+        "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=1f31b669"
+      }
+    ],
+    "topGroups": [
+      {
+        "name": "app-source",
+        "bytes": 83026397
+      },
+      {
+        "name": "/api/vendor-art",
+        "bytes": 19690204
+      },
+      {
+        "name": "/api/plots/open",
+        "bytes": 4916320
+      },
+      {
+        "name": "pdf-lib",
+        "bytes": 2439621
+      },
+      {
+        "name": "@supabase_supabase-js",
+        "bytes": 2420172
+      },
+      {
+        "name": "pdfjs-dist",
+        "bytes": 2417984
+      },
+      {
+        "name": "jspreadsheet-ce",
+        "bytes": 1388876
+      },
+      {
+        "name": "jsuites",
+        "bytes": 1333714
+      }
+    ]
+  },
+  {
+    "name": "walk-web",
+    "url": "http://127.0.0.1:3000/try",
+    "wall": 2935,
+    "count": 246,
+    "total": 10019998,
+    "topFiles": [
+      {
+        "name": "react-dom_client",
+        "kind": "vite-dep",
+        "bytes": 2819756,
+        "url": "http://127.0.0.1:3000/node_modules/.vite/deps/react-dom_client.js?v=59a36a42"
+      },
+      {
+        "name": "dist-DtmjAeDO",
+        "kind": "vite-dep",
+        "bytes": 2240150,
+        "url": "http://127.0.0.1:3000/node_modules/.vite/deps/dist-DtmjAeDO.js?v=d259bfb3"
+      },
+      {
+        "name": "martinez-polygon-clipping",
+        "kind": "vite-dep",
+        "bytes": 210593,
+        "url": "http://127.0.0.1:3000/node_modules/.vite/deps/martinez-polygon-clipping.js?v=aad1de8e"
+      },
+      {
+        "name": "/@vite/client",
+        "kind": "other",
+        "bytes": 210200,
+        "url": "http://127.0.0.1:3000/@vite/client"
+      },
+      {
+        "name": "src/app/globals.css",
+        "kind": "app",
+        "bytes": 190263,
+        "url": "http://127.0.0.1:3000/src/app/globals.css"
+      },
+      {
+        "name": "react",
+        "kind": "vite-dep",
+        "bytes": 130466,
+        "url": "http://127.0.0.1:3000/node_modules/.vite/deps/react.js?v=91debe10"
+      },
+      {
+        "name": "src/tracker/crosscheck.ts",
+        "kind": "app",
+        "bytes": 128172,
+        "url": "http://127.0.0.1:3000/@fs/agent/repos/Walkthu/packages/shared/src/tracker/crosscheck.ts"
+      },
+      {
+        "name": "@supabase_ssr",
+        "kind": "vite-dep",
+        "bytes": 128041,
+        "url": "http://127.0.0.1:3000/node_modules/.vite/deps/@supabase_ssr.js?v=64160dc4"
+      }
+    ],
+    "topGroups": [
+      {
+        "name": "app-source",
+        "bytes": 4060416
+      },
+      {
+        "name": "react-dom_client",
+        "bytes": 2819756
+      },
+      {
+        "name": "dist-DtmjAeDO",
+        "bytes": 2240150
+      },
+      {
+        "name": "martinez-polygon-clipping",
+        "bytes": 210593
+      },
+      {
+        "name": "/@vite/client",
+        "bytes": 210200
+      },
+      {
+        "name": "react",
+        "bytes": 130466
+      },
+      {
+        "name": "@supabase_ssr",
+        "bytes": 128041
+      },
+      {
+        "name": "/@react-refresh",
+        "bytes": 119262
+      }
+    ]
+  },
+  {
+    "name": "walk-expo",
+    "url": "http://127.0.0.1:8099/",
+    "wall": 3359,
+    "count": 1,
+    "total": 1769091,
+    "topFiles": [
+      {
+        "name": "expo-index.bundle",
+        "kind": "metro",
+        "bytes": 1769091,
+        "url": "http://127.0.0.1:8099/apps/mobile/index.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=app&un"
+      }
+    ],
+    "topGroups": [
+      {
+        "name": "expo-index.bundle",
+        "bytes": 1769091
+      }
+    ]
+  }
+]

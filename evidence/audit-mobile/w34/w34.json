@@ -1,0 +1,1462 @@
+{
+  "tryPhone": {
+    "size": {
+      "width": 390,
+      "height": 844,
+      "isMobile": true
+    },
+    "tools": [
+      {
+        "t": "Files",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Sign in",
+        "w": 68,
+        "h": 44
+      },
+      {
+        "t": "Undo",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Redo",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Pan tool",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Select tool",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Node tool",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Draw tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Shape tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Text tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Measure tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Insert tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Selection mode",
+        "w": 144,
+        "h": 44
+      },
+      {
+        "t": "Rectangle Select",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Lasso Select",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Text Select",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Previous page",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Jump to page",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "View",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Next page",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Share or export",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Start",
+        "w": 49,
+        "h": 44
+      },
+      {
+        "t": "Open pages and panels",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Open tool set settings",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Use pinned Pen, 3 points, 100% opacity, ",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Pin the tool in use",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Move pinned tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Open notes and workspace",
+        "w": 44,
+        "h": 44
+      }
+    ],
+    "before": {
+      "canvases": [
+        {
+          "w": 358,
+          "h": 232,
+          "bw": 1688,
+          "bh": 1093
+        },
+        {
+          "w": 358,
+          "h": 232,
+          "bw": 3517,
+          "bh": 2276
+        }
+      ],
+      "nodes": 0,
+      "paths": 42,
+      "handles": 11,
+      "menus": [],
+      "inner": "Files On this device only. Sign in 1 / 1 sample-floor-plan Start 4",
+      "zoom": "100%75%50%25%Off",
+      "title": "Walkthru"
+    },
+    "steps": [
+      {
+        "label": "open",
+        "ms": 8041,
+        "result": 8041
+      },
+      {
+        "label": "node",
+        "ms": 801,
+        "result": {
+          "ok": true,
+          "facts": {
+            "canvases": [
+              {
+                "w": 358,
+                "h": 232,
+                "bw": 1688,
+                "bh": 1093
+              },
+              {
+                "w": 358,
+                "h": 232,
+                "bw": 3517,
+                "bh": 2276
+              }
+            ],
+            "nodes": 0,
+            "paths": 42,
+            "handles": 11,
+            "menus": [],
+            "inner": "Files On this device only. Sign in 1 / 1 sample-floor-plan Start 4 Nodes need an account. Sign in to use them. Sign in",
+            "zoom": "100%75%50%25%Off",
+            "title": "Walkthru"
+          }
+        }
+      },
+      {
+        "label": "photo",
+        "ms": 635,
+        "result": {
+          "fileInputs": 0,
+          "facts": {
+            "canvases": [
+              {
+                "w": 358,
+                "h": 232,
+                "bw": 1688,
+                "bh": 1093
+              },
+              {
+                "w": 358,
+                "h": 232,
+                "bw": 3517,
+                "bh": 2276
+              }
+            ],
+            "nodes": 0,
+            "paths": 42,
+            "handles": 11,
+            "menus": [],
+            "inner": "Files On this device only. Sign in 1 / 1 sample-floor-plan Start 4 Nodes need an account. Sign in to use them. Sign in",
+            "zoom": "100%75%50%25%Off",
+            "title": "Walkthru"
+          },
+          "imgs": 0
+        }
+      },
+      {
+        "label": "pinch",
+        "ms": 769,
+        "result": {
+          "ms": 362,
+          "err": null,
+          "before": [
+            {
+              "w": 358,
+              "h": 232,
+              "bw": 1688,
+              "bh": 1093
+            },
+            {
+              "w": 358,
+              "h": 232,
+              "bw": 3517,
+              "bh": 2276
+            }
+          ],
+          "after": [
+            {
+              "w": 1021,
+              "h": 661,
+              "bw": 1688,
+              "bh": 1093
+            },
+            {
+              "w": 1021,
+              "h": 661,
+              "bw": 3517,
+              "bh": 2276
+            }
+          ],
+          "zoom": "100%75%50%25%Off"
+        }
+      },
+      {
+        "label": "twoFingerPan",
+        "ms": 811,
+        "result": {
+          "ms": 117,
+          "before": [
+            {
+              "w": 1021,
+              "h": 661,
+              "bw": 1688,
+              "bh": 1093
+            },
+            {
+              "w": 1021,
+              "h": 661,
+              "bw": 3517,
+              "bh": 2276
+            }
+          ],
+          "after": [
+            {
+              "w": 1021,
+              "h": 661,
+              "bw": 1688,
+              "bh": 1093
+            },
+            {
+              "w": 1021,
+              "h": 661,
+              "bw": 3517,
+              "bh": 2276
+            }
+          ]
+        }
+      },
+      {
+        "label": "pen",
+        "ms": 1011,
+        "result": {
+          "pathsBefore": 46,
+          "pathsAfter": 42,
+          "inked": false
+        }
+      },
+      {
+        "label": "handles",
+        "ms": 696,
+        "result": {
+          "canvases": [
+            {
+              "w": 1021,
+              "h": 661,
+              "bw": 1688,
+              "bh": 1093
+            },
+            {
+              "w": 1021,
+              "h": 661,
+              "bw": 3517,
+              "bh": 2276
+            }
+          ],
+          "nodes": 0,
+          "paths": 42,
+          "handles": 11,
+          "menus": [],
+          "inner": "Files On this device only. Sign in 1 / 1 sample-floor-plan Start 4 Nodes need an account. Sign in to use them. Sign in",
+          "zoom": "100%75%50%25%Off",
+          "title": "Walkthru"
+        }
+      },
+      {
+        "label": "longPress",
+        "ms": 1121,
+        "result": {
+          "ms": 916,
+          "menus": [
+            "Paste here\nInsert page\nDuplicate page\nRotate page\nDelete pag"
+          ],
+          "inner": "Files On this device only. Sign in 1 / 1 sample-floor-plan Start 4 Paste here Insert page Duplicate page Rotate page Delete page"
+        }
+      }
+    ],
+    "pngs": {
+      "pngOpen": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/390-open.png",
+      "pngNode": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/390-node.png",
+      "pngPhoto": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/390-photo.png",
+      "pngPinch": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/390-pinch.png",
+      "pngPen": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/390-pen.png",
+      "pngSel": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/390-select.png",
+      "pngLp": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/390-longpress.png"
+    }
+  },
+  "tryIpad": {
+    "size": {
+      "width": 820,
+      "height": 1180,
+      "isMobile": false
+    },
+    "tools": [
+      {
+        "t": "Files",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Sign in",
+        "w": 68,
+        "h": 44
+      },
+      {
+        "t": "Undo",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Redo",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Pan tool",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Select tool",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Node tool",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Draw tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Shape tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Text tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Measure tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Insert tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Selection mode",
+        "w": 144,
+        "h": 44
+      },
+      {
+        "t": "Rectangle Select",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Lasso Select",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Text Select",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Pinned tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Share or export",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Start",
+        "w": 53,
+        "h": 44
+      },
+      {
+        "t": "Pages",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Search",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Bookmarks",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Annotations",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Layers",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Open tool set settings",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Use pinned Pen, 3 points, 100% opacity, ",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Pin the tool in use",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Move pinned tools",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Notes",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Media",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Audio",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Summary",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Zoom in",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Zoom out",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Previous page",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Edit page number",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Next page",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "View",
+        "w": 44,
+        "h": 44
+      }
+    ],
+    "before": {
+      "canvases": [
+        {
+          "w": 691,
+          "h": 447,
+          "bw": 2360,
+          "bh": 1528
+        },
+        {
+          "w": 692,
+          "h": 448,
+          "bw": 3517,
+          "bh": 2276
+        }
+      ],
+      "nodes": 0,
+      "paths": 39,
+      "handles": 14,
+      "menus": [],
+      "inner": "Files Kept on this device only. Sign in to keep it in your account. Sign in sample-floor-plan Start 4 42% 1 / 1",
+      "zoom": "100%75%50%25%Off",
+      "title": "Walkthru"
+    },
+    "steps": [
+      {
+        "label": "open",
+        "ms": 8003,
+        "result": 8003
+      },
+      {
+        "label": "node",
+        "ms": 913,
+        "result": {
+          "ok": true,
+          "facts": {
+            "canvases": [
+              {
+                "w": 691,
+                "h": 447,
+                "bw": 2360,
+                "bh": 1528
+              },
+              {
+                "w": 692,
+                "h": 448,
+                "bw": 3517,
+                "bh": 2276
+              }
+            ],
+            "nodes": 0,
+            "paths": 39,
+            "handles": 14,
+            "menus": [],
+            "inner": "Files Kept on this device only. Sign in to keep it in your account. Sign in sample-floor-plan Start 4 42% 1 / 1 Nodes need an account. Sign in to use them. Sign in",
+            "zoom": "100%75%50%25%Off",
+            "title": "Walkthru"
+          }
+        }
+      },
+      {
+        "label": "photo",
+        "ms": 627,
+        "result": {
+          "fileInputs": 0,
+          "facts": {
+            "canvases": [
+              {
+                "w": 691,
+                "h": 447,
+                "bw": 2360,
+                "bh": 1528
+              },
+              {
+                "w": 692,
+                "h": 448,
+                "bw": 3517,
+                "bh": 2276
+              }
+            ],
+            "nodes": 0,
+            "paths": 39,
+            "handles": 14,
+            "menus": [],
+            "inner": "Files Kept on this device only. Sign in to keep it in your account. Sign in sample-floor-plan Start 4 42% 1 / 1 Nodes need an account. Sign in to use them. Sign in",
+            "zoom": "100%75%50%25%Off",
+            "title": "Walkthru"
+          },
+          "imgs": 0
+        }
+      },
+      {
+        "label": "pinch",
+        "ms": 784,
+        "result": {
+          "ms": 358,
+          "err": null,
+          "before": [
+            {
+              "w": 691,
+              "h": 447,
+              "bw": 2360,
+              "bh": 1528
+            },
+            {
+              "w": 692,
+              "h": 448,
+              "bw": 3517,
+              "bh": 2276
+            }
+          ],
+          "after": [
+            {
+              "w": 1972,
+              "h": 1276,
+              "bw": 2360,
+              "bh": 1528
+            },
+            {
+              "w": 1974,
+              "h": 1277,
+              "bw": 3517,
+              "bh": 2276
+            },
+            {
+              "w": 1044,
+              "h": 1277,
+              "bw": 2088,
+              "bh": 2555
+            }
+          ],
+          "zoom": "100%75%50%25%Off"
+        }
+      },
+      {
+        "label": "twoFingerPan",
+        "ms": 969,
+        "result": {
+          "ms": 194,
+          "before": [
+            {
+              "w": 1972,
+              "h": 1276,
+              "bw": 2360,
+              "bh": 1528
+            },
+            {
+              "w": 1974,
+              "h": 1277,
+              "bw": 3517,
+              "bh": 2276
+            },
+            {
+              "w": 1044,
+              "h": 1277,
+              "bw": 2088,
+              "bh": 2555
+            }
+          ],
+          "after": [
+            {
+              "w": 1972,
+              "h": 1276,
+              "bw": 2360,
+              "bh": 1528
+            },
+            {
+              "w": 1974,
+              "h": 1277,
+              "bw": 3517,
+              "bh": 2276
+            },
+            {
+              "w": 1044,
+              "h": 1259,
+              "bw": 2088,
+              "bh": 2518
+            }
+          ]
+        }
+      },
+      {
+        "label": "pen",
+        "ms": 1434,
+        "result": {
+          "pathsBefore": 47,
+          "pathsAfter": 39,
+          "inked": false
+        }
+      },
+      {
+        "label": "handles",
+        "ms": 862,
+        "result": {
+          "canvases": [
+            {
+              "w": 1972,
+              "h": 1276,
+              "bw": 2360,
+              "bh": 1528
+            },
+            {
+              "w": 1974,
+              "h": 1277,
+              "bw": 3517,
+              "bh": 2276
+            },
+            {
+              "w": 1044,
+              "h": 1223,
+              "bw": 2088,
+              "bh": 2446
+            }
+          ],
+          "nodes": 0,
+          "paths": 39,
+          "handles": 14,
+          "menus": [],
+          "inner": "Files Kept on this device only. Sign in to keep it in your account. Sign in sample-floor-plan Start 4 121% 1 / 1",
+          "zoom": "100%75%50%25%Off",
+          "title": "Walkthru"
+        }
+      },
+      {
+        "label": "longPress",
+        "ms": 1151,
+        "result": {
+          "ms": 947,
+          "menus": [
+            "Paste here\nInsert page\nDuplicate page\nRotate page\nDelete pag"
+          ],
+          "inner": "Files Kept on this device only. Sign in to keep it in your account. Sign in sample-floor-plan Start 4 121% 1 / 1 Paste here Insert page Duplicate page Rotate page Delete page"
+        }
+      }
+    ],
+    "pngs": {
+      "pngOpen": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/820-open.png",
+      "pngNode": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/820-node.png",
+      "pngPhoto": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/820-photo.png",
+      "pngPinch": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/820-pinch.png",
+      "pngPen": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/820-pen.png",
+      "pngSel": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/820-select.png",
+      "pngLp": "/tmp/qa-evidence/evidence/audit-mobile/w34/try/820-longpress.png"
+    }
+  },
+  "survey": {
+    "openMs": 5926,
+    "tools": [
+      {
+        "t": "Sample floor plan.pdf",
+        "w": 390,
+        "h": 47
+      },
+      {
+        "t": "Back to documents",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Export",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Previous page",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Jump to page",
+        "w": 61,
+        "h": 44
+      },
+      {
+        "t": "Zoom and fit options",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Zoom level",
+        "w": 104,
+        "h": 37
+      },
+      {
+        "t": "Zoom out",
+        "w": 28,
+        "h": 28
+      },
+      {
+        "t": "Zoom in",
+        "w": 28,
+        "h": 28
+      },
+      {
+        "t": "Zoom and fit mode",
+        "w": 104,
+        "h": 132
+      },
+      {
+        "t": "Next page",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Undo",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Redo",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "t": "Document tools",
+        "w": 36,
+        "h": 797
+      },
+      {
+        "t": "Pan",
+        "w": 28,
+        "h": 28
+      },
+      {
+        "t": "Rectangle Select",
+        "w": 28,
+        "h": 28
+      },
+      {
+        "t": "Draw",
+        "w": 28,
+        "h": 28
+      },
+      {
+        "t": "Shapes",
+        "w": 28,
+        "h": 28
+      },
+      {
+        "t": "Text",
+        "w": 28,
+        "h": 28
+      },
+      {
+        "t": "More document options",
+        "w": 28,
+        "h": 28
+      }
+    ],
+    "pinchR": {
+      "label": "pinch",
+      "ms": 1054,
+      "result": {
+        "ms": 640,
+        "err": null,
+        "before": [
+          {
+            "w": 326,
+            "h": 211,
+            "bw": 652,
+            "bh": 421
+          },
+          {
+            "w": 0,
+            "h": 0,
+            "bw": 0,
+            "bh": 0
+          }
+        ],
+        "after": [
+          {
+            "w": 930,
+            "h": 602,
+            "bw": 1859,
+            "bh": 1203
+          },
+          {
+            "w": 0,
+            "h": 0,
+            "bw": 0,
+            "bh": 0
+          }
+        ],
+        "zoom": "1/ 176%Fit pageFit widthFit heightPage gridSnapping"
+      }
+    },
+    "panR": {
+      "label": "twoFingerPan",
+      "ms": 169,
+      "result": {
+        "ms": 162,
+        "after": [
+          {
+            "w": 930,
+            "h": 602,
+            "bw": 1859,
+            "bh": 1203
+          },
+          {
+            "w": 0,
+            "h": 0,
+            "bw": 0,
+            "bh": 0
+          }
+        ]
+      }
+    },
+    "lp": {
+      "label": "longPress",
+      "ms": 1130,
+      "result": {
+        "ms": 925,
+        "facts": {
+          "canvases": [
+            {
+              "w": 930,
+              "h": 602,
+              "bw": 1859,
+              "bh": 1203
+            },
+            {
+              "w": 0,
+              "h": 0,
+              "bw": 0,
+              "bh": 0
+            }
+          ],
+          "nodes": 0,
+          "paths": 86,
+          "handles": 4,
+          "menus": [
+            "",
+            "Page 1\nPaste in place\nSelect all on page\nSet page scale\nInse"
+          ],
+          "inner": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in Page 1 Paste in place Select all on page Set page scale Insert ",
+          "zoom": "1/ 176%Fit pageFit widthFit heightPage gridSnapping",
+          "title": "Survey"
+        }
+      }
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w34/parity/survey-390.png"
+  },
+  "plot": {
+    "openMs": 6202,
+    "tools": [
+      {
+        "t": "Viewport mode",
+        "w": 374,
+        "h": 70
+      },
+      {
+        "t": "Lock view",
+        "w": 120,
+        "h": 24
+      },
+      {
+        "t": "Leave Viewport",
+        "w": 56,
+        "h": 24
+      },
+      {
+        "t": "B01 · Pages",
+        "w": 67,
+        "h": 44
+      },
+      {
+        "t": "Opacity 100%",
+        "w": 110,
+        "h": 28
+      },
+      {
+        "t": "Page B1",
+        "w": 422,
+        "h": 281
+      },
+      {
+        "t": "After one Annotation",
+        "w": 108,
+        "h": 28
+      },
+      {
+        "t": "Once",
+        "w": 54,
+        "h": 26
+      },
+      {
+        "t": "Loop",
+        "w": 52,
+        "h": 26
+      },
+      {
+        "t": "Done",
+        "w": 47,
+        "h": 28
+      },
+      {
+        "t": "Tools",
+        "w": 390,
+        "h": 450
+      },
+      {
+        "t": "Select",
+        "w": 122,
+        "h": 64
+      },
+      {
+        "t": "Measure",
+        "w": 122,
+        "h": 64
+      },
+      {
+        "t": "Cloud",
+        "w": 122,
+        "h": 64
+      },
+      {
+        "t": "Text box",
+        "w": 122,
+        "h": 64
+      },
+      {
+        "t": "Callout",
+        "w": 122,
+        "h": 64
+      },
+      {
+        "t": "Pen",
+        "w": 122,
+        "h": 64
+      },
+      {
+        "t": "Line",
+        "w": 122,
+        "h": 64
+      },
+      {
+        "t": "Erase",
+        "w": 122,
+        "h": 64
+      },
+      {
+        "t": "Wall",
+        "w": 122,
+        "h": 64
+      }
+    ],
+    "pinchR": {
+      "label": "pinch",
+      "ms": 1063,
+      "result": {
+        "ms": 644,
+        "err": null,
+        "before": [],
+        "after": []
+      }
+    },
+    "panR": {
+      "label": "twoFingerPan",
+      "ms": 117,
+      "result": {
+        "ms": 105,
+        "after": []
+      }
+    },
+    "lp": {
+      "label": "longPress",
+      "ms": 1144,
+      "result": {
+        "ms": 902,
+        "facts": {
+          "canvases": [],
+          "nodes": 0,
+          "paths": 643,
+          "handles": 1,
+          "menus": [
+            "\n        Plot Test\n        \n        Project settings…\n      ",
+            "\n      Page B01\n      Rename\n      Duplicate…\n      Plot dra",
+            "\n            Elements\n            WallW ↵OpeningOP ↵Location",
+            "\n            Lines\n            LineL ↵PolylinePL ↵ArcU ↵Spli",
+            "\n            Annotations\n            RectangleR ↵CircleC ↵Ci",
+            "\n            Annotate\n            DimensionD ↵MeasureDI ↵Tex",
+            "\n            Place\n            Import plan or data…\n      Im",
+            "\n            Modify\n            MoveM ↵CopyCO ↵StretchS ↵Rot",
+            "\n            Edit\n            TrimX ↵ExtendEX ↵LengthenLEN ↵",
+            "\n            Toolbars\n            Large toolbarsSmall toolba",
+            "Sign in to share…Send to SurveySend to WalkthruExport PDFExp",
+            "Sign in…Connected Accounts…Settings…",
+            "\n        Snap to\n        SnappingF3\n        Floor plan lines",
+            "\n        Fit\n        Fit planCtrl 0Fit widthCtrl 1Fit height",
+            "Move\nDuplicate\nDelete"
+          ],
+          "inner": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION",
+          "zoom": "\n      \n    \n      \n        Plot TestTest.plt\n        \n        \n      \n      \n      \n        \n        \n        Sign in to share…Send to SurveySend to WalkthruExport PDFExport PowerPoint (.pptx)Export Excel Schedules (.xlsx)Export Visio (.vsdx)Sync Excel workbookExport CAD (.dxf)Save to OneDrive / SharePointSave to Google DriveDownload Survey package (.kvjob)Save backup\n      \n        Issue Revision 0\n        \n        \n        Sign in…Connected Accounts…Settings…\n      \n      \n    \n      \n      PropertiesLayersKeynotesSchedulesTypicalsClosetsLinks\n      \n        NextSet the scaleClick two points and type the real length between them.\n    \n      \n        \n        Page\n      \n      NameFloorBuildingWingScaleNTS\n    \n    \n      \n        \n        Underlay\n      \n      \n    DisplayFadedPhotoColor\n    Opacity\n      \n      100%\n    \n    \n    \n    \n      \n        \n        Prints\n      \n      In the set\n    More Floor plan, Trace, Floors, For Record, Duplicate\n      More about this Page\n      \n    \n      \n        \n        About this Page\n      \n      You draw this plan. Plot reads its Blocks into the riser, schedules and details.BlocksNone yetDouble-click the plan to work in it.\n    \n    \n      \n        \n        Floors on this Page\n      \n      One Page can show several floor plans. Draw a box round each one, and the Blocks in it take its floor.Draw a floor area\n    \n    \n      \n        \n        This Page\n      \n      For RecordOffOnDuplicate Page…\n    \n    \n      \n        \n        Floor plan\n      \n      \n    Filesample.png\n    \n    PositionMove plan\n    LockLock plan\n    CropCrop planTrim margins\n    \n    \n    \n    ScanAs scannedCleaned\n    Erase colors\n    Tolerance\n    StraightenFind tilt\n    \n    PlanReplace…Remove\n    \n    \n      \n        \n        Trace\n      \n      \n    OutlineTrace outline\n    MapMap and outline…\n    Square toThe page\n    Your first traced side sets the building's angle. Your lines then square to it.\n    PDFPhotoNo photo\n    \n    \n      \n      \n      \n        Project settings\n        These are the same on every Page in this job.\n    \n      \n        \n        Project\n      \n      \n    Name\n    Pages1Add front Pages\n    \n    \n      \n        \n        Symbols and tags\n      \n      \n    Symbolsin\n    Tagspt\n    Tags shows the printed size on 11x17.\n    Symbol setEDC colorLine\n    Symbol inkColorBlack\n    EDC color reads best on an aerial. For a black-and-white plan, pick Line, and Black ink for the PDF.\n    \n    \n      \n        \n        Paper\n      \n      \n    Paper11x17Arch D (11x17 scaled up)\n    One size for the whole set. Pages are laid out on 11x17. Arch D prints them at 2× size, so Tags and the title block scale update to their printed Arch D size.\n    \n    \n      \n        \n        Cable lengths\n      \n      LengthsUp to the next footUp, unless a tenth of a foot overTo the nearest footEach length rounds to whole feet. To match an old set, pick the way it rounds. With no route drawn, Pathway says Estimate and the length rounds up to 5 ft.Closet slackftDevice slackftCeiling heightftFloor heightftExtra for waste%Each run gets 10 ft of slack at the closet. Ceiling height adds the drop to each Device with a Mount Height typed. Extra for waste goes on the Bill of Materials order, not on the runs.\n    \n    \n      \n        \n        Verkada licenses\n      \n      Licenses1 year3 years5 years10 yearsDoorsSame as above1 year3 years5 years10 yearsIntercomsSame as above1 year3 years5 years10 yearsThe license lines buy LIC-CAM-5Y-CAP for cameras, LIC-AC-5Y-CAP for doors and LIC-TD-5Y-CAP for intercoms.\n    \n      \n    \n      \n      \n        Settings\n        GeneralDrawingConnected servicesBuild 593f749ProfileNot signed inSign in with your Survey account to share Projects.Sign inAppearanceSaved on this computer.LightDarkMatch systemToolsMinimapA small map of the whole Page.ShowHideTool setsYour saved colors and line weights for each tool.OpenKeyboard shortcutsEvery key Plot knows.OpenConnected servicesThe accounts linked to your Kal Voe account.\n      \n    \n      \n    \n      \n        \n    \n    \n        \n        \n    \n      \n      \n      \n        Snap to\n        SnappingF3\n        Floor plan lines\n        Lock to 45°\n        Snap trackingF11\n        Polar trackingF10\n        OrthoF8\n        Polar angle\n        90°45°30°22.5°15°10°5°\n        From the last line\n        Step along guides\n        1/16\"1/8\"1/4\"1/2\"1\"\n        \n        Marks to snap to\n        EndpointMidpointCenterGeometric centerIntersectionApparent intersectionQuadrantPerpendicularTangentNearestExtensionParallel\n      \n    \n      \n      \n    \n      \n        No scaleView100%\n      \n      \n        Fit\n        Fit planCtrl 0Fit widthCtrl 1Fit heightCtrl 2\n        Zoom\n        Zoom inCtrl +\n        Zoom outCtrl −\n        Zoom to selection⇧ Z\n        Zoom extentsZE ↵\n        Zoom windowZW ↵\n        Zoom previousZP ↵\n        50%75%100%150%200%400%\n        \n        Minimap⇧ M\n        \n        Drawing Scale · No scale\n        Calibrate Drawing Scale…\n        \n      \n    \n    \n    ",
+          "title": "Plot"
+        }
+      }
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w34/parity/plot-390.png"
+  },
+  "chunks": [
+    {
+      "name": "survey",
+      "url": "http://127.0.0.1:5199/mobile",
+      "wall": 3992,
+      "count": 1331,
+      "total": 70242015,
+      "topFiles": [
+        {
+          "name": "src/PDFViewer.jsx",
+          "kind": "app",
+          "bytes": 6265419,
+          "url": "http://127.0.0.1:5199/src/PDFViewer.jsx"
+        },
+        {
+          "name": "pdfjs-dist_legacy_build_pdf__mjs",
+          "kind": "vite-dep",
+          "bytes": 3220561,
+          "url": "http://127.0.0.1:5199/node_modules/.vite/deps/pdfjs-dist_legacy_build_pdf__mjs.js?v=75ddc326"
+        },
+        {
+          "name": "react-dom_client",
+          "kind": "vite-dep",
+          "bytes": 3132582,
+          "url": "http://127.0.0.1:5199/node_modules/.vite/deps/react-dom_client.js?v=cd964e63"
+        },
+        {
+          "name": "pdf-lib",
+          "kind": "vite-dep",
+          "bytes": 2437003,
+          "url": "http://127.0.0.1:5199/node_modules/.vite/deps/pdf-lib.js?v=07a27e9e"
+        },
+        {
+          "name": "src/components/SVGAnnotationLayer.jsx",
+          "kind": "app",
+          "bytes": 1573614,
+          "url": "http://127.0.0.1:5199/src/components/SVGAnnotationLayer.jsx"
+        },
+        {
+          "name": "@supabase_supabase-js",
+          "kind": "vite-dep",
+          "bytes": 1267142,
+          "url": "http://127.0.0.1:5199/node_modules/.vite/deps/@supabase_supabase-js.js?v=186008aa"
+        },
+        {
+          "name": "fabric",
+          "kind": "vite-dep",
+          "bytes": 1207288,
+          "url": "http://127.0.0.1:5199/node_modules/.vite/deps/fabric.js?v=a839c536"
+        },
+        {
+          "name": "src/PageAnnotationLayer.jsx",
+          "kind": "app",
+          "bytes": 1142372,
+          "url": "http://127.0.0.1:5199/src/PageAnnotationLayer.jsx"
+        }
+      ],
+      "topGroups": [
+        {
+          "name": "app-source",
+          "bytes": 50862102
+        },
+        {
+          "name": "pdfjs-dist_legacy_build_pdf__mjs",
+          "bytes": 3220561
+        },
+        {
+          "name": "react-dom_client",
+          "bytes": 3132582
+        },
+        {
+          "name": "pdf-lib",
+          "bytes": 2437003
+        },
+        {
+          "name": "@supabase_supabase-js",
+          "bytes": 1267142
+        },
+        {
+          "name": "fabric",
+          "bytes": 1207288
+        },
+        {
+          "name": "module-7cP4kCzS",
+          "bytes": 1081732
+        },
+        {
+          "name": "yjs-BGxGA0eU",
+          "bytes": 1011308
+        }
+      ]
+    },
+    {
+      "name": "plot",
+      "url": "http://127.0.0.1:5173/?plot=Plot%20Test/Test.plt",
+      "wall": 5925,
+      "count": 1848,
+      "total": 119504046,
+      "topFiles": [
+        {
+          "name": "/api/vendor-art",
+          "kind": "other",
+          "bytes": 19690204,
+          "url": "http://127.0.0.1:5173/api/vendor-art"
+        },
+        {
+          "name": "src/document/typical-gen/symbols/camera-art.ts",
+          "kind": "app",
+          "bytes": 9812065,
+          "url": "http://127.0.0.1:5173/src/document/typical-gen/symbols/camera-art.ts"
+        },
+        {
+          "name": "src/document/panel-layout/verkada-board-art.ts",
+          "kind": "app",
+          "bytes": 3953323,
+          "url": "http://127.0.0.1:5173/src/document/panel-layout/verkada-board-art.ts"
+        },
+        {
+          "name": "/api/plots/open",
+          "kind": "other",
+          "bytes": 2458160,
+          "url": "http://127.0.0.1:5173/api/plots/open"
+        },
+        {
+          "name": "/api/plots/open",
+          "kind": "other",
+          "bytes": 2458160,
+          "url": "http://127.0.0.1:5173/api/plots/open"
+        },
+        {
+          "name": "pdf-lib",
+          "kind": "vite-dep",
+          "bytes": 2439621,
+          "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdf-lib.js?v=895c3708"
+        },
+        {
+          "name": "@supabase_supabase-js",
+          "kind": "vite-dep",
+          "bytes": 2420172,
+          "url": "http://127.0.0.1:5173/node_modules/.vite/deps/@supabase_supabase-js.js?v=0f780c6f"
+        },
+        {
+          "name": "pdfjs-dist",
+          "kind": "vite-dep",
+          "bytes": 2417211,
+          "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=1f31b669"
+        }
+      ],
+      "topGroups": [
+        {
+          "name": "app-source",
+          "bytes": 83026397
+        },
+        {
+          "name": "/api/vendor-art",
+          "bytes": 19690204
+        },
+        {
+          "name": "/api/plots/open",
+          "bytes": 4916320
+        },
+        {
+          "name": "pdf-lib",
+          "bytes": 2439621
+        },
+        {
+          "name": "@supabase_supabase-js",
+          "bytes": 2420172
+        },
+        {
+          "name": "pdfjs-dist",
+          "bytes": 2417984
+        },
+        {
+          "name": "jspreadsheet-ce",
+          "bytes": 1388876
+        },
+        {
+          "name": "jsuites",
+          "bytes": 1333714
+        }
+      ]
+    },
+    {
+      "name": "walk-web",
+      "url": "http://127.0.0.1:3000/try",
+      "wall": 2935,
+      "count": 246,
+      "total": 10019998,
+      "topFiles": [
+        {
+          "name": "react-dom_client",
+          "kind": "vite-dep",
+          "bytes": 2819756,
+          "url": "http://127.0.0.1:3000/node_modules/.vite/deps/react-dom_client.js?v=59a36a42"
+        },
+        {
+          "name": "dist-DtmjAeDO",
+          "kind": "vite-dep",
+          "bytes": 2240150,
+          "url": "http://127.0.0.1:3000/node_modules/.vite/deps/dist-DtmjAeDO.js?v=d259bfb3"
+        },
+        {
+          "name": "martinez-polygon-clipping",
+          "kind": "vite-dep",
+          "bytes": 210593,
+          "url": "http://127.0.0.1:3000/node_modules/.vite/deps/martinez-polygon-clipping.js?v=aad1de8e"
+        },
+        {
+          "name": "/@vite/client",
+          "kind": "other",
+          "bytes": 210200,
+          "url": "http://127.0.0.1:3000/@vite/client"
+        },
+        {
+          "name": "src/app/globals.css",
+          "kind": "app",
+          "bytes": 190263,
+          "url": "http://127.0.0.1:3000/src/app/globals.css"
+        },
+        {
+          "name": "react",
+          "kind": "vite-dep",
+          "bytes": 130466,
+          "url": "http://127.0.0.1:3000/node_modules/.vite/deps/react.js?v=91debe10"
+        },
+        {
+          "name": "src/tracker/crosscheck.ts",
+          "kind": "app",
+          "bytes": 128172,
+          "url": "http://127.0.0.1:3000/@fs/agent/repos/Walkthu/packages/shared/src/tracker/crosscheck.ts"
+        },
+        {
+          "name": "@supabase_ssr",
+          "kind": "vite-dep",
+          "bytes": 128041,
+          "url": "http://127.0.0.1:3000/node_modules/.vite/deps/@supabase_ssr.js?v=64160dc4"
+        }
+      ],
+      "topGroups": [
+        {
+          "name": "app-source",
+          "bytes": 4060416
+        },
+        {
+          "name": "react-dom_client",
+          "bytes": 2819756
+        },
+        {
+          "name": "dist-DtmjAeDO",
+          "bytes": 2240150
+        },
+        {
+          "name": "martinez-polygon-clipping",
+          "bytes": 210593
+        },
+        {
+          "name": "/@vite/client",
+          "bytes": 210200
+        },
+        {
+          "name": "react",
+          "bytes": 130466
+        },
+        {
+          "name": "@supabase_ssr",
+          "bytes": 128041
+        },
+        {
+          "name": "/@react-refresh",
+          "bytes": 119262
+        }
+      ]
+    },
+    {
+      "name": "walk-expo",
+      "url": "http://127.0.0.1:8099/",
+      "wall": 3359,
+      "count": 1,
+      "total": 1769091,
+      "topFiles": [
+        {
+          "name": "expo-index.bundle",
+          "kind": "metro",
+          "bytes": 1769091,
+          "url": "http://127.0.0.1:8099/apps/mobile/index.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=app&un"
+        }
+      ],
+      "topGroups": [
+        {
+          "name": "expo-index.bundle",
+          "bytes": 1769091
+        }
+      ]
+    }
+  ]
+}

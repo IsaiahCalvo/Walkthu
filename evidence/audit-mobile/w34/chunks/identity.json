@@ -1,0 +1,8 @@
+{
+  "dist-DtmjAeDO": "Walkthru Vite hashed dep. Head is tslib + @supabase/functions-js (then the rest of supabase-js). 2,240,150 B encoded on /try.",
+  "module-7cP4kCzS": "Survey Vite hashed dep. Head is @supabase/auth-js 2.118.0. 1,081,732 B encoded on /mobile.",
+  "yjs-BGxGA0eU": "Survey Vite yjs dep. 1,011,308 B encoded.",
+  "expo-index.bundle": "Metro one file. CDP encodedDataLength 1,769,091 B; HTTP Content-Length 12,914,916 B (same 12.3 MB as Walkthu #1032). Use Content-Length for architecture.",
+  "camera-art.ts": "Plot src/document/typical-gen/symbols/camera-art.ts. Disk 1,617,943 B; Vite phone transfer 9,812,065 B.",
+  "PDFViewer.jsx": "Survey src/PDFViewer.jsx. Disk 2,251,756 B; Vite phone transfer 6,265,419 B."
+}
