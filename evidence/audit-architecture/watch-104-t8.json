@@ -1,0 +1,174 @@
+{
+  "measuredAt": "2026-12-10T19:48:19.859Z",
+  "productCommit": "d16d60b2",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "session": "walkthu-heap-104",
+  "samples": [
+    {
+      "t": "2026-12-10T19:40:19.594Z",
+      "elapsedSec": 1,
+      "label": "pdf-open",
+      "cdp": {
+        "JSHeapUsedSize": 6455888,
+        "Nodes": 736,
+        "JSEventListeners": 638,
+        "Documents": 12
+      },
+      "page": {
+        "jsHeapUsed": 10428936,
+        "jsHeapTotal": 11527504,
+        "nodes": 421,
+        "pins": 0,
+        "photos": 0,
+        "canvases": 0,
+        "popups": 0,
+        "accountNeeded": false,
+        "path": "/try?file=119305ad-e827-4974-a8ff-ba5ea2a4e89e"
+      },
+      "net": {
+        "req": 48,
+        "fail": 0
+      }
+    },
+    {
+      "t": "2026-12-10T19:40:19.631Z",
+      "elapsedSec": 1,
+      "label": "after-inject",
+      "cdp": {
+        "JSHeapUsedSize": 6726868,
+        "Nodes": 936,
+        "JSEventListeners": 638,
+        "Documents": 12
+      },
+      "page": {
+        "jsHeapUsed": 10428936,
+        "jsHeapTotal": 11527504,
+        "nodes": 621,
+        "pins": 100,
+        "photos": 100,
+        "canvases": 0,
+        "popups": 0,
+        "accountNeeded": false,
+        "path": "/try?file=119305ad-e827-4974-a8ff-ba5ea2a4e89e"
+      },
+      "net": {
+        "req": 49,
+        "fail": 0
+      }
+    },
+    {
+      "t": "2026-12-10T19:40:19.908Z",
+      "elapsedSec": 1,
+      "label": "pdf-canvas",
+      "cdp": {
+        "JSHeapUsedSize": 7946888,
+        "Nodes": 957,
+        "JSEventListeners": 811,
+        "Documents": 12
+      },
+      "page": {
+        "jsHeapUsed": 11209641,
+        "jsHeapTotal": 11792973,
+        "nodes": 646,
+        "pins": 100,
+        "photos": 100,
+        "canvases": 2,
+        "popups": 0,
+        "accountNeeded": false,
+        "path": "/try?file=119305ad-e827-4974-a8ff-ba5ea2a4e89e"
+      },
+      "net": {
+        "req": 51,
+        "fail": 0
+      }
+    },
+    {
+      "t": "2026-12-10T19:48:19.859Z",
+      "elapsedSec": 481,
+      "label": "t8-interactive",
+      "cdp": {
+        "JSHeapUsedSize": 8070820,
+        "Nodes": 964,
+        "JSEventListeners": 812,
+        "Documents": 12
+      },
+      "page": {
+        "jsHeapUsed": 11218924,
+        "jsHeapTotal": 11748488,
+        "nodes": 650,
+        "pins": 100,
+        "photos": 100,
+        "canvases": 2,
+        "popups": 0,
+        "accountNeeded": true,
+        "path": "/try?file=119305ad-e827-4974-a8ff-ba5ea2a4e89e"
+      },
+      "net": {
+        "req": 51,
+        "fail": 0
+      }
+    },
+    {
+      "t": "2026-12-10T19:48:49.894Z",
+      "elapsedSec": 511,
+      "label": "idle-511s",
+      "cdp": {
+        "JSHeapUsedSize": 8079844,
+        "Nodes": 958,
+        "JSEventListeners": 811,
+        "Documents": 12
+      },
+      "page": {
+        "jsHeapUsed": 11228178,
+        "jsHeapTotal": 11756926,
+        "nodes": 646,
+        "pins": 100,
+        "photos": 100,
+        "canvases": 2,
+        "popups": 0,
+        "accountNeeded": false,
+        "path": "/try?file=119305ad-e827-4974-a8ff-ba5ea2a4e89e"
+      },
+      "net": {
+        "req": 51,
+        "fail": 0
+      }
+    }
+  ],
+  "canvasToT8": {
+    "idleMin": 8.0,
+    "heapDeltaB": 123932,
+    "domDelta": 7,
+    "listenerDelta": 1,
+    "docsDelta": 0,
+    "netFrozen": true
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "homePreloads": [
+      "/assets/vendor-editor-BYEsJdUD.js",
+      "/assets/vendor-pdfjs-D1Jhe0SC.js"
+    ],
+    "pdfium": {
+      "http": 200,
+      "ttfb": 0.091036,
+      "bytes": 4626775,
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    "manifest": {
+      "http": 200,
+      "ttfb": 0.05606,
+      "bytes": 473,
+      "cache": ""
+    },
+    "cmaps": {
+      "http": 404,
+      "ttfb": 0.087319,
+      "bytes": 0,
+      "cache": "no-store"
+    },
+    "leftoverVercel": "CANCELED dpl_vkdCRGQNv87AvTjKNxQ2Ww1pQcta d5dd362c (watch-103)"
+  }
+}
