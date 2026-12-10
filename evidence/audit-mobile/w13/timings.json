@@ -1,0 +1,82 @@
+{
+  "pass": "W13",
+  "when": "2026-12-10T04:11:09Z",
+  "guest": true,
+  "password": false,
+  "liveSignIn": false,
+  "totalMs": 831180,
+  "cpu": 4,
+  "net": "Fast3G 562.5ms RTT 1.6Mbps/750kbps",
+  "cold": {
+    "survey": {
+      "firstUsableMs": null,
+      "never": true,
+      "ms": 92421,
+      "note": "gold logo splash, empty text"
+    },
+    "walkthru": {
+      "firstUsableMs": 16189,
+      "never": false,
+      "ms": 16257,
+      "note": "white 2s then Continue with Google"
+    },
+    "plot": {
+      "firstUsableMs": null,
+      "never": true,
+      "ms": 96889,
+      "note": "empty grey/white, goto timeout"
+    }
+  },
+  "memory10min": {
+    "survey": {
+      "openMs": 6007,
+      "heap0": 155.8,
+      "heap10": 230.1,
+      "deltaMb": 74.3,
+      "paths": [
+        81,
+        215
+      ],
+      "strokes": 67,
+      "crashed": false
+    },
+    "walkthru": {
+      "openMs": 1842,
+      "heap0": 43.9,
+      "heap10": 37.1,
+      "deltaMb": -6.8,
+      "paths": [
+        32,
+        32
+      ],
+      "strokes": 67,
+      "inked": false,
+      "crashed": false
+    },
+    "plot": {
+      "openMs": 4666,
+      "heap0": 276.5,
+      "heap10": 256.4,
+      "deltaMb": -20.1,
+      "paths": [
+        611,
+        611
+      ],
+      "strokes": 68,
+      "inked": false,
+      "viewport": true,
+      "crashed": false
+    }
+  },
+  "visibility": {
+    "surveyPathsKept": true,
+    "walkthruPathsKept": true,
+    "plotPathsKept": true,
+    "method": "Page.setWebLifecycleState frozen->active"
+  },
+  "flaky": {
+    "survey": "try-out Sign in to save; marks kept; no airplane banner",
+    "walkthru": "silent; Photo tap no filechooser no Saving",
+    "plot": "silent; Viewport; no offline chrome"
+  }
+}

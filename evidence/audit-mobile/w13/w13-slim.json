@@ -1,0 +1,479 @@
+{
+  "totalMs": 831180,
+  "surveyCold": {
+    "first": null,
+    "never": true,
+    "ms": 92421,
+    "goto": "dom",
+    "bg": "rgb(19, 19, 21)",
+    "htmlLen": 14063,
+    "text": ""
+  },
+  "walkthruCold": {
+    "first": 16189,
+    "never": false,
+    "ms": 16257,
+    "goto": "dom",
+    "bg": "rgba(0, 0, 0, 0)",
+    "htmlLen": 7006,
+    "text": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account to open your walkthroughs. Continue with Google Continue with Microsoft Your wa"
+  },
+  "plotCold": {
+    "first": null,
+    "never": true,
+    "ms": 96889,
+    "goto": "err:TimeoutError: page.goto: Timeout 95000ms exceeded. Call log:   - navigating ",
+    "bg": "rgb(244, 244, 246)",
+    "htmlLen": 1149,
+    "text": ""
+  },
+  "surveyEnd": {
+    "openMs": 6007,
+    "arm": {
+      "draw": true,
+      "pen": true
+    },
+    "box": {
+      "x": 120,
+      "y": 376,
+      "w": 326,
+      "h": 211
+    },
+    "heap0": {
+      "usedMb": 155.8,
+      "totalMb": 170.7,
+      "cdpUsedMb": 74.2,
+      "paths": 81,
+      "canvases": 4
+    },
+    "heap10": {
+      "usedMb": 230.1,
+      "totalMb": 246.2,
+      "cdpUsedMb": 161.7,
+      "paths": 215,
+      "canvases": 4
+    },
+    "delta": 74.3,
+    "strokes": 67,
+    "ms": 625282,
+    "vis": {
+      "method": "setWebLifecycleState",
+      "hidden": "visible",
+      "vis": "visible",
+      "pathsKept": true,
+      "closed": false,
+      "before": 81,
+      "after": 81
+    },
+    "visBan": {
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3,    ",
+        "/* src/components/collab/UndoToast.css  * Phase 35 Plan 04 \u2014 bottom-anchored und",
+        ":root {   --mobile-bottom-inset: max(10px, var(--native-safe-area-bottom, env(sa",
+        "/* AuthModal \u2014 sign-in / sign-up / SSO / password-reset.    Restyled 2026-07-08 ",
+        "/* ============================================================================ ",
+        "/* ==========================================================================   "
+      ],
+      "body": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign i"
+    },
+    "onlineBan": {
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3,    ",
+        "/* src/components/collab/UndoToast.css  * Phase 35 Plan 04 \u2014 bottom-anchored und",
+        ":root {   --mobile-bottom-inset: max(10px, var(--native-safe-area-bottom, env(sa",
+        "/* AuthModal \u2014 sign-in / sign-up / SSO / password-reset.    Restyled 2026-07-08 ",
+        "/* ============================================================================ ",
+        "/* ==========================================================================   "
+      ],
+      "body": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign i"
+    },
+    "offBan": {
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3,    ",
+        "/* src/components/collab/UndoToast.css  * Phase 35 Plan 04 \u2014 bottom-anchored und",
+        ":root {   --mobile-bottom-inset: max(10px, var(--native-safe-area-bottom, env(sa",
+        "/* AuthModal \u2014 sign-in / sign-up / SSO / password-reset.    Restyled 2026-07-08 ",
+        "/* ============================================================================ ",
+        "/* ==========================================================================   "
+      ],
+      "body": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign i"
+    },
+    "onBan": {
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3,    ",
+        "/* src/components/collab/UndoToast.css  * Phase 35 Plan 04 \u2014 bottom-anchored und",
+        ":root {   --mobile-bottom-inset: max(10px, var(--native-safe-area-bottom, env(sa",
+        "/* AuthModal \u2014 sign-in / sign-up / SSO / password-reset.    Restyled 2026-07-08 ",
+        "/* ============================================================================ ",
+        "/* ==========================================================================   "
+      ],
+      "body": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages"
+    },
+    "photo": {
+      "tappedImage": false,
+      "tappedTake": false,
+      "tappedPhoto": null,
+      "tappedFile": null,
+      "filechooser": false,
+      "offlineDuringSet": null,
+      "hasSaving": false
+    },
+    "photoBan": {
+      "banners": [
+        "/* The live sheet panel (SheetSyncButton.jsx). A floating card: --surface-3,    ",
+        "/* src/components/collab/UndoToast.css  * Phase 35 Plan 04 \u2014 bottom-anchored und",
+        ":root {   --mobile-bottom-inset: max(10px, var(--native-safe-area-bottom, env(sa",
+        "/* AuthModal \u2014 sign-in / sign-up / SSO / password-reset.    Restyled 2026-07-08 ",
+        "/* ============================================================================ ",
+        "/* ==========================================================================   "
+      ],
+      "body": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages"
+    },
+    "told": true,
+    "closed": false,
+    "errs": [],
+    "samples": [
+      [
+        0,
+        155.8,
+        81
+      ],
+      [
+        36922,
+        147.1,
+        93
+      ],
+      [
+        92058,
+        151.5,
+        105
+      ],
+      [
+        147176,
+        154.4,
+        117
+      ],
+      [
+        202380,
+        156.9,
+        129
+      ],
+      [
+        257616,
+        163.1,
+        141
+      ],
+      [
+        312851,
+        171.5,
+        153
+      ],
+      [
+        368203,
+        180.9,
+        165
+      ],
+      [
+        423540,
+        200.5,
+        177
+      ],
+      [
+        478925,
+        208.1,
+        189
+      ],
+      [
+        534349,
+        230.8,
+        201
+      ],
+      [
+        589830,
+        231.1,
+        213
+      ],
+      [
+        608199,
+        230.1,
+        215
+      ]
+    ]
+  },
+  "walkthruEnd": {
+    "openMs": 1842,
+    "arm": {
+      "draw": true,
+      "pen": false
+    },
+    "box": {
+      "x": 20,
+      "y": 18,
+      "w": 20,
+      "h": 20
+    },
+    "heap0": {
+      "usedMb": 43.9,
+      "totalMb": 52,
+      "cdpUsedMb": 32.4,
+      "paths": 32,
+      "canvases": 0
+    },
+    "heap10": {
+      "usedMb": 37.1,
+      "totalMb": 42.8,
+      "cdpUsedMb": 25.6,
+      "paths": 32,
+      "canvases": 0
+    },
+    "delta": -6.8,
+    "strokes": 67,
+    "ms": 614281,
+    "vis": {
+      "method": "setWebLifecycleState",
+      "hidden": "visible",
+      "vis": "visible",
+      "pathsKept": true,
+      "closed": false,
+      "before": 32,
+      "after": 32
+    },
+    "visBan": {
+      "banners": [],
+      "body": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Reco"
+    },
+    "onlineBan": {
+      "banners": [],
+      "body": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Reco"
+    },
+    "offBan": {
+      "banners": [],
+      "body": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Reco"
+    },
+    "onBan": {
+      "banners": [],
+      "body": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Reco"
+    },
+    "photo": {
+      "tappedImage": null,
+      "tappedTake": false,
+      "tappedPhoto": true,
+      "tappedFile": null,
+      "filechooser": false,
+      "offlineDuringSet": null,
+      "hasSaving": false
+    },
+    "photoBan": {
+      "banners": [],
+      "body": "1 / 3 Pen Line Arrow Callout Eraser Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Reco"
+    },
+    "told": false,
+    "closed": false,
+    "errs": [],
+    "samples": [
+      [
+        0,
+        43.9,
+        32
+      ],
+      [
+        36744,
+        39.5,
+        32
+      ],
+      [
+        91640,
+        39.8,
+        32
+      ],
+      [
+        146271,
+        40.3,
+        32
+      ],
+      [
+        200901,
+        40.8,
+        32
+      ],
+      [
+        255520,
+        41.4,
+        32
+      ],
+      [
+        310017,
+        34.7,
+        32
+      ],
+      [
+        364847,
+        35.6,
+        32
+      ],
+      [
+        419478,
+        36.1,
+        32
+      ],
+      [
+        474107,
+        36.3,
+        32
+      ],
+      [
+        528738,
+        36.8,
+        32
+      ],
+      [
+        583503,
+        37,
+        32
+      ],
+      [
+        601527,
+        37.1,
+        32
+      ]
+    ]
+  },
+  "plotEnd": {
+    "openMs": 4666,
+    "arm": {
+      "tools": true,
+      "pen": true
+    },
+    "box": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+    },
+    "heap0": {
+      "usedMb": 276.5,
+      "totalMb": 340.2,
+      "cdpUsedMb": 165.2,
+      "paths": 611,
+      "canvases": 0
+    },
+    "heap10": {
+      "usedMb": 256.4,
+      "totalMb": 257.3,
+      "cdpUsedMb": 164.8,
+      "paths": 611,
+      "canvases": 0
+    },
+    "delta": -20.1,
+    "strokes": 68,
+    "ms": 625151,
+    "vis": {
+      "method": "setWebLifecycleState",
+      "hidden": "visible",
+      "vis": "visible",
+      "pathsKept": true,
+      "closed": false,
+      "before": 611,
+      "after": 611
+    },
+    "visBan": {
+      "banners": [],
+      "body": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 Opacity 100% N Note: . . . Systems Description Page in Set 1 of 1 Drawing Nu"
+    },
+    "onlineBan": {
+      "banners": [],
+      "body": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 Opacity 100% N Note: . . . Systems Description Page in Set 1 of 1 Drawing Nu"
+    },
+    "offBan": {
+      "banners": [],
+      "body": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 Opacity 100% N Note: . . . Systems Description Page in Set 1 of 1 Drawing Nu"
+    },
+    "onBan": {
+      "banners": [],
+      "body": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 Opacity 100% N Note: . . . Systems Description Page in Set 1 of 1 Drawing Nu"
+    },
+    "photo": {
+      "tappedImage": null,
+      "tappedTake": null,
+      "tappedPhoto": null,
+      "tappedFile": false,
+      "filechooser": false,
+      "offlineDuringSet": null,
+      "hasSaving": false
+    },
+    "photoBan": {
+      "banners": [],
+      "body": "Viewport Zoom and pan set what prints. Lock the view to keep it. Lock view Done B01 Opacity 100% N Note: . . . Systems Description Page in Set 1 of 1 Drawing Nu"
+    },
+    "told": false,
+    "closed": false,
+    "errs": [],
+    "samples": [
+      [
+        0,
+        276.5,
+        611
+      ],
+      [
+        36194,
+        255.1,
+        611
+      ],
+      [
+        90951,
+        255.6,
+        611
+      ],
+      [
+        145583,
+        255.8,
+        611
+      ],
+      [
+        199931,
+        256,
+        611
+      ],
+      [
+        254544,
+        255.5,
+        611
+      ],
+      [
+        309159,
+        255.7,
+        611
+      ],
+      [
+        363874,
+        256,
+        611
+      ],
+      [
+        418343,
+        256.2,
+        611
+      ],
+      [
+        472951,
+        255.9,
+        611
+      ],
+      [
+        527312,
+        256.1,
+        611
+      ],
+      [
+        581930,
+        256.3,
+        611
+      ],
+      [
+        609100,
+        256.4,
+        611
+      ]
+    ]
+  }
+}
