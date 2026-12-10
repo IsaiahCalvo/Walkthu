@@ -1,0 +1,387 @@
+{
+  "endedAt": "2026-12-10T07:33:10.120Z",
+  "shas": {
+    "survey": "2790cd5",
+    "plot": "593f749",
+    "walkthu": "d16d60b2"
+  },
+  "skipHeap": "same SHAs as W25; skip #2453 and #904 retest",
+  "surveyPhone": {
+    "label": "survey-390",
+    "openMs": 3494,
+    "wallMs": 3634,
+    "tree": {
+      "count": 29,
+      "unnamed": [
+        {
+          "name": "",
+          "unnamed": true,
+          "w": 104,
+          "h": 44,
+          "x": 143,
+          "y": 81,
+          "role": "option"
+        },
+        {
+          "name": "",
+          "unnamed": true,
+          "w": 104,
+          "h": 44,
+          "x": 143,
+          "y": 125,
+          "role": "option"
+        },
+        {
+          "name": "",
+          "unnamed": true,
+          "w": 104,
+          "h": 44,
+          "x": 143,
+          "y": 169,
+          "role": "option"
+        },
+        {
+          "name": "",
+          "unnamed": true,
+          "w": 104,
+          "h": 44,
+          "x": 143,
+          "y": 213,
+          "role": "button"
+        },
+        {
+          "name": "",
+          "unnamed": true,
+          "w": 104,
+          "h": 44,
+          "x": 143,
+          "y": 257,
+          "role": "button"
+        }
+      ],
+      "unnamedN": 5,
+      "namedToolbar": [
+        "Back to documents 44×44",
+        "Export 44×44",
+        "Previous page 44×44",
+        "Jump to page 61×44",
+        "Zoom and fit options 44×44",
+        "Zoom out 28×28",
+        "Zoom in 28×28",
+        "Next page 44×44",
+        "Undo 44×44",
+        "Redo 44×44",
+        "Pan 28×28",
+        "Rectangle Select 28×28",
+        "Draw 28×28",
+        "Shapes 28×28",
+        "Text 28×28",
+        "More document options 28×28",
+        "History 28×28",
+        "Not saved. 1 active user 28×28",
+        "New / Import 109×44",
+        "Try a sample drawing 135×28",
+        "Open spaces 30×30",
+        "Open pages, search, and bookmarks 124×30",
+        "Open survey 30×30",
+        "Sign in 41×19"
+      ],
+      "under44N": 15,
+      "under44": [
+        "Zoom out 28×28 @143,46",
+        "Zoom in 28×28 @219,46",
+        "Pan 28×28 @4,93",
+        "Rectangle Select 28×28 @4,126",
+        "Draw 28×28 @4,171",
+        "Shapes 28×28 @4,204",
+        "Text 28×28 @4,237",
+        "More document options 28×28 @4,686",
+        "History 28×28 @4,719",
+        "Not saved. 1 active user 28×28 @4,752",
+        "Try a sample drawing 135×28 @145,351",
+        "Open spaces 30×30 @20,806",
+        "Open pages, search, and bookmarks 124×30 @133,806",
+        "Open survey 30×30 @340,806",
+        "Sign in 41×19 @318,124"
+      ],
+      "htmlPx": 16,
+      "bodyPx": 16
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/a11y/survey-390.png"
+  },
+  "surveyIpad": {
+    "label": "survey-820",
+    "openMs": 3336,
+    "wallMs": 3500,
+    "tree": {
+      "count": 44,
+      "unnamed": [],
+      "unnamedN": 0,
+      "namedToolbar": [
+        "Home 168×32",
+        "Sample floor plan.pdf 280×32",
+        "Close Sample floor plan.pdf 17×17",
+        "Export annotated PDF 28×28",
+        "More export options 16×28",
+        "Undo 28×28",
+        "Redo 28×28",
+        "Pan 28×28",
+        "Rectangle Select 28×28",
+        "Draw 28×28",
+        "Shapes 28×28",
+        "Text 28×28",
+        "Survey 17×17",
+        "Pages 31×40",
+        "Search text 31×40",
+        "Bookmarks 31×40",
+        "Spaces 31×40",
+        "Keyboard shortcuts 31×40",
+        "Not saved. This is a try-out. Your marks are not saved. Sign 14×14",
+        "Documents 147×44",
+        "Projects 147×44",
+        "Templates 147×44",
+        "Archive 147×44",
+        "Sign in 147×32"
+      ],
+      "under44N": 40,
+      "under44": [
+        "Home 168×32 @0,0",
+        "Sample floor plan.pdf 280×32 @168,0",
+        "Close Sample floor plan.pdf 17×17 @420,9",
+        "Export annotated PDF 28×28 @754,41",
+        "More export options 16×28 @794,41",
+        "Undo 28×28 @10,41",
+        "Redo 28×28 @50,41",
+        "Pan 28×28 @184,41",
+        "Rectangle Select 28×28 @224,41",
+        "Draw 28×28 @269,41",
+        "Shapes 28×28 @309,41",
+        "Text 28×28 @349,41",
+        "Survey 17×17 @395,46",
+        "Pages 31×40 @8,85",
+        "Search text 31×40 @8,129",
+        "Bookmarks 31×40 @8,173",
+        "Spaces 31×40 @8,217",
+        "Keyboard shortcuts 31×40 @8,1097"
+      ],
+      "htmlPx": 16,
+      "bodyPx": 16
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/a11y/survey-820.png"
+  },
+  "plotPhone": {
+    "label": "plot-390",
+    "openMs": 3624,
+    "wallMs": 3903,
+    "tree": {
+      "count": 7,
+      "unnamed": [],
+      "unnamedN": 0,
+      "namedToolbar": [
+        "B01 · Pages 67×44",
+        "Find 65×56",
+        "Pages 65×56",
+        "Template 65×56",
+        "Tools 65×56",
+        "Layers 65×56",
+        "File 65×56"
+      ],
+      "under44N": 0,
+      "under44": [],
+      "htmlPx": 16,
+      "bodyPx": 16
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/a11y/plot-390.png"
+  },
+  "plotIpad": {
+    "label": "plot-820",
+    "openMs": 26922,
+    "wallMs": 27193,
+    "tree": {
+      "count": 58,
+      "unnamed": [],
+      "unnamedN": 0,
+      "namedToolbar": [
+        "Home 168×35",
+        "Plot Test 241×33",
+        "Close Plot Test 20×20",
+        "Share or export 28×28",
+        "Issue Revision 0 111×28",
+        "Account and Settings 24×24",
+        "Up to date. Plot saves every change to the job file as you w 20×20",
+        "Menu 43×34",
+        "Home 43×34",
+        "Pages 43×34",
+        "Layers 43×34",
+        "Template 43×34",
+        "Schedules 43×34",
+        "Typicals 43×34",
+        "Closets and riser 43×34",
+        "Links 43×34",
+        "Keynotes 43×34",
+        "Annotations 43×34",
+        "History 43×34",
+        "Keyboard shortcuts 43×34",
+        "B01 Page B01 41×24",
+        "Add Page 24×24",
+        "Views 24×24",
+        "Pan 28×28"
+      ],
+      "under44N": 58,
+      "under44": [
+        "Home 168×35 @0,0",
+        "Plot Test 241×33 @178,2",
+        "Close Plot Test 20×20 @423,9",
+        "Share or export 28×28 @633,4",
+        "Issue Revision 0 111×28 @669,4",
+        "Account and Settings 24×24 @788,6",
+        "Up to date. Plot saves every change to the job file as you w 20×20 @799,17",
+        "Menu 43×34 @0,41",
+        "Home 43×34 @0,75",
+        "Pages 43×34 @0,121",
+        "Layers 43×34 @0,155",
+        "Template 43×34 @0,201",
+        "Schedules 43×34 @0,235",
+        "Typicals 43×34 @0,269",
+        "Closets and riser 43×34 @0,303",
+        "Links 43×34 @0,337",
+        "Keynotes 43×34 @0,383",
+        "Annotations 43×34 @0,417"
+      ],
+      "htmlPx": 16,
+      "bodyPx": 16
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/a11y/plot-820.png"
+  },
+  "walkPhone": {
+    "label": "walkthru-390",
+    "openMs": 885,
+    "wallMs": 984,
+    "tree": {
+      "count": 2,
+      "unnamed": [],
+      "unnamedN": 0,
+      "namedToolbar": [
+        "Continue with Google 342×50",
+        "Continue with Microsoft 342×50"
+      ],
+      "under44N": 0,
+      "under44": [],
+      "htmlPx": 16,
+      "bodyPx": 16
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/a11y/walkthru-390.png"
+  },
+  "walkIpad": {
+    "label": "walkthru-820",
+    "openMs": 852,
+    "wallMs": 976,
+    "tree": {
+      "count": 0,
+      "unnamed": [],
+      "unnamedN": 0,
+      "namedToolbar": [],
+      "under44N": 0,
+      "under44": [],
+      "htmlPx": 16,
+      "bodyPx": 16
+    },
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/a11y/walkthru-820.png"
+  },
+  "zoom": {
+    "survey": {
+      "label": "survey-390",
+      "after": {
+        "htmlPx": 16,
+        "bodyPx": 16
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/zoom/survey-390.png"
+    },
+    "plot": {
+      "label": "plot-390",
+      "after": {
+        "htmlPx": 16,
+        "bodyPx": 16
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/zoom/plot-390.png"
+    },
+    "walk": {
+      "label": "walkthru-390",
+      "after": {
+        "htmlPx": 16,
+        "bodyPx": 16
+      },
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/zoom/walkthru-390.png"
+    }
+  },
+  "motion": {
+    "survey": {
+      "label": "survey-390",
+      "match": true,
+      "n": 0,
+      "running": [],
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/motion/survey-390.png"
+    },
+    "plot": {
+      "label": "plot-390",
+      "match": true,
+      "n": 0,
+      "running": [],
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/motion/plot-390.png"
+    },
+    "walk": {
+      "label": "walkthru-390",
+      "match": true,
+      "n": 0,
+      "running": [],
+      "png": "/tmp/qa-evidence/evidence/audit-mobile/w31/motion/walkthru-390.png"
+    }
+  },
+  "resume": {
+    "surveyMid": {
+      "label": "survey",
+      "paths0": 75,
+      "pathsMid": 75,
+      "paths2": 77,
+      "kept": true,
+      "hide": {
+        "frozenMs": 60003,
+        "url": "http://127.0.0.1:5199/mobile"
+      },
+      "url": "http://127.0.0.1:5199/mobile",
+      "pngBefore": "/tmp/qa-evidence/evidence/audit-mobile/w31/resume/survey-mid.png",
+      "pngAfter": "/tmp/qa-evidence/evidence/audit-mobile/w31/resume/survey-after.png",
+      "stillLocal": true
+    },
+    "plotMid": {
+      "label": "plot",
+      "paths0": 639,
+      "pathsMid": 639,
+      "paths2": 639,
+      "kept": true,
+      "hide": {
+        "frozenMs": 60002,
+        "url": "http://127.0.0.1:5173/"
+      },
+      "url": "http://127.0.0.1:5173/",
+      "pngBefore": "/tmp/qa-evidence/evidence/audit-mobile/w31/resume/plot-mid.png",
+      "pngAfter": "/tmp/qa-evidence/evidence/audit-mobile/w31/resume/plot-after.png",
+      "stillLocal": true
+    },
+    "walk": {
+      "label": "walkthru",
+      "paths0": 5,
+      "pathsMid": 5,
+      "paths2": 4,
+      "kept": false,
+      "hide": {
+        "frozenMs": 60001,
+        "url": "http://127.0.0.1:8099/"
+      },
+      "url": "http://127.0.0.1:8099/",
+      "pngBefore": "/tmp/qa-evidence/evidence/audit-mobile/w31/resume/walkthru-mid.png",
+      "pngAfter": "/tmp/qa-evidence/evidence/audit-mobile/w31/resume/walkthru-after.png",
+      "stillLocal": true
+    }
+  }
+}
