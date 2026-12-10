@@ -1,0 +1,15 @@
+Walkthru Nightly, Dec 9 2026, about 8:47-8:52 PM ET, Chrome on Linux 1280x800. Made-up walks.
+
+Walk A "Chain-1210-A Count": on page 1, CNT-P1 at (0.16, 0.20) and Node 3 at (0.41, 0.57) (x, y as a fraction of the page).
+Walk B "Chain-1210-A Cedar Depot" (PDF · 2 plans): 0 Nodes.
+Walk C "Chain-1209-A Depot" (PDF · 1 plan): CAM-A1 (0.19, 0.16), DOOR-A1 (0.44, 0.59), IC-A1 (0.19, 0.59).
+
+1. All walk tabs closed. Open B by itself, then Home tab: B's thumbnail is the bare plan (0-walk-B-home-thumbnail-alone.png). Correct.
+2. Close B's tab. Open A, then Home tab, then open B (A's tab stays open). B on screen: no Nodes (2-...png).
+   Home tab: B's thumbnail now shows 2 "C" Nodes at A's CNT-P1 and Node 3 positions (3-...png).
+3. With A and B open, open C. C on screen: its 3 Nodes (4-...png). Home tab: C's thumbnail shows 5 Nodes:
+   its own 3 plus A's two at (0.15, 0.18) and (0.41, 0.56) (5-...png).
+4. Earlier, with 12 walk tabs open, B's thumbnail showed about 22 Nodes and the 13-plan import's cover page about 25,
+   none of them in those walks (6-...png).
+
+The Home row and Preview use the thumbnail the browser saves on this device after a walk is viewed (it is not the server preview image, which has no Nodes).
