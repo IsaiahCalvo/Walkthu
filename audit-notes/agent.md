@@ -34,6 +34,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.4 | Idle-tick probe 3: agent auth (SAT vs PAT vs browser JWT) | Next idle probe: OpenAPI / llms.txt / --help + error quality |
 | 8.5 | Idle-tick probe 4: OpenAPI / llms.txt / --help + error quality | Next idle probe: idempotency and rate limits on agent writes |
 | 8.6 | Watcher 2026-12-07 18:00 UTC + idle-tick probe 5: idempotency and rate limits | Next idle probe: loop to (2) e2e with a new scenario (10 Camera **on** a Plot sheet `--sheet B01`, then photo/export/share) |
+| 8.7 | Watcher 2026-12-10 03:00 UTC + idle-tick (2) replay: 10 Camera **on B01**, `device photo`, export, share | Next idle probe: (2) **100-item batch** on B01 (`--at` ×100 or `--from` JSON), then photo/export/share. Do not duplicate #779 / #776 / #2109 |
 
 ---
 
@@ -220,7 +221,7 @@ Closed Survey #1596 (not ours) claimed Walkthru always writes empty `annotations
 - https://github.com/IsaiahCalvo/Plot/issues/746 — tool settings and job templates have no CLI (medium)
 - https://github.com/IsaiahCalvo/Plot/issues/764 — every CLI process ~1 s even when warm (medium, Arch). Pass 6: bundle on, compile cache disabled by env, local API 9 ms
 - https://github.com/IsaiahCalvo/Plot/issues/776 — no share/invite command (high)
-- https://github.com/IsaiahCalvo/Plot/issues/779 — no photo command (high)
+- https://github.com/IsaiahCalvo/Plot/issues/779 — `plot photo add` missing; **`plot device photo` works** (CLI, 2026-12-10). kvjob still drops media (#2109)
 - https://github.com/IsaiahCalvo/Plot/issues/790 — map/trim/fillet/array only arm the pointer (high)
 - https://github.com/IsaiahCalvo/Plot/issues/800 — `device add --at` without `--sheet` silently unplaces (high)
 - https://github.com/IsaiahCalvo/Plot/issues/811 — `plot help` / `--help` print 139 KB prose, not JSON (medium)
@@ -560,26 +561,26 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 ### 12.3 Watch list (re-run the timed script on each fix)
 
-Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo, #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
+Walkthu #747 photo, #750 `nodeTypeId`, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-07 **18:00 UTC**): Walkthru `master` `51516af5` (Office/Teams #887, stylus #884, audit regressions #881; **no** `apps/web/src/lib/agent` diff). Plot live `8092e8708` (M365/Visio/Teams #817; kvjob import now reports `from: walk.pkg.sourceApp` and accepts Plot-origin packages — **does not** map Camera). Survey `main` `0029650` (stylus #2265, Office #2267; WebMCP delete-annotation confirm — **not** photo/share). Watch-list issues still OPEN. Camera recheck: Plot `import-kvjob --dry-run` of Walkthru pass-9 kvjob → `from: walkthru`, **devices: 0**, 10 Camera in `notInJob`. Commented Plot #778.
+Baseline SHAs (watcher 2026-12-10 **03:00 UTC**): Walkthru `master` `29e3048e` (many UI/share/phone merges; agent tree only `data.ts` quota wording — **not** photo/share). Plot live `f31cd001` (panel/range/typical CLI; **`device photo` already on tree since 2026-12-07 03:20**). Survey `main` `c27c2d7c` (live-talk / `saidLines`; **not** HTTP photo/share). Watch-list still OPEN except Plot photo CLI now proven. Plot-origin kvjob with `typeName: Verkada CD43` dry-imports **devices: 10**. Walkthru Category-only Camera still the #778 hole.
 
 Recheck recipe (every few hours, no live sign-in):
 
 ```
-git -C /agent/repos/Walkthu fetch origin master && git -C /agent/repos/Walkthu log --oneline 51516af5..origin/master
-git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline 8092e8708..origin/claude/gallant-brahmagupta-12ilw6
-git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log --oneline 0029650..origin/main
+git -C /agent/repos/Walkthu fetch origin master && git -C /agent/repos/Walkthu log --oneline 29e3048e..origin/master
+git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline f31cd001..origin/claude/gallant-brahmagupta-12ilw6
+git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log --oneline c27c2d7c..origin/main
 ```
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1) UI inventory **done 8.2** (2) e2e local stack **done 8.3** (3) auth tokens **done 8.4** (4) OpenAPI/llms.txt/--help **done 8.5** (5) idempotency/rate limits **done 8.6**. Loop: next idle probe is **(2) with a new scenario** — 10 Camera **on sheet B01** (`plot device add --sheet B01 --at`), then photo/export/share. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): **10-on-B01 done 8.7**. Next: **100-item batch** on B01, then photo/export/share. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109.
 
 ## 13. Still uncovered / next pass
 
-- Re-run create → photo → export → handoff when #747, #778, or #779 move
-- Idle probes: (1)–(5) **done**. Next: loop to **(2) new scenario** — 10 Camera on Plot sheet B01, then photo/export/share
+- Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **done 8.7**. Next: **100-item batch** on B01
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -662,7 +663,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done 8.6**. Next: loop to (2) — 10 Camera on Plot sheet B01, then photo/export/share.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **done 8.7**. Next: 100-item batch.
 
 ---
 
@@ -725,7 +726,7 @@ Filed [Walkthu #862](https://github.com/IsaiahCalvo/Walkthu/issues/862). Comment
 
 Filed [Walkthu #872](https://github.com/IsaiahCalvo/Walkthu/issues/872) and [Plot #811](https://github.com/IsaiahCalvo/Plot/issues/811). Comments on #751, #806, Plot #744, Survey #2155.
 
-Timer next: loop to probe 2 with a new scenario (10 Camera on Plot sheet B01).
+Timer next: loop to probe 2 with a **100-item batch** on B01.
 
 ---
 
@@ -756,3 +757,20 @@ Timer next: loop to probe 2 with a new scenario (10 Camera on Plot sheet B01).
 | Plot CLI / stdio MCP | **None** | Local trust-the-machine |
 
 Filed [Walkthu #892](https://github.com/IsaiahCalvo/Walkthu/issues/892). Did not duplicate #764 / #800 / Survey #2155. Camera recheck on Plot #778 (still 0 devices).
+
+---
+
+## 19. On-sheet e2e (idle-tick probe 2 replay)
+
+2026-12-10 03:00 UTC. `PLOT_JOBS_ROOT=/tmp/plot-jobs-pass12`. No production sign-in.
+
+| Step | Command | Result |
+| --- | --- | --- |
+| Create job | `plot job new Pass12 --name "Pass12 School"` | 4 sheets, 0 devices |
+| 10 Camera **on B01** | `device add --block "Verkada CD43" --sheet B01 --at 1,1 … --at 10,10` | C-1-01…C-1-10, all `sheet: B01` (confirms #800 is the **no `--sheet`** path) |
+| Photo | `plot device photo Pass12 C-1-01 --file cam.png --note "…"` | **OK** — Sheet P01 added. `plot photo add` still missing (#779) |
+| Export | `job export-kvjob --out pass12.kvjob` | 10 items, 8 pages, `sourceApp: plot`. **`media: []`, `mediaIds: []`** (#2109) |
+| Share | `plot share` / `plot job share` | No command (#776) |
+| Re-import Plot-origin | `job import-kvjob Pass12b pass12.kvjob --dry-run` | `from: plot`, **devices: 10**, `notInJob: []` |
+
+Walkthru still has no photo/share tools (#747 / #749). Survey HTTP MCP still has no `add_photo` (#2114). Commented Plot #779, #776, #778 and Survey #2109. Did not file a new ticket.
