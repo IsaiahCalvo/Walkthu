@@ -660,6 +660,23 @@ Survey Vite `:5199` guest `/mobile`. Expo web `:8099` + mock `:54521`. Docker st
 
 Comments: [#1010](https://github.com/IsaiahCalvo/Walkthu/issues/1010#issuecomment-7574448724) [#2168](https://github.com/IsaiahCalvo/Survey/issues/2168#issuecomment-7574448728) [#2134](https://github.com/IsaiahCalvo/Survey/issues/2134#issuecomment-7574448763) [#2170](https://github.com/IsaiahCalvo/Survey/issues/2170#issuecomment-7574448729) [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264#issuecomment-7574449347) [#2405](https://github.com/IsaiahCalvo/Survey/issues/2405#issuecomment-7574449329).
 
+### W11 live tablet 768 / 1024 portrait+landscape across three apps (~04:00 UTC)
+
+Survey Vite `:5199` guest `/mobile`. Expo web `:8099`. Plot Vite `:5173` guest **Plot Test**. Docker still **no**. Playwright Chromium hasTouch 768×1024 / 1024×768 / 1024×1366 / 1366×1024 vs 1440×900. First pass **82378 ms**. Evidence `qa-evidence` [`cae4565d`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w11/). Guest / made-up Cedar Studio QA only. No password. No product PR.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Layout breakpoints | Survey home **1782–1832 ms**; Walkthru home **1187–1230**; Plot home **2306–2542** | Survey `/mobile`: **desktop** sidebar at every tablet size (short side ≥ 600, `#2191`). Walkthru: **stretched phone** including 1440 Expo web (`#842`). Plot: **desk** from 768 up (`phone` is &lt; 768). |
+| Toolbars | sample/plan/job **841–2596 ms** | Survey tablet = 1440 top dock + +/- % rail (52 / 73 / 73 / 100 / 96). Walkthru = 28 px rail + Pen/Line/Arrow/Callout/Eraser, no %. Plot 768p compact palette (rect included); 1440 dock + Annotate flyout (Pen P / Highlighter HL). |
+| Pen / handle / zoom vs desk | 768p / 1024p / 1440 full | Survey Draw/Pen/Hl/Shapes present; painted rect miss this tick (handleCount 0). Walkthru Pen tray, **0** grabbers (`#786`), no % (`#802`). Plot 768p **11%** / 1024p **18%** small sheet in grey vs 1440 **30%** fill (`#757`); Tab/rotate lands Viewport (`#888`). |
+| Rotation mid-session | 768p→1024×768; 1024p→1366×1024 | Survey marks 99→99, desk chrome kept, zoom 52%→73% / 73%→100%. Walkthru plan + Lobby door kept; Worn tracker stays (`#860`). Plot svg 612→612; chrome 768p narrow → landscape **medium**, 1024p → **wide**. |
+| Keyboard + touch | Tab ×6 + Ctrl+Z + tap | All three: `:focus-visible` **2px** ring. Survey letter chips (Polygon G / Polyline K / Measure). Plot Annotate shortcut list. Walkthru ring, no shortcut overlay. Search field not in the editor. Ctrl+Z no mark delta (no new stroke counted). |
+| Plot Documents 768p | in the 8367 ms pass | Name/Project headers smash to **N#project** (`#884`). 768l and 1024p columns are separate. Copy still “Double-click a row to open it.” |
+
+**New issue:** none (all unique gaps already owned).
+
+Comments: [#2191](https://github.com/IsaiahCalvo/Survey/issues/2191#issuecomment-7574553135) [#842](https://github.com/IsaiahCalvo/Walkthu/issues/842#issuecomment-7574553144) [#860](https://github.com/IsaiahCalvo/Walkthu/issues/860#issuecomment-7574553141) [#802](https://github.com/IsaiahCalvo/Walkthu/issues/802#issuecomment-7574553119) [#884](https://github.com/IsaiahCalvo/Plot/issues/884#issuecomment-7574553422) [#757](https://github.com/IsaiahCalvo/Plot/issues/757#issuecomment-7574553430) [#888](https://github.com/IsaiahCalvo/Plot/issues/888#issuecomment-7574553433).
+
 ### W3 03:53 UTC tick — idle
 
 Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Expo web `:8099` 200; mock `:54521` 404; Plot Vite `:5173` 200; Supabase `:54421` 000. Waiting on the 3h window-end timer.
