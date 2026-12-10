@@ -695,6 +695,21 @@ Survey Vite `:5199` guest `/mobile`. Expo web `:8099`. Plot Vite `:5173` guest *
 
 Comments: [#2168](https://github.com/IsaiahCalvo/Survey/issues/2168#issuecomment-7574684225) [#2251](https://github.com/IsaiahCalvo/Survey/issues/2251#issuecomment-7574684262) [#2131](https://github.com/IsaiahCalvo/Survey/issues/2131#issuecomment-7574684220) [#2224](https://github.com/IsaiahCalvo/Survey/issues/2224#issuecomment-7574684215) [#823](https://github.com/IsaiahCalvo/Walkthu/issues/823#issuecomment-7574684596) [#870](https://github.com/IsaiahCalvo/Walkthu/issues/870#issuecomment-7574684590) [#871](https://github.com/IsaiahCalvo/Walkthu/issues/871#issuecomment-7574684574) [#860](https://github.com/IsaiahCalvo/Walkthu/issues/860#issuecomment-7574684619) [#841](https://github.com/IsaiahCalvo/Walkthu/issues/841#issuecomment-7574686408) [#888](https://github.com/IsaiahCalvo/Plot/issues/888#issuecomment-7574684945) [#757](https://github.com/IsaiahCalvo/Plot/issues/757#issuecomment-7574684902) [#887](https://github.com/IsaiahCalvo/Plot/issues/887#issuecomment-7574686443).
 
+### W13 live phone CPU 4× Fast 3G + 10 min draw + visibility + flaky (~04:25 UTC)
+
+Survey Vite `:5199` guest `/mobile`. Expo web `:8099`. Plot Vite `:5173` guest **Plot Test**. Docker still **no**. Playwright Chromium 390×844 hasTouch. CPU **4×** + Fast 3G (562.5 ms RTT, 1.6 Mbps / 750 kbps) on cold starts only. Endurance unthrottled. First pass **831180 ms**. Evidence `qa-evidence` [`8d1e7a4e`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w13/). Guest / made-up Cedar Studio QA only. No password. No product PR. No Nightly sign-in.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| CPU 4× + Fast 3G cold | Survey **92421 ms**; Walkthru **16257**; Plot **96889** | Survey first usable **never** — gold logo on `rgb(19,19,21)` (`#2253`). Walkthru usable **16189 ms** (Continue with Google); 2 s still white. Plot first usable **never** — empty grey/white, `goto` timeout, htmlLen **1149**. New Plot [#891](https://github.com/IsaiahCalvo/Plot/issues/891). Unthrottled opens: Survey sample **6007 ms**, Walkthru plan **1842**, Plot job **4666**. |
+| Memory after 10 min drawing | parallel endurance ~**625 s** | Survey **did** ink: heap **155.8 → 230.1 MB** (+**74.3**), CDP **74.2 → 161.7**, paths **81 → 215**, 67 strokes, **no crash**. New Survey [#2453](https://github.com/IsaiahCalvo/Survey/issues/2453). Walkthru heap **43.9 → 37.1**, paths **32** (Pen strip armed, box miss — not a memory close). Plot heap **276.5 → 256.4**, paths **611** (Viewport ate strokes, `#888`; closed `#789` not reopened). |
+| Background / foreground | `Page.setWebLifecycleState` frozen→active | All three: page stayed open, path counts **kept**. Survey red strokes still on the sheet after fg. `document.visibilityState` stayed `visible` in headless (CDP freeze did not flip the flag). Spec row 6: take kept. |
+| Flaky mid-save | offline during stroke + photo tap | Survey marks **kept**; copy still try-out / Sign in (`#2264`). Walkthru **silent** (`#863`); Photo tap, **no** filechooser / Saving (`#873`). Plot **silent** + Viewport — new Plot [#892](https://github.com/IsaiahCalvo/Plot/issues/892). |
+
+**New issues:** Plot [#891](https://github.com/IsaiahCalvo/Plot/issues/891) Fast 3G + 4× CPU blank. Plot [#892](https://github.com/IsaiahCalvo/Plot/issues/892) silent offline mid-stroke. Survey [#2453](https://github.com/IsaiahCalvo/Survey/issues/2453) 10 min draw heap +74 MB.
+
+Comments: [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253#issuecomment-7575010675) [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264#issuecomment-7575010681) [#2123](https://github.com/IsaiahCalvo/Survey/issues/2123#issuecomment-7575010673) [#863](https://github.com/IsaiahCalvo/Walkthu/issues/863#issuecomment-7575010663) [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873#issuecomment-7575010900) [#888](https://github.com/IsaiahCalvo/Plot/issues/888#issuecomment-7575010901) [#789](https://github.com/IsaiahCalvo/Plot/issues/789#issuecomment-7575010909).
+
 ### W3 03:53 UTC tick — idle
 
 Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Expo web `:8099` 200; mock `:54521` 404; Plot Vite `:5173` 200; Supabase `:54421` 000. Waiting on the 3h window-end timer.
