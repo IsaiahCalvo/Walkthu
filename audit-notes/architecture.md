@@ -919,6 +919,14 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/38d534c2b47d4b1c6f356bfe44
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/56011a582f07d52a07dd26a38e3e10bcbc7c884e/evidence/audit-architecture/watch-65.md
 
+### Cycle 7 / watch-66 (08:00 UTC)
+
+- `origin/master` still **`d16d60b2`**. Nightly READY of that SHA. Live Pages still `app-B0Zvs1pa.js`. Nothing in #759–#891 to close. pdfium still **4,626,775 B**. Manifest **473 B** Function, TTFB **403 ms**.
+- Leftover `walkthrough`: `vercel.json` still `master: true`. Master `d16d60b2` **CANCELED** (`dpl_87pKu7EDDjSw2rfi9K3575BMZeuc`). Latest tester `9a006e60` **CANCELED** (`dpl_EqbBvPKor94YP4d7xtkzc6LdAHAa`). Last READY `956bcf95`. Do **not** close [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763#issuecomment-7579367139).
+- Heap at **1,202 s** still **8.39 MB / 958 DOM / 811 listeners** (flat vs t8). Harvest ~08:40 UTC.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/ab02b1175b08c97d19ed997947c291e7aec9676a/evidence/audit-architecture/watch-66.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
