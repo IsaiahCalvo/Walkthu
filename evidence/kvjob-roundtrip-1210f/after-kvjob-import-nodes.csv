@@ -1,0 +1,9 @@
+﻿Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said
+F1-C1,Camera,"Chain-1210-F, page 1",1,,,,ROOM F-101,20.2,77.1,,0,0,0,,
+F1-C2,Camera,"Chain-1210-F, page 1",1,,,,ROOM F-102,47.8,77.1,,0,0,0,,
+F1-D1,Door,"Chain-1210-F, page 1",1,,,,LOBBY F-100,27.9,44.2,,0,0,0,,
+F1-I1,Intercom,"Chain-1210-F, page 1",1,,,,STORAGE F-104,69.3,44.2,,0,0,0,,
+Node 5,Camera,"Chain-1210-F, page 1",1,,,,,75.6,78.3,,0,0,0,,
+Node 6,Camera,"Chain-1210-F, page 1",1,,,,,68.7,72.3,,0,0,0,,
+F2-C1,Camera,"Chain-1210-F, page 2",1,,,,ROOM F-201,28.4,69.8,,0,0,0,,
+F2-D1,Door,"Chain-1210-F, page 2",1,,,,ROOM F-202,66.3,69.8,,0,0,0,,
