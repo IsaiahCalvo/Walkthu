@@ -7,6 +7,13 @@ on:
       - master
       - main
 
+# 2026-12-10 (KAL-922): a newer push to the same pull request replaces the
+# older run instead of queueing behind it (verify waited a median of 58
+# minutes for a runner, Dec 3-10). Master runs are never cancelled.
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verify:
     name: npm verify:lint
