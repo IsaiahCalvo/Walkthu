@@ -1,0 +1,1149 @@
+{
+  "startedAt": "2026-12-10T05:31:15.385Z",
+  "backend": "local-stub-54421-not-kong",
+  "probes": {
+    "pwa": {
+      "backend": "local-stub-54421-not-kong",
+      "survey": {
+        "app": "survey",
+        "head": {
+          "manifest": null,
+          "apple": [
+            {
+              "href": "/apple-touch-icon.png",
+              "sizes": null
+            }
+          ],
+          "splash": [],
+          "theme": "#131315",
+          "appleCapable": null,
+          "statusBar": null,
+          "title": "Survey"
+        },
+        "sw": {
+          "support": true,
+          "regs": []
+        },
+        "displayMode": false,
+        "fetch": {
+          "/manifest.json": {
+            "status": 200,
+            "ct": "application/json",
+            "display": "standalone",
+            "icons": [
+              "64x64 32x32 24x24 16x16:",
+              "192x192:",
+              "512x512:",
+              "512x512:maskable"
+            ],
+            "html": false,
+            "bytes": 599
+          },
+          "/manifest.webmanifest": {
+            "status": 200,
+            "ct": "text/html",
+            "icons": null,
+            "html": true,
+            "bytes": 14064
+          },
+          "/sw.js": {
+            "status": 200,
+            "ct": "text/html",
+            "icons": null,
+            "html": true,
+            "bytes": 14064
+          },
+          "/apple-touch-icon.png": {
+            "status": 200,
+            "ct": "image/png",
+            "icons": null,
+            "html": false,
+            "bytes": 3160
+          }
+        }
+      },
+      "walkthru": {
+        "app": "walkthru",
+        "head": {
+          "manifest": null,
+          "apple": [],
+          "splash": [],
+          "theme": null,
+          "appleCapable": null,
+          "statusBar": null,
+          "title": "Walkthrough Nightly"
+        },
+        "sw": {
+          "support": true,
+          "regs": []
+        },
+        "displayMode": false,
+        "fetch": {
+          "/manifest.json": {
+            "status": 200,
+            "ct": "text/html",
+            "icons": null,
+            "html": true,
+            "bytes": 1269
+          },
+          "/manifest.webmanifest": {
+            "status": 200,
+            "ct": "text/html",
+            "icons": null,
+            "html": true,
+            "bytes": 1269
+          },
+          "/sw.js": {
+            "status": 200,
+            "ct": "text/html",
+            "icons": null,
+            "html": true,
+            "bytes": 1269
+          },
+          "/apple-touch-icon.png": {
+            "status": 200,
+            "ct": "text/html",
+            "icons": null,
+            "html": true,
+            "bytes": 1269
+          }
+        }
+      },
+      "plot": {
+        "app": "plot",
+        "head": {
+          "manifest": null,
+          "apple": [
+            {
+              "href": "/apple-touch-icon.png",
+              "sizes": null
+            }
+          ],
+          "splash": [],
+          "theme": null,
+          "appleCapable": null,
+          "statusBar": null,
+          "title": "Plot"
+        },
+        "sw": {
+          "support": true,
+          "regs": []
+        },
+        "displayMode": false,
+        "fetch": {
+          "/manifest.json": {
+            "status": 200,
+            "ct": "text/html",
+            "icons": null,
+            "html": true,
+            "bytes": 1205
+          },
+          "/manifest.webmanifest": {
+            "status": 200,
+            "ct": "text/html",
+            "icons": null,
+            "html": true,
+            "bytes": 1205
+          },
+          "/sw.js": {
+            "status": 200,
+            "ct": "text/html",
+            "icons": null,
+            "html": true,
+            "bytes": 1205
+          },
+          "/apple-touch-icon.png": {
+            "status": 200,
+            "ct": "image/png",
+            "icons": null,
+            "html": false,
+            "bytes": 2076
+          }
+        }
+      },
+      "offline": {
+        "survey": {
+          "nav": "Error: page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:5199/mobile\nCall log:\n  - navig",
+          "body": ""
+        },
+        "walkthru": {
+          "nav": "Error: page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:8099/\nCall log:\n  - navigating ",
+          "body": ""
+        },
+        "plot": {
+          "nav": "Error: page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:5173/\nCall log:\n  - navigating ",
+          "body": ""
+        }
+      },
+      "standalone": {
+        "survey": {
+          "matches": true,
+          "body": ""
+        },
+        "walkthru": {
+          "matches": true,
+          "body": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account"
+        },
+        "plot": {
+          "matches": true,
+          "body": "Documents Projects Templates G Documents Open… New / Import Loading Projects…"
+        }
+      },
+      "ms": 9700
+    },
+    "deeplink": {
+      "backend": "local-stub-54421-not-kong; walkthru-mock-54521",
+      "cases": [
+        {
+          "id": "survey-invite-out",
+          "app": "survey",
+          "signed": "out",
+          "url": "http://127.0.0.1:5199/invite/cedar-studio-qa",
+          "ms": 649,
+          "href": "http://127.0.0.1:5199/invite/cedar-studio-qa",
+          "body": ""
+        },
+        {
+          "id": "survey-guest-out",
+          "app": "survey",
+          "signed": "out",
+          "url": "http://127.0.0.1:5199/mobile?guest=cedar",
+          "ms": 646,
+          "href": "http://127.0.0.1:5199/mobile?guest=cedar",
+          "body": ""
+        },
+        {
+          "id": "survey-project-out",
+          "app": "survey",
+          "signed": "out",
+          "url": "http://127.0.0.1:5199/mobile?project=cedar&doc=lobby",
+          "ms": 646,
+          "href": "http://127.0.0.1:5199/mobile?project=cedar&doc=lobby",
+          "body": ""
+        },
+        {
+          "id": "walk-shared-out",
+          "app": "walkthru",
+          "signed": "out",
+          "url": "http://127.0.0.1:8099/shared/cedar-studio-qa",
+          "ms": 1323,
+          "href": "http://127.0.0.1:8099/shared/cedar-studio-qa",
+          "body": "Walkthrough Walk the site. Drop nodes as you go. Sign in to your Kal Voe account to open your walkthroughs. Continue with Google Continue with Microsoft Your wa"
+        },
+        {
+          "id": "walk-audit-out",
+          "app": "walkthru",
+          "signed": "out",
+          "url": "http://127.0.0.1:8099/?auditPlan=1&auditPages=1",
+          "ms": 1319,
+          "href": "http://127.0.0.1:8099/?auditPlan=1&auditPages=1",
+          "body": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+        },
+        {
+          "id": "plot-job-out",
+          "app": "plot",
+          "signed": "out",
+          "url": "http://127.0.0.1:5173/?plot=Plot%20Test%2FTest.plt",
+          "ms": 3428,
+          "href": "http://127.0.0.1:5173/",
+          "body": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION "
+        },
+        {
+          "id": "survey-project-after-guest",
+          "app": "survey",
+          "signed": "guest-continue",
+          "ms": 2069,
+          "href": "http://127.0.0.1:5199/mobile?project=cedar&doc=lobby",
+          "body": ""
+        },
+        {
+          "id": "walk-audit-cold",
+          "app": "walkthru",
+          "signed": "audit-flag",
+          "ms": 1124,
+          "href": "http://127.0.0.1:8099/?auditPlan=1&auditPages=1",
+          "body": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+        }
+      ],
+      "ms": 12462
+    },
+    "theme": {
+      "backend": "local-stub-54421-not-kong",
+      "scans": {
+        "survey-dark": {
+          "ms": 3631,
+          "low": 0,
+          "sample": []
+        },
+        "walkthru-dark": {
+          "ms": 1189,
+          "low": 17,
+          "sample": [
+            {
+              "name": "Back to documents",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Previous page",
+              "rat": 1.03,
+              "fg": [
+                16,
+                16,
+                16
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 28,
+              "h": 44
+            },
+            {
+              "name": "Page 1 of 3. Show all pages",
+              "rat": 1.23,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                28,
+                28,
+                30
+              ],
+              "w": 112,
+              "h": 28
+            },
+            {
+              "name": "Next page",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 28,
+              "h": 44
+            },
+            {
+              "name": "Undo markup",
+              "rat": 1.03,
+              "fg": [
+                16,
+                16,
+                16
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Redo markup",
+              "rat": 1.03,
+              "fg": [
+                16,
+                16,
+                16
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Sync now",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Select",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 28,
+              "h": 28
+            }
+          ]
+        },
+        "plot-dark": {
+          "ms": 3433,
+          "low": 0,
+          "sample": []
+        },
+        "survey-light": {
+          "ms": 3575,
+          "low": 0,
+          "sample": []
+        },
+        "walkthru-light": {
+          "ms": 1193,
+          "low": 17,
+          "sample": [
+            {
+              "name": "Back to documents",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Previous page",
+              "rat": 1.03,
+              "fg": [
+                16,
+                16,
+                16
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 28,
+              "h": 44
+            },
+            {
+              "name": "Page 1 of 3. Show all pages",
+              "rat": 1.23,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                28,
+                28,
+                30
+              ],
+              "w": 112,
+              "h": 28
+            },
+            {
+              "name": "Next page",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 28,
+              "h": 44
+            },
+            {
+              "name": "Undo markup",
+              "rat": 1.03,
+              "fg": [
+                16,
+                16,
+                16
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Redo markup",
+              "rat": 1.03,
+              "fg": [
+                16,
+                16,
+                16
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Sync now",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Select",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 28,
+              "h": 28
+            }
+          ]
+        },
+        "plot-light": {
+          "ms": 3038,
+          "low": 0,
+          "sample": []
+        },
+        "survey-contrast": {
+          "ms": 3573,
+          "low": 0,
+          "sample": []
+        },
+        "walkthru-contrast": {
+          "ms": 1206,
+          "low": 17,
+          "sample": [
+            {
+              "name": "Back to documents",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Previous page",
+              "rat": 1.03,
+              "fg": [
+                16,
+                16,
+                16
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 28,
+              "h": 44
+            },
+            {
+              "name": "Page 1 of 3. Show all pages",
+              "rat": 1.23,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                28,
+                28,
+                30
+              ],
+              "w": 112,
+              "h": 28
+            },
+            {
+              "name": "Next page",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 28,
+              "h": 44
+            },
+            {
+              "name": "Undo markup",
+              "rat": 1.03,
+              "fg": [
+                16,
+                16,
+                16
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Redo markup",
+              "rat": 1.03,
+              "fg": [
+                16,
+                16,
+                16
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Sync now",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 44,
+              "h": 44
+            },
+            {
+              "name": "Select",
+              "rat": 1.13,
+              "fg": [
+                0,
+                0,
+                0
+              ],
+              "bg": [
+                19,
+                19,
+                21
+              ],
+              "w": 28,
+              "h": 28
+            }
+          ]
+        },
+        "plot-contrast": {
+          "ms": 3111,
+          "low": 0,
+          "sample": []
+        },
+        "survey-forced": {
+          "ms": 3585,
+          "low": 0,
+          "sample": []
+        },
+        "walkthru-forced": {
+          "ms": 1190,
+          "low": 0,
+          "sample": []
+        },
+        "plot-forced": {
+          "ms": 3081,
+          "low": 0,
+          "sample": []
+        }
+      },
+      "ms": 32743
+    },
+    "plot": {
+      "backend": "local-stub-54421-not-kong; Plot Vite local files not Supabase",
+      "marks": {
+        "goto": 55296.604725,
+        "dcl": 2010,
+        "find": 2969,
+        "findWait": 960,
+        "total": 3170
+      },
+      "long": [
+        {
+          "name": "self",
+          "dur": 177,
+          "start": 1835
+        },
+        {
+          "name": "self",
+          "dur": 51,
+          "start": 2486
+        },
+        {
+          "name": "self",
+          "dur": 178,
+          "start": 2562
+        },
+        {
+          "name": "self",
+          "dur": 89,
+          "start": 2840
+        }
+      ],
+      "nav": {
+        "dns": 0,
+        "tcp": 0,
+        "ttfb": 46,
+        "download": 0,
+        "domParse": 28,
+        "domContent": 2006,
+        "load": 2539
+      },
+      "resources": {
+        "count": 250,
+        "jsCount": 248,
+        "jsSumDur": 47151,
+        "jsMax": [
+          {
+            "name": "/src/sheet/tag-edit.ts",
+            "initiator": "script",
+            "dur": 338,
+            "start": 112,
+            "size": 11458,
+            "encoded": 11158
+          },
+          {
+            "name": "/src/sheet/chrome-ui.ts",
+            "initiator": "script",
+            "dur": 338,
+            "start": 112,
+            "size": 87379,
+            "encoded": 87079
+          },
+          {
+            "name": "/src/document/tool-settings.ts",
+            "initiator": "script",
+            "dur": 338,
+            "start": 112,
+            "size": 29879,
+            "encoded": 29579
+          },
+          {
+            "name": "/src/sheet/tracking-ui.ts",
+            "initiator": "script",
+            "dur": 338,
+            "start": 112,
+            "size": 57310,
+            "encoded": 57010
+          },
+          {
+            "name": "/src/sheet/text-edit-bar.ts",
+            "initiator": "script",
+            "dur": 337,
+            "start": 112,
+            "size": 32470,
+            "encoded": 32170
+          },
+          {
+            "name": "/src/sheet/text-edit.ts",
+            "initiator": "script",
+            "dur": 336,
+            "start": 112,
+            "size": 35512,
+            "encoded": 35212
+          },
+          {
+            "name": "/src/sheet/history-panel.ts",
+            "initiator": "script",
+            "dur": 333,
+            "start": 112,
+            "size": 16684,
+            "encoded": 16384
+          },
+          {
+            "name": "/src/sheet/markups-panel.ts",
+            "initiator": "script",
+            "dur": 333,
+            "start": 112,
+            "size": 50488,
+            "encoded": 50188
+          }
+        ],
+        "api": [],
+        "allMax": [
+          {
+            "name": "/src/sheet/tag-edit.ts",
+            "initiator": "script",
+            "dur": 338,
+            "start": 112,
+            "size": 11458,
+            "encoded": 11158
+          },
+          {
+            "name": "/src/sheet/chrome-ui.ts",
+            "initiator": "script",
+            "dur": 338,
+            "start": 112,
+            "size": 87379,
+            "encoded": 87079
+          },
+          {
+            "name": "/src/document/tool-settings.ts",
+            "initiator": "script",
+            "dur": 338,
+            "start": 112,
+            "size": 29879,
+            "encoded": 29579
+          },
+          {
+            "name": "/src/sheet/tracking-ui.ts",
+            "initiator": "script",
+            "dur": 338,
+            "start": 112,
+            "size": 57310,
+            "encoded": 57010
+          },
+          {
+            "name": "/src/sheet/text-edit-bar.ts",
+            "initiator": "script",
+            "dur": 337,
+            "start": 112,
+            "size": 32470,
+            "encoded": 32170
+          },
+          {
+            "name": "/src/sheet/text-edit.ts",
+            "initiator": "script",
+            "dur": 336,
+            "start": 112,
+            "size": 35512,
+            "encoded": 35212
+          },
+          {
+            "name": "/src/sheet/history-panel.ts",
+            "initiator": "script",
+            "dur": 333,
+            "start": 112,
+            "size": 16684,
+            "encoded": 16384
+          },
+          {
+            "name": "/src/sheet/markups-panel.ts",
+            "initiator": "script",
+            "dur": 333,
+            "start": 112,
+            "size": 50488,
+            "encoded": 50188
+          },
+          {
+            "name": "/src/document/xlsx.ts",
+            "initiator": "script",
+            "dur": 333,
+            "start": 112,
+            "size": 53657,
+            "encoded": 53357
+          },
+          {
+            "name": "/src/sheet/links-panel.ts",
+            "initiator": "script",
+            "dur": 333,
+            "start": 112,
+            "size": 33059,
+            "encoded": 32759
+          },
+          {
+            "name": "/src/document/sheet-actions.ts",
+            "initiator": "script",
+            "dur": 331,
+            "start": 112,
+            "size": 57383,
+            "encoded": 57083
+          },
+          {
+            "name": "/src/sheet/sheet-manage.ts",
+            "initiator": "script",
+            "dur": 329,
+            "start": 112,
+            "size": 20719,
+            "encoded": 20419
+          }
+        ]
+      },
+      "netOpen": [
+        {
+          "url": "/api/tool-settings",
+          "method": "GET",
+          "status": 200,
+          "type": "fetch",
+          "start": 1796880732519,
+          "resp": -1,
+          "dur": -1796880732520
+        },
+        {
+          "url": "/api/typicals-library",
+          "method": "GET",
+          "status": 200,
+          "type": "fetch",
+          "start": 1796880732519,
+          "resp": -1,
+          "dur": -1796880732520
+        },
+        {
+          "url": "/api/notes-library",
+          "method": "GET",
+          "status": 200,
+          "type": "fetch",
+          "start": 1796880732521,
+          "resp": -1,
+          "dur": -1796880732522
+        },
+        {
+          "url": "/api/vendor-art",
+          "method": "GET",
+          "status": 200,
+          "type": "fetch",
+          "start": 1796880732521,
+          "resp": -1,
+          "dur": -1796880732522
+        },
+        {
+          "url": "/api/jobs-root",
+          "method": "GET",
+          "status": 200,
+          "type": "fetch",
+          "start": 1796880732521,
+          "resp": -1,
+          "dur": -1796880732522
+        },
+        {
+          "url": "/api/jobs",
+          "method": "GET",
+          "status": 200,
+          "type": "fetch",
+          "start": 1796880733304,
+          "resp": -1,
+          "dur": -1796880733305
+        },
+        {
+          "url": "/api/plots",
+          "method": "GET",
+          "status": 200,
+          "type": "fetch",
+          "start": 1796880733309,
+          "resp": -1,
+          "dur": -1796880733310
+        },
+        {
+          "url": "/api/plots/open",
+          "method": "POST",
+          "status": 200,
+          "type": "fetch",
+          "start": 1796880733325,
+          "resp": -1,
+          "dur": -1796880733326
+        },
+        {
+          "url": "/api/plots/open",
+          "method": "POST",
+          "status": 200,
+          "type": "fetch",
+          "start": 1796880733325,
+          "resp": -1,
+          "dur": -1796880733326
+        },
+        {
+          "url": "/api/plots/patching-xlsx-edits?path=Plot%20Test%2FTest.plt",
+          "method": "GET",
+          "status": 200,
+          "type": "fetch",
+          "start": 1796880733442,
+          "resp": -1,
+          "dur": -1796880733443
+        },
+        {
+          "url": "/api/agent/revision?path=Plot%20Test%2FTest.plt",
+          "method": "GET",
+          "status": 200,
+          "type": "fetch",
+          "start": 1796880733504,
+          "resp": -1,
+          "dur": -1796880733505
+        }
+      ],
+      "netTop": [
+        {
+          "url": "/?plot=Plot%20Test%2FTest.plt",
+          "method": "GET",
+          "status": 200,
+          "type": "document",
+          "start": 1796880730514,
+          "resp": -1,
+          "dur": -1796880730515
+        },
+        {
+          "url": "/@vite/client",
+          "method": "GET",
+          "status": 200,
+          "type": "script",
+          "start": 1796880730572,
+          "resp": -1,
+          "dur": -1796880730573
+        },
+        {
+          "url": "/boot-frame.css",
+          "method": "GET",
+          "status": 200,
+          "type": "stylesheet",
+          "start": 1796880730572,
+          "resp": -1,
+          "dur": -1796880730573
+        },
+        {
+          "url": "/appearance-boot.js",
+          "method": "GET",
+          "status": 200,
+          "type": "script",
+          "start": 1796880730572,
+          "resp": -1,
+          "dur": -1796880730573
+        },
+        {
+          "url": "/src/styles/app.css",
+          "method": "GET",
+          "status": 200,
+          "type": "stylesheet",
+          "start": 1796880730573,
+          "resp": -1,
+          "dur": -1796880730574
+        },
+        {
+          "url": "/src/main.ts",
+          "method": "GET",
+          "status": 200,
+          "type": "script",
+          "start": 1796880730573,
+          "resp": -1,
+          "dur": -1796880730574
+        },
+        {
+          "url": "/node_modules/vite/dist/client/env.mjs",
+          "method": "GET",
+          "status": 200,
+          "type": "script",
+          "start": 1796880730580,
+          "resp": -1,
+          "dur": -1796880730581
+        },
+        {
+          "url": "/src/suite/teams.ts",
+          "method": "GET",
+          "status": 200,
+          "type": "script",
+          "start": 1796880730636,
+          "resp": -1,
+          "dur": -1796880730637
+        },
+        {
+          "url": "/src/document/visio-export.ts",
+          "method": "GET",
+          "status": 200,
+          "type": "script",
+          "start": 1796880730636,
+          "resp": -1,
+          "dur": -1796880730637
+        },
+        {
+          "url": "/src/suite/microsoft-excel-sync.ts",
+          "method": "GET",
+          "status": 200,
+          "type": "script",
+          "start": 1796880730636,
+          "resp": -1,
+          "dur": -1796880730637
+        },
+        {
+          "url": "/src/suite/microsoft-drive.ts",
+          "method": "GET",
+          "status": 200,
+          "type": "script",
+          "start": 1796880730637,
+          "resp": -1,
+          "dur": -1796880730638
+        },
+        {
+          "url": "/src/shell/google-drive-picker.ts",
+          "method": "GET",
+          "status": 200,
+          "type": "script",
+          "start": 1796880730637,
+          "resp": -1,
+          "dur": -1796880730638
+        }
+      ],
+      "body": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Te",
+      "ms": 3320
+    }
+  },
+  "totalMs": 58390
+}

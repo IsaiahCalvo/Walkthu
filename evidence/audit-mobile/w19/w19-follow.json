@@ -1,0 +1,116 @@
+{
+  "startedAt": "2026-12-10T05:32:47.155Z",
+  "backend": "local-stub-54421-not-kong",
+  "surveyWait": [
+    {
+      "id": "invite-8s",
+      "url": "http://127.0.0.1:5199/invite/cedar-studio-qa",
+      "ms": 8064,
+      "href": "http://127.0.0.1:5199/invite/cedar-studio-qa",
+      "body": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account",
+      "splash": 1
+    },
+    {
+      "id": "guest-8s",
+      "url": "http://127.0.0.1:5199/mobile?guest=cedar",
+      "ms": 8049,
+      "href": "http://127.0.0.1:5199/mobile?guest=cedar",
+      "body": "Documents 0 files Sign in Last edited New / Import No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Documents Projects Templates Welcome back Sign in to your Kal",
+      "splash": 22
+    },
+    {
+      "id": "project-8s",
+      "url": "http://127.0.0.1:5199/mobile?project=cedar&doc=lobby",
+      "ms": 8051,
+      "href": "http://127.0.0.1:5199/mobile?project=cedar&doc=lobby",
+      "body": "Documents 0 files Sign in Last edited New / Import No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Documents Projects Templates Welcome back Sign in to your Kal",
+      "splash": 22
+    }
+  ],
+  "plot": [
+    {
+      "i": 0,
+      "dcl": 3161,
+      "find": 4893,
+      "openApi": 8,
+      "openBytes": 43044,
+      "openStatus": 200,
+      "jsCount": 1837,
+      "jsMaxDur": 592,
+      "jsSlow": [
+        {
+          "url": "/src/assets/fonts/Geist-Variable.woff2",
+          "dur": 592,
+          "status": 200
+        },
+        {
+          "url": "/src/sheet/underlay-tone.ts",
+          "dur": 539,
+          "status": 200
+        },
+        {
+          "url": "/src/sheet/underlay-detail.ts",
+          "dur": 539,
+          "status": 200
+        },
+        {
+          "url": "/src/sheet/desk-underlay.ts",
+          "dur": 539,
+          "status": 200
+        },
+        {
+          "url": "/src/sheet/desk-pdf-marks.ts",
+          "dur": 539,
+          "status": 200
+        },
+        {
+          "url": "/src/document/dash-presets.ts",
+          "dur": 539,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "i": 1,
+      "dcl": 3041,
+      "find": 4699,
+      "openApi": 9,
+      "openBytes": 43044,
+      "openStatus": 200,
+      "jsCount": 1839,
+      "jsMaxDur": 524,
+      "jsSlow": [
+        {
+          "url": "/src/assets/fonts/Geist-Variable.woff2",
+          "dur": 524,
+          "status": 200
+        },
+        {
+          "url": "/node_modules/.vite/deps/@supabase_supabase-js.js?v=62fdc558",
+          "dur": 519,
+          "status": 200
+        },
+        {
+          "url": "/src/sheet/schedule-grid-dupes.ts",
+          "dur": 509,
+          "status": 200
+        },
+        {
+          "url": "/src/sheet/schedule-grid-merge.ts",
+          "dur": 509,
+          "status": 200
+        },
+        {
+          "url": "/src/document/systems/intrusion-points.ts",
+          "dur": 481,
+          "status": 200
+        },
+        {
+          "url": "/src/document/pole-switch.ts",
+          "dur": 481,
+          "status": 200
+        }
+      ]
+    }
+  ]
+}
