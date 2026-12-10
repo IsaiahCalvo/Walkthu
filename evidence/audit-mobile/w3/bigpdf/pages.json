@@ -1,0 +1,48 @@
+{
+  "startedAt": "2026-12-10T02:34:36.607Z",
+  "nextName": "Next page",
+  "nextTitle": null,
+  "pillCount": 1,
+  "jumpedViaInput": true,
+  "lastPageViaJumpMs": 993,
+  "lastVisibleAfterJump": true,
+  "chrome": {
+    "pill": "52\n/ 52",
+    "canvases": 8,
+    "withCanvas": [
+      "49",
+      "50",
+      "51",
+      "52"
+    ],
+    "pageDivs": 52
+  },
+  "heap": {
+    "usedMB": 489,
+    "totalMB": 504
+  },
+  "scrollViewer": {
+    "scroller": "survey-pdfjs-viewer survey-pdfjs-standard-mode survey-pdfjs-mobile-surface",
+    "scrollTop": 21570,
+    "scrollHeight": 22321,
+    "n": 149,
+    "meanMs": 16.8,
+    "p95Ms": 16.8,
+    "maxMs": 33.4,
+    "fps": 59.5
+  },
+  "heapAfterScroll": {
+    "usedMB": 485,
+    "totalMB": 507
+  },
+  "chromeAfter": {
+    "pill": "52\n/ 52",
+    "canvases": 8,
+    "withCanvas": [
+      "49",
+      "50",
+      "51",
+      "52"
+    ]
+  }
+}

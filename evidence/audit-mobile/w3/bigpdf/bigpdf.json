@@ -1,0 +1,53 @@
+{
+  "startedAt": "2026-12-10T02:34:10.512Z",
+  "pdf": {
+    "path": "/tmp/audit-mobile-pass5/fat-52p.pdf",
+    "bytes": 109223025,
+    "mb": 109.2,
+    "pages": 52
+  },
+  "surveySha": "c27c2d7",
+  "consoleHits": [
+    "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' ",
+    "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' ",
+    "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+  ],
+  "navMs": 114,
+  "heapGuest": {
+    "usedMB": 68,
+    "totalMB": 81,
+    "limitMB": 4396
+  },
+  "newImportSheet": true,
+  "setInputFilesMs": 49,
+  "firstPageMs": 3188,
+  "firstPageVisible": true,
+  "bodyText": "1\n/ 52\nThese files are only on this device. Sign in to keep them safe and use them anywhere.\nSign in\nfat-52p.pdf\nOn this device · Dec 10, 2026 · 109.22 MB\nPages",
+  "heapAfterOpen": {
+    "usedMB": 268,
+    "totalMB": 278,
+    "limitMB": 4396
+  },
+  "pageChrome": {
+    "pill": "1\n/ 52",
+    "canvases": 8,
+    "pdfPages": 52,
+    "warn": false,
+    "title": "Survey"
+  },
+  "scroll": {
+    "n": 114,
+    "meanMs": 17.7,
+    "p95Ms": 16.8,
+    "maxMs": 133.3,
+    "fps": 56.6
+  },
+  "heapAfterScroll": {
+    "usedMB": 259,
+    "totalMB": 287,
+    "limitMB": 4396
+  },
+  "elapsedMs": 9047
+}
