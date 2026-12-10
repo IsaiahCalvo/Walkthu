@@ -22,11 +22,19 @@
 
 name: supabase-advisor
 
+# 2026-12-10 (KAL-922): master pushes only. Every step needs the hosted
+# project's secrets and runs only on a master push, so on a pull request this
+# job installed the Supabase CLI and did nothing, after waiting a median of
+# 33 minutes for a runner in the shared queue.
 on:
-  pull_request:
   push:
     branches:
       - master
+  workflow_dispatch:
+
+concurrency:
+  group: supabase-advisor
+  cancel-in-progress: true
 
 jobs:
   advisor:
