@@ -1,0 +1,48 @@
+{
+  "measuredAt": "2026-12-10T04:00:40.000Z",
+  "productCommit": "29e3048e6fd7613b18c80fe3c2bfaefd6bcefe46",
+  "host": "https://walkthru-ey6.pages.dev",
+  "fonts775": {
+    "htmlStillHasGoogleCss": true,
+    "cssBytes": 11740,
+    "cssTtfbSec": 0.051,
+    "cssCacheControl": "private, max-age=86400, stale-while-revalidate=604800",
+    "fontFaceRules": 32,
+    "uniqueWoff2": 11,
+    "allWoff2Bytes": 146464,
+    "latinGeistBytes": 29288,
+    "latinMonoBytes": 23108,
+    "englishHomeBytes": 64136,
+    "englishHomeGets": 3
+  },
+  "storageRls821": {
+    "existsTables": [
+      "floor_assets",
+      "media_assets",
+      "audio_recordings",
+      "transcripts",
+      "tts_assets",
+      "movement_paths",
+      "node_types"
+    ],
+    "lastReplaceMigration": "20260714060852_kal_187_canonical_org_walkthrough_access.sql",
+    "pathIndexesPresent": [
+      "transcripts_storage_path_exact_idx",
+      "movement_paths_storage_path_exact_idx",
+      "node_types_icon_storage_path_exact_idx"
+    ],
+    "mediaAssetsStoragePathIndex": false,
+    "floorAssetsStoragePathIndex": false
+  },
+  "stillOpenLive": {
+    "pdfiumWasmBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.28
+  },
+  "heapAtWrite": {
+    "elapsedSec": 1952,
+    "heapMB": 9.41,
+    "nodes": 958,
+    "listeners": 811
+  }
+}
