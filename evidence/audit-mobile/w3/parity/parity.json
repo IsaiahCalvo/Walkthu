@@ -1,0 +1,464 @@
+{
+  "startedAt": "2026-12-10T02:37:31.218Z",
+  "surveySha": "c27c2d7",
+  "walkthuMaster": "29e3048e",
+  "timings": {
+    "navMs": 55,
+    "welcomeMs": 1389,
+    "continueWithoutAccountMs": 20,
+    "projectsTabMs": 402,
+    "templatesTabMs": 402,
+    "sampleOpenOk": true,
+    "sampleOpenMs": 949,
+    "zoomMenuMs": 351,
+    "landscapeSampleMs": 1896,
+    "tabletHomeMs": 1431
+  },
+  "screens": {
+    "signin": "Welcome back\n\nSign in to your Kal Voe account\n\nEmail\nPassword\nForgot password?\nSign in\nor\nContinue with Google\n\nBy continuing with Google you agree to the Terms of Service and Privacy Policy.\n\nSign in with company SSO\n\nDon't have an account? Create an account\n\nContinue without an account",
+    "homeText": "Documents\n0 files\nSign in\nLast edited\nNew / Import\nNo documents yet\nUpload a PDF to start marking it up.\nNew / Import\nTry a sample drawing\nDocuments\nProjects\nTemplates",
+    "projects": "Documents\n0 files\nSign in\nLast edited\nNew / Import\nNo documents yet\nUpload a PDF to start marking it up.\nNew / Import\nTry a sample drawing\nDocuments\nProjects\nTemplates",
+    "templates": "Documents\n0 files\nSign in\nLast edited\nNew / Import\nNo documents yet\nUpload a PDF to start marking it up.\nNew / Import\nTry a sample drawing\nDocuments\nProjects\nTemplates",
+    "hasAvatar": 1,
+    "account": "Documents\n0 files\nSign in\nLast edited\nNew / Import\nNo documents yet\nUpload a PDF to start marking it up.\nNew / Import\nTry a sample drawing\nDocuments\nProjects\nTemplates\nWelcome back\n\nSign in to your Kal Voe account\n\nEmail\nPassword\nForgot password?\nSign in\nor\nContinue with Google\n\nBy continuing with Google you agree to the Terms of Service and Privacy Policy.\n\nSign in with company SSO\n\nDon't have an account? Create an account",
+    "accountArchive": 0,
+    "viewer": "1\n/ 1\nThese files are only on this device. Sign in to keep them safe and use them anywhere.\nSign in\nSample\n floor plan.pdf\nOn this device · Dec 10, 2026 · 3.1 KB\nPages",
+    "tools": {
+      "Pen": 3,
+      "Highlighter": 0,
+      "Eraser": 0,
+      "Polygon": 0,
+      "Rectangle": 1,
+      "Select": 1,
+      "Draw": 1,
+      "Record": 0,
+      "Pages": 1
+    },
+    "drawText": "1\n/ 1\n3 pt\nThese files are only on this device. Sign in to keep them safe and use them anywhere.\nSign in\nSample\n floor plan.pdf\nOn this device · Dec 10, 2026 · 3.1 KB\nPages",
+    "landscape": "1\n/ 1\nThese files are only on this device. Sign in to keep them safe and use them anywhere.\nSign in\nSample\n floor plan.pdf\nOn this device · Dec 10, 2026 · 3.1 KB\nPages",
+    "tablet": "Home\nSurvey\nDocuments\nProjects\nTemplates\nArchive\nSign in\nDocuments\n0 files\nNew / Import\nFile\nProject\nLast edited ↓\nSize\nNo documents yet\nUpload a PDF, or drag one here, to start marking it up.\nNew / Import\nTry a sample drawing",
+    "tabletHasSidebar": true
+  },
+  "closedRecheck": {
+    "2232": {
+      "before": "27%",
+      "series": [
+        "27%",
+        "27%",
+        "27%",
+        "27%",
+        "27%",
+        "27%",
+        "27%",
+        "27%",
+        "27%",
+        "27%"
+      ],
+      "unique": [
+        "27%"
+      ],
+      "moved": false
+    }
+  },
+  "hits": {
+    "home": [
+      {
+        "name": "Select",
+        "w": 44,
+        "h": 44,
+        "x": 260,
+        "y": 6
+      },
+      {
+        "name": "Sign in",
+        "w": 66,
+        "h": 28,
+        "x": 312,
+        "y": 14
+      },
+      {
+        "name": "Last edited",
+        "w": 101,
+        "h": 44,
+        "x": 156,
+        "y": 46
+      },
+      {
+        "name": "New / Import",
+        "w": 113,
+        "h": 28,
+        "x": 265,
+        "y": 54
+      },
+      {
+        "name": "New / Import",
+        "w": 109,
+        "h": 44,
+        "x": 141,
+        "y": 250
+      },
+      {
+        "name": "Try a sample drawing",
+        "w": 135,
+        "h": 28,
+        "x": 127,
+        "y": 304
+      },
+      {
+        "name": "Documents",
+        "w": 130,
+        "h": 48,
+        "x": 0,
+        "y": 793
+      },
+      {
+        "name": "Projects",
+        "w": 130,
+        "h": 48,
+        "x": 130,
+        "y": 793
+      },
+      {
+        "name": "Templates",
+        "w": 130,
+        "h": 48,
+        "x": 260,
+        "y": 793
+      }
+    ],
+    "homeUnder44": [
+      {
+        "name": "Sign in",
+        "w": 66,
+        "h": 28,
+        "x": 312,
+        "y": 14
+      },
+      {
+        "name": "New / Import",
+        "w": 113,
+        "h": 28,
+        "x": 265,
+        "y": 54
+      },
+      {
+        "name": "Try a sample drawing",
+        "w": 135,
+        "h": 28,
+        "x": 127,
+        "y": 304
+      }
+    ],
+    "projects": [
+      {
+        "name": "Select",
+        "w": 44,
+        "h": 44,
+        "x": 260,
+        "y": 6
+      },
+      {
+        "name": "Sign in",
+        "w": 66,
+        "h": 28,
+        "x": 312,
+        "y": 14
+      },
+      {
+        "name": "Last edited",
+        "w": 101,
+        "h": 44,
+        "x": 156,
+        "y": 46
+      },
+      {
+        "name": "New / Import",
+        "w": 113,
+        "h": 28,
+        "x": 265,
+        "y": 54
+      },
+      {
+        "name": "New / Import",
+        "w": 109,
+        "h": 44,
+        "x": 141,
+        "y": 250
+      },
+      {
+        "name": "Try a sample drawing",
+        "w": 135,
+        "h": 28,
+        "x": 127,
+        "y": 304
+      },
+      {
+        "name": "Documents",
+        "w": 130,
+        "h": 48,
+        "x": 0,
+        "y": 793
+      },
+      {
+        "name": "Projects",
+        "w": 130,
+        "h": 48,
+        "x": 130,
+        "y": 793
+      },
+      {
+        "name": "Templates",
+        "w": 130,
+        "h": 48,
+        "x": 260,
+        "y": 793
+      }
+    ],
+    "viewer": [
+      {
+        "name": "Back to documents",
+        "w": 44,
+        "h": 44,
+        "x": 0,
+        "y": 1
+      },
+      {
+        "name": "Export",
+        "w": 44,
+        "h": 44,
+        "x": 44,
+        "y": 1
+      },
+      {
+        "name": "Previous page",
+        "w": 44,
+        "h": 44,
+        "x": 95,
+        "y": 1
+      },
+      {
+        "name": "Jump to page",
+        "w": 61,
+        "h": 44,
+        "x": 143,
+        "y": 1
+      },
+      {
+        "name": "Zoom and fit options",
+        "w": 44,
+        "h": 44,
+        "x": 206,
+        "y": 1
+      },
+      {
+        "name": "Next page",
+        "w": 44,
+        "h": 44,
+        "x": 251,
+        "y": 1
+      },
+      {
+        "name": "Undo",
+        "w": 44,
+        "h": 44,
+        "x": 302,
+        "y": 1
+      },
+      {
+        "name": "Redo",
+        "w": 44,
+        "h": 44,
+        "x": 346,
+        "y": 1
+      },
+      {
+        "name": "Pan",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 93
+      },
+      {
+        "name": "Rectangle Select",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 126
+      },
+      {
+        "name": "Draw",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 171
+      },
+      {
+        "name": "Shapes",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 204
+      },
+      {
+        "name": "Text",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 237
+      },
+      {
+        "name": "More document options",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 719
+      },
+      {
+        "name": "History",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 752
+      },
+      {
+        "name": "Sign in",
+        "w": 55,
+        "h": 28,
+        "x": 303,
+        "y": 181
+      },
+      {
+        "name": "Sample floor plan.pdf On this device · D",
+        "w": 332,
+        "h": 70,
+        "x": 47,
+        "y": 237
+      },
+      {
+        "name": "More",
+        "w": 44,
+        "h": 36,
+        "x": 51,
+        "y": 254
+      },
+      {
+        "name": "Open spaces",
+        "w": 30,
+        "h": 30,
+        "x": 20,
+        "y": 806
+      },
+      {
+        "name": "Open pages, search, and bookmarks",
+        "w": 124,
+        "h": 30,
+        "x": 133,
+        "y": 806
+      },
+      {
+        "name": "Open survey",
+        "w": 30,
+        "h": 30,
+        "x": 340,
+        "y": 806
+      }
+    ],
+    "viewerUnder44": [
+      {
+        "name": "Pan",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 93
+      },
+      {
+        "name": "Rectangle Select",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 126
+      },
+      {
+        "name": "Draw",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 171
+      },
+      {
+        "name": "Shapes",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 204
+      },
+      {
+        "name": "Text",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 237
+      },
+      {
+        "name": "More document options",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 719
+      },
+      {
+        "name": "History",
+        "w": 28,
+        "h": 28,
+        "x": 4,
+        "y": 752
+      },
+      {
+        "name": "Sign in",
+        "w": 55,
+        "h": 28,
+        "x": 303,
+        "y": 181
+      },
+      {
+        "name": "More",
+        "w": 44,
+        "h": 36,
+        "x": 51,
+        "y": 254
+      },
+      {
+        "name": "Open spaces",
+        "w": 30,
+        "h": 30,
+        "x": 20,
+        "y": 806
+      },
+      {
+        "name": "Open pages, search, and bookmarks",
+        "w": 124,
+        "h": 30,
+        "x": 133,
+        "y": 806
+      },
+      {
+        "name": "Open survey",
+        "w": 30,
+        "h": 30,
+        "x": 340,
+        "y": 806
+      }
+    ]
+  },
+  "pwa": {
+    "manifestHref": null,
+    "startUrl": false,
+    "sw": {
+      "status": 200,
+      "type": "text/html",
+      "start": "<!doctype html>\n<html>\n  <head>\n    <script type=\"module\">import { injectIntoGlo"
+    },
+    "title": "Survey"
+  },
+  "elapsedMs": 13743
+}
