@@ -1,0 +1,64 @@
+{
+  "measuredAt": "2026-12-10T03:28:20.588Z",
+  "audio": "jfk.wav 11s",
+  "model": "Xenova/whisper-tiny.en quantized",
+  "wasm": {
+    "label": "cpu-wasm",
+    "extraArgs": [
+      "--disable-gpu"
+    ],
+    "elapsedMs": 5841,
+    "data": {
+      "webgpu": {
+        "navigatorGpu": true,
+        "adapter": false,
+        "adapterInfo": null
+      },
+      "speech": {
+        "SpeechRecognition": true,
+        "webkitSpeechRecognition": true
+      },
+      "loadMs": 1345,
+      "transcribeMs": 4351,
+      "audioSec": 11,
+      "text": " And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+      "error": null,
+      "model": "Xenova/whisper-tiny.en",
+      "device": "wasm"
+    },
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (File not found)"
+    ]
+  },
+  "webgpu": {
+    "label": "webgpu-attempt",
+    "extraArgs": [
+      "--enable-unsafe-webgpu",
+      "--enable-features=Vulkan,UseSkiaRenderer",
+      "--use-angle=vulkan",
+      "--enable-gpu"
+    ],
+    "elapsedMs": 5362,
+    "data": {
+      "webgpu": {
+        "navigatorGpu": true,
+        "adapter": false,
+        "adapterInfo": null
+      },
+      "speech": {
+        "SpeechRecognition": true,
+        "webkitSpeechRecognition": true
+      },
+      "loadMs": 1175,
+      "transcribeMs": 4067,
+      "audioSec": 11,
+      "text": " And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+      "error": null,
+      "model": "Xenova/whisper-tiny.en",
+      "device": "wasm"
+    },
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (File not found)"
+    ]
+  }
+}

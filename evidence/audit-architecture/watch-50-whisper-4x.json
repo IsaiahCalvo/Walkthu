@@ -1,0 +1,17 @@
+{
+  "measuredAt": "2026-12-10T03:28:59.853Z",
+  "cpu": 4,
+  "audioSec": 11,
+  "loadMs": 3818,
+  "transcribeMs": 17462,
+  "realtimeFactor": 1.59,
+  "twentyMinWalkEstimateMin": 31.7,
+  "text": " And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+  "error": null,
+  "device": "wasm",
+  "webgpu": {
+    "navigatorGpu": true,
+    "adapter": false,
+    "adapterInfo": null
+  }
+}
