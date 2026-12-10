@@ -1,0 +1,40 @@
+{
+  "startedAt": "2026-12-10T03:12:43.865Z",
+  "survey": {
+    "nativePicker": true,
+    "dialogs": [],
+    "placeMs": 1006,
+    "bodyAfterAttach": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+    "imgCount": 0,
+    "namesAfterPick": [
+      "Duplicate",
+      "Delete"
+    ],
+    "hasDelete": true,
+    "export": {
+      "name": "Sample floor plan-annotated.pdf",
+      "bytes": 4667,
+      "isPdf": true
+    },
+    "ms": 7624
+  },
+  "surveyVoice": {
+    "dialog": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing New audio note Record Choose file Record up to 2 minutes, or choose an audio file. Cancel Insert Pages This is a try-out. Sign in to save your marks. Sign in",
+    "hasRecord": true,
+    "startMs": 35,
+    "while": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing New audio note 0:01 Recording Cancel Stop Cancel Insert Pages This is a try-out. Sign in to save your marks. Sign in",
+    "stopMs": 9,
+    "afterStop": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing New audio note Record again Choose file 0:01 Cancel Insert Pages This is a try-out. Sign in to save your marks. Sign in",
+    "ms": 6924
+  },
+  "walkthru": {
+    "pressed": true,
+    "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+    "names": [
+      "Photo or video"
+    ],
+    "hasPhotoTile": false,
+    "ms": 3306
+  },
+  "totalMs": 18176
+}

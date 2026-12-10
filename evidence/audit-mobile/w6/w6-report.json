@@ -1,0 +1,1130 @@
+{
+  "startedAt": "2026-12-10T03:10:47.630Z",
+  "probes": {
+    "camera": {
+      "survey": {
+        "guestMs": 1597,
+        "sampleMs": 2007,
+        "afterInsert": [
+          "Back to documents",
+          "Export",
+          "Previous page",
+          "Jump to page",
+          "Zoom and fit options",
+          "Zoom out",
+          "Zoom in",
+          "Next page",
+          "Undo",
+          "Redo",
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "More document options",
+          "History",
+          "Not saved. 1 active user",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Archive",
+          "Sign in",
+          "Select",
+          "Sign in",
+          "Last edited",
+          "New / Import",
+          "New / Import",
+          "File",
+          "Project",
+          "Last edited \u2193",
+          "Size",
+          "New / Import",
+          "Try a sample drawing",
+          "New / Import",
+          "Try a sample drawing",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Open spaces"
+        ],
+        "tappedCamera": false,
+        "nativePicker": false,
+        "afterAttach": {
+          "names": [
+            "Back to documents",
+            "Export",
+            "Previous page",
+            "Jump to page",
+            "Zoom and fit options",
+            "Zoom out",
+            "Zoom in",
+            "Next page",
+            "Undo",
+            "Redo",
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "More document options",
+            "History",
+            "Not saved. 1 active user",
+            "Documents",
+            "Projects",
+            "Templates",
+            "Archive",
+            "Sign in",
+            "Select",
+            "Sign in",
+            "Last edited",
+            "New / Import",
+            "New / Import",
+            "File",
+            "Project",
+            "Last edited \u2193",
+            "Size",
+            "New / Import",
+            "Try a sample drawing",
+            "New / Import",
+            "Try a sample drawing",
+            "Documents",
+            "Projects",
+            "Templates",
+            "Open spaces"
+          ],
+          "imgs": [],
+          "body": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+          "htmlBg": "rgba(0, 0, 0, 0)",
+          "bodyBg": "rgb(19, 19, 21)",
+          "look": "",
+          "scheme": "normal"
+        },
+        "afterPick": [
+          "Back to documents",
+          "Export",
+          "Previous page",
+          "Jump to page",
+          "Zoom and fit options",
+          "Zoom out",
+          "Zoom in",
+          "Next page",
+          "Undo",
+          "Redo",
+          "Pan",
+          "Rectangle Select",
+          "Draw",
+          "Shapes",
+          "Text",
+          "More document options",
+          "History",
+          "Not saved. 1 active user",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Archive",
+          "Sign in",
+          "Select",
+          "Sign in",
+          "Last edited",
+          "New / Import",
+          "New / Import",
+          "File",
+          "Project",
+          "Last edited \u2193",
+          "Size",
+          "New / Import",
+          "Try a sample drawing",
+          "New / Import",
+          "Try a sample drawing",
+          "Documents",
+          "Projects",
+          "Templates",
+          "Open spaces"
+        ],
+        "tappedDelete": false,
+        "afterDelete": {
+          "names": [
+            "Back to documents",
+            "Export",
+            "Previous page",
+            "Jump to page",
+            "Zoom and fit options",
+            "Zoom out",
+            "Zoom in",
+            "Next page",
+            "Undo",
+            "Redo",
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "More document options",
+            "History",
+            "Not saved. 1 active user",
+            "Documents",
+            "Projects",
+            "Templates",
+            "Archive",
+            "Sign in",
+            "Select",
+            "Sign in",
+            "Last edited",
+            "New / Import",
+            "New / Import",
+            "File",
+            "Project",
+            "Last edited \u2193",
+            "Size",
+            "New / Import",
+            "Try a sample drawing",
+            "New / Import",
+            "Try a sample drawing",
+            "Documents",
+            "Projects",
+            "Templates",
+            "Open spaces"
+          ],
+          "imgs": [],
+          "body": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+          "htmlBg": "rgba(0, 0, 0, 0)",
+          "bodyBg": "rgb(19, 19, 21)",
+          "look": "",
+          "scheme": "normal"
+        },
+        "tappedExport": true,
+        "exportClicked": true,
+        "export": {
+          "none": true,
+          "body": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages Export PDF Sample floor plan.pdf Export as Download PDF Marks Annotated Flattened Plain Marks stay editable in Acrobat, Bluebeam and Survey. Pages All pages 1 This page Page 1 1 Pages with marks 0 Choose pages 1 page \u00b7 editable marks Cancel Export"
+        }
+      },
+      "walkthru": {
+        "planMs": 1381,
+        "tappedPhoto": true,
+        "alerts": [
+          {
+            "title": "Add media",
+            "message": "",
+            "buttons": [
+              "Cancel",
+              "Camera",
+              "Photo library"
+            ]
+          }
+        ],
+        "pressedLibrary": true,
+        "attachMs": 977,
+        "afterAttach": {
+          "names": [
+            "Back to documents",
+            "Previous page",
+            "Page 1 of 1. Show all pages",
+            "Next page",
+            "Undo markup",
+            "Redo markup",
+            "Sync now",
+            "Select",
+            "Place nodes",
+            "Draw",
+            "Photo or video",
+            "Notes",
+            "All nodes",
+            "Capture menu",
+            "Node Lobby door",
+            "Notes, 0",
+            "Category for new nodes",
+            "Start recording"
+          ],
+          "imgs": [],
+          "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+          "htmlBg": "rgba(0, 0, 0, 0)",
+          "bodyBg": "rgba(0, 0, 0, 0)",
+          "look": "",
+          "scheme": "normal"
+        },
+        "hasPhotoLabel": false,
+        "tappedDelete": false,
+        "afterDeleteTap": {
+          "names": [
+            "Back to documents",
+            "Previous page",
+            "Page 1 of 1. Show all pages",
+            "Next page",
+            "Undo markup",
+            "Redo markup",
+            "Sync now",
+            "Select",
+            "Place nodes",
+            "Draw",
+            "Photo or video",
+            "Notes",
+            "All nodes",
+            "Capture menu",
+            "Node Lobby door",
+            "Notes, 0",
+            "Category for new nodes",
+            "Start recording"
+          ],
+          "imgs": [],
+          "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+          "htmlBg": "rgba(0, 0, 0, 0)",
+          "bodyBg": "rgba(0, 0, 0, 0)",
+          "look": "",
+          "scheme": "normal"
+        },
+        "tappedExport": false,
+        "exportNames": [],
+        "denied": {
+          "names": [
+            "Back to documents",
+            "Previous page",
+            "Page 1 of 1. Show all pages",
+            "Next page",
+            "Undo markup",
+            "Redo markup",
+            "Sync now",
+            "Select",
+            "Place nodes",
+            "Draw",
+            "Photo or video",
+            "Notes",
+            "All nodes",
+            "Capture menu",
+            "Node Lobby door",
+            "Notes, 0",
+            "Category for new nodes",
+            "Start recording",
+            "Allow camera",
+            "Close"
+          ],
+          "imgs": [],
+          "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record Walkthru needs the camera to add photos and videos to nodes. Allow camera Close",
+          "htmlBg": "rgba(0, 0, 0, 0)",
+          "bodyBg": "rgba(0, 0, 0, 0)",
+          "look": "",
+          "scheme": "normal"
+        }
+      },
+      "ms": 48407,
+      "surveyFollowup": {
+        "nativePicker": true,
+        "dialogs": [],
+        "placeMs": 1006,
+        "bodyAfterAttach": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+        "imgCount": 0,
+        "namesAfterPick": [
+          "Duplicate",
+          "Delete"
+        ],
+        "hasDelete": true,
+        "export": {
+          "name": "Sample floor plan-annotated.pdf",
+          "bytes": 4667,
+          "isPdf": true
+        },
+        "ms": 7624
+      },
+      "walkthruFollowup": {
+        "pressed": true,
+        "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+        "names": [
+          "Photo or video"
+        ],
+        "hasPhotoTile": false,
+        "ms": 3306
+      }
+    },
+    "voice": {
+      "survey": {
+        "guestMs": 1473,
+        "sampleMs": 1927,
+        "tappedAudio": false,
+        "dialog": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+        "afterStop": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+        "afterInsert": {
+          "names": [
+            "Back to documents",
+            "Export",
+            "Previous page",
+            "Jump to page",
+            "Zoom and fit options",
+            "Zoom out",
+            "Zoom in",
+            "Next page",
+            "Undo",
+            "Redo",
+            "Pan",
+            "Rectangle Select",
+            "Draw",
+            "Shapes",
+            "Text",
+            "More document options",
+            "History",
+            "Not saved. 1 active user",
+            "Documents",
+            "Projects",
+            "Templates",
+            "Archive",
+            "Sign in",
+            "Select",
+            "Sign in",
+            "Last edited",
+            "New / Import",
+            "New / Import",
+            "File",
+            "Project",
+            "Last edited \u2193",
+            "Size",
+            "New / Import",
+            "Try a sample drawing",
+            "New / Import",
+            "Try a sample drawing",
+            "Documents",
+            "Projects",
+            "Templates",
+            "Open spaces"
+          ],
+          "imgs": [],
+          "body": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+          "htmlBg": "rgba(0, 0, 0, 0)",
+          "bodyBg": "rgb(19, 19, 21)",
+          "look": "",
+          "scheme": "normal"
+        }
+      },
+      "walkthru": {
+        "planMs": 1215,
+        "tappedRecord": true,
+        "startMs": 300,
+        "whileRecording": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category 0:01 Stop",
+        "tappedStop": true,
+        "stopMs": 103,
+        "afterStop": "1 / 1 Lobby door Master audio save failed. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+        "alerts": [
+          {
+            "title": "Master audio could not be saved or queued. Please record it again.",
+            "message": "",
+            "buttons": []
+          }
+        ]
+      },
+      "ms": 8553,
+      "surveyFollowup": {
+        "dialog": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing New audio note Record Choose file Record up to 2 minutes, or choose an audio file. Cancel Insert Pages This is a try-out. Sign in to save your marks. Sign in",
+        "hasRecord": true,
+        "startMs": 35,
+        "while": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing New audio note 0:01 Recording Cancel Stop Cancel Insert Pages This is a try-out. Sign in to save your marks. Sign in",
+        "stopMs": 9,
+        "afterStop": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing New audio note Record again Choose file 0:01 Cancel Insert Pages This is a try-out. Sign in to save your marks. Sign in",
+        "ms": 6924
+      }
+    },
+    "landscape": {
+      "land390": {
+        "survey": {
+          "homeMs": 1436,
+          "home": {
+            "names": [
+              "Undo",
+              "Redo",
+              "Documents",
+              "Projects",
+              "Templates",
+              "Archive",
+              "Sign in",
+              "Select",
+              "Sign in",
+              "Last edited",
+              "New / Import",
+              "New / Import",
+              "File",
+              "Project",
+              "Last edited \u2193",
+              "Size",
+              "New / Import",
+              "Try a sample drawing",
+              "New / Import",
+              "Try a sample drawing",
+              "Documents",
+              "Projects",
+              "Templates"
+            ],
+            "imgs": [],
+            "body": "Documents 0 files Sign in Last edited New / Import No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Documents Projects Templates",
+            "htmlBg": "rgba(0, 0, 0, 0)",
+            "bodyBg": "rgb(19, 19, 21)",
+            "look": "",
+            "scheme": "normal"
+          },
+          "sampleMs": 1992,
+          "plan": {
+            "names": [
+              "Back to documents",
+              "Export",
+              "Previous page",
+              "Jump to page",
+              "Zoom and fit options",
+              "Zoom out",
+              "Zoom in",
+              "Next page",
+              "Undo",
+              "Redo",
+              "Pan",
+              "Rectangle Select",
+              "Draw",
+              "Shapes",
+              "Text",
+              "Pen",
+              "Highlighter",
+              "Eraser",
+              "More document options",
+              "History",
+              "Not saved. 1 active user",
+              "Red",
+              "Blue",
+              "Black",
+              "Custom color",
+              "Line width: 3 pt",
+              "More Pen settings",
+              "Documents",
+              "Projects",
+              "Templates",
+              "Archive",
+              "Sign in",
+              "Select",
+              "Sign in",
+              "Last edited",
+              "New / Import",
+              "New / Import",
+              "File",
+              "Project",
+              "Last edited \u2193"
+            ],
+            "imgs": [],
+            "body": "1 / 1 U 3 pt No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+            "htmlBg": "rgba(0, 0, 0, 0)",
+            "bodyBg": "rgb(19, 19, 21)",
+            "look": "",
+            "scheme": "normal"
+          },
+          "overflow": {
+            "innerWidth": 844,
+            "innerHeight": 390,
+            "tools": [
+              {
+                "name": "Export",
+                "y0": 1,
+                "y1": 45,
+                "h": 44,
+                "clipped": false
+              },
+              {
+                "name": "Pan",
+                "y0": 56,
+                "y1": 84,
+                "h": 28,
+                "clipped": false
+              },
+              {
+                "name": "Rectangle Select",
+                "y0": 89,
+                "y1": 117,
+                "h": 28,
+                "clipped": false
+              },
+              {
+                "name": "Draw",
+                "y0": 134,
+                "y1": 162,
+                "h": 28,
+                "clipped": false
+              },
+              {
+                "name": "Select",
+                "y0": 0,
+                "y1": 0,
+                "h": 0,
+                "clipped": true
+              },
+              {
+                "name": "Try a sample drawing",
+                "y0": 0,
+                "y1": 0,
+                "h": 0,
+                "clipped": true
+              },
+              {
+                "name": "Try a sample drawing",
+                "y0": 335,
+                "y1": 363,
+                "h": 28,
+                "clipped": false
+              },
+              {
+                "name": "Open pages, search, and bookmarks",
+                "y0": 352,
+                "y1": 382,
+                "h": 30,
+                "clipped": false
+              }
+            ]
+          }
+        },
+        "walkthru": {
+          "homeMs": 1217,
+          "home": {
+            "names": [
+              "Account",
+              "Last edited",
+              "New",
+              "More for Cedar Studio QA",
+              "Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026",
+              "Documents",
+              "Projects",
+              "Templates"
+            ],
+            "imgs": [],
+            "body": "Documents 1 document AL Last edited New Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026 Documents Projects Templates",
+            "htmlBg": "rgba(0, 0, 0, 0)",
+            "bodyBg": "rgba(0, 0, 0, 0)",
+            "look": "",
+            "scheme": "normal"
+          },
+          "planMs": 1213,
+          "plan": {
+            "names": [
+              "Back to documents",
+              "Previous page",
+              "Page 1 of 1. Show all pages",
+              "Next page",
+              "Undo markup",
+              "Redo markup",
+              "Sync now",
+              "pen",
+              "line",
+              "arrow",
+              "callout",
+              "eraser",
+              "Select",
+              "Place nodes",
+              "Draw",
+              "Photo or video",
+              "Notes",
+              "All nodes",
+              "Capture menu",
+              "Node Lobby door",
+              "Notes, 0",
+              "Category for new nodes",
+              "Start recording"
+            ],
+            "imgs": [],
+            "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+            "htmlBg": "rgba(0, 0, 0, 0)",
+            "bodyBg": "rgba(0, 0, 0, 0)",
+            "look": "",
+            "scheme": "normal"
+          },
+          "overflow": {
+            "innerWidth": 844,
+            "innerHeight": 390,
+            "tools": [
+              {
+                "name": "Sync now",
+                "y0": 0,
+                "y1": 44,
+                "h": 44,
+                "w": 44,
+                "clipped": false
+              },
+              {
+                "name": "Select",
+                "y0": 88,
+                "y1": 116,
+                "h": 28,
+                "w": 28,
+                "clipped": false
+              },
+              {
+                "name": "Draw",
+                "y0": 154,
+                "y1": 182,
+                "h": 28,
+                "w": 28,
+                "clipped": false
+              },
+              {
+                "name": "Photo or video",
+                "y0": 197,
+                "y1": 225,
+                "h": 28,
+                "w": 28,
+                "clipped": false
+              },
+              {
+                "name": "Notes",
+                "y0": 230,
+                "y1": 258,
+                "h": 28,
+                "w": 28,
+                "clipped": false
+              },
+              {
+                "name": "Notes, 0",
+                "y0": 350,
+                "y1": 380,
+                "h": 30,
+                "w": 30,
+                "clipped": false
+              },
+              {
+                "name": "Start recording",
+                "y0": 350,
+                "y1": 380,
+                "h": 30,
+                "w": 82,
+                "clipped": false
+              }
+            ]
+          }
+        }
+      },
+      "land820": {
+        "survey": {
+          "homeMs": 1599,
+          "home": {
+            "names": [
+              "Home",
+              "Undo",
+              "Redo",
+              "Documents",
+              "Projects",
+              "Templates",
+              "Archive",
+              "Sign in",
+              "Select",
+              "Sign in",
+              "Last edited",
+              "New / Import",
+              "New / Import",
+              "File",
+              "Project",
+              "Last edited \u2193",
+              "Size",
+              "New / Import",
+              "Try a sample drawing",
+              "New / Import",
+              "Try a sample drawing",
+              "Documents",
+              "Projects",
+              "Templates"
+            ],
+            "imgs": [],
+            "body": "Home Survey Documents Projects Templates Archive Sign in Documents 0 files New / Import File Project Last edited \u2193 Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+            "htmlBg": "rgba(0, 0, 0, 0)",
+            "bodyBg": "rgb(19, 19, 21)",
+            "look": "",
+            "scheme": "normal"
+          },
+          "sampleMs": 2082,
+          "plan": {
+            "names": [
+              "Home",
+              "Sample floor plan.pdf",
+              "Close Sample floor plan.pdf",
+              "Export annotated PDF",
+              "More export options",
+              "Undo",
+              "Redo",
+              "Pan",
+              "Rectangle Select",
+              "Draw",
+              "Shapes",
+              "Text",
+              "Survey",
+              "Pen",
+              "Highlighter",
+              "Eraser",
+              "Pages",
+              "Search text",
+              "Bookmarks",
+              "Spaces",
+              "Keyboard shortcuts",
+              "Not saved. This is a try-out. Your marks are not saved. Sign in to keep them.",
+              "Red",
+              "Blue",
+              "Black",
+              "Custom color",
+              "Width: 3 pt",
+              "Documents",
+              "Projects",
+              "Templates",
+              "Archive",
+              "Sign in",
+              "Select",
+              "Sign in",
+              "Last edited",
+              "New / Import",
+              "New / Import",
+              "File",
+              "Project",
+              "Last edited \u2193"
+            ],
+            "imgs": [],
+            "body": "Home Sample floor plan.pdf 3 pt Survey Documents Projects Templates Archive Sign in Documents 0 files New / Import File Project Last edited \u2193 Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing 85% 1 1 This is a try-out. Sign in to save your marks. Sign in",
+            "htmlBg": "rgba(0, 0, 0, 0)",
+            "bodyBg": "rgb(19, 19, 21)",
+            "look": "",
+            "scheme": "normal"
+          },
+          "overflow": {
+            "innerWidth": 1180,
+            "innerHeight": 820,
+            "tools": [
+              {
+                "name": "Export annotated PDF",
+                "y0": 41,
+                "y1": 69,
+                "h": 28,
+                "clipped": false
+              },
+              {
+                "name": "More export options",
+                "y0": 41,
+                "y1": 69,
+                "h": 28,
+                "clipped": false
+              },
+              {
+                "name": "Pan",
+                "y0": 41,
+                "y1": 69,
+                "h": 28,
+                "clipped": false
+              },
+              {
+                "name": "Rectangle Select",
+                "y0": 41,
+                "y1": 69,
+                "h": 28,
+                "clipped": false
+              },
+              {
+                "name": "Draw",
+                "y0": 41,
+                "y1": 69,
+                "h": 28,
+                "clipped": false
+              },
+              {
+                "name": "Pages",
+                "y0": 85,
+                "y1": 125,
+                "h": 40,
+                "clipped": false
+              },
+              {
+                "name": "Select",
+                "y0": 118,
+                "y1": 146,
+                "h": 28,
+                "clipped": false
+              },
+              {
+                "name": "Try a sample drawing",
+                "y0": 460,
+                "y1": 488,
+                "h": 28,
+                "clipped": false
+              },
+              {
+                "name": "Try a sample drawing",
+                "y0": 0,
+                "y1": 0,
+                "h": 0,
+                "clipped": true
+              },
+              {
+                "name": "Drawing preferences: Pencil or Touch",
+                "y0": 788,
+                "y1": 812,
+                "h": 24,
+                "clipped": false
+              }
+            ]
+          }
+        },
+        "walkthru": {
+          "homeMs": 1210,
+          "home": {
+            "names": [
+              "Account",
+              "Last edited",
+              "New",
+              "More for Cedar Studio QA",
+              "Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026",
+              "Documents",
+              "Projects",
+              "Templates"
+            ],
+            "imgs": [],
+            "body": "Documents 1 document AL Last edited New Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026 Documents Projects Templates",
+            "htmlBg": "rgba(0, 0, 0, 0)",
+            "bodyBg": "rgba(0, 0, 0, 0)",
+            "look": "",
+            "scheme": "normal"
+          },
+          "planMs": 1241,
+          "plan": {
+            "names": [
+              "Back to documents",
+              "Previous page",
+              "Page 1 of 1. Show all pages",
+              "Next page",
+              "Undo markup",
+              "Redo markup",
+              "Sync now",
+              "pen",
+              "line",
+              "arrow",
+              "callout",
+              "eraser",
+              "Select",
+              "Place nodes",
+              "Draw",
+              "Photo or video",
+              "Notes",
+              "All nodes",
+              "Capture menu",
+              "Node Lobby door",
+              "Notes, 0",
+              "Category for new nodes",
+              "Start recording"
+            ],
+            "imgs": [],
+            "body": "1 / 1 Pen Line Arrow Callout Eraser Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+            "htmlBg": "rgba(0, 0, 0, 0)",
+            "bodyBg": "rgba(0, 0, 0, 0)",
+            "look": "",
+            "scheme": "normal"
+          },
+          "overflow": {
+            "innerWidth": 1180,
+            "innerHeight": 820,
+            "tools": [
+              {
+                "name": "Sync now",
+                "y0": 0,
+                "y1": 44,
+                "h": 44,
+                "w": 44,
+                "clipped": false
+              },
+              {
+                "name": "Select",
+                "y0": 88,
+                "y1": 116,
+                "h": 28,
+                "w": 28,
+                "clipped": false
+              },
+              {
+                "name": "Draw",
+                "y0": 154,
+                "y1": 182,
+                "h": 28,
+                "w": 28,
+                "clipped": false
+              },
+              {
+                "name": "Photo or video",
+                "y0": 197,
+                "y1": 225,
+                "h": 28,
+                "w": 28,
+                "clipped": false
+              },
+              {
+                "name": "Notes",
+                "y0": 230,
+                "y1": 258,
+                "h": 28,
+                "w": 28,
+                "clipped": false
+              },
+              {
+                "name": "Notes, 0",
+                "y0": 780,
+                "y1": 810,
+                "h": 30,
+                "w": 30,
+                "clipped": false
+              },
+              {
+                "name": "Start recording",
+                "y0": 780,
+                "y1": 810,
+                "h": 30,
+                "w": 82,
+                "clipped": false
+              }
+            ]
+          }
+        }
+      },
+      "ms": 14885
+    },
+    "theme": {
+      "survey": {
+        "dark": {
+          "names": [
+            "Undo",
+            "Redo",
+            "Documents",
+            "Projects",
+            "Templates",
+            "Archive",
+            "Sign in",
+            "Select",
+            "Sign in",
+            "Last edited",
+            "New / Import",
+            "New / Import",
+            "File",
+            "Project",
+            "Last edited \u2193",
+            "Size",
+            "New / Import",
+            "Try a sample drawing",
+            "New / Import",
+            "Try a sample drawing",
+            "Documents",
+            "Projects",
+            "Templates"
+          ],
+          "imgs": [],
+          "body": "Documents 0 files Sign in Last edited New / Import No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Documents Projects Templates",
+          "htmlBg": "rgba(0, 0, 0, 0)",
+          "bodyBg": "rgb(19, 19, 21)",
+          "look": "",
+          "scheme": "normal"
+        },
+        "light": {
+          "names": [
+            "Undo",
+            "Redo",
+            "Documents",
+            "Projects",
+            "Templates",
+            "Archive",
+            "Sign in",
+            "Select",
+            "Sign in",
+            "Last edited",
+            "New / Import",
+            "New / Import",
+            "File",
+            "Project",
+            "Last edited \u2193",
+            "Size",
+            "New / Import",
+            "Try a sample drawing",
+            "New / Import",
+            "Try a sample drawing",
+            "Documents",
+            "Projects",
+            "Templates"
+          ],
+          "imgs": [],
+          "body": "Documents 0 files Sign in Last edited New / Import No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Documents Projects Templates",
+          "htmlBg": "rgba(0, 0, 0, 0)",
+          "bodyBg": "rgb(19, 19, 21)",
+          "look": "",
+          "scheme": "normal"
+        },
+        "fileDelta": 0
+      },
+      "walkthru": {
+        "dark": {
+          "names": [
+            "Account",
+            "Last edited",
+            "New",
+            "More for Cedar Studio QA",
+            "Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026",
+            "Documents",
+            "Projects",
+            "Templates"
+          ],
+          "imgs": [],
+          "body": "Documents 1 document AL Last edited New Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026 Documents Projects Templates",
+          "htmlBg": "rgba(0, 0, 0, 0)",
+          "bodyBg": "rgba(0, 0, 0, 0)",
+          "look": "",
+          "scheme": "normal"
+        },
+        "light": {
+          "names": [
+            "Account",
+            "Last edited",
+            "New",
+            "More for Cedar Studio QA",
+            "Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026",
+            "Documents",
+            "Projects",
+            "Templates"
+          ],
+          "imgs": [],
+          "body": "Documents 1 document AL Last edited New Cedar Studio QA In progress \u00b7 Collier NYC \u00b7 Dec 7, 2026 Documents Projects Templates",
+          "htmlBg": "rgba(0, 0, 0, 0)",
+          "bodyBg": "rgba(0, 0, 0, 0)",
+          "look": "",
+          "scheme": "normal"
+        },
+        "fileDelta": 0
+      },
+      "ms": 5965
+    }
+  },
+  "totalMs": 77921,
+  "followup": {
+    "startedAt": "2026-12-10T03:12:43.865Z",
+    "survey": {
+      "nativePicker": true,
+      "dialogs": [],
+      "placeMs": 1006,
+      "bodyAfterAttach": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+      "imgCount": 0,
+      "namesAfterPick": [
+        "Duplicate",
+        "Delete"
+      ],
+      "hasDelete": true,
+      "export": {
+        "name": "Sample floor plan-annotated.pdf",
+        "bytes": 4667,
+        "isPdf": true
+      },
+      "ms": 7624
+    },
+    "surveyVoice": {
+      "dialog": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing New audio note Record Choose file Record up to 2 minutes, or choose an audio file. Cancel Insert Pages This is a try-out. Sign in to save your marks. Sign in",
+      "hasRecord": true,
+      "startMs": 35,
+      "while": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing New audio note 0:01 Recording Cancel Stop Cancel Insert Pages This is a try-out. Sign in to save your marks. Sign in",
+      "stopMs": 9,
+      "afterStop": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing New audio note Record again Choose file 0:01 Cancel Insert Pages This is a try-out. Sign in to save your marks. Sign in",
+      "ms": 6924
+    },
+    "walkthru": {
+      "pressed": true,
+      "body": "1 / 1 Lobby door Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+      "names": [
+        "Photo or video"
+      ],
+      "hasPhotoTile": false,
+      "ms": 3306
+    },
+    "totalMs": 18176
+  }
+}
