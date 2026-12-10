@@ -759,6 +759,21 @@ Survey Vite `:5199` guest `/mobile`. Expo web `:8099`. Plot Vite `:5173` guest *
 
 Comments: [#2192](https://github.com/IsaiahCalvo/Survey/issues/2192#issuecomment-7575477766) [#2251](https://github.com/IsaiahCalvo/Survey/issues/2251#issuecomment-7575477757) [#802](https://github.com/IsaiahCalvo/Walkthu/issues/802#issuecomment-7575477784) [#888](https://github.com/IsaiahCalvo/Plot/issues/888#issuecomment-7575477754) [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759#issuecomment-7575478014).
 
+### W17 live phone idle CPU + 52-page PDF + export/share + orientation (~05:17 UTC)
+
+Survey Vite `:5199` guest `/mobile`. Expo web `:8099`. Plot Vite `:5173` guest **Plot Test**. Docker still **no**. Playwright Chromium 390×844 `hasTouch`, CPU **4×** on idle only. Idle **610824 ms** + follow **246130 ms** + first pass rest. Evidence `qa-evidence` [`89c60d1f`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w17/). Guest / made-up Cedar Studio QA only. No password. No product PR. No Nightly sign-in. SHAs unchanged (`29e3048e` / `c27c2d7` / `f31cd00`) — **no leftover re-sweep**.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Idle 5 min CPU 4× + frozen 5 min | Survey open **10380**; Walkthru **4751**; Plot **7190**; wall **610824** | **No hot rAF loop.** Survey rAF ~**1/s** then frozen stops it; script **+0.125 s** / **+0.093 s**; heap 156→145. Walkthru rAF 25→29; script **+0.236** / **+0.005**; heap 44→40. Plot rAF 7→27; script **+0.32** / **+0.23** while frozen; heap **199→266 MB** — new [#899](https://github.com/IsaiahCalvo/Plot/issues/899). Frozen does not flip `visibilityState`. |
+| 52-page PDF | Survey **13123**; Walkthru **9701**+**1826**; Plot import in File follow | Survey (device-files): **1 / 52** immediate, **52** page divs / **4** canvases (lazy raster), scroll **22 FPS** p95 **116.7 ms** — new [#2463](https://github.com/IsaiahCalvo/Survey/issues/2463). [p1](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w17/bigpdf/survey-52-p1.png?raw=true) Walkthru Expo: **no** file input, Pages · 3 no Add (`#1006` `#1010`). Plot: **Give a DXF, DWG, or SVG file** — new [#898](https://github.com/IsaiahCalvo/Plot/issues/898). |
+| Export / share 390 | Survey **6343**; Walkthru **5343**; Plot File **224629** | Survey Export as **Download PDF** → `Sample floor plan-annotated.pdf` **3337 B** `%PDF-1.7`, toast Downloaded; **no** `navigator.share`. Plot File **Export PDF** → `Plot Test.pdf` **69938 B**. Walkthru **zero** Export/Share — new [#1019](https://github.com/IsaiahCalvo/Walkthu/issues/1019) (not photo `#1009`). |
+| Orientation mid-stroke / mid-dialog | Survey **5672**; Walkthru **2836**; Plot **4889** | Survey 844×390 keeps phone chrome; Export dialog kept, try-out banner overlaps (`#2264`). Walkthru phone chrome + Worn tracker (`#860`). Plot landscape is **desk** (Issue Revision / Viewport) (`#889` `#888`). Stroke path not counted (PDF canvas / Plot line). |
+
+**New issues:** Survey [#2463](https://github.com/IsaiahCalvo/Survey/issues/2463) 52-page scroll hitch. Plot [#899](https://github.com/IsaiahCalvo/Plot/issues/899) idle heap +67 MB. Plot [#898](https://github.com/IsaiahCalvo/Plot/issues/898) PDF import rejected. Walkthru [#1019](https://github.com/IsaiahCalvo/Walkthu/issues/1019) no plan Export/Share.
+
+Comments: [#1006](https://github.com/IsaiahCalvo/Walkthu/issues/1006#issuecomment-7575933134) [#1009](https://github.com/IsaiahCalvo/Walkthu/issues/1009#issuecomment-7575933123) [#1010](https://github.com/IsaiahCalvo/Walkthu/issues/1010#issuecomment-7575933136) [#2170](https://github.com/IsaiahCalvo/Survey/issues/2170#issuecomment-7575933126) [#889](https://github.com/IsaiahCalvo/Plot/issues/889#issuecomment-7575933330) [#860](https://github.com/IsaiahCalvo/Walkthu/issues/860#issuecomment-7575933336).
+
 ### W3 03:53 UTC tick — idle
 
 Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Expo web `:8099` 200; mock `:54521` 404; Plot Vite `:5173` 200; Supabase `:54421` 000. Waiting on the 3h window-end timer.
