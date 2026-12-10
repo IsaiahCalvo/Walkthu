@@ -810,6 +810,20 @@ Comments: [#2168](https://github.com/IsaiahCalvo/Survey/issues/2168#issuecomment
 
 Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Expo web `:8099` 200; mock `:54521` 404; Plot Vite `:5173` 200; Supabase `:54421` 000. Waiting on the 3h window-end timer.
 
+### W18 stack-up recheck (~05:28 UTC)
+
+Docker **still not installed**; `e2e:stack:up` cannot start Kong. Local stub on `:54421` now **200** (`audit-local-stub`, not Kong). Survey `:5199` 200, Expo `:8099` 200, Plot `:5173` 200, mock `:54521` 404. Recheck **99981 ms**. Evidence [`4b8b4c87`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w18-stack/). Did not refile [#2464](https://github.com/IsaiahCalvo/Survey/issues/2464) [#2465](https://github.com/IsaiahCalvo/Survey/issues/2465).
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Hits 390+360 | Survey plan open **3783** / **3893**; Plot job **11787** / **11256** | Same under44 counts. Survey unnamed flyout still 5 (`#2464`). Plot **job kept open**: dock **named**; under44 = Keynote **67×5** (`#757`). Tab on job reaches **Find/Pages @788 COVERED** — new Plot [#902](https://github.com/IsaiahCalvo/Plot/issues/902). |
+| OSK | Plot Find **11621**; Keynote **11612** | Survey Search still not covered. Walkthru Notes still overlay-covered (`#871`). **Plot Find y1=37 not covered**; Keynote y1=85 not covered. [Find](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w18-stack/kb/plot-search-390.png?raw=true) |
+| Pinch / dbltap | Survey pinch **5229**; Plot pinch **13406** | `visualViewport.scale` still **1**. Survey sheet 326→889; Walkthru 330→622; Plot 422 unchanged. Dbltap Walkthru 660→330 plan (`#802`); Survey/Plot no page zoom. |
+
+**New issues:** Plot [#902](https://github.com/IsaiahCalvo/Plot/issues/902) Tab into covered Find/Pages dock.
+
+Comments: [#2464](https://github.com/IsaiahCalvo/Survey/issues/2464#issuecomment-7576133704) [#2465](https://github.com/IsaiahCalvo/Survey/issues/2465#issuecomment-7576133705).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
