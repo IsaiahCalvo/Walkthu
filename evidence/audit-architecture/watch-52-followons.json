@@ -1,0 +1,49 @@
+{
+  "measuredAt": "2026-12-10T03:43:40.000Z",
+  "productCommit": "29e3048e6fd7613b18c80fe3c2bfaefd6bcefe46",
+  "host": "https://walkthru-ey6.pages.dev",
+  "liveAppJs": "app-B0Zvs1pa.js",
+  "assetUrls868": {
+    "SIGNED_PDF_URL_TTL_SECONDS": 300,
+    "SIGNED_PDF_URL_REFRESH_SKEW_MS": 60000,
+    "MAX_ASSET_URL_REFRESH_PATHS": 100,
+    "unsignedPost": {
+      "http": 307,
+      "location": "/auth",
+      "ttfbSec": [0.07, 0.057, 0.054, 0.051, 0.293, 0.49, 0.282, 0.066, 0.091, 0.05, 0.055],
+      "medianSec": 0.066,
+      "staticSlashSec": 0.039
+    }
+  },
+  "zip891": {
+    "jszip": { "file": "/assets/jszip.min-Co3Xwuww.js", "bytes": 96024, "cache": "public, max-age=31536000, immutable" },
+    "visioImport": { "file": "/assets/visio-import-B8su044F.js", "bytes": 10754 },
+    "safeUnzip": { "file": "/assets/safe-unzip-C41HBa3P.js", "bytes": 9133 },
+    "exceljs": { "file": "/assets/vendor-exceljs-B2R8OFJM.js", "bytes": 929905 }
+  },
+  "proxy762": {
+    "unsignedMiss": {
+      "url": "/storage/v1/object/sign/walkthrough-assets/does-not-exist",
+      "http": 404,
+      "bytes": 22,
+      "firstTtfbSec": 0.262,
+      "warmTtfbSec": [0.048, 0.053, 0.037, 0.05, 0.052],
+      "warmMedianSec": 0.05
+    },
+    "unsignedPreview": {
+      "http": 404,
+      "bytes": 17,
+      "firstTtfbSec": 0.502
+    }
+  },
+  "onDeviceIssueSearch": {
+    "coversOnDeviceBaseEnDefault": false,
+    "sisters": [843, 857, 766]
+  },
+  "heapAtWrite": {
+    "elapsedSec": 932,
+    "heapMB": 9.41,
+    "nodes": 958,
+    "listeners": 811
+  }
+}
