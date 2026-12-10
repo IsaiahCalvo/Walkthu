@@ -1,0 +1,147 @@
+{
+  "measuredAt": "2026-12-10T17:42:18Z",
+  "productCommit": "d16d60b2",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "when": "only while transcriptionJob.presentation.isActive === true; loadAiJobStatus also runs once on recordingId change",
+  "route": "GET /api/walkthroughs/{id}/ai-jobs requireUser + loadAiJobsForWalkthrough (AI_JOB_STATUS_SELECT, limit=1 on this URL)",
+  "unsignedAiJobs": {
+    "http": 307,
+    "location": "/auth",
+    "url": "/api/walkthroughs/{id}/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+    "ttfbSec": [
+      0.332008,
+      0.783821,
+      0.323973,
+      0.316664,
+      0.052756,
+      0.055169
+    ],
+    "medianMs": 320,
+    "firstMs": 332,
+    "laterRangeMs": [
+      53,
+      784
+    ]
+  },
+  "staticHome": {
+    "http": 200,
+    "ttfbSec": [
+      0.042053,
+      0.041658,
+      0.046567
+    ],
+    "medianMs": 42
+  },
+  "tryIdle36s": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36264,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "heapHarvest": {
+    "measuredAt": "2026-12-10T17:40:49.080Z",
+    "productCommit": "d16d60b2",
+    "liveJs": "29e3048e",
+    "origin": "https://walkthru-ey6.pages.dev",
+    "session": "walkthu-heap-94",
+    "samples": 90,
+    "elapsedSec": 3621,
+    "exit": 0,
+    "gapsSec": [
+      [
+        2073,
+        2396
+      ],
+      [
+        3297,
+        3591
+      ]
+    ],
+    "key": {
+      "pdfOpen": {
+        "s": 1,
+        "heap": 6434372,
+        "nodes": 736,
+        "listeners": 638,
+        "docs": 12,
+        "net": 48
+      },
+      "afterInject": {
+        "s": 1,
+        "heap": 6644204,
+        "nodes": 936,
+        "listeners": 638,
+        "docs": 12,
+        "net": 49
+      },
+      "pdfCanvas": {
+        "s": 1,
+        "heap": 7994140,
+        "nodes": 957,
+        "listeners": 815,
+        "docs": 12,
+        "net": 51
+      },
+      "t8": {
+        "s": 481,
+        "heap": 7920892,
+        "nodes": 964,
+        "listeners": 812,
+        "docs": 12,
+        "net": 51
+      },
+      "last": {
+        "s": 3621,
+        "heap": 7929848,
+        "nodes": 958,
+        "listeners": 811,
+        "docs": 12,
+        "net": 51
+      }
+    },
+    "t8ToLast": {
+      "idleMin": 52.33,
+      "heapDeltaB": 8956,
+      "domDelta": -6,
+      "listenerDelta": -1,
+      "docsDelta": 0,
+      "netFrozen": true
+    }
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "qaEvidenceNightly": "BLOCKED dpl_96FTobZn1joRZcf6b7CEihM6r5wn 3f70044f",
+    "liveApp": "app-B0Zvs1pa.js",
+    "homePreloads": [
+      "/assets/rolldown-runtime-aKtaBQYM.js",
+      "/assets/modulepreload-polyfill-Dezn_h7o.js",
+      "/assets/vendor-editor-BYEsJdUD.js",
+      "/assets/vendor-pdfjs-D1Jhe0SC.js",
+      "/assets/vendor-supabase-DzH-GSKa.js",
+      "/assets/client-CpniHVZu.js",
+      "/assets/walkthrough-events-BKAe9itN.js",
+      "/assets/release-channel-ikdtHuvi.js"
+    ],
+    "pdfium": {
+      "bytes": 4626775,
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    "manifest": {
+      "bytes": 473,
+      "ttfbSec": 0.070862,
+      "http": 200,
+      "cache": "(none)"
+    },
+    "cmaps": {
+      "http": 404,
+      "cache": "no-store",
+      "ttfbSec": 0.086845
+    },
+    "leftoverVercel": "latest still CANCELED dpl_2Lh5jyDiZs5Nq5QsyT5TpAydRXZR 5a46f804; watch-95 e8bfbe6d and watch-96 c38c162e not listed yet"
+  }
+}

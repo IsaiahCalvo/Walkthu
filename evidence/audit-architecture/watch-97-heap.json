@@ -1,0 +1,70 @@
+{
+  "measuredAt": "2026-12-10T17:40:49.080Z",
+  "productCommit": "d16d60b2",
+  "liveJs": "29e3048e",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "session": "walkthu-heap-94",
+  "samples": 90,
+  "elapsedSec": 3621,
+  "exit": 0,
+  "gapsSec": [
+    [
+      2073,
+      2396
+    ],
+    [
+      3297,
+      3591
+    ]
+  ],
+  "key": {
+    "pdfOpen": {
+      "s": 1,
+      "heap": 6434372,
+      "nodes": 736,
+      "listeners": 638,
+      "docs": 12,
+      "net": 48
+    },
+    "afterInject": {
+      "s": 1,
+      "heap": 6644204,
+      "nodes": 936,
+      "listeners": 638,
+      "docs": 12,
+      "net": 49
+    },
+    "pdfCanvas": {
+      "s": 1,
+      "heap": 7994140,
+      "nodes": 957,
+      "listeners": 815,
+      "docs": 12,
+      "net": 51
+    },
+    "t8": {
+      "s": 481,
+      "heap": 7920892,
+      "nodes": 964,
+      "listeners": 812,
+      "docs": 12,
+      "net": 51
+    },
+    "last": {
+      "s": 3621,
+      "heap": 7929848,
+      "nodes": 958,
+      "listeners": 811,
+      "docs": 12,
+      "net": 51
+    }
+  },
+  "t8ToLast": {
+    "idleMin": 52.33,
+    "heapDeltaB": 8956,
+    "domDelta": -6,
+    "listenerDelta": -1,
+    "docsDelta": 0,
+    "netFrozen": true
+  }
+}
