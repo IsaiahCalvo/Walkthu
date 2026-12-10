@@ -729,6 +729,21 @@ W13 Walkthru 10 min miss fixed: `planBox` = largest visible `canvas|img|svg` wit
 
 **New issues:** none. **Comments:** none (nothing moved).
 
+### W15 pinch/pan + split 507/694 + camera capture + safe-area/dvh (~04:48 UTC)
+
+Survey Vite `:5199` guest `/mobile`. Expo web `:8099`. Plot Vite `:5173` guest **Plot Test**. Docker still **no**. Playwright Chromium 390×844 and iPad **820×1180**, split **507×1180** / **694×1180**, `hasTouch`. First pass **102173 ms** + camera follow **11747** + More **4628**. Evidence `qa-evidence` [`b8213c4c`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w15/). Guest / made-up Cedar Studio QA only. No password. No product PR. No Nightly sign-in. SHAs unchanged (`29e3048e` / `c27c2d7` / `f31cd00`).
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Pinch + pan 390 / iPad | Survey **9273 / 9506**; Walkthru **6063 / 6200**; Plot **8466 / 8480** | Two-finger pinch **did not ink** on all three. Survey 390 sheet **326 → 970 → 313** (max **3107**); iPad zoom **533%**. Walkthru max **5×** (330→1650 / 760→3800), no % (`#802` / `#2110`). Plot 390 pinch **378 → 1125** but **Viewport** owns pan+momentum (`#888`); iPad **820 desk**, pinch no-op 12% (`#889`). One-finger pan with Pen **inks** Walkthru (no Pan tool) — new [#1014](https://github.com/IsaiahCalvo/Walkthu/issues/1014). [Walkthru pan](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w15/pinch/walkthru-390-pan.png?raw=true) |
+| Split 507 / 694 | Survey **4243 / 4249**; Walkthru **1798 / 1972**; Plot **6028 / 6080** | Survey **507** stays phone tabs; **694** is desktop sidebar (`#2191`). Walkthru both widths stretched phone (`#842`). Plot **507** phone dock; **694** still phone Documents (breakpoint &lt; 768). |
+| Camera / `capture` | **18458** + follow **11747** + More **4628** | Survey guest sample: **no** Camera/Insert (More = Annotate/Export only); file inputs PDF-only, `capture=null`. New Survey [#2456](https://github.com/IsaiahCalvo/Survey/issues/2456). Walkthru Photo = `Alert` Cancel/Camera/Photo library, no `input[capture]`; Cancel **kept** the plan (`#873`). |
+| Safe-area / dvh | Survey **4447**; Walkthru **1960**; Plot **4013** | Survey meta **has** `viewport-fit=cover`; Chromium `env()` is **0** so header still y=0 (`#2347`). Walkthru meta **no** `viewport-fit=cover` — new [#1013](https://github.com/IsaiahCalvo/Walkthu/issues/1013). Plot same, B01 in notch — new Plot [#894](https://github.com/IsaiahCalvo/Plot/issues/894). Layout 728 vs 844: docks follow layout height. |
+
+**New issues:** Walkthru [#1014](https://github.com/IsaiahCalvo/Walkthu/issues/1014) no Pan (Pen drag inks). Walkthru [#1013](https://github.com/IsaiahCalvo/Walkthu/issues/1013) no `viewport-fit=cover`. Plot [#894](https://github.com/IsaiahCalvo/Plot/issues/894) no `viewport-fit=cover`. Survey [#2456](https://github.com/IsaiahCalvo/Survey/issues/2456) guest no Camera/`capture`.
+
+Comments: [#2191](https://github.com/IsaiahCalvo/Survey/issues/2191#issuecomment-7575402039) [#842](https://github.com/IsaiahCalvo/Walkthu/issues/842#issuecomment-7575402025) [#888](https://github.com/IsaiahCalvo/Plot/issues/888#issuecomment-7575402033) [#889](https://github.com/IsaiahCalvo/Plot/issues/889#issuecomment-7575402042) [#802](https://github.com/IsaiahCalvo/Walkthu/issues/802#issuecomment-7575402413) [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873#issuecomment-7575402403) [#2347](https://github.com/IsaiahCalvo/Survey/issues/2347#issuecomment-7575402405).
+
 ### W3 03:53 UTC tick — idle
 
 Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Expo web `:8099` 200; mock `:54521` 404; Plot Vite `:5173` 200; Supabase `:54421` 000. Waiting on the 3h window-end timer.
