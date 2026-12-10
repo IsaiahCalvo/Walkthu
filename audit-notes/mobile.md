@@ -790,6 +790,22 @@ Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Ex
 
 Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Expo web `:8099` 200; mock `:54521` 404; Plot Vite `:5173` 200; Supabase `:54421` 000. Waiting on the 3h window-end timer.
 
+### W18 live phone a11y 390+360 + OSK + pinch vs page zoom (~05:25 UTC)
+
+Survey Vite `:5199` guest `/mobile`. Expo web `:8099`. Plot Vite `:5173` guest **Plot Test**. Docker still **no**. Playwright Chromium **390×844** and **360×800** `hasTouch`. Fake iPhone 14 OSK overlay **336px**; Android-style viewport shrink `innerH-336`. First pass **55387 ms** + follow **153076 ms** (Plot B01 locator ~45 s timeout, UI was up). Evidence `qa-evidence` [`3a51f533`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w18/). Guest / made-up Cedar Studio QA only. No password. No product PR. No Nightly sign-in. SHAs unchanged (`29e3048e` / `c27c2d7` / `f31cd00`) — **no leftover re-sweep** of issues closed since W14.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Hits + labels 390 | Survey home **2002** / plan **3563** (open **3264**); Walkthru home **1313** / plan **1324**; Plot home **3281** / job chrome later | Survey home **4/10** under 44 (`#2168`). Plan **14/28** rail 28×28 **named**; **5 unnamed** flyout 104×44 — new [#2464](https://github.com/IsaiahCalvo/Survey/issues/2464). Walkthru home OAuth **0/2**; plan **14/18** rail **named** (do not reopen `#823`). Plot Documents unnamed 250×32 rows stay `#754`. |
+| Hits + labels 360 | Survey home **1860** / plan **3624** (open **3313**); Walkthru home **1335** / plan **1307**; Plot home **3139** | **Same under44 counts as 390** (no extra 360 smash). Flyout unnamed 88×44. Plot job real chrome **3/10** under 44 = Keynote textareas **67×5** (`#757`); dock Find/Pages/Template/Tools/Layers/File **named**. [360 plan](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w18/hits/survey-plan-360.png?raw=true) [Plot job](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w18/hits/plot-job-real-360.png?raw=true) |
+| Tab + OSK overlay | with hits | Survey: Sign in → Search → Last edited → New → Try sample → **Documents/Projects/Templates @793 COVERED** — new [#2465](https://github.com/IsaiahCalvo/Survey/issues/2465). Walkthru plan: Back → 1/3 → Next → Sync → Select… named. Notes+OSK Tab hits **Paste/Copy @792** under keys (`#871`). Plot dock labelled. |
+| OSK cover / jump | overlay + shrink | Survey Search **not** covered (y=57); shrink `lost=false` `jumped=false`. Walkthru Notes overlay **covered** 390+360 (`#871`); Android shrink **jumps** 623→287, field stays, restore OK. Plot Keynote y=82 and Find y=6 **not** covered. Guest Survey still no issue-title field (`#2224`). [notes overlay](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w18/kb/walkthru-notes-390.png?raw=true) [notes shrink](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w18/kb/walkthru-notes-shrink-360.png?raw=true) |
+| Pinch vs page zoom + dbltap | Survey pinch **5305** (open **3768**); Walkthru **2554**; Plot **3955**; dbl ~500 | **visualViewport.scale stayed 1** on all three — pinch zooms the **plan**, not the browser page. Sheet: Survey 326→889→325; Walkthru 330→649; Plot 0→422. Double-tap: Survey no zoom; Walkthru **660→330** plan reset (`#802`); Plot 422→422; page scale still 1. [Survey pinch](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w18/pinch/survey-in.png?raw=true) |
+
+**New issues:** Survey [#2464](https://github.com/IsaiahCalvo/Survey/issues/2464) unnamed tool flyout. Survey [#2465](https://github.com/IsaiahCalvo/Survey/issues/2465) Tab into covered hub.
+
+Comments: [#2168](https://github.com/IsaiahCalvo/Survey/issues/2168#issuecomment-7576061330) [#871](https://github.com/IsaiahCalvo/Walkthu/issues/871#issuecomment-7576061327) [#802](https://github.com/IsaiahCalvo/Walkthu/issues/802#issuecomment-7576061316) [#888](https://github.com/IsaiahCalvo/Plot/issues/888#issuecomment-7576061339) [#2224](https://github.com/IsaiahCalvo/Survey/issues/2224#issuecomment-7576061541).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
