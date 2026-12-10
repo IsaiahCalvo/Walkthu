@@ -1015,6 +1015,27 @@ Survey Vite `:5199` guest `/mobile`. Plot Vite `:5173` guest **Plot Test**. Stub
 
 Comments: [#2456](https://github.com/IsaiahCalvo/Survey/issues/2456#issuecomment-7578597999) [#904](https://github.com/IsaiahCalvo/Plot/issues/904#issuecomment-7578597992) [#2191](https://github.com/IsaiahCalvo/Survey/issues/2191#issuecomment-7578598020) [#888](https://github.com/IsaiahCalvo/Plot/issues/888#issuecomment-7578597993) [#889](https://github.com/IsaiahCalvo/Plot/issues/889#issuecomment-7578598304) [#2453](https://github.com/IsaiahCalvo/Survey/issues/2453#issuecomment-7578598298).
 
+### W31 a11y phone/iPad + 200% + reduced-motion + 60 s mid-edit resume (~07:33 UTC)
+
+Survey Vite `:5199` guest `/mobile`. Plot Vite `:5173` guest **Plot Test**. Expo web `:8099` (local-only `react-native-web`, not committed). Stub `:54421` 200. Phone 390×844 `isMobile`; iPad 820×1180 `isMobile` false. Freeze = CDP `Page.setWebLifecycleState` frozen **60 s** with pointer down, then active. OS text = `Emulation.setEmulatedOSTextScale` **2.0**. Reduced-motion = Playwright `reducedMotion: reduce`. Guest / Plot Test / no password. No product PR. Harness stayed in `/tmp/audit-mobile`. SHAs Survey `2790cd5` / Plot live `593f749` / Walkthu `d16d60b2` — same as W25, so **skip** [#2453](https://github.com/IsaiahCalvo/Survey/issues/2453) and Plot [#904](https://github.com/IsaiahCalvo/Plot/issues/904). Evidence [`57fc5506`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w31/).
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Survey phone a11y | open **3494** | Named rail (Back, Export, Undo, Redo, Pan, Rectangle Select, Draw, Shapes, Text). **5 unnamed** 104×44 flyout leftover [#2464](https://github.com/IsaiahCalvo/Survey/issues/2464). **15** under 44, left rail **28×28** leftover [#2168](https://github.com/IsaiahCalvo/Survey/issues/2168). Jump to page now **61×44** named leftover [#2133](https://github.com/IsaiahCalvo/Survey/issues/2133). [390](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w31/a11y/survey-390.png?raw=true) |
+| Survey iPad a11y | open **3336** | Desktop chrome leftover [#2191](https://github.com/IsaiahCalvo/Survey/issues/2191). **0 unnamed**. **40** under 44 (tools **28×28**, close **17×17**). [820](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w31/a11y/survey-820.png?raw=true) |
+| Plot phone a11y | open **3624** | **0 unnamed**, **0** under 44. Dock Find/Pages/Template/Tools/Layers/File **65×56**. [390](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w31/a11y/plot-390.png?raw=true) |
+| Plot iPad a11y | open **26922** | Desktop desk leftover [#889](https://github.com/IsaiahCalvo/Plot/issues/889). **0 unnamed**. **58** under 44 (sidebar **43×34**, Pan **28×28**). [820](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w31/a11y/plot-820.png?raw=true) |
+| Walkthru Sign in | phone **885**; iPad **852** | Google / Microsoft **342×50** named. No editor (no auth). [390](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w31/a11y/walkthru-390.png?raw=true) |
+| OS 200% text | Survey / Plot / Walkthru `html` **16 px** | Nothing grew. Leftover [#2251](https://github.com/IsaiahCalvo/Survey/issues/2251) [#903](https://github.com/IsaiahCalvo/Plot/issues/903) [#870](https://github.com/IsaiahCalvo/Walkthu/issues/870). [Survey](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w31/zoom/survey-390.png?raw=true) |
+| Reduced-motion | `matchMedia` true; **0** running CSS anims | No new ticket. [Survey](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w31/motion/survey-390.png?raw=true) |
+| Survey mid-edit freeze 60 s | frozen **60003** | Pen down, freeze, unfreeze, mouseup. Paths **75 → 75 → 77**. Red stroke kept. URL still `/mobile`. [after](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w31/resume/survey-after.png?raw=true) |
+| Plot mid-edit freeze 60 s | frozen **60002** | Down on sheet selected Viewport leftover [#888](https://github.com/IsaiahCalvo/Plot/issues/888). Paths **639** unchanged. Session stayed local. [after](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/w31/resume/plot-after.png?raw=true) |
+| Walkthru Sign in freeze 60 s | frozen **60001** | Still Sign in on `127.0.0.1:8099`. Path count 5→4 is chrome SVG, not ink. |
+
+**New issues:** none. Reduced-motion idle is clean. Survey mid-stroke survived 60 s. Plot phone dock hits now meet 44 px (text scale still #903).
+
+Comments: [#2168](https://github.com/IsaiahCalvo/Survey/issues/2168#issuecomment-7578792452) [#2464](https://github.com/IsaiahCalvo/Survey/issues/2464#issuecomment-7578792493) [#2251](https://github.com/IsaiahCalvo/Survey/issues/2251#issuecomment-7578792415) [#2191](https://github.com/IsaiahCalvo/Survey/issues/2191#issuecomment-7578792401) [#2133](https://github.com/IsaiahCalvo/Survey/issues/2133#issuecomment-7578792973) [#903](https://github.com/IsaiahCalvo/Plot/issues/903#issuecomment-7578793064) [#889](https://github.com/IsaiahCalvo/Plot/issues/889#issuecomment-7578792949) [#888](https://github.com/IsaiahCalvo/Plot/issues/888#issuecomment-7578792886) [#870](https://github.com/IsaiahCalvo/Walkthu/issues/870#issuecomment-7578793708).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
