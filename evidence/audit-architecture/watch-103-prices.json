@@ -1,0 +1,26 @@
+{
+  "openai": {
+    "http_ok": true,
+    "bytes": 25628,
+    "url": "https://developers.openai.com/api/docs/pricing.md",
+    "has_0045": true,
+    "has_003": true,
+    "gpt_transcribe_snip": "gpt-transcribe | Transcription | - | - | $0.0045 / minute |",
+    "mini_snip": "gpt-4o-mini-transcribe | Transcription | $1.25 | $5.00 | $0.003 / minute |"
+  },
+  "cf": {
+    "http_ok": true,
+    "bytes": 282187,
+    "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+    "has_100000": true,
+    "has_paid": true
+  },
+  "supabase": {
+    "http_ok": true,
+    "bytes": 400000,
+    "url": "https://supabase.com/pricing",
+    "has_25": true,
+    "has_250": true,
+    "has_009": true
+  }
+}

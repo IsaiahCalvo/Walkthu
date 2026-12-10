@@ -1,0 +1,60 @@
+{
+  "measuredAt": "2026-12-10T19:20:13Z",
+  "productCommit": "d16d60b2",
+  "code": {
+    "PRICE_PER_MINUTE": {
+      "gpt-transcribe": 0.0045,
+      "gpt-4o-mini-transcribe": 0.003,
+      "gpt-4o-transcribe": 0.006,
+      "whisper-1": 0.006
+    },
+    "DEFAULT_OPENAI_TRANSCRIBE_MODEL": "gpt-transcribe",
+    "DEFAULT_OPENAI_NOTES_MODEL": "gpt-6-luna",
+    "OPENAI_TEXT_PRICES_gpt-6-luna": [0.1, 0.5],
+    "AI_JOB_POLL_INTERVAL_MS": 4000,
+    "pollsPerMin": 15,
+    "dualPassOffUnless": "WALKTHROUGH_OPENAI_TIMING_MODEL=on",
+    "assemblyCompareOffUnless": "WALKTHROUGH_ASSEMBLYAI_COMPARE=true",
+    "TIMING_PER_MINUTE": 0.02
+  },
+  "public": {
+    "openai": {
+      "url": "https://developers.openai.com/api/docs/pricing.md",
+      "gpt_transcribe": "$0.0045 / minute",
+      "gpt_4o_mini_transcribe": "$0.003 / minute",
+      "unchangedVsWatch83": true
+    },
+    "cfWorkers": {
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "freePerDay": 100000,
+      "paid": "$5 + 10M + $0.30/M"
+    },
+    "supabasePro": {
+      "url": "https://supabase.com/pricing",
+      "base": 25,
+      "egressIncludeGB": 250,
+      "egressOverPerGB": 0.09
+    }
+  },
+  "perUserMonth": {
+    "sttMinutes": 600,
+    "sttUsd": 2.7,
+    "notesUsd": 0.11,
+    "dualPassUsd": 0,
+    "cfFunctions": 11580,
+    "pollShare": 0.78,
+    "variableTotalUsd": 2.81,
+    "freeCfToDau": 259
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbMs": 365,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_6ikAviqmrR94dbv83aPqgpJuMLmg 5b323191 (watch-102)",
+    "fast3gFirstControlMs": 5160
+  }
+}
