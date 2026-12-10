@@ -18,7 +18,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
 | 4 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) Ship `manifest.webmanifest` as a static file; inline signed-out bootstrap | **2 Functions / visit** (manifest **473 B**, no Cache-Control, TTFB **413 ms**; bootstrap **201 B** warm **72–74 ms**). Auth-state **53 B** warm **54–59 ms**. Static `/` **50–76 ms**. After 20 min idle, other Function 404s **329–562 ms** | S |
 | 5 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | Carousel still original / eager. Busy 12 MP JPEG 0.82 **2,573 KiB** → 160×120 **5 KiB**. HEIC (#991) is re-encoded JPEG before upload. Pro **250 GB** include covers 10–100 DAU of originals so **$0** there; over include **$0.09/GB**. R2 reads **$0** | M |
-| 6 | [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Raise/remove silent `max_rows`; page-scope details | **~2,042 KiB / 807 KiB gzip** off details JSON; **2,600 photos + 200 Nodes** no longer dropped. Remeasured watch-60: unbounded nodes **0.65 ms / 1,200**, media **1.84 ms / 3,600**, `limit 1000` **0.83 ms / 1,000**. One page is **0.034 ms / 24** (`nodes_walkthrough_page_idx` exists). Nightly suite-fields is a second unbounded nodes select **0.61 ms** | M |
+| 6 | [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) Raise/remove silent `max_rows`; page-scope details | **~2,042 KiB / 807 KiB gzip** off details JSON; **2,600 photos + 200 Nodes** no longer dropped. Remeasured watch-69: unbounded nodes **0.66 ms / 1,200**, media **2.50 ms / 3,600**, `limit 1000` **1.19 ms / 1,000**. One page is **0.044 ms / 24** (`nodes_walkthrough_page_idx` exists). Nightly suite-fields is a second unbounded nodes select **0.84 ms** | M |
 | 7 | [#804](https://github.com/IsaiahCalvo/Walkthu/issues/804) Tree-shake `lucide-react-native` (30 icons after #732, not 2,359) | Barrel **279 KiB** ESM + **1,460 KiB** icon modules vs **15.5 KiB** for the 30 used. Metro has no lucide alias. **6** Geist TTFs **566 KiB**; `700Bold` (**91 KiB**) is used on Home titles — keep it | S |
 | 8 | [#819](https://github.com/IsaiahCalvo/Walkthu/issues/819) Retry deleted-media purge in the 03:00 cron (raise the 50 cap) | Stops bulk photo delete holding **~5.4 GiB for 72 days**. 1-day undo grace stays. Everyday grace is cheap (~120 MiB at 10 DAU) | S |
 | 9 | [#814](https://github.com/IsaiahCalvo/Walkthu/issues/814) Chunk asset-URL refresh; drop the 100-path cap | Large walks keep working. 3,600 photos currently **400** after T+5 min. **0 KiB**; correctness | S |
@@ -960,6 +960,13 @@ Evidence: cycles 60–68 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-ev
 ## Watch window 8 (24/7, 3-hour slices)
 
 Started 2026-12-10 ~08:42 UTC. Recurring 20 min. First tick rechecks master/Nightly, then restarts the architecture probe rotation (Supabase query audit). #817 is closed. #1011 is filed; do not re-hand.
+
+### Cycle 1 / watch-69 (09:00 UTC)
+
+- `origin/master` still **`d16d60b2`**. Nightly READY of that SHA. Live Pages still `app-B0Zvs1pa.js`. Nothing in #759–#891 to close. pdfium still **4,626,775 B**. Manifest **473 B** Function, TTFB **377 ms**.
+- Query: unbounded nodes **0.66 ms / 1,200**, media **2.50 ms / 3,600**, `limit 1000` drops **200**. Search still 100 RPC; miss **2 / 4 ms**. Comments: [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803#issuecomment-7580746536), [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840#issuecomment-7580746534). Do not close. Leftover `walkthrough` CANCELED on tester `9a006e60` (`dpl_EqbBvPKor94YP4d7xtkzc6LdAHAa`).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/be7d42b6c72186464fb73fd63e760124b24bccd2/evidence/audit-architecture/watch-69.md
 
 ## Do not do
 
