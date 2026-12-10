@@ -550,6 +550,18 @@ Comments `#2191` `#2192`. No new issue. W3 probes 1–6 **DONE**. Do not invent 
 
 Probes 1–6 already filed. **No new probe.** Stack: Survey Vite `:5199` 200; Expo web `:8099` 000; Supabase `:54421` 000. Waiting on the 3h window-end timer.
 
+### W4 live Walkthru cells (~03:00 UTC)
+
+Expo web **came up** on this VM: throwaway worktree `/tmp/walkthru-expo-web` (never pushed) + `react-native-web` + metro stubs + mock Supabase `127.0.0.1:54521`. Docker is **not installed**, so real local Supabase `:54421` could not start. Survey Vite `:5199` still 200. Made-up `audit@local.test` / Cedar Studio QA only. Walkthu `master` `29e3048e`. Evidence `qa-evidence` [`f04844f0`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w4/).
+
+| Probe | Timing | Live Walkthru |
+| --- | --- | --- |
+| 4 pen vs touch | nav **1333 ms**, probe **3043 ms** | Finger 10×10 **inks**. Palm 42×44 **ignored**. Pen **inks**. Tray: Pen / Line / Arrow / Callout / Eraser. **No highlighter.** |
+| 5 big PDF / #1006 | reject **2574 ms**; 52p inject **1572 ms**; 109 MB inject **3206 ms** | Shipping **10 MB** picker gate rejects 109,223,025 B. 52-page 10 KB file injects **13,995** JS bytes. Audit bypass of the 10 MB cap injects **145,630,735** bytes (`window.renderPlanPreview(entire base64)`); heap **672 MB**. |
+| 6 parity | home **1315 ms**; Projects **775 ms**; Templates **757 ms**; Account→Settings **1652 ms**; open plan **1358 ms** | Documents / Projects / Templates. Settings from avatar. New **63×28**. Rail chips **28×28**. Tablet 820 still phone chrome + bottom tabs. |
+
+Comments (no new issues): [#786 still no highlighter](https://github.com/IsaiahCalvo/Walkthu/issues/786#issuecomment-7573436443). [#841 palm live-fixed; finger still inks](https://github.com/IsaiahCalvo/Walkthu/issues/841#issuecomment-7573436405). [#1006 145 MB inject](https://github.com/IsaiahCalvo/Walkthu/issues/1006#issuecomment-7573436424). [#823 paint still 28/30](https://github.com/IsaiahCalvo/Walkthu/issues/823#issuecomment-7573436402).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
