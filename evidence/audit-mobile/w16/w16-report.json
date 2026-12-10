@@ -1,0 +1,2037 @@
+{
+  "startedAt": "2026-12-10T04:50:09.959Z",
+  "probes": {
+    "a11y": {
+      "survey-home": {
+        "app": "survey",
+        "screen": "home",
+        "openMs": 1838,
+        "axe": {
+          "violations": [
+            {
+              "id": "html-has-lang",
+              "impact": "serious",
+              "help": "<html> element must have a lang attribute",
+              "nodes": [
+                {
+                  "target": [
+                    "html"
+                  ],
+                  "html": "<html data-mobile-viewport=\"locked\" data-input=\"mouse\" data-backdrop-blur=\"off\" class=\"survey-hub-mobile-scroll-page\" data-focus-ring=\"point",
+                  "failure": "Fix any of the following:\n  The <html> element does not have a lang attribute"
+                }
+              ],
+              "count": 1
+            },
+            {
+              "id": "meta-viewport",
+              "impact": "moderate",
+              "help": "Zooming and scaling must not be disabled",
+              "nodes": [
+                {
+                  "target": [
+                    "meta[name=\"viewport\"]"
+                  ],
+                  "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\">",
+                  "failure": "Fix any of the following:\n  maximum-scale=1.0 on <meta> tag disables zooming on mobile devices"
+                }
+              ],
+              "count": 1
+            }
+          ],
+          "violationCount": 2,
+          "nodeCount": 2
+        },
+        "icons": {
+          "unnamed": [],
+          "failAA": [
+            {
+              "name": "New / Import",
+              "unnamed": false,
+              "w": 113,
+              "h": 28,
+              "color": "rgb(10, 20, 36)",
+              "bg": "rgb(106, 166, 246)",
+              "ratio": 1.01,
+              "failAA": true,
+              "iconOnly": false,
+              "noName": false
+            },
+            {
+              "name": "New / Import",
+              "unnamed": false,
+              "w": 109,
+              "h": 44,
+              "color": "rgb(10, 20, 36)",
+              "bg": "rgb(106, 166, 246)",
+              "ratio": 1.01,
+              "failAA": true,
+              "iconOnly": false,
+              "noName": false
+            }
+          ],
+          "iconOnly": [
+            {
+              "name": "Select",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgba(183, 190, 201, 0.36)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            }
+          ],
+          "count": 9
+        },
+        "tabs": {
+          "order": [
+            {
+              "name": "(body)",
+              "tag": "BODY"
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Sign in",
+              "x": 312,
+              "y": 14
+            },
+            {
+              "tag": "INPUT",
+              "name": "Search documents...",
+              "x": 43,
+              "y": 57
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Last edited",
+              "x": 156,
+              "y": 46
+            },
+            {
+              "tag": "BUTTON",
+              "name": "New / Import",
+              "x": 265,
+              "y": 54
+            },
+            {
+              "tag": "BUTTON",
+              "name": "New / Import",
+              "x": 141,
+              "y": 250
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Try a sample drawing",
+              "x": 127,
+              "y": 304
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Documents",
+              "x": 0,
+              "y": 793
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Projects",
+              "x": 130,
+              "y": 793
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Templates",
+              "x": 260,
+              "y": 793
+            },
+            {
+              "name": "(body)",
+              "tag": "BODY"
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Sign in",
+              "x": 312,
+              "y": 14
+            },
+            {
+              "tag": "INPUT",
+              "name": "Search documents...",
+              "x": 43,
+              "y": 57
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Last edited",
+              "x": 156,
+              "y": 46
+            }
+          ],
+          "jumps": 0
+        },
+        "ms": 2225
+      },
+      "survey-plan": {
+        "app": "survey",
+        "screen": "plan",
+        "openMs": 3813,
+        "axe": {
+          "violations": [
+            {
+              "id": "html-has-lang",
+              "impact": "serious",
+              "help": "<html> element must have a lang attribute",
+              "nodes": [
+                {
+                  "target": [
+                    "html"
+                  ],
+                  "html": "<html data-mobile-viewport=\"locked\" data-input=\"mouse\" data-backdrop-blur=\"off\" class=\"survey-hub-mobile-scroll-page survey-viewer-open\" dat",
+                  "failure": "Fix any of the following:\n  The <html> element does not have a lang attribute"
+                }
+              ],
+              "count": 1
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "help": "Elements must have their visible text as part of their accessible name",
+              "nodes": [
+                {
+                  "target": [
+                    ".mobile-pdf-header__page-frac"
+                  ],
+                  "html": "<button type=\"button\" class=\"mobile-pdf-header__page-frac\" aria-label=\"Jump to page\">1<span class=\"mobile-pdf-header__page-total\">/ 1</span>",
+                  "failure": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                }
+              ],
+              "count": 1
+            },
+            {
+              "id": "meta-viewport",
+              "impact": "moderate",
+              "help": "Zooming and scaling must not be disabled",
+              "nodes": [
+                {
+                  "target": [
+                    "meta[name=\"viewport\"]"
+                  ],
+                  "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\">",
+                  "failure": "Fix any of the following:\n  maximum-scale=1.0 on <meta> tag disables zooming on mobile devices"
+                }
+              ],
+              "count": 1
+            },
+            {
+              "id": "region",
+              "impact": "moderate",
+              "help": "All page content should be contained by landmarks",
+              "nodes": [
+                {
+                  "target": [
+                    ".survey-pdfjs-page-canvas"
+                  ],
+                  "html": "<canvas class=\"survey-pdfjs-page-canvas\" style=\"display: block; width: 100%; height: 100%; background: rgb(255, 255, 255); box-shadow: rgba(",
+                  "failure": "Fix any of the following:\n  Some page content is not contained by landmarks"
+                }
+              ],
+              "count": 1
+            },
+            {
+              "id": "scrollable-region-focusable",
+              "impact": "serious",
+              "help": "Scrollable region must have keyboard access",
+              "nodes": [
+                {
+                  "target": [
+                    "#pdfjs-pdf-viewer-tab-b1430d57-52ee-4010-89f2-67373353433d"
+                  ],
+                  "html": "<div id=\"pdfjs-pdf-viewer-tab...\" class=\"survey-pdfjs-viewer ...\" data-mobile-pdf-surf...=\"true\" data-touch-pdf-surfa...=\"true\" data-text-se",
+                  "failure": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+                }
+              ],
+              "count": 1
+            }
+          ],
+          "violationCount": 5,
+          "nodeCount": 5
+        },
+        "icons": {
+          "unnamed": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 104,
+              "h": 44,
+              "color": "rgb(218, 223, 232)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 13.87,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 104,
+              "h": 44,
+              "color": "rgb(183, 190, 201)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 104,
+              "h": 44,
+              "color": "rgb(183, 190, 201)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 104,
+              "h": 44,
+              "color": "rgb(183, 190, 201)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 104,
+              "h": 44,
+              "color": "rgb(218, 223, 232)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 13.87,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            }
+          ],
+          "failAA": [
+            {
+              "name": "New / Import",
+              "unnamed": false,
+              "w": 109,
+              "h": 44,
+              "color": "rgb(10, 20, 36)",
+              "bg": "rgb(106, 166, 246)",
+              "ratio": 1.01,
+              "failAA": true,
+              "iconOnly": false,
+              "noName": false
+            }
+          ],
+          "iconOnly": [
+            {
+              "name": "Back to documents",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgb(218, 223, 232)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 13.87,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Export",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgb(218, 223, 232)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 13.87,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Previous page",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgba(183, 190, 201, 0.36)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Zoom and fit options",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgb(218, 223, 232)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 13.87,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Zoom out",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(183, 190, 201)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Zoom in",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(183, 190, 201)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Next page",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgba(183, 190, 201, 0.36)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Undo",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgba(183, 190, 201, 0.36)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Redo",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgba(183, 190, 201, 0.36)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Pan",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(106, 166, 246)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 7.42,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Rectangle Select",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(183, 190, 201)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Draw",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(183, 190, 201)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Shapes",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(183, 190, 201)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Text",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(183, 190, 201)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "More document options",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(183, 190, 201)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "History",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgba(183, 190, 201, 0.36)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 9.92,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Open spaces",
+              "unnamed": false,
+              "w": 30,
+              "h": 30,
+              "color": "rgb(218, 223, 232)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 13.87,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Open survey",
+              "unnamed": false,
+              "w": 30,
+              "h": 30,
+              "color": "rgb(218, 223, 232)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 13.87,
+              "failAA": false,
+              "iconOnly": true,
+              "noName": false
+            }
+          ],
+          "count": 29
+        },
+        "tabs": {
+          "order": [
+            {
+              "tag": "DIV",
+              "name": "",
+              "x": 36,
+              "y": 47
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Open spaces",
+              "x": 20,
+              "y": 806
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Open pages, search, and bookmarks",
+              "x": 133,
+              "y": 806
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Open survey",
+              "x": 340,
+              "y": 806
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Sign in",
+              "x": 318,
+              "y": 124
+            },
+            {
+              "name": "(body)",
+              "tag": "BODY"
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Back to documents",
+              "x": 0,
+              "y": 1
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Export",
+              "x": 44,
+              "y": 1
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Jump to page",
+              "x": 143,
+              "y": 1
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Zoom and fit options",
+              "x": 206,
+              "y": 1
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Pan",
+              "x": 4,
+              "y": 93
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Rectangle Select",
+              "x": 4,
+              "y": 126
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Draw",
+              "x": 4,
+              "y": 171
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Shapes",
+              "x": 4,
+              "y": 204
+            }
+          ],
+          "jumps": 0
+        },
+        "ms": 4455
+      },
+      "walkthru-home": {
+        "app": "walkthru",
+        "screen": "home",
+        "openMs": 1204,
+        "axe": {
+          "violations": [
+            {
+              "id": "landmark-one-main",
+              "impact": "moderate",
+              "help": "Document should have one main landmark",
+              "nodes": [
+                {
+                  "target": [
+                    "html"
+                  ],
+                  "html": "<html lang=\"en\">",
+                  "failure": "Fix all of the following:\n  Document does not have a main landmark"
+                }
+              ],
+              "count": 1
+            },
+            {
+              "id": "page-has-heading-one",
+              "impact": "moderate",
+              "help": "Page should contain a level-one heading",
+              "nodes": [
+                {
+                  "target": [
+                    "html"
+                  ],
+                  "html": "<html lang=\"en\">",
+                  "failure": "Fix all of the following:\n  Page must have a level-one heading"
+                }
+              ],
+              "count": 1
+            },
+            {
+              "id": "region",
+              "impact": "moderate",
+              "help": "All page content should be contained by landmarks",
+              "nodes": [
+                {
+                  "target": [
+                    "div[aria-label=\"Walkthrough\"]"
+                  ],
+                  "html": "<div aria-label=\"Walkthrough\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73\">",
+                  "failure": "Fix any of the following:\n  Some page content is not contained by landmarks"
+                },
+                {
+                  "target": [
+                    ".r-fontFamily-wqpy3u"
+                  ],
+                  "html": "<div dir=\"auto\" class=\"css-text-146c3p1 r-color-17zkyrq r-fontFamily-wqpy3u r-fontSize-1ra0lkn r-letterSpacing-icto9i r-lineHeight-ueyrd6\">W",
+                  "failure": "Fix any of the following:\n  Some page content is not contained by landmarks"
+                },
+                {
+                  "target": [
+                    ".r-fontFamily-150o36g"
+                  ],
+                  "html": "<div dir=\"auto\" class=\"css-text-146c3p1 r-fontFamily-150o36g r-fontSize-1b43r93 r-lineHeight-rjixqe r-color-17a2927 r-marginBottom-6gpygo\">S",
+                  "failure": "Fix any of the following:\n  Some page content is not contained by landmarks"
+                },
+                {
+                  "target": [
+                    ".r-gap-9aw3ui"
+                  ],
+                  "html": "<div class=\"css-view-g5y9jx r-gap-9aw3ui\">",
+                  "failure": "Fix any of the following:\n  Some page content is not contained by landmarks"
+                }
+              ],
+              "count": 4
+            }
+          ],
+          "violationCount": 3,
+          "nodeCount": 6
+        },
+        "icons": {
+          "unnamed": [],
+          "failAA": [
+            {
+              "name": "Continue with Google",
+              "unnamed": false,
+              "w": 342,
+              "h": 50,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgb(28, 28, 30)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": false,
+              "noName": false
+            },
+            {
+              "name": "Continue with Microsoft",
+              "unnamed": false,
+              "w": 342,
+              "h": 50,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgb(28, 28, 30)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": false,
+              "noName": false
+            }
+          ],
+          "iconOnly": [],
+          "count": 2
+        },
+        "tabs": {
+          "order": [
+            {
+              "tag": "DIV",
+              "name": "Walkthrough",
+              "x": 24,
+              "y": 24
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Continue with Google",
+              "x": 24,
+              "y": 416
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Continue with Microsoft",
+              "x": 24,
+              "y": 476
+            },
+            {
+              "tag": "DIV",
+              "name": "Privacy Policy",
+              "x": 89,
+              "y": 772
+            },
+            {
+              "tag": "DIV",
+              "name": "Terms of Service",
+              "x": 191,
+              "y": 772
+            },
+            {
+              "name": "(body)",
+              "tag": "BODY"
+            },
+            {
+              "tag": "DIV",
+              "name": "Walkthrough",
+              "x": 24,
+              "y": 24
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Continue with Google",
+              "x": 24,
+              "y": 416
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Continue with Microsoft",
+              "x": 24,
+              "y": 476
+            },
+            {
+              "tag": "DIV",
+              "name": "Privacy Policy",
+              "x": 89,
+              "y": 772
+            },
+            {
+              "tag": "DIV",
+              "name": "Terms of Service",
+              "x": 191,
+              "y": 772
+            },
+            {
+              "name": "(body)",
+              "tag": "BODY"
+            },
+            {
+              "tag": "DIV",
+              "name": "Walkthrough",
+              "x": 24,
+              "y": 24
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Continue with Google",
+              "x": 24,
+              "y": 416
+            }
+          ],
+          "jumps": 0
+        },
+        "ms": 1523
+      },
+      "walkthru-plan": {
+        "app": "walkthru",
+        "screen": "plan",
+        "openMs": 1234,
+        "axe": {
+          "violations": [
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "help": "Elements must have their visible text as part of their accessible name",
+              "nodes": [
+                {
+                  "target": [
+                    ".r-borderRadius-1dzdj1l"
+                  ],
+                  "html": "<button aria-label=\"Page 1 of 3. Show al...\" role=\"button\" tabindex=\"0\" class=\"css-view-g5y9jx r-cu...\" type=\"button\">",
+                  "failure": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                },
+                {
+                  "target": [
+                    ".r-maxWidth-dfixsg"
+                  ],
+                  "html": "<button aria-label=\"Category for new nod...\" role=\"button\" tabindex=\"0\" class=\"css-view-g5y9jx r-cu...\" type=\"button\">",
+                  "failure": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                },
+                {
+                  "target": [
+                    "button[aria-label=\"Start recording\"]"
+                  ],
+                  "html": "<button aria-label=\"Start recording\" role=\"button\" tabindex=\"0\" class=\"css-view-g5y9jx r-cu...\" type=\"button\">",
+                  "failure": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                }
+              ],
+              "count": 3
+            },
+            {
+              "id": "region",
+              "impact": "moderate",
+              "help": "All page content should be contained by landmarks",
+              "nodes": [
+                {
+                  "target": [
+                    ".r-paddingInline-gu64tb"
+                  ],
+                  "html": "<div class=\"css-view-g5y9jx r-backgroundColor-1v7bxxj r-borderColor-1k5cvt2 r-borderTopWidth-5kkj8d r-bottom-1p0dtai r-left-1d2f490 r-paddin",
+                  "failure": "Fix any of the following:\n  Some page content is not contained by landmarks"
+                },
+                {
+                  "target": [
+                    ".r-paddingBlock-ytbthy"
+                  ],
+                  "html": "<div class=\"css-view-g5y9jx r-backgroundColor-1v7bxxj r-borderColor-thsdr2 r-borderRadius-kdyh1x r-borderTopWidth-5kkj8d r-gap-1cmwbt1 r-pad",
+                  "failure": "Fix any of the following:\n  Some page content is not contained by landmarks"
+                }
+              ],
+              "count": 2
+            }
+          ],
+          "violationCount": 2,
+          "nodeCount": 5
+        },
+        "icons": {
+          "unnamed": [],
+          "failAA": [
+            {
+              "name": "Back to documents",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Previous page",
+              "unnamed": false,
+              "w": 28,
+              "h": 44,
+              "color": "rgba(16, 16, 16, 0.3)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1.1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Page 1 of 3. Show all pages",
+              "unnamed": false,
+              "w": 112,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgb(28, 28, 30)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": false,
+              "noName": false
+            },
+            {
+              "name": "Next page",
+              "unnamed": false,
+              "w": 28,
+              "h": 44,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Undo markup",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgba(16, 16, 16, 0.3)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1.1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Redo markup",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgba(16, 16, 16, 0.3)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1.1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Sync now",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Select",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Place nodes",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Draw",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Photo or video",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Notes",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "All nodes",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Capture menu",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Node Lobby door",
+              "unnamed": false,
+              "w": 61,
+              "h": 40,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": false,
+              "noName": false
+            },
+            {
+              "name": "Notes, 0",
+              "unnamed": false,
+              "w": 30,
+              "h": 30,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Category for new nodes",
+              "unnamed": false,
+              "w": 132,
+              "h": 30,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgb(28, 28, 30)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": false,
+              "noName": false
+            },
+            {
+              "name": "Start recording",
+              "unnamed": false,
+              "w": 82,
+              "h": 30,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": false,
+              "noName": false
+            }
+          ],
+          "iconOnly": [
+            {
+              "name": "Back to documents",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Previous page",
+              "unnamed": false,
+              "w": 28,
+              "h": 44,
+              "color": "rgba(16, 16, 16, 0.3)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1.1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Next page",
+              "unnamed": false,
+              "w": 28,
+              "h": 44,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Undo markup",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgba(16, 16, 16, 0.3)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1.1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Redo markup",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgba(16, 16, 16, 0.3)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1.1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Sync now",
+              "unnamed": false,
+              "w": 44,
+              "h": 44,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Select",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Place nodes",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Draw",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Photo or video",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Notes",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "All nodes",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Capture menu",
+              "unnamed": false,
+              "w": 28,
+              "h": 28,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            },
+            {
+              "name": "Notes, 0",
+              "unnamed": false,
+              "w": 30,
+              "h": 30,
+              "color": "rgb(0, 0, 0)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 1,
+              "failAA": true,
+              "iconOnly": true,
+              "noName": false
+            }
+          ],
+          "count": 18
+        },
+        "tabs": {
+          "order": [
+            {
+              "tag": "BUTTON",
+              "name": "Back to documents",
+              "x": 2,
+              "y": 0
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Page 1 of 3. Show all pages",
+              "x": 95,
+              "y": 8
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Next page",
+              "x": 207,
+              "y": 0
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Sync now",
+              "x": 344,
+              "y": 0
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Select",
+              "x": 4,
+              "y": 52
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Place nodes",
+              "x": 4,
+              "y": 85
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Draw",
+              "x": 4,
+              "y": 118
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Photo or video",
+              "x": 4,
+              "y": 161
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Notes",
+              "x": 4,
+              "y": 194
+            },
+            {
+              "tag": "BUTTON",
+              "name": "All nodes",
+              "x": 4,
+              "y": 227
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Capture menu",
+              "x": 4,
+              "y": 707
+            },
+            {
+              "tag": "DIV",
+              "name": "Lobby door",
+              "x": 48,
+              "y": 270
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Node Lobby door",
+              "x": 90,
+              "y": 328
+            },
+            {
+              "tag": "DIV",
+              "name": "Find tracker",
+              "x": 278,
+              "y": 754
+            }
+          ],
+          "jumps": 0
+        },
+        "ms": 1557
+      },
+      "plot-home": {
+        "app": "plot",
+        "screen": "home",
+        "openMs": 2591,
+        "axe": {
+          "violations": [],
+          "violationCount": 0,
+          "nodeCount": 0
+        },
+        "icons": {
+          "unnamed": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 250,
+              "h": 32,
+              "color": "rgb(19, 19, 19)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 16.91,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 250,
+              "h": 32,
+              "color": "rgb(19, 19, 19)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 16.91,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 250,
+              "h": 32,
+              "color": "rgb(19, 19, 19)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 16.91,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 250,
+              "h": 32,
+              "color": "rgb(19, 19, 19)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 16.91,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            }
+          ],
+          "failAA": [
+            {
+              "name": "New / Import",
+              "unnamed": false,
+              "w": 110,
+              "h": 28,
+              "color": "rgb(255, 255, 255)",
+              "bg": "rgb(0, 98, 230)",
+              "ratio": 1.1,
+              "failAA": true,
+              "iconOnly": false,
+              "noName": false
+            }
+          ],
+          "iconOnly": [],
+          "count": 9
+        },
+        "tabs": {
+          "order": [
+            {
+              "tag": "BUTTON",
+              "name": "Documents",
+              "x": 10,
+              "y": 52
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Projects",
+              "x": 113,
+              "y": 52
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Templates",
+              "x": 199,
+              "y": 52
+            },
+            {
+              "tag": "SUMMARY",
+              "name": "Account menu",
+              "x": 336,
+              "y": 4
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Open…",
+              "x": 12,
+              "y": 147
+            },
+            {
+              "tag": "BUTTON",
+              "name": "New / Import",
+              "x": 92,
+              "y": 147
+            },
+            {
+              "name": "(body)",
+              "tag": "BODY"
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Documents",
+              "x": 10,
+              "y": 52
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Projects",
+              "x": 113,
+              "y": 52
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Templates",
+              "x": 199,
+              "y": 52
+            },
+            {
+              "tag": "SUMMARY",
+              "name": "Account menu",
+              "x": 336,
+              "y": 4
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Open…",
+              "x": 12,
+              "y": 147
+            },
+            {
+              "tag": "BUTTON",
+              "name": "New / Import",
+              "x": 92,
+              "y": 147
+            },
+            {
+              "name": "(body)",
+              "tag": "BODY"
+            }
+          ],
+          "jumps": 0
+        },
+        "ms": 3428
+      },
+      "plot-job": {
+        "app": "plot",
+        "screen": "job",
+        "openMs": 2457,
+        "axe": {
+          "violations": [],
+          "violationCount": 0,
+          "nodeCount": 0
+        },
+        "icons": {
+          "unnamed": [
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 250,
+              "h": 32,
+              "color": "rgb(19, 19, 19)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 16.91,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 250,
+              "h": 32,
+              "color": "rgb(19, 19, 19)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 16.91,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 250,
+              "h": 32,
+              "color": "rgb(19, 19, 19)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 16.91,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            },
+            {
+              "name": "(unnamed)",
+              "unnamed": true,
+              "w": 250,
+              "h": 32,
+              "color": "rgb(19, 19, 19)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "ratio": 16.91,
+              "failAA": false,
+              "iconOnly": false,
+              "noName": true
+            }
+          ],
+          "failAA": [
+            {
+              "name": "New / Import",
+              "unnamed": false,
+              "w": 110,
+              "h": 28,
+              "color": "rgb(255, 255, 255)",
+              "bg": "rgb(0, 98, 230)",
+              "ratio": 1.1,
+              "failAA": true,
+              "iconOnly": false,
+              "noName": false
+            }
+          ],
+          "iconOnly": [],
+          "count": 9
+        },
+        "tabs": {
+          "order": [
+            {
+              "tag": "BUTTON",
+              "name": "Documents",
+              "x": 10,
+              "y": 52
+            },
+            {
+              "tag": "INPUT",
+              "name": "Keynote number",
+              "x": 308,
+              "y": 82
+            },
+            {
+              "tag": "TEXTAREA",
+              "name": "Keynote 1",
+              "x": 313,
+              "y": 82
+            },
+            {
+              "tag": "INPUT",
+              "name": "Keynote number",
+              "x": 308,
+              "y": 87
+            },
+            {
+              "tag": "TEXTAREA",
+              "name": "Keynote 2",
+              "x": 313,
+              "y": 87
+            },
+            {
+              "tag": "INPUT",
+              "name": "Keynote number",
+              "x": 308,
+              "y": 92
+            },
+            {
+              "tag": "TEXTAREA",
+              "name": "Keynote 3",
+              "x": 313,
+              "y": 92
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Find",
+              "x": 0,
+              "y": 788
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Pages",
+              "x": 65,
+              "y": 788
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Template",
+              "x": 130,
+              "y": 788
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Tools",
+              "x": 195,
+              "y": 788
+            },
+            {
+              "tag": "BUTTON",
+              "name": "Layers",
+              "x": 260,
+              "y": 788
+            },
+            {
+              "tag": "BUTTON",
+              "name": "File",
+              "x": 325,
+              "y": 788
+            },
+            {
+              "name": "(body)",
+              "tag": "BODY"
+            }
+          ],
+          "jumps": 0
+        },
+        "ms": 3423
+      }
+    },
+    "longpress": {
+      "survey": {
+        "app": "survey",
+        "openMs": 3777,
+        "box": {
+          "cx": 213,
+          "cy": 422,
+          "w": 326,
+          "h": 211,
+          "tag": "CANVAS"
+        },
+        "lp": {
+          "afterHold": {
+            "menus": [
+              "Zoom and fit mode",
+              "Page 1 Paste in place Select all on page Set page scale Insert page Copy or move page Rotate or mirr"
+            ],
+            "selection": "",
+            "body": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in Page 1 Paste in place Select all on page Set page scale Insert "
+          },
+          "afterCtx": {
+            "menus": [
+              "Zoom and fit mode",
+              "Page 1 Paste in place Select all on page Set page scale Insert page Copy or move page Rotate or mirr"
+            ],
+            "selection": "",
+            "body": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in Page 1 Paste in place Select all on page Set page scale Insert "
+          }
+        },
+        "ms": 5002
+      },
+      "walkthru": {
+        "app": "walkthru",
+        "openMs": 1236,
+        "box": {
+          "cx": 213,
+          "cy": 394,
+          "w": 330,
+          "h": 248,
+          "tag": "svg"
+        },
+        "lp": {
+          "afterHold": {
+            "menus": [],
+            "selection": "",
+            "body": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+          },
+          "afterCtx": {
+            "menus": [],
+            "selection": "",
+            "body": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+          }
+        },
+        "tappedNode": true,
+        "lpNode": {
+          "afterHold": {
+            "menus": [],
+            "selection": "",
+            "body": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+          },
+          "afterCtx": {
+            "menus": [],
+            "selection": "",
+            "body": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record"
+          }
+        },
+        "ms": 3871
+      },
+      "plot": {
+        "app": "plot",
+        "openMs": 2679,
+        "box": {
+          "cx": 200,
+          "cy": 400,
+          "w": 0,
+          "h": 0
+        },
+        "lp": {
+          "afterHold": {
+            "menus": [],
+            "selection": "",
+            "body": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 076"
+          },
+          "afterCtx": {
+            "menus": [
+              "Paste Paste in place Paste at point Select all Copy picture of this view Layers Arrange Resize every"
+            ],
+            "selection": "",
+            "body": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 076"
+          }
+        },
+        "ms": 4113
+      }
+    },
+    "dbltap": {
+      "survey": {
+        "app": "survey",
+        "openMs": 3744,
+        "box": {
+          "cx": 213,
+          "cy": 422,
+          "w": 326,
+          "h": 211,
+          "tag": "CANVAS"
+        },
+        "dbl": {
+          "w0": 326,
+          "w1": 326,
+          "zoomed": false,
+          "viewport": false,
+          "body0": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+          "body1": "1 / 1 U No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages This is a try-out. Sign in to save your marks. Sign in",
+          "menus": [
+            "Zoom and fit mode"
+          ]
+        },
+        "ms": 4347
+      },
+      "walkthru": {
+        "app": "walkthru",
+        "openMs": 1225,
+        "box": {
+          "cx": 213,
+          "cy": 394,
+          "w": 330,
+          "h": 248,
+          "tag": "svg"
+        },
+        "dbl": {
+          "w0": 330,
+          "w1": 660,
+          "zoomed": true,
+          "viewport": false,
+          "body0": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+          "body1": "1 / 3 Lobby door 2 nodes are on other pages. Worn tracker Switch it on and hold it near this device. Find tracker No category Record",
+          "menus": []
+        },
+        "ms": 1810
+      },
+      "plot": {
+        "app": "plot",
+        "openMs": 2467,
+        "box": {
+          "cx": 200,
+          "cy": 400,
+          "w": 0,
+          "h": 0
+        },
+        "dbl": {
+          "w0": 0,
+          "w1": 422,
+          "zoomed": true,
+          "viewport": false,
+          "body0": "Documents Projects Templates G Documents Open… New / Import Loading Projects…",
+          "body1": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 076",
+          "menus": []
+        },
+        "ms": 3218
+      }
+    },
+    "pwa": {
+      "survey": {
+        "app": "survey",
+        "head": {
+          "manifest": null,
+          "apple": [
+            {
+              "href": "http://127.0.0.1:5199/apple-touch-icon.png",
+              "sizes": ""
+            }
+          ],
+          "theme": "#131315",
+          "appleCapable": null,
+          "title": "Survey"
+        },
+        "sw": {
+          "support": true,
+          "regs": []
+        },
+        "fetch": {
+          "/manifest.json": {
+            "status": 200,
+            "ct": "application/json",
+            "json": {
+              "short_name": "Survey",
+              "name": "Survey",
+              "icons": [
+                {
+                  "src": "favicon.ico",
+                  "sizes": "64x64 32x32 24x24 16x16",
+                  "type": "image/x-icon"
+                },
+                {
+                  "src": "logo192.png",
+                  "type": "image/png",
+                  "sizes": "192x192"
+                },
+                {
+                  "src": "logo512.png",
+                  "type": "image/png",
+                  "sizes": "512x512"
+                },
+                {
+                  "src": "maskable-512.png",
+                  "type": "image/png",
+                  "sizes": "512x512",
+                  "purpose": "maskable"
+                }
+              ],
+              "start_url": ".",
+              "display": "standalone",
+              "theme_color": "#131315",
+              "background_color": "#131315"
+            },
+            "html": false
+          },
+          "/manifest.webmanifest": {
+            "status": 200,
+            "ct": "text/html",
+            "json": null,
+            "html": true
+          },
+          "/sw.js": {
+            "status": 200,
+            "ct": "text/html",
+            "json": null,
+            "html": true
+          }
+        }
+      },
+      "walkthru": {
+        "app": "walkthru",
+        "head": {
+          "manifest": null,
+          "apple": [],
+          "theme": null,
+          "appleCapable": null,
+          "title": "Walkthrough Nightly"
+        },
+        "sw": {
+          "support": true,
+          "regs": []
+        },
+        "fetch": {
+          "/manifest.json": {
+            "status": 200,
+            "ct": "text/html",
+            "json": null,
+            "html": true
+          },
+          "/manifest.webmanifest": {
+            "status": 200,
+            "ct": "text/html",
+            "json": null,
+            "html": true
+          },
+          "/sw.js": {
+            "status": 200,
+            "ct": "text/html",
+            "json": null,
+            "html": true
+          }
+        }
+      },
+      "plot": {
+        "app": "plot",
+        "head": {
+          "manifest": null,
+          "apple": [
+            {
+              "href": "http://127.0.0.1:5173/apple-touch-icon.png",
+              "sizes": ""
+            }
+          ],
+          "theme": null,
+          "appleCapable": null,
+          "title": "Plot"
+        },
+        "sw": {
+          "support": true,
+          "regs": []
+        },
+        "fetch": {
+          "/manifest.json": {
+            "status": 200,
+            "ct": "text/html",
+            "json": null,
+            "html": true
+          },
+          "/manifest.webmanifest": {
+            "status": 200,
+            "ct": "text/html",
+            "json": null,
+            "html": true
+          },
+          "/sw.js": {
+            "status": 200,
+            "ct": "text/html",
+            "json": null,
+            "html": true
+          }
+        }
+      },
+      "offline": {
+        "survey": {
+          "nav": "Error: page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:5199/mobile",
+          "body": ""
+        },
+        "walkthru": {
+          "nav": "Error: page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:8099/\nCall ",
+          "body": ""
+        },
+        "plot": {
+          "nav": "Error: page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:5173/\nCall ",
+          "body": ""
+        }
+      },
+      "ms": 4875
+    }
+  },
+  "totalMs": 44168
+}
