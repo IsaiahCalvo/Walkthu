@@ -808,9 +808,9 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/a819cbccaac8b5e547949fbb0e
 ### Cycle 10 / watch-54 (04:29 UTC)
 
 - `origin/master` still **`29e3048e`**. Nightly READY of that SHA. Nothing in #759–#891 to close. [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) is filed; no new Whisper data, no comment.
-- 60-min heap harvest **done**: **3,666 s** / 86 samples, EXIT 0. t8 → last: heap **+9 KiB**, DOM **958** (**−6**, **0 / min**), listeners **811**, documents **12**, net **51**. Plot #789 was **+16k DOM / min**. Not that leak. [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) stays mount cost. Do not close.
-- [#783](https://github.com/IsaiahCalvo/Walkthu/issues/783): vitest **208.3 s**, **714** files, **4,179** tests. Still **304** jsdom (median isolate **160 ms** vs node **8.2 ms**). 5-file batch **0.97 s** vs **2.48 s**. Slowest files are postgres, not jsdom. Same two Blob failures.
-- [#768](https://github.com/IsaiahCalvo/Walkthu/issues/768): `stroke-layer.tsx` still **6,839** lines. `PageStrokeOverlay` **4,824**. Folder **90 / 24,871**. Live viewer **944,759 / 276,312 gzip**, not a Home preload.
+- 60-min heap harvest **done**: **3,666 s** / 86 samples, EXIT 0. t8 → last: heap **+9 KiB**, DOM **958** (**−6**, **0 / min**), listeners **811**, documents **12**, net **51**. Plot #789 was **+16k DOM / min**. Not that leak. [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7575151445) stays mount cost. Do not close.
+- [#783](https://github.com/IsaiahCalvo/Walkthu/issues/783#issuecomment-7575151420): vitest **208.3 s**, **714** files, **4,179** tests. Still **304** jsdom (median isolate **160 ms** vs node **8.2 ms**). 5-file batch **0.97 s** vs **2.48 s**. Slowest files are postgres, not jsdom. Same two Blob failures.
+- [#768](https://github.com/IsaiahCalvo/Walkthu/issues/768#issuecomment-7575151422): `stroke-layer.tsx` still **6,839** lines. `PageStrokeOverlay` **4,824**. Folder **90 / 24,871**. Live viewer **944,759 / 276,312 gzip**, not a Home preload.
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/f3260f056d3869fb804cf627a606d00f37cb3ff2/evidence/audit-architecture/watch-54.md
 
