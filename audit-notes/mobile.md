@@ -606,6 +606,22 @@ Expo web `:8099` + mock `:54521` still up (throwaway `/tmp/walkthru-expo-web`, n
 
 Comments: [#690](https://github.com/IsaiahCalvo/Walkthu/issues/690#issuecomment-7574010993) [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7574010988) [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773#issuecomment-7574010997) [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803#issuecomment-7574010994).
 
+### W8 live pen / handles / pinch / offline-open (~03:36 UTC)
+
+Expo web `:8099` + mock `:54521` still up (throwaway `/tmp/walkthru-expo-web`, never pushed). Survey Vite `:5199` guest. Docker still **no**. Playwright Chromium 390×844 hasTouch vs Survey desktop 1440×900. First pass **32777 ms** + follow-up **19612 ms**. Evidence `qa-evidence` [`d6df53e5`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w8/). Guest / made-up Cedar Studio QA only. No password. No product PR. Walkthru Next.js desktop not listening; desktop pair is Survey 1440.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Pen vs desktop | first **32777 ms**; follow-up **19612 ms** | Survey `/mobile` Draw: **Pen / Highlighter / Eraser**; red 3 pt zigzag. Desktop 1440 same zigzag + rectangle, header **96%**. Walkthru tray **Pen / Line / Arrow / Callout / Eraser**; coral zigzag via PointerEvent. **No Highlighter.** |
+| Resize / rotate handles | same | Survey after **Shapes → Rectangle**: **4 corners + 4 edge pills + rotate + Duplicate/Delete**. Walkthru Select on zigzag: **0** `.selection-handle-hit`. Not re-filed (`#786`). |
+| Pinch + pan | Survey follow **1271 ms**; Walkthru follow **1108 ms** | Survey pinch **59 FPS** (n=73, avg 16.9, max **33.4 ms**). Pan **60 FPS**. Walkthru pinch **60 FPS** (n=65, max 16.8). Pan **60 FPS**. Sheet zooms. Walkthru still **no minus / live % / plus** (`#802`). Survey hitch is **not** the old 650–884 ms (`#2170` stays open). |
+| Offline while walk open | Survey **5667 ms**; Walkthru **3004 ms** | Online zigzag then `setOffline` second zigzag **kept** on both. Survey copy still try-out / Sign in (`#2264`). Walkthru plan **silent** (`#863`). |
+| Fast 3G while walk open | Survey draw **301 ms**, Next **10 ms**; Walkthru draw **252 ms**, Sync **7 ms** | Chrome 562.5 ms RTT, 1.6 Mbps / 750 kbps **after** open. No blank, no poor-signal chrome. Cold Fast 3G blank **not** re-run (`#2253`). |
+
+**New issue:** none (all unique gaps already owned).
+
+Comments: [#786](https://github.com/IsaiahCalvo/Walkthu/issues/786#issuecomment-7574092845) [#802](https://github.com/IsaiahCalvo/Walkthu/issues/802#issuecomment-7574092857) [#841](https://github.com/IsaiahCalvo/Walkthu/issues/841#issuecomment-7574092851) [#863](https://github.com/IsaiahCalvo/Walkthu/issues/863#issuecomment-7574092848) [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264#issuecomment-7574093057) [#2170](https://github.com/IsaiahCalvo/Survey/issues/2170#issuecomment-7574093062) [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253#issuecomment-7574093090).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
