@@ -1,0 +1,48 @@
+{
+  "pass": "W12",
+  "when": "2026-12-10T04:05:00Z",
+  "guest": true,
+  "password": false,
+  "liveSignIn": false,
+  "firstMs": 28683,
+  "followMs": 20642,
+  "totalMs": 49325,
+  "survey": {
+    "homeMs": 1691,
+    "sampleMs": 2166,
+    "ms": 7326,
+    "homeUnder44": ["Sign in 66x28", "Search 95x22", "New / Import 113x28", "Try a sample 135x28"],
+    "planUnder44": 15,
+    "landMs": 4295,
+    "osTextHtmlPx": 16,
+    "cssZoom": "clips try-out banner over rail",
+    "kb": "no guest comments/issue title; measure scale not on screen; Pages pill under overlay",
+    "longPress": "Pen P tooltip, no mark context menu",
+    "penDelta": 0
+  },
+  "walkthru": {
+    "homeMs": 1129,
+    "planMs": 867,
+    "ms": 4050,
+    "homeUnder44": 0,
+    "planUnder44": 14,
+    "landMs": 1327,
+    "osTextHtmlPx": 16,
+    "cssZoom": "Worn tracker + Record collide",
+    "kbNotesCovered": true,
+    "notesY": [667, 763],
+    "kbTop": 508,
+    "longPress": "none",
+    "penDelta": 0
+  },
+  "plot": {
+    "homeMs": 2688,
+    "jobFollowMs": 7497,
+    "landMs": 3100,
+    "landKbMs": 4950,
+    "homeUnder44": ["Open 79x28", "New / Import 114x28", "rows 250x32"],
+    "landHtmlPhone": false,
+    "issueRevisionKbCovered": ["Page name", "Floor", "Building", "Wing", "Revision", "Date", "Description"],
+    "longPress": "Viewport banner"
+  }
+}

@@ -1,0 +1,526 @@
+{
+  "startedAt": "2026-12-10T04:07:29.336Z",
+  "plot390job": {
+    "tappedRow": false,
+    "tappedOpen": false,
+    "hits": [
+      {
+        "name": "Keynote 1",
+        "w": 67,
+        "h": 5,
+        "x": 313,
+        "y": 82
+      },
+      {
+        "name": "Keynote 2",
+        "w": 67,
+        "h": 5,
+        "x": 313,
+        "y": 87
+      },
+      {
+        "name": "Keynote 3",
+        "w": 67,
+        "h": 3,
+        "x": 313,
+        "y": 92
+      }
+    ],
+    "text": "B01 N Note: . . . Systems Description Page in Set 1 of 1 Drawing Number B01 Drawing Size 11x17 Drawing Scale NTS Plot Test Page B01 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the pr",
+    "htmlPhone": true,
+    "tappedTools": true,
+    "toolHits": [
+      {
+        "name": "Keynote 1",
+        "w": 67,
+        "h": 5,
+        "x": 313,
+        "y": 81
+      },
+      {
+        "name": "Keynote 2",
+        "w": 67,
+        "h": 5,
+        "x": 313,
+        "y": 86
+      },
+      {
+        "name": "Keynote 3",
+        "w": 67,
+        "h": 3,
+        "x": 313,
+        "y": 91
+      }
+    ],
+    "tappedPen": true,
+    "tappedMeasure": true,
+    "tappedFile": false,
+    "tappedSearch": false,
+    "focusedSearch": true,
+    "kb": {
+      "focus": "DIV",
+      "y0": 121,
+      "y1": 787,
+      "covered": true,
+      "kbTop": 508,
+      "inputs": [
+        {
+          "name": "Keynote 1",
+          "y0": 143,
+          "y1": 148,
+          "covered": false
+        },
+        {
+          "name": "Keynote 2",
+          "y0": 148,
+          "y1": 153,
+          "covered": false
+        }
+      ]
+    },
+    "ms": 7497
+  },
+  "plotLandKb": {
+    "htmlPhone": false,
+    "bp": "desk-stack is-landing",
+    "tappedName": true,
+    "tappedIssue": true,
+    "kb": {
+      "focus": "INPUT",
+      "y0": 139,
+      "y1": 167,
+      "covered": false,
+      "kbTop": 190,
+      "inputs": [
+        {
+          "name": "INPUT",
+          "y0": 314,
+          "y1": 342,
+          "covered": true
+        },
+        {
+          "name": "Page name",
+          "y0": 180,
+          "y1": 208,
+          "covered": true
+        },
+        {
+          "name": "Floor",
+          "y0": 216,
+          "y1": 244,
+          "covered": true
+        },
+        {
+          "name": "Building this plan is in",
+          "y0": 252,
+          "y1": 280,
+          "covered": true
+        },
+        {
+          "name": "Wing this plan is in",
+          "y0": 288,
+          "y1": 316,
+          "covered": true
+        },
+        {
+          "name": "INPUT",
+          "y0": 485,
+          "y1": 499,
+          "covered": false
+        },
+        {
+          "name": "print-scope",
+          "y0": 139,
+          "y1": 167,
+          "covered": false
+        },
+        {
+          "name": "print-scope",
+          "y0": 139,
+          "y1": 167,
+          "covered": false
+        },
+        {
+          "name": "From page",
+          "y0": 205,
+          "y1": 236,
+          "covered": true
+        },
+        {
+          "name": "To page",
+          "y0": 205,
+          "y1": 236,
+          "covered": true
+        },
+        {
+          "name": "INPUT",
+          "y0": 267,
+          "y1": 281,
+          "covered": true
+        },
+        {
+          "name": "Revision",
+          "y0": 285,
+          "y1": 317,
+          "covered": true
+        },
+        {
+          "name": "Date",
+          "y0": 319,
+          "y1": 350,
+          "covered": true
+        },
+        {
+          "name": "Description",
+          "y0": 352,
+          "y1": 383,
+          "covered": true
+        },
+        {
+          "name": "Reflects",
+          "y0": 385,
+          "y1": 417,
+          "covered": true
+        },
+        {
+          "name": "By",
+          "y0": 419,
+          "y1": 450,
+          "covered": false
+        },
+        {
+          "name": "INPUT",
+          "y0": 733,
+          "y1": 764,
+          "covered": false
+        },
+        {
+          "name": "INPUT",
+          "y0": 766,
+          "y1": 798,
+          "covered": false
+        },
+        {
+          "name": "INPUT",
+          "y0": 800,
+          "y1": 831,
+          "covered": false
+        },
+        {
+          "name": "INPUT",
+          "y0": 833,
+          "y1": 864,
+          "covered": false
+        },
+        {
+          "name": "INPUT",
+          "y0": 866,
+          "y1": 898,
+          "covered": false
+        }
+      ]
+    },
+    "hits": [
+      {
+        "name": "Home",
+        "w": 168,
+        "h": 35,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Plot Test",
+        "w": 241,
+        "h": 33,
+        "x": 178,
+        "y": 2
+      },
+      {
+        "name": "Close Plot Test",
+        "w": 20,
+        "h": 20,
+        "x": 423,
+        "y": 9
+      },
+      {
+        "name": "Share or export",
+        "w": 28,
+        "h": 28,
+        "x": 664,
+        "y": 4
+      },
+      {
+        "name": "Issue Revision 0",
+        "w": 104,
+        "h": 28,
+        "x": 700,
+        "y": 4
+      },
+      {
+        "name": "Account and Settings",
+        "w": 24,
+        "h": 24,
+        "x": 812,
+        "y": 6
+      },
+      {
+        "name": "Up to date. Plot saves every change to the job file as you w",
+        "w": 20,
+        "h": 20,
+        "x": 823,
+        "y": 17
+      },
+      {
+        "name": "Menu",
+        "w": 43,
+        "h": 34,
+        "x": 0,
+        "y": 41
+      },
+      {
+        "name": "Home",
+        "w": 43,
+        "h": 22,
+        "x": 0,
+        "y": 75
+      },
+      {
+        "name": "Pages",
+        "w": 43,
+        "h": 22,
+        "x": 0,
+        "y": 109
+      },
+      {
+        "name": "Layers",
+        "w": 43,
+        "h": 22,
+        "x": 0,
+        "y": 132
+      },
+      {
+        "name": "Template",
+        "w": 43,
+        "h": 22,
+        "x": 0,
+        "y": 166
+      },
+      {
+        "name": "Schedules",
+        "w": 43,
+        "h": 22,
+        "x": 0,
+        "y": 189
+      },
+      {
+        "name": "Typicals",
+        "w": 43,
+        "h": 22,
+        "x": 0,
+        "y": 211
+      },
+      {
+        "name": "Closets and riser",
+        "w": 43,
+        "h": 22,
+        "x": 0,
+        "y": 233
+      },
+      {
+        "name": "Links",
+        "w": 43,
+        "h": 22,
+        "x": 0,
+        "y": 256
+      },
+      {
+        "name": "Keynotes",
+        "w": 43,
+        "h": 22,
+        "x": 0,
+        "y": 290
+      },
+      {
+        "name": "Annotations",
+        "w": 43,
+        "h": 22,
+        "x": 0,
+        "y": 313
+      },
+      {
+        "name": "History",
+        "w": 43,
+        "h": 22,
+        "x": 0,
+        "y": 335
+      },
+      {
+        "name": "Keyboard shortcuts",
+        "w": 43,
+        "h": 34,
+        "x": 0,
+        "y": 359
+      },
+      {
+        "name": "B01 Page B01",
+        "w": 39,
+        "h": 24,
+        "x": 75,
+        "y": 47
+      },
+      {
+        "name": "Add Page",
+        "w": 24,
+        "h": 24,
+        "x": 116,
+        "y": 47
+      },
+      {
+        "name": "Views",
+        "w": 24,
+        "h": 24,
+        "x": 149,
+        "y": 47
+      },
+      {
+        "name": "Keynote 1",
+        "w": 47,
+        "h": 4,
+        "x": 367,
+        "y": 119
+      },
+      {
+        "name": "Keynote 2",
+        "w": 47,
+        "h": 4,
+        "x": 367,
+        "y": 123
+      },
+      {
+        "name": "Pan",
+        "w": 28,
+        "h": 28,
+        "x": 58,
+        "y": 284
+      },
+      {
+        "name": "Select",
+        "w": 28,
+        "h": 28,
+        "x": 88,
+        "y": 284
+      },
+      {
+        "name": "Wall",
+        "w": 28,
+        "h": 28,
+        "x": 124,
+        "y": 284
+      },
+      {
+        "name": "Elements tools",
+        "w": 16,
+        "h": 28,
+        "x": 152,
+        "y": 284
+      },
+      {
+        "name": "Line",
+        "w": 28,
+        "h": 28,
+        "x": 176,
+        "y": 284
+      },
+      {
+        "name": "Lines tools",
+        "w": 16,
+        "h": 28,
+        "x": 204,
+        "y": 284
+      },
+      {
+        "name": "Rectangle",
+        "w": 28,
+        "h": 28,
+        "x": 228,
+        "y": 284
+      },
+      {
+        "name": "Annotations tools",
+        "w": 16,
+        "h": 28,
+        "x": 256,
+        "y": 284
+      },
+      {
+        "name": "Dimension",
+        "w": 28,
+        "h": 28,
+        "x": 65,
+        "y": 314
+      },
+      {
+        "name": "Annotate tools",
+        "w": 16,
+        "h": 28,
+        "x": 93,
+        "y": 314
+      },
+      {
+        "name": "Place tools",
+        "w": 16,
+        "h": 28,
+        "x": 145,
+        "y": 314
+      },
+      {
+        "name": "Move",
+        "w": 28,
+        "h": 28,
+        "x": 169,
+        "y": 314
+      },
+      {
+        "name": "Modify tools",
+        "w": 16,
+        "h": 28,
+        "x": 197,
+        "y": 314
+      },
+      {
+        "name": "Trim",
+        "w": 28,
+        "h": 28,
+        "x": 221,
+        "y": 314
+      },
+      {
+        "name": "Edit tools",
+        "w": 16,
+        "h": 28,
+        "x": 249,
+        "y": 314
+      }
+    ],
+    "ms": 4950
+  },
+  "surveyScale": {
+    "tappedMeasure": false,
+    "tappedScale": false,
+    "focused": {
+      "tag": "BODY",
+      "name": "",
+      "count": 4
+    },
+    "kb": {
+      "focus": "BODY",
+      "y0": 0,
+      "y1": 844,
+      "covered": true,
+      "kbTop": 508,
+      "inputs": []
+    },
+    "ms": 8008
+  },
+  "totalMs": 20642
+}
