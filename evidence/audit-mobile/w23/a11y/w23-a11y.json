@@ -1,0 +1,250 @@
+{
+  "endedAt": "2026-12-10T06:32:08.721Z",
+  "survey": {
+    "label": "survey-plan",
+    "openMs": 3536,
+    "named": 29,
+    "unnamed": 0,
+    "unnamedSample": [],
+    "namedSample": [
+      "button:Back to documents",
+      "button:Export",
+      "button:Previous page",
+      "button:Jump to page",
+      "button:Zoom and fit options",
+      "button:Zoom out",
+      "button:Zoom in",
+      "option:Fit page",
+      "option:Fit width",
+      "option:Fit height",
+      "button:Page grid",
+      "button:Snapping",
+      "button:Next page",
+      "button:Undo",
+      "button:Redo",
+      "button:Pan",
+      "button:Rectangle Select",
+      "button:Draw"
+    ],
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "Documents"
+      }
+    ],
+    "live": [
+      {
+        "role": null,
+        "live": "polite",
+        "text": "27%"
+      },
+      {
+        "role": "status",
+        "live": "polite",
+        "text": "This is a try-out. Sign in to save your marks. Sign in"
+      }
+    ],
+    "unlabeledImgs": 0,
+    "imgs": 0,
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w23/a11y/survey-plan.png"
+  },
+  "plot": {
+    "label": "plot-job",
+    "openMs": 3568,
+    "named": 13,
+    "unnamed": 0,
+    "unnamedSample": [],
+    "namedSample": [
+      "button:B01 · Pages",
+      "input:Keynote number",
+      "textarea:Keynote 1",
+      "input:Keynote number",
+      "textarea:Keynote 2",
+      "input:Keynote number",
+      "textarea:Keynote 3",
+      "button:Find",
+      "button:Pages",
+      "button:Template",
+      "button:Tools",
+      "button:Layers",
+      "button:File"
+    ],
+    "headings": [
+      {
+        "tag": "H2",
+        "text": "Pages"
+      },
+      {
+        "tag": "H2",
+        "text": "Layers"
+      },
+      {
+        "tag": "H2",
+        "text": "Template"
+      },
+      {
+        "tag": "H3",
+        "text": "Cameras IP58"
+      },
+      {
+        "tag": "H3",
+        "text": "Doors 4"
+      },
+      {
+        "tag": "H3",
+        "text": "Motions"
+      },
+      {
+        "tag": "H3",
+        "text": "Buttons"
+      },
+      {
+        "tag": "H3",
+        "text": "ACPIP"
+      },
+      {
+        "tag": "H3",
+        "text": "IntercomsIP"
+      },
+      {
+        "tag": "H3",
+        "text": "SwitchesIP"
+      },
+      {
+        "tag": "H3",
+        "text": "WAPsIP"
+      },
+      {
+        "tag": "H3",
+        "text": "Data outlets"
+      },
+      {
+        "tag": "H3",
+        "text": "Furniture 3"
+      },
+      {
+        "tag": "H3",
+        "text": "Paging 6"
+      },
+      {
+        "tag": "H3",
+        "text": "LENS IP IP2"
+      },
+      {
+        "tag": "H3",
+        "text": "LENS 14"
+      },
+      {
+        "tag": "H3",
+        "text": "Clocks 7"
+      },
+      {
+        "tag": "H3",
+        "text": "Clocks IP IP3"
+      },
+      {
+        "tag": "H3",
+        "text": "Intrusion IP IP2"
+      },
+      {
+        "tag": "H3",
+        "text": "Intrusion 7"
+      },
+      {
+        "tag": "H3",
+        "text": "Desk stations"
+      },
+      {
+        "tag": "H3",
+        "text": "Viewing stationsIP"
+      },
+      {
+        "tag": "H3",
+        "text": "Solar powerIP"
+      },
+      {
+        "tag": "H3",
+        "text": "Point-to-point radiosIP"
+      },
+      {
+        "tag": "H3",
+        "text": "SensorsIP"
+      },
+      {
+        "tag": "H3",
+        "text": "Unplaced0"
+      },
+      {
+        "tag": "H2",
+        "text": "Schedules"
+      },
+      {
+        "tag": "H2",
+        "text": "Typicals"
+      },
+      {
+        "tag": "H2",
+        "text": "Closets"
+      },
+      {
+        "tag": "H2",
+        "text": "Links"
+      },
+      {
+        "tag": "H2",
+        "text": "Keynotes"
+      },
+      {
+        "tag": "H2",
+        "text": "Annotations"
+      },
+      {
+        "tag": "H2",
+        "text": "History"
+      },
+      {
+        "tag": "H2",
+        "text": "Project settings"
+      },
+      {
+        "tag": "H2",
+        "text": "Settings"
+      },
+      {
+        "tag": "H3",
+        "text": "Profile"
+      },
+      {
+        "tag": "H3",
+        "text": "Appearance"
+      },
+      {
+        "tag": "H3",
+        "text": "Tools"
+      },
+      {
+        "tag": "H3",
+        "text": "Connected services"
+      },
+      {
+        "tag": "H2",
+        "text": "Plot Test Test.plt"
+      }
+    ],
+    "live": [
+      {
+        "role": null,
+        "live": "polite",
+        "text": "Up to date. Plot saves every change to the job file as you work."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": ""
+      }
+    ],
+    "unlabeledImgs": 0,
+    "imgs": 2,
+    "png": "/tmp/qa-evidence/evidence/audit-mobile/w23/a11y/plot-job.png"
+  }
+}
