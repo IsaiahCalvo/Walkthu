@@ -1,0 +1,95 @@
+{
+  "measuredAt": "2026-12-10T14:40:47.274Z",
+  "productCommit": "d16d60b2",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "exit": 0,
+  "samples": 89,
+  "elapsedSec": 3620,
+  "tOpen": {
+    "JSHeapUsedSize": 6544180,
+    "Nodes": 738,
+    "JSEventListeners": 641,
+    "Documents": 12,
+    "elapsedSec": 1,
+    "net": {
+      "req": 48,
+      "fail": 0
+    }
+  },
+  "tInject": {
+    "JSHeapUsedSize": 6868948,
+    "Nodes": 938,
+    "JSEventListeners": 641,
+    "Documents": 12,
+    "elapsedSec": 1
+  },
+  "tCanvas": {
+    "JSHeapUsedSize": 7848412,
+    "Nodes": 962,
+    "JSEventListeners": 808,
+    "Documents": 12,
+    "elapsedSec": 1,
+    "net": {
+      "req": 50,
+      "fail": 0
+    }
+  },
+  "t8": {
+    "JSHeapUsedSize": 8025996,
+    "Nodes": 964,
+    "JSEventListeners": 812,
+    "Documents": 12,
+    "elapsedSec": 481,
+    "net": {
+      "req": 50,
+      "fail": 0
+    }
+  },
+  "last": {
+    "JSHeapUsedSize": 8039000,
+    "Nodes": 958,
+    "JSEventListeners": 811,
+    "Documents": 12,
+    "elapsedSec": 3620,
+    "net": {
+      "req": 50,
+      "fail": 0
+    },
+    "label": "idle-3620s"
+  },
+  "t8ToLast": {
+    "idleMin": 52.3,
+    "heapDeltaB": 13004,
+    "domDelta": -6,
+    "domPerMin": -0.11,
+    "listenersDelta": -1,
+    "documentsDelta": 0,
+    "netLast": 50
+  },
+  "cdpGapsSec": [
+    [
+      1,
+      481,
+      480
+    ],
+    [
+      2073,
+      2396,
+      323
+    ],
+    [
+      3267,
+      3590,
+      323
+    ]
+  ],
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "cmaps": "404 no-store",
+    "leftoverLatest": "CANCELED dpl_2a4w2obsWhXX2uLwm8Lxzmqj6om2 336f17f6"
+  }
+}
