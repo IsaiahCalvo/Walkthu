@@ -1,0 +1,8 @@
+﻿Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said
+F1-C1,Camera,Chain-1210-F,1,,,,ROOM F-101,20.2,77.1,Chain-1210-F note C1: check lens angle,1,0,0,,
+F1-C2,Camera,Chain-1210-F,1,,,,ROOM F-102,47.8,77.1,Chain-1210-F note C2: bracket loose,1,0,0,,
+F1-D1,Door,Chain-1210-F,1,,,,LOBBY F-100,27.9,44.2,Chain-1210-F note D1: door closer worn,1,0,0,,
+F1-I1,Intercom,Chain-1210-F,1,,,,STORAGE F-104,69.3,44.2,Chain-1210-F note I1: no photo on purpose,0,0,0,,
+Node 5,Camera,Chain-1210-F,1,,,,,75.6,78.3,,0,0,0,,
+Node 6,Camera,Chain-1210-F,1,,,,,68.7,72.3,typed in sidebar,0,0,0,,
+Node 10,Camera,Chain-1210-F,1,,,,,19.7,49.6,,0,0,0,,
