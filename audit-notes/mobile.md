@@ -576,6 +576,21 @@ Expo web `:8099` + mock `:54521` still up (throwaway `/tmp/walkthru-expo-web`, n
 
 Comments: [#863](https://github.com/IsaiahCalvo/Walkthu/issues/863#issuecomment-7573580665) [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264#issuecomment-7573580599) [#885](https://github.com/IsaiahCalvo/Walkthu/issues/885#issuecomment-7573580758) [#870](https://github.com/IsaiahCalvo/Walkthu/issues/870#issuecomment-7573580600) [#2251](https://github.com/IsaiahCalvo/Survey/issues/2251#issuecomment-7573581047) [#2245](https://github.com/IsaiahCalvo/Survey/issues/2245#issuecomment-7573581057) [#871](https://github.com/IsaiahCalvo/Walkthu/issues/871#issuecomment-7573581114) [#2224](https://github.com/IsaiahCalvo/Survey/issues/2224#issuecomment-7573581219) [#860](https://github.com/IsaiahCalvo/Walkthu/issues/860#issuecomment-7573581636) [#823](https://github.com/IsaiahCalvo/Walkthu/issues/823#issuecomment-7573581764) (paint still 28/30, not reopened).
 
+### W6 live camera / voice / landscape / theme (~03:15 UTC)
+
+Expo web `:8099` + mock `:54521` still up (throwaway `/tmp/walkthru-expo-web`, never pushed). Survey Vite `:5199` guest. Docker still **no**. Playwright Chromium 390×844, landscape 844×390 and 1180×820, hasTouch, fake media. First pass **77921 ms** + follow-up **18176 ms**. Evidence `qa-evidence` [`306dddf8`](https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-mobile/w6/). Guest / made-up Cedar Studio QA only. No password. No product PR.
+
+| Probe | Timing | Result |
+| --- | --- | --- |
+| Camera / photo | first **48407 ms**; follow-up **7624 ms** (attach **1006 ms**) | Survey: Image → **Take photo** native picker; stamp **Duplicate/Delete**, no Retake (`#877`); Export `Sample floor plan-annotated.pdf` **4667 B** `%PDF-1.7` `/Image`. Walkthru: Photo library Alert fires; denied screen **Walkthru needs the camera…** (`#2255` contrast); MediaStrip Close-only, CameraCapture no Retake, no phone Export → new `#1009`. Tile not shown in node sheet this tick (harness). No Saving chrome (`#873`). Video still `mute` (`#791`; label now “without sound”). |
+| Record / voice | first **8553 ms**; follow-up **6924 ms** | Survey: Record **35 ms** → **0:01 Recording** → Stop **9 ms** → **Record again** + Insert. Freeze/mic-kill **not** retested (`#2259`). Walkthru: start **300 ms** → **0:01 Stop** → Stop **103 ms**; **Master audio save failed** is Expo FS stub, not filed. |
+| Landscape 390 + 820 | **14885 ms** | 844×390 Survey postage-stamp page, Select clipped (`#2131`); Walkthru Record visible, Worn tracker eats plan (`#860`). 1180×820 Survey **desktop** sidebar 85% (`#2191`); Walkthru stretched phone (`#842`). |
+| Dark vs light | **5965 ms** | Both apps **fileDelta 0**. Survey `/mobile` already dark paper `rgb(19, 19, 21)` even under `prefers-color-scheme: light`. Walkthru AppearanceProvider dark-only. Sun filter not re-run (`#2169`). |
+
+**New issue:** Walkthru [#1009](https://github.com/IsaiahCalvo/Walkthu/issues/1009) phone photos have no delete, retake, or export.
+
+Comments: [#877](https://github.com/IsaiahCalvo/Walkthu/issues/877#issuecomment-7573711934) [#2255](https://github.com/IsaiahCalvo/Survey/issues/2255#issuecomment-7573711987) [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873#issuecomment-7573712015) [#791](https://github.com/IsaiahCalvo/Walkthu/issues/791#issuecomment-7573712342) [#2259](https://github.com/IsaiahCalvo/Survey/issues/2259#issuecomment-7573712403) [#2131](https://github.com/IsaiahCalvo/Survey/issues/2131#issuecomment-7573712440) [#2191](https://github.com/IsaiahCalvo/Survey/issues/2191#issuecomment-7573712333) [#842](https://github.com/IsaiahCalvo/Walkthu/issues/842#issuecomment-7573712993) [#860](https://github.com/IsaiahCalvo/Walkthu/issues/860#issuecomment-7573712963) [#2169](https://github.com/IsaiahCalvo/Survey/issues/2169#issuecomment-7573713030).
+
 ### W2 window table (14:01–~16:57 UTC)
 
 | Probe | Result | Timing | Issues |
