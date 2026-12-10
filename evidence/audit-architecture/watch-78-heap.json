@@ -1,0 +1,87 @@
+{
+  "measuredAt": "2026-12-10T11:40:42.768Z",
+  "productCommit": "d16d60b2",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "exit": 0,
+  "samples": 89,
+  "elapsedSec": 3617,
+  "tOpen": {
+    "JSHeapUsedSize": 6537528,
+    "Nodes": 738,
+    "JSEventListeners": 641,
+    "Documents": 12,
+    "elapsedSec": 1,
+    "net": {
+      "req": 49,
+      "fail": 0
+    }
+  },
+  "tInject": {
+    "JSHeapUsedSize": 6812656,
+    "Nodes": 938,
+    "JSEventListeners": 641,
+    "Documents": 12,
+    "elapsedSec": 1
+  },
+  "tCanvas": {
+    "JSHeapUsedSize": 7888224,
+    "Nodes": 957,
+    "JSEventListeners": 811,
+    "Documents": 12,
+    "elapsedSec": 1,
+    "net": {
+      "req": 51,
+      "fail": 0
+    }
+  },
+  "t8": {
+    "JSHeapUsedSize": 8074324,
+    "Nodes": 964,
+    "JSEventListeners": 812,
+    "Documents": 12,
+    "elapsedSec": 481,
+    "net": {
+      "req": 51,
+      "fail": 0
+    }
+  },
+  "last": {
+    "JSHeapUsedSize": 8083312,
+    "Nodes": 958,
+    "JSEventListeners": 811,
+    "Documents": 12,
+    "elapsedSec": 3617,
+    "net": {
+      "req": 51,
+      "fail": 0
+    },
+    "label": "idle-3617s"
+  },
+  "t8ToLast": {
+    "idleMin": 52.3,
+    "heapDeltaB": 8988,
+    "domDelta": -6,
+    "domPerMin": -0.11,
+    "listenersDelta": -1,
+    "documentsDelta": 0,
+    "netLast": 51
+  },
+  "cdpGapsSec": [
+    [
+      1,
+      481,
+      480
+    ],
+    [
+      2073,
+      2399,
+      326
+    ],
+    [
+      3270,
+      3587,
+      317
+    ]
+  ],
+  "note": "Last idle gap is one hung CDP sample; metrics after it matched the plateau. Same pattern as watch-54/68."
+}
