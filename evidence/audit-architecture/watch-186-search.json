@@ -1,0 +1,107 @@
+{
+  "measuredAt": "2026-12-11T20:20:30.070Z",
+  "productCommit": "d16d60b2",
+  "homeSearch": {
+    "calls": 2,
+    "rowsTouched": 201,
+    "wallMs": 6,
+    "note": "Mirrors list.ts MAX_SEARCH_SCAN_BATCHES=100 of 101-row RPC pages, JS-filter for q. No SQL name/address predicate. This seed is 200 walks so the miss stops after 2 calls; the code cap is still 100 HTTP RPCs."
+  },
+  "maxSearchScanBatches": 100,
+  "unsigned": {
+    "homeHtmlQ": {
+      "n": 4,
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfbMs": [
+        73,
+        54,
+        102,
+        42
+      ],
+      "firstMs": 73,
+      "laterMs": [
+        54,
+        102,
+        42
+      ],
+      "medianMs": 63,
+      "location": null
+    },
+    "homeApi": {
+      "n": 4,
+      "http": [
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfbMs": [
+        308,
+        55,
+        454,
+        276
+      ],
+      "firstMs": 308,
+      "laterMs": [
+        55,
+        454,
+        276
+      ],
+      "medianMs": 292,
+      "location": "https://walkthru-ey6.pages.dev/auth"
+    },
+    "staticHome": {
+      "n": 4,
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfbMs": [
+        67,
+        43,
+        69,
+        47
+      ],
+      "firstMs": 67,
+      "laterMs": [
+        43,
+        69,
+        47
+      ],
+      "medianMs": 57,
+      "location": null
+    }
+  },
+  "heapPeek": {
+    "session": "walkthu-heap-184",
+    "elapsedSec": 2399,
+    "heapMb": 8.43,
+    "nodes": 958,
+    "listeners": 811,
+    "documents": 12,
+    "net": {
+      "req": 50,
+      "fail": 0
+    },
+    "deltaHeapBytesVsT8": 8960,
+    "deltaDomVsT8": -6
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.374548,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_84MPUtDrzsp8xjUCZKnrrbqpGRpE e33a4905 watch-184; watch-185 cd3e93c2 not listed yet",
+    "homeFirstControlMs": 5139
+  }
+}
