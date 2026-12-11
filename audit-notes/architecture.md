@@ -1465,6 +1465,13 @@ Started 2026-12-11 ~02:46 UTC. Recurring 20 min. First tick rechecks master/Nigh
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/0e7f2597fb84ad6d3d8d0b30a2f5438577f5bad7/evidence/audit-architecture/watch-129.md
 
+### Cycle 2 / watch-130 (03:20 UTC)
+
+- `origin/master` still **`d16d60b2`**. Nightly READY of that SHA. Live Pages still `app-B0Zvs1pa.js`. Nothing in #759–#891 to close. pdfium still **4,626,775 B**. Manifest **473 B** Function, TTFB **345 ms**. Leftover latest still watch-124 `32318b1c` CANCELED (`dpl_4yqC9dFiuL38S1VCXB4xDPqN6wFS`); watch-125–129 evidence SHAs not listed yet.
+- Realtime: still **one** `.channel(` (`annotation_comments`). Signed-out Home and `/try` 36 s: **0** websockets / **0** frames. Heartbeat **2.4 / min** only after Comments start. Sleep/wake is not a storm (15 s grace). No nodes/presence channel — [#827](https://github.com/IsaiahCalvo/Walkthu/issues/827#issuecomment-7608639932).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/fbe186bd3548f72465da39a522d58f80b6d7fbf3/evidence/audit-architecture/watch-130.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
