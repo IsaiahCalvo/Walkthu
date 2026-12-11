@@ -1,0 +1,154 @@
+{
+  "measuredAt": "2026-12-11T10:48:25.961Z",
+  "productCommit": "d16d60b2",
+  "session": "walkthu-heap-154",
+  "tOpen": {
+    "t": "2026-12-11T10:40:25.803Z",
+    "elapsedSec": 1,
+    "label": "pdf-open",
+    "cdp": {
+      "JSHeapUsedSize": 6556576,
+      "Nodes": 738,
+      "JSEventListeners": 639,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 9741429,
+      "jsHeapTotal": 10479257,
+      "nodes": 425,
+      "pins": 0,
+      "photos": 0,
+      "canvases": 0,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=fb81aef4-b77a-4909-a736-58ef8755d1bb"
+    },
+    "net": {
+      "req": 48,
+      "fail": 0
+    }
+  },
+  "tInject": {
+    "t": "2026-12-11T10:40:25.841Z",
+    "elapsedSec": 1,
+    "label": "after-inject",
+    "cdp": {
+      "JSHeapUsedSize": 6711800,
+      "Nodes": 938,
+      "JSEventListeners": 641,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 9741429,
+      "jsHeapTotal": 10479257,
+      "nodes": 625,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 0,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=fb81aef4-b77a-4909-a736-58ef8755d1bb"
+    },
+    "net": {
+      "req": 49,
+      "fail": 0
+    }
+  },
+  "tCanvas": {
+    "t": "2026-12-11T10:40:26.073Z",
+    "elapsedSec": 1,
+    "label": "pdf-canvas",
+    "cdp": {
+      "JSHeapUsedSize": 8373012,
+      "Nodes": 958,
+      "JSEventListeners": 811,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 11620738,
+      "jsHeapTotal": 12070926,
+      "nodes": 646,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=fb81aef4-b77a-4909-a736-58ef8755d1bb"
+    },
+    "net": {
+      "req": 50,
+      "fail": 0
+    }
+  },
+  "t8": {
+    "t": "2026-12-11T10:48:25.961Z",
+    "elapsedSec": 481,
+    "label": "t8-interactive",
+    "cdp": {
+      "JSHeapUsedSize": 9411624,
+      "Nodes": 964,
+      "JSEventListeners": 812,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 12559774,
+      "jsHeapTotal": 13427894,
+      "nodes": 650,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": true,
+      "path": "/try?file=fb81aef4-b77a-4909-a736-58ef8755d1bb"
+    },
+    "net": {
+      "req": 50,
+      "fail": 0
+    }
+  },
+  "idle511": {
+    "t": "2026-12-11T10:48:56.010Z",
+    "elapsedSec": 511,
+    "label": "idle-511s",
+    "cdp": {
+      "JSHeapUsedSize": 9420584,
+      "Nodes": 958,
+      "JSEventListeners": 811,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 12568964,
+      "jsHeapTotal": 13256108,
+      "nodes": 646,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=fb81aef4-b77a-4909-a736-58ef8755d1bb"
+    },
+    "net": {
+      "req": 50,
+      "fail": 0
+    }
+  },
+  "canvasToT8": {
+    "heapDeltaB": 1038612,
+    "domDelta": 6,
+    "listenerDelta": 1,
+    "net": {
+      "req": 50,
+      "fail": 0
+    }
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.24054,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_4uVGPwfrXhqacxuqS4eqtXKfoCGB 56a7865c watch-153"
+  }
+}
