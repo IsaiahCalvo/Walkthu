@@ -1,0 +1,233 @@
+{
+  "measuredAt": "2026-12-11T17:41:01.370Z",
+  "session": "walkthu-heap-174",
+  "productCommit": "d16d60b2",
+  "elapsedSec": 3613,
+  "samples": 90,
+  "tOpen": {
+    "t": "2026-12-11T16:40:48.790Z",
+    "elapsedSec": 1,
+    "label": "pdf-open",
+    "cdp": {
+      "JSHeapUsedSize": 6556700,
+      "Nodes": 715,
+      "JSEventListeners": 639,
+      "Documents": 11
+    },
+    "page": {
+      "jsHeapUsed": 9741530,
+      "jsHeapTotal": 10741402,
+      "nodes": 425,
+      "pins": 0,
+      "photos": 0,
+      "canvases": 0,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=60e0139b-475a-4464-a14b-696476520a97"
+    },
+    "net": {
+      "req": 49,
+      "fail": 0
+    }
+  },
+  "tInject": {
+    "t": "2026-12-11T16:40:48.832Z",
+    "elapsedSec": 1,
+    "label": "after-inject",
+    "cdp": {
+      "JSHeapUsedSize": 6731900,
+      "Nodes": 915,
+      "JSEventListeners": 641,
+      "Documents": 11
+    },
+    "page": {
+      "jsHeapUsed": 9741530,
+      "jsHeapTotal": 10741402,
+      "nodes": 625,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 0,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=60e0139b-475a-4464-a14b-696476520a97"
+    },
+    "net": {
+      "req": 50,
+      "fail": 0
+    }
+  },
+  "tCanvas": {
+    "t": "2026-12-11T16:40:49.166Z",
+    "elapsedSec": 1,
+    "label": "pdf-canvas",
+    "cdp": {
+      "JSHeapUsedSize": 8183388,
+      "Nodes": 957,
+      "JSEventListeners": 811,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 11501798,
+      "jsHeapTotal": 12567122,
+      "nodes": 646,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=60e0139b-475a-4464-a14b-696476520a97"
+    },
+    "net": {
+      "req": 51,
+      "fail": 0
+    }
+  },
+  "t8": {
+    "t": "2026-12-11T16:48:49.070Z",
+    "elapsedSec": 481,
+    "label": "t8-interactive",
+    "cdp": {
+      "JSHeapUsedSize": 8424420,
+      "Nodes": 964,
+      "JSEventListeners": 812,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 11572529,
+      "jsHeapTotal": 12149901,
+      "nodes": 650,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": true,
+      "path": "/try?file=60e0139b-475a-4464-a14b-696476520a97"
+    },
+    "net": {
+      "req": 51,
+      "fail": 0
+    }
+  },
+  "last": {
+    "t": "2026-12-11T17:41:01.370Z",
+    "elapsedSec": 3613,
+    "label": "idle-3613s",
+    "cdp": {
+      "JSHeapUsedSize": 8433380,
+      "Nodes": 958,
+      "JSEventListeners": 811,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 11581719,
+      "jsHeapTotal": 12158339,
+      "nodes": 646,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=60e0139b-475a-4464-a14b-696476520a97"
+    },
+    "net": {
+      "req": 51,
+      "fail": 0
+    }
+  },
+  "heapDeltaFromT8": 8960,
+  "domDeltaFromT8": -6,
+  "listenerDeltaFromT8": -1,
+  "samplerExited": true,
+  "labels": [
+    "pdf-open",
+    "after-inject",
+    "pdf-canvas",
+    "t8-interactive",
+    "idle-511s",
+    "idle-541s",
+    "idle-571s",
+    "idle-601s",
+    "idle-631s",
+    "idle-661s",
+    "idle-691s",
+    "idle-721s",
+    "idle-751s",
+    "idle-781s",
+    "idle-811s",
+    "idle-841s",
+    "idle-871s",
+    "idle-901s",
+    "idle-931s",
+    "idle-962s",
+    "idle-992s",
+    "idle-1022s",
+    "idle-1052s",
+    "idle-1082s",
+    "idle-1112s",
+    "idle-1142s",
+    "idle-1172s",
+    "idle-1202s",
+    "idle-1232s",
+    "idle-1262s",
+    "idle-1292s",
+    "idle-1322s",
+    "idle-1352s",
+    "idle-1382s",
+    "idle-1412s",
+    "idle-1442s",
+    "idle-1472s",
+    "idle-1502s",
+    "idle-1532s",
+    "idle-1562s",
+    "idle-1592s",
+    "idle-1622s",
+    "idle-1652s",
+    "idle-1682s",
+    "idle-1713s",
+    "idle-1743s",
+    "idle-1773s",
+    "idle-1803s",
+    "idle-1833s",
+    "idle-1863s",
+    "idle-1893s",
+    "idle-1923s",
+    "idle-1953s",
+    "idle-1983s",
+    "idle-2013s",
+    "idle-2043s",
+    "idle-2073s",
+    "idle-2378s",
+    "idle-2409s",
+    "idle-2439s",
+    "idle-2469s",
+    "idle-2499s",
+    "idle-2529s",
+    "idle-2559s",
+    "idle-2589s",
+    "idle-2619s",
+    "idle-2649s",
+    "idle-2679s",
+    "idle-2709s",
+    "idle-2739s",
+    "idle-2769s",
+    "idle-2799s",
+    "idle-2829s",
+    "idle-2859s",
+    "idle-2889s",
+    "idle-2919s",
+    "idle-2949s",
+    "idle-2979s",
+    "idle-3009s",
+    "idle-3039s",
+    "idle-3070s",
+    "idle-3100s",
+    "idle-3130s",
+    "idle-3160s",
+    "idle-3190s",
+    "idle-3220s",
+    "idle-3250s",
+    "idle-3280s",
+    "idle-3583s",
+    "idle-3613s"
+  ]
+}
