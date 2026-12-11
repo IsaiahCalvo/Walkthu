@@ -1,0 +1,58 @@
+{
+  "measuredAt": "2026-12-11T05:47:04Z",
+  "window": 14,
+  "productCommit": "d16d60b2",
+  "liveJs": "29e3048e",
+  "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+  "nightly": {
+    "latestReady": {
+      "sha": "d16d60b2",
+      "id": "dpl_Gnn6nfDR8ikohxy5EoKDez9iELha"
+    },
+    "qaEvidence": "BLOCKED dpl_96FTobZn1joRZcf6b7CEihM6r5wn 3f70044f"
+  },
+  "live": {
+    "appChunk": "app-B0Zvs1pa.js",
+    "homePreloads": [
+      "/assets/vendor-editor-BYEsJdUD.js",
+      "/assets/vendor-pdfjs-D1Jhe0SC.js"
+    ],
+    "manifest": {
+      "http": 200,
+      "bytes": 473,
+      "ttfbSec": 0.258892,
+      "cache": "(none)"
+    },
+    "pdfium": {
+      "http": 200,
+      "bytes": 4626775,
+      "ttfbSec": 0.068309,
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    "cmaps": {
+      "http": 404,
+      "bytes": 0,
+      "ttfbSec": 0.304312,
+      "cache": "no-store"
+    }
+  },
+  "leftoverVercel": {
+    "latest": "CANCELED dpl_4XBFDSrqFFfhjeGBV3XsmU6cmSvo 694c775c",
+    "watch136to137": "d2ad3c4e / 5867d788 not listed yet",
+    "lastReady": "956bcf95 dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+  },
+  "slice": {
+    "watches": "129-137",
+    "ttiMs": 5153,
+    "tryMs": 4513,
+    "recordMs": 3258,
+    "costUserMo": 2.81,
+    "heap": {
+      "session": "walkthu-heap-134",
+      "exit": 0,
+      "elapsedSec": 3630,
+      "samples": 90,
+      "domPerMin": 0
+    }
+  }
+}
