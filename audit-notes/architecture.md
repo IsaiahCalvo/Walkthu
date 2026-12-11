@@ -1843,7 +1843,7 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/85dfbb7bd56609924a8717e252
 ### Cycle 9 / watch-177 (17:40 UTC)
 
 - `origin/master` still **`d16d60b2`**. Nightly READY of that SHA. Live Pages still `app-B0Zvs1pa.js`. Nothing in #759–#891 to close. pdfium still **4,626,775 B**. Manifest **473 B** Function, TTFB **77 ms**. Leftover latest listed watch-174 `57d9d4e1` CANCELED (`dpl_7TXaZPkvEePRdCN2451TpvfrBy4X`). Last READY `956bcf95`.
-- Poll still **4 s / 15 per min**. `/try` idle **36.3 s**: **0** `/ai-jobs`. Unsigned 307 first **858 ms**, later 42–551 ms, median **317 ms**. Heap harvest **3,613 s / 90 samples**, t8→last heap **+8,960 B**, DOM **−6**. Do not close #769 / #767.
+- Poll still **4 s / 15 per min**. `/try` idle **36.3 s**: **0** `/ai-jobs`. Unsigned 307 first **858 ms**, later 42–551 ms, median **317 ms**. Heap harvest **3,613 s / 90 samples**, t8→last heap **+8,960 B**, DOM **−6**. Do not close [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7629403128) / [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7629403027).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/93616be5d5dc224b144a36c883e9e4b347656331/evidence/audit-architecture/watch-177.md
 
