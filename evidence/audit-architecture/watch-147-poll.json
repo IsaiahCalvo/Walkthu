@@ -1,0 +1,69 @@
+{
+  "measuredAt": "2026-12-11T08:40:51Z",
+  "productCommit": "d16d60b2",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36225,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "liveUnsigned": {
+    "aiJobs": {
+      "http": 307,
+      "location": "/auth",
+      "ttfbSec": [
+        0.373168,
+        0.298378,
+        0.258341,
+        0.504917,
+        0.041078,
+        0.24552
+      ],
+      "firstMs": 373,
+      "laterRangeMs": [
+        41,
+        505
+      ],
+      "medianMs": 278
+    },
+    "staticHome": {
+      "http": 200,
+      "ttfbSec": [
+        0.032973,
+        0.048873,
+        0.042499
+      ],
+      "medianMs": 42
+    }
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "homePreloads": [
+      "vendor-editor-BYEsJdUD.js",
+      "vendor-pdfjs-D1Jhe0SC.js"
+    ],
+    "pdfium": {
+      "bytes": 4626775,
+      "ttfbSec": 0.089549,
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    "manifest": {
+      "bytes": 473,
+      "ttfbSec": 0.293523,
+      "http": 200
+    },
+    "cmaps": {
+      "http": 404,
+      "cache": "no-store"
+    },
+    "leftoverVercel": "CANCELED dpl_GYD9E3cN3bF3DLvdxcy9oaQbShpR 9dd54697 watch-144; watch-145/146 not listed yet",
+    "aiJobPollIntervalMs": 4000
+  }
+}
