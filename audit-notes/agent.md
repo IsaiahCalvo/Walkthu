@@ -41,6 +41,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.11 | Watcher 2026-12-10 15:00 UTC + idle-tick (2) **Plot `job check`** | Next idle probe: (2) **Walkthru mocked create+PDF** (no live auth). Do not duplicate #911 / #764 / #778 |
 | 8.12 | Watcher 2026-12-10 18:00 UTC + idle-tick (2) **Walkthru mocked create+PDF** | Next idle probe: (2) **Survey mocked create+PDF** / hubPreview (no live auth). Do not duplicate #747 / #750 / #752 |
 | 8.13 | Watcher 2026-12-10 21:00 UTC + idle-tick (2) **Survey mocked create+PDF** | Next idle probe: (2) **Plot job share recheck** (then Walkthru page rail). Do not duplicate #2114 / #2115 / #2109 / #2156 / #776 |
+| 8.14 | Watcher 2026-12-11 00:00 UTC + idle-tick (2) **Plot job share recheck** | Next idle probe: (2) **Walkthru page rail**. Do not duplicate #776 / #749 / #2156 / #805 |
 
 ---
 
@@ -570,24 +571,24 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-10 **21:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `ed0e451` (from `e2bfcca`; **KAL-922 e2e fakes only, not agent-surface**). **No agent-surface diffs.** Survey mocked create+PDF: project + PDF + 10 items + photo work on fakeDb / WebMCP toolbox; HTTP still has no photo (#2114); three names (#2115); share missing (#2156); kvjob return needs the original job (#2109).
+Baseline SHAs (watcher 2026-12-11 **00:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `6d12154` (from `ed0e451`; **KAL-922 e2e rename/wait, not agent-surface**). **No agent-surface diffs.** Plot job share still missing (#776): `plot share` / `job share` / `project invite` are not commands; MCP cloud list/pull/push is file sync, not an invite.
 
 Recheck recipe (every few hours, no live sign-in):
 
 ```
 git -C /agent/repos/Walkthu fetch origin master && git -C /agent/repos/Walkthu log --oneline d16d60b2..origin/master
 git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline 593f749..origin/claude/gallant-brahmagupta-12ilw6
-git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log --oneline e2bfcca..origin/main
+git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log --oneline 6d12154..origin/main
 ```
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**. Next: **Plot job share recheck** (then Walkthru page rail). Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**. Next: **Walkthru page rail**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**. Next: **Plot job share recheck**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**. Next: **Walkthru page rail**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -670,7 +671,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**. Next: Plot job share recheck.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**. Next: Walkthru page rail.
 
 ---
 
@@ -892,3 +893,22 @@ Create+PDF works for a tiny plan. A real floor still cannot go through MCP. Phot
 | `export_kvjob_return` Plot-origin kvjob | **4 ms** | *No drawings in this Project match the original job* |
 
 HTTP MCP still has no `add_photo` (#2114). Three names (#2115): `add_photo` / `survey_add_photo` / missing on HTTP; `export_summary` / `survey_export` / `export_survey`. WebMCP without supabase: 27 tools (workspace `survey_create_project` / `survey_upload_pdf` only when supabase is passed). Did not file a new ticket. Comments: [#2114](https://github.com/IsaiahCalvo/Survey/issues/2114#issuecomment-7600385004), [#2115](https://github.com/IsaiahCalvo/Survey/issues/2115#issuecomment-7600385013), [#2109](https://github.com/IsaiahCalvo/Survey/issues/2109#issuecomment-7600385007), [#2156](https://github.com/IsaiahCalvo/Survey/issues/2156#issuecomment-7600384986).
+
+---
+
+## 26. Plot job share recheck (idle-tick probe 2 replay)
+
+2026-12-11 00:00 UTC. Leftover Pass13 (`PLOT_JOBS_ROOT=/tmp/plot-jobs-pass13`). Plot `593f749`. No live token.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| `job show Pass13` | **1006 ms** | OK. 201 devices, 23 sheets. `project` is the job name |
+| `plot share` | 773 ms | no command |
+| `plot share invite … --email bot@example.test` | 735 ms | no command |
+| `plot job share Pass13` | 880 ms | no command (suggests job new/show/rename/issue/export…) |
+| `plot project invite` / `project share` | 735 ms | no command |
+| `plot cloud share` / `cloud list` / `invite` | 731–765 ms | no command |
+| MCP `tools/list` | 749 ms | 25 tools. Share-like: `plot_cloud_list_jobs` / `_pull_job` / `_push_job` |
+| MCP `plot_cloud_list_jobs` (no token) | 735 ms | *Set KALVOE_AGENT_TOKEN or pass --token* |
+
+UI still has `inviteToProject`. Cloud MCP list/pull/push a `.plt`; that is not an invite. `schedule sheets --share` packs short schedules onto one sheet. Still open. Did not file a new ticket. Comment: [#776](https://github.com/IsaiahCalvo/Plot/issues/776#issuecomment-7604741546). Leftover: `/tmp/plot-jobs-pass13`.
