@@ -1,0 +1,73 @@
+{
+  "measuredAt": "2026-12-11T01:20:46Z",
+  "productCommit": "d16d60b2",
+  "prices": {
+    "openai": {
+      "http_ok": true,
+      "bytes": 24935,
+      "url": "https://developers.openai.com/api/docs/pricing.md",
+      "has_0045": true,
+      "has_003": true,
+      "gpt_transcribe_snip": "| gpt-live-transcribe | Live transcription | - | - | $0.017 / minute | | gpt-transcribe | Transcription | - | - | $0.0045 / minute | | gpt-4o-transcribe | Transcription | $2.50 | $10.00 | $0.006 / minute |",
+      "mini_snip": "| gpt-4o-mini-transcribe | Transcription | $1.25 | $5.00 | $0.003 / minute | | gpt-4o-transcribe-diarize | Transcription + diarization | $2.50 | $10.00 | $0.006 / minute |",
+      "gpt6_luna_standard": "$0.10 / $0.50"
+    },
+    "cf": {
+      "http_ok": true,
+      "bytes": 282187,
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "has_100000": true,
+      "has_paid": true,
+      "free_snip": "<td>100,000 per day</td>"
+    },
+    "supabase": {
+      "http_ok": true,
+      "bytes": 27732,
+      "url": "https://supabase.com/pricing",
+      "has_25": true,
+      "has_250": true,
+      "has_009": true
+    }
+  },
+  "code": {
+    "gptTranscribePerMin": 0.0045,
+    "gpt4oMiniTranscribePerMin": 0.003,
+    "pollIntervalMs": 4000,
+    "pollsPerMin": 15,
+    "dualPassOff": true,
+    "timingPerMinIfOn": 0.02,
+    "notesModel": "gpt-6-luna",
+    "notesPricesPerMillion": [
+      0.1,
+      0.5
+    ]
+  },
+  "perUserMo": {
+    "sttMin": 600,
+    "sttUsd": 2.7,
+    "notesUsd": 0.11,
+    "dualPassUsd": 0,
+    "dualPassIfOnUsd": 12.0,
+    "cfFunctions": 11580,
+    "pollShare": 0.78,
+    "variableTotalUsd": 2.81,
+    "cfFreeDau": 259
+  },
+  "functionSplit": {
+    "poll": 9000,
+    "photoProxy": 1680,
+    "homePreviews": 600,
+    "assetUrls": 150,
+    "manifestBootstrap": 150
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.339481,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_HjpPcEDdNeZEWUqPan1BWaKqocJv 2f71abbb watch-122"
+  }
+}
