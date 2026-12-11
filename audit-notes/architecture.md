@@ -1686,6 +1686,24 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/ccedf422867bc34b68ca8daee8
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/85270cb8db175708cb7a1ff55975e69552b136dc/evidence/audit-architecture/watch-157.md
 
+### Watch window 16 close (11:47 UTC)
+
+3-hour slice ended. Recurring cycle + 3h timers unsubscribed. Last work on close was the recheck (harvest already on watch-157). Master did not move after `d16d60b2`.
+
+- `origin/master` still **`d16d60b2`**. Live Pages still `app-B0Zvs1pa.js` (`29e3048e` web JS). Nightly READY of that SHA (`dpl_Gnn6nfDR8ikohxy5EoKDez9iELha`). `qa-evidence` Nightly **BLOCKED**.
+- Nothing in #759–#891 closed. Do **not** close #761 (Home still preloads editor+pdfjs; Fast 3G first control **5,145 ms**; cold `/try` **4,521 ms**), #853 (lazy live; 1280 px remains), #886 (cmaps 404 no-store), #764 (pdfium **4,626,775 B**), #759 (manifest **473 B** Function, TTFB **285 ms** this close).
+- Heap vs Plot #789 (watch-157): **0 DOM/min** over 60.4 min (3,625 s, 90 samples). Do not close [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7619226072) (mount cost). Do not file a leak.
+- Hosting (watch-153): variable **~$2.81/user/mo**, almost all `gpt-transcribe` **$2.70**. Poll still **78%** of Functions.
+- #1020: advisor off PRs + verify concurrency landed. Path-filter and mobile split **not**. Do not close #818 / #772.
+- [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) stays filed. Do not re-hand.
+- Top-15 still **1 → 15**. Row 2 TTI updated watch-152 (**5,145 ms**). Row 6 query numbers from watch-149. Row 10 from #1020. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 149–157 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture (harvest: https://github.com/IsaiahCalvo/Walkthu/blob/85270cb8db175708cb7a1ff55975e69552b136dc/evidence/audit-architecture/watch-157.md; close: https://github.com/IsaiahCalvo/Walkthu/blob/d840c3540208b7c600fefff7166bd5d6668d92be/evidence/audit-architecture/watch-158.md)
+
+## Watch window 17 (24/7, 3-hour slices)
+
+Started 2026-12-11 ~11:47 UTC. Recurring 20 min. First tick rechecks master/Nightly, then restarts the architecture probe rotation (Supabase query audit). #817 is closed. #1011 is filed; do not re-hand.
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
