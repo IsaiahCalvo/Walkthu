@@ -1,0 +1,110 @@
+{
+  "measuredAt": "2026-12-11T17:00:40Z",
+  "productCommit": "d16d60b2",
+  "vercelJsonGit": {
+    "**": false,
+    "master": true
+  },
+  "walkthrough": {
+    "projectId": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "live": false,
+    "latestDeployment": {
+      "id": "dpl_7TXaZPkvEePRdCN2451TpvfrBy4X",
+      "sha": "57d9d4e1e99db5f337a91f8389e992060cd7439c",
+      "ref": "qa-evidence",
+      "state": "CANCELED",
+      "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+    },
+    "masterD16d60b2": {
+      "id": "dpl_87pKu7EDDjSw2rfi9K3575BMZeuc",
+      "state": "CANCELED",
+      "target": "production"
+    },
+    "recentCanceled": [
+      {
+        "sha": "57d9d4e1",
+        "id": "dpl_7TXaZPkvEePRdCN2451TpvfrBy4X",
+        "ref": "qa-evidence",
+        "watch": 174
+      },
+      {
+        "sha": "764369c4",
+        "id": "dpl_D1PAYrTYdcoSxn8GHF5FtCWb1fTx",
+        "ref": "qa-evidence",
+        "watch": 173
+      },
+      {
+        "sha": "6d2a314e",
+        "id": "dpl_ADCm6mYvoujE2M3MpmbDt5xod339",
+        "ref": "qa-evidence",
+        "watch": 172
+      },
+      {
+        "sha": "7e627abb",
+        "id": "dpl_J7j9GhBSpyeMSHjpFouHtFsUBsnV",
+        "ref": "qa-evidence",
+        "watch": 171
+      },
+      {
+        "sha": "43090b47",
+        "id": "dpl_9MELF2ttbub2EU1PQtHhCz1AxRZJ",
+        "ref": "qa-evidence",
+        "watch": 170
+      },
+      {
+        "sha": "df881361",
+        "id": "dpl_9JBvKTbM9Ehwp6kwZJrQ3UYcbbB8",
+        "ref": "qa-evidence",
+        "watch": 169
+      }
+    ],
+    "lastReady": {
+      "sha": "956bcf95",
+      "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+    }
+  },
+  "nightly": {
+    "projectId": "prj_oQWeleANmFAdNwpzVYWFYNNuWXna",
+    "latestReady": {
+      "sha": "d16d60b2",
+      "id": "dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+      "ref": "master"
+    },
+    "qaEvidenceBlocked": {
+      "sha": "3f70044f",
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn"
+    }
+  },
+  "heapPeek": {
+    "session": "walkthu-heap-174",
+    "elapsedSec": 1172,
+    "label": "idle-1172s",
+    "cdp": {
+      "JSHeapUsedSize": 8433380,
+      "Nodes": 958,
+      "JSEventListeners": 811,
+      "Documents": 12
+    },
+    "net": {
+      "req": 51,
+      "fail": 0
+    },
+    "t8": {
+      "JSHeapUsedSize": 8424420,
+      "Nodes": 964,
+      "JSEventListeners": 812,
+      "Documents": 12
+    },
+    "heapDeltaFromT8": 8960,
+    "domDeltaFromT8": -6
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.308036,
+    "cmaps": "404 no-store",
+    "homeFirstControlMs": 5449
+  }
+}
