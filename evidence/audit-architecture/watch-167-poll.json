@@ -1,0 +1,88 @@
+{
+  "measuredAt": "2026-12-11T14:41:09Z",
+  "productCommit": "d16d60b2",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36257,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsigned": {
+    "aiJobs": {
+      "n": 6,
+      "http": [
+        307,
+        307,
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfbMs": [
+        60,
+        289,
+        472,
+        321,
+        62,
+        329
+      ],
+      "firstMs": 60,
+      "laterMs": [
+        289,
+        472,
+        321,
+        62,
+        329
+      ],
+      "medianMs": 305,
+      "location": "https://walkthru-ey6.pages.dev/auth",
+      "size": 0
+    },
+    "staticHome": {
+      "n": 6,
+      "http": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfbMs": [
+        46,
+        43,
+        57,
+        63,
+        51,
+        34
+      ],
+      "firstMs": 46,
+      "laterMs": [
+        43,
+        57,
+        63,
+        51,
+        34
+      ],
+      "medianMs": 48,
+      "location": null,
+      "size": 7215
+    }
+  },
+  "leftoverVercel": "CANCELED dpl_At3x6zZiqosh7bwiayiKQHt36KTo 088533d4 watch-166",
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.304077,
+    "cmaps": "404 no-store",
+    "homeFirstControlMs": 5153
+  }
+}
