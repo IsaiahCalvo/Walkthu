@@ -1,0 +1,47 @@
+# Watch window 18 cycle 3 — Storage / media
+
+`origin/master` still **`d16d60b2`** (#1020 YAML). Nightly READY of that SHA (`dpl_Gnn6nfDR8ikohxy5EoKDez9iELha`). Live Pages still `app-B0Zvs1pa.js`. `qa-evidence` Nightly **BLOCKED**. No live sign-in. No product PR.
+
+Nothing in #759–#891 to close:
+
+- [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764): `/embedpdf/pdfium.wasm` **4,626,775 B**, `max-age=0`
+- [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759): manifest **473 B** Function, TTFB **442 ms**
+- [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761): Home still modulepreloads editor + pdfjs; Fast 3G first control **5,153 ms**
+- [#886](https://github.com/IsaiahCalvo/Walkthu/issues/886): `/cmaps/UniJIS-UCS2-H` **404 no-store**
+- [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853): lazy live on `origin/master`; **1280 px / 300 KiB** remains
+- [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813): carousel still original / eager
+
+[#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) stays filed; no new Whisper data.
+
+Leftover `walkthrough` **CANCELED** on watch-170 `43090b47` (`dpl_9MELF2ttbub2EU1PQtHhCz1AxRZJ`). Last READY `956bcf95`. #763 stays open.
+
+## Upload vs stored (`origin/master`)
+
+| Path | What is stored | Resize | Thumb derivative |
+| --- | --- | --- | --- |
+| Phone camera | JPEG `quality: 0.82` | **none** | **none** |
+| Phone library | JPEG `compress: 0.85`, empty `manipulateAsync` | **none** | **none** |
+| Web pin JPEG/PNG | original `File`, cap **100 MB** | **none** | **none** |
+| Web pin HEIC | **JPEG 0.82** (`heic-photo.ts`) | none besides decode | **none** |
+| PDF floor | original PDF **plus** `first-page.jpg` | max **1280 px / 300 KiB** | page rasters only |
+
+Chrome canvas (this tick):
+
+| Picture | Bytes | Encode ms |
+| --- | ---: | ---: |
+| 12 MP JPEG 0.82, sine (busy) | **2,573,395** | 70 |
+| 160×120 JPEG 0.82, sine | **5,434** | 0 |
+| 176×124 (2× list) sine | **5,994** | 0 |
+| 1280×720 0.82 sine (PDF preview, under cap) | **203,316** | 6 |
+
+Busy 12 MP ≈ **2.5 MiB** stored into a **56–80 px** carousel slot.
+
+## Thumbs / Home bytes
+
+- PDF `first-page.jpg`: still 1280 / 300 KiB. Unsigned fake id `/api/floor-assets/…/preview` **404 17 B**, TTFB **613 ms** then **189 ms** (Function). Same for `/api/walkthroughs/…/first-page-preview` **404 17 B / 430 then 608 ms**.
+- Node photos: **no** thumb. Carousel original, `loading="eager"` (#813).
+- Home cards on `origin/master`: `loading="lazy"` (#853 part). First paint ~10 visible × 300 KiB = **~3,000 KiB**. Ten 176×124 JPEGs would be **~60 KiB**. Local `audit/architecture` `walkthrough-thumbnail.tsx` still shows `eager`; measure master, not the notes branch.
+
+Do **not** close #813 or #853. No new issue.
+
+Raw: `watch-171-media.json`
