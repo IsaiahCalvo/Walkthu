@@ -1,0 +1,101 @@
+{
+  "measuredAt": "2026-12-11T20:00:40Z",
+  "productCommit": "d16d60b2",
+  "vercelJsonGit": {
+    "**": false,
+    "master": true
+  },
+  "walkthrough": {
+    "projectId": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "live": false,
+    "latestDeployment": {
+      "id": "dpl_84MPUtDrzsp8xjUCZKnrrbqpGRpE",
+      "sha": "e33a4905d24fc6c08f98dffe33fa22cdd22ed978",
+      "ref": "qa-evidence",
+      "state": "CANCELED",
+      "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+    },
+    "masterD16d60b2": {
+      "id": "dpl_87pKu7EDDjSw2rfi9K3575BMZeuc",
+      "state": "CANCELED",
+      "target": "production"
+    },
+    "recentCanceled": [
+      {
+        "sha": "e33a4905",
+        "id": "dpl_84MPUtDrzsp8xjUCZKnrrbqpGRpE",
+        "ref": "qa-evidence",
+        "watch": 184
+      },
+      {
+        "sha": "58aedf2f",
+        "id": "dpl_6YMMkRovCJMXUDu49M4DzPmtSuGk",
+        "ref": "qa-evidence",
+        "watch": 183
+      },
+      {
+        "sha": "d02a8718",
+        "id": "dpl_NjarPA1wbq2DmcyAmU53TDYLBXkJ",
+        "ref": "qa-evidence",
+        "watch": 182
+      },
+      {
+        "sha": "ad271e82",
+        "id": "dpl_FsuRWguGnvsfRgrp6QmxGPNUZ3sy",
+        "ref": "qa-evidence",
+        "watch": 181
+      },
+      {
+        "sha": "be775e50",
+        "id": "dpl_4vxqMLFBAjNzr57fw5sk7M6msXZH",
+        "ref": "qa-evidence",
+        "watch": 180
+      },
+      {
+        "sha": "137514a8",
+        "id": "dpl_ES1Ph1SPBee31CWyJPXAADXgL1Lh",
+        "ref": "qa-evidence",
+        "watch": 179
+      }
+    ],
+    "lastReady": {
+      "sha": "956bcf95",
+      "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+    }
+  },
+  "nightly": {
+    "projectId": "prj_oQWeleANmFAdNwpzVYWFYNNuWXna",
+    "latestReady": {
+      "sha": "d16d60b2",
+      "id": "dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+      "ref": "master"
+    },
+    "qaEvidenceBlocked": {
+      "sha": "3f70044f",
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn"
+    }
+  },
+  "heapPeek": {
+    "session": "walkthu-heap-184",
+    "elapsedSec": 1202,
+    "label": "idle-1202s",
+    "heapMb": 8.43,
+    "nodes": 958,
+    "listeners": 811,
+    "documents": 12,
+    "net": { "req": 50, "fail": 0 },
+    "t8HeapMb": 8.42,
+    "t8Nodes": 964,
+    "deltaHeapBytes": 8960,
+    "deltaDom": -6
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.323662,
+    "cmaps": "404 no-store",
+    "homeFirstControlMs": 5139
+  }
+}
