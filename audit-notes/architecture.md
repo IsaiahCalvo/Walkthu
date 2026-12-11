@@ -1714,7 +1714,7 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/67fd9574be343334b5e66cbf7c
 ### Cycle 2 / watch-160 (12:20 UTC)
 
 - `origin/master` still **`d16d60b2`**. Nightly READY of that SHA. Live Pages still `app-B0Zvs1pa.js`. Nothing in #759–#891 to close. pdfium still **4,626,775 B**. Manifest **473 B** Function, TTFB **293 ms**. Leftover latest watch-159 `67fd9574` CANCELED (`dpl_J7ViPUhPeX5quQ7sK4StyVCyZU8Q`). Last READY `956bcf95`.
-- Realtime: still **one** `.channel(` (`annotation_comments`). Signed-out Home and `/try` 36 s: **0** websockets / **0** frames. Heartbeat **2.4 / min** only after Comments start. Sleep/wake is not a storm (15 s grace). No nodes/presence channel — [#827](https://github.com/IsaiahCalvo/Walkthu/issues/827).
+- Realtime: still **one** `.channel(` (`annotation_comments`). Signed-out Home and `/try` 36 s: **0** websockets / **0** frames. Heartbeat **2.4 / min** only after Comments start. Sleep/wake is not a storm (15 s grace). No nodes/presence channel — [#827](https://github.com/IsaiahCalvo/Walkthu/issues/827#issuecomment-7620267457).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/6e8ed7ecc8829a514cc16ff677d45f84f980587c/evidence/audit-architecture/watch-160.md
 
