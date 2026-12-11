@@ -1,0 +1,31 @@
+{
+  "openai": {
+    "http_ok": true,
+    "bytes": 24935,
+    "url": "https://developers.openai.com/api/docs/pricing.md",
+    "has_0045": true,
+    "has_003": true,
+    "gpt_transcribe_snip": "ute | | gpt-realtime-whisper | Live transcription | - | - | $0.017 / minute | | gpt-transcribe | Transcription | - | - | $0.0045 / minute | | gpt-4o-transcribe | Transcription | $2.50 | $10.00 | $0.006 / minute | | gpt-4o-mini-transcr",
+    "mini_snip": "te | | gpt-4o-transcribe | Transcription | $2.50 | $10.00 | $0.006 / minute | | gpt-4o-mini-transcribe | Transcription | $1.25 | $5.00 | $0.003 / minute | | gpt-4o-transcribe-diarize | Transcription + diarization | $2.50 | $10.00 | $0.006 / m",
+    "gpt6_luna_snip": ".00 | $5.00 | $0.05 | $1.25 | $2.50 | $2.00 | $7.50 | $0.10 | $2.50 | $5.00 | | gpt-6-luna | $0.10 | $0.50 | $0.01 | $0.125 | $0.25 | $0.20 | $0.75 | $0.02 | $0.25 | $0.50 | | gpt-6-sol | $2.00 | $10.00 | $0.20 | $2.50 | $5.00 | $",
+    "gpt6_luna_standard": "$0.10 / $0.50",
+    "gpt6_luna_row": "| gpt-6-luna | $0.10 | $0.50 | $0.01 | $0.125 | $0.25 | $0.20 | $0.75 | $0.02 | $0.25 | $0.50 |"
+  },
+  "cf": {
+    "http_ok": true,
+    "bytes": 282187,
+    "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+    "has_100000": true,
+    "has_paid": true,
+    "free_snip": "<td>100,000 per day</td>",
+    "paid_snip": "lion included per month <br> +$0.30 per additional million</td>"
+  },
+  "supabase": {
+    "http_ok": true,
+    "bytes": 27732,
+    "url": "https://supabase.com/pricing",
+    "has_25": true,
+    "has_250": true,
+    "has_009": true
+  }
+}
