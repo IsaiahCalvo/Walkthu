@@ -1,0 +1,69 @@
+{
+  "measuredAt": "2026-12-11T20:42:01.531348+00:00",
+  "productCommit": "d16d60b2",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36278,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsigned": {
+    "aiJobs": {
+      "n": 6,
+      "http": [
+        307,
+        307,
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfbMs": [
+        285,
+        317,
+        462,
+        66,
+        308,
+        54
+      ],
+      "firstMs": 285,
+      "laterMs": [
+        317,
+        462,
+        66,
+        308,
+        54
+      ],
+      "medianMs": 296,
+      "location": "https://walkthru-ey6.pages.dev/auth"
+    },
+    "staticHome": {
+      "n": 4,
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfbMs": [
+        46,
+        48,
+        61,
+        43
+      ],
+      "firstMs": 46,
+      "laterMs": [
+        48,
+        61,
+        43
+      ],
+      "medianMs": 47,
+      "location": null
+    }
+  }
+}
