@@ -43,6 +43,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.13 | Watcher 2026-12-10 21:00 UTC + idle-tick (2) **Survey mocked create+PDF** | Next idle probe: (2) **Plot job share recheck** (then Walkthru page rail). Do not duplicate #2114 / #2115 / #2109 / #2156 / #776 |
 | 8.14 | Watcher 2026-12-11 00:00 UTC + idle-tick (2) **Plot job share recheck** | Next idle probe: (2) **Walkthru page rail**. Do not duplicate #776 / #749 / #2156 / #805 |
 | 8.15 | Watcher 2026-12-11 03:00 UTC + idle-tick (2) **Walkthru page rail** | Next idle probe: (2) **Survey page rail**. Do not duplicate #805 / #2181 / #790 |
+| 8.16 | Watcher 2026-12-11 06:00 UTC + idle-tick (2) **Survey page rail** | Next idle probe: (2) **Walkthru share**. Do not duplicate #2181 / #805 / #749 / #776 |
 
 ---
 
@@ -572,7 +573,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-11 **03:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `6d12154` (unchanged). **No agent-surface diffs.** Walkthru page rail still missing (#805): 22 MCP/WebMCP tools; rotate/duplicate/blank/delete/reorder/comments/bookmarks/layers all unknown; REST page paths 404.
+Baseline SHAs (watcher 2026-12-11 **06:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `6d12154` (unchanged). **No agent-surface diffs.** Survey page rail still missing (#2181): WebMCP `survey_go_to_page` only; no rotate/duplicate/blank/delete; HTTP has no page tools.
 
 Recheck recipe (every few hours, no live sign-in):
 
@@ -584,12 +585,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**. Next: **Survey page rail**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**. Next: **Walkthru share**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**. Next: **Survey page rail**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**. Next: **Walkthru share**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -672,7 +673,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**. Next: Survey page rail.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**. Next: Walkthru share.
 
 ---
 
@@ -930,3 +931,20 @@ UI still has `inviteToProject`. Cloud MCP list/pull/push a `.plt`; that is not a
 | REST `/comments`, `/bookmarks`, `/layers` | 0 ms | HTTP 404 |
 
 Desk still rotates, copies, inserts a blank page, and deletes from the floor rail (`use-sheet-page-actions.ts`). Agents can add a floor PDF; they cannot change pages. Still open. Did not file a new ticket. Comment: [#805](https://github.com/IsaiahCalvo/Walkthu/issues/805#issuecomment-7608256116).
+
+---
+
+## 28. Survey page rail (idle-tick probe 2 replay)
+
+2026-12-11 06:00 UTC. WebMCP toolbox + `buildAgentTools`. No live Survey. Survey `6d12154`.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| WebMCP catalog | — | **27 tools**. Has `survey_go_to_page`. No rotate/duplicate/blank/delete/reorder/bookmarks/layers/comments |
+| `survey_go_to_page` 2 | **0 ms** | “Went to page 2 of 4.” Open tab only |
+| `survey_go_to_page` 99 | **0 ms** | *Page must be a whole number from 1 to 4.* |
+| Toolbox `rotate_page` / `duplicate_page` / `insert_blank_page` / `delete_page` / `reorder_pages` | **0 ms** | *Unknown tool …* |
+| Toolbox bookmarks / layers / comments / `go_to_page` | **0 ms** | Unknown |
+| HTTP MCP catalogs | — | No `go_to_page`, no page-rail names |
+
+Desk still has Rotate right, Duplicate, Blank page above, Delete (`pageMenuItems.js`). An agent can scroll to a page in an open tab; it cannot rebuild the drawing. Still open. Did not file a new ticket. Comment: [#2181](https://github.com/IsaiahCalvo/Survey/issues/2181#issuecomment-7611647669). Sister: Walkthu #805.
