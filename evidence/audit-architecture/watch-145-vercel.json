@@ -1,0 +1,90 @@
+{
+  "measuredAt": "2026-12-11T08:00:47Z",
+  "productCommit": "d16d60b2",
+  "vercelJsonGit": {
+    "**": false,
+    "master": true
+  },
+  "walkthrough": {
+    "projectId": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "live": false,
+    "latestDeployment": {
+      "id": "dpl_GYD9E3cN3bF3DLvdxcy9oaQbShpR",
+      "sha": "9dd546975b4dbd776ca967fb2e7cb2e4282a5c44",
+      "ref": "qa-evidence",
+      "state": "CANCELED",
+      "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+    },
+    "masterD16d60b2": {
+      "id": "dpl_87pKu7EDDjSw2rfi9K3575BMZeuc",
+      "state": "CANCELED",
+      "target": "production"
+    },
+    "recentCanceled": [
+      {
+        "sha": "9dd54697",
+        "id": "dpl_GYD9E3cN3bF3DLvdxcy9oaQbShpR",
+        "ref": "qa-evidence",
+        "watch": 144
+      },
+      {
+        "sha": "ea6e6a45",
+        "id": "dpl_Hch8hNJj5Bkad8SMxXpKA4tvNR3t",
+        "ref": "qa-evidence",
+        "watch": 143
+      },
+      {
+        "sha": "c5d18b33",
+        "id": "dpl_Cu7hYbEGUWpNJZ9QF8Kxz1gqbjfo",
+        "ref": "qa-evidence",
+        "watch": 142
+      },
+      {
+        "sha": "ffc005e8",
+        "id": "dpl_CskooKuhYS78m4F2WUNh1eoEMtaJ",
+        "ref": "qa-evidence",
+        "watch": 141
+      },
+      {
+        "sha": "5777044d",
+        "id": "dpl_82bMhqBXDgn4JpKfAWXM7iQ2JLHw",
+        "ref": "qa-evidence",
+        "watch": 140
+      },
+      {
+        "sha": "05d451f4",
+        "id": "dpl_4ECAHtPNoerGZkmUjwXm7xARTY3r",
+        "ref": "qa-evidence",
+        "watch": 139
+      }
+    ],
+    "lastReady": {
+      "sha": "956bcf95",
+      "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+    }
+  },
+  "nightly": {
+    "latestReady": {
+      "sha": "d16d60b2",
+      "id": "dpl_Gnn6nfDR8ikohxy5EoKDez9iELha"
+    },
+    "qaEvidence": "BLOCKED (listed 3f70044f dpl_96FTobZn1joRZcf6b7CEihM6r5wn)"
+  },
+  "heapAtTick": {
+    "elapsedSec": 1202,
+    "heapB": 8425400,
+    "heapMb": 8.43,
+    "dom": 958,
+    "listeners": 811,
+    "documents": 12,
+    "net": 51
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.253122,
+    "cmaps": "404 no-store"
+  }
+}
