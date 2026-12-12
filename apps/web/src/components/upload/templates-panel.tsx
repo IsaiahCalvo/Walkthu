@@ -321,7 +321,12 @@ export function TemplatesPanel({
 
   function openTemplate(template: TemplateRecord) {
     const go = () => {
-      if (template.id !== selectedTemplateId) selectTemplate(template);
+      if (template.id !== selectedTemplateId) {
+        // A name field left open with a refused name belongs to the template
+        // it was on; it doesn't follow to the next one.
+        if (renamingTemplate) cancelTemplateRename();
+        selectTemplate(template);
+      }
       setTileRenameId(null);
       setCategoryQuery("");
       if (phone) {
@@ -337,6 +342,7 @@ export function TemplatesPanel({
   function closeTemplateOnPhone() {
     afterLookEdits(() => {
       swallowTrailingClicks();
+      if (renamingTemplate) cancelTemplateRename();
       setLookSheetOpen(false);
       setTileRenameId(null);
       setCategoryQuery("");
@@ -381,7 +387,12 @@ export function TemplatesPanel({
 
   function pickCategory(nodeTypeId: string) {
     const go = () => {
-      if (nodeTypeId !== selectedType?.id) setSelectedTypeId(nodeTypeId);
+      if (nodeTypeId !== selectedType?.id) {
+        // A refused name stays with its own Category.
+        if (renamingTypeId) cancelTypeRename();
+        setLookRenameHint(null);
+        setSelectedTypeId(nodeTypeId);
+      }
       if (phone) {
         swallowTrailingClicks();
         setLookSheetOpen(true);
@@ -822,6 +833,7 @@ export function TemplatesPanel({
             ) : (
               <>
                 <TemplateEditorHeader
+                  key={selectedTemplate.id}
                   template={selectedTemplate}
                   renaming={renamingTemplate}
                   renameDraft={templateRenameDraft}
