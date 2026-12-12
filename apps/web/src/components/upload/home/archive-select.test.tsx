@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+// KAL-932: Archive picks several to restore or delete forever, as Survey's.
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ArchivePanel, sortArchive } from "./archive-panel";
+
+const mocks = vi.hoisted(() => ({ list: vi.fn(), setArchived: vi.fn(), remove: vi.fn() }));
+vi.mock("@/app/actions/walkthrough-management-actions", () => ({
+  deleteWalkthroughsAction: (ids: string[]) => mocks.remove(ids),
+}));
+vi.mock("@/app/actions/document-archive-actions", () => ({
+  listArchivedDocuments: () => mocks.list(),
+  setDocumentArchived: (id: string, archived: boolean) => mocks.setArchived(id, archived),
+}));
+
+const rows = [{ id: "one", name: "School" }, { id: "two", name: "Office" }, { id: "three", name: "Annex" }];
+const names = () => [...document.querySelectorAll("[data-archive-row]")].map((el) => el.textContent);
+
+function phoneLayout() {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("max-width"),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
+beforeEach(() => {
+  mocks.list.mockResolvedValue(rows);
+  mocks.setArchived.mockResolvedValue({ ok: true });
+  mocks.remove.mockResolvedValue({ ok: true, deleted: 2 });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+describe("Archive", () => {
+  it("shows grey rows while it loads, never a loading line", () => {
+    mocks.list.mockReturnValue(new Promise(() => {}));
+    render(<ArchivePanel onRestore={vi.fn()} />);
+    expect(document.querySelector("[data-skeleton='true']")).toBeTruthy();
+    expect(screen.queryByText("Loading Archive…", { selector: "p" })).toBeNull();
+  });
+
+  it("says why it is empty, and clears a search that finds nothing", async () => {
+    mocks.list.mockResolvedValueOnce([]);
+    render(<ArchivePanel onRestore={vi.fn()} />);
+    expect(await screen.findByText("Nothing in Archive")).toBeTruthy();
+    expect(screen.queryByTestId("select-mode-toggle")).toBeNull();
+    cleanup();
+    render(<ArchivePanel onRestore={vi.fn()} />);
+    await screen.findByText("School");
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search archive" }), { target: { value: "gym" } });
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(names()).toEqual(["School", "Office", "Annex"]);
+  });
+
+  it("sorts by name and back to newest archived first", async () => {
+    render(<ArchivePanel onRestore={vi.fn()} />);
+    await screen.findByText("School");
+    fireEvent.click(screen.getByRole("button", { name: "Sort by Name" }));
+    expect(names()).toEqual(["Annex", "Office", "School"]);
+    fireEvent.click(screen.getByRole("button", { name: "Sort by Name" }));
+    expect(names()).toEqual(["School", "Office", "Annex"]);
+    fireEvent.click(screen.getByRole("button", { name: "Sort by Archived" }));
+    expect(names()).toEqual(["School", "Office", "Annex"]);
+    expect(sortArchive(rows, { key: "archived", dir: "asc" }).map(({ name }) => name)).toEqual(["Annex", "Office", "School"]);
+  });
+
+  it("restores the picks and counts what worked", async () => {
+    const onRestore = vi.fn();
+    mocks.setArchived.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: false });
+    render(<ArchivePanel onRestore={onRestore} />);
+    await screen.findByText("School");
+    fireEvent.click(screen.getByTestId("select-mode-toggle"));
+    fireEvent.click(screen.getByRole("button", { name: "Select all" }));
+    fireEvent.click(document.querySelector("[data-archive-row='three']")!, { metaKey: true });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Restore" }));
+    });
+    expect(mocks.setArchived.mock.calls).toEqual([["one", false], ["two", false]]);
+    expect(onRestore).toHaveBeenCalled();
+    expect(names()).toEqual(["Office", "Annex"]);
+    expect((await screen.findByTestId("home-toast")).textContent).toBe("1 restored, 1 failed");
+  });
+
+  it("deletes the picks forever only after a confirm", async () => {
+    render(<ArchivePanel onRestore={vi.fn()} />);
+    await screen.findByText("School");
+    fireEvent.click(screen.getByTestId("select-mode-toggle"));
+    fireEvent.click(document.querySelector("[data-archive-row='one']")!);
+    fireEvent.click(document.querySelector("[data-archive-row='three']")!, { shiftKey: true });
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole("toolbar")).getByRole("button", { name: "Delete forever" }));
+    });
+    expect(screen.getByText("Delete 3 documents forever?")).toBeTruthy();
+    expect(mocks.remove).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete forever" }));
+    });
+    expect(mocks.remove).toHaveBeenCalledWith(["one", "two", "three"]);
+    expect((await screen.findByTestId("home-toast")).textContent).toBe("3 documents deleted");
+    expect(screen.queryByTestId("select-mode-bar")).toBeNull();
+  });
+
+  it("on a phone, a tap on a row starts Select mode with it picked", async () => {
+    phoneLayout();
+    render(<ArchivePanel onRestore={vi.fn()} />);
+    await screen.findByText("Office");
+    fireEvent.click(document.querySelector("[data-archive-row='two']")!);
+    expect(screen.getByTestId("select-mode-toggle").textContent).toBe("Done");
+    expect(document.querySelector("[data-archive-row='two']")!.getAttribute("aria-pressed")).toBe("true");
+    // The actions take the search field's row on a phone.
+    expect(screen.queryByRole("searchbox", { name: "Search archive" })).toBeNull();
+  });
+});
