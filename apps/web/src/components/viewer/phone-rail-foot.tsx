@@ -1,0 +1,199 @@
+"use client";
+
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useBackLayer } from "@/lib/back-layer";
+import { useMenuKeyboard } from "@/lib/menu-keyboard";
+import type { FloorRecord } from "@/lib/walkthroughs";
+import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom } from "./phone-rail-look";
+import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-input-settings";
+import { leavingProps, useExitPresence } from "./use-exit-presence";
+import { ViewerShareMenu } from "./viewer-share-menu";
+import "./phone-rail.css";
+
+/**
+ * The foot of the phone's left rail, as Survey's (SUITE-RULES, "Where things
+ * sit": on a phone, Share sits at the foot of the left tool rail, above
+ * More). Each menu opens beside the button that opened it.
+ *
+ * More holds the drawing choices that the desktop keeps under the pen's
+ * Draw settings, as Survey's phone More does (owner 2026-12-08): Annotate
+ * with (Pencil or Touch, or Stylus only) and Hold to shape.
+ */
+export function PhoneRailFoot({
+  walkthroughId,
+  title,
+  floors,
+  activeFloorId,
+  canShare,
+  canDraw,
+}: {
+  walkthroughId: string;
+  title: string;
+  floors: ReadonlyArray<FloorRecord>;
+  activeFloorId: string | null;
+  /** The share menu shows where the top bar would show it (edit mode). */
+  canShare: boolean;
+  /** More's drawing choices matter only where marks can be drawn. */
+  canDraw: boolean;
+}) {
+  if (!canShare && !canDraw) return null;
+  return (
+    <div data-testid="phone-rail-foot" className="flex flex-col items-center gap-1">
+      {canShare ? (
+        <ViewerShareMenu
+          walkthroughId={walkthroughId}
+          title={title}
+          floors={floors}
+          activeFloorId={activeFloorId}
+          placement="rail"
+        />
+      ) : null}
+      {canDraw ? <PhoneMoreMenu /> : null}
+    </div>
+  );
+}
+
+const ANNOTATE_WITH: ReadonlyArray<{ stylusOnly: boolean; short: string; label: string; icon: ReactNode }> = [
+  {
+    stylusOnly: false,
+    short: "Pencil or Touch",
+    label: "Annotate with Pencil or Touch",
+    icon: (
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10" />
+        <path d="M12 9.5a1.5 1.5 0 0 1 3 0V11" />
+        <path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.8-2.4L4.3 15.5a1.5 1.5 0 0 1 2.3-1.9L9 16" />
+      </g>
+    ),
+  },
+  {
+    stylusOnly: true,
+    short: "Stylus only",
+    label: "Stylus / Apple Pencil only",
+    icon: (
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+        <path d="M14.5 5.5l3 3" />
+      </g>
+    ),
+  },
+];
+
+function Tick() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" className="ml-auto shrink-0 text-[var(--accent)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+const ROW =
+  "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus)]";
+
+export function PhoneMoreMenu() {
+  const settings = useDrawInputSettings();
+  const [open, setOpen] = useState(false);
+  const [shown, leaving] = useExitPresence(open);
+  const [bottom, setBottom] = useState<number | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const close = useCallback(() => setOpen(false), []);
+  const headingId = useId();
+  const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef, onClose: close });
+  useBackLayer(open, close);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative flex">
+      {shown ? (
+        <div
+          ref={menuRef}
+          role={leaving ? undefined : "menu"}
+          aria-label={leaving ? undefined : "More document options"}
+          data-rail-menu=""
+          data-menu-motion="right"
+          {...leavingProps(leaving)}
+          onKeyDown={menuKeys}
+          style={{ left: RAIL_MENU_LEFT, bottom: bottom ?? 8 }}
+          className="phone-rail-menu fixed z-[90] w-max min-w-56 max-w-[calc(100vw-60px)] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-64px)] overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"
+        >
+          <div role="group" aria-labelledby={headingId}>
+          <p id={headingId} className="phone-rail-menu__heading">Annotate with</p>
+          {ANNOTATE_WITH.map((option) => {
+            const checked = settings.stylusOnly === option.stylusOnly;
+            return (
+              <button
+                key={option.short}
+                type="button"
+                role="menuitemradio"
+                aria-checked={checked}
+                aria-label={option.label}
+                onClick={() => {
+                  setDrawInputSetting("stylusOnly", option.stylusOnly);
+                  setOpen(false);
+                  triggerRef.current?.focus({ preventScroll: true });
+                }}
+                className={ROW}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" className="shrink-0">
+                  {option.icon}
+                </svg>
+                <span>{option.short}</span>
+                {checked ? <Tick /> : null}
+              </button>
+            );
+          })}
+          </div>
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            aria-checked={settings.holdToShape}
+            onClick={() => {
+              setDrawInputSetting("holdToShape", !settings.holdToShape);
+              setOpen(false);
+              triggerRef.current?.focus({ preventScroll: true });
+            }}
+            className={ROW}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" className="shrink-0">
+              <circle cx="7.5" cy="7.5" r="4" />
+              <rect x="12.5" y="12.5" width="8" height="8" rx="1" />
+            </svg>
+            <span>Hold to shape</span>
+            {settings.holdToShape ? <Tick /> : null}
+          </button>
+        </div>
+      ) : null}
+      <span className="inline-flex" data-tip="More document options" data-tip-side="right">
+        <button
+          ref={triggerRef}
+          type="button"
+          data-testid="phone-rail-more"
+          aria-label="More document options"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={(event) => {
+            setBottom(railMenuBottom(event.currentTarget));
+            setOpen((value) => !value);
+          }}
+          className={PHONE_RAIL_BUTTON}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <circle cx="12" cy="5" r="1.6" />
+            <circle cx="12" cy="12" r="1.6" />
+            <circle cx="12" cy="19" r="1.6" />
+          </svg>
+        </button>
+      </span>
+    </div>
+  );
+}

@@ -126,7 +126,8 @@ describe("left Pages rail closes in one glide (KAL-865)", () => {
       vi.advanceTimersByTime(PANEL_EXIT_MS);
     });
     expect(panel.className).toMatch(/(^| )hidden( |$)/);
-    expect(rail.className).toContain("phone:hidden");
+    // The strip stays on a phone too: Survey's slim rail (phone-rail-look.ts).
+    expect(rail.className).not.toContain("phone:hidden");
   });
 });
 

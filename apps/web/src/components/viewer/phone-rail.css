@@ -1,0 +1,36 @@
+/* A menu that opens beside the phone rail slides 8px out from the rail and
+   fades in, and goes back the same way, faster (SUITE-RULES Motion, menu:
+   "It slides 8px from the side it opens on"). The doubled attribute beats
+   the shared drop-down rule in globals.css whatever the load order. */
+@keyframes wt-menu-in-right {
+  from {
+    opacity: 0;
+    translate: -8px 0;
+  }
+}
+@keyframes wt-menu-out-right {
+  to {
+    opacity: 0;
+    translate: -8px 0;
+  }
+}
+[data-menu-motion][data-menu-motion="right"] {
+  animation-name: wt-menu-in-right;
+}
+[data-menu-motion][data-menu-motion="right"][data-leaving] {
+  animation-name: wt-menu-out-right;
+}
+
+/* The phone menu's own rows: 14px words, a 12px heading (the phone type
+   scale), 44px rows from the shared .menu-row rule. */
+.phone-rail-menu__heading {
+  margin: 0;
+  padding: 8px 10px 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.phone-rail-menu .menu-row {
+  font-size: 14px;
+  line-height: 20px;
+}

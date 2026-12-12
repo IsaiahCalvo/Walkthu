@@ -20,6 +20,32 @@ afterEach(() => {
 });
 
 describe("ViewerShareMenu", () => {
+  it("on the phone rail opens beside its button, bottom edges lined up, and slides from the rail", () => {
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
+    render(
+      <ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} placement="rail" />,
+    );
+    const button = screen.getByRole("button", { name: "Share or export" });
+    vi.spyOn(button, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 650, 44, 44));
+    expect(button.className).toContain("h-11 w-11");
+    fireEvent.click(button);
+    const menu = screen.getByRole("menu", { name: "Share or export" });
+    expect(menu.dataset.placement).toBe("rail");
+    expect(menu.dataset.menuMotion).toBe("right");
+    expect(menu.className).toContain("fixed");
+    expect(menu.className).toContain("phone-rail-menu");
+    expect(menu.style.bottom).toBe("150px");
+    expect(menu.style.left).toContain("50px");
+  });
+
+  it("drops down from the top bar by default", () => {
+    render(<ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
+    const menu = screen.getByRole("menu", { name: "Share or export" });
+    expect(menu.className).toContain("top-full");
+    expect(menu.style.bottom).toBe("");
+  });
+
   it("opens one share menu with share and download choices", () => {
     render(
       <ViewerShareMenu

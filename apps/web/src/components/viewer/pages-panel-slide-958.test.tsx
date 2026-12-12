@@ -66,10 +66,10 @@ describe("the Pages panel slides on translate, in step with the drawing (#958)",
     const panel = screen.getByTestId("floor-rail-panel");
     const contents = panel.firstElementChild as HTMLElement;
     expect(panel.className).toContain("transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)]");
-    expect(panel.className).toContain("desk:[translate:0px_0px]");
-    expect(panel.className).toContain("desk:starting:[translate:-320px_0px]");
+    expect(panel.className).toContain("[translate:0px_0px]");
+    expect(panel.className).toContain("starting:[translate:-320px_0px]");
     expect(contents.className).toContain("transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)]");
-    expect(contents.className).toContain("desk:starting:[translate:320px_0px]");
+    expect(contents.className).toContain("starting:[translate:320px_0px]");
     expect(panel.className).not.toContain("clip-path");
   });
 
@@ -79,9 +79,9 @@ describe("the Pages panel slides on translate, in step with the drawing (#958)",
     fireEvent.click(screen.getByRole("button", { name: "Pages" }));
     fireEvent.click(screen.getByRole("button", { name: "Close Pages" }));
     const panel = screen.getByTestId("floor-rail-panel");
-    expect(panel.className).toContain("desk:[translate:-320px_0px]");
-    expect(panel.className).not.toContain("desk:[translate:0px_0px]");
-    expect((panel.firstElementChild as HTMLElement).className).toContain("desk:[translate:320px_0px]");
+    expect(panel.className).toContain("[translate:-320px_0px]");
+    expect(panel.className).not.toContain("[translate:0px_0px]");
+    expect((panel.firstElementChild as HTMLElement).className).toContain("[translate:320px_0px]");
   });
 
   it("keeps the strip above the panel and cuts the panel off at the rail's left edge", async () => {
@@ -92,6 +92,6 @@ describe("the Pages panel slides on translate, in step with the drawing (#958)",
     expect(strip.className).toMatch(/(^| )relative( |$)/);
     expect(strip.className).toContain("z-[1]");
     // Only the left side is cut; the others reach far out, so menus never are.
-    expect(rail.className).toContain("desk:[clip-path:inset(-9999px_-9999px_-9999px_0px)]");
+    expect(rail.className).toContain("[clip-path:inset(-9999px_-9999px_-9999px_0px)]");
   });
 });

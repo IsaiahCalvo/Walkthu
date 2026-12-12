@@ -1146,13 +1146,14 @@
     animation: wt-subrow-lift-out var(--motion-panel) var(--ease-out) forwards;
   }
 
-  [data-testid="phone-left-rail-toggle"],
+  /* The left rail is a slim strip on a phone (no floating toggle); the
+     right rail's toggle steps under the tool's options row. */
   [data-testid="phone-right-rail-toggle"] {
     transition: transform var(--motion-panel) var(--ease-out);
   }
 
   [data-testid="walkthrough-viewer"]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"])
-    :is([data-testid="phone-left-rail-toggle"], [data-testid="phone-right-rail-toggle"]) {
+    [data-testid="phone-right-rail-toggle"] {
     transform: translateY(48px);
   }
 }

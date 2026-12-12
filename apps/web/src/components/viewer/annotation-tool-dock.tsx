@@ -1,6 +1,7 @@
 "use client";
 
 import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-input-settings";
+import { usePhoneWidth } from "./use-phone-width";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { PenTypeMenu } from "./pen-type-picker";
 import {
@@ -1088,6 +1089,7 @@ export function AnnotationToolDock({
   const hatchOn = useWebFeatureOn("hatch-fill");
   const curveOn = useWebFeatureOn("spline-polyline");
   const suiteMatch = useWebFeatureOn("suite-match");
+  const isPhone = usePhoneWidth();
   const rootClass =
     placement === "command-bar"
       ? "flex min-w-max items-center gap-1.5"
@@ -1228,7 +1230,8 @@ export function AnnotationToolDock({
           onPick={(penType) => change({ penType })}
         />
       ) : null}
-      {activeTool === "pen" || activeTool === "highlighter" ? <DrawInputSettings placement={placement} /> : null}
+      {/* On a phone these choices sit in the rail's More (phone-rail-foot.tsx), as Survey's. */}
+      {(activeTool === "pen" || activeTool === "highlighter") && !isPhone ? <DrawInputSettings placement={placement} /> : null}
       {kind === "text" ? (
         <FontPill
           format={style.textFormat}

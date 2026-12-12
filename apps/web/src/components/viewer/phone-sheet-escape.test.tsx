@@ -99,6 +99,8 @@ it("both phone sheets use it", async () => {
   const path = await import("node:path");
   const left = readFileSync(path.resolve(__dirname, "floor-rail.tsx"), "utf8");
   const right = readFileSync(path.resolve(__dirname, "pin-layer/global-workspace-rail.tsx"), "utf8");
-  expect(left).toMatch(/usePhoneSheetEscape\(\{[\s\S]*?reopenTestId: "phone-left-rail-toggle"/);
+  // The left rail stays on a phone (a slim strip): Escape hands focus back
+  // to the strip tab that opened the panel.
+  expect(left).toMatch(/usePhoneSheetEscape\(\{[\s\S]*?sheetRef: panelRef,[\s\S]*?reopenTestId: `floor-rail-tab-\$\{activeTab\}`/);
   expect(right).toMatch(/usePhoneSheetEscape\(\{[\s\S]*?reopenTestId: "phone-right-rail-toggle"/);
 });
