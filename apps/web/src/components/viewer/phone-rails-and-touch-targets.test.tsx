@@ -2,7 +2,8 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { resetBackLayersForTests } from "@/lib/back-layer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { SIDE_PANEL_CLOSE, SIDE_STRIP_BUTTON } from "./side-rail-look";
@@ -130,6 +131,27 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     const subRowBlock = viewerToolbarSrc.match(/data-testid="viewer-tool-subrow"[\s\S]{0,250}/)?.[0];
     expect(subRowBlock).toContain("max-sm:h-12");
     expect(subRowBlock).toContain("pointer-coarse:h-12");
+  });
+
+  it("closes the open right rail on the back gesture, on a phone", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("max-device-width: 599px"),
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    const onOpenChange = vi.fn();
+    render(
+      <GlobalWorkspaceRail open activeTab="notes" onOpenChange={onOpenChange} onSelectTab={() => {}}>
+        <div>Notes body</div>
+      </GlobalWorkspaceRail>,
+    );
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    resetBackLayersForTests();
+    vi.unstubAllGlobals();
   });
 
   it("hides the closed right workspace rail on phone behind a 44x44px toggle button (#372)", () => {

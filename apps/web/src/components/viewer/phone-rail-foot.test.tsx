@@ -127,6 +127,18 @@ describe("the phone's slim left rail (Survey's mobile rail)", () => {
     expect(screen.getByTestId("floor-rail").className).not.toContain("shadow-[var(--shadow-float)]");
   });
 
+  it("closes its open panel on the back gesture, on a phone", async () => {
+    setPhone(true);
+    render(rail());
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+    expect(screen.getByTestId("floor-rail").dataset.open).toBe("true");
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+    expect(screen.getByTestId("floor-rail").dataset.open).toBe("false");
+  });
+
   it("keeps the desktop strip and no phone foot above a phone", () => {
     setPhone(false);
     render(rail());

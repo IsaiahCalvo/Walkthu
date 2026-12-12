@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { resetBackLayersForTests } from "@/lib/back-layer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ViewerShareMenu } from "./viewer-share-menu";
 import { ViewerSaveBackProvider } from "./viewer-save-back";
@@ -87,6 +88,24 @@ describe("ViewerShareMenu", () => {
     expect(menu.className).toContain("phone-rail-menu");
     expect(menu.style.bottom).toBe("150px");
     expect(menu.style.left).toContain("50px");
+  });
+
+  it("on the phone rail, the back gesture closes the Share dialog it opened", async () => {
+    render(
+      <ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} placement="rail" />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Share walkthrough" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    resetBackLayersForTests();
   });
 
   it("drops down from the top bar by default", () => {

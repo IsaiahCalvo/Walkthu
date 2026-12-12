@@ -59,6 +59,8 @@ export function ViewerShareMenu({
   // The menu slides back up and fades on the menu exit time when it closes.
   const [menuShown, menuLeaving] = useExitPresence(menuOpen);
   const [shareOpen, setShareOpen] = useState(false);
+  // So does the Share dialog it opens there.
+  useBackLayer(rail && shareOpen, () => setShareOpen(false));
   const csvPending = useRef(false);
   const [csvBusy, setCsvBusy] = useState(false);
   const [csvError, setCsvError] = useState<string | null>(null);

@@ -22,6 +22,7 @@ import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 import { usePhoneWidth } from "./use-phone-width";
 import { isPanelsOverlay, usePanelsOverlay } from "@/lib/phone-layout";
 import { usePhoneSheetEscape } from "./use-phone-sheet-escape";
+import { useBackLayer } from "@/lib/back-layer";
 import { PHONE_RAIL_WIDTH } from "./phone-rail-look";
 import { useViewerMode } from "./viewer-mode";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
@@ -187,6 +188,9 @@ export function FloorRail({
     onClose: closeSheet,
     reopenTestId: `floor-rail-tab-${activeTab}`,
   });
+  // On a phone the open panel covers the page: the back gesture closes it
+  // first, as Survey's (useBackLayer), before it leaves the walk.
+  useBackLayer(isPhone && !isCollapsed, closeSheet);
   const slotWasCollapsed = useRef(isCollapsed);
   useLayoutEffect(() => {
     const wasCollapsed = slotWasCollapsed.current;

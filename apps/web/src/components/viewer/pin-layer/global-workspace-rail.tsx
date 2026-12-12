@@ -6,6 +6,8 @@ import { SidePanelHead } from "../side-panel-head";
 import { PANEL_EXIT_MS, useExitPresence } from "../use-exit-presence";
 import { railHoldsOpenWidth, useRailEdgeGlide } from "../use-rail-edge-glide";
 import { usePhoneSheetEscape } from "../use-phone-sheet-escape";
+import { usePhoneWidth } from "../use-phone-width";
+import { useBackLayer } from "@/lib/back-layer";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
@@ -119,6 +121,9 @@ export function GlobalWorkspaceRail({
     onClose: closeSheet,
     reopenTestId: "phone-right-rail-toggle",
   });
+  // On a phone the open rail covers the page: back closes it first.
+  const isPhone = usePhoneWidth();
+  useBackLayer(isPhone && open, closeSheet);
   const wide = railHoldsOpenWidth(open, leaving);
   return (
     <>
