@@ -14,6 +14,7 @@ import {
   DIALOG_TITLE,
   buttonClass,
 } from "@/components/dialog-look";
+import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { isLooseSurveyDocuments, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { Segment } from "./settings-controls-primitives";
@@ -59,6 +60,14 @@ export function MoveToProjectDialog({
   const [query, setQuery] = useState("");
   const [destId, setDestId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Back closes it, as its cross does (not while it is working).
+  const busyRef = useRef(busy);
+  useEffect(() => {
+    busyRef.current = busy;
+  }, [busy]);
+  useBackLayer(true, () => {
+    if (!busyRef.current) onClose();
+  });
   const [error, setError] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
   const trapFocus = useDialogFocus(cardRef);
@@ -78,6 +87,7 @@ export function MoveToProjectDialog({
   const here = (id: string) => mode === "move" && currentProjectId !== null && id === currentProjectId;
   const canConfirm = destination !== null && !here(destination.id) && !busy;
   const title = count === 1 && itemName ? itemName : `${count} document${count === 1 ? "" : "s"}`;
+
 
   async function confirm() {
     if (!destination || !canConfirm) return;

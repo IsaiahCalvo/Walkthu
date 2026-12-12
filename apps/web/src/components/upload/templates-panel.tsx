@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BUTTON_PRIMARY, FIELD, PAGE_CARD, buttonClass } from "./home/home-control-classes";
 import { useHomePhone } from "./home/home-pointer";
 import { useHomeToast } from "./home/home-toast";
+import { useBackLayer } from "@/lib/back-layer";
 import {
   CreateTemplateForm,
   TemplateListSidebar,
@@ -376,6 +377,9 @@ export function TemplatesPanel({
     onBack: closeTemplateOnPhone,
     surfaceRef: editorSectionRef,
   });
+  // The system Back (and Android's back button) does the same: the open
+  // template is one back layer under any sheet or menu on it (KAL-931).
+  useBackLayer(phoneDetail, closeTemplateOnPhone);
 
   // The phone's two screens each start at the top, and the list comes back
   // where it was, with focus on the row that was opened.

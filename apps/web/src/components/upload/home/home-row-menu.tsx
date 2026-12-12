@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from "react";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
+import { useBackLayer } from "@/lib/back-layer";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 import { MoreDots } from "@/components/ui/action-icons";
@@ -96,6 +97,8 @@ export function HomeRowMenu({
     if (refocus) triggerRef.current?.focus({ preventScroll: true });
   }, [onClose]);
   const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef, onClose });
+  // Back (the gesture or Android's button) closes an open menu first.
+  useBackLayer(open, onClose);
 
   useEffect(() => {
     if (!open) return;

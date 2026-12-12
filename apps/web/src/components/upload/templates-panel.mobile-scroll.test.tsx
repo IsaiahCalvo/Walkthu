@@ -35,7 +35,7 @@ vi.mock("@/app/actions/template-actions", () => ({
 
 import { TemplatesPanel } from "./templates-panel";
 import { stubPhoneMedia } from "@/test/phone-media";
-import { backLayerCount } from "@/lib/back-layer";
+import { backLayerCount, resetBackLayersForTests } from "@/lib/back-layer";
 
 function makeTemplate(id: string, name: string): TemplateRecord {
   return {
@@ -96,6 +96,7 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
 
   afterEach(() => {
     cleanup();
+    resetBackLayersForTests();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -145,6 +146,33 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     expect(document.activeElement?.getAttribute("data-template-row")).toBe("tpl-2");
   });
 
+  it("goes back to the list from an open template on the system Back, the sheet first", async () => {
+    stubMatchMedia(true);
+    render(<TemplatesPanel templates={templates} />);
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: /^Pass99 Template QA/ }));
+    await flush();
+    expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBe("template");
+    expect(backLayerCount()).toBe(1);
+    fireEvent.click(categoryTile("Camera"));
+    await flush();
+    expect(backLayerCount()).toBe(2);
+
+    const back = async () => {
+      await act(async () => {
+        window.history.back();
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      });
+    };
+    // The sheet closes first; the template stays open.
+    await back();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Node look" })).toBeNull());
+    expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBe("template");
+    // Then Back returns to the list.
+    await back();
+    await waitFor(() => expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBe("list"));
+  });
+
   it("opens a tapped Category's Node look as a sheet with Cancel and Save at its foot", async () => {
     stubMatchMedia(true);
     render(<TemplatesPanel templates={templates} />);
@@ -174,7 +202,8 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     expect(sheet.getAttribute("data-size")).toBe("tall");
     expect(within(sheet).getByTestId("node-look-sheet-handle")).toBeTruthy();
     expect(screen.getByTestId("node-look-sheet-backdrop")).toBeTruthy();
-    expect(backLayerCount()).toBe(1);
+    // The open template is one back layer, the sheet one more on top.
+    expect(backLayerCount()).toBe(2);
     // Cancel and Save sit in the pinned foot, outside the scrolling body.
     expect(saves[0].closest(".phone-sheet__foot")).toBeTruthy();
     expect(saves[0].closest(".phone-sheet__body")).toBeNull();
@@ -185,7 +214,7 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     // It slides out, then is gone.
     await waitFor(() => expect(sheet.getAttribute("data-phase")).toBe("closing"));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Node look" })).toBeNull());
-    expect(backLayerCount()).toBe(0);
+    expect(backLayerCount()).toBe(1);
   });
 
   it("opens a new template at once after it is made", async () => {

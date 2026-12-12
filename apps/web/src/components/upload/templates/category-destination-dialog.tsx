@@ -12,6 +12,7 @@ import {
   DIALOG_TITLE,
   buttonClass,
 } from "@/components/dialog-look";
+import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { PICK_OFF, PICK_ON, SELECT_FIELD } from "../home/home-control-classes";
@@ -51,6 +52,8 @@ export function CategoryDestinationDialog({
   onConfirm: (templateId: string, mode?: CategoryMoveMode) => void;
 }) {
   const accept = initialMode === "accept";
+  // Back closes it, as Cancel does (KAL-931).
+  useBackLayer(true, onCancel);
   const [mode, setMode] = useState<CategoryMoveMode>(initialMode === "copy" ? "copy" : "move");
   const card = useRef<HTMLDivElement>(null);
   const keepFocus = useDialogFocus(card);
