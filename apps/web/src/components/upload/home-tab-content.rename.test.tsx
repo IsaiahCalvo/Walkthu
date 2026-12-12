@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import type { Walkthrough } from "./home/home-types";
+import { flushPendingWalkthroughRenames } from "@/lib/walkthrough-rename-outbox";
 import { HomeTabContent } from "./home-tab-content";
 
 const mockRename = vi.fn();
@@ -149,5 +150,44 @@ describe("renaming from Home after a cross-tab conflict", () => {
     });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText("Deliberate Final Name")).toBeTruthy();
+  });
+});
+
+describe("renaming from Home with no connection (#1029)", () => {
+  it("closes on the new name, keeps it on this device, and sends it when the connection is back", async () => {
+    window.localStorage.clear();
+    const walk: Walkthrough = {
+      id: "00000000-0000-4000-8000-000000000002",
+      name: "P27ZIG307e walk",
+      address: null,
+      status: "field-ready",
+      updated_at: "2026-11-25T15:53:50Z",
+    };
+    mockRename
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValueOnce({ ok: true, updatedAt: "2026-11-25T16:01:00Z" });
+
+    render(<HomeTabContent {...homeProps([walk])} />);
+    fireEvent.click(screen.getByRole("button", { name: "Rename P27ZIG307e walk" }));
+    fireEvent.change(screen.getByLabelText("Document name"), { target: { value: "P27-OFF-WALK" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    });
+
+    // Not stuck on "Saving…": the dialog closes and the card shows the new name.
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText("P27-OFF-WALK")).toBeTruthy();
+    expect(mockRename).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+      await flushPendingWalkthroughRenames();
+    });
+    expect(mockRename).toHaveBeenNthCalledWith(2, {
+      walkthroughId: walk.id,
+      name: "P27-OFF-WALK",
+      expectedName: "P27ZIG307e walk",
+    });
+    expect(window.localStorage.getItem("walkthru:pending-walk-renames")).toBeNull();
   });
 });

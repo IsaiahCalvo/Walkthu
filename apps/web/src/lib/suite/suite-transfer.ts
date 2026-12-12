@@ -3,7 +3,6 @@ import { getPublicSupabaseEnv } from "@/lib/env";
 import { webReleaseChannel } from "@/lib/release-channel";
 import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 import { createClient } from "@/utils/supabase/client";
-import { SHARED_ISSUER } from "@/lib/supabase/kalvoe-shared-auth-storage";
 
 export const SUITE_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export type SuiteApp = "walkthru" | "survey" | "plot";
@@ -36,9 +35,12 @@ function validatedStorageUrl(value: string): string {
   return url.href;
 }
 
+// The transfer goes to the same Supabase project that signed this session in,
+// with that session's own token, so any project that runs suite-transfer
+// takes it: the hosted suite project, and a local or e2e stack (#1012, #1031).
+// Only a project without the function can't, and says so below.
 async function transferRequest<T>(body: Record<string, unknown>): Promise<T> {
   const { url, publishableKey } = getPublicSupabaseEnv("Kal Voe transfers");
-  if (new URL(url).hostname !== SHARED_ISSUER) throw new Error("Kal Voe transfers need a shared account.");
   const { data, error } = await createClient().auth.getSession();
   if (error || !data.session) throw new Error("Sign in to transfer a project file.");
   const response = await fetch(new URL("/functions/v1/suite-transfer", url), {
@@ -57,6 +59,7 @@ async function transferRequest<T>(body: Record<string, unknown>): Promise<T> {
     if (reason === "not_allowed") throw new Error("You do not have access to this project transfer.");
     if (reason === "not_signed_in") throw new Error("Sign in to transfer a project file.");
     if (reason === "no_transfer") throw new Error("This transfer has expired or was removed.");
+    if (response.status === 404) throw new Error("This server can't send files between Kal Voe apps.");
     throw new Error("The project transfer failed. Try again.");
   }
   return response.json() as Promise<T>;
