@@ -227,18 +227,29 @@ async function sendAll() {
   }
 }
 
+/** Asked for while a flush ran: it may have read the kept rows already. */
+let flushAgain = false;
+
 /** Sends every rename kept on this device. Safe to call at any time. */
 export function flushPendingWalkthroughRenames(): Promise<void> {
-  if (flushing) return flushing;
-  // Started after the lock is set, so a rename saved while this one starts
-  // joins it instead of starting a second flush.
-  const run = Promise.resolve().then(sendAll);
+  if (flushing) {
+    flushAgain = true;
+    return flushing;
+  }
+  const run = (async () => {
+    // Let the lock below be set first, so a rename saved while this one
+    // starts joins it instead of starting a second flush beside it.
+    await Promise.resolve();
+    try {
+      do {
+        flushAgain = false;
+        await sendAll();
+      } while (flushAgain && !browserOffline());
+    } finally {
+      flushing = null;
+    }
+  })();
   flushing = run;
-  // Cleared once settled, never inside sendAll, for the same reason.
-  const clear = () => {
-    if (flushing === run) flushing = null;
-  };
-  void run.then(clear, clear);
   return run;
 }
 
