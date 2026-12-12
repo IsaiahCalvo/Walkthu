@@ -51,6 +51,10 @@ import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit
 import { sortedImportedMarks, movedImportedOrder, zOrderDirectionForKey, type ImportedShapeMove } from "@/lib/imported-shape-order";
 import { markClipboardCommand, copyImportedMark, readCopiedImportedMark, subscribeCopiedMarks } from "./stroke-layer/mark-clipboard";
 import { ImportedShapeMenu, type ImportedShapeCommand } from "./selection/imported-shape-menu";
+import { ImportedShapeColourSheet } from "./selection/imported-shape-colour-sheet";
+import type { QuickBarStylePatch } from "./selection/selection-quick-bar";
+import type { ImportedLineStyle } from "@/lib/imported-shape-line-style";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { longPressMayArm, useTouchLongPress, type LongPress } from "./touch-long-press";
 import { requestImportedShapeComments } from "./comments/comments-store";
 import { TOAST, TOAST_ACTION, TOAST_ERROR } from "../toast-look";
@@ -138,6 +142,9 @@ export function PdfImportedAnnotationOverlay({
   const suppressNextLayerClickRef = useRef(false);
   const [capturedHandle, setCapturedHandle] = useState<ImportedAnnotationDragMode | null>(null);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number; touch: boolean } | null>(null);
+  // A phone recolours from the shape's menu (the quick bar there has no discs).
+  const phone = usePhoneLayout();
+  const [colourFor, setColourFor] = useState<string | null>(null);
   const clipboard = useSyncExternalStore(subscribeCopiedMarks, readCopiedImportedMark, () => null);
   const annotationsRef = useRef(annotations);
   useLayoutEffect(() => {
@@ -221,6 +228,13 @@ export function PdfImportedAnnotationOverlay({
       drainingKeyboardEditsRef.current = false;
     }
   }, [replaceAnnotation, unsupportedAppearanceIds]);
+
+  // One paint change for the quick bar and the phone colour sheet.
+  const restyle = (annotation: PdfImportedAnnotation, patch: QuickBarStylePatch<ImportedLineStyle>) => {
+    const original = annotationAppearances.get(annotation.copySourceId ?? annotation.id)?.originalPaint;
+    keyboardEditQueueRef.current.push({ annotationId: annotation.id, apply: (next) => patchImportedPaint(next, original, patch) });
+    void drainKeyboardEdits();
+  };
   const canEdit =
     interactive &&
     !isReadonly &&
@@ -266,6 +280,7 @@ export function PdfImportedAnnotationOverlay({
   );
   const visibleAnnotations = useMemo(() => orderedAnnotations.map(entry => entry.annotation), [orderedAnnotations]);
   const menuAnnotation = visibleAnnotations.find(annotation => annotation.id === menu?.id);
+  const colourAnnotation = visibleAnnotations.find(annotation => annotation.id === colourFor);
   const annotationIdsOnPage = useMemo(
     () => new Set(visibleAnnotations.map((annotation) => annotation.id)),
     [visibleAnnotations],
@@ -771,11 +786,7 @@ export function PdfImportedAnnotationOverlay({
                 userScale,
               )}
               mark={importedQuickBarMark(selectedAnnotation,annotationAppearances.get(selectedAnnotation.copySourceId ?? selectedAnnotation.id)?.originalPaint)}
-              onStyle={patch=>{
-                const original=annotationAppearances.get(selectedAnnotation.copySourceId ?? selectedAnnotation.id)?.originalPaint;
-                keyboardEditQueueRef.current.push({annotationId:selectedAnnotation.id,apply:annotation=>patchImportedPaint(annotation,original,patch)});
-                void drainKeyboardEdits();
-              }}
+              onStyle={patch=>restyle(selectedAnnotation,patch)}
               onMore={selectedAnnotations.length === 1 && /^(square|circle)$/i.test(selectedAnnotation.subtype)
                 ? point => setMenu({...point, id: selectedAnnotation.id}) : undefined}
               onComment={canEdit && selectedAnnotations.length === 1 && /^(square|circle)$/i.test(selectedAnnotation.subtype)
@@ -810,7 +821,20 @@ export function PdfImportedAnnotationOverlay({
         canPaste={clipboard?.scope === keyboardEditOwnershipKey}
         stack={orderedAnnotations} index={visibleAnnotations.indexOf(menuAnnotation)}
         onCommand={command => runShapeCommand(command, menuAnnotation)}
+        onColour={phone && /^(square|circle)$/i.test(menuAnnotation.subtype) ? () => setColourFor(menuAnnotation.id) : undefined}
+        onComment={editScope && /^(square|circle)$/i.test(menuAnnotation.subtype)
+          ? () => requestImportedShapeComments(editScope, menuAnnotation) : undefined}
         onArrange={direction => arrange(menuAnnotation.id, direction)} onClose={() => setMenu(null)} />}
+      {canEdit && phone ? (
+        <ImportedShapeColourSheet
+          open={Boolean(colourAnnotation) && !colourAnnotation?.style?.locked}
+          mark={colourAnnotation
+            ? importedQuickBarMark(colourAnnotation, annotationAppearances.get(colourAnnotation.copySourceId ?? colourAnnotation.id)?.originalPaint)
+            : null}
+          onStyle={(patch) => { if (colourAnnotation) restyle(colourAnnotation, patch); }}
+          onClose={() => setColourFor(null)}
+        />
+      ) : null}
       {/* Survey's one toast at the bottom centre, a row of the viewer's toast
           stack on the body, so the zoomed page's transform does not carry it
           and it never covers another toast. It fades out instead of cutting. */}

@@ -42,7 +42,10 @@ const CompactColorPicker = CompactColorPickerJs as unknown as ComponentType<{
   color: string;
   opacity: number;
   onChange: (hex: string, alpha: number, meta?: { phase: "preview" | "commit" }) => void;
-  onClose: () => void;
+  /** None: no tap-outside barrier (a phone sheet closes itself). */
+  onClose?: () => void;
+  /** 'phone' fills its host's width, as Survey's phone colour sheet. */
+  platform?: "desktop" | "phone";
   showOpacity?: boolean;
   minOpacity?: number;
   firstPreset?: "transparent" | "none";
@@ -873,6 +876,72 @@ function ColourPreviewCard({
   );
 }
 
+/** What a pick in the picker changes: the fill on the Fill tab (see-through
+ * with no fill yet means none), else the border, never below its floor. */
+export function pickedColourChange(
+  onFillTab: boolean,
+  filled: boolean,
+  hex: string,
+  alpha: number,
+  minOpacity?: number,
+): ColourChange {
+  if (onFillTab) {
+    return alpha <= 0 && !filled ? { fillColor: "none" } : { fillColor: hex, fillOpacity: alpha };
+  }
+  // The see-through cell would hide the mark; a border keeps a floor.
+  return { color: hex, opacity: Math.max(minOpacity ?? MIN_STROKE_OPACITY, alpha) };
+}
+
+/**
+ * The colour picker laid in a phone sheet rather than over a swatch, as
+ * Survey's phone colour sheet (boards 17/18): it fills the sheet's width,
+ * shows Fill and Border tabs for a shape that can be filled, and has no
+ * tap-outside barrier of its own (the sheet closes itself).
+ */
+export function SheetColourPicker({
+  color,
+  opacity,
+  fillColor,
+  fillOpacity,
+  hasFill = false,
+  minOpacity,
+  onChange,
+}: {
+  color: string;
+  opacity: number;
+  fillColor?: string;
+  fillOpacity?: number;
+  hasFill?: boolean;
+  minOpacity?: number;
+  onChange: (change: ColourChange) => void;
+}) {
+  const [tab, setTab] = useState<"fill" | "border">(() => (hasFill ? "fill" : "border"));
+  const filled = Boolean(fillColor && fillColor !== "none");
+  const onFillTab = hasFill && tab === "fill";
+  return (
+    <CompactColorPicker
+      platform="phone"
+      color={onFillTab ? (filled ? fillColor! : "#ffffff") : color}
+      opacity={onFillTab ? (filled ? fillOpacity ?? 1 : 0) : opacity}
+      minOpacity={onFillTab ? 0 : minOpacity ?? MIN_STROKE_OPACITY}
+      firstPreset="transparent"
+      tabs={
+        hasFill
+          ? {
+              items: [
+                { id: "fill", label: "Fill" },
+                { id: "border", label: "Border" },
+              ],
+              active: tab,
+              onSelect: (id: string) => setTab(id === "fill" ? "fill" : "border"),
+            }
+          : null
+      }
+      onChange={(hex: string, alpha: number) => onChange(pickedColourChange(onFillTab, filled, hex, alpha, minOpacity))}
+    />
+  );
+}
+
 export function ColourCluster({
   tool,
   color,
@@ -914,16 +983,7 @@ export function ColourCluster({
   const pickerColour = onFillTab ? (filled ? fillColor! : "#ffffff") : color;
   const pickerOpacity = onFillTab ? (filled ? fillOpacity ?? 1 : 0) : opacity;
 
-  const apply = (hex: string, alpha: number) => {
-    if (onFillTab) {
-      if (alpha <= 0 && !filled) onChange({ fillColor: "none" });
-      else onChange({ fillColor: hex, fillOpacity: alpha });
-      return;
-    }
-    // The see-through cell would hide the mark; a border keeps a floor.
-    const floor = minOpacity ?? MIN_STROKE_OPACITY;
-    onChange({ color: hex, opacity: Math.max(floor, alpha) });
-  };
+  const apply = (hex: string, alpha: number) => onChange(pickedColourChange(onFillTab, filled, hex, alpha, minOpacity));
 
   return (
     <span ref={anchorRef} className="inline-flex items-center" data-survey-part="" data-markup-colour="">
