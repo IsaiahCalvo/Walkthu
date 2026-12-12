@@ -72,7 +72,10 @@ export function useDocumentActions({
   }, []);
 
   const run = useCallback(async (work: () => Promise<void>) => {
-    if (busyRef.current) return;
+    if (busyRef.current) {
+      showToast({ text: "Still working on the last change\u2026" });
+      return;
+    }
     busyRef.current = true;
     setBusy(true);
     try {
@@ -81,7 +84,7 @@ export function useDocumentActions({
       busyRef.current = false;
       setBusy(false);
     }
-  }, []);
+  }, [showToast]);
 
   const restore = useCallback(async (docs: readonly DocumentRef[]) => {
     const { done, failed } = await eachOf(docs, async (doc) => (await setDocumentArchived(doc.id, false)).ok);

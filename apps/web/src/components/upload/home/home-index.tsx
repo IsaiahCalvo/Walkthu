@@ -12,7 +12,6 @@ import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
 import { HomeSearchField } from "./home-search-field";
 import { opensOnTap, useHomePhone, useHomeWide } from "./home-pointer";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
-import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import {
   allPicked,
   keyIsForSomethingElse,
@@ -230,7 +229,8 @@ export function HomeIndex({
   const showPreview = wide && previewOpen && previewWalkthrough !== null;
   // Two or more picked: the pane lists them and what can be done to all.
   const showSelectionPane = showPreview && selectedDocs.length >= 2;
-  const pickedId = showPreview && !showSelectionPane ? previewWalkthrough.id : null;
+  const pickedId = showPreview && !showSelectionPane &&
+    (selectedIds.size === 0 || selectedIds.has(previewWalkthrough.id)) ? previewWalkthrough.id : null;
   // Survey's list (KAL-932): a click picks the row and previews it,
   // Shift-click picks a range, Cmd/Ctrl-click adds or takes away one. In
   // Select mode a plain click adds or takes away one.
@@ -245,7 +245,10 @@ export function HomeIndex({
     anchorRef.current = next.anchor;
     setSelection(next.selected);
     if (!selectMode) {
-      setPreviewId(w.id);
+      // The pane shows the one picked row, or the row just added; a row
+      // Cmd-clicked away leaves the pane on what it showed.
+      const only = next.selected.size === 1 ? [...next.selected][0] : null;
+      if (only || next.selected.has(w.id)) setPreviewId(only ?? w.id);
       setPreviewOpen(true);
     }
   };

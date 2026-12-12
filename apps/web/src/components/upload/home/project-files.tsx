@@ -163,7 +163,7 @@ export function ProjectFiles({
           <span className="font-normal tabular-nums">{shown.length}</span>
         </h3>
         {shown.length ? (
-          <div className={`ml-auto flex min-w-0 items-center gap-1 ${phone ? "w-full flex-row-reverse justify-end" : ""}`}>
+          <div className={`ml-auto flex min-w-0 items-center gap-1 ${phone && selectMode ? "w-full flex-row-reverse justify-end" : ""}`}>
             {selectMode ? (
               <SelectModeBar
                 label="Document actions"

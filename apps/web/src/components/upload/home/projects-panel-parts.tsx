@@ -122,7 +122,7 @@ export function ProjectListPane({
                   aria-current={picked && !selectMode ? "true" : undefined}
                   aria-pressed={selectMode ? checked : undefined}
                   onClick={(event) => (onRowClick ? onRowClick(entry, event) : onPick(entry))}
-                  className={`${LIST_ROW} gap-2.5 ${menu ? "pr-9 max-md:pr-12" : ""} ${(selectMode ? checked : picked) ? PICK_ON : "cursor-pointer"}`}
+                  className={`${LIST_ROW} gap-2.5 ${menu ? "pr-9 max-md:pr-12" : ""} ${selectMode ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked ? PICK_ON : "cursor-pointer"}`}
                 >
                   {selectMode && actions.length ? <SelectCheckbox checked={checked} /> : null}
                   <span className="min-w-0 truncate">{entry.name}</span>
