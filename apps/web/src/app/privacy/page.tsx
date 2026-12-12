@@ -5,6 +5,7 @@ import {
   LEGAL_COMPANY_LOCATION,
   LEGAL_COMPANY_NAME,
   LEGAL_CONTACT_EMAIL,
+  PRIVACY_LAST_UPDATED,
   WALKTHRU_APP_URL,
 } from "@/lib/legal-info";
 
@@ -20,7 +21,11 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalDocumentShell title="Privacy Policy" currentPath="/privacy">
+    <LegalDocumentShell
+      title="Privacy Policy"
+      currentPath="/privacy"
+      lastUpdated={PRIVACY_LAST_UPDATED}
+    >
       <h2>Who we are</h2>
       <p>
         Walkthru is run by {LEGAL_COMPANY_NAME}, a New Jersey limited liability
