@@ -4,7 +4,7 @@ Auditor pass on Walkthru (`IsaiahCalvo/Walkthu`). Notes only. No product-code PR
 
 - Branch: `audit/architecture`
 - Evidence: `qa-evidence` / `evidence/audit-architecture/`
-- Measured commit: `611fe5b0` (`origin/master`, #1039 Home tabs). Live Pages now `app-BvuSBtDw.js`. Nightly READY of `611fe5b0`. `qa-evidence` Nightly is BLOCKED.
+- Measured commit: `ddd6300d` (`origin/master`, #1040 README). Live Pages still `app-BvuSBtDw.js` (#1039 Home tabs). Nightly READY of `ddd6300d`. `qa-evidence` Nightly is BLOCKED.
 - Date: 2026-12-11
 
 ## Claude: work this list, in this order
@@ -31,7 +31,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 
 Do **not** chase until the table is done: Postgres at 1,200 Nodes (**1.3 ms** with RLS), empty `pdf-lib` writes (**< 70 ms**), Cloudflare Functions $ at 10/100 DAU (**$0**). Dual-pass STT (#766) is already optional — leave it off. HEIC (#779) is already lazy.
 
-Follow-ons after 15 (not in the working set): [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) on-device Whisper base.en default (**$2.70/user/mo**; filed, do not re-hand), #783 jsdom (**208.3 s** wall, **304** files median **160 ms** vs node **8.2 ms**), #768 `stroke-layer.tsx` **6,839** lines (`PageStrokeOverlay` **4,824**; viewer **944,759 / 276,312 gzip**), #763 leftover Vercel `walkthrough` still CANCELED on every evidence push (master `d16d60b2` `dpl_87pKu7EDDjSw2rfi9K3575BMZeuc`; latest leftover watch-254 `1b204e24` `dpl_CrmmD7pUbB3Gpk3ZnYECXCXn6MzH`; last READY `956bcf95`; `vercel.json` still `master: true`; project `live: false`), #840 Home search 100 RPC loop (still 100 on `611fe5b0`; 200-walk miss **2** calls / **5 ms**; unsigned `/api/walkthroughs/home?q=` 307 first **58 ms**, later 34–281 ms, median **56 ms**), #769 transcription poll **15 / min** Function (`/try` idle 36.2 s: **0** `/ai-jobs`; unsigned 307 n=6 first **338 ms**, later 58–526 ms, median **215 ms**; heap `/try` net frozen **51** over 60.3 min), [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs `asset-urls` **~15 / hour** (unsigned 307 median **66 ms**; PDF TTL still 5 min), [#891](https://github.com/IsaiahCalvo/Walkthu/issues/891) JSZip still **96,024 B** plus fflate (`visio-import-B8su044F.js` **10,754 B**) plus exceljs lazy **930 KiB**, [#762](https://github.com/IsaiahCalvo/Walkthu/issues/762) storage proxy unsigned miss **404 22 B** first **262 ms** / warm **50 ms**, #821 Storage RLS still **7 `EXISTS`** and **no** `media_assets(storage_path)` index, #775 Google Fonts still render-blocking (**64,136 B / 3 GETs** English Home). Closed with live proof: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) hashed worker 1y **70 ms**, [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) missing `/assets` is 404 no-store, [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CID `/try` paints (**1,163** non-white px), [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly READY of `master` only (`qa-evidence` BLOCKED). #853 is row 15 (lazy done; 1280 px not).
+Follow-ons after 15 (not in the working set): [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) on-device Whisper base.en default (**$2.70/user/mo**; filed, do not re-hand), #783 jsdom (**208.3 s** wall, **304** files median **160 ms** vs node **8.2 ms**), #768 `stroke-layer.tsx` **6,839** lines (`PageStrokeOverlay` **4,824**; viewer **944,759 / 276,312 gzip**), #763 leftover Vercel `walkthrough` still CANCELED on every evidence push (master leftover `d16d60b2` `dpl_87pKu7EDDjSw2rfi9K3575BMZeuc`; latest leftover watch-254 `1b204e24` `dpl_CrmmD7pUbB3Gpk3ZnYECXCXn6MzH`; last READY `956bcf95`; `vercel.json` still `master: true`; project `live: false`), #840 Home search 100 RPC loop (still 100 on `611fe5b0`; 200-walk miss **2** calls / **5 ms**; unsigned `/api/walkthroughs/home?q=` 307 first **58 ms**, later 34–281 ms, median **56 ms**), #769 transcription poll **15 / min** Function (`/try` idle 36.2 s: **0** `/ai-jobs`; unsigned 307 n=6 first **338 ms**, later 58–526 ms, median **215 ms**; heap `/try` net frozen **51** over 60.3 min), [#868](https://github.com/IsaiahCalvo/Walkthu/issues/868) idle PDF walk POSTs `asset-urls` **~15 / hour** (unsigned 307 median **66 ms**; PDF TTL still 5 min), [#891](https://github.com/IsaiahCalvo/Walkthu/issues/891) JSZip still **96,024 B** plus fflate (`visio-import-B8su044F.js` **10,754 B**) plus exceljs lazy **930 KiB**, [#762](https://github.com/IsaiahCalvo/Walkthu/issues/762) storage proxy unsigned miss **404 22 B** first **262 ms** / warm **50 ms**, #821 Storage RLS still **7 `EXISTS`** and **no** `media_assets(storage_path)` index, #775 Google Fonts still render-blocking (**64,136 B / 3 GETs** English Home). Closed with live proof: [#812](https://github.com/IsaiahCalvo/Walkthu/issues/812) hashed worker 1y **70 ms**, [#835](https://github.com/IsaiahCalvo/Walkthu/issues/835) missing `/assets` is 404 no-store, [#864](https://github.com/IsaiahCalvo/Walkthu/issues/864) CID `/try` paints (**1,163** non-white px), [#817](https://github.com/IsaiahCalvo/Walkthu/issues/817) Nightly READY of `master` only (`qa-evidence` BLOCKED). #853 is row 15 (lazy done; 1280 px not).
 
 ## Searched before filing
 
@@ -2492,6 +2492,24 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/3c350adc2f9d3dd59d7af1e2f7
 - Poll still **4 s / 15 per min**. `/try` idle **36.2 s**: **0** `/ai-jobs`. Unsigned 307 first **338 ms**, later 58–526 ms, median **215 ms**. Heap harvest (`walkthu-heap-254`) EXIT 0 at **3,617 s** / **89** samples. t8 → last: heap **+8,960 B**, DOM **958** (**−6**), net frozen **51**. Not Plot #789. Do not close [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7656706104) / [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7656706114). Session left alive.
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/11c652f31efdc34c5f0b9d31e13057c21f34cce8/evidence/audit-architecture/watch-257.md
+
+### Watch window 26 close (17:53 UTC)
+
+3-hour slice ended. Recurring cycle + 3h timers unsubscribed (3h already fired). Last work on close was the recheck (harvest already on watch-257). Master **moved** `d16d60b2` → `611fe5b0` (#1039) → **`ddd6300d`** (#1040 README). Live JS still `app-BvuSBtDw.js`.
+
+- `origin/master` **`ddd6300d`**. Live Pages still `app-BvuSBtDw.js`. Nightly READY of that SHA (`dpl_4VEq18T1B67Dh7ZenJB1HU8xWAbG`). `qa-evidence` Nightly **BLOCKED**.
+- Nothing in #759–#891 closed. Do **not** close #761 (Home still preloads editor+pdfjs; Fast 3G first control last **5,175 ms** on previous JS; cold `/try` **4,520 ms**), #853 (lazy live; 1280 px remains), #886 (cmaps 404 no-store), #764 (pdfium **4,626,775 B**), #759 (manifest **473 B** Function, TTFB **276 ms** this close).
+- Heap vs Plot #789 (watch-257): **0 DOM/min** over 60.3 min (3,617 s, 89 samples). Do not close [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7656706114) (mount cost). Do not file a leak.
+- Hosting (watch-253): variable **~$2.81/user/mo**, almost all `gpt-transcribe` **$2.70**. Poll still **78%** of Functions.
+- #1039 removed Home tabs; search loop still 100 RPC. #1040 is README only. Do not close #840 / #761.
+- [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) stays filed. Do not re-hand.
+- Top-15 still **1 → 15**. Row 2 live JS `app-BvuSBtDw.js` **576 / 171**. TTI **5,175 ms** (watch-252, previous JS). Row 6 query numbers from watch-249. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 249–257 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture (harvest: https://github.com/IsaiahCalvo/Walkthu/blob/11c652f31efdc34c5f0b9d31e13057c21f34cce8/evidence/audit-architecture/watch-257.md; close: https://github.com/IsaiahCalvo/Walkthu/blob/b399c3943cf35f4580c75d692dab5964e0c68fa2/evidence/audit-architecture/watch-258.md)
+
+## Watch window 27 (24/7, 3-hour slices)
+
+Started 2026-12-12 ~17:53 UTC. Recurring 20 min + 3-hour close once (~20:53 UTC). First tick rechecks master/Nightly, then restarts the architecture probe rotation (Supabase query audit). #817 is closed. #1011 is filed; do not re-hand.
 
 ## Do not do
 
