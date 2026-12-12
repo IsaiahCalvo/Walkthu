@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { act } from "react";
+import { act, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
@@ -102,6 +102,7 @@ function Harness({
   templates?: TemplateRecord[];
 }) {
   const actions = useTemplateEditorActions({ templates });
+  const [renameResult, setRenameResult] = useState("");
 
   return (
     <div>
@@ -118,12 +119,13 @@ function Harness({
       </div>
       <div data-testid="patches">{JSON.stringify(actions.appearancePatches)}</div>
       <div data-testid="error">{actions.error ?? ""}</div>
+      <div data-testid="rename-result">{renameResult}</div>
       <input
         aria-label="New template name"
         value={actions.newName}
         onChange={(event) => actions.setNewName(event.target.value)}
       />
-      <button type="button" onClick={actions.createTemplate}>
+      <button type="button" onClick={() => actions.createTemplate()}>
         Create template
       </button>
       <input
@@ -142,15 +144,26 @@ function Harness({
       </button>
       <button
         type="button"
-        onClick={() => actions.commitTemplateRename("T".repeat(200))}
+        onClick={() =>
+          setRenameResult(
+            `${actions.commitTemplateRename("T".repeat(200))}:${actions.templateNameProblem("T".repeat(200)) ?? ""}`,
+          )
+        }
       >
         Rename template too long
       </button>
       <button
         type="button"
-        onClick={() => actions.commitTypeRename("type-2", "door")}
+        onClick={() =>
+          setRenameResult(
+            `${actions.commitTypeRename("type-2", "door")}:${actions.categoryNameProblem("type-2", "door") ?? ""}`,
+          )
+        }
       >
         Rename category duplicate
+      </button>
+      <button type="button" onClick={() => setRenameResult(JSON.stringify(actions.takeLookDraft("type-1")))}>
+        Take look draft
       </button>
       <button type="button" onClick={actions.createCategory}>
         Create category
@@ -236,7 +249,7 @@ describe("useTemplateEditorActions", () => {
     cleanup();
   });
 
-  it("queues category renames as optimistic appearance patches", () => {
+  it("shows a category rename at once and saves it by itself (KAL-933)", async () => {
     render(<Harness />);
 
     fireEvent.click(screen.getByRole("button", { name: "Queue rename" }));
@@ -244,7 +257,31 @@ describe("useTemplateEditorActions", () => {
     expect(patches()).toEqual({
       "type-1": { name: "Renamed" },
     });
-    expect(mocks.updateTemplateNodeTypeAction).not.toHaveBeenCalled();
+    // It used to wait for the Node look's Save, which never lit for a name alone.
+    await waitFor(() => {
+      expect(mocks.updateTemplateNodeTypeAction).toHaveBeenCalledWith({
+        nodeTypeId: "type-1",
+        name: "Renamed",
+      });
+    });
+    await waitFor(() => expect(mocks.refresh).toHaveBeenCalledTimes(1));
+  });
+
+  it("takes a category rename back off the screen when the server refuses it", async () => {
+    mocks.updateTemplateNodeTypeAction.mockResolvedValueOnce({
+      ok: false,
+      reason: "Only the template owner can edit this template.",
+    });
+    render(<Harness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Queue rename" }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("error").textContent).toBe(
+        "Only the template owner can edit this template.",
+      );
+    });
+    expect(patches()).toEqual({});
   });
 
   it("adds categories optimistically and swaps the temp id after create succeeds", async () => {
@@ -300,9 +337,8 @@ describe("useTemplateEditorActions", () => {
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
   });
 
-  it("rolls back appearance fields after failed save but keeps queued rename", async () => {
+  it("rolls back appearance fields after failed save but keeps the saved rename", async () => {
     const saveResult = deferred<{ ok: false; reason: string }>();
-    mocks.updateTemplateNodeTypeAction.mockReturnValueOnce(saveResult.promise);
     const updates: unknown[] = [];
     const removeNodeTypeUpdated = addWalkthroughEventListener(
       "walkthrough.nodeType.updated",
@@ -314,6 +350,9 @@ describe("useTemplateEditorActions", () => {
     await waitFor(() => {
       expect(patches()["type-1"]?.name).toBe("Renamed");
     });
+    await waitFor(() => expect(mocks.refresh).toHaveBeenCalledTimes(1));
+    mocks.updateTemplateNodeTypeAction.mockReturnValueOnce(saveResult.promise);
+    updates.length = 0;
 
     fireEvent.click(screen.getByRole("button", { name: "Save appearance" }));
 
@@ -340,13 +379,26 @@ describe("useTemplateEditorActions", () => {
       await saveResult.promise;
     });
 
+    // The look goes back to what the server has, but the edits are kept for
+    // the next time this Category opens, and the line says so (KAL-933).
     await waitFor(() => {
-      expect(screen.getByTestId("error").textContent).toBe("Save failed.");
+      expect(screen.getByTestId("error").textContent).toBe(
+        "Couldn\u2019t save how Renamed Nodes look: Save failed. Your changes are kept; open Renamed to try again.",
+      );
     });
     expect(patches()).toEqual({
       "type-1": { name: "Renamed" },
     });
-    expect(mocks.refresh).not.toHaveBeenCalled();
+    // Only the rename's save refreshed; the refused look did not.
+    expect(mocks.refresh).toHaveBeenCalledTimes(1);
+    // Opening the Category again gets the kept edits, once.
+    fireEvent.click(screen.getByRole("button", { name: "Take look draft" }));
+    expect(JSON.parse(screen.getByTestId("rename-result").textContent || "null")).toMatchObject({
+      ringColor: "#222222",
+      fillColor: "#eeeeee",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Take look draft" }));
+    expect(screen.getByTestId("rename-result").textContent).toBe("null");
     removeNodeTypeUpdated();
   });
 
@@ -393,8 +445,9 @@ describe("useTemplateEditorActions", () => {
     expect(mocks.createTemplateAction).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Rename template too long" }));
-    expect(screen.getByTestId("error").textContent).toBe(
-      "Template name is too long (max 80 chars).",
+    // Refused: the field stays open with the reason under it (KAL-933).
+    expect(screen.getByTestId("rename-result").textContent).toBe(
+      "false:Template name is too long (max 80 chars).",
     );
     expect(screen.getByTestId("template-names").textContent).toBe("Punch");
     expect(mocks.updateTemplateAction).not.toHaveBeenCalled();
@@ -424,8 +477,8 @@ describe("useTemplateEditorActions", () => {
     expect(screen.getByTestId("type-list").textContent).toBe("type-1:Door|type-2:Window");
 
     fireEvent.click(screen.getByRole("button", { name: "Rename category duplicate" }));
-    expect(screen.getByTestId("error").textContent).toBe(
-      'A category named "door" already exists in this template.',
+    expect(screen.getByTestId("rename-result").textContent).toBe(
+      'false:A category named "door" already exists in this template.',
     );
     expect(patches()).toEqual({});
   });

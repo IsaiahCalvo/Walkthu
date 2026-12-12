@@ -133,7 +133,7 @@ describe("template navigation", () => {
       />,
     );
 
-    expect(screen.getByText("No templates yet.")).toBeTruthy();
+    expect(screen.getByText("No templates yet")).toBeTruthy();
     // Nothing to select, so no Select button at all.
     expect(screen.queryByRole("button", { name: "Select" })).toBeNull();
 

@@ -280,10 +280,62 @@ describe("template library server actions", () => {
     expect(copiedTypes[0]?.client_id).not.toBe("client-type-1");
   });
 
+  it("duplicates a Company template someone else owns into the person's own copy (KAL-933)", async () => {
+    mockState.db.templates.push({
+      id: "template-company",
+      owner_id: "user-2",
+      organization_id: "org-1",
+      name: "Company kit",
+      description: null,
+      deleted_at: null,
+    });
+    mockState.db.node_types.push({
+      id: "type-company",
+      owner_id: "user-2",
+      organization_id: "org-1",
+      template_id: "template-company",
+      walkthrough_id: null,
+      client_id: "client-type-company",
+      version: 1,
+      name: "Reader",
+      color: "#222222",
+      fill_color: "#ffffff",
+      text_color: null,
+      glyph: "R",
+      icon_storage_path: "user-2/templates/node-types/type-company/icon.png",
+      icon_mode: null,
+      icon_offset_x: null,
+      icon_offset_y: null,
+      icon_scale: null,
+      sort_order: 0,
+      deleted_at: null,
+    });
+
+    const result = await duplicateTemplatesAction(["template-company"]);
+
+    expect(result).toEqual({ ok: true, duplicated: 1 });
+    const copy = mockState.db.templates.find((row) => row.name === "Company kit copy");
+    // The copy is the person's own, kept to themselves.
+    expect(copy).toMatchObject({ owner_id: "user-1", organization_id: null });
+    const copiedTypes = mockState.db.node_types.filter((row) => row.template_id === copy?.id);
+    expect(copiedTypes).toHaveLength(1);
+    expect(copiedTypes[0]).toMatchObject({ owner_id: "user-1", name: "Reader", organization_id: null });
+    // The icon file is copied into the person's own folder.
+    expect(copiedTypes[0]?.icon_storage_path).toMatch(/^user-1\/templates\/node-types\//);
+    expect(mockState.storageCopies).toContainEqual(
+      expect.objectContaining({ source: "user-2/templates/node-types/type-company/icon.png" }),
+    );
+    // The original is untouched.
+    expect(mockState.db.templates.find((row) => row.id === "template-company")).toMatchObject({
+      owner_id: "user-2",
+      deleted_at: null,
+    });
+  });
+
   it("soft-deletes templates and detaches their categories for existing pins", async () => {
     const result = await deleteTemplatesAction(["template-1"]);
 
-    expect(result).toEqual({ ok: true, deleted: 1 });
+    expect(result).toEqual({ ok: true, deleted: 1, deletedIds: ["template-1"] });
     expect(mockState.db.templates.find((row) => row.id === "template-1")?.deleted_at)
       .toEqual(expect.any(String));
     expect(mockState.db.node_types.filter((row) => row.id === "type-1" || row.id === "type-2"))

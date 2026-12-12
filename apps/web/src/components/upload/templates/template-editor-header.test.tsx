@@ -114,6 +114,45 @@ describe("TemplateEditorHeader", () => {
     expect(onCancelRename).toHaveBeenCalledTimes(1);
   });
 
+  it("wraps a long name on a phone and keeps a blank or too-long rename open with its reason (KAL-933)", () => {
+    const onCommitRename = vi.fn();
+    const { rerender } = render(
+      <TemplateEditorHeader
+        template={template({ name: "Lobby kit" })}
+        renaming={false}
+        renameDraft=""
+        phone
+        onRenameDraftChange={vi.fn()}
+        onStartRename={vi.fn()}
+        onCommitRename={onCommitRename}
+        onCancelRename={vi.fn()}
+      />,
+    );
+    const heading = screen.getByRole("heading", { level: 2, name: "Lobby kit" });
+    expect(heading.className).toContain("whitespace-normal");
+    expect(heading.className).not.toContain("truncate");
+
+    rerender(
+      <TemplateEditorHeader
+        template={template({ name: "Lobby kit" })}
+        renaming
+        renameDraft="   "
+        phone
+        renameProblem={(draft) => (draft.trim() ? null : "Can\u2019t be empty \u2014 type a name.")}
+        onRenameDraftChange={vi.fn()}
+        onStartRename={vi.fn()}
+        onCommitRename={onCommitRename}
+        onCancelRename={vi.fn()}
+      />,
+    );
+    const field = screen.getByRole("textbox", { name: "Template name" });
+    fireEvent.keyDown(field, { key: "Enter" });
+    fireEvent.blur(field);
+    expect(onCommitRename).not.toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent).toBe("Can\u2019t be empty \u2014 type a name.");
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+  });
+
   it("wraps long template names on narrow screens and exposes full name in data-tip tooltip without native title (#467)", () => {
     const longName = "Retest 349 Nightly Template";
     render(
@@ -129,10 +168,9 @@ describe("TemplateEditorHeader", () => {
     );
 
     const heading = screen.getByRole("heading", { level: 2, name: longName });
+    // The desktop cuts a long name; the phone layout (useHomePhone, passed as
+    // phone) wraps it instead.
     expect(heading.className).toContain("truncate");
-    expect(heading.className).toContain("max-sm:whitespace-normal");
-    expect(heading.className).toContain("max-sm:break-words");
-    expect(heading.className).toContain("max-sm:overflow-visible");
     expect(heading.getAttribute("data-tip")).toBe(`${longName} — Double-click to rename`);
     expect(heading.getAttribute("title")).toBeNull();
 

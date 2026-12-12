@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
+// KAL-933: the phone's Templates page is Survey's list → detail
+// (mobileTemplateOpen), not the desktop's stacked cards with a scroll hack
+// (#404 scrolled the editor into view under the full list).
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 
@@ -27,7 +30,7 @@ vi.mock("@/app/actions/template-actions", () => ({
   reorderTemplateNodeTypesAction: vi.fn(),
   shareTemplateLibraryItemAction: vi.fn(),
   updateTemplateAction: vi.fn(),
-  updateTemplateNodeTypeAction: vi.fn(),
+  updateTemplateNodeTypeAction: vi.fn(async () => ({ ok: true })),
 }));
 
 import { TemplatesPanel } from "./templates-panel";
@@ -64,15 +67,12 @@ const templates: TemplateRecord[] = [
   makeTemplate("tpl-2", "Pass99 Template QA"),
 ];
 
-function stubMatchMedia(matches: boolean, reducedMotion = false) {
+/** A phone is Home's phone width (home-pointer.ts, max-sm). */
+function stubMatchMedia(phone: boolean) {
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({
-      matches: query.includes("max-width: 1023px")
-        ? matches
-        : query.includes("prefers-reduced-motion: reduce")
-          ? reducedMotion
-          : false,
+      matches: query.includes("max-width: 639.98px") ? phone : query.includes("min-width: 768px") ? !phone : false,
       media: query,
       onchange: null,
       addListener: vi.fn(),
@@ -84,13 +84,24 @@ function stubMatchMedia(matches: boolean, reducedMotion = false) {
   );
 }
 
-describe("TemplatesPanel phone editor scroll & touch targets", () => {
+/** A Category tile's own button (not its ⋯ or drag handle). */
+function categoryTile(name: string) {
+  const tile = screen
+    .getAllByRole("button", { name: new RegExp(`${name}$`) })
+    .find((button) => !button.hasAttribute("aria-label"));
+  if (!tile) throw new Error(`No tile for ${name}`);
+  return tile;
+}
+
+async function flush() {
+  await act(async () => {
+    await Promise.resolve();
+  });
+}
+
+describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
   beforeEach(() => {
     mockCreateTemplateAction.mockClear();
-    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
-      cb(0);
-      return 1;
-    });
   });
 
   afterEach(() => {
@@ -99,48 +110,90 @@ describe("TemplatesPanel phone editor scroll & touch targets", () => {
     vi.restoreAllMocks();
   });
 
-  it("scrolls the template editor smoothly into view on phone viewports when a template is tapped", () => {
+  it("shows the template list alone, and a tapped template full width with a way back", async () => {
     stubMatchMedia(true);
     render(<TemplatesPanel templates={templates} />);
+    await flush();
 
+    expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBe("list");
+    expect(screen.getByRole("complementary", { name: "Template list" })).toBeTruthy();
+    expect(screen.queryByTestId("template-editor-section")).toBeNull();
+    // No third card on a phone: the Node look opens as a sheet instead.
+    expect(screen.queryByTestId("template-appearance-card")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Pass99 Template QA/ }));
+    await flush();
+
+    expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBe("template");
+    expect(screen.queryByRole("complementary", { name: "Template list" })).toBeNull();
     const editor = screen.getByTestId("template-editor-section");
-    const scrollIntoView = vi.fn();
-    editor.scrollIntoView = scrollIntoView;
+    expect(within(editor).getByRole("heading", { level: 2, name: "Pass99 Template QA" })).toBeTruthy();
+    // Section head: Select and Add are icons with names.
+    expect(within(editor).getByRole("button", { name: "Select" }).textContent).toBe("");
+    expect(within(editor).getByRole("button", { name: "Add category" }).textContent).toBe("");
+    // The way back and the template's own count sit in the page head, where
+    // Survey's phone puts them, and its search looks inside the template.
+    const head = screen.getByRole("banner");
+    const back = within(head).getByRole("button", { name: "Back to Templates" });
+    expect(within(head).getByText("1 category")).toBeTruthy();
+    expect(within(head).queryByRole("heading", { name: "Templates" })).toBeNull();
+    expect(document.activeElement).toBe(back);
+    expect(screen.queryByPlaceholderText("Search templates")).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText("Search template"), { target: { value: "zzz" } });
+    expect(within(editor).getByText("No categories match your search.")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("Search template"), { target: { value: "cam" } });
+    expect(categoryTile("Camera")).toBeTruthy();
+    // A searched list can't be reordered.
+    expect(within(editor).queryByRole("button", { name: "Drag Camera" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: /Pass99 Template QA/ }));
+    fireEvent.click(back);
+    await flush();
 
-    expect(scrollIntoView).toHaveBeenCalledWith({
-      behavior: "smooth",
-      block: "start",
-    });
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Pass99 Template QA" }),
-    ).toBeTruthy();
+    expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBe("list");
+    expect(screen.queryByTestId("template-editor-section")).toBeNull();
+    // Focus goes back to the row that was opened.
+    expect(document.activeElement?.getAttribute("data-template-row")).toBe("tpl-2");
   });
 
-  it("uses instant scroll when prefers-reduced-motion is enabled on phone viewports", () => {
-    stubMatchMedia(true, true);
-    render(<TemplatesPanel templates={templates} />);
-
-    const editor = screen.getByTestId("template-editor-section");
-    const scrollIntoView = vi.fn();
-    editor.scrollIntoView = scrollIntoView;
-
-    fireEvent.click(screen.getByRole("button", { name: /Pass99 Template QA/ }));
-
-    expect(scrollIntoView).toHaveBeenCalledWith({
-      behavior: "auto",
-      block: "start",
-    });
-  });
-
-  it("scrolls the editor into view on phone viewports when a new template is created (#404)", async () => {
+  it("opens a tapped Category's Node look as a sheet with Cancel and Save at its foot", async () => {
     stubMatchMedia(true);
     render(<TemplatesPanel templates={templates} />);
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: /^Pass99 Template QA/ }));
+    await flush();
 
-    const editor = screen.getByTestId("template-editor-section");
-    const scrollIntoView = vi.fn();
-    editor.scrollIntoView = scrollIntoView;
+    fireEvent.click(categoryTile("Camera"));
+    await flush();
+
+    const sheet = screen.getByRole("dialog", { name: "Node look" });
+    expect(sheet.getAttribute("aria-modal")).toBe("true");
+    expect(within(sheet).getAllByText("Camera").length).toBeGreaterThan(0);
+    expect(within(sheet).getByRole("button", { name: "Cancel" })).toBeTruthy();
+    const saves = within(sheet).getAllByRole("button", { name: "Save" });
+    // The look's own Cancel and Save are hidden in the sheet: one pair only.
+    expect(saves).toHaveLength(1);
+    // Nothing changed yet: Save says so on a tap (a finger never sees a hover chip).
+    expect(saves[0].getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(saves[0]);
+    expect(within(sheet).getByRole("status").textContent).toMatch(/Nothing to save yet/);
+    expect(saves[0].getAttribute("aria-describedby")).toBe("node-look-save-hint");
+    // Survey's grab handle, and the sheet keeps to the part of the screen
+    // the keyboard leaves.
+    expect(within(sheet).getByTestId("node-look-sheet-handle")).toBeTruthy();
+    expect((sheet.parentElement as HTMLElement).style.height).toBe("var(--app-viewport-height, 100dvh)");
+    // Focus starts on the close cross.
+    expect(document.activeElement).toBe(within(sheet).getByRole("button", { name: "Close" }));
+
+    fireEvent.keyDown(sheet, { key: "Escape" });
+    // It leaves on the exit motion, then is gone.
+    expect(sheet.parentElement?.hasAttribute("data-leaving")).toBe(true);
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Node look" })).toBeNull());
+  });
+
+  it("opens a new template at once after it is made", async () => {
+    stubMatchMedia(true);
+    render(<TemplatesPanel templates={templates} />);
+    await flush();
 
     fireEvent.click(screen.getByRole("button", { name: /New template/ }));
     fireEvent.change(screen.getByPlaceholderText(/Lighting plan/i), {
@@ -149,32 +202,82 @@ describe("TemplatesPanel phone editor scroll & touch targets", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => {
-      expect(scrollIntoView).toHaveBeenCalledWith({
-        behavior: "smooth",
-        block: "start",
-      });
+      expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBe("template");
     });
     expect(
       screen.getByRole("heading", { level: 2, name: "Phone New QA Template" }),
     ).toBeTruthy();
   });
 
-  it("does not scroll the editor on desktop viewports where list and editor sit side by side", () => {
+  it("keeps the list, the template and its Node look side by side on a desktop", async () => {
     stubMatchMedia(false);
     render(<TemplatesPanel templates={templates} />);
+    await flush();
 
-    const editor = screen.getByTestId("template-editor-section");
-    const scrollIntoView = vi.fn();
-    editor.scrollIntoView = scrollIntoView;
+    expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Pass99 Template QA/ }));
+    await flush();
 
-    fireEvent.click(screen.getByRole("button", { name: /Pass99 Template QA/ }));
-
-    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(screen.getByRole("complementary", { name: "Template list" })).toBeTruthy();
+    expect(screen.getByTestId("template-editor-section")).toBeTruthy();
+    expect(screen.getByTestId("template-appearance-card")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Templates" })).toBeNull();
+    fireEvent.click(categoryTile("Camera"));
+    expect(screen.queryByRole("dialog", { name: "Node look" })).toBeNull();
   });
 
-  it("gives the Rename template pencil a 44px touch target on phone viewports", () => {
+  it("Rename… from a row's menu opens the template with its name ready to type", async () => {
     stubMatchMedia(true);
     render(<TemplatesPanel templates={templates} />);
+    await flush();
+
+    fireEvent.click(screen.getByRole("button", { name: "More for Pass99 Template QA" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Rename…" }));
+    await flush();
+
+    expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBe("template");
+    expect(document.activeElement).toBe(screen.getByDisplayValue("Pass99 Template QA"));
+  });
+
+  it("slides a row left for the same actions as its menu, and a shared row's Delete says why", async () => {
+    stubMatchMedia(true);
+    const shared: TemplateRecord = { ...makeTemplate("tpl-co", "Company kit"), owner_id: "boss" };
+    render(<TemplatesPanel templates={[...templates, shared]} userId="me" accountPlan="pro" />);
+    await flush();
+
+    const swipeLeft = (row: HTMLElement) => {
+      const at = (kind: "pointerDown" | "pointerMove" | "pointerUp", time: number, x: number) => {
+        const event = createEvent[kind](row, { pointerId: 1, button: 0, clientX: x, clientY: 20 });
+        Object.defineProperty(event, "timeStamp", { value: time });
+        fireEvent(row, event);
+      };
+      at("pointerDown", 0, 300);
+      at("pointerMove", 100, 290);
+      at("pointerMove", 200, 60);
+      at("pointerUp", 300, 60);
+    };
+    const rowOf = (name: string) =>
+      screen.getByRole("button", { name: new RegExp(`^${name}`) }).closest("[data-swipe-row]") as HTMLElement;
+
+    swipeLeft(rowOf("Company kit"));
+    const blocks = within(rowOf("Company kit")).getByTestId("swipe-actions");
+    expect(within(blocks).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Duplicate",
+      "Share",
+      "Delete",
+    ]);
+    fireEvent.click(within(blocks).getByRole("button", { name: "Delete" }));
+    expect(screen.getByTestId("templates-notice").textContent).toBe(
+      "Only the template owner can delete this template.",
+    );
+  });
+
+  it("gives the Rename template pencil a 44px touch target on phone viewports", async () => {
+    stubMatchMedia(true);
+    render(<TemplatesPanel templates={templates} />);
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: /^Pass99 Template QA/ }));
+    await flush();
 
     const renameButton = screen.getByRole("button", { name: "Rename template" });
     expect(renameButton.className).toContain("max-md:h-11");
