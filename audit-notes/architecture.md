@@ -2318,6 +2318,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/2db0c3e8cb9fc08cfa5defbfba
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/326c1fa75b22f9cf34d1e5da2b0d7d4032b5b5ef/evidence/audit-architecture/watch-235.md
 
+### Cycle 8 / watch-236 (11:20 UTC)
+
+- `origin/master` still **`d16d60b2`**. Nightly READY of that SHA. Live Pages still `app-B0Zvs1pa.js`. Nothing in #759–#891 to close. Leftover latest listed watch-234 `2db0c3e8` CANCELED (`dpl_Gd3UfCG4X7oGq9js5VTb9MNc96gt`); watch-235 `326c1fa7` not listed yet. Last READY `956bcf95`.
+- Home search: still **100** sequential RPCs, no SQL `q`. Miss 2 calls / 201 rows / **4 ms**. Unsigned `/api/walkthroughs/home?q=test` **307 /auth** median **243 ms**. Heap peek at **2,405 s**: 8.42 MB / 958 DOM. Do not close [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840#issuecomment-7650640930).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/61023955ebe116dc9acfa28a24d137d91dba39d3/evidence/audit-architecture/watch-236.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
