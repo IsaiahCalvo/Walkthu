@@ -77,9 +77,13 @@ export default function PrivacyPage() {
           Supabase: database, sign-in, file storage, and server infrastructure
           (encrypted in transit and at rest).
         </li>
-        <li>Vercel: website hosting.</li>
+        <li>
+          Cloudflare: website and app hosting, read copies of floor plans and
+          files (R2), and the Turnstile check on sign-in where it is turned on.
+        </li>
+        <li>Vercel: hosting for some test and preview copies of the app.</li>
         <li>Stripe: subscription billing and payments.</li>
-        <li>Resend: invite and account notification emails.</li>
+        <li>Brevo: invite and account notification emails.</li>
         <li>
           OpenAI, Google Gemini, Deepgram, and AssemblyAI: optional cloud audio
           transcription and meeting-note summaries when you use those features.
