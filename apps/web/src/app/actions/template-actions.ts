@@ -531,11 +531,15 @@ export async function duplicateTemplatesAction(
   const templateIds = uniqueIds(ids);
   if (templateIds.length === 0) return { ok: true, duplicated: 0 };
 
-  const { data: templates, error: templatesErr } = await ownedActiveTemplates(
-    supabase,
-    user.id,
-    templateIds,
-  );
+  // Any template this person can read can be copied into one of their own,
+  // as Survey allows: their own, their Company's, one shared with them. Row
+  // security decides what is readable, as it does for the Templates list.
+  const { data: templates, error: templatesErr } = await supabase
+    .from("templates")
+    .select(TEMPLATE_LIBRARY_TEMPLATE_COLUMNS)
+    .in("id", templateIds)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true });
   if (templatesErr) return { ok: false, reason: templatesErr.message };
   const sourceTemplates =
     (templates as TemplateLibraryTemplateRow[] | null) ?? [];
@@ -554,7 +558,6 @@ export async function duplicateTemplatesAction(
     .from("node_types")
     .select(TEMPLATE_LIBRARY_NODE_TYPE_COLUMNS)
     .in("template_id", sourceTemplateIds)
-    .eq("owner_id", user.id)
     .is("walkthrough_id", null)
     .is("deleted_at", null)
     .order("sort_order", { ascending: true })
@@ -570,10 +573,13 @@ export async function duplicateTemplatesAction(
     nodeTypesByTemplate.set(nodeType.template_id, existing);
   }
 
+  // A copy of someone else's template is the person's own, kept to
+  // themselves; a copy of their own keeps its Company.
   const copiedTemplates = sourceTemplates.map((template) => ({
     id: randomUUID(),
     owner_id: user.id,
-    organization_id: template.organization_id ?? null,
+    organization_id:
+      template.owner_id === user.id ? (template.organization_id ?? null) : null,
     name: `${template.name} copy`,
     description: template.description,
     deleted_at: null,
@@ -584,18 +590,37 @@ export async function duplicateTemplatesAction(
   if (insertTemplatesErr)
     return { ok: false, reason: insertTemplatesErr.message };
 
-  const copiedNodeTypes = sourceTemplates.flatMap((template, index) => {
-    const copiedTemplate = copiedTemplates[index];
-    if (!copiedTemplate) return [];
-    return (nodeTypesByTemplate.get(template.id) ?? []).map((nodeType) =>
-      copyNodeTypeInsert({
-        source: nodeType,
-        ownerId: user.id,
-        templateId: copiedTemplate.id,
-        organizationId: copiedTemplate.organization_id,
+  const copiedNodeTypes = (
+    await Promise.all(
+      sourceTemplates.map(async (template, index) => {
+        const copiedTemplate = copiedTemplates[index];
+        if (!copiedTemplate) return [];
+        return Promise.all(
+          (nodeTypesByTemplate.get(template.id) ?? []).map(async (nodeType) => {
+            const row = copyNodeTypeInsert({
+              source: nodeType,
+              ownerId: user.id,
+              templateId: copiedTemplate.id,
+              organizationId: copiedTemplate.organization_id,
+            });
+            // Someone else's icon file is copied into this person's own
+            // folder, as an accepted share's is; if that fails the copy
+            // points at the same file it showed before.
+            if (nodeType.owner_id !== user.id && nodeType.icon_storage_path) {
+              row.icon_storage_path =
+                (await copyIconForRecipient({
+                  supabase,
+                  ownerId: user.id,
+                  nodeTypeId: row.id,
+                  sourcePath: nodeType.icon_storage_path,
+                })) ?? nodeType.icon_storage_path;
+            }
+            return row;
+          }),
+        );
       }),
-    );
-  });
+    )
+  ).flat();
   if (copiedNodeTypes.length > 0) {
     const { error: insertNodeTypesErr } = await supabase
       .from("node_types")
