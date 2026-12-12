@@ -1192,6 +1192,27 @@
   }
 }
 
+/* A phone held sideways (Survey's short-screen rule, mobilePdfViewer.css:
+   landscape and at most 500px tall): two 48px header rows left the drawing
+   a sliver, so the header goes back to one row, history, the tools and the
+   page buttons side by side, as Survey's one-row phone header. */
+@media screen and (max-device-width: 599px) and (orientation: landscape) and (max-height: 500px),
+  screen and (max-device-height: 599px) and (orientation: landscape) and (max-height: 500px) {
+  .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) .viewer-toolbar-grid {
+    height: 48px;
+    grid-template-rows: 48px;
+  }
+
+  .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) .viewer-tool-row-scroller {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) :is(.viewer-toolbar-history, .viewer-toolbar-actions) {
+    grid-row: 1;
+  }
+}
+
 .chrome-menu.chrome-opacity-dialog {
   width: min(220px, calc(100vw - 16px));
   padding: 10px 12px;

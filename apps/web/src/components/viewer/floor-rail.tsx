@@ -270,9 +270,15 @@ export function FloorRail({
     >
       <div
         data-testid="floor-rail-strip"
-        className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] phone:w-11 ${SIDE_STRIP_SHORT_SCREEN}`}
+        // On a phone the foot (Share, More) stays pinned and only the tabs
+        // scroll, so a phone held sideways keeps both in reach (Survey's
+        // short-screen rail); a desk's short screen scrolls the whole strip.
+        className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] phone:w-11 ${SIDE_STRIP_SHORT_SCREEN} phone:overflow-hidden`}
       >
-        <div className={`${SIDE_STRIP_TABS} shrink-0 phone:px-0`}>
+        <div
+          data-testid="floor-rail-tabs"
+          className={`${SIDE_STRIP_TABS} shrink-0 phone:min-h-0 phone:shrink phone:overflow-y-auto phone:overflow-x-hidden phone:overscroll-y-contain phone:px-0 phone:[scrollbar-width:none] phone:[&::-webkit-scrollbar]:hidden`}
+        >
           {(hasPages ? railTabs : []).map((tab) => {
             const isOpen = !isCollapsed && activeTab === tab.id;
             return (

@@ -139,6 +139,16 @@ describe("the phone's slim left rail (Survey's mobile rail)", () => {
     expect(screen.getByTestId("floor-rail").dataset.open).toBe("false");
   });
 
+  it("on a phone pins the foot and scrolls only the tabs, so a phone held sideways keeps Share and More", () => {
+    setPhone(true);
+    render(rail());
+    expect(screen.getByTestId("floor-rail-strip").className).toContain("phone:overflow-hidden");
+    const tabs = screen.getByTestId("floor-rail-tabs");
+    expect(tabs.className).toContain("phone:overflow-y-auto");
+    expect(tabs.className).toContain("phone:min-h-0");
+    expect(tabs.contains(screen.getByTestId("foot"))).toBe(false);
+  });
+
   it("keeps the desktop strip and no phone foot above a phone", () => {
     setPhone(false);
     render(rail());
