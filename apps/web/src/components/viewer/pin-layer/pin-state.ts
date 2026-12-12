@@ -327,6 +327,18 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     case "TOOL_CHANGED":
       return { ...state, activeTool: action.tool };
     case "POPUP_OPENED":
+      // With the side panel open on another Node, the panel follows the
+      // clicked Node instead of keeping the old Node's notes up (#1024).
+      if (state.sidebarPinId !== null && state.sidebarPinId !== action.pinId) {
+        return {
+          ...state,
+          sidebarPinId: action.pinId,
+          openPopupIds: new Set<string>(),
+          selectedPinId: action.pinId,
+          selectedPinIds: new Set([action.pinId]),
+          selectedAnnotationIds: new Set<string>(),
+        };
+      }
       // Single-popup invariant: opening a popup always closes any other open popup.
       return {
         ...state,
