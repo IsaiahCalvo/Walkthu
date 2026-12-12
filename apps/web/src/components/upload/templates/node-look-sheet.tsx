@@ -83,7 +83,7 @@ export function NodeLookSheet({
             <DialogCloseButton onClick={onClose} touchTarget />
           </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">{children}</div>
         <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--rule)] bg-[var(--paper-deep)] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))]">
           {readOnly ? (
             <button type="button" onClick={onClose} className={buttonClass("ghost", "md")}>

@@ -108,6 +108,20 @@ export function TemplateItemMenu({
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
 
+  // Closing with Escape or a row gives focus back to the ⋯ that opened the
+  // menu (a right-click leaves it where it was).
+  useLayoutEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const menuNode = ref.current;
+    return () => {
+      const at = document.activeElement;
+      const lost = !at || at === document.body || Boolean(menuNode?.contains(at));
+      if (lost && opener && opener !== document.body && opener.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
+    };
+  }, []);
+
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
       if (!ref.current?.contains(event.target as Node)) onClose();

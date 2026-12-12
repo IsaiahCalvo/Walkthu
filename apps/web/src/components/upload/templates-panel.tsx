@@ -265,6 +265,17 @@ export function TemplatesPanel({
     return true;
   }
 
+  /** Runs `go` at once when nothing is unsaved, else after the person answers. */
+  function afterLookEdits(go: () => void) {
+    if (!isAppearanceDirty || readOnly || !selectedType) {
+      go();
+      return;
+    }
+    void settleLookEdits().then((ok) => {
+      if (ok) go();
+    });
+  }
+
   function openOnPhone(templateId: string) {
     const box = scrollParent(layoutRef.current);
     listScrollRef.current = { box, top: box?.scrollTop ?? 0, rowId: templateId };
@@ -272,21 +283,23 @@ export function TemplatesPanel({
     setLookSheetOpen(false);
   }
 
-  async function openTemplate(template: TemplateRecord) {
-    if (template.id !== selectedTemplateId) {
-      if (!(await settleLookEdits())) return;
-      selectTemplate(template);
-    }
-    setTileRenameId(null);
-    if (phone) openOnPhone(template.id);
+  function openTemplate(template: TemplateRecord) {
+    const go = () => {
+      if (template.id !== selectedTemplateId) selectTemplate(template);
+      setTileRenameId(null);
+      if (phone) openOnPhone(template.id);
+    };
+    if (template.id === selectedTemplateId) go();
+    else afterLookEdits(go);
   }
 
-  async function closeTemplateOnPhone() {
-    if (!(await settleLookEdits())) return;
-    setLookSheetOpen(false);
-    setTileRenameId(null);
-    exitCategorySelectMode();
-    setOpenedTemplateId(null);
+  function closeTemplateOnPhone() {
+    afterLookEdits(() => {
+      setLookSheetOpen(false);
+      setTileRenameId(null);
+      exitCategorySelectMode();
+      setOpenedTemplateId(null);
+    });
   }
 
   // The phone's two screens each start at the top, and the list comes back
@@ -311,17 +324,17 @@ export function TemplatesPanel({
     }
   }, [phone, phoneDetail]);
 
-  async function pickCategory(nodeTypeId: string) {
-    if (nodeTypeId !== selectedType?.id) {
-      if (!(await settleLookEdits())) return;
-      setSelectedTypeId(nodeTypeId);
-    }
-    if (phone) setLookSheetOpen(true);
+  function pickCategory(nodeTypeId: string) {
+    const go = () => {
+      if (nodeTypeId !== selectedType?.id) setSelectedTypeId(nodeTypeId);
+      if (phone) setLookSheetOpen(true);
+    };
+    if (nodeTypeId === selectedType?.id) go();
+    else afterLookEdits(go);
   }
 
-  async function closeLookSheet() {
-    if (!(await settleLookEdits())) return;
-    setLookSheetOpen(false);
+  function closeLookSheet() {
+    afterLookEdits(() => setLookSheetOpen(false));
   }
 
   const templateLimit = accountPlan ? planConfigFor(accountPlan).templateLimit : null;
@@ -352,11 +365,12 @@ export function TemplatesPanel({
     const template = templates.find((item) => item.id === templateId);
     if (!template) return;
     if (action === "rename") {
-      void (async () => {
-        if (template.id !== selectedTemplateId && !(await settleLookEdits())) return;
+      const go = () => {
         startTemplateRename(template);
         if (phone) openOnPhone(template.id);
-      })();
+      };
+      if (template.id === selectedTemplateId) go();
+      else afterLookEdits(go);
     } else if (action === "duplicate") {
       duplicateTemplates([templateId]);
     } else if (action === "share") {
@@ -522,8 +536,9 @@ export function TemplatesPanel({
           shares={incomingShares}
           loading={loadingIncomingShares}
           pending={pending}
-          onAcceptTemplate={acceptIncomingTemplateShare}
-          onAcceptCategory={openAcceptCategoryShareDialog}
+          // Accepting opens what came in, so unsaved look edits ask first.
+          onAcceptTemplate={(shareId) => afterLookEdits(() => acceptIncomingTemplateShare(shareId))}
+          onAcceptCategory={(share) => afterLookEdits(() => openAcceptCategoryShareDialog(share))}
         />
       ) : null}
 
@@ -552,11 +567,12 @@ export function TemplatesPanel({
                 handleUpgradeClick();
                 return;
               }
-              setCreating(true);
+              // A new template opens once made, so unsaved look edits ask first.
+              afterLookEdits(() => setCreating(true));
             }}
             // A phone's rows open a template; none is "picked" there.
             selectedTemplateId={phone ? "" : selectedTemplateId}
-            onSelectTemplate={(template) => void openTemplate(template)}
+            onSelectTemplate={openTemplate}
             selectMode={templateSelectMode}
             selectedTemplateIds={selectedTemplateIds}
             onStartSelect={startTemplateSelectMode}
@@ -586,7 +602,7 @@ export function TemplatesPanel({
                 <button
                   ref={backButtonRef}
                   type="button"
-                  onClick={() => void closeTemplateOnPhone()}
+                  onClick={closeTemplateOnPhone}
                   className={`${buttonClass("word", "sm")} gap-1`}
                 >
                   <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -632,7 +648,7 @@ export function TemplatesPanel({
                     pending={pending}
                     selectMode={categorySelectMode}
                     selectedNodeTypeIds={selectedCategoryIds}
-                    onSelectType={(id) => void pickCategory(id)}
+                    onSelectType={pickCategory}
                     onStartCreate={() => setCreatingType(true)}
                     onTypeNameChange={setTypeName}
                     onCancelCreate={cancelCreateCategory}
@@ -681,7 +697,7 @@ export function TemplatesPanel({
           dirty={isAppearanceDirty}
           pending={pending}
           readOnly={readOnly}
-          onClose={() => void closeLookSheet()}
+          onClose={closeLookSheet}
           onCancel={() => {
             cancelEdits();
             setLookSheetOpen(false);

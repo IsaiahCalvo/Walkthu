@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { MAX_TEMPLATE_DESCRIPTION_LENGTH, SharedBadge } from "./template-navigation";
@@ -141,8 +141,12 @@ function DescriptionField({
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(description ?? "");
+  // Escape then the field's blur must not also save.
+  const finished = useRef(false);
   if (editing) {
     const finish = (save: boolean) => {
+      if (finished.current) return;
+      finished.current = true;
       setEditing(false);
       if (save) onSave(draft);
       else setDraft(description ?? "");
@@ -174,6 +178,7 @@ function DescriptionField({
     <button
       type="button"
       onClick={() => {
+        finished.current = false;
         setDraft(description ?? "");
         setEditing(true);
       }}
