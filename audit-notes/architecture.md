@@ -2609,7 +2609,7 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/bbf808d2c5435bcbc58296993f
 ### Cycle 3 / watch-271 (21:40 UTC)
 
 - `origin/master` still **`f930af27`**. Nightly READY of that SHA. Live Pages still `app-tod6Q-1O.js`. Nothing in #759–#891 to close. Leftover latest listed watch-266 `09221e23` CANCELED (`dpl_8Fv4R5yGy8KaazbLzob5v9CaGrtX`). Last READY `956bcf95`.
-- Media: busy 12 MP JPEG 0.82 still **2,573,395 B** vs 160×120 **5,434 B**. Carousel still original / eager. Home lazy live; PDF preview still **1280 px / 300 KiB**. Unsigned preview 404 17 B: floor-assets median **540 ms**, first-page-preview median **448 ms**. Signed-out Home walk-card bytes **0** (favicons **9,233 B**). Do not close #813 / #853.
+- Media: busy 12 MP JPEG 0.82 still **2,573,395 B** vs 160×120 **5,434 B**. Carousel still original / eager. Home lazy live; PDF preview still **1280 px / 300 KiB**. Unsigned preview 404 17 B: floor-assets median **540 ms**, first-page-preview median **448 ms**. Signed-out Home walk-card bytes **0** (favicons **9,233 B**). Do not close [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813#issuecomment-7660467755) / [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853#issuecomment-7660467787).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/67eecd3fde6f569f15f7c4d351a315e5a3a3a778/evidence/audit-architecture/watch-271.md
 
