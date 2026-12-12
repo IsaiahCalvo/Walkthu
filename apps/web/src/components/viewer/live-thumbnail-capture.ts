@@ -108,9 +108,9 @@ export function serializeStrokeLayer(svg: SVGSVGElement | null) {
 export function collectPinMarks(page: HTMLElement): PinMark[] {
   const pageRect = page.getBoundingClientRect();
   if (!(pageRect.width > 0) || !(pageRect.height > 0)) return [];
-  const pins = page.ownerDocument.querySelectorAll<HTMLElement>(
-    '[data-pin-id][role="button"]',
-  );
+  // Only this page's own Nodes (they are portalled into the page). Another
+  // walk open in a hidden tab can have Nodes at the same screen spot (#1005).
+  const pins = page.querySelectorAll<HTMLElement>('[data-pin-id][role="button"]');
   const marks: PinMark[] = [];
   pins.forEach((pin) => {
     const rect = pin.getBoundingClientRect();

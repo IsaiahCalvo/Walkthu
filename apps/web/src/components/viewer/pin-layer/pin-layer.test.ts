@@ -520,6 +520,26 @@ describe("pinReducer", () => {
     expect(next.sidebarPinId).toBeNull();
   });
 
+  it("POPUP_OPENED for another Node while the side panel is open moves the panel to it (#1024)", () => {
+    const withSidebar = {
+      ...INITIAL_PIN_STATE,
+      sidebarPinId: "p1",
+      selectedPinId: "p1",
+      selectedPinIds: new Set(["p1"]),
+    };
+    const next = pinReducer(withSidebar, { type: "POPUP_OPENED", pinId: "p2" });
+    expect(next.sidebarPinId).toBe("p2");
+    expect(next.openPopupIds.size).toBe(0);
+    expect(next.selectedPinId).toBe("p2");
+    expect([...next.selectedPinIds]).toEqual(["p2"]);
+  });
+
+  it("POPUP_OPENED with no side panel open still opens the pop-up", () => {
+    const next = pinReducer(INITIAL_PIN_STATE, { type: "POPUP_OPENED", pinId: "p2" });
+    expect(next.sidebarPinId).toBeNull();
+    expect([...next.openPopupIds]).toEqual(["p2"]);
+  });
+
   it("POPUPS_ALL_CLOSED while sidebarPinId='p1' leaves sidebarPinId='p1' (AC #10)", () => {
     const withBoth = {
       ...INITIAL_PIN_STATE,

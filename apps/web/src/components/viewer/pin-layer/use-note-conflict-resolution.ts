@@ -38,9 +38,36 @@ export function useNoteConflictResolution({
   cancelPendingDebounce,
 }: UseNoteConflictResolutionArgs) {
   const conflict = useNoteConflict(draftStorageKey);
-  const [resolvingConflict, setResolvingConflict] = useState(false);
-  const [conflictActionError, setConflictActionError] = useState<string | null>(null);
-  const resolvingRef = useRef(false);
+  // Busy and error state belong to the note they were raised for: the side
+  // panel keeps this hook mounted while it moves to another Node.
+  const [resolvingKeys, setResolvingKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const [actionErrors, setActionErrors] = useState<ReadonlyMap<string, string>>(
+    () => new Map(),
+  );
+  const resolvingKeysRef = useRef(new Set<string>());
+  const resolvingConflict =
+    draftStorageKey !== null && resolvingKeys.has(draftStorageKey);
+  const conflictActionError =
+    draftStorageKey !== null ? (actionErrors.get(draftStorageKey) ?? null) : null;
+
+  const setConflictActionError = useCallback(
+    (key: string, message: string | null) => {
+      setActionErrors((current) => {
+        if (message === null && !current.has(key)) return current;
+        const next = new Map(current);
+        if (message === null) next.delete(key);
+        else next.set(key, message);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const setResolving = useCallback((key: string, resolving: boolean) => {
+    if (resolving) resolvingKeysRef.current.add(key);
+    else resolvingKeysRef.current.delete(key);
+    setResolvingKeys(new Set(resolvingKeysRef.current));
+  }, []);
 
   const runResolutionSave = useCallback(
     (args: {
@@ -48,11 +75,11 @@ export function useNoteConflictResolution({
       expectedVersion: number;
       updateDraftBeforeSave: boolean;
     }) => {
-      if (!draftStorageKey || resolvingRef.current) return;
+      if (!draftStorageKey || resolvingKeysRef.current.has(draftStorageKey)) return;
+      const key = draftStorageKey;
       cancelPendingDebounce();
-      resolvingRef.current = true;
-      setResolvingConflict(true);
-      setConflictActionError(null);
+      setResolving(key, true);
+      setConflictActionError(key, null);
 
       if (args.updateDraftBeforeSave) {
         setContent(args.text);
@@ -76,16 +103,15 @@ export function useNoteConflictResolution({
             result,
           });
           if (outcome.saved) {
-            setConflictActionError(null);
+            setConflictActionError(key, null);
             if (outcome.clearedDraft) onSaved?.();
           } else if (!outcome.conflicted) {
-            setConflictActionError(result.ok ? null : result.reason);
+            setConflictActionError(key, result.ok ? null : result.reason);
           }
         } catch {
-          setConflictActionError(CONFLICT_SAVE_FAILED_MESSAGE);
+          setConflictActionError(key, CONFLICT_SAVE_FAILED_MESSAGE);
         } finally {
-          resolvingRef.current = false;
-          setResolvingConflict(false);
+          setResolving(key, false);
         }
       });
     },
@@ -95,7 +121,9 @@ export function useNoteConflictResolution({
       onOptimistic,
       onSaved,
       saveNote,
+      setConflictActionError,
       setContent,
+      setResolving,
     ],
   );
 
@@ -123,12 +151,12 @@ export function useNoteConflictResolution({
   }, [conflict, draftStorageKey, getCurrentContent, runResolutionSave]);
 
   const handleDiscardMyDraft = useCallback(() => {
-    if (!draftStorageKey || !conflict || resolvingRef.current) return;
+    if (!draftStorageKey || !conflict || resolvingKeysRef.current.has(draftStorageKey)) return;
     cancelPendingDebounce();
     clearDraft(draftStorageKey);
     recordConfirmedNoteVersion(draftStorageKey, conflict.serverVersion);
     clearNoteConflict(draftStorageKey);
-    setConflictActionError(null);
+    setConflictActionError(draftStorageKey, null);
     setContent(conflict.serverText);
     onOptimistic(conflict.serverText);
   }, [
@@ -136,6 +164,7 @@ export function useNoteConflictResolution({
     conflict,
     draftStorageKey,
     onOptimistic,
+    setConflictActionError,
     setContent,
   ]);
 

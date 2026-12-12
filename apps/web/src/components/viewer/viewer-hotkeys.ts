@@ -54,6 +54,33 @@ export function annotationHistoryDirection(
   return y ? "redo" : null;
 }
 
+function isModalNativeDialog(dialog: Element): boolean {
+  try {
+    return dialog.matches(":modal");
+  } catch {
+    // No `:modal` support: an open <dialog> is taken as modal.
+    return true;
+  }
+}
+
+/**
+ * An open modal dialog (the delete confirm, a confirm card) owns the keys:
+ * Undo and Redo must not reach the plan behind it (#1001). A <dialog> shown
+ * with show(), like the dev log toast, is not modal and doesn't count.
+ */
+export function isModalDialogOpen(): boolean {
+  if (typeof document === "undefined") return false;
+  const candidates = document.querySelectorAll<HTMLElement>(
+    'dialog[open], [role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]',
+  );
+  for (const candidate of candidates) {
+    if (candidate.closest("[hidden], [inert], [aria-hidden='true']")) continue;
+    if (candidate.tagName === "DIALOG" && !isModalNativeDialog(candidate)) continue;
+    return true;
+  }
+  return false;
+}
+
 export function shouldIgnoreViewerHotkeyTarget(
   target: EventTarget | null,
 ): boolean {
