@@ -1,0 +1,55 @@
+{
+  "measuredAt": "2026-12-12T20:54:56.825671+00:00",
+  "window": 27,
+  "kind": "close",
+  "originMaster": "f930af27d6cf8d47d7082088c568580f977933f4",
+  "movedThisSlice": [
+    "7ac3826c #1041 privacy CF/Brevo (watch-259)",
+    "7a03a54a #1043 privacy date (watch-260)",
+    "9aef86ac #1042 auth-link hash (watch-261)",
+    "648fb23a #1046 Home copies Survey Documents (watch-266)",
+    "22c24103 #1037 Node side panel notes (watch-267)",
+    "f930af27 #1038 controls match Survey (this close)"
+  ],
+  "nightly": {
+    "ready": {
+      "id": "dpl_8jqjNfTmb2KqxNm6fvMw3shN4kgo",
+      "sha": "f930af27d6cf8d47d7082088c568580f977933f4"
+    },
+    "blockedLatestListed": {
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn",
+      "sha": "3f70044f1ecb2fcb2e83092e7289989b5f7797a6"
+    }
+  },
+  "liveApp": "app-tod6Q-1O.js",
+  "appRaw": 597154,
+  "appGzip9": 177961,
+  "preloads": [
+    "vendor-editor-BYEsJdUD.js",
+    "vendor-pdfjs-D1Jhe0SC.js"
+  ],
+  "pdfiumBytes": 4626775,
+  "manifestBytes": 473,
+  "manifestTtfbSec": 0.274659,
+  "cmaps": "404 no-store",
+  "leftoverVercel": "CANCELED dpl_8Fv4R5yGy8KaazbLzob5v9CaGrtX 09221e23 watch-266; watch-267 f816734d not listed yet; last READY 956bcf95",
+  "nothingClosed": [
+    "#764",
+    "#759",
+    "#761",
+    "#886",
+    "#853",
+    "#817 already closed"
+  ],
+  "slice": {
+    "259": "query nodes 0.64ms/1200 media 2.09ms/3600",
+    "260": "realtime 0 sockets idle",
+    "261": "media 12MP 2573395 vs 160x120 5434",
+    "262": "Fast3G first control 5176ms on app-DR9LaSYY.js",
+    "263": "cost ~$2.81/user/mo",
+    "264": "t8 DOM +2 / 8 min heap +0.28MB",
+    "265": "leftover CANCELED ignored-build-step",
+    "266": "search still 100 RPC miss 2/5ms",
+    "267": "poll 4s; heap 3613s 90 samples +8960B -6 DOM"
+  }
+}
