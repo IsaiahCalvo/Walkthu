@@ -1030,7 +1030,7 @@ html[data-focus-ring="keyboard"]
     translate: 100% 0;
   }
 }
-@media (width < 40rem) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-phone-rail="left"][data-open="true"] {
     animation: wt-rail-in-left var(--motion-panel) var(--ease-out);
   }

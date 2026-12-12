@@ -190,7 +190,7 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     const toolbar = readFileSync(join(__dirname, "viewer-toolbar.tsx"), "utf8");
     expect(toolbar).toContain("viewer-toolbar-history");
     expect(toolbar).toContain("viewer-toolbar-actions");
-    const narrowPhone = css.slice(css.indexOf("@media (max-width: 439px)"));
+    const narrowPhone = css.slice(css.indexOf("and (max-width: 439px) {"));
     expect(narrowPhone).toMatch(/\.viewer-toolbar-actions\s*\{\s*grid-column: 1 \/ -1;\s*grid-row: 1;/);
     expect(narrowPhone).toMatch(/\.viewer-toolbar-history\s*\{\s*grid-column: 1;\s*grid-row: 2;/);
     expect(narrowPhone).toMatch(/\.viewer-tool-row-scroller\s*\{\s*grid-column: 2 \/ -1;/);

@@ -21,15 +21,20 @@ vi.mock("./use-floor-rail-thumbnails", () => ({
     handleThumbnailVisible: () => {},
   }),
 }));
+const sheet = vi.hoisted(() => ({
+  entries: [{ key: "f:0", floorId: "f", pageIndex: 0, sheetNumber: 1, title: "Sheet 1" }] as unknown[],
+}));
 vi.mock("./floor-rail-model", () => ({
-  deriveSheetEntries: () => [{ key: "f:0", floorId: "f", pageIndex: 0, sheetNumber: 1, title: "Sheet 1" }],
+  deriveSheetEntries: () => sheet.entries,
 }));
 
-function setPhone(phone: boolean) {
+function setPhone(phone: boolean, narrowWindow = false) {
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({
-      matches: phone && query.includes("max-device-width: 599px"),
+      matches:
+        (phone && query.includes("max-device-width: 599px")) ||
+        ((phone || narrowWindow) && query === "(max-width: 775px)"),
       media: query,
       addEventListener: () => {},
       removeEventListener: () => {},
@@ -57,6 +62,7 @@ function rail(foot = <div data-testid="foot">Share and More</div>) {
 }
 
 beforeEach(() => {
+  sheet.entries = [{ key: "f:0", floorId: "f", pageIndex: 0, sheetNumber: 1, title: "Sheet 1" }];
   setDrawInputSetting("stylusOnly", false);
   setDrawInputSetting("holdToShape", true);
 });
@@ -80,6 +86,45 @@ describe("the phone's slim left rail (Survey's mobile rail)", () => {
     expect(screen.getByRole("button", { name: "Pages" })).toBeTruthy();
     expect(screen.getByTestId("foot")).toBeTruthy();
     expect(screen.queryByTestId("phone-left-rail-toggle")).toBeNull();
+  });
+
+  it("keeps Share and More on a phone while the walk has no pages yet, with no panel tabs", () => {
+    setPhone(true);
+    sheet.entries = [];
+    render(rail());
+    expect(screen.getByTestId("floor-rail-strip")).toBeTruthy();
+    expect(screen.getByTestId("foot")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Pages" })).toBeNull();
+  });
+
+  it("shows no rail on a desk while the walk has no pages", () => {
+    setPhone(false);
+    sheet.entries = [];
+    render(rail());
+    expect(screen.queryByTestId("floor-rail")).toBeNull();
+  });
+
+  it("covers the drawing in a narrow desktop window instead of pushing it to nothing", () => {
+    setPhone(false, true);
+    render(rail());
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+    const slot = screen.getByTestId("floor-rail-slot");
+    // The slot keeps the strip's width: the drawing column keeps its room.
+    expect(slot.className).toContain("w-12");
+    expect(slot.className).not.toContain("w-[368px]");
+    expect(slot.style.zIndex).toBe("91");
+    const aside = screen.getByTestId("floor-rail");
+    expect(aside.style.width).toBe("368px");
+    expect(aside.className).toContain("shadow-[var(--shadow-float)]");
+    expect(screen.getByTestId("floor-rail-panel").hasAttribute("data-viewer-occluder")).toBe(true);
+  });
+
+  it("pushes the drawing in a wide desktop window, with no float shadow", () => {
+    setPhone(false);
+    render(rail());
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+    expect(screen.getByTestId("floor-rail-slot").className).toContain("w-[368px]");
+    expect(screen.getByTestId("floor-rail").className).not.toContain("shadow-[var(--shadow-float)]");
   });
 
   it("keeps the desktop strip and no phone foot above a phone", () => {

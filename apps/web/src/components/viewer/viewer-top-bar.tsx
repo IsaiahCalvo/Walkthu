@@ -37,7 +37,7 @@ export function ViewerTopBar({
   return (
     <div
       data-testid="viewer-top-bar"
-      className="flex min-w-max items-center justify-end gap-2 max-sm:gap-1"
+      className="flex min-w-max items-center justify-end gap-2 phone:gap-1"
     >
       <span className="sr-only">{title}</span>
 
@@ -62,13 +62,13 @@ export function ViewerTopBar({
           {invite ? (
             <span>
               View only
-              <span className="max-sm:hidden">. Ask the owner if you need to edit.</span>
+              <span className="phone:hidden">. Ask the owner if you need to edit.</span>
             </span>
           ) : (
           <span>
-            Read-only<span className="max-sm:hidden"> share view</span>
+            Read-only<span className="phone:hidden"> share view</span>
             {/* The dates don't fit a phone's bar; they would push it wide. */}
-            <span className="max-sm:hidden">
+            <span className="phone:hidden">
               {shareCreatedAt
                 ? `. Shared ${new Date(shareCreatedAt).toLocaleDateString()}`
                 : ""}
@@ -95,7 +95,7 @@ export function ViewerTopBar({
               activeFloorId={activeFloorId}
             />
           )}
-          <span className="chrome-divider max-sm:hidden" aria-hidden="true" />
+          <span className="chrome-divider phone:hidden" aria-hidden="true" />
           <RecordingToggle
             walkthroughId={walkthroughId}
             activeRecordingId={activeRecordingId}

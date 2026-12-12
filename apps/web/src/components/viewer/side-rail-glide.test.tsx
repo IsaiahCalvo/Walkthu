@@ -76,21 +76,21 @@ describe("right Notes rail closes in one glide (KAL-865)", () => {
     expect(body.hasAttribute("inert")).toBe(true);
     expect(aside.hasAttribute("data-leaving")).toBe(true);
     // Still drawn on a phone while it slides out.
-    expect(aside.className).not.toContain("max-sm:hidden");
+    expect(aside.className).not.toContain("phone:hidden");
 
     act(() => {
       vi.advanceTimersByTime(PANEL_EXIT_MS);
     });
     expect(screen.queryByText("Notes body")).toBeNull();
     expect(aside.hasAttribute("data-leaving")).toBe(false);
-    expect(aside.className).toContain("max-sm:hidden");
+    expect(aside.className).toContain("phone:hidden");
   });
 
   it("keeps the body at the full panel width so it never rewraps mid-glide", () => {
     render(rightRail(true));
     const body = screen.getByTestId("global-workspace-body");
     expect(body.className).toContain("overflow-hidden");
-    expect((body.firstElementChild as HTMLElement).className).toContain("sm:w-[320px]");
+    expect((body.firstElementChild as HTMLElement).className).toContain("desk:w-[320px]");
   });
 
   it("leaves the phone toggle under the rail while the rail slides in over it", () => {
@@ -133,7 +133,7 @@ describe("left Pages rail closes in one glide (KAL-865)", () => {
 
 describe("phone rails slide on the panel time (KAL-865)", () => {
   it("slides each rail in from its own edge and back out, transform only", () => {
-    const phone = globals.match(/@media \(width < 40rem\) \{\n {2}\[data-phone-rail[\s\S]*?\n\}/)?.[0] ?? "";
+    const phone = globals.match(/@media screen and \(max-device-width: 599px\), screen and \(max-device-height: 599px\) \{\n {2}\[data-phone-rail[\s\S]*?\n\}/)?.[0] ?? "";
     expect(phone).toContain('[data-phone-rail="left"][data-open="true"] {\n    animation: wt-rail-in-left var(--motion-panel) var(--ease-out);');
     expect(phone).toContain('[data-phone-rail="right"][data-open="true"] {\n    animation: wt-rail-in-right var(--motion-panel) var(--ease-out);');
     expect(phone).toContain("animation: wt-rail-out-left var(--motion-panel) var(--ease-out) forwards;");
@@ -152,7 +152,7 @@ describe("phone rails slide on the panel time (KAL-865)", () => {
     const viewer = readFileSync(path.resolve(__dirname, "walkthrough-viewer.tsx"), "utf8");
     const slot = viewer.match(/id=\{notesRailRootId\}[\s\S]*?\/>/)?.[0] ?? "";
     expect(slot).toContain('data-panel-glide="clip"');
-    expect(slot).toContain("w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] max-sm:[clip-path:none]");
+    expect(slot).toContain("w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]");
     expect(slot).not.toMatch(/transition-\[width\]|overflow-hidden/);
     const sidebar = viewer.match(/id=\{pinSidebarRootId\}[\s\S]*?\/>/)?.[0] ?? "";
     expect(sidebar).toContain('data-panel-glide="move"');

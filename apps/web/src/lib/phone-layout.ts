@@ -90,3 +90,46 @@ const snapshot = () => isPhoneLayout();
 export function usePhoneLayout(): boolean {
   return useSyncExternalStore(subscribe, snapshot, () => false);
 }
+
+/**
+ * A desktop window too narrow to give a side panel its room (a window
+ * dragged narrow, iPad Slide Over or Split View). With one 320 px panel open
+ * beside the two 48 px strips, the drawing column would be under 360 px, so
+ * there the side panels cover the drawing, as on a phone, instead of
+ * pushing it to nothing. The layout stays the desktop one: only where the
+ * panels sit changes.
+ */
+export const DRAWING_COLUMN_MIN = 360;
+export const NARROW_DESK_MEDIA = `(max-width: ${48 + 48 + 320 + DRAWING_COLUMN_MIN - 1}px)`;
+
+function narrowDeskMedia(win: Window | undefined): MediaQueryList | null {
+  if (!win || typeof win.matchMedia !== "function") return null;
+  try {
+    return win.matchMedia(NARROW_DESK_MEDIA) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Do side panels cover the drawing here (a phone, or a narrow desktop window)? */
+export function isPanelsOverlay(win: Window | undefined = currentWindow()): boolean {
+  if (isPhoneLayout(win)) return true;
+  return Boolean(narrowDeskMedia(win)?.matches);
+}
+
+function subscribePanelsOverlay(onChange: () => void): () => void {
+  const win = currentWindow();
+  const stopPhone = subscribePhoneLayout(onChange, win);
+  const media = narrowDeskMedia(win);
+  if (!media || typeof media.addEventListener !== "function") return stopPhone;
+  media.addEventListener("change", onChange);
+  return () => {
+    stopPhone();
+    media.removeEventListener?.("change", onChange);
+  };
+}
+
+/** Side panels cover the drawing (phone or narrow desktop window), live. */
+export function usePanelsOverlay(): boolean {
+  return useSyncExternalStore(subscribePanelsOverlay, () => isPanelsOverlay(), () => false);
+}

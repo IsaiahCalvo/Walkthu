@@ -10,10 +10,10 @@
 // Its portal root already sits left of the right rail; on a phone the
 // sidebar fills the space between the two 48 px rails.
 export const SIDEBAR_OUTER_CLASS =
-  "pointer-events-auto absolute inset-y-0 right-0 z-[50] w-[380px] max-sm:top-auto max-sm:inset-x-0 max-sm:bottom-0 max-sm:h-[55%] max-sm:max-h-[calc(100%-48px)] max-sm:w-full max-sm:rounded-t-xl max-sm:border-l-0 max-sm:border-t bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[-10px_0_40px_rgba(0,0,0,0.3)] border-l-[1px] border-[var(--divider-on-surface)] transition-transform duration-[var(--motion-panel)] ease-[var(--ease-out)] flex flex-col";
+  "pointer-events-auto absolute inset-y-0 right-0 z-[50] w-[380px] max-w-[calc(100vw-var(--notes-rail-width,0px))] phone:top-auto phone:inset-x-0 phone:bottom-0 phone:h-[55%] phone:max-h-[calc(100%-48px)] phone:w-full phone:rounded-t-xl phone:border-l-0 phone:border-t bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[-10px_0_40px_rgba(0,0,0,0.3)] border-l-[1px] border-[var(--divider-on-surface)] transition-transform duration-[var(--motion-panel)] ease-[var(--ease-out)] flex flex-col";
 
-export const SIDEBAR_OPEN_CLASS = "translate-x-0 max-sm:translate-y-0";
-export const SIDEBAR_CLOSED_CLASS = "translate-x-full max-sm:translate-x-0 max-sm:translate-y-full";
+export const SIDEBAR_OPEN_CLASS = "translate-x-0 phone:translate-y-0";
+export const SIDEBAR_CLOSED_CLASS = "translate-x-full phone:translate-x-0 phone:translate-y-full";
 
 export const SIDEBAR_HEAD_CLASS =
   "sticky top-0 z-10 flex h-8 shrink-0 items-center pointer-coarse:min-h-11 gap-2 px-4 py-0 bg-[var(--surface-card)] border-b-[1px] border-[var(--divider-on-surface)]";

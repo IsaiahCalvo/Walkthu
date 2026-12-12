@@ -21,6 +21,7 @@ import { SaveBackToOneDrive } from "./save-back-to-onedrive";
 import { useFloorSaveBack } from "./use-floor-save-back";
 import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
 import { useNodeSheetSync } from "./use-node-sheet-sync";
+import { useViewerSaveBack } from "./viewer-save-back";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile, useViewerMode } from "./viewer-mode";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
@@ -102,10 +103,14 @@ export function ViewerShareMenu({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const menuKeys = useMenuKeyboard({ open: menuOpen, menuRef, triggerRef, onClose: closeMenu });
-  // Mounted with the top bar, not the menu, so saving back on its own keeps
-  // running while the menu is shut.
-  const saveBack = useFloorSaveBack({ walkthroughId, floors, activeFloorId, title, enabled: !deviceFile });
-  const sheet = useNodeSheetSync({ walkthroughId, enabled: !deviceFile });
+  // Saving back and the Excel sync run with the viewer, once
+  // (viewer-save-back.tsx), so they keep going wherever Share is drawn, or
+  // when it is not. A menu used alone, with no viewer round it, runs its own.
+  const viewerSaveBack = useViewerSaveBack();
+  const ownSaveBack = useFloorSaveBack({ walkthroughId, floors, activeFloorId, title, enabled: !viewerSaveBack && !deviceFile });
+  const ownSheet = useNodeSheetSync({ walkthroughId, enabled: !viewerSaveBack && !deviceFile });
+  const saveBack = viewerSaveBack?.saveBack ?? ownSaveBack;
+  const sheet = viewerSaveBack?.sheet ?? ownSheet;
   const attention = saveBack.needsAttention || sheet.needsAttention;
 
   useEffect(() => {

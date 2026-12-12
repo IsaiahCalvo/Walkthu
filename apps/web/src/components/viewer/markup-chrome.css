@@ -762,7 +762,7 @@
   translate: 0 -48px;
 }
 /* suite-match: on desktop the right rail carries page and fit, as in Survey. */
-@media (min-width: 640px) {
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
   .document-view-pill-wrap[data-phone-only="true"] {
     display: none;
   }
@@ -1176,7 +1176,7 @@
 }
 
 /* Keep the 44px page buttons clear of Undo and Redo on narrow phones. */
-@media (max-width: 439px) {
+@media screen and (max-device-width: 599px) and (max-width: 439px), screen and (max-device-height: 599px) and (max-width: 439px) {
   .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) .viewer-toolbar-actions {
     grid-column: 1 / -1;
     grid-row: 1;

@@ -146,7 +146,7 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     );
 
     const aside = screen.getByTestId("global-workspace-panel");
-    expect(aside.className).toContain("max-sm:hidden");
+    expect(aside.className).toContain("phone:hidden");
 
     const toggle = screen.getByTestId("phone-right-rail-toggle");
     expect(toggle.className).toContain("h-11");

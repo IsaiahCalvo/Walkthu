@@ -3,6 +3,29 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ViewerShareMenu } from "./viewer-share-menu";
+import { ViewerSaveBackProvider } from "./viewer-save-back";
+
+const hooks = vi.hoisted(() => ({ saveBack: [] as boolean[], sheet: [] as boolean[] }));
+vi.mock("./use-floor-save-back", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./use-floor-save-back")>();
+  return {
+    ...actual,
+    useFloorSaveBack: (args: Parameters<typeof actual.useFloorSaveBack>[0]) => {
+      hooks.saveBack.push(args.enabled);
+      return actual.useFloorSaveBack(args);
+    },
+  };
+});
+vi.mock("./use-node-sheet-sync", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./use-node-sheet-sync")>();
+  return {
+    ...actual,
+    useNodeSheetSync: (args: Parameters<typeof actual.useNodeSheetSync>[0]) => {
+      hooks.sheet.push(args.enabled);
+      return actual.useNodeSheetSync(args);
+    },
+  };
+});
 
 vi.mock("./pdf-export-button", () => ({
   PdfExportButton: ({ mode }: { mode?: "download" | "print" }) => (
@@ -17,6 +40,34 @@ vi.mock("./share-modal", () => ({
 
 afterEach(() => {
   cleanup();
+});
+
+describe("saving back and the Excel sync run with the viewer, once (KAL-934)", () => {
+  it("run in the viewer even when no Share menu is drawn", () => {
+    hooks.saveBack.length = 0;
+    hooks.sheet.length = 0;
+    render(
+      <ViewerSaveBackProvider walkthroughId="w" title="Plan" floors={[]} activeFloorId={null}>
+        <div />
+      </ViewerSaveBackProvider>,
+    );
+    expect(hooks.saveBack).toContain(true);
+    expect(hooks.sheet).toContain(true);
+  });
+
+  it("a Share menu inside the viewer reads them and runs no copy of its own", () => {
+    hooks.saveBack.length = 0;
+    hooks.sheet.length = 0;
+    render(
+      <ViewerSaveBackProvider walkthroughId="w" title="Plan" floors={[]} activeFloorId={null}>
+        <ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} />
+      </ViewerSaveBackProvider>,
+    );
+    // One enabled copy per render (the viewer's); the menu's own copies stay off.
+    const renders = hooks.saveBack.length / 2;
+    expect(hooks.saveBack.filter(Boolean)).toHaveLength(renders);
+    expect(hooks.sheet.filter(Boolean)).toHaveLength(hooks.sheet.length / 2);
+  });
 });
 
 describe("ViewerShareMenu", () => {

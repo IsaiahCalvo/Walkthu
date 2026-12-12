@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DESKTOP_LAYOUT_MEDIA,
+  NARROW_DESK_MEDIA,
   PHONE_LAYOUT_MEDIA,
+  isPanelsOverlay,
   isPhoneLayout,
   isPhoneScreen,
   subscribePhoneLayout,
@@ -49,6 +51,22 @@ describe("the phone rule (Survey's layoutMode)", () => {
     expect(remove).toHaveBeenCalledWith("change", onChange);
   });
 
+  it("lets side panels cover the drawing on a phone or a desktop window too narrow for their room", () => {
+    // Two 48 px strips, a 320 px panel and at least 360 px of drawing.
+    expect(NARROW_DESK_MEDIA).toBe("(max-width: 775px)");
+    const stub = (phone: boolean, narrow: boolean) =>
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query === PHONE_LAYOUT_MEDIA ? phone : query === NARROW_DESK_MEDIA ? narrow : false,
+      }));
+    stub(true, false);
+    expect(isPanelsOverlay()).toBe(true);
+    stub(false, true);
+    expect(isPanelsOverlay()).toBe(true);
+    expect(isPhoneLayout()).toBe(false);
+    stub(false, false);
+    expect(isPanelsOverlay()).toBe(false);
+  });
+
   it("keeps every viewer stylesheet on the same string, never a window width", () => {
     const root = join(__dirname, "..");
     for (const file of [
@@ -56,9 +74,11 @@ describe("the phone rule (Survey's layoutMode)", () => {
       "components/viewer/view-card.css",
       "components/viewer/selection/selection-quick-bar.css",
       "components/viewer/phone-sheet.css",
+      "components/viewer/viewer-room.css",
     ]) {
       const css = readFileSync(join(root, file), "utf8");
       expect(css, file).not.toMatch(/@media[^{]*\(max-width: (639|767)px\)/);
+      expect(css, file).not.toMatch(/@media \(width < 40rem\)/);
     }
   });
 });
