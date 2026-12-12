@@ -53,7 +53,8 @@ export function releaseVelocity(samples: ReadonlyArray<{ x: number; t: number }>
     }
   }
   const dt = last.t - first.t;
-  return dt > 0 ? ((last.x - first.x) / dt) * 1000 : 0;
+  // Under one frame apart the samples say nothing about speed.
+  return dt >= 16 ? ((last.x - first.x) / dt) * 1000 : 0;
 }
 
 /** Let go: does the row sit open or shut? */

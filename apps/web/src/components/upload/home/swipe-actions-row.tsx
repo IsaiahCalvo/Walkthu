@@ -60,7 +60,9 @@ export function SwipeActionsRow({
     samples: Array<{ x: number; t: number }>;
   } | null>(null);
   const offset = useRef(0);
-  const swallowClick = useRef(false);
+  // The click a browser sends after a swipe or a tap that shut the row:
+  // until this time, a click on the row itself does nothing.
+  const swallowUntil = useRef(0);
 
   const place = useCallback((x: number, animate: boolean) => {
     offset.current = x;
@@ -148,12 +150,12 @@ export function SwipeActionsRow({
     if (!g.swiping) {
       // A tap on an open row only shuts it.
       if (open) {
-        swallowClick.current = true;
+        swallowUntil.current = Date.now() + 400;
         shut();
       }
       return;
     }
-    swallowClick.current = true;
+    swallowUntil.current = Date.now() + 400;
     const result = event.type === "pointercancel"
       ? "shut"
       : settleSwipe(offset.current, releaseVelocity(g.samples), openWidth);
@@ -179,8 +181,9 @@ export function SwipeActionsRow({
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
       onClickCapture={(event) => {
-        if (!swallowClick.current) return;
-        swallowClick.current = false;
+        if ((event.target as HTMLElement).closest("[data-swipe-action]")) return;
+        if (Date.now() > swallowUntil.current) return;
+        swallowUntil.current = 0;
         event.preventDefault();
         event.stopPropagation();
       }}
