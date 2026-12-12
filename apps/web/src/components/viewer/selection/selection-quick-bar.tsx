@@ -27,6 +27,7 @@ import { usePhoneLayout } from "@/lib/phone-layout";
 import { bindSelectionToolbar, placeSelectionMenu, protectedSelection, selectionParts } from "./clear-menu-placement";
 import { longPressMayArm } from "../touch-long-press";
 import "./selection-quick-bar.css";
+import { ACTION_GLYPHS } from "@/components/ui/action-icons";
 
 const QUICK_BAR_WIDTHS = [1, 2, 3, 4, 6, 8] as const;
 const QUICK_BAR_OPACITIES = [25, 50, 75, 100] as const;
@@ -81,12 +82,11 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z" />
     </g>
   ),
+  // Duplicate and Delete are the app's one icon set (components/ui/action-icons.tsx),
+  // the same glyphs Home's and Templates' menus, bars and swipes draw.
   duplicate: (
     <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="15" x2="15" y1="12" y2="18" />
-      <line x1="12" x2="18" y1="15" y2="15" />
-      <rect width="14" height="14" x="8" y="8" rx="1.56" ry="1.56" />
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      {ACTION_GLYPHS.duplicate}
     </g>
   ),
   rotate: (
@@ -97,10 +97,7 @@ const ICONS: Record<string, ReactNode> = {
   ),
   trash: (
     <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 6H5H21" />
-      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z" />
-      <path d="M10 11V17" />
-      <path d="M14 11V17" />
+      {ACTION_GLYPHS.delete}
     </g>
   ),
   expandMenu: (

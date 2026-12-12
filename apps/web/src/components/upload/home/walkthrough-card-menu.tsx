@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
+import { ACTION_ICONS } from "@/components/ui/action-icons";
 import { HomeRowMenu, type RowMenuItem } from "./home-row-menu";
 
 export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "move" | "copy" | "delete" | "send-survey" | "send-plot";
@@ -48,55 +49,28 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
   {
     action: "rename",
     label: "Rename…",
-    icon: (
-      <svg {...ICON}>
-        <path d="M10.5 2.5l3 3-8 8h-3v-3z" />
-      </svg>
-    ),
+    icon: ACTION_ICONS.rename,
   },
   {
     action: "duplicate",
     label: "Duplicate",
-    icon: (
-      <svg {...ICON}>
-        <rect x="5.5" y="5.5" width="8" height="8" rx="1" />
-        <path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" />
-      </svg>
-    ),
+    icon: ACTION_ICONS.duplicate,
   },
   {
     action: "share",
     label: "Share…",
-    icon: (
-      <svg {...ICON}>
-        <circle cx="4" cy="8" r="1.8" />
-        <circle cx="12" cy="3.8" r="1.8" />
-        <circle cx="12" cy="12.2" r="1.8" />
-        <path d="m5.6 7.1 4.8-2.4M5.6 8.9l4.8 2.4" />
-      </svg>
-    ),
+    icon: ACTION_ICONS.share,
   },
-  // Survey's Move and Copy glyphs (Icons.jsx moveTo, copy), KAL-932.
+  // One icon set (components/ui/action-icons.tsx): Survey's glyphs.
   {
     action: "move",
     label: "Move to project…",
-    icon: (
-      <svg {...ICON} viewBox="0 0 24 24" strokeWidth={1.5}>
-        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" strokeDasharray="1.5 3" />
-        <rect width="14" height="14" x="8" y="8" rx="1.56" />
-        <path d="M11.5 15h6.5M15.5 12l3 3-3 3" />
-      </svg>
-    ),
+    icon: ACTION_ICONS.move,
   },
   {
     action: "copy",
     label: "Copy to project…",
-    icon: (
-      <svg {...ICON} viewBox="0 0 24 24" strokeWidth={1.5}>
-        <rect width="14" height="14" x="8" y="8" rx="1.56" />
-        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-      </svg>
-    ),
+    icon: ACTION_ICONS.copy,
   },
   // One icon per app it sends to (SUITE-RULES "One icon for one thing"):
   // Lucide clipboard-check is Survey, drafting-compass is Plot. On a 24 box,
@@ -129,11 +103,7 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
     action: "delete",
     label: "Delete…",
     danger: true,
-    icon: (
-      <svg {...ICON}>
-        <path d="M2.5 4.5h11M6.5 4.5v-2h3v2M4 4.5l.7 9h6.6l.7-9" />
-      </svg>
-    ),
+    icon: ACTION_ICONS.delete,
   },
 ];
 
