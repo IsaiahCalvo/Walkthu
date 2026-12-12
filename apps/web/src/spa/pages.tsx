@@ -555,14 +555,18 @@ export function AuthRoute({
               </form>
             )}
 
-            <div
-              className="my-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]"
-              aria-hidden="true"
-            >
-              <span className="h-px flex-1 bg-[var(--rule)]" />
-              or
-              <span className="h-px flex-1 bg-[var(--rule)]" />
-            </div>
+            {/* "or" belongs to the Google and Microsoft buttons: without them
+                (none set up, or the list not loaded yet) it stood alone. */}
+            {oauthProviders.length ? (
+              <div
+                className="my-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]"
+                aria-hidden="true"
+              >
+                <span className="h-px flex-1 bg-[var(--rule)]" />
+                or
+                <span className="h-px flex-1 bg-[var(--rule)]" />
+              </div>
+            ) : null}
 
             {oauthProviders.length ? (
               <form
