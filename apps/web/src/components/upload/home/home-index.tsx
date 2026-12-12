@@ -22,6 +22,8 @@ import {
   toggleAll,
 } from "./document-selection";
 import { deleteModeFor, useDocumentsBulk } from "./documents-bulk";
+import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage, type RowDrag } from "./document-drag";
+import type { RowMenuAt } from "./home-row-menu";
 import { SelectModeBar, SelectToggle } from "./select-mode-bar";
 import { SelectionPane } from "./selection-pane";
 import { SwipeActionsRow } from "./swipe-actions-row";
@@ -147,7 +149,7 @@ export function HomeIndex({
   };
   const openCardMenu = onWalkthroughAction
     ? (walkthroughId: string) =>
-        (at: { x: number; y: number; touch: boolean }) =>
+        (at: RowMenuAt) =>
           setCardMenu({ walkthroughId, ...at })
     : null;
   // The server serializes one request-scoped clock value, so SSR and hydration
@@ -170,7 +172,8 @@ export function HomeIndex({
   }, []);
 
   const trimmedQuery = query.trim().toLowerCase();
-  const bulk = useDocumentsBulk({ userId, onChanged, onWalkthroughAction, onDeleteSelected, onShareSelected });
+  const listedIds = useMemo(() => walkthroughs.map(({ id }) => id), [walkthroughs]);
+  const bulk = useDocumentsBulk({ userId, listedIds, onChanged, onWalkthroughAction, onDeleteSelected, onShareSelected });
   // Rows sent to Archive leave at once; Undo or a failure brings them back.
   const hiddenIds = bulk.hiddenIds;
   const allSource = searchResults ?? walkthroughs;
@@ -315,6 +318,46 @@ export function HomeIndex({
     hasMoreWalkthroughs || loadMoreWalkthroughsError ? "more" : "",
   ].join("|");
   useHomeGlide({ mainRef, sectionRef, resultsRef, glideKey, resultsKind });
+
+  // Drag a row, or every picked row when the drag starts on one of them,
+  // onto a project the side menu lists while the drag is on (Survey's
+  // DocumentsLedger, KAL-932). Desktop only, outside Select mode: a phone
+  // moves with Select mode or a swipe instead.
+  const [draggingIds, setDraggingIds] = useState<ReadonlySet<string>>(() => new Set());
+  const canDrag = !phone && !selectMode && Boolean(onWalkthroughAction);
+  const rowDrag = (w: Walkthrough): RowDrag | undefined => canDrag ? {
+    dragging: draggingIds.has(w.id),
+    onDragStart: (event) => {
+      const multi = selectedIds.has(w.id) && selectedDocs.length > 1;
+      const docs = multi ? selectedDocs : [w];
+      if (!multi) {
+        anchorRef.current = w.id;
+        setSelection(new Set([w.id]));
+        setPreviewId(w.id);
+      }
+      const ids = docs.map(({ id }) => id);
+      try {
+        event.dataTransfer.effectAllowed = "move";
+        // Only Home's own type: a drop on a text field can't paste names.
+        event.dataTransfer.setData(DOCUMENT_DRAG_TYPE, JSON.stringify(ids));
+        const image = makeDragImage(docs.map(({ name }) => name));
+        if (image) {
+          event.dataTransfer.setDragImage(image, 16, 16);
+          requestAnimationFrame(() => image.remove());
+        }
+      } catch {
+        // A script-made DataTransfer may refuse some calls.
+      }
+      setCardMenu(null);
+      setDraggingIds(new Set(ids));
+      documentDrag.start({ ids, drop: (project) => bulk.moveToProject(docs, project) });
+    },
+    onDragEnd: () => {
+      setDraggingIds(new Set());
+      documentDrag.end();
+    },
+  } : undefined;
+  useEffect(() => () => documentDrag.end(), []);
 
   // A right-click on one of several picked rows acts on all of them, as
   // Survey's list does; on any other row, on that row alone.
@@ -536,6 +579,7 @@ export function HomeIndex({
                   selected={selectedIds.has(w.id)}
                   picked={w.id === pickedId}
                   onOpenMenu={openCardMenu?.(w.id)}
+                  drag={rowDrag(w)}
                   onClick={onCardClick(w)}
                   onOpen={() => onOpenWalkthrough(w.id, w.name)}
                   onOpenIntent={
@@ -564,6 +608,7 @@ export function HomeIndex({
                     picked={w.id === pickedId}
                     compact={showPreview}
                     onOpenMenu={openCardMenu?.(w.id)}
+                    drag={rowDrag(w)}
                     onClick={onCardClick(w)}
                     onOpen={() => onOpenWalkthrough(w.id, w.name)}
                     onOpenIntent={
@@ -615,13 +660,14 @@ export function HomeIndex({
           />
         ) : null}
       </section>
-      {cardMenu && onWalkthroughAction && menuDocs.length ? (
+      {onWalkthroughAction ? (
         <WalkthroughCardMenu
-          menu={cardMenu}
-          count={menuDocs.length}
+          menu={cardMenu && menuDocs.length ? cardMenu : null}
+          count={Math.max(1, menuDocs.length)}
           canDelete={menuDeleteMode !== "off"}
           deleteArchives={menuDeleteMode === "archive"}
           onClose={closeCardMenu}
+          onExplain={bulk.explain}
           onAction={(action, id) => {
             if (bulk.runMenuAction(action, menuDocs)) return;
             const walkthrough = sourceWalkthroughs.find((item) => item.id === id);
