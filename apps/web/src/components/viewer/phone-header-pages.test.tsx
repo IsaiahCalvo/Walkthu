@@ -200,7 +200,7 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     const css = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
     const at = css.indexOf("(orientation: landscape) and (max-height: 500px)");
     expect(at).toBeGreaterThan(css.indexOf("and (max-width: 439px) {"));
-    const landscape = css.slice(at, css.indexOf("\n}\n", at));
+    const landscape = css.slice(css.lastIndexOf("@media", at), css.indexOf("\n}\n", at));
     expect(landscape).toContain("max-device-width: 599px");
     expect(landscape).toMatch(/\.viewer-toolbar-grid \{\s*height: 48px;\s*grid-template-rows: 48px;/);
     expect(landscape).toMatch(/\.viewer-tool-row-scroller \{\s*grid-column: 2;\s*grid-row: 1;/);
