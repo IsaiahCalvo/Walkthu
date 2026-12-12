@@ -13,6 +13,8 @@ import {
 type LegalDocumentShellProps = {
   title: string;
   currentPath: "/privacy" | "/terms";
+  /** When the page last changed. Defaults to the effective date. */
+  lastUpdated?: string;
   children: ReactNode;
 };
 
@@ -22,6 +24,7 @@ const NAV_LINK =
 export function LegalDocumentShell({
   title,
   currentPath,
+  lastUpdated = LEGAL_EFFECTIVE_DATE,
   children,
 }: LegalDocumentShellProps) {
   return (
@@ -62,7 +65,7 @@ export function LegalDocumentShell({
           </h1>
           <p className="text-[14px] text-[var(--ink-muted)]">
             Walkthru ({WALKTHRU_APP_DOMAIN}) &middot; Effective{" "}
-            {LEGAL_EFFECTIVE_DATE} &middot; Last updated {LEGAL_EFFECTIVE_DATE}
+            {LEGAL_EFFECTIVE_DATE} &middot; Last updated {lastUpdated}
           </p>
           {children}
         </article>
