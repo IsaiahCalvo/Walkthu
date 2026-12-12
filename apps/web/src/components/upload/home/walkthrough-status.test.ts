@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  HOME_STATUS_FILTERS,
-  homeFilterLabel,
+  filterHomeWalkthroughs,
   walkthroughStatusDot,
   walkthroughStatusLabel,
 } from "./walkthrough-status";
@@ -14,8 +13,14 @@ describe("walkthrough status words", () => {
     expect(walkthroughStatusLabel("")).toBe("Draft");
   });
 
-  it("never offers a Synced filter, which no walkthrough can match", () => {
-    expect(HOME_STATUS_FILTERS.map(homeFilterLabel)).toEqual(["All", "Draft", "Ready"]);
+  it("searches name and address, whatever the status", () => {
+    const list = [
+      { name: "Pass28 Wing A", address: null, status: "draft" },
+      { name: "North Annex", address: "Pass28 Ave", status: "field-ready" },
+      { name: "Other", address: null, status: "draft" },
+    ];
+    expect(filterHomeWalkthroughs(list, "").map((w) => w.name)).toEqual(["Pass28 Wing A", "North Annex", "Other"]);
+    expect(filterHomeWalkthroughs(list, " pass28 ").map((w) => w.name)).toEqual(["Pass28 Wing A", "North Annex"]);
   });
 
   it("keeps green for a ready walkthrough and the accent for a draft", () => {

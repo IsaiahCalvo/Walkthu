@@ -4,7 +4,6 @@ import {
   FlatList,
   Pressable,
   RefreshControl,
-  ScrollView,
   Text,
   TextInput,
   View,
@@ -33,7 +32,6 @@ import { PlanThumb } from "./PlanThumb";
 import { mobileAppUrl } from "@/lib/env";
 import {
   filterWalkthroughs,
-  walkthroughStatusChips,
   formatEdited,
   walkthroughStatusLabel,
   walkthroughWebLink,
@@ -61,7 +59,6 @@ export function DashboardScreen({
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<WalkthroughSort>("edited");
-  const [status, setStatus] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<LocalWalkthrough | null>(null);
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<LocalWalkthrough | null>(null);
@@ -164,12 +161,9 @@ export function DashboardScreen({
     void refresh();
   }, []);
 
-  const statusChips = useMemo(() => walkthroughStatusChips(walkthroughs), [walkthroughs]);
-  // A chosen status that no walk has any more falls back to All.
-  const activeStatus = status !== null && statusChips.some((chip) => chip.status === status) ? status : null;
   const shown = useMemo(
-    () => filterWalkthroughs(walkthroughs, search, sort, activeStatus),
-    [walkthroughs, search, sort, activeStatus],
+    () => filterWalkthroughs(walkthroughs, search, sort),
+    [walkthroughs, search, sort],
   );
 
   // "Up to date." is the normal case and needs no banner.
@@ -220,34 +214,11 @@ export function DashboardScreen({
           keyExtractor={(walkthrough) => walkthrough.id}
           refreshControl={<RefreshControl refreshing={pulling}
             onRefresh={() => { setPulling(true); void refresh(); }} tintColor={colors.inkMuted} />}
-          ListHeaderComponent={(
-            <>
-              {loading && walkthroughs.length === 0 ? <ActivityIndicator style={styles.loading} color={colors.inkMuted} /> : null}
-              {statusChips.length > 1 ? (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                  {[{ status: null as string | null, label: "All", count: walkthroughs.length }, ...statusChips].map((chip) => {
-                    const selected = chip.status === activeStatus;
-                    return (
-                      <Pressable
-                        key={chip.status ?? "all"}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected }}
-                        accessibilityLabel={`${chip.label}, ${chip.count}`}
-                        hitSlop={8}
-                        onPress={() => setStatus(chip.status)}
-                        style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.pressed]}
-                      >
-                        <Text style={styles.chipText}>{chip.label}</Text>
-                        <Text style={styles.chipCount}>{chip.count}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </ScrollView>
-              ) : null}
-            </>
-          )}
+          ListHeaderComponent={
+            loading && walkthroughs.length === 0 ? <ActivityIndicator style={styles.loading} color={colors.inkMuted} /> : undefined
+          }
           renderItem={({ item: walkthrough, index }) => (
-            <View style={[styles.row, (index > 0 || statusChips.length > 1) && styles.rowDivider]}>
+            <View style={[styles.row, index > 0 && styles.rowDivider]}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`More for ${walkthrough.name}`}
@@ -414,21 +385,6 @@ const useStyles = makeStyles((colors) => ({
     overflow: "hidden",
   },
   loading: { paddingVertical: 24 },
-  // Survey's chips: 28px, 600 12, 4px corners; chosen words sit on raised-2, never the accent.
-  chipRow: { gap: 6, paddingHorizontal: 10, paddingVertical: 8 },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    height: 28,
-    paddingHorizontal: 10,
-    borderRadius: radii.chip,
-    borderWidth: 1,
-    borderColor: colors.rule,
-  },
-  chipSelected: { backgroundColor: colors.paperRaised2, borderColor: colors.paperRaised2 },
-  chipText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.ink },
-  chipCount: { fontFamily: fonts.mono, fontSize: 11, color: colors.inkMuted },
   // Survey's document row: ⋯ on the left, the name and one meta line, the page on the right.
   row: { flexDirection: "row", alignItems: "stretch", minHeight: LIST_PANEL.rowMinHeight },
   rowDivider: { borderTopWidth: 1, borderColor: colors.rule },

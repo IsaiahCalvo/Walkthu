@@ -1,26 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { filterWalkthroughs, formatEdited, walkthroughStatusChips } from "./walkthroughList";
+import { filterWalkthroughs, formatEdited } from "./walkthroughList";
 
 const w = (name: string, updated_at: string, address: string | null = null) => ({
   id: name, name, address, status: "draft", owner_id: "u", updated_at, default_floor_id: null,
-});
-
-describe("walkthrough status chips", () => {
-  const mk = (name: string, status: string) => ({ ...w(name, "2026-11-01T00:00:00Z"), status });
-  const list = [mk("a", "draft"), mk("b", "field-ready"), mk("c", "field-ready"), mk("d", "odd_one")];
-
-  it("counts each status in walk order, plain words, unknown ones last", () => {
-    expect(walkthroughStatusChips(list)).toEqual([
-      { status: "draft", label: "Draft", count: 1 },
-      { status: "field-ready", label: "Ready for the field", count: 2 },
-      { status: "odd_one", label: "Odd one", count: 1 },
-    ]);
-  });
-
-  it("keeps only the chosen status, with the search", () => {
-    expect(filterWalkthroughs(list, "", "name", "field-ready").map((x) => x.name)).toEqual(["b", "c"]);
-    expect(filterWalkthroughs(list, "c", "name", "field-ready").map((x) => x.name)).toEqual(["c"]);
-  });
 });
 
 describe("walkthrough list", () => {

@@ -225,8 +225,9 @@ describe("Phone 44px touch targets (#411)", () => {
       </>,
     );
 
-    expect(screen.getByRole("button", { name: "All" }).parentElement?.classList)
-      .toContain("max-sm:overflow-x-auto");
+    expect(screen.queryByRole("button", { name: "All" })).toBeNull();
+    expect(screen.getByRole("button", { name: "List view" }).parentElement?.parentElement?.classList)
+      .toContain("max-sm:px-3");
     expect(screen.getByTestId("walkthrough-card-more").parentElement?.parentElement?.classList)
       .toContain("max-sm:px-3");
 
@@ -242,7 +243,7 @@ describe("Phone 44px touch targets (#411)", () => {
       expect(btn.className).toContain("max-sm:min-w-[44px]");
     }
 
-    for (const label of ["All", "Low (32 kbps)", "High (128 kbps)", "Auto", "Offline"]) {
+    for (const label of ["Low (32 kbps)", "High (128 kbps)", "Auto", "Offline"]) {
       const btn = screen.getByRole("button", { name: label });
       expect(btn.className).toContain("pointer-coarse:min-h-[44px]");
       expect(btn.className).toContain("max-sm:min-h-[44px]");
