@@ -54,6 +54,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.24 | Watcher 2026-12-12 06:00 UTC + idle-tick (2) **Plot map underlay** | Next idle probe: (2) **Plot trim/fillet/array**. Do not duplicate #790 / #778 / #746 |
 | 8.25 | Watcher 2026-12-12 09:00 UTC + idle-tick (2) **Plot trim/fillet/array** | Next idle probe: (2) **Survey hub rename**. Do not duplicate #790 / #2156 / #778 |
 | 8.26 | Watcher 2026-12-12 12:00 UTC + idle-tick (2) **Survey hub rename** | Next idle probe: (2) **Walkthru home rename**. Do not duplicate #2156 / #748 / #749 |
+| 8.27 | Watcher 2026-12-12 15:00 UTC + idle-tick (2) **Walkthru home rename** | Next idle probe: (2) **Survey bookmarks**. Do not duplicate #748 / #2181 / #805 |
 
 ---
 
@@ -583,7 +584,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-12 **12:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `3f54de7` (unchanged). Survey `main` `6d12154` (unchanged). **No agent-surface diffs.** Survey hub rename/duplicate/archive/delete/move still missing (#2156). Item rename/move exist.
+Baseline SHAs (watcher 2026-12-12 **15:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `3f54de7` (unchanged). Survey `main` `6d12154` (unchanged). **No agent-surface diffs.** Walkthru home rename/duplicate/delete still missing (#748). Templates can be renamed/deleted; a walkthrough cannot.
 
 Recheck recipe (every few hours, no live sign-in):
 
@@ -595,12 +596,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**. Next: **Walkthru home rename**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**. Next: **Survey bookmarks**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**. Next: **Walkthru home rename**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**. Next: **Survey bookmarks**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -683,7 +684,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**. Next: Walkthru home rename.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**. Next: Survey bookmarks.
 
 ---
 
@@ -1121,3 +1122,19 @@ Map still lives only as local HTTP `/api/map/find|tile|outline|key`. An agent wi
 | `workspaceAgentData` | — | `createWorkspaceProject` exists. No rename/duplicate/archive/delete/move project helpers. Template archive exists |
 
 Hub UI still has rename, duplicate, and delete. An agent still cannot. Still open. Did not file a new ticket. Comment: [#2156](https://github.com/IsaiahCalvo/Survey/issues/2156#issuecomment-7651197763).
+
+---
+
+## 39. Walkthru home rename (idle-tick probe 2 replay)
+
+2026-12-12 15:00 UTC. `handleServerRequest` + made-up JWT (`signed.user.jwt`, `pass33-local@example.test`). No live auth. Walkthru `d16d60b2`.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| MCP `tools/list` | 19 ms | **22 tools**. Has create/get walkthrough and template rename/delete. No walkthrough rename/duplicate/delete |
+| MCP `walkthru_rename_walkthrough` / `duplicate` / `delete` / `update_walkthrough` | 1–2 ms | *Unknown or missing tool name.* |
+| REST `POST /api/agent/tools` (same names) | 1–3 ms | HTTP 400, same text |
+| REST `PATCH` / `DELETE` `/api/agent/walkthroughs/:id` | 0 ms | HTTP **405** *Method not allowed.* |
+| REST `POST …/duplicate` / `…/rename` | 1 ms | HTTP **404** *Not found.* |
+
+Home UI still has rename, duplicate, and delete. Templates can be renamed/deleted from the agent. A walkthrough still cannot. Still open. Did not file a new ticket. Comment: [#748](https://github.com/IsaiahCalvo/Walkthu/issues/748#issuecomment-7653772396).
