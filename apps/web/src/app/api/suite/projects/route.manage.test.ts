@@ -44,6 +44,7 @@ beforeEach(() => {
 });
 
 it("takes a document out of one project only", async () => {
+  mocks.setResult({ data: [{ walkthrough_id: walkthroughId }], error: null });
   const response = await post({ op: "unlink", projectId, walkthroughId });
   expect(response.status).toBe(204);
   expect(mocks.from).toHaveBeenCalledWith("project_walkthroughs");
@@ -51,6 +52,7 @@ it("takes a document out of one project only", async () => {
     ["delete"],
     ["eq", "project_id", projectId],
     ["eq", "walkthrough_id", walkthroughId],
+    ["select", "walkthrough_id"],
   ]);
 });
 
@@ -59,6 +61,21 @@ it("refuses a bad id and says when the row rules refuse", async () => {
   expect((await post({ op: "unlink", projectId })).status).toBe(400);
   mocks.setResult({ error: { code: "42501" } });
   expect((await post({ op: "unlink", projectId, walkthroughId })).status).toBe(403);
+});
+
+it("says no when the row rules quietly removed nothing (a viewer)", async () => {
+  mocks.setResult({ data: [], error: null });
+  expect((await post({ op: "unlink", projectId, walkthroughId })).status).toBe(403);
+});
+
+it("words a failed restore as a restore, not a delete", async () => {
+  mocks.rpc.mockResolvedValueOnce({ data: { ok: false, reason: "not_owner" }, error: null });
+  const refused = await post({ op: "restore-project", projectId });
+  expect(refused.status).toBe(403);
+  await expect(refused.json()).resolves.toEqual({ error: "Only the project’s owner can restore it." });
+  mocks.rpc.mockResolvedValueOnce({ data: null, error: { code: "XX000" } });
+  await expect((await post({ op: "restore-project", projectId })).json())
+    .resolves.toEqual({ error: "The project could not be restored." });
 });
 
 it("renames a project with a trimmed name, and refuses when no row comes back", async () => {

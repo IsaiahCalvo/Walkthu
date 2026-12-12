@@ -1,4 +1,4 @@
-import type { ProjectEntry } from "./project-types";
+import type { ArchivedProject, ProjectEntry } from "./project-types";
 
 async function changeProject(op: string, fields: Record<string, string>) {
   const response = await fetch("/api/suite/projects", {
@@ -33,12 +33,43 @@ export async function unlinkProjectWalk(projectId: string, walkthroughId: string
 
 /**
  * Moves a document into `toProjectId`: it joins that project, then leaves
- * `fromProjectId` (the one it was shown in). It joins first, so a failure in
- * between leaves it in both projects, never in none.
+ * each of `fromProjectIds` (the ones it was in). It joins first, so a
+ * failure in between leaves it in both projects, never in none. Returns the
+ * projects it left, for Undo.
  */
-export async function moveProjectWalk(toProjectId: string, walkthroughId: string, fromProjectId?: string | null) {
+export async function moveProjectWalk(
+  toProjectId: string,
+  walkthroughId: string,
+  fromProjectIds: readonly string[] | string | null = [],
+): Promise<string[]> {
+  const from = (typeof fromProjectIds === "string" ? [fromProjectIds] : fromProjectIds ?? [])
+    .filter((id) => id && id !== toProjectId);
   await linkProjectWalk(toProjectId, walkthroughId);
-  if (fromProjectId && fromProjectId !== toProjectId) await unlinkProjectWalk(fromProjectId, walkthroughId);
+  const left: string[] = [];
+  for (const id of from) {
+    await unlinkProjectWalk(id, walkthroughId);
+    left.push(id);
+  }
+  return left;
+}
+
+/** This person's role in each project (a project left out: no role). */
+export async function readProjectRoles(projectIds: readonly string[]): Promise<Record<string, string>> {
+  const ids = [...new Set(projectIds)];
+  const roles: Record<string, string> = {};
+  for (let at = 0; at < ids.length; at += 50) {
+    const response = await fetch(`/api/suite/projects?roles=${ids.slice(at, at + 50).map(encodeURIComponent).join(",")}`, { cache: "no-store" });
+    if (!response.ok) throw new Error("Couldn’t check your access to the project.");
+    Object.assign(roles, ((await response.json()) as { roles?: Record<string, string> }).roles ?? {});
+  }
+  return roles;
+}
+
+/** Your projects in Survey's Archive. */
+export async function listArchivedSuiteProjects(): Promise<ArchivedProject[]> {
+  const response = await fetch("/api/suite/projects?archived=1", { cache: "no-store" });
+  if (!response.ok) throw new Error("Could not load archived projects.");
+  return ((await response.json()) as { projects?: ArchivedProject[] }).projects ?? [];
 }
 
 export async function renameSuiteProject(projectId: string, name: string) {
