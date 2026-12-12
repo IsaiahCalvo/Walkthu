@@ -60,7 +60,7 @@ import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
-import { filterHomeWalkthroughs, type HomeStatusFilter } from "./home/walkthrough-status";
+import { filterHomeWalkthroughs } from "./home/walkthrough-status";
 import { swapSurface } from "@/lib/surface-swap";
 
 // Walkthroughs deleted from Home in this session. A Home list that arrives
@@ -178,10 +178,8 @@ export function HomeTabContent({
   useSuitePlanSync(user.accountPlan !== "developer");
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<HomeStatusFilter>("all");
   const [searchState, setSearchState] = useState<{
     query: string;
-    status: HomeStatusFilter;
     walkthroughs: Walkthrough[];
     pageInfo: WalkthroughListPageInfo;
   } | null>(null);
@@ -189,11 +187,6 @@ export function HomeTabContent({
 
   function handleSearchQueryChange(nextQuery: string) {
     setSearchQuery(nextQuery);
-    setSearchError(null);
-  }
-
-  function handleStatusFilterChange(nextFilter: HomeStatusFilter) {
-    setStatusFilter(nextFilter);
     setSearchError(null);
   }
 
@@ -230,7 +223,6 @@ export function HomeTabContent({
       if (next === "templates") setHasOpenedTemplates(true);
       if (next !== "home") {
         setSearchQuery("");
-        setStatusFilter("all");
       }
     });
   }, [requestedHomeSection, searchParams]);
@@ -241,7 +233,6 @@ export function HomeTabContent({
       if (next === "templates") setHasOpenedTemplates(true);
       if (next !== "home") {
         setSearchQuery("");
-        setStatusFilter("all");
       }
       setHomeSection(next);
     };
@@ -270,7 +261,6 @@ export function HomeTabContent({
     setSettingsSection("subscription");
     setHomeSection("settings");
     setSearchQuery("");
-    setStatusFilter("all");
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     params.set("section", "settings");
     params.set("tab", "subscription");
@@ -313,8 +303,7 @@ export function HomeTabContent({
   const activeSearchResults =
     needsServerSearch &&
     searchState &&
-    searchState.query === trimmedSearchQuery &&
-    searchState.status === statusFilter
+    searchState.query === trimmedSearchQuery
       ? searchState
       : null;
   const isSearchingWalkthroughs =
@@ -326,7 +315,6 @@ export function HomeTabContent({
     const timer = window.setTimeout(async () => {
       try {
         const params = new URLSearchParams({ q: trimmedSearchQuery });
-        if (statusFilter !== "all") params.set("status", statusFilter);
         const response = await fetch(`/api/walkthroughs/home?${params}`, {
           signal: controller.signal,
         });
@@ -338,7 +326,6 @@ export function HomeTabContent({
         setSearchError(null);
         setSearchState({
           query: trimmedSearchQuery,
-          status: statusFilter,
           walkthroughs: withoutDeleted(page.walkthroughs),
           pageInfo: page.pageInfo,
         });
@@ -355,7 +342,6 @@ export function HomeTabContent({
   }, [
     needsServerSearch,
     trimmedSearchQuery,
-    statusFilter,
     initialUpdatedAtReferenceTimeMs,
   ]);
 
@@ -824,9 +810,6 @@ export function HomeTabContent({
       });
       if (activeSearchResults) {
         params.set("q", activeSearchResults.query);
-        if (activeSearchResults.status !== "all") {
-          params.set("status", activeSearchResults.status);
-        }
       }
       const response = await fetch(`/api/walkthroughs/home?${params}`);
       if (!response.ok) {
@@ -836,8 +819,7 @@ export function HomeTabContent({
       if (activeSearchResults) {
         setSearchState((prev) =>
           prev &&
-          prev.query === activeSearchResults.query &&
-          prev.status === activeSearchResults.status
+          prev.query === activeSearchResults.query
             ? {
                 ...prev,
                 walkthroughs: appendNewWalkthroughs(
@@ -872,9 +854,8 @@ export function HomeTabContent({
       filterHomeWalkthroughs(
         displayedSearchResults ?? visibleWalkthroughs,
         searchQuery,
-        statusFilter,
       ),
-    [displayedSearchResults, visibleWalkthroughs, searchQuery, statusFilter],
+    [displayedSearchResults, visibleWalkthroughs, searchQuery],
   );
   const sidebarWalkthroughCount =
     shownSection === "home" ? filteredWalkthroughs.length : visibleWalkthroughs.length;
@@ -977,8 +958,6 @@ export function HomeTabContent({
           actionNotice={actionNotice}
           query={searchQuery}
           onQueryChange={handleSearchQueryChange}
-          filter={statusFilter}
-          onFilterChange={handleStatusFilterChange}
           onToggleSelect={toggleSelected}
           onOpenWalkthrough={openWalkthroughTab}
           onEnterSelectMode={() => setSelectMode(true)}
