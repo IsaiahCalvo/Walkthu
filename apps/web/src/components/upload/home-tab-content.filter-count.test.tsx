@@ -80,7 +80,7 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     navMocks.replace.mockReset();
   });
 
-  it("keeps the sidebar Documents badge in sync with search, status filters, and clear", () => {
+  it("keeps the sidebar Documents badge in sync with search and clear", () => {
     renderHome([
       walkthrough({ id: "w1", name: "Pass28 Wing A", status: "field-ready" }),
       walkthrough({ id: "w2", name: "Pass28 Wing B", status: "field-ready" }),
@@ -114,35 +114,13 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     expect(heading()).toBe("3 documents");
     expect(sidebarCount()).toBe("3");
 
-    // Status filter: Draft (1 row)
+    // No status tabs: Home has no All, Draft or Ready filter (KAL-923)
     fireEvent.change(searchInput, { target: { value: "" } });
-    fireEvent.click(screen.getByRole("button", { name: "Draft" }));
-    expect(heading()).toBe("1 of 3 documents");
-    expect(sidebarCount()).toBe("1");
-
-    // Combined status filter + search (0 rows)
-    fireEvent.change(searchInput, { target: { value: "Pass28" } });
-    expect(heading()).toBe("0 of 3 documents");
-    expect(sidebarCount()).toBe("0");
-
-    // Clear search and switch back to All
-    fireEvent.change(searchInput, { target: { value: "" } });
-    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(screen.queryByRole("button", { name: "All" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Draft" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ready" })).toBeNull();
     expect(heading()).toBe("3 documents");
     expect(sidebarCount()).toBe("3");
-  });
-
-  it("shows 0 in both heading and sidebar badge when Draft filter matches no documents", () => {
-    renderHome([
-      walkthrough({ id: "w1", name: "Pass28 Wing A", status: "field-ready" }),
-      walkthrough({ id: "w2", name: "Building B", status: "field-ready" }),
-    ]);
-
-    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("2");
-
-    fireEvent.click(screen.getByRole("button", { name: "Draft" }));
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 2 documents");
-    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("0");
   });
 
   it("resets the sidebar Documents badge to the unfiltered total when leaving Home", () => {
@@ -167,9 +145,9 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
 
-    // Same for navigating away to Templates while a status filter is active
-    fireEvent.click(screen.getByRole("button", { name: "Draft" }));
-    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("0");
+    // Same for navigating away to Templates while a search is active
+    fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "Pass28" } });
+    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("1");
     fireEvent.click(screen.getByRole("button", { name: /Templates/i }));
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
   });

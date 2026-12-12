@@ -1,11 +1,24 @@
-# Walkthrough
+# Walkthru
 
-Offline-first site walkthrough capture with a Next.js web companion and an Expo
-mobile field app.
+Walkthru is the site walk app of the [Kal Voe Suite](https://kalvoe.com), with
+[Plot](https://github.com/IsaiahCalvo/Plot) and
+[Survey](https://github.com/IsaiahCalvo/Survey). It records photos, notes and
+audio at points on a floor plan, offline first, with a web app at
+[walkthru.kalvoe.com](https://walkthru.kalvoe.com) and an Expo field app for
+iOS and Android.
+
+| | |
+|---|---|
+| User guide | [kalvoe.com/docs/walkthru](https://kalvoe.com/docs/walkthru) |
+| Developer guide (architecture, `.kvjob`, APIs) | [kalvoe.com/docs/developers](https://kalvoe.com/docs/developers) |
+| AI agents and MCP | [kalvoe.com/docs/agents](https://kalvoe.com/docs/agents) |
+| Changelog | [kalvoe.com/changelog](https://kalvoe.com/changelog) |
+| Security | [kalvoe.com/security](https://kalvoe.com/security) |
+| Support | [kalvoe.com/support](https://kalvoe.com/support) |
 
 ## Workspace
 
-- `apps/web` - Next 16 setup/review companion with Supabase SSR auth.
+- `apps/web` - Vite and React single-page web app, with Cloudflare Pages Functions for its API.
 - `apps/mobile` - Expo iOS/Android capture app for local-first field use.
 - `packages/shared` - Shared Phase 1 types and sync/audio/storage helpers.
 - `supabase` - Supabase CLI config and database/storage migration.
@@ -147,6 +160,10 @@ the items that are easy to forget: Supabase production setup, Stripe live price
 IDs, webhooks, AI keys, plan limits, Vercel env vars, and final test passes.
 
 ## Vercel deploys
+
+Production (walkthru.kalvoe.com) now runs on Cloudflare Pages: see
+`docs/deploy/cloudflare-pages.md`. The Vercel notes below describe the
+earlier setup.
 
 Two Vercel projects deploy the web app from `master`: `walkthrough`
 (walkthru.tools) and `walkthu-nightly`. The account is on Vercel's Hobby plan,

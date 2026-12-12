@@ -2,13 +2,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const exchangeCodeForSessionMock = vi.fn();
+const verifyOtpMock = vi.fn();
 const signOutMock = vi.fn();
 const rpcMock = vi.fn();
 
 vi.mock("@/utils/supabase/server", () => ({
   createClient: async () => ({
     schema: () => ({ rpc: rpcMock }),
-    auth: { exchangeCodeForSession: exchangeCodeForSessionMock, signOut: signOutMock },
+    auth: {
+      exchangeCodeForSession: exchangeCodeForSessionMock,
+      verifyOtp: verifyOtpMock,
+      signOut: signOutMock,
+    },
   }),
 }));
 
@@ -18,6 +23,7 @@ describe("auth callback", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     exchangeCodeForSessionMock.mockResolvedValue({ error: null });
+    verifyOtpMock.mockResolvedValue({ error: null });
     rpcMock.mockResolvedValue({ data: false, error: null });
   });
 
@@ -52,6 +58,47 @@ describe("auth callback", () => {
     expect(response.headers.get("location")).toBe(
       "https://app.example/auth/update-password",
     );
+  });
+
+  it("signs in with a server-made link's token hash", async () => {
+    const response = await GET(
+      new NextRequest("https://app.example/auth/callback?token_hash=th1&type=magiclink&next=%2F"),
+    );
+
+    expect(verifyOtpMock).toHaveBeenCalledWith({ token_hash: "th1", type: "magiclink" });
+    expect(exchangeCodeForSessionMock).not.toHaveBeenCalled();
+    expect(response.headers.get("location")).toBe("https://app.example/");
+  });
+
+  it("leaves a one-time link unused on a HEAD request", async () => {
+    const response = await GET(
+      new NextRequest("https://app.example/auth/callback?token_hash=th1&type=magiclink", { method: "HEAD" }),
+    );
+
+    expect(response.status).toBe(204);
+    expect(verifyOtpMock).not.toHaveBeenCalled();
+    expect(exchangeCodeForSessionMock).not.toHaveBeenCalled();
+  });
+
+  it("refuses a token hash of a kind it does not sign in with", async () => {
+    const response = await GET(
+      new NextRequest("https://app.example/auth/callback?token_hash=th1&type=recovery"),
+    );
+
+    expect(verifyOtpMock).not.toHaveBeenCalled();
+    const location = new URL(response.headers.get("location") ?? "");
+    expect(location.pathname).toBe("/auth");
+  });
+
+  it("sends a bad token hash back to sign-in with a message", async () => {
+    verifyOtpMock.mockResolvedValue({ error: { message: "expired" } });
+    const response = await GET(
+      new NextRequest("https://app.example/auth/callback?token_hash=old&type=magiclink"),
+    );
+
+    const location = new URL(response.headers.get("location") ?? "");
+    expect(location.pathname).toBe("/auth");
+    expect(location.searchParams.get("error")).toContain("did not work");
   });
 
   it("never follows next to another site", async () => {
