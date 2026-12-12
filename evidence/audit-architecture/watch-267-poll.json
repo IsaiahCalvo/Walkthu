@@ -1,0 +1,90 @@
+{
+  "measuredAt": "2026-12-12T20:41:09.655873+00:00",
+  "productCommit": "22c24103",
+  "pollIntervalMs": 4000,
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36250,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsigned": [
+    {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+      "n": 6,
+      "http": [
+        307,
+        307,
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfb_ms": [
+        266.2,
+        64.3,
+        54.0,
+        323.1,
+        247.9,
+        52.6
+      ],
+      "first": 266.2,
+      "later": [
+        64.3,
+        54.0,
+        323.1,
+        247.9,
+        52.6
+      ],
+      "median": 156.1
+    },
+    {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "n": 6,
+      "http": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfb_ms": [
+        73.8,
+        56.6,
+        78.3,
+        121.8,
+        53.8,
+        72.5
+      ],
+      "first": 73.8,
+      "later": [
+        56.6,
+        78.3,
+        121.8,
+        53.8,
+        72.5
+      ],
+      "median": 73.2
+    }
+  ],
+  "recheck": {
+    "originMaster": "22c24103a884e346203759764bfeec105dfa8336",
+    "movedFrom": "648fb23a",
+    "commits": [
+      "22c24103 #1037 Node side panel notes, Home thumbnail Nodes, Undo behind dialogs"
+    ],
+    "nightly": "READY dpl_961xn84ZkuYD9VA6Vh1GY8qdg7Jo of 7c2952b2 (648fb23a and 22c24103 not listed yet)",
+    "liveApp": "app-DZtEe8-M.js",
+    "appRaw": 597094,
+    "appGzip9": 177956,
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.564119,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_8Fv4R5yGy8KaazbLzob5v9CaGrtX 09221e23 watch-266; last READY 956bcf95"
+  }
+}
