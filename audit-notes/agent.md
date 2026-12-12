@@ -50,6 +50,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.20 | Watcher 2026-12-11 18:00 UTC + idle-tick (2) **Walkthru Building/Wing/Floor** | Next idle probe: (2) **Walkthru bookmarks/comments/layers**. Do not duplicate #749 / #805 / #2181 |
 | 8.21 | Watcher 2026-12-11 21:00 UTC + idle-tick (2) **Walkthru bookmarks/comments/layers** | Next idle probe: (2) **Survey Excel/markup**. Do not duplicate #805 / #2181 / #2112 |
 | 8.22 | Watcher 2026-12-12 00:00 UTC + idle-tick (2) **Survey Excel/markup** | Next idle probe: (2) **Plot job templates**. Do not duplicate #2112 / #746 / #778 |
+| 8.23 | Watcher 2026-12-12 03:00 UTC + idle-tick (2) **Plot job templates** | Next idle probe: (2) **Plot map underlay**. Do not duplicate #746 / #790 / #778 |
 
 ---
 
@@ -579,24 +580,24 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-12 **00:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `6d12154` (unchanged). **No agent-surface diffs.** Survey Excel/markup still missing (#2112): WebMCP 27 tools, `survey_export` counts-only; pen/highlighter/tape empty `agentTools`; annotation tools flag-off.
+Baseline SHAs (watcher 2026-12-12 **03:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live **`3f54de7`** (was `593f749`; #912 walk/CI/desk-drag — **not agent-surface**). Survey `main` `6d12154` (unchanged). Job templates still missing (#746): no CLI/MCP; desk REST `/api/job-templates` only.
 
 Recheck recipe (every few hours, no live sign-in):
 
 ```
 git -C /agent/repos/Walkthu fetch origin master && git -C /agent/repos/Walkthu log --oneline d16d60b2..origin/master
-git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline 593f749..origin/claude/gallant-brahmagupta-12ilw6
+git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline 3f54de7..origin/claude/gallant-brahmagupta-12ilw6
 git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log --oneline 6d12154..origin/main
 ```
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**. Next: **Plot job templates**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**. Next: **Plot map underlay**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**. Next: **Plot job templates**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**. Next: **Plot map underlay**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -679,7 +680,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**. Next: Plot job templates.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**. Next: Plot map underlay.
 
 ---
 
@@ -1047,3 +1048,20 @@ A person can still bookmark, comment, toggle layers, and search the plan. An age
 | Toolbox `survey_export_xlsx` / `_pdf` / `_xfdf` / `_zip` / `survey_pen` / `highlighter` / `tape` / `eraser` / `counter` / `laser` | 0 ms | *Unknown tool …* |
 
 HTTP MCP still only `export_survey` (`summary` \| `csv`). Catalog `agentTools: []` on pen, highlighter, tape, laser, eraser, counter, symbol. Still open. Did not file a new ticket. Comment: [#2112](https://github.com/IsaiahCalvo/Survey/issues/2112#issuecomment-7639436733).
+
+---
+
+## 35. Plot job templates (idle-tick probe 2 replay)
+
+2026-12-12 03:00 UTC. Leftover Pass13 (`PLOT_JOBS_ROOT=/tmp/plot-jobs-pass13`). Plot live `3f54de7` (#912, not agent-surface). No live token.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| `job show Pass13` | 1359 ms | OK |
+| `plot template` / `template list` | 871–922 ms | *Plot has no command "template".* |
+| `plot job template` / `job templates` / `job-templates` | 754–788 ms | no command |
+| `plot settings` / `tool-settings` / `job settings` | 751–765 ms | no command |
+| MCP `tools/list` | 757 ms | **25 tools**. Typicals yes. No job-template / tool-settings |
+| MCP `plot_list_templates` / `list_job_templates` / `save_job_template` / `open_job_template` | 762–826 ms | *Plot has no tool "…".* |
+
+Desk still uses local HTTP `/api/job-templates`. An agent with only the CLI still cannot. Still open. Did not file a new ticket. Comment: [#746](https://github.com/IsaiahCalvo/Plot/issues/746#issuecomment-7642943692).
