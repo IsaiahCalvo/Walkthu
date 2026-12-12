@@ -2535,7 +2535,7 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/0af1a2465782283525f010d52f
 ### Cycle 4 / watch-262 (19:00 UTC)
 
 - `origin/master` still **`9aef86ac`**. Nightly latest listed READY still `ddd6300d`. Live Pages still `app-DR9LaSYY.js`. Nothing in #759–#891 to close. Leftover latest listed watch-261 `0af1a246` CANCELED (`dpl_DdqcYkJAQ99v9r3bECce2h7ikfMf`). Last READY `956bcf95`.
-- Fast 3G + 4× CPU: Home first control **5,176 ms**, TTFB / DI / load 584 / 1,205 / 4,440. Cold `/try` **4,520 ms**. Record toggle **3,245 ms**. Home still modulepreloads editor + pdfjs. Manifest Fast 3G **536 B / 755 ms**. Do not close [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761#issuecomment-PLACEHOLDER) / [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759#issuecomment-PLACEHOLDER2).
+- Fast 3G + 4× CPU: Home first control **5,176 ms**, TTFB / DI / load 584 / 1,205 / 4,440. Cold `/try` **4,520 ms**. Record toggle **3,245 ms**. Home still modulepreloads editor + pdfjs. Manifest Fast 3G **536 B / 755 ms**. Do not close [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761#issuecomment-7657925685) / [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759#issuecomment-7657925691).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9118fdad9091d9867162e56d75fa3e472a1d3ab2/evidence/audit-architecture/watch-262.md
 
