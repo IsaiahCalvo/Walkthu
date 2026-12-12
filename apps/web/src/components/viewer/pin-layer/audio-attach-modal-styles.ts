@@ -9,7 +9,8 @@ import {
   buttonClass,
 } from "../../dialog-look";
 
-export const AUDIO_MODAL_CLASS = `w-[360px] ${DIALOG_NATIVE}`;
+export const AUDIO_MODAL_CLASS =
+  `w-[360px] max-h-[85dvh] overflow-y-auto ${DIALOG_NATIVE}`;
 
 export const AUDIO_MODAL_HEAD_CLASS = DIALOG_HEAD;
 
@@ -35,6 +36,9 @@ export const AUDIO_OPTION_SUB_CLASS =
   "text-[13px] text-[var(--text-on-surface-muted)]";
 
 export const AUDIO_OPTION_CTA_CLASS = `${buttonClass("primary")} self-start`;
+
+/** Wrap so Stop & save stays inside the overflow-hidden native dialog card. */
+export const RECORDING_ROW_CLASS = "flex min-w-0 flex-wrap items-center gap-3";
 
 // Recording-active indicator — destructive color per UI-SPEC §Color.
 export const RECORDING_DOT_CLASS =

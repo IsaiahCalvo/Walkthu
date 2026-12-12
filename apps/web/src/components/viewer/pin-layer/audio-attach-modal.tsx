@@ -11,6 +11,7 @@ import {
   AUDIO_OPTION_HEADER_CLASS,
   AUDIO_OPTION_SUB_CLASS,
   AUDIO_OPTION_CTA_CLASS,
+  RECORDING_ROW_CLASS,
   RECORDING_DOT_CLASS,
   RECORDING_ELAPSED_CLASS,
 } from "./audio-attach-modal-styles";
@@ -91,7 +92,7 @@ export function MicWaveform({
       aria-valuemin={0}
       aria-valuemax={100}
       data-testid="mic-waveform"
-      className="block"
+      className="block h-auto max-w-full"
     >
       <line
         x1={0}
@@ -342,7 +343,7 @@ export function AudioAttachModal({
           {!recording && uploading && busyCard === "record" ? <UploadingStatus /> : null}
 
           {recording && (
-            <div className="flex items-center gap-3">
+            <div className={RECORDING_ROW_CLASS}>
               <span className={RECORDING_DOT_CLASS} aria-hidden />
               <MicWaveform samples={waveSamples} levelHint={micLevel} />
               <span className={RECORDING_ELAPSED_CLASS}>
