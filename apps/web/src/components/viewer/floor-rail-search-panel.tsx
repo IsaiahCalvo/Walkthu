@@ -1,5 +1,6 @@
 "use client";
 
+import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   calculateSearchBounds,
@@ -405,7 +406,7 @@ export function SearchPanel({
             aria-label="Search text in PDF"
             onChange={(event) => changeQuery(event.target.value)}
             placeholder="Search text in PDF..."
-            className="w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-2 pl-9 pr-8 text-[13px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+            className={`w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-2 pl-9 pr-8 text-[13px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] ${FIELD_FOCUS}`}
           />
           {query ? (
             <button

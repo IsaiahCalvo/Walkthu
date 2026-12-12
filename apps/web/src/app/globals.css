@@ -629,6 +629,10 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
   --ink-pressed: #c2c1bc;
   --danger-hover: #ef4444;
   --danger-pressed: #b91c1c;
+  /* The soft red button (Survey's account-btn-danger): its 16% red wash
+     (--danger-soft) deepens to 28% under the mouse and 40% pressed. */
+  --danger-soft-hover: rgba(239, 68, 68, 0.28);
+  --danger-soft-pressed: rgba(239, 68, 68, 0.4);
   --motion-state: 150ms;
   --ease-state: cubic-bezier(0.33, 1, 0.68, 1);
   /* The suite's shared motion times (SUITE-RULES.md, Motion). Leaving is a
@@ -760,14 +764,15 @@ html[data-focus-ring="pointer"]
   outline: none;
 }
 
-/* A text field reached with Tab shows the same 2px ring as every other
-   control (SUITE-RULES "Keyboard focus always shows"; suite keyboard pass,
-   Dec 8). Its edge colour alone was the only sign before. A field clicked
-   into keeps its edge only: "never on a mouse click". Beats a field's own
-   outline-none. */
+/* A text field or drop-down reached with Tab shows the same 2px ring as
+   every other control (SUITE-RULES "Keyboard focus always shows"; suite
+   keyboard pass, Dec 8; #700). Its edge colour alone was the only sign
+   before. A field clicked into keeps its edge only: "never on a mouse
+   click". Beats a field's own outline-none, which beats the base-layer ring. */
 html[data-focus-ring="keyboard"]
   :is(
     textarea,
+    select,
     [contenteditable="true"],
     input:not(
         [type="checkbox"],
@@ -1181,10 +1186,8 @@ input[type="checkbox"] {
  * !important: most Walkthru rows set their fill inline.
  */
 :root {
-  /* The selected fill (coral at 15%) over a panel, made solid. Written out:
-     Tailwind wraps a color-mix() in a custom property in @supports, and the
-     build then drops everything after it. */
-  --drag-lift-bg: #392a28;
+  /* The app's one selected fill (raised-2, solid), as Survey's lift is. */
+  --drag-lift-bg: var(--bg-elev-3);
   --drag-lift-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
   --drag-lift-radius: 6px;
   --motion-drag: 200ms;

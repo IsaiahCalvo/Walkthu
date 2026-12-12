@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -229,7 +230,7 @@ export function BookmarkRow({
                 event.currentTarget.blur();
               }
             }}
-            className="h-[22px] min-w-0 flex-1 rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-well)] px-[6px] text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+            className={`h-[22px] min-w-0 flex-1 rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-well)] px-[6px] text-[11px] text-[var(--text-primary)] outline-none ${FIELD_FOCUS}`}
           />
         ) : (
           <button
@@ -272,7 +273,7 @@ export function BookmarkRow({
                 event.currentTarget.blur();
               }
             }}
-            className="h-[22px] w-[34px] rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-well)] px-[5px] text-center text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+            className={`h-[22px] w-[34px] rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-well)] px-[5px] text-center text-[11px] text-[var(--text-primary)] outline-none ${FIELD_FOCUS}`}
           />
         ) : !isFolder && bookmark.sheetNumber ? (
           <span className="w-9 shrink-0 text-right text-[10px] text-[var(--text-muted)] select-none">

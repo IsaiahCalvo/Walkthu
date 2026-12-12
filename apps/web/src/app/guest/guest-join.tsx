@@ -5,6 +5,7 @@
 // under the name they type. The secret stays in the #fragment, which the
 // browser never sends to a server.
 
+import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { cleanGuestName, GUEST_NAME_MAX, guestTokenFromHash, guestLinkUrl, readGuestLink } from "@/lib/guest-links";
@@ -136,7 +137,7 @@ export function GuestJoin() {
           maxLength={GUEST_NAME_MAX}
           autoFocus
           onChange={(e) => setName(e.target.value)}
-          className="mt-1 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[13px] outline-none focus:border-[var(--accent)]"
+          className={`mt-1 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[13px] outline-none ${FIELD_FOCUS}`}
         />
       </label>
       {error ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import { useEffect, useMemo, useState } from "react";
 import type { SheetEntry } from "./floor-rail-model";
 import { RailIcon } from "./floor-rail-icons";
@@ -101,7 +102,7 @@ export function MarkupsPanel({
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search annotations"
               aria-label="Search annotations"
-              className="w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-2 pl-8 pr-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+              className={`w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-2 pl-8 pr-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] ${FIELD_FOCUS}`}
             />
           </div>
           <button

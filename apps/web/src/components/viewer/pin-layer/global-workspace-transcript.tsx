@@ -1,5 +1,6 @@
 "use client";
 
+import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import type { TranscriptCue } from "@walkthrough/shared";
 import { formatCueTime } from "./global-workspace-model";
 
@@ -37,7 +38,7 @@ export function TimedTranscript({
                 next[index] = { ...cue, text: event.target.value };
                 onChange(next);
               }}
-              className="min-h-[58px] resize-y rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] px-2 py-1.5 text-[13px] leading-5 text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+              className={`min-h-[58px] resize-y rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] px-2 py-1.5 text-[13px] leading-5 text-[var(--text-primary)] outline-none ${FIELD_FOCUS}`}
             />
           </div>
         ))}
