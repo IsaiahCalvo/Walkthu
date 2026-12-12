@@ -96,11 +96,13 @@ describe("Phone 44px touch targets (#411)", () => {
       </>,
     );
 
-    // Templates' Select is Home's SelectToggle (KAL-931): a word button,
-    // 44px tall for a finger and wider than that by its word.
+    // Templates' Select is Survey's section-head icon toggle (KAL-931):
+    // 28px, 44px square for a finger.
     const selectButton = screen.getByRole("button", { name: "Select" });
-    expect(selectButton.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(selectButton.className).toContain("phone:min-h-[44px]");
+    expect(selectButton.className).toContain("pointer-coarse:h-11");
+    expect(selectButton.className).toContain("pointer-coarse:w-11");
+    expect(selectButton.className).toContain("phone:h-11");
+    expect(selectButton.className).toContain("phone:w-11");
 
     const discardButton = screen.getByRole("button", { name: "Discard" });
     expect(discardButton.className).toContain("pointer-coarse:min-h-[44px]");

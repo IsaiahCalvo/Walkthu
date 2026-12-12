@@ -119,8 +119,8 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     expect(screen.queryByRole("complementary", { name: "Template list" })).toBeNull();
     const editor = screen.getByTestId("template-editor-section");
     expect(within(editor).getByRole("heading", { level: 2, name: "Pass99 Template QA" })).toBeTruthy();
-    // Section head: Select is Home's word button; Add is an icon with a name.
-    expect(within(editor).getByRole("button", { name: "Select" }).textContent).toBe("Select");
+    // Section head: Select and Add are icons with names (Survey's section head).
+    expect(within(editor).getByRole("button", { name: "Select" }).textContent).toBe("");
     expect(within(editor).getByRole("button", { name: "Add category" }).textContent).toBe("");
     // The way back and the template's own count sit in the page head, where
     // Survey's phone puts them, and its search looks inside the template.

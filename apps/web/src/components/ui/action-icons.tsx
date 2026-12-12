@@ -23,6 +23,7 @@ export type ActionIconName =
   | "remove"
   | "restore"
   | "select"
+  | "done"
   | "add";
 
 export const ACTION_GLYPHS: Record<ActionIconName, ReactNode> = {
@@ -72,11 +73,18 @@ export const ACTION_GLYPHS: Record<ActionIconName, ReactNode> = {
       <path d="M21 17a9 9 0 0 0-15-6.7L3 13" />
     </>
   ),
-  /** Select mode: a ticked box (Lucide square-check). */
+  /** A list's Select (Survey's listChecks, its section-head Select). */
   select: (
     <>
-      <rect width="18" height="18" x="3" y="3" rx="2" />
-      <path d="m9 12 2 2 4-4" />
+      <path d="M3 7 5 9 9 5M3 17l2 2 4-4" />
+      <path d="M13 6h8M13 12h8M13 18h8" />
+    </>
+  ),
+  /** Select mode's Done in a section head (Survey's editListDone). */
+  done: (
+    <>
+      <path d="M3 6h18M3 12h9M3 18h5" />
+      <path d="m13 17 3 3 5-6" />
     </>
   ),
   add: <path d="M12 5v14M5 12h14" />,
@@ -106,6 +114,7 @@ export const ACTION_ICONS: Record<ActionIconName, ReactNode> = {
   remove: icon("remove"),
   restore: icon("restore"),
   select: icon("select"),
+  done: icon("done"),
   add: icon("add"),
 };
 

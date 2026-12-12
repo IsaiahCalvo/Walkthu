@@ -141,7 +141,7 @@ export function TemplateCategoryGrid({
   );
   const canEdit = !readOnly;
   const canSelect = Boolean(onStartSelect) && canEdit;
-  const doneToggle = <SelectToggle testId="category-select-toggle" active onChange={() => onExitSelect?.()} />;
+  const doneToggle = <SelectToggle look="icon" testId="category-select-toggle" active onChange={() => onExitSelect?.()} />;
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -239,9 +239,9 @@ export function TemplateCategoryGrid({
           {canSelect ? (
             selectMode ? (
               <>
-                {/* Home's Select bar (select-mode-bar.tsx), as the template
-                    list's: Done where Select was, first on a phone. */}
-                {phone ? doneToggle : null}
+                {/* Survey's Entities head: Done where Select was, first,
+                    then Home's Select bar (select-mode-bar.tsx). */}
+                {doneToggle}
                 <SelectModeBar
                   testId="category-select-bar"
                   label="Category actions"
@@ -266,10 +266,9 @@ export function TemplateCategoryGrid({
                     },
                   ]}
                 />
-                {phone ? null : doneToggle}
               </>
             ) : nodeTypes.length > 0 ? (
-              <SelectToggle testId="category-select-toggle" active={false} onChange={() => onStartSelect?.()} />
+              <SelectToggle look="icon" testId="category-select-toggle" active={false} onChange={() => onStartSelect?.()} />
             ) : null
           ) : null}
           {phone && canEdit && !selectMode ? (
@@ -687,29 +686,25 @@ function DragHandleButton({
       data-tip-side="below"
       // A swipe never starts on the handle: it drags.
       data-no-swipe=""
-      className={`inline-flex shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0 ${
-        phone ? "h-11 w-11" : "h-7 w-5 pointer-coarse:h-11 pointer-coarse:w-11"
+      // Survey's DragRearrangeHandle (its Entities and Categories rows): a
+      // 24px grip box, text-2 ink that darkens on hover, grab / grabbing.
+      className={`inline-flex shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] ${
+        phone ? "h-11 w-11" : "h-7 w-6 pointer-coarse:h-11 pointer-coarse:w-11"
       }`}
       style={{
-        color: "var(--ink-muted)",
         cursor: isDragging ? "grabbing" : "grab",
         touchAction: "none",
       }}
       {...attributes}
       {...listeners}
     >
-      <svg
-        aria-hidden="true"
-        className="h-[15px] w-[10px]"
-        viewBox="0 0 10 15"
-        fill="currentColor"
-      >
-        <circle cx="2" cy="2" r="1.1" />
-        <circle cx="8" cy="2" r="1.1" />
-        <circle cx="2" cy="7.5" r="1.1" />
-        <circle cx="8" cy="7.5" r="1.1" />
-        <circle cx="2" cy="13" r="1.1" />
-        <circle cx="8" cy="13" r="1.1" />
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="9" cy="5" r="1.5" />
+        <circle cx="9" cy="12" r="1.5" />
+        <circle cx="9" cy="19" r="1.5" />
+        <circle cx="15" cy="5" r="1.5" />
+        <circle cx="15" cy="12" r="1.5" />
+        <circle cx="15" cy="19" r="1.5" />
       </svg>
     </button>
   );

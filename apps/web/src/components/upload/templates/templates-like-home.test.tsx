@@ -46,8 +46,34 @@ const templates: TemplateRecord[] = [
 
 afterEach(cleanup);
 
-describe("Templates' Select bars are Home's", () => {
-  it("puts Done where Select was, after the actions on a desk", () => {
+describe("Templates' Select bars are Home's, behind Survey's section toggle", () => {
+  it("draws Survey's grip on every Category tile, in Select too", () => {
+    render(
+      <TemplateCategoryGrid
+        nodeTypes={[nodeType("a", "Door"), nodeType("b", "Window")]}
+        selectedTypeId={null}
+        creating={false}
+        typeName=""
+        pending={false}
+        selectMode
+        selectedNodeTypeIds={[]}
+        onSelectType={vi.fn()}
+        onStartCreate={vi.fn()}
+        onTypeNameChange={vi.fn()}
+        onCancelCreate={vi.fn()}
+        onCreate={vi.fn()}
+        onStartSelect={vi.fn()}
+        onExitSelect={vi.fn()}
+        onSelectAll={vi.fn()}
+      />,
+    );
+    const grip = screen.getByRole("button", { name: "Drag Door" });
+    expect(grip.style.cursor).toBe("grab");
+    expect(grip.querySelectorAll("circle")).toHaveLength(6);
+    expect(grip.className).toContain("h-7 w-6");
+  });
+
+  it("puts Done where Select was, first in the head, as Survey's Templates", () => {
     render(
       <TemplateListSidebar
         templates={templates}
@@ -63,9 +89,10 @@ describe("Templates' Select bars are Home's", () => {
     const bar = screen.getByTestId("template-select-bar");
     expect(bar.getAttribute("role")).toBe("toolbar");
     const done = screen.getByTestId("template-select-toggle");
-    expect(done.textContent).toBe("Done");
-    // Done follows the bar, as on Home's desk.
-    expect(bar.compareDocumentPosition(done) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Survey's section-head toggle: an icon named Done (editListDone).
+    expect(done.getAttribute("aria-label")).toBe("Done");
+    expect(done.getAttribute("aria-pressed")).toBe("true");
+    expect(done.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Icon actions: their words are their names, none written out.
     for (const name of ["Duplicate", "Share…", "Delete forever…"]) {
       expect(within(bar).getByRole("button", { name }).textContent).toBe("");

@@ -295,7 +295,7 @@ export function TemplateListSidebar({
   className?: string;
 }) {
   const selectedCount = selectedTemplateIds.length;
-  const doneToggle = <SelectToggle testId="template-select-toggle" active onChange={() => onExitSelect?.()} />;
+  const doneToggle = <SelectToggle look="icon" testId="template-select-toggle" active onChange={() => onExitSelect?.()} />;
   const emptyList = templates.length === 0 && !searching && !atTemplateLimit && Boolean(onCreateClick);
   // Survey's list head: the coral button on the left, the quiet Select on the
   // right. In Select mode the button sheds its noun so the actions fit.
@@ -336,9 +336,10 @@ export function TemplateListSidebar({
         {onStartSelect ? (
           selectMode ? (
             <>
-              {/* Home's Select bar (select-mode-bar.tsx): Done where Select
-                  was, and first under the thumb on a phone. */}
-              {phone ? doneToggle : null}
+              {/* Home's Select bar (select-mode-bar.tsx) behind Survey's
+                  section-head toggle: Done stays where Select was, first in
+                  the row, on a desk and a phone (Survey's TemplatesEditor). */}
+              {doneToggle}
               <SelectModeBar
                 testId="template-select-bar"
                 label="Template actions"
@@ -368,11 +369,10 @@ export function TemplateListSidebar({
                   },
                 ]}
               />
-              {phone ? null : doneToggle}
             </>
           ) : templates.length > 0 ? (
             // Nothing to pick: no Select at all, as Home's lists.
-            <SelectToggle testId="template-select-toggle" active={false} onChange={() => onStartSelect()} />
+            <SelectToggle look="icon" testId="template-select-toggle" active={false} onChange={() => onStartSelect()} />
           ) : null
         ) : null}
       </div>
