@@ -210,20 +210,20 @@ describe("TemplateCategoryGrid", () => {
     fireEvent.click(doorCheckbox);
     expect(onToggleCategory).toHaveBeenCalledWith("door");
 
-    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    fireEvent.click(screen.getByRole("button", { name: "Select all" }));
     expect(onSelectAll).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("button", { name: "None" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Select none" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Duplicate" }));
     expect(onDuplicateSelected).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Move" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move\u2026" }));
     expect(onMoveSelected).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy\u2026" }));
     expect(onCopySelected).toHaveBeenCalledTimes(1);
-    const shareButton = screen.getByRole("button", { name: "Share" });
+    const shareButton = screen.getByRole("button", { name: "Share\u2026" });
     expect(shareButton.textContent).toBe("");
     fireEvent.click(shareButton);
     expect(onShareSelected).toHaveBeenCalledTimes(1);
-    const deleteButton = screen.getByRole("button", { name: "Delete" });
+    const deleteButton = screen.getByRole("button", { name: "Delete forever\u2026" });
     expect(deleteButton.textContent).toBe("");
     fireEvent.click(deleteButton);
     expect(onDeleteSelected).toHaveBeenCalledTimes(1);

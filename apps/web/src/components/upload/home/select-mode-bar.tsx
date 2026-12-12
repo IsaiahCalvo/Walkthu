@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { buttonClass } from "./home-control-classes";
 import { selectAllCheckState, selectAllState, selectModeActionState } from "./document-selection";
 import { HomeRowMenu, menuAtButton, type RowMenuAt } from "./home-row-menu";
+import { ACTION_ICONS, MoreDots } from "@/components/ui/action-icons";
 
 /**
  * Home's Select mode, one control set for Documents, Projects and Archive,
@@ -59,6 +60,7 @@ export function SelectModeBar({
   phone = false,
   onExplain,
   label = "Selection actions",
+  testId = "select-mode-bar",
 }: {
   count: number;
   total: number;
@@ -69,6 +71,8 @@ export function SelectModeBar({
   /** Shows a reason in words, for a tap on an action that can't run. */
   onExplain?: (reason: string) => void;
   label?: string;
+  /** Two bars on one screen (Templates: the list's and the Categories') need two ids. */
+  testId?: string;
 }) {
   const all = selectAllState(total, allSelected);
   const { inline, more } = splitBarActions(actions, phone);
@@ -78,7 +82,7 @@ export function SelectModeBar({
     <div
       role="toolbar"
       aria-label={label}
-      data-testid="select-mode-bar"
+      data-testid={testId}
       className={`flex min-w-0 items-center gap-0.5 ${phone ? "flex-wrap" : ""}`}
     >
       {/* How many are picked: shown on a phone, read out everywhere. */}
@@ -150,11 +154,7 @@ export function SelectModeBar({
             }}
             className={`${ICON_BUTTON} ${phone ? PHONE_ICON_BUTTON : ""} text-[var(--ink-soft)] hover:text-[var(--ink)]`}
           >
-            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
-              <circle cx="3.5" cy="8" r="1.4" />
-              <circle cx="8" cy="8" r="1.4" />
-              <circle cx="12.5" cy="8" r="1.4" />
-            </svg>
+            <MoreDots />
           </button>
           <HomeRowMenu
             at={moreAt}
@@ -259,69 +259,6 @@ export function SelectAllBox({
   );
 }
 
-// Survey's select-row glyphs (Icons.jsx: duplicate, moveTo, copy, share,
-// trash), Lucide shapes at the house 1.5 stroke.
-const GLYPH = {
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.5,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-  "aria-hidden": true,
-};
-
-export const SELECT_ICONS = {
-  duplicate: (
-    <svg {...GLYPH}>
-      <path d="M15 12v6M12 15h6" />
-      <rect width="14" height="14" x="8" y="8" rx="1.56" />
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-    </svg>
-  ),
-  move: (
-    <svg {...GLYPH}>
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" strokeDasharray="1.5 3" />
-      <rect width="14" height="14" x="8" y="8" rx="1.56" />
-      <path d="M11.5 15h6.5M15.5 12l3 3-3 3" />
-    </svg>
-  ),
-  copy: (
-    <svg {...GLYPH}>
-      <rect width="14" height="14" x="8" y="8" rx="1.56" />
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-    </svg>
-  ),
-  share: (
-    <svg {...GLYPH}>
-      <circle cx="18" cy="5" r="3" />
-      <circle cx="6" cy="12" r="3" />
-      <circle cx="18" cy="19" r="3" />
-      <path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5" />
-    </svg>
-  ),
-  delete: (
-    <svg {...GLYPH}>
-      <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
-    </svg>
-  ),
-  /** Out of a project: a folder with a minus. */
-  remove: (
-    <svg {...GLYPH}>
-      <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.5L10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" />
-      <path d="M9 13h6" />
-    </svg>
-  ),
-  /** Back out of Archive: an arrow turning back. */
-  restore: (
-    <svg {...GLYPH}>
-      <path d="M3 7v6h6" />
-      <path d="M21 17a9 9 0 0 0-15-6.7L3 13" />
-    </svg>
-  ),
-  rename: (
-    <svg {...GLYPH}>
-      <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-    </svg>
-  ),
-};
+// One icon set for every action (components/ui/action-icons.tsx); kept here
+// under its old name so Home's imports read as before.
+export const SELECT_ICONS = ACTION_ICONS;

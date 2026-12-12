@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type MouseEvent, type ReactNode, type Ref } from "react";
+import { useLayoutEffect, useRef, type MouseEvent, type Ref } from "react";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
@@ -6,6 +6,8 @@ import { NodePin } from "./node-pin";
 import { MoreButton } from "./template-item-menu";
 import { SwipeActionsRow, type SwipeAction } from "../home/swipe-actions-row";
 import { HomeSearchField } from "../home/home-search-field";
+import { SelectCheckbox, SelectModeBar, SelectToggle } from "../home/select-mode-bar";
+import { ACTION_ICONS } from "@/components/ui/action-icons";
 import {
   DIALOG_BODY,
   DIALOG_CARD,
@@ -234,6 +236,7 @@ export function TemplateListSidebar({
   onToggleTemplate,
   onSelectAll,
   allSelected = false,
+  selectableCount,
   onDuplicateSelected,
   duplicateDisabled = false,
   duplicateDisabledReason,
@@ -263,6 +266,8 @@ export function TemplateListSidebar({
   /** All flips every listed row on; None, shown when all are on, flips them off. */
   onSelectAll?: () => void;
   allSelected?: boolean;
+  /** How many rows All would pick (shared ones can't be); all rows if unset. */
+  selectableCount?: number;
   onDuplicateSelected?: () => void;
   duplicateDisabled?: boolean;
   /** Why Duplicate can't act now; a tap says it. */
@@ -290,6 +295,7 @@ export function TemplateListSidebar({
   className?: string;
 }) {
   const selectedCount = selectedTemplateIds.length;
+  const doneToggle = <SelectToggle testId="template-select-toggle" active onChange={() => onExitSelect?.()} />;
   const emptyList = templates.length === 0 && !searching && !atTemplateLimit && Boolean(onCreateClick);
   // Survey's list head: the coral button on the left, the quiet Select on the
   // right. In Select mode the button sheds its noun so the actions fit.
@@ -330,38 +336,43 @@ export function TemplateListSidebar({
         {onStartSelect ? (
           selectMode ? (
             <>
-              <ToolbarButton muted onClick={onExitSelect}>
-                Done
-              </ToolbarButton>
-              <ToolbarButton onClick={onSelectAll}>{allSelected ? "None" : "All"}</ToolbarButton>
-              <ToolbarButton
-                disabled={selectedCount === 0 || (duplicateDisabled && !duplicateDisabledReason)}
-                disabledReason={selectedCount > 0 && duplicateDisabled ? duplicateDisabledReason : undefined}
+              {/* Home's Select bar (select-mode-bar.tsx): Done where Select
+                  was, and first under the thumb on a phone. */}
+              {phone ? doneToggle : null}
+              <SelectModeBar
+                testId="template-select-bar"
+                label="Template actions"
+                phone={phone}
+                count={selectedCount}
+                total={selectableCount ?? templates.length}
+                allSelected={allSelected}
+                onToggleAll={onSelectAll}
                 onExplain={onExplain}
-                onClick={onDuplicateSelected}
-              >
-                Duplicate
-              </ToolbarButton>
-              <ToolbarButton
-                iconOnly
-                label="Share"
-                disabled={selectedCount === 0}
-                onClick={onShareSelected}
-              >
-                <ToolbarIcon name="share" />
-              </ToolbarButton>
-              <ToolbarButton
-                danger
-                iconOnly
-                label="Delete"
-                disabled={selectedCount === 0}
-                onClick={onDeleteSelected}
-              >
-                <ToolbarIcon name="trash" />
-              </ToolbarButton>
+                actions={[
+                  {
+                    key: "duplicate",
+                    label: "Duplicate",
+                    verb: "duplicate",
+                    icon: ACTION_ICONS.duplicate,
+                    can: duplicateDisabled ? duplicateDisabledReason ?? false : true,
+                    run: () => onDuplicateSelected?.(),
+                  },
+                  { key: "share", label: "Share\u2026", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
+                  {
+                    key: "delete",
+                    label: "Delete forever\u2026",
+                    verb: "delete",
+                    icon: ACTION_ICONS.delete,
+                    danger: true,
+                    run: () => onDeleteSelected?.(),
+                  },
+                ]}
+              />
+              {phone ? null : doneToggle}
             </>
           ) : templates.length > 0 ? (
-            <ToolbarButton onClick={onStartSelect}>Select</ToolbarButton>
+            // Nothing to pick: no Select at all, as Home's lists.
+            <SelectToggle testId="template-select-toggle" active={false} onChange={() => onStartSelect()} />
           ) : null
         ) : null}
       </div>
@@ -553,7 +564,11 @@ function TemplateListItem({
       >
         <div className="flex items-baseline justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            {selectMode ? <SelectionMark selected={selected} off={shared} /> : null}
+            {selectMode ? (
+              <span className={shared ? "opacity-40" : undefined}>
+                <SelectCheckbox checked={selected} />
+              </span>
+            ) : null}
             <span
               className="truncate text-[13px] font-semibold"
               style={{ color: "var(--ink)" }}
@@ -608,131 +623,14 @@ function TemplateListItem({
         // one with focus; a finger always sees it.
         <MoreButton
           menuId={template.id}
-          label={`More for ${template.name}`}
+          label={`More actions for ${template.name}`}
           open={menuOpen}
           onOpen={(event) => onOpenMenu?.(event)}
           className={`absolute right-1 ${phone ? "top-0.5" : "top-1.5 pointer-coarse:top-0.5"} focus-visible:opacity-100 ${
             menuOpen || active || phone ? "" : "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
-          } transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)]`}
+          } transition-[color,opacity]`}
         />
       ) : null}
     </div>
-  );
-}
-
-function ToolbarButton({
-  children,
-  danger = false,
-  label,
-  muted = false,
-  disabled = false,
-  disabledReason,
-  onExplain,
-  onClick,
-}: {
-  children: ReactNode;
-  danger?: boolean;
-  iconOnly?: boolean;
-  label?: string;
-  muted?: boolean;
-  disabled?: boolean;
-  /** Set: the button can't act now. It stays reachable and a tap says why. */
-  disabledReason?: string;
-  onExplain?: (reason: string) => void;
-  onClick?: () => void;
-}) {
-  const off = Boolean(disabledReason);
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-disabled={off || undefined}
-      data-tip={disabledReason ?? label}
-      data-tip-side="below"
-      disabled={disabled}
-      onClick={() => {
-        if (off) onExplain?.(disabledReason as string);
-        else onClick?.();
-      }}
-      className={`${buttonClass("ghost", "xs")} ${off ? "cursor-not-allowed" : ""}`}
-      style={{
-        borderColor: danger ? "var(--danger-text)" : undefined,
-        color: off ? "var(--disabled-ink)" : danger ? "var(--danger-text)" : muted ? "var(--ink-muted)" : undefined,
-      }}
-    >
-      {children}
-    </button>
-  );
-}
-
-function ToolbarIcon({ name }: { name: "share" | "trash" }) {
-  if (name === "share") {
-    return (
-      <svg
-        aria-hidden="true"
-        className="h-3 w-3"
-        viewBox="0 0 24 24"
-        fill="none"
-      >
-        <circle cx="18" cy="5" r="3" stroke="currentColor" strokeWidth="1.5" />
-        <circle cx="6" cy="12" r="3" stroke="currentColor" strokeWidth="1.5" />
-        <circle cx="18" cy="19" r="3" stroke="currentColor" strokeWidth="1.5" />
-        <path
-          d="M8.6 10.5 15.4 6.5M8.6 13.5l6.8 4"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-3 w-3"
-      viewBox="0 0 24 24"
-      fill="none"
-    >
-      <path
-        d="M3 6h18"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8 6V4c0-.53.21-1.04.59-1.41C8.96 2.21 9.47 2 10 2h4c.53 0 1.04.21 1.41.59.38.37.59.88.59 1.41v2m3 0v14c0 .53-.21 1.04-.59 1.41-.37.38-.88.59-1.41.59H7c-.53 0-1.04-.21-1.41-.59C5.21 20.96 5 20.53 5 20V6h14Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M10 11v6M14 11v6"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function SelectionMark({ selected, off = false }: { selected: boolean; off?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-[4px] border text-[10px] leading-none"
-      style={{
-        opacity: off ? 0.4 : undefined,
-        borderColor: selected ? "var(--accent)" : "var(--edge)",
-        background: selected ? "var(--accent)" : "transparent",
-        color: selected ? "var(--on-accent)" : "transparent",
-      }}
-    >
-      ✓
-    </span>
   );
 }

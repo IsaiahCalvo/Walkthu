@@ -204,16 +204,16 @@ describe("template navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: /Electrical/i }));
     expect(onToggleTemplate).toHaveBeenCalledWith(first.id);
 
-    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    fireEvent.click(screen.getByRole("button", { name: "Select all" }));
     expect(onSelectAll).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("button", { name: "None" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Select none" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Duplicate" }));
     expect(onDuplicateSelected).toHaveBeenCalledTimes(1);
-    const shareButton = screen.getByRole("button", { name: "Share" });
+    const shareButton = screen.getByRole("button", { name: "Share\u2026" });
     expect(shareButton.textContent).toBe("");
     fireEvent.click(shareButton);
     expect(onShareSelected).toHaveBeenCalledTimes(1);
-    const deleteButton = screen.getByRole("button", { name: "Delete" });
+    const deleteButton = screen.getByRole("button", { name: "Delete forever\u2026" });
     expect(deleteButton.textContent).toBe("");
     fireEvent.click(deleteButton);
     expect(onDeleteSelected).toHaveBeenCalledTimes(1);

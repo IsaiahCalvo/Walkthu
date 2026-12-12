@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BUTTON_PRIMARY, FIELD, PAGE_CARD, buttonClass } from "./home/home-control-classes";
 import { useHomePhone } from "./home/home-pointer";
@@ -19,6 +19,7 @@ import {
   TemplateItemMenu,
   menuStateFrom,
   type TemplateItemAction,
+  type TemplateItemMenuItem,
   type TemplateItemMenuState,
 } from "./templates/template-item-menu";
 import { NodeLookSheet } from "./templates/node-look-sheet";
@@ -75,6 +76,9 @@ function scrollParent(element: HTMLElement | null): HTMLElement | null {
   return (document.scrollingElement as HTMLElement | null) ?? null;
 }
 
+/** A closed menu's rows (it keeps what it showed while it fades). */
+const NO_MENU_ITEMS: TemplateItemMenuItem[] = [];
+
 export function TemplatesPanel({
   templates: savedTemplates,
   accountPlan,
@@ -91,6 +95,9 @@ export function TemplatesPanel({
   const [tileRenameId, setTileRenameId] = useState<string | null>(null);
   const [templateMenu, setTemplateMenu] = useState<TemplateItemMenuState | null>(null);
   const [categoryMenu, setCategoryMenu] = useState<TemplateItemMenuState | null>(null);
+  // One identity each, so the menu's own effects stay put while it is open.
+  const closeTemplateMenu = useCallback(() => setTemplateMenu(null), []);
+  const closeCategoryMenu = useCallback(() => setCategoryMenu(null), []);
   const [newDescription, setNewDescription] = useState("");
   const layoutRef = useRef<HTMLDivElement>(null);
   const editorSectionRef = useRef<HTMLElement>(null);
@@ -787,6 +794,7 @@ export function TemplatesPanel({
             onToggleTemplate={toggleTemplateSelection}
             onSelectAll={toggleAllTemplates}
             allSelected={allTemplatesSelected}
+            selectableCount={selectableTemplates.length}
             onDuplicateSelected={() => duplicateTemplates(visibleSelectedTemplateIds)}
             duplicateDisabled={atTemplateLimit}
             duplicateDisabledReason={atTemplateLimit ? TEMPLATE_LIMIT_DUPLICATE_REASON : undefined}
@@ -941,30 +949,27 @@ export function TemplatesPanel({
         </NodeLookSheet>
       ) : null}
 
-      {templateMenu && menuTemplate ? (
-        <TemplateItemMenu
-          menu={templateMenu}
-          label={`Actions for ${menuTemplate.name}`}
-          items={templateMenuItems({ readOnly: isReadOnly(menuTemplate), atTemplateLimit })}
-          onAction={handleTemplateMenuAction}
-          onClose={() => setTemplateMenu(null)}
-          onExplain={explain}
-        />
-      ) : null}
+      {/* Mounted always: a closed menu fades out as Home's do. */}
+      <TemplateItemMenu
+        menu={templateMenu && menuTemplate ? templateMenu : null}
+        label={menuTemplate ? `Actions for ${menuTemplate.name}` : "Template actions"}
+        items={menuTemplate ? templateMenuItems({ readOnly: isReadOnly(menuTemplate), atTemplateLimit }) : NO_MENU_ITEMS}
+        onAction={handleTemplateMenuAction}
+        onClose={closeTemplateMenu}
+        onExplain={explain}
+      />
 
-      {categoryMenu && menuCategory ? (
-        <TemplateItemMenu
-          menu={categoryMenu}
-          label={`Actions for ${menuCategory.name}`}
-          items={categoryMenuItems({
-            pendingSave: menuCategory.id.startsWith("temp-"),
-            hasOtherOwnTemplate: ownOtherTemplates.length > 0,
-          })}
-          onAction={handleCategoryMenuAction}
-          onClose={() => setCategoryMenu(null)}
-          onExplain={explain}
-        />
-      ) : null}
+      <TemplateItemMenu
+        menu={categoryMenu && menuCategory ? categoryMenu : null}
+        label={menuCategory ? `Actions for ${menuCategory.name}` : "Category actions"}
+        items={menuCategory ? categoryMenuItems({
+          pendingSave: menuCategory.id.startsWith("temp-"),
+          hasOtherOwnTemplate: ownOtherTemplates.length > 0,
+        }) : NO_MENU_ITEMS}
+        onAction={handleCategoryMenuAction}
+        onClose={closeCategoryMenu}
+        onExplain={explain}
+      />
 
       {shareDialog ? (
         <ShareLibraryDialog

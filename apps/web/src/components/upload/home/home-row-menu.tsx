@@ -9,12 +9,14 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent,
   type ReactNode,
 } from "react";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
+import { MoreDots } from "@/components/ui/action-icons";
 
 export type RowMenuItem = {
   key: string;
@@ -79,10 +81,14 @@ export function HomeRowMenu({
 
   const menuRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  /** The button that opened it, if any: a press on it is its own toggle. */
+  const openerRef = useRef<HTMLElement | null>(null);
   // Runs before the keyboard hook moves focus into the menu: a menu opened
   // with no trigger (a right-click) gives focus back to whatever had it.
   useLayoutEffect(() => {
-    if (at) triggerRef.current = at.trigger ?? (document.activeElement as HTMLElement | null);
+    if (!at) return;
+    triggerRef.current = at.trigger ?? (document.activeElement as HTMLElement | null);
+    openerRef.current = at.trigger ?? null;
   }, [at]);
 
   const close = useCallback((refocus: boolean) => {
@@ -94,7 +100,12 @@ export function HomeRowMenu({
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: globalThis.PointerEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) close(false);
+      const target = event.target as Node;
+      if (menuRef.current?.contains(target)) return;
+      // The ⋯ that opened it shuts it with its own click (useRowMenu's open
+      // toggles); closing here too would let that click open it again.
+      if (openerRef.current?.contains(target)) return;
+      close(false);
     };
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") close(true);
@@ -174,8 +185,10 @@ export function HomeRowMenu({
                 close(true);
                 onPick(item.key);
               }}
-              className={`menu-row flex w-full items-center rounded-[4px] text-left focus:outline-none [&_svg]:h-[14px] [&_svg]:w-[14px] ${
-                off ? "cursor-not-allowed" : "cursor-pointer focus-visible:bg-[var(--bg-elev-3)]"
+              // Keyboard focus is the suite's 2px ring (globals.css), never
+              // the selected fill: --bg-elev-3 means "chosen" only.
+              className={`menu-row flex w-full items-center rounded-[4px] text-left [&_svg]:h-[14px] [&_svg]:w-[14px] ${
+                off ? "cursor-not-allowed" : "cursor-pointer"
               } ${touch ? "min-h-[44px] text-[14px]" : "h-7 pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:h-auto phone:min-h-[44px] phone:text-[14px]"}`}
               style={{ color: ink }}
             >
@@ -195,7 +208,12 @@ export function HomeRowMenu({
 export function useRowMenu<T>() {
   const [menu, setMenu] = useState<{ row: T; at: RowMenuAt } | null>(null);
   const close = useCallback(() => setMenu(null), []);
-  const open = useCallback((row: T, at: RowMenuAt) => setMenu({ row, at }), []);
+  // A second press on the ⋯ that opened the menu shuts it.
+  const open = useCallback(
+    (row: T, at: RowMenuAt) =>
+      setMenu((was) => (was && at.trigger && was.at.trigger === at.trigger ? null : { row, at })),
+    [],
+  );
   return { menu, close, open };
 }
 
@@ -205,29 +223,55 @@ export function menuAtButton(button: HTMLElement, touch: boolean, width = ROW_ME
   return { x: rect.right - width, y: rect.bottom + 4, touch, trigger: button };
 }
 
+/** The one ⋯ look, for every row in Home and Templates: 24px, 44px for a
+ * finger, 6px corners, quiet ink that darkens on hover. */
+export const ROW_MORE_BUTTON =
+  "inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11";
+
 /** The ⋯ button at a row's right end: 24px, 44px for a finger. */
-export function RowMoreButton({ name, onOpen }: { name: string; onOpen: (at: RowMenuAt) => void }) {
+export function RowMoreButton({
+  name,
+  onOpen,
+  onPress,
+  label,
+  open,
+  menuId,
+  className = "",
+}: {
+  name: string;
+  onOpen?: (at: RowMenuAt) => void;
+  /** In place of onOpen: the click itself, for a caller that places its own menu. */
+  onPress?: (event: ReactMouseEvent<HTMLButtonElement>) => void;
+  /** The row's id, so a menu can tell its own ⋯. */
+  menuId?: string;
+  /** Its words when "More actions for …" doesn't fit the row. */
+  label?: string;
+  /** The menu it opened is showing. */
+  open?: boolean;
+  className?: string;
+}) {
   const touch = useRef(false);
   return (
     <button
       type="button"
-      aria-label={`More actions for ${name}`}
+      aria-label={label ?? `More actions for ${name}`}
       aria-haspopup="menu"
+      aria-expanded={open}
+      data-tip="More actions"
+      data-tip-side="below"
       data-plain-states=""
       onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
         touch.current = event.pointerType === "touch";
       }}
       onClick={(event) => {
         event.stopPropagation();
-        onOpen(menuAtButton(event.currentTarget, touch.current));
+        if (onPress) onPress(event);
+        else onOpen?.(menuAtButton(event.currentTarget, touch.current));
       }}
-      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11"
+      data-menu-opener={menuId}
+      className={`${ROW_MORE_BUTTON} ${className}`}
     >
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-        <circle cx="3.5" cy="8" r="1.4" />
-        <circle cx="8" cy="8" r="1.4" />
-        <circle cx="12.5" cy="8" r="1.4" />
-      </svg>
+      <MoreDots />
     </button>
   );
 }

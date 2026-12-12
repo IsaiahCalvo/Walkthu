@@ -211,10 +211,10 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       fireEvent.change(screen.getByPlaceholderText("Search templates"), { target: { value: "t" } });
       // "Security" and "Lighting" show; "Fire" is hidden.
       fireEvent.click(list().getByRole("button", { name: "Select" }));
-      fireEvent.click(list().getByRole("button", { name: "All" }));
-      expect(list().getByRole("button", { name: "None" })).toBeTruthy();
+      fireEvent.click(list().getByRole("button", { name: "Select all" }));
+      expect(list().getByRole("button", { name: "Select none" })).toBeTruthy();
 
-      fireEvent.click(list().getByRole("button", { name: "Delete" }));
+      fireEvent.click(list().getByRole("button", { name: "Delete forever\u2026" }));
       const confirm = await screen.findByRole("alertdialog", { name: "Delete 2 templates forever?" });
       fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
       await waitFor(() => expect(mocks.deleteTemplatesAction).toHaveBeenCalledWith(["tpl-1", "tpl-2"]));
@@ -224,10 +224,10 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       render(<TemplatesPanel templates={[security, lighting]} userId="me" accountPlan="pro" />);
       await flush();
       fireEvent.click(list().getByRole("button", { name: "Select" }));
-      fireEvent.click(list().getByRole("button", { name: "All" }));
-      fireEvent.click(list().getByRole("button", { name: "None" }));
-      expect(list().getByRole("button", { name: "All" })).toBeTruthy();
-      expect((list().getByRole("button", { name: "Delete" }) as HTMLButtonElement).disabled).toBe(true);
+      fireEvent.click(list().getByRole("button", { name: "Select all" }));
+      fireEvent.click(list().getByRole("button", { name: "Select none" }));
+      expect(list().getByRole("button", { name: "Select all" })).toBeTruthy();
+      expect(list().getByRole("button", { name: "Delete forever\u2026" }).getAttribute("aria-disabled")).toBe("true");
     });
 
     it("never ticks a shared template, and a tap on one says why", async () => {
@@ -240,8 +240,8 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       fireEvent.click(row);
       expect(screen.getByTestId("templates-notice").textContent).toMatch(/Shared templates can.t be picked/);
 
-      fireEvent.click(list().getByRole("button", { name: "All" }));
-      fireEvent.click(list().getByRole("button", { name: "Delete" }));
+      fireEvent.click(list().getByRole("button", { name: "Select all" }));
+      fireEvent.click(list().getByRole("button", { name: "Delete forever\u2026" }));
       const confirm = await screen.findByRole("alertdialog", { name: "Delete this template forever?" });
       fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
       await waitFor(() => expect(mocks.deleteTemplatesAction).toHaveBeenCalledWith(["tpl-1"]));
@@ -251,7 +251,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       mocks.deleteTemplatesAction.mockResolvedValue({ ok: true, deleted: 0, deletedIds: [] });
       render(<TemplatesPanel templates={[security]} userId="me" />);
       await flush();
-      fireEvent.click(screen.getByRole("button", { name: "More for Security" }));
+      fireEvent.click(screen.getByRole("button", { name: "More actions for Security" }));
       fireEvent.click(screen.getByRole("menuitem", { name: /Delete forever/ }));
       const confirm = await screen.findByRole("alertdialog");
       fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
@@ -266,7 +266,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       render(<TemplatesPanel templates={[security, lighting]} userId="me" accountPlan="pro" />);
       await flush();
 
-      fireEvent.click(screen.getByRole("button", { name: "More for Lighting" }));
+      fireEvent.click(screen.getByRole("button", { name: "More actions for Lighting" }));
       const menu = screen.getByRole("menu", { name: "Actions for Lighting" });
       expect(within(menu).getAllByRole("menuitem").map((row) => row.textContent)).toEqual([
         "Rename…",
@@ -287,7 +287,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
     it("shuts on a second click of its ⋯, on Tab, and moves with Home and End", async () => {
       render(<TemplatesPanel templates={[security, lighting]} userId="me" accountPlan="pro" />);
       await flush();
-      const more = screen.getByRole("button", { name: "More for Lighting" });
+      const more = screen.getByRole("button", { name: "More actions for Lighting" });
 
       fireEvent.click(more);
       expect(screen.getByRole("menu")).toBeTruthy();
@@ -309,7 +309,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       render(<TemplatesPanel templates={[security, lighting]} userId="me" />);
       await flush();
 
-      fireEvent.click(screen.getByRole("button", { name: "More for Lighting" }));
+      fireEvent.click(screen.getByRole("button", { name: "More actions for Lighting" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Rename…" }));
       await flush();
 
@@ -321,7 +321,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       render(<TemplatesPanel templates={[security, lighting]} userId="me" />);
       await flush();
 
-      fireEvent.click(screen.getByRole("button", { name: "More for Door" }));
+      fireEvent.click(screen.getByRole("button", { name: "More actions for Door" }));
       const menu = screen.getByRole("menu", { name: "Actions for Door" });
       expect(within(menu).getAllByRole("menuitem").map((row) => row.textContent)).toEqual([
         "Rename…",
@@ -378,7 +378,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       render(<TemplatesPanel templates={[security]} userId="me" />);
       await flush();
 
-      fireEvent.click(screen.getByRole("button", { name: "More for Camera" }));
+      fireEvent.click(screen.getByRole("button", { name: "More actions for Camera" }));
       const move = screen.getByRole("menuitem", { name: /^Move…/ });
       expect(move.getAttribute("aria-disabled")).toBe("true");
       expect(move.getAttribute("data-tip")).toBe("Make another template first.");
@@ -397,7 +397,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       render(<TemplatesPanel templates={[security, lighting]} userId="me" />);
       await flush();
 
-      fireEvent.click(screen.getByRole("button", { name: "More for Door" }));
+      fireEvent.click(screen.getByRole("button", { name: "More actions for Door" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Move…" }));
       const dialog = screen.getByRole("dialog", { name: "Door" });
       expect(within(dialog).getByRole("radio", { name: "Move" }).getAttribute("aria-checked")).toBe("true");
@@ -460,7 +460,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       expect(within(editor).queryByRole("button", { name: /Add category/ })).toBeNull();
       expect(within(editor).queryByRole("button", { name: "Select" })).toBeNull();
       expect(within(editor).queryByRole("button", { name: "Drag Camera" })).toBeNull();
-      expect(within(editor).queryByRole("button", { name: "More for Camera" })).toBeNull();
+      expect(within(editor).queryByRole("button", { name: "More actions for Camera" })).toBeNull();
 
       const look = screen.getByTestId("template-appearance-card");
       expect(within(look).getByText(/Only its owner can change how its Nodes look/)).toBeTruthy();
@@ -477,7 +477,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
         "Shared with you. Only its owner can change it.",
       );
 
-      fireEvent.click(screen.getByRole("button", { name: "More for Company kit" }));
+      fireEvent.click(screen.getByRole("button", { name: "More actions for Company kit" }));
       const rows = screen.getAllByRole("menuitem");
       // Duplicate makes one's own copy (Survey); the rest are the owner's.
       expect(screen.getByRole("menuitem", { name: "Duplicate" }).getAttribute("aria-disabled")).toBeNull();

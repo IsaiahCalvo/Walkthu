@@ -36,6 +36,8 @@ import { SwipeActionsRow, type SwipeAction } from "../home/swipe-actions-row";
 import { keepFieldInView } from "./keep-field-in-view";
 import { NAME_BLANK_HINT } from "./template-panel-model";
 import { GHOST, buttonClass } from "../home/home-control-classes";
+import { SelectCheckbox, SelectModeBar, SelectToggle } from "../home/select-mode-bar";
+import { ACTION_ICONS } from "@/components/ui/action-icons";
 
 export function TemplateCategoryGrid({
   nodeTypes,
@@ -139,6 +141,7 @@ export function TemplateCategoryGrid({
   );
   const canEdit = !readOnly;
   const canSelect = Boolean(onStartSelect) && canEdit;
+  const doneToggle = <SelectToggle testId="category-select-toggle" active onChange={() => onExitSelect?.()} />;
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -236,69 +239,51 @@ export function TemplateCategoryGrid({
           {canSelect ? (
             selectMode ? (
               <>
-                <ToolbarButton muted onClick={onExitSelect}>
-                  Done
-                </ToolbarButton>
-                <ToolbarButton onClick={onSelectAll}>{allSelected ? "None" : "All"}</ToolbarButton>
-                <ToolbarButton
-                  disabled={selectedCount === 0}
-                  onClick={onDuplicateSelected}
-                >
-                  Duplicate
-                </ToolbarButton>
-                <ToolbarButton
-                  disabled={selectedCount === 0}
-                  disabledReason={selectedCount > 0 ? moveCopyDisabledReason : undefined}
+                {/* Home's Select bar (select-mode-bar.tsx), as the template
+                    list's: Done where Select was, first on a phone. */}
+                {phone ? doneToggle : null}
+                <SelectModeBar
+                  testId="category-select-bar"
+                  label="Category actions"
+                  phone={phone}
+                  count={selectedCount}
+                  total={nodeTypes.length}
+                  allSelected={allSelected}
+                  onToggleAll={onSelectAll}
                   onExplain={onExplain}
-                  onClick={onMoveSelected}
-                >
-                  Move
-                </ToolbarButton>
-                <ToolbarButton
-                  disabled={selectedCount === 0}
-                  disabledReason={selectedCount > 0 ? moveCopyDisabledReason : undefined}
-                  onExplain={onExplain}
-                  onClick={onCopySelected}
-                >
-                  Copy
-                </ToolbarButton>
-                <ToolbarButton
-                  iconOnly
-                  label="Share"
-                  disabled={selectedCount === 0}
-                  onClick={onShareSelected}
-                >
-                  <ToolbarIcon name="share" />
-                </ToolbarButton>
-                <ToolbarButton
-                  danger
-                  iconOnly
-                  label="Delete"
-                  disabled={selectedCount === 0}
-                  onClick={onDeleteSelected}
-                >
-                  <ToolbarIcon name="trash" />
-                </ToolbarButton>
+                  actions={[
+                    { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: ACTION_ICONS.duplicate, run: () => onDuplicateSelected?.() },
+                    { key: "move", label: "Move\u2026", verb: "move", icon: ACTION_ICONS.move, can: moveCopyDisabledReason ?? true, run: () => onMoveSelected?.() },
+                    { key: "copy", label: "Copy\u2026", verb: "copy", icon: ACTION_ICONS.copy, can: moveCopyDisabledReason ?? true, run: () => onCopySelected?.() },
+                    { key: "share", label: "Share\u2026", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
+                    {
+                      key: "delete",
+                      label: "Delete forever\u2026",
+                      verb: "delete",
+                      icon: ACTION_ICONS.delete,
+                      danger: true,
+                      run: () => onDeleteSelected?.(),
+                    },
+                  ]}
+                />
+                {phone ? null : doneToggle}
               </>
             ) : nodeTypes.length > 0 ? (
-              phone ? (
-                <ToolbarButton iconOnly label="Select" onClick={onStartSelect}>
-                  <ToolbarIcon name="select" />
-                </ToolbarButton>
-              ) : (
-                <ToolbarButton onClick={onStartSelect}>Select</ToolbarButton>
-              )
+              <SelectToggle testId="category-select-toggle" active={false} onChange={() => onStartSelect?.()} />
             ) : null
           ) : null}
           {phone && canEdit && !selectMode ? (
-            <ToolbarButton
-              iconOnly
-              label="Add category"
+            <button
+              type="button"
+              aria-label="Add category"
+              data-tip="Add category"
+              data-tip-side="below"
               disabled={creating}
               onClick={onStartCreate}
+              className={`${buttonClass("ghost", "xs")} [&_svg]:h-[14px] [&_svg]:w-[14px]`}
             >
-              <ToolbarIcon name="add" />
-            </ToolbarButton>
+              {ACTION_ICONS.add}
+            </button>
           ) : null}
         </div>
       </div>
@@ -573,12 +558,12 @@ function TemplateCategoryTile({
       ) : onOpenMenu && !renaming ? (
         <MoreButton
           menuId={nodeType.id}
-          label={`More for ${nodeType.name}`}
+          label={`More actions for ${nodeType.name}`}
           open={menuOpen}
           onOpen={onOpenMenu}
           className={`focus-visible:opacity-100 ${
             menuOpen || active || phone ? "" : "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
-          } transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)]`}
+          } transition-[color,opacity]`}
         />
       ) : null}
     </div>
@@ -731,7 +716,7 @@ function DragHandleButton({
 }
 
 /**
- * Select's tick on a tile. The tile's own button is the checkbox for a
+ * Select's tick on a tile, Home's row check (SelectCheckbox). The tile's own button is the checkbox for a
  * keyboard and a screen reader, so this mark is not a second tab stop; a
  * press on it ticks too, over a 44px area on a phone.
  */
@@ -750,16 +735,7 @@ function SelectionMark({
       onClick={onSelect}
       className={`inline-flex shrink-0 cursor-pointer items-center justify-center ${phone ? "h-11 w-11" : "h-7 w-7"}`}
     >
-      <span
-        className="inline-flex h-[14px] w-[14px] items-center justify-center rounded-[4px] border text-[10px] leading-none"
-        style={{
-          borderColor: selected ? "var(--accent)" : "var(--edge)",
-          background: selected ? "var(--accent)" : "transparent",
-          color: selected ? "var(--on-accent)" : "transparent",
-        }}
-      >
-        ✓
-      </span>
+      <SelectCheckbox checked={selected} />
     </span>
   );
 }
@@ -835,121 +811,5 @@ function CreateCategoryTile({
         </button>
       </div>
     </div>
-  );
-}
-
-function ToolbarButton({
-  children,
-  danger = false,
-  label,
-  muted = false,
-  disabled = false,
-  disabledReason,
-  onExplain,
-  onClick,
-}: {
-  children: ReactNode;
-  danger?: boolean;
-  iconOnly?: boolean;
-  label?: string;
-  muted?: boolean;
-  disabled?: boolean;
-  /** Set: the button can't act now. It stays reachable and a tap says why. */
-  disabledReason?: string;
-  onExplain?: (reason: string) => void;
-  onClick?: () => void;
-}) {
-  const off = Boolean(disabledReason);
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-disabled={off || undefined}
-      data-tip={disabledReason ?? label}
-      data-tip-side="below"
-      disabled={disabled}
-      onClick={() => {
-        if (off) onExplain?.(disabledReason as string);
-        else onClick?.();
-      }}
-      className={`${buttonClass("ghost", "xs")} ${off ? "cursor-not-allowed" : ""}`}
-      style={{
-        // A delete is red, never coral (suite rules).
-        borderColor: danger ? "var(--danger-text)" : undefined,
-        color: off ? "var(--disabled-ink)" : danger ? "var(--danger-text)" : muted ? "var(--ink-muted)" : undefined,
-      }}
-    >
-      {children}
-    </button>
-  );
-}
-
-function ToolbarIcon({ name }: { name: "share" | "trash" | "select" | "add" }) {
-  if (name === "select") {
-    return (
-      <svg aria-hidden="true" className="h-[11px] w-[11px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2.5" y="2.5" width="11" height="11" rx="2" />
-        <path d="m5.5 8 1.8 1.8L10.8 6" />
-      </svg>
-    );
-  }
-  if (name === "add") {
-    return (
-      <svg aria-hidden="true" className="h-[11px] w-[11px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-        <path d="M8 3v10M3 8h10" />
-      </svg>
-    );
-  }
-  if (name === "share") {
-    return (
-      <svg
-        aria-hidden="true"
-        className="h-[11px] w-[11px]"
-        viewBox="0 0 24 24"
-        fill="none"
-      >
-        <circle cx="18" cy="5" r="3" stroke="currentColor" strokeWidth="1.5" />
-        <circle cx="6" cy="12" r="3" stroke="currentColor" strokeWidth="1.5" />
-        <circle cx="18" cy="19" r="3" stroke="currentColor" strokeWidth="1.5" />
-        <path
-          d="M8.6 10.5 15.4 6.5M8.6 13.5l6.8 4"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-[11px] w-[11px]"
-      viewBox="0 0 24 24"
-      fill="none"
-    >
-      <path
-        d="M3 6h18"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8 6V4c0-.53.21-1.04.59-1.41C8.96 2.21 9.47 2 10 2h4c.53 0 1.04.21 1.41.59.38.37.59.88.59 1.41v2m3 0v14c0 .53-.21 1.04-.59 1.41-.37.38-.88.59-1.41.59H7c-.53 0-1.04-.21-1.41-.59C5.21 20.96 5 20.53 5 20V6h14Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M10 11v6M14 11v6"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

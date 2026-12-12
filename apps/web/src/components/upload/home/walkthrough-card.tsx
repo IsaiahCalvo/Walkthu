@@ -6,7 +6,8 @@ import { fmtEditedTime, fmtLongDate, fmtSize } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
 import { LEDGER_ROW, ledgerGridClass } from "./home-control-classes";
 import { SelectCheckbox } from "./select-mode-bar";
-import { menuAtButton, type RowMenuAt } from "./home-row-menu";
+import { menuAtButton, ROW_MORE_BUTTON, type RowMenuAt } from "./home-row-menu";
+import { MoreDots } from "@/components/ui/action-icons";
 import { CARD_MENU_WIDTH } from "./walkthrough-card-menu";
 import type { RowDrag } from "./document-drag";
 
@@ -238,17 +239,16 @@ function MoreButton({
         touchRef.current = event.pointerType === "touch";
       }}
       onClick={(event) => onOpen(menuAtButton(event.currentTarget, touchRef.current, CARD_MENU_WIDTH))}
-      className={`absolute z-10 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] [&>svg]:transition-transform hover:[&>svg]:scale-[1.12] active:[&>svg]:scale-[0.88] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:h-11 phone:w-11 phone:min-h-[44px] phone:min-w-[44px] ${
+      data-tip="More actions"
+      data-tip-side="below"
+      // Home's one ⋯ (home-row-menu.tsx), placed on the card.
+      className={`absolute z-10 ${ROW_MORE_BUTTON} pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:min-h-[44px] phone:min-w-[44px] ${
         placement === "grid"
           ? "right-2 top-2 border border-[var(--rule)] bg-[var(--paper-overlay)]"
           : "right-[6px] top-1/2 -translate-y-1/2 phone:right-0"
       }`}
     >
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-        <circle cx="3.5" cy="8" r="1.4" />
-        <circle cx="8" cy="8" r="1.4" />
-        <circle cx="12.5" cy="8" r="1.4" />
-      </svg>
+      <MoreDots />
     </button>
   );
 }
