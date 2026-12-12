@@ -58,6 +58,9 @@ describe("Home's list extras (KAL-907)", () => {
     // The first project it was put in; one this person isn't in is left out.
     expect(extras.projects.get("w1")).toEqual({ id: "p1", name: "School" });
     expect(extras.projects.has("w2")).toBe(false);
+    // Every project of this person's it is in, for Move (KAL-932).
+    expect(extras.projectIds.get("w1")).toEqual(["p1", "p2"]);
+    expect(extras.projectIds.has("w2")).toBe(false);
     expect(extras.sizes.get("w1")).toBe(3140);
     expect(extras.sizes.get("w2")).toBe(812);
     expect(readSizes).toHaveBeenCalledWith(["o/w1/a.pdf", "o/w1/b.pdf", "o/w2/c.png"]);

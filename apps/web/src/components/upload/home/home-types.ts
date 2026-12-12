@@ -14,6 +14,8 @@ export type Walkthrough = {
   /** Home's list columns, as Survey's (KAL-907). Left out when unknown. */
   created_at?: string;
   project?: { id: string; name: string } | null;
+  /** Every project it is in, when more than one (`project` is the first). */
+  project_ids?: string[];
   size_bytes?: number | null;
   thumbnail?: {
     format: string;
