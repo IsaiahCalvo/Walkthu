@@ -1,0 +1,150 @@
+{
+  "measuredAt": "2026-12-12T11:00:33.240607+00:00",
+  "productCommit": "d16d60b2",
+  "project": {
+    "id": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "name": "walkthrough",
+    "live": false,
+    "vercelJson": {
+      "git": {
+        "deploymentEnabled": {
+          "**": false,
+          "master": true
+        }
+      }
+    }
+  },
+  "latestLeftover": {
+    "id": "dpl_Gd3UfCG4X7oGq9js5VTb9MNc96gt",
+    "state": "CANCELED",
+    "sha": "2db0c3e8cb9fc08cfa5defbfba9146419938df0a",
+    "ref": "qa-evidence",
+    "watch": "watch-234",
+    "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+  },
+  "masterLeftover": {
+    "id": "dpl_87pKu7EDDjSw2rfi9K3575BMZeuc",
+    "state": "CANCELED",
+    "sha": "d16d60b2a48cc070b394ba726da031a094ed8c83"
+  },
+  "lastReady": {
+    "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe",
+    "sha": "956bcf9511b6ca329f12231a6f37135524ae7d7c"
+  },
+  "nightly": {
+    "ready": {
+      "id": "dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+      "sha": "d16d60b2a48cc070b394ba726da031a094ed8c83"
+    },
+    "blockedLatestListed": {
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn",
+      "sha": "3f70044f1ecb2fcb2e83092e7289989b5f7797a6"
+    }
+  },
+  "listedCanceled": [
+    [
+      "2db0c3e8",
+      "qa-evidence",
+      "watch-234",
+      "dpl_Gd3UfCG4X7oGq9js5VTb9MNc96gt"
+    ],
+    [
+      "85fef8f6",
+      "qa-evidence",
+      "watch-233",
+      "dpl_8grA4UPVQ6kLXEdGL1gNoJ9XhnNU"
+    ],
+    [
+      "99d33afe",
+      "qa-evidence",
+      "watch-232",
+      "dpl_7zvperajvj2QbTsZmdKHUDLCcEZ5"
+    ],
+    [
+      "9d2d173f",
+      "qa-evidence",
+      "watch-231",
+      "dpl_GYZKgZ5fFPSb4HXEU4YshskHrTyY"
+    ],
+    [
+      "da9c38e7",
+      "qa-evidence",
+      "watch-230",
+      "dpl_Dodcj7W3o4WijTbtgdst2jbUZJZo"
+    ],
+    [
+      "5e7b4f2c",
+      "qa-evidence",
+      "watch-229",
+      "dpl_3QNxksMzy8z1tim2CFHTCfuEgP2m"
+    ],
+    [
+      "11de6da7",
+      "qa-evidence",
+      "watch-224",
+      "dpl_HxQLjEQx83mzgmwdxZpKtj7MzPRY"
+    ],
+    [
+      "434bae57",
+      "qa-evidence",
+      "watch-223",
+      "dpl_52wxDnVHUS2LVjwXHzjg8PghXbTN"
+    ],
+    [
+      "9731bba1",
+      "qa-evidence",
+      "watch-222",
+      "dpl_67EqgCtmeQ5TMmVRqENo2dBEHQri"
+    ],
+    [
+      "ec875cd9",
+      "qa-evidence",
+      "watch-221",
+      "dpl_4oYLgtB77Xoaaonq2gzobeNWuFYm"
+    ],
+    [
+      "14129929",
+      "qa-evidence",
+      "watch-220",
+      "dpl_JBJVacj5vPJpBfLWue8DfREX9v9t"
+    ],
+    [
+      "196823d8",
+      "qa-evidence",
+      "watch-219",
+      "dpl_2EeF8Lk5GHkwAEERVcQ852boZAZV"
+    ]
+  ],
+  "coalescedNotListed": [
+    "watch-225",
+    "watch-226",
+    "watch-227",
+    "watch-228"
+  ],
+  "heapPeek": {
+    "elapsedSec": 1202,
+    "label": "idle-1202s",
+    "heap": 8424892,
+    "nodes": 958,
+    "listeners": 811,
+    "documents": 12,
+    "net": {
+      "req": 51,
+      "fail": 0
+    },
+    "t8Heap": 8415884,
+    "t8Nodes": 964,
+    "deltaHeap": 9008,
+    "deltaDom": -6
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.26829,
+    "cmaps": "404 no-store",
+    "homeFirstControlMs": 5128
+  }
+}
