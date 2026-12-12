@@ -985,9 +985,9 @@ export function FavoriteToolsDock({
           }
           className={`pointer-events-auto relative flex ${collapseTowardBottom ? "items-end" : "items-center"} ${
             vertical
-              ? `${sideColumnTall ? "h-72" : "h-auto"} w-10 phone:w-12 pointer-coarse:w-12 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
+              ? `${sideColumnTall ? "h-72" : "h-auto"} w-10 phone:w-12 pointer-coarse:w-12 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[var(--shadow-float)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
               : dragActive
-                ? "h-12 w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
+                ? "h-12 w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[var(--shadow-float)] backdrop-blur-md"
                 : "h-full w-max flex-row justify-center bg-transparent px-2"
           } ${dragActive ? "pointer-events-none overflow-hidden" : ""} max-w-full min-w-0 will-change-transform`}
           data-dragging={dragActive ? "true" : "false"}
@@ -1012,7 +1012,7 @@ export function FavoriteToolsDock({
                 menuOpen ? "Close tool set settings" : "Open tool set settings"
               }
               aria-expanded={menuOpen}
-              title="Tool set settings"
+              data-tip="Tool set settings"
               data-control-state={menuOpen ? "open" : "closed"}
               onClick={() => {
                 if (menuOpen) closeControl();
@@ -1104,7 +1104,7 @@ export function FavoriteToolsDock({
                       <button
                         type="button"
                         aria-label={`Remove pinned ${favorite.label}`}
-                        title={`Remove ${favorite.label}`}
+                        data-tip={`Remove ${favorite.label}`}
                         onClick={() => removeFavorite(favorite)}
                         className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--bg-chrome)] text-[10px] leading-none text-[var(--text-secondary)] shadow"
                       >
@@ -1151,7 +1151,7 @@ export function FavoriteToolsDock({
               type="button"
               aria-label="Move pinned tools"
               aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown"
-              title="Drag pinned tools, or use arrow keys"
+              data-tip="Drag pinned tools, or use arrow keys"
               onPointerDown={handlePointerDown}
               onKeyDown={handleDockKeyDown}
               className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
@@ -1224,7 +1224,7 @@ export function FavoriteToolsDock({
                                 <button
                                   type="button"
                                   aria-label={`Cancel deleting ${toolSet.name}`}
-                                  title="Cancel"
+                                  data-tip="Cancel"
                                   onClick={() =>
                                     setPendingDeleteToolSetId(null)
                                   }
@@ -1239,7 +1239,7 @@ export function FavoriteToolsDock({
                                 <button
                                   type="button"
                                   aria-label={`Confirm delete ${toolSet.name}`}
-                                  title="Delete"
+                                  data-tip="Delete"
                                   onClick={() => {
                                     store.deleteToolSet(toolSet.id);
                                     setPendingDeleteToolSetId(null);
@@ -1287,7 +1287,7 @@ export function FavoriteToolsDock({
                                   {...dragHandleProps}
                                   aria-label={`Reorder ${toolSet.name}`}
                                   aria-describedby="tool-set-reorder-instructions"
-                                  title="Drag to reorder"
+                                  data-tip="Drag to reorder"
                                   className="flex h-7 w-5 shrink-0 touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] active:cursor-grabbing"
                                 >
                                   <ToolSetGripIcon />
@@ -1315,7 +1315,7 @@ export function FavoriteToolsDock({
                                     aria-expanded={
                                       toolSetActionsId === toolSet.id
                                     }
-                                    title="Tool set actions"
+                                    data-tip="Tool set actions"
                                     onClick={() =>
                                       setToolSetActionsId((current) =>
                                         current === toolSet.id
@@ -1814,7 +1814,7 @@ function IconMenuButton({
       aria-label={label}
       aria-checked={role === "menuitemradio" ? checked : undefined}
       aria-pressed={role === "menuitem" && checked ? true : undefined}
-      title={label}
+      data-tip={label}
       disabled={disabled}
       onClick={onClick}
       className={`flex h-7 w-7 phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${

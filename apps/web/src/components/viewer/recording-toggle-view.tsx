@@ -51,7 +51,7 @@ export function RecordingToggleView({
       {devicesText ? (
         <span
           data-testid="other-device-recordings"
-          title={numberRepeatedLabels(otherDevices.map((device) => device.label)).join(", ")}
+          data-tip={numberRepeatedLabels(otherDevices.map((device) => device.label)).join(", ")}
           className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]"
         >
           <span
@@ -65,7 +65,7 @@ export function RecordingToggleView({
       {isRecording ? (
         <span
           aria-label={isPaused ? "Walkthrough paused" : "Recording"}
-          title={isPaused ? "Paused" : "Recording"}
+          data-tip={isPaused ? "Paused" : "Recording"}
           data-testid="recording-indicator"
           className={`inline-block h-2.5 w-2.5 rounded-full ${
             isPaused ? "bg-[var(--warn)]" : "animate-pulse bg-[var(--destructive)]"
@@ -76,7 +76,7 @@ export function RecordingToggleView({
       {isRecording ? (
         <div
           aria-label={isPaused ? "Recording paused" : "Recording"}
-          title={isPaused ? "Paused" : "Recording"}
+          data-tip={isPaused ? "Paused" : "Recording"}
           // A phone's bar has no room for the wave: the dot and the clock
           // say the same thing there.
           className={`flex h-8 w-[92px] items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-2 transition-opacity phone:hidden ${
@@ -191,7 +191,7 @@ export function RecordingToggleView({
               role={errorTone === "info" ? "status" : "alert"}
               data-toast-motion=""
               data-recording-phone-note=""
-              className={`viewer-editorial pointer-events-none fixed inset-x-[60px] bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-[120] flex items-center gap-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] py-0.5 pl-3 pr-0.5 text-[12px] leading-5 shadow-[0_12px_30px_rgba(0,0,0,0.55)] desk:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
+              className={`viewer-editorial pointer-events-none fixed inset-x-[60px] bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-[120] flex items-center gap-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] py-0.5 pl-3 pr-0.5 text-[12px] leading-5 shadow-[var(--shadow-float)] desk:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
             >
               <span className="min-w-0 flex-1 py-1.5">{error}</span>
               {onDismissError ? (

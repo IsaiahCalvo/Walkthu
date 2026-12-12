@@ -22,7 +22,7 @@ export function ColorEditor({
             type="button"
             onClick={() => onChange("")}
             aria-label={emptyLabel}
-            title={emptyLabel}
+            data-tip={emptyLabel}
             className="flex h-6 w-6 items-center justify-center rounded-full border-2"
             style={{
               borderColor: isEmpty ? "var(--ink)" : "var(--rule-strong)",
@@ -41,7 +41,7 @@ export function ColorEditor({
               onClick={() => onChange(c)}
               aria-label={c}
               aria-pressed={active}
-              title={c}
+              data-tip={c}
               // Suite rule: a swatch never gets a hover or press fill over the
               // user's colour; it gets a ring instead.
               data-plain-states=""
@@ -57,7 +57,7 @@ export function ColorEditor({
         <label
           className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-dashed"
           style={{ borderColor: "var(--rule-strong)" }}
-          title="Custom color"
+          data-tip="Custom color"
         >
           <input
             type="color"
