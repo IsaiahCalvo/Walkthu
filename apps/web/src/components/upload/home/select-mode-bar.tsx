@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { buttonClass } from "./home-control-classes";
 import { selectAllCheckState, selectAllState, selectModeActionState } from "./document-selection";
+import { HomeRowMenu, menuAtButton, type RowMenuAt } from "./home-row-menu";
 
 /**
  * Home's Select mode, one control set for Documents, Projects and Archive,
@@ -33,6 +34,22 @@ const ICON_BUTTON =
   "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:w-11";
 const PHONE_ICON_BUTTON = "h-11 w-11 [&_svg]:!h-[18px] [&_svg]:!w-[18px]";
 
+/** On a phone this many actions show; the rest fold into More, so the bar
+ * never scrolls sideways (Survey's "⋯ More actions"). */
+export const PHONE_INLINE_ACTIONS = 2;
+
+/** Which actions show and which fold into More. The red one stays out on a
+ * phone only if it fits; desktop shows every one. */
+export function splitBarActions<T>(actions: readonly T[], phone: boolean): { inline: T[]; more: T[] } {
+  if (!phone || actions.length <= PHONE_INLINE_ACTIONS + 1) return { inline: [...actions], more: [] };
+  return { inline: actions.slice(0, PHONE_INLINE_ACTIONS), more: actions.slice(PHONE_INLINE_ACTIONS) };
+}
+
+/** "3 selected", or what to do when nothing is. */
+export function selectedCountLabel(count: number): string {
+  return count ? `${count} selected` : "None selected";
+}
+
 export function SelectModeBar({
   count,
   total,
@@ -54,13 +71,24 @@ export function SelectModeBar({
   label?: string;
 }) {
   const all = selectAllState(total, allSelected);
+  const { inline, more } = splitBarActions(actions, phone);
+  const [moreAt, setMoreAt] = useState<RowMenuAt | null>(null);
+  const touch = useRef(false);
   return (
     <div
       role="toolbar"
       aria-label={label}
       data-testid="select-mode-bar"
-      className={`flex min-w-0 items-center gap-0.5 ${phone ? "overflow-x-auto [scrollbar-width:none]" : ""}`}
+      className={`flex min-w-0 items-center gap-0.5 ${phone ? "flex-wrap" : ""}`}
     >
+      {/* How many are picked: shown on a phone, read out everywhere. */}
+      <span
+        aria-live="polite"
+        data-testid="select-count"
+        className={phone ? "mr-1 whitespace-nowrap text-[13px] tabular-nums text-[var(--ink-soft)]" : "sr-only"}
+      >
+        {selectedCountLabel(count)}
+      </span>
       {onToggleAll ? (
         <button
           type="button"
@@ -76,7 +104,7 @@ export function SelectModeBar({
           {allSelected ? "None" : "All"}
         </button>
       ) : null}
-      {actions.map((action) => {
+      {inline.map((action) => {
         const state = selectModeActionState(action.verb, action.label, { count, can: action.can });
         const ink = !state.enabled
           ? "text-[var(--disabled-ink)]"
@@ -105,6 +133,48 @@ export function SelectModeBar({
           </button>
         );
       })}
+      {more.length ? (
+        <>
+          <button
+            type="button"
+            data-testid="select-action-more"
+            aria-label="More actions"
+            aria-haspopup="menu"
+            aria-expanded={moreAt !== null}
+            data-tip="More actions"
+            data-tip-side="below"
+            onPointerDown={(event) => { touch.current = event.pointerType === "touch"; }}
+            onClick={(event) => {
+              const button = event.currentTarget;
+              setMoreAt((open) => (open ? null : menuAtButton(button, touch.current || phone)));
+            }}
+            className={`${ICON_BUTTON} ${phone ? PHONE_ICON_BUTTON : ""} text-[var(--ink-soft)] hover:text-[var(--ink)]`}
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+              <circle cx="3.5" cy="8" r="1.4" />
+              <circle cx="8" cy="8" r="1.4" />
+              <circle cx="12.5" cy="8" r="1.4" />
+            </svg>
+          </button>
+          <HomeRowMenu
+            at={moreAt}
+            label="More actions"
+            items={more.map((action) => {
+              const state = selectModeActionState(action.verb, action.label, { count, can: action.can });
+              return {
+                key: action.key,
+                label: action.label,
+                icon: action.icon,
+                danger: action.danger,
+                reason: state.enabled ? null : state.tooltip,
+              };
+            })}
+            onClose={() => setMoreAt(null)}
+            onExplain={onExplain}
+            onPick={(key) => more.find((action) => action.key === key)?.run()}
+          />
+        </>
+      ) : null}
     </div>
   );
 }

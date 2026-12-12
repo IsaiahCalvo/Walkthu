@@ -12,7 +12,10 @@ import {
 
 export type SwipeAction = {
   key: string;
+  /** The short word under the icon ("Move"). */
   label: string;
+  /** The full phrase it is read as, when longer ("Move to project…"). */
+  title?: string;
   icon: ReactNode;
   danger?: boolean;
   /** Set: the action can't run; a tap shows this reason instead. */
@@ -197,14 +200,14 @@ export function SwipeActionsRow({
               data-swipe-action={action.key}
               data-plain-states=""
               aria-disabled={action.reason ? true : undefined}
-              aria-label={action.label}
+              aria-label={action.title ?? action.label}
               onClick={(event) => {
                 event.stopPropagation();
                 shut();
                 if (action.reason) onExplain?.(action.reason);
                 else action.run();
               }}
-              className={`flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium [&_svg]:h-[18px] [&_svg]:w-[18px] ${
+              className={`flex h-full flex-col items-center justify-center gap-1 text-[12px] font-medium [&_svg]:h-[18px] [&_svg]:w-[18px] ${
                 action.danger
                   ? "bg-[var(--danger-fill)] text-[var(--on-destructive)]"
                   : "bg-[var(--bg-elev-3)] text-[var(--ink)]"
