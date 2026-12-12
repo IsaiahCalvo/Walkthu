@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { act } from "react";
+import { act, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
@@ -102,6 +102,7 @@ function Harness({
   templates?: TemplateRecord[];
 }) {
   const actions = useTemplateEditorActions({ templates });
+  const [renameResult, setRenameResult] = useState("");
 
   return (
     <div>
@@ -118,6 +119,7 @@ function Harness({
       </div>
       <div data-testid="patches">{JSON.stringify(actions.appearancePatches)}</div>
       <div data-testid="error">{actions.error ?? ""}</div>
+      <div data-testid="rename-result">{renameResult}</div>
       <input
         aria-label="New template name"
         value={actions.newName}
@@ -142,15 +144,26 @@ function Harness({
       </button>
       <button
         type="button"
-        onClick={() => actions.commitTemplateRename("T".repeat(200))}
+        onClick={() =>
+          setRenameResult(
+            `${actions.commitTemplateRename("T".repeat(200))}:${actions.templateNameProblem("T".repeat(200)) ?? ""}`,
+          )
+        }
       >
         Rename template too long
       </button>
       <button
         type="button"
-        onClick={() => actions.commitTypeRename("type-2", "door")}
+        onClick={() =>
+          setRenameResult(
+            `${actions.commitTypeRename("type-2", "door")}:${actions.categoryNameProblem("type-2", "door") ?? ""}`,
+          )
+        }
       >
         Rename category duplicate
+      </button>
+      <button type="button" onClick={() => setRenameResult(JSON.stringify(actions.takeLookDraft("type-1")))}>
+        Take look draft
       </button>
       <button type="button" onClick={actions.createCategory}>
         Create category
@@ -366,14 +379,26 @@ describe("useTemplateEditorActions", () => {
       await saveResult.promise;
     });
 
+    // The look goes back to what the server has, but the edits are kept for
+    // the next time this Category opens, and the line says so (KAL-933).
     await waitFor(() => {
-      expect(screen.getByTestId("error").textContent).toBe("Save failed.");
+      expect(screen.getByTestId("error").textContent).toBe(
+        "Couldn\u2019t save how Renamed Nodes look: Save failed. Your changes are kept; open Renamed to try again.",
+      );
     });
     expect(patches()).toEqual({
       "type-1": { name: "Renamed" },
     });
     // Only the rename's save refreshed; the refused look did not.
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
+    // Opening the Category again gets the kept edits, once.
+    fireEvent.click(screen.getByRole("button", { name: "Take look draft" }));
+    expect(JSON.parse(screen.getByTestId("rename-result").textContent || "null")).toMatchObject({
+      ringColor: "#222222",
+      fillColor: "#eeeeee",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Take look draft" }));
+    expect(screen.getByTestId("rename-result").textContent).toBe("null");
     removeNodeTypeUpdated();
   });
 
@@ -420,8 +445,9 @@ describe("useTemplateEditorActions", () => {
     expect(mocks.createTemplateAction).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Rename template too long" }));
-    expect(screen.getByTestId("error").textContent).toBe(
-      "Template name is too long (max 80 chars).",
+    // Refused: the field stays open with the reason under it (KAL-933).
+    expect(screen.getByTestId("rename-result").textContent).toBe(
+      "false:Template name is too long (max 80 chars).",
     );
     expect(screen.getByTestId("template-names").textContent).toBe("Punch");
     expect(mocks.updateTemplateAction).not.toHaveBeenCalled();
@@ -451,8 +477,8 @@ describe("useTemplateEditorActions", () => {
     expect(screen.getByTestId("type-list").textContent).toBe("type-1:Door|type-2:Window");
 
     fireEvent.click(screen.getByRole("button", { name: "Rename category duplicate" }));
-    expect(screen.getByTestId("error").textContent).toBe(
-      'A category named "door" already exists in this template.',
+    expect(screen.getByTestId("rename-result").textContent).toBe(
+      'false:A category named "door" already exists in this template.',
     );
     expect(patches()).toEqual({});
   });

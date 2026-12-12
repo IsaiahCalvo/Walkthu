@@ -49,6 +49,7 @@ import {
   pickUniqueRingColor,
 } from "./template-node-appearance";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
+import { NAME_BLANK_HINT } from "./template-panel-model";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import {
   flushPendingTemplateEdits,
@@ -74,7 +75,8 @@ type ShareDialogState = {
 } | null;
 
 type DestinationDialogState = {
-  mode: "copy" | "move" | "copy-move";
+  /** Which way the dialog's Move / Copy switch starts. */
+  mode: "copy" | "move";
   nodeTypeIds: string[];
 } | null;
 
@@ -139,7 +141,11 @@ export function useTemplateEditorActions({
   /** Called with the new template's id once the server has made it. */
   onTemplateCreated?: (templateId: string) => void;
 }) {
-  const { confirm, choose, dialog: confirmDialog } = useConfirmDialog();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
+  // A Node look whose save the server refused: its edits wait here, by
+  // Category, so opening that Category again shows them (KAL-933). A look is
+  // saved by itself on leaving (Survey, KAL-461), so a refusal must not lose it.
+  const lookDraftsRef = useRef(new Map<string, TemplateAppearanceEditorState>());
   const [selectedTemplateId, setSelectedTemplateId] = useState(
     savedTemplates[0]?.id ?? "",
   );
@@ -553,14 +559,6 @@ export function useTemplateEditorActions({
     );
   }
 
-  function selectAllTemplates() {
-    setSelectedTemplateIds(templates.map((template) => template.id));
-  }
-
-  function duplicateSelectedTemplates() {
-    duplicateTemplates(selectedTemplateIds);
-  }
-
   /** Duplicates these templates: the Select bar's picks, or one row's menu. */
   function duplicateTemplates(ids: string[]) {
     if (ids.length === 0) return;
@@ -577,34 +575,48 @@ export function useTemplateEditorActions({
     });
   }
 
-  function deleteSelectedTemplates() {
-    return deleteTemplates(selectedTemplateIds);
-  }
-
-  async function deleteTemplates(ids: string[]) {
-    if (ids.length === 0) return;
+  /**
+   * Deletes these templates for good, after asking. Walkthru keeps no
+   * template archive yet (Survey archives with Undo, KAL-432), so the words
+   * say plainly that it can't come back. Resolves with the ids the server
+   * really deleted: one someone else owns is skipped, and said so.
+   */
+  async function deleteTemplates(ids: string[]): Promise<string[]> {
+    if (ids.length === 0) return [];
     const ok = await confirm({
-      title: ids.length === 1 ? "Delete this template?" : `Delete ${ids.length} templates?`,
+      title: ids.length === 1 ? "Delete this template forever?" : `Delete ${ids.length} templates forever?`,
       message:
         "Their Categories go too. Nodes already placed in walkthroughs keep their look. This can\u2019t be undone.",
-      confirmLabel: "Delete",
+      confirmLabel: "Delete forever",
       danger: true,
     });
-    if (!ok) return;
-    startTransition(async () => {
-      setError(null);
-      const result = await orUnreachable(deleteTemplatesAction(ids));
-      if (!result.ok) {
-        setError(result.reason);
-        return;
-      }
-      if (ids.includes(selectedTemplateId)) {
-        setSelectedTemplateId("");
-        setSelectedTypeId("");
-      }
-      setSelectedTemplateIds([]);
-      setTemplateSelectMode(false);
-      refreshEverywhere();
+    if (!ok) return [];
+    return new Promise<string[]>((resolve) => {
+      startTransition(async () => {
+        setError(null);
+        const result = await orUnreachable(deleteTemplatesAction(ids));
+        if (!result.ok) {
+          setError(result.reason);
+          resolve([]);
+          return;
+        }
+        const deletedIds = result.deletedIds ?? (result.deleted === ids.length ? ids : []);
+        const skipped = ids.length - deletedIds.length;
+        if (skipped > 0) {
+          setError(
+            `${skipped} ${skipped === 1 ? "shared template wasn\u2019t" : "shared templates weren\u2019t"} deleted. Only a template\u2019s owner can delete it.`,
+          );
+        }
+        // The open template closes only when it really went.
+        if (deletedIds.includes(selectedTemplateId)) {
+          setSelectedTemplateId("");
+          setSelectedTypeId("");
+        }
+        setSelectedTemplateIds([]);
+        setTemplateSelectMode(false);
+        refreshEverywhere();
+        resolve(deletedIds);
+      });
     });
   }
 
@@ -630,14 +642,6 @@ export function useTemplateEditorActions({
     );
   }
 
-  function selectAllCategories() {
-    setSelectedCategoryIds(selectedTemplate?.nodeTypes.map((type) => type.id) ?? []);
-  }
-
-  function duplicateSelectedCategories() {
-    duplicateCategories(selectedCategoryIds);
-  }
-
   /** Duplicates these Categories: the Select bar's picks, or one tile's menu. */
   function duplicateCategories(ids: string[]) {
     if (ids.length === 0) return;
@@ -652,10 +656,6 @@ export function useTemplateEditorActions({
       setCategorySelectMode(false);
       refreshEverywhere();
     });
-  }
-
-  function deleteSelectedCategories() {
-    return deleteCategories(selectedCategoryIds);
   }
 
   async function deleteCategories(ids: string[]) {
@@ -681,9 +681,10 @@ export function useTemplateEditorActions({
     });
   }
 
-  function openCategoryCopyMoveDialog(ids: string[] = selectedCategoryIds) {
+  /** Move… and Copy… open one dialog, its switch set to the one pressed (Survey). */
+  function openCategoryDestinationDialog(mode: "copy" | "move", ids: string[] = selectedCategoryIds) {
     if (ids.length === 0) return;
-    setDestinationDialog({ mode: "copy-move", nodeTypeIds: ids });
+    setDestinationDialog({ mode, nodeTypeIds: ids });
   }
 
   function openCategoryShareDialog(ids: string[] = selectedCategoryIds) {
@@ -746,7 +747,7 @@ export function useTemplateEditorActions({
     if (!dialog || dialog.nodeTypeIds.length === 0) return;
     startTransition(async () => {
       setError(null);
-      const mode = selectedMode ?? (dialog.mode === "copy-move" ? "copy" : dialog.mode);
+      const mode = selectedMode ?? dialog.mode;
       const result =
         mode === "copy"
           ? await copyTemplateNodeTypesAction({
@@ -825,18 +826,47 @@ export function useTemplateEditorActions({
     setTemplateRenameDraft("");
   }
 
-  function commitTemplateRename(draft: string) {
+  /**
+   * Why a template name can't be saved, or null. One rule for a template's
+   * and a Category's name (KAL-933): blank or too long keeps the field open
+   * with this line under it, and the draft stays.
+   */
+  function templateNameProblem(draft: string): string | null {
+    if (!draft.trim()) return NAME_BLANK_HINT;
+    const validated = validateTemplateOrCategoryName(draft.trim(), "Template name");
+    return validated.ok ? null : validated.reason;
+  }
+
+  function categoryNameProblem(typeId: string, draft: string): string | null {
+    if (!draft.trim()) return NAME_BLANK_HINT;
+    const validated = validateTemplateOrCategoryName(draft.trim(), "Category name");
+    if (!validated.ok) return validated.reason;
+    const normalized = normalizeCategoryName(validated.value);
+    const taken = selectedTemplate?.nodeTypes.some(
+      (type) => type.id !== typeId && normalizeCategoryName(type.name) === normalized,
+    );
+    return taken ? duplicateCategoryNameReason(validated.value) : null;
+  }
+
+  /** Saves the open template's new name. False: the name can't be saved;
+   * the field stays open (the caller shows templateNameProblem). */
+  function commitTemplateRename(draft: string): boolean {
     const trimmed = draft.trim();
     const tpl = selectedTemplate;
+    if (!tpl) {
+      setRenamingTemplate(false);
+      setTemplateRenameDraft("");
+      return true;
+    }
+    if (trimmed === tpl.name) {
+      setRenamingTemplate(false);
+      setTemplateRenameDraft("");
+      return true;
+    }
+    const validated = validateTemplateOrCategoryName(trimmed, "Template name");
+    if (!trimmed || !validated.ok) return false;
     setRenamingTemplate(false);
     setTemplateRenameDraft("");
-    if (!tpl) return;
-    if (trimmed.length === 0 || trimmed === tpl.name) return;
-    const validated = validateTemplateOrCategoryName(trimmed, "Template name");
-    if (!validated.ok) {
-      setError(validated.reason);
-      return;
-    }
     startTransition(async () => {
       setError(null);
       const result = await saveTemplateEdit({
@@ -861,6 +891,7 @@ export function useTemplateEditorActions({
       });
       if (!("queued" in result)) refreshEverywhere();
     });
+    return true;
   }
 
   function startTypeRename(nodeType: NodeTypeRecord) {
@@ -873,30 +904,21 @@ export function useTemplateEditorActions({
     setRenameDraft("");
   }
 
-  function commitTypeRename(typeId: string, draft: string) {
+  /** Saves a Category's new name. False: the name can't be saved; the field
+   * stays open (the caller shows categoryNameProblem). */
+  function commitTypeRename(typeId: string, draft: string): boolean {
     const trimmed = draft.trim();
     const existing = selectedTemplate?.nodeTypes.find((type) => type.id === typeId);
+    if (!existing || trimmed === existing.name || typeId.startsWith("temp-")) {
+      setRenamingTypeId(null);
+      setRenameDraft("");
+      return true;
+    }
+    if (categoryNameProblem(typeId, draft)) return false;
     setRenamingTypeId(null);
     setRenameDraft("");
-    if (!existing) return;
-    if (trimmed.length === 0 || trimmed === existing.name) return;
-    if (typeId.startsWith("temp-")) return;
-    const validated = validateTemplateOrCategoryName(trimmed, "Category name");
-    if (!validated.ok) {
-      setError(validated.reason);
-      return;
-    }
-    const normalized = normalizeCategoryName(validated.value);
-    const hasDuplicate = selectedTemplate?.nodeTypes.some(
-      (type) =>
-        type.id !== typeId && normalizeCategoryName(type.name) === normalized,
-    );
-    if (hasDuplicate) {
-      setError(duplicateCategoryNameReason(validated.value));
-      return;
-    }
     setError(null);
-    const name = validated.value;
+    const name = trimmed;
     setAppearancePatches((prev) => ({
       ...prev,
       [typeId]: { ...(prev[typeId] ?? {}), name },
@@ -922,6 +944,7 @@ export function useTemplateEditorActions({
       dispatchNodeTypeUpdate({ id: typeId, name });
       if (!("queued" in result)) refreshEverywhere();
     });
+    return true;
   }
 
   /** Saves the open template's description; blank clears it. */
@@ -1062,6 +1085,8 @@ export function useTemplateEditorActions({
     if (!selectedType) return;
     if (selectedType.id.startsWith("temp-")) return;
     const id = selectedType.id;
+    const categoryName = selectedType.name;
+    lookDraftsRef.current.delete(id);
     const queuedName = appearancePatches[id]?.name;
     const appearanceUpdate = buildTemplateAppearanceUpdate({
       nodeTypeId: id,
@@ -1087,7 +1112,12 @@ export function useTemplateEditorActions({
       const { nodeTypeId, ...fields } = appearanceUpdate.actionPayload;
       const result = await saveTemplateEdit({ kind: "category", id: nodeTypeId, fields });
       if (!result.ok) {
-        setError(result.reason);
+        // The look shows what the server has again, but the edits are kept:
+        // opening this Category brings them back to save again.
+        lookDraftsRef.current.set(id, state);
+        setError(
+          `Couldn\u2019t save how ${categoryName} Nodes look: ${result.reason} Your changes are kept; open ${categoryName} to try again.`,
+        );
         setAppearancePatches((prev) => {
           const entry = prev[id];
           if (!entry) return prev;
@@ -1110,10 +1140,24 @@ export function useTemplateEditorActions({
     });
   }
 
+  /** The kept edits of a Node look whose save failed, once; null if none. */
+  function takeLookDraft(nodeTypeId: string): TemplateAppearanceEditorState | null {
+    const draft = lookDraftsRef.current.get(nodeTypeId) ?? null;
+    lookDraftsRef.current.delete(nodeTypeId);
+    return draft;
+  }
+
+  function forgetLookDraft(nodeTypeId: string) {
+    lookDraftsRef.current.delete(nodeTypeId);
+  }
+
   return {
     confirmDialog,
-    choose,
     shareNotice,
+    takeLookDraft,
+    forgetLookDraft,
+    templateNameProblem,
+    categoryNameProblem,
     templates,
     selectedTemplateId,
     selectedTypeId,
@@ -1146,6 +1190,8 @@ export function useTemplateEditorActions({
     setCreating,
     setCreatingType,
     setSelectedTypeId,
+    setSelectedTemplateIds,
+    setSelectedCategoryIds,
     setRenameDraft,
     setTemplateRenameDraft,
     setError,
@@ -1158,22 +1204,16 @@ export function useTemplateEditorActions({
     startTemplateSelectMode,
     exitTemplateSelectMode,
     toggleTemplateSelection,
-    selectAllTemplates,
-    duplicateSelectedTemplates,
     duplicateTemplates,
-    deleteSelectedTemplates,
     deleteTemplates,
     openTemplateShareDialog,
     startCategorySelectMode,
     exitCategorySelectMode,
     toggleCategorySelection,
-    selectAllCategories,
     reorderCategoryIds,
-    duplicateSelectedCategories,
     duplicateCategories,
-    deleteSelectedCategories,
     deleteCategories,
-    openCategoryCopyMoveDialog,
+    openCategoryDestinationDialog,
     openCategoryShareDialog,
     cancelShareDialog,
     confirmShareDialog,

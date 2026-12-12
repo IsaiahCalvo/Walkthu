@@ -335,7 +335,7 @@ describe("template library server actions", () => {
   it("soft-deletes templates and detaches their categories for existing pins", async () => {
     const result = await deleteTemplatesAction(["template-1"]);
 
-    expect(result).toEqual({ ok: true, deleted: 1 });
+    expect(result).toEqual({ ok: true, deleted: 1, deletedIds: ["template-1"] });
     expect(mockState.db.templates.find((row) => row.id === "template-1")?.deleted_at)
       .toEqual(expect.any(String));
     expect(mockState.db.node_types.filter((row) => row.id === "type-1" || row.id === "type-2"))

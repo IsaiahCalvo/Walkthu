@@ -12,6 +12,7 @@ import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import {
   editorStateFromNodeType,
   isTemplateAppearanceDirty,
+  type TemplateAppearanceEditorState,
 } from "./template-appearance-model";
 
 export type TemplateColorSection = "ring" | "fill" | "text";
@@ -23,6 +24,8 @@ type UseTemplateAppearanceEditorStateOptions = {
   selectedTemplateId: string;
   appearancePatches: TemplateAppearancePatches;
   setAppearancePatches: Dispatch<SetStateAction<TemplateAppearancePatches>>;
+  /** Edits kept from a save that failed: shown again when their Category opens. */
+  takeLookDraft?: (nodeTypeId: string) => TemplateAppearanceEditorState | null;
 };
 
 function deferStateSync(callback: () => void) {
@@ -41,6 +44,7 @@ export function useTemplateAppearanceEditorState({
   selectedTemplateId,
   appearancePatches,
   setAppearancePatches,
+  takeLookDraft,
 }: UseTemplateAppearanceEditorStateOptions) {
   const [ringColor, setRingColor] = useState("#e07a5e");
   const [fillColor, setFillColor] = useState("#ffffff");
@@ -104,7 +108,7 @@ export function useTemplateAppearanceEditorState({
   useEffect(() => {
     if (!selectedType) return;
     return deferStateSync(() => {
-      const nextState = editorStateFromNodeType(selectedType);
+      const nextState = takeLookDraft?.(selectedType.id) ?? editorStateFromNodeType(selectedType);
       setRingColor(nextState.ringColor);
       setFillColor(nextState.fillColor);
       setTextColor(nextState.textColor);

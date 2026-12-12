@@ -21,15 +21,7 @@ export type ConfirmOptions = {
   confirmLabel?: string;
   /** A red button for a delete; the main coral one otherwise. */
   danger?: boolean;
-  /**
-   * A third answer between Cancel and the main one, such as Discard beside
-   * Save. Only `choose()` reads it.
-   */
-  secondaryLabel?: string;
 };
-
-/** What `choose()` resolves to: the main button, the third one, or neither. */
-export type ConfirmChoice = "confirm" | "secondary" | "cancel";
 
 /**
  * The app's own "are you sure?" box, in place of the browser's
@@ -37,32 +29,24 @@ export type ConfirmChoice = "confirm" | "secondary" | "cancel";
  */
 export function useConfirmDialog(): {
   confirm: (options: ConfirmOptions) => Promise<boolean>;
-  /** The same box with a third answer (`secondaryLabel`), such as Save / Discard / Cancel. */
-  choose: (options: ConfirmOptions) => Promise<ConfirmChoice>;
   dialog: ReactNode;
 } {
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
-  const resolveRef = useRef<((value: ConfirmChoice) => void) | null>(null);
+  const resolveRef = useRef<((value: boolean) => void) | null>(null);
 
-  const settle = useCallback((value: ConfirmChoice) => {
+  const settle = useCallback((value: boolean) => {
     resolveRef.current?.(value);
     resolveRef.current = null;
     setOptions(null);
   }, []);
 
-  const choose = useCallback((next: ConfirmOptions) => {
-    resolveRef.current?.("cancel");
+  const confirm = useCallback((next: ConfirmOptions) => {
+    resolveRef.current?.(false);
     setOptions(next);
-    return new Promise<ConfirmChoice>((resolve) => {
+    return new Promise<boolean>((resolve) => {
       resolveRef.current = resolve;
     });
   }, []);
-
-  const confirm = useCallback(
-    (next: ConfirmOptions) =>
-      choose({ ...next, secondaryLabel: undefined }).then((choice) => choice === "confirm"),
-    [choose],
-  );
 
   // On <body>, so a row that moves (a dragged bookmark, a glide) can't trap
   // the fixed box inside itself.
@@ -74,39 +58,28 @@ export function useConfirmDialog(): {
             // A double-clicked button must not also click what the box covered.
             onCancel={() => {
               swallowTrailingClicks();
-              settle("cancel");
+              settle(false);
             }}
             onConfirm={() => {
               swallowTrailingClicks();
-              settle("confirm");
+              settle(true);
             }}
-            onSecondary={
-              options.secondaryLabel
-                ? () => {
-                    swallowTrailingClicks();
-                    settle("secondary");
-                  }
-                : undefined
-            }
           />,
           document.body,
         )
       : null;
 
-  return { confirm, choose, dialog };
+  return { confirm, dialog };
 }
 
 export function ConfirmDialog({
   options,
   onCancel,
   onConfirm,
-  onSecondary,
 }: {
   options: ConfirmOptions;
   onCancel: () => void;
   onConfirm: () => void;
-  /** Shown only with `options.secondaryLabel`. */
-  onSecondary?: () => void;
 }) {
   const card = useRef<HTMLDivElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
@@ -180,11 +153,6 @@ export function ConfirmDialog({
           <button type="button" onClick={onCancel} className={buttonClass("ghost")}>
             Cancel
           </button>
-          {onSecondary && options.secondaryLabel ? (
-            <button type="button" onClick={onSecondary} className={buttonClass("ghost")}>
-              {options.secondaryLabel}
-            </button>
-          ) : null}
           <button
             ref={confirmButton}
             type="button"

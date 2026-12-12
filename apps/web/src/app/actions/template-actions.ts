@@ -34,7 +34,9 @@ export type CreateSignedUploadUrlForNodeTypeIconResult =
   | { ok: false; reason: string };
 
 export type DeleteTemplatesResult =
-  { ok: true; deleted: number } | { ok: false; reason: string };
+  /** deletedIds: the ones really deleted; a template someone else owns is skipped. */
+  | { ok: true; deleted: number; deletedIds: string[] }
+  | { ok: false; reason: string };
 
 export type DuplicateTemplatesResult =
   { ok: true; duplicated: number } | { ok: false; reason: string };
@@ -488,7 +490,7 @@ export async function deleteTemplatesAction(
   const user = await requireUser();
   const supabase = await createClient();
   const templateIds = uniqueIds(ids);
-  if (templateIds.length === 0) return { ok: true, deleted: 0 };
+  if (templateIds.length === 0) return { ok: true, deleted: 0, deletedIds: [] };
 
   const { data, error } = await ownedActiveTemplates(
     supabase,
@@ -499,7 +501,7 @@ export async function deleteTemplatesAction(
   const ownedIds = ((data as TemplateLibraryTemplateRow[] | null) ?? []).map(
     (template) => template.id,
   );
-  if (ownedIds.length === 0) return { ok: true, deleted: 0 };
+  if (ownedIds.length === 0) return { ok: true, deleted: 0, deletedIds: [] };
 
   const deletedAt = timestamp();
   const { error: nodeTypeErr } = await supabase
@@ -520,7 +522,7 @@ export async function deleteTemplatesAction(
   if (templateErr) return { ok: false, reason: templateErr.message };
 
   revalidatePath("/", "layout");
-  return { ok: true, deleted: ownedIds.length };
+  return { ok: true, deleted: ownedIds.length, deletedIds: ownedIds };
 }
 
 export async function duplicateTemplatesAction(
