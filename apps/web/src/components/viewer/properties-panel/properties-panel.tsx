@@ -4,7 +4,7 @@ import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type ReactN
 import { createPortal } from "react-dom";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
-import { PhoneSheet } from "../phone-sheet";
+import { PhoneSheet } from "@/components/phone-sheet";
 import { useMarkupsSnapshot } from "../markups/markups-store";
 import { annotationPageKey } from "../stroke-layer/stroke-layer-model";
 import {

@@ -73,7 +73,7 @@ describe("the phone rule (Survey's layoutMode)", () => {
       "components/viewer/markup-chrome.css",
       "components/viewer/view-card.css",
       "components/viewer/selection/selection-quick-bar.css",
-      "components/viewer/phone-sheet.css",
+      "components/phone-sheet/phone-sheet.css",
       "components/viewer/viewer-room.css",
     ]) {
       const css = readFileSync(join(root, file), "utf8");
