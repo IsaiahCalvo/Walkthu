@@ -41,18 +41,23 @@ export function useNoteConflictResolution({
   // Busy and error state belong to the note they were raised for: the side
   // panel keeps this hook mounted while it moves to another Node.
   const [resolvingKeys, setResolvingKeys] = useState<ReadonlySet<string>>(() => new Set());
-  const [actionError, setActionError] = useState<{ key: string; message: string } | null>(null);
+  const [actionErrors, setActionErrors] = useState<ReadonlyMap<string, string>>(
+    () => new Map(),
+  );
   const resolvingKeysRef = useRef(new Set<string>());
   const resolvingConflict =
     draftStorageKey !== null && resolvingKeys.has(draftStorageKey);
   const conflictActionError =
-    actionError && actionError.key === draftStorageKey ? actionError.message : null;
+    draftStorageKey !== null ? (actionErrors.get(draftStorageKey) ?? null) : null;
 
   const setConflictActionError = useCallback(
     (key: string, message: string | null) => {
-      setActionError((current) => {
-        if (message !== null) return { key, message };
-        return current?.key === key ? null : current;
+      setActionErrors((current) => {
+        if (message === null && !current.has(key)) return current;
+        const next = new Map(current);
+        if (message === null) next.delete(key);
+        else next.set(key, message);
+        return next;
       });
     },
     [],

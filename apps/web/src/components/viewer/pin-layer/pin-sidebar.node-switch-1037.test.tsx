@@ -203,4 +203,45 @@ describe("Node side panel moving to another Node (#1037)", () => {
     });
     expect(screen.queryByTestId("note-conflict-error")).toBeNull();
   });
+
+  it("keeps each Node's own conflict error when another Node's save fails later", async () => {
+    const keyA = draftKey.node(WALK_ID, nodeA.id, "notes");
+    const keyB = draftKey.node(WALK_ID, nodeB.id, "notes");
+    for (const key of [keyA, keyB]) {
+      setNoteConflict({
+        key,
+        serverText: doc("server"),
+        serverVersion: 4,
+        serverUpdatedAt: "2026-12-10T00:00:00Z",
+        draftText: doc("draft"),
+        reason: "Notes changed in another session.",
+      });
+    }
+
+    let finishSaveA: (result: UpsertNodeNotesResult) => void = () => {};
+    upsertMock.mockImplementation(async ({ nodeId }) => {
+      if (nodeId === nodeB.id) return { ok: false, reason: "Refused for Node B" };
+      return new Promise<UpsertNodeNotesResult>((resolve) => {
+        finishSaveA = resolve;
+      });
+    });
+
+    const { rerender } = render(sidebar(nodeA));
+    fireEvent.click(await screen.findByRole("button", { name: "Keep both" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled());
+
+    rerender(sidebar(nodeB));
+    fireEvent.click(screen.getByRole("button", { name: "Keep both" }));
+    expect(await screen.findByTestId("note-conflict-error")).toHaveTextContent(
+      "Refused for Node B",
+    );
+
+    await act(async () => {
+      finishSaveA({ ok: false, reason: "Refused for Node A" });
+    });
+    expect(screen.getByTestId("note-conflict-error")).toHaveTextContent("Refused for Node B");
+
+    rerender(sidebar(nodeA));
+    expect(screen.getByTestId("note-conflict-error")).toHaveTextContent("Refused for Node A");
+  });
 });
