@@ -5,11 +5,19 @@ import { DIALOG_INPUT } from "@/components/dialog-look";
 import { createSuiteProject } from "@/lib/suite/project-client";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
-import { BUTTON, BUTTON_PRIMARY, LABEL, PAGE_CARD, PAGE_COUNT, PICK_ON } from "./home-control-classes";
-
-/** A project row in the list pane: Survey's projects-list-row, name only. */
-const LIST_ROW =
-  "flex h-10 w-full min-w-0 items-center rounded-[6px] px-2.5 text-left text-[13px] font-semibold leading-[1.2] text-[var(--ink)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-md:h-auto max-md:min-h-[44px]";
+import {
+  BUTTON,
+  BUTTON_PRIMARY,
+  DETAIL_HEAD,
+  LABEL,
+  LIST_CARD_HEAD,
+  LIST_CARD_LIST,
+  LIST_CARD_NAME,
+  LIST_CARD_ROW,
+  PAGE_CARD,
+  PAGE_COUNT,
+  PICK_ON,
+} from "./home-control-classes";
 
 /** A row in one of the picked project's tables: Survey's file row, 42px. */
 export const TABLE_ROW =
@@ -29,6 +37,21 @@ export function PlaceholderRows({ count, rowClass, label }: { count: number; row
         ))}
       </div>
     </Skeleton>
+  );
+}
+
+/**
+ * The open project's head while nothing is picked yet (the list still
+ * loading, or a linked project on its way): the loaded head's own box, a
+ * grey name in it, so the tables under it never move when it lands.
+ */
+export function DetailHeadPlaceholder() {
+  return (
+    <div className={DETAIL_HEAD} data-testid="project-detail-head-placeholder" aria-hidden="true">
+      <Skeleton label="Loading project…" className="flex h-[35px] min-w-[160px] flex-1 items-center">
+        <SkeletonBlock w="38%" h={14} />
+      </Skeleton>
+    </div>
   );
 }
 
@@ -64,15 +87,20 @@ export function ProjectListPane({
       }`}
     >
       {onProjectCreated ? <NewProjectHead onCreated={onProjectCreated} /> : null}
-      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
-        {loading ? <PlaceholderRows count={6} rowClass={LIST_ROW} label="Loading projects…" /> : null}
+      {/* Survey's side list: a line on top, full-width 50px rows each with a
+          line under it, the picked one filled edge to edge (KAL-907). */}
+      <div
+        data-testid="project-list-rows"
+        className={`${LIST_CARD_LIST} flex min-h-0 flex-1 flex-col overflow-y-auto ${footer ? "" : "-mb-2"}`}
+      >
+        {loading ? <PlaceholderRows count={6} rowClass={LIST_CARD_ROW} label="Loading projects…" /> : null}
         {failed ? (
-          <div role="alert" className="flex flex-col items-start gap-2 px-2 py-3">
+          <div role="alert" className="flex flex-col items-start gap-2 px-4 py-3">
             <p className={PAGE_COUNT}>Could not load projects.</p>
             <button type="button" className={BUTTON} onClick={onRetry}>Try again</button>
           </div>
         ) : null}
-        {emptyText ? <p className={`px-2 py-3.5 ${PAGE_COUNT}`}>{emptyText}</p> : null}
+        {emptyText ? <p className={`px-4 py-3.5 ${PAGE_COUNT}`}>{emptyText}</p> : null}
         {projects?.map((entry) => {
           const picked = entry.id === pickedId;
           return (
@@ -82,9 +110,9 @@ export function ProjectListPane({
               data-project-id={entry.id}
               aria-current={picked ? "true" : undefined}
               onClick={() => onPick(entry)}
-              className={`${LIST_ROW} ${picked ? PICK_ON : "cursor-pointer"}`}
+              className={`${LIST_CARD_ROW} shrink-0 ${picked ? PICK_ON : "cursor-pointer"}`}
             >
-              <span className="min-w-0 truncate">{entry.name}</span>
+              <span className={LIST_CARD_NAME}>{entry.name}</span>
             </button>
           );
         })}
@@ -100,14 +128,19 @@ function NewProjectHead({ onCreated }: { onCreated: (project: ProjectEntry) => v
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
-    <div className="shrink-0 pb-2">
-      <div className="flex min-h-9 items-center">
+    <div className="shrink-0">
+      {/* Survey's list head (.hub-panel-head): one 28px line, the coral
+          button on the left, 49px from the card's edge to the list's line. */}
+      <div className={LIST_CARD_HEAD} data-testid="project-list-head">
         <button type="button" className={BUTTON_PRIMARY} aria-expanded={open} onClick={() => setOpen(!open)}>
-          <span aria-hidden="true" className="text-[14px] leading-none">+</span> New project
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <path d="M8 3v10M3 8h10" />
+          </svg>
+          New project
         </button>
       </div>
       {open ? (
-        <form className="mt-2 grid gap-2" onSubmit={(event) => {
+        <form className="mx-1.5 mb-2 grid gap-2" onSubmit={(event) => {
           event.preventDefault();
           setBusy(true);
           setError("");

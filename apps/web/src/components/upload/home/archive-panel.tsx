@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
 import { listArchivedDocuments, setDocumentArchived } from "@/app/actions/document-archive-actions";
-import { BUTTON, BUTTON_DANGER, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_TITLE } from "./home-control-classes";
+import { BUTTON, BUTTON_DANGER, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_TITLE, PAGE_HEAD_COUNT, PAGE_TITLE } from "./home-control-classes";
 import { HomeSearchField } from "./home-search-field";
 
 type Entry = Awaited<ReturnType<typeof listArchivedDocuments>>[number];
@@ -51,7 +51,7 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
       data-surface="home" data-surface-current="">
       {/* Survey's page head, the same on every Home page (KAL-907). */}
       <header className={`${PAGE_HEAD} max-sm:flex-wrap max-sm:gap-3 max-sm:px-3`}>
-        <div className="min-w-0 shrink-0">
+        <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
           <h1 className={PAGE_TITLE}>Archive</h1>
           <p className={PAGE_HEAD_COUNT} data-testid="archive-count">
             {entries ? `${entries.length} document${entries.length === 1 ? "" : "s"}` : "\u00a0"}

@@ -19,6 +19,7 @@ import {
   PAGE_CARD,
   PAGE_HEAD,
   PAGE_HEAD_ACTIONS,
+  PAGE_HEAD_TITLE,
   PAGE_HEAD_COUNT,
   PAGE_TITLE,
 } from "./home-control-classes";
@@ -61,7 +62,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         <header
           className={`${PAGE_HEAD} max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-1.5`}
         >
-          <div className="min-w-0 shrink-0">
+          <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
             <h1 className={PAGE_TITLE}>Documents</h1>
             <div className={`${PAGE_HEAD_COUNT} max-sm:mt-0 max-sm:h-auto`} data-testid="home-skeleton-count">
               <Skeleton label="Loading documents…" className="flex items-center">
