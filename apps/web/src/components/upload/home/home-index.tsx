@@ -34,6 +34,7 @@ import {
   PAGE_CARD,
   PAGE_HEAD,
   PAGE_HEAD_ACTIONS,
+  PAGE_HEAD_TITLE,
   PAGE_HEAD_COUNT,
   PAGE_TITLE,
 } from "./home-control-classes";
@@ -379,7 +380,7 @@ export function HomeIndex({
       {/* Survey's page head (KAL-907): the 20px title over its count's 22px
           band, and every control 28px tall on one line, the coral one last. */}
       <header className={`${PAGE_HEAD} phone:grid phone:grid-cols-[auto_minmax(0,1fr)] phone:items-center phone:gap-2 phone:px-3 phone:py-1.5`}>
-        <div className="min-w-0 shrink-0">
+        <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
           <h1 className={PAGE_TITLE}>Documents</h1>
           <p className={`${PAGE_HEAD_COUNT} phone:mt-0 phone:h-auto`} data-testid="home-walkthrough-count">
             {countLabel}

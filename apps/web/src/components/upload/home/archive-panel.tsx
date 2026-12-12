@@ -15,6 +15,7 @@ import {
   PAGE_HEAD,
   PAGE_HEAD_ACTIONS,
   PAGE_HEAD_COUNT,
+  PAGE_HEAD_TITLE,
   PAGE_TITLE,
   buttonClass,
 } from "./home-control-classes";
@@ -280,7 +281,7 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
       data-surface="home" data-surface-current="">
       {/* Survey's page head, the same on every Home page (KAL-907). */}
       <header className={`${PAGE_HEAD} phone:flex-wrap phone:gap-3 phone:px-3`}>
-        <div className="min-w-0 shrink-0">
+        <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
           <h1 className={PAGE_TITLE}>Archive</h1>
           <p className={PAGE_HEAD_COUNT} data-testid="archive-count">{countLabel}</p>
         </div>

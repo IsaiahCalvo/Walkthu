@@ -54,6 +54,7 @@ import { ArchivePanel } from "./home/archive-panel";
 import { DocumentSendDialog } from "./home/document-send-dialog";
 import { NewDocumentPicker } from "./home/new-document-picker";
 import { ProjectsPanel } from "./home/projects-panel";
+import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
 import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
@@ -75,7 +76,8 @@ function withoutDeleted<T extends { id: string }>(list: T[]): T[] {
 
 const DeferredTemplatesPanel = dynamic(() =>
   import("./templates-panel").then((mod) => mod.TemplatesPanel),
-);
+// The loaded page's own boxes while its code loads, so nothing moves (KAL-907).
+{ loading: () => <TemplatesSkeleton /> });
 
 // The home screens read the shared colour names from globals.css (--paper,
 // --ink, --rule and so on), so they follow the Appearance setting.

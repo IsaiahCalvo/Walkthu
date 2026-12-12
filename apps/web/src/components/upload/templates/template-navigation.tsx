@@ -20,10 +20,15 @@ import {
 } from "@/components/dialog-look";
 import {
   BUTTON_PRIMARY,
+  LIST_CARD_HEAD,
+  LIST_CARD_LIST,
+  LIST_CARD_NAME,
+  LIST_CARD_ROW,
   PAGE_CARD,
   PAGE_HEAD,
   PAGE_HEAD_ACTIONS,
   PAGE_HEAD_COUNT,
+  PAGE_HEAD_TITLE,
   PAGE_TITLE,
   PICK_OFF,
   PICK_ON, buttonClass } from "../home/home-control-classes";
@@ -63,7 +68,7 @@ export function TemplatesPanelHeader({
   // where Survey puts it.
   return (
     <header className={`${PAGE_HEAD} ${phone ? "flex-wrap gap-3 px-3" : ""}`}>
-      <div className="min-w-0 shrink">
+      <div className={`${PAGE_HEAD_TITLE} shrink`}>
         {back ? (
           <button
             ref={back.buttonRef}
@@ -326,9 +331,14 @@ export function TemplateListSidebar({
       aria-label="Template list"
       className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD} ${phone ? "rounded-none border-x-0" : ""} ${className}`}
     >
-      {/* On a phone the Select bar wraps to a second line instead of
-          scrolling sideways, so every action stays in reach. */}
-      <div className={`flex min-h-9 shrink-0 items-center gap-1 pb-2 ${phone ? "flex-wrap" : "overflow-x-auto whitespace-nowrap"}`}>
+      {/* Survey's list head (.hub-panel-head, KAL-907): one 28px line, 49px
+          from the card's edge to the list's line under it. On a phone the
+          Select bar wraps to a second line instead of scrolling sideways,
+          so every action stays in reach; on a desk it stays one line. */}
+      <div
+        className={`${LIST_CARD_HEAD} gap-1 ${phone ? "flex-wrap" : "overflow-x-auto whitespace-nowrap"}`}
+        data-testid="template-list-head"
+      >
         {/* With no templates at all, the empty state below holds the one
             New template, so the page never shows it twice. */}
         {emptyList ? null : mainAction}
@@ -376,10 +386,15 @@ export function TemplateListSidebar({
           ) : null
         ) : null}
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-0.5 overflow-y-auto">
+      {/* Survey's side list: a line on top, full-width 50px rows each with a
+          line under it, the picked one filled edge to edge. */}
+      <div
+        data-testid="template-list-rows"
+        className={`${LIST_CARD_LIST} -mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto`}
+      >
         {templates.length === 0 ? (
           searching ? (
-            <p className="px-2 py-3.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+            <p className="px-4 py-3.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
               No templates match your search.
             </p>
           ) : (
@@ -558,27 +573,25 @@ function TemplateListItem({
         // A long name is cut with "…" in the narrow list; hover shows it whole (#467).
         data-tip={template.name}
         data-tip-side="right"
-        // Survey's template row: a rounded row in the padded card, no rule
-        // between rows, the picked one in the selected fill.
-        className={`relative min-h-[50px] w-full min-w-0 rounded-[6px] px-2.5 py-2 text-left ${showMenu ? (phone ? "pr-12" : "pr-9 pointer-coarse:pr-12") : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
+        // Survey's template row (KAL-907): a full-width 50px row with a line
+        // under it, the picked one filled edge to edge; the 13px/600 name on
+        // top and the 14px swatches 3px under it, each line cut with "…".
+        className={`${LIST_CARD_ROW} relative ${showMenu ? (phone ? "pr-12" : "pr-9 pointer-coarse:pr-12") : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
       >
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex min-w-0 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             {selectMode ? (
-              <span className={shared ? "opacity-40" : undefined}>
+              <span className={`flex ${shared ? "opacity-40" : ""}`}>
                 <SelectCheckbox checked={selected} />
               </span>
             ) : null}
-            <span
-              className="truncate text-[13px] font-semibold"
-              style={{ color: "var(--ink)" }}
-            >
+            <span className={LIST_CARD_NAME}>
               {template.name}
             </span>
             {shared ? <SharedBadge /> : null}
           </div>
           <span
-            className="shrink-0 text-[12px] tabular-nums"
+            className="shrink-0 text-[11px] leading-[1.2] tabular-nums"
             style={{ color: "var(--ink-muted)" }}
           >
             {template.nodeTypes.length}
@@ -586,13 +599,13 @@ function TemplateListItem({
         </div>
         {template.description ? (
           <p
-            className="truncate text-[12px] leading-[1.4]"
+            className="mt-px truncate text-[11px] leading-[1.2]"
             style={{ color: "var(--ink-muted)" }}
           >
             {template.description}
           </p>
         ) : null}
-        <div className="mt-1.5 flex items-center gap-1">
+        <div className={`mt-[3px] flex items-center gap-[3px] ${template.nodeTypes.length ? "" : "hidden"}`}>
           {template.nodeTypes.slice(0, 5).map((nodeType) => (
             <NodePin
               key={nodeType.id}
@@ -612,7 +625,7 @@ function TemplateListItem({
             />
           ))}
           {template.nodeTypes.length > 5 ? (
-            <span className="text-[12px]" style={{ color: "var(--ink-quiet)" }}>
+            <span className="text-[11px] leading-none" style={{ color: "var(--ink-quiet)" }}>
               +{template.nodeTypes.length - 5}
             </span>
           ) : null}
@@ -620,13 +633,14 @@ function TemplateListItem({
       </button>
       {showMenu ? (
         // On a mouse the ⋯ shows on the row under it, the open row and the
-        // one with focus; a finger always sees it.
+        // one with focus; a finger always sees it. It sits in the middle of
+        // the 50px row.
         <MoreButton
           menuId={template.id}
           label={`More actions for ${template.name}`}
           open={menuOpen}
           onOpen={(event) => onOpenMenu?.(event)}
-          className={`absolute right-1 ${phone ? "top-0.5" : "top-1.5 pointer-coarse:top-0.5"} focus-visible:opacity-100 ${
+          className={`absolute right-1 top-1/2 -translate-y-1/2 focus-visible:opacity-100 ${
             menuOpen || active || phone ? "" : "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
           } transition-[color,opacity]`}
         />
