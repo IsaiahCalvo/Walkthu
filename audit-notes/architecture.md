@@ -2514,9 +2514,9 @@ Started 2026-12-12 ~17:53 UTC. Recurring 20 min (`sub_39c9c745-ffde-41d8-8072-d5
 ### Cycle 1 / watch-259 (18:00 UTC)
 
 - `origin/master` **moved** to **`7ac3826c`** (#1041 privacy page). Live Pages now `app-BPsm6d87.js`. Nightly latest listed READY still `ddd6300d`. Nothing in #759–#891 to close. Leftover latest listed watch-254 `1b204e24` CANCELED (`dpl_CrmmD7pUbB3Gpk3ZnYECXCXn6MzH`). Last READY `956bcf95`.
-- Query: unbounded nodes **0.64 ms / 1,200**, media **2.09 ms / 3,600**, `limit 1000` drops **200**. Search still 100 RPC; miss **2 / 4 ms**. Unsigned 307 first **299 ms**, later 287–445 ms, median **294 ms**. Do not close #803 / #773 / #840. Top-15 row 6 updated.
+- Query: unbounded nodes **0.64 ms / 1,200**, media **2.09 ms / 3,600**, `limit 1000` drops **200**. Search still 100 RPC; miss **2 / 4 ms**. Unsigned 307 first **299 ms**, later 287–445 ms, median **294 ms**. Do not close [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803#issuecomment-7657004665) / [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773#issuecomment-7657004718) / [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840#issuecomment-7657004671). Top-15 row 6 updated.
 
-Evidence: PLACEHOLDER_WATCH_259
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/fe42177cf3a2c053c18f92955d759d55001645b0/evidence/audit-architecture/watch-259.md
 
 ## Do not do
 
