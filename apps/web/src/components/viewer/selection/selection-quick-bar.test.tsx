@@ -2,7 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SelectionQuickBar, type QuickBarMark } from "./selection-quick-bar";
@@ -29,10 +29,14 @@ function Harness({
   mark,
   onStyle = vi.fn(),
   onMore = vi.fn(),
+  onProperties,
+  children,
 }: {
   mark: QuickBarMark;
   onStyle?: (patch: Record<string, unknown>) => void;
   onMore?: (point: { x: number; y: number; touch: boolean }) => void;
+  onProperties?: () => void;
+  children?: ReactNode;
 }) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   return (
@@ -47,8 +51,12 @@ function Harness({
         onStyle={onStyle}
         onDuplicate={vi.fn()}
         onDelete={vi.fn()}
+        onComment={vi.fn()}
+        onEditText={vi.fn()}
+        onProperties={onProperties}
         onMore={onMore}
       />
+      {children}
     </div>
   );
 }
@@ -80,10 +88,11 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("stays visible at 390px with compact colour swatch, reachable More button, and portaled Line popover", async () => {
+  it("a desktop window dragged to 390px keeps the desktop bar: discs, a reachable More button, and a portaled Line popover", async () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
-    mockMatchMedia(true);
+    // A desktop screen: the window's width never picks the phone layout.
+    mockMatchMedia(false);
 
     const onStyle = vi.fn();
     const onMore = vi.fn();
@@ -125,10 +134,8 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(left).toBeGreaterThanOrEqual(0);
     expect(left + 260).toBeLessThanOrEqual(390);
 
-    // Compact swatch replaces the 4 preset dots on narrow viewports.
-    const colorSwatch = screen.getByRole("button", { name: "Color" });
-    expect(colorSwatch.className).toContain("quick-style__swatch");
-    expect(screen.queryByRole("button", { name: "Red" })).toBeNull();
+    expect(bar.dataset.phone).toBeUndefined();
+    expect(screen.getByRole("button", { name: "Red" })).toBeTruthy();
 
     // Clicking More invokes onMore with the button coordinates.
     const moreButton = screen.getByRole("button", { name: "More" });
@@ -153,6 +160,50 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Line" })).toBeNull());
     expect(document.activeElement).toBe(lineButton);
+  });
+
+  it("on a phone holds only Duplicate, Delete and Properties, as Survey's phone bar", async () => {
+    mockMatchMedia(true);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.getAttribute("data-testid") === "viewer-viewport") return new DOMRect(0, 0, 390, 844);
+      if (this.getAttribute("data-testid") === "mark-frame") return new DOMRect(100, 200, 160, 120);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    const onProperties = vi.fn();
+    render(<Harness mark={penMark} onProperties={onProperties} />);
+    const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
+    await waitFor(() => expect(bar.dataset.visible).toBe("true"));
+    expect(bar.dataset.phone).toBe("true");
+    const names = Array.from(bar.querySelectorAll("button")).map((button) => button.getAttribute("aria-label"));
+    expect(names).toEqual(["Duplicate", "Delete", "Properties"]);
+    fireEvent.click(screen.getByRole("button", { name: "Properties" }));
+    expect(onProperties).toHaveBeenCalledTimes(1);
+  });
+
+  it("on a phone keeps clear of the pinned bar laid over the page", async () => {
+    mockMatchMedia(true);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    vi.spyOn(Element.prototype, "getClientRects").mockImplementation(function (this: Element) {
+      return (this.hasAttribute("data-viewer-occluder") ? [new DOMRect(0, 780, 390, 64)] : []) as unknown as DOMRectList;
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.getAttribute("data-testid") === "viewer-viewport") return new DOMRect(0, 0, 390, 844);
+      if (this.getAttribute("data-testid") === "mark-frame") return new DOMRect(100, 600, 160, 120);
+      if (this.hasAttribute("data-viewer-occluder")) return new DOMRect(0, 780, 390, 64);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    render(
+      <Harness mark={penMark}>
+        <div data-viewer-occluder="" />
+      </Harness>,
+    );
+    const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
+    await waitFor(() => expect(bar.dataset.visible).toBe("true"));
+    // Under the mark it would reach 786, behind the bar that starts at 780, so it turns above.
+    expect(Number.parseFloat(bar.style.top) + 48).toBeLessThanOrEqual(600);
   });
 
   it("keeps the 3 preset discs plus Custom color on desktop viewports", () => {

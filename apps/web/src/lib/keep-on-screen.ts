@@ -198,6 +198,64 @@ export function viewerBounds(target?: Element | null): { left: number; top: numb
   return whole;
 }
 
+/** Chrome laid over the page on a phone (the tool rail, the pinned bar, a
+ * sheet) marks itself with this, so floating bars can keep clear of it. */
+export const VIEWER_OCCLUDER_SELECTOR = "[data-viewer-occluder]";
+type Box = { left: number; top: number; right: number; bottom: number };
+
+/**
+ * How far each edge of `area` is covered by the boxes laid over it, as
+ * Survey's resolveViewerOcclusionInsets: a rail (top to bottom, or taller
+ * than wide) covers the side it touches; a sheet or bar (edge to edge across,
+ * or wider than tall) the top or bottom it is nearest. At least 80 px always stays usable.
+ */
+export function occlusionInsets(area: Box, boxes: readonly Box[]): Box {
+  const insets = { left: 0, top: 0, right: 0, bottom: 0 };
+  const width = area.right - area.left;
+  const height = area.bottom - area.top;
+  if (!(width > 0) || !(height > 0)) return insets;
+  for (const box of boxes) {
+    const left = Math.max(area.left, box.left);
+    const right = Math.min(area.right, box.right);
+    const top = Math.max(area.top, box.top);
+    const bottom = Math.min(area.bottom, box.bottom);
+    if (!(right - left > 1) || !(bottom - top > 1)) continue;
+    // A sheet runs edge to edge across, a rail top to bottom; anything else
+    // goes by its shape.
+    const fullWidth = left <= area.left + 1 && right >= area.right - 1;
+    const fullHeight = top <= area.top + 1 && bottom >= area.bottom - 1;
+    const side = fullWidth !== fullHeight ? fullHeight : bottom - top > right - left;
+    if (side) {
+      if (left - area.left <= area.right - right) insets.left = Math.max(insets.left, right - area.left);
+      else insets.right = Math.max(insets.right, area.right - left);
+    } else if (area.bottom - bottom <= top - area.top) {
+      insets.bottom = Math.max(insets.bottom, area.bottom - top);
+    } else {
+      insets.top = Math.max(insets.top, bottom - area.top);
+    }
+  }
+  const MIN = 80;
+  if (width - insets.left - insets.right < MIN) insets.left = insets.right = 0;
+  if (height - insets.top - insets.bottom < MIN) insets.top = insets.bottom = 0;
+  return insets;
+}
+
+/** viewerBounds less the chrome laid over the page (the phone's rail, pinned
+ * bar and sheets), so a selection's bar never hides under them. */
+export function occludedViewerBounds(target?: Element | null): Box {
+  const area = viewerBounds(target);
+  const boxes = Array.from(document.querySelectorAll(VIEWER_OCCLUDER_SELECTOR))
+    .filter((node) => node.getClientRects().length > 0)
+    .map((node) => node.getBoundingClientRect());
+  const insets = occlusionInsets(area, boxes);
+  return {
+    left: area.left + insets.left,
+    top: area.top + insets.top,
+    right: area.right - insets.right,
+    bottom: area.bottom - insets.bottom,
+  };
+}
+
 type Applied = { dx: number; dy: number; translate: string; maxHeight: number | null; maxWidth: number | null };
 const applied = new WeakMap<HTMLElement, Applied>();
 

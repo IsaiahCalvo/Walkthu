@@ -974,6 +974,9 @@ export function FavoriteToolsDock({
           ref={dockRef}
           data-testid="favorite-tools-dock"
           data-placement={state.placement}
+          // On a phone the bar lies over the page: a selection's quick bar
+          // keeps clear of it (lib/keep-on-screen.ts occludedViewerBounds).
+          data-viewer-occluder={isPhone ? "" : undefined}
           data-preview-placement={previewPlacement}
           style={
             dragActive && !vertical
