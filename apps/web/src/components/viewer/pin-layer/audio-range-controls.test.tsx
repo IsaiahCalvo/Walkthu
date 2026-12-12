@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
 import { createRef } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { attachNodeAudioRangeAction } from "@/app/actions/audio-actions";
 import { AudioRangeControls } from "./audio-range-controls";
 import { PopupAudioTabPanel } from "./popup-tab-panels";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
@@ -100,5 +101,72 @@ describe("AudioRangeControls loading state (#395)", () => {
     expect(screen.getByTestId("popup-audio-loading").textContent).toContain(
       "Loading audio",
     );
+  });
+});
+
+describe("AudioRangeControls node change", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  const startedAt = "2026-12-12T10:00:00.000Z";
+  const activeRecording = {
+    id: "rec-1",
+    duration_ms: 0,
+    storage_path: null,
+    started_at: startedAt,
+    ended_at: null,
+    paused_at: null,
+    paused_duration_ms: 0,
+    signedUrl: null,
+  };
+
+  function renderForNode(nodeId: string) {
+    return (
+      <ViewerActiveStateProvider value={{ walkthroughId: "walk-1", isActive: true }}>
+        <AudioRangeControls
+          nodeId={nodeId}
+          activeRecording={activeRecording as never}
+          latestCompletedRecording={null}
+          audioRanges={[]}
+          audioLoaded={true}
+        />
+      </ViewerActiveStateProvider>
+    );
+  }
+
+  it("drops an unfinished range when nodeId changes so End cannot save onto the next Node", async () => {
+    const attach = vi.mocked(attachNodeAudioRangeAction);
+    attach.mockClear();
+    const startedAtMs = Date.parse(startedAt);
+    let nowMs = startedAtMs + 1_000;
+    vi.spyOn(Date, "now").mockImplementation(() => nowMs);
+
+    const { rerender } = render(renderForNode("node-1"));
+    fireEvent.click(screen.getByTestId("audio-range-toggle"));
+    expect(screen.getByTestId("audio-range-toggle").textContent).toContain(
+      "End Audio Range",
+    );
+
+    nowMs = startedAtMs + 5_000;
+    rerender(renderForNode("node-2"));
+    expect(screen.getByTestId("audio-range-toggle").textContent).toContain(
+      "Mark Audio Range",
+    );
+
+    nowMs = startedAtMs + 6_000;
+    fireEvent.click(screen.getByTestId("audio-range-toggle"));
+    nowMs = startedAtMs + 8_000;
+    fireEvent.click(screen.getByTestId("audio-range-toggle"));
+
+    await waitFor(() => {
+      expect(attach).toHaveBeenCalledWith({
+        recordingId: "rec-1",
+        nodeId: "node-2",
+        startMs: 6_000,
+        endMs: 8_000,
+      });
+    });
   });
 });

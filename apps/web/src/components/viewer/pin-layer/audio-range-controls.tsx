@@ -70,10 +70,16 @@ export function AudioRangeControls({
 }: AudioRangeControlsProps) {
   // Local "open range" — held in component state because a range that's open
   // but not yet ended has NO row in audio_ranges yet (we only insert on
-  // close). This is a single value (per pin instance) — a node can hold at
-  // most one open range at a time.
+  // close). Reset with nodeId so an unfinished range cannot close onto the
+  // next Node when the side panel follows a click without remounting.
   const [openRangeStartMs, setOpenRangeStartMs] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rangeNodeId, setRangeNodeId] = useState(nodeId);
+  if (rangeNodeId !== nodeId) {
+    setRangeNodeId(nodeId);
+    setOpenRangeStartMs(null);
+    setError(null);
+  }
   const [, startTransition] = useTransition();
   const walkthroughId = useViewerActiveState().walkthroughId;
   const recordRangeHistory = useRecordAudioRangeHistory();

@@ -41,6 +41,13 @@ export function useNoteConflictResolution({
   const [resolvingConflict, setResolvingConflict] = useState(false);
   const [conflictActionError, setConflictActionError] = useState<string | null>(null);
   const resolvingRef = useRef(false);
+  const activeKeyRef = useRef(draftStorageKey);
+  if (activeKeyRef.current !== draftStorageKey) {
+    activeKeyRef.current = draftStorageKey;
+    resolvingRef.current = false;
+    setResolvingConflict(false);
+    setConflictActionError(null);
+  }
 
   const runResolutionSave = useCallback(
     (args: {
@@ -48,7 +55,8 @@ export function useNoteConflictResolution({
       expectedVersion: number;
       updateDraftBeforeSave: boolean;
     }) => {
-      if (!draftStorageKey || resolvingRef.current) return;
+      const saveKey = draftStorageKey;
+      if (!saveKey || resolvingRef.current) return;
       cancelPendingDebounce();
       resolvingRef.current = true;
       setResolvingConflict(true);
@@ -56,36 +64,40 @@ export function useNoteConflictResolution({
 
       if (args.updateDraftBeforeSave) {
         setContent(args.text);
-        writeDraft(draftStorageKey, args.text, {
+        writeDraft(saveKey, args.text, {
           baseVersion: args.expectedVersion,
           forceBaseVersion: true,
         });
         onOptimistic(args.text);
       }
 
-      void enqueueNoteSave(draftStorageKey, async () => {
+      void enqueueNoteSave(saveKey, async () => {
         try {
           const result = await saveNote({
             text: args.text,
             expectedVersion: args.expectedVersion,
           });
           const outcome = applyNoteSaveResult({
-            key: draftStorageKey,
+            key: saveKey,
             sentText: args.text,
             sentExpectedVersion: args.expectedVersion,
             result,
           });
+          if (outcome.saved && outcome.clearedDraft) onSaved?.();
+          if (activeKeyRef.current !== saveKey) return;
           if (outcome.saved) {
             setConflictActionError(null);
-            if (outcome.clearedDraft) onSaved?.();
           } else if (!outcome.conflicted) {
             setConflictActionError(result.ok ? null : result.reason);
           }
         } catch {
+          if (activeKeyRef.current !== saveKey) return;
           setConflictActionError(CONFLICT_SAVE_FAILED_MESSAGE);
         } finally {
-          resolvingRef.current = false;
-          setResolvingConflict(false);
+          if (activeKeyRef.current === saveKey) {
+            resolvingRef.current = false;
+            setResolvingConflict(false);
+          }
         }
       });
     },
