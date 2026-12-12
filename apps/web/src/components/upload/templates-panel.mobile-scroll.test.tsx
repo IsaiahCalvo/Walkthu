@@ -236,6 +236,35 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     ).toBeTruthy();
   });
 
+  it("drills in like the phone in a desktop window too narrow for two panes (KAL-931 P5)", async () => {
+    stubPhoneMedia(false, { narrowDesk: true });
+    render(<TemplatesPanel templates={templates} />);
+    await flush();
+
+    const layout = screen.getByTestId("templates-layout");
+    expect(layout.getAttribute("data-phone-view")).toBe("list");
+    // No fixed 240px list column beside nothing.
+    expect(layout.className).toContain("grid-cols-1");
+    expect(layout.className).not.toContain("grid-cols-[240px");
+    expect(screen.queryByTestId("template-editor-section")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Pass99 Template QA/ }));
+    await flush();
+    expect(layout.getAttribute("data-phone-view")).toBe("template");
+    expect(screen.queryByRole("complementary", { name: "Template list" })).toBeNull();
+    expect(screen.getByTestId("template-editor-section")).toBeTruthy();
+    // The Node look stays a card on the desk, under the template, not a sheet.
+    fireEvent.click(categoryTile("Camera"));
+    await flush();
+    expect(screen.getByTestId("template-appearance-card")).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: /Node look/ })).toBeNull();
+
+    fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Back to Templates" }));
+    await flush();
+    expect(layout.getAttribute("data-phone-view")).toBe("list");
+    expect(screen.getByRole("complementary", { name: "Template list" })).toBeTruthy();
+  });
+
   it("keeps the list, the template and its Node look side by side on a desktop", async () => {
     stubMatchMedia(false);
     render(<TemplatesPanel templates={templates} />);
