@@ -1,0 +1,76 @@
+{
+  "measuredAt": "2026-12-12T05:41:15.247910+00:00",
+  "productCommit": "d16d60b2",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "signedOutTryIdle": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36377,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsignedAiJobs": {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-0000-0000-000000000000/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+    "samples": [
+      {
+        "http": 307,
+        "ttfbMs": 246,
+        "bytes": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "http": 307,
+        "ttfbMs": 262,
+        "bytes": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "http": 307,
+        "ttfbMs": 50,
+        "bytes": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "http": 307,
+        "ttfbMs": 51,
+        "bytes": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "http": 307,
+        "ttfbMs": 54,
+        "bytes": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "http": 307,
+        "ttfbMs": 483,
+        "bytes": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      }
+    ],
+    "first": 246,
+    "later": [
+      262,
+      50,
+      51,
+      54,
+      483
+    ],
+    "median": 150
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.258004,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_9w5wt6ZjBv2tBKay6KtzkFpBxCx7 c262f79e watch-214; watch-215-216 not listed; last READY 956bcf95",
+    "homeFirstControlMs": 5184
+  }
+}
