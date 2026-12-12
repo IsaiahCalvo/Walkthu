@@ -72,11 +72,11 @@ describe("Walkthru's photo viewer wears Survey's look (KAL-925)", () => {
   it("hides the arrow at either end, as Survey does, and the arrow keys flip", () => {
     render(<MediaLightbox open items={ITEMS} initialIndex={0} onClose={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "Previous item" })).toBeNull();
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
     expect(screen.getByTestId("lightbox-counter")).toHaveTextContent("Photo 3 of 3");
     expect(screen.queryByRole("button", { name: "Next item" })).toBeNull();
-    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    fireEvent.keyDown(document.body, { key: "ArrowLeft" });
     expect(screen.getByTestId("lightbox-counter")).toHaveTextContent("Photo 2 of 3");
   });
 
@@ -92,13 +92,18 @@ describe("Walkthru's photo viewer wears Survey's look (KAL-925)", () => {
     const onClose = vi.fn();
     const { rerender } = render(<MediaLightbox open items={ITEMS} initialIndex={2} onClose={onClose} />);
     const dialog = screen.getByTestId("media-lightbox") as HTMLDialogElement;
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(document.body, { key: "Escape" });
     expect(onClose).toHaveBeenCalled();
 
     rerender(<MediaLightbox open={false} items={ITEMS} initialIndex={0} onClose={onClose} />);
     expect(dialog.hasAttribute("data-leaving")).toBe(true);
     // The picture it fades out on is the one that was showing.
     expect(screen.getByTestId("lightbox-counter")).toHaveTextContent("Photo 3 of 3");
+    // A second Escape during the fade is the viewer's, not the Node card's.
+    const again = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    document.body.dispatchEvent(again);
+    expect(again.defaultPrevented).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
     act(() => {
       vi.advanceTimersByTime(200);
     });

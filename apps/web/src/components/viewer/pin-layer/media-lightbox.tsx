@@ -74,11 +74,13 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
   // showModal, and a close that fades out first (SUITE-RULES Motion).
   useNativeDialogPresence(dialogRef, open);
 
-  // Stop video when navigating away from a video item or closing.
+  // Rewind the video when navigating to another item or opening again.
+  // Closing only pauses it: it stays on its frame while the card fades out.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
     v.pause();
+    if (!open) return;
     v.currentTime = 0;
     setPlaying(false);
     setProgress(0);
@@ -127,21 +129,26 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
     if (target && document.activeElement !== target) target.focus();
   }, [safeIndex]);
 
-  // Keyboard navigation while open: Escape closes, arrows flip.
+  // Keyboard while the viewer is up: Escape closes, arrows flip. It listens
+  // on the capture phase and marks Escape as handled for as long as the card
+  // is on screen, its exit fade included, so a second Escape during the fade
+  // can't reach the Node card or side panel under it (escapeAlreadyHandled).
   useEffect(() => {
-    if (!open) return;
     function handler(e: KeyboardEvent) {
+      if (!dialogRef.current?.open) return;
       if (e.key === "Escape") {
         e.preventDefault();
-        close();
+        if (open) close();
+      } else if (!open) {
+        return;
       } else if (e.key === "ArrowLeft") {
         goPrev();
       } else if (e.key === "ArrowRight") {
         goNext();
       }
     }
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    document.addEventListener("keydown", handler, true);
+    return () => document.removeEventListener("keydown", handler, true);
   }, [open, close, goPrev, goNext]);
 
   if (items.length === 0) return null;
