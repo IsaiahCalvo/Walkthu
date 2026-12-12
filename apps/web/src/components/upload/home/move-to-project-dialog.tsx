@@ -171,7 +171,7 @@ export function MoveToProjectDialog({
                     aria-disabled={isHere || undefined}
                     data-tip={isHere ? "The documents are in this project now" : undefined}
                     onClick={() => { if (!isHere) setDestId(entry.id); }}
-                    className={`block min-h-9 w-full truncate border-l-2 px-3 py-2 text-left text-[13px] pointer-coarse:min-h-11 max-sm:min-h-11 ${
+                    className={`block min-h-9 w-full truncate border-l-2 px-3 py-2 text-left text-[13px] pointer-coarse:min-h-11 phone:min-h-11 ${
                       index ? "border-t border-t-[var(--rule)]" : ""
                     } ${picked ? "border-l-[var(--accent)] bg-[var(--bg-elev-3)]" : "border-l-transparent"} ${
                       isHere ? "text-[var(--disabled-ink)]" : "text-[var(--ink)]"

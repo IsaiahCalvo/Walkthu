@@ -84,7 +84,7 @@ export function LedgerHead({
     <div
       role="presentation"
       data-testid="home-ledger-head"
-      className={`${LEDGER_HEAD} ${ledgerGridClass(preview)} max-sm:hidden`}
+      className={`${LEDGER_HEAD} ${ledgerGridClass(preview)} phone:hidden`}
     >
       {layout === "grid" ? (
         <>

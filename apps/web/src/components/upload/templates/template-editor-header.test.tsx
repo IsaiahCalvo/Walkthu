@@ -179,8 +179,8 @@ describe("TemplateEditorHeader", () => {
     expect(renameButton.getAttribute("title")).toBeNull();
     expect(renameButton.className).toContain("pointer-coarse:min-h-[44px]");
     expect(renameButton.className).toContain("pointer-coarse:min-w-[44px]");
-    expect(renameButton.className).toContain("max-md:min-h-[44px]");
-    expect(renameButton.className).toContain("max-md:min-w-[44px]");
+    expect(renameButton.className).toContain("phone:min-h-[44px]");
+    expect(renameButton.className).toContain("phone:min-w-[44px]");
   });
 
   it("does not silently truncate long template names and warns over 80 chars (#523)", () => {

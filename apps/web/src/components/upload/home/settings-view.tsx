@@ -88,7 +88,7 @@ export function SettingsView({
   // of 13px words, and each section on the right.
   return (
     <div
-      className={`${DIALOG_SCRIM} z-[120] max-sm:px-0`}
+      className={`${DIALOG_SCRIM} z-[120] phone:px-0`}
       onMouseDown={(event) => {
         if (event.target !== event.currentTarget) return;
         // Stop the browser's own mousedown focus step, which would move focus
@@ -101,7 +101,7 @@ export function SettingsView({
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-dialog-title"
-        className={`${DIALOG_CARD} flex h-[min(760px,calc(100dvh-140px))] max-w-[900px] flex-col max-sm:h-[100dvh] max-sm:rounded-none max-sm:border-0`}
+        className={`${DIALOG_CARD} flex h-[min(760px,calc(100dvh-140px))] max-w-[900px] flex-col phone:h-[100dvh] phone:rounded-none phone:border-0`}
       >
         <header className="flex shrink-0 items-center justify-between border-b border-[var(--rule)] px-[18px] py-4">
           <h1 id="settings-dialog-title" className="text-[18px] font-bold tracking-[-0.015em] text-[var(--ink)]">Settings</h1>
@@ -111,14 +111,14 @@ export function SettingsView({
             </button>
           ) : null}
         </header>
-      <div className="grid min-h-0 flex-1 grid-cols-[200px_minmax(0,1fr)] max-sm:grid-cols-1 max-sm:grid-rows-[auto_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[200px_minmax(0,1fr)] phone:grid-cols-1 phone:grid-rows-[auto_minmax(0,1fr)]">
         <aside
           aria-label="Settings navigation"
-          className="border-r max-sm:border-b max-sm:border-r-0"
+          className="border-r phone:border-b phone:border-r-0"
           style={{ borderColor: "var(--rule)" }}
         >
           {/* On a phone the sections scroll sideways in one row. */}
-          <div className="sticky top-0 grid gap-0.5 p-2 max-sm:static max-sm:flex max-sm:overflow-x-auto max-sm:[scrollbar-width:none]">
+          <div className="sticky top-0 grid gap-0.5 p-2 phone:static phone:flex phone:overflow-x-auto phone:[scrollbar-width:none]">
             {sections.map((s) => {
               const active = section === s.id;
               return (
@@ -129,7 +129,7 @@ export function SettingsView({
                   onClick={() => {
                     if (s.id !== section) swapSurface("settings", () => setSection(s.id));
                   }}
-                  className={`flex h-8 items-center rounded-[6px] px-2.5 text-left text-[13px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:shrink-0 max-sm:whitespace-nowrap max-md:h-auto max-md:min-h-[44px] ${
+                  className={`flex h-8 items-center rounded-[6px] px-2.5 text-left text-[13px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] phone:shrink-0 phone:whitespace-nowrap phone:h-auto phone:min-h-[44px] ${
                     active ? PICK_ON : PICK_OFF
                   }`}
                 >
@@ -141,7 +141,7 @@ export function SettingsView({
         </aside>
 
         <main
-          className="min-h-0 min-w-0 overflow-y-auto px-6 py-5 max-sm:px-4"
+          className="min-h-0 min-w-0 overflow-y-auto px-6 py-5 phone:px-4"
           data-surface="settings"
           data-surface-current=""
         >

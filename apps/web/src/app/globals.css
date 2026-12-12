@@ -1541,9 +1541,20 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .home-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(0, 1fr) 116px 36px; }
   .home-ledger-grid.is-preview .home-col-project { display: none; }
 }
-/* A phone has no column heads: each row stacks its name over the project
-   and the date, as Survey's phone rows do. */
-@media (width < 40rem) {
+/* A desktop window dragged narrow (no Preview) drops Size, then Project,
+   as the narrow list beside the Preview does; head and rows alike. */
+@container (max-width: 560px) {
+  .home-ledger-grid:not(.is-preview) { grid-template-columns: 32px 54px minmax(0, 1fr) 110px 116px 36px; }
+  .home-ledger-grid:not(.is-preview) .home-col-size { display: none; }
+}
+@container (max-width: 420px) {
+  .home-ledger-grid:not(.is-preview) { grid-template-columns: 32px 54px minmax(0, 1fr) 116px 36px; }
+  .home-ledger-grid:not(.is-preview) .home-col-project { display: none; }
+}
+/* A phone (the suite's one phone rule, lib/phone-layout.ts, as `phone:`)
+   has no column heads: each row stacks its name over the project and the
+   date, as Survey's phone rows do. */
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .home-ledger-grid,
   .home-ledger-grid.is-preview { grid-template-columns: auto 54px minmax(0, 1fr) 44px; }
   .home-ledger-grid :is(.home-col-project, .home-col-edited, .home-col-size) { display: none; }

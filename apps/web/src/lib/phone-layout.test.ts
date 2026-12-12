@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -80,5 +80,35 @@ describe("the phone rule (Survey's layoutMode)", () => {
       expect(css, file).not.toMatch(/@media[^{]*\(max-width: (639|767)px\)/);
       expect(css, file).not.toMatch(/@media \(width < 40rem\)/);
     }
+  });
+
+  it("keeps Home, Templates and the viewer on phone:/desk:, never a window-width breakpoint for layout", () => {
+    // Survey's one rule: phone or desktop follows the screen. A Tailwind
+    // width breakpoint (max-sm:, max-md:, sm:, md:) would swap the layout
+    // when a desktop window is dragged narrow, so these folders use the
+    // `phone:` and `desk:` variants (globals.css) instead. Touch-target
+    // sizing rides `pointer-coarse:` and `phone:`. A desktop window too
+    // narrow for two panes is decided in code (useHomeTwoPane), not here.
+    const root = join(__dirname, "..");
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (/\.(tsx|ts|css)$/.test(name) && !/\.test\.tsx?$/.test(name)) files.push(path);
+      }
+    };
+    walk(join(root, "components/upload"));
+    walk(join(root, "components/viewer"));
+    expect(files.length).toBeGreaterThan(50);
+    const stray = /(^|[\s"'`{(])(max-sm|max-md|sm|md):[a-z![-]/m;
+    for (const file of files) {
+      const source = readFileSync(file, "utf8");
+      const match = source.match(stray);
+      expect(match?.[0] ?? null, file.slice(root.length)).toBeNull();
+      expect(source, file.slice(root.length)).not.toMatch(/@media \(width < 40rem\)/);
+    }
+    const globals = readFileSync(join(root, "app/globals.css"), "utf8");
+    expect(globals).not.toMatch(/@media \(width < 40rem\)/);
   });
 });

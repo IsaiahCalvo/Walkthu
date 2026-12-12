@@ -41,6 +41,7 @@ vi.mock("@/app/actions/template-actions", () => ({
 }));
 
 import { TemplatesPanel } from "./templates-panel";
+import { stubPhoneMedia } from "@/test/phone-media";
 
 function nodeType(id: string, name: string, templateId = "tpl-1"): NodeTypeRecord {
   return {
@@ -77,19 +78,7 @@ const security = template("tpl-1", "Security", [
 const lighting = template("tpl-2", "Lighting", [nodeType("lamp", "Lamp", "tpl-2")]);
 
 function desktop() {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      matches: query.includes("min-width: 768px"),
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
-  );
+  stubPhoneMedia(false);
 }
 
 function categoryTile(name: string) {

@@ -59,19 +59,19 @@ describe("settings pick row", () => {
     const group = container.firstElementChild as HTMLElement;
     expect(group.className).toContain("w-fit");
     expect(group.className).toContain("max-w-full");
-    expect(group.className).toContain("max-sm:flex");
-    expect(group.className).toContain("max-sm:w-full");
+    expect(group.className).toContain("phone:flex");
+    expect(group.className).toContain("phone:w-full");
 
     for (const label of ["Low (32 kbps)", "Standard (64 kbps)", "High (128 kbps)"]) {
       const btn = screen.getByRole("button", { name: label });
       expect(btn.className).toContain("min-h-8");
       expect(btn.className).toContain("whitespace-nowrap");
       expect(btn.className).toContain("pointer-coarse:min-h-[44px]");
-      expect(btn.className).toContain("max-sm:min-h-[44px]");
-      expect(btn.className).toContain("max-sm:flex-1");
-      expect(btn.className).toContain("max-sm:min-w-0");
-      expect(btn.className).toContain("max-sm:whitespace-normal");
-      expect(btn.className).toContain("max-sm:break-words");
+      expect(btn.className).toContain("phone:min-h-[44px]");
+      expect(btn.className).toContain("phone:flex-1");
+      expect(btn.className).toContain("phone:min-w-0");
+      expect(btn.className).toContain("phone:whitespace-normal");
+      expect(btn.className).toContain("phone:break-words");
     }
   });
 });

@@ -215,7 +215,7 @@ function DescriptionField({
       }}
       data-tip={description ? "Edit the description" : undefined}
       data-tip-side="below"
-      className="mt-1 block max-w-full cursor-text truncate border-b border-transparent pb-[2px] text-left text-[12px] leading-[1.5] transition-[color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] hover:border-[var(--edge)] pointer-coarse:min-h-[44px] max-sm:min-h-[44px] max-sm:whitespace-normal"
+      className="mt-1 block max-w-full cursor-text truncate border-b border-transparent pb-[2px] text-left text-[12px] leading-[1.5] transition-[color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] hover:border-[var(--edge)] pointer-coarse:min-h-[44px] phone:min-h-[44px] phone:whitespace-normal"
       style={{ color: description ? "var(--ink-muted)" : "var(--ink-quiet)" }}
     >
       {description || "Add a description"}
@@ -239,7 +239,7 @@ export function RenameButton({
       data-tip={label}
       data-tip-side="below"
       onClick={onClick}
-      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:-my-2 max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:-my-2"
+      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:-my-2 phone:h-11 phone:w-11 phone:min-h-[44px] phone:min-w-[44px] phone:-my-2"
     >
       <svg
         aria-hidden="true"

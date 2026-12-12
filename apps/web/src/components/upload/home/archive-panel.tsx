@@ -279,12 +279,12 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
     <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--paper-deep)]"
       data-surface="home" data-surface-current="">
       {/* Survey's page head, the same on every Home page (KAL-907). */}
-      <header className={`${PAGE_HEAD} max-sm:flex-wrap max-sm:gap-3 max-sm:px-3`}>
+      <header className={`${PAGE_HEAD} phone:flex-wrap phone:gap-3 phone:px-3`}>
         <div className="min-w-0 shrink-0">
           <h1 className={PAGE_TITLE}>Archive</h1>
           <p className={PAGE_HEAD_COUNT} data-testid="archive-count">{countLabel}</p>
         </div>
-        <div className={`${PAGE_HEAD_ACTIONS} max-sm:w-full max-sm:flex-wrap`}>
+        <div className={`${PAGE_HEAD_ACTIONS} phone:w-full phone:flex-wrap`}>
           {/* On a phone the Select-mode actions take the search field's
               row, and Done stays first in it (Survey's hub head). */}
           {phone && selectMode ? null : <HomeSearchField label="Search archive" value={query} onChange={setQuery} />}
@@ -308,7 +308,7 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
       </header>
       {projectCount ? (
         // Survey's Archive filter: everything, or one kind.
-        <div className="px-[18px] pb-2 max-sm:px-3" data-testid="archive-filter">
+        <div className="px-[18px] pb-2 phone:px-3" data-testid="archive-filter">
           <Segment<ArchiveFilter>
             value={filter}
             onChange={setFilter}
@@ -317,10 +317,10 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
         </div>
       ) : null}
       <div
-        className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 max-sm:px-0"
+        className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 phone:px-0"
         onPointerDownCapture={(event) => { lastPointerType.current = event.pointerType; }}
       >
-        <div className={`${PAGE_CARD} max-sm:rounded-none max-sm:border-x-0`}>
+        <div className={`${PAGE_CARD} phone:rounded-none phone:border-x-0`}>
           {!entries ? (
             error ? (
               <div role="alert" className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">

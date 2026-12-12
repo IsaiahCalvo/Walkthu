@@ -3,6 +3,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ArchivePanel, sortArchive } from "./archive-panel";
+import { stubPhoneMedia } from "@/test/phone-media";
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), setArchived: vi.fn(), remove: vi.fn() }));
 vi.mock("@/app/actions/walkthrough-management-actions", () => ({
@@ -17,12 +18,7 @@ const rows = [{ id: "one", name: "School" }, { id: "two", name: "Office" }, { id
 const names = () => [...document.querySelectorAll("[data-archive-name]")].map((el) => el.textContent);
 
 function phoneLayout() {
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("max-width"),
-    media: query,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
+  stubPhoneMedia(true);
 }
 
 beforeEach(() => {

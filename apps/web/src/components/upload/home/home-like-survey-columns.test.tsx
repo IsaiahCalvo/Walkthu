@@ -240,7 +240,7 @@ describe("one page head, and a loading screen of the loaded shape (KAL-907)", ()
     expect(rows).toHaveLength(7);
     for (const name of LEDGER_ROW.split(" ")) expect(rows[0]!.classList).toContain(name);
     expect(rows[0]!.classList).toContain("is-preview");
-    expect(screen.getByTestId("home-skeleton-card").className).toContain("md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]");
+    expect(screen.getByTestId("home-skeleton-card").className).toContain("desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]");
     expect(screen.getByTestId("home-skeleton-preview").className).toContain("p-[18px]");
   });
 

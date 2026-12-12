@@ -29,7 +29,7 @@ export function SelectionPane({
     <aside
       aria-label={`${count} documents selected`}
       data-testid="selection-pane"
-      className="relative box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] max-md:hidden"
+      className="relative box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
       style={{ borderColor: "var(--rule)" }}
     >
       <div className="flex flex-none items-center justify-between">

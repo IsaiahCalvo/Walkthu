@@ -178,7 +178,7 @@ export function WalkthroughCard({
         </span>
         {/* A phone has no columns: the project and the date go under the name. */}
         <span
-          className="hidden truncate text-[12px] leading-[1.4] max-sm:block"
+          className="hidden truncate text-[12px] leading-[1.4] phone:block"
           style={{ color: "var(--ink-muted)" }}
         >
           {[project || null, editedDate || null].filter(Boolean).join(" · ") || " "}
@@ -238,10 +238,10 @@ function MoreButton({
         touchRef.current = event.pointerType === "touch";
       }}
       onClick={(event) => onOpen(menuAtButton(event.currentTarget, touchRef.current, CARD_MENU_WIDTH))}
-      className={`absolute z-10 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] [&>svg]:transition-transform hover:[&>svg]:scale-[1.12] active:[&>svg]:scale-[0.88] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] max-sm:h-11 max-sm:w-11 max-sm:min-h-[44px] max-sm:min-w-[44px] ${
+      className={`absolute z-10 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] [&>svg]:transition-transform hover:[&>svg]:scale-[1.12] active:[&>svg]:scale-[0.88] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:h-11 phone:w-11 phone:min-h-[44px] phone:min-w-[44px] ${
         placement === "grid"
           ? "right-2 top-2 border border-[var(--rule)] bg-[var(--paper-overlay)]"
-          : "right-[6px] top-1/2 -translate-y-1/2 max-sm:right-0"
+          : "right-[6px] top-1/2 -translate-y-1/2 phone:right-0"
       }`}
     >
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">

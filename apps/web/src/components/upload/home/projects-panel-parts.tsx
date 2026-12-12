@@ -12,7 +12,7 @@ import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
 
 /** A project row in the list pane: Survey's projects-list-row, name only. */
 const LIST_ROW =
-  "flex h-10 w-full min-w-0 items-center rounded-[6px] px-2.5 text-left text-[13px] font-semibold leading-[1.2] text-[var(--ink)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-md:h-auto max-md:min-h-[44px]";
+  "flex h-10 w-full min-w-0 items-center rounded-[6px] px-2.5 text-left text-[13px] font-semibold leading-[1.2] text-[var(--ink)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] phone:h-auto phone:min-h-[44px]";
 
 /** A row in one of the picked project's tables: Survey's file row, 42px. */
 export const TABLE_ROW =
@@ -39,7 +39,7 @@ export function ProjectListPane({
   projects,
   loading,
   failed,
-  hiddenOnPhone,
+  hiddenClass,
   pickedId,
   emptyText,
   onPick,
@@ -76,7 +76,8 @@ export function ProjectListPane({
   projects: ProjectEntry[] | null;
   loading: boolean;
   failed: boolean;
-  hiddenOnPhone: boolean;
+  /** Hides the list while one pane shows the picked project (phone or narrow window). */
+  hiddenClass: string;
   pickedId: string | null;
   emptyText: string | null;
   onPick: (project: ProjectEntry) => void;
@@ -86,8 +87,8 @@ export function ProjectListPane({
   return (
     <section
       aria-label="Project list"
-      className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD} max-md:rounded-none max-md:border-x-0 ${
-        hiddenOnPhone ? "max-md:hidden" : ""
+      className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD} phone:rounded-none phone:border-x-0 ${
+        hiddenClass
       }`}
     >
       {selectMode && selectHead ? (
@@ -122,7 +123,7 @@ export function ProjectListPane({
                   aria-current={picked && !selectMode ? "true" : undefined}
                   aria-pressed={selectMode ? checked : undefined}
                   onClick={(event) => (onRowClick ? onRowClick(entry, event) : onPick(entry))}
-                  className={`${LIST_ROW} gap-2.5 ${menu ? "pr-9 max-md:pr-12" : ""} ${selectMode ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked ? PICK_ON : "cursor-pointer"}`}
+                  className={`${LIST_ROW} gap-2.5 ${menu ? "pr-9 phone:pr-12" : ""} ${selectMode ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked ? PICK_ON : "cursor-pointer"}`}
                 >
                   {selectMode && actions.length ? <SelectCheckbox checked={checked} /> : null}
                   <span className="min-w-0 truncate">{entry.name}</span>

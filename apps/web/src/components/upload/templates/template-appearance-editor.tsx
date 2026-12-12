@@ -216,9 +216,9 @@ export function TemplateAppearanceEditor({
                   ) : null}
                 </>
               ) : (
-                <div className="flex min-w-0 items-center gap-1 max-sm:items-start">
+                <div className="flex min-w-0 items-center gap-1 phone:items-start">
                   <div
-                    className={`rename-target block min-w-0 flex-1 origin-left cursor-text truncate border-b border-transparent p-0 pb-[2px] text-[13px] font-semibold leading-tight transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] max-sm:overflow-visible max-sm:whitespace-normal max-sm:break-words max-sm:[text-overflow:clip] ${
+                    className={`rename-target block min-w-0 flex-1 origin-left cursor-text truncate border-b border-transparent p-0 pb-[2px] text-[13px] font-semibold leading-tight transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] phone:overflow-visible phone:whitespace-normal phone:break-words phone:[text-overflow:clip] ${
                       selectedType ? "hover:border-[var(--edge)]" : ""
                     }`}
                     style={{ color: "var(--ink)" }}
@@ -268,7 +268,7 @@ export function TemplateAppearanceEditor({
                 onChange={(event) => onGlyphChange(event.target.value)}
                 disabled={readOnly || Boolean(selectedType?.iconSignedUrl)}
                 aria-label="Glyph"
-                className="w-12 rounded-[6px] border bg-transparent px-2 py-1.5 text-center font-mono text-[14px] focus:outline-none disabled:opacity-40 pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
+                className="w-12 rounded-[6px] border bg-transparent px-2 py-1.5 text-center font-mono text-[14px] focus:outline-none disabled:opacity-40 pointer-coarse:min-h-[44px] phone:min-h-[44px]"
                 style={{
                   borderColor: "var(--rule)",
                   color: "var(--ink)",
@@ -278,7 +278,7 @@ export function TemplateAppearanceEditor({
                 type="button"
                 disabled={readOnly || uploadingIcon || !selectedType}
                 onClick={() => fileInputRef.current?.click()}
-                className={`flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-50 pointer-coarse:min-h-[44px] max-md:min-h-[44px] ${GHOST}`}
+                className={`flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-50 pointer-coarse:min-h-[44px] phone:min-h-[44px] ${GHOST}`}
                 style={{ borderColor: "var(--rule)" }}
               >
                 {uploadingIcon
@@ -304,7 +304,7 @@ export function TemplateAppearanceEditor({
                   type="button"
                   disabled={readOnly}
                   onClick={() => onFramingOpenChange(true)}
-                  className={`rounded-[6px] border px-3 py-1.5 text-[12px] transition-[border-color,box-shadow,background-color] duration-700 ease-out pointer-coarse:min-h-[44px] max-md:min-h-[44px] ${GHOST}`}
+                  className={`rounded-[6px] border px-3 py-1.5 text-[12px] transition-[border-color,box-shadow,background-color] duration-700 ease-out pointer-coarse:min-h-[44px] phone:min-h-[44px] ${GHOST}`}
                   style={{
                     borderColor: pulseAdjustIconButton
                       ? "var(--accent)"
@@ -326,7 +326,7 @@ export function TemplateAppearanceEditor({
                     type="button"
                     disabled={readOnly || pending}
                     onClick={onClearIcon}
-                    className="inline-flex cursor-pointer items-center underline-offset-2 hover:underline active:opacity-70 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
+                    className="inline-flex cursor-pointer items-center underline-offset-2 hover:underline active:opacity-70 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-[44px] phone:min-h-[44px]"
                     style={{ color: "var(--danger-text)" }}
                   >
                     Remove
@@ -344,7 +344,7 @@ export function TemplateAppearanceEditor({
               type="button"
               disabled={readOnly}
               onClick={onResetAppearance}
-              className={`inline-flex items-center justify-center rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-3 max-md:min-h-[44px] max-md:min-w-[44px] max-md:px-3 ${GHOST}`}
+              className={`inline-flex items-center justify-center rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-3 phone:min-h-[44px] phone:min-w-[44px] phone:px-3 ${GHOST}`}
             >
               Reset
             </button>
@@ -445,7 +445,7 @@ export function TemplateAppearanceEditor({
             type="button"
             onClick={onCancelEdits}
             disabled={pending || !isAppearanceDirty || !selectedType}
-            className={`inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40 pointer-coarse:min-h-[44px] max-md:min-h-[44px] ${GHOST}`}
+            className={`inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40 pointer-coarse:min-h-[44px] phone:min-h-[44px] ${GHOST}`}
           >
             Cancel
           </button>
@@ -453,7 +453,7 @@ export function TemplateAppearanceEditor({
             type="button"
             onClick={onSaveAppearance}
             disabled={pending || !isAppearanceDirty || !selectedType}
-            className="inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
+            className="inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed pointer-coarse:min-h-[44px] phone:min-h-[44px]"
           >
             {pending ? "Saving…" : "Save"}
           </button>

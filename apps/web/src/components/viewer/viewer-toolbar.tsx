@@ -668,7 +668,7 @@ export function ViewerToolbar({
       // while they fit, the row lets them show past its new end meanwhile.
       data-panel-glide-unclip
       data-testid="viewer-tool-subrow"
-      className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:h-12 max-sm:px-2 pointer-coarse:h-12"
+      className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
     >
       <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
@@ -676,12 +676,12 @@ export function ViewerToolbar({
           <div role="group" aria-label="Lasso options" className="flex items-center gap-1.5">
             {(["add", "subtract"] as const).map((operation) => (
               <button key={operation} type="button" aria-pressed={selection.operation === operation}
-                className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] aria-pressed:text-[var(--accent)] max-sm:h-11 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
+                className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] aria-pressed:text-[var(--accent)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
                 onClick={() => selection.setOperation(selection.operation === operation ? "replace" : operation)}>
                 {operation}
               </button>
             ))}
-            <button type="button" className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] max-sm:h-11 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
+            <button type="button" className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
               onClick={() => selection.setLassoMode(cycleLassoMode(selection.lassoMode))}>
               {selection.lassoMode}
             </button>
@@ -721,7 +721,7 @@ export function ViewerToolbar({
       data-readonly={isReadonly ? "true" : "false"}
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
-      <div className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 max-sm:h-12 max-sm:gap-1 max-sm:px-1.5 pointer-coarse:h-12">
+      <div className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
         <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
@@ -966,7 +966,7 @@ function UndoRedoControls({
       : { canUndo: false, canRedo: false, busy: false };
 
   return (
-    <div className="flex items-center gap-1.5 max-sm:gap-0">
+    <div className="flex items-center gap-1.5 phone:gap-0">
       {(["undo", "redo"] as const).map((direction) => {
         const available =
           direction === "undo" ? availability.canUndo : availability.canRedo;

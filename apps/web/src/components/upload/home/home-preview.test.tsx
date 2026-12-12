@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HomeIndex } from "./home-index";
 import type { Walkthrough } from "./home-types";
+import { stubPhoneMedia } from "@/test/phone-media";
 
 afterEach(() => {
   cleanup();
@@ -82,15 +83,21 @@ describe("Documents preview, built as Survey's (KAL-907)", () => {
   });
 
   it("keeps tap-to-open and shows no pane in the phone layout", () => {
-    vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: false,
-      media: query,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
+    stubPhoneMedia(true);
     const onOpenWalkthrough = vi.fn();
     render(<HomeIndex {...props({ onOpenWalkthrough })} />);
     expect(screen.queryByTestId("walkthrough-preview")).toBeNull();
+    fireEvent.click(card("w2"));
+    expect(onOpenWalkthrough).toHaveBeenCalledWith("w2", "Level 2");
+  });
+
+  it("shows one pane and opens on a click in a desktop window too narrow for two", () => {
+    stubPhoneMedia(false, { narrowDesk: true });
+    const onOpenWalkthrough = vi.fn();
+    render(<HomeIndex {...props({ onOpenWalkthrough })} />);
+    expect(screen.queryByTestId("walkthrough-preview")).toBeNull();
+    // Still the desktop layout: the column heads stay.
+    expect(screen.getByTestId("home-ledger-head")).toBeTruthy();
     fireEvent.click(card("w2"));
     expect(onOpenWalkthrough).toHaveBeenCalledWith("w2", "Level 2");
   });

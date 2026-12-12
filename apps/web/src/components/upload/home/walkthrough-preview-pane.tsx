@@ -11,7 +11,7 @@ const ICON_BUTTON =
   "inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11";
 
 /** Survey's square icon button beside Open: 28px, a 16px glyph. */
-const SQUARE_BUTTON = `${buttonClass("ghost")} w-7 px-0! [&_svg]:h-4! [&_svg]:w-4! pointer-coarse:w-auto pointer-coarse:min-w-[44px] max-md:w-auto max-md:min-w-[44px]`;
+const SQUARE_BUTTON = `${buttonClass("ghost")} w-7 px-0! [&_svg]:h-4! [&_svg]:w-4! pointer-coarse:w-auto pointer-coarse:min-w-[44px] phone:w-auto phone:min-w-[44px]`;
 
 /**
  * Survey's Preview pane (DocumentsLedger, KAL-907): the picked document's
@@ -41,7 +41,7 @@ export function WalkthroughPreviewPane({
     <aside
       aria-label="Preview"
       data-testid="walkthrough-preview"
-      className="relative box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] max-md:hidden"
+      className="relative box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
       style={{ borderColor: "var(--rule)" }}
     >
       <div className="flex flex-none items-center justify-between">

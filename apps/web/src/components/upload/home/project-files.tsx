@@ -269,7 +269,7 @@ export function ProjectFiles({
             lastPointerType.current = event.pointerType;
           }}
         >
-          <div role="presentation" className={`${LEDGER_HEAD} ${ledgerGridClass(false)} max-sm:hidden`} data-testid="project-documents-head">
+          <div role="presentation" className={`${LEDGER_HEAD} ${ledgerGridClass(false)} phone:hidden`} data-testid="project-documents-head">
             <span className="flex items-center justify-center">
               {selectMode ? <span className="-my-[7px] flex"><SelectAllBox count={picked.length} total={shownIds.length} onToggleAll={onToggleAll} /></span> : null}
             </span>
@@ -320,7 +320,7 @@ export function ProjectFiles({
                         </span>
                         <span className="flex min-w-0 flex-col justify-center px-[14px] py-3">
                           <span className="truncate text-[13px] font-semibold">{name}</span>
-                          <span className="hidden truncate text-[12px] leading-[1.4] text-[var(--ink-muted)] max-sm:block">
+                          <span className="hidden truncate text-[12px] leading-[1.4] text-[var(--ink-muted)] phone:block">
                             {[project.name, fmtLongDate(doc?.updated_at) || null].filter(Boolean).join(" · ")}
                           </span>
                         </span>
@@ -335,7 +335,7 @@ export function ProjectFiles({
                         <span />
                       </button>
                       {selectMode ? null : (
-                        <span className="absolute right-[6px] top-1/2 z-10 -translate-y-1/2 max-sm:right-0">
+                        <span className="absolute right-[6px] top-1/2 z-10 -translate-y-1/2 phone:right-0">
                           <RowMoreButton name={name} onOpen={(at) => rowMenu.open(entry, at)} />
                         </span>
                       )}

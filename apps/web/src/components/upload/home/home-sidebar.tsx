@@ -19,7 +19,7 @@ const MENU_ROW =
   "group relative flex h-8 w-full items-center gap-2.5 rounded-[6px] px-2.5 text-left text-[13px] leading-4 [&>svg]:size-[15px] [&>svg]:shrink-0 [&>svg]:text-[var(--ink-muted)] pointer-coarse:min-h-[44px] " + PICK_OFF;
 
 const ROW =
-  "group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:w-auto max-sm:shrink-0 max-md:h-auto max-md:min-h-[44px]";
+  "group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] phone:w-auto phone:shrink-0 phone:h-auto phone:min-h-[44px]";
 
 export function EditorialSidebar({
   section,
@@ -58,11 +58,11 @@ export function EditorialSidebar({
     // was drawn under that panel past the column's edge (#962).
     <nav
       aria-label="Home navigation"
-      className="sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 max-sm:static max-sm:h-auto max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:border-r-0 max-sm:border-b max-sm:px-2 max-sm:py-1.5"
+      className="sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:h-auto phone:w-full phone:flex-row phone:items-center phone:border-r-0 phone:border-b phone:px-2 phone:py-1.5"
       style={{ background: "var(--paper-deep)", borderColor: "var(--rule)" }}
     >
       <p
-        className="mb-4 flex select-none items-center gap-1.5 truncate pl-0 text-[15px] font-bold leading-[21px] tracking-[-0.6px] max-sm:hidden"
+        className="mb-4 flex select-none items-center gap-1.5 truncate pl-0 text-[15px] font-bold leading-[21px] tracking-[-0.6px] phone:hidden"
         style={{ color: "var(--ink)" }}
       >
         {(
@@ -96,7 +96,7 @@ export function EditorialSidebar({
             <span className="min-w-0 flex-1 truncate">{it.label}</span>
             {it.count !== undefined ? (
               <span
-                className="tabular-nums max-sm:hidden"
+                className="tabular-nums phone:hidden"
                 style={{ color: loading ? "transparent" : "var(--ink-muted)" }}
                 aria-hidden={loading || undefined}
                 data-testid={`sidebar-${it.id}-count`}
@@ -110,9 +110,9 @@ export function EditorialSidebar({
         );
       })}
 
-      <div className="mt-auto max-sm:ml-auto max-sm:mt-0">
+      <div className="mt-auto phone:ml-auto phone:mt-0">
         <button type="button" aria-label="Archive" data-active={section === "archive"} aria-current={section === "archive" ? "page" : undefined}
-          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? PICK_ON : PICK_OFF} max-sm:hidden`}>
+          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? PICK_ON : PICK_OFF} phone:hidden`}>
           <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 shrink-0"
             style={{ color: section === "archive" ? "var(--ink)" : "var(--ink-muted)" }}>
             <ArchiveIcon />
@@ -158,18 +158,18 @@ function ProfileMenu({ user, onChange, onStorage }: {
     };
   }, [open]);
   return (
-    <div ref={ref} className="relative mt-2.5 border-t border-[var(--rule)] pt-2 max-sm:mt-0 max-sm:border-0 max-sm:pt-0">
+    <div ref={ref} className="relative mt-2.5 border-t border-[var(--rule)] pt-2 phone:mt-0 phone:border-0 phone:pt-0">
       <button ref={trigger} type="button" aria-label="Account menu" aria-expanded={open}
-        className={`${ROW} h-auto py-1.5 max-sm:min-w-[44px] max-sm:justify-center ${PICK_OFF}`} onClick={() => setOpen(!open)}>
+        className={`${ROW} h-auto py-1.5 phone:min-w-[44px] phone:justify-center ${PICK_OFF}`} onClick={() => setOpen(!open)}>
         <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
           style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
-        <span className="min-w-0 max-sm:hidden">
+        <span className="min-w-0 phone:hidden">
           <span className="block truncate text-[11.5px] font-semibold leading-tight">{name}</span>
           <span className="block text-[10px] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
         </span>
       </button>
       {open && (
-        <div ref={menuRef} role="menu" aria-label="Account" onKeyDown={menuKeys} className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] max-sm:bottom-auto max-sm:left-auto max-sm:right-0 max-sm:top-full max-sm:mt-1">
+        <div ref={menuRef} role="menu" aria-label="Account" onKeyDown={menuKeys} className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] phone:bottom-auto phone:left-auto phone:right-0 phone:top-full phone:mt-1">
           {/* Survey's account menu (KAL-917): your picture, name and email on
               top, then one row per place, each with its icon. */}
           <div className="-m-1 mb-1 flex items-center gap-2.5 border-b border-[var(--rule)] p-3">
@@ -180,7 +180,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
               {user.email ? <span className="block truncate text-[11px] text-[var(--ink-muted)]">{user.email}</span> : null}
             </span>
           </div>
-          <button type="button" role="menuitem" data-menu-row className={`${MENU_ROW} sm:!hidden`}
+          <button type="button" role="menuitem" data-menu-row className={`${MENU_ROW} desk:!hidden`}
             onClick={() => { setOpen(false); onChange("archive"); }}>
             <ArchiveIcon /> Archive
           </button>
@@ -341,7 +341,7 @@ function ProjectDropList() {
       aria-label="Move to project"
       data-testid="project-drop-list"
       data-menu-motion=""
-      className="mb-1 ml-3.5 grid max-h-[min(50vh,360px)] gap-0.5 overflow-y-auto max-sm:hidden"
+      className="mb-1 ml-3.5 grid max-h-[min(50vh,360px)] gap-0.5 overflow-y-auto phone:hidden"
     >
       {failed ? (
         <li className="px-2 py-1 text-[11px] text-[var(--ink-muted)]">Could not load projects</li>

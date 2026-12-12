@@ -34,6 +34,7 @@ vi.mock("@/app/actions/template-actions", () => ({
 }));
 
 import { TemplatesPanel } from "./templates-panel";
+import { stubPhoneMedia } from "@/test/phone-media";
 
 function makeTemplate(id: string, name: string): TemplateRecord {
   return {
@@ -67,21 +68,9 @@ const templates: TemplateRecord[] = [
   makeTemplate("tpl-2", "Pass99 Template QA"),
 ];
 
-/** A phone is Home's phone width (home-pointer.ts, max-sm). */
+/** A phone is the suite's one phone rule (lib/phone-layout.ts). */
 function stubMatchMedia(phone: boolean) {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      matches: query.includes("max-width: 639.98px") ? phone : query.includes("min-width: 768px") ? !phone : false,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
-  );
+  stubPhoneMedia(phone);
 }
 
 /** A Category tile's own button (not its ⋯ or drag handle). */
@@ -280,9 +269,9 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     await flush();
 
     const renameButton = screen.getByRole("button", { name: "Rename template" });
-    expect(renameButton.className).toContain("max-md:h-11");
-    expect(renameButton.className).toContain("max-md:w-11");
-    expect(renameButton.className).toContain("max-md:min-h-[44px]");
-    expect(renameButton.className).toContain("max-md:min-w-[44px]");
+    expect(renameButton.className).toContain("phone:h-11");
+    expect(renameButton.className).toContain("phone:w-11");
+    expect(renameButton.className).toContain("phone:min-h-[44px]");
+    expect(renameButton.className).toContain("phone:min-w-[44px]");
   });
 });

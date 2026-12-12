@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectsPanel } from "./projects-panel";
+import { stubPhoneMedia } from "@/test/phone-media";
 
 vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn(async () => ({ transfers: [] })) }));
 
@@ -124,17 +125,32 @@ describe("Projects in two panes, as Survey's (KAL-907)", () => {
   });
 
   it("drills in on a phone and goes back to the list", async () => {
-    vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {},
-    }));
+    stubPhoneMedia(true);
     vi.stubGlobal("fetch", routeFetch());
     render(<ProjectsPanel />);
+    // One pane: the list alone until a tap drills in.
+    expect(screen.getByTestId("project-detail").classList.contains("hidden")).toBe(true);
     fireEvent.click(await screen.findByRole("button", { name: "Hospital wing" }));
     const detail = screen.getByTestId("project-detail");
-    expect(detail.className).not.toContain("max-md:hidden");
-    expect(screen.getByRole("region", { name: "Project list" }).className).toContain("max-md:hidden");
+    expect(detail.classList.contains("hidden")).toBe(false);
+    expect(screen.getByRole("region", { name: "Project list" }).classList.contains("hidden")).toBe(true);
     fireEvent.click(within(detail).getByRole("button", { name: "All projects" }));
-    expect(screen.getByTestId("project-detail").className).toContain("max-md:hidden");
+    expect(screen.getByTestId("project-detail").classList.contains("hidden")).toBe(true);
+  });
+
+  it("shows one pane in a desktop window too narrow for two, and two in a wide one", async () => {
+    stubPhoneMedia(false, { narrowDesk: true });
+    vi.stubGlobal("fetch", routeFetch());
+    const { unmount } = render(<ProjectsPanel />);
+    await screen.findByRole("button", { name: "Hospital wing" });
+    expect(screen.getByTestId("project-detail").classList.contains("hidden")).toBe(true);
+    unmount();
+    stubPhoneMedia(false);
+    render(<ProjectsPanel />);
+    await screen.findByRole("button", { name: "Hospital wing" });
+    // Wide: the detail shows beside the list; only the phone's first-paint guard is on it.
+    expect(screen.getByTestId("project-detail").classList.contains("hidden")).toBe(false);
+    expect(screen.getByRole("region", { name: "Project list" }).classList.contains("hidden")).toBe(false);
   });
 });
 

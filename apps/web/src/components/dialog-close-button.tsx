@@ -19,7 +19,7 @@ export function DialogCloseButton({
       aria-label={label}
       disabled={disabled}
       data-plain-states
-      className={`${DIALOG_CLOSE}${touchTarget ? " max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11" : ""}`}
+      className={`${DIALOG_CLOSE}${touchTarget ? " phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11" : ""}`}
     >
       <svg
         viewBox="0 0 16 16"

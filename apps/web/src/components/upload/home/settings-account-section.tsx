@@ -238,7 +238,7 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
                   type="button"
                   disabled={!deletionConfirmed || deletePending}
                   onClick={handleDeleteAccount}
-                  className="whitespace-nowrap border border-[var(--danger-fill)] bg-[var(--danger-fill)] px-4 py-2 text-[13px] font-medium text-[var(--on-destructive)] enabled:hover:border-[var(--danger-hover)] enabled:hover:bg-[var(--danger-hover)] enabled:active:border-[var(--danger-pressed)] enabled:active:bg-[var(--danger-pressed)] active:transition-none pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
+                  className="whitespace-nowrap border border-[var(--danger-fill)] bg-[var(--danger-fill)] px-4 py-2 text-[13px] font-medium text-[var(--on-destructive)] enabled:hover:border-[var(--danger-hover)] enabled:hover:bg-[var(--danger-hover)] enabled:active:border-[var(--danger-pressed)] enabled:active:bg-[var(--danger-pressed)] active:transition-none pointer-coarse:min-h-[44px] phone:min-h-[44px]"
                   style={{
                     opacity: deletionConfirmed && !deletePending ? 1 : 0.5,
                     cursor:
@@ -279,7 +279,7 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
               // semibold red words on the soft red, a red line, 28% red on hover,
               // 40% pressed, at once (KAL-925).
               data-plain-states
-              className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[6px] border border-[var(--destructive)] bg-[var(--danger-soft)] px-3 text-[12px] font-semibold leading-none text-[var(--danger-text)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--danger-soft-hover)] enabled:active:bg-[var(--danger-soft-pressed)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:border-[var(--border-1)] disabled:bg-transparent disabled:text-[var(--disabled-ink)] pointer-coarse:h-9 max-md:min-h-[44px]"
+              className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[6px] border border-[var(--destructive)] bg-[var(--danger-soft)] px-3 text-[12px] font-semibold leading-none text-[var(--danger-text)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--danger-soft-hover)] enabled:active:bg-[var(--danger-soft-pressed)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:border-[var(--border-1)] disabled:bg-transparent disabled:text-[var(--disabled-ink)] pointer-coarse:h-9 phone:min-h-[44px]"
             >
               Delete this account
             </button>

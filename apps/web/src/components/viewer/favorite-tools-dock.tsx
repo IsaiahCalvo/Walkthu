@@ -985,7 +985,7 @@ export function FavoriteToolsDock({
           }
           className={`pointer-events-auto relative flex ${collapseTowardBottom ? "items-end" : "items-center"} ${
             vertical
-              ? `${sideColumnTall ? "h-72" : "h-auto"} w-10 max-sm:w-12 pointer-coarse:w-12 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
+              ? `${sideColumnTall ? "h-72" : "h-auto"} w-10 phone:w-12 pointer-coarse:w-12 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
               : dragActive
                 ? "h-12 w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
                 : "h-full w-max flex-row justify-center bg-transparent px-2"
@@ -1022,7 +1022,7 @@ export function FavoriteToolsDock({
                 menuOpen || editing
                   ? "bg-[var(--bg-elev-2)] text-[var(--accent)]"
                   : "text-[var(--text-muted)]"
-              } ${vertical ? "h-8 w-8" : "h-9 w-8"} max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
+              } ${vertical ? "h-8 w-8" : "h-9 w-8"} phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
             >
               <MorphIcon
                 icon={Settings}
@@ -1095,7 +1095,7 @@ export function FavoriteToolsDock({
                           if (reorder.shouldSuppressClick()) return;
                           applyFavorite(favorite);
                         }}
-                        className="relative flex h-8 w-8 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
+                        className="relative flex h-8 w-8 phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
                       >
                         <FavoriteToolFace favorite={favorite} tool={tool} />
                       </button>
@@ -1132,7 +1132,7 @@ export function FavoriteToolsDock({
                     captureFavoriteToolPreset(activeTool, strokeStyles, selectedNodeTypeId),
                   )
                 }
-                className="flex h-8 w-8 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] disabled:hover:bg-transparent"
+                className="flex h-8 w-8 phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] disabled:hover:bg-transparent"
               >
                 <MorphIcon icon={Plus} size={16} strokeWidth={1.5} reducedMotion="user" />
               </button>
@@ -1156,7 +1156,7 @@ export function FavoriteToolsDock({
               onKeyDown={handleDockKeyDown}
               className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
                 vertical ? "order-5 h-8 w-8" : "order-5 h-9 w-7"
-              } max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
+              } phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
             >
               <GripIcon vertical={vertical} />
             </button>
@@ -1323,7 +1323,7 @@ export function FavoriteToolsDock({
                                           : toolSet.id,
                                       )
                                     }
-                                    className={`flex h-7 w-7 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded transition-colors ${
+                                    className={`flex h-7 w-7 phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded transition-colors ${
                                       toolSetActionsId === toolSet.id
                                         ? "bg-[var(--bg-elev-3)] text-[var(--accent)]"
                                         : "text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
@@ -1404,7 +1404,7 @@ export function FavoriteToolsDock({
                         // menuitemradio sits outside the shared state rule in
                         // globals.css, so it carries its own hover and press;
                         // the chosen set takes the one selected fill.
-                        className={`menu-row flex h-7 w-full items-center rounded text-left transition-colors max-sm:h-11 pointer-coarse:h-11 ${
+                        className={`menu-row flex h-7 w-full items-center rounded text-left transition-colors phone:h-11 pointer-coarse:h-11 ${
                           state.activeToolSetId === toolSet.id
                             ? "cursor-default bg-[var(--bg-elev-3)] text-[var(--text-primary)]"
                             : "cursor-pointer text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] active:bg-[var(--state-pressed)] active:transition-none"
@@ -1817,7 +1817,7 @@ function IconMenuButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-7 w-7 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+      className={`flex h-7 w-7 phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
         checked
           ? "text-[var(--accent)]"
           : "cursor-pointer text-[var(--text-muted)] enabled:hover:bg-[var(--state-hover)] enabled:hover:text-[var(--text-primary)] enabled:active:bg-[var(--state-pressed)] enabled:active:transition-none"

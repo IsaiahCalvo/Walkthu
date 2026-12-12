@@ -47,8 +47,8 @@ it("lets taps on its words through and has a Close button that puts it away", ()
   const close = within(note).getByRole("button", { name: "Close notice" });
   expect(close.closest(".pointer-events-auto")).not.toBeNull();
   // A 44px touch target on a phone.
-  expect(close.className).toContain("max-sm:h-11");
-  expect(close.className).toContain("max-sm:w-11");
+  expect(close.className).toContain("phone:h-11");
+  expect(close.className).toContain("phone:w-11");
   fireEvent.click(note.querySelector("span")!);
   expect(dismiss).not.toHaveBeenCalled();
   fireEvent.click(close);

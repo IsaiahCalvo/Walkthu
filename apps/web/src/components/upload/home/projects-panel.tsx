@@ -11,7 +11,7 @@ import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { createClient } from "@/utils/supabase/client";
 import { BUTTON, BUTTON_PRIMARY, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_TITLE } from "./home-control-classes";
 import { HomeSearchField } from "./home-search-field";
-import { useHomePhone, useHomeWide } from "./home-pointer";
+import { useHomePhone, useHomeTwoPane } from "./home-pointer";
 import { HomeToastProvider, useHomeToast } from "./home-toast";
 import { HomeRowMenu, useRowMenu } from "./home-row-menu";
 import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggleAll } from "./document-selection";
@@ -76,7 +76,8 @@ function ProjectsPanelBody({
     [documents],
   );
   const [linkedProjectId, setLinkedProjectId] = useState(initialProjectId);
-  const wide = useHomeWide();
+  // Two panes on a desktop wide enough; else one, drilling in as the phone does.
+  const twoPane = useHomeTwoPane();
   const [offset, setOffset] = useState(0);
   const [listAttempt, setListAttempt] = useState(0);
   const [detailAttempt, setDetailAttempt] = useState(0);
@@ -114,7 +115,7 @@ function ProjectsPanelBody({
   const linkedEntry = linkedDetail && linkedProjectId ? linkedDetail.project ?? { id: linkedProjectId, name: "Project" } : null;
   const firstProject = list?.projects.find(({ id }) => !projectActions.hiddenIds.has(id)) ?? null;
   const pickedShown = picked && !projectActions.hiddenIds.has(picked.id) ? projectActions.shownEntry(picked) : null;
-  const project = pickedShown ?? linkedEntry ?? (linkedProjectId ? null : wide ? firstProject && projectActions.shownEntry(firstProject) : null);
+  const project = pickedShown ?? linkedEntry ?? (linkedProjectId ? null : twoPane ? firstProject && projectActions.shownEntry(firstProject) : null);
   const detailPath = linkedPath ?? (project ? `/api/suite/projects?project=${encodeURIComponent(project.id)}` : null);
 
   useEffect(() => load(listPath, setListResult, userId), [listPath, listAttempt, userId]);
@@ -309,6 +310,9 @@ function ProjectsPanelBody({
   ) : null;
 
   const showDetailOnPhone = drilled || Boolean(linkedProjectId);
+  // One pane (phone, or a desktop window too narrow for two) hides the pane
+  // not in use; `phone:hidden` keeps the phone's first paint right too.
+  const onePaneHidden = twoPane ? "phone:hidden" : "hidden";
   const shareOpen = project !== null && sharedProjectId === project.id;
 
   return (
@@ -321,12 +325,12 @@ function ProjectsPanelBody({
       data-surface-current=""
     >
       {/* Survey's page head: a 20px title and its count, search on the right. */}
-      <header className={`${PAGE_HEAD} max-sm:flex-wrap max-sm:gap-3 max-sm:px-3`}>
+      <header className={`${PAGE_HEAD} phone:flex-wrap phone:gap-3 phone:px-3`}>
         <div className="min-w-0 shrink-0">
           <h1 className={PAGE_TITLE}>Projects</h1>
           <p className={PAGE_HEAD_COUNT} data-testid="projects-count">{count}</p>
         </div>
-        <div className={`${PAGE_HEAD_ACTIONS} max-sm:w-full max-sm:justify-start ${showDetailOnPhone ? "max-md:hidden" : ""}`}>
+        <div className={`${PAGE_HEAD_ACTIONS} phone:w-full phone:justify-start ${showDetailOnPhone ? onePaneHidden : ""}`}>
           <HomeSearchField label="Search projects" value={query} onChange={setQuery} />
           {/* Survey's Projects head holds search only: + New project opens the
               list card, and New / Import sits on the picked project (KAL-917). */}
@@ -341,12 +345,12 @@ function ProjectsPanelBody({
           const { id } = await newProjectWalk(picker.project?.id);
           router.push(`/walkthroughs/${id}`);
         }} />}
-      <div className="grid min-h-0 flex-1 gap-2 px-2 pb-2 md:grid-cols-[260px_minmax(0,1fr)] max-md:px-0 max-md:pb-0">
+      <div className={`grid min-h-0 flex-1 gap-2 px-2 pb-2 ${twoPane ? "desk:grid-cols-[260px_minmax(0,1fr)]" : ""} phone:px-0 phone:pb-0`}>
         <ProjectListPane
           projects={shownProjects}
           loading={!list && !listFailed}
           failed={listFailed}
-          hiddenOnPhone={showDetailOnPhone}
+          hiddenClass={showDetailOnPhone ? onePaneHidden : ""}
           pickedId={project?.id ?? null}
           emptyText={emptyText}
           onPick={pick}
@@ -371,15 +375,15 @@ function ProjectsPanelBody({
         <section
           aria-label={project ? project.name : "Project"}
           data-testid="project-detail"
-          className={`flex min-h-0 min-w-0 flex-col overflow-hidden ${PAGE_CARD} max-md:rounded-none max-md:border-x-0 ${
-            showDetailOnPhone ? "" : "max-md:hidden"
+          className={`flex min-h-0 min-w-0 flex-col overflow-hidden ${PAGE_CARD} phone:rounded-none phone:border-x-0 ${
+            showDetailOnPhone ? "" : onePaneHidden
           }`}
         >
           {project ? (
             <>
               <div className="shrink-0 space-y-2 border-b px-[18px] py-3.5" style={{ borderColor: "var(--rule)" }}>
                 <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
-                  <button type="button" className={`${BUTTON} ${linkedProjectId ? "" : "md:hidden"}`} onClick={showAllProjects}>
+                  <button type="button" className={`${BUTTON} ${linkedProjectId || !twoPane ? "" : "desk:hidden"}`} onClick={showAllProjects}>
                     All projects
                   </button>
                   {linkedProjectId === project.id ? <span aria-current="page">{project.name}</span>

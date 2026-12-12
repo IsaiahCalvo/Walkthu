@@ -56,8 +56,8 @@ describe("Phone 44px touch targets (#411)", () => {
       expect(button.className).toContain("h-[29px]");
       expect(button.className).toContain("pointer-coarse:min-h-[44px]");
       expect(button.className).toContain("pointer-coarse:h-auto");
-      expect(button.className).toContain("max-md:min-h-[44px]");
-      expect(button.className).toContain("max-md:h-auto");
+      expect(button.className).toContain("phone:min-h-[44px]");
+      expect(button.className).toContain("phone:h-auto");
     }
   });
 
@@ -70,12 +70,12 @@ describe("Phone 44px touch targets (#411)", () => {
       const cls = buttonClass(kind, size);
       expect(cls).toContain("pointer-coarse:min-h-[44px]");
       expect(cls).toContain("pointer-coarse:h-auto");
-      expect(cls).toContain("max-md:min-h-[44px]");
-      expect(cls).toContain("max-md:h-auto");
+      expect(cls).toContain("phone:min-h-[44px]");
+      expect(cls).toContain("phone:h-auto");
       expect(cls).not.toMatch(/pointer-coarse:h-(8|9|10)\b/);
     }
     expect(buttonClass("ghost", "xs")).toContain("pointer-coarse:min-w-[44px]");
-    expect(buttonClass("ghost", "xs")).toContain("max-md:min-w-[44px]");
+    expect(buttonClass("ghost", "xs")).toContain("phone:min-w-[44px]");
 
     render(
       <>
@@ -99,16 +99,16 @@ describe("Phone 44px touch targets (#411)", () => {
     const selectButton = screen.getByRole("button", { name: "Select" });
     expect(selectButton.className).toContain("pointer-coarse:min-h-[44px]");
     expect(selectButton.className).toContain("pointer-coarse:min-w-[44px]");
-    expect(selectButton.className).toContain("max-md:min-h-[44px]");
-    expect(selectButton.className).toContain("max-md:min-w-[44px]");
+    expect(selectButton.className).toContain("phone:min-h-[44px]");
+    expect(selectButton.className).toContain("phone:min-w-[44px]");
 
     const discardButton = screen.getByRole("button", { name: "Discard" });
     expect(discardButton.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(discardButton.className).toContain("max-md:min-h-[44px]");
+    expect(discardButton.className).toContain("phone:min-h-[44px]");
 
     const saveChangesButton = screen.getByRole("button", { name: "Save changes" });
     expect(saveChangesButton.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(saveChangesButton.className).toContain("max-md:min-h-[44px]");
+    expect(saveChangesButton.className).toContain("phone:min-h-[44px]");
   });
 
   it("enlarges Reset, Cancel, Save, and colour rows (Ring, Fill, Text color) in TemplateAppearanceEditor on both pointer-coarse and phone", () => {
@@ -159,21 +159,21 @@ describe("Phone 44px touch targets (#411)", () => {
     const resetButton = screen.getByRole("button", { name: "Reset" });
     expect(resetButton.className).toContain("pointer-coarse:min-h-[44px]");
     expect(resetButton.className).toContain("pointer-coarse:min-w-[44px]");
-    expect(resetButton.className).toContain("max-md:min-h-[44px]");
-    expect(resetButton.className).toContain("max-md:min-w-[44px]");
+    expect(resetButton.className).toContain("phone:min-h-[44px]");
+    expect(resetButton.className).toContain("phone:min-w-[44px]");
 
     const cancelButton = screen.getByRole("button", { name: "Cancel" });
     expect(cancelButton.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(cancelButton.className).toContain("max-md:min-h-[44px]");
+    expect(cancelButton.className).toContain("phone:min-h-[44px]");
 
     const saveButton = screen.getByRole("button", { name: "Save" });
     expect(saveButton.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(saveButton.className).toContain("max-md:min-h-[44px]");
+    expect(saveButton.className).toContain("phone:min-h-[44px]");
 
     for (const label of ["Ring", "Fill", "Text color"]) {
       const rowButton = screen.getByRole("button", { name: label });
       expect(rowButton.className).toContain("pointer-coarse:min-h-[44px]");
-      expect(rowButton.className).toContain("max-md:min-h-[44px]");
+      expect(rowButton.className).toContain("phone:min-h-[44px]");
     }
   });
 
@@ -229,24 +229,24 @@ describe("Phone 44px touch targets (#411)", () => {
 
     const selectBtn = screen.getByTestId("select-mode-toggle");
     expect(selectBtn.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(selectBtn.className).toContain("max-md:min-h-[44px]");
+    expect(selectBtn.className).toContain("phone:min-h-[44px]");
 
     const more = screen.getByRole("button", { name: "More actions for Lobby" });
     expect(more.className).toContain("pointer-coarse:min-h-[44px]");
     expect(more.className).toContain("pointer-coarse:min-w-[44px]");
-    expect(more.className).toContain("max-sm:min-h-[44px]");
-    expect(more.className).toContain("max-sm:min-w-[44px]");
+    expect(more.className).toContain("phone:min-h-[44px]");
+    expect(more.className).toContain("phone:min-w-[44px]");
     // The view switch sits in the column heads, which a phone hides (as
     // Survey's phone list has none); a finger still gets 44px elsewhere.
     const view = screen.getByRole("button", { name: "Grid view" });
     expect(view.className).toContain("pointer-coarse:min-h-[44px]");
     expect(view.className).toContain("pointer-coarse:min-w-[44px]");
-    expect(view.closest('[data-testid="home-ledger-head"]')?.className).toContain("max-sm:hidden");
+    expect(view.closest('[data-testid="home-ledger-head"]')?.className).toContain("phone:hidden");
 
     for (const label of ["Low (32 kbps)", "High (128 kbps)", "Auto", "Offline"]) {
       const btn = screen.getByRole("button", { name: label });
       expect(btn.className).toContain("pointer-coarse:min-h-[44px]");
-      expect(btn.className).toContain("max-sm:min-h-[44px]");
+      expect(btn.className).toContain("phone:min-h-[44px]");
     }
   });
 });

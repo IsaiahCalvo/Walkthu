@@ -10,7 +10,7 @@ import { useHomeGlide } from "./use-home-glide";
 import { WalkthroughCard } from "./walkthrough-card";
 import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
 import { HomeSearchField } from "./home-search-field";
-import { opensOnTap, useHomePhone, useHomeWide } from "./home-pointer";
+import { opensOnTap, useHomePhone, useHomeTwoPane } from "./home-pointer";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
 import {
   allPicked,
@@ -222,14 +222,15 @@ export function HomeIndex({
   // Survey's Preview (DocumentsLedger): on a desktop a click picks a row and
   // the pane beside the list shows it; double-click or Enter opens. The list
   // opens previewing its first row. A finger, a pen or the phone layout
-  // opens on a tap, as Survey's phone and tablet do.
-  const wide = useHomeWide();
+  // opens on a tap, as Survey's phone and tablet do. A desktop window too
+  // narrow for two panes shows the list alone (home-pointer.ts).
+  const twoPane = useHomeTwoPane();
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(true);
   const lastPointerType = useRef("");
   const previewWalkthrough =
     filtered.find((item) => item.id === previewId) ?? filtered[0] ?? null;
-  const showPreview = wide && previewOpen && previewWalkthrough !== null;
+  const showPreview = twoPane && previewOpen && previewWalkthrough !== null;
   // Two or more picked: the pane lists them and what can be done to all.
   const showSelectionPane = showPreview && selectedDocs.length >= 2;
   const pickedId = showPreview && !showSelectionPane &&
@@ -377,16 +378,16 @@ export function HomeIndex({
     >
       {/* Survey's page head (KAL-907): the 20px title over its count's 22px
           band, and every control 28px tall on one line, the coral one last. */}
-      <header className={`${PAGE_HEAD} max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-1.5`}>
+      <header className={`${PAGE_HEAD} phone:grid phone:grid-cols-[auto_minmax(0,1fr)] phone:items-center phone:gap-2 phone:px-3 phone:py-1.5`}>
         <div className="min-w-0 shrink-0">
           <h1 className={PAGE_TITLE}>Documents</h1>
-          <p className={`${PAGE_HEAD_COUNT} max-sm:mt-0 max-sm:h-auto`} data-testid="home-walkthrough-count">
+          <p className={`${PAGE_HEAD_COUNT} phone:mt-0 phone:h-auto`} data-testid="home-walkthrough-count">
             {countLabel}
           </p>
         </div>
-        <div className={`${PAGE_HEAD_ACTIONS} max-sm:contents`}>
+        <div className={`${PAGE_HEAD_ACTIONS} phone:contents`}>
           <HomeSearchField label="Search documents" value={query} onChange={setQuery} controlKey="search" />
-          <div className="flex flex-none items-center gap-1.5 max-sm:col-span-2 max-sm:flex-wrap">
+          <div className="flex flex-none items-center gap-1.5 phone:col-span-2 phone:flex-wrap">
             {/* Select mode (KAL-932): Survey's action row, then Done where
                 Select was. On a phone the actions take the head's second
                 row and Done stays first in it, under the thumb. */}
@@ -471,8 +472,8 @@ export function HomeIndex({
           dragged file it takes the selected fill and a 2px coral outline. */}
       <section
         ref={sectionRef}
-        className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} max-sm:mx-0 max-sm:mb-0 max-sm:rounded-none max-sm:border-x-0 ${
-          showPreview ? "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
+        className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-0 phone:mb-0 phone:rounded-none phone:border-x-0 ${
+          showPreview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
         }`}
         data-preview={showPreview ? "open" : "closed"}
         data-testid="dropzone"
@@ -568,7 +569,7 @@ export function HomeIndex({
               </div>
             )
           ) : shownLayout === "grid" ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 p-3 max-sm:grid-cols-1">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 p-3 phone:grid-cols-1">
               {filtered.map((w) => (
                 <WalkthroughCard
                   key={w.id}
@@ -697,7 +698,7 @@ function Notice({
       role={kind === "error" ? "alert" : "status"}
       data-home-notice={name}
       data-testid={testId}
-      className="mx-2 mb-2 flex items-center gap-3 rounded-[6px] border px-3 py-2 text-[12px] max-sm:mx-3"
+      className="mx-2 mb-2 flex items-center gap-3 rounded-[6px] border px-3 py-2 text-[12px] phone:mx-3"
       style={{
         borderColor: kind === "error" ? "var(--destructive)" : "var(--rule)",
         background: kind === "error" ? "var(--destructive-bg)" : "var(--paper)",

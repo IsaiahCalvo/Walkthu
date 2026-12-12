@@ -24,12 +24,12 @@ const deviceTrySrc = readFileSync(join(__dirname, "../device/device-try.tsx"), "
 
 describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)", () => {
   it("gives top-bar, rail, Start, and zoom controls 44px phone/coarse targets (#411)", () => {
-    expect(TOP_BAR_BUTTON).toContain("max-sm:h-11");
-    expect(TOP_BAR_BUTTON).toContain("max-sm:w-11");
-    expect(SIDE_STRIP_BUTTON).toContain("max-sm:h-11");
-    expect(SIDE_STRIP_BUTTON).toContain("max-sm:min-w-[44px]");
-    expect(SIDE_PANEL_CLOSE).toContain("max-sm:h-11");
-    expect(SIDE_PANEL_CLOSE).toContain("max-sm:w-11");
+    expect(TOP_BAR_BUTTON).toContain("phone:h-11");
+    expect(TOP_BAR_BUTTON).toContain("phone:w-11");
+    expect(SIDE_STRIP_BUTTON).toContain("phone:h-11");
+    expect(SIDE_STRIP_BUTTON).toContain("phone:min-w-[44px]");
+    expect(SIDE_PANEL_CLOSE).toContain("phone:h-11");
+    expect(SIDE_PANEL_CLOSE).toContain("phone:w-11");
 
     render(
       <>
@@ -57,9 +57,9 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     );
 
     const startBtn = screen.getByRole("button", { name: "Start" });
-    expect(startBtn.className).toContain("max-sm:h-11");
-    expect(screen.getByRole("button", { name: "Zoom in" }).className).toContain("max-sm:h-11");
-    expect(screen.getByRole("button", { name: "Zoom out" }).className).toContain("max-sm:h-11");
+    expect(startBtn.className).toContain("phone:h-11");
+    expect(screen.getByRole("button", { name: "Zoom in" }).className).toContain("phone:h-11");
+    expect(screen.getByRole("button", { name: "Zoom out" }).className).toContain("phone:h-11");
   });
 
   it("gives the dock Move pinned tools handle >=44x44px phone/coarse sizing (#411)", () => {
@@ -79,8 +79,8 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     );
 
     const handle = screen.getByRole("button", { name: "Move pinned tools" });
-    expect(handle.className).toContain("max-sm:h-11");
-    expect(handle.className).toContain("max-sm:w-11");
+    expect(handle.className).toContain("phone:h-11");
+    expect(handle.className).toContain("phone:w-11");
     expect(handle.className).toContain("pointer-coarse:h-11");
     expect(handle.className).toContain("pointer-coarse:w-11");
   });
@@ -129,7 +129,7 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     expect(phoneTouchMedia).toMatch(/\.quick-style__dot\.hero-swatch \.quick-style__dot-fill\.hero-swatch__fill \{[^}]*width: 20px !important;[^}]*height: 20px !important;/s);
 
     const subRowBlock = viewerToolbarSrc.match(/data-testid="viewer-tool-subrow"[\s\S]{0,250}/)?.[0];
-    expect(subRowBlock).toContain("max-sm:h-12");
+    expect(subRowBlock).toContain("phone:h-12");
     expect(subRowBlock).toContain("pointer-coarse:h-12");
   });
 

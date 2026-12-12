@@ -176,7 +176,7 @@ export function HomeRowMenu({
               }}
               className={`menu-row flex w-full items-center rounded-[4px] text-left focus:outline-none [&_svg]:h-[14px] [&_svg]:w-[14px] ${
                 off ? "cursor-not-allowed" : "cursor-pointer focus-visible:bg-[var(--bg-elev-3)]"
-              } ${touch ? "min-h-[44px] text-[14px]" : "h-7 pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px]"}`}
+              } ${touch ? "min-h-[44px] text-[14px]" : "h-7 pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:h-auto phone:min-h-[44px] phone:text-[14px]"}`}
               style={{ color: ink }}
             >
               <span className="inline-flex shrink-0" style={{ color: off || item.danger ? ink : "var(--ink-muted)" }}>{item.icon}</span>
@@ -221,7 +221,7 @@ export function RowMoreButton({ name, onOpen }: { name: string; onOpen: (at: Row
         event.stopPropagation();
         onOpen(menuAtButton(event.currentTarget, touch.current));
       }}
-      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 max-md:h-11 max-md:w-11"
+      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11"
     >
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
         <circle cx="3.5" cy="8" r="1.4" />
