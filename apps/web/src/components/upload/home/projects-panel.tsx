@@ -12,7 +12,7 @@ import { createClient } from "@/utils/supabase/client";
 import { BUTTON, BUTTON_PRIMARY, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_TITLE } from "./home-control-classes";
 import { HomeSearchField } from "./home-search-field";
 import { useHomePhone, useHomeWide } from "./home-pointer";
-import { useHomeToast } from "./home-toast";
+import { HomeToastProvider, useHomeToast } from "./home-toast";
 import { HomeRowMenu, useRowMenu } from "./home-row-menu";
 import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggleAll } from "./document-selection";
 import { SELECT_ICONS, SelectModeBar, SelectToggle } from "./select-mode-bar";
@@ -32,7 +32,18 @@ type Loaded<T> = { path: string; data: T } | { path: string; error: true; status
  * card on the right, the first one picked to start. On a phone the list
  * drills in to one project, as Survey's phone does.
  */
-export function ProjectsPanel({
+export function ProjectsPanel(props: ProjectsPanelProps) {
+  // One toast stack for the list and the picked project's files.
+  return (
+    <HomeToastProvider>
+      <ProjectsPanelBody {...props} />
+    </HomeToastProvider>
+  );
+}
+
+type ProjectsPanelProps = Parameters<typeof ProjectsPanelBody>[0];
+
+function ProjectsPanelBody({
   editableWalkIds = [],
   documents,
   initialProjectId = null,
@@ -237,7 +248,7 @@ export function ProjectsPanel({
   const deleteReason = (entries: ProjectEntry[]) =>
     entries.map((entry) => projectActionReason(entry, "delete")).find(Boolean) ?? null;
   const rowActions = (entry: ProjectEntry): SwipeAction[] => isLooseSurveyDocuments(entry.id) ? [] : [
-    { key: "share", label: "Share", icon: SELECT_ICONS.share, run: () => runProjectAction("share", [entry]) },
+    { key: "share", label: "Share", title: "Share…", icon: SELECT_ICONS.share, run: () => runProjectAction("share", [entry]) },
     { key: "rename", label: "Rename", icon: SELECT_ICONS.rename, reason: projectActionReason(entry, "rename"), run: () => runProjectAction("rename", [entry]) },
     { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: projectActionReason(entry, "delete"), run: () => runProjectAction("delete", [entry]) },
   ];
@@ -270,12 +281,12 @@ export function ProjectsPanel({
         onExplain={(reason) => toast.show({ text: reason })}
         actions={[
           {
-            key: "share", label: "Share / Members", verb: "share", icon: SELECT_ICONS.share,
+            key: "share", label: "Share…", verb: "share", icon: SELECT_ICONS.share,
             can: pickedProjects.length > 1 ? "Share one project at a time" : true,
             run: () => { runProjectAction("share", pickedProjects); exitListSelect(); },
           },
           {
-            key: "delete", label: "Delete", verb: "delete", icon: SELECT_ICONS.delete, danger: true,
+            key: "delete", label: "Delete…", verb: "delete", icon: SELECT_ICONS.delete, danger: true,
             can: deleteReason(pickedProjects) ?? true,
             run: () => { runProjectAction("delete", pickedProjects); exitListSelect(); },
           },
@@ -458,19 +469,18 @@ export function ProjectsPanel({
           ) : null}
         </section>
       </div>
-      {rowMenu.menu && menuEntries.length ? (
-        <HomeRowMenu
-          at={rowMenu.menu.at}
-          label={`Actions for ${menuEntries[0].name}`}
-          items={[
-            { key: "rename", label: "Rename…", icon: SELECT_ICONS.rename, reason: projectActionReason(menuEntries[0], "rename") },
-            { key: "share", label: "Share / Members", icon: SELECT_ICONS.share },
-            { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: deleteReason(menuEntries) },
-          ]}
-          onClose={rowMenu.close}
-          onPick={(key) => runProjectAction(key, menuEntries)}
-        />
-      ) : null}
+      <HomeRowMenu
+        at={rowMenu.menu && menuEntries.length ? rowMenu.menu.at : null}
+        label={`Actions for ${menuEntries[0]?.name ?? "project"}`}
+        items={menuEntries[0] ? [
+          { key: "rename", label: "Rename…", icon: SELECT_ICONS.rename, reason: projectActionReason(menuEntries[0], "rename") },
+          { key: "share", label: "Share…", icon: SELECT_ICONS.share },
+          { key: "delete", label: "Delete…", icon: SELECT_ICONS.delete, danger: true, reason: deleteReason(menuEntries) },
+        ] : []}
+        onClose={rowMenu.close}
+        onExplain={(reason) => toast.show({ text: reason })}
+        onPick={(key) => runProjectAction(key, menuEntries)}
+      />
       {projectActions.dialog}
       {toast.node}
     </main>

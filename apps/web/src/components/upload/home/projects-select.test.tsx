@@ -25,6 +25,9 @@ function routeFetch() {
     if (path.startsWith("/api/suite/projects?offset=")) {
       return Response.json({ projects: [own, shared], nextOffset: null, previousOffset: null });
     }
+    if (path.startsWith("/api/suite/projects?roles=")) {
+      return Response.json({ roles: { [own.id]: own.role, [shared.id]: shared.role } });
+    }
     return Response.json({
       walks: [{ id: walkA, name: "Level one walk" }, { id: walkB, name: "Roof walk" }],
       documents: [],
@@ -56,21 +59,32 @@ afterEach(() => {
 const projectRow = (name: string) => screen.getByRole("button", { name });
 
 describe("the project list", () => {
-  it("offers Rename, Share / Members and Delete on a right-click, and says why Delete is off", async () => {
+  it("offers Rename, Share and Delete on a right-click, and says why Delete is off", async () => {
     render(<ProjectsPanel userId="user-1" documents={documents} />);
     fireEvent.contextMenu(await screen.findByRole("button", { name: "Hospital wing" }), { clientX: 5, clientY: 5 });
     const menu = screen.getByRole("menu", { name: "Actions for Hospital wing" });
-    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Rename…", "Share / Members", "Delete"]);
-    const remove = within(menu).getByRole("menuitem", { name: "Delete" });
+    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Rename…", "Share…", "Delete…"]);
+    const remove = within(menu).getByRole("menuitem", { name: "Delete…" });
     expect(remove.getAttribute("aria-disabled")).toBe("true");
     expect(remove.getAttribute("data-tip")).toBe("Only the project’s owner can delete it.");
+    // A finger sees no tooltip: a tap says why, and the menu stays.
+    fireEvent.click(remove);
+    expect((await screen.findByTestId("home-toast")).textContent).toBe("Only the project’s owner can delete it.");
+    expect(screen.getByRole("menu", { name: "Actions for Hospital wing" })).toBeTruthy();
   });
 
-  it("deletes an owned project to Survey's Archive, with Undo", async () => {
+  it("asks first, naming what goes with it, then deletes an owned project to Archive, with Undo", async () => {
     render(<ProjectsPanel userId="user-1" documents={documents} />);
     fireEvent.click(await screen.findByRole("button", { name: "More actions for School fit-out" }));
     await act(async () => {
-      fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete…" }));
+    });
+    const ask = await screen.findByRole("alertdialog");
+    expect(ask.textContent).toContain("Delete “School fit-out”?");
+    expect(ask.textContent).toContain("Its 2 Walkthru documents stay in Documents.");
+    expect(posts).toEqual([]);
+    await act(async () => {
+      fireEvent.click(within(ask).getByRole("button", { name: "Delete" }));
     });
     expect(posts).toEqual([{ op: "archive-project", projectId: own.id }]);
     expect(screen.queryByRole("button", { name: "School fit-out" })).toBeNull();
@@ -103,10 +117,10 @@ describe("the project list", () => {
     const bar = screen.getByRole("toolbar", { name: "Project actions" });
     fireEvent.click(within(bar).getByRole("button", { name: "Select all" }));
     expect(projectRow("School fit-out").getAttribute("aria-pressed")).toBe("true");
-    expect(within(bar).getByRole("button", { name: "Share / Members" }).getAttribute("data-tip")).toBe("Share one project at a time");
-    expect(within(bar).getByRole("button", { name: "Delete" }).getAttribute("data-tip")).toBe("Only the project’s owner can delete it.");
+    expect(within(bar).getByRole("button", { name: "Share…" }).getAttribute("data-tip")).toBe("Share one project at a time");
+    expect(within(bar).getByRole("button", { name: "Delete…" }).getAttribute("data-tip")).toBe("Only the project’s owner can delete it.");
     fireEvent.click(projectRow("Hospital wing"));
-    fireEvent.click(within(bar).getByRole("button", { name: "Share / Members" }));
+    fireEvent.click(within(bar).getByRole("button", { name: "Share…" }));
     expect(screen.getByRole("region", { name: "Share project" })).toBeTruthy();
     expect(screen.queryByRole("toolbar", { name: "Project actions" })).toBeNull();
   });
@@ -116,7 +130,7 @@ describe("a project's files", () => {
   it("removes picked documents from the project, with Undo", async () => {
     const onChanged = vi.fn();
     render(<ProjectsPanel userId="user-1" documents={documents} onChanged={onChanged} />);
-    await screen.findByRole("link", { name: "Level one walk" });
+    await screen.findByRole("button", { name: "Level one walk" });
     fireEvent.click(screen.getByTestId("project-files-select"));
     const bar = screen.getByRole("toolbar", { name: "Document actions" });
     fireEvent.click(within(bar).getByRole("button", { name: "Select all" }));

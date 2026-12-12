@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import { archiveSuiteProject, renameSuiteProject, restoreSuiteProject } from "@/lib/suite/project-client";
-import { isLooseSurveyDocuments, type ProjectEntry } from "@/lib/suite/project-types";
+import { isLooseSurveyDocuments, type ProjectAssets, type ProjectEntry } from "@/lib/suite/project-types";
 import { archivedMessage, batchResultMessage } from "./document-selection";
 import type { HomeToastInput } from "./home-toast";
 import { RenameWalkthroughDialog } from "./rename-walkthrough-dialog";
@@ -17,12 +18,48 @@ export function projectActionReason(entry: ProjectEntry, action: "rename" | "del
   return entry.role === "viewer" ? PROJECT_EDIT_ONLY : null;
 }
 
+/** How many Survey and Walkthru documents a project holds (null: unknown). */
+export type ProjectCounts = { survey: number; walkthru: number } | null;
+
+async function readCounts(projectId: string): Promise<ProjectCounts> {
+  try {
+    const response = await fetch(`/api/suite/projects?project=${encodeURIComponent(projectId)}`, { cache: "no-store" });
+    if (!response.ok) return null;
+    const detail = (await response.json()) as Partial<ProjectAssets>;
+    return { survey: detail.documents?.length ?? 0, walkthru: detail.walks?.length ?? 0 };
+  } catch {
+    return null;
+  }
+}
+
+const docs = (count: number, kind: string) => `${count} ${kind} document${count === 1 ? "" : "s"}`;
+
+/**
+ * The words of Delete's confirm: what goes to Archive with the project, how
+ * long it waits there, and that Walkthru documents stay where they are.
+ */
+export function deleteProjectMessage(entries: readonly ProjectEntry[], counts: readonly ProjectCounts[]): string {
+  const known = counts.every(Boolean);
+  const survey = counts.reduce((sum, count) => sum + (count?.survey ?? 0), 0);
+  const walkthru = counts.reduce((sum, count) => sum + (count?.walkthru ?? 0), 0);
+  const one = entries.length === 1;
+  const goes = !known
+    ? `${one ? "It goes" : "They go"} to Archive with ${one ? "its" : "their"} Survey documents.`
+    : survey
+      ? `${one ? "It goes" : "They go"} to Archive with ${one ? "its" : "their"} ${docs(survey, "Survey")}.`
+      : `${one ? "It goes" : "They go"} to Archive.`;
+  const stay = walkthru
+    ? ` ${one ? "Its" : "Their"} ${docs(walkthru, "Walkthru")} ${walkthru === 1 ? "stays" : "stay"} in Documents.`
+    : "";
+  return `${goes} You can restore ${one ? "it" : "them"} from Archive for 30 days; after that Survey deletes ${one ? "it" : "them"} for good.${stay}`;
+}
+
 /**
  * Rename and Delete for Home's project list (KAL-932). Delete is Survey's
  * own project Archive: the project and its Survey documents go together,
- * owner only, with Undo here and Restore in Survey's Archive. The list
- * hides a deleted project at once and shows a renamed one's new name before
- * the server's next answer.
+ * owner only, after a confirm that counts them, with Undo here and Restore
+ * in Home's Archive. The list hides a deleted project at once and shows a
+ * renamed one's new name before the server's next answer.
  */
 export function useProjectListActions({
   showToast,
@@ -34,6 +71,7 @@ export function useProjectListActions({
   const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(() => new Set());
   const [names, setNames] = useState<ReadonlyMap<string, string>>(() => new Map());
   const [renaming, setRenaming] = useState<ProjectEntry | null>(null);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const hide = useCallback((ids: readonly string[], hidden: boolean) => {
     setHiddenIds((prev) => {
@@ -66,6 +104,14 @@ export function useProjectListActions({
 
   const archive = useCallback(async (entries: readonly ProjectEntry[]) => {
     if (!entries.length) return;
+    const counts = await Promise.all(entries.map(({ id }) => readCounts(id)));
+    const one = entries.length === 1;
+    if (!await confirm({
+      title: one ? `Delete “${entries[0].name}”?` : `Delete ${entries.length} projects?`,
+      message: deleteProjectMessage(entries, counts),
+      confirmLabel: "Delete",
+      danger: true,
+    })) return;
     hide(entries.map(({ id }) => id), true);
     const done: ProjectEntry[] = [];
     let firstError = "";
@@ -87,13 +133,13 @@ export function useProjectListActions({
         kind: "error",
         text: done.length
           ? `${archivedMessage(done.length, "project")}. ${failed} couldn’t move.`
-          : `Couldn’t delete: ${firstError || "try again."}`,
+          : `Couldn’t delete: ${firstError || "Try again."}`,
         undo,
       });
       return;
     }
     showToast({ text: archivedMessage(done.length, "project"), undo });
-  }, [hide, onChanged, restore, showToast]);
+  }, [confirm, hide, onChanged, restore, showToast]);
 
   // The same renamed entry each render, so an effect keyed on the picked
   // project doesn't run again for an object that only looks new.
@@ -109,7 +155,7 @@ export function useProjectListActions({
     return next;
   }, [names]);
 
-  const dialog: ReactNode = renaming ? (
+  const renameDialog: ReactNode = renaming ? (
     <RenameWalkthroughDialog
       title="Rename project"
       fieldLabel="Project name"
@@ -133,6 +179,11 @@ export function useProjectListActions({
     shownEntry,
     rename: setRenaming,
     archive,
-    dialog,
+    dialog: (
+      <>
+        {renameDialog}
+        {confirmDialog}
+      </>
+    ),
   };
 }
