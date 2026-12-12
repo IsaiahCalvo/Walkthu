@@ -70,6 +70,16 @@ describe("auth callback", () => {
     expect(response.headers.get("location")).toBe("https://app.example/");
   });
 
+  it("leaves a one-time link unused on a HEAD request", async () => {
+    const response = await GET(
+      new NextRequest("https://app.example/auth/callback?token_hash=th1&type=magiclink", { method: "HEAD" }),
+    );
+
+    expect(response.status).toBe(204);
+    expect(verifyOtpMock).not.toHaveBeenCalled();
+    expect(exchangeCodeForSessionMock).not.toHaveBeenCalled();
+  });
+
   it("refuses a token hash of a kind it does not sign in with", async () => {
     const response = await GET(
       new NextRequest("https://app.example/auth/callback?token_hash=th1&type=recovery"),

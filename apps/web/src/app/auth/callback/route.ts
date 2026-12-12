@@ -40,6 +40,12 @@ export async function GET(request: NextRequest) {
   const otpType = tokenHashType(searchParams.get("type"));
   const next = safeNextPath(searchParams.get("next"));
 
+  // A HEAD request (a link checker, a mail preview) must not use up a
+  // one-time link before the person opens it.
+  if (request.method === "HEAD" && (code || tokenHash)) {
+    return new NextResponse(null, { status: 204 });
+  }
+
   if (code || (tokenHash && otpType)) {
     const supabase = await createClient();
     const { data, error } = code
