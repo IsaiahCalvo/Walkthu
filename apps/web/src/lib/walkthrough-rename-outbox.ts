@@ -24,14 +24,17 @@ export type WalkthroughRenameInput = {
 
 export type PendingWalkthroughRename = WalkthroughRenameInput & {
   /**
-   * Every name this device asked for while this rename waited. A request
-   * given up on may still have landed, so the server holding one of these
-   * is this device's own work, not a rename made elsewhere.
+   * Names this device sent but got no answer for. Such a request may still
+   * have landed, so the server holding one of these is this device's own
+   * work, not a rename made elsewhere. A name kept with no connection never
+   * left the device and is not one of them.
    */
   mine?: string[];
 };
 
 const MINE_LIMIT = 10;
+/** While online, kept renames are tried again this often. */
+const RETRY_MS = 30_000;
 
 export type SaveWalkthroughRenameResult =
   | RenameWalkthroughResult
@@ -136,17 +139,22 @@ function renameOrUnreachable({ walkthroughId, name, expectedName }: WalkthroughR
   return Promise.race([call, gaveUp]).finally(stop);
 }
 
-function queue(input: WalkthroughRenameInput) {
+function withMine(mine: string[] | undefined, name: string) {
+  return [...(mine ?? []).filter((item) => item !== name), name].slice(-MINE_LIMIT);
+}
+
+/** `sent`: the request went out and its answer never came. */
+function queue(input: WalkthroughRenameInput, sent: boolean) {
   const waiting = readRow(input.walkthroughId);
-  const mine = [...(waiting?.mine ?? []).filter((name) => name !== input.name), input.name];
   // Keep the first rename's server name: the walk still has it up there.
   writeRow({
     walkthroughId: input.walkthroughId,
     name: input.name,
     expectedName: waiting ? waiting.expectedName : input.expectedName,
-    mine: mine.slice(-MINE_LIMIT),
+    mine: sent ? withMine(waiting?.mine, input.name) : waiting?.mine,
   });
   listenForConnection();
+  scheduleRetry();
 }
 
 /**
@@ -159,19 +167,24 @@ export async function saveWalkthroughRename(
   if (readRow(input.walkthroughId)) {
     // An older rename still waits: this one joins it, so the older one
     // can never land last.
-    queue(input);
+    queue(input, false);
     void flushPendingWalkthroughRenames();
     return { ok: true, queued: true };
   }
+  const sent = !browserOffline();
   const result = await renameOrUnreachable(input);
   if (!isUnreachable(result)) return result;
-  queue(input);
+  queue(input, sent);
   return { ok: true, queued: true };
 }
 
 async function sendOne(row: PendingWalkthroughRename): Promise<"kept" | "sent" | "again"> {
   const result = await renameOrUnreachable(row);
-  if (isUnreachable(result)) return "kept";
+  if (isUnreachable(result)) {
+    const now = readRow(row.walkthroughId);
+    if (now) writeRow({ ...now, mine: withMine(now.mine, row.name) });
+    return "kept";
+  }
   const currentName = result.ok ? undefined : result.currentName;
   // A request that landed before the connection dropped makes the server
   // answer with this very name: that is a success too.
@@ -247,10 +260,26 @@ export function flushPendingWalkthroughRenames(): Promise<void> {
       } while (flushAgain && !browserOffline());
     } finally {
       flushing = null;
+      scheduleRetry();
     }
   })();
   flushing = run;
   return run;
+}
+
+let retryTimer: number | null = null;
+
+/**
+ * A rename kept while the browser says it is online (a slow or failed
+ * answer) gets no "online" event, so it is tried again on a timer.
+ */
+function scheduleRetry() {
+  if (retryTimer !== null || typeof window === "undefined" || browserOffline()) return;
+  if (!readAll().length) return;
+  retryTimer = window.setTimeout(() => {
+    retryTimer = null;
+    void flushPendingWalkthroughRenames();
+  }, RETRY_MS);
 }
 
 let listening = false;

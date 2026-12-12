@@ -152,6 +152,24 @@ describe("walk rename outbox (#1029)", () => {
     expect(mockAnnounce).toHaveBeenLastCalledWith(walk, "B");
   });
 
+  it("lets another device's rename win even when it matches a name this device only kept", async () => {
+    setOnline(false);
+    await saveWalkthroughRename({ walkthroughId: walk, name: "Lobby", expectedName: "Old" });
+    await saveWalkthroughRename({ walkthroughId: walk, name: "Lobby 2", expectedName: "Lobby" });
+    const refused = vi.fn();
+    window.addEventListener(WALKTHROUGH_RENAME_REFUSED_EVENT, refused);
+
+    // "Lobby" never left this device, so the server's "Lobby" came from elsewhere.
+    mockRename.mockResolvedValue({ ok: false, currentName: "Lobby", reason: "Renamed to Lobby elsewhere." });
+    await comeBackOnline();
+    window.removeEventListener(WALKTHROUGH_RENAME_REFUSED_EVENT, refused);
+
+    expect(mockRename).toHaveBeenCalledTimes(1);
+    expect(pendingWalkthroughRenameCount(walk)).toBe(0);
+    expect(refused).toHaveBeenCalledTimes(1);
+    expect(mockAnnounce).toHaveBeenLastCalledWith(walk, "Lobby");
+  });
+
   it("sends a rename made while an older one was turned down", async () => {
     setOnline(false);
     await saveWalkthroughRename({ walkthroughId: walk, name: "A", expectedName: "Old" });
