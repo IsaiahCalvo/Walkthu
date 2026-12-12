@@ -1,0 +1,34 @@
+{
+  "measuredAt": "2026-12-12T01:20:32.571469+00:00",
+  "openai": {
+    "http_ok": true,
+    "http": 200,
+    "bytes": 26951,
+    "url": "https://developers.openai.com/api/docs/pricing.md",
+    "has_0045": true,
+    "has_003": true,
+    "gpt_transcribe_snip": "scription | - | - | $0.017 / minute | | gpt-transcribe | Transcription | - | - | $0.0045 / minute | | gpt-4o-transcribe | Transcription | $2.50 | $10.00 | $0.00",
+    "mini_snip": " | $2.50 | $10.00 | $0.006 / minute | | gpt-4o-mini-transcribe | Transcription | $1.25 | $5.00 | $0.003 / minute | | gpt-4o-transcribe-diarize | Transcription +",
+    "gpt6_luna_row": "| gpt-6-luna | $0.10 | $0.50 | $0.01 | $0.125 | $0.25 | $0.20 | $0.75 | $0.02 | $0.25 | $0.50 |",
+    "gpt6_luna_standard": "$0.10 / $0.50"
+  },
+  "cf": {
+    "http_ok": true,
+    "http": 200,
+    "bytes": 282187,
+    "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+    "has_100000": true,
+    "has_paid": true,
+    "free_snip": "<tr> <td><strong>Free</strong></td> <td>100,000 per day</td> <td>No charge for duration</td> <td>10 milliseconds of CPU time per invocation</td> </tr> <tr> <td>",
+    "paid_snip": " <td><strong>Standard</strong></td> <td>10 million included per month <br> +$0.30 per additional million</td> <td>No charge or limit for duration</td> <td>30 mi"
+  },
+  "supabase": {
+    "http_ok": true,
+    "http": 200,
+    "bytes": 411126,
+    "url": "https://supabase.com/pricing",
+    "has_25": true,
+    "has_250": true,
+    "has_009": true
+  }
+}
