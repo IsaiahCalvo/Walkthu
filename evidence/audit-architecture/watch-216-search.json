@@ -1,0 +1,308 @@
+{
+  "engine": "PGlite",
+  "productCommit": "d16d60b2",
+  "measuredAt": "2026-12-12T05:20:25.611Z",
+  "seedMs": 1217,
+  "counts": {
+    "walks": 200,
+    "nodes": 2394,
+    "photos": 4794,
+    "cues": 5000,
+    "rasters": 50
+  },
+  "homeSearch": {
+    "calls": 2,
+    "rowsTouched": 201,
+    "wallMs": 5,
+    "note": "Mirrors list.ts MAX_SEARCH_SCAN_BATCHES=100 of 101-row RPC pages, JS-filter for q. No SQL name/address predicate. This seed is 200 walks so the miss stops after 2 calls; the code cap is still 100 HTTP RPCs."
+  },
+  "plans": [
+    {
+      "name": "Home: 51-walk page + hash-join node counts",
+      "sql": "with visible as ( select id from walkthroughs where deleted_at is null order by updated_at desc, id desc limit 51 ) select v.id, count(n.id) as nodes_count from visible v left join nodes n on n.walkthrough_id = v.id and ",
+      "nodeType": "Aggregate",
+      "actualRows": 51,
+      "actualTotalTimeMs": 4.85,
+      "planningTimeMs": 0.44,
+      "executionTimeMs": 4.951
+    },
+    {
+      "name": "Home: 51-walk page + hash-join photo counts",
+      "sql": "with visible as ( select id from walkthroughs where deleted_at is null order by updated_at desc, id desc limit 51 ) select v.id, count(m.id) as photos_count from visible v left join media_assets m on m.walkthrough_id = v",
+      "nodeType": "Aggregate",
+      "actualRows": 51,
+      "actualTotalTimeMs": 3.778,
+      "planningTimeMs": 0.244,
+      "executionTimeMs": 3.821
+    },
+    {
+      "name": "Home extra: floor_assets raster IN 50 source ids",
+      "sql": "select id, source_asset_id, kind, format, storage_path, original_filename, width, height from floor_assets where source_asset_id in ('20000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002','20000000",
+      "nodeType": "Bitmap Heap Scan",
+      "actualRows": 50,
+      "actualTotalTimeMs": 0.401,
+      "planningTimeMs": 0.162,
+      "executionTimeMs": 0.424
+    },
+    {
+      "name": "Home extra: walkthroughs page_order IN 50",
+      "sql": "select id, page_order from walkthroughs where id in ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000004','00000000-0",
+      "nodeType": "Index Scan",
+      "actualRows": 50,
+      "actualTotalTimeMs": 0.07,
+      "planningTimeMs": 0.087,
+      "executionTimeMs": 0.089
+    },
+    {
+      "name": "Walk open: nodes unbounded (details.ts)",
+      "sql": "select id, floor_id, node_type_id, title, page_index, x_pct, y_pct, updated_at, created_during_recording_id from nodes where walkthrough_id = '00000000-0000-4000-8000-000000000001' and deleted_at is null order by updated",
+      "nodeType": "Index Scan",
+      "actualRows": 1200,
+      "actualTotalTimeMs": 0.458,
+      "planningTimeMs": 0.077,
+      "executionTimeMs": 0.648
+    },
+    {
+      "name": "Walk open: media unbounded",
+      "sql": "select id, kind, node_id, captured_at_ms, storage_path, created_during_recording_id from media_assets where walkthrough_id = '00000000-0000-4000-8000-000000000001' and deleted_at is null order by captured_at_ms",
+      "nodeType": "Index Scan",
+      "actualRows": 3600,
+      "actualTotalTimeMs": 1.367,
+      "planningTimeMs": 0.081,
+      "executionTimeMs": 3.432
+    },
+    {
+      "name": "Walk open: notes unbounded",
+      "sql": "select id, node_id, floor_id, walkthrough_id, input_kind, text, version, updated_at, created_during_recording_id from notes where walkthrough_id = '00000000-0000-4000-8000-000000000001' and deleted_at is null order by up",
+      "nodeType": "Index Scan",
+      "actualRows": 1200,
+      "actualTotalTimeMs": 0.476,
+      "planningTimeMs": 0.119,
+      "executionTimeMs": 0.663
+    },
+    {
+      "name": "Walk open: nodes one page (page_index = 0, index exists)",
+      "sql": "select id from nodes where walkthrough_id = '00000000-0000-4000-8000-000000000001' and deleted_at is null and page_index = 0",
+      "nodeType": "Index Scan",
+      "actualRows": 24,
+      "actualTotalTimeMs": 0.02,
+      "planningTimeMs": 0.068,
+      "executionTimeMs": 0.036
+    },
+    {
+      "name": "Walk open Nightly: suite-fields second unbounded nodes select",
+      "sql": "select id, suite_device_id, building, wing, floor_label, location from nodes where walkthrough_id = '00000000-0000-4000-8000-000000000001' and deleted_at is null",
+      "nodeType": "Index Scan",
+      "actualRows": 1200,
+      "actualTotalTimeMs": 0.412,
+      "planningTimeMs": 0.061,
+      "executionTimeMs": 0.598
+    },
+    {
+      "name": "Walk open Nightly: page_locations",
+      "sql": "select floor_id, page_index, building, wing, floor_label from page_locations where walkthrough_id = '00000000-0000-4000-8000-000000000001'",
+      "nodeType": "Bitmap Heap Scan",
+      "actualRows": 50,
+      "actualTotalTimeMs": 0.028,
+      "planningTimeMs": 0.076,
+      "executionTimeMs": 0.048
+    },
+    {
+      "name": "Walk open: global node_types unbounded",
+      "sql": "select id, name from node_types where deleted_at is null and walkthrough_id is null order by created_at",
+      "nodeType": "Index Scan",
+      "actualRows": 80,
+      "actualTotalTimeMs": 0.038,
+      "planningTimeMs": 0.084,
+      "executionTimeMs": 0.16
+    },
+    {
+      "name": "Walk open: nodes limit 1000 (PostgREST max_rows)",
+      "sql": "select id from nodes where walkthrough_id = '00000000-0000-4000-8000-000000000001' and deleted_at is null order by updated_at desc limit 1000",
+      "nodeType": "Limit",
+      "actualRows": 1000,
+      "actualTotalTimeMs": 0.668,
+      "planningTimeMs": 0.08,
+      "executionTimeMs": 0.85
+    },
+    {
+      "name": "Nodes list CSV: transcript_cues cap 20000",
+      "sql": "select start_ms, end_ms, text from transcript_cues where transcript_id = '60000000-0000-4000-8000-000000000001' and walkthrough_id = '00000000-0000-4000-8000-000000000001' and deleted_at is null order by cue_index limit ",
+      "nodeType": "Limit",
+      "actualRows": 5000,
+      "actualTotalTimeMs": 5.445,
+      "planningTimeMs": 0.071,
+      "executionTimeMs": 6.418
+    }
+  ],
+  "liveUnsigned": {
+    "qHtml": {
+      "samples": [
+        {
+          "http": 200,
+          "ttfbMs": 125,
+          "bytes": 7215,
+          "location": ""
+        },
+        {
+          "http": 200,
+          "ttfbMs": 40,
+          "bytes": 7215,
+          "location": ""
+        },
+        {
+          "http": 200,
+          "ttfbMs": 38,
+          "bytes": 7215,
+          "location": ""
+        },
+        {
+          "http": 200,
+          "ttfbMs": 43,
+          "bytes": 7215,
+          "location": ""
+        },
+        {
+          "http": 200,
+          "ttfbMs": 36,
+          "bytes": 7215,
+          "location": ""
+        }
+      ],
+      "first": 125,
+      "later": [
+        40,
+        38,
+        43,
+        36
+      ],
+      "median": 40
+    },
+    "homeApi": {
+      "samples": [
+        {
+          "http": 307,
+          "ttfbMs": 500,
+          "bytes": 0,
+          "location": "https://walkthru-ey6.pages.dev/auth"
+        },
+        {
+          "http": 307,
+          "ttfbMs": 268,
+          "bytes": 0,
+          "location": "https://walkthru-ey6.pages.dev/auth"
+        },
+        {
+          "http": 307,
+          "ttfbMs": 561,
+          "bytes": 0,
+          "location": "https://walkthru-ey6.pages.dev/auth"
+        },
+        {
+          "http": 307,
+          "ttfbMs": 271,
+          "bytes": 0,
+          "location": "https://walkthru-ey6.pages.dev/auth"
+        },
+        {
+          "http": 307,
+          "ttfbMs": 50,
+          "bytes": 0,
+          "location": "https://walkthru-ey6.pages.dev/auth"
+        },
+        {
+          "http": 307,
+          "ttfbMs": 243,
+          "bytes": 0,
+          "location": "https://walkthru-ey6.pages.dev/auth"
+        }
+      ],
+      "first": 500,
+      "later": [
+        268,
+        561,
+        271,
+        50,
+        243
+      ],
+      "median": 269
+    },
+    "staticHome": {
+      "samples": [
+        {
+          "http": 200,
+          "ttfbMs": 77,
+          "bytes": 7215,
+          "location": ""
+        },
+        {
+          "http": 200,
+          "ttfbMs": 35,
+          "bytes": 7215,
+          "location": ""
+        },
+        {
+          "http": 200,
+          "ttfbMs": 31,
+          "bytes": 7215,
+          "location": ""
+        },
+        {
+          "http": 200,
+          "ttfbMs": 49,
+          "bytes": 7215,
+          "location": ""
+        },
+        {
+          "http": 200,
+          "ttfbMs": 39,
+          "bytes": 7215,
+          "location": ""
+        }
+      ],
+      "first": 77,
+      "later": [
+        35,
+        31,
+        49,
+        39
+      ],
+      "median": 39
+    }
+  },
+  "heapPeek": {
+    "session": "walkthu-heap-214",
+    "alive": true,
+    "nSamples": 59,
+    "last": {
+      "elapsedSec": 2411,
+      "cdp": {
+        "JSHeapUsedSize": 8039628,
+        "Nodes": 958,
+        "JSEventListeners": 811,
+        "Documents": 12
+      },
+      "net": {
+        "req": 50,
+        "fail": 0
+      }
+    },
+    "t8ToNow": {
+      "heapBytes": 13016,
+      "dom": -6
+    }
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.283852,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_9w5wt6ZjBv2tBKay6KtzkFpBxCx7 c262f79e watch-214; watch-215 32307a87 not listed; last READY 956bcf95",
+    "homeFirstControlMs": 5184,
+    "maxSearchScanBatches": 100,
+    "clientDebounceMs": 100
+  }
+}
