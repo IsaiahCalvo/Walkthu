@@ -1,23 +1,30 @@
 // Audio attach modal styles — three-option card layout (record / upload / link-master).
-// Pattern: share-modal.tsx + share-modal-styles.ts (Phase 2 sibling).
+// It wears Survey's DialogCard look, the same one every Walkthru dialog uses
+// (KAL-851, KAL-925): scrim under an 8px blur, a 10px card with a line
+// border, a 16px bold title, the shared close (DialogCloseButton) and buttons.
+import {
+  DIALOG_HEAD,
+  DIALOG_NATIVE,
+  DIALOG_TITLE,
+  buttonClass,
+} from "../../dialog-look";
 
-export const AUDIO_MODAL_CLASS =
-  "fixed left-1/2 top-1/2 w-[360px] max-w-[90vw] -translate-x-1/2 -translate-y-1/2 rounded-[12px] bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[0_10px_40px_rgba(0,0,0,0.4)] backdrop:bg-[rgba(15,17,21,0.85)] backdrop:backdrop-blur-md";
+export const AUDIO_MODAL_CLASS = `w-[360px] ${DIALOG_NATIVE}`;
 
-export const AUDIO_MODAL_HEAD_CLASS =
-  "flex items-center justify-between gap-3 px-5 pt-5 pb-3 border-b-[1px] border-[var(--divider-on-surface)]";
+export const AUDIO_MODAL_HEAD_CLASS = DIALOG_HEAD;
 
-export const AUDIO_MODAL_TITLE_CLASS = "text-[15px] font-semibold leading-[1.2]";
+export const AUDIO_MODAL_TITLE_CLASS = DIALOG_TITLE;
 
-export const AUDIO_MODAL_CLOSE_BTN_CLASS =
-  "flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
+export const AUDIO_MODAL_BODY_CLASS = "flex flex-col gap-3 px-[18px] pb-4";
 
-export const AUDIO_MODAL_BODY_CLASS = "flex flex-col gap-3 px-5 py-4";
+const AUDIO_OPTION_CARD_SHAPE =
+  "flex flex-col gap-2 rounded-[8px] p-4 border border-[var(--divider-on-surface)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)]";
 
-export const AUDIO_OPTION_CARD_CLASS =
-  "flex flex-col gap-2 rounded-[8px] bg-[var(--surface-section)] p-4 border border-[var(--divider-on-surface)] transition-colors";
+export const AUDIO_OPTION_CARD_CLASS = `${AUDIO_OPTION_CARD_SHAPE} bg-[var(--surface-section)]`;
 
-export const AUDIO_OPTION_CARD_SELECTED_CLASS = "border-[var(--accent)]";
+/** The chosen card (recording now) takes the app's one selected fill, as
+ * Survey's chosen row does: grey, never a coral frame. */
+export const AUDIO_OPTION_CARD_SELECTED_CLASS = `${AUDIO_OPTION_CARD_SHAPE} bg-[var(--bg-elev-3)]`;
 
 export const AUDIO_OPTION_CARD_DISABLED_CLASS = "opacity-50 cursor-not-allowed";
 
@@ -27,8 +34,7 @@ export const AUDIO_OPTION_HEADER_CLASS =
 export const AUDIO_OPTION_SUB_CLASS =
   "text-[13px] text-[var(--text-on-surface-muted)]";
 
-export const AUDIO_OPTION_CTA_CLASS =
-  "rounded-md bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-[var(--on-accent)] transition-colors enabled:hover:bg-[var(--accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed self-start";
+export const AUDIO_OPTION_CTA_CLASS = `${buttonClass("primary")} self-start`;
 
 // Recording-active indicator — destructive color per UI-SPEC §Color.
 export const RECORDING_DOT_CLASS =

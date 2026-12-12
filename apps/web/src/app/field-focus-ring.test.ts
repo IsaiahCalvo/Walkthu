@@ -19,6 +19,10 @@ describe("text fields show the 2px ring from the keyboard", () => {
     expect(rule).toContain("outline-offset: 1px");
   });
 
+  it("rings drop-downs too, over their own outline-none (#700)", () => {
+    expect(rule).toMatch(/^\s*select,$/m);
+  });
+
   it("only while focus moves by keyboard, never after a click", () => {
     expect(rule.startsWith('html[data-focus-ring="keyboard"]')).toBe(true);
     expect(rule).toContain(":focus-visible");

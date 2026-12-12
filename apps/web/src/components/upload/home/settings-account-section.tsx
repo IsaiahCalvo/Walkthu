@@ -276,9 +276,10 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
               }
               onClick={() => setDeleteOpen(true)}
               // Survey's account-btn-danger account-btn-sm (KAL-851): 28px, 12px
-              // semibold red words on the soft red, a red line, 28% red on hover.
+              // semibold red words on the soft red, a red line, 28% red on hover,
+              // 40% pressed, at once (KAL-925).
               data-plain-states
-              className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[6px] border border-[var(--destructive)] bg-[var(--danger-soft)] px-3 text-[12px] font-semibold leading-none text-[var(--danger-text)] transition-colors duration-[var(--motion-state)] enabled:hover:bg-[rgba(239,68,68,0.28)] disabled:cursor-not-allowed disabled:border-[var(--border-1)] disabled:bg-transparent disabled:text-[var(--disabled-ink)] pointer-coarse:h-9 max-md:min-h-[44px]"
+              className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[6px] border border-[var(--destructive)] bg-[var(--danger-soft)] px-3 text-[12px] font-semibold leading-none text-[var(--danger-text)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--danger-soft-hover)] enabled:active:bg-[var(--danger-soft-pressed)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:border-[var(--border-1)] disabled:bg-transparent disabled:text-[var(--disabled-ink)] pointer-coarse:h-9 max-md:min-h-[44px]"
             >
               Delete this account
             </button>

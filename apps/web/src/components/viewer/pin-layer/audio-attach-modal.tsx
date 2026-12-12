@@ -4,7 +4,6 @@ import {
   AUDIO_MODAL_CLASS,
   AUDIO_MODAL_HEAD_CLASS,
   AUDIO_MODAL_TITLE_CLASS,
-  AUDIO_MODAL_CLOSE_BTN_CLASS,
   AUDIO_MODAL_BODY_CLASS,
   AUDIO_OPTION_CARD_CLASS,
   AUDIO_OPTION_CARD_SELECTED_CLASS,
@@ -15,6 +14,7 @@ import {
   RECORDING_DOT_CLASS,
   RECORDING_ELAPSED_CLASS,
 } from "./audio-attach-modal-styles";
+import { DialogCloseButton } from "../../dialog-close-button";
 import { isClickOutsideDialog } from "../share-modal-behavior";
 import { startAudioRecording, formatDuration, type AudioRecorderHandle } from "./audio-recorder";
 import { ACCEPT_AUDIO, audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
@@ -314,21 +314,13 @@ export function AudioAttachModal({
     >
       <header className={AUDIO_MODAL_HEAD_CLASS}>
         <h2 className={AUDIO_MODAL_TITLE_CLASS}>Add audio</h2>
-        <button
-          type="button"
-          aria-label="Close add-audio dialog"
-          title="Close"
-          onClick={handleClose}
-          className={AUDIO_MODAL_CLOSE_BTN_CLASS}
-        >
-          ×
-        </button>
+        <DialogCloseButton onClick={handleClose} label="Close add-audio dialog" />
       </header>
 
       <div className={AUDIO_MODAL_BODY_CLASS}>
         {/* OPTION 1 — Record now */}
         <section
-          className={`${AUDIO_OPTION_CARD_CLASS}${recording ? ` ${AUDIO_OPTION_CARD_SELECTED_CLASS}` : ""}`}
+          className={recording ? AUDIO_OPTION_CARD_SELECTED_CLASS : AUDIO_OPTION_CARD_CLASS}
           data-testid="audio-option-record"
         >
           <h3 className={AUDIO_OPTION_HEADER_CLASS}>Record now</h3>

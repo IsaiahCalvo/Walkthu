@@ -11,6 +11,11 @@ import {
   type MeasureScale,
   type MeasureUnit,
 } from "@/lib/measure/measure-scale";
+import { DIALOG_INPUT } from "@/components/dialog-look";
+import { SELECT_FIELD } from "@/components/upload/home/home-control-classes";
+
+/** The dialog field look on a drop-down: 32px, 6px corners, an edge line. */
+const SCALE_SELECT = `${SELECT_FIELD} h-8 pointer-coarse:min-h-11 rounded-[6px] bg-[var(--paper-deep)] px-1.5 text-[13px] text-[var(--ink)]`;
 
 /**
  * Asks for the sheet's scale the first time something is measured on it, or
@@ -94,7 +99,7 @@ export function MeasureScalePrompt({
               setLength(event.target.value);
               setError(null);
             }}
-            className="h-8 min-w-0 flex-1 rounded-sm bg-[var(--bg-elev-2)] px-2 text-[var(--text-primary)] outline-none"
+            className={`${DIALOG_INPUT} flex-1`}
           />
           <select
             aria-label="Unit"
@@ -102,7 +107,7 @@ export function MeasureScalePrompt({
             onChange={(event) => {
               if (isMeasureUnit(event.target.value)) setUnit(event.target.value);
             }}
-            className="h-8 rounded-sm bg-[var(--bg-elev-2)] px-1 text-[var(--text-primary)] outline-none"
+            className={SCALE_SELECT}
           >
             {(Object.keys(MEASURE_UNITS) as MeasureUnit[]).map((key) => (
               <option key={key} value={key}>
@@ -129,7 +134,7 @@ export function MeasureScalePrompt({
           aria-label="Drawing scale"
           value={presetId}
           onChange={(event) => setPresetId(event.target.value)}
-          className={`h-8 rounded-sm bg-[var(--bg-elev-2)] px-1 text-[var(--text-primary)] outline-none ${canCalibrate ? "ml-5" : ""}`}
+          className={`${SCALE_SELECT} ${canCalibrate ? "ml-5" : ""}`}
         >
           {MEASURE_PRESETS.map((preset) => (
             <option key={preset.id} value={preset.id}>

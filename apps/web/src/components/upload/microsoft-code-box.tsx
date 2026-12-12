@@ -1,5 +1,6 @@
 "use client";
 
+import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import { useState, type FormEvent } from "react";
 import { buttonClass } from "@/components/dialog-look";
 import { createClient } from "@/utils/supabase/client";
@@ -58,7 +59,7 @@ export function MicrosoftCodeBox({ onDone }: { onDone: () => void }) {
           autoCapitalize="characters"
           spellCheck={false}
           autoFocus
-          className="h-8 min-w-0 flex-1 rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-2.5 font-mono text-[13px] tracking-wider text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+          className={`h-8 min-w-0 flex-1 rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-2.5 font-mono text-[13px] tracking-wider text-[var(--ink)] outline-none ${FIELD_FOCUS}`}
         />
         <button
           type="submit"
