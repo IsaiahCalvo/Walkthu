@@ -1,0 +1,51 @@
+{
+  "measuredAt": "2026-12-12T17:54:14.269802+00:00",
+  "window": 26,
+  "productCommit": "ddd6300d",
+  "previousWindowStartCommit": "d16d60b2",
+  "movedDuringWindow": [
+    "611fe5b0 #1039 Home tabs",
+    "ddd6300d #1040 README"
+  ],
+  "nightly": "READY dpl_4VEq18T1B67Dh7ZenJB1HU8xWAbG of ddd6300d",
+  "liveApp": "app-BvuSBtDw.js",
+  "pdfiumBytes": 4626775,
+  "manifestBytes": 473,
+  "manifestTtfbSec": 0.276049,
+  "cmaps": "404 no-store",
+  "homeFirstControlMs": 5175,
+  "homeFirstControlWatch": 252,
+  "leftoverLatestListed": {
+    "sha": "1b204e24",
+    "id": "dpl_CrmmD7pUbB3Gpk3ZnYECXCXn6MzH",
+    "watch": 254,
+    "state": "CANCELED"
+  },
+  "lastReady": "956bcf95",
+  "heapHarvest": {
+    "session": "walkthu-heap-254",
+    "elapsedSec": 3617,
+    "samples": 89,
+    "deltaHeapBytes": 8960,
+    "deltaDom": -6
+  },
+  "cycles": [
+    249,
+    250,
+    251,
+    252,
+    253,
+    254,
+    255,
+    256,
+    257
+  ],
+  "nothingClosed": [
+    "#764",
+    "#759",
+    "#761",
+    "#886",
+    "#853",
+    "#817 already closed"
+  ]
+}
