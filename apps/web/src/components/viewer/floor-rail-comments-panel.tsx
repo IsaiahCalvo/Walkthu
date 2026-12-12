@@ -1,5 +1,6 @@
 "use client";
 
+import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   COMMENT_MAX_CHARS,
@@ -108,7 +109,7 @@ function CommentBox({
           if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void submit();
           if (event.key === "Escape") onCancel?.();
         }}
-        className="w-full resize-y rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-[6px] text-[13px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+        className={`w-full resize-y rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-[6px] text-[13px] text-[var(--text-primary)] outline-none ${FIELD_FOCUS}`}
       />
       {matches.length > 0 ? (
         <div role="listbox" aria-label="People on this walkthrough" className="absolute left-0 right-0 z-10 rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] py-1 shadow-lg">

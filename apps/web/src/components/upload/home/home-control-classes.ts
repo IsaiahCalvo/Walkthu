@@ -19,7 +19,12 @@ const FIELD_BASE =
   "border border-[var(--edge)] outline-none transition-[border-color,box-shadow] duration-[var(--motion-state)] ease-[var(--ease-state)] disabled:cursor-not-allowed disabled:border-[var(--border-1)] disabled:text-[var(--text-muted)]";
 // Only a field you can type in reacts: a read-only one (a copy-me link, the
 // account email) or a disabled one stays still.
-export const FIELD = `${FIELD_BASE} placeholder:text-[var(--text-muted)] disabled:placeholder:text-[var(--text-off)] [&:read-write:hover]:shadow-[inset_0_0_0_100px_var(--state-hover)] [&:read-write:focus]:border-[var(--text-muted)] [&:read-write:focus]:shadow-[inset_0_0_0_100px_var(--bg-elev-3)]`;
+// The focus step alone, for a field elsewhere that keeps its own size, edge
+// and fill (the floor rail, the sign-in card, the guest name): the line turns
+// caption grey and the field steps up to raised-2. Never the accent.
+export const FIELD_FOCUS =
+  "[&:read-write:focus]:border-[var(--text-muted)] [&:read-write:focus]:shadow-[inset_0_0_0_100px_var(--bg-elev-3)]";
+export const FIELD = `${FIELD_BASE} placeholder:text-[var(--text-muted)] disabled:placeholder:text-[var(--text-off)] [&:read-write:hover]:shadow-[inset_0_0_0_100px_var(--state-hover)] ${FIELD_FOCUS}`;
 // Browsers count every <select> as read-only, so a drop-down keys off
 // enabled instead.
 export const SELECT_FIELD = `${FIELD_BASE} enabled:hover:shadow-[inset_0_0_0_100px_var(--state-hover)] focus:border-[var(--text-muted)]`;

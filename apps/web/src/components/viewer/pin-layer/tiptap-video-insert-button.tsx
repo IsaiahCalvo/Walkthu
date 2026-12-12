@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import { isValidYoutubeUrl } from "@tiptap/extension-youtube";
 import type { Editor } from "@tiptap/react";
 import { Video } from "lucide";
@@ -92,7 +93,7 @@ export function TipTapVideoInsertButton({ editor }: TipTapVideoInsertButtonProps
                 handleCancel();
               }
             }}
-            className="h-7 rounded border border-[var(--divider-on-surface-quiet)] bg-[var(--surface)] px-2 text-[12px] text-[var(--text-on-surface)] outline-none focus:border-[var(--accent)]"
+            className={`h-7 rounded border border-[var(--divider-on-surface-quiet)] bg-[var(--surface)] px-2 text-[12px] text-[var(--text-on-surface)] outline-none ${FIELD_FOCUS}`}
           />
           {videoError && (
             <span role="alert" className="text-[11px] text-[var(--danger-text)]">

@@ -1,5 +1,6 @@
 "use client";
 
+import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import {
   useEffect,
   useId,
@@ -92,7 +93,7 @@ export function BookmarkCreateMenu({
                 onKeyDown={(event) => {
                   if (event.key === "Enter") onCreateBookmark();
                 }}
-                className="mb-2 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+                className={`mb-2 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] ${FIELD_FOCUS}`}
               />
               <label className="sr-only" htmlFor={`${menuId}-sheet`}>
                 Page number
@@ -112,7 +113,7 @@ export function BookmarkCreateMenu({
                 }}
                 inputMode="numeric"
                 pattern="[0-9]*"
-                className="mb-2 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+                className={`mb-2 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] ${FIELD_FOCUS}`}
               />
               <button
                 type="button"
@@ -319,7 +320,7 @@ function GroupDraftList({
                         )
                       }
                       placeholder="Bookmark name"
-                      className="w-full rounded border border-[var(--border-1)] bg-[var(--bg-elev-2)] px-2 py-[6px] text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+                      className={`w-full rounded border border-[var(--border-1)] bg-[var(--bg-elev-2)] px-2 py-[6px] text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] ${FIELD_FOCUS}`}
                     />
                     <input
                       type="text"
@@ -346,7 +347,7 @@ function GroupDraftList({
                       placeholder="Page number"
                       inputMode="numeric"
                       pattern="[0-9]*"
-                      className="w-full rounded border border-[var(--border-1)] bg-[var(--bg-elev-2)] px-2 py-[6px] text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+                      className={`w-full rounded border border-[var(--border-1)] bg-[var(--bg-elev-2)] px-2 py-[6px] text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] ${FIELD_FOCUS}`}
                     />
                   </>
                 )}
@@ -518,7 +519,7 @@ export function BookmarkGroupModal({
         placeholder="Enter bookmark group name"
         autoFocus
         data-dialog-initial-focus="true"
-        className="mb-5 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-[10px] text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+        className={`mb-5 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-[10px] text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] ${FIELD_FOCUS}`}
       />
       <GroupDraftList
         drafts={drafts}

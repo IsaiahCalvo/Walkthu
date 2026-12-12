@@ -3,6 +3,8 @@
 // ground with the edge border, a 40px coral button, grey provider buttons
 // and underlined text links under a line.
 
+import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
+
 export const AUTH_PAGE =
   "viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas-deep)] text-[var(--ink)]";
 
@@ -20,7 +22,7 @@ export const AUTH_LABEL =
   "mt-3.5 block text-[12px] font-semibold leading-[1.25] text-[var(--ink-muted)] first-of-type:mt-6";
 
 export const AUTH_INPUT =
-  "mt-1.5 h-[38px] w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-3 text-base sm:text-[13px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-quiet)] focus:border-[var(--accent)]";
+  `mt-1.5 h-[38px] w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-3 text-base sm:text-[13px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-quiet)] ${FIELD_FOCUS}`;
 
 export const AUTH_PRIMARY =
   "mt-5 flex h-10 w-full cursor-pointer items-center justify-center rounded-[6px] border border-[var(--accent)] bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)]";
