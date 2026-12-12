@@ -9,11 +9,11 @@ import { newProjectWalk } from "@/lib/suite/project-client";
 import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { createClient } from "@/utils/supabase/client";
-import { BUTTON, BUTTON_PRIMARY, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_TITLE } from "./home-control-classes";
+import { BUTTON, BUTTON_PRIMARY, DETAIL_HEAD, DETAIL_TITLE, ICON_BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_TITLE, PAGE_HEAD_COUNT, PAGE_TITLE } from "./home-control-classes";
 import { HomeSearchField } from "./home-search-field";
 import { useHomeWide } from "./home-pointer";
 import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
-import { DetailPlaceholder, ProjectListPane } from "./projects-panel-parts";
+import { DetailHeadPlaceholder, DetailPlaceholder, ProjectListPane } from "./projects-panel-parts";
 import { ProjectDetailBody } from "./projects-detail";
 import type { Walkthrough } from "./home-types";
 
@@ -210,7 +210,7 @@ export function ProjectsPanel({
     >
       {/* Survey's page head: a 20px title and its count, search on the right. */}
       <header className={`${PAGE_HEAD} max-sm:flex-wrap max-sm:gap-3 max-sm:px-3`}>
-        <div className="min-w-0 shrink-0">
+        <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
           <h1 className={PAGE_TITLE}>Projects</h1>
           <p className={PAGE_HEAD_COUNT} data-testid="projects-count">{count}</p>
         </div>
@@ -254,19 +254,34 @@ export function ProjectsPanel({
         >
           {project ? (
             <>
-              <div className="shrink-0 space-y-2 border-b px-[18px] py-3.5" style={{ borderColor: "var(--rule)" }}>
-                <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
-                  <button type="button" className={`${BUTTON} ${linkedProjectId ? "" : "md:hidden"}`} onClick={showAllProjects}>
+              {/* Survey's open-project head (.projects-open-head, KAL-907): one
+                  64px line, the name and its 28px buttons. The way back to
+                  all projects leads the line, and Project details is an icon
+                  in the buttons, as Survey's settings gear, so neither adds
+                  a line above the name. */}
+              <div className={DETAIL_HEAD} data-testid="project-detail-head">
+                <nav aria-label="Breadcrumb" className={`flex shrink-0 items-center gap-2 ${linkedProjectId ? "" : "md:hidden"}`}>
+                  <button type="button" className={BUTTON} onClick={showAllProjects}>
                     All projects
                   </button>
-                  {linkedProjectId === project.id ? <span aria-current="page">{project.name}</span>
-                    : loose ? <span>Not in a project</span>
-                    : <Link href={`/survey-projects/${project.id}`} className="hover:underline">Project details</Link>}
+                  {linkedProjectId === project.id ? <span aria-current="page" className="sr-only">{project.name}</span> : null}
                 </nav>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="min-w-[160px] flex-1 truncate text-[22px] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink)]">
+                <div className="flex min-w-[160px] flex-1 items-center gap-2.5">
+                  <h2 className={DETAIL_TITLE}>
                     {project.name}
                   </h2>
+                  {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Not in a project</span> : null}
+                </div>
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  {!loose && linkedProjectId !== project.id ? (
+                    <Link href={`/survey-projects/${project.id}`} aria-label="Project details" title="Project details" className={ICON_BUTTON}>
+                      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="8" cy="8" r="2" />
+                        <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" />
+                        <circle cx="8" cy="8" r="4.2" />
+                      </svg>
+                    </Link>
+                  ) : null}
                   <HomeSearchField label="Search documents" value={documentQuery} onChange={setDocumentQuery} />
                   {!loose && <button type="button" className={BUTTON} aria-expanded={shareOpen} onClick={() => {
                     setCopyStatus("");
@@ -337,7 +352,10 @@ export function ProjectsPanel({
           ) : !linkedProjectId && list && total === 0 ? (
             <p className={`px-4 py-10 text-center ${PAGE_COUNT}`}>No projects yet.</p>
           ) : (!list && !listFailed) || linkedProjectId ? (
-            <div className="px-3.5 py-2.5"><DetailPlaceholder /></div>
+            <>
+              <DetailHeadPlaceholder />
+              <div className="px-3.5 py-2.5"><DetailPlaceholder /></div>
+            </>
           ) : null}
         </section>
       </div>
