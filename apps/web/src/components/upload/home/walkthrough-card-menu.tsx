@@ -1,8 +1,8 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
-import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
+import type { ReactNode } from "react";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
+import { HomeRowMenu, type RowMenuItem } from "./home-row-menu";
 
 export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "move" | "copy" | "delete" | "send-survey" | "send-plot";
 
@@ -15,9 +15,13 @@ export type WalkthroughCardMenuState = {
   y: number;
   /** Opened by touch: finger-sized rows. */
   touch: boolean;
+  /** What opened it; focus goes back there when it closes. */
+  trigger?: HTMLElement | null;
 };
 
-const MENU_WIDTH = 185;
+export const CARD_MENU_WIDTH = 185;
+
+export const SHARE_ONE_AT_A_TIME = "Share one document at a time";
 
 const ICON = {
   viewBox: "0 0 16 16",
@@ -133,7 +137,10 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
   },
 ];
 
-/** One walkthrough's actions on Home, from its ⋯ button or a right-click. */
+/**
+ * One walkthrough's actions on Home, from its ⋯ button or a right-click,
+ * drawn by Home's one row menu (home-row-menu.tsx). `menu` null closes it.
+ */
 export function WalkthroughCardMenu({
   menu,
   canDelete = true,
@@ -143,8 +150,9 @@ export function WalkthroughCardMenu({
   canMove = true,
   onAction,
   onClose,
+  onExplain,
 }: {
-  menu: WalkthroughCardMenuState;
+  menu: WalkthroughCardMenuState | null;
   /** False greys out Delete: this person may not delete the walkthrough. */
   canDelete?: boolean;
   /** Delete moves it to Archive (it can be undone), as Survey's does, so it
@@ -158,103 +166,36 @@ export function WalkthroughCardMenu({
   canMove?: boolean;
   onAction: (action: WalkthroughCardAction, walkthroughId: string) => void;
   onClose: () => void;
+  /** Says why a tapped row is off (a finger sees no tooltip). */
+  onExplain?: (reason: string) => void;
 }) {
   const bulk = count > 1;
-  const items = ITEMS.filter((item) =>
-    (canMove || (item.action !== "move" && item.action !== "copy")) &&
-    (!bulk || BULK_ACTIONS.includes(item.action)));
-  const ref = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const onPointerDown = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) onClose();
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("keydown", onKeyDown);
-    ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
-    return () => {
-      window.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [onClose]);
-
-  // Keep the whole menu on screen once its real height is known.
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const { height } = el.getBoundingClientRect();
-    el.style.top = `${Math.max(8, Math.min(menu.y, window.innerHeight - 8 - height))}px`;
-  }, [menu.y, menu.touch]);
-
-  const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
-  // Rendered inside Home (not portalled) so it keeps Home's palette vars.
+  const items: RowMenuItem[] = ITEMS
+    .filter((item) =>
+      (canMove || (item.action !== "move" && item.action !== "copy")) &&
+      (!bulk || BULK_ACTIONS.includes(item.action)))
+    .map((item) => ({
+      key: item.action,
+      label: item.action === "delete" && deleteArchives ? "Delete" : item.label,
+      icon: item.icon,
+      danger: item.danger,
+      // A walkthrough this person can't delete keeps its Delete row, dimmed
+      // with no hover or press (suite rules, Disabled), and says why, so the
+      // confirm box never opens for nothing.
+      reason: item.action === "delete" && !canDelete
+        ? deleteReason
+        : bulk && item.action === "share" ? SHARE_ONE_AT_A_TIME : null,
+    }));
   return (
-    <div
-      ref={ref}
-      role="menu"
-      aria-label={bulk ? `Actions for ${count} documents` : "Walkthrough actions"}
-      data-testid="walkthrough-card-menu"
-      // Survey's menu (KAL-789): a panel with a line, 8px corners, 28px rows
-      // of 13px words behind a 14px icon, and a line above Delete.
-      className="fixed z-[200] rounded-[8px] border p-1 shadow-[var(--shadow-popover)]"
-      style={{
-        left,
-        top: menu.y,
-        width: MENU_WIDTH,
-        background: "var(--paper)",
-        borderColor: "var(--rule)",
-      }}
-      onContextMenu={(event) => event.preventDefault()}
-    >
-      {items.map((item) => (
-        <Fragment key={item.action}>
-          {item.danger ? (
-            <div role="separator" className="my-1 h-px" style={{ background: "var(--rule)" }} />
-          ) : null}
-          {(() => {
-            // A walkthrough this person can't delete keeps its Delete row,
-            // dimmed with no hover or press (suite rules, Disabled), and the
-            // tooltip says why, so the confirm box never opens for nothing.
-            const shareOff = bulk && item.action === "share";
-            const off = item.action === "delete" ? !canDelete : shareOff;
-            const label = item.action === "delete" && deleteArchives ? "Delete" : item.label;
-            const ink = off ? "var(--disabled-ink)" : item.danger ? "var(--danger-text)" : "var(--ink)";
-            const iconInk = off ? "var(--disabled-ink)" : item.danger ? "var(--danger-text)" : "var(--ink-muted)";
-            return (
-          <button
-            type="button"
-            role="menuitem"
-            aria-disabled={off || undefined}
-            data-tip={off ? (shareOff ? "Share one document at a time" : deleteReason) : undefined}
-            data-tip-side={off ? "left" : undefined}
-            data-danger={item.danger ? "true" : undefined}
-            onClick={() => {
-              if (off) return;
-              // A double-clicked row must not also open the card under it.
-              swallowTrailingClicks();
-              onClose();
-              onAction(item.action, menu.walkthroughId);
-            }}
-            className={`menu-row flex w-full items-center rounded-[4px] text-left focus:outline-none ${
-              off ? "cursor-not-allowed" : "cursor-pointer focus-visible:bg-[var(--bg-elev-3)]"
-            } ${menu.touch ? "min-h-[44px] text-[14px]" : "h-7 pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px]"}`}
-            style={{ color: ink }}
-          >
-            <span
-              className="inline-flex shrink-0"
-              style={{ color: iconInk }}
-            >
-              {item.icon}
-            </span>
-            {label}
-          </button>
-            );
-          })()}
-        </Fragment>
-      ))}
-    </div>
+    <HomeRowMenu
+      at={menu}
+      label={bulk ? `Actions for ${count} documents` : "Walkthrough actions"}
+      items={items}
+      width={CARD_MENU_WIDTH}
+      testId="walkthrough-card-menu"
+      onClose={onClose}
+      onExplain={onExplain}
+      onPick={(key) => { if (menu) onAction(key as WalkthroughCardAction, menu.walkthroughId); }}
+    />
   );
 }
