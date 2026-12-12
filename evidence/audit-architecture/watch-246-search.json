@@ -1,0 +1,135 @@
+{
+  "measuredAt": "2026-12-12T14:20:34.134357+00:00",
+  "productCommit": "d16d60b2",
+  "homeSearch": {
+    "calls": 2,
+    "rowsTouched": 201,
+    "wallMs": 5,
+    "note": "Mirrors list.ts MAX_SEARCH_SCAN_BATCHES=100 of 101-row RPC pages, JS-filter for q. No SQL name/address predicate. This seed is 200 walks so the miss stops after 2 calls; the code cap is still 100 HTTP RPCs."
+  },
+  "counts": {
+    "walks": 200,
+    "nodes": 2394,
+    "photos": 4794,
+    "cues": 5000,
+    "rasters": 50
+  },
+  "seedMs": 1182,
+  "code": {
+    "MAX_SEARCH_SCAN_BATCHES": 100,
+    "clientDebounceMs": 100,
+    "sqlQ": false
+  },
+  "unsigned": {
+    "spa": {
+      "url": "https://walkthru-ey6.pages.dev/?q=foo",
+      "n": 6,
+      "http": 200,
+      "firstMs": 43,
+      "later": [
+        31,
+        39,
+        37,
+        46,
+        46
+      ],
+      "medianMs": 41
+    },
+    "api": {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+      "n": 6,
+      "http": 307,
+      "firstMs": 293,
+      "later": [
+        283,
+        268,
+        57,
+        503,
+        53
+      ],
+      "medianMs": 275
+    },
+    "static": {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "n": 6,
+      "http": 200,
+      "firstMs": 40,
+      "later": [
+        49,
+        41,
+        41,
+        44,
+        47
+      ],
+      "medianMs": 42
+    },
+    "apiRows": [
+      {
+        "i": 0,
+        "http": 307,
+        "ttfbMs": 293,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "i": 1,
+        "http": 307,
+        "ttfbMs": 283,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "i": 2,
+        "http": 307,
+        "ttfbMs": 268,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "i": 3,
+        "http": 307,
+        "ttfbMs": 57,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "i": 4,
+        "http": 307,
+        "ttfbMs": 503,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "i": 5,
+        "http": 307,
+        "ttfbMs": 53,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      }
+    ]
+  },
+  "heapPeek": {
+    "elapsedSec": 2074,
+    "heap": 9411892,
+    "dom": 958,
+    "listeners": 811,
+    "documents": 12,
+    "net": 51,
+    "t8Heap": 9402920,
+    "dHeap": 8972,
+    "dDom": -6,
+    "lastJsonlAt": "2026-12-12T14:15:07.984Z",
+    "processStillRunning": true
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.365167,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_3dsFDCKe8sKgYzsxTmER1XvQkJVt 468bfef5 watch-244; watch-245 7527db2c not listed yet; last READY 956bcf95",
+    "homeFirstControlMs": 5119
+  }
+}
