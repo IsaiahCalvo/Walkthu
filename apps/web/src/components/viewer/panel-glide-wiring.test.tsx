@@ -174,12 +174,12 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     const panel = screen.getByTestId("floor-rail-panel");
     const contents = panel.firstElementChild as HTMLElement;
     expect(panel.className).toContain(PANEL_SLIDE_TIMING);
-    expect(panel.className).toContain("sm:[translate:0px_0px]");
-    expect(panel.className).toContain("sm:starting:[translate:-320px_0px]");
+    expect(panel.className).toContain("desk:[translate:0px_0px]");
+    expect(panel.className).toContain("desk:starting:[translate:-320px_0px]");
     expect(panel.className).not.toContain("clip-path");
     expect(contents.className).toContain(PANEL_SLIDE_TIMING);
-    expect(contents.className).toContain("sm:[translate:0px_0px]");
-    expect(contents.className).toContain("sm:starting:[translate:320px_0px]");
+    expect(contents.className).toContain("desk:[translate:0px_0px]");
+    expect(contents.className).toContain("desk:starting:[translate:320px_0px]");
   });
 
   it("closing, slides the panel back under the strip while the rail keeps its width", async () => {
@@ -195,11 +195,11 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     expect(back.keyframes).toEqual([{ translate: "320px 0px" }, { translate: "0px 0px" }]);
     expect(back.options).toMatchObject({ duration: 200, easing: "cubic-bezier(0.33, 1, 0.68, 1)", id: PANEL_GLIDE_ID });
     expect(panel.className).toContain(PANEL_SLIDE_TIMING);
-    expect(panel.className).toContain("sm:[translate:-320px_0px]");
-    expect(panel.className).not.toContain("sm:[translate:0px_0px]");
+    expect(panel.className).toContain("desk:[translate:-320px_0px]");
+    expect(panel.className).not.toContain("desk:[translate:0px_0px]");
     expect(contents.className).toContain(PANEL_SLIDE_TIMING);
-    expect(contents.className).toContain("sm:[translate:320px_0px]");
-    expect(contents.className).not.toContain("sm:[translate:0px_0px]");
+    expect(contents.className).toContain("desk:[translate:320px_0px]");
+    expect(contents.className).not.toContain("desk:[translate:0px_0px]");
     act(() => {
       vi.advanceTimersByTime(PANEL_EXIT_MS);
     });

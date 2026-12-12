@@ -41,7 +41,7 @@ afterEach(() => {
 it("opens the phone sheet from both Properties controls, with the selected mark's fields (#650)", async () => {
   vi.stubGlobal("innerWidth", 390);
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query === "(max-width: 767px)", addEventListener() {}, removeEventListener() {},
+    matches: query.includes("max-device-width: 599px"), addEventListener() {}, removeEventListener() {},
   }));
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("IntersectionObserver", class {

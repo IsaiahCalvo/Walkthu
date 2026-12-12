@@ -17,7 +17,7 @@ let phone = true;
 beforeEach(() => {
   phone = true;
   window.matchMedia = ((query: string) => ({
-    matches: query.includes("max-width: 639px") ? phone : false,
+    matches: query.includes("max-device-width: 599px") ? phone : false,
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},

@@ -9,7 +9,7 @@
   --notes-rail-width: 48px;
 }
 
-@media (max-width: 639px) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-viewer-scope][data-notes-rail] {
     --notes-rail-width: 0px;
   }

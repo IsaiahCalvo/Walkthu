@@ -1884,7 +1884,7 @@ function menuPositionClass(placement: FavoriteDockPlacement) {
   if (placement === "right") return "right-full top-0 mr-2";
   // On a phone the bar is centred between the two rails and the menu is
   // wider than what is left beside the gear, so the menu centres on the bar.
-  return "bottom-full left-0 mb-2 max-sm:left-1/2 max-sm:-ml-28";
+  return "bottom-full left-0 mb-2 phone:left-1/2 phone:-ml-28";
 }
 
 function GripIcon({ vertical }: { vertical: boolean }) {

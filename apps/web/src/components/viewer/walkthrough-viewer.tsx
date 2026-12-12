@@ -780,7 +780,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               <div
                 id={notesRailRootId}
                 data-panel-glide="clip"
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] max-sm:[clip-path:none]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]"
               />
               {/* Portal target for the per-pin sidebar. It sits left of the
                   right rail: under the rail its close button could not be
@@ -790,7 +790,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               <div
                 id={pinSidebarRootId}
                 data-panel-glide="move"
-                className="pointer-events-none absolute inset-y-0 right-[var(--notes-rail-width,0px)] z-[80] max-sm:inset-x-0 max-sm:right-0"
+                className="pointer-events-none absolute inset-y-0 right-[var(--notes-rail-width,0px)] z-[80] phone:inset-x-0 phone:right-0"
               />
             </div>
           </div>

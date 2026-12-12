@@ -70,7 +70,7 @@ describe("PropertiesPanel", () => {
 
   it("keeps phone Properties open when Escape cancels a field, then closes the sheet", () => {
     const matchMedia = vi.fn((media: string) => ({
-      matches: media === "(max-width: 767px)",
+      matches: media.includes("max-device-width: 599px"),
       media,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),

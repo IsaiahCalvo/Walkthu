@@ -898,7 +898,7 @@
   background: var(--bg-elev-2);
   color: var(--text-primary);
 }
-@media (max-width: 639px) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .document-view-pill__step {
     display: none;
   }
@@ -1018,7 +1018,7 @@
 /* Phone and touch tap targets >=44px (#411): keep desktop chrome compact while
    giving narrow phone viewports and coarse pointers 44px colour swatches and
    Width / Style / Endings pickers. */
-@media (max-width: 639px), (pointer: coarse) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px), (pointer: coarse) {
   .chrome-pill {
     height: 44px;
     min-height: 44px;
@@ -1137,7 +1137,7 @@
     translate: 0 -100%;
   }
 }
-@media (max-width: 639px) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-testid="viewer-tool-subrow"] {
     animation-name: wt-subrow-drop-in;
   }
@@ -1161,7 +1161,7 @@
    fill the top bar, which squeezed the tool row to a few pixels, so no
    markup tool could be reached (#537). As in Survey, the phone header holds
    history and pages, and the tools get their own line below it. */
-@media (max-width: 639px) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) .viewer-toolbar-grid {
     height: auto;
     grid-template-rows: 48px 48px;

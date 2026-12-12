@@ -13,7 +13,7 @@ function mockMatchMedia(narrow: boolean) {
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({
-      matches: narrow && query.includes("max-width: 639px"),
+      matches: narrow && query.includes("max-device-width: 599px"),
       media: query,
       onchange: null,
       addEventListener: vi.fn(),
@@ -198,7 +198,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(quickBarCss).toMatch(/\.selection-quick-bar \{[^}]*-webkit-overflow-scrolling: touch;/s);
     expect(quickBarCss).toMatch(/\.selection-quick-bar__button \{[^}]*flex: 0 0 auto;/s);
     expect(quickBarCss).toMatch(/\.selection-quick-bar__popover \{[^}]*position: fixed;[^}]*z-index: 1000;/s);
-    const phoneMedia = quickBarCss.match(/@media \(max-width: 639px\), \(pointer: coarse\) \{[\s\S]*?\n\}/)?.[0];
+    const phoneMedia = quickBarCss.match(/@media screen and \(max-device-width: 599px\), screen and \(max-device-height: 599px\), \(pointer: coarse\) \{[\s\S]*?\n\}/)?.[0];
     expect(phoneMedia).toBeTruthy();
     expect(phoneMedia).toMatch(/\.selection-quick-bar__button \{[^}]*width: 44px;[^}]*height: 44px;/s);
   });

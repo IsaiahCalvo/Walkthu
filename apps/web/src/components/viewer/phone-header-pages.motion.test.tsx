@@ -11,7 +11,7 @@ vi.mock("@/lib/release-channel", () => ({ isWebFeatureOn: () => false }));
 
 beforeEach(() => {
   window.matchMedia = ((query: string) => ({
-    matches: query.includes("max-width: 639px"),
+    matches: query.includes("max-device-width: 599px"),
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},

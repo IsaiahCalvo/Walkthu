@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* The suite's one phone rule (lib/phone-layout.ts, Survey's layoutMode): the
+   screen's short side under 600 px. `phone:` and `desk:` follow the screen,
+   never the window width, so the code and the classes never disagree. */
+@custom-variant phone {
+  @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+    @slot;
+  }
+}
+@custom-variant desk {
+  @media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+    @slot;
+  }
+}
+
 /* One font for the chrome, as in every suite app: Geist for words, Geist Mono
    for numbers that line up. next/font loads both in layout.tsx. Words drawn
    on a page keep their own font (see [data-mark-font] below). */
@@ -1072,7 +1086,7 @@ html[data-focus-ring="keyboard"]
 /* A finger needs 44px (#955, phone and tablet pass). Every menu row grows
    to that on a touch screen or a phone-wide window. Outside the layer, so it
    beats a row's own fixed height. */
-@media (pointer: coarse), (max-width: 767px) {
+@media (pointer: coarse), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .menu-row {
     min-height: 44px;
   }
@@ -1308,7 +1322,7 @@ select {
 }
 /* Phones: the viewer's toast stack stands clear of the bottom tool bar, as
    Survey's marks-hidden chip does. */
-@media (max-width: 639px) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-toast-stack] {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
   }
@@ -1321,13 +1335,13 @@ select {
   --viewer-notice-subrow: 36px;
 }
 
-@media (pointer: coarse), (max-width: 639px) {
+@media (pointer: coarse), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) {
     --viewer-notice-subrow: 48px;
   }
 }
 
-@media (max-width: 639px) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-popup-portal] > [data-load-failure="compact"] {
     top: calc(64px + var(--viewer-notice-subrow, 0px));
   }

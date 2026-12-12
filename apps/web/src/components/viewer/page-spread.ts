@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { PHONE_LAYOUT_MEDIA } from "@/lib/phone-layout";
 import { isWebFeatureOn } from "@/lib/release-channel";
 
 // Page view (Nightly, flag "page-spreads"), as in Survey: Single (one
@@ -18,7 +19,7 @@ export const PAGE_SPREADS: ReadonlyArray<{ id: Exclude<PageSpread, "grid">; labe
 ];
 
 const STORAGE_KEY = "walkthrough.pageSpread";
-const PHONE_QUERY = "(max-width: 767px)";
+const PHONE_QUERY = PHONE_LAYOUT_MEDIA;
 
 /** Nightly "suite-match": Survey's Pages row adds Grid, N pages to a row
  * (Survey: src/utils/pageSpreads.js, 'grid-N' and 'grid-auto'). */

@@ -98,7 +98,7 @@ describe("Walkthru viewer polish", () => {
 
   it("returns keyboard focus from the phone View dialog to its chevron on Escape", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: query.includes("max-width: 639px"),
+      matches: query.includes("max-device-width: 599px"),
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     }));

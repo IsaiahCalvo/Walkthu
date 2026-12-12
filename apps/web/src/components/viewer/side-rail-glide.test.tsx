@@ -113,20 +113,20 @@ describe("left Pages rail closes in one glide (KAL-865)", () => {
     expect(panel.className).toContain("flex");
     expect(panel.hasAttribute("inert")).toBe(false);
     // The contents keep the full panel width while the rail narrows.
-    expect((panel.firstElementChild as HTMLElement).className).toContain("sm:w-[320px]");
+    expect((panel.firstElementChild as HTMLElement).className).toContain("desk:w-[320px]");
 
     fireEvent.click(screen.getByRole("button", { name: "Close Pages" }));
     const rail = screen.getByTestId("floor-rail");
     expect(panel.className).not.toMatch(/(^| )hidden( |$)/);
     expect(panel.hasAttribute("inert")).toBe(true);
     expect(rail.hasAttribute("data-leaving")).toBe(true);
-    expect(rail.className).not.toContain("max-sm:hidden");
+    expect(rail.className).not.toContain("phone:hidden");
 
     act(() => {
       vi.advanceTimersByTime(PANEL_EXIT_MS);
     });
     expect(panel.className).toMatch(/(^| )hidden( |$)/);
-    expect(rail.className).toContain("max-sm:hidden");
+    expect(rail.className).toContain("phone:hidden");
   });
 });
 
@@ -151,7 +151,7 @@ describe("phone rails slide on the panel time (KAL-865)", () => {
     const viewer = readFileSync(path.resolve(__dirname, "walkthrough-viewer.tsx"), "utf8");
     const slot = viewer.match(/id=\{notesRailRootId\}[\s\S]*?\/>/)?.[0] ?? "";
     expect(slot).toContain('data-panel-glide="clip"');
-    expect(slot).toContain("w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] max-sm:[clip-path:none]");
+    expect(slot).toContain("w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]");
     expect(slot).not.toMatch(/transition-\[width\]|overflow-hidden/);
     const sidebar = viewer.match(/id=\{pinSidebarRootId\}[\s\S]*?\/>/)?.[0] ?? "";
     expect(sidebar).toContain('data-panel-glide="move"');

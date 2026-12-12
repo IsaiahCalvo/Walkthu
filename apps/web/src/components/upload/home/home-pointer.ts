@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { usePhoneLayout } from "@/lib/phone-layout";
 
 /**
  * Home's two-pane screens (Documents with its Preview, Projects with the
@@ -41,26 +42,11 @@ export function opensOnTap(
   return !wideNow();
 }
 
-/** The phone layout (Tailwind's max-sm), where Home lists rows only, as
- * Survey's phone does: its column heads, and the grid switch in them, hide. */
-const HOME_PHONE_QUERY = "(max-width: 639.98px)";
-
-function subscribePhone(onChange: () => void): () => void {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return () => {};
-  }
-  const query = window.matchMedia(HOME_PHONE_QUERY);
-  query.addEventListener?.("change", onChange);
-  return () => query.removeEventListener?.("change", onChange);
-}
-
+/** The phone layout (lib/phone-layout.ts: the screen's short side under
+ * 600 px, Survey's rule), where Home lists rows only, as Survey's phone does:
+ * its column heads, and the grid switch in them, hide. A desktop window
+ * dragged narrow stays desktop; useHomeWide above still decides one pane or
+ * two. */
 export function useHomePhone(): boolean {
-  return useSyncExternalStore(
-    subscribePhone,
-    () =>
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia(HOME_PHONE_QUERY).matches,
-    () => false,
-  );
+  return usePhoneLayout();
 }

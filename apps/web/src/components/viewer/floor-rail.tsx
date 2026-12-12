@@ -84,12 +84,12 @@ const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as co
  * [data-phone-rail]). 320px is the panel's width (SIDE_PANEL_WIDTH).
  */
 const PANEL_SLIDE = {
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:0px_0px] sm:starting:[translate:-320px_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:-320px_0px]",
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] desk:[translate:0px_0px] desk:starting:[translate:-320px_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] desk:[translate:-320px_0px]",
 };
 const PANEL_CONTENTS_HOLD = {
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:0px_0px] sm:starting:[translate:320px_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:320px_0px]",
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] desk:[translate:0px_0px] desk:starting:[translate:320px_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] desk:[translate:320px_0px]",
 };
 export function FloorRail({
   walkthroughId,
@@ -217,7 +217,7 @@ export function FloorRail({
       ref={slotRef}
       data-testid="floor-rail-slot"
       className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 ${
-        isCollapsed ? "w-12 max-sm:w-0" : "w-[368px] max-sm:w-0"
+        isCollapsed ? "w-12 phone:w-0" : "w-[368px] phone:w-0"
       }`}
       style={isPhone && panelShown ? { zIndex: 91 } : undefined}
     >
@@ -227,7 +227,7 @@ export function FloorRail({
         data-testid="phone-left-rail-toggle"
         aria-label="Open pages and panels"
         onClick={() => setIsCollapsed(false)}
-        className="pointer-events-auto absolute left-2 top-2 z-[65] hidden h-11 w-11 items-center justify-center rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-[var(--text-secondary)] shadow-[var(--shadow-float)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] max-sm:inline-flex"
+        className="pointer-events-auto absolute left-2 top-2 z-[65] hidden h-11 w-11 items-center justify-center rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-[var(--text-secondary)] shadow-[var(--shadow-float)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] phone:inline-flex"
       >
         <RailIcon name="pages" size={20} color="currentColor" />
       </button>
@@ -248,8 +248,8 @@ export function FloorRail({
       // theirs. Its left edge cuts off the panel while it waits under the
       // strip (PANEL_SLIDE); the other three sides reach far out, so menus
       // are never cut.
-      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] max-sm:bg-[var(--bg-chrome)] sm:[clip-path:inset(-9999px_-9999px_-9999px_0px)] ${
-        isCollapsed && !panelLeaving ? "max-sm:hidden" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
+      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] phone:bg-[var(--bg-chrome)] desk:[clip-path:inset(-9999px_-9999px_-9999px_0px)] ${
+        isCollapsed && !panelLeaving ? "phone:hidden" : "phone:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
       }`}
       style={{
         width: railHoldsOpenWidth(!isCollapsed, panelLeaving) ? `${SIDE_OPEN_WIDTH}px` : `${SIDE_STRIP_WIDTH}px`,
@@ -299,7 +299,7 @@ export function FloorRail({
           >
           <div
             data-panel-glide-sync=""
-            className={`flex min-h-0 w-full flex-1 flex-col sm:w-[320px] sm:shrink-0 ${
+            className={`flex min-h-0 w-full flex-1 flex-col desk:w-[320px] desk:shrink-0 ${
               panelLeaving ? PANEL_CONTENTS_HOLD.shut : PANEL_CONTENTS_HOLD.open
             }`}
           >
