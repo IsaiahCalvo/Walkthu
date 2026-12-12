@@ -1,0 +1,81 @@
+{
+  "measuredAt": "2026-12-12T13:20:23.039834+00:00",
+  "productCommit": "d16d60b2",
+  "prices": {
+    "measuredAt": "2026-12-12T13:20:19.640202+00:00",
+    "openai": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 26951,
+      "url": "https://developers.openai.com/api/docs/pricing.md",
+      "has_0045": true,
+      "has_003": true,
+      "gpt_transcribe_snip": "scription | - | - | $0.017 / minute | | gpt-transcribe | Transcription | - | - | $0.0045 / minute | | gpt-4o-transcribe ",
+      "mini_snip": " | $2.50 | $10.00 | $0.006 / minute | | gpt-4o-mini-transcribe | Transcription | $1.25 | $5.00 | $0.003 / minute | | gpt",
+      "gpt6_luna_row": "| gpt-6-luna | $0.10 | $0.50 | $0.01 | $0.125 | $0.25 | $0.20 | $0.75 | $0.02 | $0.25 | $0.50 |",
+      "gpt6_luna_standard": "$0.10 / $0.50"
+    },
+    "cf": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 281826,
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "has_100000": true,
+      "has_paid": true,
+      "free_snip": "<tr> <td><strong>Free</strong></td> <td>100,000 per day</td> <td>No charge for duration</td> <td>10 milliseconds of CPU ",
+      "paid_snip": "<td>10 million included per month <br> +$0.30 per additional million</td> <td>No charge or limit for duration</td> <td>3"
+    },
+    "supabase": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 411126,
+      "url": "https://supabase.com/pricing",
+      "has_25": true,
+      "has_250": true,
+      "has_009": true
+    }
+  },
+  "code": {
+    "gptTranscribePerMin": 0.0045,
+    "gpt4oMiniTranscribePerMin": 0.003,
+    "pollIntervalMs": 4000,
+    "pollsPerMin": 15,
+    "dualPassOff": true,
+    "timingPerMinIfOn": 0.02,
+    "notesModel": "gpt-6-luna",
+    "notesPricesPerMillion": [
+      0.1,
+      0.5
+    ]
+  },
+  "perUserMo": {
+    "sttMin": 600,
+    "sttUsd": 2.7,
+    "notesUsd": 0.11,
+    "dualPassUsd": 0,
+    "dualPassIfOnUsd": 12.0,
+    "cfFunctions": 11580,
+    "pollShare": 0.78,
+    "variableTotalUsd": 2.81,
+    "cfFreeDau": 259
+  },
+  "functionSplit": {
+    "poll": 9000,
+    "photoProxy": 1680,
+    "homePreviews": 600,
+    "assetUrls": 150,
+    "manifestBootstrap": 150
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.220342,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_FC7Dmp5bjnna7GtHuuDgtv5brzzM 63779447 watch-242; last READY 956bcf95",
+    "homeFirstControlMs": 5119,
+    "pricesUnchangedVs": "watch-233 / watch-223"
+  }
+}
