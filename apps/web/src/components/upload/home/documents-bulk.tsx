@@ -195,6 +195,7 @@ export function useDocumentsBulk({
       itemName={moveTarget.docs[0]?.name}
       initialMode={moveTarget.mode}
       currentProjectId={onlyProjectOf(moveTarget.docs)}
+      leavingProjectIds={moveTarget.docs.flatMap(projectIdsOf)}
       onClose={() => setMoveTarget(null)}
       onConfirm={(project, mode) => docActions.changeProject(moveTarget.docs.map(toDocumentRef), project, mode)}
     />

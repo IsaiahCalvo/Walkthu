@@ -149,5 +149,9 @@ export function batchResultMessage(
 /** True for a key press meant for a field, a dialog or a menu, not the list. */
 export function keyIsForSomethingElse(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
-  return Boolean(el?.closest?.("input, textarea, select, [contenteditable], [role='dialog'], [role='menu']"));
+  if (el?.closest?.("input, textarea, select, [contenteditable], [role='dialog'], [role='menu']")) return true;
+  // While a modal dialog is open (a Move/Copy picker, a confirm, a sheet),
+  // the list behind it takes no keys, wherever the focus is (as Survey).
+  const doc = el?.ownerDocument ?? (typeof document === "undefined" ? null : document);
+  return Boolean(doc?.querySelector("[role='dialog'][aria-modal='true'], [role='alertdialog']"));
 }

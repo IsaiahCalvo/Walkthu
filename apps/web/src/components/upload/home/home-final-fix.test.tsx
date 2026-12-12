@@ -7,6 +7,8 @@ import { HomeIndex } from "./home-index";
 import { deleteModeFor } from "./documents-bulk";
 import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 import { useHomeToast } from "./home-toast";
+import { MoveToProjectDialog, changeProjectLine } from "./move-to-project-dialog";
+import { stubPhoneMedia } from "@/test/phone-media";
 import type { Walkthrough } from "./home-types";
 
 const mocks = vi.hoisted(() => ({
@@ -183,5 +185,65 @@ describe("Undo on a toast (D10)", () => {
     fireEvent.click(button);
     fireEvent.click(button);
     expect(undo).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the Move/Copy picker (P1, D3, D6)", () => {
+  const list = async () => ({
+    projects: [
+      { id: "p1", name: "Lobby", role: "editor" },
+      { id: "p2", name: "Roof", role: "editor" },
+      { id: "p3", name: "Annex", role: "editor" },
+    ],
+    previousOffset: null,
+    nextOffset: null,
+  });
+
+  it("takes the focus on its search on a desktop, and the list behind takes no keys", async () => {
+    stubPhoneMedia(false);
+    render(<Home startSelectMode />);
+    fireEvent.click(card("a"));
+    const bar = screen.getByRole("toolbar", { name: "Selection actions" });
+    await act(async () => {
+      fireEvent.click(within(bar).getByRole("button", { name: "Move to project…" }));
+    });
+    const dialog = screen.getByTestId("move-to-project-dialog");
+    expect(document.activeElement).toBe(within(dialog).getByRole("searchbox", { name: "Search projects" }));
+    // Cmd+A on the page while the picker is open picks nothing behind it.
+    fireEvent.keyDown(window, { key: "a", metaKey: true });
+    expect([...document.querySelectorAll("[data-walkthrough-card][data-selected='true']")]).toHaveLength(1);
+  });
+
+  it("names every project a Move from Documents leaves (D6)", async () => {
+    render(
+      <MoveToProjectDialog count={1} itemName="Alpha" initialMode="move" leavingProjectIds={["p1", "p2", "p3"]}
+        onConfirm={vi.fn()} onClose={vi.fn()} loadProjects={list} />,
+    );
+    await screen.findByRole("option", { name: "Roof" });
+    expect(screen.getByTestId("move-to-project-line").textContent)
+      .toBe("Moves it into the project you pick.Also leaves: Lobby, Roof and Annex");
+    fireEvent.click(screen.getByRole("option", { name: "Roof" }));
+    expect(screen.getByTestId("move-to-project-also").textContent).toBe("Also leaves: Lobby and Annex");
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    expect(screen.queryByTestId("move-to-project-also")).toBeNull();
+  });
+
+  it("says a Move from a project's own list leaves only that project", () => {
+    expect(changeProjectLine("move", 2, ["Lobby"])).toEqual({ line: "Moves them out of Lobby into the project you pick.", also: null });
+    expect(changeProjectLine("move", 1, [])).toEqual({ line: "Adds it to the project you pick.", also: null });
+  });
+
+  it("is the phone's bottom sheet on a phone, with Move here pinned at its foot (P1)", async () => {
+    stubPhoneMedia(true);
+    const onClose = vi.fn();
+    render(
+      <MoveToProjectDialog count={2} initialMode="move" onConfirm={vi.fn()} onClose={onClose} loadProjects={list} />,
+    );
+    const sheet = await screen.findByTestId("move-to-project-dialog");
+    expect(sheet.className).toContain("phone-sheet");
+    expect(sheet.querySelector(".phone-sheet__foot")?.textContent).toContain("Move here");
+    expect(within(sheet).getByRole("searchbox", { name: "Search projects" }).className).toContain("phone:text-[16px]");
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close move or copy to a project" }));
+    expect(onClose).toHaveBeenCalled();
   });
 });

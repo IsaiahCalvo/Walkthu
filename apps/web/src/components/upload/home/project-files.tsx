@@ -363,6 +363,7 @@ export function ProjectFiles({
           itemName={moveTarget.docs[0]?.name}
           initialMode={moveTarget.mode}
           currentProjectId={project.id}
+          leavingProjectIds={[project.id]}
           onClose={() => setMoveTarget(null)}
           onConfirm={(destination, mode) => actions.changeProject(moveTarget.docs, destination, mode)}
         />

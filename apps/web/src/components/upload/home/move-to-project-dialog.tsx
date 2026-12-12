@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DialogCloseButton } from "@/components/dialog-close-button";
+import { PhoneSheet } from "@/components/phone-sheet";
 import {
   DIALOG_BODY,
   DIALOG_CARD,
@@ -17,6 +18,7 @@ import {
 import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { isLooseSurveyDocuments, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
+import { useHomePhone } from "./home-pointer";
 import { Segment } from "./settings-controls-primitives";
 
 export type ProjectChangeMode = "move" | "copy";
@@ -26,18 +28,56 @@ export function destinationProjects(list: ProjectList | null): ProjectEntry[] {
   return (list?.projects ?? []).filter((entry) => entry.role !== "viewer" && !isLooseSurveyDocuments(entry.id));
 }
 
+/** "A, B and C" */
+function listNames(names: readonly string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/**
+ * What Move or Copy will do, in words, for the dialog's line (KAL-931 D6):
+ * which projects a Move takes the documents out of, named, so a Move from
+ * Documents never leaves a project without saying so.
+ */
+export function changeProjectLine(
+  mode: ProjectChangeMode,
+  count: number,
+  leavingNames: readonly string[],
+): { line: string; also: string | null } {
+  const them = count === 1 ? "it" : "them";
+  if (mode === "copy") {
+    return {
+      line: count === 1
+        ? "Puts a copy in the project you pick; the original stays where it is."
+        : "Puts a copy of each in the project you pick; the originals stay where they are.",
+      also: null,
+    };
+  }
+  if (!leavingNames.length) return { line: `Adds ${them} to the project you pick.`, also: null };
+  if (leavingNames.length === 1) {
+    return { line: `Moves ${them} out of ${leavingNames[0]} into the project you pick.`, also: null };
+  }
+  return { line: `Moves ${them} into the project you pick.`, also: `Also leaves: ${listNames(leavingNames)}` };
+}
+
 /**
  * Move or copy documents into a project, Survey's MoveCopyModal (KAL-932):
  * Move and Copy as one switch, the project list under a search, and the
  * project a document is in now greyed out for Move. Move takes it out of
- * the project it was in; Copy makes a duplicate in the picked project and
- * leaves the original where it is.
+ * the projects it was in (named in the dialog); Copy makes a duplicate in
+ * the picked project and leaves the original where it is.
+ *
+ * On a desktop it is a dialog whose search takes the focus; on a phone it
+ * is the suite's bottom sheet (Survey's phone does the same), which stands
+ * on the keyboard and scrolls its own body, so Move here is always in reach,
+ * upright or sideways (KAL-931 P1).
  */
 export function MoveToProjectDialog({
   count,
   itemName = "",
   initialMode,
   currentProjectId = null,
+  leavingProjectIds = [],
   onConfirm,
   onClose,
   loadProjects = loadAllProjects,
@@ -49,33 +89,53 @@ export function MoveToProjectDialog({
   /** The one project every document is in now and nowhere else: moving
    * them there changes nothing, so it is greyed out for Move. */
   currentProjectId?: string | null;
+  /** The projects a Move takes the documents out of (every one they are in
+   * from Documents; only the shown one from a project's own list). */
+  leavingProjectIds?: readonly string[];
   onConfirm: (project: ProjectEntry, mode: ProjectChangeMode) => Promise<void>;
   onClose: () => void;
   loadProjects?: () => Promise<ProjectList>;
 }) {
+  const phone = useHomePhone();
   const [mode, setMode] = useState<ProjectChangeMode>(initialMode);
   const [projects, setProjects] = useState<ProjectEntry[] | null>(null);
+  const [names, setNames] = useState<ReadonlyMap<string, string>>(() => new Map());
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
   const [destId, setDestId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Back closes it, as its cross does (not while it is working).
+  // Back closes it, as its cross does (not while it is working). The phone
+  // sheet keeps its own Back layer.
   const busyRef = useRef(busy);
   useEffect(() => {
     busyRef.current = busy;
   }, [busy]);
-  useBackLayer(true, () => {
+  const closeUnlessBusy = () => {
     if (!busyRef.current) onClose();
-  });
+  };
+  useBackLayer(!phone, closeUnlessBusy);
   const [error, setError] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const trapFocus = useDialogFocus(cardRef);
+
+  // A desktop dialog takes the focus at once, on its search (KAL-931 D3).
+  // A phone sheet focuses its first button instead: a field would throw up
+  // the keyboard over the list.
+  useLayoutEffect(() => {
+    if (!phone) searchRef.current?.focus({ preventScroll: true });
+  }, [phone]);
 
   useEffect(() => {
     let live = true;
     loadProjects().then(
-      (list) => { if (live) { setProjects(destinationProjects(list)); setLoadFailed(false); } },
+      (list) => {
+        if (!live) return;
+        setProjects(destinationProjects(list));
+        setNames(new Map((list?.projects ?? []).map((entry) => [entry.id, entry.name])));
+        setLoadFailed(false);
+      },
       () => { if (live) setLoadFailed(true); },
     );
     return () => { live = false; };
@@ -87,7 +147,9 @@ export function MoveToProjectDialog({
   const here = (id: string) => mode === "move" && currentProjectId !== null && id === currentProjectId;
   const canConfirm = destination !== null && !here(destination.id) && !busy;
   const title = count === 1 && itemName ? itemName : `${count} document${count === 1 ? "" : "s"}`;
-
+  const leaving = [...new Set(leavingProjectIds)].filter((id) => id && id !== destId);
+  const leavingNames = leaving.map((id) => names.get(id) ?? "a project you can’t see");
+  const { line, also } = changeProjectLine(mode, count, leavingNames);
 
   async function confirm() {
     if (!destination || !canConfirm) return;
@@ -100,6 +162,105 @@ export function MoveToProjectDialog({
       setError(failure instanceof Error ? failure.message : `Could not ${mode} the documents.`);
       setBusy(false);
     }
+  }
+
+  const body = (
+    <div className="flex flex-col gap-3">
+      <Segment<ProjectChangeMode>
+        value={mode}
+        onChange={setMode}
+        options={[{ id: "move", label: "Move" }, { id: "copy", label: "Copy" }]}
+      />
+      <div data-testid="move-to-project-line">
+        <p className={`${DIALOG_SUB} mt-0`}>{line}</p>
+        {also ? <p className={`${DIALOG_SUB} mt-1 [overflow-wrap:anywhere]`} data-testid="move-to-project-also">{also}</p> : null}
+      </div>
+      <input
+        ref={searchRef}
+        type="search"
+        aria-label="Search projects"
+        placeholder="Search projects"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        // 16px on a phone, so iOS never zooms the page (KAL-931 P10).
+        className={`${DIALOG_INPUT} phone:text-[16px]`}
+      />
+      <div
+        role="listbox"
+        aria-label="Destination project"
+        className="max-h-[220px] overflow-y-auto rounded-[6px] border border-[var(--rule)] phone:max-h-none phone:overflow-visible"
+      >
+        {loadFailed ? (
+          <div role="alert" className="flex items-center gap-2 p-3 text-[12px] text-[var(--ink-muted)]">
+            Could not load projects.
+            <button type="button" className={buttonClass("ghost", "xs")} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+          </div>
+        ) : projects === null ? (
+          <p role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">Loading projects…</p>
+        ) : shown.length === 0 ? (
+          <p className="p-3 text-[12px] text-[var(--ink-muted)]">
+            {projects.length === 0 ? "No projects you can add documents to." : "No projects match."}
+          </p>
+        ) : (
+          shown.map((entry, index) => {
+            const isHere = here(entry.id);
+            const picked = entry.id === destId;
+            return (
+              <button
+                key={entry.id}
+                type="button"
+                role="option"
+                aria-selected={picked}
+                aria-disabled={isHere || undefined}
+                data-tip={isHere ? "The documents are in this project now" : undefined}
+                onClick={() => { if (!isHere) setDestId(entry.id); }}
+                className={`block min-h-9 w-full truncate border-l-2 px-3 py-2 text-left text-[13px] pointer-coarse:min-h-11 phone:min-h-11 phone:text-[14px] ${
+                  index ? "border-t border-t-[var(--rule)]" : ""
+                } ${picked ? "border-l-[var(--accent)] bg-[var(--bg-elev-3)]" : "border-l-transparent"} ${
+                  isHere ? "text-[var(--disabled-ink)]" : "text-[var(--ink)]"
+                }`}
+              >
+                {entry.name}{isHere ? " (in it now)" : ""}
+              </button>
+            );
+          })
+        )}
+      </div>
+      {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
+    </div>
+  );
+
+  const buttons = (
+    <>
+      <button type="button" className={buttonClass("ghost")} disabled={busy} onClick={onClose}>Cancel</button>
+      <button
+        type="button"
+        data-testid="move-to-project-confirm"
+        className={buttonClass("primary")}
+        disabled={!canConfirm}
+        aria-busy={busy || undefined}
+        onClick={() => void confirm()}
+      >
+        {busy ? (mode === "move" ? "Moving…" : "Copying…") : mode === "move" ? "Move here" : "Copy here"}
+      </button>
+    </>
+  );
+
+  if (phone) {
+    return (
+      <PhoneSheet
+        open
+        onClose={closeUnlessBusy}
+        label="Move or copy to a project"
+        title={title}
+        subtitle="Move or copy to a project"
+        testId="move-to-project-dialog"
+        tall
+        footer={buttons}
+      >
+        {body}
+      </PhoneSheet>
+    );
   }
 
   // Rendered inside Home (not portalled) so it keeps Home's palette vars.
@@ -133,81 +294,8 @@ export function MoveToProjectDialog({
           </div>
           <DialogCloseButton onClick={onClose} disabled={busy} />
         </div>
-        <div className={`${DIALOG_BODY} flex flex-col gap-3`}>
-          <Segment<ProjectChangeMode>
-            value={mode}
-            onChange={setMode}
-            options={[{ id: "move", label: "Move" }, { id: "copy", label: "Copy" }]}
-          />
-          <p className={`${DIALOG_SUB} mt-0`}>
-            {mode === "move"
-              ? "Moves the documents into the project you pick."
-              : "Puts a copy of each document in the project you pick; the originals stay where they are."}
-          </p>
-          <input
-            type="search"
-            aria-label="Search projects"
-            placeholder="Search projects"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            className={DIALOG_INPUT}
-          />
-          <div
-            role="listbox"
-            aria-label="Destination project"
-            className="max-h-[220px] overflow-y-auto rounded-[6px] border border-[var(--rule)]"
-          >
-            {loadFailed ? (
-              <div role="alert" className="flex items-center gap-2 p-3 text-[12px] text-[var(--ink-muted)]">
-                Could not load projects.
-                <button type="button" className={buttonClass("ghost", "xs")} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
-              </div>
-            ) : projects === null ? (
-              <p role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">Loading projects…</p>
-            ) : shown.length === 0 ? (
-              <p className="p-3 text-[12px] text-[var(--ink-muted)]">
-                {projects.length === 0 ? "No projects you can add documents to." : "No projects match."}
-              </p>
-            ) : (
-              shown.map((entry, index) => {
-                const isHere = here(entry.id);
-                const picked = entry.id === destId;
-                return (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    role="option"
-                    aria-selected={picked}
-                    aria-disabled={isHere || undefined}
-                    data-tip={isHere ? "The documents are in this project now" : undefined}
-                    onClick={() => { if (!isHere) setDestId(entry.id); }}
-                    className={`block min-h-9 w-full truncate border-l-2 px-3 py-2 text-left text-[13px] pointer-coarse:min-h-11 phone:min-h-11 ${
-                      index ? "border-t border-t-[var(--rule)]" : ""
-                    } ${picked ? "border-l-[var(--accent)] bg-[var(--bg-elev-3)]" : "border-l-transparent"} ${
-                      isHere ? "text-[var(--disabled-ink)]" : "text-[var(--ink)]"
-                    }`}
-                  >
-                    {entry.name}{isHere ? " (in it now)" : ""}
-                  </button>
-                );
-              })
-            )}
-          </div>
-          {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
-        </div>
-        <div className={DIALOG_FOOT}>
-          <button type="button" className={buttonClass("ghost")} disabled={busy} onClick={onClose}>Cancel</button>
-          <button
-            type="button"
-            data-testid="move-to-project-confirm"
-            className={buttonClass("primary")}
-            disabled={!canConfirm}
-            aria-busy={busy || undefined}
-            onClick={() => void confirm()}
-          >
-            {busy ? (mode === "move" ? "Moving…" : "Copying…") : mode === "move" ? "Move here" : "Copy here"}
-          </button>
-        </div>
+        <div className={DIALOG_BODY}>{body}</div>
+        <div className={DIALOG_FOOT}>{buttons}</div>
       </div>
     </div>
   );
