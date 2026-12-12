@@ -16,7 +16,7 @@ describe("a walk lands in its final place on the first paint (#907)", () => {
   it("reserves the closed right rail's room before the rail mounts, none on a phone", () => {
     const css = source("viewer-room.css");
     expect(css).toMatch(/\[data-viewer-scope\]\[data-notes-rail\] \{\s*--notes-rail-width: 48px;/);
-    expect(css).toMatch(/@media screen and \(max-device-width: 599px\), screen and \(max-device-height: 599px\) \{\s*\[data-viewer-scope\]\[data-notes-rail\] \{\s*--notes-rail-width: 0px;/);
+    expect(css).toMatch(/@media \(max-width: 639px\) \{\s*\[data-viewer-scope\]\[data-notes-rail\] \{\s*--notes-rail-width: 0px;/);
     expect(source("walkthrough-viewer.tsx")).toContain('import "./viewer-room.css";');
     expect(source("walkthrough-viewer.tsx")).toContain('data-notes-rail={isEmpty ? undefined : ""}');
   });

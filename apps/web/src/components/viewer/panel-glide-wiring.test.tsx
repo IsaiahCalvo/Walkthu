@@ -175,11 +175,11 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     const contents = panel.firstElementChild as HTMLElement;
     expect(panel.className).toContain(PANEL_SLIDE_TIMING);
     expect(panel.className).toContain("[translate:0px_0px]");
-    expect(panel.className).toContain("starting:[translate:-320px_0px]");
+    expect(panel.className).toContain("starting:[translate:-100%_0px]");
     expect(panel.className).not.toContain("clip-path");
     expect(contents.className).toContain(PANEL_SLIDE_TIMING);
     expect(contents.className).toContain("[translate:0px_0px]");
-    expect(contents.className).toContain("starting:[translate:320px_0px]");
+    expect(contents.className).toContain("starting:[translate:100%_0px]");
   });
 
   it("closing, slides the panel back under the strip while the rail keeps its width", async () => {
@@ -195,10 +195,10 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     expect(back.keyframes).toEqual([{ translate: "320px 0px" }, { translate: "0px 0px" }]);
     expect(back.options).toMatchObject({ duration: 200, easing: "cubic-bezier(0.33, 1, 0.68, 1)", id: PANEL_GLIDE_ID });
     expect(panel.className).toContain(PANEL_SLIDE_TIMING);
-    expect(panel.className).toContain("[translate:-320px_0px]");
+    expect(panel.className).toContain("[translate:-100%_0px]");
     expect(panel.className).not.toContain("[translate:0px_0px]");
     expect(contents.className).toContain(PANEL_SLIDE_TIMING);
-    expect(contents.className).toContain("[translate:320px_0px]");
+    expect(contents.className).toContain("[translate:100%_0px]");
     expect(contents.className).not.toContain("[translate:0px_0px]");
     act(() => {
       vi.advanceTimersByTime(PANEL_EXIT_MS);

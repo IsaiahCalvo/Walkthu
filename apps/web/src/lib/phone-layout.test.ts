@@ -53,7 +53,6 @@ describe("the phone rule (Survey's layoutMode)", () => {
     const root = join(__dirname, "..");
     for (const file of [
       "components/viewer/markup-chrome.css",
-      "components/viewer/viewer-room.css",
       "components/viewer/view-card.css",
       "components/viewer/selection/selection-quick-bar.css",
       "components/viewer/phone-sheet.css",

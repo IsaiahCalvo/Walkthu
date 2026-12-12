@@ -34,7 +34,7 @@ describe("the right rail's slot never hides what opens out of it (#970)", () => 
 
   it("still never clips with overflow, which would cut the card too, and stays off on a phone", () => {
     expect(slot).not.toMatch(/overflow-(hidden|clip)/);
-    expect(slot).toContain("phone:[clip-path:none]");
+    expect(slot).toContain("max-sm:[clip-path:none]");
     expect(slot).toContain('data-panel-glide="clip"');
   });
 });

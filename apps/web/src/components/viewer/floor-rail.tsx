@@ -84,15 +84,16 @@ const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as co
  * frame or two behind. It starts shut each time it is drawn
  * (@starting-style) and glides on the panel time, which Reduce motion sets
  * to 0. A phone does the same beside its slim strip (phone-rail-look.ts).
- * 320px is the panel's width (SIDE_PANEL_WIDTH).
+ * The travel is the panel's own width (100%): 320px on a desk
+ * (SIDE_PANEL_WIDTH), the rest of the screen past the strip on a phone.
  */
 const PANEL_SLIDE = {
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:-320px_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:-320px_0px]",
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:-100%_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:-100%_0px]",
 };
 const PANEL_CONTENTS_HOLD = {
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:320px_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:320px_0px]",
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:100%_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:100%_0px]",
 };
 export function FloorRail({
   walkthroughId,
