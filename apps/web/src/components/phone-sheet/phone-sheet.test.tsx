@@ -5,7 +5,7 @@ import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetBackLayersForTests } from "@/lib/back-layer";
-import { PhoneSheet, SHEET_DISMISS_DY, releaseOutcome } from "./phone-sheet";
+import { PhoneSheet, SHEET_DISMISS_DY, currentTranslateY, releaseOutcome, revealInScroller } from "./phone-sheet";
 
 const css = readFileSync(join(__dirname, "phone-sheet.css"), "utf8");
 
@@ -142,5 +142,57 @@ describe("PhoneSheet", () => {
     expect(css).toMatch(/\.phone-sheet__subtitle \{[^}]*font-size: 12px;/s);
     expect(sheetRule).toContain("font-size: 14px;");
     expect(css).toMatch(/\.phone-sheet__close \{[^}]*width: 44px;[^}]*height: 44px;/s);
+  });
+
+  it("stands on the visible area's bottom, so the iOS keyboard never covers its fields", () => {
+    const sheetRule = css.match(/\.phone-sheet \{[\s\S]*?\n\}/)?.[0] ?? "";
+    expect(sheetRule).toContain("bottom: max(0px, calc(100% - var(--app-viewport-top, 0px) - var(--app-viewport-height, 100%)));");
+    expect(sheetRule).toContain("var(--app-viewport-height, 100dvh) * 0.65");
+    expect(sheetRule).not.toMatch(/\b65dvh\b/);
+  });
+
+  it("scrolls only its own body to show a field that takes focus", () => {
+    const scroller = document.createElement("div");
+    const field = document.createElement("input");
+    scroller.appendChild(field);
+    vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 400, 390, 200));
+    vi.spyOn(field, "getBoundingClientRect").mockReturnValue(new DOMRect(16, 620, 300, 40));
+    scroller.scrollTop = 10;
+    revealInScroller(scroller, field);
+    // 660 + 12 margin - 600 = 72 more.
+    expect(scroller.scrollTop).toBe(82);
+  });
+
+  it("reads where a sliding sheet is drawn", () => {
+    const element = document.createElement("div");
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({ transform: "matrix(1, 0, 0, 1, 0, 120.5)" } as CSSStyleDeclaration);
+    expect(currentTranslateY(element)).toBe(120.5);
+  });
+
+  it("opened again while it slides out, rises from where it is, never from the bottom edge", async () => {
+    render(<Harness />);
+    const sheet = screen.getByRole("dialog", { name: "Properties" });
+    await waitFor(() => expect(sheet.dataset.phase).toBe("open"));
+    fireEvent.click(screen.getByRole("button", { name: "Close properties" }));
+    await waitFor(() => expect(sheet.dataset.phase).toBe("closing"));
+    const real = window.getComputedStyle;
+    vi.spyOn(window, "getComputedStyle").mockImplementation((element: Element, pseudo?: string | null) =>
+      element === sheet ? ({ transform: "matrix(1, 0, 0, 1, 0, 140)" } as CSSStyleDeclaration) : real(element, pseudo),
+    );
+    // Every style the sheet passed through on its way (each record's old value).
+    const seen: string[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const record of records) seen.push(record.oldValue ?? "");
+    });
+    observer.observe(sheet, { attributes: true, attributeFilter: ["style"], attributeOldValue: true });
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    await waitFor(() => expect(sheet.dataset.phase).toBe("entering"));
+    await waitFor(() => expect(seen.some((style) => style.includes("translateY(140px)"))).toBe(true));
+    observer.disconnect();
+    // The closing slide's own translateY(100%) is where it came from; it is
+    // never put back once the sheet starts to rise.
+    const rise = seen.slice(seen.findIndex((style) => style.includes("translateY(140px)")));
+    expect(rise.some((style) => style.includes("translateY(100%)"))).toBe(false);
+    expect(sheet.style.transform).toBe("translateY(0)");
   });
 });

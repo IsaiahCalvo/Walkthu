@@ -31,11 +31,17 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  /* It stands on the bottom of what can be seen, not of the page: with the
+     iOS keyboard up that is the keyboard's top edge, so a field in the sheet
+     is never under the keys (app-viewport.tsx follows the visible area). */
+  bottom: max(0px, calc(100% - var(--app-viewport-top, 0px) - var(--app-viewport-height, 100%)));
   z-index: 95;
   display: flex;
   flex-direction: column;
-  max-height: min(65dvh, calc(100dvh - 48px - env(safe-area-inset-top, 0px)));
+  max-height: min(
+    calc(var(--app-viewport-height, 100dvh) * 0.65),
+    calc(var(--app-viewport-height, 100dvh) - 48px - env(safe-area-inset-top, 0px))
+  );
   box-sizing: border-box;
   /* Each edge clears its own part of the screen, once: the home bar under
      it and the notch beside it when the phone is turned. Nothing inside adds

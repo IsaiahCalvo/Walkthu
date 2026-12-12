@@ -50,7 +50,37 @@ export function releaseOutcome(dy: number, vy: number): "close" | "settle" {
   return dy >= SHEET_DISMISS_DY ? "close" : "settle";
 }
 
+/** Scrolls `scroller` (only) so `target` sits inside it, with a little room. */
+export function revealInScroller(scroller: HTMLElement, target: HTMLElement, margin = 12) {
+  const box = scroller.getBoundingClientRect();
+  const rect = target.getBoundingClientRect();
+  if (rect.bottom + margin > box.bottom) {
+    scroller.scrollTop += rect.bottom + margin - box.bottom;
+  } else if (rect.top - margin < box.top) {
+    scroller.scrollTop -= box.top - (rect.top - margin);
+  }
+}
+
 type Phase = "closed" | "entering" | "open" | "closing";
+
+/** How far down the sheet is drawn right now (mid-slide included), in px,
+ * or null when that can't be read. */
+export function currentTranslateY(element: HTMLElement): number | null {
+  const value = getComputedStyle(element).transform;
+  if (!value || value === "none") return 0;
+  const matrix = value.match(/^matrix\(([^)]+)\)$/);
+  if (matrix) {
+    const ty = Number(matrix[1]!.split(",")[5]);
+    return Number.isFinite(ty) ? ty : null;
+  }
+  const matrix3d = value.match(/^matrix3d\(([^)]+)\)$/);
+  if (matrix3d) {
+    const ty = Number(matrix3d[1]!.split(",")[13]);
+    return Number.isFinite(ty) ? ty : null;
+  }
+  const px = value.match(/^translateY\((-?[\d.]+)px\)$/);
+  return px ? Number(px[1]) : null;
+}
 
 /** The drag's clock: one source for every sample (an event's own timeStamp
  * can't be set in tests and differs in origin between browsers). */
@@ -94,13 +124,16 @@ export function PhoneSheet({
 
   const mounted = phase !== "closed";
 
-  // Enter: parked off the bottom edge for one frame, then one slide up.
+  // Enter: parked off the bottom edge for one frame, then one slide up. A
+  // sheet opened again while it was still sliding out rises from where it
+  // is, never from the bottom edge.
   useLayoutEffect(() => {
     const sheet = sheetRef.current;
     if (phase !== "entering" || !sheet) return;
     const reduced = prefersReducedMotion();
+    const from = sheet.style.transform ? currentTranslateY(sheet) : null;
     sheet.style.transition = "none";
-    sheet.style.transform = reduced ? "translateY(0)" : "translateY(100%)";
+    sheet.style.transform = reduced ? "translateY(0)" : from === null ? "translateY(100%)" : `translateY(${from}px)`;
     if (reduced) {
       queueMicrotask(() => setPhase("open"));
       return;
@@ -143,6 +176,40 @@ export function PhoneSheet({
   }, [mounted]);
 
   useBackLayer(open, requestClose);
+
+  // A field that takes focus stays in sight above the keyboard: the sheet
+  // stands on the keyboard (phone-sheet.css), and its body scrolls the field
+  // into view, itself only, never the page behind it.
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!mounted) return;
+    const body = bodyRef.current;
+    if (!body) return;
+    let field: HTMLElement | null = null;
+    const reveal = () => {
+      if (!field || !body.contains(field)) return;
+      revealInScroller(body, field);
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      field = target?.matches?.("input, textarea, select, [contenteditable='true']") ? target : null;
+      if (field) window.requestAnimationFrame(reveal);
+    };
+    const onFocusOut = () => {
+      field = null;
+    };
+    const viewport = window.visualViewport;
+    body.addEventListener("focusin", onFocusIn);
+    body.addEventListener("focusout", onFocusOut);
+    // The keyboard rises after the focus: look again once the visible area
+    // has shrunk.
+    viewport?.addEventListener("resize", reveal);
+    return () => {
+      body.removeEventListener("focusin", onFocusIn);
+      body.removeEventListener("focusout", onFocusOut);
+      viewport?.removeEventListener("resize", reveal);
+    };
+  }, [mounted]);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented) return;
@@ -263,7 +330,7 @@ export function PhoneSheet({
             </svg>
           </button>
         </header>
-        <div className="phone-sheet__body">{children}</div>
+        <div ref={bodyRef} className="phone-sheet__body">{children}</div>
       </div>
     </>
   );
