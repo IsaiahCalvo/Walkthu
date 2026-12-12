@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SWIPE_ACTION_WIDTH,
@@ -46,11 +46,19 @@ function actions(run = vi.fn()): SwipeAction[] {
   ];
 }
 
-function swipe(row: HTMLElement, to: number) {
-  fireEvent.pointerDown(row, { pointerId: 1, button: 0, clientX: 300, clientY: 20 });
-  fireEvent.pointerMove(row, { pointerId: 1, clientX: 290, clientY: 21 });
-  fireEvent.pointerMove(row, { pointerId: 1, clientX: 300 + to, clientY: 21 });
-  fireEvent.pointerUp(row, { pointerId: 1, clientX: 300 + to, clientY: 21 });
+/** A pointer event at a set time, so speed is the test's, not the machine's. */
+function at(kind: "pointerDown" | "pointerMove" | "pointerUp", row: HTMLElement, time: number, init: PointerEventInit) {
+  const event = createEvent[kind](row, init);
+  Object.defineProperty(event, "timeStamp", { value: time });
+  fireEvent(row, event);
+}
+
+/** A slow drag: 100ms between moves. */
+function swipe(row: HTMLElement, to: number, pointerId = 1, dy = 1) {
+  at("pointerDown", row, 0, { pointerId, button: 0, clientX: 300, clientY: 20 });
+  at("pointerMove", row, 100, { pointerId, clientX: 290, clientY: 20 + dy });
+  at("pointerMove", row, 200, { pointerId, clientX: 300 + to, clientY: 20 + dy });
+  at("pointerUp", row, 300, { pointerId, clientX: 300 + to, clientY: 20 + dy });
 }
 
 describe("SwipeActionsRow", () => {
@@ -101,10 +109,11 @@ describe("SwipeActionsRow", () => {
     expect(row.getAttribute("data-swipe-open")).toBe("true");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(row.getAttribute("data-swipe-open")).toBeNull();
-    fireEvent.pointerDown(row, { pointerId: 2, button: 0, clientX: 300, clientY: 20 });
-    fireEvent.pointerMove(row, { pointerId: 2, clientX: 298, clientY: 60 });
-    fireEvent.pointerMove(row, { pointerId: 2, clientX: 100, clientY: 70 });
-    fireEvent.pointerUp(row, { pointerId: 2, clientX: 100, clientY: 70 });
+    // Down first: the list scrolls and the row stays shut.
+    at("pointerDown", row, 0, { pointerId: 2, button: 0, clientX: 300, clientY: 20 });
+    at("pointerMove", row, 100, { pointerId: 2, clientX: 298, clientY: 60 });
+    at("pointerMove", row, 200, { pointerId: 2, clientX: 100, clientY: 70 });
+    at("pointerUp", row, 300, { pointerId: 2, clientX: 100, clientY: 70 });
     expect(row.getAttribute("data-swipe-open")).toBeNull();
   });
 
