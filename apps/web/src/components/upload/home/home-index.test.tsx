@@ -214,8 +214,9 @@ describe("HomeIndex", () => {
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 documents");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "" } });
-    fireEvent.click(screen.getByRole("button", { name: "Draft" }));
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 documents");
+    expect(screen.queryByRole("button", { name: "Draft" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ready" })).toBeNull();
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
   });
 });
 

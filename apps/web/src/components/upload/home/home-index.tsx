@@ -31,13 +31,7 @@ import {
   type WalkthroughCardAction,
   type WalkthroughCardMenuState,
 } from "./walkthrough-card-menu";
-import {
-  filterHomeWalkthroughs,
-  HOME_STATUS_FILTERS,
-  homeFilterLabel,
-  walkthroughStatusDot,
-  type HomeStatusFilter,
-} from "./walkthrough-status";
+import { filterHomeWalkthroughs } from "./walkthrough-status";
 
 // Loaded only when someone opens it, so the home page stays small.
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
@@ -61,8 +55,6 @@ export function HomeIndex({
   actionNotice = null,
   query: controlledQuery,
   onQueryChange,
-  filter: controlledFilter,
-  onFilterChange,
   onToggleSelect,
   onOpenWalkthrough,
   onEnterSelectMode,
@@ -96,8 +88,6 @@ export function HomeIndex({
   actionNotice?: { kind: "busy" | "error"; text: string } | null;
   query?: string;
   onQueryChange?: (query: string) => void;
-  filter?: HomeStatusFilter;
-  onFilterChange?: (filter: HomeStatusFilter) => void;
   onToggleSelect: (id: string) => void;
   onOpenWalkthrough: (id: string, name: string) => void;
   onEnterSelectMode: () => void;
@@ -119,11 +109,8 @@ export function HomeIndex({
 }) {
   const [layout, setLayout] = useHomeLayout();
   const [uncontrolledQuery, setUncontrolledQuery] = useState("");
-  const [uncontrolledFilter, setUncontrolledFilter] = useState<HomeStatusFilter>("all");
   const query = controlledQuery ?? uncontrolledQuery;
   const setQuery = onQueryChange ?? setUncontrolledQuery;
-  const filter = controlledFilter ?? uncontrolledFilter;
-  const setFilter = onFilterChange ?? setUncontrolledFilter;
   const [cardMenu, setCardMenu] = useState<WalkthroughCardMenuState | null>(null);
   const closeCardMenu = useCallback(() => setCardMenu(null), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -170,8 +157,8 @@ export function HomeIndex({
   const sourceWalkthroughs = searchResults ?? walkthroughs;
 
   const filtered = useMemo(
-    () => filterHomeWalkthroughs(sourceWalkthroughs, query, filter),
-    [sourceWalkthroughs, query, filter],
+    () => filterHomeWalkthroughs(sourceWalkthroughs, query),
+    [sourceWalkthroughs, query],
   );
 
   const isEmpty = walkthroughs.length === 0;
@@ -182,7 +169,7 @@ export function HomeIndex({
     (item) => selectedIds.has(item.id) && item.can_delete === false,
   );
 
-  const isFiltered = trimmedQuery.length > 0 || filter !== "all";
+  const isFiltered = trimmedQuery.length > 0;
   const hasMoreForTotal = hasMoreTotalWalkthroughs ?? hasMoreWalkthroughs;
   const totalSuffix = `${walkthroughs.length}${hasMoreForTotal ? "+" : ""}`;
   const filteredSuffix =
@@ -394,29 +381,6 @@ export function HomeIndex({
       >
         <div className="flex min-h-0 min-w-0 flex-col">
         <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 max-sm:overflow-x-auto max-sm:px-3 max-sm:py-1 ${isEmpty ? "hidden" : ""}`}>
-          {HOME_STATUS_FILTERS.map((f) => {
-            const active = filter === f;
-            return (
-              <button
-                key={f}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFilter(f)}
-                className={`inline-flex h-6 items-center justify-center gap-1.5 rounded-full px-2.5 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-3 max-sm:h-auto max-sm:min-w-[44px] max-sm:min-h-[44px] max-sm:shrink-0 max-sm:whitespace-nowrap max-sm:px-3 ${
-                  active ? PICK_ON : "cursor-pointer bg-[var(--paper-deep)] text-[var(--ink-soft)]"
-                }`}
-              >
-                {f === "all" ? null : (
-                  <span
-                    aria-hidden="true"
-                    className="inline-block h-1.5 w-1.5 rounded-full"
-                    style={{ background: walkthroughStatusDot(f) }}
-                  />
-                )}
-                {homeFilterLabel(f)}
-              </button>
-            );
-          })}
           <div className="ml-auto flex items-center gap-0.5">
             <button
               type="button"
@@ -505,7 +469,6 @@ export function HomeIndex({
                   type="button"
                   onClick={() => {
                     setQuery("");
-                    setFilter("all");
                   }}
                   className={buttonClass("word")}
                 >
