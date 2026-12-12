@@ -4,7 +4,7 @@ Auditor pass on Walkthru (`IsaiahCalvo/Walkthu`). Notes only. No product-code PR
 
 - Branch: `audit/architecture`
 - Evidence: `qa-evidence` / `evidence/audit-architecture/`
-- Measured commit: `22c24103` (`origin/master`, #1037 Node side panel notes). Live Pages `app-DZtEe8-M.js`. Nightly latest listed READY of `7c2952b2`. `qa-evidence` Nightly is BLOCKED.
+- Measured commit: `f930af27` (`origin/master`, #1038 controls match Survey). Live Pages `app-tod6Q-1O.js`. Nightly READY of that SHA. `qa-evidence` Nightly is BLOCKED.
 - Date: 2026-12-11
 
 ## Claude: work this list, in this order
@@ -14,7 +14,7 @@ One row per job. Savings are measured (passes 1–7), not guesses. **S** = one f
 | Do | Issue | Saving (KiB / ms / $ / min) | Effort |
 | ---: | --- | --- | --- |
 | 1 | [#764](https://github.com/IsaiahCalvo/Walkthu/issues/764) Drop unused `pdfium.wasm` from the deploy | **4,518 KiB raw / 2,079 KiB gzip** off every deploy and every walk that would revalidate it (`max-age=0`) | S |
-| 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | Live Home still modulepreloads editor **483 KiB raw / 150 KiB gzip** + pdfjs **411 / 120**. `app-DZtEe8-M.js` **583 / 174** (same raw size as `app-BVp-G5_M.js`; was `app-DR9LaSYY.js` 576 / 171). Unused JS **439 KiB**. Fast 3G first control last **5,176 ms** on previous JS (watch-262 5,176 on `app-DR9LaSYY.js`; watch-252 5,175; watch-242 5,119; watch-232 5,128; watch-222 5,158; watch-212 5,184; watch-202 5,191; watch-192 5,150; watch-182 5,139; watch-172 5,449 jitter). Cold `/try` **4,520 ms**. Record toggle **3,245 ms**. Lighthouse TTI **1.56 s** is the `boot-frame`, not app-ready | M |
+| 2 | [#761](https://github.com/IsaiahCalvo/Walkthu/issues/761) Stop packing TipTap + PDF.js into Home (`manualChunks`) | Live Home still modulepreloads editor **483 KiB raw / 150 KiB gzip** + pdfjs **411 / 120**. `app-tod6Q-1O.js` **583 / 174** (597,154 B / 177,961 B gzip9; was `app-DR9LaSYY.js` 576 / 171). Unused JS **439 KiB**. Fast 3G first control last **5,176 ms** on previous JS (watch-262 5,176 on `app-DR9LaSYY.js`; watch-252 5,175; watch-242 5,119; watch-232 5,128; watch-222 5,158; watch-212 5,184; watch-202 5,191; watch-192 5,150; watch-182 5,139; watch-172 5,449 jitter). Cold `/try` **4,520 ms**. Record toggle **3,245 ms**. Lighthouse TTI **1.56 s** is the `boot-frame`, not app-ready | M |
 | 3 | [#760](https://github.com/IsaiahCalvo/Walkthu/issues/760) Restore a Vite Home gzip budget in `verify` | **0 KiB** now; stops #761 coming back. Gate at **220 KiB gzip** Home preloads | S |
 | 4 | [#759](https://github.com/IsaiahCalvo/Walkthu/issues/759) [#866](https://github.com/IsaiahCalvo/Walkthu/issues/866) Ship `manifest.webmanifest` as a static file; inline signed-out bootstrap | **2 Functions / visit** (manifest **473 B**, no Cache-Control, TTFB **413 ms**; bootstrap **201 B** warm **72–74 ms**). Auth-state **53 B** warm **54–59 ms**. Static `/` **50–76 ms**. After 20 min idle, other Function 404s **329–562 ms** | S |
 | 5 | [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) Serve ~160 px thumbs in the Node carousel, not originals | Carousel still original / eager. Busy 12 MP JPEG 0.82 **2,573 KiB** → 160×120 **5 KiB**. HEIC (#991) is re-encoded JPEG before upload. Pro **250 GB** include covers 10–100 DAU of originals so **$0** there; over include **$0.09/GB**. R2 reads **$0** | M |
@@ -2573,6 +2573,24 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/09221e2357e3a2c37f00ba72d0
 - Poll still **4 s**. `/try` idle 36.3 s: **0** `/ai-jobs`. Unsigned 307 first **266 ms**, median **156 ms**. Heap harvest **3,613 s / 90 samples**, EXIT 0. t8→last heap **+8,960 B**, DOM **−6** (**0 / min**). Do not close [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7659475707) / [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7659475697).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/f816734daf517b2b8670cb0e8071d4b94f86adc8/evidence/audit-architecture/watch-267.md
+
+### Watch window 27 close (20:54 UTC)
+
+3-hour slice ended. Recurring cycle + 3h timers unsubscribed (3h already fired). Last work on close was the recheck (harvest already on watch-267). Master **moved** through #1041–#1046 / #1037 to **`f930af27`** (#1038). Live JS now `app-tod6Q-1O.js`.
+
+- `origin/master` **`f930af27`**. Live Pages `app-tod6Q-1O.js` (**597,154 B / 177,961 B gzip9**). Nightly READY of that SHA (`dpl_8jqjNfTmb2KqxNm6fvMw3shN4kgo`). `qa-evidence` Nightly **BLOCKED**.
+- Nothing in #759–#891 closed. Do **not** close #761 (Home still preloads editor+pdfjs; Fast 3G first control last **5,176 ms** on `app-DR9LaSYY.js`; cold `/try` **4,520 ms**), #853 (lazy live; 1280 px remains), #886 (cmaps 404 no-store), #764 (pdfium **4,626,775 B**), #759 (manifest **473 B** Function, TTFB **275 ms** this close).
+- Heap vs Plot #789 (watch-267): **0 DOM/min** over 60.2 min (3,613 s, 90 samples). Do not close [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7659475697) (mount cost). Do not file a leak.
+- Hosting (watch-263): variable **~$2.81/user/mo**, almost all `gpt-transcribe` **$2.70**. Poll still **78%** of Functions.
+- #1046 copied Survey Documents list; search loop still 100 RPC. #1038 is controls chrome. Do not close #840 / #761.
+- [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) stays filed. Do not re-hand.
+- Top-15 still **1 → 15**. Row 2 live JS `app-tod6Q-1O.js` **583 / 174**. TTI **5,176 ms** (watch-262, previous JS). Row 6 query numbers from watch-259. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 259–267 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture (harvest: https://github.com/IsaiahCalvo/Walkthu/blob/f816734daf517b2b8670cb0e8071d4b94f86adc8/evidence/audit-architecture/watch-267.md; close: https://github.com/IsaiahCalvo/Walkthu/blob/930fbb2f2c067280d5d49911c05355ca9bad4935/evidence/audit-architecture/watch-268.md)
+
+## Watch window 28 (24/7, 3-hour slices)
+
+Started 2026-12-12 ~20:54 UTC. Recurring 20 min (new sub). 3-hour close once (new sub, ~23:54 UTC). First tick rechecks master/Nightly, then restarts the architecture probe rotation (Supabase query audit). #817 is closed. #1011 is filed; do not re-hand.
 
 ## Do not do
 
