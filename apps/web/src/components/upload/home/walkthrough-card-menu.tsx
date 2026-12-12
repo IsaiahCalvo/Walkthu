@@ -4,7 +4,10 @@ import { Fragment, useEffect, useLayoutEffect, useRef, type ReactNode } from "re
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 
-export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "delete" | "archive" | "send-survey" | "send-plot";
+export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "move" | "copy" | "delete" | "send-survey" | "send-plot";
+
+/** The rows a menu for several picked documents keeps (KAL-932). */
+const BULK_ACTIONS: readonly WalkthroughCardAction[] = ["duplicate", "share", "move", "copy", "delete"];
 
 export type WalkthroughCardMenuState = {
   walkthroughId: string;
@@ -69,6 +72,28 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
       </svg>
     ),
   },
+  // Survey's Move and Copy glyphs (Icons.jsx moveTo, copy), KAL-932.
+  {
+    action: "move",
+    label: "Move to project…",
+    icon: (
+      <svg {...ICON} viewBox="0 0 24 24" strokeWidth={1.5}>
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" strokeDasharray="1.5 3" />
+        <rect width="14" height="14" x="8" y="8" rx="1.56" />
+        <path d="M11.5 15h6.5M15.5 12l3 3-3 3" />
+      </svg>
+    ),
+  },
+  {
+    action: "copy",
+    label: "Copy to project…",
+    icon: (
+      <svg {...ICON} viewBox="0 0 24 24" strokeWidth={1.5}>
+        <rect width="14" height="14" x="8" y="8" rx="1.56" />
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      </svg>
+    ),
+  },
   // One icon per app it sends to (SUITE-RULES "One icon for one thing"):
   // Lucide clipboard-check is Survey, drafting-compass is Plot. On a 24 box,
   // stroke 1.95 draws as thick as the 16 box's 1.3 at this size.
@@ -97,11 +122,6 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
     ),
   },
   {
-    action: "archive",
-    label: "Archive",
-    icon: <svg {...ICON} viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7V12L15 14" /></svg>,
-  },
-  {
     action: "delete",
     label: "Delete…",
     danger: true,
@@ -117,17 +137,32 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
 export function WalkthroughCardMenu({
   menu,
   canDelete = true,
-  canArchive = canDelete,
+  deleteArchives = false,
+  deleteReason = WALKTHROUGH_DELETE_NOT_ALLOWED,
+  count = 1,
+  canMove = true,
   onAction,
   onClose,
 }: {
   menu: WalkthroughCardMenuState;
   /** False greys out Delete: this person may not delete the walkthrough. */
   canDelete?: boolean;
-  canArchive?: boolean;
+  /** Delete moves it to Archive (it can be undone), as Survey's does, so it
+   * needs no confirm and no "…". Else Delete… asks, then deletes for good. */
+  deleteArchives?: boolean;
+  /** Why Delete is off, in its tooltip. */
+  deleteReason?: string;
+  /** Opened on one of several picked documents: the menu acts on them all. */
+  count?: number;
+  /** False hides Move and Copy (no projects to put a document in here). */
+  canMove?: boolean;
   onAction: (action: WalkthroughCardAction, walkthroughId: string) => void;
   onClose: () => void;
 }) {
+  const bulk = count > 1;
+  const items = ITEMS.filter((item) =>
+    (canMove || (item.action !== "move" && item.action !== "copy")) &&
+    (!bulk || BULK_ACTIONS.includes(item.action)));
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -160,7 +195,7 @@ export function WalkthroughCardMenu({
     <div
       ref={ref}
       role="menu"
-      aria-label="Walkthrough actions"
+      aria-label={bulk ? `Actions for ${count} documents` : "Walkthrough actions"}
       data-testid="walkthrough-card-menu"
       // Survey's menu (KAL-789): a panel with a line, 8px corners, 28px rows
       // of 13px words behind a 14px icon, and a line above Delete.
@@ -174,7 +209,7 @@ export function WalkthroughCardMenu({
       }}
       onContextMenu={(event) => event.preventDefault()}
     >
-      {ITEMS.map((item) => (
+      {items.map((item) => (
         <Fragment key={item.action}>
           {item.danger ? (
             <div role="separator" className="my-1 h-px" style={{ background: "var(--rule)" }} />
@@ -183,7 +218,9 @@ export function WalkthroughCardMenu({
             // A walkthrough this person can't delete keeps its Delete row,
             // dimmed with no hover or press (suite rules, Disabled), and the
             // tooltip says why, so the confirm box never opens for nothing.
-            const off = item.action === "delete" ? !canDelete : item.action === "archive" && !canArchive;
+            const shareOff = bulk && item.action === "share";
+            const off = item.action === "delete" ? !canDelete : shareOff;
+            const label = item.action === "delete" && deleteArchives ? "Delete" : item.label;
             const ink = off ? "var(--disabled-ink)" : item.danger ? "var(--danger-text)" : "var(--ink)";
             const iconInk = off ? "var(--disabled-ink)" : item.danger ? "var(--danger-text)" : "var(--ink-muted)";
             return (
@@ -191,7 +228,7 @@ export function WalkthroughCardMenu({
             type="button"
             role="menuitem"
             aria-disabled={off || undefined}
-            data-tip={off ? (item.action === "archive" ? "Only the document owner can archive it." : WALKTHROUGH_DELETE_NOT_ALLOWED) : undefined}
+            data-tip={off ? (shareOff ? "Share one document at a time" : deleteReason) : undefined}
             data-tip-side={off ? "left" : undefined}
             data-danger={item.danger ? "true" : undefined}
             onClick={() => {
@@ -212,7 +249,7 @@ export function WalkthroughCardMenu({
             >
               {item.icon}
             </span>
-            {item.label}
+            {label}
           </button>
             );
           })()}

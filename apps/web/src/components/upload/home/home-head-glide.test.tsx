@@ -42,7 +42,7 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     initialUpdatedAtReferenceTimeMs: Date.parse("2026-05-29T12:00:00Z"),
     walkthroughs: [walkthrough("a"), walkthrough("b")],
     templates: [],
-    selectMode: true,
+    selectMode: false,
     selectedIds: new Set<string>(),
     deleteError: null,
     onToggleSelect: vi.fn(),
@@ -80,9 +80,9 @@ afterEach(() => {
 });
 
 describe("Home's page head glides when Select mode swaps its buttons", () => {
-  it("slides the search field and Select left, and fades Share and Delete in", () => {
+  it("slides the search field and Select left, and fades the Select-mode actions in", () => {
     const view = render(<HomeIndex {...props()} />);
-    view.rerender(<HomeIndex {...props({ selectedIds: new Set(["a"]) })} />);
+    view.rerender(<HomeIndex {...props({ selectMode: true })} />);
     const [search] = fake.on(control("search"));
     expect(search.keyframes[0]?.translate).toBe("128px 0px");
     expect(search.options.duration).toBe(MOTION_MS.collapse);
@@ -92,8 +92,8 @@ describe("Home's page head glides when Select mode swaps its buttons", () => {
     expect(fake.on(control("upload"))).toHaveLength(0);
   });
 
-  it("slides them back when the selection clears", () => {
-    const view = render(<HomeIndex {...props({ selectedIds: new Set(["a"]) })} />);
+  it("slides them back when Select mode ends", () => {
+    const view = render(<HomeIndex {...props({ selectMode: true })} />);
     view.rerender(<HomeIndex {...props()} />);
     expect(fake.on(control("search"))[0].keyframes[0]?.translate).toBe("-128px 0px");
     expect(screen.queryByTestId("delete-selected-button")).toBeNull();
@@ -102,7 +102,7 @@ describe("Home's page head glides when Select mode swaps its buttons", () => {
   it("moves at once under Reduce motion", () => {
     setReducedMotion(true);
     const view = render(<HomeIndex {...props()} />);
-    view.rerender(<HomeIndex {...props({ selectedIds: new Set(["a"]) })} />);
+    view.rerender(<HomeIndex {...props({ selectMode: true })} />);
     expect(fake.calls).toHaveLength(0);
   });
 });

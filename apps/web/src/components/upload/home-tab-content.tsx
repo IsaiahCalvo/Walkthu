@@ -49,7 +49,6 @@ import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
-import { setDocumentArchived } from "@/app/actions/document-archive-actions";
 import { linkProjectWalk, newProjectWalk } from "@/lib/suite/project-client";
 import { ArchivePanel } from "./home/archive-panel";
 import { DocumentSendDialog } from "./home/document-send-dialog";
@@ -690,13 +689,6 @@ export function HomeTabContent({
       void handleDuplicate(walkthrough);
     } else if (action === "send-survey" || action === "send-plot") {
       setSendTarget({ document: walkthrough, app: action === "send-survey" ? "survey" : "plot" });
-    } else if (action === "archive") {
-      void setDocumentArchived(walkthrough.id, true).then((result) => {
-        if (!result.ok) throw new Error("Archive update failed.");
-        setVisibleWalkthroughs((rows) => rows.filter(({ id }) => id !== walkthrough.id));
-        setSearchState(null);
-        router.refresh();
-      }).catch(() => setActionNotice({ kind: "error", text: "Could not archive the document. You must own it." }));
     } else if (action === "delete") {
       void confirm({
         title: `Delete \u201c${walkthrough.name}\u201d?`,
@@ -966,6 +958,7 @@ export function HomeTabContent({
           onDeleteSelected={handleDeleteSelected}
           onShareSelected={handleShareSelected}
           onWalkthroughAction={handleWalkthroughAction}
+          onChanged={() => router.refresh()}
           hasMoreWalkthroughs={
             activeSearchResults
               ? activeSearchResults.pageInfo.hasNextPage

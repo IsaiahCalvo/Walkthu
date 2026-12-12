@@ -5,6 +5,7 @@ import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import { fmtEditedTime, fmtLongDate, fmtSize } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
 import { LEDGER_ROW, ledgerGridClass } from "./home-control-classes";
+import { SelectCheckbox } from "./select-mode-bar";
 
 export function WalkthroughCard({
   w,
@@ -41,7 +42,10 @@ export function WalkthroughCard({
   const size = fmtSize(w.size_bytes);
   const editedTime = fmtEditedTime(w.updated_at);
   const editedDate = fmtLongDate(w.updated_at);
-  const isSelected = selectMode && selected;
+  // A desktop click picks rows without Select mode (Survey's list), so a
+  // picked row takes the selected fill either way; the box shows in Select
+  // mode only.
+  const isSelected = selected;
   const filled = isSelected || (!selectMode && picked);
   const openProps = onOpen && !selectMode
     ? {
@@ -79,11 +83,12 @@ export function WalkthroughCard({
         onContextMenu={onContextMenu}
         data-walkthrough-card={w.id}
         data-picked={!selectMode && picked ? "true" : undefined}
+        data-selected={selected ? "true" : undefined}
         aria-pressed={selectMode ? selected : undefined}
         className="relative flex w-full flex-col overflow-hidden rounded-[8px] border text-left transition-colors"
         style={{
           background: filled ? "var(--bg-elev-3)" : "var(--paper)",
-          borderColor: isSelected ? "var(--accent)" : "var(--rule)",
+          borderColor: selectMode && isSelected ? "var(--accent)" : "var(--rule)",
         }}
       >
         {selectMode ? (
@@ -136,6 +141,7 @@ export function WalkthroughCard({
       onContextMenu={onContextMenu}
       data-walkthrough-card={w.id}
       data-picked={!selectMode && picked ? "true" : undefined}
+      data-selected={selected ? "true" : undefined}
       aria-pressed={selectMode ? selected : undefined}
       className={`relative w-full cursor-pointer text-left transition-colors ${LEDGER_ROW} ${ledgerGridClass(compact)}`}
       style={{ background: filled ? "var(--bg-elev-3)" : "transparent" }}
@@ -227,28 +233,6 @@ function MoreButton({
         <circle cx="12.5" cy="8" r="1.4" />
       </svg>
     </button>
-  );
-}
-
-/** Survey's row check (KAL-851): a 14px box, 1.4px edge, 3px corners, and a
- * short bar when picked. */
-function SelectCheckbox({ checked }: { checked: boolean }) {
-  return (
-    <span
-      data-testid="walkthrough-card-checkbox"
-      data-checked={checked ? "true" : "false"}
-      aria-hidden="true"
-      className="inline-flex h-[14px] w-[14px] items-center justify-center rounded-[3px] border-[1.4px]"
-      style={{
-        borderColor: checked ? "var(--accent)" : "var(--edge)",
-        background: checked ? "var(--accent)" : "var(--paper)",
-        color: checked ? "var(--on-accent)" : "transparent",
-      }}
-    >
-      {checked ? (
-        <span className="block h-[1.6px] w-2 rounded-[1px]" style={{ background: "var(--on-accent)" }} />
-      ) : null}
-    </span>
   );
 }
 
