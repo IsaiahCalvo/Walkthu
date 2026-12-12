@@ -1,0 +1,46 @@
+{
+  "measuredAt": "2026-12-12T14:53:35.183575+00:00",
+  "window": 25,
+  "productCommit": "d16d60b2",
+  "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+  "liveApp": "app-B0Zvs1pa.js",
+  "pdfiumBytes": 4626775,
+  "manifestBytes": 473,
+  "manifestTtfbSec": 0.27069,
+  "cmaps": "404 no-store",
+  "homeFirstControlMs": 5119,
+  "homeFirstControlWatch": 242,
+  "leftoverLatestListed": {
+    "sha": "468bfef5",
+    "id": "dpl_3dsFDCKe8sKgYzsxTmER1XvQkJVt",
+    "watch": 244,
+    "state": "CANCELED"
+  },
+  "lastReady": "956bcf95",
+  "heapHarvest": {
+    "session": "walkthu-heap-244",
+    "elapsedSec": 3629,
+    "samples": 89,
+    "deltaHeapBytes": 8972,
+    "deltaDom": -6
+  },
+  "cycles": [
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247
+  ],
+  "nothingClosed": [
+    "#764",
+    "#759",
+    "#761",
+    "#886",
+    "#853",
+    "#817 already closed"
+  ]
+}
