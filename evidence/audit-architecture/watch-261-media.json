@@ -1,0 +1,277 @@
+{
+  "measuredAt": "2026-12-12T18:40:35.941453+00:00",
+  "productCommit": "9aef86ac",
+  "jpegEncodes": [
+    {
+      "w": 4032,
+      "h": 3024,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 72202,
+      "ms": 80
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 13000,
+      "ms": 9
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 6160,
+      "ms": 4
+    },
+    {
+      "w": 160,
+      "h": 120,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 880,
+      "ms": 0
+    },
+    {
+      "w": 176,
+      "h": 124,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 892,
+      "ms": 0
+    },
+    {
+      "w": 88,
+      "h": 62,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 796,
+      "ms": 0
+    },
+    {
+      "w": 4032,
+      "h": 3024,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 2573395,
+      "ms": 72
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 462536,
+      "ms": 13
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 203316,
+      "ms": 6
+    },
+    {
+      "w": 160,
+      "h": 120,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 5434,
+      "ms": 0
+    },
+    {
+      "w": 176,
+      "h": 124,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 5994,
+      "ms": 0
+    },
+    {
+      "w": 88,
+      "h": 62,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 2136,
+      "ms": 0
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 6160,
+      "ms": 3,
+      "role": "pdf-preview-cap"
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 203316,
+      "ms": 6,
+      "role": "pdf-preview-cap"
+    }
+  ],
+  "modeled": {
+    "listCellCss": "88\u00d762 (72\u00d762 on max-sm)",
+    "loading": "lazy",
+    "previewCapBytes": 307200,
+    "visibleRowsPhone844": 10,
+    "visibleRowsDesktop800": 10,
+    "firstPaintPdfHomeKiB": {
+      "phone": 3000,
+      "desktop": 3000,
+      "all50Eager": 15000,
+      "all50At12KiB": 600
+    }
+  },
+  "signedOutHome": {
+    "http": 200,
+    "waitMs": 6005,
+    "imageRequestCount": 4,
+    "imageBytes": 225361,
+    "imageReqs": [
+      {
+        "url": "https://walkthru-ey6.pages.dev/assets/vendor-supabase-DzH-GSKa.js",
+        "status": 200,
+        "type": "application/javascript",
+        "bytes": 216128
+      },
+      {
+        "url": "https://walkthru-ey6.pages.dev/favicon.svg",
+        "status": 200,
+        "type": "image/svg+xml",
+        "bytes": 1056
+      },
+      {
+        "url": "https://walkthru-ey6.pages.dev/icon-192.png",
+        "status": 200,
+        "type": "image/png",
+        "bytes": 5667
+      },
+      {
+        "url": "https://walkthru-ey6.pages.dev/favicon.ico",
+        "status": 200,
+        "type": "image/vnd.microsoft.icon",
+        "bytes": 2510
+      }
+    ],
+    "strictImageReqs": [
+      {
+        "url": "https://walkthru-ey6.pages.dev/favicon.svg",
+        "status": 200,
+        "type": "image/svg+xml",
+        "bytes": 1056
+      },
+      {
+        "url": "https://walkthru-ey6.pages.dev/icon-192.png",
+        "status": 200,
+        "type": "image/png",
+        "bytes": 5667
+      },
+      {
+        "url": "https://walkthru-ey6.pages.dev/favicon.ico",
+        "status": 200,
+        "type": "image/vnd.microsoft.icon",
+        "bytes": 2510
+      }
+    ],
+    "strictImageCount": 3,
+    "strictImageBytes": 9233
+  },
+  "notes": {
+    "camera": "takePictureAsync quality 0.82, no resize",
+    "library": "manipulateAsync compress 0.85, empty ops, no resize",
+    "webPin": "original File, 100 MB cap, no thumb row",
+    "heic": "heicPhotoToJpeg quality 0.82 before upload; stored JPEG may be larger than the HEIC",
+    "pdfPreview": "first-page.jpg max 1280 px / 300 KiB",
+    "carousel": "signed original, loading eager, 56\u201380 px object-cover",
+    "home": "lazy img on origin/master; still /preview 1280/300 KiB or original raster"
+  },
+  "unsigned": {
+    "measuredAt": "2026-12-12T18:40:19.473014+00:00",
+    "floorAssets": {
+      "url": "https://walkthru-ey6.pages.dev/api/floor-assets/00000000-0000-4000-8000-000000000002/preview",
+      "n": 3,
+      "http": 404,
+      "firstMs": 648,
+      "later": [
+        660,
+        965
+      ],
+      "medianMs": 660,
+      "size": 17,
+      "rows": [
+        {
+          "i": 0,
+          "http": 404,
+          "ttfbMs": 648,
+          "size": 17
+        },
+        {
+          "i": 1,
+          "http": 404,
+          "ttfbMs": 660,
+          "size": 17
+        },
+        {
+          "i": 2,
+          "http": 404,
+          "ttfbMs": 965,
+          "size": 17
+        }
+      ]
+    },
+    "firstPage": {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/first-page-preview",
+      "n": 3,
+      "http": 404,
+      "firstMs": 187,
+      "later": [
+        462,
+        190
+      ],
+      "medianMs": 190,
+      "size": 17,
+      "rows": [
+        {
+          "i": 0,
+          "http": 404,
+          "ttfbMs": 187,
+          "size": 17
+        },
+        {
+          "i": 1,
+          "http": 404,
+          "ttfbMs": 462,
+          "size": 17
+        },
+        {
+          "i": 2,
+          "http": 404,
+          "ttfbMs": 190,
+          "size": 17
+        }
+      ]
+    }
+  },
+  "recheck": {
+    "originMaster": "9aef86ac0c01fa743c68637c6d75a349e2b9b508",
+    "masterMove": "KAL-928 #1042 sign in with server-made link token hash",
+    "nightly": "READY dpl_4VEq18T1B67Dh7ZenJB1HU8xWAbG of ddd6300d (7ac3826c/7a03a54a/9aef86ac not listed yet)",
+    "liveApp": "app-DR9LaSYY.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.273846,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_BVaijE9kUE5DrFZ2FACRcDaj1hmh 2a8ecd5d watch-260; last READY 956bcf95",
+    "carouselEager": true,
+    "homeLazy": true,
+    "homeFirstControlMs": 5175
+  }
+}
