@@ -321,15 +321,21 @@ export function AuthRoute({
     fetch("/api/_page-data/auth-state", { credentials: "same-origin" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (cancelled || !data) return;
-        if (keepsEmail && typeof data.typedEmail === "string") {
+        if (cancelled) return;
+        if (keepsEmail && data && typeof data.typedEmail === "string") {
           setTypedEmail(data.typedEmail);
         }
-        if (Array.isArray(data.oauthProviders)) {
+        // A failed, non-OK, or list-less lookup is "known none": drop the
+        // reserved rows rather than leave a blank gap for the rest of the visit.
+        if (Array.isArray(data?.oauthProviders)) {
           setServerOAuthProviders(data.oauthProviders);
+        } else {
+          setServerOAuthProviders((current) => current ?? []);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setServerOAuthProviders((current) => current ?? []);
+      });
     return () => {
       cancelled = true;
     };

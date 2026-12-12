@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // KAL-929: right after signing out, /auth showed "or" with nothing under it
 // until the Google and Microsoft buttons loaded. "or" now shows only with them.
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/app/auth/actions", () => ({
@@ -73,5 +73,26 @@ describe("the space for the sign-in buttons on /auth", () => {
   it("is not held when the server says there are none", () => {
     render(<AuthRoute oauthProviders={[]} />);
     expect(screen.queryByTestId("oauth-placeholder")).toBeNull();
+  });
+
+  it("is not held once looking up the buttons fails", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("offline"))));
+    render(<AuthRoute />);
+    await waitFor(() => expect(screen.queryByTestId("oauth-placeholder")).toBeNull());
+  });
+
+  it("is not held when the lookup is not ok", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 500 })));
+    render(<AuthRoute />);
+    await waitFor(() => expect(screen.queryByTestId("oauth-placeholder")).toBeNull());
+  });
+
+  it("is not held when the lookup answers without a list", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } })),
+    );
+    render(<AuthRoute />);
+    await waitFor(() => expect(screen.queryByTestId("oauth-placeholder")).toBeNull());
   });
 });
