@@ -15,6 +15,16 @@ const CALLBACK_FAILED_MESSAGE =
 // password reset emails, email confirmation links, and Google, Microsoft or
 // Kal Voe account sign-in. Swapping the code for a session sets the auth
 // cookies, then the person continues to `next` (same-site paths only).
+//
+// A sign-in link made on the server (Survey's agent-sign-in-link function,
+// which mails the agents' test inbox) carries `token_hash` and `type` instead
+// of a code, because no browser started it and so no PKCE verifier exists.
+const TOKEN_HASH_TYPES = new Set(["magiclink", "email"] as const);
+type TokenHashType = "magiclink" | "email";
+
+function tokenHashType(value: string | null): TokenHashType | null {
+  return value && TOKEN_HASH_TYPES.has(value as TokenHashType) ? (value as TokenHashType) : null;
+}
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   // nextUrl.origin can name a different host than the browser used (the dev
@@ -26,11 +36,15 @@ export async function GET(request: NextRequest) {
     ? requestOrigin(request.headers)
     : request.nextUrl.origin;
   const code = searchParams.get("code");
+  const tokenHash = searchParams.get("token_hash");
+  const otpType = tokenHashType(searchParams.get("type"));
   const next = safeNextPath(searchParams.get("next"));
 
-  if (code) {
+  if (code || (tokenHash && otpType)) {
     const supabase = await createClient();
-    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = code
+      ? await supabase.auth.exchangeCodeForSession(code)
+      : await supabase.auth.verifyOtp({ token_hash: tokenHash!, type: otpType! });
     if (!error) {
       // A company that asks for its own sign-in: a session made another way
       // (Google, Microsoft, Kal Voe, an email link) is signed out here and
