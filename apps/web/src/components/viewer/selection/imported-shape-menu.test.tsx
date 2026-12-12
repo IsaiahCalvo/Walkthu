@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 // KAL-931 P3: a PDF's own rectangle or ellipse could not be recoloured or
-// commented on a phone. Its menu now holds "Colour…" (phone) and Comment, and
-// "Colour…" opens a colour sheet with Fill and Border tabs.
+// commented on a phone. Its menu now holds "Color…" (phone) and Comment, and
+// "Color…" opens a colour sheet with Fill and Border tabs.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ImportedShapeMenu } from "./imported-shape-menu";
@@ -24,11 +24,11 @@ function menu(extra: Partial<Parameters<typeof ImportedShapeMenu>[0]> = {}) {
 }
 
 describe("a PDF shape's menu on a phone", () => {
-  it("offers Colour… and Comment when given them, and runs each", () => {
+  it("offers Color… and Comment when given them, and runs each", () => {
     const onColour = vi.fn();
     const onComment = vi.fn();
     menu({ onColour, onComment });
-    fireEvent.click(screen.getByRole("menuitem", { name: /Colour…/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Color…/ }));
     expect(onColour).toHaveBeenCalledTimes(1);
   });
 
@@ -41,13 +41,13 @@ describe("a PDF shape's menu on a phone", () => {
 
   it("holds neither when not given them (the desk keeps its quick bar)", () => {
     menu();
-    expect(screen.queryByRole("menuitem", { name: /Colour…/ })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /Color…/ })).toBeNull();
     expect(screen.queryByRole("menuitem", { name: /Comment/ })).toBeNull();
   });
 
-  it("greys Colour… on a locked shape", () => {
+  it("greys Color… on a locked shape", () => {
     menu({ locked: true, onColour: vi.fn() });
-    expect(screen.getByRole("menuitem", { name: /Colour…/ })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("menuitem", { name: /Color…/ })).toHaveProperty("disabled", true);
   });
 });
 
@@ -59,13 +59,13 @@ describe("the colour sheet", () => {
 
   it("shows the picker in a sheet named Colour", () => {
     render(<ImportedShapeColourSheet open mark={mark} onStyle={vi.fn()} onClose={vi.fn()} />);
-    expect(screen.getByRole("dialog", { name: "Colour" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Color" })).toBeTruthy();
     expect(screen.getByTestId("compact-color-picker").getAttribute("data-color-picker-platform")).toBe("phone");
   });
 
   it("draws nothing with no shape to colour", () => {
     render(<ImportedShapeColourSheet open mark={null} onStyle={vi.fn()} onClose={vi.fn()} />);
-    expect(screen.queryByRole("dialog", { name: "Colour" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Color" })).toBeNull();
   });
 
   it("turns a pick into the quick bar's patch: fill on the Fill tab, border with its floor", () => {

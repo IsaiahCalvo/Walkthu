@@ -27,7 +27,7 @@ export function ImportedShapeMenu({x, y, touch, locked, canPaste, stack, index, 
     { label: "Paste", icon: "paste", shortcut: mod + "V", disabled: !canPaste, onSelect: () => onCommand("paste") },
     { label: "Delete", icon: "trash", shortcut: "Del", destructive: true, disabled: locked, onSelect: () => onCommand("delete") },
     "separator",
-    ...(onColour ? [{ label: "Colour…", disabled: locked, onSelect: onColour }] : []),
+    ...(onColour ? [{ label: "Color…", disabled: locked, onSelect: onColour }] : []),
     { label: locked ? "Unlock" : "Lock", icon: locked ? "unlock" : "lock", onSelect: () => onCommand("lock") },
     { label: "Arrange", icon: "bringFront", submenu: [
       move("Bring to front", "front", mod + "Shift+]"), move("Bring forward", "forward", mod + "]"),

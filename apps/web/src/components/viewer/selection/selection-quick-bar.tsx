@@ -15,7 +15,7 @@
  *    holds Edit text, Comment and the rest.
  *  - A PDF's own rectangle or ellipse: the style row has nothing for it, so
  *    its menu (More or a long press, imported-shape-menu.tsx) holds
- *    "Colour…", which opens a colour sheet, and Comment.
+ *    "Color…", which opens a colour sheet, and Comment.
  * It keeps clear of the chrome laid over the page there (the pinned bar, the
  * rail, a sheet).
  */
@@ -152,7 +152,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   phoneRef.current = phone;
   // What the bar holds for this mark. A phone keeps More, as Survey's phone
   // bar does ('phone-mark-more'), so the mark's menu (Comment, Edit text,
-  // and for a PDF's own shape Colour…) stays one tap away; a pick with
+  // and for a PDF's own shape Color…) stays one tap away; a pick with
   // nothing to offer draws no empty pill.
   const showStyle = Boolean(mark && !mark.locked && onStyle && !phone);
   const showComment = Boolean(onComment && !phone);

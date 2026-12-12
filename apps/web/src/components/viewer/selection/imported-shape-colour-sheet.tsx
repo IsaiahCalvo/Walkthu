@@ -34,7 +34,7 @@ export function ImportedShapeColourSheet<S extends ImportedLineStyle>({
   onClose: () => void;
 }) {
   return (
-    <PhoneSheet open={open && Boolean(mark)} onClose={onClose} label="Colour" title="Colour" testId="imported-shape-colour-sheet">
+    <PhoneSheet open={open && Boolean(mark)} onClose={onClose} label="Color" title="Color" testId="imported-shape-colour-sheet">
       {mark ? (
         <SheetColourPicker
           color={mark.color}
