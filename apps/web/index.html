@@ -137,6 +137,27 @@
           height: 44px;
         }
       }
+      /* A walk on a phone (the suite's one phone rule, lib/phone-layout.ts:
+         the screen's short side under 600 px): a 96px header (history and
+         pages over the tool row), the 44px left strip, and no right strip,
+         as the phone viewer draws it. Held sideways, one 48px header row. */
+      @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+        html[data-boot-page="walk"] #boot-frame .boot-walk-bar {
+          height: 96px;
+        }
+        html[data-boot-page="walk"] #boot-frame .boot-walk-rail:first-child {
+          width: 44px;
+        }
+        html[data-boot-page="walk"] #boot-frame .boot-walk-rail:last-child {
+          display: none;
+        }
+      }
+      @media screen and (max-device-width: 599px) and (orientation: landscape) and (max-height: 500px),
+        screen and (max-device-height: 599px) and (orientation: landscape) and (max-height: 500px) {
+        html[data-boot-page="walk"] #boot-frame .boot-walk-bar {
+          height: 48px;
+        }
+      }
       @media (max-width: 639px) {
         html[data-boot-page="home"] #boot-frame .boot-body {
           flex-direction: column;
