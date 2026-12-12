@@ -24,7 +24,7 @@ import {
 import { NodeLookSheet } from "./templates/node-look-sheet";
 import { CategoryDestinationDialog } from "./templates/category-destination-dialog";
 import { useEdgeSwipeBack } from "./templates/use-edge-swipe-back";
-import type { SwipeAction } from "./templates/swipe-actions-row";
+import type { SwipeAction } from "./home/swipe-actions-row";
 import {
   NO_OTHER_TEMPLATE_REASON,
   TEMPLATE_LIMIT_DUPLICATE_REASON,

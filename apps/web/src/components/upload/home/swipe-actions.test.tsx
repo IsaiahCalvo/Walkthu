@@ -82,6 +82,18 @@ describe("SwipeActionsRow", () => {
     expect(row.getAttribute("data-swipe-open")).toBeNull();
   });
 
+  it("leaves a drag handle's own gesture alone (Templates' Category tiles)", () => {
+    render(
+      <SwipeActionsRow actions={actions(vi.fn())}>
+        <span>Row</span>
+        <button type="button" data-no-swipe="">Drag</button>
+      </SwipeActionsRow>,
+    );
+    const row = document.querySelector("[data-swipe-row]") as HTMLElement;
+    swipe(screen.getByRole("button", { name: "Drag" }), -2 * SWIPE_ACTION_WIDTH);
+    expect(row.getAttribute("data-swipe-open")).toBeNull();
+  });
+
   it("explains an action that can't run instead of running it", () => {
     const run = vi.fn();
     const onExplain = vi.fn();

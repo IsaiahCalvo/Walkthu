@@ -4,7 +4,7 @@ import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
 import { MoreButton } from "./template-item-menu";
-import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
+import { SwipeActionsRow, type SwipeAction } from "../home/swipe-actions-row";
 import { HomeSearchField } from "../home/home-search-field";
 import {
   DIALOG_BODY,

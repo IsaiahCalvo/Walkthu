@@ -116,7 +116,8 @@ export function SwipeActionsRow({
   if (disabled || actions.length === 0) return <>{children}</>;
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || (event.target as HTMLElement).closest("[data-swipe-action]")) return;
+    // A drag handle inside the row ([data-no-swipe]) keeps its own gesture.
+    if (event.button !== 0 || (event.target as HTMLElement).closest("[data-swipe-action], [data-no-swipe]")) return;
     gesture.current = {
       id: event.pointerId,
       x0: event.clientX,

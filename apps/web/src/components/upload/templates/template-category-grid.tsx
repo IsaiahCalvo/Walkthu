@@ -32,7 +32,7 @@ import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
 import { MoreButton } from "./template-item-menu";
-import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
+import { SwipeActionsRow, type SwipeAction } from "../home/swipe-actions-row";
 import { keepFieldInView } from "./keep-field-in-view";
 import { NAME_BLANK_HINT } from "./template-panel-model";
 import { GHOST, buttonClass } from "../home/home-control-classes";
