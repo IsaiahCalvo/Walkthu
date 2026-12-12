@@ -49,6 +49,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.19 | Watcher 2026-12-11 15:00 UTC + idle-tick (2) **Walkthru draw annotations** | Next idle probe: (2) **Walkthru Building/Wing/Floor**. Do not duplicate #747 / #749 / #778 |
 | 8.20 | Watcher 2026-12-11 18:00 UTC + idle-tick (2) **Walkthru Building/Wing/Floor** | Next idle probe: (2) **Walkthru bookmarks/comments/layers**. Do not duplicate #749 / #805 / #2181 |
 | 8.21 | Watcher 2026-12-11 21:00 UTC + idle-tick (2) **Walkthru bookmarks/comments/layers** | Next idle probe: (2) **Survey Excel/markup**. Do not duplicate #805 / #2181 / #2112 |
+| 8.22 | Watcher 2026-12-12 00:00 UTC + idle-tick (2) **Survey Excel/markup** | Next idle probe: (2) **Plot job templates**. Do not duplicate #2112 / #746 / #778 |
 
 ---
 
@@ -578,7 +579,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-11 **21:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `6d12154` (unchanged). **No agent-surface diffs.** Walkthru bookmarks/comments/layers still missing (#805): 22 MCP tools; add_floor only; bookmark/comment/layer/search unknown; REST 404.
+Baseline SHAs (watcher 2026-12-12 **00:00 UTC**): Walkthru `master` `d16d60b2` (unchanged). Plot live `593f749` (unchanged). Survey `main` `6d12154` (unchanged). **No agent-surface diffs.** Survey Excel/markup still missing (#2112): WebMCP 27 tools, `survey_export` counts-only; pen/highlighter/tape empty `agentTools`; annotation tools flag-off.
 
 Recheck recipe (every few hours, no live sign-in):
 
@@ -590,12 +591,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**. Next: **Survey Excel/markup**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**. Next: **Plot job templates**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**. Next: **Survey Excel/markup**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**. Next: **Plot job templates**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -678,7 +679,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**. Next: Survey Excel/markup.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**. Next: Plot job templates.
 
 ---
 
@@ -1030,3 +1031,19 @@ A person can still draw pen and cloud on the floor. An agent still cannot. Still
 | REST `POST/GET …/bookmarks`, `POST/GET …/comments`, `GET …/layers`, `GET …/search` | 0–1 ms | HTTP 404 *Not found.* |
 
 A person can still bookmark, comment, toggle layers, and search the plan. An agent still cannot. Still open. Did not file a new ticket. Comment: [#805](https://github.com/IsaiahCalvo/Walkthu/issues/805#issuecomment-7634783526). Sister: Survey #2181.
+
+---
+
+## 34. Survey Excel / markup (idle-tick probe 2 replay)
+
+2026-12-12 00:00 UTC. fakeDb WebMCP toolbox + `buildAgentTools`. No live auth. Survey `6d12154`.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| WebMCP catalog (flag off) | 0 ms | **27 tools**. Has `survey_export`. No xlsx/pdf/xfdf/zip, no pen/highlighter |
+| WebMCP catalog (`annotation-agent` on) | 0 ms | **39 tools**. 12 shape/text/callout/highlight tools. Still no pen/highlighter/tape/laser/eraser/counter/symbol |
+| Toolbox `export_summary` | 0 ms | Counts text (`Security — 1 item`). Not Excel |
+| WebMCP `survey_export` (no Survey mode) | 0 ms | *Survey mode is not open with a template.* |
+| Toolbox `survey_export_xlsx` / `_pdf` / `_xfdf` / `_zip` / `survey_pen` / `highlighter` / `tape` / `eraser` / `counter` / `laser` | 0 ms | *Unknown tool …* |
+
+HTTP MCP still only `export_survey` (`summary` \| `csv`). Catalog `agentTools: []` on pen, highlighter, tape, laser, eraser, counter, symbol. Still open. Did not file a new ticket. Comment: [#2112](https://github.com/IsaiahCalvo/Survey/issues/2112#issuecomment-7639436733).
