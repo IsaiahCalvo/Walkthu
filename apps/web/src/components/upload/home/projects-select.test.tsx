@@ -29,7 +29,7 @@ function routeFetch() {
       return Response.json({ roles: { [own.id]: own.role, [shared.id]: shared.role } });
     }
     return Response.json({
-      walks: [{ id: walkA, name: "Level one walk" }, { id: walkB, name: "Roof walk" }],
+      walks: [{ id: walkA, name: "Level one walk", ownerId: "user-1" }, { id: walkB, name: "Roof walk", ownerId: "user-1" }],
       documents: [],
       drawings: [],
     });
@@ -81,7 +81,7 @@ describe("the project list", () => {
     });
     const ask = await screen.findByRole("alertdialog");
     expect(ask.textContent).toContain("Delete “School fit-out”?");
-    expect(ask.textContent).toContain("Its 2 Walkthru documents stay in Documents.");
+    expect(ask.textContent).toContain("Your 2 Walkthru documents in it stay in Documents.");
     expect(posts).toEqual([]);
     await act(async () => {
       fireEvent.click(within(ask).getByRole("button", { name: "Delete" }));

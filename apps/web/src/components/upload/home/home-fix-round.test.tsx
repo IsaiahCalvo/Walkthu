@@ -8,7 +8,7 @@ import { HomeRowMenu, type RowMenuAt } from "./home-row-menu";
 import { HOME_TOAST_MS, toastsToClose, useHomeToast } from "./home-toast";
 import { selectedCountLabel, SelectModeBar, splitBarActions, type SelectAction } from "./select-mode-bar";
 import { archiveRowMeta, deletesInLabel, ArchivePanel } from "./archive-panel";
-import { deleteProjectMessage } from "./use-project-list-actions";
+import { PROJECT_OWNER_ONLY, deleteProjectMessage, projectActionReason, readCounts } from "./use-project-list-actions";
 import { keepHidden, STILL_WORKING, useDocumentActions } from "./use-document-actions";
 import { onlyProjectOf, projectIdsOf } from "./documents-bulk";
 import { documentDrag } from "./document-drag";
@@ -246,11 +246,26 @@ describe("Archive's dates and projects", () => {
 });
 
 describe("Delete for a project", () => {
-  it("names how many Survey documents go with it, and that Walkthru's stay", () => {
+  it("counts only your own documents, says members lose it, and that drawings and Walkthru documents stay (D4)", () => {
     const project = { id: "p", name: "School" };
-    expect(deleteProjectMessage([project], [{ survey: 3, walkthru: 1 }]))
-      .toBe("It goes to Archive with its 3 Survey documents. You can restore it from Archive for 30 days; after that Survey deletes it for good. Its 1 Walkthru document stays in Documents.");
-    expect(deleteProjectMessage([project], [null])).toContain("with its Survey documents");
+    expect(deleteProjectMessage([project], [{ survey: 3, walkthru: 1, drawings: 2 }]))
+      .toBe("It goes to Archive with your 3 Survey documents in it. Anyone it is shared with loses access, and their own documents in it stay theirs. You can restore it from Archive for 30 days; after that Survey deletes it for good. Its 2 Plot drawings stay with it. Your 1 Walkthru document in it stays in Documents.");
+    expect(deleteProjectMessage([project], [null])).toContain("with your Survey documents in it");
+  });
+
+  it("reads only the signed-in person's Survey and Walkthru documents (D4)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      walks: [{ id: "w1", name: "A", ownerId: "me" }, { id: "w2", name: "B", ownerId: "them" }],
+      documents: [{ id: "d1", name: "C", ownerId: "me" }, { id: "d2", name: "D", ownerId: "them" }, { id: "d3", name: "E", ownerId: "them" }],
+      drawings: [{ id: "j1", name: "Plan" }],
+    }), { status: 200 })));
+    await expect(readCounts("p", "me")).resolves.toEqual({ survey: 1, walkthru: 1, drawings: 1 });
+    vi.unstubAllGlobals();
+  });
+
+  it("offers Delete only to the person who made the project (D9)", () => {
+    expect(projectActionReason({ id: "p", name: "Mine", role: "owner", creator: true }, "delete")).toBeNull();
+    expect(projectActionReason({ id: "p", name: "Promoted", role: "owner", creator: false }, "delete")).toBe(PROJECT_OWNER_ONLY);
   });
 });
 

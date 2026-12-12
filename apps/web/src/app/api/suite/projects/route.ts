@@ -53,7 +53,31 @@ export async function GET(request: Request): Promise<Response> {
     if (memberError) return fail(502);
     if (!member) return fail(403);
     const { name, role } = member as { name: string; role: string };
-    const project: ProjectEntry = { id: projectId, name, role };
+    // Only the person who made the project may delete it (archive_project
+    // checks projects.user_id), not a member promoted to owner.
+    const created = role === "owner"
+      ? await db.from("projects").select("id").eq("id", projectId).eq("user_id", user.id).maybeSingle()
+      : null;
+    const project: ProjectEntry = { id: projectId, name, role, ...(created && !created.error ? { creator: Boolean(created.data) } : {}) };
+    // Each Survey document's owner, so Delete's confirm counts only the ones
+    // that go to Archive with the project (archive_project takes the
+    // creator's own and leaves the members' where they are).
+    const ownedDocuments = async (documents: ProjectAsset[]) => {
+      if (!documents.length) return documents;
+      const owners = new Map<string, string>();
+      for (let at = 0; at < documents.length; at += 100) {
+        const page = documents.slice(at, at + 100);
+        const found = await db.from("documents").select("id,user_id").in("id", page.map(({ id }) => id));
+        if (found.error) return documents;
+        for (const row of (found.data ?? []) as { id: string; user_id?: string | null }[]) {
+          if (typeof row.user_id === "string") owners.set(row.id, row.user_id);
+        }
+      }
+      return documents.map((document) => {
+        const ownerId = owners.get(document.id);
+        return ownerId ? { ...document, ownerId } : document;
+      });
+    };
     // Leaves out documents in Archive and adds each one's owner, so Home can
     // tell whether this person may delete it (not only the ones on its own
     // paginated list).
@@ -84,7 +108,7 @@ export async function GET(request: Request): Promise<Response> {
       return NextResponse.json({
         project,
         walks: await activeWalks(result.data?.walkthroughs),
-        documents: assets(result.data?.documents, "document_id"),
+        documents: await ownedDocuments(assets(result.data?.documents, "document_id")),
         drawings: drawings.map((drawing) => ({ ...drawing, hasCloudFile: status.get(drawing.id) ?? drawing.hasCloudFile })),
       }, { headers });
     }
@@ -93,14 +117,17 @@ export async function GET(request: Request): Promise<Response> {
     // The legacy walk RPC reads project_walkthroughs and applies membership rules.
     const [walks, documents, drawings] = await Promise.all([
       db.rpc("list_project_walkthroughs", { p_project_id: projectId }),
-      db.from("documents").select("id,name").eq("project_id", projectId).is("user_archived_at", null),
+      db.from("documents").select("id,name,user_id").eq("project_id", projectId).is("user_archived_at", null),
       db.rpc("plot_list_jobs").eq("project_id", projectId),
     ]);
     if (walks.error || documents.error || drawings.error) return fail(502);
     return NextResponse.json({
       project,
       walks: await activeWalks(walks.data),
-      documents: assets(documents.data, "id"),
+      documents: assets(documents.data, "id").map((document) => {
+        const row = (documents.data as { id: string; user_id?: string | null }[] | null)?.find(({ id }) => id === document.id);
+        return typeof row?.user_id === "string" ? { ...document, ownerId: row.user_id } : document;
+      }),
       drawings: assets(drawings.data, "id"),
     }, { headers });
   }
@@ -112,7 +139,18 @@ export async function GET(request: Request): Promise<Response> {
   const loose = offset === 0 && params.get("survey") === "1"
     ? await looseSurveyDocuments(user.id, "id", true)
     : null;
-  const projects: ProjectEntry[] = rows.slice(0, PAGE_SIZE).map(({ project_id: id, name, role }) => ({ id, name, role }));
+  const pageRows = rows.slice(0, PAGE_SIZE);
+  // Which of these this person made: only the maker may delete a project
+  // (archive_project), not a member promoted to owner. Left out when it
+  // can't be read; Home then goes by the role.
+  const ownerIds = pageRows.filter(({ role }) => role === "owner").map(({ project_id: id }) => id);
+  const made = ownerIds.length
+    ? await db.from("projects").select("id").eq("user_id", user.id).in("id", ownerIds)
+    : null;
+  const madeIds = made && !made.error ? new Set(((made.data ?? []) as { id: string }[]).map(({ id }) => id)) : null;
+  const projects: ProjectEntry[] = pageRows.map(({ project_id: id, name, role }) => ({
+    id, name, role, ...(madeIds ? { creator: madeIds.has(id) } : {}),
+  }));
   let linkedProjectId: string | undefined;
   if (walkId) {
     const { data: links, error } = await db.from("project_walkthroughs")

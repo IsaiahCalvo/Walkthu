@@ -82,6 +82,48 @@ it("lists the signed-in user's projects a page at a time", async () => {
   });
 });
 
+it("marks which owned projects this person made: a promoted co-owner may not delete (KAL-931 D9)", async () => {
+  const other = "00000000-0000-4000-8000-000000000012";
+  mocks.rpc.mockReturnValueOnce(mocks.filter);
+  mocks.filter.range.mockResolvedValueOnce({
+    data: [
+      { project_id: id, name: "Mine", role: "owner" },
+      { project_id: other, name: "Promoted", role: "owner" },
+    ],
+    error: null,
+  });
+  // projects.user_id = me among the owned ones: only the first.
+  mocks.filter.in.mockResolvedValueOnce({ data: [{ id }], error: null });
+  const response = await GET(new Request(url));
+  expect(mocks.from).toHaveBeenCalledWith("projects");
+  expect(mocks.filter.eq).toHaveBeenCalledWith("user_id", "user-1");
+  await expect(response.json()).resolves.toMatchObject({
+    projects: [
+      { id, name: "Mine", role: "owner", creator: true },
+      { id: other, name: "Promoted", role: "owner", creator: false },
+    ],
+  });
+});
+
+it("gives each Survey document its owner, so Delete counts only the maker's own (KAL-931 D4)", async () => {
+  mocks.filter.maybeSingle
+    .mockResolvedValueOnce({ data: { name: "Mine", role: "owner" } })
+    .mockResolvedValueOnce({ data: { id }, error: null });
+  const doc2 = "00000000-0000-4000-8000-000000000013";
+  mocks.rpc.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({
+    data: { walkthroughs: [], documents: [{ document_id: id, name: "A" }, { document_id: doc2, name: "B" }], plot_jobs: [] },
+    error: null,
+  });
+  mocks.filter.in.mockResolvedValueOnce({ data: [{ id, user_id: "user-1" }, { id: doc2, user_id: "user-2" }], error: null });
+  const response = await GET(new Request(url + "?project=" + id));
+  await expect(response.json()).resolves.toEqual({
+    project: { id, name: "Mine", role: "owner", creator: true },
+    walks: [],
+    documents: [{ id, name: "A", ownerId: "user-1" }, { id: doc2, name: "B", ownerId: "user-2" }],
+    drawings: [],
+  });
+});
+
 it("requires edit permission to create a walkthrough in a shared project", async () => {
   mocks.rpc.mockResolvedValueOnce({ error: { code: "PT403", message: "Project edit access is required" } });
   const response = await POST(newProjectWalkRequest());

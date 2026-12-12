@@ -100,6 +100,7 @@ function ProjectsPanelBody({
   const projectActions = useProjectListActions({
     showToast: toast.show,
     onChanged: () => setListAttempt((value) => value + 1),
+    userId,
   });
   const rowMenu = useRowMenu<ProjectEntry>();
   const [listSelectMode, setListSelectMode] = useState(false);
