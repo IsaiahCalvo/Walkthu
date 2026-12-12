@@ -877,6 +877,7 @@ export function HomeTabContent({
         onFile={(file, projectId) => { void handleUpload(file, projectId); }}
         uploadError={errorMessage}
         onRetry={() => { if (selected) void handleUpload(selected, uploadProjectId); }}
+        onChanged={() => router.refresh()}
       /> : null}
 
       {shownSection === "archive" && <ArchivePanel onRestore={() => router.refresh()} />}
