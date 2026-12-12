@@ -87,8 +87,9 @@ function Tick() {
   );
 }
 
-const ROW =
-  "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus)]";
+// The shared menu row, as the Share menu's: the hover, the press and the
+// 2px focus ring all come from globals.css, so no row paints its own.
+const ROW = "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]";
 
 export function PhoneMoreMenu() {
   const settings = useDrawInputSettings();

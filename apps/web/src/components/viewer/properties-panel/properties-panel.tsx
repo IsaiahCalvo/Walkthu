@@ -164,9 +164,12 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
           <button
             type="button"
             aria-label="Close properties"
-            title="Close properties"
+            data-tip="Close properties"
+            data-tip-side="left"
             onClick={close}
-            className="grid size-6 shrink-0 place-items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+            // The shared hover and press fills (globals.css); the selected
+            // grey is for a chosen thing, never a hover.
+            className="grid size-6 shrink-0 place-items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded hover:text-[var(--text-primary)]"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M6 6l12 12M18 6 6 18" />
@@ -236,7 +239,7 @@ function NumberBox({
     }
   };
   return (
-    <label className="flex h-8 items-center gap-1.5 rounded border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-2 focus-within:ring-2 focus-within:ring-[var(--focus)] pointer-coarse:min-h-11 phone:h-11 phone:bg-[var(--bg-elev-2)] phone:px-3" title={title}>
+    <label className="flex h-8 items-center gap-1.5 rounded border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-2 focus-within:ring-2 focus-within:ring-[var(--focus)] pointer-coarse:min-h-11 phone:h-11 phone:bg-[var(--bg-elev-2)] phone:px-3" data-tip={title} data-tip-side="below">
       <span className="w-7 shrink-0 text-[var(--text-muted)] phone:w-9 phone:text-[14px]">{label}</span>
       <input
         type="text"

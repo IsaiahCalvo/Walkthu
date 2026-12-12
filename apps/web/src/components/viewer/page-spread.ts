@@ -86,7 +86,10 @@ export function usePageSpreadSetting(): PageSpread {
   return useSyncExternalStore(subscribe, getPageSpread, () => "single");
 }
 
-/** What the canvas lays out now: the saved choice, or Single on a phone. */
+/** What the canvas lays out now: the saved choice, or Single on a phone,
+ * either way up, as Survey's viewer does (PdfjsViewerContainer.jsx:
+ * `spreadMode = phoneLayout ? 'single' : pageSpreadSetting`, on the same
+ * screen rule). */
 export function usePageSpread(): PageSpread {
   return useSyncExternalStore(
     subscribe,

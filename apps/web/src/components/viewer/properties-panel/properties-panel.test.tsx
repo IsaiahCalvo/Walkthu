@@ -65,7 +65,13 @@ describe("PropertiesPanel", () => {
     expect(seen).toHaveLength(1);
     expect(seen[0]!.changes[0]!.annotationId).toBe("a");
 
-    fireEvent.click(screen.getByRole("button", { name: "Close properties" }));
+    // The shared tooltip, never a native title; no selected grey on hover.
+    const close = screen.getByRole("button", { name: "Close properties" });
+    expect(close.getAttribute("data-tip")).toBe("Close properties");
+    expect(close.hasAttribute("title")).toBe(false);
+    expect(close.className).not.toContain("bg-elev-3");
+    expect(document.querySelector("[data-testid='properties-panel'] [title]")).toBeNull();
+    fireEvent.click(close);
     expect(screen.queryByTestId("properties-panel")).toBeNull();
   });
 
