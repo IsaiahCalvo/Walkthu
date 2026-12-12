@@ -18,6 +18,27 @@ export const PRESET_COLORS = [
   "#525252",
 ];
 
+/** The preset colors' names, read aloud and shown in each swatch's tooltip
+ * (a hex code tells nobody which swatch is which). */
+export const PRESET_COLOR_NAMES: Readonly<Record<string, string>> = {
+  "#000000": "Black",
+  "#ffffff": "White",
+  "#dc2626": "Red",
+  "#d97706": "Orange",
+  "#ca8a04": "Yellow",
+  "#16a34a": "Green",
+  "#0891b2": "Teal",
+  "#2563eb": "Blue",
+  "#7c3aed": "Purple",
+  "#db2777": "Pink",
+  "#525252": "Gray",
+};
+
+/** A swatch's name: its preset name, else its hex code. */
+export function colorName(hex: string): string {
+  return PRESET_COLOR_NAMES[hex.trim().toLowerCase()] ?? hex;
+}
+
 export function pickContrastTextColor(bgHex: string): "#000000" | "#ffffff" {
   const m = bgHex.trim().replace("#", "");
   if (m.length !== 6) return "#000000";
