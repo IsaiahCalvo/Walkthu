@@ -288,4 +288,8 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(phoneMedia).toBeTruthy();
     expect(phoneMedia).toMatch(/\.selection-quick-bar__button \{[^}]*width: 44px;[^}]*height: 44px;/s);
   });
+
+  it("steps away while a modal phone sheet is open, since the sheet sits below its layer", () => {
+    expect(quickBarCss).toMatch(/body:has\(\.phone-sheet\) \.selection-quick-bar,[\s\S]*?\{\s*visibility: hidden;/);
+  });
 });

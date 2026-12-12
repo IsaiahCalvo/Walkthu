@@ -34,7 +34,10 @@
   display: none;
 }
 
+/* A phone sheet (Properties) is modal and sits below the bar's layer: the
+   bar steps away while one is open, as Survey's does under its sheets. */
 body:has([data-canvas-menu]) .selection-quick-bar,
+body:has(.phone-sheet) .selection-quick-bar,
 .selection-quick-bar[data-visible="false"] {
   visibility: hidden;
   pointer-events: none;
