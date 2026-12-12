@@ -2590,7 +2590,7 @@ Evidence: cycles 259–267 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-
 
 ## Watch window 28 (24/7, 3-hour slices)
 
-Started 2026-12-12 ~20:54 UTC. Recurring 20 min (new sub). 3-hour close once (new sub, ~23:54 UTC). First tick rechecks master/Nightly, then restarts the architecture probe rotation (Supabase query audit). #817 is closed. #1011 is filed; do not re-hand.
+Started 2026-12-12 ~20:54 UTC. Recurring 20 min (`sub_a9ca44a2-2e1d-4b06-9778-e14907df738c`). 3-hour close once (`sub_c4ff5a4c-6812-485a-8a51-1cef3c95d04b`, ~23:54 UTC). First tick rechecks master/Nightly, then restarts the architecture probe rotation (Supabase query audit). #817 is closed. #1011 is filed; do not re-hand.
 
 ## Do not do
 
