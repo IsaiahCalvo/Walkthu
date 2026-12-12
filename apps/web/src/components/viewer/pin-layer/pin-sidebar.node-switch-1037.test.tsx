@@ -205,8 +205,11 @@ describe("Node side panel moving to another Node (#1037)", () => {
   });
 
   it("keeps each Node's own conflict error when another Node's save fails later", async () => {
-    const keyA = draftKey.node(WALK_ID, nodeA.id, "notes");
-    const keyB = draftKey.node(WALK_ID, nodeB.id, "notes");
+    // Its own walk: the note save queue is shared per note, and the test
+    // above leaves Node B's save waiting.
+    const walkId = "walk-1037-errors";
+    const keyA = draftKey.node(walkId, nodeA.id, "notes");
+    const keyB = draftKey.node(walkId, nodeB.id, "notes");
     for (const key of [keyA, keyB]) {
       setNoteConflict({
         key,
@@ -226,11 +229,11 @@ describe("Node side panel moving to another Node (#1037)", () => {
       });
     });
 
-    const { rerender } = render(sidebar(nodeA));
+    const { rerender } = render(sidebar(nodeA, { walkthroughId: walkId }));
     fireEvent.click(await screen.findByRole("button", { name: "Keep both" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled());
 
-    rerender(sidebar(nodeB));
+    rerender(sidebar(nodeB, { walkthroughId: walkId }));
     fireEvent.click(screen.getByRole("button", { name: "Keep both" }));
     expect(await screen.findByTestId("note-conflict-error")).toHaveTextContent(
       "Refused for Node B",
@@ -241,7 +244,7 @@ describe("Node side panel moving to another Node (#1037)", () => {
     });
     expect(screen.getByTestId("note-conflict-error")).toHaveTextContent("Refused for Node B");
 
-    rerender(sidebar(nodeA));
+    rerender(sidebar(nodeA, { walkthroughId: walkId }));
     expect(screen.getByTestId("note-conflict-error")).toHaveTextContent("Refused for Node A");
   });
 });
