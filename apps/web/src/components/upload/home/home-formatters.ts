@@ -64,3 +64,33 @@ export function cardFacts(stats: {
   if (audio !== "—") facts.push(`${audio} audio`);
   return facts;
 }
+
+/** Survey's Size column (DocumentsLedger formatSize): "812 B", "3.1 KB",
+ * "1.20 MB", "1.05 GB", counted in thousands. Empty when unknown. */
+export function fmtSize(bytes: number | null | undefined): string {
+  if (bytes === null || bytes === undefined || !Number.isFinite(bytes)) return "";
+  const n = Number(bytes) || 0;
+  if (n >= 1e9) return `${(n / 1e9).toFixed(2)} GB`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(2)} MB`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(1)} KB`;
+  return `${n} B`;
+}
+
+function validDate(iso: string | null | undefined): Date | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** Survey's Last edited cell, first line: the time, "4:41 PM". */
+export function fmtEditedTime(iso: string | null | undefined): string {
+  const d = validDate(iso);
+  return d ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "—";
+}
+
+/** Survey's long date, "Dec 12, 2026": the Last edited cell's second line
+ * and the preview's dates. */
+export function fmtLongDate(iso: string | null | undefined): string {
+  const d = validDate(iso);
+  return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+}

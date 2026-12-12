@@ -3,6 +3,7 @@ import { createClient } from "@/utils/supabase/server";
 import { loadWalkthroughDeletePermissions } from "./delete-permissions";
 import { pgrErrorFields } from "./errors";
 import { floorAssetPreviewProxyUrl } from "./floor-asset-proxy-url";
+import { loadHomeExtras } from "./home-extras";
 import { createStorageUrlSigner } from "./storage-urls";
 import type { FloorAssetRecord, WalkthroughSummary } from "./types";
 
@@ -126,11 +127,12 @@ export async function getWalkthroughsPage(
   const lastRow = pageRows.at(-1);
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
-  const [pdfRasterThumbnails, deletePermissions, thumbnailRotations] =
+  const [pdfRasterThumbnails, deletePermissions, thumbnailRotations, extras] =
     await Promise.all([
       loadPdfRasterThumbnails(supabase, pageRows),
       loadWalkthroughDeletePermissions(supabase, pageRows),
       loadThumbnailRotations(supabase, pageRows),
+      loadHomeExtras(supabase, pageRows.map(({ id }) => id)),
     ]);
 
   const walkthroughs = await Promise.all(
@@ -147,6 +149,9 @@ export async function getWalkthroughsPage(
         status: w.status,
         updated_at: w.updated_at,
         owner_id: w.owner_id,
+        ...(extras.createdAt.has(w.id) ? { created_at: extras.createdAt.get(w.id) } : {}),
+        ...(extras.projects.has(w.id) ? { project: extras.projects.get(w.id) } : {}),
+        ...(extras.sizes.has(w.id) ? { size_bytes: extras.sizes.get(w.id) } : {}),
         ...(deletePermissions?.has(w.id)
           ? { can_delete: deletePermissions.get(w.id) }
           : {}),

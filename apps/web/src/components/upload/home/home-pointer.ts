@@ -40,3 +40,27 @@ export function opensOnTap(
   if (pointerType === "touch" || pointerType === "pen") return true;
   return !wideNow();
 }
+
+/** The phone layout (Tailwind's max-sm), where Home lists rows only, as
+ * Survey's phone does: its column heads, and the grid switch in them, hide. */
+const HOME_PHONE_QUERY = "(max-width: 639.98px)";
+
+function subscribePhone(onChange: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+  const query = window.matchMedia(HOME_PHONE_QUERY);
+  query.addEventListener?.("change", onChange);
+  return () => query.removeEventListener?.("change", onChange);
+}
+
+export function useHomePhone(): boolean {
+  return useSyncExternalStore(
+    subscribePhone,
+    () =>
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia(HOME_PHONE_QUERY).matches,
+    () => false,
+  );
+}

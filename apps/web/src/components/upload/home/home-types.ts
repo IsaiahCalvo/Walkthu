@@ -11,6 +11,10 @@ export type Walkthrough = {
   /** False when the signed-in person may not delete it. */
   can_delete?: boolean;
   owner_id?: string;
+  /** Home's list columns, as Survey's (KAL-907). Left out when unknown. */
+  created_at?: string;
+  project?: { id: string; name: string } | null;
+  size_bytes?: number | null;
   thumbnail?: {
     format: string;
     signedUrl: string | null;

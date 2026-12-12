@@ -18,6 +18,11 @@ export type WalkthroughSummary = {
   owner_id: string;
   /** False when the signed-in person may not delete it (KAL-187 rule). */
   can_delete?: boolean;
+  /** Home's list columns (KAL-907); each is left out when it can't be read. */
+  created_at?: string;
+  project?: { id: string; name: string };
+  /** The plan files' bytes, as Survey's Size is its PDF's. */
+  size_bytes?: number;
   thumbnail?: {
     format: string;
     signedUrl: string | null;

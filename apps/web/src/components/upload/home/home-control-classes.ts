@@ -67,9 +67,29 @@ export const LABEL = "text-[11px] font-semibold leading-[1.4] text-[var(--ink-mu
 // The panel that holds a page's list: a card on the ground, as Survey's is.
 export const PAGE_CARD = "rounded-[10px] border border-[var(--rule)] bg-[var(--paper)]";
 
-/** Home's list columns: thumbnail, name, status, nodes, photos, audio, last edited, menu. */
-export const LIST_COLUMNS =
-  "grid-cols-[88px_minmax(0,1fr)_88px_64px_64px_64px_88px_44px] max-sm:grid-cols-[72px_minmax(0,1fr)_44px]";
-/** The same list beside the Preview pane: nodes, photos and audio step aside
- * (the pane shows them), so the name keeps its room. */
-export const LIST_COLUMNS_PREVIEW = "md:grid-cols-[88px_minmax(0,1fr)_88px_88px_44px]";
+/**
+ * Survey's page head (HubShell .header, KAL-907), the same on every Home
+ * page so nothing moves between Documents, Projects and Templates: 12px
+ * above, 8px below, the title and its controls on one baseline 14px apart.
+ * The count sits 6px under the title in a band that is always 22px tall,
+ * and the controls (all 28px) sit 6px apart on one line; the search field
+ * gives way before anything wraps.
+ */
+export const PAGE_HEAD = "flex shrink-0 items-baseline gap-[14px] px-[18px] pb-2 pt-3";
+export const PAGE_HEAD_COUNT = `mt-1.5 flex h-[22px] items-center whitespace-nowrap ${PAGE_COUNT}`;
+export const PAGE_HEAD_ACTIONS = "ml-auto flex min-w-0 items-center gap-1.5";
+
+/**
+ * Home's Documents list, Survey's columns (globals.css .home-ledger-grid):
+ * select, picture, File, Project, Last edited, Size and the ⋯ button. With
+ * the Preview open the columns take Survey's fixed widths and the list's
+ * own width decides whether Size and Project show.
+ */
+export function ledgerGridClass(preview: boolean): string {
+  return preview ? "home-ledger-grid is-preview" : "home-ledger-grid";
+}
+/** The list's column heads: Survey's 11px labels, no tracking. */
+export const LEDGER_HEAD =
+  "sticky top-0 z-[3] border-b border-l-2 border-b-[var(--rule)] border-l-transparent bg-[var(--paper)] py-2 text-[11px] font-semibold leading-[1.4] tracking-normal text-[var(--ink-muted)]";
+/** One row: a line under it, the 2px edge Survey's previewed row wears. */
+export const LEDGER_ROW = "border-b border-l-2 border-b-[var(--rule)] border-l-transparent";

@@ -1503,3 +1503,31 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 /* The opening bar and its caption live in components/skeleton/skeleton.css
    (Survey's QuietLoading, KAL-850). */
 
+
+/* Home's Documents list, as Survey's DocumentsLedger lays it out (KAL-907):
+   [select][picture][File][Project][Last edited][Size][⋯]. The list's scroll
+   area is the container, so a scrollbar narrows the sticky header and the
+   rows alike, and a narrow list beside the Preview drops Size, then Project
+   (both stay in the Preview). */
+.home-ledger-scroll { container-type: inline-size; }
+.home-ledger-grid {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 32px 54px 2fr 1fr 1fr 1fr 36px;
+}
+.home-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(150px, 1fr) 124px 124px 72px 36px; }
+@container (max-width: 620px) {
+  .home-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(0, 1fr) 110px 116px 36px; }
+  .home-ledger-grid.is-preview .home-col-size { display: none; }
+}
+@container (max-width: 480px) {
+  .home-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(0, 1fr) 116px 36px; }
+  .home-ledger-grid.is-preview .home-col-project { display: none; }
+}
+/* A phone has no column heads: each row stacks its name over the project
+   and the date, as Survey's phone rows do. */
+@media (width < 40rem) {
+  .home-ledger-grid,
+  .home-ledger-grid.is-preview { grid-template-columns: auto 54px minmax(0, 1fr) 44px; }
+  .home-ledger-grid :is(.home-col-project, .home-col-edited, .home-col-size) { display: none; }
+}
