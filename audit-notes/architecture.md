@@ -2599,6 +2599,13 @@ Started 2026-12-12 ~20:54 UTC. Recurring 20 min (`sub_a9ca44a2-2e1d-4b06-9778-e1
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/0446c5459e5668d1691c4c0e34b0dc23ea47afd8/evidence/audit-architecture/watch-269.md
 
+### Cycle 2 / watch-270 (21:20 UTC)
+
+- `origin/master` still **`f930af27`**. Nightly READY of that SHA. Live Pages still `app-tod6Q-1O.js`. Nothing in #759–#891 to close. Leftover latest listed watch-266 `09221e23` CANCELED (`dpl_8Fv4R5yGy8KaazbLzob5v9CaGrtX`). Last READY `956bcf95`.
+- Realtime: signed-out Home and `/try` still **0** websockets / **0** frames in 36 s. Single `.channel(` site (`annotation_comments`). Heartbeat 2.4/min only after Comments. Hide ≥15 s: 1 JOIN/LEAVE pair, not a storm. Do not close [#827](https://github.com/IsaiahCalvo/Walkthu/issues/827#issuecomment-7660165993) / [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7660166005).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/bbf808d2c5435bcbc58296993f2f0a9273470afc/evidence/audit-architecture/watch-270.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
