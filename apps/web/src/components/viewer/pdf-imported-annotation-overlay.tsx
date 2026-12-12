@@ -51,7 +51,7 @@ import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit
 import { sortedImportedMarks, movedImportedOrder, zOrderDirectionForKey, type ImportedShapeMove } from "@/lib/imported-shape-order";
 import { markClipboardCommand, copyImportedMark, readCopiedImportedMark, subscribeCopiedMarks } from "./stroke-layer/mark-clipboard";
 import { ImportedShapeMenu, type ImportedShapeCommand } from "./selection/imported-shape-menu";
-import { longPressMayArm } from "./touch-long-press";
+import { longPressMayArm, useTouchLongPress, type LongPress } from "./touch-long-press";
 import { requestImportedShapeComments } from "./comments/comments-store";
 import { TOAST, TOAST_ACTION, TOAST_ERROR } from "../toast-look";
 import { StackedToast } from "../toast-stack";
@@ -321,6 +321,22 @@ export function PdfImportedAnnotationOverlay({
       });
     },
     [activeViewer.walkthroughId, ownsActiveViewer, pageKey],
+  );
+
+  // iOS Safari sends no contextmenu for a held finger, so a still hold on a
+  // PDF's own rectangle or ellipse opens the same menu the right click does
+  // (Survey's long press, touch-long-press.ts).
+  const pressedShapeRef = useRef<{ id: string; subtype: string } | null>(null);
+  const shapeLongPress = useTouchLongPress(
+    useCallback(
+      (press: LongPress) => {
+        const pressed = pressedShapeRef.current;
+        if (!pressed) return;
+        selectImportedAnnotations([pressed.id], { subtype: pressed.subtype });
+        setMenu({ id: pressed.id, x: press.x, y: press.y, touch: true });
+      },
+      [selectImportedAnnotations],
+    ),
   );
 
   const arrange = useCallback((id: string, direction: ImportedShapeMove) => {
@@ -676,11 +692,29 @@ export function PdfImportedAnnotationOverlay({
         overflow: "visible",
         contain: "layout style",
       }}
+      onPointerDownCapture={event => {
+        pressedShapeRef.current = null;
+        if (!canEdit || !(event.target instanceof Element)) return;
+        const id = event.target.closest("[data-pdf-imported-annotation-id]")?.getAttribute("data-pdf-imported-annotation-id");
+        const hit = visibleAnnotations.find(annotation => annotation.id === id);
+        if (!hit || !/^(square|circle)$/i.test(hit.subtype) || unsupportedAppearanceIds.has(hit.copySourceId ?? hit.id)) return;
+        pressedShapeRef.current = { id: hit.id, subtype: hit.subtype };
+        shapeLongPress.onPointerDown(event);
+      }}
+      onClickCapture={event => {
+        // The finger lifting after a hold that opened the menu is not a tap.
+        if (shapeLongPress.consumeClick()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}
       onContextMenuCapture={event => {
         if (!canEdit || !(event.target instanceof Element)) return;
         const id = event.target.closest("[data-pdf-imported-annotation-id]")?.getAttribute("data-pdf-imported-annotation-id");
         const hit = visibleAnnotations.find(annotation => annotation.id === id);
         if (!hit || !/^(square|circle)$/i.test(hit.subtype) || unsupportedAppearanceIds.has(hit.copySourceId ?? hit.id)) return;
+        // The browser's own long-press menu (Android) wins over ours.
+        shapeLongPress.cancelForNativeMenu();
         event.preventDefault();
         event.stopPropagation();
         selectImportedAnnotations([hit.id], {subtype: hit.subtype});

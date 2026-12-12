@@ -30,11 +30,13 @@ function Harness({
   onStyle = vi.fn(),
   onMore = vi.fn(),
   onProperties,
+  noMore = false,
   children,
 }: {
   mark: QuickBarMark;
   onStyle?: (patch: Record<string, unknown>) => void;
   onMore?: (point: { x: number; y: number; touch: boolean }) => void;
+  noMore?: boolean;
   onProperties?: () => void;
   children?: ReactNode;
 }) {
@@ -54,7 +56,7 @@ function Harness({
         onComment={vi.fn()}
         onEditText={vi.fn()}
         onProperties={onProperties}
-        onMore={onMore}
+        onMore={noMore ? undefined : onMore}
       />
       {children}
     </div>
@@ -162,7 +164,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(document.activeElement).toBe(lineButton);
   });
 
-  it("on a phone holds only Duplicate, Delete and Properties, as Survey's phone bar", async () => {
+  it("on a phone holds Duplicate, Delete, Properties and More, as Survey's phone bar", async () => {
     mockMatchMedia(true);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
@@ -177,9 +179,42 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     await waitFor(() => expect(bar.dataset.visible).toBe("true"));
     expect(bar.dataset.phone).toBe("true");
     const names = Array.from(bar.querySelectorAll("button")).map((button) => button.getAttribute("aria-label"));
-    expect(names).toEqual(["Duplicate", "Delete", "Properties"]);
+    expect(names).toEqual(["Duplicate", "Delete", "Properties", "More"]);
     fireEvent.click(screen.getByRole("button", { name: "Properties" }));
     expect(onProperties).toHaveBeenCalledTimes(1);
+  });
+
+  it("on a phone More opens the mark menu, so colour, Comment and Edit text stay reachable", async () => {
+    mockMatchMedia(true);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.getAttribute("data-testid") === "viewer-viewport") return new DOMRect(0, 0, 390, 844);
+      if (this.getAttribute("data-testid") === "mark-frame") return new DOMRect(100, 200, 160, 120);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    const onMore = vi.fn();
+    render(<Harness mark={penMark} onMore={onMore} />);
+    const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
+    await waitFor(() => expect(bar.dataset.visible).toBe("true"));
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    expect(onMore).toHaveBeenCalledTimes(1);
+  });
+
+  it("never draws an empty pill: a locked mark with no Properties and no More shows no bar", async () => {
+    mockMatchMedia(true);
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.getAttribute("data-testid") === "viewer-viewport") return new DOMRect(0, 0, 390, 844);
+      if (this.getAttribute("data-testid") === "mark-frame") return new DOMRect(100, 200, 160, 120);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    render(<Harness mark={{ ...penMark, locked: true }} noMore />);
+    const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(bar.dataset.visible).toBe("false");
+    expect(bar.querySelectorAll("button")).toHaveLength(0);
   });
 
   it("on a phone keeps clear of the pinned bar laid over the page", async () => {

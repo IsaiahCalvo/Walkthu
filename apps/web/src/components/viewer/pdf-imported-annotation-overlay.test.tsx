@@ -1257,6 +1257,35 @@ describe("PdfImportedAnnotationOverlay", () => {
     ).toBeNull();
   });
 
+  it("a still finger held on a PDF's own rectangle opens its menu, as a right click does (iOS sends no contextmenu)", () => {
+    vi.useFakeTimers();
+    const capture = Element.prototype.setPointerCapture;
+    Element.prototype.setPointerCapture = vi.fn();
+    try {
+      renderEditable(
+        <PdfImportedAnnotationOverlay
+          width={200}
+          height={200}
+          userScale={1}
+          pageKey={`${FLOOR_ID}:0`}
+          activeTool="select"
+          annotations={[annotation({ id: "box-1", subtype: "Square", label: "Box" })]}
+          selectedAnnotationId={null}
+          onAnnotationsChange={vi.fn()}
+        />,
+      );
+      const shape = document.querySelector('[data-pdf-imported-annotation-id="box-1"]')!;
+      fireEvent.pointerDown(shape, { pointerType: "touch", pointerId: 7, clientX: 30, clientY: 30, isPrimary: true, button: 0 });
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(screen.getByRole("menu", { name: "Annotation actions" })).toBeTruthy();
+    } finally {
+      Element.prototype.setPointerCapture = capture;
+      vi.useRealTimers();
+    }
+  });
+
   it("selects annotations and emits the selection event", () => {
     const onSelect = vi.fn();
     const log = vi.spyOn(console, "log").mockImplementation(() => {});

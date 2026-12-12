@@ -7,10 +7,11 @@
  * mark, turns above it when there is no room, and is gone while the mark is
  * being dragged.
  *
- * On a phone (the screen's short side under 600 px) the bar holds only
- * Duplicate, Delete and Properties, sized for a finger, as Survey's phone bar
- * does: colour and line live on the tool bar's style row, and a long press
- * still opens the full mark menu (Edit text, Comment, More). It keeps clear of
+ * On a phone (the screen's short side under 600 px) the bar holds Duplicate,
+ * Delete, Properties and More, sized for a finger, as Survey's phone bar
+ * does ('phone-mark-more'): colour and line live on the tool bar's style
+ * row, and More (or a long press) opens the full mark menu (Edit text,
+ * Comment, Rotate, colour). It keeps clear of
  * the chrome laid over the page there (the pinned bar, the rail, a sheet).
  */
 
@@ -147,6 +148,21 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   const phone = usePhoneLayout();
   const phoneRef = useRef(phone);
   phoneRef.current = phone;
+  // What the bar holds for this mark. A phone keeps More, as Survey's phone
+  // bar does ('phone-mark-more'), so colour, Comment, Edit text and Rotate
+  // stay one tap away; a pick with nothing to offer draws no empty pill.
+  const showStyle = Boolean(mark && !mark.locked && onStyle && !phone);
+  const showComment = Boolean(onComment && !phone);
+  const showEditText = Boolean(!mark?.locked && onEditText && !phone);
+  const showRotate = Boolean(!mark?.locked && onRotate && !phone);
+  const showDuplicate = Boolean(!mark?.locked && onDuplicate);
+  const showDelete = Boolean(!mark?.locked && onDelete);
+  const showProperties = Boolean(onProperties);
+  const showMore = Boolean(onMore);
+  const actionsBefore = showComment || showEditText || showRotate || showDuplicate || showDelete;
+  const hasAny = showStyle || actionsBefore || showProperties || showMore;
+  const hasAnyRef = useRef(hasAny);
+  hasAnyRef.current = hasAny;
   const touchPress = useRef(false);
   const barRef = useRef<HTMLDivElement | null>(null);
   const lineRef = useRef<HTMLDivElement | null>(null);
@@ -207,7 +223,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           const top = Math.round(side === "below" ? below : Math.max(bounds.top + MARGIN_PX, anchor.top - GAP_PX - height));
           const clear = placeSelectionMenu(target, { width, height }, { left, top }, { bounds, protectedBox: rect });
           // The camera writes its transform directly. Move the bar before paint too.
-          const shown = clear ? "true" : "false";
+          const shown = clear && hasAnyRef.current ? "true" : "false";
           if (bar.dataset.visible !== shown) bar.dataset.visible = shown;
           if (clear) {
             const x = clear.left + "px", y = clear.top + "px";
@@ -284,7 +300,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   }, [lineOpen]);
 
   if (typeof document === "undefined") return null;
-  const shown = visible && place !== null;
+  const shown = visible && place !== null && hasAny;
   const button = (label: string, icon: string, onActivate: (element: HTMLButtonElement, touch: boolean) => void, tone?: "danger") => (
     <button
       type="button"
@@ -358,24 +374,20 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
               <span className="selection-quick-bar__divider" aria-hidden="true" />
             </>
           ) : null}
-          {onComment && !phone ? button("Comment", "comment", onComment) : null}
-          {!mark?.locked ? (
+          {showComment && onComment ? button("Comment", "comment", onComment) : null}
+          {showEditText && onEditText ? button("Edit text", "edit", onEditText) : null}
+          {showRotate && onRotate ? button("Edit rotation", "rotate", onRotate) : null}
+          {showDuplicate && onDuplicate ? button("Duplicate", "duplicate", onDuplicate) : null}
+          {showDelete && onDelete ? button("Delete", "trash", onDelete, "danger") : null}
+          {showProperties && onProperties ? (
             <>
-              {onEditText && !phone ? button("Edit text", "edit", onEditText) : null}
-              {onRotate && !phone ? button("Edit rotation", "rotate", onRotate) : null}
-              {onDuplicate ? button("Duplicate", "duplicate", onDuplicate) : null}
-              {onDelete ? button("Delete", "trash", onDelete, "danger") : null}
-            </>
-          ) : null}
-          {onProperties ? (
-            <>
-              {!mark?.locked ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
+              {actionsBefore ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
               {button("Properties", "expandMenu", onProperties)}
             </>
           ) : null}
-          {onMore && !phone ? (
+          {showMore && onMore ? (
             <>
-              <span className="selection-quick-bar__divider" aria-hidden="true" />
+              {actionsBefore || showProperties || showStyle ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
               {button("More", "more", (element, touch) => {
                 const rect = element.getBoundingClientRect();
                 onMore({ x: rect.left, y: rect.bottom + 4, touch });
