@@ -674,6 +674,7 @@ export function HomeIndex({
           count={Math.max(1, menuDocs.length)}
           canDelete={menuDeleteMode !== "off"}
           deleteArchives={menuDeleteMode === "archive"}
+          deleteLabel={menuDeleteMode === "mixed" ? "Delete…" : undefined}
           onClose={closeCardMenu}
           onExplain={bulk.explain}
           onAction={(action, id) => {

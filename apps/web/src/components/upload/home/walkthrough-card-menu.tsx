@@ -116,6 +116,7 @@ export function WalkthroughCardMenu({
   menu,
   canDelete = true,
   deleteArchives = false,
+  deleteLabel,
   deleteReason = WALKTHROUGH_DELETE_NOT_ALLOWED,
   count = 1,
   canMove = true,
@@ -129,6 +130,9 @@ export function WalkthroughCardMenu({
   /** Delete moves it to Archive (it can be undone), as Survey's does, so it
    * needs no confirm and no "…". Else Delete… asks, then deletes for good. */
   deleteArchives?: boolean;
+  /** Delete's own words, when neither of those fits (a pick of your own
+   * and others' documents: "Delete…"). */
+  deleteLabel?: string;
   /** Why Delete is off, in its tooltip. */
   deleteReason?: string;
   /** Opened on one of several picked documents: the menu acts on them all. */
@@ -147,7 +151,7 @@ export function WalkthroughCardMenu({
       (!bulk || BULK_ACTIONS.includes(item.action)))
     .map((item) => ({
       key: item.action,
-      label: item.action === "delete" && deleteArchives ? "Delete" : item.label,
+      label: item.action === "delete" ? (deleteLabel ?? (deleteArchives ? "Delete" : item.label)) : item.label,
       icon: item.icon,
       danger: item.danger,
       // A walkthrough this person can't delete keeps its Delete row, dimmed

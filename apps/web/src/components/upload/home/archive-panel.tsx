@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
-import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
 import { listArchivedDocuments, setDocumentArchived } from "@/app/actions/document-archive-actions";
 import { listArchivedSuiteProjects, restoreSuiteProject } from "@/lib/suite/project-client";
 import {
@@ -35,6 +34,7 @@ import {
 import { SELECT_ICONS, SelectAllBox, SelectCheckbox, SelectModeBar, SelectToggle } from "./select-mode-bar";
 import { Segment } from "./settings-controls-primitives";
 import { announceDocumentsRestored } from "./use-document-actions";
+import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 
 type DocumentRow = Awaited<ReturnType<typeof listArchivedDocuments>>[number];
 
@@ -204,9 +204,11 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
     let failed = 0;
     try {
       if (remove) {
-        const result = await deleteWalkthroughsAction(rows.map(({ id }) => id)).catch(() => ({ ok: false as const }));
-        if (result.ok) done.push(...rows);
-        else failed = rows.length;
+        // 100 at a time, as the action takes (KAL-931 D13).
+        const { deleted } = await deleteWalkthroughsInChunks(rows.map(({ id }) => id));
+        const gone = new Set(deleted);
+        done.push(...rows.filter(({ id }) => gone.has(id)));
+        failed = rows.length - done.length;
       } else {
         for (const row of rows) {
           const ok = row.kind === "project"

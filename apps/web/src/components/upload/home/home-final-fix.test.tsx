@@ -4,6 +4,8 @@ import { useState, type ComponentProps } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeIndex } from "./home-index";
+import { deleteModeFor } from "./documents-bulk";
+import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 import type { Walkthrough } from "./home-types";
 
 const mocks = vi.hoisted(() => ({
@@ -117,5 +119,47 @@ describe("a row archived during a server search (D1)", () => {
     // The server's next list (without the row) arrives before the search's.
     rerender(<Home walkthroughs={[docs[0], docs[2]]} searchResults={searchResults} query="ray" startSelectMode />);
     expect(card("x")).toBeNull();
+  });
+});
+
+describe("a pick of your own and company documents (D12)", () => {
+  it("sends your own to Archive with Undo and asks only about the rest", async () => {
+    const onDeleteSelected = vi.fn();
+    const company = walkthrough("z", "Zulu", { owner_id: "someone-else", can_delete: true });
+    render(<Home walkthroughs={[...docs, company]} onDeleteSelected={onDeleteSelected} startSelectMode />);
+    fireEvent.click(card("a"));
+    fireEvent.click(card("z"));
+    const button = screen.getByTestId("delete-selected-button");
+    expect(button.getAttribute("aria-label") ?? button.textContent).toBe("Delete…");
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    expect(mocks.setArchived.mock.calls).toEqual([["a", true]]);
+    expect(onDeleteSelected).toHaveBeenCalledWith({ ids: ["z"], notOwned: true });
+    expect((await screen.findByTestId("home-toast")).textContent).toContain("Undo");
+  });
+
+  it("knows the modes", () => {
+    const own = walkthrough("a", "A");
+    const other = walkthrough("b", "B", { owner_id: "x", can_delete: true });
+    const locked = walkthrough("c", "C", { owner_id: "x", can_delete: false });
+    expect(deleteModeFor([own], USER)).toBe("archive");
+    expect(deleteModeFor([other], USER)).toBe("forever");
+    expect(deleteModeFor([own, other], USER)).toBe("mixed");
+    expect(deleteModeFor([own, locked], USER)).toBe("off");
+  });
+});
+
+describe("delete forever in chunks of 100 (D13)", () => {
+  it("sends 250 ids as 100, 100 and 50, and adds up a chunk that fails", async () => {
+    const ids = Array.from({ length: 250 }, (_, index) => `id-${index}`);
+    const remove = vi.fn(async (chunk: string[]) => (chunk[0] === "id-100"
+      ? { ok: false as const, reason: "Not allowed." }
+      : { ok: true as const, deleted: chunk.length }));
+    const result = await deleteWalkthroughsInChunks(ids, remove);
+    expect(remove.mock.calls.map(([chunk]) => chunk.length)).toEqual([100, 100, 50]);
+    expect(result.deleted).toHaveLength(150);
+    expect(result.failed).toEqual(ids.slice(100, 200));
+    expect(result.reason).toBe("Not allowed.");
   });
 });

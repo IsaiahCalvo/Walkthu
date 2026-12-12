@@ -12,17 +12,19 @@ import { useDocumentActions, type DocumentRef } from "./use-document-actions";
 import { SHARE_ONE_AT_A_TIME, type WalkthroughCardAction } from "./walkthrough-card-menu";
 
 /**
- * How Delete works for these documents (KAL-932). Your own go to Archive,
- * with Undo, as Survey's do; deleting forever happens only in Archive. A
- * company document a company admin may delete but doesn't own can't go to
- * Archive (Archive is the owner's), so there Delete… still asks and deletes
- * for good, as before. Anything else is off.
+ * How Delete works for these documents (KAL-932, KAL-931 D12). Your own go
+ * to Archive, with Undo, as Survey's do; deleting forever happens only in
+ * Archive. A company document a company admin may delete but doesn't own
+ * can't go to Archive (Archive is the owner's), so there Delete… still asks
+ * and deletes for good. A pick of both ("mixed") sends your own to Archive
+ * and asks only about the rest. Anything else is off.
  */
-export function deleteModeFor(docs: readonly Walkthrough[], userId?: string): "archive" | "forever" | "off" {
+export function deleteModeFor(docs: readonly Walkthrough[], userId?: string): "archive" | "forever" | "mixed" | "off" {
   if (!docs.length) return "off";
   if (userId && docs.every((doc) => doc.owner_id === userId)) return "archive";
-  if (docs.every((doc) => doc.can_delete !== false)) return "forever";
-  return "off";
+  if (!docs.every((doc) => (userId && doc.owner_id === userId) || doc.can_delete !== false)) return "off";
+  if (userId && docs.some((doc) => doc.owner_id === userId)) return "mixed";
+  return "forever";
 }
 
 /** Every project a document is in (Home's list names the first; it sends
@@ -69,7 +71,7 @@ export function useDocumentsBulk({
   /** One document's own action, run by Home (Share, Duplicate, Delete…). */
   onWalkthroughAction?: (action: WalkthroughCardAction, walkthrough: Walkthrough) => void;
   /** Deletes Select mode's picks for good, after a confirm. */
-  onDeleteSelected?: () => void;
+  onDeleteSelected?: (request?: { ids: string[]; notOwned?: boolean }) => void;
   onShareSelected?: () => void;
 }) {
   const toast = useHomeToast();
@@ -79,7 +81,13 @@ export function useDocumentsBulk({
   const remove = useCallback((docs: Walkthrough[], fromSelection: boolean) => {
     const mode = deleteModeFor(docs, userId);
     if (mode === "archive") void docActions.archive(docs.map(toDocumentRef));
-    else if (mode === "forever") {
+    else if (mode === "mixed") {
+      // Yours go to Archive at once (Undo); only the rest are asked about.
+      const own = docs.filter((doc) => doc.owner_id === userId);
+      const rest = docs.filter((doc) => doc.owner_id !== userId);
+      void docActions.archive(own.map(toDocumentRef));
+      onDeleteSelected?.({ ids: rest.map(({ id }) => id), notOwned: true });
+    } else if (mode === "forever") {
       if (docs.length === 1 && onWalkthroughAction) onWalkthroughAction("delete", docs[0]);
       else if (fromSelection) onDeleteSelected?.();
     }
@@ -115,7 +123,7 @@ export function useDocumentsBulk({
       },
       {
         key: "delete",
-        label: deleteMode === "forever" ? "Delete forever…" : "Delete",
+        label: deleteMode === "forever" ? "Delete forever…" : deleteMode === "mixed" ? "Delete…" : "Delete",
         verb: "delete",
         icon: SELECT_ICONS.delete,
         danger: true,
