@@ -5,6 +5,7 @@ import { useConfirmDialog } from "@/components/confirm-dialog";
 import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
 import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
 import { listArchivedDocuments, setDocumentArchived } from "@/app/actions/document-archive-actions";
+import { listArchivedSuiteProjects, restoreSuiteProject } from "@/lib/suite/project-client";
 import {
   BUTTON,
   BUTTON_DANGER,
@@ -17,8 +18,9 @@ import {
   PAGE_TITLE,
   buttonClass,
 } from "./home-control-classes";
+import { fmtLongDate } from "./home-formatters";
 import { HomeSearchField } from "./home-search-field";
-import { useHomePhone } from "./home-pointer";
+import { opensOnTap, useHomePhone } from "./home-pointer";
 import { useHomeToast } from "./home-toast";
 import {
   allPicked,
@@ -30,63 +32,137 @@ import {
   toggleAll,
 } from "./document-selection";
 import { SELECT_ICONS, SelectAllBox, SelectCheckbox, SelectModeBar, SelectToggle } from "./select-mode-bar";
+import { Segment } from "./settings-controls-primitives";
+import { announceDocumentsRestored } from "./use-document-actions";
 
-type Entry = Awaited<ReturnType<typeof listArchivedDocuments>>[number];
+type DocumentRow = Awaited<ReturnType<typeof listArchivedDocuments>>[number];
+
+/** One row of Archive: a Walkthru document, or a project in Survey's Archive. */
+export type ArchiveEntry = {
+  /** The row's own key: the kind and the id, as the two may share an id. */
+  key: string;
+  id: string;
+  kind: "document" | "project";
+  name: string;
+  archivedAt: string | null;
+  /** When Survey's sweep deletes it forever (projects only). */
+  expiresAt?: string | null;
+  /** The Survey documents that went with a project. */
+  documentCount?: number;
+};
+
 export type ArchiveSort = { key: "archived" | "name"; dir: "asc" | "desc" };
+export type ArchiveFilter = "all" | "document" | "project";
 
-/** Archive's rows in the order picked: the server sends newest archived
- * first; Name sorts A to Z or back. */
-export function sortArchive<T extends { name: string }>(entries: readonly T[], sort: ArchiveSort): T[] {
+export const PROJECT_FOREVER_IN_SURVEY = "Delete a project forever in Survey";
+
+const time = (iso: string | null | undefined) => Date.parse(iso ?? "") || 0;
+
+/** Archive's rows in the order picked: newest archived first, or Name A to
+ * Z; the other way round on a second click. Rows with no date keep the
+ * server's order (newest first). */
+export function sortArchive<T extends { name: string; archivedAt?: string | null }>(entries: readonly T[], sort: ArchiveSort): T[] {
   const rows = [...entries];
   if (sort.key === "name") {
     rows.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }));
     return sort.dir === "asc" ? rows : rows.reverse();
   }
+  rows.sort((a, b) => time(b.archivedAt) - time(a.archivedAt));
   return sort.dir === "desc" ? rows : rows.reverse();
 }
 
-const ROW = "flex min-h-11 flex-wrap items-center gap-2 px-3 py-2 text-[13px] pointer-coarse:min-h-[52px]";
+/** "Deletes in 12 days", "Deletes today", or nothing without a date. */
+export function deletesInLabel(expiresAt: string | null | undefined, now = Date.now()): string {
+  const at = time(expiresAt);
+  if (!at) return "";
+  const days = Math.ceil((at - now) / 86_400_000);
+  if (days <= 0) return "Deletes today";
+  return `Deletes in ${days} day${days === 1 ? "" : "s"}`;
+}
+
+/** The line under a row's name: kind, date archived, and the countdown. */
+export function archiveRowMeta(entry: ArchiveEntry, now = Date.now()): string {
+  const kind = entry.kind === "project"
+    ? `Project${entry.documentCount ? ` · ${entry.documentCount} Survey document${entry.documentCount === 1 ? "" : "s"}` : ""}`
+    : "Document";
+  const archived = fmtLongDate(entry.archivedAt);
+  return [kind, archived ? `Archived ${archived}` : "", deletesInLabel(entry.expiresAt, now)].filter(Boolean).join(" · ");
+}
+
+const ROW = "flex min-h-11 flex-wrap items-center gap-2 px-3 py-1 text-[13px] pointer-coarse:min-h-[52px]";
 
 /**
  * Home's Archive, built as Survey's (ArchiveScreen, KAL-932): your own
- * documents deleted from Documents, to restore or delete forever. Select
- * mode picks several (All, Shift-click a range) to restore or delete at
- * once, and a toast counts what worked. On a phone a tap on a row starts
- * Select mode with that row picked.
+ * documents deleted from Documents, and your projects deleted from Home or
+ * Survey (with their Survey documents), to restore. Each row says when it
+ * was archived; a project says when Survey deletes it for good (Walkthru's
+ * own documents wait until you delete them). Documents also delete forever
+ * here; a project is deleted forever in Survey.
+ *
+ * On a desktop a click picks rows as Documents does (Shift-click a range,
+ * Cmd/Ctrl-click one more) and the bar acts on them; Select mode adds the
+ * checkboxes. On a phone a tap starts Select mode with that row picked.
  */
 export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
-  const [entries, setEntries] = useState<Entry[] | null>(null);
+  const [documents, setDocuments] = useState<DocumentRow[] | null>(null);
+  const [projects, setProjects] = useState<ArchiveEntry[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [sort, setSort] = useState<ArchiveSort>({ key: "archived", dir: "desc" });
+  const [filter, setFilter] = useState<ArchiveFilter>("all");
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const anchor = useRef<string | null>(null);
+  const lastPointerType = useRef("");
   const { confirm, dialog } = useConfirmDialog();
   const toast = useHomeToast();
   const phone = useHomePhone();
 
   useEffect(() => {
     let active = true;
-    listArchivedDocuments().then((rows) => { if (active) setEntries(rows); },
+    listArchivedDocuments().then((rows) => { if (active) setDocuments(rows); },
       () => { if (active) setError("Could not load Archive."); });
+    // Projects live in Survey's Archive; a server without it has none.
+    Promise.resolve().then(listArchivedSuiteProjects).then((rows) => {
+      if (!active) return;
+      setProjects(rows.map((row) => ({
+        key: `project:${row.id}`,
+        id: row.id,
+        kind: "project",
+        name: row.name,
+        archivedAt: row.archivedAt,
+        expiresAt: row.expiresAt,
+        documentCount: row.documentCount,
+      })));
+    }, () => {});
     return () => { active = false; };
   }, [attempt]);
 
+  const entries = useMemo<ArchiveEntry[] | null>(() => documents
+    ? [
+      ...documents.map((row): ArchiveEntry => ({
+        key: `document:${row.id}`, id: row.id, kind: "document", name: row.name, archivedAt: row.archived_at ?? null,
+      })),
+      ...projects,
+    ]
+    : null, [documents, projects]);
+
   const search = query.trim().toLowerCase();
   const visible = useMemo(
-    () => sortArchive(entries?.filter(({ name }) => name.toLowerCase().includes(search)) ?? [], sort),
-    [entries, search, sort],
+    () => sortArchive(entries?.filter((entry) =>
+      (filter === "all" || entry.kind === filter) && entry.name.toLowerCase().includes(search)) ?? [], sort),
+    [entries, filter, search, sort],
   );
-  const visibleIds = useMemo(() => visible.map(({ id }) => id), [visible]);
-  const picked = visible.filter(({ id }) => selected.has(id));
+  const visibleKeys = useMemo(() => visible.map(({ key }) => key), [visible]);
+  const picked = visible.filter(({ key }) => selected.has(key));
+  const holding = selectMode || picked.length > 0;
 
   // A row restored, deleted or searched away is no longer picked.
   useEffect(() => {
-    setSelected((prev) => pruneSelection(prev, visibleIds));
-  }, [visibleIds]);
+    setSelected((prev) => pruneSelection(prev, visibleKeys));
+  }, [visibleKeys]);
 
   function exitSelectMode() {
     setSelectMode(false);
@@ -94,7 +170,7 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
   }
 
   useEffect(() => {
-    if (!selectMode) return;
+    if (!holding) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || keyIsForSomethingElse(event.target)) return;
       if (event.key === "Escape") {
@@ -104,12 +180,17 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectMode]);
+  }, [holding]);
 
   /** Restores, or deletes forever after a confirm, one row or many. */
-  async function change(rows: Entry[], remove: boolean) {
+  async function change(rows: ArchiveEntry[], remove: boolean) {
     if (!rows.length || busy) return;
     const one = rows.length === 1;
+    const docs = rows.filter(({ kind }) => kind === "document");
+    if (remove && rows.length !== docs.length) {
+      toast.show({ text: PROJECT_FOREVER_IN_SURVEY });
+      return;
+    }
     if (remove && !await confirm({
       title: one ? `Delete “${rows[0].name}” forever?` : `Delete ${rows.length} documents forever?`,
       message: `${one ? "Its" : "Their"} Nodes, photos, notes and recordings go too. This can’t be undone.`,
@@ -118,7 +199,7 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
     })) return;
     setBusy(true);
     setError("");
-    const done: Entry[] = [];
+    const done: ArchiveEntry[] = [];
     let failed = 0;
     try {
       if (remove) {
@@ -127,54 +208,72 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
         else failed = rows.length;
       } else {
         for (const row of rows) {
-          const result = await setDocumentArchived(row.id, false).catch(() => ({ ok: false as const }));
-          if (result.ok) done.push(row);
+          const ok = row.kind === "project"
+            ? await restoreSuiteProject(row.id).then(() => true, () => false)
+            : (await setDocumentArchived(row.id, false).catch(() => ({ ok: false as const }))).ok;
+          if (ok) done.push(row);
           else failed += 1;
         }
       }
     } finally {
       setBusy(false);
     }
-    const doneIds = new Set(done.map(({ id }) => id));
-    setEntries((previous) => previous?.filter(({ id }) => !doneIds.has(id)) ?? null);
-    if (!remove && done.length) onRestore();
-    if (selectMode && failed === 0 && done.length === picked.length) exitSelectMode();
+    const doneKeys = new Set(done.map(({ key }) => key));
+    setDocuments((previous) => previous?.filter(({ id }) => !doneKeys.has(`document:${id}`)) ?? null);
+    setProjects((previous) => previous.filter(({ key }) => !doneKeys.has(key)));
+    if (!remove && done.length) {
+      announceDocumentsRestored(done.filter(({ kind }) => kind === "document").map(({ id }) => id));
+      onRestore();
+    }
+    if (failed === 0 && done.length === picked.length) exitSelectMode();
+    const noun = rows.every(({ kind }) => kind === "project") ? "project" : rows.every(({ kind }) => kind === "document") ? "document" : "item";
     toast.show({
       kind: failed ? "error" : "ok",
       text: one && !failed
         ? `${remove ? "Deleted" : "Restored"} “${rows[0].name}”`
         : batchResultMessage(done.length, failed, remove
-          ? { past: "deleted", verb: "delete" }
-          : { past: "restored", verb: "restore" }),
+          ? { past: "deleted", verb: "delete", noun }
+          : { past: "restored", verb: "restore", noun }),
     });
   }
 
-  const onRowClick = (entry: Entry) => (event: MouseEvent<HTMLButtonElement>) => {
-    if (!selectMode) {
-      // A phone row has no room for two buttons: a tap starts Select mode
+  const onRowClick = (entry: ArchiveEntry) => (event: MouseEvent<HTMLButtonElement>) => {
+    const tap = opensOnTap(event, lastPointerType.current);
+    if (!selectMode && (phone || tap)) {
+      // A phone row has no room for its buttons: a tap starts Select mode
       // with the row picked, as Survey's phone Archive does.
       setSelectMode(true);
-      setSelected(new Set([entry.id]));
-      anchor.current = entry.id;
+      setSelected(new Set([entry.key]));
+      anchor.current = entry.key;
       return;
     }
+    // A desktop click picks as Documents' does; Select mode toggles.
     const next = nextSelection({
-      order: visibleIds,
+      order: visibleKeys,
       selected,
       anchor: anchor.current,
-      id: entry.id,
-      mode: selectionModeFromEvent(event, true),
+      id: entry.key,
+      mode: selectionModeFromEvent(event, selectMode),
     });
     anchor.current = next.anchor;
     setSelected(next.selected);
   };
 
-  const everyPicked = allPicked(selected, visibleIds);
-  const onToggleAll = () => setSelected(toggleAll(selected, visibleIds));
+  const everyPicked = allPicked(selected, visibleKeys);
+  const onToggleAll = () => setSelected(toggleAll(selected, visibleKeys));
   const can = busy ? "Working…" : true;
+  const foreverCan = busy ? "Working…" : picked.some(({ kind }) => kind === "project") ? PROJECT_FOREVER_IN_SURVEY : true;
   const selectToggle = entries?.length ? (
     <SelectToggle active={selectMode} onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())} />
   ) : null;
+  const docCount = documents?.length ?? 0;
+  const projectCount = projects.length;
+  const countLabel = !entries
+    ? " "
+    : [
+      `${docCount} document${docCount === 1 ? "" : "s"}`,
+      projectCount ? `${projectCount} project${projectCount === 1 ? "" : "s"}` : "",
+    ].filter(Boolean).join(", ");
 
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--paper-deep)]"
@@ -183,33 +282,44 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
       <header className={`${PAGE_HEAD} max-sm:flex-wrap max-sm:gap-3 max-sm:px-3`}>
         <div className="min-w-0 shrink-0">
           <h1 className={PAGE_TITLE}>Archive</h1>
-          <p className={PAGE_HEAD_COUNT} data-testid="archive-count">
-            {entries ? `${entries.length} document${entries.length === 1 ? "" : "s"}` : " "}
-          </p>
+          <p className={PAGE_HEAD_COUNT} data-testid="archive-count">{countLabel}</p>
         </div>
-        <div className={`${PAGE_HEAD_ACTIONS} max-sm:w-full`}>
+        <div className={`${PAGE_HEAD_ACTIONS} max-sm:w-full max-sm:flex-wrap`}>
           {/* On a phone the Select-mode actions take the search field's
               row, and Done stays first in it (Survey's hub head). */}
           {phone && selectMode ? null : <HomeSearchField label="Search archive" value={query} onChange={setQuery} />}
           {phone ? selectToggle : null}
-          {selectMode ? (
+          {holding ? (
             <SelectModeBar
               phone={phone}
               count={picked.length}
-              total={visibleIds.length}
+              total={visibleKeys.length}
               allSelected={everyPicked}
               onToggleAll={onToggleAll}
               onExplain={(reason) => toast.show({ text: reason })}
               actions={[
                 { key: "restore", label: "Restore", verb: "restore", icon: SELECT_ICONS.restore, can, run: () => void change(picked, false) },
-                { key: "delete", label: "Delete forever", verb: "delete", icon: SELECT_ICONS.delete, danger: true, can, run: () => void change(picked, true) },
+                { key: "delete", label: "Delete forever", verb: "delete", icon: SELECT_ICONS.delete, danger: true, can: foreverCan, run: () => void change(picked, true) },
               ]}
             />
           ) : null}
           {phone ? null : selectToggle}
         </div>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 max-sm:px-0">
+      {projectCount ? (
+        // Survey's Archive filter: everything, or one kind.
+        <div className="px-[18px] pb-2 max-sm:px-3" data-testid="archive-filter">
+          <Segment<ArchiveFilter>
+            value={filter}
+            onChange={setFilter}
+            options={[{ id: "all", label: "All" }, { id: "document", label: "Documents" }, { id: "project", label: "Projects" }]}
+          />
+        </div>
+      ) : null}
+      <div
+        className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 max-sm:px-0"
+        onPointerDownCapture={(event) => { lastPointerType.current = event.pointerType; }}
+      >
         <div className={`${PAGE_CARD} max-sm:rounded-none max-sm:border-x-0`}>
           {!entries ? (
             error ? (
@@ -223,20 +333,24 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
           ) : entries.length === 0 ? (
             <div className="flex flex-col items-center gap-2.5 px-4 py-12 text-center">
               <p className="text-[13px] font-semibold text-[var(--ink)]" role="status">Nothing in Archive</p>
-              <p className={PAGE_COUNT}>Documents you delete from Documents wait here, so you can restore them.</p>
+              <p className={PAGE_COUNT}>Documents and projects you delete wait here, so you can restore them.</p>
             </div>
           ) : visible.length === 0 ? (
             <div className="flex flex-col items-center gap-2.5 px-4 py-12 text-center">
-              <p className="text-[13px] font-semibold text-[var(--ink)]" role="status">No archived documents match.</p>
-              <p className={PAGE_COUNT}>No document in Archive has &ldquo;{query.trim()}&rdquo; in its name.</p>
-              <button type="button" className={buttonClass("ghost")} onClick={() => setQuery("")}>Clear search</button>
+              <p className="text-[13px] font-semibold text-[var(--ink)]" role="status">Nothing in Archive matches.</p>
+              <p className={PAGE_COUNT}>
+                {search ? <>Nothing here has &ldquo;{query.trim()}&rdquo; in its name.</> : "Nothing of this kind is in Archive."}
+              </p>
+              <button type="button" className={buttonClass("ghost")} onClick={() => { setQuery(""); setFilter("all"); }}>
+                {search ? "Clear search" : "Show everything"}
+              </button>
             </div>
           ) : (
             <>
               <div role="presentation" className={`${LEDGER_HEAD} flex items-center gap-2 rounded-t-[10px] px-3`}>
                 {selectMode ? (
                   <span className="-my-[7px] flex">
-                    <SelectAllBox count={picked.length} total={visibleIds.length} onToggleAll={onToggleAll} />
+                    <SelectAllBox count={picked.length} total={visibleKeys.length} onToggleAll={onToggleAll} />
                   </span>
                 ) : null}
                 <SortHead label="Name" active={sort.key === "name"} dir={sort.dir}
@@ -246,27 +360,43 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
                     onClick={() => setSort((now) => ({ key: "archived", dir: now.key === "archived" && now.dir === "desc" ? "asc" : "desc" }))} />
                 </span>
               </div>
-              <ul className="divide-y divide-[var(--rule)]" aria-label="Archived documents">
+              <ul className="divide-y divide-[var(--rule)]" aria-label="Archived documents and projects">
                 {visible.map((entry) => {
-                  const isPicked = selected.has(entry.id);
+                  const isPicked = selected.has(entry.key);
+                  const project = entry.kind === "project";
                   return (
-                    <li key={entry.id} className={ROW} style={{ background: isPicked ? "var(--bg-elev-3)" : undefined }}>
-                      {selectMode || phone ? (
-                        <button
-                          type="button"
-                          data-archive-row={entry.id}
-                          aria-pressed={selectMode ? isPicked : undefined}
-                          onClick={onRowClick(entry)}
-                          className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left"
-                        >
-                          {selectMode ? <SelectCheckbox checked={isPicked} /> : null}
-                          <span className="min-w-0 flex-1 break-words">{entry.name}</span>
-                        </button>
-                      ) : (
+                    <li key={entry.key} className={ROW} style={{ background: isPicked ? "var(--bg-elev-3)" : undefined }}>
+                      <button
+                        type="button"
+                        data-archive-row={entry.id}
+                        data-archive-kind={entry.kind}
+                        aria-pressed={isPicked}
+                        onClick={onRowClick(entry)}
+                        onMouseDown={(event) => { if (event.shiftKey || event.metaKey || event.ctrlKey) event.preventDefault(); }}
+                        className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 py-1 text-left"
+                      >
+                        {selectMode ? <SelectCheckbox checked={isPicked} /> : null}
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="break-words font-medium text-[var(--ink)]" data-archive-name="">{entry.name}</span>
+                          <span className="text-[12px] leading-[1.4] text-[var(--ink-muted)]" data-archive-meta="">{archiveRowMeta(entry)}</span>
+                        </span>
+                      </button>
+                      {selectMode || phone ? null : (
                         <>
-                          <span className="min-w-0 flex-1 break-words" data-archive-row={entry.id}>{entry.name}</span>
                           <button type="button" className={BUTTON} disabled={busy} onClick={() => void change([entry], false)}>Restore</button>
-                          <button type="button" className={BUTTON_DANGER} disabled={busy} onClick={() => void change([entry], true)}>Delete forever</button>
+                          <button
+                            type="button"
+                            className={`${BUTTON_DANGER} ${project ? "!text-[var(--disabled-ink)]" : ""}`}
+                            disabled={busy && !project}
+                            aria-disabled={project || undefined}
+                            data-tip={project ? PROJECT_FOREVER_IN_SURVEY : undefined}
+                            onClick={() => {
+                              if (project) toast.show({ text: PROJECT_FOREVER_IN_SURVEY });
+                              else void change([entry], true);
+                            }}
+                          >
+                            Delete forever
+                          </button>
                         </>
                       )}
                     </li>
@@ -295,7 +425,7 @@ function SortHead({ label, active, dir, onClick }: { label: string; active: bool
       style={{ color: active ? "var(--ink)" : "inherit" }}
     >
       {label}
-      {active ? <span aria-hidden="true">{dir === "asc" ? " ↑" : " ↓"}</span> : null}
+      {active ? <span aria-hidden="true">{dir === "asc" ? " ↑" : " ↓"}</span> : null}
     </button>
   );
 }

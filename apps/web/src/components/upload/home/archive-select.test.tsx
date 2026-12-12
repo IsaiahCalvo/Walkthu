@@ -14,7 +14,7 @@ vi.mock("@/app/actions/document-archive-actions", () => ({
 }));
 
 const rows = [{ id: "one", name: "School" }, { id: "two", name: "Office" }, { id: "three", name: "Annex" }];
-const names = () => [...document.querySelectorAll("[data-archive-row]")].map((el) => el.textContent);
+const names = () => [...document.querySelectorAll("[data-archive-name]")].map((el) => el.textContent);
 
 function phoneLayout() {
   vi.stubGlobal("matchMedia", (query: string) => ({

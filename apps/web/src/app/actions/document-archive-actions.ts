@@ -10,11 +10,11 @@ export async function listArchivedDocuments() {
   const user = await getCurrentUser();
   if (!user || user.isGuest) throw new Error("Sign in to view Archive.");
   const db = await createClient();
-  const { data, error } = await db.from("walkthroughs").select("id,name")
+  const { data, error } = await db.from("walkthroughs").select("id,name,archived_at")
     .eq("owner_id", user.id).is("deleted_at", null).not("archived_at", "is", null)
     .order("archived_at", { ascending: false }).order("id");
   if (error) throw new Error("Could not load Archive.");
-  return data as { id: string; name: string }[];
+  return data as { id: string; name: string; archived_at?: string | null }[];
 }
 
 export async function setDocumentArchived(id: string, archived: boolean) {
