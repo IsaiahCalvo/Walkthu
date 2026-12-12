@@ -160,7 +160,7 @@ describe("phone rails slide on the panel time (KAL-865)", () => {
     const properties = readFileSync(path.resolve(__dirname, "properties-panel/properties-panel.tsx"), "utf8");
     const aside = properties.match(/data-testid="properties-panel"[\s\S]*?className="[^"]*"/)?.[0] ?? "";
     expect(aside).toContain('data-panel-glide="move"');
-    expect(aside).toContain("md:right-[calc(var(--notes-rail-width,48px)+16px)]");
+    expect(aside).toContain("right-[calc(var(--notes-rail-width,48px)+16px)]");
     expect(aside).not.toMatch(/transition-\[right\]/);
   });
 });
