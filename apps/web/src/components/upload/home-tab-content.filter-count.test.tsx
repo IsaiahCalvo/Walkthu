@@ -104,8 +104,8 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     expect(heading()).toBe("0 of 3 documents");
     expect(sidebarCount()).toBe("0");
 
-    // Clear via "Show all documents"
-    fireEvent.click(screen.getByRole("button", { name: "Show all documents" }));
+    // Clear via "Clear search"
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(heading()).toBe("3 documents");
     expect(sidebarCount()).toBe("3");
 

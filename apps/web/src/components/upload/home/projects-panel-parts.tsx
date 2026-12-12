@@ -1,11 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { DIALOG_INPUT } from "@/components/dialog-look";
 import { createSuiteProject } from "@/lib/suite/project-client";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
 import { BUTTON, BUTTON_PRIMARY, LABEL, PAGE_CARD, PAGE_COUNT, PICK_ON } from "./home-control-classes";
+import { RowMoreButton, type RowMenuAt } from "./home-row-menu";
+import { SelectCheckbox } from "./select-mode-bar";
+import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
 
 /** A project row in the list pane: Survey's projects-list-row, name only. */
 const LIST_ROW =
@@ -43,7 +46,31 @@ export function ProjectListPane({
   onRetry,
   footer,
   onProjectCreated,
+  selectMode = false,
+  selectedIds,
+  onRowClick,
+  onOpenMenu,
+  swipeActions,
+  swipe = false,
+  onExplain,
+  headEnd = null,
+  selectHead = null,
 }: {
+  /** Select mode (KAL-932): a click picks rows instead of opening one. */
+  selectMode?: boolean;
+  selectedIds?: ReadonlySet<string>;
+  onRowClick?: (project: ProjectEntry, event: MouseEvent<HTMLButtonElement>) => void;
+  /** A project's ⋯ / right-click menu. Without it rows show none. */
+  onOpenMenu?: (project: ProjectEntry, at: RowMenuAt) => void;
+  /** A phone row's swipe; none for an entry that gets no actions. */
+  swipeActions?: (project: ProjectEntry) => SwipeAction[];
+  /** A phone: rows slide left for their actions. */
+  swipe?: boolean;
+  onExplain?: (reason: string) => void;
+  /** Beside "+ New project": the Select toggle. */
+  headEnd?: ReactNode;
+  /** In Select mode, the head row instead: the actions and Done. */
+  selectHead?: ReactNode;
   /** Survey's list card opens with "+ New project" (KAL-917). */
   onProjectCreated?: (project: ProjectEntry) => void;
   projects: ProjectEntry[] | null;
@@ -63,7 +90,9 @@ export function ProjectListPane({
         hiddenOnPhone ? "max-md:hidden" : ""
       }`}
     >
-      {onProjectCreated ? <NewProjectHead onCreated={onProjectCreated} /> : null}
+      {selectMode && selectHead ? (
+        <div className="flex min-h-9 shrink-0 items-center gap-1 pb-2">{selectHead}</div>
+      ) : onProjectCreated ? <NewProjectHead onCreated={onProjectCreated} end={headEnd} /> : null}
       <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
         {loading ? <PlaceholderRows count={6} rowClass={LIST_ROW} label="Loading projects…" /> : null}
         {failed ? (
@@ -75,17 +104,36 @@ export function ProjectListPane({
         {emptyText ? <p className={`px-2 py-3.5 ${PAGE_COUNT}`}>{emptyText}</p> : null}
         {projects?.map((entry) => {
           const picked = entry.id === pickedId;
+          const checked = selectedIds?.has(entry.id) ?? false;
+          const actions = swipeActions?.(entry) ?? [];
+          const menu = onOpenMenu && actions.length && !selectMode ? onOpenMenu : null;
           return (
-            <button
-              key={entry.id}
-              type="button"
-              data-project-id={entry.id}
-              aria-current={picked ? "true" : undefined}
-              onClick={() => onPick(entry)}
-              className={`${LIST_ROW} ${picked ? PICK_ON : "cursor-pointer"}`}
-            >
-              <span className="min-w-0 truncate">{entry.name}</span>
-            </button>
+            <SwipeActionsRow key={entry.id} actions={actions} disabled={selectMode || !swipe} onExplain={onExplain}>
+              <div
+                className="group relative flex items-center"
+                onContextMenu={menu ? (event) => {
+                  event.preventDefault();
+                  menu(entry, { x: event.clientX, y: event.clientY, touch: false });
+                } : undefined}
+              >
+                <button
+                  type="button"
+                  data-project-id={entry.id}
+                  aria-current={picked && !selectMode ? "true" : undefined}
+                  aria-pressed={selectMode ? checked : undefined}
+                  onClick={(event) => (onRowClick ? onRowClick(entry, event) : onPick(entry))}
+                  className={`${LIST_ROW} gap-2.5 ${menu ? "pr-9 max-md:pr-12" : ""} ${selectMode ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked ? PICK_ON : "cursor-pointer"}`}
+                >
+                  {selectMode && actions.length ? <SelectCheckbox checked={checked} /> : null}
+                  <span className="min-w-0 truncate">{entry.name}</span>
+                </button>
+                {menu ? (
+                  <span className="absolute right-1 top-1/2 -translate-y-1/2">
+                    <RowMoreButton name={entry.name} onOpen={(at) => menu(entry, at)} />
+                  </span>
+                ) : null}
+              </div>
+            </SwipeActionsRow>
           );
         })}
       </div>
@@ -94,7 +142,7 @@ export function ProjectListPane({
   );
 }
 
-function NewProjectHead({ onCreated }: { onCreated: (project: ProjectEntry) => void }) {
+function NewProjectHead({ onCreated, end = null }: { onCreated: (project: ProjectEntry) => void; end?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -105,6 +153,7 @@ function NewProjectHead({ onCreated }: { onCreated: (project: ProjectEntry) => v
         <button type="button" className={BUTTON_PRIMARY} aria-expanded={open} onClick={() => setOpen(!open)}>
           <span aria-hidden="true" className="text-[14px] leading-none">+</span> New project
         </button>
+        {end ? <span className="ml-auto flex items-center">{end}</span> : null}
       </div>
       {open ? (
         <form className="mt-2 grid gap-2" onSubmit={(event) => {

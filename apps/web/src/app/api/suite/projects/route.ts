@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { planConfigFor } from "@/lib/account-plan";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
-import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectEntry } from "@/lib/suite/project-types";
+import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ArchivedProject, type ProjectAsset, type ProjectEntry } from "@/lib/suite/project-types";
 
 const PAGE_SIZE = 50;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -36,6 +36,9 @@ export async function GET(request: Request): Promise<Response> {
       project: LOOSE_SURVEY_DOCUMENTS, walks: [], documents: assets(data, "id"), drawings: [],
     }, { headers });
   }
+  if (params.get("archived") === "1") return archivedProjects(user.id);
+  const roleIds = params.get("roles");
+  if (roleIds !== null) return projectRoles(roleIds);
   const projectId = params.get("project");
   const walkId = params.get("walk");
   const offset = Number(params.get("offset") ?? 0);
@@ -51,16 +54,24 @@ export async function GET(request: Request): Promise<Response> {
     if (!member) return fail(403);
     const { name, role } = member as { name: string; role: string };
     const project: ProjectEntry = { id: projectId, name, role };
+    // Leaves out documents in Archive and adds each one's owner, so Home can
+    // tell whether this person may delete it (not only the ones on its own
+    // paginated list).
     const activeWalks = async (rows: unknown) => {
       const walks = assets(rows, "walkthrough_id");
       if (!walks.length) return walks;
       const active: ProjectAsset[] = [];
       for (let offset = 0; offset < walks.length; offset += 100) {
         const page = walks.slice(offset, offset + 100);
-        const archived = await supabase.from("walkthroughs").select("id")
-          .in("id", page.map(({ id }) => id)).not("archived_at", "is", null);
-        const hidden = new Set((archived.data ?? []).map(({ id }) => id));
-        active.push(...page.filter(({ id }) => !hidden.has(id)));
+        const found = await supabase.from("walkthroughs").select("id,owner_id,archived_at")
+          .in("id", page.map(({ id }) => id));
+        const rows = (found.data ?? []) as { id: string; owner_id?: string | null; archived_at?: string | null }[];
+        const hidden = new Set(rows.filter((row) => row.archived_at).map(({ id }) => id));
+        const owners = new Map(rows.flatMap((row) => typeof row.owner_id === "string" ? [[row.id, row.owner_id] as const] : []));
+        active.push(...page.filter(({ id }) => !hidden.has(id)).map((walk) => {
+          const ownerId = owners.get(walk.id);
+          return ownerId ? { ...walk, ownerId } : walk;
+        }));
       }
       return active;
     };
@@ -124,6 +135,56 @@ export async function GET(request: Request): Promise<Response> {
   }, { headers });
 }
 
+/**
+ * Your projects in Survey's Archive (KAL-426), newest first, with how many
+ * Survey documents went with each, for Home's Archive to list and restore.
+ */
+async function archivedProjects(userId: string): Promise<Response> {
+  const supabase = await createClient();
+  const db = supabase.schema("public");
+  const { data, error } = await db.from("projects")
+    .select("id,name,user_archived_at,user_archive_expires_at,archive_group_id")
+    .eq("user_id", userId)
+    .not("user_archived_at", "is", null)
+    .order("user_archived_at", { ascending: false });
+  // A database without Survey's Archive columns has nothing archived.
+  if (error) return error.code === "42703" ? NextResponse.json({ projects: [] }, { headers }) : fail(502);
+  const rows = (data ?? []) as {
+    id: string; name: string | null; user_archived_at: string | null;
+    user_archive_expires_at: string | null; archive_group_id: string | null;
+  }[];
+  const groups = rows.flatMap(({ archive_group_id: group }) => (group ? [group] : []));
+  const counts = new Map<string, number>();
+  if (groups.length) {
+    const children = await db.from("documents").select("archive_group_id").in("archive_group_id", groups);
+    for (const row of (children.data ?? []) as { archive_group_id: string | null }[]) {
+      if (row.archive_group_id) counts.set(row.archive_group_id, (counts.get(row.archive_group_id) ?? 0) + 1);
+    }
+  }
+  const projects: ArchivedProject[] = rows.filter(({ id }) => UUID.test(id)).map((row) => ({
+    id: row.id,
+    name: row.name?.trim() || "Untitled project",
+    archivedAt: row.user_archived_at,
+    expiresAt: row.user_archive_expires_at,
+    documentCount: row.archive_group_id ? counts.get(row.archive_group_id) ?? 0 : 0,
+  }));
+  return NextResponse.json({ projects }, { headers });
+}
+
+/** This person's role in each of up to 50 projects (none: not a member). */
+async function projectRoles(list: string): Promise<Response> {
+  const ids = [...new Set(list.split(",").filter(Boolean))];
+  if (!ids.length || ids.length > PAGE_SIZE || !ids.every((id) => UUID.test(id))) return fail(400);
+  const supabase = await createClient();
+  const { data, error } = await supabase.schema("public").rpc("plot_my_projects").in("project_id", ids);
+  if (error) return fail(502);
+  const roles: Record<string, string> = {};
+  for (const row of (data ?? []) as { project_id?: unknown; role?: unknown }[]) {
+    if (typeof row.project_id === "string" && typeof row.role === "string") roles[row.project_id] = row.role;
+  }
+  return NextResponse.json({ roles }, { headers });
+}
+
 /** Your own live Survey documents in no project, as Survey's Documents page counts them. */
 async function looseSurveyDocuments(userId: string, columns: string, head = false) {
   const supabase = await createClient();
@@ -157,13 +218,58 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const { projectId } = input;
-  if ((input.op === "link" || projectId !== undefined) && (typeof projectId !== "string" || !UUID.test(projectId))) return fail(400);
+  const needsProject = ["link", "unlink", "rename-project", "archive-project", "restore-project"].includes(input.op);
+  if ((needsProject || projectId !== undefined) && (typeof projectId !== "string" || !UUID.test(projectId))) return fail(400);
   if (input.op === "link") {
     if (typeof input.walkthroughId !== "string" || !UUID.test(input.walkthroughId)) return fail(400);
     const { error } = await db.from("project_walkthroughs")
       .upsert({ project_id: projectId, walkthrough_id: input.walkthroughId },
         { onConflict: "project_id,walkthrough_id", ignoreDuplicates: true });
     return error ? fail(error.code === "42501" ? 403 : 502) : new Response(null, { status: 204, headers });
+  }
+  // Takes a document out of a project (Move's second half, and "Remove from
+  // project"). The document itself stays; the row rules allow it to a project
+  // editor only.
+  if (input.op === "unlink") {
+    if (typeof input.walkthroughId !== "string" || !UUID.test(input.walkthroughId)) return fail(400);
+    const { data, error } = await db.from("project_walkthroughs").delete()
+      .eq("project_id", projectId).eq("walkthrough_id", input.walkthroughId)
+      .select("walkthrough_id");
+    if (error) return fail(error.code === "42501" ? 403 : 502);
+    // No row back: the row rules hid it (a viewer), or it was not there.
+    return Array.isArray(data) && data.length ? new Response(null, { status: 204, headers }) : fail(403);
+  }
+  if (input.op === "rename-project") {
+    const name = typeof input.name === "string" ? input.name.trim() : "";
+    if (!name || name.length > 200) return fail(400);
+    const { data, error } = await db.from("projects").update({ name }).eq("id", projectId)
+      .select("id").maybeSingle();
+    if (error) return fail(error.code === "42501" ? 403 : 502);
+    // No row back: the row rules hid it, so this person may not rename it.
+    return data ? new Response(null, { status: 204, headers }) : fail(403);
+  }
+  // Survey's own project Archive (KAL-429): the project and its Survey
+  // documents go to Archive as one item, owner only, and come back together.
+  if (input.op === "archive-project" || input.op === "restore-project") {
+    const { data, error } = await db.rpc(input.op === "archive-project" ? "archive_project" : "restore_project",
+      { p_project_id: projectId });
+    const restoring = input.op === "restore-project";
+    if (error) {
+      const missing = ["PGRST202", "42883"].includes(error.code);
+      return NextResponse.json({
+        error: missing
+          ? `${restoring ? "Restoring" : "Deleting"} projects is not available on this server yet.`
+          : `The project could not be ${restoring ? "restored" : "deleted"}.`,
+      }, { status: missing ? 501 : 502, headers });
+    }
+    const result = data as { ok?: boolean; reason?: string } | null;
+    if (result?.ok === true) return new Response(null, { status: 204, headers });
+    const reason = result?.reason;
+    return NextResponse.json({
+      error: reason === "not_owner" ? `Only the project’s owner can ${restoring ? "restore" : "delete"} it.`
+        : reason === "not_found" ? "That project no longer exists."
+        : `The project could not be ${restoring ? "restored" : "deleted"}.`,
+    }, { status: reason === "not_owner" ? 403 : reason === "not_found" ? 404 : 409, headers });
   }
 
   if (input.op !== "new-walk") return fail(400);

@@ -21,6 +21,8 @@ export type WalkthroughSummary = {
   /** Home's list columns (KAL-907); each is left out when it can't be read. */
   created_at?: string;
   project?: { id: string; name: string };
+  /** Every project it is in, when more than one (`project` is the first). */
+  project_ids?: string[];
   /** The plan files' bytes, as Survey's Size is its PDF's. */
   size_bytes?: number;
   thumbnail?: {

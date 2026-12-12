@@ -2,6 +2,7 @@
 
 import { LEDGER_HEAD, ledgerGridClass } from "./home-control-classes";
 import type { HomeSort } from "./home-sort";
+import { SelectAllBox } from "./select-mode-bar";
 
 const SORT_LABELS: Array<[HomeSort["key"], string, string]> = [
   ["name", "File", "px-[14px]"],
@@ -22,7 +23,10 @@ export function LedgerHead({
   sort,
   onSort,
   onLayout,
+  selectAll = null,
 }: {
+  /** Select mode: the first column's box picks every shown row, or none. */
+  selectAll?: { count: number; total: number; onToggleAll: () => void } | null;
   layout: "list" | "grid";
   preview: boolean;
   sort: HomeSort;
@@ -92,7 +96,9 @@ export function LedgerHead({
         </>
       ) : (
         <>
-          <span />
+          <span className="flex items-center justify-center">
+            {selectAll ? <span className="-my-[7px] flex"><SelectAllBox {...selectAll} /></span> : null}
+          </span>
           <span />
           {SORT_LABELS.map(([key, text, className]) => label(key, text, className))}
           {toggle}

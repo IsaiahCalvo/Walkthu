@@ -19,8 +19,13 @@ export function RenameWalkthroughDialog({
   initialName,
   onSave,
   onClose,
+  title = "Rename document",
+  fieldLabel = "Document name",
 }: {
   initialName: string;
+  /** The same dialog renames a project (KAL-932). */
+  title?: string;
+  fieldLabel?: string;
   onSave: (name: string) => Promise<string | null>;
   onClose: () => void;
 }) {
@@ -67,7 +72,7 @@ export function RenameWalkthroughDialog({
       >
         <div className={DIALOG_HEAD}>
           <h2 id="rename-walkthrough-title" className={DIALOG_TITLE}>
-            Rename document
+            {title}
           </h2>
           <DialogCloseButton onClick={onClose} disabled={saving} />
         </div>
@@ -79,7 +84,7 @@ export function RenameWalkthroughDialog({
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={200}
-            aria-label="Document name"
+            aria-label={fieldLabel}
             className={DIALOG_INPUT}
           />
           {error ? (

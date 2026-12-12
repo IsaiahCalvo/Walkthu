@@ -163,7 +163,7 @@ describe("HomeIndex", () => {
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 3 documents");
     expect(screen.getByText("No documents match.")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Show all documents" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(screen.queryByText("No documents match.")).toBeNull();
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
 

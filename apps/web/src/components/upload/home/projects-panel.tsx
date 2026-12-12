@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { webReleaseChannel } from "@/lib/release-channel";
@@ -11,7 +11,13 @@ import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { createClient } from "@/utils/supabase/client";
 import { BUTTON, BUTTON_PRIMARY, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_TITLE } from "./home-control-classes";
 import { HomeSearchField } from "./home-search-field";
-import { useHomeWide } from "./home-pointer";
+import { useHomePhone, useHomeWide } from "./home-pointer";
+import { HomeToastProvider, useHomeToast } from "./home-toast";
+import { HomeRowMenu, useRowMenu } from "./home-row-menu";
+import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggleAll } from "./document-selection";
+import { SELECT_ICONS, SelectModeBar, SelectToggle } from "./select-mode-bar";
+import type { SwipeAction } from "./swipe-actions-row";
+import { projectActionReason, useProjectListActions } from "./use-project-list-actions";
 import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
 import { DetailPlaceholder, ProjectListPane } from "./projects-panel-parts";
 import { ProjectDetailBody } from "./projects-detail";
@@ -26,7 +32,18 @@ type Loaded<T> = { path: string; data: T } | { path: string; error: true; status
  * card on the right, the first one picked to start. On a phone the list
  * drills in to one project, as Survey's phone does.
  */
-export function ProjectsPanel({
+export function ProjectsPanel(props: ProjectsPanelProps) {
+  // One toast stack for the list and the picked project's files.
+  return (
+    <HomeToastProvider>
+      <ProjectsPanelBody {...props} />
+    </HomeToastProvider>
+  );
+}
+
+type ProjectsPanelProps = Parameters<typeof ProjectsPanelBody>[0];
+
+function ProjectsPanelBody({
   editableWalkIds = [],
   documents,
   initialProjectId = null,
@@ -35,7 +52,11 @@ export function ProjectsPanel({
   uploadError,
   onRetry,
   userId = null,
+  onChanged,
 }: {
+  /** The server changed a document (moved, removed, archived): Home reads
+   * its list again. */
+  onChanged?: () => void;
   /** Whose kept copies to draw first; none kept without it. */
   userId?: string | null;
   editableWalkIds?: string[];
@@ -73,6 +94,16 @@ export function ProjectsPanel({
   const [copyStatus, setCopyStatus] = useState("");
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState("");
+  const toast = useHomeToast();
+  const phone = useHomePhone();
+  const projectActions = useProjectListActions({
+    showToast: toast.show,
+    onChanged: () => setListAttempt((value) => value + 1),
+  });
+  const rowMenu = useRowMenu<ProjectEntry>();
+  const [listSelectMode, setListSelectMode] = useState(false);
+  const [listSelected, setListSelected] = useState<ReadonlySet<string>>(() => new Set());
+  const listAnchor = useRef<string | null>(null);
 
   const listPath = `/api/suite/projects?offset=${offset}&survey=1`;
   const list = listResult?.path === listPath && "data" in listResult ? listResult.data : null;
@@ -81,7 +112,9 @@ export function ProjectsPanel({
   const linkedDetail = linkedPath && detailResult?.path === linkedPath && "data" in detailResult ? detailResult.data : null;
   // A link opens its project; else the desktop opens on the first project and the phone waits for a tap.
   const linkedEntry = linkedDetail && linkedProjectId ? linkedDetail.project ?? { id: linkedProjectId, name: "Project" } : null;
-  const project = picked ?? linkedEntry ?? (linkedProjectId ? null : wide ? list?.projects[0] ?? null : null);
+  const firstProject = list?.projects.find(({ id }) => !projectActions.hiddenIds.has(id)) ?? null;
+  const pickedShown = picked && !projectActions.hiddenIds.has(picked.id) ? projectActions.shownEntry(picked) : null;
+  const project = pickedShown ?? linkedEntry ?? (linkedProjectId ? null : wide ? firstProject && projectActions.shownEntry(firstProject) : null);
   const detailPath = linkedPath ?? (project ? `/api/suite/projects?project=${encodeURIComponent(project.id)}` : null);
 
   useEffect(() => load(listPath, setListResult, userId), [listPath, listAttempt, userId]);
@@ -114,7 +147,10 @@ export function ProjectsPanel({
   const shownProjects = list
     ? [
       ...(showLoose ? [LOOSE_SURVEY_DOCUMENTS] : []),
-      ...list.projects.filter((entry) => !needle || entry.name.toLowerCase().includes(needle)),
+      ...list.projects
+        .filter(({ id }) => !projectActions.hiddenIds.has(id))
+        .map(projectActions.shownEntry)
+        .filter((entry) => !needle || entry.name.toLowerCase().includes(needle)),
     ]
     : null;
   const loose = isLooseSurveyDocuments(project?.id);
@@ -187,6 +223,82 @@ export function ProjectsPanel({
     }
   }
 
+  // Projects' Select mode and row menus (KAL-932): Share one project's
+  // members, Rename, and Delete (Survey's project Archive, owner only).
+  const selectableIds = (shownProjects ?? []).filter(({ id }) => !isLooseSurveyDocuments(id)).map(({ id }) => id);
+  const pickedProjects = (shownProjects ?? []).filter(({ id }) => listSelected.has(id));
+  useEffect(() => {
+    setListSelected((prev) => pruneSelection(prev, selectableIds));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the ids' text is the dependency
+  }, [selectableIds.join(",")]);
+  const exitListSelect = () => {
+    setListSelectMode(false);
+    setListSelected(new Set());
+  };
+  const shareProject = (entry: ProjectEntry) => {
+    pick(entry);
+    setCopyStatus("");
+    setSharedProjectId(entry.id);
+  };
+  const runProjectAction = (key: string, entries: ProjectEntry[]) => {
+    if (key === "share" && entries[0]) shareProject(entries[0]);
+    else if (key === "rename" && entries[0]) projectActions.rename(entries[0]);
+    else if (key === "delete") void projectActions.archive(entries);
+  };
+  const deleteReason = (entries: ProjectEntry[]) =>
+    entries.map((entry) => projectActionReason(entry, "delete")).find(Boolean) ?? null;
+  const rowActions = (entry: ProjectEntry): SwipeAction[] => isLooseSurveyDocuments(entry.id) ? [] : [
+    { key: "share", label: "Share", title: "Share…", icon: SELECT_ICONS.share, run: () => runProjectAction("share", [entry]) },
+    { key: "rename", label: "Rename", icon: SELECT_ICONS.rename, reason: projectActionReason(entry, "rename"), run: () => runProjectAction("rename", [entry]) },
+    { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: projectActionReason(entry, "delete"), run: () => runProjectAction("delete", [entry]) },
+  ];
+  const onProjectRowClick = (entry: ProjectEntry, event: MouseEvent<HTMLButtonElement>) => {
+    if (!listSelectMode) {
+      pick(entry);
+      return;
+    }
+    if (isLooseSurveyDocuments(entry.id)) return;
+    const next = nextSelection({
+      order: selectableIds,
+      selected: listSelected,
+      anchor: listAnchor.current,
+      id: entry.id,
+      mode: selectionModeFromEvent(event, true),
+    });
+    listAnchor.current = next.anchor;
+    setListSelected(next.selected);
+  };
+  const listSelectHead = (
+    <>
+      {phone ? <SelectToggle testId="projects-select" active onChange={exitListSelect} /> : null}
+      <SelectModeBar
+        label="Project actions"
+        phone={phone}
+        count={pickedProjects.length}
+        total={selectableIds.length}
+        allSelected={allPicked(listSelected, selectableIds)}
+        onToggleAll={() => setListSelected(toggleAll(listSelected, selectableIds))}
+        onExplain={(reason) => toast.show({ text: reason })}
+        actions={[
+          {
+            key: "share", label: "Share…", verb: "share", icon: SELECT_ICONS.share,
+            can: pickedProjects.length > 1 ? "Share one project at a time" : true,
+            run: () => { runProjectAction("share", pickedProjects); exitListSelect(); },
+          },
+          {
+            key: "delete", label: "Delete…", verb: "delete", icon: SELECT_ICONS.delete, danger: true,
+            can: deleteReason(pickedProjects) ?? true,
+            run: () => { runProjectAction("delete", pickedProjects); exitListSelect(); },
+          },
+        ]}
+      />
+      {phone ? null : <span className="ml-auto"><SelectToggle testId="projects-select" active onChange={exitListSelect} /></span>}
+    </>
+  );
+  const menuEntry = rowMenu.menu?.row ?? null;
+  // Rows show no menu in Select mode, so a menu is always one project's.
+  const menuEntries = menuEntry ? [menuEntry] : [];
+
   const paging = list && (list.previousOffset !== null || list.nextOffset !== null) ? (
     <nav aria-label="Project pages" className="mt-2 flex shrink-0 gap-[5px] border-t pt-2" style={{ borderColor: "var(--rule)" }}>
       <button type="button" className={BUTTON} disabled={list.previousOffset === null}
@@ -244,6 +356,17 @@ export function ProjectsPanel({
           }}
           footer={paging}
           onProjectCreated={(entry) => router.push(`/survey-projects/${entry.id}`)}
+          selectMode={listSelectMode}
+          selectedIds={listSelected}
+          onRowClick={onProjectRowClick}
+          onOpenMenu={rowMenu.open}
+          swipeActions={rowActions}
+          swipe={phone}
+          onExplain={(reason) => toast.show({ text: reason })}
+          headEnd={selectableIds.length ? (
+            <SelectToggle testId="projects-select" active={false} onChange={() => setListSelectMode(true)} />
+          ) : null}
+          selectHead={listSelectHead}
         />
         <section
           aria-label={project ? project.name : "Project"}
@@ -307,6 +430,11 @@ export function ProjectsPanel({
                   selectedDocumentId={activeDocument}
                   query={documentQuery}
                   importing={importing}
+                  userId={userId}
+                  onChanged={() => {
+                    setDetailAttempt((value) => value + 1);
+                    onChanged?.();
+                  }}
                   onImportPdf={onFile ? (entry) => void importSurveyDocument(entry, project.id) : undefined}
                   onRetry={() => {
                     setDetailResult(null);
@@ -341,6 +469,20 @@ export function ProjectsPanel({
           ) : null}
         </section>
       </div>
+      <HomeRowMenu
+        at={rowMenu.menu && menuEntries.length ? rowMenu.menu.at : null}
+        label={`Actions for ${menuEntries[0]?.name ?? "project"}`}
+        items={menuEntries[0] ? [
+          { key: "rename", label: "Rename…", icon: SELECT_ICONS.rename, reason: projectActionReason(menuEntries[0], "rename") },
+          { key: "share", label: "Share…", icon: SELECT_ICONS.share },
+          { key: "delete", label: "Delete…", icon: SELECT_ICONS.delete, danger: true, reason: deleteReason(menuEntries) },
+        ] : []}
+        onClose={rowMenu.close}
+        onExplain={(reason) => toast.show({ text: reason })}
+        onPick={(key) => runProjectAction(key, menuEntries)}
+      />
+      {projectActions.dialog}
+      {toast.node}
     </main>
   );
 }

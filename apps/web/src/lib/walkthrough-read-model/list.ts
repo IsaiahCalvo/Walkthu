@@ -151,6 +151,7 @@ export async function getWalkthroughsPage(
         owner_id: w.owner_id,
         ...(extras.createdAt.has(w.id) ? { created_at: extras.createdAt.get(w.id) } : {}),
         ...(extras.projects.has(w.id) ? { project: extras.projects.get(w.id) } : {}),
+        ...((extras.projectIds?.get(w.id)?.length ?? 0) > 1 ? { project_ids: extras.projectIds.get(w.id) } : {}),
         ...(extras.sizes.has(w.id) ? { size_bytes: extras.sizes.get(w.id) } : {}),
         ...(deletePermissions?.has(w.id)
           ? { can_delete: deletePermissions.get(w.id) }

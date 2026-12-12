@@ -1,10 +1,13 @@
-import type { ReactNode } from "react";
+import { Fragment, type DragEvent, type ReactNode } from "react";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { signOutAction } from "@/app/auth/actions";
 import type { SettingsUser, HomeSection } from "./home-types";
 import { PICK_OFF, PICK_ON } from "./home-control-classes";
 import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-channel";
+import type { ProjectEntry } from "@/lib/suite/project-types";
+import { isDocumentDrag, useDocumentDrag } from "./document-drag";
+import { destinationProjects, loadAllProjects } from "./move-to-project-dialog";
 
 // Survey's side menu (KAL-789, KAL-907): a 168px column on the ground with
 // 16px 10px padding, the app's name (15px bold, a 7px dot) on top, 18px to
@@ -74,8 +77,8 @@ export function EditorialSidebar({
       {items.map((it) => {
         const active = section === it.id;
         return (
+          <Fragment key={it.id}>
           <button
-            key={it.id}
             type="button"
             onClick={() => onChange(it.id)}
             aria-label={it.label}
@@ -102,6 +105,8 @@ export function EditorialSidebar({
               </span>
             ) : null}
           </button>
+          {it.id === "projects" ? <ProjectDropList /> : null}
+          </Fragment>
         );
       })}
 
@@ -284,4 +289,98 @@ function SignOutIcon() {
 
 function ArchiveIcon() {
   return <svg {...iconProps} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7V12L15 14" /></svg>;
+}
+
+// The projects a drag can land in, read once per page load (a drag needs
+// them at once, and they seldom change while you work).
+let dropProjects: Promise<ProjectEntry[]> | null = null;
+
+function readDropProjects(): Promise<ProjectEntry[]> {
+  dropProjects ??= loadAllProjects().then(destinationProjects, (error: unknown) => {
+    dropProjects = null;
+    throw error;
+  });
+  return dropProjects;
+}
+
+/**
+ * While documents are dragged, Projects lists the projects they can move
+ * to, as Survey's side menu does (HubShell's ProjectDropList, KAL-932). A
+ * project under the pointer takes the selected fill and a 2px accent
+ * outline; anything else shows the not-allowed cursor. Only projects this
+ * person may add to are listed.
+ */
+function ProjectDropList() {
+  const drag = useDocumentDrag();
+  const [projects, setProjects] = useState<ProjectEntry[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [overId, setOverId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!drag) {
+      setOverId(null);
+      return;
+    }
+    let live = true;
+    readDropProjects().then(
+      (list) => { if (live) { setProjects(list); setFailed(false); } },
+      () => { if (live) setFailed(true); },
+    );
+    return () => { live = false; };
+  }, [drag]);
+
+  if (!drag) return null;
+  const over = (event: DragEvent<HTMLElement>, id: string) => {
+    if (!isDocumentDrag(event.dataTransfer)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    if (overId !== id) setOverId(id);
+  };
+  return (
+    <ul
+      aria-label="Move to project"
+      data-testid="project-drop-list"
+      data-menu-motion=""
+      className="mb-1 ml-3.5 grid max-h-[min(50vh,360px)] gap-0.5 overflow-y-auto max-sm:hidden"
+    >
+      {failed ? (
+        <li className="px-2 py-1 text-[11px] text-[var(--ink-muted)]">Could not load projects</li>
+      ) : projects === null ? (
+        <li className="px-2 py-1 text-[11px] text-[var(--ink-muted)]" role="status">Loading projects…</li>
+      ) : projects.length === 0 ? (
+        <li className="px-2 py-1 text-[11px] text-[var(--ink-muted)]">No projects you can add to</li>
+      ) : projects.map((project) => {
+        const isOver = overId === project.id;
+        return (
+          <li
+            key={project.id}
+            data-project-drop={project.id}
+            data-over={isOver ? "true" : undefined}
+            onDragEnter={(event) => over(event, project.id)}
+            onDragOver={(event) => over(event, project.id)}
+            onDragLeave={(event) => {
+              if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+              setOverId((id) => (id === project.id ? null : id));
+            }}
+            onDrop={(event) => {
+              if (!isDocumentDrag(event.dataTransfer)) return;
+              event.preventDefault();
+              setOverId(null);
+              drag.drop(project);
+            }}
+            className="flex min-h-7 items-center gap-[7px] rounded-[6px] px-2 text-[12px] transition-[background-color,color] duration-[var(--motion-state)]"
+            style={{
+              background: isOver ? "var(--bg-elev-3)" : undefined,
+              outline: isOver ? "2px solid var(--accent)" : undefined,
+              outlineOffset: -2,
+              color: isOver ? "var(--ink)" : "var(--ink-soft)",
+            }}
+          >
+            <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]"><ProjectsIcon /></span>
+            <span className="min-w-0 truncate">{project.name || "Untitled project"}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }

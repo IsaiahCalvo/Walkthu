@@ -1,0 +1,208 @@
+"use client";
+
+import { useCallback, useState, type ReactNode } from "react";
+import type { ProjectEntry } from "@/lib/suite/project-types";
+import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
+import type { Walkthrough } from "./home-types";
+import { useHomeToast } from "./home-toast";
+import { MoveToProjectDialog, type ProjectChangeMode } from "./move-to-project-dialog";
+import { SELECT_ICONS, type SelectAction } from "./select-mode-bar";
+import type { SwipeAction } from "./swipe-actions-row";
+import { useDocumentActions, type DocumentRef } from "./use-document-actions";
+import { SHARE_ONE_AT_A_TIME, type WalkthroughCardAction } from "./walkthrough-card-menu";
+
+/**
+ * How Delete works for these documents (KAL-932). Your own go to Archive,
+ * with Undo, as Survey's do; deleting forever happens only in Archive. A
+ * company document a company admin may delete but doesn't own can't go to
+ * Archive (Archive is the owner's), so there Delete… still asks and deletes
+ * for good, as before. Anything else is off.
+ */
+export function deleteModeFor(docs: readonly Walkthrough[], userId?: string): "archive" | "forever" | "off" {
+  if (!docs.length) return "off";
+  if (userId && docs.every((doc) => doc.owner_id === userId)) return "archive";
+  if (docs.every((doc) => doc.can_delete !== false)) return "forever";
+  return "off";
+}
+
+/** Every project a document is in (Home's list names the first; it sends
+ * them all when there are more). */
+export function projectIdsOf(doc: Walkthrough): string[] {
+  if (doc.project_ids?.length) return [...doc.project_ids];
+  return doc.project?.id ? [doc.project.id] : [];
+}
+
+/**
+ * Move from Documents follows Survey, where a document lives in one
+ * project: it joins the picked project and leaves every other one it is in.
+ */
+export const toDocumentRef = (doc: Walkthrough): DocumentRef => ({ id: doc.id, name: doc.name, projectIds: projectIdsOf(doc) });
+
+/** The one project all of `docs` are in and nowhere else, or null: moving
+ * them there would change nothing. */
+export function onlyProjectOf(docs: readonly Walkthrough[]): string | null {
+  const first = docs[0] ? projectIdsOf(docs[0]) : [];
+  if (first.length !== 1) return null;
+  return docs.every((doc) => {
+    const ids = projectIdsOf(doc);
+    return ids.length === 1 && ids[0] === first[0];
+  }) ? first[0] : null;
+}
+
+/**
+ * Documents' actions on picked rows, for the Select-mode bar, the "N
+ * selected" pane, the row menu and a phone row's swipe. One home for the
+ * rules so the four never drift apart.
+ */
+export function useDocumentsBulk({
+  userId,
+  listedIds,
+  onChanged,
+  onWalkthroughAction,
+  onDeleteSelected,
+  onShareSelected,
+}: {
+  userId?: string;
+  /** Home's list as the server last sent it (see useDocumentActions). */
+  listedIds?: readonly string[];
+  onChanged?: () => void;
+  /** One document's own action, run by Home (Share, Duplicate, Delete…). */
+  onWalkthroughAction?: (action: WalkthroughCardAction, walkthrough: Walkthrough) => void;
+  /** Deletes Select mode's picks for good, after a confirm. */
+  onDeleteSelected?: () => void;
+  onShareSelected?: () => void;
+}) {
+  const toast = useHomeToast();
+  const docActions = useDocumentActions({ onChanged, showToast: toast.show, listedIds });
+  const [moveTarget, setMoveTarget] = useState<{ docs: Walkthrough[]; mode: ProjectChangeMode } | null>(null);
+
+  const remove = useCallback((docs: Walkthrough[], fromSelection: boolean) => {
+    const mode = deleteModeFor(docs, userId);
+    if (mode === "archive") void docActions.archive(docs.map(toDocumentRef));
+    else if (mode === "forever") {
+      if (docs.length === 1 && onWalkthroughAction) onWalkthroughAction("delete", docs[0]);
+      else if (fromSelection) onDeleteSelected?.();
+    }
+  }, [docActions, onDeleteSelected, onWalkthroughAction, userId]);
+
+  const duplicate = useCallback((docs: Walkthrough[]) => {
+    // One document goes through Home's own Duplicate, which shows its
+    // progress in the list's notice; several go one after another here.
+    if (docs.length === 1 && onWalkthroughAction) onWalkthroughAction("duplicate", docs[0]);
+    else void docActions.duplicate(docs.map(toDocumentRef));
+  }, [docActions, onWalkthroughAction]);
+
+  const share = useCallback((docs: Walkthrough[]) => {
+    if (docs.length !== 1) return;
+    if (onWalkthroughAction) onWalkthroughAction("share", docs[0]);
+    else onShareSelected?.();
+  }, [onShareSelected, onWalkthroughAction]);
+
+  /** The Select-mode bar's and the pane's actions for these picks. */
+  const selectActions = useCallback((docs: Walkthrough[]): SelectAction[] => {
+    const deleteMode = deleteModeFor(docs, userId);
+    return [
+      { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate, run: () => duplicate(docs) },
+      { key: "move", label: "Move to project…", verb: "move", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs, mode: "move" }) },
+      { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copy, run: () => setMoveTarget({ docs, mode: "copy" }) },
+      {
+        key: "share",
+        label: "Share…",
+        verb: "share",
+        icon: SELECT_ICONS.share,
+        can: docs.length > 1 ? SHARE_ONE_AT_A_TIME : true,
+        run: () => share(docs),
+      },
+      {
+        key: "delete",
+        label: deleteMode === "forever" ? "Delete forever" : "Delete",
+        verb: "delete",
+        icon: SELECT_ICONS.delete,
+        danger: true,
+        can: deleteMode === "off" ? WALKTHROUGH_DELETE_NOT_ALLOWED : true,
+        run: () => remove(docs, true),
+      },
+    ];
+  }, [duplicate, remove, share, userId]);
+
+  /** A phone row's swipe: Share, Duplicate, Move and Delete. */
+  const swipeActions = useCallback((doc: Walkthrough): SwipeAction[] => {
+    const deleteMode = deleteModeFor([doc], userId);
+    return [
+      { key: "share", label: "Share", title: "Share…", icon: SELECT_ICONS.share, run: () => share([doc]) },
+      { key: "duplicate", label: "Duplicate", icon: SELECT_ICONS.duplicate, run: () => duplicate([doc]) },
+      { key: "move", label: "Move", title: "Move to project…", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
+      {
+        key: "delete",
+        label: "Delete",
+        icon: SELECT_ICONS.delete,
+        danger: true,
+        reason: deleteMode === "off" ? WALKTHROUGH_DELETE_NOT_ALLOWED : null,
+        run: () => remove([doc], false),
+      },
+    ];
+  }, [duplicate, remove, share, userId]);
+
+  /**
+   * A row menu's pick. `docs` is the row, or every picked row when the menu
+   * opened on one of several picks. Returns false for an action this hook
+   * leaves to Home (Open, Rename, Send to …).
+   */
+  const runMenuAction = useCallback((action: WalkthroughCardAction, docs: Walkthrough[]): boolean => {
+    if (action === "move" || action === "copy") {
+      setMoveTarget({ docs, mode: action });
+      return true;
+    }
+    if (action === "delete") {
+      remove(docs, docs.length > 1);
+      return true;
+    }
+    if (action === "duplicate") {
+      duplicate(docs);
+      return true;
+    }
+    if (action === "share") {
+      share(docs);
+      return true;
+    }
+    return false;
+  }, [duplicate, remove, share]);
+
+  /** A drop on a project in the side menu: Move, as Survey's drop does. */
+  const moveToProject = useCallback((docs: Walkthrough[], project: ProjectEntry) => {
+    if (!docs.length) return;
+    if (onlyProjectOf(docs) === project.id) {
+      toast.show({ text: `Already in ${project.name}` });
+      return;
+    }
+    docActions.changeProject(docs.map(toDocumentRef), project, "move").catch((error: unknown) => {
+      toast.show({ kind: "error", text: error instanceof Error ? error.message : "Couldn’t move the documents. Try again." });
+    });
+  }, [docActions, toast]);
+
+  const dialog: ReactNode = moveTarget ? (
+    <MoveToProjectDialog
+      count={moveTarget.docs.length}
+      itemName={moveTarget.docs[0]?.name}
+      initialMode={moveTarget.mode}
+      currentProjectId={onlyProjectOf(moveTarget.docs)}
+      onClose={() => setMoveTarget(null)}
+      onConfirm={(project, mode) => docActions.changeProject(moveTarget.docs.map(toDocumentRef), project, mode)}
+    />
+  ) : null;
+
+  return {
+    hiddenIds: docActions.hiddenIds,
+    selectActions,
+    swipeActions,
+    runMenuAction,
+    moveToProject,
+    explain: (reason: string) => toast.show({ text: reason }),
+    nodes: (
+      <>
+        {dialog}
+        {toast.node}
+      </>
+    ),
+  };
+}

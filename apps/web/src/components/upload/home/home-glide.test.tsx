@@ -135,10 +135,10 @@ describe("Home's list glides instead of jumping (KAL-865)", () => {
   });
 
   it("the bulk actions wrapping the phone header slide the list down instead of shoving it", () => {
-    const view = render(<HomeIndex {...props({ selectMode: true })} />);
-    view.rerender(<HomeIndex {...props({ selectMode: true, selectedIds: new Set(["a"]) })} />);
+    const view = render(<HomeIndex {...props({ selectMode: false })} />);
+    view.rerender(<HomeIndex {...props({ selectMode: true })} />);
     expect(translateOf(fake.on(screen.getByTestId("dropzone"))[0])).toBe("0px -30px");
-    view.rerender(<HomeIndex {...props({ selectMode: true, selectedIds: new Set() })} />);
+    view.rerender(<HomeIndex {...props({ selectMode: false })} />);
     expect(translateOf(fake.on(screen.getByTestId("dropzone")).at(-1)!)).toBe("0px 30px");
   });
 
