@@ -1,0 +1,82 @@
+{
+  "measuredAt": "2026-12-12T19:20:37.438413+00:00",
+  "productCommit": "9aef86ac",
+  "prices": {
+    "measuredAt": "2026-12-12T19:20:28.357926+00:00",
+    "openai": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 26951,
+      "url": "https://developers.openai.com/api/docs/pricing.md",
+      "has_0045": true,
+      "has_003": true,
+      "gpt_transcribe_snip": "| gpt-transcribe | Transcription | - | - | $0.0045 / minute |",
+      "mini_snip": "| gpt-4o-mini-transcribe | Transcription | $1.25 | $5.00 | $0.003 / minute |",
+      "gpt6_luna_row": "| gpt-6-luna | $0.10 | $0.50 | $0.01 | $0.125 | $0.25 | $0.20 | $0.75 | $0.02 | $0.25 | $0.50 |",
+      "gpt6_luna_standard": "$0.10 / $0.50"
+    },
+    "cf": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 282187,
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "has_100000": true,
+      "has_paid": true,
+      "free_snip": "100,000 per day; $5 Paid + 10 million + $0.30/M (flags present; HTML 282,187 B vs watch-253 281,826)",
+      "paid_snip": "10 million included per month +$0.30 per additional million; $5 present"
+    },
+    "supabase": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 411126,
+      "url": "https://supabase.com/pricing",
+      "has_25": true,
+      "has_250": true,
+      "has_009": true
+    }
+  },
+  "code": {
+    "gptTranscribePerMin": 0.0045,
+    "gpt4oMiniTranscribePerMin": 0.003,
+    "pollIntervalMs": 4000,
+    "pollsPerMin": 15,
+    "dualPassOff": true,
+    "timingPerMinIfOn": 0.02,
+    "notesModel": "gpt-6-luna",
+    "notesPricesPerMillion": [
+      0.1,
+      0.5
+    ]
+  },
+  "perUserMo": {
+    "sttMin": 600,
+    "sttUsd": 2.7,
+    "notesUsd": 0.11,
+    "dualPassUsd": 0,
+    "dualPassIfOnUsd": 12.0,
+    "cfFunctions": 11580,
+    "pollShare": 0.78,
+    "variableTotalUsd": 2.81,
+    "cfFreeDau": 259
+  },
+  "functionSplit": {
+    "poll": 9000,
+    "photoProxy": 1680,
+    "homePreviews": 600,
+    "assetUrls": 150,
+    "manifestBootstrap": 150
+  },
+  "recheck": {
+    "originMaster": "9aef86ac0c01fa743c68637c6d75a349e2b9b508",
+    "nightly": "READY dpl_4VEq18T1B67Dh7ZenJB1HU8xWAbG of ddd6300d (9aef86ac not listed yet)",
+    "liveApp": "app-DR9LaSYY.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.332461,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_DdqcYkJAQ99v9r3bECce2h7ikfMf 0af1a246 watch-261 still latest listed; watch-262 9118fdad not listed yet; last READY 956bcf95",
+    "homeFirstControlMs": 5176,
+    "pricesUnchangedVs": "watch-253 / watch-243",
+    "cfHtmlDeltaVsWatch253": 361
+  }
+}
