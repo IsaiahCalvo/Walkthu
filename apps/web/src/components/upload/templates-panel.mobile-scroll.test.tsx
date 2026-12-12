@@ -35,6 +35,7 @@ vi.mock("@/app/actions/template-actions", () => ({
 
 import { TemplatesPanel } from "./templates-panel";
 import { stubPhoneMedia } from "@/test/phone-media";
+import { backLayerCount } from "@/lib/back-layer";
 
 function makeTemplate(id: string, name: string): TemplateRecord {
   return {
@@ -166,17 +167,25 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     fireEvent.click(saves[0]);
     expect(within(sheet).getByRole("status").textContent).toMatch(/Nothing to save yet/);
     expect(saves[0].getAttribute("aria-describedby")).toBe("node-look-save-hint");
-    // Survey's grab handle, and the sheet keeps to the part of the screen
-    // the keyboard leaves.
+    // The suite's one phone sheet (components/phone-sheet): Survey's grab
+    // handle, a drag or flick to close, the backdrop, the keyboard-safe
+    // stand, and Back closes it first (KAL-931).
+    expect(sheet.classList.contains("phone-sheet")).toBe(true);
+    expect(sheet.getAttribute("data-size")).toBe("tall");
     expect(within(sheet).getByTestId("node-look-sheet-handle")).toBeTruthy();
-    expect((sheet.parentElement as HTMLElement).style.height).toBe("var(--app-viewport-height, 100dvh)");
+    expect(screen.getByTestId("node-look-sheet-backdrop")).toBeTruthy();
+    expect(backLayerCount()).toBe(1);
+    // Cancel and Save sit in the pinned foot, outside the scrolling body.
+    expect(saves[0].closest(".phone-sheet__foot")).toBeTruthy();
+    expect(saves[0].closest(".phone-sheet__body")).toBeNull();
     // Focus starts on the close cross.
-    expect(document.activeElement).toBe(within(sheet).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(document.activeElement).toBe(within(sheet).getByRole("button", { name: "Close" })));
 
     fireEvent.keyDown(sheet, { key: "Escape" });
-    // It leaves on the exit motion, then is gone.
-    expect(sheet.parentElement?.hasAttribute("data-leaving")).toBe(true);
+    // It slides out, then is gone.
+    await waitFor(() => expect(sheet.getAttribute("data-phase")).toBe("closing"));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Node look" })).toBeNull());
+    expect(backLayerCount()).toBe(0);
   });
 
   it("opens a new template at once after it is made", async () => {

@@ -94,6 +94,9 @@ export function PhoneSheet({
   subtitle,
   testId,
   children,
+  footer,
+  tall = false,
+  closeLabel,
 }: {
   open: boolean;
   onClose: () => void;
@@ -103,6 +106,12 @@ export function PhoneSheet({
   subtitle?: ReactNode;
   testId?: string;
   children: ReactNode;
+  /** Buttons pinned at the sheet's foot, under the scrolling body (Cancel, Save). */
+  footer?: ReactNode;
+  /** A form that needs the room: up to 88% of what can be seen, not 65%. */
+  tall?: boolean;
+  /** The cross's name; "Close <label>" by default. */
+  closeLabel?: string;
 }) {
   const [phase, setPhase] = useState<Phase>(open ? "entering" : "closed");
   const sheetRef = useRef<HTMLDivElement | null>(null);
@@ -313,6 +322,7 @@ export function PhoneSheet({
         tabIndex={-1}
         className="phone-sheet"
         data-phase={phase}
+        data-size={tall ? "tall" : undefined}
         data-testid={testId}
         // Floating bars on the page keep clear of the open sheet.
         data-viewer-occluder=""
@@ -324,13 +334,14 @@ export function PhoneSheet({
             <h2 className="phone-sheet__title">{title}</h2>
             {subtitle ? <p className="phone-sheet__subtitle">{subtitle}</p> : null}
           </div>
-          <button type="button" className="phone-sheet__close" aria-label={`Close ${label.toLowerCase()}`} onClick={requestClose}>
+          <button type="button" className="phone-sheet__close" aria-label={closeLabel ?? `Close ${label.toLowerCase()}`} onClick={requestClose}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
         </header>
         <div ref={bodyRef} className="phone-sheet__body">{children}</div>
+        {footer ? <div className="phone-sheet__foot">{footer}</div> : null}
       </div>
     </>
   );
