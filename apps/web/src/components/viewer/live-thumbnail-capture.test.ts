@@ -10,6 +10,7 @@ import {
 } from "@/lib/device-cache/live-thumbnail-cache";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import {
+  collectPinMarks,
   drawPageThumbnail,
   findPageThumbnailParts,
   hashString,
@@ -127,6 +128,54 @@ describe("pageThumbnailSignature", () => {
   it("hashes deterministically", () => {
     expect(hashString("abc")).toBe(hashString("abc"));
     expect(hashString("abc")).toMatch(/^[0-9a-f]{8}$/);
+  });
+});
+
+function rectAt(left: number, top: number, width: number, height: number): DOMRect {
+  return {
+    left,
+    top,
+    width,
+    height,
+    right: left + width,
+    bottom: top + height,
+    x: left,
+    y: top,
+    toJSON: () => ({}),
+  } as DOMRect;
+}
+
+function pinAt(id: string, left: number, top: number) {
+  const pin = document.createElement("div");
+  pin.dataset.pinId = id;
+  pin.setAttribute("role", "button");
+  pin.getBoundingClientRect = () => rectAt(left, top, 20, 20);
+  return pin;
+}
+
+describe("collectPinMarks", () => {
+  it("draws only the page's own Nodes, not another open walk's at the same spot (#1005)", () => {
+    // Walk B's page, with no Nodes of its own.
+    const pageB = document.createElement("div");
+    pageB.dataset.pageKey = "floor-b:0";
+    pageB.getBoundingClientRect = () => rectAt(0, 0, 800, 600);
+    document.body.appendChild(pageB);
+    // Walk A, open in a hidden tab, lays out over the same screen box.
+    const pageA = document.createElement("div");
+    pageA.dataset.pageKey = "floor-a:0";
+    pageA.getBoundingClientRect = () => rectAt(0, 0, 800, 600);
+    pageA.appendChild(pinAt("a-node-1", 100, 100));
+    pageA.appendChild(pinAt("a-node-2", 300, 200));
+    document.body.appendChild(pageA);
+
+    expect(collectPinMarks(pageB)).toEqual([]);
+
+    pageB.appendChild(pinAt("b-node-1", 390, 290));
+    const marks = collectPinMarks(pageB);
+    expect(marks).toHaveLength(1);
+    expect(marks[0]!.xPct).toBeCloseTo(0.5);
+    expect(marks[0]!.yPct).toBeCloseTo(0.5);
+    expect(collectPinMarks(pageA)).toHaveLength(2);
   });
 });
 

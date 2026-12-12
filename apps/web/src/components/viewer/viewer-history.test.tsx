@@ -123,6 +123,38 @@ describe("ViewerHistoryProvider", () => {
     expect(log).toEqual(["node:undo:move"]);
   });
 
+  it("leaves the plan alone on Ctrl+Z while a modal dialog is open (#1001)", async () => {
+    const log: string[] = [];
+    const getApi = renderHistory({ node: recordingHandler(log, "node") });
+    act(() => getApi().commit("node", command("tag")));
+    const confirm = document.createElement("div");
+    confirm.setAttribute("role", "alertdialog");
+    confirm.setAttribute("aria-modal", "true");
+    const keep = document.createElement("button");
+    confirm.appendChild(keep);
+    document.body.appendChild(confirm);
+    try {
+      await act(async () => {
+        keep.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true }),
+        );
+        window.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "z", ctrlKey: true, shiftKey: true }),
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(log).toEqual([]);
+    } finally {
+      confirm.remove();
+    }
+
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(log).toEqual(["node:undo:tag"]);
+  });
+
   it("drains Ctrl+Z pressed while an annotation create holds the mutation gate (#422)", async () => {
     const log: string[] = [];
     const getApi = renderHistory({

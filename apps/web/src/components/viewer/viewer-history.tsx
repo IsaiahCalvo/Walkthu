@@ -26,6 +26,7 @@ import {
 } from "./stroke-layer/undo-command-bus";
 import {
   annotationHistoryDirection,
+  isModalDialogOpen,
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
 import { useViewerActiveState } from "./viewer-active-state";
@@ -314,6 +315,7 @@ export function ViewerHistoryProvider({
       if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
       const direction = annotationHistoryDirection(event);
       if (!direction) return;
+      if (isModalDialogOpen()) return;
       event.preventDefault();
       if (direction === "undo") void undo();
       else void redo();

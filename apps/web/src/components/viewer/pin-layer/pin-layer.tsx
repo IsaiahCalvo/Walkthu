@@ -497,6 +497,9 @@ export function PinLayer({
         }
         node={sidebarNode}
         notes={state.sidebarPinId ? (nodeNotes[state.sidebarPinId] ?? null) : null}
+        recentNoteText={
+          state.sidebarPinId ? (state.recentNoteText.get(state.sidebarPinId) ?? null) : null
+        }
         notesLoaded={notesLoaded}
         nodeMedia={state.sidebarPinId ? (effectiveNodeMedia[state.sidebarPinId] ?? []) : []}
         pendingMediaUploads={
