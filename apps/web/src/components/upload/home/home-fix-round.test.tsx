@@ -59,7 +59,7 @@ beforeEach(() => {
   mocks.deleteWalks.mockResolvedValue({ ok: true, deleted: 1 });
   mocks.link.mockResolvedValue(undefined);
   mocks.unlink.mockResolvedValue(undefined);
-  mocks.move.mockImplementation(async (_to: string, _id: string, from: string[]) => from);
+  mocks.move.mockImplementation(async (_to: string, _id: string, from: string[]) => ({ left: from, error: null }));
   mocks.roles.mockImplementation(async (ids: string[]) => Object.fromEntries(ids.map((id) => [id, "editor"])));
   mocks.archivedProjects.mockResolvedValue([]);
   mocks.restoreProject.mockResolvedValue(undefined);
@@ -340,10 +340,30 @@ describe("Move, Copy and Undo", () => {
     let archiving: Promise<unknown> = Promise.resolve();
     act(() => { archiving = result.current.archive([ref("a")]); });
     await expect(result.current.changeProject([ref("b")], destination, "move")).rejects.toThrow(STILL_WORKING);
+    // One message: the picker shows the reason, no toast says it again (D11).
+    expect(showToast.mock.calls.filter(([toast]) => toast.text === STILL_WORKING)).toHaveLength(0);
     await act(async () => {
       finish({ ok: true });
       await archiving;
     });
+  });
+
+  it("keeps a move that stopped partway, says so truthfully, and Undo still puts it back (D5)", async () => {
+    mocks.move.mockResolvedValueOnce({ left: ["p1"], error: new Error("nope") });
+    const showToast = vi.fn();
+    const { result } = renderHook(() => useDocumentActions({ showToast }));
+    await act(async () => {
+      await result.current.changeProject([ref("a", ["p1", "p2"])], destination, "move");
+    });
+    const toast = showToast.mock.calls.at(-1)![0];
+    expect(toast.kind).toBe("error");
+    expect(toast.text).toBe("Couldn’t finish the move to Roof survey. 1 joined it but couldn’t leave a project it was in.");
+    await act(async () => {
+      toast.undo();
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(mocks.unlink).toHaveBeenCalledWith("p-new", "a"));
+    expect(mocks.link.mock.calls).toEqual([["p1", "a"]]);
   });
 });
 

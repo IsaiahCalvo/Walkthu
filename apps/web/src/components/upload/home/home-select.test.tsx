@@ -88,7 +88,7 @@ const picked = () => [...document.querySelectorAll("[data-walkthrough-card][data
 beforeEach(() => {
   mocks.setArchived.mockResolvedValue({ ok: true });
   mocks.duplicate.mockImplementation(async ({ walkthroughId }: { walkthroughId: string }) => ({ ok: true, walkthroughId: `${walkthroughId}-copy`, name: "copy" }));
-  mocks.move.mockResolvedValue([]);
+  mocks.move.mockResolvedValue({ left: [], error: null });
   mocks.link.mockResolvedValue(undefined);
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
     projects: [{ id: "p-old", name: "Old project", role: "owner" }, { id: "p-new", name: "Roof survey", role: "editor" }, { id: "p-ro", name: "Read only", role: "viewer" }],

@@ -117,10 +117,11 @@ export function useDocumentActions({
     return () => window.removeEventListener(DOCUMENTS_RESTORED_EVENT, onRestored);
   }, [hide]);
 
-  /** Runs one change at a time. False: another was still running. */
-  const run = useCallback(async (work: () => Promise<void>): Promise<boolean> => {
+  /** Runs one change at a time. False: another was still running. With
+   * `quiet`, the caller says so itself (one message, never two). */
+  const run = useCallback(async (work: () => Promise<void>, { quiet = false }: { quiet?: boolean } = {}): Promise<boolean> => {
     if (busyRef.current) {
-      showToast({ text: STILL_WORKING });
+      if (!quiet) showToast({ text: STILL_WORKING });
       return false;
     }
     busyRef.current = true;
@@ -230,12 +231,19 @@ export function useDocumentActions({
       }
       const moved: { doc: DocumentRef; left: string[]; joined: boolean }[] = [];
       let stray = 0;
+      // Joined the new project but couldn't leave every old one: in both.
+      let partial = 0;
       const { done, failed } = await eachOf(todo, async (doc) => {
         try {
           if (mode === "move") {
             const wasIn = (doc.projectIds ?? []).includes(project.id);
-            const left = await moveProjectWalk(project.id, doc.id, doc.projectIds ?? []);
+            const { left, error } = await moveProjectWalk(project.id, doc.id, doc.projectIds ?? []);
+            // Recorded even when it stopped partway, so Undo puts it back.
             moved.push({ doc, left, joined: !wasIn });
+            if (error) {
+              partial += 1;
+              throw error;
+            }
             return true;
           }
           const copy = await duplicateWalkthroughAction({ walkthroughId: doc.id });
@@ -255,8 +263,8 @@ export function useDocumentActions({
           return false;
         }
       });
-      if (done.length || stray) onChanged?.();
-      if (!done.length) {
+      if (done.length || stray || partial) onChanged?.();
+      if (!done.length && !partial) {
         if (stray) {
           showToast({ kind: "error", text: `Copied, but not added to ${project.name}. The copy is in Documents.` });
           return;
@@ -271,16 +279,19 @@ export function useDocumentActions({
         });
         return { done: result.done.length, failed: result.failed };
       }) : undefined;
-      const message = projectChangeMessage(mode, done.length, project.name);
+      const message = done.length
+        ? projectChangeMessage(mode, done.length, project.name)
+        : `Couldn’t finish the move to ${project.name.trim() || "the project"}`;
       const notes = [
-        failed - stray > 0 ? `${failed - stray} failed` : "",
+        partial ? `${partial} joined it but couldn’t leave ${partial === 1 ? "a project it was in" : "every project they were in"}` : "",
+        failed - stray - partial > 0 ? `${failed - stray - partial} failed` : "",
         blocked ? `${blocked} stayed: you can’t edit the project ${blocked === 1 ? "it is" : "they are"} in` : "",
         stray ? `${stray} cop${stray === 1 ? "y is" : "ies are"} in Documents but not the project` : "",
       ].filter(Boolean);
       showToast(notes.length
         ? { kind: "error", text: `${message}. ${notes.join("; ")}.`, undo }
         : { text: message, undo });
-    }).catch((error: unknown) => {
+    }, { quiet: true }).catch((error: unknown) => {
       failure = error;
       return true;
     });

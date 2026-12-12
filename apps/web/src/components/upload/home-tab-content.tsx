@@ -185,6 +185,8 @@ export function HomeTabContent({
     pageInfo: WalkthroughListPageInfo;
   } | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
+  // Bumped when Home changed documents, so a server search asks again.
+  const [searchRefresh, setSearchRefresh] = useState(0);
 
   function handleSearchQueryChange(nextQuery: string) {
     setSearchQuery(nextQuery);
@@ -344,6 +346,7 @@ export function HomeTabContent({
     needsServerSearch,
     trimmedSearchQuery,
     initialUpdatedAtReferenceTimeMs,
+    searchRefresh,
   ]);
 
   useEffect(() => {
@@ -961,7 +964,10 @@ export function HomeTabContent({
           onDeleteSelected={handleDeleteSelected}
           onShareSelected={handleShareSelected}
           onWalkthroughAction={handleWalkthroughAction}
-          onChanged={() => router.refresh()}
+          onChanged={() => {
+            setSearchRefresh((n) => n + 1);
+            router.refresh();
+          }}
           hasMoreWalkthroughs={
             activeSearchResults
               ? activeSearchResults.pageInfo.hasNextPage

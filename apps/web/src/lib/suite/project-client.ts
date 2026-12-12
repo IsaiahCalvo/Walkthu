@@ -31,26 +31,35 @@ export async function unlinkProjectWalk(projectId: string, walkthroughId: string
   await changeProject("unlink", { projectId, walkthroughId });
 }
 
+/** What a Move did: the projects it left (for Undo) and, when it stopped
+ * partway, why. */
+export type MoveResult = { left: string[]; error: unknown | null };
+
 /**
  * Moves a document into `toProjectId`: it joins that project, then leaves
  * each of `fromProjectIds` (the ones it was in). It joins first, so a
- * failure in between leaves it in both projects, never in none. Returns the
- * projects it left, for Undo.
+ * failure in between leaves it in both projects, never in none. A failure to
+ * join throws (nothing changed); a failure to leave one returns what it left
+ * so far with the error, so Undo can still put those back.
  */
 export async function moveProjectWalk(
   toProjectId: string,
   walkthroughId: string,
   fromProjectIds: readonly string[] | string | null = [],
-): Promise<string[]> {
+): Promise<MoveResult> {
   const from = (typeof fromProjectIds === "string" ? [fromProjectIds] : fromProjectIds ?? [])
     .filter((id) => id && id !== toProjectId);
   await linkProjectWalk(toProjectId, walkthroughId);
   const left: string[] = [];
   for (const id of from) {
-    await unlinkProjectWalk(id, walkthroughId);
+    try {
+      await unlinkProjectWalk(id, walkthroughId);
+    } catch (error) {
+      return { left, error };
+    }
     left.push(id);
   }
-  return left;
+  return { left, error: null };
 }
 
 /** This person's role in each project (a project left out: no role). */

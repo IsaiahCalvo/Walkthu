@@ -173,7 +173,13 @@ export function HomeIndex({
   }, []);
 
   const trimmedQuery = query.trim().toLowerCase();
-  const listedIds = useMemo(() => walkthroughs.map(({ id }) => id), [walkthroughs]);
+  // The rows the server last sent: a server search's own results as well as
+  // the loaded list, so a row archived during a search stays hidden until a
+  // fresh answer leaves it out (KAL-931 D1).
+  const listedIds = useMemo(
+    () => [...new Set([...(searchResults ?? []), ...walkthroughs].map(({ id }) => id))],
+    [searchResults, walkthroughs],
+  );
   const bulk = useDocumentsBulk({ userId, listedIds, onChanged, onWalkthroughAction, onDeleteSelected, onShareSelected });
   // Rows sent to Archive leave at once; Undo or a failure brings them back.
   const hiddenIds = bulk.hiddenIds;
