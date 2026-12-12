@@ -133,56 +133,71 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
     vi.unstubAllGlobals();
   });
 
-  describe("unsaved Node look edits", () => {
-    it("asks before leaving a Category, and Cancel stays on it", async () => {
+  describe("Node look edits save by themselves on leaving (Survey KAL-461)", () => {
+    it("saves on picking another Category, with no question", async () => {
       render(<TemplatesPanel templates={[security]} userId="me" />);
       await flush();
       fireEvent.change(glyphField(), { target: { value: "Q" } });
 
       fireEvent.click(categoryTile("Door"));
-      const dialog = await screen.findByRole("alertdialog", { name: "Save changes to this Node look?" });
-      expect(within(dialog).getByRole("button", { name: "Save" })).toBeTruthy();
-      expect(within(dialog).getByRole("button", { name: "Discard" })).toBeTruthy();
-
-      fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
       await flush();
-      expect(categoryTile("Camera").getAttribute("aria-current")).toBe("true");
-      expect((glyphField() as HTMLInputElement).value).toBe("Q");
-      expect(mocks.updateTemplateNodeTypeAction).not.toHaveBeenCalled();
-    });
-
-    it("Discard drops the edits and moves on", async () => {
-      render(<TemplatesPanel templates={[security]} userId="me" />);
-      await flush();
-      fireEvent.change(glyphField(), { target: { value: "Q" } });
-
-      fireEvent.click(categoryTile("Door"));
-      const dialog = await screen.findByRole("alertdialog");
-      fireEvent.click(within(dialog).getByRole("button", { name: "Discard" }));
-      await flush();
-
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      await waitFor(() => {
+        expect(mocks.updateTemplateNodeTypeAction).toHaveBeenCalledWith(
+          expect.objectContaining({ nodeTypeId: "cam", glyph: "Q" }),
+        );
+      });
       expect(categoryTile("Door").getAttribute("aria-current")).toBe("true");
       await waitFor(() => expect((glyphField() as HTMLInputElement).value).toBe("D"));
-      expect(mocks.updateTemplateNodeTypeAction).not.toHaveBeenCalled();
     });
 
-    it("Save keeps the edits, then moves on", async () => {
+    it("saves on opening another template", async () => {
       render(<TemplatesPanel templates={[security, lighting]} userId="me" />);
       await flush();
       fireEvent.change(glyphField(), { target: { value: "Q" } });
 
-      // Leaving the template asks too.
       fireEvent.click(screen.getByRole("button", { name: /^Lighting/ }));
-      const dialog = await screen.findByRole("alertdialog");
-      fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
-      await flush();
-
       await waitFor(() => {
         expect(mocks.updateTemplateNodeTypeAction).toHaveBeenCalledWith(
           expect.objectContaining({ nodeTypeId: "cam", glyph: "Q" }),
         );
       });
       expect(screen.getByRole("heading", { level: 2, name: "Lighting" })).toBeTruthy();
+    });
+
+    it("saves when the page goes to the background, and when it closes", async () => {
+      const view = render(<TemplatesPanel templates={[security]} userId="me" />);
+      await flush();
+      fireEvent.change(glyphField(), { target: { value: "Q" } });
+
+      const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+      document.dispatchEvent(new Event("visibilitychange"));
+      visibility.mockRestore();
+      await waitFor(() => expect(mocks.updateTemplateNodeTypeAction).toHaveBeenCalledTimes(1));
+
+      fireEvent.change(glyphField(), { target: { value: "Z" } });
+      await flush();
+      view.unmount();
+      await waitFor(() => {
+        expect(mocks.updateTemplateNodeTypeAction).toHaveBeenLastCalledWith(
+          expect.objectContaining({ nodeTypeId: "cam", glyph: "Z" }),
+        );
+      });
+    });
+
+    it("keeps the edits when the save is refused, says so, and shows them again", async () => {
+      mocks.updateTemplateNodeTypeAction.mockResolvedValueOnce({ ok: false, reason: "Not allowed." });
+      render(<TemplatesPanel templates={[security]} userId="me" />);
+      await flush();
+      fireEvent.change(glyphField(), { target: { value: "Q" } });
+
+      fireEvent.click(categoryTile("Door"));
+      const alert = await screen.findByRole("alert");
+      expect(alert.textContent).toContain("Couldn\u2019t save how Camera Nodes look: Not allowed.");
+      expect(alert.textContent).toContain("Your changes are kept");
+
+      fireEvent.click(categoryTile("Camera"));
+      await waitFor(() => expect((glyphField() as HTMLInputElement).value).toBe("Q"));
     });
 
     it("moves at once when nothing is unsaved", async () => {
@@ -192,6 +207,68 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       await flush();
       expect(screen.queryByRole("alertdialog")).toBeNull();
       expect(categoryTile("Door").getAttribute("aria-current")).toBe("true");
+      expect(mocks.updateTemplateNodeTypeAction).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Select", () => {
+    const fire = template("tpl-3", "Fire", [nodeType("bell", "Bell", "tpl-3")]);
+    const list = () => within(screen.getByRole("complementary", { name: "Template list" }));
+
+    it("All ticks only the rows the search shows, flips to None, and acts only on those", async () => {
+      render(<TemplatesPanel templates={[security, lighting, fire]} userId="me" accountPlan="pro" />);
+      await flush();
+
+      fireEvent.change(screen.getByPlaceholderText("Search templates"), { target: { value: "t" } });
+      // "Security" and "Lighting" show; "Fire" is hidden.
+      fireEvent.click(list().getByRole("button", { name: "Select" }));
+      fireEvent.click(list().getByRole("button", { name: "All" }));
+      expect(list().getByRole("button", { name: "None" })).toBeTruthy();
+
+      fireEvent.click(list().getByRole("button", { name: "Delete" }));
+      const confirm = await screen.findByRole("alertdialog", { name: "Delete 2 templates forever?" });
+      fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
+      await waitFor(() => expect(mocks.deleteTemplatesAction).toHaveBeenCalledWith(["tpl-1", "tpl-2"]));
+    });
+
+    it("None unticks the shown rows", async () => {
+      render(<TemplatesPanel templates={[security, lighting]} userId="me" accountPlan="pro" />);
+      await flush();
+      fireEvent.click(list().getByRole("button", { name: "Select" }));
+      fireEvent.click(list().getByRole("button", { name: "All" }));
+      fireEvent.click(list().getByRole("button", { name: "None" }));
+      expect(list().getByRole("button", { name: "All" })).toBeTruthy();
+      expect((list().getByRole("button", { name: "Delete" }) as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it("never ticks a shared template, and a tap on one says why", async () => {
+      const shared = template("tpl-co", "Company kit", [], "boss");
+      render(<TemplatesPanel templates={[security, shared]} userId="me" accountPlan="pro" />);
+      await flush();
+      fireEvent.click(list().getByRole("button", { name: "Select" }));
+      const row = screen.getByRole("button", { name: /^Company kit/ });
+      expect(row.getAttribute("aria-disabled")).toBe("true");
+      fireEvent.click(row);
+      expect(screen.getByTestId("templates-notice").textContent).toMatch(/Shared templates can.t be picked/);
+
+      fireEvent.click(list().getByRole("button", { name: "All" }));
+      fireEvent.click(list().getByRole("button", { name: "Delete" }));
+      const confirm = await screen.findByRole("alertdialog", { name: "Delete this template forever?" });
+      fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
+      await waitFor(() => expect(mocks.deleteTemplatesAction).toHaveBeenCalledWith(["tpl-1"]));
+    });
+
+    it("says how many weren't deleted and keeps the open template when the server skips it", async () => {
+      mocks.deleteTemplatesAction.mockResolvedValue({ ok: true, deleted: 0, deletedIds: [] });
+      render(<TemplatesPanel templates={[security]} userId="me" />);
+      await flush();
+      fireEvent.click(screen.getByRole("button", { name: "More for Security" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: /Delete forever/ }));
+      const confirm = await screen.findByRole("alertdialog");
+      fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
+      const alert = await screen.findByRole("alert");
+      expect(alert.textContent).toBe("1 shared template wasn\u2019t deleted. Only a template\u2019s owner can delete it.");
+      expect(screen.getByRole("heading", { level: 2, name: "Security" })).toBeTruthy();
     });
   });
 
@@ -206,16 +283,37 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
         "Rename…",
         "Duplicate",
         "Share…",
-        "Delete…",
+        "Delete forever…",
       ]);
       fireEvent.click(within(menu).getByRole("menuitem", { name: "Duplicate" }));
       await waitFor(() => expect(mocks.duplicateTemplatesAction).toHaveBeenCalledWith(["tpl-2"]));
 
       fireEvent.contextMenu(screen.getByRole("button", { name: /^Lighting/ }));
-      fireEvent.click(screen.getByRole("menuitem", { name: "Delete…" }));
-      const confirm = await screen.findByRole("alertdialog", { name: "Delete this template?" });
-      fireEvent.click(within(confirm).getByRole("button", { name: "Delete" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete forever…" }));
+      const confirm = await screen.findByRole("alertdialog", { name: "Delete this template forever?" });
+      fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
       await waitFor(() => expect(mocks.deleteTemplatesAction).toHaveBeenCalledWith(["tpl-2"]));
+    });
+
+    it("shuts on a second click of its ⋯, on Tab, and moves with Home and End", async () => {
+      render(<TemplatesPanel templates={[security, lighting]} userId="me" accountPlan="pro" />);
+      await flush();
+      const more = screen.getByRole("button", { name: "More for Lighting" });
+
+      fireEvent.click(more);
+      expect(screen.getByRole("menu")).toBeTruthy();
+      fireEvent.pointerDown(more);
+      fireEvent.click(more);
+      expect(screen.queryByRole("menu")).toBeNull();
+
+      fireEvent.click(more);
+      const menu = screen.getByRole("menu");
+      fireEvent.keyDown(menu, { key: "End" });
+      expect(document.activeElement?.textContent).toBe("Delete forever…");
+      fireEvent.keyDown(menu, { key: "Home" });
+      expect(document.activeElement?.textContent).toBe("Rename…");
+      fireEvent.keyDown(menu, { key: "Tab" });
+      expect(screen.queryByRole("menu")).toBeNull();
     });
 
     it("Rename… on another template's row opens it with its name ready to type", async () => {
@@ -239,7 +337,8 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       expect(within(menu).getAllByRole("menuitem").map((row) => row.textContent)).toEqual([
         "Rename…",
         "Duplicate",
-        "Copy/Move…",
+        "Move…",
+        "Copy…",
         "Share…",
         "Delete…",
       ]);
@@ -262,7 +361,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       expect(categoryTile("Entry door")).toBeTruthy();
     });
 
-    it("double-click on a tile renames it, and leaving it blank keeps the old name", async () => {
+    it("double-click on a tile renames it, and leaving it blank keeps the field open with its reason", async () => {
       render(<TemplatesPanel templates={[security]} userId="me" />);
       await flush();
 
@@ -279,19 +378,45 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       fireEvent.blur(field);
       await flush();
 
-      expect(screen.queryByRole("textbox", { name: "Category name" })).toBeNull();
-      expect(categoryTile("Door")).toBeTruthy();
+      // One rule for a template's and a Category's name: the field stays,
+      // with the reason under it, and nothing is saved or lost.
+      expect(screen.getByRole("textbox", { name: "Category name" })).toBeTruthy();
+      expect(screen.getByText("Can\u2019t be empty \u2014 type a name.")).toBeTruthy();
       expect(mocks.updateTemplateNodeTypeAction).not.toHaveBeenCalled();
     });
 
-    it("says why Copy/Move can't run with no other template of one's own", async () => {
+    it("says why Move and Copy can't run with no other template of one's own, on a tap too", async () => {
       render(<TemplatesPanel templates={[security]} userId="me" />);
       await flush();
 
       fireEvent.click(screen.getByRole("button", { name: "More for Camera" }));
-      const copyMove = screen.getByRole("menuitem", { name: "Copy/Move…" });
-      expect(copyMove.getAttribute("aria-disabled")).toBe("true");
-      expect(copyMove.getAttribute("data-tip")).toBe("Make another template first.");
+      const move = screen.getByRole("menuitem", { name: /^Move…/ });
+      expect(move.getAttribute("aria-disabled")).toBe("true");
+      expect(move.getAttribute("data-tip")).toBe("Make another template first.");
+      expect(document.getElementById(move.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
+        "Make another template first.",
+      );
+      fireEvent.click(move);
+      expect(screen.getByTestId("templates-notice").textContent).toBe("Make another template first.");
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("Move… opens one dialog set to Move, whose switch can turn it to Copy", async () => {
+      const copy = vi.fn(async () => ({ ok: true as const, copied: 1 }));
+      const actions = await import("@/app/actions/template-actions");
+      vi.mocked(actions.copyTemplateNodeTypesAction).mockImplementation(copy);
+      render(<TemplatesPanel templates={[security, lighting]} userId="me" />);
+      await flush();
+
+      fireEvent.click(screen.getByRole("button", { name: "More for Door" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Move…" }));
+      const dialog = screen.getByRole("dialog", { name: "Door" });
+      expect(within(dialog).getByRole("radio", { name: "Move" }).getAttribute("aria-checked")).toBe("true");
+      fireEvent.click(within(dialog).getByRole("radio", { name: "Copy" }));
+      fireEvent.click(within(dialog).getByRole("button", { name: "Copy" }));
+      await waitFor(() =>
+        expect(copy).toHaveBeenCalledWith({ nodeTypeIds: ["door"], destinationTemplateId: "tpl-2" }),
+      );
     });
   });
 
@@ -352,10 +477,25 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       expect(within(look).getByText(/Only its owner can change how its Nodes look/)).toBeTruthy();
       expect(within(look).queryByRole("button", { name: "Save" })).toBeNull();
 
+      // The look's sections still open, so their colours can be read.
+      const ring = within(look).getByRole("button", { name: /Ring/ }) as HTMLButtonElement;
+      expect(ring.disabled).toBe(false);
+      expect((glyphField() as HTMLInputElement).disabled).toBe(true);
+
+      // A tap on the badge says why.
+      fireEvent.click(within(editor).getByRole("button", { name: /^Shared/ }));
+      expect(screen.getByTestId("templates-notice").textContent).toBe(
+        "Shared with you. Only its owner can change it.",
+      );
+
       fireEvent.click(screen.getByRole("button", { name: "More for Company kit" }));
       const rows = screen.getAllByRole("menuitem");
-      expect(rows.every((row) => row.getAttribute("aria-disabled") === "true")).toBe(true);
-      expect(screen.getByRole("menuitem", { name: "Delete…" }).getAttribute("data-tip")).toBe(
+      // Duplicate makes one's own copy (Survey); the rest are the owner's.
+      expect(screen.getByRole("menuitem", { name: "Duplicate" }).getAttribute("aria-disabled")).toBeNull();
+      expect(
+        rows.filter((row) => row.textContent !== "Duplicate").every((row) => row.getAttribute("aria-disabled") === "true"),
+      ).toBe(true);
+      expect(screen.getByRole("menuitem", { name: /^Delete forever…/ }).getAttribute("data-tip")).toBe(
         "Only the template owner can delete this template.",
       );
     });

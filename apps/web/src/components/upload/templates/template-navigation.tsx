@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type MouseEvent, type ReactNode, type Ref } from "react";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
 import { MoreButton } from "./template-item-menu";
+import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
 import { HomeSearchField } from "../home/home-search-field";
 import {
   DIALOG_BODY,
@@ -33,29 +34,61 @@ export function TemplatesPanelHeader({
   atTemplateLimit = false,
   query,
   onQueryChange,
+  searchLabel = "Search templates",
+  phone = false,
+  back,
 }: {
   templateCount: number;
   atTemplateLimit?: boolean;
   /** The page head's search, as Survey's Templates page has. */
   query?: string;
   onQueryChange?: (query: string) => void;
+  searchLabel?: string;
+  /** The phone layout (useHomePhone): the head wraps its search under the title. */
+  phone?: boolean;
+  /**
+   * A template open on a phone: the head row holds the way back to the list
+   * and the open template's own count, where Survey's phone puts them.
+   */
+  back?: {
+    onBack: () => void;
+    countLine: string;
+    buttonRef?: Ref<HTMLButtonElement>;
+  };
 }) {
   // Survey's page head (KAL-789, KAL-907): the title and its count on the
   // left, search on the right. New template sits at the head of the list,
   // where Survey puts it.
   return (
-    <header className={`${PAGE_HEAD} max-sm:flex-wrap max-sm:gap-3 max-sm:px-3`}>
+    <header className={`${PAGE_HEAD} ${phone ? "flex-wrap gap-3 px-3" : ""}`}>
       <div className="min-w-0 shrink">
-        <h1 className={PAGE_TITLE}>Templates</h1>
+        {back ? (
+          <button
+            ref={back.buttonRef}
+            type="button"
+            onClick={back.onBack}
+            aria-label="Back to Templates"
+            className={`${buttonClass("word", "sm")} -ml-3 gap-1 [&_svg]:h-4 [&_svg]:w-4`}
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10 3.5 5.5 8l4.5 4.5" />
+            </svg>
+            Templates
+          </button>
+        ) : (
+          <h1 className={PAGE_TITLE}>Templates</h1>
+        )}
         <p className={`${PAGE_HEAD_COUNT} truncate`}>
-          {atTemplateLimit
-            ? `${templateCount} template${templateCount === 1 ? "" : "s"} · Free plan limit reached`
-            : `${templateCount} template${templateCount === 1 ? "" : "s"} · reusable sets of Categories`}
+          {back
+            ? back.countLine
+            : atTemplateLimit
+              ? `${templateCount} template${templateCount === 1 ? "" : "s"} · Free plan limit reached`
+              : `${templateCount} template${templateCount === 1 ? "" : "s"} · reusable sets of Categories`}
         </p>
       </div>
       {onQueryChange ? (
-        <div className={`${PAGE_HEAD_ACTIONS} max-sm:w-full max-sm:justify-start`}>
-          <HomeSearchField label="Search templates" value={query ?? ""} onChange={onQueryChange} />
+        <div className={`${PAGE_HEAD_ACTIONS} ${phone ? "w-full justify-start" : ""}`}>
+          <HomeSearchField label={searchLabel} value={query ?? ""} onChange={onQueryChange} />
         </div>
       ) : null}
     </header>
@@ -166,14 +199,27 @@ export function CreateTemplateForm({
           <button
             type="button"
             disabled={pending || !name.trim()}
+            aria-busy={pending || undefined}
             onClick={onCreate}
+            // Busy keeps the button's size: the spinner takes the icon's place.
             className={buttonClass("primary", "md")}
           >
-            Create
+            {pending ? <BusySpinner /> : null}
+            {pending ? "Creating\u2026" : "Create"}
           </button>
         </div>
       </div>
     </div>
+  );
+}
+
+/** A small turning ring for a button that is working (suite Busy state). */
+function BusySpinner() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="animate-spin motion-reduce:animate-none">
+      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" />
+      <path d="M14 8a6 6 0 0 0-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -187,8 +233,10 @@ export function TemplateListSidebar({
   onExitSelect,
   onToggleTemplate,
   onSelectAll,
+  allSelected = false,
   onDuplicateSelected,
   duplicateDisabled = false,
+  duplicateDisabledReason,
   onShareSelected,
   onDeleteSelected,
   onCreateClick,
@@ -200,6 +248,8 @@ export function TemplateListSidebar({
   menuOpenId = null,
   isReadOnly,
   phone = false,
+  swipeActions,
+  onExplain,
   className = "",
 }: {
   templates: TemplateRecord[];
@@ -210,9 +260,13 @@ export function TemplateListSidebar({
   onStartSelect?: () => void;
   onExitSelect?: () => void;
   onToggleTemplate?: (id: string) => void;
+  /** All flips every listed row on; None, shown when all are on, flips them off. */
   onSelectAll?: () => void;
+  allSelected?: boolean;
   onDuplicateSelected?: () => void;
   duplicateDisabled?: boolean;
+  /** Why Duplicate can't act now; a tap says it. */
+  duplicateDisabledReason?: string;
   onShareSelected?: () => void;
   onDeleteSelected?: () => void;
   /** The page's one coral action, at the head of the list as in Survey. */
@@ -229,6 +283,10 @@ export function TemplateListSidebar({
   isReadOnly?: (template: TemplateRecord) => boolean;
   /** The phone's list fills the screen: no card around it. */
   phone?: boolean;
+  /** A phone row slides left to show these (Survey's SwipeActionsRow). */
+  swipeActions?: (template: TemplateRecord) => SwipeAction[];
+  /** Says why something can't be done, where a finger can read it. */
+  onExplain?: (reason: string) => void;
   className?: string;
 }) {
   const selectedCount = selectedTemplateIds.length;
@@ -260,11 +318,11 @@ export function TemplateListSidebar({
   return (
     <aside
       aria-label="Template list"
-      className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD} ${phone ? "max-sm:rounded-none max-sm:border-x-0" : ""} ${className}`}
+      className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD} ${phone ? "rounded-none border-x-0" : ""} ${className}`}
     >
       {/* On a phone the Select bar wraps to a second line instead of
           scrolling sideways, so every action stays in reach. */}
-      <div className="flex min-h-9 shrink-0 items-center gap-1 overflow-x-auto whitespace-nowrap pb-2 max-sm:flex-wrap max-sm:overflow-visible max-sm:whitespace-normal">
+      <div className={`flex min-h-9 shrink-0 items-center gap-1 pb-2 ${phone ? "flex-wrap" : "overflow-x-auto whitespace-nowrap"}`}>
         {/* With no templates at all, the empty state below holds the one
             New template, so the page never shows it twice. */}
         {emptyList ? null : mainAction}
@@ -275,9 +333,11 @@ export function TemplateListSidebar({
               <ToolbarButton muted onClick={onExitSelect}>
                 Done
               </ToolbarButton>
-              <ToolbarButton onClick={onSelectAll}>All</ToolbarButton>
+              <ToolbarButton onClick={onSelectAll}>{allSelected ? "None" : "All"}</ToolbarButton>
               <ToolbarButton
-                disabled={selectedCount === 0 || duplicateDisabled}
+                disabled={selectedCount === 0 || (duplicateDisabled && !duplicateDisabledReason)}
+                disabledReason={selectedCount > 0 && duplicateDisabled ? duplicateDisabledReason : undefined}
+                onExplain={onExplain}
                 onClick={onDuplicateSelected}
               >
                 Duplicate
@@ -321,24 +381,38 @@ export function TemplateListSidebar({
             />
           )
         ) : (
-          templates.map((template) => (
-            <TemplateListItem
-              key={template.id}
-              template={template}
-              active={template.id === selectedTemplateId}
-              selectMode={selectMode}
-              selected={selectedTemplateIds.includes(template.id)}
-              shared={isReadOnly?.(template) ?? false}
-              menuOpen={menuOpenId === template.id}
-              onOpenMenu={
-                onOpenMenu ? (event) => onOpenMenu(template, event) : undefined
-              }
-              onSelect={() => {
-                if (selectMode) onToggleTemplate?.(template.id);
-                else onSelectTemplate(template);
-              }}
-            />
-          ))
+          templates.map((template) => {
+            const shared = isReadOnly?.(template) ?? false;
+            const row = (
+              <TemplateListItem
+                key={template.id}
+                template={template}
+                active={template.id === selectedTemplateId}
+                selectMode={selectMode}
+                selected={selectedTemplateIds.includes(template.id)}
+                shared={shared}
+                phone={phone}
+                menuOpen={menuOpenId === template.id}
+                onOpenMenu={
+                  onOpenMenu ? (event) => onOpenMenu(template, event) : undefined
+                }
+                onSelect={() => {
+                  if (!selectMode) onSelectTemplate(template);
+                  // A shared template can't be picked for Duplicate, Share
+                  // or Delete in Select: the server would skip it. Say so.
+                  else if (shared) onExplain?.(SHARED_NOT_SELECTABLE);
+                  else onToggleTemplate?.(template.id);
+                }}
+              />
+            );
+            return phone && swipeActions && !selectMode ? (
+              <SwipeActionsRow key={template.id} actions={swipeActions(template)} onExplain={onExplain}>
+                {row}
+              </SwipeActionsRow>
+            ) : (
+              row
+            );
+          })
         )}
       </div>
     </aside>
@@ -390,16 +464,40 @@ export function TemplatesEmptyState({
   );
 }
 
-/** Survey's SharedTemplateBadge: a template someone else owns. */
-export function SharedBadge() {
+/** Why a shared template can't be ticked in Select. */
+export const SHARED_NOT_SELECTABLE =
+  "Shared templates can\u2019t be picked here. Only their owner can change them; Duplicate makes you a copy.";
+
+export const SHARED_BADGE_REASON = "Shared with you. Only its owner can change it.";
+
+/**
+ * Survey's SharedTemplateBadge: a template someone else owns. Given
+ * onExplain it is a button, so a finger can read why (hover only showed it).
+ */
+export function SharedBadge({ onExplain }: { onExplain?: (reason: string) => void } = {}) {
+  const look =
+    "inline-flex h-[18px] shrink-0 items-center rounded-[4px] border px-1.5 text-[11px] font-semibold leading-none";
+  const style = { borderColor: "var(--rule-strong)", color: "var(--ink-muted)" };
+  if (onExplain) {
+    return (
+      <button
+        type="button"
+        data-tip={SHARED_BADGE_REASON}
+        data-tip-side="below"
+        aria-label={`Shared. ${SHARED_BADGE_REASON}`}
+        onClick={() => onExplain(SHARED_BADGE_REASON)}
+        // A 44px target around the small badge on a touch screen.
+        className={`${look} relative cursor-pointer before:absolute before:-inset-x-2 before:-inset-y-3 before:content-['']`}
+        style={style}
+      >
+        Shared
+      </button>
+    );
+  }
   return (
-    <span
-      data-tip="Shared with you. Only its owner can change it."
-      data-tip-side="below"
-      className="inline-flex h-[18px] shrink-0 items-center rounded-[4px] border px-1.5 text-[11px] font-semibold leading-none"
-      style={{ borderColor: "var(--rule-strong)", color: "var(--ink-muted)" }}
-    >
+    <span data-tip={SHARED_BADGE_REASON} data-tip-side="below" className={look} style={style}>
       Shared
+      <span className="sr-only">. {SHARED_BADGE_REASON}</span>
     </span>
   );
 }
@@ -410,6 +508,7 @@ function TemplateListItem({
   selectMode,
   selected,
   shared,
+  phone,
   menuOpen,
   onOpenMenu,
   onSelect,
@@ -419,6 +518,7 @@ function TemplateListItem({
   selectMode: boolean;
   selected: boolean;
   shared: boolean;
+  phone: boolean;
   menuOpen: boolean;
   onOpenMenu?: (event: MouseEvent<HTMLElement>) => void;
   onSelect: () => void;
@@ -441,18 +541,19 @@ function TemplateListItem({
         type="button"
         onClick={onSelect}
         aria-current={!selectMode && active ? "true" : undefined}
-        aria-pressed={selectMode ? selected : undefined}
+        aria-pressed={selectMode && !shared ? selected : undefined}
+        aria-disabled={selectMode && shared ? true : undefined}
         data-template-row={template.id}
         // A long name is cut with "…" in the narrow list; hover shows it whole (#467).
         data-tip={template.name}
         data-tip-side="right"
         // Survey's template row: a rounded row in the padded card, no rule
         // between rows, the picked one in the selected fill.
-        className={`relative min-h-[50px] w-full min-w-0 rounded-[6px] px-2.5 py-2 text-left ${showMenu ? "pr-9 pointer-coarse:pr-12 max-sm:pr-12" : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
+        className={`relative min-h-[50px] w-full min-w-0 rounded-[6px] px-2.5 py-2 text-left ${showMenu ? (phone ? "pr-12" : "pr-9 pointer-coarse:pr-12") : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
       >
         <div className="flex items-baseline justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            {selectMode ? <SelectionMark selected={selected} /> : null}
+            {selectMode ? <SelectionMark selected={selected} off={shared} /> : null}
             <span
               className="truncate text-[13px] font-semibold"
               style={{ color: "var(--ink)" }}
@@ -506,11 +607,12 @@ function TemplateListItem({
         // On a mouse the ⋯ shows on the row under it, the open row and the
         // one with focus; a finger always sees it.
         <MoreButton
+          menuId={template.id}
           label={`More for ${template.name}`}
           open={menuOpen}
           onOpen={(event) => onOpenMenu?.(event)}
-          className={`absolute right-1 top-1.5 pointer-coarse:top-0.5 max-sm:top-0.5 focus-visible:opacity-100 ${
-            menuOpen || active ? "" : "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 max-sm:opacity-100"
+          className={`absolute right-1 ${phone ? "top-0.5" : "top-1.5 pointer-coarse:top-0.5"} focus-visible:opacity-100 ${
+            menuOpen || active || phone ? "" : "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
           } transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)]`}
         />
       ) : null}
@@ -524,6 +626,8 @@ function ToolbarButton({
   label,
   muted = false,
   disabled = false,
+  disabledReason,
+  onExplain,
   onClick,
 }: {
   children: ReactNode;
@@ -532,20 +636,28 @@ function ToolbarButton({
   label?: string;
   muted?: boolean;
   disabled?: boolean;
+  /** Set: the button can't act now. It stays reachable and a tap says why. */
+  disabledReason?: string;
+  onExplain?: (reason: string) => void;
   onClick?: () => void;
 }) {
+  const off = Boolean(disabledReason);
   return (
     <button
       type="button"
       aria-label={label}
-      data-tip={label}
+      aria-disabled={off || undefined}
+      data-tip={disabledReason ?? label}
       data-tip-side="below"
       disabled={disabled}
-      onClick={onClick}
-      className={buttonClass("ghost", "xs")}
+      onClick={() => {
+        if (off) onExplain?.(disabledReason as string);
+        else onClick?.();
+      }}
+      className={`${buttonClass("ghost", "xs")} ${off ? "cursor-not-allowed" : ""}`}
       style={{
         borderColor: danger ? "var(--danger-text)" : undefined,
-        color: danger ? "var(--danger-text)" : muted ? "var(--ink-muted)" : undefined,
+        color: off ? "var(--disabled-ink)" : danger ? "var(--danger-text)" : muted ? "var(--ink-muted)" : undefined,
       }}
     >
       {children}
@@ -608,12 +720,13 @@ function ToolbarIcon({ name }: { name: "share" | "trash" }) {
   );
 }
 
-function SelectionMark({ selected }: { selected: boolean }) {
+function SelectionMark({ selected, off = false }: { selected: boolean; off?: boolean }) {
   return (
     <span
       aria-hidden="true"
       className="inline-flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-[4px] border text-[10px] leading-none"
       style={{
+        opacity: off ? 0.4 : undefined,
         borderColor: selected ? "var(--accent)" : "var(--edge)",
         background: selected ? "var(--accent)" : "transparent",
         color: selected ? "var(--on-accent)" : "transparent",

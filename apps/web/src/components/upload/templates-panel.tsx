@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BUTTON_PRIMARY, FIELD, PAGE_CARD, SELECT_FIELD, buttonClass } from "./home/home-control-classes";
+import { BUTTON_PRIMARY, FIELD, PAGE_CARD, buttonClass } from "./home/home-control-classes";
 import { useHomePhone } from "./home/home-pointer";
 import {
   CreateTemplateForm,
@@ -15,13 +15,20 @@ import { TemplateCategoryGrid } from "./templates/template-category-grid";
 import { TemplateEditorHeader } from "./templates/template-editor-header";
 import { ICON_UPLOAD_ACCEPT } from "./templates/template-icon-upload";
 import {
+  TemplateItemIcon,
   TemplateItemMenu,
   menuStateFrom,
   type TemplateItemAction,
   type TemplateItemMenuState,
 } from "./templates/template-item-menu";
 import { NodeLookSheet } from "./templates/node-look-sheet";
+import { CategoryDestinationDialog } from "./templates/category-destination-dialog";
+import { useEdgeSwipeBack } from "./templates/use-edge-swipe-back";
+import type { SwipeAction } from "./templates/swipe-actions-row";
 import {
+  NO_OTHER_TEMPLATE_REASON,
+  TEMPLATE_LIMIT_DUPLICATE_REASON,
+  categoryCountLabel,
   categoryMenuItems,
   phoneShowsDetail,
   templateIsReadOnly,
@@ -43,6 +50,7 @@ import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import { DIALOG_SCRIM } from "@/components/dialog-look";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
+import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 
 type Props = {
   templates: TemplateRecord[];
@@ -85,7 +93,18 @@ export function TemplatesPanel({
   const [categoryMenu, setCategoryMenu] = useState<TemplateItemMenuState | null>(null);
   const [newDescription, setNewDescription] = useState("");
   const layoutRef = useRef<HTMLDivElement>(null);
+  const editorSectionRef = useRef<HTMLElement>(null);
   const backButtonRef = useRef<HTMLButtonElement>(null);
+  // A short line that says why something can't be done, where a finger can
+  // read it (a hover chip never shows on touch). The words stay while it fades.
+  const [notice, setNotice] = useState<{ text: string; shown: boolean }>({ text: "", shown: false });
+  const explain = (text: string) => setNotice({ text, shown: true });
+  useEffect(() => {
+    if (!notice.shown) return;
+    const timer = window.setTimeout(() => setNotice((was) => ({ ...was, shown: false })), 3200);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+  const [lookRenameHint, setLookRenameHint] = useState<string | null>(null);
   const listScrollRef = useRef<{ box: HTMLElement | null; top: number; rowId: string | null } | null>(null);
 
   const editorActions = useTemplateEditorActions({
@@ -126,6 +145,8 @@ export function TemplatesPanel({
     setCreating,
     setCreatingType,
     setSelectedTypeId,
+    setSelectedTemplateIds,
+    setSelectedCategoryIds,
     setRenameDraft,
     setTemplateRenameDraft,
     setError,
@@ -136,22 +157,16 @@ export function TemplatesPanel({
     startTemplateSelectMode,
     exitTemplateSelectMode,
     toggleTemplateSelection,
-    selectAllTemplates,
-    duplicateSelectedTemplates,
     duplicateTemplates,
-    deleteSelectedTemplates,
     deleteTemplates,
     openTemplateShareDialog,
     startCategorySelectMode,
     exitCategorySelectMode,
     toggleCategorySelection,
-    selectAllCategories,
     reorderCategoryIds,
-    duplicateSelectedCategories,
     duplicateCategories,
-    deleteSelectedCategories,
     deleteCategories,
-    openCategoryCopyMoveDialog,
+    openCategoryDestinationDialog,
     openCategoryShareDialog,
     cancelShareDialog,
     confirmShareDialog,
@@ -171,7 +186,10 @@ export function TemplatesPanel({
     cancelCreateCategory,
     createCategory,
     saveAppearance,
-    choose,
+    takeLookDraft,
+    forgetLookDraft,
+    templateNameProblem,
+    categoryNameProblem,
   } = editorActions;
   const [shareEmail, setShareEmail] = useState("");
   const [destinationTemplateId, setDestinationTemplateId] = useState("");
@@ -209,6 +227,7 @@ export function TemplatesPanel({
     selectedTemplateId,
     appearancePatches,
     setAppearancePatches,
+    takeLookDraft,
   });
   const [hadIncomingShares] = useState(readHadIncomingShares);
   const incomingSharesLoadedRef = useRef(false);
@@ -247,34 +266,51 @@ export function TemplatesPanel({
     });
 
   /**
-   * Leaving a Category whose Node look has edits that aren't saved asks
-   * first: Save, Discard, or Cancel to stay. It used to drop them silently.
-   * Resolves true when the move may go on.
+   * A Node look saves by itself when it is left (Survey, KAL-461): picking
+   * another Category or template, going back on a phone, closing the sheet,
+   * leaving the page or the app going to the background. No "save?" question
+   * at every switch: the edits were made on purpose. Cancel is how edits are
+   * dropped. A save the server refuses keeps the edits and says so.
    */
-  async function settleLookEdits(): Promise<boolean> {
-    if (!isAppearanceDirty || readOnly || !selectedType) return true;
-    const answer = await choose({
-      title: "Save changes to this Node look?",
-      message: `${selectedType.name} has changes that aren’t saved.`,
-      confirmLabel: "Save",
-      secondaryLabel: "Discard",
-    });
-    if (answer === "cancel") return false;
-    if (answer === "confirm") saveLook();
-    else cancelEdits();
-    return true;
+  const lookEdited =
+    isAppearanceDirty && !readOnly && Boolean(selectedType) && !selectedType?.id.startsWith("temp-");
+
+  function saveLookIfEdited() {
+    if (lookEdited) saveLook();
   }
 
-  /** Runs `go` at once when nothing is unsaved, else after the person answers. */
+  /** Saves an edited look, then runs `go`. */
   function afterLookEdits(go: () => void) {
-    if (!isAppearanceDirty || readOnly || !selectedType) {
-      go();
-      return;
-    }
-    void settleLookEdits().then((ok) => {
-      if (ok) go();
-    });
+    saveLookIfEdited();
+    go();
   }
+
+  // Leaving the page, the tab or the app saves too: unmount, the page going
+  // hidden (a phone sends the app to the background), and a reload or a
+  // closed tab, which also lets the browser ask "Leave site?" so the save
+  // can land.
+  const saveOnLeaveRef = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    saveOnLeaveRef.current = lookEdited ? saveLook : null;
+  });
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") saveOnLeaveRef.current?.();
+    };
+    const onUnload = (event: BeforeUnloadEvent) => {
+      if (!saveOnLeaveRef.current) return;
+      saveOnLeaveRef.current();
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("beforeunload", onUnload);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("beforeunload", onUnload);
+      saveOnLeaveRef.current?.();
+    };
+  }, []);
 
   function openOnPhone(templateId: string) {
     const box = scrollParent(layoutRef.current);
@@ -287,7 +323,12 @@ export function TemplatesPanel({
     const go = () => {
       if (template.id !== selectedTemplateId) selectTemplate(template);
       setTileRenameId(null);
-      if (phone) openOnPhone(template.id);
+      setCategoryQuery("");
+      if (phone) {
+        // A double tap must not land its second click on the screen that opens.
+        swallowTrailingClicks();
+        openOnPhone(template.id);
+      }
     };
     if (template.id === selectedTemplateId) go();
     else afterLookEdits(go);
@@ -295,12 +336,22 @@ export function TemplatesPanel({
 
   function closeTemplateOnPhone() {
     afterLookEdits(() => {
+      swallowTrailingClicks();
       setLookSheetOpen(false);
       setTileRenameId(null);
+      setCategoryQuery("");
       exitCategorySelectMode();
       setOpenedTemplateId(null);
     });
   }
+
+  // Survey's phone back gesture: a swipe in from the left edge goes back to
+  // the list from an open template (not while the Node look sheet is up).
+  useEdgeSwipeBack({
+    enabled: phoneDetail && !lookSheetOpen,
+    onBack: closeTemplateOnPhone,
+    surfaceRef: editorSectionRef,
+  });
 
   // The phone's two screens each start at the top, and the list comes back
   // where it was, with focus on the row that was opened.
@@ -331,7 +382,10 @@ export function TemplatesPanel({
   function pickCategory(nodeTypeId: string) {
     const go = () => {
       if (nodeTypeId !== selectedType?.id) setSelectedTypeId(nodeTypeId);
-      if (phone) setLookSheetOpen(true);
+      if (phone) {
+        swallowTrailingClicks();
+        setLookSheetOpen(true);
+      }
     };
     if (nodeTypeId === selectedType?.id) go();
     else afterLookEdits(go);
@@ -339,6 +393,12 @@ export function TemplatesPanel({
 
   function closeLookSheet() {
     afterLookEdits(() => setLookSheetOpen(false));
+  }
+
+  /** Cancel: the look's edits go, and any kept from a failed save. */
+  function dropLookEdits() {
+    if (selectedType) forgetLookDraft(selectedType.id);
+    cancelEdits();
   }
 
   const templateLimit = accountPlan ? planConfigFor(accountPlan).templateLimit : null;
@@ -357,6 +417,71 @@ export function TemplatesPanel({
   const listedTemplates = templateNeedle
     ? templates.filter((template) => template.name.toLowerCase().includes(templateNeedle))
     : templates;
+  // Select acts on what the list shows (Survey's visibleSelectedIds): a
+  // template the search hides is never duplicated, shared or deleted.
+  // Shared templates can't be ticked at all: the server would skip them.
+  const selectableTemplates = listedTemplates.filter((template) => !isReadOnly(template));
+  const visibleSelectedTemplateIds = selectableTemplates
+    .filter((template) => selectedTemplateIds.includes(template.id))
+    .map((template) => template.id);
+  const allTemplatesSelected =
+    selectableTemplates.length > 0 && visibleSelectedTemplateIds.length === selectableTemplates.length;
+  function toggleAllTemplates() {
+    const shown = new Set(selectableTemplates.map((template) => template.id));
+    setSelectedTemplateIds((prev) =>
+      allTemplatesSelected
+        ? prev.filter((id) => !shown.has(id))
+        : [...prev.filter((id) => !shown.has(id)), ...shown],
+    );
+  }
+
+  // On a phone the open template has a search of its own, over its
+  // Categories, where Survey's phone puts it (the page head's field).
+  const [categoryQuery, setCategoryQuery] = useState("");
+  const categoryNeedle = phoneDetail ? categoryQuery.trim().toLowerCase() : "";
+  const listedCategories = selectedTemplate
+    ? categoryNeedle
+      ? selectedTemplate.nodeTypes.filter((type) => type.name.toLowerCase().includes(categoryNeedle))
+      : selectedTemplate.nodeTypes
+    : [];
+  const visibleSelectedCategoryIds = listedCategories
+    .filter((type) => selectedCategoryIds.includes(type.id))
+    .map((type) => type.id);
+  const allCategoriesSelected =
+    listedCategories.length > 0 && visibleSelectedCategoryIds.length === listedCategories.length;
+  function toggleAllCategories() {
+    const shown = new Set(listedCategories.map((type) => type.id));
+    setSelectedCategoryIds((prev) =>
+      allCategoriesSelected
+        ? prev.filter((id) => !shown.has(id))
+        : [...prev.filter((id) => !shown.has(id)), ...shown],
+    );
+  }
+
+  /** After a row goes, focus moves to its neighbour, or New template. */
+  function focusAfterTemplateDelete(deletedIds: string[], fromIndex: number) {
+    if (deletedIds.length === 0) return;
+    window.requestAnimationFrame(() => {
+      const rows = Array.from(
+        layoutRef.current?.querySelectorAll<HTMLElement>("[data-template-row]") ?? [],
+      ).filter((row) => !deletedIds.includes(row.dataset.templateRow ?? ""));
+      const next = rows[Math.min(fromIndex, rows.length - 1)];
+      if (next) next.focus({ preventScroll: false });
+      else layoutRef.current?.querySelector<HTMLElement>('[aria-label="New template"]')?.focus();
+    });
+  }
+
+  function deleteTemplatesAndRefocus(ids: string[]) {
+    const fromIndex = Math.max(
+      0,
+      listedTemplates.findIndex((template) => ids.includes(template.id)),
+    );
+    void deleteTemplates(ids).then((deletedIds) => {
+      // A phone showing the deleted template goes back to the list.
+      if (openedTemplateId && deletedIds.includes(openedTemplateId)) setOpenedTemplateId(null);
+      focusAfterTemplateDelete(deletedIds, fromIndex);
+    });
+  }
   const handleUpgradeClick = () => {
     if (onUpgradeClick) {
       onUpgradeClick();
@@ -380,16 +505,41 @@ export function TemplatesPanel({
     } else if (action === "share") {
       openTemplateShareDialog([templateId]);
     } else if (action === "delete") {
-      void deleteTemplates([templateId]);
+      deleteTemplatesAndRefocus([templateId]);
     }
   }
 
   function handleCategoryMenuAction(action: TemplateItemAction, nodeTypeId: string) {
     if (action === "rename") setTileRenameId(nodeTypeId);
     else if (action === "duplicate") duplicateCategories([nodeTypeId]);
-    else if (action === "copy-move") openCategoryCopyMoveDialog([nodeTypeId]);
+    else if (action === "move") openCategoryDestinationDialog("move", [nodeTypeId]);
+    else if (action === "copy") openCategoryDestinationDialog("copy", [nodeTypeId]);
     else if (action === "share") openCategoryShareDialog([nodeTypeId]);
     else if (action === "delete") void deleteCategories([nodeTypeId]);
+  }
+
+  /**
+   * A row's menu as the blocks a phone row slides left to show, with the same
+   * handlers (Survey, owner 2026-10-27): a template row shows Duplicate, Share,
+   * Delete; a Category tile Duplicate, Move, Copy, Delete. Rename stays on the
+   * row itself.
+   */
+  function swipeFromMenu(
+    items: { action: TemplateItemAction; label: string; disabledReason?: string }[],
+    id: string,
+    run: (action: TemplateItemAction, id: string) => void,
+    omit: TemplateItemAction[],
+  ): SwipeAction[] {
+    return items
+      .filter((item) => !omit.includes(item.action))
+      .map((item) => ({
+        key: item.action,
+        label: item.label.replace(/…/g, "").replace(/ forever$/, ""),
+        icon: <TemplateItemIcon action={item.action} />,
+        danger: item.action === "delete",
+        reason: item.disabledReason ?? null,
+        run: () => run(item.action, id),
+      }));
   }
 
   const appearanceEditor = (inSheet: boolean) => (
@@ -405,6 +555,7 @@ export function TemplatesPanel({
       iconScale={iconScale}
       renamingTypeId={renamingTypeId}
       renameDraft={renameDraft}
+      renameHint={lookRenameHint}
       openSection={openSection}
       iconOnlyMode={iconOnlyMode}
       pulseAdjustIconButton={pulseAdjustIconButton}
@@ -416,12 +567,22 @@ export function TemplatesPanel({
       iconUploadAccept={ICON_UPLOAD_ACCEPT}
       hideFooter={inSheet}
       readOnly={readOnly}
-      onRenameDraftChange={setRenameDraft}
+      onRenameDraftChange={(draft) => {
+        setRenameDraft(draft);
+        setLookRenameHint(null);
+      }}
       onStartRename={(nodeType) => {
         if (!readOnly) startTypeRename(nodeType);
       }}
-      onCancelRename={cancelTypeRename}
-      onCommitRename={commitTypeRename}
+      onCancelRename={() => {
+        setLookRenameHint(null);
+        cancelTypeRename();
+      }}
+      onCommitRename={(id, draft) => {
+        const saved = commitTypeRename(id, draft);
+        setLookRenameHint(saved ? null : categoryNameProblem(id, draft));
+        return saved;
+      }}
       onRingColorChange={setRingColor}
       onFillColorChange={setFillColor}
       onTextColorChange={setTextColor}
@@ -434,18 +595,16 @@ export function TemplatesPanel({
       onFramingOpenChange={setFramingOpen}
       onUploadIcon={(file) => void uploadIcon(file)}
       onClearIcon={clearIcon}
-      onCancelEdits={cancelEdits}
+      onCancelEdits={dropLookEdits}
       onSaveAppearance={saveLook}
       onResetAppearance={resetAppearance}
     />
   );
 
-  // Explicit-save model: edits accumulate in component state + optimistic
-  // patches and are only committed when the user clicks Save under the
-  // preview. (Icon byte uploads still go to storage immediately because
-  // the bytes have to land before the preview can render — but the
-  // node_type's icon_storage_path attachment is part of the saved
-  // appearance, see saveAppearance.)
+  // A look's edits sit in component state until Save, or until the look is
+  // left, which saves them too (Survey, KAL-461). Icon bytes still go to
+  // storage at once, since the preview needs them; the Category's link to
+  // the icon is part of the saved look (see saveAppearance).
 
   const showList = !phoneDetail;
   const showEditor = !phone || phoneDetail;
@@ -463,15 +622,27 @@ export function TemplatesPanel({
       <TemplatesPanelHeader
         templateCount={templates.length}
         atTemplateLimit={atTemplateLimit}
-        query={templateQuery}
-        // The open template on a phone has no list to search.
-        onQueryChange={phoneDetail ? undefined : setTemplateQuery}
+        phone={phone}
+        // A template open on a phone: the head holds the way back and its own
+        // count, and the search looks inside it (Survey's phone).
+        back={
+          phoneDetail && selectedTemplate
+            ? {
+                onBack: closeTemplateOnPhone,
+                countLine: categoryCountLabel(selectedTemplate.nodeTypes.length),
+                buttonRef: backButtonRef,
+              }
+            : undefined
+        }
+        query={phoneDetail ? categoryQuery : templateQuery}
+        searchLabel={phoneDetail ? "Search template" : "Search templates"}
+        onQueryChange={phoneDetail ? setCategoryQuery : setTemplateQuery}
       />
 
       {error ? (
         <div
           role="alert"
-          className="mx-2 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border px-3 py-2 text-[12px] max-sm:mx-3"
+          className={`mb-2 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border px-3 py-2 text-[12px] ${phone ? "mx-3" : "mx-2"}`}
           style={{
             borderColor: "var(--destructive)",
             background: "var(--destructive-bg)",
@@ -517,6 +688,20 @@ export function TemplatesPanel({
         {editorActions.shareNotice.text}
       </div>
 
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="templates-notice"
+        // The same toast look: why something can't be done, said on a tap.
+        className={`fixed bottom-6 left-1/2 z-50 max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-[8px] border border-[var(--rule)] bg-[var(--bg-elev-1)] px-3.5 py-[9px] text-center text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition-[opacity,translate] ${
+          notice.shown
+            ? "translate-y-0 opacity-100 duration-[var(--motion-toast)] ease-[var(--ease-out)]"
+            : "pointer-events-none translate-y-2 opacity-0 duration-[var(--motion-toast-exit)] ease-[var(--ease-in)]"
+        }`}
+      >
+        {notice.text}
+      </div>
+
       {creating && !atTemplateLimit ? (
         <CreateTemplateForm
           name={newName}
@@ -537,6 +722,7 @@ export function TemplatesPanel({
 
       {showList && showIncomingShares(incomingShares.length, loadingIncomingShares, hadIncomingShares) ? (
         <IncomingTemplateShares
+          phone={phone}
           shares={incomingShares}
           loading={loadingIncomingShares}
           pending={pending}
@@ -555,11 +741,17 @@ export function TemplatesPanel({
         ref={layoutRef}
         data-testid="templates-layout"
         data-phone-view={phone ? (phoneDetail ? "template" : "list") : undefined}
-        className={`grid flex-1 items-stretch gap-2 px-2 pb-2 max-sm:px-0 max-sm:pb-0 sm:grid-cols-[240px_minmax(0,1fr)] ${selectedTemplate ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`}
+        // The phone's one column comes from useHomePhone alone, so a later
+        // change to what counts as a phone flows through here.
+        className={`grid flex-1 items-stretch gap-2 ${
+          phone
+            ? "grid-cols-1 px-0 pb-0"
+            : `grid-cols-[240px_minmax(0,1fr)] px-2 pb-2 ${selectedTemplate ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`
+        }`}
       >
         {showList ? (
           <TemplateListSidebar
-            className="sm:row-span-2 lg:row-span-1"
+            className={phone ? "" : "row-span-2 lg:row-span-1"}
             phone={phone}
             templates={listedTemplates}
             searching={templateNeedle.length > 0}
@@ -578,44 +770,43 @@ export function TemplatesPanel({
             selectedTemplateId={phone ? "" : selectedTemplateId}
             onSelectTemplate={openTemplate}
             selectMode={templateSelectMode}
-            selectedTemplateIds={selectedTemplateIds}
+            selectedTemplateIds={visibleSelectedTemplateIds}
             onStartSelect={startTemplateSelectMode}
             onExitSelect={exitTemplateSelectMode}
             onToggleTemplate={toggleTemplateSelection}
-            onSelectAll={selectAllTemplates}
-            onDuplicateSelected={duplicateSelectedTemplates}
+            onSelectAll={toggleAllTemplates}
+            allSelected={allTemplatesSelected}
+            onDuplicateSelected={() => duplicateTemplates(visibleSelectedTemplateIds)}
             duplicateDisabled={atTemplateLimit}
-            onShareSelected={() => openTemplateShareDialog()}
-            onDeleteSelected={deleteSelectedTemplates}
+            duplicateDisabledReason={atTemplateLimit ? TEMPLATE_LIMIT_DUPLICATE_REASON : undefined}
+            onShareSelected={() => openTemplateShareDialog(visibleSelectedTemplateIds)}
+            onDeleteSelected={() => deleteTemplatesAndRefocus(visibleSelectedTemplateIds)}
             isReadOnly={isReadOnly}
+            onExplain={explain}
+            swipeActions={(template) =>
+              swipeFromMenu(
+                templateMenuItems({ readOnly: isReadOnly(template), atTemplateLimit }),
+                template.id,
+                handleTemplateMenuAction,
+                ["rename"],
+              )
+            }
             menuOpenId={templateMenu?.id ?? null}
-            onOpenMenu={(template, event) => setTemplateMenu(menuStateFrom(template.id, event))}
+            onOpenMenu={(template, event) => {
+              // A second click on the open row's ⋯ shuts its menu.
+              const next = menuStateFrom(template.id, event);
+              setTemplateMenu((open) => (open?.id === template.id && event.type !== "contextmenu" ? null : next));
+            }}
           />
         ) : null}
 
         {showEditor ? (
           <section
+            ref={editorSectionRef}
             data-testid="template-editor-section"
             aria-label={selectedTemplate ? selectedTemplate.name : "Template"}
-            className={`min-w-0 overflow-hidden ${PAGE_CARD} max-sm:rounded-none max-sm:border-x-0`}
+            className={`min-w-0 overflow-hidden ${PAGE_CARD} ${phone ? "rounded-none border-x-0" : ""}`}
           >
-            {phoneDetail ? (
-              // Survey's phone back: a chevron and "Templates", the way back
-              // to the list, in a row of its own at the top of the one card.
-              <div className="flex items-center border-b px-1" style={{ borderColor: "var(--rule)" }}>
-                <button
-                  ref={backButtonRef}
-                  type="button"
-                  onClick={closeTemplateOnPhone}
-                  className={`${buttonClass("word", "sm")} gap-1`}
-                >
-                  <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M10 3.5 5.5 8l4.5 4.5" />
-                  </svg>
-                  Templates
-                </button>
-              </div>
-            ) : null}
             {!selectedTemplate ? (
               templates.length > 0 ? (
                 <TemplatesEmptyState
@@ -638,6 +829,8 @@ export function TemplatesPanel({
                   onStartRename={() => startTemplateRename()}
                   onCommitRename={commitTemplateRename}
                   onCancelRename={cancelTemplateRename}
+                  renameProblem={templateNameProblem}
+                  onExplain={explain}
                   onSaveDescription={saveTemplateDescription}
                   readOnly={readOnly}
                   phone={phoneDetail}
@@ -645,13 +838,14 @@ export function TemplatesPanel({
 
                 <div className={phoneDetail ? "p-3" : "p-5"}>
                   <TemplateCategoryGrid
-                    nodeTypes={selectedTemplate.nodeTypes}
+                    nodeTypes={listedCategories}
+                    filtered={categoryNeedle.length > 0}
                     selectedTypeId={selectedType?.id ?? null}
                     creating={creatingType}
                     typeName={typeName}
                     pending={pending}
                     selectMode={categorySelectMode}
-                    selectedNodeTypeIds={selectedCategoryIds}
+                    selectedNodeTypeIds={visibleSelectedCategoryIds}
                     onSelectType={pickCategory}
                     onStartCreate={() => setCreatingType(true)}
                     onTypeNameChange={setTypeName}
@@ -660,23 +854,43 @@ export function TemplatesPanel({
                     onStartSelect={startCategorySelectMode}
                     onExitSelect={exitCategorySelectMode}
                     onToggleCategory={toggleCategorySelection}
-                    onSelectAll={selectAllCategories}
+                    onSelectAll={toggleAllCategories}
+                    allSelected={allCategoriesSelected}
                     onReorderNodeTypes={reorderCategoryIds}
-                    onDuplicateSelected={duplicateSelectedCategories}
-                    onCopyMoveSelected={() => openCategoryCopyMoveDialog()}
-                    onShareSelected={() => openCategoryShareDialog()}
-                    onDeleteSelected={deleteSelectedCategories}
+                    onDuplicateSelected={() => duplicateCategories(visibleSelectedCategoryIds)}
+                    onMoveSelected={() => openCategoryDestinationDialog("move", visibleSelectedCategoryIds)}
+                    onCopySelected={() => openCategoryDestinationDialog("copy", visibleSelectedCategoryIds)}
+                    moveCopyDisabledReason={ownOtherTemplates.length > 0 ? undefined : NO_OTHER_TEMPLATE_REASON}
+                    onShareSelected={() => openCategoryShareDialog(visibleSelectedCategoryIds)}
+                    onDeleteSelected={() => void deleteCategories(visibleSelectedCategoryIds)}
                     readOnly={readOnly}
                     phone={phoneDetail}
                     renamingTypeId={tileRenameId}
                     onStartRename={setTileRenameId}
+                    renameProblem={categoryNameProblem}
                     onCommitRename={(id, draft) => {
-                      setTileRenameId(null);
-                      commitTypeRename(id, draft);
+                      const saved = commitTypeRename(id, draft);
+                      if (saved) setTileRenameId(null);
+                      return saved;
                     }}
                     onCancelRename={() => setTileRenameId(null)}
+                    onExplain={explain}
+                    swipeActions={(nodeType) =>
+                      swipeFromMenu(
+                        categoryMenuItems({
+                          pendingSave: nodeType.id.startsWith("temp-"),
+                          hasOtherOwnTemplate: ownOtherTemplates.length > 0,
+                        }),
+                        nodeType.id,
+                        handleCategoryMenuAction,
+                        ["rename", "share"],
+                      )
+                    }
                     menuOpenId={categoryMenu?.id ?? null}
-                    onOpenMenu={(nodeType, event) => setCategoryMenu(menuStateFrom(nodeType.id, event))}
+                    onOpenMenu={(nodeType, event) => {
+                      const next = menuStateFrom(nodeType.id, event);
+                      setCategoryMenu((open) => (open?.id === nodeType.id && event.type !== "contextmenu" ? null : next));
+                    }}
                   />
                 </div>
               </>
@@ -688,7 +902,7 @@ export function TemplatesPanel({
           <aside
             aria-label="Node look"
             data-testid="template-appearance-card"
-            className={`grid min-w-0 content-start gap-4 overflow-y-auto p-4 sm:col-start-2 lg:col-start-auto ${PAGE_CARD}`}
+            className={`col-start-2 grid min-w-0 content-start gap-4 overflow-y-auto p-4 lg:col-start-auto ${PAGE_CARD}`}
           >
             {appearanceEditor(false)}
           </aside>
@@ -703,7 +917,7 @@ export function TemplatesPanel({
           readOnly={readOnly}
           onClose={closeLookSheet}
           onCancel={() => {
-            cancelEdits();
+            dropLookEdits();
             setLookSheetOpen(false);
           }}
           onSave={() => {
@@ -722,6 +936,7 @@ export function TemplatesPanel({
           items={templateMenuItems({ readOnly: isReadOnly(menuTemplate), atTemplateLimit })}
           onAction={handleTemplateMenuAction}
           onClose={() => setTemplateMenu(null)}
+          onExplain={explain}
         />
       ) : null}
 
@@ -735,6 +950,7 @@ export function TemplatesPanel({
           })}
           onAction={handleCategoryMenuAction}
           onClose={() => setCategoryMenu(null)}
+          onExplain={explain}
         />
       ) : null}
 
@@ -760,6 +976,12 @@ export function TemplatesPanel({
         <CategoryDestinationDialog
           mode={destinationDialog.mode}
           count={destinationDialog.nodeTypeIds.length}
+          itemName={
+            destinationDialog.nodeTypeIds.length === 1
+              ? selectedTemplate?.nodeTypes.find((type) => type.id === destinationDialog.nodeTypeIds[0])?.name
+              : undefined
+          }
+          phone={phone}
           // Copy and Move go only to a template of one's own (the server's rule).
           templates={ownOtherTemplates}
           selectedTemplateId={destinationTemplateId}
@@ -780,6 +1002,8 @@ export function TemplatesPanel({
         <CategoryDestinationDialog
           mode="accept"
           count={1}
+          itemName={acceptCategoryShareDialog.title}
+          phone={phone}
           templates={templates.filter((template) => !isReadOnly(template))}
           selectedTemplateId={acceptShareTemplateId}
           pending={pending}
@@ -886,140 +1110,15 @@ function ShareLibraryDialog({
   );
 }
 
-function CategoryDestinationDialog({
-  mode,
-  count,
-  templates,
-  selectedTemplateId,
-  pending,
-  onTemplateChange,
-  onCancel,
-  onConfirm,
-}: {
-  mode: "copy" | "move" | "copy-move" | "accept";
-  count: number;
-  templates: TemplateRecord[];
-  selectedTemplateId: string;
-  pending: boolean;
-  onTemplateChange: (templateId: string) => void;
-  onCancel: () => void;
-  onConfirm: (templateId: string, mode?: "copy" | "move") => void;
-}) {
-  const title =
-    mode === "copy"
-      ? "Copy categories"
-      : mode === "move"
-        ? "Move categories"
-        : mode === "copy-move"
-          ? "Copy/move categories"
-          : "Accept category";
-  const fallbackTemplateId = templates[0]?.id ?? "";
-  const effectiveTemplateId = selectedTemplateId || fallbackTemplateId;
-  return (
-    <div
-      className={`${DIALOG_SCRIM} z-50`}
-      onPointerDown={(event) => {
-        if (event.target === event.currentTarget) onCancel();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onCancel();
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="w-full max-w-[420px] rounded-[10px] border p-5 shadow-[var(--shadow-float)]"
-        style={{
-          background: "var(--paper)",
-          borderColor: "var(--rule)",
-          color: "var(--ink)",
-        }}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p
-              className="text-[11px] font-semibold"
-              style={{ color: "var(--ink-quiet)" }}
-            >
-              {count} selected
-            </p>
-            <h2 className="mt-1 text-[15px] font-bold tracking-[-0.3px]">{title}</h2>
-          </div>
-          <DialogCloseButton onClick={onCancel} />
-        </div>
-        <label className="mt-5 block">
-          <span
-            className="text-[11px] font-semibold"
-            style={{ color: "var(--ink-quiet)" }}
-          >
-            Destination template
-          </span>
-          <select
-            value={effectiveTemplateId}
-            onChange={(event) => onTemplateChange(event.target.value)}
-            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper)] px-2 text-[13px] ${SELECT_FIELD}`}
-            style={{ color: "var(--ink)" }}
-          >
-            {templates.length === 0 ? (
-              <option value="">No other templates</option>
-            ) : (
-              templates.map((template) => (
-                <option key={template.id} value={template.id}>
-                  {template.name}
-                </option>
-              ))
-            )}
-          </select>
-        </label>
-        <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
-            Cancel
-          </button>
-          {mode === "copy-move" ? (
-            <>
-              {/* Move takes the Categories out of this template, so the
-                  safe Copy is the main button. */}
-              <button
-                type="button"
-                disabled={pending || !effectiveTemplateId}
-                onClick={() => onConfirm(effectiveTemplateId, "move")}
-                className={buttonClass("ghost", "md")}
-              >
-                Move
-              </button>
-              <button
-                type="button"
-                disabled={pending || !effectiveTemplateId}
-                onClick={() => onConfirm(effectiveTemplateId, "copy")}
-                className={buttonClass("primary", "md")}
-              >
-                Copy
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              disabled={pending || !effectiveTemplateId}
-              onClick={() => onConfirm(effectiveTemplateId)}
-              className={buttonClass("primary", "md")}
-            >
-              {mode === "copy" ? "Copy" : mode === "move" ? "Move" : "Accept"}
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function IncomingTemplateShares({
+  phone,
   shares,
   loading,
   pending,
   onAcceptTemplate,
   onAcceptCategory,
 }: {
+  phone: boolean;
   shares: Array<{
     id: string;
     kind: "template" | "category";
@@ -1040,7 +1139,7 @@ function IncomingTemplateShares({
 }) {
   return (
     <section
-      className="mx-2 mb-2 rounded-[10px] border p-4 max-sm:mx-0"
+      className={`mb-2 rounded-[10px] border p-4 ${phone ? "mx-0" : "mx-2"}`}
       style={{ borderColor: "var(--rule)", background: "var(--paper-deep)" }}
     >
       <div className="flex items-center justify-between gap-3">

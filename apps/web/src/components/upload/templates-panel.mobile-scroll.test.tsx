@@ -3,7 +3,7 @@
 // (mobileTemplateOpen), not the desktop's stacked cards with a scroll hack
 // (#404 scrolled the editor into view under the full list).
 
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 
@@ -128,15 +128,23 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     expect(screen.queryByRole("complementary", { name: "Template list" })).toBeNull();
     const editor = screen.getByTestId("template-editor-section");
     expect(within(editor).getByRole("heading", { level: 2, name: "Pass99 Template QA" })).toBeTruthy();
-    // The one card's count line sits under the title.
-    expect(within(editor).getByText("1 category")).toBeTruthy();
     // Section head: Select and Add are icons with names.
     expect(within(editor).getByRole("button", { name: "Select" }).textContent).toBe("");
     expect(within(editor).getByRole("button", { name: "Add category" }).textContent).toBe("");
-    const back = within(editor).getByRole("button", { name: "Templates" });
+    // The way back and the template's own count sit in the page head, where
+    // Survey's phone puts them, and its search looks inside the template.
+    const head = screen.getByRole("banner");
+    const back = within(head).getByRole("button", { name: "Back to Templates" });
+    expect(within(head).getByText("1 category")).toBeTruthy();
+    expect(within(head).queryByRole("heading", { name: "Templates" })).toBeNull();
     expect(document.activeElement).toBe(back);
-    // The page head's search has no list to search here.
     expect(screen.queryByPlaceholderText("Search templates")).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText("Search template"), { target: { value: "zzz" } });
+    expect(within(editor).getByText("No categories match your search.")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("Search template"), { target: { value: "cam" } });
+    expect(categoryTile("Camera")).toBeTruthy();
+    // A searched list can't be reordered.
+    expect(within(editor).queryByRole("button", { name: "Drag Camera" })).toBeNull();
 
     fireEvent.click(back);
     await flush();
@@ -164,14 +172,22 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     const saves = within(sheet).getAllByRole("button", { name: "Save" });
     // The look's own Cancel and Save are hidden in the sheet: one pair only.
     expect(saves).toHaveLength(1);
-    // Nothing changed yet.
-    expect((saves[0] as HTMLButtonElement).disabled).toBe(true);
+    // Nothing changed yet: Save says so on a tap (a finger never sees a hover chip).
+    expect(saves[0].getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(saves[0]);
+    expect(within(sheet).getByRole("status").textContent).toMatch(/Nothing to save yet/);
+    expect(saves[0].getAttribute("aria-describedby")).toBe("node-look-save-hint");
+    // Survey's grab handle, and the sheet keeps to the part of the screen
+    // the keyboard leaves.
+    expect(within(sheet).getByTestId("node-look-sheet-handle")).toBeTruthy();
+    expect((sheet.parentElement as HTMLElement).style.height).toBe("var(--app-viewport-height, 100dvh)");
     // Focus starts on the close cross.
     expect(document.activeElement).toBe(within(sheet).getByRole("button", { name: "Close" }));
 
     fireEvent.keyDown(sheet, { key: "Escape" });
-    await flush();
-    expect(screen.queryByRole("dialog", { name: "Node look" })).toBeNull();
+    // It leaves on the exit motion, then is gone.
+    expect(sheet.parentElement?.hasAttribute("data-leaving")).toBe(true);
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Node look" })).toBeNull());
   });
 
   it("opens a new template at once after it is made", async () => {
@@ -221,6 +237,39 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
 
     expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBe("template");
     expect(document.activeElement).toBe(screen.getByDisplayValue("Pass99 Template QA"));
+  });
+
+  it("slides a row left for the same actions as its menu, and a shared row's Delete says why", async () => {
+    stubMatchMedia(true);
+    const shared: TemplateRecord = { ...makeTemplate("tpl-co", "Company kit"), owner_id: "boss" };
+    render(<TemplatesPanel templates={[...templates, shared]} userId="me" accountPlan="pro" />);
+    await flush();
+
+    const swipeLeft = (row: HTMLElement) => {
+      const at = (kind: "pointerDown" | "pointerMove" | "pointerUp", time: number, x: number) => {
+        const event = createEvent[kind](row, { pointerId: 1, button: 0, clientX: x, clientY: 20 });
+        Object.defineProperty(event, "timeStamp", { value: time });
+        fireEvent(row, event);
+      };
+      at("pointerDown", 0, 300);
+      at("pointerMove", 100, 290);
+      at("pointerMove", 200, 60);
+      at("pointerUp", 300, 60);
+    };
+    const rowOf = (name: string) =>
+      screen.getByRole("button", { name: new RegExp(`^${name}`) }).closest("[data-swipe-row]") as HTMLElement;
+
+    swipeLeft(rowOf("Company kit"));
+    const blocks = within(rowOf("Company kit")).getByTestId("swipe-actions");
+    expect(within(blocks).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Duplicate",
+      "Share",
+      "Delete",
+    ]);
+    fireEvent.click(within(blocks).getByRole("button", { name: "Delete" }));
+    expect(screen.getByTestId("templates-notice").textContent).toBe(
+      "Only the template owner can delete this template.",
+    );
   });
 
   it("gives the Rename template pencil a 44px touch target on phone viewports", async () => {

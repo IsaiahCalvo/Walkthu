@@ -9,7 +9,7 @@ import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
  * (walkthrough-card-menu.tsx, Survey's menu): a panel with a line, 8px
  * corners, 28px rows of 13px words behind a 14px icon, a line above Delete.
  */
-export type TemplateItemAction = "rename" | "duplicate" | "copy-move" | "share" | "delete";
+export type TemplateItemAction = "rename" | "duplicate" | "move" | "copy" | "share" | "delete";
 
 export type TemplateItemMenuState = {
   id: string;
@@ -52,9 +52,15 @@ const ICONS: Record<TemplateItemAction, ReactNode> = {
       <path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" />
     </svg>
   ),
-  "copy-move": (
+  move: (
     <svg {...ICON}>
       <path d="M2.5 8h9M8.5 5l3 3-3 3M13.5 3v10" />
+    </svg>
+  ),
+  copy: (
+    <svg {...ICON}>
+      <rect x="2.5" y="2.5" width="7" height="7" rx="1" />
+      <path d="M6.5 13.5h6a1 1 0 0 0 1-1v-6" />
     </svg>
   ),
   share: (
@@ -71,6 +77,11 @@ const ICONS: Record<TemplateItemAction, ReactNode> = {
     </svg>
   ),
 };
+
+/** One action's icon, as its menu row shows it (also a phone row's swipe block). */
+export function TemplateItemIcon({ action }: { action: TemplateItemAction }) {
+  return <>{ICONS[action]}</>;
+}
 
 /** Where a menu opens: at a right-click's point, or under the ⋯ button. */
 export function menuStateFrom(
@@ -98,6 +109,7 @@ export function TemplateItemMenu({
   items,
   onAction,
   onClose,
+  onExplain,
 }: {
   menu: TemplateItemMenuState;
   /** The menu's name for a screen reader, such as "Template actions". */
@@ -105,6 +117,8 @@ export function TemplateItemMenu({
   items: TemplateItemMenuItem[];
   onAction: (action: TemplateItemAction, id: string) => void;
   onClose: () => void;
+  /** A tap on a row that can't act says why here (hover alone hid it from a finger). */
+  onExplain?: (reason: string) => void;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -124,7 +138,12 @@ export function TemplateItemMenu({
 
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) onClose();
+      const target = event.target as Element | null;
+      if (ref.current?.contains(target as Node)) return;
+      // The ⋯ that opened this menu shuts it on its own click; closing here
+      // too made that click open it again.
+      if (target?.closest?.(`[data-menu-opener="${cssEscape(menu.id)}"]`)) return;
+      onClose();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -136,7 +155,7 @@ export function TemplateItemMenu({
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [onClose]);
+  }, [onClose, menu.id]);
 
   // Keep the whole menu on screen once its real height is known.
   useLayoutEffect(() => {
@@ -157,10 +176,24 @@ export function TemplateItemMenu({
       style={{ left, top: menu.y, width: MENU_WIDTH, background: "var(--paper)", borderColor: "var(--rule)" }}
       onContextMenu={(event) => event.preventDefault()}
       onKeyDown={(event) => {
-        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        // Tab leaves a menu: it shuts and focus goes back to its ⋯.
+        if (event.key === "Tab") {
+          event.preventDefault();
+          onClose();
+          return;
+        }
+        if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
         event.preventDefault();
         const rows = Array.from(ref.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]") ?? []);
         if (rows.length === 0) return;
+        if (event.key === "Home") {
+          rows[0]?.focus();
+          return;
+        }
+        if (event.key === "End") {
+          rows[rows.length - 1]?.focus();
+          return;
+        }
         const at = rows.indexOf(document.activeElement as HTMLButtonElement);
         const step = event.key === "ArrowDown" ? 1 : -1;
         rows[(at + step + rows.length) % rows.length]?.focus();
@@ -171,6 +204,7 @@ export function TemplateItemMenu({
         const off = Boolean(item.disabledReason);
         const ink = off ? "var(--disabled-ink)" : danger ? "var(--danger-text)" : "var(--ink)";
         const iconInk = off ? "var(--disabled-ink)" : danger ? "var(--danger-text)" : "var(--ink-muted)";
+        const reasonId = off ? `template-menu-reason-${item.action}` : undefined;
         return (
           <Fragment key={item.action}>
             {danger ? <div role="separator" className="my-1 h-px" style={{ background: "var(--rule)" }} /> : null}
@@ -178,11 +212,17 @@ export function TemplateItemMenu({
               type="button"
               role="menuitem"
               aria-disabled={off || undefined}
+              aria-describedby={reasonId}
               data-tip={item.disabledReason}
               data-tip-side={off ? "left" : undefined}
               data-danger={danger ? "true" : undefined}
               onClick={() => {
-                if (off) return;
+                if (off) {
+                  // A finger never sees the hover chip: say why out loud.
+                  onExplain?.(item.disabledReason as string);
+                  onClose();
+                  return;
+                }
                 // A double-clicked row must not also act on what is under it.
                 swallowTrailingClicks();
                 onClose();
@@ -197,6 +237,11 @@ export function TemplateItemMenu({
                 {ICONS[item.action]}
               </span>
               {item.label}
+              {off ? (
+                <span id={reasonId} className="sr-only">
+                  {item.disabledReason}
+                </span>
+              ) : null}
             </button>
           </Fragment>
         );
@@ -205,16 +250,24 @@ export function TemplateItemMenu({
   );
 }
 
-/** The ⋯ button that opens a row's menu. */
+function cssEscape(value: string): string {
+  return typeof CSS !== "undefined" && CSS.escape ? CSS.escape(value) : value.replace(/["\\]/g, "\\$&");
+}
+
+/** The ⋯ button that opens a row's menu; a second click on it shuts it. */
 export function MoreButton({
   label,
   open,
   onOpen,
+  menuId,
   className = "",
 }: {
   label: string;
   open: boolean;
+  /** Opens the menu, or shuts it when it is open (the caller toggles). */
   onOpen: (event: ReactMouseEvent<HTMLButtonElement>) => void;
+  /** The row's id, so the open menu knows its own ⋯. */
+  menuId?: string;
   className?: string;
 }) {
   return (
@@ -223,6 +276,7 @@ export function MoreButton({
       aria-label={label}
       aria-haspopup="menu"
       aria-expanded={open}
+      data-menu-opener={menuId}
       data-tip="More"
       data-tip-side="below"
       onClick={(event) => {

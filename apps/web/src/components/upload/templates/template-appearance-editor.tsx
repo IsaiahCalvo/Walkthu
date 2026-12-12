@@ -28,6 +28,8 @@ type TemplateAppearanceEditorProps = {
   iconScale: number;
   renamingTypeId: string | null;
   renameDraft: string;
+  /** Why the last try to save the name was refused (KAL-933); the field stays open. */
+  renameHint?: string | null;
   openSection: ColorSection | null;
   iconOnlyMode: boolean;
   pulseAdjustIconButton: boolean;
@@ -40,7 +42,7 @@ type TemplateAppearanceEditorProps = {
   onRenameDraftChange: (value: string) => void;
   onStartRename: (nodeType: NodeTypeRecord) => void;
   onCancelRename: () => void;
-  onCommitRename: (typeId: string, draft: string) => void;
+  onCommitRename: (typeId: string, draft: string) => boolean | void;
   onRingColorChange: (value: string) => void;
   onFillColorChange: (value: string) => void;
   onTextColorChange: (value: string) => void;
@@ -74,6 +76,7 @@ export function TemplateAppearanceEditor({
   iconScale,
   renamingTypeId,
   renameDraft,
+  renameHint = null,
   openSection,
   iconOnlyMode,
   pulseAdjustIconButton,
@@ -124,8 +127,10 @@ export function TemplateAppearanceEditor({
     );
   }
   return (
+    // Read only (a shared template): only what would change the look is off;
+    // the Ring, Fill and Text sections still open, so their colours can be
+    // read (KAL-933).
     <fieldset
-      disabled={readOnly}
       aria-label={readOnly ? "Node look (read only)" : undefined}
       className="m-0 contents min-w-0 border-0 p-0"
     >
@@ -178,12 +183,12 @@ export function TemplateAppearanceEditor({
                     }}
                     onBlur={() => onCommitRename(selectedType.id, renameDraft)}
                     aria-invalid={
-                      renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH || undefined
+                      Boolean(renameHint) || renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH || undefined
                     }
                     className="block w-full origin-left bg-transparent p-0 pb-[2px] text-[14px] font-medium leading-tight focus:outline-none"
                     style={{
                       borderBottom: `1px solid ${
-                        renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH
+                        renameHint || renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH
                           ? "var(--destructive)"
                           : "var(--accent)"
                       }`,
@@ -191,10 +196,18 @@ export function TemplateAppearanceEditor({
                       transform: "scale(1.04)",
                     }}
                   />
-                  {renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH ? (
+                  {renameHint ? (
                     <p
                       role="status"
-                      className="mt-1 text-[11px]"
+                      className="mt-1 text-[12px] leading-[1.35]"
+                      style={{ color: "var(--danger-text)" }}
+                    >
+                      {renameHint}
+                    </p>
+                  ) : renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH ? (
+                    <p
+                      role="status"
+                      className="mt-1 text-[12px] leading-[1.35]"
                       style={{ color: "var(--danger-text)" }}
                     >
                       Category name is too long ({renameDraft.trim().length}/
@@ -216,12 +229,12 @@ export function TemplateAppearanceEditor({
                     }
                     data-tip-side="below"
                     onDoubleClick={() => {
-                      if (selectedType) onStartRename(selectedType);
+                      if (selectedType && !readOnly) onStartRename(selectedType);
                     }}
                   >
                     {selectedType?.name ?? "—"}
                   </div>
-                  {selectedType ? (
+                  {selectedType && !readOnly ? (
                     <RenameButton
                       label="Rename category"
                       onClick={() => onStartRename(selectedType)}
@@ -253,7 +266,8 @@ export function TemplateAppearanceEditor({
                 value={glyph}
                 maxLength={2}
                 onChange={(event) => onGlyphChange(event.target.value)}
-                disabled={Boolean(selectedType?.iconSignedUrl)}
+                disabled={readOnly || Boolean(selectedType?.iconSignedUrl)}
+                aria-label="Glyph"
                 className="w-12 rounded-[6px] border bg-transparent px-2 py-1.5 text-center font-mono text-[14px] focus:outline-none disabled:opacity-40 pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
                 style={{
                   borderColor: "var(--rule)",
@@ -262,7 +276,7 @@ export function TemplateAppearanceEditor({
               />
               <button
                 type="button"
-                disabled={uploadingIcon || !selectedType}
+                disabled={readOnly || uploadingIcon || !selectedType}
                 onClick={() => fileInputRef.current?.click()}
                 className={`flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-50 pointer-coarse:min-h-[44px] max-md:min-h-[44px] ${GHOST}`}
                 style={{ borderColor: "var(--rule)" }}
@@ -288,6 +302,7 @@ export function TemplateAppearanceEditor({
               <div className="mt-3 grid gap-2">
                 <button
                   type="button"
+                  disabled={readOnly}
                   onClick={() => onFramingOpenChange(true)}
                   className={`rounded-[6px] border px-3 py-1.5 text-[12px] transition-[border-color,box-shadow,background-color] duration-700 ease-out pointer-coarse:min-h-[44px] max-md:min-h-[44px] ${GHOST}`}
                   style={{
@@ -309,7 +324,7 @@ export function TemplateAppearanceEditor({
                   <span>Icon active · letter ignored</span>
                   <button
                     type="button"
-                    disabled={pending}
+                    disabled={readOnly || pending}
                     onClick={onClearIcon}
                     className="inline-flex cursor-pointer items-center underline-offset-2 hover:underline active:opacity-70 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
                     style={{ color: "var(--danger-text)" }}
@@ -327,6 +342,7 @@ export function TemplateAppearanceEditor({
           >
             <button
               type="button"
+              disabled={readOnly}
               onClick={onResetAppearance}
               className={`inline-flex items-center justify-center rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-3 max-md:min-h-[44px] max-md:min-w-[44px] max-md:px-3 ${GHOST}`}
             >
@@ -341,6 +357,7 @@ export function TemplateAppearanceEditor({
             onToggle={() => onToggleColorSection("ring")}
             preview={<ColorPreviewSwatch value={ringColor} />}
           >
+            <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
             <ColorEditor
               value={ringColor}
               onChange={onRingColorChange}
@@ -348,6 +365,7 @@ export function TemplateAppearanceEditor({
               allowEmpty
               emptyLabel="Transparent (no ring)"
             />
+            </fieldset>
           </CollapsibleSection>
 
           <div className="border-t" style={{ borderColor: "var(--rule)" }} />
@@ -358,6 +376,7 @@ export function TemplateAppearanceEditor({
             onToggle={() => onToggleColorSection("fill")}
             preview={<ColorPreviewSwatch value={fillColor} />}
           >
+            <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
             <ColorEditor
               value={fillColor}
               onChange={onFillColorChange}
@@ -365,6 +384,7 @@ export function TemplateAppearanceEditor({
               allowEmpty
               emptyLabel="Transparent (no fill)"
             />
+            </fieldset>
           </CollapsibleSection>
 
           <div className="border-t" style={{ borderColor: "var(--rule)" }} />
@@ -383,6 +403,7 @@ export function TemplateAppearanceEditor({
               <ColorPreviewSwatch value={textColor.trim() || ringColor} />
             }
           >
+            <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
             <ColorEditor
               value={textColor}
               onChange={onTextColorChange}
@@ -390,6 +411,7 @@ export function TemplateAppearanceEditor({
               allowEmpty
               emptyLabel="Match ring color"
             />
+            </fieldset>
           </CollapsibleSection>
         </div>
       </aside>

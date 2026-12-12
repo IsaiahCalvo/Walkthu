@@ -12,11 +12,15 @@ type TemplateEditorHeaderProps = {
   onStartRename: () => void;
   onCommitRename: (draft: string) => void;
   onCancelRename: () => void;
+  /** Why the draft name can't be saved (blank, too long), or null. */
+  renameProblem?: (draft: string) => string | null;
+  /** A tap on the Shared badge says why the template can't be changed. */
+  onExplain?: (reason: string) => void;
   /** Saves a new description; blank clears it. Absent: the line only shows. */
   onSaveDescription?: (draft: string) => void;
   /** A template someone else owns: no rename, no description edit, a Shared badge. */
   readOnly?: boolean;
-  /** The phone's one card: the count sits on a line under the title. */
+  /** The phone's one card: its count sits in the page head, beside the way back. */
   phone?: boolean;
 };
 
@@ -28,12 +32,36 @@ export function TemplateEditorHeader({
   onStartRename,
   onCommitRename,
   onCancelRename,
+  renameProblem,
+  onExplain,
   onSaveDescription,
   readOnly = false,
   phone = false,
 }: TemplateEditorHeaderProps) {
   const trimmedRenameLength = renameDraft.trim().length;
   const renameTooLong = trimmedRenameLength > MAX_TEMPLATE_NAME_LENGTH;
+  // The one name rule (KAL-933): a name that can't be saved keeps the field
+  // open with the reason under it; nothing is reverted or lost.
+  const [renameHint, setRenameHint] = useState<string | null>(null);
+  const shownHint =
+    renameHint ??
+    (renameTooLong
+      ? `Template name is too long (${trimmedRenameLength}/${MAX_TEMPLATE_NAME_LENGTH} chars).`
+      : null);
+  const tryCommit = () => {
+    if (renameDraft.trim() === template.name.trim()) {
+      setRenameHint(null);
+      onCancelRename();
+      return;
+    }
+    const reason = renameProblem?.(renameDraft) ?? null;
+    if (reason) {
+      setRenameHint(reason);
+      return;
+    }
+    setRenameHint(null);
+    onCommitRename(renameDraft);
+  };
 
   return (
     <div
@@ -47,20 +75,27 @@ export function TemplateEditorHeader({
               autoFocus
               onFocus={(event) => event.currentTarget.select()}
               value={renameDraft}
-              onChange={(event) => onRenameDraftChange(event.target.value)}
+              onChange={(event) => {
+                onRenameDraftChange(event.target.value);
+                if (renameHint) setRenameHint(null);
+              }}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
-                  onCommitRename(renameDraft);
+                  event.preventDefault();
+                  tryCommit();
                 } else if (event.key === "Escape") {
+                  setRenameHint(null);
                   onCancelRename();
                 }
               }}
-              onBlur={() => onCommitRename(renameDraft)}
-              aria-invalid={renameTooLong || undefined}
+              onBlur={tryCommit}
+              aria-label="Template name"
+              aria-invalid={Boolean(shownHint) || undefined}
+              aria-describedby={shownHint ? "template-rename-hint" : undefined}
               className="inline-block w-auto max-w-full origin-left bg-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] focus:outline-none"
               style={
                 {
-                  borderBottom: `1px solid ${renameTooLong ? "var(--destructive)" : "var(--accent)"}`,
+                  borderBottom: `1px solid ${shownHint ? "var(--destructive)" : "var(--accent)"}`,
                   color: "var(--ink)",
                   fieldSizing: "content",
                   minWidth: "1ch",
@@ -68,22 +103,23 @@ export function TemplateEditorHeader({
                 } as CSSProperties & { fieldSizing?: "content" | "fixed" }
               }
             />
-            {renameTooLong ? (
+            {shownHint ? (
               <p
+                id="template-rename-hint"
                 role="status"
-                className="mt-1 text-[11px]"
+                className="mt-1 text-[12px] leading-[1.35]"
                 style={{ color: "var(--danger-text)" }}
               >
-                Template name is too long ({trimmedRenameLength}/{MAX_TEMPLATE_NAME_LENGTH} chars).
+                {shownHint}
               </p>
             ) : null}
           </>
         ) : (
-          <div className="flex min-w-0 items-center gap-1 max-sm:items-start">
+          <div className={`flex min-w-0 gap-1 ${phone ? "items-start" : "items-center"}`}>
             <h2
               // Survey's template title: 22px bold with no line under it. A
               // line shows under the mouse, where a double-click renames.
-              className={`${readOnly ? "" : "rename-target cursor-text hover:border-[var(--edge)]"} inline-block w-auto max-w-full truncate align-bottom origin-left border-b border-transparent p-0 pb-[2px] font-bold leading-[1.2] transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] max-sm:overflow-visible max-sm:whitespace-normal max-sm:break-words max-sm:[text-overflow:clip] ${phone ? "text-[18px] tracking-[-0.4px]" : "text-[22px] tracking-[-0.6px]"}`}
+              className={`${readOnly ? "" : "rename-target cursor-text hover:border-[var(--edge)]"} inline-block w-auto max-w-full align-bottom origin-left border-b border-transparent p-0 pb-[2px] font-bold leading-[1.2] transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] ${phone ? "overflow-visible whitespace-normal break-words text-[18px] tracking-[-0.4px]" : "truncate text-[22px] tracking-[-0.6px]"}`}
               style={{ color: "var(--ink)" }}
               data-tip={readOnly ? template.name : `${template.name} — Double-click to rename`}
               data-tip-side="below"
@@ -92,17 +128,12 @@ export function TemplateEditorHeader({
               {template.name}
             </h2>
             {readOnly ? (
-              <SharedBadge />
+              <SharedBadge onExplain={onExplain} />
             ) : (
               <RenameButton label="Rename template" onClick={() => onStartRename()} />
             )}
           </div>
         )}
-        {phone ? (
-          <p className="mt-0.5 text-[12px] font-semibold" style={{ color: "var(--ink-muted)" }}>
-            {categoryCountLabel(template.nodeTypes.length)}
-          </p>
-        ) : null}
         {onSaveDescription && !readOnly ? (
           <DescriptionField
             key={template.id}

@@ -23,15 +23,18 @@ import {
   type MouseEvent,
   type ReactNode,
   useCallback,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
 import { MoreButton } from "./template-item-menu";
+import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
+import { keepFieldInView } from "./keep-field-in-view";
+import { NAME_BLANK_HINT } from "./template-panel-model";
 import { GHOST, buttonClass } from "../home/home-control-classes";
 
 export function TemplateCategoryGrid({
@@ -51,9 +54,12 @@ export function TemplateCategoryGrid({
   onExitSelect,
   onToggleCategory,
   onSelectAll,
+  allSelected = false,
   onReorderNodeTypes,
   onDuplicateSelected,
-  onCopyMoveSelected,
+  onMoveSelected,
+  onCopySelected,
+  moveCopyDisabledReason,
   onShareSelected,
   onDeleteSelected,
   readOnly = false,
@@ -64,6 +70,10 @@ export function TemplateCategoryGrid({
   onCancelRename,
   onOpenMenu,
   menuOpenId = null,
+  renameProblem,
+  filtered = false,
+  swipeActions,
+  onExplain,
 }: {
   nodeTypes: NodeTypeRecord[];
   selectedTypeId: string | null;
@@ -80,10 +90,15 @@ export function TemplateCategoryGrid({
   onStartSelect?: () => void;
   onExitSelect?: () => void;
   onToggleCategory?: (id: string) => void;
+  /** All ticks every shown Category; None, shown when all are ticked, unticks them. */
   onSelectAll?: () => void;
+  allSelected?: boolean;
   onReorderNodeTypes?: (orderedIds: string[]) => void;
   onDuplicateSelected?: () => void;
-  onCopyMoveSelected?: () => void;
+  onMoveSelected?: () => void;
+  onCopySelected?: () => void;
+  /** Why Move and Copy can't act now (no other template); a tap says it. */
+  moveCopyDisabledReason?: string;
   onShareSelected?: () => void;
   onDeleteSelected?: () => void;
   /** A template someone else owns: its Categories show, nothing changes them. */
@@ -93,11 +108,20 @@ export function TemplateCategoryGrid({
   /** The tile being renamed in place. */
   renamingTypeId?: string | null;
   onStartRename?: (id: string) => void;
-  onCommitRename?: (id: string, draft: string) => void;
+  /** Saves a new name; false keeps the field open (renameProblem says why). */
+  onCommitRename?: (id: string, draft: string) => boolean | void;
   onCancelRename?: () => void;
   /** A tile's ⋯ button or a right-click opens its actions. */
   onOpenMenu?: (nodeType: NodeTypeRecord, event: MouseEvent<HTMLElement>) => void;
   menuOpenId?: string | null;
+  /** Why a name can't be saved (blank, too long, taken), or null. */
+  renameProblem?: (id: string, draft: string) => string | null;
+  /** A search narrows the list: no reordering a part of it. */
+  filtered?: boolean;
+  /** A phone tile slides left to show these (Survey's SwipeActionsRow). */
+  swipeActions?: (nodeType: NodeTypeRecord) => SwipeAction[];
+  /** Says why something can't be done, where a finger can read it. */
+  onExplain?: (reason: string) => void;
 }) {
   const selectedCount = selectedNodeTypeIds.length;
   const nodeTypeIds = nodeTypes.map((nodeType) => nodeType.id);
@@ -146,7 +170,8 @@ export function TemplateCategoryGrid({
         selectMode={selectMode}
         selected={selected}
         onSelect={onSelect}
-        draggable={canEdit}
+        draggable={canEdit && !filtered}
+        phone={phone}
         renaming={canEdit && renamingTypeId === nodeType.id}
         onStartRename={
           canEdit && onStartRename && !nodeType.id.startsWith("temp-")
@@ -154,7 +179,12 @@ export function TemplateCategoryGrid({
             : undefined
         }
         onCommitRename={(draft) => onCommitRename?.(nodeType.id, draft)}
+        renameProblem={(draft) => renameProblem?.(nodeType.id, draft) ?? null}
         onCancelRename={() => onCancelRename?.()}
+        swipeActions={
+          phone && canEdit && swipeActions && !selectMode ? swipeActions(nodeType) : undefined
+        }
+        onExplain={onExplain}
         menuOpen={menuOpenId === nodeType.id}
         onOpenMenu={
           canEdit && onOpenMenu && !selectMode
@@ -169,6 +199,7 @@ export function TemplateCategoryGrid({
     <CreateCategoryTile
       typeName={typeName}
       pending={pending}
+      phone={phone}
       onTypeNameChange={onTypeNameChange}
       onCancel={onCancelCreate}
       onCreate={onCreate}
@@ -201,22 +232,35 @@ export function TemplateCategoryGrid({
             {nodeTypes.length}
           </span>
         </p>
-        <div className="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-sm:flex-wrap max-sm:justify-end max-sm:overflow-visible max-sm:whitespace-normal">
+        <div className={`flex items-center gap-1 ${phone ? "flex-wrap justify-end" : "overflow-x-auto whitespace-nowrap"}`}>
           {canSelect ? (
             selectMode ? (
               <>
                 <ToolbarButton muted onClick={onExitSelect}>
                   Done
                 </ToolbarButton>
-                <ToolbarButton onClick={onSelectAll}>All</ToolbarButton>
+                <ToolbarButton onClick={onSelectAll}>{allSelected ? "None" : "All"}</ToolbarButton>
                 <ToolbarButton
                   disabled={selectedCount === 0}
                   onClick={onDuplicateSelected}
                 >
                   Duplicate
                 </ToolbarButton>
-                <ToolbarButton disabled={selectedCount === 0} onClick={onCopyMoveSelected}>
-                  Copy/Move
+                <ToolbarButton
+                  disabled={selectedCount === 0}
+                  disabledReason={selectedCount > 0 ? moveCopyDisabledReason : undefined}
+                  onExplain={onExplain}
+                  onClick={onMoveSelected}
+                >
+                  Move
+                </ToolbarButton>
+                <ToolbarButton
+                  disabled={selectedCount === 0}
+                  disabledReason={selectedCount > 0 ? moveCopyDisabledReason : undefined}
+                  onExplain={onExplain}
+                  onClick={onCopySelected}
+                >
+                  Copy
                 </ToolbarButton>
                 <ToolbarButton
                   iconOnly
@@ -261,7 +305,9 @@ export function TemplateCategoryGrid({
 
       {nodeTypes.length === 0 && !creating ? (
         <p className="mb-2 text-[12px]" style={{ color: "var(--ink-muted)" }}>
-          {readOnly
+          {filtered
+            ? "No categories match your search."
+            : readOnly
             ? "No categories in this template."
             : phone
               ? "No categories yet. Add one to set how its Nodes look."
@@ -281,7 +327,7 @@ export function TemplateCategoryGrid({
         <SortableContext items={nodeTypeIds} strategy={rectSortingStrategy}>
           <div
             ref={setSortableGridElement}
-            className={`grid gap-2 ${phone ? "grid-cols-1" : "grid-cols-[repeat(auto-fill,minmax(160px,1fr))] max-sm:grid-cols-1"}`}
+            className={`grid gap-2 ${phone ? "grid-cols-1" : "grid-cols-[repeat(auto-fill,minmax(160px,1fr))]"}`}
           >
             {categoryTiles}
             {addTile}
@@ -317,12 +363,16 @@ function SortableTemplateCategoryTile({
   selected,
   onSelect,
   draggable,
+  phone,
   renaming,
   onStartRename,
   onCommitRename,
+  renameProblem,
   onCancelRename,
   menuOpen,
   onOpenMenu,
+  swipeActions,
+  onExplain,
 }: {
   nodeType: NodeTypeRecord;
   active: boolean;
@@ -330,12 +380,16 @@ function SortableTemplateCategoryTile({
   selected: boolean;
   onSelect: () => void;
   draggable: boolean;
+  phone: boolean;
   renaming: boolean;
   onStartRename?: () => void;
-  onCommitRename: (draft: string) => void;
+  onCommitRename: (draft: string) => boolean | void;
+  renameProblem: (draft: string) => string | null;
   onCancelRename: () => void;
   menuOpen: boolean;
   onOpenMenu?: (event: MouseEvent<HTMLElement>) => void;
+  swipeActions?: SwipeAction[];
+  onExplain?: (reason: string) => void;
 }) {
   const {
     attributes,
@@ -362,17 +416,18 @@ function SortableTemplateCategoryTile({
     zIndex: isDragging ? 2 : 0,
   };
 
-  return (
-    <div ref={ref} style={style} data-drag-lifted={isDragging ? "" : undefined}>
+  const tile = (
       <TemplateCategoryTile
         nodeType={nodeType}
         active={active}
         selectMode={selectMode}
         selected={selected}
         onSelect={onSelect}
+        phone={phone}
         renaming={renaming}
         onStartRename={onStartRename}
         onCommitRename={onCommitRename}
+        renameProblem={renameProblem}
         onCancelRename={onCancelRename}
         menuOpen={menuOpen}
         onOpenMenu={onOpenMenu}
@@ -384,10 +439,24 @@ function SortableTemplateCategoryTile({
               listeners={listeners}
               setActivatorNodeRef={setActivatorNodeRef}
               isDragging={isDragging}
+              phone={phone}
             />
           ) : null
         }
       />
+  );
+  return (
+    <div ref={ref} style={style} data-drag-lifted={isDragging ? "" : undefined}>
+      {swipeActions && !renaming ? (
+        // The actions slide out from under the tile's own corners.
+        <div className="overflow-hidden rounded-[6px]">
+          <SwipeActionsRow actions={swipeActions} onExplain={onExplain}>
+            {tile}
+          </SwipeActionsRow>
+        </div>
+      ) : (
+        tile
+      )}
     </div>
   );
 }
@@ -398,9 +467,11 @@ function TemplateCategoryTile({
   selectMode,
   selected,
   onSelect,
+  phone,
   renaming,
   onStartRename,
   onCommitRename,
+  renameProblem,
   onCancelRename,
   menuOpen,
   onOpenMenu,
@@ -411,9 +482,11 @@ function TemplateCategoryTile({
   selectMode: boolean;
   selected: boolean;
   onSelect: () => void;
+  phone: boolean;
   renaming: boolean;
   onStartRename?: () => void;
-  onCommitRename: (draft: string) => void;
+  onCommitRename: (draft: string) => boolean | void;
+  renameProblem: (draft: string) => string | null;
   onCancelRename: () => void;
   menuOpen: boolean;
   onOpenMenu?: (event: MouseEvent<HTMLElement>) => void;
@@ -442,7 +515,9 @@ function TemplateCategoryTile({
     <div
       // The chosen Category takes the one selected fill. Its button hovers and
       // presses with the shared rule in globals.css.
-      className={`group flex h-[58px] min-w-0 items-center gap-2 rounded-[6px] border px-2 text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${
+      // At least 58px; a rename's hint line makes it taller instead of
+      // spilling over the next tile.
+      className={`group flex min-h-[58px] min-w-0 items-center gap-2 rounded-[6px] border px-2 text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${renaming ? "py-2" : ""} ${
         active
           ? "bg-[var(--bg-elev-3)]"
           : "bg-[var(--paper)]"
@@ -462,8 +537,10 @@ function TemplateCategoryTile({
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {pin}
           <TileRenameInput
+            nodeTypeId={nodeType.id}
             initialName={nodeType.name}
             onCommit={onCommitRename}
+            problem={renameProblem}
             onCancel={onCancelRename}
           />
         </div>
@@ -472,6 +549,11 @@ function TemplateCategoryTile({
           type="button"
           onClick={onSelect}
           onDoubleClick={selectMode ? undefined : onStartRename}
+          // In Select the whole tile is the one checkbox: one tab stop, and a
+          // finger-sized target (the tile is 58px tall).
+          role={selectMode ? "checkbox" : undefined}
+          aria-checked={selectMode ? selected : undefined}
+          aria-label={selectMode ? `Select ${nodeType.name}` : undefined}
           aria-current={!selectMode && active ? "true" : undefined}
           data-tip={onStartRename && !selectMode ? `${nodeType.name} — Double-click to rename` : undefined}
           data-tip-side="below"
@@ -487,18 +569,15 @@ function TemplateCategoryTile({
         </button>
       )}
       {selectMode ? (
-        <SelectionCheckbox
-          nodeTypeName={nodeType.name}
-          selected={selected}
-          onSelect={onSelect}
-        />
+        <SelectionMark selected={selected} onSelect={onSelect} phone={phone} />
       ) : onOpenMenu && !renaming ? (
         <MoreButton
+          menuId={nodeType.id}
           label={`More for ${nodeType.name}`}
           open={menuOpen}
           onOpen={onOpenMenu}
           className={`focus-visible:opacity-100 ${
-            menuOpen || active ? "" : "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 max-sm:opacity-100"
+            menuOpen || active || phone ? "" : "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
           } transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)]`}
         />
       ) : null}
@@ -507,42 +586,62 @@ function TemplateCategoryTile({
 }
 
 /** Survey's refusal for an empty name: a short line under the field. */
-export const CATEGORY_NAME_BLANK_HINT = "Can\u2019t be empty \u2014 type a name.";
+export const CATEGORY_NAME_BLANK_HINT = NAME_BLANK_HINT;
 
 /**
  * A Category's name, edited on its tile. Enter or leaving saves; Escape keeps
- * the old name. Enter on an empty field is refused out loud (Survey's
- * requiredInput); leaving an empty field quietly keeps the old name, so
- * blanking a name is never a way to lose it.
+ * the old name. A name that can't be saved (blank, too long, taken) keeps the
+ * field open with the reason under it and the draft as typed: the one rule
+ * for a template's and a Category's name (KAL-933). The line wraps inside
+ * the tile, never over the next one.
  */
 function TileRenameInput({
+  nodeTypeId,
   initialName,
   onCommit,
+  problem,
   onCancel,
 }: {
+  nodeTypeId: string;
   initialName: string;
-  onCommit: (draft: string) => void;
+  onCommit: (draft: string) => boolean | void;
+  problem: (draft: string) => string | null;
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState(initialName);
   const [hint, setHint] = useState<string | null>(null);
   const done = useRef(false);
-  const tooLong = draft.trim().length > MAX_TEMPLATE_NAME_LENGTH;
-  const finish = (save: boolean) => {
+  const hintId = `category-rename-hint-${nodeTypeId}`;
+  const tryCommit = () => {
     if (done.current) return;
+    if (draft.trim() === initialName.trim()) {
+      done.current = true;
+      onCancel();
+      return;
+    }
+    const reason = problem(draft);
+    if (reason) {
+      setHint(reason);
+      return;
+    }
+    if (onCommit(draft) === false) {
+      setHint(problem(draft) ?? CATEGORY_NAME_BLANK_HINT);
+      return;
+    }
     done.current = true;
-    if (save && draft.trim()) onCommit(draft);
-    else onCancel();
   };
   return (
-    <div className="relative min-w-0 flex-1">
+    <div className="min-w-0 flex-1">
       <input
         autoFocus
         aria-label="Category name"
-        aria-invalid={Boolean(hint) || tooLong || undefined}
-        aria-describedby={hint || tooLong ? "category-rename-hint" : undefined}
+        aria-invalid={Boolean(hint) || undefined}
+        aria-describedby={hint ? hintId : undefined}
         value={draft}
-        onFocus={(event) => event.currentTarget.select()}
+        onFocus={(event) => {
+          event.currentTarget.select();
+          keepFieldInView(event.currentTarget);
+        }}
         onChange={(event) => {
           setDraft(event.target.value);
           if (hint) setHint(null);
@@ -551,32 +650,28 @@ function TileRenameInput({
           event.stopPropagation();
           if (event.key === "Enter") {
             event.preventDefault();
-            if (!draft.trim()) {
-              setHint(CATEGORY_NAME_BLANK_HINT);
-              return;
-            }
-            if (tooLong) return;
-            finish(true);
+            tryCommit();
           } else if (event.key === "Escape") {
             event.preventDefault();
-            finish(false);
+            done.current = true;
+            onCancel();
           }
         }}
-        onBlur={() => finish(!tooLong)}
+        onBlur={tryCommit}
         className="block w-full min-w-0 bg-transparent p-0 pb-[2px] text-[13px] font-medium leading-tight outline-none"
         style={{
           color: "var(--ink)",
-          borderBottom: `1px solid ${hint || tooLong ? "var(--danger-text)" : "var(--accent)"}`,
+          borderBottom: `1px solid ${hint ? "var(--danger-text)" : "var(--accent)"}`,
         }}
       />
-      {hint || tooLong ? (
+      {hint ? (
         <span
-          id="category-rename-hint"
+          id={hintId}
           role="status"
-          className="absolute left-0 top-full mt-0.5 whitespace-nowrap text-[11px]"
+          className="mt-1 block whitespace-normal break-words text-[12px] leading-[1.35]"
           style={{ color: "var(--danger-text)" }}
         >
-          {hint ?? `Category name is too long (${draft.trim().length}/${MAX_TEMPLATE_NAME_LENGTH} chars).`}
+          {hint}
         </span>
       ) : null}
     </div>
@@ -589,12 +684,14 @@ function DragHandleButton({
   listeners,
   setActivatorNodeRef,
   isDragging,
+  phone,
 }: {
   nodeTypeName: string;
   attributes: DraggableAttributes;
   listeners: DraggableSyntheticListeners;
   setActivatorNodeRef: (element: HTMLElement | null) => void;
   isDragging: boolean;
+  phone: boolean;
 }) {
   return (
     <button
@@ -603,7 +700,11 @@ function DragHandleButton({
       aria-label={`Drag ${nodeTypeName}`}
       data-tip={`Drag ${nodeTypeName}`}
       data-tip-side="below"
-      className="inline-flex h-7 w-5 shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0 pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px]"
+      // A swipe never starts on the handle: it drags.
+      data-no-swipe=""
+      className={`inline-flex shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0 ${
+        phone ? "h-11 w-11" : "h-7 w-5 pointer-coarse:h-11 pointer-coarse:w-11"
+      }`}
       style={{
         color: "var(--ink-muted)",
         cursor: isDragging ? "grabbing" : "grab",
@@ -629,49 +730,74 @@ function DragHandleButton({
   );
 }
 
-function SelectionCheckbox({
-  nodeTypeName,
+/**
+ * Select's tick on a tile. The tile's own button is the checkbox for a
+ * keyboard and a screen reader, so this mark is not a second tab stop; a
+ * press on it ticks too, over a 44px area on a phone.
+ */
+function SelectionMark({
   selected,
   onSelect,
+  phone,
 }: {
-  nodeTypeName: string;
   selected: boolean;
   onSelect: () => void;
+  phone: boolean;
 }) {
   return (
-    <input
-      type="checkbox"
-      aria-label={`Select ${nodeTypeName}`}
-      checked={selected}
-      onChange={onSelect}
-      className="h-[14px] w-[14px] shrink-0"
-    />
+    <span
+      aria-hidden="true"
+      onClick={onSelect}
+      className={`inline-flex shrink-0 cursor-pointer items-center justify-center ${phone ? "h-11 w-11" : "h-7 w-7"}`}
+    >
+      <span
+        className="inline-flex h-[14px] w-[14px] items-center justify-center rounded-[4px] border text-[10px] leading-none"
+        style={{
+          borderColor: selected ? "var(--accent)" : "var(--edge)",
+          background: selected ? "var(--accent)" : "transparent",
+          color: selected ? "var(--on-accent)" : "transparent",
+        }}
+      >
+        ✓
+      </span>
+    </span>
   );
 }
 
 function CreateCategoryTile({
   typeName,
   pending,
+  phone,
   onTypeNameChange,
   onCancel,
   onCreate,
 }: {
   typeName: string;
   pending: boolean;
+  phone: boolean;
   onTypeNameChange: (name: string) => void;
   onCancel: () => void;
   onCreate: () => void;
 }) {
+  const field = useRef<HTMLInputElement>(null);
+  // On a phone the new field comes into view above the keyboard (KAL-933).
+  useLayoutEffect(() => {
+    if (phone) keepFieldInView(field.current);
+  }, [phone]);
   return (
     <div
-      className="flex min-h-[58px] flex-col justify-center gap-1 rounded-[6px] border px-3 py-1 pointer-coarse:h-auto pointer-coarse:py-2 max-md:h-auto max-md:py-2"
+      className={`flex min-h-[58px] flex-col justify-center gap-1 rounded-[6px] border px-3 ${phone ? "py-2" : "py-1 pointer-coarse:py-2"}`}
       style={{
         borderColor: "var(--ink)",
         background: "var(--paper)",
       }}
     >
       <input
+        ref={field}
         autoFocus
+        onFocus={(event) => {
+          if (phone) keepFieldInView(event.currentTarget);
+        }}
         aria-label="New category name"
         placeholder="Category name"
         value={typeName}
@@ -684,7 +810,8 @@ function CreateCategoryTile({
             onCancel();
           }
         }}
-        className="w-full min-w-0 bg-transparent pb-[2px] text-[12px] leading-none placeholder:text-[var(--ink-quiet)] focus:outline-none pointer-coarse:text-[14px] max-sm:text-[14px]"
+        // 16px on a phone, so iOS doesn't zoom into the field.
+        className={`w-full min-w-0 bg-transparent pb-[2px] leading-none placeholder:text-[var(--ink-quiet)] focus:outline-none ${phone ? "text-[16px]" : "text-[12px] pointer-coarse:text-[14px]"}`}
         style={{
           color: "var(--ink)",
           borderBottom: "1px solid var(--accent)",
@@ -694,7 +821,7 @@ function CreateCategoryTile({
         <button
           type="button"
           onClick={onCancel}
-          className={`inline-flex items-center justify-center rounded-[6px] px-1 py-0.5 text-[10px] leading-none text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:min-h-[44px] pointer-coarse:px-3 pointer-coarse:text-[12px] max-md:min-h-[44px] max-md:px-3 max-md:text-[12px] ${GHOST}`}
+          className={`inline-flex items-center justify-center rounded-[6px] leading-none text-[var(--ink-muted)] hover:text-[var(--ink)] ${phone ? "min-h-[44px] px-3 text-[12px]" : "px-1 py-0.5 text-[12px] pointer-coarse:min-h-[44px] pointer-coarse:px-3"} ${GHOST}`}
         >
           Cancel
         </button>
@@ -702,7 +829,7 @@ function CreateCategoryTile({
           type="button"
           disabled={pending || !typeName.trim()}
           onClick={onCreate}
-          className="inline-flex items-center justify-center rounded-[6px] px-2 py-0.5 text-[10px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed pointer-coarse:min-h-[44px] pointer-coarse:px-3 pointer-coarse:text-[12px] max-md:min-h-[44px] max-md:px-3 max-md:text-[12px]"
+          className={`inline-flex items-center justify-center rounded-[6px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed ${phone ? "min-h-[44px] px-3 text-[12px]" : "px-2 py-0.5 text-[12px] pointer-coarse:min-h-[44px] pointer-coarse:px-3"}`}
         >
           Add
         </button>
@@ -717,6 +844,8 @@ function ToolbarButton({
   label,
   muted = false,
   disabled = false,
+  disabledReason,
+  onExplain,
   onClick,
 }: {
   children: ReactNode;
@@ -725,21 +854,29 @@ function ToolbarButton({
   label?: string;
   muted?: boolean;
   disabled?: boolean;
+  /** Set: the button can't act now. It stays reachable and a tap says why. */
+  disabledReason?: string;
+  onExplain?: (reason: string) => void;
   onClick?: () => void;
 }) {
+  const off = Boolean(disabledReason);
   return (
     <button
       type="button"
       aria-label={label}
-      data-tip={label}
+      aria-disabled={off || undefined}
+      data-tip={disabledReason ?? label}
       data-tip-side="below"
       disabled={disabled}
-      onClick={onClick}
-      className={buttonClass("ghost", "xs")}
+      onClick={() => {
+        if (off) onExplain?.(disabledReason as string);
+        else onClick?.();
+      }}
+      className={`${buttonClass("ghost", "xs")} ${off ? "cursor-not-allowed" : ""}`}
       style={{
         // A delete is red, never coral (suite rules).
         borderColor: danger ? "var(--danger-text)" : undefined,
-        color: danger ? "var(--danger-text)" : muted ? "var(--ink-muted)" : undefined,
+        color: off ? "var(--disabled-ink)" : danger ? "var(--danger-text)" : muted ? "var(--ink-muted)" : undefined,
       }}
     >
       {children}

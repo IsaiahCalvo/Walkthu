@@ -16,24 +16,29 @@ describe("template panel model (KAL-933)", () => {
     expect(templateIsReadOnly(null, "me")).toBe(false);
   });
 
-  it("offers Rename, Duplicate, Share, Delete on a template row, each saying why when off", () => {
+  it("offers Rename, Duplicate, Share, Delete forever on a template row, each saying why when off", () => {
     expect(templateMenuItems({ readOnly: false, atTemplateLimit: false })).toEqual([
       { action: "rename", label: "Rename…", disabledReason: undefined },
       { action: "duplicate", label: "Duplicate", disabledReason: undefined },
       { action: "share", label: "Share…", disabledReason: undefined },
-      { action: "delete", label: "Delete…", disabledReason: undefined },
+      { action: "delete", label: "Delete forever…", disabledReason: undefined },
     ]);
     const limited = templateMenuItems({ readOnly: false, atTemplateLimit: true });
     expect(limited.find((item) => item.action === "duplicate")?.disabledReason).toMatch(/Free plan limit/);
     expect(limited.find((item) => item.action === "rename")?.disabledReason).toBeUndefined();
     const shared = templateMenuItems({ readOnly: true, atTemplateLimit: false });
-    expect(shared.every((item) => item.disabledReason?.startsWith("Only the template owner"))).toBe(true);
+    // A shared template can still be duplicated into one's own (Survey).
+    expect(shared.find((item) => item.action === "duplicate")?.disabledReason).toBeUndefined();
+    expect(
+      shared.filter((item) => item.action !== "duplicate").every((item) => item.disabledReason?.startsWith("Only the template owner")),
+    ).toBe(true);
   });
 
-  it("offers Copy/Move on a tile only with another template of one's own, and nothing while it saves", () => {
+  it("offers Move and Copy apart on a tile only with another template of one's own, and nothing while it saves", () => {
     const items = categoryMenuItems({ pendingSave: false, hasOtherOwnTemplate: false });
-    expect(items.map((item) => item.action)).toEqual(["rename", "duplicate", "copy-move", "share", "delete"]);
-    expect(items.find((item) => item.action === "copy-move")?.disabledReason).toBe("Make another template first.");
+    expect(items.map((item) => item.action)).toEqual(["rename", "duplicate", "move", "copy", "share", "delete"]);
+    expect(items.find((item) => item.action === "move")?.disabledReason).toBe("Make another template first.");
+    expect(items.find((item) => item.action === "copy")?.disabledReason).toBe("Make another template first.");
     expect(
       categoryMenuItems({ pendingSave: false, hasOtherOwnTemplate: true }).every((item) => !item.disabledReason),
     ).toBe(true);
