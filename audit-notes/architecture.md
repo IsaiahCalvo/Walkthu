@@ -2325,6 +2325,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/326c1fa75b22f9cf34d1e5da2b
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/61023955ebe116dc9acfa28a24d137d91dba39d3/evidence/audit-architecture/watch-236.md
 
+### Cycle 9 / watch-237 (11:40 UTC)
+
+- `origin/master` still **`d16d60b2`**. Nightly READY of that SHA. Live Pages still `app-B0Zvs1pa.js`. Nothing in #759–#891 to close. Leftover latest listed watch-234 `2db0c3e8` CANCELED (`dpl_Gd3UfCG4X7oGq9js5VTb9MNc96gt`). Watch-235/236 not listed yet. Last READY `956bcf95`.
+- Poll still **4 s / 15 per min**. Idle `/try` 36 s: **0** `/ai-jobs`. Unsigned 307 median **155 ms**. Heap harvest **3,601 s / 89** samples: t8→last heap **+9,008 B**, DOM **−6**. Not Plot #789. Do not close [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7650929306) / [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7650929320).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/0b36fd7ae24b97ecd45f7f05a3d6b1b75a1e51dc/evidence/audit-architecture/watch-237.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
