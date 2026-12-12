@@ -2357,6 +2357,13 @@ Started 2026-12-12 ~11:52 UTC. Recurring 20 min (`sub_24a68eea-d01f-4529-bbbf-f7
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/6fb00a1327d4892ad44c6b6c6eb911a6f85d6b22/evidence/audit-architecture/watch-239.md
 
+### Cycle 2 / watch-240 (12:20 UTC)
+
+- `origin/master` still **`d16d60b2`**. Nightly READY of that SHA. Live Pages still `app-B0Zvs1pa.js`. Nothing in #759–#891 to close. Leftover latest listed watch-238 `9b013582` CANCELED (`dpl_4LS1oSGUpgqDCCj6nBCq4i7HYra5`); watch-239 `6fb00a13` not listed yet. Last READY `956bcf95`.
+- Realtime: still **one** `.channel(` (`annotation_comments`). Signed-out Home and `/try` 36 s: **0** websockets / **0** frames. Heartbeat **2.4 / min** only after Comments start. Sleep/wake is not a storm (15 s grace). No nodes/presence channel. Poll still **4 s / 15 per min**. `/try` idle **0** `/ai-jobs`. Do not close [#827](https://github.com/IsaiahCalvo/Walkthu/issues/827#issuecomment-7651484752) / [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7651484757).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/dc52a2778267ad7381132c8fb985f3e918849aed/evidence/audit-architecture/watch-240.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
