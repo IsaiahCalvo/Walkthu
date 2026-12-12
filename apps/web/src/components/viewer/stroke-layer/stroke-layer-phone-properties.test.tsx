@@ -78,7 +78,7 @@ it("opens the phone sheet from both Properties controls, with the selected mark'
   const properties = await screen.findByRole("button", { name: "Properties" });
   expect(screen.queryByTestId("properties-panel")).toBeNull();
   fireEvent.click(properties);
-  // The phone's bottom sheet (phone-sheet.tsx), modal, over a backdrop.
+  // The phone's bottom sheet (components/phone-sheet), modal, over a backdrop.
   const panel = await screen.findByRole("dialog", { name: "Properties" });
   expect(panel.className).toContain("phone-sheet");
   expect(screen.getByTestId("properties-panel-backdrop")).toBeTruthy();
@@ -86,9 +86,9 @@ it("opens the phone sheet from both Properties controls, with the selected mark'
 
   fireEvent.click(within(panel).getByRole("button", { name: "Close properties" }));
   await waitFor(() => expect(screen.queryByTestId("properties-panel")).toBeNull());
-  // The phone bar has no More: a long press (the mark's context menu) opens
-  // the full mark menu, as on Survey's phone.
-  expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+  // The phone bar keeps More, as Survey's ('phone-mark-more'); a long press
+  // (the mark's context menu) opens the same full mark menu.
+  expect(screen.getByRole("button", { name: "More" })).toBeTruthy();
   fireEvent.contextMenu(document.querySelector(`[data-stroke-hit-segment^="${MARK}"]`)!, { clientX: 60, clientY: 60 });
   const menu = await screen.findByRole("menu", { name: "Annotation" });
   fireEvent.click(within(menu).getByRole("menuitem", { name: "Properties" }));
