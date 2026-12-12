@@ -21,6 +21,7 @@ import {
   LIST_CARD_LIST,
   LIST_CARD_NAME,
   LIST_CARD_ROW,
+  PAGE_CARD,
   PAGE_HEAD,
   PAGE_HEAD_COUNT,
   PAGE_HEAD_TITLE,
@@ -132,6 +133,19 @@ describe("the Projects list card (KAL-907)", () => {
     expectClasses(screen.getByTestId("project-detail-head-placeholder"), DETAIL_HEAD);
     expect(screen.getByText("Loading projects…").className).toBe("sk-visually-hidden");
   });
+
+  it("holds the loaded phone head while a linked project loads: All projects, search and actions", () => {
+    vi.stubGlobal("fetch", routeFetch(() => new Promise(() => {})));
+    render(<ProjectsPanel initialProjectId="project-55" onFile={vi.fn()} />);
+    const head = screen.getByTestId("project-detail-head-placeholder");
+    expectClasses(head, DETAIL_HEAD);
+    const allProjects = within(head).getByRole("button", { name: "All projects", hidden: true });
+    expect(allProjects.className).toContain("h-7");
+    expect(allProjects.closest("nav")!.className).not.toContain("md:hidden");
+    expect(head.querySelector('input[type="search"]')).toBeTruthy();
+    expect(within(head).getByRole("button", { name: "Share / Members", hidden: true }).className).toContain("h-7");
+    expect(within(head).getByRole("button", { name: "New / Import", hidden: true }).className).toContain("h-7");
+  });
 });
 
 describe("the open project's head (KAL-907)", () => {
@@ -194,10 +208,23 @@ describe("the Templates list card (KAL-907)", () => {
     const rows = screen.getAllByTestId("templates-skeleton-row");
     expect(rows).toHaveLength(4);
     for (const row of rows) expectClasses(row, LIST_CARD_ROW);
+    expect(screen.getByTestId("templates-skeleton").querySelector(".grid")!.className).toContain(
+      "lg:grid-cols-[260px_minmax(0,1fr)]",
+    );
+    expect(screen.queryByTestId("templates-skeleton-appearance")).toBeNull();
+  });
+
+  it("holds the Node look column when the account already has templates", () => {
+    render(<TemplatesSkeleton hasTemplates />);
+    expect(screen.getByTestId("templates-skeleton").querySelector(".grid")!.className).toContain(
+      "lg:grid-cols-[260px_minmax(0,1fr)_300px]",
+    );
+    expectClasses(screen.getByTestId("templates-skeleton-appearance"), PAGE_CARD);
   });
 
   it("shows that skeleton while the Templates code loads, not a blank page", () => {
     const source = readFileSync(join(__dirname, "../home-tab-content.tsx"), "utf8");
-    expect(source).toMatch(/import\("\.\/templates-panel"\)[\s\S]{0,200}loading: \(\) => <TemplatesSkeleton \/>/);
+    expect(source).toMatch(/import\("\.\/templates-panel"\)[\s\S]{0,400}loading: \(\{ templates \}\) => \(/);
+    expect(source).toMatch(/<TemplatesSkeleton hasTemplates=\{Array\.isArray\(templates\) && templates\.length > 0\} \/>/);
   });
 });

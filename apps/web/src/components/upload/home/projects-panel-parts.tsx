@@ -9,6 +9,7 @@ import {
   BUTTON,
   BUTTON_PRIMARY,
   DETAIL_HEAD,
+  ICON_BUTTON,
   LABEL,
   LIST_CARD_HEAD,
   LIST_CARD_LIST,
@@ -18,12 +19,14 @@ import {
   PAGE_COUNT,
   PICK_ON,
 } from "./home-control-classes";
+import { HomeSearchField } from "./home-search-field";
 
 /** A row in one of the picked project's tables: Survey's file row, 42px. */
 export const TABLE_ROW =
   "flex min-h-[42px] min-w-0 items-center gap-3 px-2.5 py-1.5 text-[12px] text-[var(--ink)]";
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const noop = () => {};
 
 /** Grey rows of the real rows' size while a list loads, never a blank. */
 export function PlaceholderRows({ count, rowClass, label }: { count: number; rowClass: string; label: string }) {
@@ -43,14 +46,37 @@ export function PlaceholderRows({ count, rowClass, label }: { count: number; row
 /**
  * The open project's head while nothing is picked yet (the list still
  * loading, or a linked project on its way): the loaded head's own box, a
- * grey name in it, so the tables under it never move when it lands.
+ * grey name in it, and its 28px/44px controls held unseen, so the tables
+ * under it never move when it lands — including on a phone, where those
+ * controls grow to 44px and wrap.
  */
-export function DetailHeadPlaceholder() {
+export function DetailHeadPlaceholder({
+  linked = false,
+  hasFilePicker = false,
+}: {
+  linked?: boolean;
+  hasFilePicker?: boolean;
+}) {
   return (
     <div className={DETAIL_HEAD} data-testid="project-detail-head-placeholder" aria-hidden="true">
+      <nav className={`flex shrink-0 items-center gap-2 ${linked ? "" : "md:hidden"}`}>
+        <button type="button" tabIndex={-1} className={`${BUTTON} invisible`}>
+          All projects
+        </button>
+      </nav>
       <Skeleton label="Loading project…" className="flex h-[35px] min-w-[160px] flex-1 items-center">
         <SkeletonBlock w="38%" h={14} />
       </Skeleton>
+      <div className="invisible flex min-w-0 flex-wrap items-center gap-2">
+        {linked ? null : <span className={ICON_BUTTON} />}
+        <HomeSearchField label="Search documents" value="" onChange={noop} />
+        <button type="button" tabIndex={-1} className={BUTTON}>Share / Members</button>
+        {hasFilePicker ? (
+          <button type="button" tabIndex={-1} className={BUTTON_PRIMARY}>New / Import</button>
+        ) : (
+          <button type="button" tabIndex={-1} className={BUTTON}>New document in project</button>
+        )}
+      </div>
     </div>
   );
 }

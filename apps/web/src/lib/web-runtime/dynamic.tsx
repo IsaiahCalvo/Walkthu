@@ -4,14 +4,14 @@ import React, { lazy, Suspense, type ComponentType } from "react";
 
 type DynamicLoader<P> = () => Promise<{ default: ComponentType<P> } | ComponentType<P>>;
 
-type DynamicOptions = {
+type DynamicOptions<P> = {
   ssr?: boolean;
-  loading?: () => React.ReactNode;
+  loading?: (props: P) => React.ReactNode;
 };
 
 export default function dynamic<P extends Record<string, unknown> = Record<string, unknown>>(
   loader: DynamicLoader<P>,
-  options?: DynamicOptions,
+  options?: DynamicOptions<P>,
 ): ComponentType<P> {
   const LazyComponent = lazy(async () => {
     const mod = await loader();
@@ -22,7 +22,7 @@ export default function dynamic<P extends Record<string, unknown> = Record<strin
   });
 
   function DynamicWrapper(props: P) {
-    const fallback = options?.loading ? options.loading() : null;
+    const fallback = options?.loading ? options.loading(props) : null;
     return (
       <Suspense fallback={fallback}>
         <LazyComponent {...(props as any)} />

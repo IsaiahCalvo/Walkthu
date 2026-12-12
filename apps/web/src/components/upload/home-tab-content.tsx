@@ -78,7 +78,11 @@ function withoutDeleted<T extends { id: string }>(list: T[]): T[] {
 const DeferredTemplatesPanel = dynamic(() =>
   import("./templates-panel").then((mod) => mod.TemplatesPanel),
 // The loaded page's own boxes while its code loads, so nothing moves (KAL-907).
-{ loading: () => <TemplatesSkeleton /> });
+// The first template is selected on land, which adds the Node look card, so
+// that third column is reserved whenever the account already has templates.
+{ loading: ({ templates }) => (
+  <TemplatesSkeleton hasTemplates={Array.isArray(templates) && templates.length > 0} />
+) });
 
 // The home screens read the shared colour names from globals.css (--paper,
 // --ink, --rule and so on), so they follow the Appearance setting.

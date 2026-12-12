@@ -4,7 +4,9 @@
  * Templates while its code loads (KAL-907): the loaded page's own boxes, so
  * nothing moves when it lands. The same page head (Survey's 71.5px, its
  * search held unseen), the list card with its 49px head row and the line
- * under it, grey 50px rows in it, and the editor card beside it.
+ * under it, grey 50px rows in it, the editor card beside it, and the Node
+ * look card when the account already has a template (the loaded page picks
+ * the first one and shows that third column).
  */
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import { HomeSearchField } from "../home/home-search-field";
@@ -25,7 +27,7 @@ const ROWS = 4;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const noop = () => {};
 
-export function TemplatesSkeleton() {
+export function TemplatesSkeleton({ hasTemplates = false }: { hasTemplates?: boolean }) {
   return (
     <div
       className="flex min-h-full w-full flex-col"
@@ -45,7 +47,7 @@ export function TemplatesSkeleton() {
           <HomeSearchField label="Search templates" value="" onChange={noop} />
         </div>
       </header>
-      <div className="grid flex-1 items-stretch gap-2 px-2 pb-2 max-sm:px-0 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className={`grid flex-1 items-stretch gap-2 px-2 pb-2 max-sm:px-0 ${hasTemplates ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`}>
         <aside aria-hidden="true" className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD}`}>
           <div className={LIST_CARD_HEAD} data-testid="templates-skeleton-head">
             <button type="button" tabIndex={-1} className={`${BUTTON_PRIMARY} invisible`}>
@@ -63,6 +65,13 @@ export function TemplatesSkeleton() {
           </Skeleton>
         </aside>
         <section aria-hidden="true" className={`min-w-0 overflow-hidden ${PAGE_CARD}`} />
+        {hasTemplates ? (
+          <aside
+            aria-hidden="true"
+            data-testid="templates-skeleton-appearance"
+            className={`grid min-w-0 content-start gap-4 overflow-y-auto p-4 ${PAGE_CARD}`}
+          />
+        ) : null}
       </div>
     </div>
   );

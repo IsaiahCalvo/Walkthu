@@ -5,6 +5,19 @@ import { describe, expect, it } from "vitest";
 import dynamic from "./dynamic";
 
 describe("web-runtime dynamic shim", () => {
+  it("passes the deferred component's props to the loading fallback", () => {
+    const DynamicPanel = dynamic<{ templates: string[] }>(
+      () => new Promise(() => {}),
+      {
+        loading: ({ templates }) => (
+          <div data-testid="dynamic-loading">{templates.length}</div>
+        ),
+      },
+    );
+    render(<DynamicPanel templates={["a", "b"]} />);
+    expect(screen.getByTestId("dynamic-loading").textContent).toBe("2");
+  });
+
   it("renders React.memo components returned directly from loader", async () => {
     const MemoWidget = memo(function MemoWidget({ label }: { label: string }) {
       return <div data-testid="memo-widget">{label}</div>;

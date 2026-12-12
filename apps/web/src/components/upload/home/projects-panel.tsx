@@ -353,7 +353,7 @@ export function ProjectsPanel({
             <p className={`px-4 py-10 text-center ${PAGE_COUNT}`}>No projects yet.</p>
           ) : (!list && !listFailed) || linkedProjectId ? (
             <>
-              <DetailHeadPlaceholder />
+              <DetailHeadPlaceholder linked={Boolean(linkedProjectId)} hasFilePicker={Boolean(onFile)} />
               <div className="px-3.5 py-2.5"><DetailPlaceholder /></div>
             </>
           ) : null}
