@@ -1,0 +1,49 @@
+{
+  "measuredAt": "2026-12-12T23:55:14.553Z",
+  "window": 28,
+  "kind": "close",
+  "originMaster": "e3d5943d0bd08c1b8de5c6f4d062dd74769a8bcb",
+  "movedThisSlice": [
+    "f930af27 #1038 controls match Survey (window 28 start)",
+    "b4180af8 #1051 Projects/Templates Survey sizes (watch-276)",
+    "e3d5943d #1047 hold /auth sign-in button space (watch-276 / this close)"
+  ],
+  "nightly": {
+    "readyLatestListed": {
+      "id": "dpl_5ojYbtnK1H1mf9Nq9YtEqX8aSR9P",
+      "sha": "b4180af8383f481ab18f6e9120ec4be8fcae5255"
+    },
+    "masterNotListedYet": "e3d5943d"
+  },
+  "liveApp": "app-BgyHRw60.js",
+  "appRaw": 601077,
+  "appGzip9": 178867,
+  "preloads": [
+    "vendor-editor-BYEsJdUD.js",
+    "vendor-pdfjs-D1Jhe0SC.js"
+  ],
+  "pdfiumBytes": 4626775,
+  "manifestBytes": 473,
+  "manifestTtfbSec": 0.245324,
+  "cmaps": "404 no-store",
+  "leftoverVercel": "CANCELED dpl_2aeV9mjruKrsr9uGdmpAFZwQdfmX 704c8f79 watch-274; watch-275–277 not listed yet; last READY 956bcf95",
+  "nothingClosed": [
+    "#764",
+    "#759",
+    "#761",
+    "#886",
+    "#853",
+    "#817 already closed"
+  ],
+  "slice": {
+    "269": "query nodes 0.71ms/1200 media 1.95ms/3600",
+    "270": "realtime 0 sockets idle",
+    "271": "media 12MP 2573395 vs 160x120 5434",
+    "272": "Fast3G first control 5266ms on app-tod6Q-1O.js",
+    "273": "cost ~$2.81/user/mo",
+    "274": "t8 DOM +7 / 8 min heap +1.14MB",
+    "275": "leftover CANCELED ignored-build-step",
+    "276": "search still 100 RPC miss 2/5ms",
+    "277": "poll 4s; heap 3609s 89 samples +8940B -6 DOM"
+  }
+}
