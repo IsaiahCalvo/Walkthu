@@ -71,12 +71,14 @@ function stampOf(url: string) {
 // first. A request nobody wants any more by its turn is dropped.
 type Job = {
   id: string;
+  stamp: string;
   run: () => Promise<Picture | null>;
   wanted: number;
   priority: boolean;
   started: boolean;
   promise: Promise<Picture | null>;
   resolve: (picture: Picture | null) => void;
+  abort?: () => void;
 };
 const jobs = new Map<string, Job>();
 let rendering = false;
@@ -112,16 +114,28 @@ function pump() {
 
 function requestPdfRender(
   id: string,
+  stamp: string,
   run: () => Promise<Picture | null>,
   priority: boolean,
 ): { promise: Promise<Picture | null>; release: () => void } {
   let job = jobs.get(id);
+  if (job && job.stamp !== stamp) {
+    // A later file for this document: drop a queued render of the old one, or
+    // replace the map entry so the in-flight old run cannot steal the slot.
+    if (!job.started) {
+      jobs.delete(id);
+      job.resolve(null);
+    } else {
+      job.abort?.();
+    }
+    job = undefined;
+  }
   if (!job) {
     let resolve!: (picture: Picture | null) => void;
     const promise = new Promise<Picture | null>((done) => {
       resolve = done;
     });
-    job = { id, run, wanted: 0, priority, started: false, promise, resolve };
+    job = { id, stamp, run, wanted: 0, priority, started: false, promise, resolve };
     jobs.set(id, job);
   }
   job.wanted += 1;
@@ -135,6 +149,7 @@ function requestPdfRender(
       if (released) return;
       released = true;
       held.wanted -= 1;
+      if (held.wanted <= 0 && held.started) held.abort?.();
       queueMicrotask(pump);
     },
   };
@@ -515,10 +530,23 @@ function PdfThumbnail({
         if (kept) show(kept);
         const request = requestPdfRender(
           walkthroughId,
+          stamp,
           async () => {
             const { renderPdfThumbnail } = await import("./pdf-thumbnail-renderer");
-            const rendered = await renderPdfThumbnail(url, () => {});
+            const rendered = await renderPdfThumbnail(url, (task) => {
+              const current = jobs.get(walkthroughId);
+              if (current?.stamp === stamp) {
+                current.abort = () => {
+                  try {
+                    void task.destroy();
+                  } catch {
+                    // Worker already gone.
+                  }
+                };
+              }
+            });
             if (!rendered) return null;
+            if (jobs.get(walkthroughId)?.stamp !== stamp) return null;
             const made = { src: rendered.dataUrl, width: rendered.width, height: rendered.height };
             rememberPdf(walkthroughId, { ...made, stamp });
             rememberAspect(walkthroughId, drawnAspect(made.width, made.height, rotation));

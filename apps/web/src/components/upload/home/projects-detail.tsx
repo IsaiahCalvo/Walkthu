@@ -8,7 +8,7 @@ import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
 import { isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry } from "@/lib/suite/project-types";
 import type { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { BUTTON, LABEL, LEDGER_HEAD, LEDGER_ROW, PAGE_COUNT, buttonClass, ledgerGridClass } from "./home-control-classes";
-import { fmtEditedTime, fmtLongDate, fmtSize } from "./home-formatters";
+import { fmtSize, useEditedParts } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import { AssetTable, DetailPlaceholder, TABLE_ROW } from "./projects-panel-parts";
@@ -172,45 +172,67 @@ function ProjectDocuments({
             <span />
           </div>
           <ul>
-            {entries.map((entry) => {
-              const doc = documentsById?.get(entry.id);
-              return (
-                <li key={entry.id}>
-                  <Link
-                    className={`${LEDGER_ROW} ${ledgerGridClass(false)} cursor-pointer text-[var(--ink)]`}
-                    data-project-document={entry.id}
-                    aria-label={doc?.name ?? entry.name}
-                    href={editableWalkIds.includes(entry.id)
-                      ? `/walkthroughs/${entry.id}` : `/survey-projects/${project.id}/walks/${entry.id}`}
-                  >
-                    <span className="px-2 empty:px-0" />
-                    <span className="flex items-center justify-center">
-                      <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="row" />
-                    </span>
-                    <span className="flex min-w-0 flex-col justify-center px-[14px] py-3">
-                      <span className="truncate text-[13px] font-semibold">{doc?.name ?? entry.name}</span>
-                      <span className="hidden truncate text-[12px] leading-[1.4] text-[var(--ink-muted)] max-sm:block">
-                        {[project.name, fmtLongDate(doc?.updated_at) || null].filter(Boolean).join(" · ")}
-                      </span>
-                    </span>
-                    <span className="home-col-project min-w-0 truncate py-3 pr-3 text-[12px] text-[var(--ink-muted)]">
-                      {project.name}
-                    </span>
-                    <span className="home-col-edited min-w-0 py-[10px] text-[11px] leading-[1.35] tabular-nums">
-                      <span className="block font-semibold">{doc ? fmtEditedTime(doc.updated_at) : "\u00a0"}</span>
-                      <span className="block text-[var(--ink-muted)]">{doc ? fmtLongDate(doc.updated_at) : "\u00a0"}</span>
-                    </span>
-                    <span className="home-col-size min-w-0 py-3 text-[11px] tabular-nums">{fmtSize(doc?.size_bytes)}</span>
-                    <span />
-                  </Link>
-                </li>
-              );
-            })}
+            {entries.map((entry) => (
+              <ProjectDocumentRow
+                key={entry.id}
+                project={project}
+                entry={entry}
+                doc={documentsById?.get(entry.id)}
+                editable={editableWalkIds.includes(entry.id)}
+              />
+            ))}
           </ul>
         </div>
       ) : (
         <p className={`px-2.5 py-2 ${PAGE_COUNT}`}>{emptyText}</p>
       )}
     </section>
+  );
+}
+
+function ProjectDocumentRow({
+  project,
+  entry,
+  doc,
+  editable,
+}: {
+  project: ProjectEntry;
+  entry: ProjectAsset;
+  doc?: Walkthrough;
+  editable: boolean;
+}) {
+  const updatedAt = doc?.updated_at ?? entry.updated_at;
+  const { time: editedTime, date: editedDate } = useEditedParts(updatedAt);
+  const size = fmtSize(doc?.size_bytes ?? entry.size_bytes);
+  return (
+    <li>
+      <Link
+        className={`${LEDGER_ROW} ${ledgerGridClass(false)} cursor-pointer text-[var(--ink)]`}
+        data-project-document={entry.id}
+        aria-label={doc?.name ?? entry.name}
+        href={editable
+          ? `/walkthroughs/${entry.id}` : `/survey-projects/${project.id}/walks/${entry.id}`}
+      >
+        <span className="px-2 empty:px-0" />
+        <span className="flex items-center justify-center">
+          <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail ?? entry.thumbnail} variant="row" />
+        </span>
+        <span className="flex min-w-0 flex-col justify-center px-[14px] py-3">
+          <span className="truncate text-[13px] font-semibold">{doc?.name ?? entry.name}</span>
+          <span className="hidden truncate text-[12px] leading-[1.4] text-[var(--ink-muted)] max-sm:block">
+            {[project.name, editedDate || null].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+        <span className="home-col-project min-w-0 truncate py-3 pr-3 text-[12px] text-[var(--ink-muted)]">
+          {project.name}
+        </span>
+        <span className="home-col-edited min-w-0 py-[10px] text-[11px] leading-[1.35] tabular-nums">
+          <span className="block font-semibold">{updatedAt ? editedTime : "\u00a0"}</span>
+          <span className="block text-[var(--ink-muted)]">{updatedAt ? editedDate : "\u00a0"}</span>
+        </span>
+        <span className="home-col-size min-w-0 py-3 text-[11px] tabular-nums">{size}</span>
+        <span />
+      </Link>
+    </li>
   );
 }

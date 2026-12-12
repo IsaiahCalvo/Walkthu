@@ -162,6 +162,18 @@ export function HomeIndex({
     () => sortHomeWalkthroughs(filterHomeWalkthroughs(sourceWalkthroughs, query), sort),
     [sourceWalkthroughs, query, sort],
   );
+  // File / Project / Size (and Last edited ascending) are not the paged
+  // server order, so load remaining pages before those headings can order
+  // the library. The default Last edited descending sort already matches.
+  const loadMoreRef = useRef(onLoadMoreWalkthroughs);
+  loadMoreRef.current = onLoadMoreWalkthroughs;
+  const serverOrder = sort.key === "edited" && sort.dir === "desc";
+  useEffect(() => {
+    if (serverOrder || !hasMoreWalkthroughs || isLoadingMoreWalkthroughs || loadMoreWalkthroughsError) {
+      return;
+    }
+    loadMoreRef.current();
+  }, [serverOrder, hasMoreWalkthroughs, isLoadingMoreWalkthroughs, loadMoreWalkthroughsError]);
 
   const isEmpty = walkthroughs.length === 0;
   const selectedCount = selectedIds.size;

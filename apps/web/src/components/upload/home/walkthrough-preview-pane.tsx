@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
-import { fmtLongDate, fmtSize } from "./home-formatters";
+import { fmtSize, useEditedParts } from "./home-formatters";
 import { buttonClass, LABEL } from "./home-control-classes";
 import type { Walkthrough } from "./home-types";
 
@@ -33,6 +33,8 @@ export function WalkthroughPreviewPane({
   /** The same ⋯ menu as the row's. */
   onOpenMenu?: (at: { x: number; y: number; touch: boolean }) => void;
 }) {
+  const edited = useEditedParts(w.updated_at);
+  const created = useEditedParts(w.created_at);
   const meta = [w.project?.name || null, fmtSize(w.size_bytes) || null]
     .filter(Boolean)
     .join(" · ");
@@ -76,8 +78,8 @@ export function WalkthroughPreviewPane({
         />
       </div>
       <dl className="mt-3.5 grid flex-none gap-2.5">
-        <Fact label="Last edited">{fmtLongDate(w.updated_at) || "—"}</Fact>
-        {w.created_at ? <Fact label="Created">{fmtLongDate(w.created_at)}</Fact> : null}
+        <Fact label="Last edited">{edited.date || "—"}</Fact>
+        {w.created_at ? <Fact label="Created">{created.date}</Fact> : null}
       </dl>
       {/* Soaks up spare height so Open stays at the foot, as in Survey. */}
       <div className="min-h-0 flex-1" />

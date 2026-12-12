@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { planConfigFor } from "@/lib/account-plan";
 import { getCurrentUser } from "@/lib/auth";
+import { loadHomeExtras } from "@/lib/walkthrough-read-model/home-extras";
+import { createStorageUrlSigner } from "@/lib/walkthrough-read-model/storage-urls";
+import type { FloorAssetRecord } from "@/lib/walkthrough-read-model/types";
 import { createClient } from "@/utils/supabase/server";
 import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectEntry } from "@/lib/suite/project-types";
 
@@ -8,6 +11,69 @@ const PAGE_SIZE = 50;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const headers = { "Cache-Control": "private, no-store" };
 const fail = (status: number) => new Response(null, { status, headers });
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** Last edited, Size and the plan picture: the project list is independent
+ * of Home's paged documents, so those columns cannot come from that page. */
+async function enrichWalkRows(supabase: Supabase, walks: ProjectAsset[]): Promise<ProjectAsset[]> {
+  if (walks.length === 0) return walks;
+  const ids = walks.map(({ id }) => id);
+  const [meta, extras, thumbs] = await Promise.all([
+    supabase.from("walkthroughs").select("id,updated_at").in("id", ids).is("deleted_at", null),
+    loadHomeExtras(supabase, ids).catch(() => null),
+    walkThumbnails(supabase, ids).catch(() => null),
+  ]);
+  const updated = new Map<string, string>();
+  if (Array.isArray(meta?.data)) {
+    for (const row of meta.data as { id?: unknown; updated_at?: unknown }[]) {
+      if (typeof row?.id === "string" && typeof row.updated_at === "string") updated.set(row.id, row.updated_at);
+    }
+  }
+  return walks.map((walk) => ({
+    ...walk,
+    ...(updated.has(walk.id) ? { updated_at: updated.get(walk.id) } : {}),
+    ...(extras?.sizes.has(walk.id) ? { size_bytes: extras.sizes.get(walk.id) } : {}),
+    ...(thumbs?.has(walk.id) ? { thumbnail: thumbs.get(walk.id) } : {}),
+  }));
+}
+
+async function walkThumbnails(supabase: Supabase, ids: string[]) {
+  const found = new Map<string, NonNullable<ProjectAsset["thumbnail"]>>();
+  const { data, error } = await supabase
+    .from("floor_assets")
+    .select("id,walkthrough_id,kind,format,storage_path,original_filename,width,height")
+    .in("walkthrough_id", ids)
+    .eq("kind", "source")
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true });
+  if (error || !Array.isArray(data) || data.length === 0) return found;
+  const first = new Map<string, FloorAssetRecord>();
+  for (const raw of data as Record<string, unknown>[]) {
+    if (typeof raw.walkthrough_id !== "string" || first.has(raw.walkthrough_id)) continue;
+    if (typeof raw.id !== "string" || typeof raw.kind !== "string" || typeof raw.format !== "string" || typeof raw.storage_path !== "string") continue;
+    first.set(raw.walkthrough_id, {
+      id: raw.id,
+      kind: raw.kind,
+      format: raw.format,
+      storage_path: raw.storage_path,
+      original_filename: typeof raw.original_filename === "string" ? raw.original_filename : "",
+      width: typeof raw.width === "number" ? raw.width : null,
+      height: typeof raw.height === "number" ? raw.height : null,
+    });
+  }
+  if (first.size === 0) return found;
+  const signer = createStorageUrlSigner(supabase);
+  await Promise.all([...first].map(async ([walkId, asset]) => {
+    found.set(walkId, {
+      format: asset.format,
+      signedUrl: await signer.signedAssetUrl(asset),
+      originalFilename: asset.original_filename,
+      width: asset.width,
+      height: asset.height,
+    });
+  }));
+  return found;
+}
 
 function assets(rows: unknown, idKey: string): ProjectAsset[] {
   if (!Array.isArray(rows)) return [];
@@ -72,7 +138,7 @@ export async function GET(request: Request): Promise<Response> {
       const status = new Map(assets(cloudJobs?.data, "id").map(({ id, hasCloudFile }) => [id, hasCloudFile]));
       return NextResponse.json({
         project,
-        walks: await activeWalks(result.data?.walkthroughs),
+        walks: await enrichWalkRows(supabase, await activeWalks(result.data?.walkthroughs)),
         documents: assets(result.data?.documents, "document_id"),
         drawings: drawings.map((drawing) => ({ ...drawing, hasCloudFile: status.get(drawing.id) ?? drawing.hasCloudFile })),
       }, { headers });
@@ -88,7 +154,7 @@ export async function GET(request: Request): Promise<Response> {
     if (walks.error || documents.error || drawings.error) return fail(502);
     return NextResponse.json({
       project,
-      walks: await activeWalks(walks.data),
+      walks: await enrichWalkRows(supabase, await activeWalks(walks.data)),
       documents: assets(documents.data, "id"),
       drawings: assets(drawings.data, "id"),
     }, { headers });

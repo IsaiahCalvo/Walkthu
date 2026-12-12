@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { ComponentProps } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HomeIndex } from "./home-index";
 import type { Walkthrough } from "./home-types";
@@ -44,6 +44,20 @@ describe("HomeIndex", () => {
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
 
     expect(onLoadMoreWalkthroughs).toHaveBeenCalledTimes(1);
+  });
+
+  it("loads remaining pages when sorting by a column the server did not order", async () => {
+    const onLoadMoreWalkthroughs = vi.fn();
+    render(
+      <HomeIndex
+        {...baseProps()}
+        hasMoreWalkthroughs
+        onLoadMoreWalkthroughs={onLoadMoreWalkthroughs}
+      />,
+    );
+    expect(onLoadMoreWalkthroughs).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Sort by File" }));
+    await waitFor(() => expect(onLoadMoreWalkthroughs).toHaveBeenCalledTimes(1));
   });
 
   it("disables load-more while the next page is loading", () => {

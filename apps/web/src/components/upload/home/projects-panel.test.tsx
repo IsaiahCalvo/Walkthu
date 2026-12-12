@@ -177,6 +177,42 @@ describe("Projects opened from a link (?project=, ?doc=)", () => {
   });
 });
 
+it("fills Last edited and Size from the project walk when Home has not loaded that document", async () => {
+  const originalTimezone = process.env.TZ;
+  process.env.TZ = "UTC";
+  const projectId = "00000000-0000-4000-8000-000000000011";
+  const walkId = "00000000-0000-4000-8000-000000000022";
+  vi.stubGlobal("fetch", vi.fn((path: string) => {
+    if (path.startsWith("/api/suite/projects?offset=")) {
+      return Promise.resolve(Response.json({
+        projects: [{ id: projectId, name: "School fit-out" }],
+        nextOffset: null,
+        previousOffset: null,
+      }));
+    }
+    return Promise.resolve(Response.json({
+      walks: [{
+        id: walkId,
+        name: "Older walk",
+        updated_at: "2026-12-12T16:41:00Z",
+        size_bytes: 3140,
+      }],
+      documents: [],
+      drawings: [],
+    }));
+  }));
+  try {
+    render(<ProjectsPanel documents={[]} />);
+    const row = await screen.findByRole("link", { name: "Older walk" });
+    expect(row.querySelector(".home-col-edited")?.textContent).toContain("4:41 PM");
+    expect(row.querySelector(".home-col-edited")?.textContent).toContain("Dec 12, 2026");
+    expect(row.querySelector(".home-col-size")?.textContent).toBe("3.1 KB");
+  } finally {
+    if (originalTimezone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalTimezone;
+  }
+});
+
 it("leads with your Survey documents in no project, opened by their own link", async () => {
   const docId = "00000000-0000-4000-8000-000000000033";
   const fetch = vi.fn()

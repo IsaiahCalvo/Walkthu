@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 export function fmtBytes(n: number) {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
@@ -93,4 +95,20 @@ export function fmtEditedTime(iso: string | null | undefined): string {
 export function fmtLongDate(iso: string | null | undefined): string {
   const d = validDate(iso);
   return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+}
+
+function subscribeNoop() {
+  return () => {};
+}
+
+/** False in the server HTML and the hydrating paint, so local dates wait. */
+export function useHydrated() {
+  return useSyncExternalStore(subscribeNoop, () => true, () => false);
+}
+
+/** Last edited as Survey writes it, after mount so UTC SSR cannot disagree. */
+export function useEditedParts(iso: string | null | undefined): { time: string; date: string } {
+  const hydrated = useHydrated();
+  if (!hydrated) return { time: "\u00a0", date: "" };
+  return { time: fmtEditedTime(iso), date: fmtLongDate(iso) };
 }

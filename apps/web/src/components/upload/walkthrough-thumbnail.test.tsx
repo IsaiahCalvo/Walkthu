@@ -22,6 +22,10 @@ import {
   resetWalkthroughThumbnailCacheForTests,
   WalkthroughThumbnail,
 } from "./walkthrough-thumbnail";
+import {
+  PDF_THUMBNAIL_TIMEOUT_MS,
+  setPdfThumbnailTimeoutMsForTests,
+} from "./pdf-thumbnail-renderer";
 import { setDeviceCacheOwnerResolverForTests } from "@/lib/device-cache/device-cache-owner";
 
 /** Forget the pictures this tab drew, but keep the shapes it remembered. */
@@ -105,6 +109,7 @@ describe("WalkthroughThumbnail, drawn as Survey's PdfPageThumb", () => {
       root = null;
     }
     cleanup();
+    setPdfThumbnailTimeoutMsForTests(PDF_THUMBNAIL_TIMEOUT_MS);
     vi.restoreAllMocks();
     document.body.replaceChildren();
     window.localStorage.clear();
@@ -145,6 +150,113 @@ describe("WalkthroughThumbnail, drawn as Survey's PdfPageThumb", () => {
     expect.soft(serverHtml).toBe(firstClientHtml);
     expect.soft(recoverableErrors).toEqual([]);
     expect(pdfMocks.getDocument).toHaveBeenCalledOnce();
+  });
+
+  it("releases the pdf.js document after the first page is drawn", async () => {
+    render(
+      <WalkthroughThumbnail
+        walkthroughId="walkthrough-destroy"
+        thumbnail={{
+          format: "pdf",
+          signedUrl: "https://example.test/destroy.pdf",
+          originalFilename: "destroy.pdf",
+          width: null,
+          height: null,
+        }}
+      />,
+    );
+    await waitFor(() => expect(pdfMocks.destroy).toHaveBeenCalled());
+  });
+
+  it("does not let a hung PDF block later thumbnails", async () => {
+    setPdfThumbnailTimeoutMsForTests(40);
+    pdfMocks.getDocument
+      .mockImplementationOnce(() => ({
+        destroy: pdfMocks.destroy,
+        promise: new Promise(() => {}),
+      }))
+      .mockImplementationOnce(() => ({
+        destroy: pdfMocks.destroy,
+        promise: Promise.resolve({
+          getPage: vi.fn(async () => ({
+            getViewport: ({ scale }: { scale: number }) => ({
+              width: 180 * scale,
+              height: 120 * scale,
+            }),
+            render: () => ({ promise: Promise.resolve() }),
+          })),
+        }),
+      }));
+    const thumb = (id: string) => ({
+      format: "pdf",
+      signedUrl: `https://example.test/${id}.pdf`,
+      originalFilename: `${id}.pdf`,
+      width: null,
+      height: null,
+    });
+    const { container } = render(
+      <>
+        <WalkthroughThumbnail walkthroughId="walkthrough-hung" thumbnail={thumb("hung")} />
+        <WalkthroughThumbnail walkthroughId="walkthrough-ok" thumbnail={thumb("ok")} />
+      </>,
+    );
+    await waitFor(() =>
+      expect(container.querySelector("img")?.getAttribute("src")).toBe("data:image/jpeg;base64,dGh1bWI="),
+    );
+    expect(pdfMocks.getDocument).toHaveBeenCalledTimes(2);
+    expect(pdfMocks.destroy).toHaveBeenCalled();
+  });
+
+  it("redraws when the plan file at this document id is replaced while a render is in flight", async () => {
+    let releaseFirst: (() => void) | undefined;
+    const firstPage = new Promise((resolve) => {
+      releaseFirst = () =>
+        resolve({
+          getPage: vi.fn(async () => ({
+            getViewport: ({ scale }: { scale: number }) => ({
+              width: 180 * scale,
+              height: 120 * scale,
+            }),
+            render: () => ({ promise: Promise.resolve() }),
+          })),
+        });
+    });
+    pdfMocks.getDocument
+      .mockImplementationOnce(() => ({
+        destroy: pdfMocks.destroy,
+        promise: firstPage,
+      }))
+      .mockImplementationOnce(() => ({
+        destroy: pdfMocks.destroy,
+        promise: Promise.resolve({
+          getPage: vi.fn(async () => ({
+            getViewport: ({ scale }: { scale: number }) => ({
+              width: 180 * scale,
+              height: 120 * scale,
+            }),
+            render: () => ({ promise: Promise.resolve() }),
+          })),
+        }),
+      }));
+    const thumb = (path: string) => ({
+      format: "pdf",
+      signedUrl: `https://example.test/${path}?token=1`,
+      originalFilename: path,
+      width: null,
+      height: null,
+    });
+    const view = render(
+      <WalkthroughThumbnail walkthroughId="walkthrough-replaced" thumbnail={thumb("old.pdf")} />,
+    );
+    await waitFor(() => expect(pdfMocks.getDocument).toHaveBeenCalledOnce());
+    view.rerender(
+      <WalkthroughThumbnail walkthroughId="walkthrough-replaced" thumbnail={thumb("new.pdf")} />,
+    );
+    releaseFirst?.();
+    await waitFor(() => expect(pdfMocks.getDocument).toHaveBeenCalledTimes(2));
+    const urls = pdfMocks.getDocument.mock.calls.map((call) => (call[0] as { url: string }).url);
+    expect(urls[0]).toContain("old.pdf");
+    expect(urls[1]).toContain("new.pdf");
   });
 
   it("renders an uncached PDF's first page at once, with no hover (KAL-907)", async () => {

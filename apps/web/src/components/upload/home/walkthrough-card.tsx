@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
-import { fmtEditedTime, fmtLongDate, fmtSize } from "./home-formatters";
+import { fmtSize, useEditedParts } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
 import { LEDGER_ROW, ledgerGridClass } from "./home-control-classes";
 
@@ -39,8 +39,7 @@ export function WalkthroughCard({
   const intentProps = useOpenIntent(onOpenIntent);
   const project = w.project?.name ?? "";
   const size = fmtSize(w.size_bytes);
-  const editedTime = fmtEditedTime(w.updated_at);
-  const editedDate = fmtLongDate(w.updated_at);
+  const { time: editedTime, date: editedDate } = useEditedParts(w.updated_at);
   const isSelected = selectMode && selected;
   const filled = isSelected || (!selectMode && picked);
   const openProps = onOpen && !selectMode

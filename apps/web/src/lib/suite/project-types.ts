@@ -1,5 +1,21 @@
 export type ProjectEntry = { id: string; name: string; role?: string };
-export type ProjectAsset = { id: string; name: string; transferId?: string; hasCloudFile?: boolean };
+export type ProjectAsset = {
+  id: string;
+  name: string;
+  transferId?: string;
+  hasCloudFile?: boolean;
+  /** Walkthru documents: Last edited, Size and the plan picture. */
+  updated_at?: string;
+  size_bytes?: number | null;
+  thumbnail?: {
+    format: string;
+    signedUrl: string | null;
+    originalFilename: string | null;
+    width: number | null;
+    height: number | null;
+    rotation?: 90 | 180 | 270;
+  };
+};
 export type ProjectList = {
   projects: ProjectEntry[];
   previousOffset: number | null;

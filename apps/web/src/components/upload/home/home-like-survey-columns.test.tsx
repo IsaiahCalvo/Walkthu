@@ -6,6 +6,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ComponentProps } from "react";
+import { act } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setDeviceCacheOwnerResolverForTests } from "@/lib/device-cache/device-cache-owner";
@@ -13,6 +16,7 @@ import { resetWalkthroughThumbnailCacheForTests } from "../walkthrough-thumbnail
 import { TemplatesPanelHeader } from "../templates/template-navigation";
 import { HomeIndex } from "./home-index";
 import { HomeSkeleton } from "./home-skeleton";
+import { WalkthroughCard } from "./walkthrough-card";
 import { fmtEditedTime, fmtLongDate, fmtSize } from "./home-formatters";
 import {
   LEDGER_HEAD,
@@ -176,6 +180,47 @@ describe("Survey's formats", () => {
     expect(fmtSize(1_050_000_000)).toBe("1.05 GB");
     expect(fmtSize(undefined)).toBe("");
     expect(fmtSize(null)).toBe("");
+  });
+
+  it("hydrates Last edited without a timezone mismatch", async () => {
+    const originalTimezone = process.env.TZ;
+    process.env.TZ = "America/New_York";
+    const ui = (
+      <WalkthroughCard
+        w={walkthrough({ updated_at: "2026-12-12T04:41:00Z" })}
+        layout="list"
+        selectMode={false}
+        selected={false}
+        onClick={() => {}}
+      />
+    );
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    try {
+      const serverHtml = renderToString(ui);
+      expect(serverHtml).not.toContain("11:41 PM");
+      expect(serverHtml).not.toContain("4:41 AM");
+      const container = document.createElement("div");
+      container.innerHTML = serverHtml;
+      document.body.append(container);
+      const recoverableErrors: unknown[] = [];
+      await act(async () => {
+        root = hydrateRoot(container, ui, {
+          onRecoverableError: (error) => recoverableErrors.push(error),
+        });
+      });
+      expect(recoverableErrors).toEqual([]);
+      await waitFor(() => {
+        const edited = container.querySelector('[data-ledger-cell="edited"]');
+        expect(Array.from(edited?.children ?? []).map((line) => line.textContent)).toEqual([
+          "11:41 PM",
+          "Dec 11, 2026",
+        ]);
+      });
+    } finally {
+      if (root) await act(async () => root?.unmount());
+      if (originalTimezone === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTimezone;
+    }
   });
 
   it("writes the edited time and the long date", () => {
