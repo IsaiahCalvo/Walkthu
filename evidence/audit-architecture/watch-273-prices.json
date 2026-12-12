@@ -1,0 +1,37 @@
+{
+  "measuredAt": "2026-12-12T22:20:56.930651+00:00",
+  "openai": {
+    "http_ok": true,
+    "http": 200,
+    "bytes": 26952,
+    "url": "https://developers.openai.com/api/docs/pricing.md",
+    "has_0045": true,
+    "has_003": true,
+    "gpt_transcribe_snip": "| gpt-transcribe | Transcription | - | - | $0.0045 / minute |",
+    "mini_snip": "| gpt-4o-mini-transcribe | Transcription | $1.25 | $5.00 | $0.003 / minute |",
+    "gpt6_luna_row": "| gpt-6-luna | $0.10 | $0.50 | $0.01 | $0.125 | $0.25 | $0.20 | $0.75 | $0.02 | $0.25 | $0.50 |",
+    "gpt6_luna_standard": "$0.10 / $0.50"
+  },
+  "cf": {
+    "http_ok": true,
+    "http": 200,
+    "bytes": 281827,
+    "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+    "has_100000": true,
+    "has_paid": true,
+    "free_snip": "e</strong></td> <td>100,000 per day</td> <td>No charge for duration</td> <td>10 milliseconds of CPU time pe",
+    "paid_snip": "ded per month <br> +$0.30 per additional million</td> <td>No charge or limit for duration</td> <td>30 mil"
+  },
+  "supabase": {
+    "http_ok": true,
+    "http": 200,
+    "bytes": 411127,
+    "url": "https://supabase.com/pricing",
+    "has_25": true,
+    "has_250": true,
+    "has_009": true,
+    "snip_25": "ght\" translate=\"no\">$25</span></div><div class=\"flex items-center justify-between\"><span class=\"text-fo",
+    "snip_250": "xt-foreground mb-0\">250 GB egress</span></div><p class=\"ml-6 text-foreground-lighter\">then $0.09 per GB</p",
+    "snip_009": "round-lighter\">then $0.09 per GB</p></li><li class=\"flex flex-col py-2 first:mt-0\"><div class=\"flex items"
+  }
+}

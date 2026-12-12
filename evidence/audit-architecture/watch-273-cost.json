@@ -1,0 +1,87 @@
+{
+  "measuredAt": "2026-12-12T22:21:04.837555+00:00",
+  "productCommit": "f930af27",
+  "prices": {
+    "measuredAt": "2026-12-12T22:20:56.930651+00:00",
+    "openai": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 26952,
+      "url": "https://developers.openai.com/api/docs/pricing.md",
+      "has_0045": true,
+      "has_003": true,
+      "gpt_transcribe_snip": "| gpt-transcribe | Transcription | - | - | $0.0045 / minute |",
+      "mini_snip": "| gpt-4o-mini-transcribe | Transcription | $1.25 | $5.00 | $0.003 / minute |",
+      "gpt6_luna_row": "| gpt-6-luna | $0.10 | $0.50 | $0.01 | $0.125 | $0.25 | $0.20 | $0.75 | $0.02 | $0.25 | $0.50 |",
+      "gpt6_luna_standard": "$0.10 / $0.50"
+    },
+    "cf": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 281827,
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "has_100000": true,
+      "has_paid": true,
+      "free_snip": "e</strong></td> <td>100,000 per day</td> <td>No charge for duration</td> <td>10 milliseconds of CPU time pe",
+      "paid_snip": "ded per month <br> +$0.30 per additional million</td> <td>No charge or limit for duration</td> <td>30 mil"
+    },
+    "supabase": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 411127,
+      "url": "https://supabase.com/pricing",
+      "has_25": true,
+      "has_250": true,
+      "has_009": true,
+      "snip_25": "ght\" translate=\"no\">$25</span></div><div class=\"flex items-center justify-between\"><span class=\"text-fo",
+      "snip_250": "xt-foreground mb-0\">250 GB egress</span></div><p class=\"ml-6 text-foreground-lighter\">then $0.09 per GB</p",
+      "snip_009": "round-lighter\">then $0.09 per GB</p></li><li class=\"flex flex-col py-2 first:mt-0\"><div class=\"flex items"
+    }
+  },
+  "code": {
+    "gptTranscribePerMin": 0.0045,
+    "gpt4oMiniTranscribePerMin": 0.003,
+    "pollIntervalMs": 4000,
+    "pollsPerMin": 15,
+    "dualPassOff": true,
+    "timingPerMinIfOn": 0.02,
+    "notesModel": "gpt-6-luna",
+    "notesPricesPerMillion": [
+      0.1,
+      0.5
+    ]
+  },
+  "perUserMo": {
+    "sttMin": 600,
+    "sttUsd": 2.7,
+    "notesUsd": 0.11,
+    "dualPassUsd": 0,
+    "dualPassIfOnUsd": 12.0,
+    "cfFunctions": 11580,
+    "pollShare": 0.78,
+    "variableTotalUsd": 2.81,
+    "cfFreeDau": 259
+  },
+  "functionSplit": {
+    "poll": 9000,
+    "photoProxy": 1680,
+    "homePreviews": 600,
+    "assetUrls": 150,
+    "manifestBootstrap": 150
+  },
+  "recheck": {
+    "originMaster": "f930af27d6cf8d47d7082088c568580f977933f4",
+    "nightly": "READY dpl_8jqjNfTmb2KqxNm6fvMw3shN4kgo of f930af27",
+    "liveApp": "app-tod6Q-1O.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.42732,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_8TVbzNzv2WvDSmZF2XqukjKsu4pF 17be1fa6 watch-272 latest listed; last READY 956bcf95",
+    "homeFirstControlMs": 5266,
+    "pricesUnchangedVs": "watch-263 / watch-253",
+    "openaiHtmlDeltaVsWatch263": 1,
+    "cfHtmlDeltaVsWatch263": -360,
+    "sbHtmlDeltaVsWatch263": 1
+  }
+}
