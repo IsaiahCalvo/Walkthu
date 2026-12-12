@@ -1,6 +1,8 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
+import { MAX_TEMPLATE_DESCRIPTION_LENGTH, SharedBadge } from "./template-navigation";
+import { categoryCountLabel } from "./template-panel-model";
 
 type TemplateEditorHeaderProps = {
   template: TemplateRecord;
@@ -10,6 +12,12 @@ type TemplateEditorHeaderProps = {
   onStartRename: () => void;
   onCommitRename: (draft: string) => void;
   onCancelRename: () => void;
+  /** Saves a new description; blank clears it. Absent: the line only shows. */
+  onSaveDescription?: (draft: string) => void;
+  /** A template someone else owns: no rename, no description edit, a Shared badge. */
+  readOnly?: boolean;
+  /** The phone's one card: the count sits on a line under the title. */
+  phone?: boolean;
 };
 
 export function TemplateEditorHeader({
@@ -20,17 +28,20 @@ export function TemplateEditorHeader({
   onStartRename,
   onCommitRename,
   onCancelRename,
+  onSaveDescription,
+  readOnly = false,
+  phone = false,
 }: TemplateEditorHeaderProps) {
   const trimmedRenameLength = renameDraft.trim().length;
   const renameTooLong = trimmedRenameLength > MAX_TEMPLATE_NAME_LENGTH;
 
   return (
     <div
-      className="flex items-start justify-between gap-4 border-b px-5 py-4"
+      className={`flex items-start justify-between gap-4 border-b ${phone ? "px-3 py-3" : "px-5 py-4"}`}
       style={{ borderColor: "var(--rule)" }}
     >
-      <div className="min-w-0">
-        {renaming ? (
+      <div className="min-w-0 flex-1">
+        {renaming && !readOnly ? (
           <>
             <input
               autoFocus
@@ -72,33 +83,107 @@ export function TemplateEditorHeader({
             <h2
               // Survey's template title: 22px bold with no line under it. A
               // line shows under the mouse, where a double-click renames.
-              className="rename-target inline-block w-auto max-w-full truncate align-bottom origin-left cursor-text border-b border-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] hover:border-[var(--edge)] max-sm:overflow-visible max-sm:whitespace-normal max-sm:break-words max-sm:[text-overflow:clip]"
+              className={`${readOnly ? "" : "rename-target cursor-text hover:border-[var(--edge)]"} inline-block w-auto max-w-full truncate align-bottom origin-left border-b border-transparent p-0 pb-[2px] font-bold leading-[1.2] transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] max-sm:overflow-visible max-sm:whitespace-normal max-sm:break-words max-sm:[text-overflow:clip] ${phone ? "text-[18px] tracking-[-0.4px]" : "text-[22px] tracking-[-0.6px]"}`}
               style={{ color: "var(--ink)" }}
-              data-tip={`${template.name} — Double-click to rename`}
+              data-tip={readOnly ? template.name : `${template.name} — Double-click to rename`}
               data-tip-side="below"
-              onDoubleClick={onStartRename}
+              onDoubleClick={readOnly ? undefined : () => onStartRename()}
             >
               {template.name}
             </h2>
-            <RenameButton label="Rename template" onClick={onStartRename} />
+            {readOnly ? (
+              <SharedBadge />
+            ) : (
+              <RenameButton label="Rename template" onClick={() => onStartRename()} />
+            )}
           </div>
         )}
-        {template.description ? (
+        {phone ? (
+          <p className="mt-0.5 text-[12px] font-semibold" style={{ color: "var(--ink-muted)" }}>
+            {categoryCountLabel(template.nodeTypes.length)}
+          </p>
+        ) : null}
+        {onSaveDescription && !readOnly ? (
+          <DescriptionField
+            key={template.id}
+            description={template.description}
+            onSave={onSaveDescription}
+          />
+        ) : template.description ? (
           <p className="mt-1 text-[12px]" style={{ color: "var(--ink-muted)" }}>
             {template.description}
           </p>
         ) : null}
       </div>
-      <div
-        className="shrink-0 pt-1 text-right text-[12px] font-semibold"
-        style={{ color: "var(--ink-soft)" }}
-      >
-        <div>
-          {template.nodeTypes.length}{" "}
-          {template.nodeTypes.length === 1 ? "category" : "categories"}
+      {phone ? null : (
+        <div
+          className="shrink-0 pt-1 text-right text-[12px] font-semibold"
+          style={{ color: "var(--ink-soft)" }}
+        >
+          <div>{categoryCountLabel(template.nodeTypes.length)}</div>
         </div>
-      </div>
+      )}
     </div>
+  );
+}
+
+/**
+ * The template's one-line description, edited where it shows: a click opens
+ * the field, Enter or leaving saves, Escape keeps the old words. With none
+ * yet, a quiet "Add a description" stands in its place.
+ */
+function DescriptionField({
+  description,
+  onSave,
+}: {
+  description: string | null;
+  onSave: (draft: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(description ?? "");
+  if (editing) {
+    const finish = (save: boolean) => {
+      setEditing(false);
+      if (save) onSave(draft);
+      else setDraft(description ?? "");
+    };
+    return (
+      <input
+        autoFocus
+        aria-label="Template description"
+        placeholder="What this template is for"
+        value={draft}
+        maxLength={MAX_TEMPLATE_DESCRIPTION_LENGTH}
+        onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            finish(true);
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            finish(false);
+          }
+        }}
+        onBlur={() => finish(true)}
+        className="mt-1 block w-full min-w-0 bg-transparent p-0 pb-[2px] text-[12px] leading-[1.5] outline-none placeholder:text-[var(--ink-quiet)]"
+        style={{ color: "var(--ink)", borderBottom: "1px solid var(--accent)" }}
+      />
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setDraft(description ?? "");
+        setEditing(true);
+      }}
+      data-tip={description ? "Edit the description" : undefined}
+      data-tip-side="below"
+      className="mt-1 block max-w-full cursor-text truncate border-b border-transparent pb-[2px] text-left text-[12px] leading-[1.5] transition-[color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] hover:border-[var(--edge)] pointer-coarse:min-h-[44px] max-sm:min-h-[44px] max-sm:whitespace-normal"
+      style={{ color: description ? "var(--ink-muted)" : "var(--ink-quiet)" }}
+    >
+      {description || "Add a description"}
+    </button>
   );
 }
 

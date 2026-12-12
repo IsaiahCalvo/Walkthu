@@ -120,12 +120,15 @@ export function useTemplateAppearanceEditorState({
   }, [selectedType?.id]);
 
   const isAppearanceDirty = useMemo(() => {
+    // An icon with no ring clears the colours on screen by itself (the
+    // effect above); that is not an edit, so it never asks to be saved.
+    const base = selectedType && iconOnlyMode ? editorStateFromNodeType(selectedType) : null;
     return isTemplateAppearanceDirty({
       nodeType: selectedType,
       state: {
-        ringColor,
-        fillColor,
-        textColor,
+        ringColor: base ? base.ringColor : ringColor,
+        fillColor: base ? base.fillColor : fillColor,
+        textColor: base ? base.textColor : textColor,
         glyph,
         iconMode,
         iconOffsetX,
@@ -145,6 +148,7 @@ export function useTemplateAppearanceEditorState({
     iconOffsetY,
     iconScale,
     appearancePatches,
+    iconOnlyMode,
   ]);
 
   function cancelEdits() {

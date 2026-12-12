@@ -56,6 +56,10 @@ type TemplateAppearanceEditorProps = {
   onCancelEdits: () => void;
   onSaveAppearance: () => void;
   onResetAppearance: () => void;
+  /** In the phone's sheet, Cancel and Save sit pinned at the sheet's foot. */
+  hideFooter?: boolean;
+  /** A template someone else owns: every control shows, none can change. */
+  readOnly?: boolean;
 };
 
 export function TemplateAppearanceEditor({
@@ -98,6 +102,8 @@ export function TemplateAppearanceEditor({
   onCancelEdits,
   onSaveAppearance,
   onResetAppearance,
+  hideFooter = false,
+  readOnly = false,
 }: TemplateAppearanceEditorProps) {
   if (!selectedType) {
     // With no Category picked (or none yet) the controls had nothing to
@@ -118,7 +124,16 @@ export function TemplateAppearanceEditor({
     );
   }
   return (
-    <>
+    <fieldset
+      disabled={readOnly}
+      aria-label={readOnly ? "Node look (read only)" : undefined}
+      className="m-0 contents min-w-0 border-0 p-0"
+    >
+      {readOnly ? (
+        <p className="text-[12px] leading-[1.5]" style={{ color: "var(--ink-muted)" }}>
+          Shared template. Only its owner can change how its Nodes look.
+        </p>
+      ) : null}
       <aside className="grid gap-4 self-start">
         <div
           className="overflow-hidden rounded-[6px] border"
@@ -402,6 +417,7 @@ export function TemplateAppearanceEditor({
             />
           </div>
         </div>
+        {hideFooter || readOnly ? null : (
         <div className="mt-3 flex items-center justify-end gap-2">
           <button
             type="button"
@@ -420,6 +436,7 @@ export function TemplateAppearanceEditor({
             {pending ? "Saving…" : "Save"}
           </button>
         </div>
+        )}
       </aside>
 
       {framingOpen && selectedType?.iconSignedUrl ? (
@@ -438,6 +455,6 @@ export function TemplateAppearanceEditor({
           onClose={() => onFramingOpenChange(false)}
         />
       ) : null}
-    </>
+    </fieldset>
   );
 }

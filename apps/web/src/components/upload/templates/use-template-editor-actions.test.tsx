@@ -123,7 +123,7 @@ function Harness({
         value={actions.newName}
         onChange={(event) => actions.setNewName(event.target.value)}
       />
-      <button type="button" onClick={actions.createTemplate}>
+      <button type="button" onClick={() => actions.createTemplate()}>
         Create template
       </button>
       <input
@@ -236,7 +236,7 @@ describe("useTemplateEditorActions", () => {
     cleanup();
   });
 
-  it("queues category renames as optimistic appearance patches", () => {
+  it("shows a category rename at once and saves it by itself (KAL-933)", async () => {
     render(<Harness />);
 
     fireEvent.click(screen.getByRole("button", { name: "Queue rename" }));
@@ -244,7 +244,31 @@ describe("useTemplateEditorActions", () => {
     expect(patches()).toEqual({
       "type-1": { name: "Renamed" },
     });
-    expect(mocks.updateTemplateNodeTypeAction).not.toHaveBeenCalled();
+    // It used to wait for the Node look's Save, which never lit for a name alone.
+    await waitFor(() => {
+      expect(mocks.updateTemplateNodeTypeAction).toHaveBeenCalledWith({
+        nodeTypeId: "type-1",
+        name: "Renamed",
+      });
+    });
+    await waitFor(() => expect(mocks.refresh).toHaveBeenCalledTimes(1));
+  });
+
+  it("takes a category rename back off the screen when the server refuses it", async () => {
+    mocks.updateTemplateNodeTypeAction.mockResolvedValueOnce({
+      ok: false,
+      reason: "Only the template owner can edit this template.",
+    });
+    render(<Harness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Queue rename" }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("error").textContent).toBe(
+        "Only the template owner can edit this template.",
+      );
+    });
+    expect(patches()).toEqual({});
   });
 
   it("adds categories optimistically and swaps the temp id after create succeeds", async () => {
@@ -300,9 +324,8 @@ describe("useTemplateEditorActions", () => {
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
   });
 
-  it("rolls back appearance fields after failed save but keeps queued rename", async () => {
+  it("rolls back appearance fields after failed save but keeps the saved rename", async () => {
     const saveResult = deferred<{ ok: false; reason: string }>();
-    mocks.updateTemplateNodeTypeAction.mockReturnValueOnce(saveResult.promise);
     const updates: unknown[] = [];
     const removeNodeTypeUpdated = addWalkthroughEventListener(
       "walkthrough.nodeType.updated",
@@ -314,6 +337,9 @@ describe("useTemplateEditorActions", () => {
     await waitFor(() => {
       expect(patches()["type-1"]?.name).toBe("Renamed");
     });
+    await waitFor(() => expect(mocks.refresh).toHaveBeenCalledTimes(1));
+    mocks.updateTemplateNodeTypeAction.mockReturnValueOnce(saveResult.promise);
+    updates.length = 0;
 
     fireEvent.click(screen.getByRole("button", { name: "Save appearance" }));
 
@@ -346,7 +372,8 @@ describe("useTemplateEditorActions", () => {
     expect(patches()).toEqual({
       "type-1": { name: "Renamed" },
     });
-    expect(mocks.refresh).not.toHaveBeenCalled();
+    // Only the rename's save refreshed; the refused look did not.
+    expect(mocks.refresh).toHaveBeenCalledTimes(1);
     removeNodeTypeUpdated();
   });
 

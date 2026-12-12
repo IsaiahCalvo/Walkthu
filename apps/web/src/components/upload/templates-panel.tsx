@@ -1,17 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BUTTON_PRIMARY, FIELD, PAGE_CARD, SELECT_FIELD, buttonClass } from "./home/home-control-classes";
+import { useHomePhone } from "./home/home-pointer";
 import {
   CreateTemplateForm,
   TemplateListSidebar,
+  TemplatesEmptyState,
   TemplatesPanelHeader,
 } from "./templates/template-navigation";
 import { TemplateAppearanceEditor } from "./templates/template-appearance-editor";
 import { TemplateCategoryGrid } from "./templates/template-category-grid";
 import { TemplateEditorHeader } from "./templates/template-editor-header";
 import { ICON_UPLOAD_ACCEPT } from "./templates/template-icon-upload";
+import {
+  TemplateItemMenu,
+  menuStateFrom,
+  type TemplateItemAction,
+  type TemplateItemMenuState,
+} from "./templates/template-item-menu";
+import { NodeLookSheet } from "./templates/node-look-sheet";
+import {
+  categoryMenuItems,
+  phoneShowsDetail,
+  templateIsReadOnly,
+  templateMenuItems,
+} from "./templates/template-panel-model";
 import { useTemplateAppearanceEditorState } from "./templates/use-template-appearance-editor-state";
 import {
   isTemplateLimitError,
@@ -39,6 +54,19 @@ type Props = {
 
 export { resolveNodeGlyph } from "./templates/template-node-appearance";
 
+/** The nearest box that scrolls, so the phone can keep the list's place. */
+function scrollParent(element: HTMLElement | null): HTMLElement | null {
+  let node = element?.parentElement ?? null;
+  while (node) {
+    const { overflowY } = window.getComputedStyle(node);
+    if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight) {
+      return node;
+    }
+    node = node.parentElement;
+  }
+  return (document.scrollingElement as HTMLElement | null) ?? null;
+}
+
 export function TemplatesPanel({
   templates: savedTemplates,
   accountPlan,
@@ -47,35 +75,25 @@ export function TemplatesPanel({
 }: Props) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const editorSectionRef = useRef<HTMLElement>(null);
-  const scrollEditorIntoViewIfStacked = () => {
-    // Below lg (1024px) the editor stacks beneath the full template list, so
-    // opening or creating a template needs to bring the editor into view on phones (#404).
-    const isStacked =
-      typeof window !== "undefined" &&
-      (typeof window.matchMedia === "function"
-        ? window.matchMedia("(max-width: 1023px)").matches
-        : window.innerWidth < 1024);
-    if (!isStacked) return;
-    const prefersReducedMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const scrollToEditor = () => {
-      editorSectionRef.current?.scrollIntoView?.({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "start",
-      });
-    };
-    if (typeof window.requestAnimationFrame === "function") {
-      window.requestAnimationFrame(scrollToEditor);
-    } else {
-      scrollToEditor();
-    }
-  };
+  // Survey's phone (mobileTemplateOpen): the list alone, and a tapped
+  // template full width with a way back. The desktop keeps its columns.
+  const phone = useHomePhone();
+  const [openedTemplateId, setOpenedTemplateId] = useState<string | null>(null);
+  const [lookSheetOpen, setLookSheetOpen] = useState(false);
+  const [tileRenameId, setTileRenameId] = useState<string | null>(null);
+  const [templateMenu, setTemplateMenu] = useState<TemplateItemMenuState | null>(null);
+  const [categoryMenu, setCategoryMenu] = useState<TemplateItemMenuState | null>(null);
+  const [newDescription, setNewDescription] = useState("");
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const backButtonRef = useRef<HTMLButtonElement>(null);
+  const listScrollRef = useRef<{ box: HTMLElement | null; top: number; rowId: string | null } | null>(null);
 
   const editorActions = useTemplateEditorActions({
     templates: savedTemplates,
-    onTemplateCreated: scrollEditorIntoViewIfStacked,
+    // A template made on the phone opens at once, as Survey's does.
+    onTemplateCreated: (templateId) => {
+      if (phone) openOnPhone(templateId);
+    },
   });
   const {
     templates,
@@ -120,7 +138,9 @@ export function TemplatesPanel({
     toggleTemplateSelection,
     selectAllTemplates,
     duplicateSelectedTemplates,
+    duplicateTemplates,
     deleteSelectedTemplates,
+    deleteTemplates,
     openTemplateShareDialog,
     startCategorySelectMode,
     exitCategorySelectMode,
@@ -128,7 +148,9 @@ export function TemplatesPanel({
     selectAllCategories,
     reorderCategoryIds,
     duplicateSelectedCategories,
+    duplicateCategories,
     deleteSelectedCategories,
+    deleteCategories,
     openCategoryCopyMoveDialog,
     openCategoryShareDialog,
     cancelShareDialog,
@@ -145,9 +167,11 @@ export function TemplatesPanel({
     startTypeRename,
     cancelTypeRename,
     commitTypeRename,
+    saveTemplateDescription,
     cancelCreateCategory,
     createCategory,
     saveAppearance,
+    choose,
   } = editorActions;
   const [shareEmail, setShareEmail] = useState("");
   const [destinationTemplateId, setDestinationTemplateId] = useState("");
@@ -203,10 +227,102 @@ export function TemplatesPanel({
     startTransition,
   });
 
-  const handleSelectTemplate = (template: TemplateRecord) => {
-    selectTemplate(template);
-    scrollEditorIntoViewIfStacked();
-  };
+  const readOnly = templateIsReadOnly(selectedTemplate, userId);
+  const isReadOnly = (template: TemplateRecord) => templateIsReadOnly(template, userId);
+  const phoneDetail = phoneShowsDetail({ phone, selectedTemplateId, openedTemplateId });
+
+  const saveLook = () =>
+    saveAppearance({
+      state: {
+        ringColor,
+        fillColor,
+        textColor,
+        glyph,
+        iconMode,
+        iconOffsetX,
+        iconOffsetY,
+        iconScale,
+      },
+      iconOnlyMode,
+    });
+
+  /**
+   * Leaving a Category whose Node look has edits that aren't saved asks
+   * first: Save, Discard, or Cancel to stay. It used to drop them silently.
+   * Resolves true when the move may go on.
+   */
+  async function settleLookEdits(): Promise<boolean> {
+    if (!isAppearanceDirty || readOnly || !selectedType) return true;
+    const answer = await choose({
+      title: "Save changes to this Node look?",
+      message: `${selectedType.name} has changes that aren’t saved.`,
+      confirmLabel: "Save",
+      secondaryLabel: "Discard",
+    });
+    if (answer === "cancel") return false;
+    if (answer === "confirm") saveLook();
+    else cancelEdits();
+    return true;
+  }
+
+  function openOnPhone(templateId: string) {
+    const box = scrollParent(layoutRef.current);
+    listScrollRef.current = { box, top: box?.scrollTop ?? 0, rowId: templateId };
+    setOpenedTemplateId(templateId);
+    setLookSheetOpen(false);
+  }
+
+  async function openTemplate(template: TemplateRecord) {
+    if (template.id !== selectedTemplateId) {
+      if (!(await settleLookEdits())) return;
+      selectTemplate(template);
+    }
+    setTileRenameId(null);
+    if (phone) openOnPhone(template.id);
+  }
+
+  async function closeTemplateOnPhone() {
+    if (!(await settleLookEdits())) return;
+    setLookSheetOpen(false);
+    setTileRenameId(null);
+    exitCategorySelectMode();
+    setOpenedTemplateId(null);
+  }
+
+  // The phone's two screens each start at the top, and the list comes back
+  // where it was, with focus on the row that was opened.
+  useLayoutEffect(() => {
+    if (!phone) return;
+    const saved = listScrollRef.current;
+    if (phoneDetail) {
+      if (saved?.box) saved.box.scrollTop = 0;
+      backButtonRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (!saved) return;
+    listScrollRef.current = null;
+    if (saved.box) saved.box.scrollTop = saved.top;
+    if (saved.rowId) {
+      layoutRef.current
+        ?.querySelector<HTMLElement>(
+          `[data-template-row="${typeof CSS !== "undefined" && CSS.escape ? CSS.escape(saved.rowId) : saved.rowId}"]`,
+        )
+        ?.focus({ preventScroll: true });
+    }
+  }, [phone, phoneDetail]);
+
+  async function pickCategory(nodeTypeId: string) {
+    if (nodeTypeId !== selectedType?.id) {
+      if (!(await settleLookEdits())) return;
+      setSelectedTypeId(nodeTypeId);
+    }
+    if (phone) setLookSheetOpen(true);
+  }
+
+  async function closeLookSheet() {
+    if (!(await settleLookEdits())) return;
+    setLookSheetOpen(false);
+  }
 
   const templateLimit = accountPlan ? planConfigFor(accountPlan).templateLimit : null;
   // The server counts only templates this person owns. One made here this
@@ -215,6 +331,9 @@ export function TemplatesPanel({
     (template) => !template.owner_id || !userId || template.owner_id === userId,
   ).length;
   const atTemplateLimit = templateLimit !== null && ownTemplateCount >= templateLimit;
+  const ownOtherTemplates = templates.filter(
+    (template) => template.id !== selectedTemplateId && !isReadOnly(template),
+  );
   // The page head's search narrows the list only; the open template stays.
   const [templateQuery, setTemplateQuery] = useState("");
   const templateNeedle = templateQuery.trim().toLowerCase();
@@ -229,12 +348,93 @@ export function TemplatesPanel({
     router.push?.("/?section=settings&tab=subscription");
   };
 
+  function handleTemplateMenuAction(action: TemplateItemAction, templateId: string) {
+    const template = templates.find((item) => item.id === templateId);
+    if (!template) return;
+    if (action === "rename") {
+      void (async () => {
+        if (template.id !== selectedTemplateId && !(await settleLookEdits())) return;
+        startTemplateRename(template);
+        if (phone) openOnPhone(template.id);
+      })();
+    } else if (action === "duplicate") {
+      duplicateTemplates([templateId]);
+    } else if (action === "share") {
+      openTemplateShareDialog([templateId]);
+    } else if (action === "delete") {
+      void deleteTemplates([templateId]);
+    }
+  }
+
+  function handleCategoryMenuAction(action: TemplateItemAction, nodeTypeId: string) {
+    if (action === "rename") setTileRenameId(nodeTypeId);
+    else if (action === "duplicate") duplicateCategories([nodeTypeId]);
+    else if (action === "copy-move") openCategoryCopyMoveDialog([nodeTypeId]);
+    else if (action === "share") openCategoryShareDialog([nodeTypeId]);
+    else if (action === "delete") void deleteCategories([nodeTypeId]);
+  }
+
+  const appearanceEditor = (inSheet: boolean) => (
+    <TemplateAppearanceEditor
+      selectedType={selectedType}
+      ringColor={ringColor}
+      fillColor={fillColor}
+      textColor={textColor}
+      glyph={glyph}
+      iconMode={iconMode}
+      iconOffsetX={iconOffsetX}
+      iconOffsetY={iconOffsetY}
+      iconScale={iconScale}
+      renamingTypeId={renamingTypeId}
+      renameDraft={renameDraft}
+      openSection={openSection}
+      iconOnlyMode={iconOnlyMode}
+      pulseAdjustIconButton={pulseAdjustIconButton}
+      uploadingIcon={uploadingIcon}
+      pending={pending}
+      isAppearanceDirty={isAppearanceDirty}
+      framingOpen={framingOpen}
+      fileInputRef={fileInputRef}
+      iconUploadAccept={ICON_UPLOAD_ACCEPT}
+      hideFooter={inSheet}
+      readOnly={readOnly}
+      onRenameDraftChange={setRenameDraft}
+      onStartRename={(nodeType) => {
+        if (!readOnly) startTypeRename(nodeType);
+      }}
+      onCancelRename={cancelTypeRename}
+      onCommitRename={commitTypeRename}
+      onRingColorChange={setRingColor}
+      onFillColorChange={setFillColor}
+      onTextColorChange={setTextColor}
+      onGlyphChange={setGlyph}
+      onIconModeChange={setIconModeAndSync}
+      onIconOffsetXChange={setIconOffsetX}
+      onIconOffsetYChange={setIconOffsetY}
+      onIconScaleChange={setIconScale}
+      onToggleColorSection={toggleColorSection}
+      onFramingOpenChange={setFramingOpen}
+      onUploadIcon={(file) => void uploadIcon(file)}
+      onClearIcon={clearIcon}
+      onCancelEdits={cancelEdits}
+      onSaveAppearance={saveLook}
+      onResetAppearance={resetAppearance}
+    />
+  );
+
   // Explicit-save model: edits accumulate in component state + optimistic
   // patches and are only committed when the user clicks Save under the
   // preview. (Icon byte uploads still go to storage immediately because
   // the bytes have to land before the preview can render — but the
   // node_type's icon_storage_path attachment is part of the saved
   // appearance, see saveAppearance.)
+
+  const showList = !phoneDetail;
+  const showEditor = !phone || phoneDetail;
+  const menuTemplate = templateMenu ? templates.find((item) => item.id === templateMenu.id) : null;
+  const menuCategory = categoryMenu
+    ? selectedTemplate?.nodeTypes.find((item) => item.id === categoryMenu.id)
+    : null;
 
   return (
     <div
@@ -246,7 +446,8 @@ export function TemplatesPanel({
         templateCount={templates.length}
         atTemplateLimit={atTemplateLimit}
         query={templateQuery}
-        onQueryChange={setTemplateQuery}
+        // The open template on a phone has no list to search.
+        onQueryChange={phoneDetail ? undefined : setTemplateQuery}
       />
 
       {error ? (
@@ -301,14 +502,22 @@ export function TemplatesPanel({
       {creating && !atTemplateLimit ? (
         <CreateTemplateForm
           name={newName}
+          description={newDescription}
           pending={pending}
           onNameChange={setNewName}
-          onCancel={cancelCreateTemplate}
-          onCreate={createTemplate}
+          onDescriptionChange={setNewDescription}
+          onCancel={() => {
+            cancelCreateTemplate();
+            setNewDescription("");
+          }}
+          onCreate={() => {
+            createTemplate(newDescription);
+            setNewDescription("");
+          }}
         />
       ) : null}
 
-      {showIncomingShares(incomingShares.length, loadingIncomingShares, hadIncomingShares) ? (
+      {showList && showIncomingShares(incomingShares.length, loadingIncomingShares, hadIncomingShares) ? (
         <IncomingTemplateShares
           shares={incomingShares}
           loading={loadingIncomingShares}
@@ -320,152 +529,194 @@ export function TemplatesPanel({
 
       {/* Survey's Templates page (KAL-789, KAL-917): three cards side by side
           on the ground, all the full height of the page: the list, the open
-          template with its Categories, and the picked Category's Node look. */}
-      <div className={`grid flex-1 items-stretch gap-2 px-2 pb-2 max-sm:px-0 ${selectedTemplate ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`}>
-        <TemplateListSidebar
-          templates={listedTemplates}
-          searching={templateNeedle.length > 0}
-          atTemplateLimit={atTemplateLimit}
-          onUpgradeClick={handleUpgradeClick}
-          onCreateClick={() => {
-            if (atTemplateLimit) {
-              handleUpgradeClick();
-              return;
-            }
-            setCreating(true);
-          }}
-          selectedTemplateId={selectedTemplateId}
-          onSelectTemplate={handleSelectTemplate}
-          selectMode={templateSelectMode}
-          selectedTemplateIds={selectedTemplateIds}
-          onStartSelect={startTemplateSelectMode}
-          onExitSelect={exitTemplateSelectMode}
-          onToggleTemplate={toggleTemplateSelection}
-          onSelectAll={selectAllTemplates}
-          onDuplicateSelected={duplicateSelectedTemplates}
-          duplicateDisabled={atTemplateLimit}
-          onShareSelected={openTemplateShareDialog}
-          onDeleteSelected={deleteSelectedTemplates}
-        />
+          template with its Categories, and the picked Category's Node look.
+          Between a phone and a wide window the look sits under the template,
+          beside the list. A phone shows one screen at a time. */}
+      <div
+        ref={layoutRef}
+        data-testid="templates-layout"
+        data-phone-view={phone ? (phoneDetail ? "template" : "list") : undefined}
+        className={`grid flex-1 items-stretch gap-2 px-2 pb-2 max-sm:px-0 max-sm:pb-0 sm:grid-cols-[240px_minmax(0,1fr)] ${selectedTemplate ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`}
+      >
+        {showList ? (
+          <TemplateListSidebar
+            className="sm:row-span-2 lg:row-span-1"
+            phone={phone}
+            templates={listedTemplates}
+            searching={templateNeedle.length > 0}
+            atTemplateLimit={atTemplateLimit}
+            onUpgradeClick={handleUpgradeClick}
+            createPending={pending && creating}
+            onCreateClick={() => {
+              if (atTemplateLimit) {
+                handleUpgradeClick();
+                return;
+              }
+              setCreating(true);
+            }}
+            // A phone's rows open a template; none is "picked" there.
+            selectedTemplateId={phone ? "" : selectedTemplateId}
+            onSelectTemplate={(template) => void openTemplate(template)}
+            selectMode={templateSelectMode}
+            selectedTemplateIds={selectedTemplateIds}
+            onStartSelect={startTemplateSelectMode}
+            onExitSelect={exitTemplateSelectMode}
+            onToggleTemplate={toggleTemplateSelection}
+            onSelectAll={selectAllTemplates}
+            onDuplicateSelected={duplicateSelectedTemplates}
+            duplicateDisabled={atTemplateLimit}
+            onShareSelected={() => openTemplateShareDialog()}
+            onDeleteSelected={deleteSelectedTemplates}
+            isReadOnly={isReadOnly}
+            menuOpenId={templateMenu?.id ?? null}
+            onOpenMenu={(template, event) => setTemplateMenu(menuStateFrom(template.id, event))}
+          />
+        ) : null}
 
-        <section
-          ref={editorSectionRef}
-          data-testid="template-editor-section"
-          className={`min-w-0 scroll-mt-2 overflow-hidden ${PAGE_CARD}`}
-        >
-          {!selectedTemplate ? (
-            <div className="px-6 py-20 text-center text-[13px]" style={{ color: "var(--ink-soft)" }}>
-              {templates.length > 0
-                ? "Select a template to edit it."
-                : "Create a template to get started."}
-            </div>
-          ) : (
-            <>
-              <TemplateEditorHeader
-                template={selectedTemplate}
-                renaming={renamingTemplate}
-                renameDraft={templateRenameDraft}
-                onRenameDraftChange={setTemplateRenameDraft}
-                onStartRename={startTemplateRename}
-                onCommitRename={commitTemplateRename}
-                onCancelRename={cancelTemplateRename}
-              />
-
-              <div className="p-5">
-                <TemplateCategoryGrid
-                  nodeTypes={selectedTemplate.nodeTypes}
-                  selectedTypeId={selectedType?.id ?? null}
-                  creating={creatingType}
-                  typeName={typeName}
-                  pending={pending}
-                  selectMode={categorySelectMode}
-                  selectedNodeTypeIds={selectedCategoryIds}
-                  onSelectType={setSelectedTypeId}
-                  onStartCreate={() => setCreatingType(true)}
-                  onTypeNameChange={setTypeName}
-                  onCancelCreate={cancelCreateCategory}
-                  onCreate={createCategory}
-                  onStartSelect={startCategorySelectMode}
-                  onExitSelect={exitCategorySelectMode}
-                  onToggleCategory={toggleCategorySelection}
-                  onSelectAll={selectAllCategories}
-                  onReorderNodeTypes={reorderCategoryIds}
-                  onDuplicateSelected={duplicateSelectedCategories}
-                  onCopyMoveSelected={openCategoryCopyMoveDialog}
-                  onShareSelected={openCategoryShareDialog}
-                  onDeleteSelected={deleteSelectedCategories}
+        {showEditor ? (
+          <section
+            data-testid="template-editor-section"
+            aria-label={selectedTemplate ? selectedTemplate.name : "Template"}
+            className={`min-w-0 overflow-hidden ${PAGE_CARD} max-sm:rounded-none max-sm:border-x-0`}
+          >
+            {phoneDetail ? (
+              // Survey's phone back: a chevron and "Templates", the way back
+              // to the list, in a row of its own at the top of the one card.
+              <div className="flex items-center border-b px-1" style={{ borderColor: "var(--rule)" }}>
+                <button
+                  ref={backButtonRef}
+                  type="button"
+                  onClick={() => void closeTemplateOnPhone()}
+                  className={`${buttonClass("word", "sm")} gap-1`}
+                >
+                  <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M10 3.5 5.5 8l4.5 4.5" />
+                  </svg>
+                  Templates
+                </button>
+              </div>
+            ) : null}
+            {!selectedTemplate ? (
+              templates.length > 0 ? (
+                <TemplatesEmptyState
+                  line="No template open"
+                  description="Pick a template in the list to edit its Categories and how their Nodes look."
+                />
+              ) : (
+                <TemplatesEmptyState
+                  line="Your first template opens here"
+                  description="Make one with New template, then add the Categories your Nodes use."
+                />
+              )
+            ) : (
+              <>
+                <TemplateEditorHeader
+                  template={selectedTemplate}
+                  renaming={renamingTemplate}
+                  renameDraft={templateRenameDraft}
+                  onRenameDraftChange={setTemplateRenameDraft}
+                  onStartRename={() => startTemplateRename()}
+                  onCommitRename={commitTemplateRename}
+                  onCancelRename={cancelTemplateRename}
+                  onSaveDescription={saveTemplateDescription}
+                  readOnly={readOnly}
+                  phone={phoneDetail}
                 />
 
+                <div className={phoneDetail ? "p-3" : "p-5"}>
+                  <TemplateCategoryGrid
+                    nodeTypes={selectedTemplate.nodeTypes}
+                    selectedTypeId={selectedType?.id ?? null}
+                    creating={creatingType}
+                    typeName={typeName}
+                    pending={pending}
+                    selectMode={categorySelectMode}
+                    selectedNodeTypeIds={selectedCategoryIds}
+                    onSelectType={(id) => void pickCategory(id)}
+                    onStartCreate={() => setCreatingType(true)}
+                    onTypeNameChange={setTypeName}
+                    onCancelCreate={cancelCreateCategory}
+                    onCreate={createCategory}
+                    onStartSelect={startCategorySelectMode}
+                    onExitSelect={exitCategorySelectMode}
+                    onToggleCategory={toggleCategorySelection}
+                    onSelectAll={selectAllCategories}
+                    onReorderNodeTypes={reorderCategoryIds}
+                    onDuplicateSelected={duplicateSelectedCategories}
+                    onCopyMoveSelected={() => openCategoryCopyMoveDialog()}
+                    onShareSelected={() => openCategoryShareDialog()}
+                    onDeleteSelected={deleteSelectedCategories}
+                    readOnly={readOnly}
+                    phone={phoneDetail}
+                    renamingTypeId={tileRenameId}
+                    onStartRename={setTileRenameId}
+                    onCommitRename={(id, draft) => {
+                      setTileRenameId(null);
+                      commitTypeRename(id, draft);
+                    }}
+                    onCancelRename={() => setTileRenameId(null)}
+                    menuOpenId={categoryMenu?.id ?? null}
+                    onOpenMenu={(nodeType, event) => setCategoryMenu(menuStateFrom(nodeType.id, event))}
+                  />
+                </div>
+              </>
+            )}
+          </section>
+        ) : null}
 
-              </div>
-            </>
-          )}
-        </section>
-
-        {selectedTemplate ? (
+        {!phone && selectedTemplate ? (
           <aside
             aria-label="Node look"
             data-testid="template-appearance-card"
-            className={`grid min-w-0 content-start gap-4 overflow-y-auto p-4 ${PAGE_CARD}`}
+            className={`grid min-w-0 content-start gap-4 overflow-y-auto p-4 sm:col-start-2 lg:col-start-auto ${PAGE_CARD}`}
           >
-                  <TemplateAppearanceEditor
-                    selectedType={selectedType}
-                    ringColor={ringColor}
-                    fillColor={fillColor}
-                    textColor={textColor}
-                    glyph={glyph}
-                    iconMode={iconMode}
-                    iconOffsetX={iconOffsetX}
-                    iconOffsetY={iconOffsetY}
-                    iconScale={iconScale}
-                    renamingTypeId={renamingTypeId}
-                    renameDraft={renameDraft}
-                    openSection={openSection}
-                    iconOnlyMode={iconOnlyMode}
-                    pulseAdjustIconButton={pulseAdjustIconButton}
-                    uploadingIcon={uploadingIcon}
-                    pending={pending}
-                    isAppearanceDirty={isAppearanceDirty}
-                    framingOpen={framingOpen}
-                    fileInputRef={fileInputRef}
-                    iconUploadAccept={ICON_UPLOAD_ACCEPT}
-                    onRenameDraftChange={setRenameDraft}
-                    onStartRename={startTypeRename}
-                    onCancelRename={cancelTypeRename}
-                    onCommitRename={commitTypeRename}
-                    onRingColorChange={setRingColor}
-                    onFillColorChange={setFillColor}
-                    onTextColorChange={setTextColor}
-                    onGlyphChange={setGlyph}
-                    onIconModeChange={setIconModeAndSync}
-                    onIconOffsetXChange={setIconOffsetX}
-                    onIconOffsetYChange={setIconOffsetY}
-                    onIconScaleChange={setIconScale}
-                    onToggleColorSection={toggleColorSection}
-                    onFramingOpenChange={setFramingOpen}
-                    onUploadIcon={(file) => void uploadIcon(file)}
-                    onClearIcon={clearIcon}
-                    onCancelEdits={cancelEdits}
-                    onSaveAppearance={() =>
-                      saveAppearance({
-                        state: {
-                          ringColor,
-                          fillColor,
-                          textColor,
-                          glyph,
-                          iconMode,
-                          iconOffsetX,
-                          iconOffsetY,
-                          iconScale,
-                        },
-                        iconOnlyMode,
-                      })
-                    }
-                    onResetAppearance={resetAppearance}
-                  />
+            {appearanceEditor(false)}
           </aside>
         ) : null}
       </div>
+
+      {phoneDetail && lookSheetOpen && selectedType ? (
+        <NodeLookSheet
+          categoryName={selectedType.name}
+          dirty={isAppearanceDirty}
+          pending={pending}
+          readOnly={readOnly}
+          onClose={() => void closeLookSheet()}
+          onCancel={() => {
+            cancelEdits();
+            setLookSheetOpen(false);
+          }}
+          onSave={() => {
+            saveLook();
+            setLookSheetOpen(false);
+          }}
+        >
+          <div className="grid gap-4">{appearanceEditor(true)}</div>
+        </NodeLookSheet>
+      ) : null}
+
+      {templateMenu && menuTemplate ? (
+        <TemplateItemMenu
+          menu={templateMenu}
+          label={`Actions for ${menuTemplate.name}`}
+          items={templateMenuItems({ readOnly: isReadOnly(menuTemplate), atTemplateLimit })}
+          onAction={handleTemplateMenuAction}
+          onClose={() => setTemplateMenu(null)}
+        />
+      ) : null}
+
+      {categoryMenu && menuCategory ? (
+        <TemplateItemMenu
+          menu={categoryMenu}
+          label={`Actions for ${menuCategory.name}`}
+          items={categoryMenuItems({
+            pendingSave: menuCategory.id.startsWith("temp-"),
+            hasOtherOwnTemplate: ownOtherTemplates.length > 0,
+          })}
+          onAction={handleCategoryMenuAction}
+          onClose={() => setCategoryMenu(null)}
+        />
+      ) : null}
 
       {shareDialog ? (
         <ShareLibraryDialog
@@ -489,7 +740,8 @@ export function TemplatesPanel({
         <CategoryDestinationDialog
           mode={destinationDialog.mode}
           count={destinationDialog.nodeTypeIds.length}
-          templates={templates.filter((template) => template.id !== selectedTemplateId)}
+          // Copy and Move go only to a template of one's own (the server's rule).
+          templates={ownOtherTemplates}
           selectedTemplateId={destinationTemplateId}
           pending={pending}
           onTemplateChange={setDestinationTemplateId}
@@ -508,7 +760,7 @@ export function TemplatesPanel({
         <CategoryDestinationDialog
           mode="accept"
           count={1}
-          templates={templates}
+          templates={templates.filter((template) => !isReadOnly(template))}
           selectedTemplateId={acceptShareTemplateId}
           pending={pending}
           onTemplateChange={setAcceptShareTemplateId}
