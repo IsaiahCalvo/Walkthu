@@ -199,6 +199,7 @@ export function TemplatesPanel({
     cancelCreateCategory,
     createCategory,
     saveAppearance,
+    saveAppearanceOnLeave,
     takeLookDraft,
     forgetLookDraft,
     templateNameProblem,
@@ -276,20 +277,20 @@ export function TemplatesPanel({
   // A template drilled into (one pane: a phone, or a narrow desktop window).
   const phoneDetail = phoneShowsDetail({ phone: onePane, selectedTemplateId, openedTemplateId });
 
-  const saveLook = () =>
-    saveAppearance({
-      state: {
-        ringColor,
-        fillColor,
-        textColor,
-        glyph,
-        iconMode,
-        iconOffsetX,
-        iconOffsetY,
-        iconScale,
-      },
-      iconOnlyMode,
-    });
+  const lookInput = () => ({
+    state: {
+      ringColor,
+      fillColor,
+      textColor,
+      glyph,
+      iconMode,
+      iconOffsetX,
+      iconOffsetY,
+      iconScale,
+    },
+    iconOnlyMode,
+  });
+  const saveLook = () => saveAppearance(lookInput());
 
   /**
    * A Node look saves by itself when it is left (Survey, KAL-461): picking
@@ -312,29 +313,31 @@ export function TemplatesPanel({
   }
 
   // Leaving the page, the tab or the app saves too: unmount, the page going
-  // hidden (a phone sends the app to the background), and a reload or a
-  // closed tab, which also lets the browser ask "Leave site?" so the save
-  // can land.
+  // hidden (a phone sends the app to the background), a page hide, and a
+  // reload or a closed tab. The look goes into the template edit outbox at
+  // once, which outlives the page, so no "Leave site?" question is needed;
+  // the first of these signals saves it and the rest find nothing to save.
   const saveOnLeaveRef = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
-    saveOnLeaveRef.current = lookEdited ? saveLook : null;
+    saveOnLeaveRef.current = lookEdited ? () => saveAppearanceOnLeave(lookInput()) : null;
   });
   useEffect(() => {
-    const onHide = () => {
-      if (document.visibilityState === "hidden") saveOnLeaveRef.current?.();
+    const leave = () => {
+      const save = saveOnLeaveRef.current;
+      saveOnLeaveRef.current = null;
+      save?.();
     };
-    const onUnload = (event: BeforeUnloadEvent) => {
-      if (!saveOnLeaveRef.current) return;
-      saveOnLeaveRef.current();
-      event.preventDefault();
-      event.returnValue = "";
+    const onHide = () => {
+      if (document.visibilityState === "hidden") leave();
     };
     document.addEventListener("visibilitychange", onHide);
-    window.addEventListener("beforeunload", onUnload);
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("beforeunload", leave);
     return () => {
       document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("beforeunload", onUnload);
-      saveOnLeaveRef.current?.();
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("beforeunload", leave);
+      leave();
     };
   }, []);
 

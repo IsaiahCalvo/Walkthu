@@ -174,6 +174,31 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       });
     });
 
+    it("puts the look in the outbox at once on leaving, saves it once, and asks no Leave site? (KAL-931 D7)", async () => {
+      window.localStorage.clear();
+      mocks.updateTemplateNodeTypeAction.mockClear();
+      const view = render(<TemplatesPanel templates={[security]} userId="me" />);
+      await flush();
+      fireEvent.change(glyphField(), { target: { value: "Q" } });
+      await flush();
+
+      const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+      document.dispatchEvent(new Event("visibilitychange"));
+      visibility.mockRestore();
+      // Written before the page could go: this device keeps it.
+      const kept = JSON.parse(window.localStorage.getItem("walkthru:pending-template-edits") ?? "[]");
+      expect(kept).toEqual([expect.objectContaining({ kind: "category", id: "cam", fields: expect.objectContaining({ glyph: "Q" }) })]);
+
+      window.dispatchEvent(new Event("pagehide"));
+      const unload = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(unload);
+      expect(unload.defaultPrevented).toBe(false);
+      view.unmount();
+      await waitFor(() => expect(mocks.updateTemplateNodeTypeAction).toHaveBeenCalledTimes(1));
+      expect(mocks.updateTemplateNodeTypeAction).toHaveBeenCalledWith(expect.objectContaining({ nodeTypeId: "cam", glyph: "Q" }));
+      await waitFor(() => expect(window.localStorage.getItem("walkthru:pending-template-edits")).toBeNull());
+    });
+
     it("keeps the edits when the save is refused, says so, and shows them again", async () => {
       mocks.updateTemplateNodeTypeAction.mockResolvedValueOnce({ ok: false, reason: "Not allowed." });
       render(<TemplatesPanel templates={[security]} userId="me" />);

@@ -54,6 +54,7 @@ import { useConfirmDialog } from "@/components/confirm-dialog";
 import {
   flushPendingTemplateEdits,
   listPendingTemplateEdits,
+  queueTemplateEdit,
   saveTemplateEdit,
   TEMPLATE_EDIT_ACTIONS,
   type CategoryFields,
@@ -149,6 +150,14 @@ export function useTemplateEditorActions({
   // Category, so opening that Category again shows them (KAL-933). A look is
   // saved by itself on leaving (Survey, KAL-461), so a refusal must not lose it.
   const lookDraftsRef = useRef(new Map<string, TemplateAppearanceEditorState>());
+  // The look last put in the outbox on leaving the page, so a page that goes
+  // hidden, then unloads, then unmounts saves it once (KAL-931).
+  const leaveSavedRef = useRef<string | null>(null);
+  // Sends the outbox with this hook's own handling of a refused edit; set by
+  // the effect that owns that handling.
+  const flushOutboxRef = useRef<() => void>(() => {
+    void flushPendingTemplateEdits();
+  });
   const [selectedTemplateId, setSelectedTemplateId] = useState(
     savedTemplates[0]?.id ?? "",
   );
@@ -366,6 +375,7 @@ export function useTemplateEditorActions({
         if (alive && sent > 0) refreshRef.current();
       });
     };
+    flushOutboxRef.current = flush;
     const cancelSeed = deferStateSync(() => {
       const waiting = listPendingTemplateEdits();
       if (waiting.length === 0) return;
@@ -1088,6 +1098,7 @@ export function useTemplateEditorActions({
     const id = selectedType.id;
     const categoryName = selectedType.name;
     lookDraftsRef.current.delete(id);
+    leaveSavedRef.current = null;
     const queuedName = appearancePatches[id]?.name;
     const appearanceUpdate = buildTemplateAppearanceUpdate({
       nodeTypeId: id,
@@ -1141,6 +1152,42 @@ export function useTemplateEditorActions({
     });
   }
 
+  /**
+   * Leaving the page or the app with an edited Node look (KAL-931): a save
+   * started then may never reach the server, so the look goes into the
+   * template edit outbox at once (this device's storage, written before the
+   * page goes) and is sent from there, now or the next time Walkthru opens.
+   * The same look is put there once, however many leave signals fire.
+   */
+  function saveAppearanceOnLeave({ state, iconOnlyMode }: SaveTemplateAppearanceInput) {
+    if (!selectedType || selectedType.id.startsWith("temp-")) return;
+    const id = selectedType.id;
+    const queuedName = appearancePatches[id]?.name;
+    const appearanceUpdate = buildTemplateAppearanceUpdate({
+      nodeTypeId: id,
+      state,
+      iconOnlyMode,
+      queuedName: typeof queuedName === "string" && queuedName.length > 0 ? queuedName : undefined,
+    });
+    const { nodeTypeId, ...fields } = appearanceUpdate.actionPayload;
+    const key = `${nodeTypeId}:${JSON.stringify(fields)}`;
+    if (leaveSavedRef.current === key) return;
+    if (!queueTemplateEdit({ kind: "category", id: nodeTypeId, fields })) {
+      // This device can't keep it: send it the usual way.
+      saveAppearance({ state, iconOnlyMode });
+      leaveSavedRef.current = key;
+      return;
+    }
+    leaveSavedRef.current = key;
+    lookDraftsRef.current.delete(id);
+    setAppearancePatches((prev) => ({
+      ...prev,
+      [id]: { ...(prev[id] ?? {}), ...appearanceUpdate.patch },
+    }));
+    dispatchNodeTypeUpdate(appearanceUpdate.eventDetail);
+    flushOutboxRef.current();
+  }
+
   /** The kept edits of a Node look whose save failed, once; null if none. */
   function takeLookDraft(nodeTypeId: string): TemplateAppearanceEditorState | null {
     const draft = lookDraftsRef.current.get(nodeTypeId) ?? null;
@@ -1154,6 +1201,7 @@ export function useTemplateEditorActions({
 
   return {
     confirmDialog,
+    saveAppearanceOnLeave,
     takeLookDraft,
     forgetLookDraft,
     templateNameProblem,
