@@ -1,0 +1,190 @@
+{
+  "measuredAt": "2026-12-12T09:21:34.447Z",
+  "productCommit": "d16d60b2",
+  "heartbeatIntervalMs": 25000,
+  "idleHeartbeatsPerMin": 2.4,
+  "hiddenPauseGraceMs": 15000,
+  "commentsSelectLimit": 5000,
+  "onlyChannelSite": "apps/web/src/components/viewer/comments/comments-store.ts",
+  "channelCallSites": 1,
+  "channels": {
+    "home": 0,
+    "openWalkWithoutCommentsRail": 0,
+    "openWalkCommentsRailOnce": 1,
+    "extraChannelsIfCommentsTabLeft": 0,
+    "stopOnWalkClose": true,
+    "twoOpenWalksWithComments": 2,
+    "socketsForTwoWalks": 1,
+    "channelName": "annotation-comments:${walkthroughId}:${Math.random().toString(36).slice(2)}",
+    "nodesChannel": false
+  },
+  "sleepWake": {
+    "shortHideUnder15s": {
+      "hides": 10,
+      "graceMs": 5000,
+      "attaches": 0,
+      "detaches": 0,
+      "note": "timer cancelled; 0 reconnects"
+    },
+    "longHideOver15s": {
+      "hides": 10,
+      "graceMs": 16000,
+      "attaches": 10,
+      "detaches": 10,
+      "note": "each long hide: 1 LEAVE old random topic + 1 JOIN new random topic + HTTP comments limit 5000. 10 hides = 10 JOIN/LEAVE pairs, not a storm (1 in flight)."
+    },
+    "twoWalksOneTab": {
+      "channels": 2,
+      "sockets": 1,
+      "note": "startComments is per walkthroughId; getClient() is a singleton. Two open walks with Comments started = 2 topics on 1 websocket."
+    }
+  },
+  "reconnect": [
+    {
+      "attempt": 1,
+      "hidden": false,
+      "raw": 1000,
+      "min": 1000,
+      "max": 1250
+    },
+    {
+      "attempt": 2,
+      "hidden": false,
+      "raw": 2000,
+      "min": 1500,
+      "max": 2500
+    },
+    {
+      "attempt": 3,
+      "hidden": false,
+      "raw": 4000,
+      "min": 3000,
+      "max": 5000
+    },
+    {
+      "attempt": 4,
+      "hidden": false,
+      "raw": 8000,
+      "min": 6000,
+      "max": 10000
+    },
+    {
+      "attempt": 5,
+      "hidden": false,
+      "raw": 16000,
+      "min": 12000,
+      "max": 20000
+    },
+    {
+      "attempt": 6,
+      "hidden": false,
+      "raw": 32000,
+      "min": 24000,
+      "max": 40000
+    },
+    {
+      "attempt": 7,
+      "hidden": false,
+      "raw": 60000,
+      "min": 45000,
+      "max": 75000
+    },
+    {
+      "attempt": 8,
+      "hidden": false,
+      "raw": 60000,
+      "min": 45000,
+      "max": 75000
+    },
+    {
+      "attempt": 1,
+      "hidden": true,
+      "raw": 1000,
+      "min": 1000,
+      "max": 1250
+    },
+    {
+      "attempt": 2,
+      "hidden": true,
+      "raw": 2000,
+      "min": 1500,
+      "max": 2500
+    },
+    {
+      "attempt": 3,
+      "hidden": true,
+      "raw": 4000,
+      "min": 3000,
+      "max": 5000
+    },
+    {
+      "attempt": 4,
+      "hidden": true,
+      "raw": 8000,
+      "min": 6000,
+      "max": 10000
+    },
+    {
+      "attempt": 5,
+      "hidden": true,
+      "raw": 16000,
+      "min": 12000,
+      "max": 20000
+    },
+    {
+      "attempt": 6,
+      "hidden": true,
+      "raw": 32000,
+      "min": 24000,
+      "max": 40000
+    },
+    {
+      "attempt": 7,
+      "hidden": true,
+      "raw": 64000,
+      "min": 48000,
+      "max": 80000
+    },
+    {
+      "attempt": 8,
+      "hidden": true,
+      "raw": 120000,
+      "min": 90000,
+      "max": 150000
+    }
+  ],
+  "signedOutHome": {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "http": 200,
+    "waitMs": 36233,
+    "websocketCreated": 0,
+    "websocketUrls": [],
+    "websocketFrames": 0,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "path": "/"
+  },
+  "signedOutTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36194,
+    "websocketCreated": 0,
+    "websocketUrls": [],
+    "websocketFrames": 0,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "path": "/try"
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.250689,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_3QNxksMzy8z1tim2CFHTCfuEgP2m 5e7b4f2c watch-229; last READY 956bcf95",
+    "homeFirstControlMs": 5158,
+    "aiJobPollMs": 4000
+  }
+}
