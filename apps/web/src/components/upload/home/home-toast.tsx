@@ -117,6 +117,7 @@ function HomeToastRow({
   const left = useRef(entry.undo ? HOME_UNDO_TOAST_MS : HOME_TOAST_MS);
   const hover = useRef(false);
   const focus = useRef(false);
+  const undone = useRef(false);
   const sync = () => setPaused(hover.current || focus.current);
 
   // Counts down only while nothing rests on it; a pause keeps the time left.
@@ -158,7 +159,12 @@ function HomeToastRow({
           <button
             type="button"
             className={TOAST_ACTION}
+            disabled={entry.closing || undefined}
             onClick={() => {
+              // Once only: a second click (or one on a toast already
+              // leaving) must not undo twice (KAL-931 D10).
+              if (entry.closing || undone.current) return;
+              undone.current = true;
               const undo = entry.undo;
               onClose(entry.id);
               undo?.();

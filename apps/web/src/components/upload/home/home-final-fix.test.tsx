@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeIndex } from "./home-index";
 import { deleteModeFor } from "./documents-bulk";
 import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
+import { useHomeToast } from "./home-toast";
 import type { Walkthrough } from "./home-types";
 
 const mocks = vi.hoisted(() => ({
@@ -161,5 +162,26 @@ describe("delete forever in chunks of 100 (D13)", () => {
     expect(result.deleted).toHaveLength(150);
     expect(result.failed).toEqual(ids.slice(100, 200));
     expect(result.reason).toBe("Not allowed.");
+  });
+});
+
+describe("Undo on a toast (D10)", () => {
+  it("runs once however fast it is clicked", () => {
+    const undo = vi.fn();
+    function Show() {
+      const toast = useHomeToast();
+      return (
+        <>
+          <button type="button" onClick={() => toast.show({ text: "Moved to Archive", undo })}>show</button>
+          {toast.node}
+        </>
+      );
+    }
+    render(<Show />);
+    fireEvent.click(screen.getByRole("button", { name: "show" }));
+    const button = within(screen.getByTestId("home-toast")).getByRole("button", { name: "Undo" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(undo).toHaveBeenCalledTimes(1);
   });
 });
