@@ -16,7 +16,7 @@ export function HomeSearchField({
   controlKey?: string;
 }) {
   return (
-    <label className="relative block w-[240px] max-sm:w-full" data-home-control={controlKey}>
+    <label className="relative block w-[240px] min-w-[140px] shrink max-sm:w-full" data-home-control={controlKey}>
       <span className="sr-only">{label}</span>
       <svg
         aria-hidden="true"

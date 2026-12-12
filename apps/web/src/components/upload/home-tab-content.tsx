@@ -880,6 +880,7 @@ export function HomeTabContent({
         initialProjectId={linkedProjectId}
         initialDocumentId={linkedDocId}
         editableWalkIds={visibleWalkthroughs.map(({ id }) => id)}
+        documents={visibleWalkthroughs}
         userId={user.id}
         onFile={(file, projectId) => { void handleUpload(file, projectId); }}
         uploadError={errorMessage}

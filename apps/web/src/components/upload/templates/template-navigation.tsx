@@ -17,7 +17,9 @@ import {
 import {
   BUTTON_PRIMARY,
   PAGE_CARD,
-  PAGE_COUNT,
+  PAGE_HEAD,
+  PAGE_HEAD_ACTIONS,
+  PAGE_HEAD_COUNT,
   PAGE_TITLE,
   PICK_OFF,
   PICK_ON, buttonClass } from "../home/home-control-classes";
@@ -38,17 +40,17 @@ export function TemplatesPanelHeader({
   // left, search on the right. New template sits at the head of the list,
   // where Survey puts it.
   return (
-    <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:gap-3 max-sm:px-3">
-      <div className="min-w-0">
+    <header className={`${PAGE_HEAD} max-sm:flex-wrap max-sm:gap-3 max-sm:px-3`}>
+      <div className="min-w-0 shrink">
         <h1 className={PAGE_TITLE}>Templates</h1>
-        <p className={`mt-2 ${PAGE_COUNT}`}>
+        <p className={`${PAGE_HEAD_COUNT} truncate`}>
           {atTemplateLimit
             ? `${templateCount} template${templateCount === 1 ? "" : "s"} · Free plan limit reached`
             : `${templateCount} template${templateCount === 1 ? "" : "s"} · reusable sets of Categories`}
         </p>
       </div>
       {onQueryChange ? (
-        <div className="flex flex-wrap items-center justify-end gap-[5px] max-sm:w-full max-sm:justify-start">
+        <div className={`${PAGE_HEAD_ACTIONS} max-sm:w-full max-sm:justify-start`}>
           <HomeSearchField label="Search templates" value={query ?? ""} onChange={onQueryChange} />
         </div>
       ) : null}

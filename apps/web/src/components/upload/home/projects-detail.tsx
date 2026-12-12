@@ -7,7 +7,10 @@ import { importHref } from "@/lib/suite/import-link";
 import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
 import { isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry } from "@/lib/suite/project-types";
 import type { listSuiteTransfers } from "@/lib/suite/suite-transfer";
-import { BUTTON, PAGE_COUNT, buttonClass } from "./home-control-classes";
+import { BUTTON, LABEL, LEDGER_HEAD, LEDGER_ROW, PAGE_COUNT, buttonClass, ledgerGridClass } from "./home-control-classes";
+import { fmtEditedTime, fmtLongDate, fmtSize } from "./home-formatters";
+import type { Walkthrough } from "./home-types";
+import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import { AssetTable, DetailPlaceholder, TABLE_ROW } from "./projects-panel-parts";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
@@ -27,7 +30,10 @@ export function ProjectDetailBody({
   query,
   importing,
   onImportPdf,
+  documentsById,
 }: {
+  /** Home's own list, for each Walkthru document's picture, date and size. */
+  documentsById?: ReadonlyMap<string, Walkthrough>;
   selectedDocumentId?: string | null;
   project: ProjectEntry;
   detail: ProjectAssets | null;
@@ -64,16 +70,13 @@ export function ProjectDetailBody({
   const loose = isLooseSurveyDocuments(project.id);
   return (
     <div className="flex flex-col gap-5">
-      {!loose && <AssetTable title="Documents" entries={detail.walks.filter(matches)}
-        emptyText={search ? "No Walkthru documents match." : "No Walkthru documents yet."} render={(entry) => (
-        <Link
-          className={`${TABLE_ROW} cursor-pointer`}
-          href={editableWalkIds.includes(entry.id)
-            ? `/walkthroughs/${entry.id}` : `/survey-projects/${project.id}/walks/${entry.id}`}
-        >
-          <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-        </Link>
-      )} />}
+      {!loose && <ProjectDocuments
+        project={project}
+        entries={detail.walks.filter(matches)}
+        documentsById={documentsById}
+        editableWalkIds={editableWalkIds}
+        emptyText={search ? "No Walkthru documents match." : "No Walkthru documents yet."}
+      />}
       <AssetTable title="Survey documents" entries={detail.documents.filter((entry) => entry.id === selectedDocumentId || matches(entry))}
         emptyText={search ? "No Survey documents match." : loose ? "No Survey documents outside a project." : undefined} selectedId={selectedDocumentId} render={(entry) => (
           <CrossAppRow entry={entry} app="Survey" project={project} transferId={matchingTransfer(entry, "survey")}
@@ -130,5 +133,84 @@ function CrossAppRow({ entry, app, project, transferId, importing, onImportPdf }
         <button type="button" className={ROW_BUTTON} disabled={importing} onClick={onImportPdf}>Import PDF into Walkthru</button>
       )}
     </div>
+  );
+}
+
+/**
+ * The project's Walkthru documents in Home's own columns (KAL-907): picture,
+ * File, Project, Last edited and Size, as Survey lists a project's files the
+ * way it lists Documents.
+ */
+function ProjectDocuments({
+  project,
+  entries,
+  documentsById,
+  editableWalkIds,
+  emptyText,
+}: {
+  project: ProjectEntry;
+  entries: ProjectAsset[];
+  documentsById?: ReadonlyMap<string, Walkthrough>;
+  editableWalkIds: string[];
+  emptyText: string;
+}) {
+  return (
+    <section aria-label="Documents" className="min-w-0">
+      <h3 className={`flex h-7 items-center gap-1.5 ${LABEL}`}>
+        Documents
+        <span className="font-normal tabular-nums">{entries.length}</span>
+      </h3>
+      {entries.length ? (
+        <div className="home-ledger-scroll min-w-0">
+          <div role="presentation" className={`${LEDGER_HEAD} ${ledgerGridClass(false)} max-sm:hidden`} data-testid="project-documents-head">
+            <span />
+            <span />
+            <span className="px-[14px]" data-ledger-label="">File</span>
+            <span className="home-col-project pr-3" data-ledger-label="">Project</span>
+            <span className="home-col-edited" data-ledger-label="">Last edited</span>
+            <span className="home-col-size" data-ledger-label="">Size</span>
+            <span />
+          </div>
+          <ul>
+            {entries.map((entry) => {
+              const doc = documentsById?.get(entry.id);
+              return (
+                <li key={entry.id}>
+                  <Link
+                    className={`${LEDGER_ROW} ${ledgerGridClass(false)} cursor-pointer text-[var(--ink)]`}
+                    data-project-document={entry.id}
+                    aria-label={doc?.name ?? entry.name}
+                    href={editableWalkIds.includes(entry.id)
+                      ? `/walkthroughs/${entry.id}` : `/survey-projects/${project.id}/walks/${entry.id}`}
+                  >
+                    <span className="px-2 empty:px-0" />
+                    <span className="flex items-center justify-center">
+                      <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="row" />
+                    </span>
+                    <span className="flex min-w-0 flex-col justify-center px-[14px] py-3">
+                      <span className="truncate text-[13px] font-semibold">{doc?.name ?? entry.name}</span>
+                      <span className="hidden truncate text-[12px] leading-[1.4] text-[var(--ink-muted)] max-sm:block">
+                        {[project.name, fmtLongDate(doc?.updated_at) || null].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    <span className="home-col-project min-w-0 truncate py-3 pr-3 text-[12px] text-[var(--ink-muted)]">
+                      {project.name}
+                    </span>
+                    <span className="home-col-edited min-w-0 py-[10px] text-[11px] leading-[1.35] tabular-nums">
+                      <span className="block font-semibold">{doc ? fmtEditedTime(doc.updated_at) : "\u00a0"}</span>
+                      <span className="block text-[var(--ink-muted)]">{doc ? fmtLongDate(doc.updated_at) : "\u00a0"}</span>
+                    </span>
+                    <span className="home-col-size min-w-0 py-3 text-[11px] tabular-nums">{fmtSize(doc?.size_bytes)}</span>
+                    <span />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : (
+        <p className={`px-2.5 py-2 ${PAGE_COUNT}`}>{emptyText}</p>
+      )}
+    </section>
   );
 }

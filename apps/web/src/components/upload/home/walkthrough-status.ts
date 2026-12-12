@@ -1,7 +1,7 @@
 // A walkthrough's stored status (walkthroughs.status) in plain words. The
-// phone uses the same words (apps/mobile walkthroughList.ts). Home shows the
-// status in its Status column only; it has no status filter tabs (KAL-923),
-// as Survey's documents list has none.
+// phone uses the same words (apps/mobile walkthroughList.ts). Home's web list
+// shows no status at all (KAL-907): no column, no dot and no filter tabs
+// (KAL-923), as Survey's documents list has none.
 
 const STATUS_WORDS: Record<string, string> = {
   draft: "Draft",

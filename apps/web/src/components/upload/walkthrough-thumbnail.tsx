@@ -1,11 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from "react";
 import {
   loadLiveThumbnail,
   onLiveThumbnailChanged,
   type LiveThumbnail,
 } from "@/lib/device-cache/live-thumbnail-cache";
+import { loadHomeThumb, storeHomeThumb } from "@/lib/device-cache/home-thumb-cache";
 import { FloorPlanThumb, kindForId } from "./floor-plan-thumb";
 
 type ThumbnailRotation = 0 | 90 | 180 | 270;
@@ -19,62 +29,210 @@ type Thumbnail = {
   rotation?: 90 | 180 | 270;
 };
 
-type CachedPdfThumb = {
-  dataUrl: string;
-  aspect: string;
+/**
+ * Where the picture sits, as Survey's PdfPageThumb draws it (KAL-907):
+ *  - row: 30px tall, as wide as the page's shape allows up to 46px;
+ *  - preview: the Preview pane's full width at the page's shape, at most
+ *    360px tall;
+ *  - fill: fills the box it is put in (the grid's cards).
+ */
+export type ThumbnailVariant = "row" | "preview" | "fill";
+
+export const ROW_PICTURE_HEIGHT = 30;
+export const ROW_PICTURE_MAX_WIDTH = 46;
+
+type Picture = { src: string; width: number; height: number };
+
+// ---------------------------------------------------------------------------
+// The rendered first pages of PDF plans, by document id (Survey's two tiers:
+// memory for this visit, the device cache across reloads). One 1000px render
+// is shared by the row and the Preview pane.
+
+const pdfMemory = new Map<string, Picture & { stamp: string }>();
+const MAX_MEMORY = 48;
+
+function rememberPdf(id: string, picture: Picture & { stamp: string }) {
+  pdfMemory.delete(id);
+  pdfMemory.set(id, picture);
+  while (pdfMemory.size > MAX_MEMORY) {
+    const oldest = pdfMemory.keys().next().value;
+    if (oldest === undefined) break;
+    pdfMemory.delete(oldest);
+  }
+}
+
+/** The file a picture was made from: its address without the signature. */
+function stampOf(url: string) {
+  const at = url.search(/[?#]/);
+  return at === -1 ? url : url.slice(0, at);
+}
+
+// One render at a time, for the rows near the screen; the Preview pane's goes
+// first. A request nobody wants any more by its turn is dropped.
+type Job = {
+  id: string;
+  run: () => Promise<Picture | null>;
+  wanted: number;
+  priority: boolean;
+  started: boolean;
+  promise: Promise<Picture | null>;
+  resolve: (picture: Picture | null) => void;
 };
+const jobs = new Map<string, Job>();
+let rendering = false;
+/** Bumped by the test reset, so a render from before it can't free the queue twice. */
+let generation = 0;
 
-const pdfThumbMemoryCache = new Map<string, CachedPdfThumb>();
-const PDF_THUMBNAIL_INTENT_DELAY_MS = 300;
+function pump() {
+  if (rendering) return;
+  for (const job of [...jobs.values()]) {
+    if (!job.started && job.wanted <= 0) {
+      jobs.delete(job.id);
+      job.resolve(null);
+    }
+  }
+  const waiting = [...jobs.values()].filter((job) => !job.started);
+  const next = waiting.find((job) => job.priority) ?? waiting[0];
+  if (!next) return;
+  rendering = true;
+  next.started = true;
+  const startedIn = generation;
+  void next
+    .run()
+    .catch(() => null)
+    .then((picture) => {
+      if (jobs.get(next.id) === next) jobs.delete(next.id);
+      next.resolve(picture);
+      if (generation === startedIn) {
+        rendering = false;
+        pump();
+      }
+    });
+}
 
-function readCachedPdfThumb(key: string): CachedPdfThumb | null {
-  const memory = pdfThumbMemoryCache.get(key);
-  if (memory) return memory;
-  if (typeof window === "undefined") return null;
+function requestPdfRender(
+  id: string,
+  run: () => Promise<Picture | null>,
+  priority: boolean,
+): { promise: Promise<Picture | null>; release: () => void } {
+  let job = jobs.get(id);
+  if (!job) {
+    let resolve!: (picture: Picture | null) => void;
+    const promise = new Promise<Picture | null>((done) => {
+      resolve = done;
+    });
+    job = { id, run, wanted: 0, priority, started: false, promise, resolve };
+    jobs.set(id, job);
+  }
+  job.wanted += 1;
+  if (priority) job.priority = true;
+  const held = job;
+  queueMicrotask(pump);
+  let released = false;
+  return {
+    promise: held.promise,
+    release: () => {
+      if (released) return;
+      released = true;
+      held.wanted -= 1;
+      queueMicrotask(pump);
+    },
+  };
+}
+
+/** Test hook: forget every picture, shape and queued render. */
+export function resetWalkthroughThumbnailCacheForTests() {
+  pdfMemory.clear();
+  jobs.clear();
+  rendering = false;
+  generation += 1;
+  aspectMemory.clear();
+  aspectsRead = false;
+}
+
+// ---------------------------------------------------------------------------
+// The page's shape, remembered on this device, so the box a picture lands in
+// has its final size before the picture arrives (Survey's thumbnailAspects).
+
+const ASPECT_KEY = "walkthru.home.thumb-aspect.v1";
+const MAX_ASPECTS = 400;
+const aspectMemory = new Map<string, number>();
+let aspectsRead = false;
+const aspectListeners = new Set<() => void>();
+
+function readAspects() {
+  if (aspectsRead || typeof window === "undefined") return;
+  aspectsRead = true;
   try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as CachedPdfThumb;
-    if (!parsed.dataUrl || !parsed.aspect) return null;
-    pdfThumbMemoryCache.set(key, parsed);
-    return parsed;
+    const raw = window.localStorage.getItem(ASPECT_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    if (parsed && typeof parsed === "object") {
+      for (const [id, value] of Object.entries(parsed)) {
+        if (typeof value === "number" && value > 0 && Number.isFinite(value)) aspectMemory.set(id, value);
+      }
+    }
   } catch {
-    return null;
+    // Storage blocked: shapes are remembered for this visit only.
   }
 }
 
-function writeCachedPdfThumb(key: string, value: CachedPdfThumb) {
-  pdfThumbMemoryCache.set(key, value);
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Storage can be full or unavailable. Memory cache still covers this tab.
+function rememberAspect(id: string, aspect: number) {
+  if (!(aspect > 0) || !Number.isFinite(aspect) || typeof window === "undefined") return;
+  readAspects();
+  if (Math.abs((aspectMemory.get(id) ?? 0) - aspect) < 0.001) return;
+  aspectMemory.delete(id);
+  aspectMemory.set(id, aspect);
+  while (aspectMemory.size > MAX_ASPECTS) {
+    const oldest = aspectMemory.keys().next().value;
+    if (oldest === undefined) break;
+    aspectMemory.delete(oldest);
   }
+  try {
+    window.localStorage.setItem(ASPECT_KEY, JSON.stringify(Object.fromEntries(aspectMemory)));
+  } catch {
+    // Storage full or blocked.
+  }
+  for (const listener of aspectListeners) listener();
 }
+
+function subscribeAspects(listener: () => void) {
+  aspectListeners.add(listener);
+  return () => {
+    aspectListeners.delete(listener);
+  };
+}
+
+/** The remembered shape; null on the server and in the hydrating render. */
+function useRememberedAspect(id: string): number | null {
+  return useSyncExternalStore(
+    subscribeAspects,
+    () => {
+      readAspects();
+      return aspectMemory.get(id) ?? null;
+    },
+    () => null,
+  );
+}
+
+// ---------------------------------------------------------------------------
 
 function isQuarterTurn(rotation: ThumbnailRotation) {
   return rotation === 90 || rotation === 270;
 }
 
-function aspectFromSize(
-  width: number | null,
-  height: number | null,
-  rotation: ThumbnailRotation = 0,
-) {
-  if (width && height && width > 0 && height > 0) {
-    return isQuarterTurn(rotation)
-      ? `${height} / ${width}`
-      : `${width} / ${height}`;
-  }
-  return isQuarterTurn(rotation) ? "3 / 4" : "4 / 3";
+/** Width over height as drawn, after the page's turn. */
+function drawnAspect(width: number, height: number, rotation: ThumbnailRotation) {
+  return isQuarterTurn(rotation) ? height / width : width / height;
 }
 
-function rotatedImageStyle(rotation: ThumbnailRotation) {
+/** US Letter portrait until a page's own shape is known, as Survey starts. */
+const DEFAULT_ASPECT = 612 / 792;
+
+function rotatedImageStyle(rotation: ThumbnailRotation): CSSProperties | undefined {
   if (!rotation) return undefined;
   if (isQuarterTurn(rotation)) {
     return {
-      position: "absolute" as const,
+      position: "absolute",
       top: "50%",
       left: "50%",
       width: "100cqh",
@@ -112,12 +270,38 @@ function useLiveThumbnail(walkthroughId: string) {
   return live;
 }
 
+/** True once the box is near the screen (within 320px), when Survey's rows
+ * start their render; always true where IntersectionObserver is missing. */
+function useNearViewport(ref: RefObject<HTMLElement | null>, always: boolean) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (always) return;
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      queueMicrotask(() => setSeen(true));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setSeen(Boolean(entry?.isIntersecting)),
+      { rootMargin: "320px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, always]);
+  return always || seen;
+}
+
 export function WalkthroughThumbnail({
   walkthroughId,
   thumbnail,
+  variant = "fill",
+  priority = false,
 }: {
   walkthroughId: string;
   thumbnail?: Thumbnail;
+  variant?: ThumbnailVariant;
+  /** The Preview pane's picture: its render goes ahead of the rows'. */
+  priority?: boolean;
 }) {
   const live = useLiveThumbnail(walkthroughId);
   const serverRotation = thumbnail?.rotation;
@@ -125,50 +309,137 @@ export function WalkthroughThumbnail({
     live && (!serverRotation || live.rotation !== undefined) ? live : null;
   if (usableLive) {
     return (
-      <div
-        className="w-full overflow-hidden bg-white"
-        style={{ aspectRatio: `${usableLive.width} / ${usableLive.height}` }}
-      >
+      <Frame variant={variant} aspect={usableLive.width / usableLive.height} loaded>
         {/* Data URL made on this device by the viewer. */}
         <img
           data-live-thumbnail="true"
           data-thumbnail-rotation={usableLive.rotation || undefined}
           src={usableLive.src}
           alt="Walkthrough preview"
-          className="h-full w-full object-contain"
+          className={IMAGE_CLASS[variant]}
           draggable={false}
         />
+      </Frame>
+    );
+  }
+  return (
+    <ServerThumbnail
+      walkthroughId={walkthroughId}
+      thumbnail={thumbnail}
+      variant={variant}
+      priority={priority}
+    />
+  );
+}
+
+const IMAGE_CLASS: Record<ThumbnailVariant, string> = {
+  row: "block h-full w-full object-contain",
+  preview:
+    "block h-auto max-h-full w-auto max-w-full rounded-[2px] border border-[var(--rule)] object-contain",
+  fill: "block h-full w-full object-cover object-top",
+};
+
+/**
+ * The box a picture lands in, at the page's shape from the first paint, so
+ * nothing moves when the picture arrives.
+ */
+function Frame({
+  variant,
+  aspect,
+  loaded,
+  rotation = 0,
+  hostRef,
+  children,
+}: {
+  variant: ThumbnailVariant;
+  /** Width over height, as drawn. */
+  aspect: number;
+  loaded: boolean;
+  rotation?: ThumbnailRotation;
+  hostRef?: Ref<HTMLDivElement>;
+  children?: ReactNode;
+}) {
+  const turnBox: CSSProperties = isQuarterTurn(rotation) ? { containerType: "size" } : {};
+  if (variant === "row") {
+    // Survey's row picture: 30px tall at the page's shape, at most 46px wide;
+    // a wide sheet shrinks to keep its shape.
+    const width = Math.min(ROW_PICTURE_MAX_WIDTH, ROW_PICTURE_HEIGHT * aspect);
+    return (
+      <div
+        ref={hostRef}
+        data-thumbnail-frame="row"
+        data-loaded={loaded ? "true" : undefined}
+        className="relative flex flex-none items-center justify-center overflow-hidden rounded-[2px] border border-[var(--rule)]"
+        style={{
+          width: Math.round(width),
+          height: Math.round(width / aspect),
+          background: loaded ? "white" : "var(--paper-deep)",
+          ...turnBox,
+        }}
+      >
+        {children}
+      </div>
+    );
+  }
+  if (variant === "preview") {
+    // The page at its own shape across the pane, at most 360px tall; on a
+    // short pane the picture shrinks inside, keeping its shape.
+    return (
+      <div className="flex max-h-[360px] min-h-0 shrink flex-col" data-thumbnail-frame="preview">
+        <div
+          ref={hostRef}
+          data-loaded={loaded ? "true" : undefined}
+          className={`relative flex min-h-0 w-full shrink items-center justify-center ${
+            loaded ? "" : "rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)]"
+          }`}
+          style={{ aspectRatio: `${aspect} / 1`, ...turnBox }}
+        >
+          {children}
+        </div>
       </div>
     );
   }
   return (
-    <ServerThumbnail walkthroughId={walkthroughId} thumbnail={thumbnail} />
+    <div
+      ref={hostRef}
+      data-thumbnail-frame="fill"
+      data-loaded={loaded ? "true" : undefined}
+      className="relative h-full w-full overflow-hidden"
+      style={{ background: loaded ? "white" : "var(--paper-deep)", ...turnBox }}
+    >
+      {children}
+    </div>
   );
 }
 
 function ServerThumbnail({
   walkthroughId,
   thumbnail,
+  variant,
+  priority,
 }: {
   walkthroughId: string;
   thumbnail?: Thumbnail;
+  variant: ThumbnailVariant;
+  priority: boolean;
 }) {
   const format = thumbnail?.format?.toLowerCase() ?? "";
   const url = thumbnail?.signedUrl ?? null;
   const rotation: ThumbnailRotation = thumbnail?.rotation ?? 0;
-  const fallbackAspect = aspectFromSize(
-    thumbnail?.width ?? null,
-    thumbnail?.height ?? null,
-    rotation,
-  );
+  const known =
+    thumbnail?.width && thumbnail.height && thumbnail.width > 0 && thumbnail.height > 0
+      ? drawnAspect(thumbnail.width, thumbnail.height, rotation)
+      : null;
 
   if (url && format === "pdf") {
     return (
       <PdfThumbnail
-        key={url}
+        walkthroughId={walkthroughId}
         url={url}
-        fallbackAspect={fallbackAspect}
+        knownAspect={known}
         rotation={rotation}
+        variant={variant}
+        priority={priority}
       />
     );
   }
@@ -176,151 +447,143 @@ function ServerThumbnail({
   if (url && ["png", "jpeg", "jpg", "webp"].includes(format)) {
     return (
       <ImageThumbnail
+        walkthroughId={walkthroughId}
         url={url}
         alt={thumbnail?.originalFilename ?? "Walkthrough preview"}
-        fallbackAspect={fallbackAspect}
+        knownAspect={known}
         rotation={rotation}
+        variant={variant}
       />
     );
   }
 
   return (
-    <div
-      className="flex w-full items-center justify-center bg-[var(--paper-deep)]"
-      style={{ aspectRatio: "4 / 3", color: "var(--rule-strong)" }}
-    >
-      <FloorPlanThumb kind={kindForId(walkthroughId)} className="h-[82%] w-[72%]" />
-    </div>
+    <Frame variant={variant} aspect={variant === "fill" ? 4 / 3 : DEFAULT_ASPECT} loaded={false}>
+      <span className="flex h-full w-full items-center justify-center" style={{ color: "var(--rule-strong)" }}>
+        <FloorPlanThumb kind={kindForId(walkthroughId)} className="h-[82%] w-[72%]" />
+      </span>
+    </Frame>
   );
 }
 
 function PdfThumbnail({
+  walkthroughId,
   url,
-  fallbackAspect,
+  knownAspect,
   rotation,
+  variant,
+  priority,
 }: {
+  walkthroughId: string;
   url: string;
-  fallbackAspect: string;
+  knownAspect: number | null;
   rotation: ThumbnailRotation;
+  variant: ThumbnailVariant;
+  priority: boolean;
 }) {
-  const cacheKey = useMemo(() => `walkthrough:pdf-thumb:v2:${url}`, [url]);
-  // Match SSR first, then swap cached content into the fixed-size frame.
-  const [thumb, setThumb] = useState<CachedPdfThumb | null>(null);
-  const [renderRequested, setRenderRequested] = useState(false);
-  const renderIntentTimerRef = useRef<number | null>(null);
-
-  function cancelRenderIntent() {
-    if (renderIntentTimerRef.current !== null) {
-      window.clearTimeout(renderIntentTimerRef.current);
-      renderIntentTimerRef.current = null;
-    }
-    setRenderRequested(false);
-  }
-
-  function scheduleRenderIntent() {
-    if (renderIntentTimerRef.current !== null) return;
-    renderIntentTimerRef.current = window.setTimeout(() => {
-      renderIntentTimerRef.current = null;
-      setRenderRequested(true);
-    }, PDF_THUMBNAIL_INTENT_DELAY_MS);
-  }
-
-  useEffect(() => {
-    return () => {
-      if (renderIntentTimerRef.current !== null) {
-        window.clearTimeout(renderIntentTimerRef.current);
-      }
-    };
-  }, []);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const stamp = stampOf(url);
+  // Match the server render first, then show the kept picture.
+  const [picture, setPicture] = useState<Picture | null>(null);
+  const near = useNearViewport(hostRef, priority);
+  const remembered = useRememberedAspect(walkthroughId);
 
   useEffect(() => {
     let cancelled = false;
-    let task: { promise: Promise<unknown>; destroy: () => void } | null = null;
-
-    async function renderThumb() {
-      try {
-        const { renderPdfThumbnail } = await import("./pdf-thumbnail-renderer");
-        if (cancelled) return;
-        const next = await renderPdfThumbnail(url, (nextTask) => {
-          task = nextTask;
-          if (cancelled) nextTask.destroy();
-        });
-        if (cancelled) return;
-        if (!next) return;
-        writeCachedPdfThumb(cacheKey, next);
-        setThumb(next);
-      } catch {
-        // Keep the instant placeholder if PDF rendering fails.
-      }
-    }
+    let release: (() => void) | null = null;
+    const show = (next: Picture) => {
+      if (!cancelled) setPicture({ src: next.src, width: next.width, height: next.height });
+    };
 
     queueMicrotask(() => {
       if (cancelled) return;
-      const cached = readCachedPdfThumb(cacheKey);
-      if (cached) {
-        setThumb(cached);
+      const inMemory = pdfMemory.get(walkthroughId);
+      if (inMemory && inMemory.stamp === stamp) {
+        show(inMemory);
         return;
       }
-      if (renderRequested) void renderThumb();
+      if (!near) return;
+      void (async () => {
+        const kept = await loadHomeThumb(walkthroughId);
+        if (cancelled) return;
+        if (kept && kept.stamp === stamp) {
+          rememberPdf(walkthroughId, kept);
+          show(kept);
+          return;
+        }
+        // A picture of an older file stays up until the new one is drawn.
+        if (kept) show(kept);
+        const request = requestPdfRender(
+          walkthroughId,
+          async () => {
+            const { renderPdfThumbnail } = await import("./pdf-thumbnail-renderer");
+            const rendered = await renderPdfThumbnail(url, () => {});
+            if (!rendered) return null;
+            const made = { src: rendered.dataUrl, width: rendered.width, height: rendered.height };
+            rememberPdf(walkthroughId, { ...made, stamp });
+            rememberAspect(walkthroughId, drawnAspect(made.width, made.height, rotation));
+            void storeHomeThumb(walkthroughId, { ...made, stamp });
+            return made;
+          },
+          priority,
+        );
+        release = request.release;
+        if (cancelled) {
+          request.release();
+          return;
+        }
+        const made = await request.promise;
+        if (made) show(made);
+      })();
     });
 
     return () => {
       cancelled = true;
-      task?.destroy();
+      release?.();
     };
-  }, [cacheKey, renderRequested, url]);
+  }, [walkthroughId, stamp, url, near, priority, rotation]);
 
-  const quarterTurn = isQuarterTurn(rotation);
+  const aspect = picture
+    ? drawnAspect(picture.width, picture.height, rotation)
+    : knownAspect ?? remembered ?? DEFAULT_ASPECT;
   return (
-    <div
-      className="relative w-full overflow-hidden bg-white"
-      style={{
-        aspectRatio: fallbackAspect,
-        ...(quarterTurn ? { containerType: "size" as const } : {}),
-      }}
-      onPointerEnter={scheduleRenderIntent}
-      onPointerLeave={cancelRenderIntent}
-      onPointerDown={cancelRenderIntent}
-    >
-      {thumb ? (
-        // Data URLs are generated client-side and already tiny.
+    <Frame variant={variant} aspect={aspect} loaded={Boolean(picture)} rotation={rotation} hostRef={hostRef}>
+      {picture ? (
+        // Made on this device from the plan's first page.
         <img
-          src={thumb.dataUrl}
+          src={picture.src}
           alt="Walkthrough preview"
           data-thumbnail-rotation={rotation || undefined}
-          className={quarterTurn ? "object-contain" : "h-full w-full object-contain"}
+          className={isQuarterTurn(rotation) ? "object-contain" : IMAGE_CLASS[variant]}
           style={rotatedImageStyle(rotation)}
           draggable={false}
         />
-      ) : (
-        <ThumbnailLoading />
-      )}
-    </div>
+      ) : null}
+    </Frame>
   );
 }
 
 function ImageThumbnail({
+  walkthroughId,
   url,
   alt,
-  fallbackAspect,
+  knownAspect,
   rotation,
+  variant,
 }: {
+  walkthroughId: string;
   url: string;
   alt: string;
-  fallbackAspect: string;
+  knownAspect: number | null;
   rotation: ThumbnailRotation;
+  variant: ThumbnailVariant;
 }) {
-  const [aspect, setAspect] = useState(fallbackAspect);
-  const quarterTurn = isQuarterTurn(rotation);
-
+  const remembered = useRememberedAspect(walkthroughId);
+  const [natural, setNatural] = useState<number | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const aspect = knownAspect ?? natural ?? remembered ?? DEFAULT_ASPECT;
   return (
-    <div
-      className="relative w-full overflow-hidden bg-white"
-      style={{
-        aspectRatio: aspect,
-        ...(quarterTurn ? { containerType: "size" as const } : {}),
-      }}
-    >
+    <Frame variant={variant} aspect={aspect} loaded={loaded} rotation={rotation}>
       {/* Raw <img> is intentional: these are short-lived Supabase signed URLs.
           next/image can cache a URL after the storage signature expires. */}
       <img
@@ -331,20 +594,19 @@ function ImageThumbnail({
         // first, and not ahead of the app's own code (#853).
         loading="lazy"
         decoding="async"
-        className={quarterTurn ? "object-contain" : "h-full w-full object-contain"}
+        className={isQuarterTurn(rotation) ? "object-contain" : IMAGE_CLASS[variant]}
         style={rotatedImageStyle(rotation)}
         draggable={false}
         onLoad={(event) => {
           const img = event.currentTarget;
+          setLoaded(true);
           if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-            setAspect(aspectFromSize(img.naturalWidth, img.naturalHeight, rotation));
+            const shape = drawnAspect(img.naturalWidth, img.naturalHeight, rotation);
+            if (knownAspect === null) setNatural(shape);
+            rememberAspect(walkthroughId, shape);
           }
         }}
       />
-    </div>
+    </Frame>
   );
-}
-
-function ThumbnailLoading() {
-  return <div className="h-full w-full bg-white" />;
 }

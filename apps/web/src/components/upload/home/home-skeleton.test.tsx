@@ -13,7 +13,7 @@ describe("HomeSkeleton (Survey's HubLoading, KAL-850)", () => {
     const { container } = render(<HomeSkeleton />);
     expect(screen.getByRole("navigation", { name: "Home navigation" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Documents" })).toBeTruthy();
-    expect(container.querySelectorAll(".h-\\[62px\\]")).toHaveLength(7);
+    expect(container.querySelectorAll('[data-testid="home-skeleton-row"]')).toHaveLength(7);
     expect(container.querySelector(".animate-pulse")).toBeNull();
   });
 

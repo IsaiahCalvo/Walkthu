@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { webReleaseChannel } from "@/lib/release-channel";
@@ -9,12 +9,13 @@ import { newProjectWalk } from "@/lib/suite/project-client";
 import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { createClient } from "@/utils/supabase/client";
-import { BUTTON, BUTTON_PRIMARY, PAGE_CARD, PAGE_COUNT, PAGE_TITLE } from "./home-control-classes";
+import { BUTTON, BUTTON_PRIMARY, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_COUNT, PAGE_TITLE } from "./home-control-classes";
 import { HomeSearchField } from "./home-search-field";
 import { useHomeWide } from "./home-pointer";
 import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
 import { DetailPlaceholder, ProjectListPane } from "./projects-panel-parts";
 import { ProjectDetailBody } from "./projects-detail";
+import type { Walkthrough } from "./home-types";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 type Loaded<T> = { path: string; data: T } | { path: string; error: true; status?: number };
@@ -27,6 +28,7 @@ type Loaded<T> = { path: string; data: T } | { path: string; error: true; status
  */
 export function ProjectsPanel({
   editableWalkIds = [],
+  documents,
   initialProjectId = null,
   initialDocumentId = null,
   onFile,
@@ -37,6 +39,8 @@ export function ProjectsPanel({
   /** Whose kept copies to draw first; none kept without it. */
   userId?: string | null;
   editableWalkIds?: string[];
+  /** Home's own documents, for the project's rows' picture, date and size. */
+  documents?: readonly Walkthrough[];
   /** A link's ?project=: that project opens at once, even on a phone. */
   initialProjectId?: string | null;
   /** A link's ?doc=: that Survey document is marked in it. */
@@ -46,6 +50,10 @@ export function ProjectsPanel({
   onRetry?: () => void;
 }) {
   const router = useRouter();
+  const documentsById = useMemo(
+    () => new Map((documents ?? []).map((doc) => [doc.id, doc] as const)),
+    [documents],
+  );
   const [linkedProjectId, setLinkedProjectId] = useState(initialProjectId);
   const wide = useHomeWide();
   const [offset, setOffset] = useState(0);
@@ -201,12 +209,12 @@ export function ProjectsPanel({
       data-surface-current=""
     >
       {/* Survey's page head: a 20px title and its count, search on the right. */}
-      <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:gap-3 max-sm:px-3">
-        <div className="min-w-0">
+      <header className={`${PAGE_HEAD} max-sm:flex-wrap max-sm:gap-3 max-sm:px-3`}>
+        <div className="min-w-0 shrink-0">
           <h1 className={PAGE_TITLE}>Projects</h1>
-          <p className={`mt-2 ${PAGE_COUNT}`} data-testid="projects-count">{count}</p>
+          <p className={PAGE_HEAD_COUNT} data-testid="projects-count">{count}</p>
         </div>
-        <div className={`flex flex-wrap items-center justify-end gap-[5px] max-sm:w-full max-sm:justify-start ${showDetailOnPhone ? "max-md:hidden" : ""}`}>
+        <div className={`${PAGE_HEAD_ACTIONS} max-sm:w-full max-sm:justify-start ${showDetailOnPhone ? "max-md:hidden" : ""}`}>
           <HomeSearchField label="Search projects" value={query} onChange={setQuery} />
           {/* Survey's Projects head holds search only: + New project opens the
               list card, and New / Import sits on the picked project (KAL-917). */}
@@ -295,6 +303,7 @@ export function ProjectsPanel({
                   failed={detailFailed}
                   transfers={shownTransfers}
                   editableWalkIds={editableWalkIds}
+                  documentsById={documentsById}
                   selectedDocumentId={activeDocument}
                   query={documentQuery}
                   importing={importing}
