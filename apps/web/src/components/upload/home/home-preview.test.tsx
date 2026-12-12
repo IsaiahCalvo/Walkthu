@@ -91,13 +91,25 @@ describe("Documents preview, built as Survey's (KAL-907)", () => {
     expect(onOpenWalkthrough).toHaveBeenCalledWith("w2", "Level 2");
   });
 
-  it("shows one pane and opens on a click in a desktop window too narrow for two", () => {
+  it("shows one pane in a desktop window too narrow for two; a mouse click picks, a double-click opens (D2)", () => {
     stubPhoneMedia(false, { narrowDesk: true });
     const onOpenWalkthrough = vi.fn();
     render(<HomeIndex {...props({ onOpenWalkthrough })} />);
     expect(screen.queryByTestId("walkthrough-preview")).toBeNull();
     // Still the desktop layout: the column heads stay.
     expect(screen.getByTestId("home-ledger-head")).toBeTruthy();
+    fireEvent.click(card("w2"));
+    expect(onOpenWalkthrough).not.toHaveBeenCalled();
+    fireEvent.doubleClick(card("w2"));
+    expect(onOpenWalkthrough).toHaveBeenCalledWith("w2", "Level 2");
+  });
+
+  it("opens on a tap on the phone, but a modified click there still never opens (D2)", () => {
+    stubPhoneMedia(true);
+    const onOpenWalkthrough = vi.fn();
+    render(<HomeIndex {...props({ onOpenWalkthrough })} />);
+    fireEvent.click(card("w2"), { shiftKey: true });
+    expect(onOpenWalkthrough).not.toHaveBeenCalled();
     fireEvent.click(card("w2"));
     expect(onOpenWalkthrough).toHaveBeenCalledWith("w2", "Level 2");
   });

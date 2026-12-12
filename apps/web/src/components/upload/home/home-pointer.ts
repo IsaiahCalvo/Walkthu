@@ -1,4 +1,4 @@
-import { isPanelsOverlay, usePanelsOverlay, usePhoneLayout } from "@/lib/phone-layout";
+import { isPhoneLayout, usePanelsOverlay, usePhoneLayout } from "@/lib/phone-layout";
 
 /**
  * Home's layout follows the suite's one phone rule (lib/phone-layout.ts,
@@ -20,19 +20,21 @@ export function useHomeTwoPane(): boolean {
 }
 
 /**
- * A click that should open at once instead of picking the row for the
- * Preview: a finger or a pen (a tablet has no double-click, as Survey found),
- * or any click where Home shows one pane (the phone layout, or a desktop
- * window too narrow for the Preview), since there is no Preview to pick into.
+ * A click that should open at once instead of picking the row: a finger or a
+ * pen (a tablet has no double-click, as Survey found), or the phone layout,
+ * where rows only open. A mouse in a desktop window too narrow for the
+ * Preview still picks (double-click or Enter opens), as Survey's narrow
+ * window does. A click with Shift, Cmd or Ctrl held never opens: it picks.
  */
 export function opensOnTap(
-  event: { nativeEvent?: Event } | undefined,
+  event: { nativeEvent?: Event; shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean } | undefined,
   lastPointerType: string,
 ): boolean {
+  if (event?.shiftKey || event?.metaKey || event?.ctrlKey) return false;
   const native = event?.nativeEvent as (Event & { pointerType?: string }) | undefined;
   const pointerType = native?.pointerType || lastPointerType;
   if (pointerType === "touch" || pointerType === "pen") return true;
-  return isPanelsOverlay();
+  return isPhoneLayout();
 }
 
 /** The phone layout (lib/phone-layout.ts: the screen's short side under
