@@ -13,6 +13,11 @@ import { useEffect, useRef } from "react";
  * taken off again quietly, so the next back leaves the page as it always did.
  * The entry never changes the address, so the router and the tabs never hear
  * about these backs: the one listener here takes them first.
+ *
+ * Each pushed entry carries its own token, so an entry left behind (a reload
+ * while a sheet was open, a navigation that left the entry under a new page)
+ * is never taken for the live one: it is cleared (replaceState) when it is
+ * met with no layer open.
  */
 
 const MARK = "walkthruBackLayer";
@@ -21,15 +26,43 @@ const layers: Layer[] = [];
 let quietBacks = 0;
 let takeOffTimer: ReturnType<typeof setTimeout> | null = null;
 let installedOn: Window | null = null;
+/** The token on the one entry this page pushed and still owns, if any. */
+let liveToken: string | null = null;
+let tokenCount = 0;
 
+function stateOf(win: Window): Record<string, unknown> | null {
+  const state = win.history.state as unknown;
+  return state && typeof state === "object" ? (state as Record<string, unknown>) : null;
+}
+
+/** Is the current entry the live one this page pushed? */
 function hasMark(win: Window): boolean {
-  const state = win.history.state as Record<string, unknown> | null;
-  return Boolean(state && state[MARK]);
+  return liveToken !== null && stateOf(win)?.[MARK] === liveToken;
+}
+
+/** A mark left from before (another load, another token). */
+function hasStaleMark(win: Window): boolean {
+  const mark = stateOf(win)?.[MARK];
+  return Boolean(mark) && mark !== liveToken;
+}
+
+function clearStaleMark(win: Window) {
+  const state = stateOf(win);
+  if (!state || !(MARK in state)) return;
+  const rest = { ...state };
+  delete rest[MARK];
+  try {
+    win.history.replaceState(rest, "");
+  } catch {
+    // A sandboxed frame may refuse; the entry stays and does no harm.
+  }
 }
 
 function pushMark(win: Window) {
-  const state = (win.history.state as Record<string, unknown> | null) ?? {};
-  win.history.pushState({ ...state, [MARK]: true }, "");
+  const state = stateOf(win) ?? {};
+  tokenCount += 1;
+  liveToken = `${Date.now().toString(36)}-${tokenCount}`;
+  win.history.pushState({ ...state, [MARK]: liveToken }, "");
 }
 
 function onPopState(event: PopStateEvent) {
@@ -40,10 +73,18 @@ function onPopState(event: PopStateEvent) {
     event.stopImmediatePropagation();
     return;
   }
-  if (hasMark(win) || layers.length === 0) return;
+  if (hasMark(win)) return;
+  if (layers.length === 0) {
+    // Landed on an entry left from before: clear it, so it is never taken
+    // for a live one. The router hears this back as it always did.
+    if (hasStaleMark(win)) clearStaleMark(win);
+    return;
+  }
   // The user's back popped our entry: it closes the top layer, and nothing
   // else hears it (the address is the same).
   event.stopImmediatePropagation();
+  liveToken = null;
+  if (hasStaleMark(win)) clearStaleMark(win);
   const top = layers.pop()!;
   top.close();
   sync(win);
@@ -53,6 +94,9 @@ function install(win: Window) {
   if (installedOn === win) return;
   installedOn = win;
   win.addEventListener("popstate", onPopState, true);
+  // A reload while a sheet was open leaves its entry marked; nothing is open
+  // now, so it is just a page entry again.
+  if (layers.length === 0 && hasStaleMark(win)) clearStaleMark(win);
 }
 
 function sync(win: Window) {
@@ -65,14 +109,23 @@ function sync(win: Window) {
     if (!hasMark(win) && quietBacks === 0) pushMark(win);
     return;
   }
-  if (!hasMark(win) || takeOffTimer) return;
+  if (!hasMark(win)) {
+    // The page moved on (a navigation pushed or replaced the entry): the old
+    // entry is no longer ours to take off.
+    if (!takeOffTimer) liveToken = null;
+    return;
+  }
+  if (takeOffTimer) return;
   // A moment later, not at once: a sheet that hands over to another keeps
   // the entry instead of backing off and pushing again.
   takeOffTimer = setTimeout(() => {
     takeOffTimer = null;
     if (layers.length === 0 && hasMark(win)) {
+      liveToken = null;
       quietBacks += 1;
       win.history.back();
+    } else if (layers.length === 0) {
+      liveToken = null;
     }
   }, 120);
 }
@@ -115,6 +168,7 @@ export function resetBackLayersForTests() {
   quietBacks = 0;
   if (takeOffTimer) clearTimeout(takeOffTimer);
   takeOffTimer = null;
+  liveToken = null;
   installedOn?.removeEventListener("popstate", onPopState, true);
   installedOn = null;
 }

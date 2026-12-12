@@ -51,4 +51,38 @@ describe("the back gesture closes the top layer first (Survey's useBackLayer)", 
     expect(other).not.toHaveBeenCalled();
     window.removeEventListener("popstate", other);
   });
+
+  it("never takes an entry left by a reload for its own: it clears it and pushes a fresh one", async () => {
+    window.history.replaceState({ walkthruBackLayer: "from-before-reload" }, "");
+    const remove = pushBackLayer(() => {});
+    const live = (window.history.state as Record<string, unknown>).walkthruBackLayer;
+    expect(live).toBeTruthy();
+    expect(live).not.toBe("from-before-reload");
+    remove();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Back on the page's own entry, its old mark gone.
+    expect(marked()).toBe(false);
+  });
+
+  it("lets a back onto a left-over entry through to the page, and clears its mark", async () => {
+    const remove = pushBackLayer(() => {});
+    remove();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    window.history.replaceState({ walkthruBackLayer: "left-over" }, "");
+    window.history.pushState({ page: "next" }, "");
+    const other = vi.fn();
+    window.addEventListener("popstate", other);
+    await back();
+    expect(other).toHaveBeenCalled();
+    expect(marked()).toBe(false);
+    window.removeEventListener("popstate", other);
+  });
+
+  it("does not go back when a navigation moved the page on while a layer was open", async () => {
+    const remove = pushBackLayer(() => {});
+    window.history.pushState({ page: "elsewhere" }, "");
+    remove();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect((window.history.state as Record<string, unknown>).page).toBe("elsewhere");
+  });
 });

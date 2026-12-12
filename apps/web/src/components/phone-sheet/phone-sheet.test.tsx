@@ -126,7 +126,7 @@ describe("PhoneSheet", () => {
   it("closes on the back gesture before the page leaves", async () => {
     const onClose = vi.fn();
     render(<Harness onClose={onClose} />);
-    expect((window.history.state as Record<string, unknown> | null)?.walkthruBackLayer).toBe(true);
+    expect((window.history.state as Record<string, unknown> | null)?.walkthruBackLayer).toBeTruthy();
     await act(async () => {
       window.history.back();
       await new Promise((resolve) => setTimeout(resolve, 60));
