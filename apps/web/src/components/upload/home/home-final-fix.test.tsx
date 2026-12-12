@@ -9,6 +9,8 @@ import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 import { useHomeToast } from "./home-toast";
 import { MoveToProjectDialog, changeProjectLine } from "./move-to-project-dialog";
 import { stubPhoneMedia } from "@/test/phone-media";
+import { documentDrag, forgetDropProjects } from "./document-drag";
+import { EditorialSidebar } from "./home-sidebar";
 import type { Walkthrough } from "./home-types";
 
 const mocks = vi.hoisted(() => ({
@@ -245,5 +247,27 @@ describe("the Move/Copy picker (P1, D3, D6)", () => {
     expect(within(sheet).getByRole("searchbox", { name: "Search projects" }).className).toContain("phone:text-[16px]");
     fireEvent.click(within(sheet).getByRole("button", { name: "Close move or copy to a project" }));
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("the drop list under Projects (D8)", () => {
+  it("reads the projects again on every drag, so one deleted since is never offered", async () => {
+    let names = ["Lobby", "Roof"];
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      projects: names.map((name, index) => ({ id: `p${index}`, name, role: "editor" })),
+      nextOffset: null, previousOffset: null,
+    })));
+    forgetDropProjects();
+    render(<EditorialSidebar section="home" onChange={vi.fn()} templateCount={0} walkthroughCount={2} />);
+    act(() => documentDrag.start({ ids: ["a"], drop: vi.fn() }));
+    expect(await within(await screen.findByTestId("project-drop-list")).findByText("Lobby")).toBeTruthy();
+    act(() => documentDrag.end());
+    // Lobby went to Archive (in Survey, say) between two drags.
+    names = ["Roof"];
+    act(() => documentDrag.start({ ids: ["a"], drop: vi.fn() }));
+    const list = await screen.findByTestId("project-drop-list");
+    await vi.waitFor(() => expect(within(list).queryByText("Lobby")).toBeNull());
+    expect(within(list).getByText("Roof")).toBeTruthy();
+    act(() => documentDrag.end());
   });
 });

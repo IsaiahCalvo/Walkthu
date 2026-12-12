@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore, type DragEvent } from "react";
 import type { ProjectEntry } from "@/lib/suite/project-types";
+import { destinationProjects, loadAllProjects } from "./move-to-project-dialog";
 
 /**
  * Dragging documents onto a project (KAL-932), as Survey's Documents list
@@ -112,4 +113,37 @@ export function makeDragImage(names: readonly string[]): HTMLElement | null {
   ghost.textContent = dragLabel(names);
   document.body.appendChild(ghost);
   return ghost;
+}
+
+
+// The projects a drag can land in. Read again at the start of every drag
+// (KAL-931 D8); the last answer shows meanwhile, and is forgotten when Home
+// changes a project, so a deleted one is never offered from memory.
+let dropCache: ProjectEntry[] | null = null;
+let dropRead: Promise<ProjectEntry[]> | null = null;
+let dropGeneration = 0;
+
+export function cachedDropProjects(): ProjectEntry[] | null {
+  return dropCache;
+}
+
+/** One read at a time; the answer becomes the cached list. */
+export function readDropProjects(load: () => ReturnType<typeof loadAllProjects> = loadAllProjects): Promise<ProjectEntry[]> {
+  if (dropRead) return dropRead;
+  const generation = dropGeneration;
+  const read = load().then(destinationProjects).then((list) => {
+    if (generation === dropGeneration) dropCache = list;
+    return list;
+  }).finally(() => {
+    if (dropRead === read) dropRead = null;
+  });
+  dropRead = read;
+  return read;
+}
+
+/** Home changed a project (deleted, restored, renamed, made): forget the list. */
+export function forgetDropProjects() {
+  dropGeneration += 1;
+  dropCache = null;
+  dropRead = null;
 }

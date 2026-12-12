@@ -6,6 +6,7 @@ import { archiveSuiteProject, renameSuiteProject, restoreSuiteProject } from "@/
 import { isLooseSurveyDocuments, type ProjectAssets, type ProjectEntry } from "@/lib/suite/project-types";
 import { archivedMessage, batchResultMessage } from "./document-selection";
 import type { HomeToastInput } from "./home-toast";
+import { forgetDropProjects } from "./document-drag";
 import { RenameWalkthroughDialog } from "./rename-walkthrough-dialog";
 
 export const PROJECT_OWNER_ONLY = "Only the project’s owner can delete it.";
@@ -120,6 +121,7 @@ export function useProjectListActions({
       }
     }
     hide(back, false);
+    forgetDropProjects();
     onChanged();
     const failed = entries.length - back.length;
     showToast(failed
@@ -150,7 +152,10 @@ export function useProjectListActions({
     }
     const doneIds = new Set(done.map(({ id }) => id));
     hide(entries.filter(({ id }) => !doneIds.has(id)).map(({ id }) => id), false);
-    if (done.length) onChanged();
+    if (done.length) {
+      forgetDropProjects();
+      onChanged();
+    }
     const failed = entries.length - done.length;
     const undo = done.length ? () => void restore(done) : undefined;
     if (failed) {
@@ -193,6 +198,7 @@ export function useProjectListActions({
           return error instanceof Error ? error.message : "Could not rename the project.";
         }
         setNames((prev) => new Map(prev).set(renaming.id, name));
+        forgetDropProjects();
         onChanged();
         return null;
       }}

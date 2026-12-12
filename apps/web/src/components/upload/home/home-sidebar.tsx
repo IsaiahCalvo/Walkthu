@@ -6,8 +6,7 @@ import type { SettingsUser, HomeSection } from "./home-types";
 import { PICK_OFF, PICK_ON } from "./home-control-classes";
 import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-channel";
 import type { ProjectEntry } from "@/lib/suite/project-types";
-import { isDocumentDrag, useDocumentDrag } from "./document-drag";
-import { destinationProjects, loadAllProjects } from "./move-to-project-dialog";
+import { cachedDropProjects, isDocumentDrag, readDropProjects, useDocumentDrag } from "./document-drag";
 
 // Survey's side menu (KAL-789, KAL-907): a 168px column on the ground with
 // 16px 10px padding, the app's name (15px bold, a 7px dot) on top, 18px to
@@ -291,18 +290,6 @@ function ArchiveIcon() {
   return <svg {...iconProps} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7V12L15 14" /></svg>;
 }
 
-// The projects a drag can land in, read once per page load (a drag needs
-// them at once, and they seldom change while you work).
-let dropProjects: Promise<ProjectEntry[]> | null = null;
-
-function readDropProjects(): Promise<ProjectEntry[]> {
-  dropProjects ??= loadAllProjects().then(destinationProjects, (error: unknown) => {
-    dropProjects = null;
-    throw error;
-  });
-  return dropProjects;
-}
-
 /**
  * While documents are dragged, Projects lists the projects they can move
  * to, as Survey's side menu does (HubShell's ProjectDropList, KAL-932). A
@@ -316,15 +303,19 @@ function ProjectDropList() {
   const [failed, setFailed] = useState(false);
   const [overId, setOverId] = useState<string | null>(null);
 
+  // Read afresh on every drag (KAL-931 D8): the last list shows at once,
+  // and the server's answer replaces it, so a project deleted or archived
+  // since (here or in Survey) never takes a drop.
   useEffect(() => {
     if (!drag) {
       setOverId(null);
       return;
     }
     let live = true;
+    setProjects(cachedDropProjects());
     readDropProjects().then(
       (list) => { if (live) { setProjects(list); setFailed(false); } },
-      () => { if (live) setFailed(true); },
+      () => { if (live && cachedDropProjects() === null) setFailed(true); },
     );
     return () => { live = false; };
   }, [drag]);
