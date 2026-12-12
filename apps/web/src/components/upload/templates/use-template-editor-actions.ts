@@ -136,10 +136,13 @@ function keepLiveIds(prev: string[], liveIds: Set<string>) {
 export function useTemplateEditorActions({
   templates: savedTemplates,
   onTemplateCreated,
+  onNotice,
 }: {
   templates: TemplateRecord[];
   /** Called with the new template's id once the server has made it. */
   onTemplateCreated?: (templateId: string) => void;
+  /** A short word on what went through ("Shared with …"), for a toast. */
+  onNotice?: (text: string) => void;
 }) {
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   // A Node look whose save the server refused: its edits wait here, by
@@ -697,14 +700,12 @@ export function useTemplateEditorActions({
   }
 
   // A share that went through says so (invites retest Dec 8, W2): the dialog
-  // closed with no word before, so the sender couldn't tell it worked.
-  // The words stay while the toast fades out; only `shown` turns off.
-  const [shareNotice, setShareNotice] = useState<{ text: string; shown: boolean }>({ text: "", shown: false });
+  // closed with no word before, so the sender couldn't tell it worked. The
+  // panel shows it as Home's toast (KAL-931).
+  const noticeRef = useRef(onNotice);
   useEffect(() => {
-    if (!shareNotice.shown) return;
-    const timer = window.setTimeout(() => setShareNotice((was) => ({ ...was, shown: false })), 3000);
-    return () => window.clearTimeout(timer);
-  }, [shareNotice]);
+    noticeRef.current = onNotice;
+  }, [onNotice]);
 
   function confirmShareDialog(recipientEmail: string) {
     const dialog = shareDialog;
@@ -723,7 +724,7 @@ export function useTemplateEditorActions({
         }
       }
       setShareDialog(null);
-      setShareNotice({ text: `Shared with ${recipientEmail.trim().toLowerCase()}.`, shown: true });
+      noticeRef.current?.(`Shared with ${recipientEmail.trim().toLowerCase()}.`);
       if (dialog.kind === "template") {
         setSelectedTemplateIds([]);
         setTemplateSelectMode(false);
@@ -1153,7 +1154,6 @@ export function useTemplateEditorActions({
 
   return {
     confirmDialog,
-    shareNotice,
     takeLookDraft,
     forgetLookDraft,
     templateNameProblem,

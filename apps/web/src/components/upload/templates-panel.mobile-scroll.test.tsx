@@ -265,7 +265,7 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
       "Delete",
     ]);
     fireEvent.click(within(blocks).getByRole("button", { name: "Delete" }));
-    expect(screen.getByTestId("templates-notice").textContent).toBe(
+    expect(screen.getAllByTestId("home-toast").at(-1)?.textContent).toBe(
       "Only the template owner can delete this template.",
     );
   });

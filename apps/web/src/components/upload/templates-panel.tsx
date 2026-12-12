@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useRouter } from "next/navigation";
 import { BUTTON_PRIMARY, FIELD, PAGE_CARD, buttonClass } from "./home/home-control-classes";
 import { useHomePhone } from "./home/home-pointer";
+import { useHomeToast } from "./home/home-toast";
 import {
   CreateTemplateForm,
   TemplateListSidebar,
@@ -102,20 +103,18 @@ export function TemplatesPanel({
   const layoutRef = useRef<HTMLDivElement>(null);
   const editorSectionRef = useRef<HTMLElement>(null);
   const backButtonRef = useRef<HTMLButtonElement>(null);
-  // A short line that says why something can't be done, where a finger can
-  // read it (a hover chip never shows on touch). The words stay while it fades.
-  const [notice, setNotice] = useState<{ text: string; shown: boolean }>({ text: "", shown: false });
-  const explain = (text: string) => setNotice({ text, shown: true });
-  useEffect(() => {
-    if (!notice.shown) return;
-    const timer = window.setTimeout(() => setNotice((was) => ({ ...was, shown: false })), 3200);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
+  // Home's toasts (home-toast.tsx, Survey's KAL-809): what went through, an
+  // error, or why something can't be done, said where a finger can read it
+  // (a hover chip never shows on touch). They stack, as Home's do.
+  const toast = useHomeToast();
+  const showToast = toast.show;
+  const explain = useCallback((text: string) => showToast({ text }), [showToast]);
   const [lookRenameHint, setLookRenameHint] = useState<string | null>(null);
   const listScrollRef = useRef<{ box: HTMLElement | null; top: number; rowId: string | null } | null>(null);
 
   const editorActions = useTemplateEditorActions({
     templates: savedTemplates,
+    onNotice: explain,
     // A template made on the phone opens at once, as Survey's does.
     onTemplateCreated: (templateId) => {
       if (phone) openOnPhone(templateId);
@@ -252,6 +251,18 @@ export function TemplatesPanel({
     setIconScale,
     startTransition,
   });
+
+  // "Node set to icon only" is Home's toast too.
+  useEffect(() => {
+    if (iconOnlyNotice) showToast({ text: "Node set to icon only" });
+  }, [iconOnlyNotice, showToast]);
+  // A refused action is an error toast, as Home's are; the plan limit keeps
+  // its line in the page, which carries Upgrade to Pro.
+  useEffect(() => {
+    if (!error || isTemplateLimitError(error)) return;
+    showToast({ text: error, kind: "error" });
+    setError(null);
+  }, [error, setError, showToast]);
 
   const readOnly = templateIsReadOnly(selectedTemplate, userId);
   const isReadOnly = (template: TemplateRecord) => templateIsReadOnly(template, userId);
@@ -657,7 +668,7 @@ export function TemplatesPanel({
         onQueryChange={phoneDetail ? setCategoryQuery : setTemplateQuery}
       />
 
-      {error ? (
+      {error && isTemplateLimitError(error) ? (
         <div
           role="alert"
           className={`mb-2 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border px-3 py-2 text-[12px] ${phone ? "mx-3" : "mx-2"}`}
@@ -680,45 +691,7 @@ export function TemplatesPanel({
         </div>
       ) : null}
 
-      <div
-        aria-live="polite"
-        // Survey's one toast look (toast-look.ts, KAL-851): panel grey, a thin
-        // line, 8px corners, 13px medium words at the bottom centre. It comes
-        // in on the toast time and leaves on the faster toast exit time.
-        className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-[8px] border border-[var(--rule)] bg-[var(--bg-elev-1)] px-3.5 py-[9px] text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition-[opacity,translate] ${
-          iconOnlyNotice
-            ? "translate-y-0 opacity-100 duration-[var(--motion-toast)] ease-[var(--ease-out)]"
-            : "pointer-events-none translate-y-2 opacity-0 duration-[var(--motion-toast-exit)] ease-[var(--ease-in)]"
-        }`}
-      >
-        Node set to icon only
-      </div>
-
-      <div
-        aria-live="polite"
-        // The same toast look, for a template or category share that went through.
-        className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-[8px] border border-[var(--rule)] bg-[var(--bg-elev-1)] px-3.5 py-[9px] text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition-[opacity,translate] ${
-          editorActions.shareNotice.shown
-            ? "translate-y-0 opacity-100 duration-[var(--motion-toast)] ease-[var(--ease-out)]"
-            : "pointer-events-none translate-y-2 opacity-0 duration-[var(--motion-toast-exit)] ease-[var(--ease-in)]"
-        }`}
-      >
-        {editorActions.shareNotice.text}
-      </div>
-
-      <div
-        role="status"
-        aria-live="polite"
-        data-testid="templates-notice"
-        // The same toast look: why something can't be done, said on a tap.
-        className={`fixed bottom-6 left-1/2 z-50 max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-[8px] border border-[var(--rule)] bg-[var(--bg-elev-1)] px-3.5 py-[9px] text-center text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition-[opacity,translate] ${
-          notice.shown
-            ? "translate-y-0 opacity-100 duration-[var(--motion-toast)] ease-[var(--ease-out)]"
-            : "pointer-events-none translate-y-2 opacity-0 duration-[var(--motion-toast-exit)] ease-[var(--ease-in)]"
-        }`}
-      >
-        {notice.text}
-      </div>
+      {toast.node}
 
       {creating && !atTemplateLimit ? (
         <CreateTemplateForm

@@ -238,7 +238,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       const row = screen.getByRole("button", { name: /^Company kit/ });
       expect(row.getAttribute("aria-disabled")).toBe("true");
       fireEvent.click(row);
-      expect(screen.getByTestId("templates-notice").textContent).toMatch(/Shared templates can.t be picked/);
+      expect(screen.getAllByTestId("home-toast").at(-1)?.textContent).toMatch(/Shared templates can.t be picked/);
 
       fireEvent.click(list().getByRole("button", { name: "Select all" }));
       fireEvent.click(list().getByRole("button", { name: "Delete forever\u2026" }));
@@ -257,6 +257,8 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
       const alert = await screen.findByRole("alert");
       expect(alert.textContent).toBe("1 shared template wasn\u2019t deleted. Only a template\u2019s owner can delete it.");
+      // Home's error toast (KAL-931), not a hand-made line.
+      expect(alert.getAttribute("data-testid")).toBe("home-toast");
       expect(screen.getByRole("heading", { level: 2, name: "Security" })).toBeTruthy();
     });
   });
@@ -386,7 +388,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
         "Make another template first.",
       );
       fireEvent.click(move);
-      expect(screen.getByTestId("templates-notice").textContent).toBe("Make another template first.");
+      expect(screen.getAllByTestId("home-toast").at(-1)?.textContent).toBe("Make another template first.");
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
@@ -473,7 +475,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
 
       // A tap on the badge says why.
       fireEvent.click(within(editor).getByRole("button", { name: /^Shared/ }));
-      expect(screen.getByTestId("templates-notice").textContent).toBe(
+      expect(screen.getAllByTestId("home-toast").at(-1)?.textContent).toBe(
         "Shared with you. Only its owner can change it.",
       );
 
