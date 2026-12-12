@@ -1,0 +1,46 @@
+{
+  "measuredAt": "2026-12-12T11:41:46.285389+00:00",
+  "productCommit": "d16d60b2",
+  "code": {
+    "AI_JOB_POLL_INTERVAL_MS": 4000,
+    "pollsPerMin": 15
+  },
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36206,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsignedAiJobs": {
+    "http": 307,
+    "location": "/auth",
+    "ttfbSec": [
+      0.253917,
+      0.046922,
+      0.267904,
+      0.057362,
+      0.253611,
+      0.053122
+    ],
+    "firstMs": 254,
+    "medianMs": 155,
+    "laterMs": [
+      47,
+      268
+    ]
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.277059,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_Gd3UfCG4X7oGq9js5VTb9MNc96gt 2db0c3e8 watch-234; watch-235/236 not listed; last READY 956bcf95",
+    "homeFirstControlMs": 5128
+  }
+}
