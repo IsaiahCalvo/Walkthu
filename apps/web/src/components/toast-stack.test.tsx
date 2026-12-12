@@ -97,10 +97,9 @@ describe("viewer toast stack (KAL-865)", () => {
     expect(globals).toMatch(/@keyframes wt-toast-out \{\s*to \{\s*opacity: 0;\s*translate: 0 8px;\s*\}\s*\}/);
   });
 
-  it("gives the Templates toast the faster exit time on the way out", () => {
-    expect(templates).toContain(
-      '"pointer-events-none translate-y-2 opacity-0 duration-[var(--motion-toast-exit)] ease-[var(--ease-in)]"',
-    );
-    expect(templates).toContain('"translate-y-0 opacity-100 duration-[var(--motion-toast)] ease-[var(--ease-out)]"');
+  it("gives Templates no toast of its own: it uses Home's stack (KAL-931)", () => {
+    expect(templates).toContain("useHomeToast()");
+    expect(templates).toContain("{toast.node}");
+    expect(templates).not.toMatch(/translate-y-2 opacity-0 duration-\[var\(--motion-toast-exit\)\]/);
   });
 });
