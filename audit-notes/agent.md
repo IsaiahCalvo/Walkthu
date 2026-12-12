@@ -56,6 +56,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.26 | Watcher 2026-12-12 12:00 UTC + idle-tick (2) **Survey hub rename** | Next idle probe: (2) **Walkthru home rename**. Do not duplicate #2156 / #748 / #749 |
 | 8.27 | Watcher 2026-12-12 15:00 UTC + idle-tick (2) **Walkthru home rename** | Next idle probe: (2) **Survey bookmarks**. Do not duplicate #748 / #2181 / #805 |
 | 8.28 | Watcher 2026-12-12 18:00 UTC + idle-tick (2) **Survey bookmarks** | Next idle probe: (2) **Walkthru settings**. Do not duplicate #2181 / #807 / #805 |
+| 8.29 | Watcher 2026-12-12 21:00 UTC + agent-surface re-run **SAT/PAT / sign-in link** (KAL-928) | Next idle probe: (2) **Walkthru settings**. Do not duplicate #862 / #807 / #751 |
 
 ---
 
@@ -585,7 +586,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-12 **18:00 UTC**): Walkthru `master` `7ac3826c` (privacy page + Home status tabs + README vs `d16d60b2`; **no agent-surface diffs**). Plot live `912aeef` (README vs `3f54de7`; **no agent-surface diffs**). Survey `main` `9f54fc9` (kalvoe.com docs/privacy/help vs `6d12154`; **no agent-surface diffs**). Survey bookmarks/comments/layers still missing (#2181). `survey_go_to_page` still the only page tool.
+Baseline SHAs (watcher 2026-12-12 **21:00 UTC**): Walkthru `master` `f930af27`. Plot live `d39ef25`. Survey `main` `3530520`. **Agent-surface:** Survey `agent-sign-in-link` + Walkthru `/auth/callback` `token_hash` (KAL-928). Other diffs are Home/controls/docs. Still no scoped PAT (#862). Next idle: Walkthru settings.
 
 Recheck recipe (every few hours, no live sign-in):
 
@@ -597,12 +598,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Next: **Walkthru settings**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link re-run **8.29**. Next: **Walkthru settings**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Next: **Walkthru settings**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Next: **Walkthru settings**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -685,7 +686,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Next: Walkthru settings.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Next: Walkthru settings.
 
 ---
 
@@ -1155,3 +1156,18 @@ Home UI still has rename, duplicate, and delete. Templates can be renamed/delete
 | HTTP `WORKSPACE_AGENT_TOOLS` | 0 ms | **11 tools**. Hits: none |
 
 Page rail still only `go_to_page`. A person can still bookmark, comment, and toggle layers. An agent still cannot. Still open. Did not file a new ticket. Comment: [#2181](https://github.com/IsaiahCalvo/Survey/issues/2181#issuecomment-7657002564). Sister: Walkthu #805.
+
+---
+
+## 41. Agent sign-in link / SAT-PAT re-run (idle-tick agent-surface)
+
+2026-12-12 21:00 UTC. Survey `3530520` KAL-928 `agent-sign-in-link`. Walkthru `f930af27` callback `token_hash`. Local mocks only. Did not call the live function.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| `tests/agentSignInLink.test.mjs` | 105 ms | **9/9 pass** |
+| GET/POST `?app=walkthru` (mocked) | 0–2 ms | HTTP 200 `{sent:true, to:kalvoe-claude@agentmail.to}`. Hash **not** in JSON |
+| GET `app=survey` / `app=plot` / missing | 0 ms | HTTP 400 `{error:unknown_app, apps:[walkthru]}` |
+| Rate limit | 0 ms | HTTP 429 `{error:rate_limited}` |
+
+`AGENT_SIGN_IN_APPS` is Walkthru only. Suite rules say one Walkthru link also signs Survey and Plot (shared kalvoe.com cookie). That is a browser session, not a scoped PAT. Still open. Did not file a new ticket. Comment: [#862](https://github.com/IsaiahCalvo/Walkthu/issues/862#issuecomment-7659776485).
