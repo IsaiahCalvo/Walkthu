@@ -157,13 +157,52 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const { projectId } = input;
-  if ((input.op === "link" || projectId !== undefined) && (typeof projectId !== "string" || !UUID.test(projectId))) return fail(400);
+  const needsProject = ["link", "unlink", "rename-project", "archive-project", "restore-project"].includes(input.op);
+  if ((needsProject || projectId !== undefined) && (typeof projectId !== "string" || !UUID.test(projectId))) return fail(400);
   if (input.op === "link") {
     if (typeof input.walkthroughId !== "string" || !UUID.test(input.walkthroughId)) return fail(400);
     const { error } = await db.from("project_walkthroughs")
       .upsert({ project_id: projectId, walkthrough_id: input.walkthroughId },
         { onConflict: "project_id,walkthrough_id", ignoreDuplicates: true });
     return error ? fail(error.code === "42501" ? 403 : 502) : new Response(null, { status: 204, headers });
+  }
+  // Takes a document out of a project (Move's second half, and "Remove from
+  // project"). The document itself stays; the row rules allow it to a project
+  // editor only.
+  if (input.op === "unlink") {
+    if (typeof input.walkthroughId !== "string" || !UUID.test(input.walkthroughId)) return fail(400);
+    const { error } = await db.from("project_walkthroughs").delete()
+      .eq("project_id", projectId).eq("walkthrough_id", input.walkthroughId);
+    return error ? fail(error.code === "42501" ? 403 : 502) : new Response(null, { status: 204, headers });
+  }
+  if (input.op === "rename-project") {
+    const name = typeof input.name === "string" ? input.name.trim() : "";
+    if (!name || name.length > 200) return fail(400);
+    const { data, error } = await db.from("projects").update({ name }).eq("id", projectId)
+      .select("id").maybeSingle();
+    if (error) return fail(error.code === "42501" ? 403 : 502);
+    // No row back: the row rules hid it, so this person may not rename it.
+    return data ? new Response(null, { status: 204, headers }) : fail(403);
+  }
+  // Survey's own project Archive (KAL-429): the project and its Survey
+  // documents go to Archive as one item, owner only, and come back together.
+  if (input.op === "archive-project" || input.op === "restore-project") {
+    const { data, error } = await db.rpc(input.op === "archive-project" ? "archive_project" : "restore_project",
+      { p_project_id: projectId });
+    if (error) {
+      const missing = ["PGRST202", "42883"].includes(error.code);
+      return NextResponse.json({
+        error: missing ? "Deleting projects is not available on this server yet." : "The project could not be updated.",
+      }, { status: missing ? 501 : 502, headers });
+    }
+    const result = data as { ok?: boolean; reason?: string } | null;
+    if (result?.ok === true) return new Response(null, { status: 204, headers });
+    const reason = result?.reason;
+    return NextResponse.json({
+      error: reason === "not_owner" ? "Only the project’s owner can delete it."
+        : reason === "not_found" ? "That project no longer exists."
+        : "The project could not be updated.",
+    }, { status: reason === "not_owner" ? 403 : reason === "not_found" ? 404 : 409, headers });
   }
 
   if (input.op !== "new-walk") return fail(400);
