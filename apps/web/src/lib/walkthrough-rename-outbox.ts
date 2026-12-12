@@ -98,22 +98,29 @@ function browserOffline() {
   return typeof navigator !== "undefined" && navigator.onLine === false;
 }
 
+/** A rename with no answer by now is kept and sent again later. */
+const ANSWER_TIMEOUT_MS = 20_000;
+
 /**
- * The rename, or Unreachable when the connection drops before the answer.
- * A request already sent may still land; sending it again later is safe,
- * because the server then already has this name (see sendOne).
+ * The rename, or Unreachable when the connection drops (or the answer never
+ * comes) first. A request already sent may still land; sending it again
+ * later is safe, because the server then already has this name (sendOne).
  */
 function renameOrUnreachable(input: PendingWalkthroughRename) {
   if (browserOffline()) return Promise.resolve(UNREACHABLE);
   const call = orUnreachable(renameWalkthroughAction(input));
   if (typeof window === "undefined") return call;
   let stop = () => {};
-  const offline = new Promise<typeof UNREACHABLE>((resolve) => {
+  const gaveUp = new Promise<typeof UNREACHABLE>((resolve) => {
     const onOffline = () => resolve(UNREACHABLE);
+    const timer = window.setTimeout(onOffline, ANSWER_TIMEOUT_MS);
     window.addEventListener("offline", onOffline);
-    stop = () => window.removeEventListener("offline", onOffline);
+    stop = () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("offline", onOffline);
+    };
   });
-  return Promise.race([call, offline]).finally(stop);
+  return Promise.race([call, gaveUp]).finally(stop);
 }
 
 function queue(input: PendingWalkthroughRename) {
@@ -180,26 +187,32 @@ async function sendOne(row: PendingWalkthroughRename): Promise<"kept" | "sent" |
 
 let flushing: Promise<void> | null = null;
 
+async function sendAll() {
+  // Each walk is tried at most a few times per flush, so a walk renamed
+  // over and over while its save is on the way can't keep this busy.
+  const tries = new Map<string, number>();
+  for (;;) {
+    if (browserOffline()) return;
+    const row = readAll().find(({ walkthroughId }) => (tries.get(walkthroughId) ?? 0) < 3);
+    if (!row) return;
+    tries.set(row.walkthroughId, (tries.get(row.walkthroughId) ?? 0) + 1);
+    const outcome = await sendOne(row);
+    if (outcome === "kept") return;
+  }
+}
+
 /** Sends every rename kept on this device. Safe to call at any time. */
 export function flushPendingWalkthroughRenames(): Promise<void> {
-  flushing ??= (async () => {
-    try {
-      // Each walk is tried at most a few times per flush, so a walk renamed
-      // over and over while its save is on the way can't keep this busy.
-      const tries = new Map<string, number>();
-      for (;;) {
-        if (browserOffline()) return;
-        const row = readAll().find(({ walkthroughId }) => (tries.get(walkthroughId) ?? 0) < 3);
-        if (!row) return;
-        tries.set(row.walkthroughId, (tries.get(row.walkthroughId) ?? 0) + 1);
-        const outcome = await sendOne(row);
-        if (outcome === "kept") return;
-      }
-    } finally {
-      flushing = null;
-    }
-  })();
-  return flushing;
+  if (flushing) return flushing;
+  const run = sendAll();
+  flushing = run;
+  // Cleared once settled, never inside sendAll: a flush that ends at once
+  // (offline, nothing kept) would clear it before it was set.
+  const clear = () => {
+    if (flushing === run) flushing = null;
+  };
+  void run.then(clear, clear);
+  return run;
 }
 
 let listening = false;
