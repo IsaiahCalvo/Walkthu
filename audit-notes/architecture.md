@@ -2469,9 +2469,9 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/2c19434f915488796e7df6e108
 ### Cycle 6 / watch-254 (16:40 UTC)
 
 - `origin/master` still **`d16d60b2`**. Nightly READY of that SHA. Live Pages still `app-B0Zvs1pa.js`. Nothing in #759–#891 to close. Leftover latest listed watch-253 `2c19434f` CANCELED (`dpl_9VxpVkZ1EDB48MPRAap9DviQbUe2`). Last READY `956bcf95`.
-- Memory vs Plot #789 on production `/try` + 100 replica pins/photos. t8 (8 min): DOM **957 → 964** (**0.87 / min**), listeners **811 → 812**, heap **8.32 → 9.41 MB** (**+1.09 MB**). Plot was **+16k DOM / min**. Not that leak. #767 stays mount cost. 60-min idle sampler still running (`walkthu-heap-254`, harvest ~17:40 UTC). Older heap sessions left alive.
+- Memory vs Plot #789 on production `/try` + 100 replica pins/photos. t8 (8 min): DOM **957 → 964** (**0.87 / min**), listeners **811 → 812**, heap **8.32 → 9.41 MB** (**+1.09 MB**). Plot was **+16k DOM / min**. Not that leak. [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7655900852) stays mount cost. 60-min idle sampler still running (`walkthu-heap-254`, harvest ~17:40 UTC). Older heap sessions left alive.
 
-Evidence: PLACEHOLDER_WATCH_254
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/1b204e2484d33f82a13b8023b8b2364de99755a6/evidence/audit-architecture/watch-254.md
 
 ## Do not do
 
