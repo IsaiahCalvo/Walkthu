@@ -230,10 +230,11 @@ async function sendAll() {
 /** Sends every rename kept on this device. Safe to call at any time. */
 export function flushPendingWalkthroughRenames(): Promise<void> {
   if (flushing) return flushing;
-  const run = sendAll();
+  // Started after the lock is set, so a rename saved while this one starts
+  // joins it instead of starting a second flush.
+  const run = Promise.resolve().then(sendAll);
   flushing = run;
-  // Cleared once settled, never inside sendAll: a flush that ends at once
-  // (offline, nothing kept) would clear it before it was set.
+  // Cleared once settled, never inside sendAll, for the same reason.
   const clear = () => {
     if (flushing === run) flushing = null;
   };
