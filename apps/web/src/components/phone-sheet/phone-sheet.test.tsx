@@ -137,7 +137,9 @@ describe("PhoneSheet", () => {
   it("clears the home bar once, on the sheet itself, and sets the phone type scale", () => {
     const sheetRule = css.match(/\.phone-sheet \{[^}]*\}/)?.[0] ?? "";
     expect(sheetRule.match(/safe-area-inset-bottom/g)).toHaveLength(1);
-    expect(css.match(/safe-area-inset-bottom/g)).toHaveLength(1);
+    // The short-screen rule replaces it (max of the two), never adds to it.
+    expect(css.match(/safe-area-inset-bottom/g)).toHaveLength(2);
+    expect(css).toContain("padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));");
     expect(css).toMatch(/\.phone-sheet__title \{[^}]*font-size: 16px;[^}]*font-weight: 600;/s);
     expect(css).toMatch(/\.phone-sheet__subtitle \{[^}]*font-size: 12px;/s);
     expect(sheetRule).toContain("font-size: 14px;");
@@ -149,6 +151,15 @@ describe("PhoneSheet", () => {
     expect(sheetRule).toContain("bottom: max(0px, calc(100% - var(--app-viewport-top, 0px) - var(--app-viewport-height, 100%)));");
     expect(sheetRule).toContain("var(--app-viewport-height, 100dvh) * 0.65");
     expect(sheetRule).not.toMatch(/\b65dvh\b/);
+  });
+
+  it("caps at the visible height less 56px on a short screen or with the keyboard up (KAL-931 P2)", () => {
+    const short = css.slice(css.indexOf("@media (max-height: 499px)"));
+    expect(short).toMatch(/max-height: calc\(var\(--app-viewport-height, 100dvh\) - 56px\);/);
+    const keyboard = css.match(/html\[data-keyboard-open="true"\] \.phone-sheet\[data-size="tall"\] \{[^}]*\}/)?.[0] ?? "";
+    expect(keyboard).toContain("max-height: calc(var(--app-viewport-height, 100dvh) - 56px);");
+    expect(keyboard).toContain("padding-bottom: 12px;");
+    expect(keyboard).not.toContain("safe-area");
   });
 
   it("scrolls only its own body to show a field that takes focus", () => {

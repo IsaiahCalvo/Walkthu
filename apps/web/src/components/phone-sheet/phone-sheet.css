@@ -158,6 +158,26 @@
   );
 }
 
+/* Landscape on a phone, or the keyboard up (Survey mobilePdfViewer.css, the
+   data-keyboard-open rule): 65% of a 360px-high strip is too little to hold a
+   form and its buttons. The sheet takes the visible height less a 56px strip
+   at the top, whatever its size. With the keyboard up the home bar is under
+   the keys, so its padding goes; on a short screen without the keyboard the
+   bottom padding is the home bar's or 12px, whichever is more, never both. */
+@media (max-height: 499px) {
+  .phone-sheet,
+  .phone-sheet[data-size="tall"] {
+    max-height: calc(var(--app-viewport-height, 100dvh) - 56px);
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+html[data-keyboard-open="true"] .phone-sheet,
+html[data-keyboard-open="true"] .phone-sheet[data-size="tall"] {
+  max-height: calc(var(--app-viewport-height, 100dvh) - 56px);
+  padding-bottom: 12px;
+}
+
 /* Buttons pinned under the body, as a dialog's foot: they never scroll away. */
 .phone-sheet__foot {
   display: flex;
