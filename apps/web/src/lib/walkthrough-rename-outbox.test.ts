@@ -68,7 +68,9 @@ describe("walk rename outbox (#1029)", () => {
 
     await expect(saveWalkthroughRename({ walkthroughId: walk, name: "New", expectedName: "Old" }))
       .resolves.toEqual({ ok: true, queued: true });
-    expect(listPendingWalkthroughRenames()).toEqual([{ walkthroughId: walk, name: "New", expectedName: "Old" }]);
+    expect(listPendingWalkthroughRenames()).toEqual([
+      { walkthroughId: walk, name: "New", expectedName: "Old", mine: ["New"] },
+    ]);
   });
 
   it("keeps the rename when the connection drops before the answer", async () => {
@@ -125,6 +127,46 @@ describe("walk rename outbox (#1029)", () => {
       walkthroughId: walk,
       reason: "Renamed to Theirs elsewhere.",
     });
+  });
+
+  it("sends a later rename against an earlier one that landed after the drop", async () => {
+    mockRename.mockReturnValueOnce(new Promise(() => {}));
+    const saving = saveWalkthroughRename({ walkthroughId: walk, name: "A", expectedName: "Old" });
+    setOnline(false);
+    window.dispatchEvent(new Event("offline"));
+    await saving;
+    await saveWalkthroughRename({ walkthroughId: walk, name: "B", expectedName: "A" });
+    const refused = vi.fn();
+    window.addEventListener(WALKTHROUGH_RENAME_REFUSED_EVENT, refused);
+
+    // The server got "A" after all, so "B" against "Old" is turned down.
+    mockRename
+      .mockResolvedValueOnce({ ok: false, currentName: "A", reason: "renamed elsewhere" })
+      .mockResolvedValueOnce({ ok: true, updatedAt: "2026-12-12T00:00:00Z" });
+    await comeBackOnline();
+    window.removeEventListener(WALKTHROUGH_RENAME_REFUSED_EVENT, refused);
+
+    expect(mockRename).toHaveBeenLastCalledWith({ walkthroughId: walk, name: "B", expectedName: "A" });
+    expect(pendingWalkthroughRenameCount(walk)).toBe(0);
+    expect(refused).not.toHaveBeenCalled();
+    expect(mockAnnounce).toHaveBeenLastCalledWith(walk, "B");
+  });
+
+  it("sends a rename made while an older one was turned down", async () => {
+    setOnline(false);
+    await saveWalkthroughRename({ walkthroughId: walk, name: "A", expectedName: "Old" });
+
+    mockRename
+      .mockImplementationOnce(async () => {
+        await saveWalkthroughRename({ walkthroughId: walk, name: "B", expectedName: "A" });
+        return { ok: false, reason: "Save failed." };
+      })
+      .mockResolvedValueOnce({ ok: true, updatedAt: "2026-12-12T00:00:00Z" });
+    await comeBackOnline();
+
+    expect(mockRename).toHaveBeenLastCalledWith({ walkthroughId: walk, name: "B", expectedName: "Old" });
+    expect(pendingWalkthroughRenameCount(walk)).toBe(0);
+    expect(mockAnnounce).toHaveBeenLastCalledWith(walk, "B");
   });
 
   it("stays kept while the server is still out of reach", async () => {

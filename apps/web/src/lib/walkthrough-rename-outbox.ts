@@ -15,12 +15,23 @@ import { announceWalkthroughRename } from "@/lib/walkthrough-rename-sync";
  * (#514). A second offline rename of the same walk replaces the first.
  */
 
-export type PendingWalkthroughRename = {
+export type WalkthroughRenameInput = {
   walkthroughId: string;
   name: string;
   /** The walk's name on the server before this device renamed it. */
   expectedName?: string;
 };
+
+export type PendingWalkthroughRename = WalkthroughRenameInput & {
+  /**
+   * Every name this device asked for while this rename waited. A request
+   * given up on may still have landed, so the server holding one of these
+   * is this device's own work, not a rename made elsewhere.
+   */
+  mine?: string[];
+};
+
+const MINE_LIMIT = 10;
 
 export type SaveWalkthroughRenameResult =
   | RenameWalkthroughResult
@@ -44,7 +55,9 @@ function readAll(): PendingWalkthroughRename[] {
         row &&
         typeof row.walkthroughId === "string" &&
         typeof row.name === "string" &&
-        (row.expectedName === undefined || typeof row.expectedName === "string"),
+        (row.expectedName === undefined || typeof row.expectedName === "string") &&
+        (row.mine === undefined ||
+          (Array.isArray(row.mine) && row.mine.every((name) => typeof name === "string"))),
     );
   } catch {
     return [];
@@ -106,9 +119,9 @@ const ANSWER_TIMEOUT_MS = 20_000;
  * comes) first. A request already sent may still land; sending it again
  * later is safe, because the server then already has this name (sendOne).
  */
-function renameOrUnreachable(input: PendingWalkthroughRename) {
+function renameOrUnreachable({ walkthroughId, name, expectedName }: WalkthroughRenameInput) {
   if (browserOffline()) return Promise.resolve(UNREACHABLE);
-  const call = orUnreachable(renameWalkthroughAction(input));
+  const call = orUnreachable(renameWalkthroughAction({ walkthroughId, name, expectedName }));
   if (typeof window === "undefined") return call;
   let stop = () => {};
   const gaveUp = new Promise<typeof UNREACHABLE>((resolve) => {
@@ -123,13 +136,15 @@ function renameOrUnreachable(input: PendingWalkthroughRename) {
   return Promise.race([call, gaveUp]).finally(stop);
 }
 
-function queue(input: PendingWalkthroughRename) {
+function queue(input: WalkthroughRenameInput) {
   const waiting = readRow(input.walkthroughId);
+  const mine = [...(waiting?.mine ?? []).filter((name) => name !== input.name), input.name];
   // Keep the first rename's server name: the walk still has it up there.
   writeRow({
     walkthroughId: input.walkthroughId,
     name: input.name,
     expectedName: waiting ? waiting.expectedName : input.expectedName,
+    mine: mine.slice(-MINE_LIMIT),
   });
   listenForConnection();
 }
@@ -139,7 +154,7 @@ function queue(input: PendingWalkthroughRename) {
  * be reached. A rename kept here answers `{ ok: true, queued: true }`.
  */
 export async function saveWalkthroughRename(
-  input: PendingWalkthroughRename,
+  input: WalkthroughRenameInput,
 ): Promise<SaveWalkthroughRenameResult> {
   if (readRow(input.walkthroughId)) {
     // An older rename still waits: this one joins it, so the older one
@@ -171,6 +186,17 @@ async function sendOne(row: PendingWalkthroughRename): Promise<"kept" | "sent" |
     removeRow(row.walkthroughId);
     announceWalkthroughRename(row.walkthroughId, row.name);
     return "sent";
+  }
+  if (currentName !== undefined && row.mine?.includes(currentName)) {
+    // An earlier rename from this device landed after all: send this one
+    // against it rather than calling it a change made elsewhere.
+    writeRow({ ...(now ?? row), expectedName: currentName });
+    return "again";
+  }
+  if (currentName === undefined && now && now.name !== row.name) {
+    // Turned down for a reason of its own (not a rename made elsewhere),
+    // and a newer rename came meanwhile: send that one.
+    return "again";
   }
   removeRow(row.walkthroughId);
   const shown = currentName ?? row.expectedName;
