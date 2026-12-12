@@ -23,6 +23,7 @@ vi.mock("@/lib/device-cache/live-thumbnail-cache", async (importOriginal) => ({
   copyLiveThumbnail: async () => undefined,
 }));
 vi.mock("@/lib/suite/project-client", () => ({
+  readProjectRoles: async (ids: string[]) => Object.fromEntries(ids.map((id) => [id, id === "p-viewer" ? "viewer" : "editor"])),
   moveProjectWalk: (...args: unknown[]) => mocks.move(...args),
   linkProjectWalk: (...args: unknown[]) => mocks.link(...args),
   unlinkProjectWalk: vi.fn(),
@@ -87,7 +88,7 @@ const picked = () => [...document.querySelectorAll("[data-walkthrough-card][data
 beforeEach(() => {
   mocks.setArchived.mockResolvedValue({ ok: true });
   mocks.duplicate.mockImplementation(async ({ walkthroughId }: { walkthroughId: string }) => ({ ok: true, walkthroughId: `${walkthroughId}-copy`, name: "copy" }));
-  mocks.move.mockResolvedValue(undefined);
+  mocks.move.mockResolvedValue([]);
   mocks.link.mockResolvedValue(undefined);
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
     projects: [{ id: "p-old", name: "Old project", role: "owner" }, { id: "p-new", name: "Roof survey", role: "editor" }, { id: "p-ro", name: "Read only", role: "viewer" }],
@@ -151,7 +152,7 @@ describe("Select mode", () => {
     expect(screen.getByTestId("select-mode-toggle").textContent).toBe("Done");
     const bar = screen.getByRole("toolbar", { name: "Selection actions" });
     // Nothing picked: every action is off and says what is missing.
-    expect(within(bar).getByRole("button", { name: "Move to project" }).getAttribute("data-tip")).toBe("Select something to move");
+    expect(within(bar).getByRole("button", { name: "Move to project…" }).getAttribute("data-tip")).toBe("Select something to move");
     fireEvent.click(within(bar).getByRole("button", { name: "Select all" }));
     expect(picked()).toEqual(["a", "b", "c", "d"]);
     expect(within(bar).getByRole("button", { name: "Select none" }).textContent).toBe("None");
@@ -196,7 +197,7 @@ describe("bulk actions", () => {
       fireEvent.click(screen.getByTestId("delete-selected-button"));
     });
     expect(card("b")).toBeTruthy();
-    expect((await screen.findByRole("alert")).textContent).toContain("Couldn’t delete");
+    expect((await screen.findByRole("alert")).textContent).toContain("Couldn’t move it to Archive");
   });
 
   it("moves picked documents into another project, out of the one they were in", async () => {
@@ -213,8 +214,8 @@ describe("bulk actions", () => {
     await act(async () => {
       fireEvent.click(within(dialog).getByRole("button", { name: "Move here" }));
     });
-    expect(mocks.move.mock.calls).toEqual([["p-new", "a", "p-old"], ["p-new", "b", "p-old"]]);
-    expect((await screen.findByTestId("home-toast")).textContent).toBe("Moved 2 documents to Roof survey");
+    expect(mocks.move.mock.calls).toEqual([["p-new", "a", ["p-old"]], ["p-new", "b", ["p-old"]]]);
+    expect((await screen.findByTestId("home-toast")).textContent).toBe("Moved 2 documents to Roof surveyUndo");
     expect(screen.queryByTestId("move-to-project-dialog")).toBeNull();
   });
 

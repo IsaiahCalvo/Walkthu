@@ -39,13 +39,14 @@ export function MoveToProjectDialog({
   currentProjectId = null,
   onConfirm,
   onClose,
-  loadProjects = defaultLoadProjects,
+  loadProjects = loadAllProjects,
 }: {
   count: number;
   /** With one document, its name is the title. */
   itemName?: string;
   initialMode: ProjectChangeMode;
-  /** The project the documents are shown in now, when they share one. */
+  /** The one project every document is in now and nowhere else: moving
+   * them there changes nothing, so it is greyed out for Move. */
   currentProjectId?: string | null;
   onConfirm: (project: ProjectEntry, mode: ProjectChangeMode) => Promise<void>;
   onClose: () => void;
@@ -202,8 +203,27 @@ export function MoveToProjectDialog({
   );
 }
 
-async function defaultLoadProjects(): Promise<ProjectList> {
-  const response = await fetch("/api/suite/projects?offset=0", { cache: "no-store" });
-  if (!response.ok) throw new Error("Could not load projects.");
-  return (await response.json()) as ProjectList;
+/** The most pages read for one list: 40 pages of 50 projects. */
+const MAX_PAGES = 40;
+
+/**
+ * Every project this person is in, read page by page (the route sends 50 at
+ * a time), so a project past the first page can still be picked.
+ */
+export async function loadAllProjects(): Promise<ProjectList> {
+  const projects: ProjectList["projects"] = [];
+  let offset: number | null = 0;
+  for (let page = 0; offset !== null && page < MAX_PAGES; page += 1) {
+    const response = await fetch(`/api/suite/projects?offset=${offset}`, { cache: "no-store" });
+    if (!response.ok) throw new Error("Could not load projects.");
+    const list = (await response.json()) as ProjectList;
+    projects.push(...(list.projects ?? []));
+    offset = typeof list.nextOffset === "number" && list.nextOffset > offset ? list.nextOffset : null;
+  }
+  const seen = new Set<string>();
+  return {
+    projects: projects.filter(({ id }) => (seen.has(id) ? false : (seen.add(id), true))),
+    previousOffset: null,
+    nextOffset: null,
+  };
 }

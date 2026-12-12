@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
+import type { ProjectEntry } from "@/lib/suite/project-types";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import type { Walkthrough } from "./home-types";
 import { useHomeToast } from "./home-toast";
@@ -8,7 +9,7 @@ import { MoveToProjectDialog, type ProjectChangeMode } from "./move-to-project-d
 import { SELECT_ICONS, type SelectAction } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
 import { useDocumentActions, type DocumentRef } from "./use-document-actions";
-import type { WalkthroughCardAction } from "./walkthrough-card-menu";
+import { SHARE_ONE_AT_A_TIME, type WalkthroughCardAction } from "./walkthrough-card-menu";
 
 /**
  * How Delete works for these documents (KAL-932). Your own go to Archive,
@@ -24,7 +25,29 @@ export function deleteModeFor(docs: readonly Walkthrough[], userId?: string): "a
   return "off";
 }
 
-export const toDocumentRef = (doc: Walkthrough): DocumentRef => ({ id: doc.id, name: doc.name, projectId: doc.project?.id ?? null });
+/** Every project a document is in (Home's list names the first; it sends
+ * them all when there are more). */
+export function projectIdsOf(doc: Walkthrough): string[] {
+  if (doc.project_ids?.length) return [...doc.project_ids];
+  return doc.project?.id ? [doc.project.id] : [];
+}
+
+/**
+ * Move from Documents follows Survey, where a document lives in one
+ * project: it joins the picked project and leaves every other one it is in.
+ */
+export const toDocumentRef = (doc: Walkthrough): DocumentRef => ({ id: doc.id, name: doc.name, projectIds: projectIdsOf(doc) });
+
+/** The one project all of `docs` are in and nowhere else, or null: moving
+ * them there would change nothing. */
+export function onlyProjectOf(docs: readonly Walkthrough[]): string | null {
+  const first = docs[0] ? projectIdsOf(docs[0]) : [];
+  if (first.length !== 1) return null;
+  return docs.every((doc) => {
+    const ids = projectIdsOf(doc);
+    return ids.length === 1 && ids[0] === first[0];
+  }) ? first[0] : null;
+}
 
 /**
  * Documents' actions on picked rows, for the Select-mode bar, the "N
@@ -33,12 +56,15 @@ export const toDocumentRef = (doc: Walkthrough): DocumentRef => ({ id: doc.id, n
  */
 export function useDocumentsBulk({
   userId,
+  listedIds,
   onChanged,
   onWalkthroughAction,
   onDeleteSelected,
   onShareSelected,
 }: {
   userId?: string;
+  /** Home's list as the server last sent it (see useDocumentActions). */
+  listedIds?: readonly string[];
   onChanged?: () => void;
   /** One document's own action, run by Home (Share, Duplicate, Delete…). */
   onWalkthroughAction?: (action: WalkthroughCardAction, walkthrough: Walkthrough) => void;
@@ -47,7 +73,7 @@ export function useDocumentsBulk({
   onShareSelected?: () => void;
 }) {
   const toast = useHomeToast();
-  const docActions = useDocumentActions({ onChanged, showToast: toast.show });
+  const docActions = useDocumentActions({ onChanged, showToast: toast.show, listedIds });
   const [moveTarget, setMoveTarget] = useState<{ docs: Walkthrough[]; mode: ProjectChangeMode } | null>(null);
 
   const remove = useCallback((docs: Walkthrough[], fromSelection: boolean) => {
@@ -77,14 +103,14 @@ export function useDocumentsBulk({
     const deleteMode = deleteModeFor(docs, userId);
     return [
       { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate, run: () => duplicate(docs) },
-      { key: "move", label: "Move to project", verb: "move", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs, mode: "move" }) },
-      { key: "copy", label: "Copy to project", verb: "copy", icon: SELECT_ICONS.copy, run: () => setMoveTarget({ docs, mode: "copy" }) },
+      { key: "move", label: "Move to project…", verb: "move", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs, mode: "move" }) },
+      { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copy, run: () => setMoveTarget({ docs, mode: "copy" }) },
       {
         key: "share",
-        label: "Share",
+        label: "Share…",
         verb: "share",
         icon: SELECT_ICONS.share,
-        can: docs.length > 1 ? "Share one document at a time" : true,
+        can: docs.length > 1 ? SHARE_ONE_AT_A_TIME : true,
         run: () => share(docs),
       },
       {
@@ -103,9 +129,9 @@ export function useDocumentsBulk({
   const swipeActions = useCallback((doc: Walkthrough): SwipeAction[] => {
     const deleteMode = deleteModeFor([doc], userId);
     return [
-      { key: "share", label: "Share", icon: SELECT_ICONS.share, run: () => share([doc]) },
+      { key: "share", label: "Share", title: "Share…", icon: SELECT_ICONS.share, run: () => share([doc]) },
       { key: "duplicate", label: "Duplicate", icon: SELECT_ICONS.duplicate, run: () => duplicate([doc]) },
-      { key: "move", label: "Move", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
+      { key: "move", label: "Move", title: "Move to project…", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
       {
         key: "delete",
         label: "Delete",
@@ -142,14 +168,24 @@ export function useDocumentsBulk({
     return false;
   }, [duplicate, remove, share]);
 
-  const projectIds = new Set(moveTarget?.docs.map((doc) => doc.project?.id ?? "") ?? []);
-  const sharedProject = projectIds.size === 1 ? [...projectIds][0] || null : null;
+  /** A drop on a project in the side menu: Move, as Survey's drop does. */
+  const moveToProject = useCallback((docs: Walkthrough[], project: ProjectEntry) => {
+    if (!docs.length) return;
+    if (onlyProjectOf(docs) === project.id) {
+      toast.show({ text: `Already in ${project.name}` });
+      return;
+    }
+    docActions.changeProject(docs.map(toDocumentRef), project, "move").catch((error: unknown) => {
+      toast.show({ kind: "error", text: error instanceof Error ? error.message : "Couldn’t move the documents. Try again." });
+    });
+  }, [docActions, toast]);
+
   const dialog: ReactNode = moveTarget ? (
     <MoveToProjectDialog
       count={moveTarget.docs.length}
       itemName={moveTarget.docs[0]?.name}
       initialMode={moveTarget.mode}
-      currentProjectId={sharedProject}
+      currentProjectId={onlyProjectOf(moveTarget.docs)}
       onClose={() => setMoveTarget(null)}
       onConfirm={(project, mode) => docActions.changeProject(moveTarget.docs.map(toDocumentRef), project, mode)}
     />
@@ -160,6 +196,7 @@ export function useDocumentsBulk({
     selectActions,
     swipeActions,
     runMenuAction,
+    moveToProject,
     explain: (reason: string) => toast.show({ text: reason }),
     nodes: (
       <>
