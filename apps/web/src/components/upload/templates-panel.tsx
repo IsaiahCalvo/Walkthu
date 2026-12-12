@@ -309,7 +309,11 @@ export function TemplatesPanel({
     const saved = listScrollRef.current;
     if (phoneDetail) {
       if (saved?.box) saved.box.scrollTop = 0;
-      backButtonRef.current?.focus({ preventScroll: true });
+      // A field that opened with the screen (Rename… from a row's menu)
+      // keeps its focus; otherwise focus starts on the way back.
+      const at = document.activeElement;
+      const typing = at instanceof HTMLInputElement && layoutRef.current?.contains(at);
+      if (!typing) backButtonRef.current?.focus({ preventScroll: true });
       return;
     }
     if (!saved) return;

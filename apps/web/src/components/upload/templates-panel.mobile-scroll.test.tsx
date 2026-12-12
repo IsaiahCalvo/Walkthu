@@ -210,6 +210,19 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     expect(screen.queryByRole("dialog", { name: "Node look" })).toBeNull();
   });
 
+  it("Rename… from a row's menu opens the template with its name ready to type", async () => {
+    stubMatchMedia(true);
+    render(<TemplatesPanel templates={templates} />);
+    await flush();
+
+    fireEvent.click(screen.getByRole("button", { name: "More for Pass99 Template QA" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Rename…" }));
+    await flush();
+
+    expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBe("template");
+    expect(document.activeElement).toBe(screen.getByDisplayValue("Pass99 Template QA"));
+  });
+
   it("gives the Rename template pencil a 44px touch target on phone viewports", async () => {
     stubMatchMedia(true);
     render(<TemplatesPanel templates={templates} />);
