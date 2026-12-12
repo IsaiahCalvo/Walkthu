@@ -15,7 +15,13 @@ export const AUDIO_MODAL_HEAD_CLASS = DIALOG_HEAD;
 
 export const AUDIO_MODAL_TITLE_CLASS = DIALOG_TITLE;
 
-export const AUDIO_MODAL_BODY_CLASS = "flex flex-col gap-3 px-[18px] pb-4";
+// The shared card clips its overflow, so the body scrolls itself on a short
+// screen and the recording row wraps on a narrow one: Stop & save always stays
+// reachable inside the card.
+export const AUDIO_MODAL_BODY_CLASS =
+  "flex max-h-[calc(100dvh-120px)] flex-col gap-3 overflow-y-auto px-[18px] pb-4";
+
+export const RECORDING_ROW_CLASS = "flex min-w-0 flex-wrap items-center gap-3";
 
 const AUDIO_OPTION_CARD_SHAPE =
   "flex flex-col gap-2 rounded-[8px] p-4 border border-[var(--divider-on-surface)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)]";
