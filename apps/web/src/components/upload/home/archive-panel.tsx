@@ -299,7 +299,7 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
               onExplain={(reason) => toast.show({ text: reason })}
               actions={[
                 { key: "restore", label: "Restore", verb: "restore", icon: SELECT_ICONS.restore, can, run: () => void change(picked, false) },
-                { key: "delete", label: "Delete forever", verb: "delete", icon: SELECT_ICONS.delete, danger: true, can: foreverCan, run: () => void change(picked, true) },
+                { key: "delete", label: "Delete forever…", verb: "delete", icon: SELECT_ICONS.delete, danger: true, can: foreverCan, run: () => void change(picked, true) },
               ]}
             />
           ) : null}
@@ -395,7 +395,7 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
                               else void change([entry], true);
                             }}
                           >
-                            Delete forever
+                            Delete forever…
                           </button>
                         </>
                       )}

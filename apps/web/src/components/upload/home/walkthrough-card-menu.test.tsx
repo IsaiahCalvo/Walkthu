@@ -50,7 +50,7 @@ describe("walkthrough card menu", () => {
     renderHome({ onWalkthroughAction });
     fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    expect(items).toEqual(["Open", "Rename…", "Duplicate", "Share…", "Move to project…", "Copy to project…", "Send to Survey", "Send to Plot", "Delete…"]);
+    expect(items).toEqual(["Open", "Rename…", "Duplicate", "Share…", "Move to project…", "Copy to project…", "Send to Survey", "Send to Plot", "Delete forever…"]);
     fireEvent.click(screen.getByRole("menuitem", { name: "Rename…" }));
     expect(onWalkthroughAction).toHaveBeenCalledWith("rename", card);
     expect(screen.queryByRole("menu")).toBeNull();
@@ -96,7 +96,7 @@ describe("a walkthrough this person can't delete", () => {
     const onWalkthroughAction = vi.fn();
     renderHome({ walkthroughs: [companyWalk], onWalkthroughAction });
     fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
-    const remove = screen.getByRole("menuitem", { name: "Delete…" });
+    const remove = screen.getByRole("menuitem", { name: "Delete forever…" });
     expect(remove.getAttribute("aria-disabled")).toBe("true");
     expect(remove.getAttribute("data-tip")).toBe(
       "Only the walkthrough\u2019s owner or a company admin can delete it.",
@@ -111,7 +111,7 @@ describe("a walkthrough this person can't delete", () => {
     const onWalkthroughAction = vi.fn();
     renderHome({ walkthroughs: [{ ...card, can_delete: true }], onWalkthroughAction });
     fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
-    const remove = screen.getByRole("menuitem", { name: "Delete…" });
+    const remove = screen.getByRole("menuitem", { name: "Delete forever…" });
     expect(remove.hasAttribute("aria-disabled")).toBe(false);
     fireEvent.click(remove);
     expect(onWalkthroughAction).toHaveBeenCalledWith("delete", { ...card, can_delete: true });

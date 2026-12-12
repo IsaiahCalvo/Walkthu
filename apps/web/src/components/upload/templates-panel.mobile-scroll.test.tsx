@@ -288,12 +288,18 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
 
     swipeLeft(rowOf("Company kit"));
     const blocks = within(rowOf("Company kit")).getByTestId("swipe-actions");
-    expect(within(blocks).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
+    // The short word under each icon, the menu's full phrase as its name.
+    expect(within(blocks).getAllByRole("button").map((button) => button.textContent)).toEqual([
       "Duplicate",
       "Share",
       "Delete",
     ]);
-    fireEvent.click(within(blocks).getByRole("button", { name: "Delete" }));
+    expect(within(blocks).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Duplicate",
+      "Share\u2026",
+      "Delete forever\u2026",
+    ]);
+    fireEvent.click(within(blocks).getByRole("button", { name: "Delete forever\u2026" }));
     expect(screen.getAllByTestId("home-toast").at(-1)?.textContent).toBe(
       "Only the template owner can delete this template.",
     );

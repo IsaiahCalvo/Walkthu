@@ -331,7 +331,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
         "Move…",
         "Copy…",
         "Share…",
-        "Delete…",
+        "Delete forever…",
       ]);
       fireEvent.click(within(menu).getByRole("menuitem", { name: "Rename…" }));
 

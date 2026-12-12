@@ -664,9 +664,9 @@ export function useTemplateEditorActions({
   async function deleteCategories(ids: string[]) {
     if (ids.length === 0) return;
     const ok = await confirm({
-      title: ids.length === 1 ? "Delete this Category?" : `Delete ${ids.length} Categories?`,
+      title: ids.length === 1 ? "Delete this Category forever?" : `Delete ${ids.length} Categories forever?`,
       message: "This can\u2019t be undone.",
-      confirmLabel: "Delete",
+      confirmLabel: "Delete forever",
       danger: true,
     });
     if (!ok) return;

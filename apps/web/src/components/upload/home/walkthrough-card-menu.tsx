@@ -101,7 +101,8 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
   },
   {
     action: "delete",
-    label: "Delete…",
+    // For good, after asking; "Delete" alone when it goes to Archive with Undo.
+    label: "Delete forever…",
     danger: true,
     icon: ACTION_ICONS.delete,
   },

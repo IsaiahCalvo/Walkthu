@@ -567,7 +567,9 @@ export function TemplatesPanel({
       .filter((item) => !omit.includes(item.action))
       .map((item) => ({
         key: item.action,
+        // The short word under the icon, the full phrase as its name (Home's swipe).
         label: item.label.replace(/…/g, "").replace(/ forever$/, ""),
+        title: item.label,
         icon: <TemplateItemIcon action={item.action} />,
         danger: item.action === "delete",
         reason: item.disabledReason ?? null,

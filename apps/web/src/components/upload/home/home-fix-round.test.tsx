@@ -230,7 +230,7 @@ describe("Archive's dates and projects", () => {
     // Newest archived first, across both kinds.
     expect([...document.querySelectorAll("[data-archive-name]")].map((el) => el.textContent)).toEqual(["Old school", "Lobby walk"]);
     const row = document.querySelector("[data-archive-row='proj-1']")!.closest("li")!;
-    const forever = within(row).getByRole("button", { name: "Delete forever" });
+    const forever = within(row).getByRole("button", { name: "Delete forever…" });
     expect(forever.getAttribute("data-tip")).toBe("Delete a project forever in Survey");
     // A desktop click picks the row, as Documents' does.
     fireEvent.click(document.querySelector("[data-archive-row='proj-1']")!);

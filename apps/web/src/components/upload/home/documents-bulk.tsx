@@ -115,7 +115,7 @@ export function useDocumentsBulk({
       },
       {
         key: "delete",
-        label: deleteMode === "forever" ? "Delete forever" : "Delete",
+        label: deleteMode === "forever" ? "Delete forever…" : "Delete",
         verb: "delete",
         icon: SELECT_ICONS.delete,
         danger: true,
@@ -135,6 +135,7 @@ export function useDocumentsBulk({
       {
         key: "delete",
         label: "Delete",
+        title: deleteMode === "forever" ? "Delete forever…" : undefined,
         icon: SELECT_ICONS.delete,
         danger: true,
         reason: deleteMode === "off" ? WALKTHROUGH_DELETE_NOT_ALLOWED : null,

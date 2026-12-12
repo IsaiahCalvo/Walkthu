@@ -90,7 +90,7 @@ describe("Archive", () => {
     fireEvent.click(document.querySelector("[data-archive-row='one']")!);
     fireEvent.click(document.querySelector("[data-archive-row='three']")!, { shiftKey: true });
     await act(async () => {
-      fireEvent.click(within(screen.getByRole("toolbar")).getByRole("button", { name: "Delete forever" }));
+      fireEvent.click(within(screen.getByRole("toolbar")).getByRole("button", { name: "Delete forever…" }));
     });
     expect(screen.getByText("Delete 3 documents forever?")).toBeTruthy();
     expect(mocks.remove).not.toHaveBeenCalled();

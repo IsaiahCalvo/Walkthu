@@ -68,7 +68,7 @@ export function categoryMenuItems({
     { action: "move", label: "Move\u2026", disabledReason: nowhere },
     { action: "copy", label: "Copy\u2026", disabledReason: nowhere },
     { action: "share", label: "Share\u2026", disabledReason: waiting },
-    { action: "delete", label: "Delete\u2026", disabledReason: waiting },
+    { action: "delete", label: "Delete forever\u2026", disabledReason: waiting },
   ];
 }
 
