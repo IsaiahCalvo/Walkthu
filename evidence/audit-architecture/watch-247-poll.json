@@ -1,0 +1,104 @@
+{
+  "measuredAt": "2026-12-12T14:41:20.462634+00:00",
+  "productCommit": "d16d60b2",
+  "code": {
+    "AI_JOB_POLL_INTERVAL_MS": 4000,
+    "pollsPerMin": 15,
+    "intervalOnlyWhenActive": true,
+    "route": "requireUser + loadAiJobsForWalkthrough"
+  },
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36234,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsigned": {
+    "api": {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+      "n": 6,
+      "http": 307,
+      "firstMs": 84,
+      "later": [
+        443,
+        444,
+        325,
+        53,
+        276
+      ],
+      "medianMs": 300
+    },
+    "static": {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "n": 6,
+      "http": 200,
+      "firstMs": 41,
+      "later": [
+        50,
+        49,
+        30,
+        38,
+        37
+      ],
+      "medianMs": 39
+    },
+    "apiRows": [
+      {
+        "i": 0,
+        "http": 307,
+        "ttfbMs": 84,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "i": 1,
+        "http": 307,
+        "ttfbMs": 443,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "i": 2,
+        "http": 307,
+        "ttfbMs": 444,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "i": 3,
+        "http": 307,
+        "ttfbMs": 325,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "i": 4,
+        "http": 307,
+        "ttfbMs": 53,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      },
+      {
+        "i": 5,
+        "http": 307,
+        "ttfbMs": 276,
+        "size": 0,
+        "location": "https://walkthru-ey6.pages.dev/auth"
+      }
+    ]
+  },
+  "recheck": {
+    "originMaster": "d16d60b2a48cc070b394ba726da031a094ed8c83",
+    "nightly": "READY dpl_Gnn6nfDR8ikohxy5EoKDez9iELha",
+    "liveApp": "app-B0Zvs1pa.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.252318,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_3dsFDCKe8sKgYzsxTmER1XvQkJVt 468bfef5 watch-244; watch-245/246 not listed yet; last READY 956bcf95",
+    "homeFirstControlMs": 5119
+  }
+}
