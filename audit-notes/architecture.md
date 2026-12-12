@@ -2556,9 +2556,9 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/4426bffce1d117ed2cbf712029
 ### Cycle 7 / watch-265 (20:00 UTC)
 
 - `origin/master` still **`9aef86ac`**. Nightly latest listed READY still `ddd6300d`. Live Pages still `app-DR9LaSYY.js`. Nothing in #759–#891 to close. Leftover latest listed watch-264 `4426bffc` CANCELED (`dpl_F485m49gxVm8nLBD4LD7dYyybxqC`, ignored-build-step). Last READY `956bcf95`. Current master `9aef86ac` has 0 leftover deploys.
-- Heap peek 1,202 s: heap **8.08 MB**, DOM **958**, t8→peek **+8,960 B / −6 DOM**. Sampler still running. Do not close #763.
+- Heap peek 1,202 s: heap **8.08 MB**, DOM **958**, t8→peek **+8,960 B / −6 DOM**. Sampler still running. Do not close [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763#issuecomment-7658852685).
 
-Evidence: PLACEHOLDER_WATCH_265
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9df718d3487d1506e85f229d3522044742152c82/evidence/audit-architecture/watch-265.md
 
 ## Do not do
 
