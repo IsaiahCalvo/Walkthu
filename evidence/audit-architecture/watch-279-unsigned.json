@@ -1,0 +1,48 @@
+[
+  {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+    "n": 4,
+    "http": [
+      307,
+      307,
+      307,
+      307
+    ],
+    "ttfb_ms": [
+      301.7,
+      237.2,
+      292.1,
+      273.2
+    ],
+    "first": 301.7,
+    "later": [
+      237.2,
+      292.1,
+      273.2
+    ],
+    "median": 282.6
+  },
+  {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      67.5,
+      60.1,
+      65.7,
+      69.1
+    ],
+    "first": 67.5,
+    "later": [
+      60.1,
+      65.7,
+      69.1
+    ],
+    "median": 66.6
+  }
+]
