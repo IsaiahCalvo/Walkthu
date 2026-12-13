@@ -1,0 +1,126 @@
+{
+  "measuredAt": "2026-12-13T21:01:18Z",
+  "productCommit": "e3d5943d",
+  "AI_JOB_POLL_INTERVAL_MS": 4000,
+  "pollPerMin": 15,
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36287,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsigned": {
+    "measuredAt": "2026-12-13T21:01:18Z",
+    "unsigned_ai_jobs": {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+      "n": 6,
+      "http": [
+        307,
+        307,
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfb_ms": [
+        267.1,
+        312.9,
+        273.3,
+        312.3,
+        50.9,
+        401.6
+      ],
+      "bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first": 267.1,
+      "later": [
+        312.9,
+        273.3,
+        312.3,
+        50.9,
+        401.6
+      ],
+      "median_later": 312.3,
+      "min_later": 50.9,
+      "max_later": 401.6,
+      "follow": false,
+      "redirects": [
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth"
+      ]
+    },
+    "unsigned_static": {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "n": 4,
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfb_ms": [
+        73.3,
+        67.7,
+        76.8,
+        84.0
+      ],
+      "bytes": [
+        7215,
+        7215,
+        7215,
+        7215
+      ],
+      "first": 73.3,
+      "later": [
+        67.7,
+        76.8,
+        84.0
+      ],
+      "median_later": 76.8,
+      "min_later": 67.7,
+      "max_later": 84.0,
+      "follow": false,
+      "redirects": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "manifest": {
+      "url": "https://walkthru-ey6.pages.dev/manifest.webmanifest",
+      "n": 1,
+      "http": [
+        200
+      ],
+      "ttfb_ms": [
+        51.3
+      ],
+      "bytes": [
+        473
+      ],
+      "first": 51.3,
+      "later": [],
+      "median_later": null,
+      "min_later": null,
+      "max_later": null,
+      "follow": false,
+      "redirects": [
+        null
+      ]
+    }
+  }
+}
