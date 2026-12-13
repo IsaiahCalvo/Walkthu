@@ -1,0 +1,67 @@
+{
+  "measuredAt": "2026-12-13T05:20:25.000Z",
+  "productCommit": "e3d5943d",
+  "homeSearch": {
+    "calls": 2,
+    "rowsTouched": 201,
+    "wallMs": 5,
+    "note": "Mirrors list.ts MAX_SEARCH_SCAN_BATCHES=100 of 101-row RPC pages, JS-filter for q. No SQL name/address predicate. This seed is 200 walks so the miss stops after 2 calls; the code cap is still 100 HTTP RPCs."
+  },
+  "unsigned": [
+    {
+      "url": "https://walkthru-ey6.pages.dev/?q=foo",
+      "n": 4,
+      "http": [200, 200, 200, 200],
+      "ttfb_ms": [42.7, 36.4, 36.7, 28.7],
+      "first": 42.7,
+      "later": [36.4, 36.7, 28.7],
+      "median": 36.4
+    },
+    {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+      "n": 6,
+      "http": [307, 307, 307, 307, 307, 307],
+      "ttfb_ms": [258.7, 390.3, 48.6, 47.6, 249.6, 284.4],
+      "first": 258.7,
+      "later": [390.3, 48.6, 47.6, 249.6, 284.4],
+      "median": 249.6,
+      "location": "https://walkthru-ey6.pages.dev/auth"
+    },
+    {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "n": 4,
+      "http": [200, 200, 200, 200],
+      "ttfb_ms": [48.6, 59.6, 35.5, 37.1],
+      "first": 48.6,
+      "later": [59.6, 35.5, 37.1],
+      "median": 37.1
+    }
+  ],
+  "heapPeek": {
+    "elapsedSec": 2103,
+    "cdp": {
+      "JSHeapUsedSize": 8405436,
+      "Nodes": 959,
+      "JSEventListeners": 811,
+      "Documents": 12
+    },
+    "net": {
+      "req": 51,
+      "fail": 0
+    },
+    "t8ToPeek": {
+      "heapBytes": 13032,
+      "dom": -6
+    }
+  },
+  "recheck": {
+    "originMaster": "e3d5943d0bd08c1b8de5c6f4d062dd74769a8bcb",
+    "nightly": "READY dpl_5ojYbtnK1H1mf9Nq9YtEqX8aSR9P of b4180af8; e3d5943d not listed yet",
+    "liveApp": "app-BgyHRw60.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.256,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_BLVwoDpKPHUgK7mh4tYRGtJwzCXD 3e1240ef watch-293; watch-295 9a610323 not listed yet; last READY 956bcf95"
+  }
+}
