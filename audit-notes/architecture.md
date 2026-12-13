@@ -2783,6 +2783,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/9e306c8385325726af99ec8cb7
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/a88c7d66e73aaf5986d9a50b02e8b12b3976be04/evidence/audit-architecture/watch-292.md
 
+### Cycle 5 / watch-293 (04:20 UTC)
+
+- `origin/master` still **`e3d5943d`**. Nightly latest listed READY still `b4180af8`. Live Pages still `app-BgyHRw60.js`. Nothing in #759–#891 to close. Leftover latest listed still watch-291 `9e306c83` CANCELED (`dpl_538ucMBEq3egjCjc1eHRKBuEcETd`). Last READY `956bcf95`.
+- Hosting $: public prices unchanged vs watch-283. Variable still **~$2.81/user/mo**, almost all `gpt-transcribe` **$2.70**. Dual-pass still off (**+$12** if on). Poll still **4 s / 78%** of Function hits. CF Free to **~259 DAU**. Do not close [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7665814761) / [#766](https://github.com/IsaiahCalvo/Walkthu/issues/766#issuecomment-7665814777). No #1011 comment (STT price unchanged).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/3e1240ef2fca4cb698035ed8fbf8ad920585f1a3/evidence/audit-architecture/watch-293.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
