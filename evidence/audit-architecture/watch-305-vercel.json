@@ -1,0 +1,77 @@
+{
+  "measuredAt": "2026-12-13T08:00:20.000Z",
+  "productCommit": "e3d5943d",
+  "liveApp": "app-BgyHRw60.js",
+  "leftoverProject": {
+    "id": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "name": "walkthrough",
+    "live": false,
+    "vercelJsonGit": {
+      "**": false,
+      "master": true
+    },
+    "latest": {
+      "id": "dpl_DWKnpvYc4ibPojiVBYauHxp2Vq9D",
+      "sha": "6fc825292171c26b5c385516e38b49f43a624303",
+      "branch": "qa-evidence",
+      "state": "CANCELED",
+      "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+    },
+    "currentMasterDeploys": 0,
+    "lastReady": {
+      "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe",
+      "sha": "956bcf9511b6ca329f12231a6f37135524ae7d7c"
+    },
+    "notListed": [
+      "f0a47346 watch-304",
+      "fa1d27e3 watch-302",
+      "882afb86 watch-299"
+    ],
+    "listed": [
+      ["6fc82529", "qa-evidence watch-303", "CANCELED", "dpl_DWKnpvYc4ibPojiVBYauHxp2Vq9D"],
+      ["55e1f4ab", "qa-evidence watch-301", "CANCELED", "dpl_35WoLyPbs7MPcZmtLiN9YthufqGT"],
+      ["b2e45437", "qa-evidence watch-300", "CANCELED", "dpl_9Ct2TGzJMmUNYFf9Hof5GHuS8DTn"],
+      ["3e1240ef", "qa-evidence watch-293", "CANCELED", "dpl_BLVwoDpKPHUgK7mh4tYRGtJwzCXD"],
+      ["9e306c83", "qa-evidence watch-291", "CANCELED", "dpl_538ucMBEq3egjCjc1eHRKBuEcETd"],
+      ["8df35195", "qa-evidence watch-290", "CANCELED", "dpl_5E9dSMKVw8ai8rLZvP8p8mYW6STr"],
+      ["7cfa8f55", "qa-evidence watch-288", "CANCELED", "dpl_3VZnriL3dx4WsfqPMwAswvEdAh13"],
+      ["565a928b", "qa-evidence watch-284", "CANCELED", "dpl_BRAZxgNXQKUChc87qDm2s2G9ytAN"],
+      ["67c1f31b", "qa-evidence watch-283", "CANCELED", "dpl_psminu9LUX7CbGAJTbWmM64DBvRc"],
+      ["d16d60b2", "master", "CANCELED", "dpl_87pKu7EDDjSw2rfi9K3575BMZeuc"],
+      ["956bcf95", "master", "READY", "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"]
+    ]
+  },
+  "nightly": {
+    "latestReady": {
+      "id": "dpl_5ojYbtnK1H1mf9Nq9YtEqX8aSR9P",
+      "sha": "b4180af8383f481ab18f6e9120ec4be8fcae5255",
+      "branch": "master"
+    },
+    "currentMasterListed": false,
+    "qaEvidenceBlockedLatest": {
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn",
+      "sha": "3f70044f1ecb2fcb2e83092e7289989b5f7797a6"
+    }
+  },
+  "heapPeek": {
+    "sampler": "walkthu-heap-304",
+    "elapsedSec": 1172,
+    "label": "idle-1172s",
+    "JSHeapUsedSize": 8438664,
+    "Nodes": 959,
+    "JSEventListeners": 811,
+    "Documents": 12,
+    "netReq": 51,
+    "netFail": 0,
+    "t8Heap": 8429692,
+    "t8Nodes": 965,
+    "heapDeltaBytes": 8972,
+    "domDelta": -6
+  },
+  "recheck": {
+    "pdfium": "max-age=0",
+    "cmaps": "404 no-store",
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.278
+  }
+}
