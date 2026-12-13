@@ -59,6 +59,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.29 | Watcher 2026-12-12 21:00 UTC + agent-surface re-run **SAT/PAT / sign-in link** (KAL-928) | Next idle probe: (2) **Walkthru settings**. Do not duplicate #862 / #807 / #751 |
 | 8.30 | Watcher 2026-12-13 00:00 UTC + idle-tick (2) **Walkthru settings** | Next idle probe: (2) **Plot snap override**. Do not duplicate #807 / #790 / #778 |
 | 8.31 | Watcher 2026-12-13 03:00 UTC + idle-tick (2) **Plot snap override** | Next idle probe: (2) **Plot split view**. Do not duplicate #790 / #778 / #807 |
+| 8.32 | Watcher 2026-12-13 06:00 UTC + idle-tick (2) **Plot split view** | Next idle probe: (2) **Walkthru phone**. Do not duplicate #790 / #799 / #778 |
 
 ---
 
@@ -588,7 +589,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-13 **03:00 UTC**): Walkthru `master` `e3d5943d` (unchanged). Plot live `57fab2e` (unchanged). Survey `main` `ea0896f` (unchanged). **No agent-surface diffs.** Plot snap/osnap/ortho still missing (#790): desk arms the pointer; CLI/MCP have no those stems.
+Baseline SHAs (watcher 2026-12-13 **06:00 UTC**): Walkthru `master` `e3d5943d` (unchanged). Plot live `57fab2e` (unchanged). Survey `main` `ea0896f` (unchanged). **No agent-surface diffs.** Plot split view / whole set still missing (#790): desk only; CLI/MCP have no those stems.
 
 Recheck recipe (every few hours, no live sign-in):
 
@@ -600,12 +601,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Next: **Plot split view**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Next: **Walkthru phone**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807, #799.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Next: **Plot split view**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Next: **Walkthru phone**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -688,7 +689,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Next: Plot split view.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Next: Walkthru phone.
 
 ---
 
@@ -1206,3 +1207,19 @@ Settings UI still has company invite and billing. An agent still cannot. Still o
 | MCP `plot_run_command` argv `snap` / `osnap` / `ortho` | 752–823 ms | *Plot has no command "…".* |
 
 Desk still has Snap on or off, object-snap overrides, ortho, and polar tracking. Those only arm the pointer. Still open. Did not file a new ticket. Comment: [#790](https://github.com/IsaiahCalvo/Plot/issues/790#issuecomment-7664802732).
+
+---
+
+## 44. Plot split view / whole set (idle-tick probe 2 replay)
+
+2026-12-13 06:00 UTC. Leftover Pass13 (`PLOT_JOBS_ROOT=/tmp/plot-jobs-pass13`). Plot live `57fab2e`. No live token.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| `job show Pass13` | 1308 ms | OK |
+| `plot split` / `view split` / `whole-set` / `wholeset` / `whole set` / `view whole` / `pane` / `split-view` | 738–912 ms | *Plot has no command "split".* (same for the others) |
+| MCP `tools/list` | 834 ms | **25 tools**. No split/whole-set/pane |
+| MCP `plot_split` / `plot_view_split` / `plot_whole_set` / `plot_wholeset` | 738–767 ms | *Plot has no tool "…".* |
+| MCP `plot_run_command` argv `split` / `whole-set` | 739–745 ms | *Plot has no command "…".* |
+
+Desk still has Whole set and split view. Those only change the screen. Still open. Did not file a new ticket. Comment: [#790](https://github.com/IsaiahCalvo/Plot/issues/790#issuecomment-7667111813).
