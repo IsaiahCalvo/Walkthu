@@ -1,0 +1,103 @@
+{
+  "spa_q": {
+    "url": "https://walkthru-ey6.pages.dev/?q=foo",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      56,
+      52,
+      67,
+      45
+    ],
+    "bytes": [
+      7215,
+      7215,
+      7215,
+      7215
+    ],
+    "first": 56,
+    "later": [
+      52,
+      67,
+      45
+    ],
+    "median_later": 52,
+    "min_later": 45,
+    "max_later": 67
+  },
+  "api_q": {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+    "n": 6,
+    "http": [
+      307,
+      307,
+      307,
+      307,
+      307,
+      307
+    ],
+    "ttfb_ms": [
+      350,
+      204,
+      370,
+      48,
+      45,
+      284
+    ],
+    "bytes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "first": 350,
+    "later": [
+      204,
+      370,
+      48,
+      45,
+      284
+    ],
+    "median_later": 204,
+    "min_later": 45,
+    "max_later": 370
+  },
+  "static": {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      61,
+      70,
+      51,
+      57
+    ],
+    "bytes": [
+      7215,
+      7215,
+      7215,
+      7215
+    ],
+    "first": 61,
+    "later": [
+      70,
+      51,
+      57
+    ],
+    "median_later": 57,
+    "min_later": 51,
+    "max_later": 70
+  }
+}
