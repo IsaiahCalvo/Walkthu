@@ -1,0 +1,45 @@
+{
+  "measuredAt": "2026-12-13T14:58:53Z",
+  "window": 33,
+  "kind": "close",
+  "originMaster": "e3d5943d0bd08c1b8de5c6f4d062dd74769a8bcb",
+  "movedThisSlice": [],
+  "nightly": {
+    "readyLatestListed": {
+      "id": "dpl_5ojYbtnK1H1mf9Nq9YtEqX8aSR9P",
+      "sha": "b4180af8383f481ab18f6e9120ec4be8fcae5255"
+    },
+    "masterNotListedYet": "e3d5943d"
+  },
+  "liveApp": "app-BgyHRw60.js",
+  "appRaw": 601077,
+  "appGzip9": 178867,
+  "preloads": [
+    "vendor-editor-BYEsJdUD.js",
+    "vendor-pdfjs-D1Jhe0SC.js"
+  ],
+  "pdfiumBytes": 4626775,
+  "manifestBytes": 473,
+  "manifestTtfbSec": 0.431,
+  "cmaps": "404 no-store",
+  "leftoverVercel": "CANCELED dpl_vq9C3ohWHGrbLBoQ4rgVKqD3Mrb3 176bce59 watch-325 still latest listed; watch-326–327 not listed yet; last READY 956bcf95; master e3d5943d 0 leftover deploys",
+  "nothingClosed": [
+    "#764",
+    "#759",
+    "#761",
+    "#886",
+    "#853",
+    "#817 already closed"
+  ],
+  "slice": {
+    "319": "query nodes 0.64ms/1200 media 1.88ms/3600",
+    "320": "realtime 0 sockets idle",
+    "321": "media 12MP 2573395 vs 160x120 5434",
+    "322": "Fast3G first control 5208ms on app-BgyHRw60.js",
+    "323": "cost ~$2.81/user/mo code path; public luna Standard $0.05/$0.25",
+    "324": "t8 DOM +7 / 8 min heap +0.32MB",
+    "325": "leftover CANCELED ignored-build-step",
+    "326": "search still 100 RPC miss 2/5ms unsigned 307 median 273ms",
+    "327": "poll 4s; heap 3602s 88 samples +8916B -6 DOM"
+  }
+}
