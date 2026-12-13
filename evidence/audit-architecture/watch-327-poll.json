@@ -1,0 +1,106 @@
+{
+  "measuredAt": "2026-12-13T14:41:23.942270Z",
+  "productCommit": "e3d5943d",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "unsigned_ai_jobs": {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+    "n": 6,
+    "http": [
+      307,
+      307,
+      307,
+      307,
+      307,
+      307
+    ],
+    "ttfb_ms": [
+      436.1,
+      65.7,
+      349.5,
+      37.6,
+      252.8,
+      53.7
+    ],
+    "bytes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "first": 436.1,
+    "later": [
+      65.7,
+      349.5,
+      37.6,
+      252.8,
+      53.7
+    ],
+    "median_later": 65.7,
+    "min_later": 37.6,
+    "max_later": 349.5,
+    "follow": false,
+    "redirects": [
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth"
+    ]
+  },
+  "unsigned_static": {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "n": 5,
+    "http": [
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      111.7,
+      54.1,
+      53.0,
+      56.0,
+      59.9
+    ],
+    "bytes": [
+      7215,
+      7215,
+      7215,
+      7215,
+      7215
+    ],
+    "first": 111.7,
+    "later": [
+      54.1,
+      53.0,
+      56.0,
+      59.9
+    ],
+    "median_later": 56.0,
+    "min_later": 53.0,
+    "max_later": 59.9,
+    "follow": true,
+    "redirects": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36259,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  }
+}
