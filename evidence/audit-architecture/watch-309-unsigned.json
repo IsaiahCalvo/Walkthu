@@ -1,0 +1,55 @@
+{
+  "measuredAt": "2026-12-13T09:00:43Z",
+  "home_q": {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+    "n": 6,
+    "http": [
+      307,
+      307,
+      307,
+      307,
+      307,
+      307
+    ],
+    "ttfb_ms": [
+      247,
+      233,
+      58,
+      50,
+      44,
+      251
+    ],
+    "first": 247,
+    "later": [
+      233,
+      58,
+      50,
+      44,
+      251
+    ],
+    "median_later": 58,
+    "min_later": 44,
+    "max_later": 251,
+    "location": "https://walkthru-ey6.pages.dev/auth"
+  },
+  "static_home": {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "n": 3,
+    "http": [
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      83,
+      52,
+      60
+    ],
+    "first": 83,
+    "later": [
+      52,
+      60
+    ],
+    "median_later": 56
+  }
+}
