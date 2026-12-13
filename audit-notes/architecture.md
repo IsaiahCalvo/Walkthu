@@ -3224,6 +3224,24 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/597dc00df44f908e658d7451c5
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/05bc8d0349dc39bba2e661a3fb367739d72a8e9b/evidence/audit-architecture/watch-347.md
 
+### Watch window 35 close (21:02 UTC)
+
+3-hour slice ended. Recurring cycle unsubscribed; 3h already fired. Last work on close was the recheck (harvest already on watch-347). Master stayed **`e3d5943d`**. Live JS still `app-BgyHRw60.js`.
+
+- `origin/master` **`e3d5943d`**. Live Pages `app-BgyHRw60.js` (**601,077 B / 178,867 B gzip9**). Nightly latest listed READY of `b4180af8` (`dpl_5ojYbtnK1H1mf9Nq9YtEqX8aSR9P`); `e3d5943d` not listed yet. `qa-evidence` Nightly **BLOCKED**.
+- Nothing in #759–#891 closed. Do **not** close #761 (Home still preloads editor+pdfjs; Fast 3G first control last **5,243 ms** on `app-BgyHRw60.js`; cold `/try` **4,535 ms**), #853 (lazy live; 1280 px remains), #886 (cmaps 404 no-store), #764 (pdfium **4,626,775 B**), #759 (manifest **473 B** Function, TTFB **50 ms** this close / **534 ms** cycle 9).
+- Heap vs Plot #789 (watch-347): **0 DOM/min** over 60.3 min (3,620 s, 89 samples). Do not close [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7680289488) (mount cost). Do not file a leak.
+- Hosting (watch-343): variable **~$2.81/user/mo** on the code path, almost all `gpt-transcribe` **$2.70**. Public `gpt-6-luna` Standard **$0.05 / $0.25**. Poll still **78%** of Functions.
+- Search loop still 100 RPC. Do not close #840 / #761.
+- [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) stays filed. Do not re-hand.
+- Top-15 still **1 → 15**. Row 2 live JS `app-BgyHRw60.js` **587 / 175**. TTI **5,243 ms** (watch-342). Row 6 query numbers from watch-339. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 339–347 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture (harvest: https://github.com/IsaiahCalvo/Walkthu/blob/05bc8d0349dc39bba2e661a3fb367739d72a8e9b/evidence/audit-architecture/watch-347.md; close: https://github.com/IsaiahCalvo/Walkthu/blob/04a9f028ca240665540abaa7360417f35d47bdbc/evidence/audit-architecture/watch-348.md)
+
+## Watch window 36 (24/7, 3-hour slices)
+
+Started 2026-12-13 ~21:02 UTC. Recurring 20 min (`sub_465f69ab-de1c-4217-8b3e-1fb6c05bfd8b`). 3-hour close once (`sub_bb369457-8ea8-4221-93d9-c100736ebfe6`, ~00:02 UTC). First tick rechecks master/Nightly, then restarts the architecture probe rotation (Supabase query audit). #817 is closed. #1011 is filed; do not re-hand.
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
