@@ -1,0 +1,86 @@
+{
+  "api_q": {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+    "n": 6,
+    "http": [
+      307,
+      307,
+      307,
+      307,
+      307,
+      307
+    ],
+    "ttfb_ms": [
+      339,
+      44,
+      52,
+      392,
+      436,
+      463
+    ],
+    "bytes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "first": 339,
+    "later": [
+      44,
+      52,
+      392,
+      436,
+      463
+    ],
+    "median_later": 392,
+    "min_later": 44,
+    "max_later": 463,
+    "redirects": [
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth"
+    ]
+  },
+  "static": {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      83,
+      165,
+      80,
+      60
+    ],
+    "bytes": [
+      7215,
+      7215,
+      7215,
+      7215
+    ],
+    "first": 83,
+    "later": [
+      165,
+      80,
+      60
+    ],
+    "median_later": 80,
+    "min_later": 60,
+    "max_later": 165,
+    "redirects": [
+      null,
+      null,
+      null,
+      null
+    ]
+  }
+}
