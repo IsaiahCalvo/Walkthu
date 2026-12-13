@@ -2879,6 +2879,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/6fc825292171c26b5c385516e3
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/f0a4734676dc2a713f7bccef020f4a06484e5d15/evidence/audit-architecture/watch-304.md
 
+### Cycle 7 / watch-305 (08:00 UTC)
+
+- `origin/master` still **`e3d5943d`**. Nightly latest listed READY still `b4180af8`. Live Pages still `app-BgyHRw60.js`. Nothing in #759–#891 to close. Leftover latest listed still watch-303 `6fc82529` CANCELED (`dpl_DWKnpvYc4ibPojiVBYauHxp2Vq9D`, ignored-build-step). Last READY `956bcf95`. Current master `e3d5943d` has 0 leftover deploys. Watch-304 `f0a47346` not listed yet.
+- Heap peek 1,172 s: heap **8.44 MB**, DOM **959**, t8→peek **+8,972 B / −6 DOM**. Sampler still running. Do not close [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763#issuecomment-7668603638).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/4daa8d0181659bafd7f8189bda3cca996dd0991c/evidence/audit-architecture/watch-305.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
