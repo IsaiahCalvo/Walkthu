@@ -1,0 +1,55 @@
+{
+  "measuredAt": "2026-12-13T11:40:39.191Z",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "productCommit": "e3d5943d",
+  "liveJs": "app-BgyHRw60.js",
+  "sampler": "walkthu-heap-314",
+  "samples": 90,
+  "elapsedSec": 3614,
+  "pdfOpen": {
+    "JSHeapUsedSize": 6543616,
+    "Nodes": 739,
+    "JSEventListeners": 641,
+    "Documents": 12,
+    "net": 49
+  },
+  "afterInject": {
+    "JSHeapUsedSize": 7129372,
+    "Nodes": 939,
+    "JSEventListeners": 641,
+    "Documents": 12,
+    "net": 50
+  },
+  "pdfCanvas": {
+    "JSHeapUsedSize": 8077872,
+    "Nodes": 959,
+    "JSEventListeners": 811,
+    "Documents": 12,
+    "net": 51
+  },
+  "t8": {
+    "JSHeapUsedSize": 8432620,
+    "Nodes": 965,
+    "JSEventListeners": 812,
+    "Documents": 12,
+    "elapsedSec": 481,
+    "net": 51
+  },
+  "last": {
+    "JSHeapUsedSize": 8441620,
+    "Nodes": 959,
+    "JSEventListeners": 811,
+    "Documents": 12,
+    "elapsedSec": 3614,
+    "label": "idle-3614s",
+    "net": 51
+  },
+  "t8ToLast": {
+    "idleSec": 3133,
+    "heapDeltaB": 9000,
+    "domDelta": -6,
+    "listenerDelta": -1,
+    "docDelta": 0,
+    "netDelta": 0
+  }
+}
