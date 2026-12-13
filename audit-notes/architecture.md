@@ -2947,6 +2947,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/96f62b0b39c1b60453c1f22466
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/0f79a086dfdcbea047b3425d87563f80cb37e4b9/evidence/audit-architecture/watch-312.md
 
+### Cycle 5 / watch-313 (10:20 UTC)
+
+- `origin/master` still **`e3d5943d`**. Nightly latest listed READY still `b4180af8`. Live Pages still `app-BgyHRw60.js`. Nothing in #759–#891 to close. Leftover latest listed still watch-308 close `e637412d` CANCELED (`dpl_ur9JjjJBiqVAfgXNVvENsRj9ELxm`). Last READY `956bcf95`.
+- Hosting $: public STT unchanged (`gpt-transcribe` **$0.0045/min**). Variable still **~$2.81/user/mo** on the code path (notes hold **$0.10 / $0.50**), almost all STT **$2.70**. Public `gpt-6-luna` Standard still **$0.05 / $0.25** → notes **~$0.055**, variable **~$2.76**. Dual-pass still off (**+$12** if on). Poll still **4 s / 78%** of Function hits. CF Free to **~259 DAU**. Do not close [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7670454949) / [#766](https://github.com/IsaiahCalvo/Walkthu/issues/766#issuecomment-7670454962). No #1011 comment (STT price unchanged). OpenAI **26,951 B**, CF **282,187 B**, Supabase **411,126 B** (all same as watch-303).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/5fc6530a88b0ba6bff0a14bf5aae29fc2af2e00e/evidence/audit-architecture/watch-313.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
