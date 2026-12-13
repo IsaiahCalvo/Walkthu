@@ -61,6 +61,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.31 | Watcher 2026-12-13 03:00 UTC + idle-tick (2) **Plot snap override** | Next idle probe: (2) **Plot split view**. Do not duplicate #790 / #778 / #807 |
 | 8.32 | Watcher 2026-12-13 06:00 UTC + idle-tick (2) **Plot split view** | Next idle probe: (2) **Walkthru phone**. Do not duplicate #790 / #799 / #778 |
 | 8.33 | Watcher 2026-12-13 09:00 UTC + idle-tick (2) **Walkthru phone** | Next idle probe: (2) **Survey phone**. Do not duplicate #799 / #2152 / #778 |
+| 8.34 | Watcher 2026-12-13 12:00 UTC + idle-tick (2) **Survey phone** | Next idle probe: (2) **Plot delete .plt**. Do not duplicate #2152 / #778 / #799 |
 
 ---
 
@@ -590,7 +591,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-13 **09:00 UTC**): Walkthru `master` `e3d5943d` (unchanged). Plot live `57fab2e` (unchanged). Survey `main` `ea0896f` (unchanged). **No agent-surface diffs.** Walkthru phone still missing (#799): Expo capture/photo/sync have no MCP/REST; floor upload only.
+Baseline SHAs (watcher 2026-12-13 **12:00 UTC**): Walkthru `master` `e3d5943d` (unchanged). Plot live `57fab2e` (unchanged). Survey `main` `ea0896f` (unchanged). **No agent-surface diffs.** Survey phone still missing (#2152): Capacitor/WKWebView has no `modelContext`; `installWebMcp` is a no-op.
 
 Recheck recipe (every few hours, no live sign-in):
 
@@ -602,12 +603,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Next: **Survey phone**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807, #799, #2152.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Next: **Plot delete .plt**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807, #799, #2152.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Next: **Survey phone**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Next: **Plot delete .plt**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -690,7 +691,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Next: Survey phone.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Next: Plot delete .plt.
 
 ---
 
@@ -1242,3 +1243,20 @@ Desk still has Whole set and split view. Those only change the screen. Still ope
 | REST `GET …/floors` | 0 ms | HTTP **405** |
 
 No product CLI. Expo still has no `modelContext`. Guests still skip WebMCP. Still open. Did not file a new ticket. Comment: [#799](https://github.com/IsaiahCalvo/Walkthu/issues/799#issuecomment-7669392156).
+
+---
+
+## 46. Survey phone Capacitor / WKWebView (idle-tick probe 2 replay)
+
+2026-12-13 12:00 UTC. Mocked Capacitor window (no live token). Survey `ea0896f`.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| `main.jsx` gate on Capacitor (no `modelContext`) | 0 ms | skip: no `registerTool` |
+| `installWebMcp` Capacitor WKWebView | 0 ms | **null** |
+| `installWebMcp` empty `modelContext` object | 0 ms | **null** (`registerTool` missing) |
+| WebMCP catalog (desktop mock, no supabase) | 2 ms | **27 tools** (`survey_whoami`, `survey_go_to_page`, …) |
+| WebMCP catalog (supabase stub) | 1 ms | **38 tools** |
+| HTTP `WORKSPACE_AGENT_TOOLS` | 0 ms | **11 tools**. Hosted MCP, not the phone webview |
+
+`main.jsx` still gates on `modelContext`. The phone installer never runs. Still open. Did not file a new ticket. Comment: [#2152](https://github.com/IsaiahCalvo/Survey/issues/2152#issuecomment-7671803071).
