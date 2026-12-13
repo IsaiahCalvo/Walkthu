@@ -3088,6 +3088,13 @@ Started 2026-12-13 ~14:58 UTC. Recurring 20 min (`sub_5f5ac9bf-2cda-46c6-bf9e-b2
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/34f4802cbcfdb18bf44600137076ab87b7063984/evidence/audit-architecture/watch-329.md
 
+### Cycle 2 / watch-330 (15:40 UTC)
+
+- `origin/master` still **`e3d5943d`**. Nightly latest listed READY still `b4180af8`. Live Pages still `app-BgyHRw60.js`. Nothing in #759–#891 to close. Leftover latest listed still watch-325 `176bce59` CANCELED (`dpl_vq9C3ohWHGrbLBoQ4rgVKqD3Mrb3`). Last READY `956bcf95`. Watch-326–329 not listed yet.
+- Realtime: signed-out Home and `/try` still **0** websockets / **0** frames in 36 s (22 HTTP; `/try` **0** `/ai-jobs`). Single `.channel(` site (`annotation_comments`). Heartbeat 2.4/min only after Comments. Hide ≥15 s: 1 JOIN/LEAVE pair, not a storm. Do not close [#827](https://github.com/IsaiahCalvo/Walkthu/issues/827#issuecomment-7675220189) / [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7675220183).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/cd9d2bbf310bc1d62bdbe2cf0bcaca79bfe36a2b/evidence/audit-architecture/watch-330.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
