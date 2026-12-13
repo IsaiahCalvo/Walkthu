@@ -63,6 +63,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.33 | Watcher 2026-12-13 09:00 UTC + idle-tick (2) **Walkthru phone** | Next idle probe: (2) **Survey phone**. Do not duplicate #799 / #2152 / #778 |
 | 8.34 | Watcher 2026-12-13 12:00 UTC + idle-tick (2) **Survey phone** | Next idle probe: (2) **Plot delete .plt**. Do not duplicate #2152 / #778 / #799 |
 | 8.35 | Watcher 2026-12-13 15:00 UTC + idle-tick (2) **Plot delete .plt** | Next idle probe: (2) **Walkthru OneDrive**. Do not duplicate #790 / #749 / #778 |
+| 8.36 | Watcher 2026-12-13 18:00 UTC + idle-tick (2) **Walkthru OneDrive** | Next idle probe: (2) **Plot production WebMCP**. Do not duplicate #749 / #745 / #778 |
 
 ---
 
@@ -592,7 +593,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-13 **15:00 UTC**): Walkthru `master` `e3d5943d` (unchanged). Plot live `57fab2e` (unchanged). Survey `main` `ea0896f` (unchanged). **No agent-surface diffs.** Plot delete `.plt` still missing: demo `POST /api/plots/delete` only; no CLI/MCP. Commented on #790 (chrome leftover). Did not file a new ticket.
+Baseline SHAs (watcher 2026-12-13 **18:00 UTC**): Walkthru `master` `e3d5943d` (unchanged). Plot live `57fab2e` (unchanged). Survey `main` `ea0896f` (unchanged). **No agent-surface diffs.** Walkthru OneDrive pick/save/Excel sync still missing (#749): human share menu only.
 
 Recheck recipe (every few hours, no live sign-in):
 
@@ -604,12 +605,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Next: **Walkthru OneDrive**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807, #799, #2152.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Next: **Plot production WebMCP**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807, #799, #2152, #745.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Next: **Walkthru OneDrive**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Next: **Plot production WebMCP**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -692,7 +693,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Next: Walkthru OneDrive.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Next: Plot production WebMCP.
 
 ---
 
@@ -1277,3 +1278,18 @@ No product CLI. Expo still has no `modelContext`. Guests still skip WebMCP. Stil
 | MCP `plot_run_command` argv `job delete` / `delete` | 754–760 ms | *Plot has no command "job delete".* |
 
 Home delete is still demo-only (`POST /api/plots/delete`). Desktop local API has no that route. `job rename` exists. No dedicated ticket. Commented on [#790](https://github.com/IsaiahCalvo/Plot/issues/790#issuecomment-7674612742) (chrome leftover). Did not file a new one.
+
+---
+
+## 48. Walkthru OneDrive pick / save / Excel live sync (idle-tick probe 2 replay)
+
+2026-12-13 18:00 UTC. Mocked JWT `pass836@example.test`. Walkthru `e3d5943d`. No live token.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| MCP `tools/list` | 19 ms | **22 tools**. OneDrive/Excel hits: **none** |
+| MCP `walkthru_onedrive_pick` / `open_from_onedrive` / `save_to_onedrive` / `save_back_to_onedrive` / `sync_excel` / `sync_node_list` | 1–2 ms | *Unknown or missing tool name.* |
+| REST `POST /api/agent/tools` (same names) | 1–3 ms | HTTP **400**, same text |
+| REST `/onedrive` / `/excel` / `/excel-sync` | 0–1 ms | HTTP **404** *Not found.* |
+
+Share menu still has Save back to OneDrive and Sync with Excel (Nightly `onedrive`). An agent still cannot. Still open. Did not file a new ticket. Comment: [#749](https://github.com/IsaiahCalvo/Walkthu/issues/749#issuecomment-7677376529).
