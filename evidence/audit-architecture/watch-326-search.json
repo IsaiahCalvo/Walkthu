@@ -1,0 +1,158 @@
+{
+  "measuredAt": "2026-12-13T14:20:27.052Z",
+  "productCommit": "e3d5943d",
+  "liveJs": "app-BgyHRw60.js",
+  "MAX_SEARCH_SCAN_BATCHES": 100,
+  "debounceMs": 100,
+  "homeSearch": {
+    "calls": 2,
+    "rowsTouched": 201,
+    "wallMs": 5,
+    "note": "Mirrors list.ts MAX_SEARCH_SCAN_BATCHES=100 of 101-row RPC pages, JS-filter for q. No SQL name/address predicate. This seed is 200 walks so the miss stops after 2 calls; the code cap is still 100 HTTP RPCs."
+  },
+  "unsigned": {
+    "spa_q": {
+      "url": "https://walkthru-ey6.pages.dev/?q=foo",
+      "n": 4,
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfb_ms": [
+        68,
+        63,
+        81,
+        51
+      ],
+      "bytes": [
+        7215,
+        7215,
+        7215,
+        7215
+      ],
+      "first": 68,
+      "later": [
+        63,
+        81,
+        51
+      ],
+      "median_later": 63,
+      "min_later": 51,
+      "max_later": 81,
+      "locations": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "api_q": {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+      "n": 6,
+      "http": [
+        307,
+        307,
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfb_ms": [
+        352,
+        258,
+        280,
+        275,
+        273,
+        44
+      ],
+      "bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first": 352,
+      "later": [
+        258,
+        280,
+        275,
+        273,
+        44
+      ],
+      "median_later": 273,
+      "min_later": 44,
+      "max_later": 280,
+      "locations": [
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth"
+      ]
+    },
+    "static": {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "n": 4,
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfb_ms": [
+        66,
+        49,
+        53,
+        53
+      ],
+      "bytes": [
+        7215,
+        7215,
+        7215,
+        7215
+      ],
+      "first": 66,
+      "later": [
+        49,
+        53,
+        53
+      ],
+      "median_later": 53,
+      "min_later": 49,
+      "max_later": 53,
+      "locations": [
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "heapPeek": {
+    "elapsedSec": 2402,
+    "JSHeapUsedSize": 8439352,
+    "Nodes": 959,
+    "JSEventListeners": 811,
+    "Documents": 12,
+    "net": 51,
+    "t8Heap": 8430436,
+    "t8Nodes": 965,
+    "heapDeltaB": 8916,
+    "domDelta": -6
+  },
+  "invariants": {
+    "pdfium": 4626775,
+    "cmaps": "404 no-store",
+    "manifestBytes": 473,
+    "manifestTtfbMs": 323,
+    "homePreloads": [
+      "vendor-editor-BYEsJdUD.js",
+      "vendor-pdfjs-D1Jhe0SC.js"
+    ]
+  }
+}
