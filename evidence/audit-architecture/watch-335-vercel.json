@@ -1,0 +1,50 @@
+{
+  "measuredAt": "2026-12-13T17:19:53Z",
+  "productCommit": "e3d5943d",
+  "liveApp": "app-BgyHRw60.js",
+  "vercelJson": {
+    "**": false,
+    "master": true
+  },
+  "leftoverProject": "walkthrough",
+  "leftoverLatest": {
+    "sha": "a6de1d6153c7090179aedac24bc4471d978d1a5c",
+    "state": "CANCELED",
+    "id": "dpl_ANyp2dPLC76Rnkqm36vKjtfMi1Ge",
+    "ref": "qa-evidence",
+    "note": "watch-334"
+  },
+  "notListedYet": [
+    "watch-326\u2013333 coalesced"
+  ],
+  "masterLeftoverLatest": {
+    "sha": "d16d60b2",
+    "id": "dpl_87pKu7EDDjSw2rfi9K3575BMZeuc",
+    "state": "CANCELED"
+  },
+  "currentMasterLeftoverDeploys": 0,
+  "lastReady": {
+    "sha": "956bcf95",
+    "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+  },
+  "nightlyReady": {
+    "sha": "b4180af8",
+    "id": "dpl_5ojYbtnK1H1mf9Nq9YtEqX8aSR9P"
+  },
+  "nightlyQaEvidenceBlocked": {
+    "sha": "3f70044f",
+    "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn"
+  },
+  "heapPeek": {
+    "elapsedSec": 1172,
+    "JSHeapUsedSize": 8437856,
+    "Nodes": 959,
+    "JSEventListeners": 811,
+    "Documents": 12,
+    "net": 51,
+    "t8Heap": 8428940,
+    "t8Nodes": 965,
+    "heapDeltaB": 8916,
+    "domDelta": -6
+  }
+}
