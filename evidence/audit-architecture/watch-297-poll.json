@@ -1,0 +1,100 @@
+{
+  "measuredAt": "2026-12-13T05:42:08.050381+00:00",
+  "productCommit": "e3d5943d",
+  "pollIntervalMs": 4000,
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36214,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsigned": [
+    {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+      "n": 6,
+      "http": [
+        307,
+        307,
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfb_ms": [
+        337.2,
+        246.0,
+        332.1,
+        47.9,
+        330.3,
+        55.1
+      ],
+      "first": 337.2,
+      "later": [
+        246.0,
+        332.1,
+        47.9,
+        330.3,
+        55.1
+      ],
+      "median": 246.0,
+      "locations": [
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth"
+      ]
+    },
+    {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "n": 6,
+      "http": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfb_ms": [
+        39.1,
+        35.9,
+        38.0,
+        36.1,
+        27.5,
+        36.8
+      ],
+      "first": 39.1,
+      "later": [
+        35.9,
+        38.0,
+        36.1,
+        27.5,
+        36.8
+      ],
+      "median": 36.1,
+      "locations": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    }
+  ],
+  "recheck": {
+    "originMaster": "e3d5943d0bd08c1b8de5c6f4d062dd74769a8bcb",
+    "nightly": "READY dpl_5ojYbtnK1H1mf9Nq9YtEqX8aSR9P of b4180af8; e3d5943d not listed yet",
+    "liveApp": "app-BgyHRw60.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.238,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_BLVwoDpKPHUgK7mh4tYRGtJwzCXD 3e1240ef watch-293 still latest listed; watch-296 e7e0fa27 not listed yet; last READY 956bcf95; master e3d5943d 0 leftover deploys"
+  }
+}
