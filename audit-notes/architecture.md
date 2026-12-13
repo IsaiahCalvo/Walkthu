@@ -2847,7 +2847,7 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/882afb865a40bcd93e4a2d333d
 ### Cycle 2 / watch-300 (06:20 UTC)
 
 - `origin/master` still **`e3d5943d`**. Nightly latest listed READY still `b4180af8`. Live Pages still `app-BgyHRw60.js`. Nothing in #759–#891 to close. Leftover latest listed still watch-293 `3e1240ef` CANCELED (`dpl_BLVwoDpKPHUgK7mh4tYRGtJwzCXD`). Last READY `956bcf95`.
-- Realtime: signed-out Home and `/try` still **0** websockets / **0** frames in 36 s. Single `.channel(` site (`annotation_comments`). Heartbeat 2.4/min only after Comments. Hide ≥15 s: 1 JOIN/LEAVE pair, not a storm. Do not close [#827](https://github.com/IsaiahCalvo/Walkthu/issues/827) / [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769).
+- Realtime: signed-out Home and `/try` still **0** websockets / **0** frames in 36 s. Single `.channel(` site (`annotation_comments`). Heartbeat 2.4/min only after Comments. Hide ≥15 s: 1 JOIN/LEAVE pair, not a storm. Do not close [#827](https://github.com/IsaiahCalvo/Walkthu/issues/827#issuecomment-7667370686) / [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769#issuecomment-7667370683).
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/b2e454376d7a32dd35145b7e632c331281b65c3d/evidence/audit-architecture/watch-300.md
 
