@@ -1,0 +1,60 @@
+[
+  {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+    "n": 4,
+    "http": [
+      307,
+      307,
+      307,
+      307
+    ],
+    "ttfb_ms": [
+      283.0,
+      259.2,
+      304.2,
+      44.1
+    ],
+    "first": 283.0,
+    "later": [
+      259.2,
+      304.2,
+      44.1
+    ],
+    "median": 259.2,
+    "locations": [
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth"
+    ]
+  },
+  {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      39.6,
+      36.7,
+      39.9,
+      38.5
+    ],
+    "first": 39.6,
+    "later": [
+      36.7,
+      39.9,
+      38.5
+    ],
+    "median": 38.5,
+    "locations": [
+      "",
+      "",
+      "",
+      ""
+    ]
+  }
+]
