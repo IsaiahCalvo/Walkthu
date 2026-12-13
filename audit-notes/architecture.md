@@ -3116,6 +3116,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/8109c907b145b9cd2d5a20ecd5
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/3ae3d0665484cfc24e7ee5a102d0df2efe9cb01a/evidence/audit-architecture/watch-333.md
 
+### Cycle 6 / watch-334 (17:00 UTC)
+
+- `origin/master` still **`e3d5943d`**. Nightly latest listed READY still `b4180af8`. Live Pages still `app-BgyHRw60.js`. Nothing in #759–#891 to close. Leftover latest listed still watch-325 `176bce59` CANCELED.
+- Memory t8 on `/try`: canvas 7.68 MB / 958 DOM / 811 listeners → t8 8.04 MB / 965 / 812 (DOM **+7 = 0.875/min**, heap **+0.35 MB**). Idle 511 s: DOM 959. Sampler `walkthu-heap-334` still running (harvest ~18:00 UTC). Not Plot #789. Do not close [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7676581672).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/a6de1d6153c7090179aedac24bc4471d978d1a5c/evidence/audit-architecture/watch-334.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
