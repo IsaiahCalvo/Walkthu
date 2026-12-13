@@ -3197,6 +3197,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/8aa44030a3f1df18331845c82d
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/ff347d7560bb6eabe3360a996110e4b5f4037bff/evidence/audit-architecture/watch-343.md
 
+### Cycle 6 / watch-344 (20:00 UTC)
+
+- `origin/master` still **`e3d5943d`**. Nightly latest listed READY still `b4180af8`. Live Pages still `app-BgyHRw60.js`. Nothing in #759–#891 to close. Leftover latest listed still watch-342 `8aa44030` CANCELED (`dpl_BXpARvZMitqUNKQHBu1ANMfu8xU4`); watch-343 `ff347d75` not listed yet.
+- Memory vs Plot #789 on production `/try` + 100 replica pins/photos. t8 (8 min): DOM **958 → 965** (**0.875 / min**), listeners **811 → 812**, heap **7.60 → 8.00 MB** (**+0.40 MB**). Plot was **+16k DOM / min**. Not that leak. [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767#issuecomment-7679499053) stays mount cost. 60-min idle sampler still running (`walkthu-heap-344`, harvest ~21:00 UTC).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/0e3b648ad5ec28f9cd11f25abf9afddc42604011/evidence/audit-architecture/watch-344.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
