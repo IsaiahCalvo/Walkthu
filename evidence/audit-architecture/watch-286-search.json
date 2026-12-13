@@ -1,0 +1,108 @@
+{
+  "measuredAt": "2026-12-13T02:20:25.439444+00:00",
+  "productCommit": "e3d5943d",
+  "homeSearch": {
+    "calls": 2,
+    "rowsTouched": 201,
+    "wallMs": 5,
+    "note": "Mirrors list.ts MAX_SEARCH_SCAN_BATCHES=100 of 101-row RPC pages, JS-filter for q. No SQL name/address predicate. This seed is 200 walks so the miss stops after 2 calls; the code cap is still 100 HTTP RPCs."
+  },
+  "unsigned": [
+    {
+      "url": "https://walkthru-ey6.pages.dev/?q=foo",
+      "n": 4,
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfb_ms": [
+        225.6,
+        58.5,
+        55.9,
+        52.0
+      ],
+      "first": 225.6,
+      "later": [
+        58.5,
+        55.9,
+        52.0
+      ],
+      "median": 57.2
+    },
+    {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+      "n": 4,
+      "http": [
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfb_ms": [
+        263.2,
+        259.1,
+        267.1,
+        64.1
+      ],
+      "first": 263.2,
+      "later": [
+        259.1,
+        267.1,
+        64.1
+      ],
+      "median": 261.1
+    },
+    {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "n": 4,
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfb_ms": [
+        59.7,
+        112.8,
+        63.0,
+        87.6
+      ],
+      "first": 59.7,
+      "later": [
+        112.8,
+        63.0,
+        87.6
+      ],
+      "median": 75.3
+    }
+  ],
+  "heapPeek": {
+    "elapsedSec": 2382,
+    "cdp": {
+      "JSHeapUsedSize": 8415244,
+      "Nodes": 959,
+      "JSEventListeners": 811,
+      "Documents": 12
+    },
+    "net": {
+      "req": 51,
+      "fail": 0
+    },
+    "t8ToPeek": {
+      "heapBytes": 13820,
+      "dom": -6
+    }
+  },
+  "recheck": {
+    "originMaster": "e3d5943d0bd08c1b8de5c6f4d062dd74769a8bcb",
+    "nightly": "READY dpl_5ojYbtnK1H1mf9Nq9YtEqX8aSR9P of b4180af8; e3d5943d not listed yet",
+    "liveApp": "app-BgyHRw60.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestTtfbSec": 0.39537,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_BRAZxgNXQKUChc87qDm2s2G9ytAN 565a928b watch-284; watch-285 3adbd614 not listed yet; last READY 956bcf95"
+  }
+}
