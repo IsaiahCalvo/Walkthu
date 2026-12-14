@@ -3496,6 +3496,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/278c68c6/evidence/audit-ar
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/df809ebb/evidence/audit-architecture/watch-380.md
 
+### Cycle 3 / watch-381 (07:00 UTC)
+
+- `origin/master` still **`e3d5943d`**. Nightly latest listed READY still `b4180af8`. Live Pages still `app-BgyHRw60.js`. Nothing in #759–#891 to close. Leftover latest listed still watch-372 `181c27f2` CANCELED (`dpl_AoAi6zo1ZS8Yd1tUvfoJ9417rRrs`). Watch-373–380 not listed yet. Last READY `956bcf95`.
+- Media: 12 MP JPEG 0.82 sine still **2,573,395 B** vs 160×120 **5,434 B**. Carousel original / eager. Home lazy live (`walkthrough-thumbnail.tsx:595`); 1280 px / 300 KiB remains. Unsigned `/preview` 404 TTFB 1096 / 214 / 183 ms, median **214 ms**; first-page-preview 179 / 171 / 134 ms, median **171 ms**. Do not close [#813](https://github.com/IsaiahCalvo/Walkthu/issues/813) / [#853](https://github.com/IsaiahCalvo/Walkthu/issues/853).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/4ab13f04/evidence/audit-architecture/watch-381.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
