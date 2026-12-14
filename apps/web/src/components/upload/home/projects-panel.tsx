@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useBackLayer } from "@/lib/back-layer";
 import { webReleaseChannel } from "@/lib/release-channel";
 import { surveyAppUrl } from "@/lib/suite-apps";
 import { newProjectWalk } from "@/lib/suite/project-client";
@@ -21,6 +22,7 @@ import { projectActionReason, useProjectListActions } from "./use-project-list-a
 import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
 import { DetailHeadPlaceholder, DetailPlaceholder, ProjectListPane } from "./projects-panel-parts";
 import { ProjectDetailBody } from "./projects-detail";
+import { useEdgeSwipeBack } from "../templates/use-edge-swipe-back";
 import type { Walkthrough } from "./home-types";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
@@ -237,6 +239,8 @@ function ProjectsPanelBody({
     setListSelectMode(false);
     setListSelected(new Set());
   };
+  // On a phone, Back leaves Select mode before it leaves the page (KAL-931 P4).
+  useBackLayer(phone && listSelectMode, exitListSelect);
   const shareProject = (entry: ProjectEntry) => {
     pick(entry);
     setCopyStatus("");
@@ -311,6 +315,13 @@ function ProjectsPanelBody({
   ) : null;
 
   const showDetailOnPhone = drilled || Boolean(linkedProjectId);
+  // One pane with a project open: the back gesture, Android's Back and a
+  // swipe in from the left edge return to the project list, as Templates'
+  // open template does and Survey's projects list does (KAL-931 P4).
+  const detailRef = useRef<HTMLElement>(null);
+  const detailOverPane = !twoPane && showDetailOnPhone;
+  useBackLayer(detailOverPane, showAllProjects);
+  useEdgeSwipeBack({ enabled: detailOverPane, onBack: showAllProjects, surfaceRef: detailRef });
   // One pane (phone, or a desktop window too narrow for two) hides the pane
   // not in use; `phone:hidden` keeps the phone's first paint right too.
   const onePaneHidden = twoPane ? "phone:hidden" : "hidden";
@@ -374,6 +385,7 @@ function ProjectsPanelBody({
           selectHead={listSelectHead}
         />
         <section
+          ref={detailRef}
           aria-label={project ? project.name : "Project"}
           data-testid="project-detail"
           className={`flex min-h-0 min-w-0 flex-col overflow-hidden ${PAGE_CARD} phone:rounded-none phone:border-x-0 ${

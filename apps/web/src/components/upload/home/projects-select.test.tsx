@@ -4,6 +4,8 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectsPanel } from "./projects-panel";
 import type { Walkthrough } from "./home-types";
+import { stubPhoneMedia } from "@/test/phone-media";
+import { backLayerCount, resetBackLayersForTests } from "@/lib/back-layer";
 
 vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn(async () => ({ transfers: [] })) }));
 vi.mock("@/app/actions/document-archive-actions", () => ({ setDocumentArchived: vi.fn(async () => ({ ok: true })) }));
@@ -52,6 +54,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  resetBackLayersForTests();
   vi.unstubAllGlobals();
   window.localStorage.clear();
 });
@@ -180,5 +183,23 @@ describe("a project's files", () => {
       { op: "link", projectId: shared.id, walkthroughId: walkB },
       { op: "unlink", projectId: own.id, walkthroughId: walkB },
     ]);
+  });
+});
+
+describe("on a phone (KAL-931 P4)", () => {
+  it("Back from an open project returns to the project list", async () => {
+    stubPhoneMedia(true);
+    render(<ProjectsPanel userId="user-1" documents={documents} />);
+    await screen.findByText("School fit-out");
+    expect(backLayerCount()).toBe(0);
+    fireEvent.click(projectRow("School fit-out"));
+    expect(screen.getByTestId("project-detail").className).not.toMatch(/(^|\s)hidden(\s|$)/);
+    expect(backLayerCount()).toBe(1);
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+    expect(backLayerCount()).toBe(0);
+    expect(screen.getByTestId("project-detail").className).toMatch(/(^|\s)hidden(\s|$)/);
   });
 });

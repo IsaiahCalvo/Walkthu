@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackLayer } from "@/lib/back-layer";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
@@ -305,6 +306,8 @@ export function HomeIndex({
 
   // A phone lists rows only, as Survey's phone does; the grid is a wider pick.
   const phone = useHomePhone();
+  // On a phone, Back leaves Select mode before it leaves the page (KAL-931 P4).
+  useBackLayer(phone && selectMode, onExitSelectMode);
   const shownLayout = phone ? "list" : layout;
   const showListHeader = filtered.length > 0;
   const resultsKind = isEmpty

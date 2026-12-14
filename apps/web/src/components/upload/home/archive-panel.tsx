@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackLayer } from "@/lib/back-layer";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
@@ -159,6 +160,8 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
   const visibleKeys = useMemo(() => visible.map(({ key }) => key), [visible]);
   const picked = visible.filter(({ key }) => selected.has(key));
   const holding = selectMode || picked.length > 0;
+  // On a phone, Back leaves Select mode before it leaves the page (KAL-931 P4).
+  useBackLayer(phone && selectMode, exitSelectMode);
 
   // A row restored, deleted or searched away is no longer picked.
   useEffect(() => {

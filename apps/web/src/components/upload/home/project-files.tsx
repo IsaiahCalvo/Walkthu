@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackLayer } from "@/lib/back-layer";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
@@ -96,6 +97,8 @@ export function ProjectFiles({
   // every shown row, as Documents' does (KAL-931 D15), while this list is on
   // screen and the key isn't meant for a field or a dialog.
   const holding = selectMode || selected.size > 0;
+  // On a phone, Back leaves Select mode before it leaves the page (KAL-931 P4).
+  useBackLayer(phone && selectMode, exitSelectMode);
   const sectionRef = useRef<HTMLElement>(null);
   const shownIdsRef = useRef(shownIds);
   useEffect(() => {

@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ArchivePanel, sortArchive } from "./archive-panel";
 import { stubPhoneMedia } from "@/test/phone-media";
+import { resetBackLayersForTests } from "@/lib/back-layer";
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), setArchived: vi.fn(), remove: vi.fn() }));
 vi.mock("@/app/actions/walkthrough-management-actions", () => ({
@@ -29,6 +30,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  resetBackLayersForTests();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -111,6 +113,20 @@ describe("Archive", () => {
     expect(document.querySelector("[data-archive-row='two']")!.getAttribute("aria-pressed")).toBe("true");
     // The actions take the search field's row on a phone.
     expect(screen.queryByRole("searchbox", { name: "Search archive" })).toBeNull();
+  });
+
+  it("on a phone, Back leaves Select mode before it leaves the page (P4)", async () => {
+    phoneLayout();
+    render(<ArchivePanel onRestore={vi.fn()} />);
+    await screen.findByText("Office");
+    fireEvent.click(document.querySelector("[data-archive-row='two']")!);
+    expect(screen.getByTestId("select-mode-toggle").textContent).toBe("Done");
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+    expect(screen.getByTestId("select-mode-toggle").textContent).not.toBe("Done");
+    expect(document.querySelector("[data-archive-row='two']")!.getAttribute("aria-pressed")).not.toBe("true");
   });
 
   it("picks every row on Cmd/Ctrl+A and lets go on Escape (D15)", async () => {
