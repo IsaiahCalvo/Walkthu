@@ -91,7 +91,21 @@ export const CLOUD_TOOLS: ReadonlySet<string> = new Set([
 type AnnotationToolDockProps = {
   activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout" | "stamp" | "text-highlight"> | ShapeToolId | PathToolId | MeasureToolId;
   placement?: "floating" | "command-bar";
+  /**
+   * Which of the tool's settings to show. "all" (the default) is every one,
+   * on one line. A phone splits them as Survey's does
+   * (MobilePdfViewerChrome.jsx MobileToolProperties): "quick" is the slim
+   * strip (colour, then width), and "sheet" is every setting again, wrapping
+   * inside the tool's settings sheet that the strip's "…" opens.
+   */
+  part?: "all" | "quick" | "sheet";
 };
+
+/** Whether a tool has settings past its phone strip, so the strip ends in "…". */
+export function toolHasMoreSettings(tool: AnnotationToolDockProps["activeTool"]): boolean {
+  // The eraser (type, size) and the stamp (stamp, colour) fit on the strip whole.
+  return tool !== "eraser" && tool !== "stamp";
+}
 
 const COLORS = [
   "transparent", "#ff3737", "#ec3f83", "#e13cff", "#7d35ee", "#1515d9",
@@ -991,9 +1005,12 @@ function StampControl({
 function StampControlWithColor({
   placement,
   rootClass,
+  hint = true,
 }: {
   placement: NonNullable<AnnotationToolDockProps["placement"]>;
   rootClass: string;
+  /** The "Click the page to stamp" words; the phone strip has no room for them. */
+  hint?: boolean;
 }) {
   const choice = useStampChoice();
   return (
@@ -1007,7 +1024,7 @@ function StampControlWithColor({
         placement={placement}
         tool="stamp"
       />
-      <span className="chrome-label">Click the page to stamp</span>
+      {hint ? <span className="chrome-label">Click the page to stamp</span> : null}
     </div>
   );
 }
@@ -1083,6 +1100,7 @@ function DrawInputSettings({ placement }: { placement: NonNullable<AnnotationToo
 export function AnnotationToolDock({
   activeTool,
   placement = "floating",
+  part = "all",
 }: AnnotationToolDockProps) {
   const styles = useStrokeStyles();
   const store = getStrokeStyleStore();
@@ -1090,8 +1108,11 @@ export function AnnotationToolDock({
   const curveOn = useWebFeatureOn("spline-polyline");
   const suiteMatch = useWebFeatureOn("suite-match");
   const isPhone = usePhoneWidth();
+  const quick = part === "quick" && toolHasMoreSettings(activeTool);
   const rootClass =
-    placement === "command-bar"
+    part === "sheet"
+      ? "flex flex-wrap items-center gap-2"
+      : placement === "command-bar"
       ? "flex min-w-max items-center gap-1.5"
       : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]";
 
@@ -1140,7 +1161,7 @@ export function AnnotationToolDock({
 
   if (activeTool === "stamp") {
     return (
-      <StampControlWithColor placement={placement} rootClass={rootClass} />
+      <StampControlWithColor placement={placement} rootClass={rootClass} hint={part !== "quick"} />
     );
   }
 
@@ -1158,6 +1179,8 @@ export function AnnotationToolDock({
           placement={placement}
           tool="highlighter"
         />
+        {quick ? null : (
+        <>
         <span className="chrome-divider" aria-hidden="true" />
         <div className="flex items-center gap-0.5" role="group" aria-label="Text mark">
           {(
@@ -1201,6 +1224,8 @@ export function AnnotationToolDock({
           })}
         </div>
         <span className="chrome-label">Drag across the page&rsquo;s words</span>
+        </>
+        )}
       </div>
     );
   }
@@ -1213,6 +1238,34 @@ export function AnnotationToolDock({
         : "pen";
   const style = styleForTool(styles, activeTool);
   const change = (patch: Partial<StrokeToolStyle>) => store.setToolStyle(activeTool, patch);
+  const widthControl = (
+    <WidthControl
+      value={style.widthPx}
+      onChange={(widthPx) => change({ widthPx })}
+      placement={placement}
+      label={kind === "text" ? "Font size" : "Width"}
+      presets={kind === "text" ? TEXT_FONT_SIZE_PRESETS : undefined}
+      min={kind === "text" ? 6 : undefined}
+      max={kind === "text" ? 144 : undefined}
+    />
+  );
+
+  if (quick) {
+    // The phone strip: the tool's first two controls, as Survey's strip.
+    return (
+      <div data-testid="annotation-tool-dock" data-part="quick" className={rootClass}>
+        <ColorControl
+          style={style}
+          onChange={change}
+          placement={placement}
+          tool={activeTool === "highlighter" ? "highlighter" : activeTool}
+          firstPreset={kind === "text" ? "none" : undefined}
+        />
+        <span className="chrome-divider" aria-hidden="true" />
+        {widthControl}
+      </div>
+    );
+  }
 
   return (
     <div data-testid="annotation-tool-dock" className={rootClass}>
@@ -1238,15 +1291,7 @@ export function AnnotationToolDock({
           onChange={(patch) => change({ textFormat: patchTextFormat(style.textFormat, patch) })}
         />
       ) : null}
-      <WidthControl
-        value={style.widthPx}
-        onChange={(widthPx) => change({ widthPx })}
-        placement={placement}
-        label={kind === "text" ? "Font size" : "Width"}
-        presets={kind === "text" ? TEXT_FONT_SIZE_PRESETS : undefined}
-        min={kind === "text" ? 6 : undefined}
-        max={kind === "text" ? 144 : undefined}
-      />
+      {widthControl}
       {suiteMatch ? (
         <ToolOpacityPills key={activeTool} tool={activeTool} style={style} onChange={change} onPreview={(patch) => store.previewToolOpacity(activeTool, patch)} />
       ) : null}

@@ -66,4 +66,33 @@ describe("edge swipe back (Survey's useMobileEdgeSwipeBack, KAL-933)", () => {
     vi.runAllTimers();
     expect(onBack).toHaveBeenCalledTimes(1);
   });
+
+  it("leaves the swipe to a dialog or a menu open over the screen (KAL-931)", () => {
+    vi.useFakeTimers();
+    const onBack = vi.fn();
+    render(<Screen onBack={onBack} />);
+    for (const markup of [
+      '<div role="dialog" aria-modal="true"></div>',
+      '<div role="menu"></div>',
+      "<dialog open></dialog>",
+    ]) {
+      const host = document.createElement("div");
+      host.innerHTML = markup;
+      document.body.appendChild(host);
+      touch("touchstart", 8, 300, 0);
+      touch("touchmove", 40, 302, 50);
+      touch("touchmove", 160, 305, 100);
+      touch("touchend", 160, 305, 120);
+      vi.runAllTimers();
+      expect(onBack).not.toHaveBeenCalled();
+      host.remove();
+    }
+    // A plain dialog that isn't modal (a hint) doesn't stop it.
+    touch("touchstart", 8, 300, 200);
+    touch("touchmove", 40, 302, 250);
+    touch("touchmove", 160, 305, 300);
+    touch("touchend", 160, 305, 320);
+    vi.runAllTimers();
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
 });

@@ -185,7 +185,8 @@ export function TemplateAppearanceEditor({
                     aria-invalid={
                       Boolean(renameHint) || renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH || undefined
                     }
-                    className="block w-full origin-left bg-transparent p-0 pb-[2px] text-[14px] font-medium leading-tight focus:outline-none"
+                    aria-label="Category name"
+                    className="block w-full origin-left bg-transparent p-0 pb-[2px] text-[14px] font-medium leading-tight focus:outline-none phone:text-[16px]"
                     style={{
                       borderBottom: `1px solid ${
                         renameHint || renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH
@@ -268,7 +269,7 @@ export function TemplateAppearanceEditor({
                 onChange={(event) => onGlyphChange(event.target.value)}
                 disabled={readOnly || Boolean(selectedType?.iconSignedUrl)}
                 aria-label="Glyph"
-                className="w-12 rounded-[6px] border bg-transparent px-2 py-1.5 text-center font-mono text-[14px] focus:outline-none disabled:opacity-40 pointer-coarse:min-h-[44px] phone:min-h-[44px]"
+                className="w-12 rounded-[6px] border bg-transparent px-2 py-1.5 text-center font-mono text-[14px] focus:outline-none disabled:opacity-40 pointer-coarse:min-h-[44px] phone:min-h-[44px] phone:text-[16px]"
                 style={{
                   borderColor: "var(--rule)",
                   color: "var(--ink)",

@@ -59,8 +59,20 @@ export function edgeSwipeSettleDuration({
 }
 
 /**
+ * Something is open over the screen (a dialog, a sheet, a menu): the edge
+ * swipe belongs to it, never to the page under it (KAL-931). A native
+ * <dialog> open as a modal, any modal role="dialog", and any role="menu".
+ */
+export const EDGE_SWIPE_BLOCKERS = 'dialog[open], [role="dialog"][aria-modal="true"], [role="alertdialog"], [role="menu"]';
+
+export function overlayBlocksEdgeSwipe(doc: Document | undefined = typeof document === "undefined" ? undefined : document): boolean {
+  return Boolean(doc?.querySelector(EDGE_SWIPE_BLOCKERS));
+}
+
+/**
  * While `enabled`, a left-edge swipe slides `surfaceRef` with the finger and
- * calls onBack once it lands past the line. Touch only: a mouse never starts it.
+ * calls onBack once it lands past the line. Touch only: a mouse never starts it,
+ * and nothing starts it while a dialog or a menu is open over the screen.
  */
 export function useEdgeSwipeBack({
   enabled,
@@ -130,7 +142,7 @@ export function useEdgeSwipeBack({
         return;
       }
       const touch = event.touches[0];
-      if (touch.clientX > EDGE_SWIPE_START_PX) {
+      if (touch.clientX > EDGE_SWIPE_START_PX || overlayBlocksEdgeSwipe()) {
         gesture = null;
         return;
       }

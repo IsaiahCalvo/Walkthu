@@ -642,7 +642,8 @@ function TileRenameInput({
           }
         }}
         onBlur={tryCommit}
-        className="block w-full min-w-0 bg-transparent p-0 pb-[2px] text-[13px] font-medium leading-tight outline-none"
+        // 16px on a phone, so iOS doesn't zoom into the field.
+        className="block w-full min-w-0 bg-transparent p-0 pb-[2px] text-[13px] font-medium leading-tight outline-none phone:text-[16px]"
         style={{
           color: "var(--ink)",
           borderBottom: `1px solid ${hint ? "var(--danger-text)" : "var(--accent)"}`,

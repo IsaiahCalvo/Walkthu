@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type MouseEvent, type Ref } from "react";
+import { useEffect, useLayoutEffect, useRef, type MouseEvent, type Ref } from "react";
+import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
@@ -129,6 +130,15 @@ export function CreateTemplateForm({
   // the opener; autoFocus would run first and leave nothing to give back to.
   const keepFocus = useDialogFocus(card);
   useLayoutEffect(() => field.current?.focus({ preventScroll: true }), []);
+  // Back closes it, as Cancel does, so the phone's back gesture never leaves
+  // Templates from under it (KAL-931 P4); not while it is creating.
+  const pendingRef = useRef(pending);
+  useEffect(() => {
+    pendingRef.current = pending;
+  }, [pending]);
+  useBackLayer(true, () => {
+    if (!pendingRef.current) onCancel();
+  });
   // A dialog over the page, in Survey's dialog look, so naming a new template
   // never pushes the three cards down (KAL-917 tester note).
   return (

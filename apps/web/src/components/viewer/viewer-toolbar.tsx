@@ -29,8 +29,10 @@ import {
   requestAnnotationHistory,
   type UndoRedoAvailability,
 } from "./stroke-layer/undo-command-bus";
+import { PhoneSheet } from "@/components/phone-sheet";
 import {
   AnnotationToolDock,
+  toolHasMoreSettings,
   CLOUD_TOOLS,
   FILL_TOOLS,
   CurveControl,
@@ -660,6 +662,31 @@ export function ViewerToolbar({
   // goes (markup-chrome.css); the desktop row fades in place instead.
   useSubRowExitGhost(settingsRow, hasSubRow, activeViewer.isActive && isPhone);
 
+  // Survey's phone strip (MobilePdfViewerChrome.jsx MobileToolProperties):
+  // the armed tool's colour and width stay on the strip, and "…" at its end
+  // opens every setting of that tool in a bottom sheet, so the strip never
+  // scrolls sideways. The sheet closes when the tool changes.
+  const dockTool = activeTool as Parameters<typeof AnnotationToolDock>[0]["activeTool"];
+  const phoneMoreOn = isPhone && annotationToolOn && toolHasMoreSettings(dockTool);
+  const [moreFor, setMoreFor] = useState<string | null>(null);
+  const moreOpen = phoneMoreOn && moreFor === activeTool;
+  const toolName = VIEWER_TOOLS.find((tool) => tool.id === activeTool)?.label ?? "this tool";
+  const moreLabel = `More settings for ${toolName}`;
+  const moreSheet = phoneMoreOn && typeof document !== "undefined"
+    ? createPortal(
+        <PhoneSheet
+          open={moreOpen}
+          onClose={() => setMoreFor(null)}
+          label={`${toolName} settings`}
+          title={`${toolName} settings`}
+          testId="tool-settings-sheet"
+        >
+          <AnnotationToolDock activeTool={dockTool} placement="command-bar" part="sheet" />
+        </PhoneSheet>,
+        document.body,
+      )
+    : null;
+
   const subRow = hasSubRow || leaving ? (
     <div
       ref={setSettingsRowRef}
@@ -690,7 +717,27 @@ export function ViewerToolbar({
         {activeGroup === "node" ? nodeDock : null}
         {nodePicked ? <div ref={setToolbarSlot} /> : null}
         {annotationToolOn ? (
-          <AnnotationToolDock activeTool={activeTool as Parameters<typeof AnnotationToolDock>[0]["activeTool"]} placement="command-bar" />
+          <AnnotationToolDock activeTool={dockTool} placement="command-bar" part={isPhone ? "quick" : "all"} />
+        ) : null}
+        {phoneMoreOn ? (
+          <ToolButtonTooltip label={moreLabel}>
+            <button
+              type="button"
+              aria-label={moreLabel}
+              aria-haspopup="dialog"
+              aria-expanded={moreOpen}
+              data-active={moreOpen}
+              data-testid="tool-settings-more"
+              className={TOOL_BUTTON}
+              onClick={() => setMoreFor(moreOpen ? null : activeTool)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="19" cy="12" r="1.6" fill="currentColor" />
+              </svg>
+            </button>
+          </ToolButtonTooltip>
         ) : null}
         {strokePicked && selectedStrokeStyle ? (
           <StrokeStyleFlyout
@@ -939,6 +986,7 @@ export function ViewerToolbar({
         : subRowPortalTarget && subRow
           ? createPortal(subRow, subRowPortalTarget)
           : null}
+      {moreSheet}
     </div>
   );
 }

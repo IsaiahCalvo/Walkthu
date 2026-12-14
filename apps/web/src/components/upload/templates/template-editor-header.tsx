@@ -200,7 +200,7 @@ function DescriptionField({
           }
         }}
         onBlur={() => finish(true)}
-        className="mt-1 block w-full min-w-0 bg-transparent p-0 pb-[2px] text-[12px] leading-[1.5] outline-none placeholder:text-[var(--ink-quiet)]"
+        className="mt-1 block w-full min-w-0 bg-transparent p-0 pb-[2px] text-[12px] leading-[1.5] outline-none placeholder:text-[var(--ink-quiet)] phone:text-[16px]"
         style={{ color: "var(--ink)", borderBottom: "1px solid var(--accent)" }}
       />
     );

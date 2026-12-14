@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BUTTON_PRIMARY, FIELD, PAGE_CARD, buttonClass } from "./home/home-control-classes";
-import { useHomePhone } from "./home/home-pointer";
+import { useHomePhone, useHomeTwoPane } from "./home/home-pointer";
 import { useHomeToast } from "./home/home-toast";
 import { useBackLayer } from "@/lib/back-layer";
 import {
@@ -92,6 +92,12 @@ export function TemplatesPanel({
   // Survey's phone (mobileTemplateOpen): the list alone, and a tapped
   // template full width with a way back. The desktop keeps its columns.
   const phone = useHomePhone();
+  // One pane at a time: a phone, or a desktop window too narrow for the list
+  // beside the template (iPad Split View, a window dragged narrow; Home's own
+  // NARROW_DESK_MEDIA rule). There the list drills into a template and back,
+  // as on a phone; the desk keeps its own sizes, and the Node look sits under
+  // the template instead of in a phone sheet.
+  const onePane = !useHomeTwoPane();
   const [openedTemplateId, setOpenedTemplateId] = useState<string | null>(null);
   const [lookSheetOpen, setLookSheetOpen] = useState(false);
   const [tileRenameId, setTileRenameId] = useState<string | null>(null);
@@ -118,7 +124,7 @@ export function TemplatesPanel({
     onNotice: explain,
     // A template made on the phone opens at once, as Survey's does.
     onTemplateCreated: (templateId) => {
-      if (phone) openOnPhone(templateId);
+      if (onePane) openOnPhone(templateId);
     },
   });
   const {
@@ -193,6 +199,7 @@ export function TemplatesPanel({
     cancelCreateCategory,
     createCategory,
     saveAppearance,
+    saveAppearanceOnLeave,
     takeLookDraft,
     forgetLookDraft,
     templateNameProblem,
@@ -267,22 +274,23 @@ export function TemplatesPanel({
 
   const readOnly = templateIsReadOnly(selectedTemplate, userId);
   const isReadOnly = (template: TemplateRecord) => templateIsReadOnly(template, userId);
-  const phoneDetail = phoneShowsDetail({ phone, selectedTemplateId, openedTemplateId });
+  // A template drilled into (one pane: a phone, or a narrow desktop window).
+  const phoneDetail = phoneShowsDetail({ phone: onePane, selectedTemplateId, openedTemplateId });
 
-  const saveLook = () =>
-    saveAppearance({
-      state: {
-        ringColor,
-        fillColor,
-        textColor,
-        glyph,
-        iconMode,
-        iconOffsetX,
-        iconOffsetY,
-        iconScale,
-      },
-      iconOnlyMode,
-    });
+  const lookInput = () => ({
+    state: {
+      ringColor,
+      fillColor,
+      textColor,
+      glyph,
+      iconMode,
+      iconOffsetX,
+      iconOffsetY,
+      iconScale,
+    },
+    iconOnlyMode,
+  });
+  const saveLook = () => saveAppearance(lookInput());
 
   /**
    * A Node look saves by itself when it is left (Survey, KAL-461): picking
@@ -305,29 +313,31 @@ export function TemplatesPanel({
   }
 
   // Leaving the page, the tab or the app saves too: unmount, the page going
-  // hidden (a phone sends the app to the background), and a reload or a
-  // closed tab, which also lets the browser ask "Leave site?" so the save
-  // can land.
+  // hidden (a phone sends the app to the background), a page hide, and a
+  // reload or a closed tab. The look goes into the template edit outbox at
+  // once, which outlives the page, so no "Leave site?" question is needed;
+  // the first of these signals saves it and the rest find nothing to save.
   const saveOnLeaveRef = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
-    saveOnLeaveRef.current = lookEdited ? saveLook : null;
+    saveOnLeaveRef.current = lookEdited ? () => saveAppearanceOnLeave(lookInput()) : null;
   });
   useEffect(() => {
-    const onHide = () => {
-      if (document.visibilityState === "hidden") saveOnLeaveRef.current?.();
+    const leave = () => {
+      const save = saveOnLeaveRef.current;
+      saveOnLeaveRef.current = null;
+      save?.();
     };
-    const onUnload = (event: BeforeUnloadEvent) => {
-      if (!saveOnLeaveRef.current) return;
-      saveOnLeaveRef.current();
-      event.preventDefault();
-      event.returnValue = "";
+    const onHide = () => {
+      if (document.visibilityState === "hidden") leave();
     };
     document.addEventListener("visibilitychange", onHide);
-    window.addEventListener("beforeunload", onUnload);
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("beforeunload", leave);
     return () => {
       document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("beforeunload", onUnload);
-      saveOnLeaveRef.current?.();
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("beforeunload", leave);
+      leave();
     };
   }, []);
 
@@ -348,7 +358,7 @@ export function TemplatesPanel({
       }
       setTileRenameId(null);
       setCategoryQuery("");
-      if (phone) {
+      if (onePane) {
         // A double tap must not land its second click on the screen that opens.
         swallowTrailingClicks();
         openOnPhone(template.id);
@@ -371,9 +381,16 @@ export function TemplatesPanel({
   }
 
   // Survey's phone back gesture: a swipe in from the left edge goes back to
-  // the list from an open template (not while the Node look sheet is up).
+  // the list from an open template.
+  // Never under a dialog, a sheet or a menu (KAL-931): the swipe is theirs.
+  // The hook also checks the page itself at each touch, for one this panel
+  // doesn't know of.
+  const overlayOpen = Boolean(
+    lookSheetOpen || templateMenu || categoryMenu || shareDialog || destinationDialog ||
+      acceptCategoryShareDialog || framingOpen || editorActions.confirmDialog,
+  );
   useEdgeSwipeBack({
-    enabled: phoneDetail && !lookSheetOpen,
+    enabled: phoneDetail && !overlayOpen,
     onBack: closeTemplateOnPhone,
     surfaceRef: editorSectionRef,
   });
@@ -384,7 +401,7 @@ export function TemplatesPanel({
   // The phone's two screens each start at the top, and the list comes back
   // where it was, with focus on the row that was opened.
   useLayoutEffect(() => {
-    if (!phone) return;
+    if (!onePane) return;
     const saved = listScrollRef.current;
     if (phoneDetail) {
       if (saved?.box) saved.box.scrollTop = 0;
@@ -405,7 +422,7 @@ export function TemplatesPanel({
         )
         ?.focus({ preventScroll: true });
     }
-  }, [phone, phoneDetail]);
+  }, [onePane, phoneDetail]);
 
   function pickCategory(nodeTypeId: string) {
     const go = () => {
@@ -529,7 +546,7 @@ export function TemplatesPanel({
     if (action === "rename") {
       const go = () => {
         startTemplateRename(template);
-        if (phone) openOnPhone(template.id);
+        if (onePane) openOnPhone(template.id);
       };
       if (template.id === selectedTemplateId) go();
       else afterLookEdits(go);
@@ -642,7 +659,7 @@ export function TemplatesPanel({
   // the icon is part of the saved look (see saveAppearance).
 
   const showList = !phoneDetail;
-  const showEditor = !phone || phoneDetail;
+  const showEditor = !onePane || phoneDetail;
   const menuTemplate = templateMenu ? templates.find((item) => item.id === templateMenu.id) : null;
   const menuCategory = categoryMenu
     ? selectedTemplate?.nodeTypes.find((item) => item.id === categoryMenu.id)
@@ -737,18 +754,21 @@ export function TemplatesPanel({
       <div
         ref={layoutRef}
         data-testid="templates-layout"
-        data-phone-view={phone ? (phoneDetail ? "template" : "list") : undefined}
-        // The phone's one column comes from useHomePhone alone, so a later
-        // change to what counts as a phone flows through here.
+        data-phone-view={onePane ? (phoneDetail ? "template" : "list") : undefined}
+        // One column for one pane (useHomeTwoPane: a phone, or a desktop
+        // window too narrow for two), so a later change to that rule flows
+        // through here; the phone alone loses the page's side gutters.
         className={`grid flex-1 items-stretch gap-2 ${
           phone
             ? "grid-cols-1 px-0 pb-0"
-            : `grid-cols-[240px_minmax(0,1fr)] px-2 pb-2 ${selectedTemplate ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`
+            : onePane
+              ? "grid-cols-1 px-2 pb-2"
+              : `grid-cols-[240px_minmax(0,1fr)] px-2 pb-2 ${selectedTemplate ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`
         }`}
       >
         {showList ? (
           <TemplateListSidebar
-            className={phone ? "" : "row-span-2 lg:row-span-1"}
+            className={onePane ? "" : "row-span-2 lg:row-span-1"}
             phone={phone}
             templates={listedTemplates}
             searching={templateNeedle.length > 0}
@@ -763,8 +783,8 @@ export function TemplatesPanel({
               // A new template opens once made, so unsaved look edits ask first.
               afterLookEdits(() => setCreating(true));
             }}
-            // A phone's rows open a template; none is "picked" there.
-            selectedTemplateId={phone ? "" : selectedTemplateId}
+            // With one pane the rows open a template; none is "picked" there.
+            selectedTemplateId={onePane ? "" : selectedTemplateId}
             onSelectTemplate={openTemplate}
             selectMode={templateSelectMode}
             selectedTemplateIds={visibleSelectedTemplateIds}
@@ -832,10 +852,10 @@ export function TemplatesPanel({
                   onExplain={explain}
                   onSaveDescription={saveTemplateDescription}
                   readOnly={readOnly}
-                  phone={phoneDetail}
+                  phone={phone}
                 />
 
-                <div className={phoneDetail ? "p-3" : "p-5"}>
+                <div className={phone ? "p-3" : "p-5"}>
                   <TemplateCategoryGrid
                     nodeTypes={listedCategories}
                     filtered={categoryNeedle.length > 0}
@@ -863,7 +883,7 @@ export function TemplatesPanel({
                     onShareSelected={() => openCategoryShareDialog(visibleSelectedCategoryIds)}
                     onDeleteSelected={() => void deleteCategories(visibleSelectedCategoryIds)}
                     readOnly={readOnly}
-                    phone={phoneDetail}
+                    phone={phone}
                     renamingTypeId={tileRenameId}
                     onStartRename={setTileRenameId}
                     renameProblem={categoryNameProblem}
@@ -897,18 +917,18 @@ export function TemplatesPanel({
           </section>
         ) : null}
 
-        {!phone && selectedTemplate ? (
+        {!phone && selectedTemplate && showEditor ? (
           <aside
             aria-label="Node look"
             data-testid="template-appearance-card"
-            className={`col-start-2 grid min-w-0 content-start gap-4 overflow-y-auto p-4 lg:col-start-auto ${PAGE_CARD}`}
+            className={`grid min-w-0 content-start gap-4 overflow-y-auto p-4 ${onePane ? "" : "col-start-2 lg:col-start-auto"} ${PAGE_CARD}`}
           >
             {appearanceEditor(false)}
           </aside>
         ) : null}
       </div>
 
-      {phoneDetail && lookSheetOpen && selectedType ? (
+      {phone && phoneDetail && lookSheetOpen && selectedType ? (
         <NodeLookSheet
           categoryName={selectedType.name}
           dirty={isAppearanceDirty}
@@ -1084,7 +1104,7 @@ function ShareLibraryDialog({
             type="email"
             value={email}
             onChange={(event) => onEmailChange(event.target.value)}
-            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper)] px-2.5 text-[13px] ${FIELD}`}
+            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper)] px-2.5 text-[13px] phone:text-[16px] ${FIELD}`}
             style={{ color: "var(--ink)" }}
           />
         </label>

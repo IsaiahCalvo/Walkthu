@@ -158,7 +158,9 @@
           height: 48px;
         }
       }
-      @media (max-width: 639px) {
+      /* Home on a phone (the same phone rule): the side menu folds into a
+         57px row over the list, as home-sidebar.tsx draws it there. */
+      @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
         html[data-boot-page="home"] #boot-frame .boot-body {
           flex-direction: column;
         }
