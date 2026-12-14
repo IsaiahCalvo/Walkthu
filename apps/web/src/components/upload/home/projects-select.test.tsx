@@ -153,6 +153,16 @@ describe("a project's files", () => {
     ]);
   });
 
+  it("picks every document on Cmd/Ctrl+A, but not while a dialog is open (D15)", async () => {
+    render(<ProjectsPanel userId="user-1" documents={documents} />);
+    const first = await screen.findByRole("button", { name: "Level one walk" });
+    fireEvent.keyDown(window, { key: "a", ctrlKey: true });
+    expect(first.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Roof walk" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(first.getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("moves a document from its row menu, out of this project", async () => {
     render(<ProjectsPanel userId="user-1" documents={documents} />);
     fireEvent.click(await screen.findByRole("button", { name: "More actions for Roof walk" }));

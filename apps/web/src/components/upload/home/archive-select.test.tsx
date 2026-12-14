@@ -112,4 +112,13 @@ describe("Archive", () => {
     // The actions take the search field's row on a phone.
     expect(screen.queryByRole("searchbox", { name: "Search archive" })).toBeNull();
   });
+
+  it("picks every row on Cmd/Ctrl+A and lets go on Escape (D15)", async () => {
+    render(<ArchivePanel onRestore={vi.fn()} />);
+    await screen.findByText("School");
+    fireEvent.keyDown(window, { key: "a", metaKey: true });
+    expect(document.querySelectorAll("[aria-pressed='true'][data-archive-row]")).toHaveLength(3);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect([...document.querySelectorAll("button[aria-pressed='true']")].filter((el) => el.textContent?.match(/School|Office|Annex/))).toHaveLength(0);
+  });
 });

@@ -92,12 +92,27 @@ export function ProjectFiles({
     setSelectMode(false);
     setSelected(new Set());
   }, []);
-  // Escape lets go of the picks (and leaves Select mode).
+  // Escape lets go of the picks (and leaves Select mode); Cmd/Ctrl+A picks
+  // every shown row, as Documents' does (KAL-931 D15), while this list is on
+  // screen and the key isn't meant for a field or a dialog.
   const holding = selectMode || selected.size > 0;
+  const sectionRef = useRef<HTMLElement>(null);
+  const shownIdsRef = useRef(shownIds);
   useEffect(() => {
-    if (!holding) return;
+    shownIdsRef.current = shownIds;
+  }, [shownIds]);
+  useEffect(() => {
     function onKeyDown(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape" && !event.defaultPrevented && !keyIsForSomethingElse(event.target)) exitSelectMode();
+      if (event.defaultPrevented || keyIsForSomethingElse(event.target)) return;
+      const section = sectionRef.current;
+      if (!section?.isConnected || section.closest("[aria-hidden='true'], [hidden], [inert]")) return;
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "a") {
+        if (!shownIdsRef.current.length) return;
+        event.preventDefault();
+        setSelected(new Set(shownIdsRef.current));
+      } else if (event.key === "Escape" && holding) {
+        exitSelectMode();
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -234,7 +249,7 @@ export function ProjectFiles({
   useEffect(() => () => documentDrag.end(), []);
 
   return (
-    <section aria-label="Documents" className="min-w-0">
+    <section ref={sectionRef} aria-label="Documents" className="min-w-0">
       <div className="flex min-h-7 flex-wrap items-center gap-1.5">
         <h3 className={`flex h-7 items-center gap-1.5 ${LABEL}`}>
           Documents

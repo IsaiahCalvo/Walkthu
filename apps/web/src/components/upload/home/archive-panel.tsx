@@ -170,11 +170,23 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
     setSelected(new Set());
   }
 
+  // Escape lets go; Cmd/Ctrl+A picks every shown row (KAL-931 D15), while
+  // Archive is on screen and the key isn't meant for a field or a dialog.
+  const mainRef = useRef<HTMLElement>(null);
+  const visibleKeysRef = useRef(visibleKeys);
   useEffect(() => {
-    if (!holding) return;
+    visibleKeysRef.current = visibleKeys;
+  }, [visibleKeys]);
+  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || keyIsForSomethingElse(event.target)) return;
-      if (event.key === "Escape") {
+      const main = mainRef.current;
+      if (!main?.isConnected || main.closest("[aria-hidden='true'], [hidden], [inert]")) return;
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "a") {
+        if (!visibleKeysRef.current.length) return;
+        event.preventDefault();
+        setSelected(new Set(visibleKeysRef.current));
+      } else if (event.key === "Escape" && holding) {
         setSelectMode(false);
         setSelected(new Set());
       }
@@ -279,7 +291,7 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
     ].filter(Boolean).join(", ");
 
   return (
-    <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--paper-deep)]"
+    <main ref={mainRef} className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--paper-deep)]"
       data-surface="home" data-surface-current="">
       {/* Survey's page head, the same on every Home page (KAL-907). */}
       <header className={`${PAGE_HEAD} phone:flex-wrap phone:gap-3 phone:px-3`}>
