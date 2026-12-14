@@ -23,7 +23,6 @@ import {
   consumeWalkthroughStatDeltas,
   type WalkthroughStats,
 } from "./home-stats";
-import { renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
 import { deleteWalkthroughsInChunks } from "./home/delete-in-chunks";
 import { duplicateWalkthroughAction } from "@/app/actions/walkthrough-duplicate-actions";
 import type { OrganizationWorkspace } from "@/lib/organizations";
@@ -41,6 +40,12 @@ import {
 import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { announceWalkthroughRename } from "@/lib/walkthrough-rename-sync";
+import {
+  saveWalkthroughRename,
+  WALKTHROUGH_RENAME_REFUSED_EVENT,
+  withPendingWalkthroughRenames,
+  type WalkthroughRenameRefusal,
+} from "@/lib/walkthrough-rename-outbox";
 import { rememberWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
@@ -70,6 +75,11 @@ function withoutDeleted<T extends { id: string }>(list: T[]): T[] {
   return deletedThisSession.size === 0
     ? list
     : list.filter((item) => !deletedThisSession.has(item.id));
+}
+
+/** The list as Home shows it: no walk deleted here, renames kept offline shown. */
+function shownOnHome<T extends { id: string; name: string }>(list: T[]): T[] {
+  return withPendingWalkthroughRenames(withoutDeleted(list));
 }
 
 const DeferredTemplatesPanel = dynamic(() =>
@@ -144,7 +154,7 @@ export function HomeTabContent({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const [visibleWalkthroughs, setVisibleWalkthroughs] = useState(() =>
-    withoutDeleted(walkthroughs),
+    shownOnHome(walkthroughs),
   );
   const [walkthroughPageInfo, setWalkthroughPageInfo] = useState(
     initialWalkthroughPageInfo,
@@ -327,7 +337,7 @@ export function HomeTabContent({
         setSearchError(null);
         setSearchState({
           query: trimmedSearchQuery,
-          walkthroughs: withoutDeleted(page.walkthroughs),
+          walkthroughs: shownOnHome(page.walkthroughs),
           pageInfo: page.pageInfo,
         });
       } catch (error) {
@@ -351,7 +361,7 @@ export function HomeTabContent({
     return deferStateSync(() => {
       const deltas = consumeWalkthroughStatDeltas(initialUpdatedAtReferenceTimeMs);
       setVisibleWalkthroughs(
-        withoutDeleted(walkthroughs).map((walkthrough) => ({
+        shownOnHome(walkthroughs).map((walkthrough) => ({
           ...walkthrough,
           stats: walkthrough.stats
             ? applyWalkthroughStatDeltas(walkthrough.stats, deltas[walkthrough.id])
@@ -473,6 +483,16 @@ export function HomeTabContent({
       }),
     [],
   );
+
+  useEffect(() => {
+    // A rename kept offline that the server turned down once it went up.
+    const onRefused = (event: Event) => {
+      const reason = (event as CustomEvent<WalkthroughRenameRefusal>).detail?.reason;
+      if (reason) setActionNotice({ kind: "error", text: reason });
+    };
+    window.addEventListener(WALKTHROUGH_RENAME_REFUSED_EVENT, onRefused);
+    return () => window.removeEventListener(WALKTHROUGH_RENAME_REFUSED_EVENT, onRefused);
+  }, []);
 
   useEffect(() => {
     // Fetch and evaluate the viewer's code while Home sits idle, so the first
@@ -735,11 +755,21 @@ export function HomeTabContent({
   }
 
   async function handleRename(walkthrough: Walkthrough, name: string): Promise<string | null> {
-    const result = await renameWalkthroughAction({
+    const result = await saveWalkthroughRename({
       walkthroughId: walkthrough.id,
       name,
       expectedName: walkthrough.name,
     });
+    if ("queued" in result) {
+      // No connection: the rename is kept on this device and goes up by
+      // itself when the connection is back (#1029).
+      const showName = (prev: Walkthrough[]) =>
+        prev.map((item) => (item.id === walkthrough.id ? { ...item, name } : item));
+      setVisibleWalkthroughs(showName);
+      setSearchState((prev) => (prev ? { ...prev, walkthroughs: showName(prev.walkthroughs) } : prev));
+      announceWalkthroughRename(walkthrough.id, name);
+      return null;
+    }
     if (!result.ok) {
       if ("currentName" in result && result.currentName) {
         // Renamed elsewhere: the card, open dialog, and any open tab adopt that name now.
@@ -825,7 +855,7 @@ export function HomeTabContent({
                 ...prev,
                 walkthroughs: appendNewWalkthroughs(
                   prev.walkthroughs,
-                  withoutDeleted(page.walkthroughs),
+                  shownOnHome(page.walkthroughs),
                 ),
                 pageInfo: page.pageInfo,
               }
@@ -833,7 +863,7 @@ export function HomeTabContent({
         );
       } else {
         setVisibleWalkthroughs((prev) =>
-          appendNewWalkthroughs(prev, withoutDeleted(page.walkthroughs)),
+          appendNewWalkthroughs(prev, shownOnHome(page.walkthroughs)),
         );
         setWalkthroughPageInfo(page.pageInfo);
       }

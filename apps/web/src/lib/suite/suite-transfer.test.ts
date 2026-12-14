@@ -1,17 +1,20 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { downloadSuiteTransfer, listSuiteTransfers, suiteTransferUrl, uploadSuiteTransfer } from "./suite-transfer";
 
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: "user-jwt" } } }) } }),
 }));
+const HOSTED = "https://cvamwtpsuvxvjdnotbeg.supabase.co";
+const env = vi.hoisted(() => ({ url: "https://cvamwtpsuvxvjdnotbeg.supabase.co" }));
 vi.mock("@/lib/env", () => ({
-  getPublicSupabaseEnv: () => ({ url: "https://cvamwtpsuvxvjdnotbeg.supabase.co", publishableKey: "public" }),
+  getPublicSupabaseEnv: () => ({ url: env.url, publishableKey: "public" }),
 }));
 
 const projectId = "00000000-0000-4000-8000-000000000001";
 const transferId = "00000000-0000-4000-8000-000000000002";
 const objectUrl = "https://storage.r2.cloudflarestorage.com/job?signature=example";
 afterEach(() => {
+  env.url = HOSTED;
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -108,4 +111,55 @@ it("lists ready incoming rows for Walkthru using the SQL column names", async ()
     transfers: [{ transferId, title: "Plan", sourceApp: "plot", metadata: { sourceId: projectId } }],
   });
   expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ op: "list", projectId });
+});
+
+describe("on a Supabase project other than the hosted suite one (#1012, #1031)", () => {
+  const LOCAL = "https://sb.kalvoe.com";
+
+  it.each(["plot", "survey"] as const)("sends to %s through that project's own suite-transfer", async (targetApp) => {
+    env.url = LOCAL;
+    const uploadUrl = `${LOCAL}/storage/v1/s3/suite-transfers/job?signature=example`;
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ transferId, uploadUrl }))
+      .mockResolvedValueOnce(new Response(null))
+      .mockResolvedValueOnce(Response.json({ ok: true, transferId }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(uploadSuiteTransfer({
+      projectId, targetApp, title: "Walk", blob: new Blob(["ZIP"]), sourceId: projectId,
+    })).resolves.toBe(transferId);
+    expect(String(fetchMock.mock.calls[0][0])).toBe(`${LOCAL}/functions/v1/suite-transfer`);
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer user-jwt");
+    expect(fetchMock.mock.calls[1][0]).toBe(uploadUrl);
+  });
+
+  it("imports a transfer sent to Walkthru", async () => {
+    env.url = LOCAL;
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({
+        transferId, projectId, sourceApp: "survey", targetApp: "walkthru", title: "Walk",
+        kind: "kvjob", bytes: 3, downloadUrl: `${LOCAL}/storage/v1/object/sign/job?token=example`,
+      }))
+      .mockResolvedValueOnce(new Response("ZIP"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await downloadSuiteTransfer(projectId, transferId);
+    expect(await result.blob.text()).toBe("ZIP");
+    expect(String(fetchMock.mock.calls[0][0])).toBe(`${LOCAL}/functions/v1/suite-transfer`);
+  });
+
+  it("says so when the project has no suite-transfer function", async () => {
+    env.url = LOCAL;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(
+      Response.json({ code: "NOT_FOUND", message: "Requested function was not found" }, { status: 404 }),
+    ));
+
+    await expect(listSuiteTransfers(projectId)).rejects.toThrow("This server can't send files between Kal Voe apps.");
+  });
+
+  it("still names an expired transfer when the function answers 404 with a reason", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json({ error: "no_transfer" }, { status: 404 })));
+
+    await expect(downloadSuiteTransfer(projectId, transferId)).rejects.toThrow("This transfer has expired or was removed.");
+  });
 });
