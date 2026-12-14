@@ -37,8 +37,9 @@ export const DIALOG_LABEL = "text-[12px] leading-[1.5] text-[var(--ink-soft)]";
 /** A section head inside a dialog, such as "Active links". */
 export const DIALOG_SECTION = "text-[13px] font-semibold text-[var(--ink)]";
 
+/** 16px on a phone, so iOS doesn't zoom the page when the field takes focus. */
 export const DIALOG_INPUT =
-  "h-8 w-full min-w-0 pointer-coarse:min-h-11 rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-2.5 text-[13px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-quiet)] focus:border-[var(--text-muted)]";
+  "h-8 w-full min-w-0 pointer-coarse:min-h-11 rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-2.5 text-[13px] phone:text-[16px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-quiet)] focus:border-[var(--text-muted)]";
 
 /** A grey pick list, Survey's suite pill: rests on hover grey, lifts on hover. */
 export const DIALOG_SELECT =
