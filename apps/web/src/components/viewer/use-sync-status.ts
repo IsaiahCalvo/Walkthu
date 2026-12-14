@@ -8,6 +8,7 @@ import {
   subscribePendingRecordings,
 } from "@/lib/pending-recordings";
 import { SYNC_STALL_MS, syncStatusView, type SyncStatusView } from "@/lib/sync-status";
+import { pendingWalkthroughRenameCount } from "@/lib/walkthrough-rename-outbox";
 import { pendingCommentCount } from "./comments/comments-store";
 import { countDrafts } from "./pin-layer/draft-resend";
 import { listPendingNodeChanges } from "./pin-layer/node-change-outbox";
@@ -30,7 +31,8 @@ export async function countWaitingChanges(walkthroughId: string): Promise<number
     listPendingMarks(walkthroughId).length +
     listPendingMarkChanges(walkthroughId).length +
     pendingCommentCount(walkthroughId) +
-    countDrafts(walkthroughId);
+    countDrafts(walkthroughId) +
+    pendingWalkthroughRenameCount(walkthroughId);
   const [media, recordings] = await Promise.all([
     countPendingMedia(walkthroughId),
     countPendingRecordings(walkthroughId),

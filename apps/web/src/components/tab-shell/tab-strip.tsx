@@ -19,9 +19,11 @@ import {
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import type { TabActions, TabState } from "./tab-state";
-import { renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
 import { RenameWalkthroughDialog } from "@/components/upload/home/rename-walkthrough-dialog";
-import { orUnreachable } from "@/lib/server-reach";
+import {
+  resumePendingWalkthroughRenames,
+  saveWalkthroughRename,
+} from "@/lib/walkthrough-rename-outbox";
 import {
   announceWalkthroughRename,
   listenForWalkthroughRenamesInOtherTabs,
@@ -81,9 +83,9 @@ export function TabStrip({
     name: string,
     expectedName: string,
   ): Promise<string | null> {
-    const result = await orUnreachable(
-      renameWalkthroughAction({ walkthroughId, name, expectedName }),
-    );
+    // With no connection the rename is kept on this device and goes up by
+    // itself when the connection is back (#1029).
+    const result = await saveWalkthroughRename({ walkthroughId, name, expectedName });
     if (!result.ok) {
       // Renamed elsewhere: show that name here, so the next try starts from it.
       if ("currentName" in result && result.currentName) {
@@ -96,6 +98,8 @@ export function TabStrip({
     return null;
   }
   useEffect(() => listenForWalkthroughRenamesInOtherTabs(), []);
+  // The strip is up for the whole session: send renames an earlier visit kept.
+  useEffect(() => resumePendingWalkthroughRenames(), []);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, {

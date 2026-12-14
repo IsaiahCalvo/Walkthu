@@ -41,7 +41,13 @@ export function RenameWalkthroughDialog({
     }
     setSaving(true);
     setError(null);
-    const failure = await onSave(trimmed);
+    let failure: string | null;
+    try {
+      failure = await onSave(trimmed);
+    } catch {
+      // A save that throws must not leave the dialog on "Saving…" (#1029).
+      failure = "Couldn’t save the name. Try again.";
+    }
     setSaving(false);
     if (failure) setError(failure);
     else onClose();
