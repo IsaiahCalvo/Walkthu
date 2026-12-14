@@ -31,7 +31,9 @@ let liveToken: string | null = null;
 let tokenCount = 0;
 
 function stateOf(win: Window): Record<string, unknown> | null {
-  const state = win.history.state as unknown;
+  // A page being torn down (or a test's window after it closes) has no
+  // history to read; nothing is marked there.
+  const state = win.history?.state as unknown;
   return state && typeof state === "object" ? (state as Record<string, unknown>) : null;
 }
 
@@ -123,7 +125,7 @@ function sync(win: Window) {
     if (layers.length === 0 && hasMark(win)) {
       liveToken = null;
       quietBacks += 1;
-      win.history.back();
+      win.history?.back();
     } else if (layers.length === 0) {
       liveToken = null;
     }
