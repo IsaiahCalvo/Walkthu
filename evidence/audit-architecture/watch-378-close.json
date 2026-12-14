@@ -1,0 +1,49 @@
+{
+  "measuredAt": "2026-12-14T06:05:53Z",
+  "window": 38,
+  "kind": "close",
+  "originMaster": "e3d5943d0bd08c1b8de5c6f4d062dd74769a8bcb",
+  "movedThisSlice": [],
+  "nightly": {
+    "readyLatestListed": {
+      "id": "dpl_5ojYbtnK1H1mf9Nq9YtEqX8aSR9P",
+      "sha": "b4180af8383f481ab18f6e9120ec4be8fcae5255"
+    },
+    "masterNotListedYet": "e3d5943d",
+    "qaEvidenceBlockedLatestListed": {
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn",
+      "sha": "3f70044f1ecb2fcb2e83092e7289989b5f7797a6"
+    }
+  },
+  "liveApp": "app-BgyHRw60.js",
+  "appRaw": 601077,
+  "appGzip9": 178867,
+  "preloads": [
+    "vendor-editor-BYEsJdUD.js",
+    "vendor-pdfjs-D1Jhe0SC.js"
+  ],
+  "pdfiumBytes": 4626775,
+  "manifestBytes": 473,
+  "manifestTtfbSec": 0.299,
+  "cmaps": "404 no-store",
+  "leftoverVercel": "CANCELED dpl_AoAi6zo1ZS8Yd1tUvfoJ9417rRrs 181c27f2 watch-372 still latest listed; watch-373–377 not listed yet; last READY 956bcf95; master leftover d16d60b2 dpl_87pKu7EDDjSw2rfi9K3575BMZeuc; master e3d5943d 0 leftover deploys; live false",
+  "nothingClosed": [
+    "#764",
+    "#759",
+    "#761",
+    "#886",
+    "#853",
+    "#817 already closed"
+  ],
+  "slice": {
+    "369": "query nodes 0.67ms/1200 media 2.29ms/3600",
+    "370": "realtime 0 sockets idle",
+    "371": "media 12MP 2573395 vs 160x120 5434",
+    "372": "Fast3G first control 5288ms on app-BgyHRw60.js",
+    "373": "cost ~$2.81/user/mo code path; public luna Standard $0.05/$0.25",
+    "374": "t8 DOM +2 / 8 min heap +0.44MB",
+    "375": "leftover CANCELED ignored-build-step latest 181c27f2",
+    "376": "search still 100 RPC miss 2/5ms unsigned 307 median later 256ms",
+    "377": "poll 4s; heap 3605s 90 samples +13032B -6 DOM"
+  }
+}
