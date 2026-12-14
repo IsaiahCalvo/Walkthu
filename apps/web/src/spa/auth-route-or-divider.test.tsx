@@ -43,3 +43,35 @@ describe("the or line on /auth", () => {
     expect(screen.getByRole("button", { name: "Continue with Microsoft" })).toBeTruthy();
   });
 });
+
+// KAL-936: the box grew once the Google and Microsoft buttons arrived. Their
+// space is held, unseen, until the server says which buttons exist.
+describe("the space for the sign-in buttons on /auth", () => {
+  afterEach(() => localStorage.clear());
+
+  it("is held while the buttons are not known yet", () => {
+    render(<AuthRoute />);
+    const held = screen.getByTestId("oauth-placeholder");
+    expect(held.getAttribute("aria-hidden")).toBe("true");
+    expect(held.className).toContain("invisible");
+    expect(held.querySelectorAll(".h-10")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Continue with Google" })).toBeNull();
+  });
+
+  it("holds as many as the last visit showed", () => {
+    localStorage.setItem("walkthru:auth-provider-count", "1");
+    render(<AuthRoute />);
+    expect(screen.getByTestId("oauth-placeholder").querySelectorAll(".h-10")).toHaveLength(1);
+  });
+
+  it("is not held once the buttons are known", () => {
+    render(<AuthRoute oauthProviders={["google", "azure"]} />);
+    expect(screen.queryByTestId("oauth-placeholder")).toBeNull();
+    expect(localStorage.getItem("walkthru:auth-provider-count")).toBe("2");
+  });
+
+  it("is not held when the server says there are none", () => {
+    render(<AuthRoute oauthProviders={[]} />);
+    expect(screen.queryByTestId("oauth-placeholder")).toBeNull();
+  });
+});
