@@ -3444,6 +3444,12 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/c35fe76e/evidence/audit-ar
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/6a044d95/evidence/audit-architecture/watch-374.md
 
+### Cycle 7 / watch-375 (05:20 UTC)
+
+- `origin/master` still **`e3d5943d`**. Nightly latest listed READY still `b4180af8`. Live Pages still `app-BgyHRw60.js`. Nothing in #759–#891 to close. Leftover `walkthrough` still `live: false`. Latest leftover watch-372 `181c27f2` CANCELED (`dpl_AoAi6zo1ZS8Yd1tUvfoJ9417rRrs`, ignored-build-step). Master leftover still CANCELED (`dpl_87pKu7EDDjSw2rfi9K3575BMZeuc`). Last READY `956bcf95`. `vercel.json` still `master: true`. Current master `e3d5943d` has 0 leftover deploys. Watch-373 / 374 not listed. Do **not** close [#763](https://github.com/IsaiahCalvo/Walkthu/issues/763#issuecomment-7688508830). Heap-374 at **1,202 s**: 8.41 MB / 959 DOM / 811 listeners (flat vs t8 idle). Harvest ~06:00 UTC.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/90575b8f/evidence/audit-architecture/watch-375.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
