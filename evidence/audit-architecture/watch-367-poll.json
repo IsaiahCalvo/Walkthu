@@ -1,0 +1,88 @@
+{
+  "measuredAt": "2026-12-14T03:02:57.313595+00:00",
+  "productCommit": "e3d5943d",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36247,
+    "pageRequests": 22,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsigned": {
+    "measuredAt": "2026-12-14T03:00:31.846091Z",
+    "ai_jobs": {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+      "n": 6,
+      "http": [
+        307,
+        307,
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfb_ms": [
+        287.9,
+        299.9,
+        309.2,
+        263.9,
+        46.9,
+        363.4
+      ],
+      "bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first": 287.9,
+      "later": [
+        299.9,
+        309.2,
+        263.9,
+        46.9,
+        363.4
+      ],
+      "median_later": 299.9,
+      "min_later": 46.9,
+      "max_later": 363.4
+    },
+    "static_slash": {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "n": 4,
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfb_ms": [
+        77.0,
+        72.8,
+        103.0,
+        54.2
+      ],
+      "bytes": [
+        7215,
+        7215,
+        7215,
+        7215
+      ],
+      "first": 77.0,
+      "later": [
+        72.8,
+        103.0,
+        54.2
+      ],
+      "median_later": 72.8,
+      "min_later": 54.2,
+      "max_later": 103.0
+    }
+  }
+}
