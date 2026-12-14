@@ -3510,6 +3510,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/4ab13f04/evidence/audit-ar
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/b54b180b/evidence/audit-architecture/watch-382.md
 
+### Cycle 5 / watch-383 (07:40 UTC)
+
+- `origin/master` still **`e3d5943d`**. Nightly latest listed READY still `b4180af8`. Live Pages still `app-BgyHRw60.js`. Nothing in #759–#891 to close. Leftover latest listed watch-381 `4ab13f04` CANCELED (`dpl_9nh2dXED5nuN6cfKxGEXgytzPxQ2`). Last READY `956bcf95`.
+- Hosting: STT still **$0.0045/min** (`gpt-transcribe`). Variable **~$2.81/user/mo** on the code path, almost all STT **$2.70**. Public `gpt-6-luna` Standard still **$0.05 / $0.25**. Dual-pass off (**+$12** if on). Poll **4 s / 78%** of Functions. CF Free to ~259 DAU. OpenAI pricing.md **27,571 B** (was 27,138 on watch-373; STT rows unchanged). Do not close [#766](https://github.com/IsaiahCalvo/Walkthu/issues/766) / [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769). Do not re-hand #1011.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/4b1da686/evidence/audit-architecture/watch-383.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
