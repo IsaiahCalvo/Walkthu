@@ -319,7 +319,10 @@ function ProjectsPanelBody({
   // swipe in from the left edge return to the project list, as Templates'
   // open template does and Survey's projects list does (KAL-931 P4).
   const detailRef = useRef<HTMLElement>(null);
-  const detailOverPane = !twoPane && showDetailOnPhone;
+  // A project opened from a link already has its own browser history entry,
+  // and its way back rewrites the address, so only a tap-opened project adds
+  // a back layer.
+  const detailOverPane = !twoPane && drilled && !linkedProjectId;
   useBackLayer(detailOverPane, showAllProjects);
   useEdgeSwipeBack({ enabled: detailOverPane, onBack: showAllProjects, surfaceRef: detailRef });
   // One pane (phone, or a desktop window too narrow for two) hides the pane

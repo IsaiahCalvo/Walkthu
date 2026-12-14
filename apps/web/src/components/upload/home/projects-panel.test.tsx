@@ -3,10 +3,14 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectsPanel } from "./projects-panel";
 import { stubPhoneMedia } from "@/test/phone-media";
+import { resetBackLayersForTests } from "@/lib/back-layer";
 
 vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn(async () => ({ transfers: [] })) }));
 
 afterEach(() => {
+  // A phone test's back layer must not take its history entry off during
+  // the next test.
+  resetBackLayersForTests();
   cleanup();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();

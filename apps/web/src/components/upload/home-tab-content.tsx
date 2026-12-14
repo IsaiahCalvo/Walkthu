@@ -865,7 +865,7 @@ export function HomeTabContent({
     <div
       data-testid="home-tab-content"
       style={homeSurface}
-      className="flex h-full min-h-0 phone:flex-col"
+      className="flex h-full min-h-0 compact:flex-col"
     >
       <EditorialSidebar
         section={shownSection}

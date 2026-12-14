@@ -13,6 +13,21 @@
     @slot;
   }
 }
+/* Home's side menu folds into a top row on a phone and in a desktop window
+   too narrow for the 168px column beside a list (a window dragged narrow,
+   iPad Split View or Slide Over), as Survey's hub.css keeps a width fallback
+   (KAL-931 P5). `roomy:` is its opposite. Layout chrome only: what the code
+   decides still follows the phone rule. */
+@custom-variant compact {
+  @media screen and (max-device-width: 599px), screen and (max-device-height: 599px), (max-width: 639px) {
+    @slot;
+  }
+}
+@custom-variant roomy {
+  @media screen and (min-device-width: 600px) and (min-device-height: 600px) and (min-width: 640px) {
+    @slot;
+  }
+}
 
 /* One font for the chrome, as in every suite app: Geist for words, Geist Mono
    for numbers that line up. next/font loads both in layout.tsx. Words drawn

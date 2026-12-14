@@ -93,7 +93,9 @@ export const PAGE_HEAD = "flex shrink-0 items-start gap-[14px] px-[18px] pb-2 pt
 /** The title and count block in PAGE_HEAD: Survey's 3.5px baseline drop. */
 export const PAGE_HEAD_TITLE = "min-w-0 pt-[3.5px] phone:pt-0";
 export const PAGE_HEAD_COUNT = `mt-1.5 flex h-[22px] items-center whitespace-nowrap ${PAGE_COUNT}`;
-export const PAGE_HEAD_ACTIONS = "ml-auto flex min-w-0 items-center gap-1.5";
+/** Survey never wraps the head on a desktop; only a window too narrow for
+ * its controls (under 776px, KAL-931 D14) lets them take a second line. */
+export const PAGE_HEAD_ACTIONS = "ml-auto flex min-w-0 items-center gap-1.5 [@media(max-width:775px)]:flex-wrap [@media(max-width:775px)]:justify-end";
 
 /**
  * Home's Documents list, Survey's columns (globals.css .home-ledger-grid):

@@ -56,8 +56,8 @@ describe("Phone 44px touch targets (#411)", () => {
       expect(button.className).toContain("h-[29px]");
       expect(button.className).toContain("pointer-coarse:min-h-[44px]");
       expect(button.className).toContain("pointer-coarse:h-auto");
-      expect(button.className).toContain("phone:min-h-[44px]");
-      expect(button.className).toContain("phone:h-auto");
+      expect(button.className).toContain("compact:min-h-[44px]");
+      expect(button.className).toContain("compact:h-auto");
     }
   });
 

@@ -383,7 +383,8 @@ export function HomeIndex({
   return (
     <main
       ref={mainRef}
-      className="relative flex min-h-0 w-full flex-1 flex-col"
+      tabIndex={-1}
+      className="relative flex min-h-0 w-full min-w-0 flex-1 flex-col focus:outline-none"
       style={{ background: "var(--paper-deep)" }}
     >
       {/* Survey's page head (KAL-907): the 20px title over its count's 22px
@@ -397,7 +398,7 @@ export function HomeIndex({
         </div>
         <div className={`${PAGE_HEAD_ACTIONS} phone:contents`}>
           <HomeSearchField label="Search documents" value={query} onChange={setQuery} controlKey="search" />
-          <div className="flex flex-none items-center gap-1.5 phone:col-span-2 phone:flex-wrap">
+          <div className="flex flex-none items-center gap-1.5 phone:col-span-2 phone:flex-wrap [@media(max-width:775px)]:flex-initial [@media(max-width:775px)]:flex-wrap [@media(max-width:775px)]:justify-end">
             {/* Select mode (KAL-932): Survey's action row, then Done where
                 Select was. On a phone the actions take the head's second
                 row and Done stays first in it, under the thumb. */}
@@ -660,6 +661,13 @@ export function HomeIndex({
             actions={bulk.selectActions(selectedDocs)}
             onClear={() => setSelection(new Set())}
             onExplain={bulk.explain}
+            onLeaveFocus={() => {
+              // KAL-931 D16: back to a picked row, else the first row, else the list.
+              const main = mainRef.current;
+              const row = main?.querySelector<HTMLElement>("[data-walkthrough-card][aria-pressed='true']")
+                ?? main?.querySelector<HTMLElement>("[data-walkthrough-card]");
+              (row ?? main)?.focus({ preventScroll: true });
+            }}
           />
         ) : showPreview ? (
           <WalkthroughPreviewPane

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { LABEL } from "./home-control-classes";
 import type { SelectAction } from "./select-mode-bar";
 import { selectModeActionState } from "./document-selection";
@@ -18,15 +19,38 @@ export function SelectionPane({
   actions,
   onClear,
   onExplain,
+  onLeaveFocus,
 }: {
   names: string[];
   actions: SelectAction[];
   onClear: () => void;
   onExplain?: (reason: string) => void;
+  /** The pane is going away with focus in it (an action ran, or the picks
+   * were cleared): put focus back in the list, never on the page body. */
+  onLeaveFocus?: () => void;
 }) {
   const count = names.length;
+  const focusInside = useRef(false);
+  const onLeaveFocusRef = useRef(onLeaveFocus);
+  useEffect(() => {
+    onLeaveFocusRef.current = onLeaveFocus;
+  }, [onLeaveFocus]);
+  useEffect(() => () => {
+    if (!focusInside.current) return;
+    // After the pane's own nodes are gone, so focus has nowhere else to be.
+    queueMicrotask(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body || !active.isConnected) onLeaveFocusRef.current?.();
+    });
+  }, []);
   return (
     <aside
+      onFocus={() => {
+        focusInside.current = true;
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) focusInside.current = false;
+      }}
       aria-label={`${count} documents selected`}
       data-testid="selection-pane"
       className="relative box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
