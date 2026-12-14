@@ -1,0 +1,39 @@
+{
+  "measuredAt": "2026-12-14T00:41:00Z",
+  "leftover": {
+    "project": "walkthrough",
+    "id": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "live": false,
+    "latest": {
+      "sha": "05b6f238",
+      "id": "dpl_AAD5E4TihqQ7bEWTcqEycy32rLTG",
+      "state": "CANCELED",
+      "branch": "qa-evidence"
+    }
+  },
+  "nightly": {
+    "latestReady": {
+      "sha": "b4180af8",
+      "id": "dpl_5ojYbtnK1H1mf9Nq9YtEqX8aSR9P"
+    },
+    "e3d5943d": 0,
+    "qaEvidenceLatest": {
+      "sha": "3f70044f",
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn",
+      "state": "BLOCKED"
+    }
+  },
+  "live": {
+    "js": "app-BgyHRw60.js",
+    "raw": 601077,
+    "gzip9": 178867,
+    "pdfium": 4626775,
+    "cmap": "404 no-store",
+    "manifestBytes": 473,
+    "manifestTtfbMs": [
+      277,
+      418,
+      296
+    ]
+  }
+}
