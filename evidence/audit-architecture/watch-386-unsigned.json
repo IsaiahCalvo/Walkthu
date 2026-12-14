@@ -1,0 +1,124 @@
+{
+  "measuredAt": "2026-12-14T08:40:36.370175+00:00",
+  "spa_q": {
+    "url": "https://walkthru-ey6.pages.dev/?q=foo",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      69.0,
+      54.1,
+      39.8,
+      56.0
+    ],
+    "bytes": [
+      7215,
+      7215,
+      7215,
+      7215
+    ],
+    "location": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "first": 69.0,
+    "later": [
+      54.1,
+      39.8,
+      56.0
+    ],
+    "median_later": 54.1,
+    "min_later": 39.8,
+    "max_later": 56.0
+  },
+  "home_q": {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+    "n": 6,
+    "http": [
+      307,
+      307,
+      307,
+      307,
+      307,
+      307
+    ],
+    "ttfb_ms": [
+      47.6,
+      302.3,
+      56.4,
+      271.9,
+      268.9,
+      46.6
+    ],
+    "bytes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "location": [
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth"
+    ],
+    "first": 47.6,
+    "later": [
+      302.3,
+      56.4,
+      271.9,
+      268.9,
+      46.6
+    ],
+    "median_later": 268.9,
+    "min_later": 46.6,
+    "max_later": 302.3
+  },
+  "static_slash": {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      42.2,
+      47.1,
+      68.7,
+      71.0
+    ],
+    "bytes": [
+      7215,
+      7215,
+      7215,
+      7215
+    ],
+    "location": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "first": 42.2,
+    "later": [
+      47.1,
+      68.7,
+      71.0
+    ],
+    "median_later": 68.7,
+    "min_later": 47.1,
+    "max_later": 71.0
+  }
+}
