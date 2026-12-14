@@ -30,8 +30,12 @@ describe("Documents preview, built as Survey's (KAL-907)", () => {
     fireEvent.click(card("w2"));
     const pane = screen.getByTestId("walkthrough-preview");
     expect(within(pane).getByRole("heading", { name: "Level 2" })).toBeTruthy();
-    expect(within(pane).getByText("12 Elm St")).toBeTruthy();
-    expect(within(pane).getByText("Nodes").nextElementSibling?.textContent).toBe("7");
+    // Survey's meta line: Project · Size; then its dates, never a status.
+    expect(within(pane).getByTestId("walkthrough-preview-meta").textContent).toBe("Hospital wing · 3.1 KB");
+    expect(within(pane).getByText("Last edited").nextElementSibling?.textContent).toBe("May 29, 2026");
+    expect(within(pane).getByText("Created").nextElementSibling?.textContent).toBe("May 1, 2026");
+    expect(within(pane).queryByText("Status")).toBeNull();
+    expect(within(pane).queryByText("Nodes")).toBeNull();
     expect(card("w2").getAttribute("data-picked")).toBe("true");
     expect(card("w1").getAttribute("data-picked")).toBeNull();
     expect(onOpenWalkthrough).not.toHaveBeenCalled();
@@ -128,6 +132,9 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
         id: "w2",
         name: "Level 2",
         address: "12 Elm St",
+        project: { id: "p1", name: "Hospital wing" },
+        size_bytes: 3140,
+        created_at: "2026-05-01T12:00:00Z",
         stats: { floors: 2, nodes: 7, notes: 0, photos: 1, audioMs: 65000, fileFormat: "pdf" },
       }),
     ],

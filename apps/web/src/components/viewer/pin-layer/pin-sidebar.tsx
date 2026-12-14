@@ -48,6 +48,12 @@ export type PinSidebarProps = {
   open: boolean;
   node: NodeRecord | null;
   notes: NoteRecord | null;
+  /**
+   * The note as last typed this session (pin-state recentNoteText). Note
+   * saves don't refresh `notes`, so without it the panel opened blank for a
+   * note written in the pop-up and the first keystroke saved over it (#1024).
+   */
+  recentNoteText?: string | null;
   notesLoaded?: boolean;
   /** Per-pin photo + video assets — renders MEDIA carousel when non-empty (D-29). */
   nodeMedia: MediaRecord[];
@@ -75,6 +81,7 @@ export function PinSidebar({
   open,
   node,
   notes,
+  recentNoteText = null,
   notesLoaded,
   nodeMedia,
   pendingMediaUploads = [],
@@ -99,7 +106,10 @@ export function PinSidebar({
   const notesKey = node ? draftKey.node(walkthroughId, node.id, "notes") : null;
 
   const initialNotesContent = node
-    ? (readDraft(draftKey.node(walkthroughId, node.id, "notes")) ?? notes?.text ?? null)
+    ? (readDraft(draftKey.node(walkthroughId, node.id, "notes")) ??
+      recentNoteText ??
+      notes?.text ??
+      null)
     : null;
   const [sidebarState, setSidebarState] = useState(() => ({
     lastSeenNodeId: node?.id ?? null,
@@ -169,13 +179,28 @@ export function PinSidebar({
 
   // Notes auto-save with 750ms debounce (D-38 / UI-SPEC auto-save debounce).
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingNotesSave = useRef<(() => void) | null>(null);
 
   const cancelPendingDebounce = useCallback(() => {
     if (debounceTimer.current) {
       clearTimeout(debounceTimer.current);
       debounceTimer.current = null;
     }
+    pendingNotesSave.current = null;
   }, []);
+
+  // The panel can move to another Node mid-debounce. Send the last Node's
+  // waiting save now, or the next keystroke would cancel it.
+  const notesNodeIdRef = useRef(currentNodeId);
+  useEffect(() => {
+    if (notesNodeIdRef.current === currentNodeId) return;
+    notesNodeIdRef.current = currentNodeId;
+    const save = pendingNotesSave.current;
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    debounceTimer.current = null;
+    pendingNotesSave.current = null;
+    save?.();
+  }, [currentNodeId]);
 
   const setSidebarNotesContent = useCallback((next: string | null) => {
     setSidebarState((current) => ({
@@ -333,7 +358,9 @@ export function PinSidebar({
     dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: nodeId, text: json });
     cancelPendingDebounce();
     if (getNoteConflict(notesKey)) return;
-    debounceTimer.current = setTimeout(() => {
+    const save = () => {
+      debounceTimer.current = null;
+      pendingNotesSave.current = null;
       void enqueueNoteSave(notesKey, async () => {
         if (getNoteConflict(notesKey)) return;
         const expectedVersion =
@@ -366,7 +393,9 @@ export function PinSidebar({
           // Keep the local draft and base version for reconnect resend.
         }
       });
-    }, NOTES_DEBOUNCE_MS);
+    };
+    pendingNotesSave.current = save;
+    debounceTimer.current = setTimeout(save, NOTES_DEBOUNCE_MS);
   }
 
   function handleTitleChange(value: string) {

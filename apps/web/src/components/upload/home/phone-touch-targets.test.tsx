@@ -226,22 +226,22 @@ describe("Phone 44px touch targets (#411)", () => {
     );
 
     expect(screen.queryByRole("button", { name: "All" })).toBeNull();
-    expect(screen.getByRole("button", { name: "List view" }).parentElement?.parentElement?.classList)
-      .toContain("max-sm:px-3");
-    expect(screen.getByTestId("walkthrough-card-more").parentElement?.parentElement?.classList)
-      .toContain("max-sm:px-3");
 
     const selectBtn = screen.getByTestId("select-mode-toggle");
     expect(selectBtn.className).toContain("pointer-coarse:min-h-[44px]");
     expect(selectBtn.className).toContain("max-md:min-h-[44px]");
 
-    for (const label of ["List view", "Grid view", "More actions for Lobby"]) {
-      const btn = screen.getByRole("button", { name: label });
-      expect(btn.className).toContain("pointer-coarse:min-h-[44px]");
-      expect(btn.className).toContain("pointer-coarse:min-w-[44px]");
-      expect(btn.className).toContain("max-sm:min-h-[44px]");
-      expect(btn.className).toContain("max-sm:min-w-[44px]");
-    }
+    const more = screen.getByRole("button", { name: "More actions for Lobby" });
+    expect(more.className).toContain("pointer-coarse:min-h-[44px]");
+    expect(more.className).toContain("pointer-coarse:min-w-[44px]");
+    expect(more.className).toContain("max-sm:min-h-[44px]");
+    expect(more.className).toContain("max-sm:min-w-[44px]");
+    // The view switch sits in the column heads, which a phone hides (as
+    // Survey's phone list has none); a finger still gets 44px elsewhere.
+    const view = screen.getByRole("button", { name: "Grid view" });
+    expect(view.className).toContain("pointer-coarse:min-h-[44px]");
+    expect(view.className).toContain("pointer-coarse:min-w-[44px]");
+    expect(view.closest('[data-testid="home-ledger-head"]')?.className).toContain("max-sm:hidden");
 
     for (const label of ["Low (32 kbps)", "High (128 kbps)", "Auto", "Offline"]) {
       const btn = screen.getByRole("button", { name: label });

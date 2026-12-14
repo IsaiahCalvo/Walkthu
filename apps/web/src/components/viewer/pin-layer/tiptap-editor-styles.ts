@@ -54,7 +54,7 @@ export const TIPTAP_EDITOR_COMPACT_MIN_H = "min-h-[80px]";    // popup
 export const TIPTAP_EDITOR_FULL_MIN_H = "min-h-[min(160px,35dvh)]";
 
 export const TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS =
-  "border-b-[1px] border-transparent focus-within:border-[var(--accent)]";
+  "border-b-[1px] border-transparent focus-within:border-[var(--text-muted)]";
 
 // Phase 03.5 Plan 04 (D-14, D-15) — image NodeView class fragments. The
 // global CSS rules for `.ProseMirror [data-type="block-image"]` live in

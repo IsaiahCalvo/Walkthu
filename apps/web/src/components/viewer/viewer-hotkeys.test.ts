@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   annotationHistoryDirection,
+  isModalDialogOpen,
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
 
@@ -54,5 +55,48 @@ describe("annotation history hotkeys", () => {
       draft.remove();
     }
     expect(shouldIgnoreViewerHotkeyTarget(document.body)).toBe(false);
+  });
+});
+
+describe("isModalDialogOpen (#1001)", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  function nativeDialog(modal: boolean) {
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("open", "");
+    const matches = dialog.matches.bind(dialog);
+    dialog.matches = (selector: string) =>
+      selector === ":modal" ? modal : matches(selector);
+    document.body.appendChild(dialog);
+    return dialog;
+  }
+
+  it("is false with no dialog open", () => {
+    expect(isModalDialogOpen()).toBe(false);
+  });
+
+  it("sees a modal <dialog> such as the Node delete confirm", () => {
+    nativeDialog(true);
+    expect(isModalDialogOpen()).toBe(true);
+  });
+
+  it("ignores a <dialog> opened with show(), like the dev log toast", () => {
+    nativeDialog(false);
+    expect(isModalDialogOpen()).toBe(false);
+  });
+
+  it("sees an aria-modal confirm card, but not one that is hidden", () => {
+    const card = document.createElement("div");
+    card.setAttribute("role", "alertdialog");
+    card.setAttribute("aria-modal", "true");
+    const hiddenHost = document.createElement("div");
+    hiddenHost.setAttribute("aria-hidden", "true");
+    hiddenHost.appendChild(card);
+    document.body.appendChild(hiddenHost);
+    expect(isModalDialogOpen()).toBe(false);
+    hiddenHost.removeAttribute("aria-hidden");
+    expect(isModalDialogOpen()).toBe(true);
   });
 });

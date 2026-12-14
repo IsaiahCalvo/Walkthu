@@ -6,9 +6,10 @@ import type { SettingsUser, HomeSection } from "./home-types";
 import { PICK_OFF, PICK_ON } from "./home-control-classes";
 import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-channel";
 
-// Survey's side menu (KAL-789): a 168px column on the ground, the app's name
-// on top, 29px rows of 12px words with a 14px icon, and the chosen row in
-// raised-2.
+// Survey's side menu (KAL-789, KAL-907): a 168px column on the ground with
+// 16px 10px padding, the app's name (15px bold, a 7px dot) on top, 18px to
+// the first row (16px margin and the rows' 2px gap), 29px rows of 12px words
+// with a 14px icon 8px from them, and the chosen row in raised-2.
 // Survey's menu rows: 13px words, 10px inset, 10px between icon and words,
 // a 15px quiet icon (SUITE-RULES "Menu text").
 const MENU_ROW =
@@ -58,7 +59,7 @@ export function EditorialSidebar({
       style={{ background: "var(--paper-deep)", borderColor: "var(--rule)" }}
     >
       <p
-        className="flex select-none items-center gap-1.5 truncate pb-1.5 pl-0 text-[15px] font-extrabold leading-[21px] tracking-[-0.6px] max-sm:hidden"
+        className="mb-4 flex select-none items-center gap-1.5 truncate pl-0 text-[15px] font-bold leading-[21px] tracking-[-0.6px] max-sm:hidden"
         style={{ color: "var(--ink)" }}
       >
         {(

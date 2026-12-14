@@ -7,10 +7,10 @@ import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
 import { useHomeLayout } from "./use-home-layout";
 import { useHomeGlide } from "./use-home-glide";
-import { LIST_COLUMNS, WalkthroughCard } from "./walkthrough-card";
+import { WalkthroughCard } from "./walkthrough-card";
 import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
 import { HomeSearchField } from "./home-search-field";
-import { opensOnTap, useHomeWide } from "./home-pointer";
+import { opensOnTap, useHomePhone, useHomeWide } from "./home-pointer";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import {
@@ -18,13 +18,12 @@ import {
   buttonClass,
   BUTTON_DANGER,
   BUTTON_PRIMARY,
-  LABEL,
-  LIST_COLUMNS_PREVIEW,
   PAGE_CARD,
-  PAGE_COUNT,
+  PAGE_HEAD,
+  PAGE_HEAD_ACTIONS,
+  PAGE_HEAD_TITLE,
+  PAGE_HEAD_COUNT,
   PAGE_TITLE,
-  PICK_OFF,
-  PICK_ON,
 } from "./home-control-classes";
 import {
   WalkthroughCardMenu,
@@ -32,6 +31,8 @@ import {
   type WalkthroughCardMenuState,
 } from "./walkthrough-card-menu";
 import { filterHomeWalkthroughs } from "./walkthrough-status";
+import { sortHomeWalkthroughs, type HomeSort } from "./home-sort";
+import { LedgerHead } from "./home-ledger-head";
 
 // Loaded only when someone opens it, so the home page stays small.
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
@@ -156,9 +157,11 @@ export function HomeIndex({
   const trimmedQuery = query.trim().toLowerCase();
   const sourceWalkthroughs = searchResults ?? walkthroughs;
 
+  // Survey's column sorts: newest edit first until a heading is clicked.
+  const [sort, setSort] = useState<HomeSort>({ key: "edited", dir: "desc" });
   const filtered = useMemo(
-    () => filterHomeWalkthroughs(sourceWalkthroughs, query),
-    [sourceWalkthroughs, query],
+    () => sortHomeWalkthroughs(filterHomeWalkthroughs(sourceWalkthroughs, query), sort),
+    [sourceWalkthroughs, query, sort],
   );
 
   const isEmpty = walkthroughs.length === 0;
@@ -209,14 +212,17 @@ export function HomeIndex({
     setPreviewOpen(true);
   };
 
-  const showListHeader = layout === "list" && filtered.length > 0;
+  // A phone lists rows only, as Survey's phone does; the grid is a wider pick.
+  const phone = useHomePhone();
+  const shownLayout = phone ? "list" : layout;
+  const showListHeader = filtered.length > 0;
   const resultsKind = isEmpty
     ? "first"
     : filtered.length === 0
       ? isSearchingWalkthroughs
         ? "searching"
         : "none"
-      : layout;
+      : shownLayout;
   const glideKey = [
     resultsKind,
     filtered.map((w) => w.id).join(","),
@@ -236,18 +242,18 @@ export function HomeIndex({
       className="relative flex min-h-0 w-full flex-1 flex-col"
       style={{ background: "var(--paper-deep)" }}
     >
-      {/* Survey's page head (KAL-789): a 20px title and its count on the
-          left, 28px buttons on the right with the coral one last. */}
-      <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-1.5">
-        <div className="min-w-0">
+      {/* Survey's page head (KAL-907): the 20px title over its count's 22px
+          band, and every control 28px tall on one line, the coral one last. */}
+      <header className={`${PAGE_HEAD} max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-1.5`}>
+        <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
           <h1 className={PAGE_TITLE}>Documents</h1>
-          <p className={`mt-2 max-sm:mt-0 ${PAGE_COUNT}`} data-testid="home-walkthrough-count">
+          <p className={`${PAGE_HEAD_COUNT} max-sm:mt-0 max-sm:h-auto`} data-testid="home-walkthrough-count">
             {countLabel}
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-[5px] max-sm:contents">
+        <div className={`${PAGE_HEAD_ACTIONS} max-sm:contents`}>
           <HomeSearchField label="Search documents" value={query} onChange={setQuery} controlKey="search" />
-          <div className="flex flex-wrap items-center gap-[5px] max-sm:col-span-2">
+          <div className="flex flex-none items-center gap-1.5 max-sm:col-span-2 max-sm:flex-wrap">
             {selectMode && selectedCount > 0 ? (
               <>
                 <button
@@ -358,6 +364,7 @@ export function HomeIndex({
         className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} max-sm:mx-0 max-sm:mb-0 max-sm:rounded-none max-sm:border-x-0 ${
           showPreview ? "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
         }`}
+        data-preview={showPreview ? "open" : "closed"}
         data-testid="dropzone"
         onPointerDownCapture={(event) => {
           lastPointerType.current = event.pointerType;
@@ -379,57 +386,28 @@ export function HomeIndex({
           pickFile(e.dataTransfer.files?.[0]);
         }}
       >
-        <div className="flex min-h-0 min-w-0 flex-col">
-        <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 max-sm:overflow-x-auto max-sm:px-3 max-sm:py-1 ${isEmpty ? "hidden" : ""}`}>
-          <div className="ml-auto flex items-center gap-0.5">
-            <button
-              type="button"
-              aria-label="List view"
-              aria-pressed={layout === "list"}
-              onClick={() => setLayout("list")}
-              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] max-sm:h-11 max-sm:w-11 max-sm:min-h-[44px] max-sm:min-w-[44px] ${layout === "list" ? PICK_ON : PICK_OFF}`}
-            >
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-                <line x1="2.5" y1="4" x2="13.5" y2="4" />
-                <line x1="2.5" y1="8" x2="13.5" y2="8" />
-                <line x1="2.5" y1="12" x2="13.5" y2="12" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              aria-label="Grid view"
-              aria-pressed={layout === "grid"}
-              onClick={() => setLayout("grid")}
-              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] max-sm:h-11 max-sm:w-11 max-sm:min-h-[44px] max-sm:min-w-[44px] ${layout === "grid" ? PICK_ON : PICK_OFF}`}
-            >
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4">
-                <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="0.8" />
-                <rect x="9" y="2.5" width="4.5" height="4.5" rx="0.8" />
-                <rect x="2.5" y="9" width="4.5" height="4.5" rx="0.8" />
-                <rect x="9" y="9" width="4.5" height="4.5" rx="0.8" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {showListHeader ? (
-          <div
-            role="presentation"
-            className={`grid h-[41px] shrink-0 items-center border-y max-sm:hidden ${LIST_COLUMNS} ${showPreview ? LIST_COLUMNS_PREVIEW : ""}`}
-            style={{ borderColor: "var(--rule)" }}
-          >
-            <span />
-            <span className={`px-3 ${LABEL}`}>Name</span>
-            <span className={LABEL}>Status</span>
-            <span className={`${LABEL} ${showPreview ? "md:hidden" : ""}`}>Nodes</span>
-            <span className={`${LABEL} ${showPreview ? "md:hidden" : ""}`}>Photos</span>
-            <span className={`${LABEL} ${showPreview ? "md:hidden" : ""}`}>Audio</span>
-            <span className={LABEL}>Last edited</span>
-            <span />
-          </div>
-        ) : null}
-
-        <div ref={resultsRef} className="min-h-0 flex-1 overflow-y-auto">
+        {/* The list scrolls under its sticky column heads, inside the
+            card, so a scrollbar narrows the heads and the rows alike. */}
+        <div
+          ref={resultsRef}
+          className="home-ledger-scroll min-h-0 min-w-0 overflow-y-auto"
+          data-testid="home-results"
+        >
+          {showListHeader ? (
+            <LedgerHead
+              layout={shownLayout}
+              preview={showPreview}
+              sort={sort}
+              onSort={(key) =>
+                setSort((current) =>
+                  current.key === key
+                    ? { key, dir: current.dir === "asc" ? "desc" : "asc" }
+                    : { key, dir: key === "edited" || key === "size" ? "desc" : "asc" },
+                )
+              }
+              onLayout={setLayout}
+            />
+          ) : null}
           {isEmpty ? (
             <FirstWalkthrough
               templateCount={templates.length}
@@ -476,7 +454,7 @@ export function HomeIndex({
                 </button>
               </div>
             )
-          ) : layout === "grid" ? (
+          ) : shownLayout === "grid" ? (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 p-3 max-sm:grid-cols-1">
               {filtered.map((w) => (
                 <WalkthroughCard
@@ -497,7 +475,7 @@ export function HomeIndex({
               ))}
             </div>
           ) : (
-            <div className="grid divide-y divide-[var(--rule)] border-b max-sm:px-3" style={{ borderColor: "var(--rule)" }}>
+            <div className="grid">
               {filtered.map((w) => (
                 <WalkthroughCard
                   key={w.id}
@@ -541,7 +519,6 @@ export function HomeIndex({
               ) : null}
             </div>
           ) : null}
-        </div>
         </div>
         {showPreview ? (
           <WalkthroughPreviewPane

@@ -253,6 +253,29 @@ export function WalkthroughDetailRoute({
   return <WalkthroughMount walkthroughId={walkthroughId} />;
 }
 
+// How many sign-in buttons the last visit showed. Production shows two
+// (Google and Microsoft), so a first visit reserves two.
+const KEPT_OAUTH_COUNT = "walkthru:auth-provider-count";
+const DEFAULT_OAUTH_COUNT = 2;
+
+function keptOAuthProviderCount(): number {
+  try {
+    const raw = globalThis.localStorage?.getItem(KEPT_OAUTH_COUNT);
+    const count = raw === null || raw === undefined ? NaN : Number(raw);
+    return Number.isInteger(count) && count >= 0 && count <= 3 ? count : DEFAULT_OAUTH_COUNT;
+  } catch {
+    return DEFAULT_OAUTH_COUNT;
+  }
+}
+
+function keepOAuthProviderCount(count: number) {
+  try {
+    globalThis.localStorage?.setItem(KEPT_OAUTH_COUNT, String(count));
+  } catch {
+    // Private mode: the next visit reserves the default.
+  }
+}
+
 export function AuthRoute({
   oauthProviders: bootstrapOAuthProviders,
 }: {
@@ -324,8 +347,17 @@ export function AuthRoute({
   const isCreateView = view === "create";
   const isForgotView = view === "forgot";
   const isCompanyView = view === "company";
-  const oauthProviders =
-    bootstrapOAuthProviders ?? serverOAuthProviders ?? enabledOAuthProviders();
+  const knownOAuthProviders = bootstrapOAuthProviders ?? serverOAuthProviders;
+  const oauthProviders = knownOAuthProviders ?? enabledOAuthProviders();
+  // Until the server says which sign-in buttons exist, hold their space so
+  // the box does not grow when they arrive (layout shift, KAL-936).
+  const reservedProviderSlots =
+    knownOAuthProviders === null && oauthProviders.length === 0
+      ? keptOAuthProviderCount()
+      : 0;
+  useEffect(() => {
+    if (knownOAuthProviders) keepOAuthProviderCount(knownOAuthProviders.length);
+  }, [knownOAuthProviders]);
   const [challengeAttempt, setChallengeAttempt] = useState(0);
   const displayError = submitError ?? error;
   const errorBox = displayError ? (
@@ -555,14 +587,18 @@ export function AuthRoute({
               </form>
             )}
 
-            <div
-              className="my-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]"
-              aria-hidden="true"
-            >
-              <span className="h-px flex-1 bg-[var(--rule)]" />
-              or
-              <span className="h-px flex-1 bg-[var(--rule)]" />
-            </div>
+            {/* "or" belongs to the Google and Microsoft buttons: without them
+                (none set up, or the list not loaded yet) it stood alone. */}
+            {oauthProviders.length ? (
+              <div
+                className="my-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]"
+                aria-hidden="true"
+              >
+                <span className="h-px flex-1 bg-[var(--rule)]" />
+                or
+                <span className="h-px flex-1 bg-[var(--rule)]" />
+              </div>
+            ) : null}
 
             {oauthProviders.length ? (
               <form
@@ -586,6 +622,17 @@ export function AuthRoute({
                   </button>
                 ))}
               </form>
+            ) : reservedProviderSlots ? (
+              <div data-testid="oauth-placeholder" aria-hidden="true" className="invisible">
+                <div className="my-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]">
+                  <span className="h-px flex-1 bg-[var(--rule)]" />
+                  or
+                  <span className="h-px flex-1 bg-[var(--rule)]" />
+                </div>
+                {Array.from({ length: reservedProviderSlots }, (_, index) => (
+                  <div key={index} className={AUTH_PROVIDER} />
+                ))}
+              </div>
             ) : null}
             <p className="mt-3 text-center text-[12.5px]">
               <Link href={authHref("company")} className={AUTH_LINK}>

@@ -281,7 +281,9 @@ export function PinSidebarPanel({
 
             <section className={SIDEBAR_SECTION_CLASS}>
               <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>WALKTHROUGH AUDIO RANGE</h3>
+              {/* Keyed so an unfinished range can't carry over to the next Node. */}
               <AudioRangeControls
+                key={node.id}
                 nodeId={node.id}
                 activeRecording={activeRecording}
                 latestCompletedRecording={latestCompletedRecording}
