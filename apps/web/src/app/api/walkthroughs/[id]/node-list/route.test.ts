@@ -17,7 +17,7 @@ const cueQuery = {
   eq: vi.fn(() => cueQuery),
   is: vi.fn(() => cueQuery),
   order: vi.fn(() => cueQuery),
-  limit: vi.fn(async () => ({
+  range: vi.fn(async (_from: number, _to: number) => ({
     data: [{ start_ms: 0, end_ms: 2_000, text: "Here it is." }],
     error: null,
   })),
@@ -53,6 +53,35 @@ const details = {
 describe("node list download", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it.each(["csv", "xlsx"])("includes dialogue after the first 1,000 cues in %s", async (format) => {
+    getDetails.mockResolvedValue({
+      ...details,
+      audioRanges: [{ ...details.audioRanges[0], start_ms: 1_000_000, end_ms: 1_001_000 }],
+    } as never);
+    cueQuery.range.mockResolvedValueOnce({
+      data: Array.from({ length: 1_000 }, (_, i) => ({ start_ms: i * 1000, end_ms: (i + 1) * 1000, text: "Earlier." })),
+      error: null,
+    }).mockResolvedValueOnce({ data: [{ start_ms: 1_000_000, end_ms: 1_001_000, text: "Final room." }], error: null });
+    const response = await GET(new Request(`http://localhost/x?format=${format}`), {
+      params: Promise.resolve({ id: "w1" }),
+    });
+    expect(cueQuery.range.mock.calls).toEqual([[0, 999], [1_000, 1_999]]);
+    const text = format === "csv" ? await response.text()
+      : await (await JSZip.loadAsync(await response.arrayBuffer())).file("xl/worksheets/sheet1.xml")!.async("string");
+    expect(text).toContain("Final room.");
+    expect(text).not.toContain("Earlier.");
+  });
+
+  it("does not deliver a partial report when later cues fail", async () => {
+    getDetails.mockResolvedValue(details as never);
+    cueQuery.range.mockResolvedValueOnce({
+      data: Array.from({ length: 1_000 }, () => ({ start_ms: 0, end_ms: 100, text: "Partial." })), error: null,
+    }).mockRejectedValueOnce(new Error("Connection lost"));
+    const result = await GET(new Request("http://localhost/x"), { params: Promise.resolve({ id: "w1" }) });
+    expect(result.status).toBe(503);
+    expect(result.headers.has("content-disposition")).toBe(false);
   });
 
   it("returns a private CSV attachment using the cleaned transcript", async () => {

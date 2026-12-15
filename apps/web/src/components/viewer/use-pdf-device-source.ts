@@ -33,6 +33,7 @@ type State =
 export function usePdfDeviceSource(
   file: string,
   cacheKey: PdfDeviceCacheKey | null,
+  skipDeviceCopy = false,
 ) {
   const assetId = cacheKey?.assetId ?? null;
   const storagePath = cacheKey?.storagePath ?? null;
@@ -41,12 +42,12 @@ export function usePdfDeviceSource(
     source: assetId && storagePath ? "pending" : "network",
   }));
   const current: State =
-    state.file === file
+    skipDeviceCopy ? { file, source: "network" } : state.file === file
       ? state
       : { file, source: assetId && storagePath ? "pending" : "network" };
 
   useEffect(() => {
-    if (!assetId || !storagePath) return;
+    if (skipDeviceCopy || !assetId || !storagePath) return;
     let cancelled = false;
     void loadCachedPdfBytesWithin(
       { assetId, storagePath },
@@ -62,7 +63,7 @@ export function usePdfDeviceSource(
     return () => {
       cancelled = true;
     };
-  }, [assetId, storagePath, file]);
+  }, [assetId, storagePath, file, skipDeviceCopy]);
 
   const deviceData = current.source === "device" ? current.data : null;
   const documentFile = useMemo(() => {

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { copyOrigin } from "@/lib/imported-copy-origin";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import {
   applyImportedPdfAnnotationEdit,
+  applyImportedPdfAnnotationEdits,
   importedPdfAnnotationProposal,
   normalizeImportedPdfAnnotationRotation,
 } from "./pdf-imported-annotation-edits";
@@ -29,6 +31,40 @@ function annotation(
 }
 
 describe("persisted imported PDF annotation edits", () => {
+  it("reloads copies only from their own sheet, even if the other sheet has an identical square", () => {
+    const original = annotation({ id: "8R", subtype: "Square" });
+    const other = annotation({ ...original, id: "9R" });
+    const copy = {
+      sourceId: "copy:55555555-5555-4555-8555-555555555555", copySourceId: original.id,
+      box: { leftPct: 0.25, topPct: 0.2, widthPct: 0.15, heightPct: 0.1 },
+      rotationDeg: 0, hidden: false, revision: 1, updatedAt: "2026-07-15T12:00:00.000Z",
+    };
+    expect(applyImportedPdfAnnotationEdits([], [copy], 600, 300)).toEqual([]);
+    expect(applyImportedPdfAnnotationEdits([other], [copy], 600, 300)).toEqual([other]);
+    expect(applyImportedPdfAnnotationEdits([original], [copy], 200, 400)).toEqual([
+      original, expect.objectContaining({ id: copy.sourceId, left: 50, top: 80, width: 30, height: 40 }),
+    ]);
+  });
+
+  it("restores a cross-sheet copy without a local PDF reference and validates its immutable origin", () => {
+    const id = "55555555-5555-4555-8555-555555555555";
+    const original = annotation({ id: "8R", subtype: "Square" });
+    const origin = copyOrigin({ walkthroughId: id, assetId: id, floorId: id, sourceAssetId: id, pageIndex: 0 }, original);
+    const copy = {
+      sourceId: "copy:" + id, copySourceId: original.id, copyOrigin: origin,
+      box: { leftPct: 0.25, topPct: 0.2, widthPct: 0.05, heightPct: 0.1 }, style: { color: "#aa0000" },
+      rotationDeg: 0, hidden: false, revision: 3, updatedAt: "2026-07-15T12:00:00.000Z",
+    };
+    const [reloaded] = applyImportedPdfAnnotationEdits([], [copy], 600, 300);
+    expect(reloaded).toMatchObject({ id: copy.sourceId, left: 150, top: 60, width: 30, height: 30, style: copy.style });
+    const proposal = importedPdfAnnotationProposal(reloaded!, 600, 300);
+    expect(proposal).toMatchObject({ copyOrigin: origin, expectedRevision: 3 });
+    expect(validateImportedPdfAnnotationEditProposal(proposal)).toBeNull();
+    for (const invalid of [{ ...origin, sourcePageIndex: -1 }, { ...origin, annotation: { ...original, id: "7R" } }]) {
+      expect(applyImportedPdfAnnotationEdits([], [{ ...copy, copyOrigin: invalid }], 600, 300)).toEqual([]);
+    }
+  });
+
   it("builds a finite percent proposal with the loaded revision as its CAS", () => {
     expect(importedPdfAnnotationProposal(annotation(), 200, 100)).toEqual({
       sourceId: "source-1",

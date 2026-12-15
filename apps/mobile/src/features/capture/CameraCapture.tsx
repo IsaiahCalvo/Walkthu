@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Modal, Pressable, Text, View } from "react-native";
+import { Alert, AppState, Linking, Modal, Pressable, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { OrphanedRecordingBar } from "./OrphanedRecordingBar";
 import { Button } from "@/components/ui";
@@ -10,14 +10,33 @@ export function CameraCapture({
   onCapture,
   onClose,
 }: {
-  onCapture: (input: { uri: string; kind: "photo" | "video" }) => void;
+  onCapture: (input: { uri: string; kind: "photo" | "video" }) => void | Promise<void>;
   onClose: () => void;
 }) {
   const styles = useStyles();
   const camera = useRef<CameraView>(null);
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, getPermission] = useCameraPermissions();
+  const blocked = !permission?.granted && permission?.canAskAgain === false;
+  useEffect(() => {
+    if (!blocked) return;
+    const subscription = AppState.addEventListener("change", state => {
+      if (state === "active") void getPermission().catch(() => {});
+    });
+    return () => subscription.remove();
+  }, [blocked, getPermission]);
+
+  async function allowCamera() {
+    try {
+      if (blocked) await Linking.openSettings();
+      else await requestPermission();
+    } catch {
+      Alert.alert("Camera access", "Enable camera access for Walkthru in your device settings.");
+    }
+  }
   const [recording, setRecording] = useState(false);
 
+  const taking = useRef(false);
+  const [busy, setBusy] = useState(false);
   const activeTake = useRef<CameraView | null>(null);
   const closed = useRef(false);
 
@@ -25,11 +44,13 @@ export function CameraCapture({
     closed.current = true;
     const recorder = activeTake.current;
     activeTake.current = null;
-    recorder?.stopRecording();
+    try { recorder?.stopRecording(); }
+    catch { /* A suspended device may have released the camera already. */ }
   }
 
-  useEffect(() => () => {
-    if (activeTake.current) discardTake();
+  useEffect(() => {
+    closed.current = false;
+    return discardTake;
   }, []);
 
   function closeCamera() {
@@ -41,17 +62,28 @@ export function CameraCapture({
   }
 
   async function takePhoto() {
-    const result = await camera.current?.takePictureAsync({ quality: 0.82 });
-    if (!closed.current && result?.uri) {
-      onCapture({ uri: result.uri, kind: "photo" });
+    if (closed.current || taking.current || activeTake.current) return;
+    taking.current = true;
+    setBusy(true);
+    try {
+      const result = await camera.current?.takePictureAsync({ quality: 0.82 });
+      if (closed.current) return;
+      if (!result?.uri) throw new Error("No photo returned");
+      await onCapture({ uri: result.uri, kind: "photo" });
+    } catch {
+      if (!closed.current) Alert.alert("Couldn’t take photo", "Try taking the photo again.");
+    } finally {
+      taking.current = false;
+      if (!closed.current) setBusy(false);
     }
   }
 
   async function toggleVideo() {
     const recorder = camera.current;
-    if (!recorder) return;
+    if (!recorder || closed.current || taking.current) return;
     if (activeTake.current) {
-      activeTake.current.stopRecording();
+      try { activeTake.current.stopRecording(); }
+      catch { Alert.alert("Couldn’t stop video", "Try tapping Stop again."); }
       return;
     }
 
@@ -59,12 +91,19 @@ export function CameraCapture({
     setRecording(true);
     try {
       const result = await recorder.recordAsync({ maxDuration: 120 });
-      if (!closed.current && result?.uri) onCapture({ uri: result.uri, kind: "video" });
+      if (closed.current) return;
+      if (!result?.uri) throw new Error("No video returned");
+      activeTake.current = null;
+      taking.current = true;
+      setRecording(false);
+      setBusy(true);
+      await onCapture({ uri: result.uri, kind: "video" });
     } catch {
       if (!closed.current) Alert.alert("Couldn’t record video", "Try recording again.");
     } finally {
       activeTake.current = null;
-      if (!closed.current) setRecording(false);
+      taking.current = false;
+      if (!closed.current) { setRecording(false); setBusy(false); }
     }
   }
 
@@ -74,7 +113,7 @@ export function CameraCapture({
       {!permission?.granted ? (
         <View style={styles.permission}>
           <Text style={styles.permissionText}>Walkthru needs the camera to add photos and videos to nodes.</Text>
-          <Button label="Allow camera" kind="primary" onPress={() => void requestPermission()} />
+          <Button label={blocked ? "Open settings" : "Allow camera"} kind="primary" onPress={() => void allowCamera()} />
           <Button label="Close" kind="quiet" onPress={closeCamera} />
         </View>
       ) : (
@@ -86,14 +125,15 @@ export function CameraCapture({
             </Pressable>
             <Pressable
               onPress={() => void takePhoto()}
-              disabled={recording}
+              disabled={recording || busy}
               accessibilityRole="button"
               accessibilityLabel="Take photo"
-              style={({ pressed }) => [styles.shutter, pressed && styles.pressed, recording && styles.dim]}
+              style={({ pressed }) => [styles.shutter, pressed && styles.pressed, (recording || busy) && styles.dim]}
             >
               <View style={styles.shutterInner} />
             </Pressable>
             <Pressable
+              disabled={busy}
               onPress={() => void toggleVideo()}
               accessibilityRole="button"
               accessibilityLabel={recording ? "Stop video" : "Record video without sound"}

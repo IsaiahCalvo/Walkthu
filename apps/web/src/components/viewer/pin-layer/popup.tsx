@@ -1,4 +1,5 @@
 "use client";
+import { MediaFileInput } from "./media-file-input";
 import { useCallback, useEffect, useMemo, useState, type Dispatch } from "react";
 import {
   FloatingPortal,
@@ -476,17 +477,9 @@ export function Popup({
         {/* Hidden file input — must remain mounted regardless of stage so the
             stage-2 Media icon click-through works without re-mounting the
             input element (which would lose the user's just-clicked event).
-            Accepts image/* + video/*, multi-select up to MAX_MEDIA_FILES.
+            The shared input checks the whole batch before uploading.
         */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*,video/*"
-          multiple
-          onChange={onFilesSelected}
-          className="hidden"
-          aria-hidden
-        />
+        <MediaFileInput inputRef={fileInputRef} onChange={onFilesSelected} />
         <input
           ref={audioFileInputRef}
           type="file"

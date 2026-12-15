@@ -41,7 +41,6 @@ import type {
 } from "@/lib/walkthroughs";
 
 const NOTES_DEBOUNCE_MS = 750;
-const MAX_MEDIA_FILES = 10; // UI-SPEC default: max-files-at-once 10
 
 export type PinSidebarProps = {
   walkthroughId: string;
@@ -433,7 +432,7 @@ export function PinSidebar({
   // Add media file picker handler (D-26) — same as popup but sidebar uses thumbSize="full".
   function onFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
     if (!node) return;
-    const files = Array.from(e.target.files ?? []).slice(0, MAX_MEDIA_FILES);
+    const files = Array.from(e.target.files ?? []);
     e.target.value = "";
     for (const file of files) {
       const localId = `sidebar-${node.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

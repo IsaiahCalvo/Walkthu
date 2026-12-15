@@ -1,11 +1,15 @@
-import { useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { ChevronLeft } from "lucide-react-native";
+import { useRef, useState } from "react";
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ChevronLeft, ExternalLink } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { mobileAppUrl } from "@/lib/env";
+import { settingsLink, webSettings, type WebSettingsTab } from "./settingsLinks";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
+import { confirmSignOut } from "@/features/auth/accountActions";
+import { settingsSyncMessage } from "@/features/dashboard/dashboardRefresh";
 import { syncOutbox } from "@/sync/syncQueue";
 import { Button, SectionLabel, SheetModal } from "@/components/ui";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
@@ -29,6 +33,9 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
   const { colors, type, theme } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
+  const opening = useRef(false);
+  const [openingTab, setOpeningTab] = useState<WebSettingsTab | null>(null);
+  const [linkFailure, setLinkFailure] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncText, setSyncText] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -61,7 +68,10 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
       }
       setDeleteOpen(false);
       // The account is gone on the server; drop this device's sign-in too.
-      await supabase.auth.signOut({ scope: "local" });
+      const { error } = await supabase.auth.signOut({ scope: "local" }).catch(() => ({ error: true }));
+      if (error) Alert.alert("Account deleted", "Close Walkthru and reopen it to finish signing out.");
+    } catch {
+      setDeleteError("Could not complete the request. Check your connection and try again.");
     } finally {
       setDeleting(false);
     }
@@ -71,13 +81,7 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
     setSyncing(true);
     try {
       const result = await syncOutbox(session.user.id);
-      setSyncText(
-        result.outcome === "offline"
-          ? "Offline. Changes stay on this device until it is back online."
-          : result.failed + result.deadLettered > 0
-            ? "Some changes could not sync yet. They stay queued."
-            : `Up to date. ${result.synced} change${result.synced === 1 ? "" : "s"} sent.`,
-      );
+      setSyncText(settingsSyncMessage(result));
     } catch {
       setSyncText("Could not sync. Changes stay queued.");
     } finally {
@@ -85,11 +89,19 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
     }
   }
 
-  function signOut() {
-    Alert.alert("Sign out?", "Walkthroughs saved on this device stay here until you sign in again.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Sign out", style: "destructive", onPress: () => void supabase.auth.signOut() },
-    ]);
+  async function openSettings(tab: WebSettingsTab) {
+    if (opening.current) return;
+    opening.current = true;
+    setLinkFailure(false);
+    setOpeningTab(tab);
+    try {
+      await Linking.openURL(settingsLink(mobileAppUrl(), mobileReleaseChannel(), tab));
+    } catch {
+      setLinkFailure(true);
+    } finally {
+      setOpeningTab(null);
+      opening.current = false;
+    }
   }
 
   const version = Constants.expoConfig?.version ?? "";
@@ -129,8 +141,25 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
         <Text style={type.body}>
           Nodes, notes, photos and recordings save on this device first and send to the web when the device is online.
         </Text>
-        {syncText ? <Text style={[type.meta, { color: colors.inkSoft }]}>{syncText}</Text> : null}
+        {syncText ? <Text accessibilityLiveRegion="polite" style={[type.meta, { color: colors.inkSoft }]}>{syncText}</Text> : null}
         <Button label={syncing ? "Syncing…" : "Sync now"} onPress={() => void syncNow()} disabled={syncing} />
+      </View>
+
+      <SectionLabel>Settings on the web</SectionLabel>
+      <View style={[styles.card, styles.pad]}>
+        <Text style={type.body}>These open Walkthru in your browser. Check that you’re signed in to the same account.</Text>
+        {webSettings.map(({ tab, label }) => (
+          <Button
+            key={tab}
+            label={openingTab === tab ? "Opening…" : label}
+            icon={<ExternalLink size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />}
+            disabled={openingTab !== null}
+            onPress={() => void openSettings(tab)}
+          />
+        ))}
+        {linkFailure ? (
+          <Text accessibilityRole="alert" style={type.body}>Could not open the browser. Tap a setting to try again.</Text>
+        ) : null}
       </View>
 
       <SectionLabel>About</SectionLabel>
@@ -143,17 +172,17 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
 
       <StoreLegalLinks />
 
-      <Button label="Sign out" kind="danger" onPress={signOut} style={styles.signOut} />
+      <Button label="Sign out" kind="danger" onPress={confirmSignOut} style={styles.signOut} />
       <Button label="Delete account" kind="quiet" onPress={openDelete} />
 
       <SheetModal
         visible={deleteOpen}
         title="Delete account"
         hideDone
-        onClose={() => setDeleteOpen(false)}
+        onClose={() => { if (!deleting) setDeleteOpen(false); }}
         footer={
           <View style={styles.deleteActions}>
-            <Button label="Cancel" kind="quiet" onPress={() => setDeleteOpen(false)} />
+            <Button label="Cancel" kind="quiet" disabled={deleting} onPress={() => setDeleteOpen(false)} />
             <Button
               label={deleting ? "Deleting…" : "Delete account"}
               kind="danger"
@@ -172,6 +201,7 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
         <TextInput
           accessibilityLabel="Type your email to confirm"
           value={deleteTyped}
+          editable={!deleting}
           onChangeText={(text) => {
             setDeleteTyped(text);
             setDeleteError(null);

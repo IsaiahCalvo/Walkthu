@@ -5,7 +5,7 @@ import type { ComponentType, ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
-import { LogOut, Search, Settings } from "lucide-react-native";
+import { LogOut, Search, Settings, X } from "lucide-react-native";
 import { fonts, radii } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { HOME_HEADER, ICON_STROKE, LIST_PANEL, SHEET, hitPad } from "@/phoneLayout";
@@ -79,8 +79,15 @@ export function SearchField({
         style={[styles.searchInput, !value && styles.searchPlaceholder]}
         returnKeyType="search"
         autoCorrect={false}
+        autoCapitalize="none"
         keyboardAppearance={theme}
       />
+      {value ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Clear ${placeholder.toLowerCase()}`}
+          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }} onPress={() => onChangeText("")}>
+          <X size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }

@@ -1,0 +1,124 @@
+// @vitest-environment jsdom
+import { createElement, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { PlanPaper } from "./PlanPaper";
+import { NodeMarker } from "./PlanView";
+import type { LocalNode } from "@/storage/localDatabase";
+
+// Use the same React as the DOM test renderer, as in captureMediaLifecycle.
+vi.mock("react", async () => {
+  const { createRequire } = await import("node:module");
+  const require = createRequire(import.meta.url);
+  return createRequire(require.resolve("react-dom/package.json"))("react");
+});
+
+type Grip = {
+  children?: ReactNode;
+  animatedProps: { hitSlop: number };
+  style: Record<string, number>[];
+  onLayout: (event: { nativeEvent: { layout: { width: number } } }) => void;
+  onPanResponderGrant: () => void;
+  onPanResponderMove: (event: null, travel: { dx: number; dy: number }) => void;
+  onPanResponderRelease: Grip["onPanResponderMove"];
+  onPanResponderTerminate: () => void;
+};
+const native = vi.hoisted(() => ({ dot: {} as Grip, tag: {} as Grip, left: 0, top: 0 }));
+vi.mock("react-native-svg", () => ({ default: "svg", Path: "path" }));
+vi.mock("react-native", () => ({
+  StyleSheet: { absoluteFill: {} },
+  View: ({ children, style }: Grip) => {
+    native.left = style[1].left;
+    native.top = style[1].top;
+    return children;
+  },
+  Text: () => null,
+  PanResponder: { create: (panHandlers: unknown) => ({ panHandlers }) },
+}));
+vi.mock("react-native-reanimated", () => ({
+  default: { View: (props: Grip) => { native[props.children ? "tag" : "dot"] = props; return null; } },
+  useAnimatedProps: (get: () => unknown) => get(),
+}));
+vi.mock("react-native-gesture-handler", () => ({}));
+vi.mock("react-native-worklets", () => ({}));
+vi.mock("@/lib/planImage", () => ({}));
+vi.mock("@/appearance", () => ({ makeStyles: (styles: (theme: object) => object) => () => styles({}) }));
+vi.mock("@/theme", () => ({ fonts: {} }));
+vi.mock("@/components/ui", () => ({}));
+vi.mock("./CategoryChips", () => ({}));
+vi.mock("./PlanMarks", () => ({}));
+
+let root: Root;
+beforeEach(() => { root = createRoot(document.createElement("div")); });
+afterEach(() => { flushSync(() => root.unmount()); });
+
+function mount(scale: number, x = 50, rotation = 0) {
+  const node = { title: "Drill room", x, y: 50 } as LocalNode;
+  const onMove = vi.fn(), onTap = vi.fn();
+  flushSync(() => root.render(createElement(NodeMarker, {
+    node, rotation, page: { width: 200, height: 100 }, ring: "#f00", selected: false,
+    zoom: { value: { scale } }, onDragging: vi.fn(), onMove, onTap,
+  })));
+  flushSync(() => native.tag.onLayout({ nativeEvent: { layout: { width: 56 } } }));
+  return { node, onTap, onMove };
+}
+
+it.each([1, 2, 5])("at %sx the dot scales with the page, and the finger padding and drag distance stay in screen points", (scale) => {
+  const { onMove } = mount(scale);
+  expect(native.dot.style[0].width).toBe(22);
+  for (const grip of [native.dot, native.tag]) expect(grip.animatedProps.hitSlop * scale).toBeCloseTo(11);
+  flushSync(() => native.dot.onPanResponderGrant());
+  flushSync(() => native.dot.onPanResponderMove(null, { dx: 30, dy: 10 }));
+  expect((native.left + 50 - 100) * scale).toBeCloseTo(30);
+  expect((native.top + 11 - 50) * scale).toBeCloseTo(10);
+  flushSync(() => native.dot.onPanResponderRelease(null, { dx: 40, dy: 20 }));
+  expect(onMove.mock.calls[0][0]).toBeCloseTo((native.left + 50) / 200);
+  expect(onMove.mock.calls[0][1]).toBeCloseTo((native.top + 11) / 100);
+  expect((native.left + 50 - 100) * scale).toBeCloseTo(40);
+});
+
+it("shifts the label grip with the text, clamps previews and cancels without moving the node", () => {
+  const { onTap, onMove, node } = mount(5, 2);
+  expect(native.tag.style[1].left).toBe(24);
+  flushSync(() => native.tag.onPanResponderGrant());
+  flushSync(() => native.tag.onPanResponderMove(null, { dx: -80, dy: 400 }));
+  expect(native.left + 50).toBe(0);
+  expect(native.top + 11).toBe(100);
+  flushSync(() => native.tag.onPanResponderTerminate());
+  expect(native.left + 50).toBe(4);
+  expect(native.top + 11).toBe(50);
+  flushSync(() => native.tag.onPanResponderGrant());
+  flushSync(() => native.tag.onPanResponderRelease(null, { dx: 4, dy: 0 }));
+  expect(onTap).toHaveBeenCalledOnce();
+  expect(onMove).not.toHaveBeenCalled();
+  expect(node.x).toBe(2);
+});
+
+it.each([[90, 0.55, 0.30], [180, 0.40, 0.4], [270, 0.45, 0.70]])(
+  "keeps drag preview and stored coordinates aligned at 2× after a %i degree turn",
+  (rotation, x, y) => {
+    const { onMove } = mount(2, 50, rotation);
+    flushSync(() => native.dot.onPanResponderGrant());
+    flushSync(() => native.dot.onPanResponderMove(null, { dx: 40, dy: 20 }));
+    expect((native.left + 50) / 200).toBeCloseTo(x);
+    expect((native.top + 11) / 100).toBeCloseTo(y);
+    flushSync(() => native.dot.onPanResponderRelease(null, { dx: 40, dy: 20 }));
+    expect(onMove.mock.calls[0][0]).toBeCloseTo(x);
+    expect(onMove.mock.calls[0][1]).toBeCloseTo(y);
+  },
+);
+
+it("draws bounded, touch-transparent paper guides at the same spacing in both directions", () => {
+  const page = { width: 480, height: 240 };
+  expect(PlanPaper({ ...page, paper: "Plain" })).toBeNull();
+  const ruled = PlanPaper({ ...page, paper: "Ruled" })!;
+  expect(ruled.props.pointerEvents).toBe("none");
+  expect(ruled.props.children.props.d).toContain("M0,10H480");
+  expect(ruled.props.children.props.d).not.toContain("V");
+  const graph = PlanPaper({ ...page, paper: "Graph" })!;
+  expect(graph.props.children.props.d).toContain("M10,0V240");
+  expect(graph.props.children.props.d).toContain("M0,10H480");
+  const long = PlanPaper({ width: 100000, height: 42, paper: "Graph" })!;
+  expect(long.props.children.props.d.split(" ").length).toBeLessThanOrEqual(120);
+});

@@ -152,7 +152,7 @@ export function useImportedAnnotationEditActions({
           walkthroughId: scope.walkthroughId,
           undo: {
             scope: scopeIdentity,
-            sourceId: pending.beforeProposal.sourceId, ...(pending.beforeProposal.copySourceId ? { copySourceId: pending.beforeProposal.copySourceId } : {}),
+            sourceId: pending.beforeProposal.sourceId, ...(pending.beforeProposal.copyOrigin ? { copyOrigin: pending.beforeProposal.copyOrigin } : {}), ...(pending.beforeProposal.copySourceId ? { copySourceId: pending.beforeProposal.copySourceId } : {}),
             box: pending.beforeProposal.box,
             rotationDeg: pending.beforeProposal.rotationDeg,
             hidden: pending.beforeProposal.hidden,
@@ -161,7 +161,7 @@ export function useImportedAnnotationEditActions({
           },
           redo: {
             scope: scopeIdentity,
-            sourceId: pending.proposal.sourceId, ...(pending.proposal.copySourceId ? { copySourceId: pending.proposal.copySourceId } : {}),
+            sourceId: pending.proposal.sourceId, ...(pending.proposal.copyOrigin ? { copyOrigin: pending.proposal.copyOrigin } : {}), ...(pending.proposal.copySourceId ? { copySourceId: pending.proposal.copySourceId } : {}),
             box: pending.proposal.box,
             rotationDeg: pending.proposal.rotationDeg,
             hidden: pending.proposal.hidden,

@@ -105,6 +105,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
 
         {isForgotView ? (
           <form action={requestPasswordResetAction} className={AUTH_CARD}>
+            {nextField}
             <h1 className={AUTH_TITLE}>Reset password</h1>
             <p className={AUTH_SUB}>
               Enter your email and we will send you a link to choose a new

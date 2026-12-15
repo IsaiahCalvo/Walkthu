@@ -11,6 +11,7 @@ import {
   supabase,
 } from "@/lib/supabase";
 import {
+  beginWalkthroughRename,
   applyRemoteNodes,
   applyRemoteMedia,
   applyRemoteNotes,
@@ -71,9 +72,23 @@ class SyncReplayAbortedError extends Error {
   }
 }
 
-export async function cacheRemoteWalkthroughs(
-  options: { userId: string; pageSize?: number },
-) {
+type CacheOptions = { userId: string; pageSize?: number };
+const cacheRuns = new Map<string, Promise<{ cached: number }>>();
+
+// An older list can otherwise arrive after a second save and replace the
+// newer title and access map. Always fetch again after the preceding pass.
+export function cacheRemoteWalkthroughs(options: CacheOptions) {
+  const prior = cacheRuns.get(options.userId);
+  const run = (prior ? prior.catch(() => undefined) : Promise.resolve())
+    .then(() => cacheRemoteWalkthroughsOnce(options))
+    .finally(() => {
+      if (cacheRuns.get(options.userId) === run) cacheRuns.delete(options.userId);
+    });
+  cacheRuns.set(options.userId, run);
+  return run;
+}
+
+async function cacheRemoteWalkthroughsOnce(options: CacheOptions) {
   const pageSize = Math.max(1, options.pageSize ?? REMOTE_WALKTHROUGH_PAGE_SIZE);
   let start = 0;
   let cached = 0;
@@ -84,7 +99,9 @@ export async function cacheRemoteWalkthroughs(
     const end = start + pageSize - 1;
     const { data, error } = await supabase
       .from("walkthroughs")
-      .select("id,name,address,status,owner_id,updated_at")
+      // Archive is a list filter, not loss of access. Retain the ID so pending
+      // offline edits are not mistaken for edits to a revoked walkthrough.
+      .select("id,name,address,status,owner_id,updated_at,archived_at")
       .is("deleted_at", null)
       .order("updated_at", { ascending: false })
       .order("id", { ascending: false })
@@ -259,9 +276,16 @@ async function assertActiveSessionUser(userId: string) {
 
 const activeSyncRuns = new Map<string, Promise<SyncOutboxResult>>();
 
-export function syncOutbox(ownerId: string) {
+export function syncOutbox(ownerId: string, { afterWrite = false } = {}): Promise<SyncOutboxResult> {
   const activeSyncRun = activeSyncRuns.get(ownerId);
-  if (activeSyncRun) return activeSyncRun;
+  if (activeSyncRun) {
+    if (!afterWrite) return activeSyncRun;
+    // The active run may already have read its batch. New saves share a
+    // follow-up pass, without bypassing backoff or changing accounts.
+    return activeSyncRun.then(result =>
+      result.outcome === "completed" && !result.failed && !result.delayed
+        ? syncOutbox(ownerId) : result);
+  }
 
   const run = syncOutboxOnce(ownerId).finally(() => {
     if (activeSyncRuns.get(ownerId) === run) {
@@ -321,7 +345,11 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
 
     try {
       await ownerGuard.assertActive();
-      const payload = parseQueuedPayload(operation.payload);
+      const body = operation.entity === "walkthrough" && operation.operation === "update"
+        ? await beginWalkthroughRename(ownerId, operation.id)
+        : operation.payload;
+      if (body === null) continue;
+      const payload = parseQueuedPayload(body);
       if (operation.entity === "annotation") {
         const mutation = payload as { mutationId: string; walkthrough_id: string; operation: Record<string, unknown> };
         const { error } = await replayClient.rpc("mutate_saved_annotations", {

@@ -171,6 +171,66 @@ describe("withFittedTextBoxHeight (#511)", () => {
     expect(selectionBBox(legacyCallout, pageWidth, pageHeight, 1)!.height).toBeCloseTo(frame.h + 1, 1);
   });
 
+  function phoneCallout(ring: ReturnType<typeof rectRing>, x: number, y: number, value = "Door"): CanonicalAnnotationStroke {
+    const tip = { xPct: x, yPct: y };
+    const anchor = { xPct: ring[1]!.xPct, yPct: (ring[0]!.yPct + ring[3]!.yPct) / 2 };
+    const knee = { xPct: (x + anchor.xPct) / 2, yPct: anchor.yPct };
+    return {
+      points: ring,
+      geometry: { type: "centerline", segments: [ring, [tip, knee, anchor]] },
+      color: "#ba4f2c", opacity: 1, widthPx: 3,
+      text: { kind: "callout", value, fontSizePx: 16 },
+    };
+  }
+
+  it.each([
+    { w: 768, h: 480, left: 0.625, top: 0.43, x: 0.8, y: 0.5, value: "Door" },
+    { w: 390, h: 240, left: 0.625, top: 0.43, x: 0.8, y: 0.5, value: "Door" },
+    { w: 390, h: 240, left: 0, top: 0.91, x: 0.18, y: 0.89, value: "Clean up this wall, make it a closed wall" },
+    { w: 390, h: 240, left: 0.625, top: 0.1, x: 0.8, y: 0.5, value: "Inspection notes ".repeat(12) },
+  ])("keeps a visible phone leader clear after fitting at $w × $h, top $top", ({ w, h, left, top, x, y, value }) => {
+    const stroke = phoneCallout(rectRing(left, top, 0.375, 0.06), x, y, value);
+    const before = JSON.stringify(stroke);
+    const fitted = withFittedTextBoxHeight(stroke, w, h);
+    const frame = textBoxRingFrame(fitted.points, w, h)!;
+    const outside = (p: { xPct: number; yPct: number }) =>
+      Math.max(frame.x - p.xPct * w, p.xPct * w - frame.x - frame.w,
+        frame.y - p.yPct * h, p.yPct * h - frame.y - frame.h);
+    if (fitted.geometry?.type !== "centerline") throw new Error("missing callout geometry");
+    const [tip, knee, anchor] = fitted.geometry.segments[1]!;
+    expect(tip).toEqual({ xPct: x, yPct: y });
+    expect(outside(tip!)).toBeGreaterThan(0);
+    expect(outside(knee!)).toBeGreaterThan(0);
+    expect(outside(anchor!)).toBeCloseTo(0, 2);
+    expect(frame.w).toBeCloseTo(w * 0.375, 2);
+    const needed = measureTextBoxHeightPx({ value, boxWidthPx: frame.w, fontSizePx: 16, kind: "callout" });
+    expect(frame.h).toBeCloseTo(Math.min(needed, 0.95 * h), 2);
+    expect(normalizeAnnotationStroke(fitted).ok).toBe(true);
+    expect(withFittedTextBoxHeight(fitted, w, h)).toBe(fitted);
+    expect(JSON.stringify(stroke)).toBe(before);
+    const hit = strokeHitPaths(stroke, w, h, 1)[0]!;
+    expect(hit.bounds.left).toBeCloseTo(frame.x, 2);
+    expect(hit.bounds.top).toBeCloseTo(frame.y, 2);
+  });
+
+  it.each([0.46, 0.8])("preserves the position if the tip at y=%f was already inside or remains outside", (y) => {
+    const stroke = phoneCallout(rectRing(0.625, 0.43, 0.375, 0.06), 0.8, y);
+    const fitted = withFittedTextBoxHeight(stroke, 768, 480);
+    expect(fitted.points[0]).toEqual(stroke.points[0]);
+    expect(fitted.points[2]!.yPct).toBeCloseTo(0.43 + 38 / 480, 5);
+    expect(calloutTip(fitted)).toEqual({ xPct: 0.8, yPct: y });
+  });
+
+  it("clears a newly covered tip along a rotated box's local vertical axis", () => {
+    const ring = rectRing(0.2, 0.3, 0.3, 0.02).map((p) => ({ xPct: 1 - p.yPct, yPct: p.xPct }));
+    const stroke = { ...phoneCallout(ring, 0.665, 0.35), rotationDeg: 90 };
+    const fitted = withFittedTextBoxHeight(stroke, 768, 480);
+    expect(Math.min(...fitted.points.map((p) => p.xPct))).toBeGreaterThan(0.665);
+    expect(textBoxRingFrame(fitted.points, 768, 480)!.h).toBeCloseTo(38, 2);
+    expect(fitted.rotationDeg).toBe(90);
+    expect(normalizeAnnotationStroke(fitted).ok).toBe(true);
+  });
+
   it("preserves manually resized taller boxes unchanged", () => {
     const ring = rectRing(0.14, 0.18, 0.22, 0.3);
     const tall: CanonicalAnnotationStroke = {

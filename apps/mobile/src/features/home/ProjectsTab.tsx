@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import { ChevronLeft, ChevronRight, FileText, Folder, Search } from "lucide-react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Linking, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
+import { ChevronLeft, ChevronRight, FileText, Folder, Plus, Search } from "lucide-react-native";
 import { plotProjectUrl, plotWalkUrl } from "@walkthrough/shared";
 import { makeStyles, useTheme } from "@/appearance";
 import { fonts, radii } from "@/theme";
-import { Button, SectionLabel } from "@/components/ui";
+import { Button, SectionLabel, SheetModal, useFocusWhenOpen } from "@/components/ui";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
 import { ICON_STROKE, LIST_PANEL, countLabel } from "@/phoneLayout";
 import { mobileAppUrl } from "@/lib/env";
@@ -12,8 +12,8 @@ import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import {
   assetCount,
-  assetRows,
   filterAssets,
+  assetRows,
   isLooseSurveyDocuments,
   LOOSE_SURVEY_DOCUMENTS,
   otherAppAssets,
@@ -23,11 +23,11 @@ import {
   type ProjectAssetLists,
   type ProjectAssetRow,
 } from "@/lib/projectAssets";
+import { listCachedWalkthroughs, type LocalWalkthrough } from "@/storage/localDatabase";
 import { supabase } from "@/lib/supabase";
+import { createProject, loadProjectPage, looseSurveyDocuments, PAGE_SIZE, type ProjectPage } from "./projectPage";
 
 type Entry = ProjectAssetRow;
-type Page = { entries: Entry[]; hasNext: boolean; looseSurveyCount: number };
-const PAGE_SIZE = 50;
 
 /**
  * One project's Walkthru documents, plus its Survey documents and Plot
@@ -52,55 +52,34 @@ async function loadProject(projectId: string, signal: AbortSignal): Promise<Proj
   };
 }
 
-/** Your own live Survey documents in no project, as Survey's Documents page counts them. */
-async function looseSurveyDocuments(signal: AbortSignal, columns: string, head = false) {
-  const { data: { session } } = await supabase.auth.getSession();
-  const userId = session?.user.id ?? "";
-  return supabase.schema("public").from("documents")
-    .select(columns, head ? { head: true, count: "exact" } : undefined)
-    .eq("user_id", userId)
-    .is("project_id", null)
-    .eq("archived", false)
-    .is("superseded_by", null)
-    .is("user_archived_at", null)
-    .order("name")
-    .order("id")
-    .abortSignal(signal);
-}
-
-async function loadPage(offset: number, signal: AbortSignal): Promise<Page> {
-  const db = supabase.schema("public");
-  // The loose Survey documents row sits at the top of the first page only.
-  const loose = offset === 0
-    ? await looseSurveyDocuments(signal, "id", true).catch(() => null)
-    : null;
-  const { data, error } = await db.from("projects")
-    .select("id,name")
-    .is("user_archived_at", null)
-    .order("name")
-    .order("id")
-    .range(offset, offset + PAGE_SIZE)
-    .abortSignal(signal);
-  if (error) throw error;
-  const rows = data ?? [];
-  return {
-    entries: rows.slice(0, PAGE_SIZE),
-    hasNext: rows.length > PAGE_SIZE,
-    looseSurveyCount: loose && !loose.error ? loose.count ?? 0 : 0,
-  };
-}
-
-export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: () => void }) {
+export function ProjectsTab({ userId, avatar, onAvatar, onOpenWalkthrough }: {
+  userId: string;
+  avatar: string;
+  onAvatar: () => void;
+  onOpenWalkthrough: (walkthrough: LocalWalkthrough) => void;
+}) {
   const styles = useStyles();
-  const { colors } = useTheme();
+  const { colors, theme } = useTheme();
   const reduceMotion = useReduceMotion();
   const [project, setProject] = useState<Entry | null>(null);
   const [offset, setOffset] = useState(0);
   const [revision, refresh] = useState(0);
-  const [page, setPage] = useState<Page | null>(null);
+  const [page, setPage] = useState<ProjectPage | null>(null);
   const [detail, setDetail] = useState<(ProjectAssetLists & { othersFailed?: boolean }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [createError, setCreateError] = useState<string | null>(null);
+  const nameInput = useFocusWhenOpen(creating);
+  const creatingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [assetQuery, setAssetQuery] = useState("");
+  const [cached, setCached] = useState(new Map<string, LocalWalkthrough>());
+  const matches = detail && filterAssets(detail, assetQuery);
+  const needle = search.trim().toLowerCase();
+  const complete = page?.query === "" && !page.hasNext && offset === 0;
+  const remoteQuery = project || complete ? "" : needle;
   // Only a pull shows the spinner. A first load that turns the spinner off
   // during a row glide leaves it stuck on iOS.
   const [pulling, setPulling] = useState(false);
@@ -113,17 +92,27 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
         setError(project ? "Could not load this project. Pull to try again." : "Could not load projects. Pull to try again.");
       }
     };
+    let timer: ReturnType<typeof setTimeout> | undefined;
     if (project) {
+      // Intersect the current user's cache with the project's returned rows.
+      // A missed cache lookup still leaves the authenticated web link usable.
+      if (!isLooseSurveyDocuments(project.id)) {
+        void listCachedWalkthroughs(userId).then((walks) => {
+          if (!controller.signal.aborted) setCached(new Map(walks.filter((walk) => !walk.archived_at).map((walk) => [walk.id, walk])));
+        }).catch(() => { if (!controller.signal.aborted) setCached(new Map()); });
+      }
       void loadProject(project.id, controller.signal)
         .then((next) => { if (!controller.signal.aborted) { setPulling(false); setDetail(next); } })
         .catch(fail);
     } else {
-      void loadPage(offset, controller.signal)
+      const run = () => void loadProjectPage(offset, remoteQuery, controller.signal)
         .then((next) => { if (!controller.signal.aborted) { setPulling(false); setPage(next); } })
         .catch(fail);
+      if (remoteQuery) timer = setTimeout(run, 180);
+      else run();
     }
-    return () => controller.abort();
-  }, [project, offset, revision]);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [project, userId, offset, revision, remoteQuery]);
 
   function resetPage() {
     setPage(null);
@@ -133,8 +122,27 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
 
   function selectProject(next: Entry | null) {
     resetPage();
-    setSearch("");
     setProject(next);
+    setAssetQuery("");
+    setCached(new Map());
+  }
+
+  async function saveProject() {
+    if (creatingRef.current) return;
+    creatingRef.current = true;
+    setSaving(true);
+    try {
+      const created = await createProject(userId, draft);
+      setCreating(false);
+      setOffset(0);
+      setSearch("");
+      selectProject(created);
+    } catch (problem) {
+      setCreateError(problem instanceof Error ? problem.message : "Could not create the project. Try again.");
+    } finally {
+      creatingRef.current = false;
+      setSaving(false);
+    }
   }
 
   function turnPage(next: number) {
@@ -143,6 +151,8 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
   }
 
   function openWalk(projectId: string, walkId: string) {
+    const local = cached.get(walkId);
+    if (local) return onOpenWalkthrough(local);
     const path = `/survey-projects/${encodeURIComponent(projectId)}/walks/${encodeURIComponent(walkId)}`;
     // Project links use the same release channel as the Projects tab.
     const origin = mobileReleaseChannel() === "nightly"
@@ -160,13 +170,16 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
   }
 
   function openInPlot(projectId: string) {
-    void Linking.openURL(plotProjectUrl(projectId)).catch(() => {
+    const url = new URL(plotProjectUrl(projectId));
+    url.searchParams.set("nightly", mobileReleaseChannel() === "nightly" ? "1" : "0");
+    void Linking.openURL(url.href).catch(() => {
       setError("Could not open the project in Plot.");
     });
   }
 
   function sendToPlot(projectId: string, walkId: string) {
     const link = new URL(plotWalkUrl(projectId, walkId));
+    link.searchParams.set("nightly", mobileReleaseChannel() === "nightly" ? "1" : "0");
     // Metro can send the QA simulator to a local Plot checkout.
     const qaOrigin = __DEV__ && process.env.EXPO_PUBLIC_PLOT_QA_ORIGIN;
     const target = qaOrigin ? new URL(`/${link.search}`, qaOrigin).href : link.href;
@@ -176,11 +189,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
   }
 
   const all = page?.entries ?? [];
-  const entries = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return query ? all.filter((entry) => entry.name.toLowerCase().includes(query)) : all;
-  }, [all, search]);
-  const shown = useMemo(() => (detail ? filterAssets(detail, search) : null), [detail, search]);
+  const entries = complete && needle ? all.filter((entry) => entry.name.toLowerCase().includes(needle)) : all;
   const loaded = project ? detail !== null : page !== null;
   const looseCount = page?.looseSurveyCount ?? 0;
   const showLoose = !project && looseCount > 0 && (() => {
@@ -193,7 +202,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
 
   // Rows that arrive or leave (a load, a search, an error) glide in place.
   useLayoutGlide(
-    `${project?.id ?? ""}:${loaded}:${error ?? ""}:${detail?.othersFailed ? "partial" : ""}:${project ? (shown ? assetCount(shown) : -1) : entries.length}`,
+    `${project?.id ?? ""}:${loaded}:${error ?? ""}:${detail?.othersFailed ? "partial" : ""}:${project ? (detail ? assetCount(detail) : -1) : entries.length}`,
     reduceMotion,
   );
 
@@ -233,7 +242,7 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
     <View style={styles.screen}>
       <HomeHeader
         title={project?.name ?? "Projects"}
-        count={page && !project && offset === 0 && !page.hasNext ? countLabel(all.length, "project") : undefined}
+        count={page && !project && offset === 0 && !page.hasNext ? countLabel(entries.length, "project") : undefined}
         avatar={avatar}
         onAvatar={onAvatar}
       >
@@ -255,11 +264,19 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
               : <Button size="compact" label="Open in Plot" onPress={() => openInPlot(project.id)} />}
           </>
         ) : (
-          <SearchField value={search} onChangeText={setSearch} placeholder="Search projects" />
+          <>
+            <SearchField value={search} onChangeText={(next) => {
+              if (next.trim().toLowerCase() !== needle && !complete) turnPage(0);
+              setSearch(next);
+            }} placeholder="Search projects" />
+            <Button size="compact" kind="primary" label="New" icon={<Plus size={11} color={colors.onAccent} strokeWidth={2} />}
+              onPress={() => { setDraft(""); setCreateError(null); setCreating(true); }} />
+          </>
         )}
       </HomeHeader>
       <ListPanel>
         <ScrollView
+          keyboardShouldPersistTaps="handled"
           refreshControl={<RefreshControl refreshing={pulling} tintColor={colors.inkMuted}
             onRefresh={() => { setPulling(true); setError(null); refresh((value) => value + 1); }} />}
         >
@@ -274,11 +291,11 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
               </View>
             </View>
           )) : null}
-          {!project && page && (all.length > 0 || looseCount > 0) && entries.length === 0 && !showLoose ? (
+          {!project && page && needle && entries.length === 0 && !showLoose ? (
             <EmptyState Icon={Search} title={`No project matches “${search.trim()}”`} />
           ) : null}
-          {!project && page && all.length === 0 && looseCount === 0 ? (
-            <EmptyState Icon={Folder} title="No projects yet" text="Projects you make in Survey or Plot show here." />
+          {!project && page && !needle && all.length === 0 && looseCount === 0 ? (
+            <EmptyState Icon={Folder} title="No projects yet" text="Use New to create a project, or open a project from Survey or Plot." />
           ) : null}
           {project && detail?.othersFailed ? (
             <Text accessibilityRole="alert" style={styles.error}>
@@ -293,17 +310,25 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
                 text="Walkthru documents, Survey documents and Plot drawings in this project show here." />
             )
           ) : null}
-          {project && shown && detail && (assetCount(detail) > 0 || detail.othersFailed) ? [
-            looseProject ? null : assetSection("Walkthru documents", shown.walks, (entry, index) => (
+          {project && detail && assetCount(detail) > 0 ? (
+            <View style={styles.assetSearch}>
+              <SearchField value={assetQuery} onChangeText={setAssetQuery} placeholder="Search documents" />
+            </View>
+          ) : null}
+          {project && detail && matches && assetCount(detail) > 0 && assetCount(matches) === 0 ? (
+            <EmptyState Icon={Search} title={`No document matches “${assetQuery.trim()}”`} />
+          ) : null}
+          {project && matches && assetCount(matches) > 0 ? [
+            looseProject ? null : assetSection("Walkthru documents", matches.walks, (entry, index) => (
               <View key={entry.id} style={[styles.row, index > 0 && styles.rowDivider]}>
                 <Pressable
-                  accessibilityRole="link"
+                  accessibilityRole={cached.has(entry.id) ? "button" : "link"}
                   onPress={() => openWalk(project.id, entry.id)}
                   style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
                 >
                   <View style={styles.rowText}>
                     <Text style={styles.rowTitle} numberOfLines={1}>{entry.name}</Text>
-                    <Text style={styles.rowMeta}>Opens in your browser</Text>
+                    <Text style={styles.rowMeta}>{cached.has(entry.id) ? "Open in Walkthru" : "Opens in your browser"}</Text>
                   </View>
                 </Pressable>
                 <Pressable
@@ -315,9 +340,9 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
                   <Text style={styles.actionText}>Send to Plot</Text>
                 </Pressable>
               </View>
-            ), "No Walkthru documents yet."),
-            assetSection("Survey documents", shown.surveyDocuments, otherAppRow("Survey", project.id)),
-            assetSection("Plot drawings", shown.plotDrawings, otherAppRow("Plot", project.id)),
+            ), assetQuery.trim() ? undefined : "No Walkthru documents yet."),
+            assetSection("Survey documents", matches.surveyDocuments, otherAppRow("Survey", project.id)),
+            assetSection("Plot drawings", matches.plotDrawings, otherAppRow("Plot", project.id)),
           ] : null}
           {showLoose ? (
             <Pressable
@@ -354,6 +379,17 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
           ) : null}
         </ScrollView>
       </ListPanel>
+      <SheetModal visible={creating} title="New project" hideDone onClose={() => { if (!saving) setCreating(false); }}
+        footer={<View style={styles.actions}>
+          <Button label="Cancel" kind="quiet" disabled={saving} onPress={() => setCreating(false)} />
+          <Button label="Create" kind="primary" disabled={saving || !draft.trim()} onPress={() => void saveProject()} />
+        </View>}>
+        <TextInput ref={nameInput} accessibilityLabel="Project name" placeholder="Project name"
+          placeholderTextColor={colors.inkMuted} keyboardAppearance={theme} maxLength={200}
+          value={draft} editable={!saving} onChangeText={(text) => { setDraft(text); setCreateError(null); }}
+          style={styles.nameInput} returnKeyType="done" onSubmitEditing={() => void saveProject()} />
+        {createError && <Text accessibilityRole="alert" style={styles.error}>{createError}</Text>}
+      </SheetModal>
     </View>
   );
 }
@@ -361,6 +397,10 @@ export function ProjectsTab({ avatar, onAvatar }: { avatar: string; onAvatar: ()
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   grow: { flex: 1 },
+  actions: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
+  nameInput: { height: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.edge,
+    borderRadius: radii.control, backgroundColor: colors.paperDeep, fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
+  assetSearch: { flexDirection: "row", padding: 10 },
   back: { height: 28, flexDirection: "row", alignItems: "center", gap: 2, paddingRight: 6 },
   backPressed: { opacity: 0.7 },
   backText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.inkSoft },

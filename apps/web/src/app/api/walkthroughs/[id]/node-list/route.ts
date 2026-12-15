@@ -9,13 +9,13 @@ import { buildNodeListXlsx } from "@/lib/node-list-xlsx";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
 import { getWalkthroughDetails } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/server";
+import { readCuePages } from "@/lib/transcript-cue-pages";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 type Params = Promise<{ id: string }>;
-
 const MAX_CUES = 20_000;
 
 /** Cues of the transcript that matches the recording the node ranges use. */
@@ -34,16 +34,17 @@ async function loadCuesForRanges(
     candidates.find((t) => t.kind === "raw");
   if (!transcript) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data, error } = await readCuePages<NodeListInput["transcriptCues"][number]>((start, end) => supabase
     .from("transcript_cues")
     .select("start_ms,end_ms,text")
     .eq("transcript_id", transcript.id)
     .eq("walkthrough_id", walkthroughId)
     .is("deleted_at", null)
     .order("cue_index", { ascending: true })
-    .limit(MAX_CUES);
-  if (error || !Array.isArray(data)) return [];
-  return data as NodeListInput["transcriptCues"];
+    .order("id", { ascending: true })
+    .range(start, end), MAX_CUES);
+  if (error || !data) throw new Error("Could not read the full transcript.");
+  return data;
 }
 
 export async function GET(
@@ -66,6 +67,13 @@ export async function GET(
   }
   const format = new URL(request.url).searchParams.get("format");
   const excel = format === "xlsx";
+  const transcriptCues = format === "summary" || details.audioRanges.length === 0
+    ? [] : await loadCuesForRanges(id, details).catch(() => null);
+  if (transcriptCues === null) {
+    return new Response("Could not load the full transcript. Try downloading the node list again.", {
+      status: 503, headers: { "Cache-Control": "private, no-store" },
+    });
+  }
   const input: NodeListInput = {
     walkthroughName: details.name,
     floors: details.floors,
@@ -76,7 +84,7 @@ export async function GET(
     nodeAudio: details.nodeAudio,
     nodeNotes: details.nodeNotes,
     audioRanges: details.audioRanges,
-    transcriptCues: format === "summary" ? [] : await loadCuesForRanges(id, details),
+    transcriptCues,
   };
   if (format === "summary") {
     const summaries = buildNodeListRows(input).map(([name, category, plan, page, , , , , , , notes]) => ({

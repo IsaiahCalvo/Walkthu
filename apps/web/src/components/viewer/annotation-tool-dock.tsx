@@ -505,7 +505,8 @@ export function CloudBumpControl({
   value: number;
   onChange: (cloudIntensity: number) => void;
 }) {
-  // Survey's Bump: the word, then a small number field, 1 to 20.
+  // A blank draft lets Backspace replace the whole number without saving 1.
+  const [cleared, setCleared] = useState(false);
   return (
     <label className="chrome-label inline-flex items-center gap-1">
       Bump
@@ -513,14 +514,18 @@ export function CloudBumpControl({
         type="text"
         inputMode="numeric"
         pattern="[0-9]*"
-        value={value}
+        value={cleared ? "" : value}
+        onBlur={() => setCleared(false)}
         aria-label="Cloud bump size"
         data-tip="Cloud bump size"
         data-tip-side="below"
         onChange={(event) => {
           const raw = event.target.value;
-          if (raw === "" || /^\d+$/.test(raw)) {
-            onChange(raw === "" ? 1 : Math.max(1, Math.min(20, Number.parseInt(raw, 10))));
+          if (raw === "") {
+            setCleared(true);
+          } else if (/^\d+$/.test(raw)) {
+            setCleared(false);
+            onChange(Math.max(1, Math.min(20, Number.parseInt(raw, 10))));
           }
         }}
         onKeyDown={(event) => {

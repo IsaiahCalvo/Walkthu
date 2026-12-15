@@ -6,6 +6,7 @@ import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 import { NodeSelectionToolbarProvider, useNodeSelectionToolbar } from "./node-selection-toolbar-context";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { NodeTypePicker } from "./node-type-picker";
+import { readDockChoice, writeDockChoice } from "../viewer-session";
 import { SelectedNodeToolbar } from "./selected-node-toolbar";
 import { saveNodeChange } from "./node-change-outbox";
 
@@ -70,6 +71,24 @@ describe("selected node toolbar", () => {
     view.rerender(renderViewer(null, false));
     expect(screen.queryByRole("toolbar", { name: "Selected node" })).toBeNull();
   });
+  it("preserves the saved placement category when changing an existing node", async () => {
+    const choice = { templateId: "template", nodeTypeId: "A" };
+    writeDockChoice("placement", choice);
+    const dispatch = vi.fn();
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "placement", isActive: true }}>
+        <NodeSelectionToolbarProvider>
+          <ToolbarSlot />
+          <SelectedNodeToolbar walkthroughId="placement" node={node} nodeTypes={nodeTypes}
+            templates={[]} dragging={false} dispatch={dispatch} />
+        </NodeSelectionToolbarProvider>
+      </ViewerActiveStateProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "B" }));
+    await waitFor(() => expect(saveNodeChange).toHaveBeenCalledWith("placement", node.id, { nodeTypeId: "B" }));
+    expect(readDockChoice("placement")).toEqual(choice);
+  });
+
   it("keeps the dock and popup from racing to save different categories", async () => {
     let finishSave!: () => void;
     vi.mocked(saveNodeChange).mockImplementationOnce(

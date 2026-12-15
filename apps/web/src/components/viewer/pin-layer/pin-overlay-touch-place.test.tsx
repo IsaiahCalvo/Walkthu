@@ -102,6 +102,44 @@ function placeNode(pointerType: "touch" | "mouse") {
   return { dispatch, pin, tempId };
 }
 
+describe("PDF controls under the pin layer", () => {
+  it.each(["pan", "select"] as const)("lets %s tap a link but ignores drags, cancelled taps, pinches and other pages", (activeTool) => {
+    const { container } = render(
+      <div data-page-frame="floor-1:0">
+        <div className="annotationLayer"><section className="linkAnnotation"><a href="#page2">Page 2</a></section></div>
+        {overlayFor([], { ...placeState, activeTool }, vi.fn())}
+      </div>,
+    );
+    const overlay = screen.getByTestId("pin-overlay");
+    const link = container.querySelector("a")!;
+    const visit = vi.spyOn(link, "click").mockImplementation(() => undefined);
+    const descriptor = Object.getOwnPropertyDescriptor(document, "elementsFromPoint");
+    Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: () => [overlay, link] });
+    const finger = { button: 0, pointerType: "touch", pointerId: 1, isPrimary: true, clientX: 50, clientY: 60 };
+    try {
+      fireEvent.pointerDown(overlay, finger);
+      fireEvent.pointerUp(overlay, finger);
+      expect(visit).toHaveBeenCalledOnce();
+      fireEvent.pointerDown(overlay, finger);
+      fireEvent.pointerMove(overlay, { ...finger, clientX: 90 });
+      fireEvent.pointerUp(overlay, finger);
+      fireEvent.pointerDown(overlay, finger);
+      fireEvent.pointerCancel(overlay, finger);
+      fireEvent.pointerUp(overlay, finger);
+      fireEvent.pointerDown(overlay, finger);
+      fireEvent.pointerDown(overlay, { ...finger, pointerId: 2, isPrimary: false });
+      fireEvent.pointerUp(overlay, finger);
+      link.remove();
+      fireEvent.pointerDown(overlay, finger);
+      fireEvent.pointerUp(overlay, finger);
+      expect(visit).toHaveBeenCalledOnce();
+    } finally {
+      if (descriptor) Object.defineProperty(document, "elementsFromPoint", descriptor);
+      else Reflect.deleteProperty(document, "elementsFromPoint");
+    }
+  });
+});
+
 describe("placing a Node by touch (#713)", () => {
   it("keeps the new Node's card open when the finger tap's click lands on the Node", () => {
     const { dispatch, pin } = placeNode("touch");

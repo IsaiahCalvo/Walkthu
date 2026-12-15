@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { projectNamePattern } from "@walkthrough/shared";
 import { planConfigFor } from "@/lib/account-plan";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
@@ -132,7 +133,10 @@ export async function GET(request: Request): Promise<Response> {
     }, { headers });
   }
 
-  const { data, error } = await db.rpc("plot_my_projects").order("updated_at", { ascending: false })
+  const list = db.rpc("plot_my_projects");
+  const pattern = projectNamePattern(params.get("q") ?? "");
+  if (pattern) list.regexIMatch("name", pattern);
+  const { data, error } = await list.order("updated_at", { ascending: false })
     .order("project_id").range(offset, offset + PAGE_SIZE);
   if (error) return fail(502);
   const rows: { project_id: string; name: string; role: string }[] = data ?? [];

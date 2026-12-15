@@ -196,6 +196,7 @@ export function WalkthroughViewerCanvasLayer({
             onRestoreRecording={onRestoreRecording}
           />
           <StrokeLayer
+            viewportRef={viewportRef}
             walkthroughId={initialData.id}
             floors={initialData.floors}
             pageCount={pdfPageCounts}

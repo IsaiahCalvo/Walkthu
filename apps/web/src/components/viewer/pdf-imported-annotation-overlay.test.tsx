@@ -11,12 +11,15 @@ import {
 import {
   useEffect,
   useState,
+  useRef,
   type ComponentProps,
   type ReactElement,
 } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PdfImportedAnnotationSelectionBox } from "./pdf-imported-annotation-overlay-components";
 import { PdfImportedAnnotationOverlay } from "./pdf-imported-annotation-overlay";
+import { useImportedPaste } from "./stroke-layer/use-imported-paste";
+import { clearCopiedMarks } from "./stroke-layer/mark-clipboard";
 import { ImportedPdfAnnotationEditProvider } from "./pdf-imported-annotation-overlay-edit-context";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
@@ -274,6 +277,7 @@ describe("PdfImportedAnnotationOverlay", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(() => {
     cleanup();
+    clearCopiedMarks();
   });
 
   it("lets selected handles extend beyond the paper without a paint clip", () => {
@@ -1330,6 +1334,213 @@ describe("PdfImportedAnnotationOverlay", () => {
     );
     log.mockRestore();
   });
+
+  it("adds or removes an imported shape exactly once per Shift-click", () => {
+    function Group() {
+      const [ids, setIds] = useState(["8R"]);
+      return <PdfImportedAnnotationOverlay width={200} height={200} userScale={1}
+        pageKey={`${FLOOR_ID}:0`} activeTool="select" annotations={[
+          annotation({ id: "8R", label: "First", subtype: "Square" }),
+          annotation({ id: "9R", label: "Second", subtype: "Circle", left: 70 }),
+        ]}
+        selectedAnnotationIds={new Set(ids)} onSelectionChange={setIds}
+        onAnnotationsChange={vi.fn()} />;
+    }
+    renderEditable(<Group />);
+    const target = screen.getByRole("button", { name: "Select imported PDF annotation: Second" });
+    for (const selected of ["true", "false"]) {
+      fireEvent.pointerDown(target, { pointerId: 1, shiftKey: true });
+      fireEvent.pointerUp(target, { pointerId: 1, shiftKey: true });
+      fireEvent.click(target, { shiftKey: true });
+      expect(target.getAttribute("data-pdf-imported-annotation-selected")).toBe(selected);
+      expect(screen.getByRole("button", { name: "Select imported PDF annotation: First" })
+        .getAttribute("data-pdf-imported-annotation-selected")).toBe("true");
+    }
+  });
+
+  it.each(["hidden", "unsupported"])("does not duplicate an invisible %s selection", (reason) => {
+    renderEditable(<PdfImportedAnnotationOverlay width={200} height={200} userScale={1}
+      pageKey={`${FLOOR_ID}:0`} activeTool="select" annotations={[
+        annotation({ id: "8R", subtype: "Square", hidden: reason === "hidden" }),
+      ]} selectedAnnotationId="8R" unsupportedAppearanceIds={reason === "unsupported" ? new Set(["8R"]) : undefined}
+      onAnnotationsChange={vi.fn()} />);
+    expect(fireEvent.keyDown(window, { key: "d", ctrlKey: true })).toBe(true);
+    expect(mocks.commit).not.toHaveBeenCalled();
+  });
+
+  it.each(["v", "Delete"])("ignores %s on the preloaded sheet outside the viewer", (key) => {
+    const { container } = renderEditable(<div data-testid="viewer-viewport">
+      <PdfImportedAnnotationOverlay width={200} height={200} userScale={1}
+        pageKey={`${FLOOR_ID}:0`} activeTool="select" annotations={[
+          annotation({ id: "8R", subtype: "Square" }),
+        ]} selectedAnnotationId="8R" onAnnotationsChange={vi.fn()} />
+    </div>);
+    const viewport = container.querySelector('[data-testid="viewer-viewport"]')!;
+    const layer = container.querySelector("[data-pdf-imported-annotation-layer]")!;
+    vi.spyOn(viewport, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 300, 200, 300));
+    const page = vi.spyOn(layer, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 350, 200, 200));
+    expect(fireEvent.keyDown(window, { key: "c", ctrlKey: true })).toBe(false);
+    // The old page still occupies window coordinates, but the viewer clips it.
+    page.mockReturnValue(new DOMRect(0, 50, 200, 200));
+    expect(fireEvent.keyDown(window, { key, ctrlKey: key === "v" })).toBe(true);
+    expect(mocks.commit).not.toHaveBeenCalled();
+  });
+
+  it("shows the PDF scope before cutting or copying an imported PDF shape", async () => {
+    renderEditable(<PdfImportedAnnotationOverlay width={200} height={200} userScale={1}
+      pageKey={`${FLOOR_ID}:0`} activeTool="select" annotations={[annotation({ id: "8R", subtype: "Square" })]}
+      selectedAnnotationId="8R" onAnnotationsChange={vi.fn()} />);
+    fireEvent.click(document.querySelector<HTMLButtonElement>('[aria-label="More"]')!);
+    expect(await screen.findByText("Paste on any sheet in this PDF.")).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: /^Copy/ })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: /^Cut/ })).toBeTruthy();
+  });
+
+  it("stops a paste on an unloaded page even while the source is visible, and allows return to the original page", async () => {
+    function Sheets({ active }: { active: number }) {
+      const viewport = useRef<HTMLDivElement | null>(null);
+      const { notice } = useImportedPaste(WALKTHROUGH_ID, true, true, viewport);
+      return (
+        <div ref={viewport} data-testid="viewer-viewport" data-active-page-key={`${FLOOR_ID}:${active}`}>
+          <input aria-label="Title" />
+          {notice && <span role="status">{notice}</span>}
+          <PdfImportedAnnotationOverlay width={200} height={200} userScale={1}
+            pageKey={`${FLOOR_ID}:0`} activeTool="select" annotations={[annotation({ id: "8R", subtype: "Square" })]}
+            selectedAnnotationId="8R" onAnnotationsChange={vi.fn()} />
+          <div data-page-key={`${FLOOR_ID}:1`} />
+        </div>
+      );
+    }
+    mocks.commit.mockImplementation(async ({ edits }) => ({
+      ok: true, edits: edits.map((edit: object) => ({
+        ...edit, revision: 1, updatedAt: "2026-11-19T00:00:00Z",
+      })),
+    }));
+    const { container, rerenderEditable } = renderEditable(<Sheets active={0} />);
+    const viewport = screen.getByTestId("viewer-viewport");
+    const source = container.querySelector("[data-pdf-imported-annotation-layer]")!;
+    vi.spyOn(viewport, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 90, 200, 300));
+    vi.spyOn(source, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 200, 200));
+    expect(fireEvent.keyDown(window, { key: "c", ctrlKey: true })).toBe(false);
+    expect(screen.getByText("Paste on any sheet in this PDF.")).toBeTruthy();
+    // The keyboard hint must also work after the copy notification has faded.
+    rerenderEditable(<Sheets key="reopened" active={1} />);
+    const secondViewport = screen.getByTestId("viewer-viewport");
+    const reloaded = container.querySelector("[data-pdf-imported-annotation-layer]")!;
+    vi.spyOn(secondViewport, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 90, 200, 300));
+    vi.spyOn(reloaded, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 200, 200));
+    expect(screen.queryByText("Paste on any sheet in this PDF.")).toBeNull();
+    expect(fireEvent.keyDown(screen.getByLabelText("Title"), { key: "v", metaKey: true })).toBe(true);
+    expect(fireEvent.keyDown(window, { key: "v", metaKey: true })).toBe(false);
+    expect(screen.getByText("Open a sheet in the same PDF to paste.")).toBeTruthy();
+    expect(mocks.commit).not.toHaveBeenCalled();
+    rerenderEditable(<Sheets key="reopened" active={0} />);
+    const other = secondViewport.querySelector("[data-page-key]")!;
+    const hovered = vi.spyOn(secondViewport, "querySelector").mockReturnValue(other);
+    fireEvent.keyDown(window, { key: "v", ctrlKey: true });
+    expect(mocks.commit).not.toHaveBeenCalled();
+    hovered.mockRestore();
+    fireEvent.keyDown(window, { key: "v", ctrlKey: true });
+    await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+    expect(mocks.commit.mock.calls[0]?.[0]).toMatchObject({
+      walkthroughId: WALKTHROUGH_ID, pageIndex: 0, assetId: ASSET_ID,
+      edits: [expect.objectContaining({ copySourceId: "8R", box: expect.objectContaining({ widthPct: 0.15, heightPct: 0.1 }) })],
+    });
+  });
+
+  it("pastes on the active empty sheet without writing back to the visible source", async () => {
+    mocks.commit.mockImplementation(async ({ edits }) => ({
+      ok: true, edits: edits.map((edit: object) => ({ ...edit, revision: 1, updatedAt: "2026-11-19T00:00:00Z" })),
+    }));
+    function Sheets() {
+      const viewport = useRef<HTMLDivElement | null>(null);
+      useImportedPaste(WALKTHROUGH_ID, true, true, viewport);
+      return <div ref={viewport} data-testid="viewer-viewport" data-active-page-key={FLOOR_ID + ":1"}>
+        <PdfImportedAnnotationOverlay width={200} height={400} userScale={1} pageKey={FLOOR_ID + ":0"}
+          activeTool="select" annotations={[annotation({ id: "8R", subtype: "Square" })]}
+          selectedAnnotationId="8R" onAnnotationsChange={vi.fn()} />
+        <PdfImportedAnnotationOverlay width={600} height={300} userScale={1} pageKey={FLOOR_ID + ":1"}
+          activeTool="select" annotations={[]} onAnnotationsChange={vi.fn()} />
+      </div>;
+    }
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 600, 400));
+    try {
+      renderEditable(<Sheets />);
+      fireEvent.keyDown(window, { key: "c", ctrlKey: true });
+      fireEvent.keyDown(window, { key: "v", ctrlKey: true });
+      await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+      expect(mocks.commit.mock.calls[0]?.[0]).toMatchObject({ pageIndex: 1, edits: [{
+        copySourceId: "8R", copyOrigin: { sourcePageIndex: 0, annotation: { id: "8R" } },
+        box: { widthPct: 0.05, heightPct: expect.closeTo(20 / 300, 7) },
+      }] });
+    } finally { rect.mockRestore(); }
+  });
+
+  it.each(["document", "revision"])("does not paste or announce a clipboard from a different %s", (change) => {
+    const shape = (selected: boolean) => <PdfImportedAnnotationOverlay width={200} height={200} userScale={1}
+      pageKey={`${FLOOR_ID}:0`} activeTool="select" annotations={[annotation({ id: "8R", subtype: "Square" })]}
+      selectedAnnotationId={selected ? "8R" : null} onAnnotationsChange={vi.fn()} />;
+    const { unmount } = renderEditable(shape(true));
+    expect(fireEvent.keyDown(window, { key: "c", ctrlKey: true })).toBe(false);
+    unmount();
+    const other = "55555555-5555-4555-8555-555555555555";
+    const walk = change === "document" ? other : WALKTHROUGH_ID;
+    const asset = change === "revision" ? other : ASSET_ID;
+    function Probe() {
+      const { source, notice } = useImportedPaste(walk, true, true);
+      return <div data-testid="clipboard">{source}{notice}</div>;
+    }
+    rtlRender(
+      <ViewerActiveStateProvider value={{ walkthroughId: walk, isActive: true }}>
+        <ImportedPdfAnnotationEditProvider walkthroughId={walk} floors={[{
+          id: FLOOR_ID, active_asset_id: asset, floor_assets: [{ id: asset, source_asset_id: SOURCE_ASSET_ID }],
+        }]}>
+          <Probe />
+          {shape(false)}
+        </ImportedPdfAnnotationEditProvider>
+      </ViewerActiveStateProvider>,
+    );
+    expect(fireEvent.keyDown(window, { key: "v", ctrlKey: true })).toBe(true);
+    expect(screen.getByTestId("clipboard").textContent).toBe("");
+    expect(mocks.commit).not.toHaveBeenCalled();
+  });
+
+  it("can paste after cutting the last visible shape on a sheet", async () => {
+    function Sheet() {
+      const [items, setItems] = useState([annotation({ id: "8R", subtype: "Square" })]);
+      const [picked, setPicked] = useState<string | null>("8R");
+      return <PdfImportedAnnotationOverlay width={200} height={200} userScale={1}
+        pageKey={`${FLOOR_ID}:0`} activeTool="select" annotations={items}
+        selectedAnnotationId={picked} onSelect={setPicked} onAnnotationsChange={setItems} />;
+    }
+    mocks.commit.mockImplementation(async ({ edits }) => ({
+      ok: true, edits: edits.map((edit: object) => ({
+        ...edit, revision: 1, updatedAt: "2026-11-19T00:00:00Z",
+      })),
+    }));
+    const { container } = renderEditable(<Sheet />);
+    fireEvent.keyDown(window, { key: "x", ctrlKey: true });
+    await waitFor(() => expect(container.querySelector("[data-pdf-imported-annotation-id]")).toBeNull());
+    fireEvent.keyDown(window, { key: "v", ctrlKey: true });
+    await waitFor(() => expect(container.querySelector("[data-pdf-imported-annotation-id^='copy:']")).not.toBeNull());
+    expect(mocks.commit.mock.calls[1]?.[0].edits[0]).toMatchObject({ copySourceId: "8R", hidden: false });
+  });
+
+  it("does not cut or duplicate an imported mark while dragging it", () => {
+    renderEditable(<PdfImportedAnnotationOverlay width={200} height={200} userScale={1}
+      pageKey={`${FLOOR_ID}:0`} activeTool="select" annotations={[
+        annotation({ id: "8R", subtype: "Square" }),
+      ]} selectedAnnotationId="8R" onAnnotationsChange={vi.fn()} />);
+    const shape = screen.getByRole("button", { name: "Select imported PDF annotation: Panel note" });
+    Object.defineProperty(shape, "setPointerCapture", { value: vi.fn() });
+    fireEvent.pointerDown(shape, { pointerId: 3, clientX: 10, clientY: 20 });
+    fireEvent.pointerMove(shape, { pointerId: 3, clientX: 20, clientY: 25 });
+    for (const key of ["x", "d"]) {
+      expect(fireEvent.keyDown(window, { key, ctrlKey: true })).toBe(false);
+    }
+    expect(mocks.commit).not.toHaveBeenCalled();
+  });
+
 
   it("shift-click adds imported PDF path annotations to the current selection", () => {
     const onSelectionChange = vi.fn();

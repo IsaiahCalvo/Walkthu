@@ -1,5 +1,6 @@
 "use client";
 
+import { PageUnavailable } from "./page-unavailable";
 import { useCallback, useEffect, memo, useRef, useState, type CSSProperties } from "react";
 import { Page } from "react-pdf";
 import dynamic from "next/dynamic";
@@ -15,7 +16,7 @@ import {
   pdfDevicePixelRatioForBaseScale,
   roundMetric,
 } from "./pdf-render-math";
-import type { RawPdfAnnotation } from "./pdf-imported-annotations";
+import { asReadOnlyPdfWidget, type RawPdfAnnotation } from "./pdf-imported-annotations";
 import { usePdfImportedAnnotations } from "./use-pdf-imported-annotations";
 import {
   usePdfHighFidelityTiles,
@@ -72,7 +73,7 @@ function nativePdfAnnotationsOnly({
 }) {
   return annotations.filter(
     (annotation) => !isControlledImportedPdfAnnotation(annotation.subtype),
-  );
+  ).map(asReadOnlyPdfWidget);
 }
 
 const ENABLE_PDF_DEBUG_LOGS = false;
@@ -535,6 +536,7 @@ function BaseScalePage({
       >
         {shouldRender ? (
           <Page
+            error={<PageUnavailable />}
             pageNumber={(copyOf ?? pageIndex) + 1}
             scale={cheapPageRasterScale * PDF_DPI_FACTOR}
             renderMode="none"
@@ -641,6 +643,7 @@ function BaseScalePage({
           className="pointer-events-none absolute inset-0 z-[65] overflow-hidden" />
       ) : null}
       <PdfBaseScaleOverlays
+        sourcePageIndex={copyOf ?? pageIndex}
         outerWidth={outerWidth}
         outerHeight={outerHeight}
         userScale={userScale}

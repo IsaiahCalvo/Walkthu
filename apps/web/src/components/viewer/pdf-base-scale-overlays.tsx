@@ -11,6 +11,7 @@ import type { SharpPageBitmap } from "./use-pdf-sharp-page-bitmap";
 import type { PdfHighFidelityTile } from "./use-pdf-high-fidelity-tiles";
 
 export function PdfBaseScaleOverlays({
+  sourcePageIndex,
   outerWidth,
   outerHeight,
   userScale,
@@ -31,6 +32,7 @@ export function PdfBaseScaleOverlays({
   highFidelityTiles,
   fullPageRasterScale,
 }: {
+  sourcePageIndex?: number;
   outerWidth: number;
   outerHeight: number;
   userScale: number;
@@ -105,6 +107,7 @@ export function PdfBaseScaleOverlays({
         <>
           {importedAnnotationOverlayEnabled ? (
             <PdfImportedAnnotationOverlay
+              sourcePageIndex={sourcePageIndex}
               width={outerWidth}
               height={outerHeight}
               userScale={userScale}

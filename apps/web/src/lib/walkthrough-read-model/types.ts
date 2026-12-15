@@ -152,6 +152,7 @@ export type AnnotationRecord = {
 
 export type ImportedPdfAnnotationEditRecord = {
   copySourceId?: string;
+  copyOrigin?: import("@/lib/imported-copy-origin").ImportedCopyOrigin;
   style?: import("@/lib/imported-pdf-annotation-edit-contract").ImportedPdfAnnotationStyle;
   walkthroughId: string;
   floorId: string;

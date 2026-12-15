@@ -39,6 +39,7 @@ export const MAX_TEMPLATE_DESCRIPTION_LENGTH = 200;
 
 export function TemplatesPanelHeader({
   templateCount,
+  matchCount,
   atTemplateLimit = false,
   query,
   onQueryChange,
@@ -47,6 +48,7 @@ export function TemplatesPanelHeader({
   back,
 }: {
   templateCount: number;
+  matchCount?: number;
   atTemplateLimit?: boolean;
   /** The page head's search, as Survey's Templates page has. */
   query?: string;
@@ -87,6 +89,7 @@ export function TemplatesPanelHeader({
           <h1 className={PAGE_TITLE}>Templates</h1>
         )}
         <p className={`${PAGE_HEAD_COUNT} truncate`}>
+          {!back && matchCount !== undefined && `${matchCount} of `}
           {back
             ? back.countLine
             : atTemplateLimit

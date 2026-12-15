@@ -68,5 +68,7 @@ export async function GET(request: NextRequest) {
 
   const failed = new URL("/auth", origin);
   failed.searchParams.set("error", CALLBACK_FAILED_MESSAGE);
+  // Keep the app destination on retry, without re-entering a failed auth flow.
+  if (next !== "/" && !next.startsWith("/auth")) failed.searchParams.set("next", next);
   return NextResponse.redirect(failed);
 }

@@ -1,33 +1,79 @@
-import { StyleSheet, View } from "react-native";
-import Svg, { G, Path, Text } from "react-native-svg";
-import type { MarkStroke } from "./marks";
+import { useReducer } from "react";
+import { StyleSheet, Text as NativeText, View } from "react-native";
+import Svg, { Circle, G, Path, Text } from "react-native-svg";
+import { markLines } from "./markLines";
+import { acceptMarkLines, calloutFrame, lineDashes, markFill, markTextLayout, measureMarkLine, type MarkPoint, type MarkStroke } from "./marks";
 
-export function PlanMarks({ strokes, width, height }: { strokes: MarkStroke[]; width: number; height: number }) {
+type Props = { strokes: MarkStroke[]; width: number; height: number; onMeasured?: (stroke: MarkStroke) => void };
+
+export function PlanMarks(props: Props) {
+  const [, refresh] = useReducer((revision: number) => revision + 1, 0);
+  return <PlanMarksLayer {...props} refresh={refresh} />;
+}
+
+export function PlanMarksLayer({ strokes: source, width, height, refresh, onMeasured }: Props & { refresh: () => void }) {
+  // Keep the same stable back-to-front order as web without mutating the cache.
+  const strokes = source.some((s) => s.stackOrder)
+    ? [...source].sort((a, b) => (a.stackOrder ?? 0) - (b.stackOrder ?? 0))
+    : source;
+  const layouts = strokes.map((stroke) => markTextLayout(stroke, width, height));
+  const pathData = (points: MarkPoint[]) => points.map(({ xPct, yPct }, i) => (
+    `${i === 0 ? "M" : "L"}${xPct * width},${yPct * height}`
+  )).join(" ");
   return <View pointerEvents="none" style={StyleSheet.absoluteFill}>
     <Svg width={width} height={height}>
       {strokes.map((stroke, index) => {
         const first = stroke.points[0];
         if (!first) return null;
-        const paths = stroke.text ? stroke.geometry?.segments.slice(1) ?? [] : stroke.geometry?.segments ?? [stroke.points];
-        let d = paths.map((points) => points.map(({ xPct, yPct }, i) => (
-          `${i === 0 ? "M" : "L"}${xPct * width},${yPct * height}`
-        )).join(" ")).join(" ");
-        const tip = stroke.points[1];
-        if (stroke.shape?.kind === "arrow" && tip) {
-          const x = tip.xPct * width;
-          const y = tip.yPct * height;
-          const angle = Math.atan2(y - first.yPct * height, x - first.xPct * width);
-          d += ` M${x - 12 * Math.cos(angle - 0.5)},${y - 12 * Math.sin(angle - 0.5)} L${x},${y} L${x - 12 * Math.cos(angle + 0.5)},${y - 12 * Math.sin(angle + 0.5)}`;
-        }
+        const frame = calloutFrame(stroke);
+        const layout = layouts[index];
+        const border = frame?.border;
+        const paint = markFill(stroke);
+        const { paths, heads } = markLines(stroke, width, height);
+        const d = (layout?.leaders ?? paths).map(pathData).join(" ");
         return <G key={index}>
-          {d ? <Path d={d} fill="none" stroke={stroke.color} opacity={stroke.opacity}
-            strokeWidth={stroke.widthPx} strokeLinecap="round" strokeLinejoin="round" /> : null}
-          {stroke.text ? <Text x={first.xPct * width} y={first.yPct * height}
-          dy={stroke.text.fontSizePx} fill={stroke.color} fontSize={stroke.text.fontSizePx}>
-          {stroke.text.value}
-        </Text> : null}
+          {d ? <Path d={d} fill={paint?.fill ?? "none"} fillOpacity={paint?.fillOpacity}
+            stroke={border?.color ?? stroke.color} opacity={paint ? undefined : border?.opacity ?? stroke.opacity}
+            strokeOpacity={paint ? stroke.opacity : undefined}
+            strokeWidth={border?.width ?? stroke.widthPx} strokeDasharray={border?.dashArray ?? lineDashes(stroke.lineStyle, stroke.widthPx)}
+            strokeLinecap="round" strokeLinejoin="round" /> : null}
+          {heads.map(({ points, closed, filled, circle }, i) => (
+            circle ? <Circle key={i} {...circle} stroke={stroke.color} opacity={stroke.opacity}
+              strokeWidth={stroke.widthPx} fill="none" /> :
+              <Path key={i} d={pathData(points) + (closed ? " Z" : "")} stroke={stroke.color}
+                strokeWidth={stroke.widthPx} opacity={stroke.opacity} fill={filled ? stroke.color : "none"}
+                strokeLinecap="round" strokeLinejoin="round" />
+          ))}
+          {frame && (border || frame.fill !== "none") ? (
+            <Path d={pathData(layout?.frame ?? frame.ring) + " Z"} fill={frame.fill} fillOpacity={frame.fillOpacity}
+              stroke={border?.color ?? "none"} strokeWidth={border?.width ?? 0}
+              strokeOpacity={border?.opacity} strokeDasharray={border?.dashArray}
+              strokeLinecap="round" strokeLinejoin="round" />
+          ) : null}
+          {layout?.lines.map((line) => (
+            <Text key={line.index} x={layout.x + layout.pad} y={line.baseline} fill={stroke.color} fontSize={layout.size}
+              transform={layout.angle ? `rotate(${layout.angle} ${layout.x} ${layout.y})` : undefined}
+              onLayout={({ nativeEvent: { layout: bounds } }) =>
+                measureMarkLine(layout, line, bounds.width, bounds.height)}>
+              {line.text}
+            </Text>
+          ))}
         </G>;
       })}
     </Svg>
+    {/* Ask the platform for real word breaks without changing the plan size. */}
+    {layouts.map((layout, index) => {
+      const stroke = strokes[index]!;
+      if (!layout?.pending || !stroke.text?.value) return null;
+      return <NativeText key={`${index}:${layout.key}`} accessible={false} accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants" allowFontScaling={false}
+        style={{ position: "absolute", left: 0, top: 0, opacity: 0, width: layout.inner, fontSize: layout.size }}
+        onTextLayout={({ nativeEvent: { lines } }) => {
+          if (acceptMarkLines(stroke, layout, lines)) {
+            refresh();
+            onMeasured?.(stroke);
+          }
+        }}>{stroke.text.value}</NativeText>;
+    })}
   </View>;
 }

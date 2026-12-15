@@ -1,4 +1,6 @@
+import { MAX_NOTE_LENGTH } from "@/lib/noteText";
 import type { PlanMark } from "@/features/capture/marks";
+import { sameStroke, updatedPlanMark } from "@/features/capture/markSelection";
 import { UNFINISHED_TAKE_MARK } from "@/features/capture/unfinishedTakes";
 import * as SQLite from "expo-sqlite";
 import type {
@@ -31,6 +33,7 @@ export type LocalWalkthrough = {
   owner_id: string;
   updated_at: string;
   default_floor_id: string | null;
+  archived_at?: string | null;
 };
 
 export type LocalNode = {
@@ -238,7 +241,8 @@ async function initializeLocalDatabaseOnce() {
       status text not null,
       owner_id text not null,
       updated_at text not null,
-      default_floor_id text
+      default_floor_id text,
+      archived_at text
     );
 
     create table if not exists plan_marks (
@@ -368,7 +372,7 @@ async function initializeLocalDatabaseOnce() {
       last_error_message text
     );
   `);
-  await ensureWalkthroughDefaultFloorColumn(db);
+  await ensureWalkthroughColumns(db);
   await ensureOfflineMutationColumns(db);
   await ensureOutboxOwnerColumn(db);
   await ensureOutboxVersionColumn(db);
@@ -434,12 +438,15 @@ async function ensureColumns(
   }
 }
 
-async function ensureWalkthroughDefaultFloorColumn(db: SQLite.SQLiteDatabase) {
+async function ensureWalkthroughColumns(db: SQLite.SQLiteDatabase) {
   const columns = await db.getAllAsync<LocalTableInfoRow>(
     "pragma table_info(walkthroughs)",
   );
   if (!columns.some((column) => column.name === "default_floor_id")) {
     await db.execAsync("alter table walkthroughs add column default_floor_id text");
+  }
+  if (!columns.some((column) => column.name === "archived_at")) {
+    await db.execAsync("alter table walkthroughs add column archived_at text");
   }
 }
 
@@ -741,8 +748,8 @@ export async function upsertCachedWalkthroughs(
   await runInLocalTransaction(db, async (transaction) => {
     for (const walkthrough of walkthroughs) {
       await transaction.runAsync(
-        `insert into walkthroughs (id, name, address, status, owner_id, updated_at, default_floor_id)
-         values (?, ?, ?, ?, ?, ?, ?)
+        `insert into walkthroughs (id, name, address, status, owner_id, updated_at, default_floor_id, archived_at)
+         values (?, ?, ?, ?, ?, ?, ?, ?)
          on conflict(id) do update set
           -- A rename made on this device that has not synced yet keeps
           -- showing until it lands (or fails and needs attention).
@@ -757,7 +764,8 @@ export async function upsertCachedWalkthroughs(
           status = excluded.status,
           owner_id = excluded.owner_id,
           updated_at = excluded.updated_at,
-          default_floor_id = excluded.default_floor_id`,
+          default_floor_id = excluded.default_floor_id,
+          archived_at = excluded.archived_at`,
         [
           walkthrough.id,
           walkthrough.name,
@@ -766,6 +774,7 @@ export async function upsertCachedWalkthroughs(
           walkthrough.owner_id,
           walkthrough.updated_at,
           walkthrough.default_floor_id,
+          walkthrough.archived_at ?? null,
         ],
       );
     }
@@ -865,10 +874,11 @@ export async function createWalkthrough(input: { ownerId: string; name: string }
 
 /**
  * Rename a walkthrough on this phone. The new name shows at once and syncs
- * later. Renaming again before it syncs changes the queued name instead of
- * queueing a second rename, so both are judged against the same web name.
+ * later. Combine names until replay starts. Once sent, the old row must
+ * survive until acknowledgement, even if the phone restarts mid-request.
  */
 export async function renameWalkthrough(input: {
+  previousName?: string;
   id: string;
   ownerId: string;
   name: string;
@@ -878,10 +888,15 @@ export async function renameWalkthrough(input: {
   const db = await database();
   await runInLocalTransaction(db, async (transaction) => {
     const local = await transaction.getFirstAsync<{ name: string; updated_at: string }>(
-      "select name, updated_at from walkthroughs where id = ?",
-      [input.id],
+      `select name, updated_at from walkthroughs where id = ? and archived_at is null
+       and exists (select 1 from walkthrough_cache_access a
+                   where a.walkthrough_id = walkthroughs.id and a.user_id = ?)`,
+      [input.id, input.ownerId],
     );
-    if (!local) throw new Error("Walkthrough is not on this device.");
+    if (!local) throw new Error("This document is no longer available.");
+    if (input.previousName !== undefined && input.previousName !== local.name) {
+      throw new Error("This document was renamed. Reopen it to check the latest name.");
+    }
     await transaction.runAsync("update walkthroughs set name = ? where id = ?", [
       name,
       input.id,
@@ -892,7 +907,8 @@ export async function renameWalkthrough(input: {
          and entity = 'walkthrough'
          and entity_id = ?
          and operation = 'update'
-         and state in ('pending', 'retrying')
+         and state = 'pending' and attempts = 0
+         and json_valid(payload) and json_extract(payload, '$.replay_started') is null
        order by rowid desc
        limit 1`,
       [input.ownerId, input.id],
@@ -917,6 +933,23 @@ export async function renameWalkthrough(input: {
   });
 }
 
+// Freeze and read the same value in a single SQLite statement. A save
+// between listing the queue and sending it must be part of this request
+// or get its own ID. Only the name field is sent to the web.
+export async function beginWalkthroughRename(ownerId: string, id: string) {
+  const db = await database();
+  const row = await db.getFirstAsync<{ payload: string }>(
+    `update outbox
+     set payload = case when json_valid(payload)
+       then json_set(payload, '$.replay_started', 1) else payload end
+     where id = ? and owner_id = ? and entity = 'walkthrough' and operation = 'update'
+       and state in ('pending', 'retrying')
+     returning payload`,
+    [id, ownerId],
+  );
+  return row?.payload ?? null;
+}
+
 export async function cacheFirstFloor(walkthroughId: string, userId: string, floorId: string) {
   const db = await database();
   await db.runAsync(
@@ -926,6 +959,12 @@ export async function cacheFirstFloor(walkthroughId: string, userId: string, flo
      )`,
     [floorId, walkthroughId, walkthroughId, userId],
   );
+}
+
+/** Mirror only the acknowledged archive flag, leaving pending edits and access intact. */
+export async function cacheArchiveState(userId: string, id: string, archivedAt: string | null) {
+  const db = await database();
+  await db.runAsync("update walkthroughs set archived_at = ? where id = ? and owner_id = ?", [archivedAt, id, userId]);
 }
 
 export async function listCachedWalkthroughs(userId: string) {
@@ -949,10 +988,38 @@ export async function listPlanMarks(userId: string, walkthroughId: string) {
   return rows.map(({ body }) => JSON.parse(body) as PlanMark);
 }
 
-export async function storePlanMarks(userId: string, marks: PlanMark[], edit?: "create" | "delete" | "restore") {
+const annotationUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export async function storePlanMarks(userId: string, marks: PlanMark[], edit?: "create" | "delete" | "restore" | "update",
+  previous?: PlanMark) {
   const db = await database();
   await runInLocalTransaction(db, async (transaction) => {
-    for (const mark of marks) {
+    for (const proposed of marks) {
+      let mark = proposed;
+      if (edit === "update") {
+        // Check access and the version actually on disk in the same
+        // transaction as the replacement and its offline operation.
+        const saved = await transaction.getFirstAsync<{ body: string }>(
+          `select p.body from plan_marks p
+             join walkthroughs w on w.id = p.walkthrough_id and w.owner_id = p.user_id
+             join walkthrough_cache_access a on a.walkthrough_id = w.id and a.user_id = p.user_id
+             where p.user_id = ? and p.id = ? and w.id = ? and w.archived_at is null`,
+          [userId, mark.id, mark.walkthrough_id],
+        );
+        if (!saved || !userId) throw new Error("This walkthrough is no longer available to edit.");
+        const stored = JSON.parse(saved.body) as PlanMark;
+        if (!annotationUuid.test(mark.id) || !annotationUuid.test(mark.walkthrough_id) ||
+            stored.id !== mark.id || stored.walkthrough_id !== mark.walkthrough_id ||
+            !stored.floor_id || stored.floor_id !== mark.floor_id || stored.page_index !== mark.page_index ||
+            stored.kind !== mark.kind || stored.deleted_at !== null || mark.deleted_at !== null ||
+            stored.version + 1 !== mark.version ||
+            (previous && (previous.id !== stored.id || previous.version !== stored.version ||
+              !sameStroke(previous.stroke, stored.stroke)))) {
+          throw new Error("This mark changed. Select it again.");
+        }
+        // Retain all record metadata from storage, never from the edit form.
+        mark = updatedPlanMark(stored, proposed.stroke);
+      }
       if (!edit) {
         const pending = await transaction.getFirstAsync(
           "select id from outbox where owner_id = ? and entity = 'annotation' and entity_id = ?",
@@ -967,10 +1034,18 @@ export async function storePlanMarks(userId: string, marks: PlanMark[], edit?: "
       );
       if (edit) {
         const operation = edit === "create"
-          ? { type: edit, annotationId: mark.id, floorId: mark.floor_id, pageIndex: mark.page_index, kind: "pen", stroke: mark.stroke }
-          : { type: edit, annotationId: mark.id, expectedRevision: mark.version - 1 };
+          ? { type: edit, annotationId: mark.id, floorId: mark.floor_id, pageIndex: mark.page_index, kind: mark.kind ?? "pen", stroke: mark.stroke }
+          : { type: edit, annotationId: mark.id, expectedRevision: mark.version - 1,
+              ...(edit === "update" && { stroke: mark.stroke }) };
+        const mutationId = createUuid();
+        if (edit === "update") {
+          const mutation = { walkthroughId: mark.walkthrough_id, mutationId, operations: [operation] };
+          if (new TextEncoder().encode(JSON.stringify(mutation)).byteLength > 512 * 1024) {
+            throw new Error("This mark is too large to sync. Edit it on the web.");
+          }
+        }
         await enqueueOperationWithDatabase(transaction, "annotation", mark.id, "insert", {
-          id: mark.id, mutationId: createUuid(), walkthrough_id: mark.walkthrough_id, operation,
+          id: mark.id, mutationId, walkthrough_id: mark.walkthrough_id, operation,
         }, userId);
       }
     }
@@ -1354,6 +1429,7 @@ export async function createNote(input: {
   nodeId?: string | null;
   text: string;
 }) {
+  if (input.text.length > MAX_NOTE_LENGTH) throw new Error("Note is too large.");
   const db = await database();
   const id = createUuid();
   const payload = {
@@ -1482,7 +1558,7 @@ export async function updateNote(input: {
   ownerId: string;
   text: string;
 }) {
-  if (input.text.length > 1_000_000) throw new Error("Note is too large.");
+  if (input.text.length > MAX_NOTE_LENGTH) throw new Error("Note is too large.");
   const db = await database();
 
   await runInLocalTransaction(db, async (transaction) => {
@@ -2250,6 +2326,45 @@ const OUTBOX_CAUSALITY_SQL = `not exists (
       )
     )
 )`;
+
+/** A local-only document has no usable web link yet. Include failed
+ * operations because their changes also cannot appear in an online export. */
+export async function documentShareState(ownerId: string, walkthroughId: string) {
+  const db = await database();
+  const row = await db.getFirstAsync<{ local_only: number; unsent: number }>(
+    `select coalesce(max(case when entity = 'walkthrough' and operation = 'insert' then 1 else 0 end), 0) as local_only,
+            count(*) as unsent
+       from outbox where owner_id = ? and state in ('pending', 'retrying', 'dead_letter')
+       and ((entity = 'walkthrough' and entity_id = ?) or
+         case when json_valid(payload) then
+           coalesce(json_extract(payload, '$.walkthrough_id'), json_extract(payload, '$.walkthroughId')) = ?
+         else 0 end)`,
+    [ownerId, walkthroughId, walkthroughId],
+  );
+  return { localOnly: Boolean(row?.local_only), unsent: row?.unsent ?? 0 };
+}
+
+// Document actions may lead to permanent deletion on the web. Check the
+// latest local state in one read. Recordings may still be in recovery, before
+// an outbox row even exists. Never expose another account's pending details.
+export async function readyForDocumentActions(userId: string, walkthroughId: string) {
+  const db = await database();
+  const result = await db.getFirstAsync<{ id: string }>(
+    `select w.id from walkthroughs w
+       join walkthrough_cache_access access on access.walkthrough_id = w.id
+       where access.user_id = ? and w.id = ? and w.archived_at is null
+         and not exists (select 1 from outbox o where
+           (o.entity = 'walkthrough' and o.entity_id = w.id) or
+           case when json_valid(o.payload) then
+             coalesce(json_extract(o.payload, '$.walkthrough_id'), json_extract(o.payload, '$.walkthroughId')) = w.id
+           else o.owner_id = access.user_id end)
+         and not exists (select 1 from audio_capture_intents where walkthrough_id = w.id)
+         and not exists (select 1 from audio_recordings where walkthrough_id = w.id and upload_state <> 'attached')
+         and not exists (select 1 from audio_ranges where walkthrough_id = w.id and queued = 0)`,
+    [userId, walkthroughId],
+  );
+  return result?.id === walkthroughId;
+}
 
 export async function countPendingUploads(ownerId: string) {
   const db = await database();

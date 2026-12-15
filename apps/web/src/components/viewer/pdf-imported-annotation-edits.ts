@@ -68,7 +68,7 @@ export function importedPdfAnnotationProposal(
   const style = annotation.style ?? (/^(square|circle)$/i.test(annotation.subtype) ? {} : undefined);
   return {
     sourceId: annotation.id,
-    ...(annotation.copySourceId ? {copySourceId: annotation.copySourceId} : {}),
+    ...(annotation.copyOrigin ? { copyOrigin: annotation.copyOrigin } : {}), ...(annotation.copySourceId ? {copySourceId: annotation.copySourceId} : {}),
     ...(style === undefined ? {} : { style }),
     box: clampImportedPdfAnnotationGeometry(
       {
@@ -122,14 +122,15 @@ export function applyImportedPdfAnnotationEdits(
   pageWidth: number,
   pageHeight: number,
 ): PdfImportedAnnotation[] {
-  if (annotations.length === 0 || edits.length === 0) return annotations;
+  if (edits.length === 0) return annotations;
   const editsBySource = new Map(edits.map((edit) => [edit.sourceId, edit]));
   const sources = new Map(annotations.map(annotation => [annotation.id, annotation]));
   const copies: PdfImportedAnnotation[] = [];
   for (const edit of edits) {
     if (!edit.copySourceId || sources.has(edit.sourceId)) continue;
-    const original = sources.get(edit.copySourceId);
-    if (original) copies.push({...original, id: edit.sourceId, copySourceId: edit.copySourceId, editRevision: 0});
+    if (!parsePersistedImportedPdfAnnotationEdit(edit)) continue;
+    const original = edit.copyOrigin?.annotation ?? sources.get(edit.copySourceId);
+    if (original) copies.push({...original, ...(edit.copyOrigin ? { copyOrigin: edit.copyOrigin } : {}), id: edit.sourceId, copySourceId: edit.copySourceId, editRevision: 0});
   }
   return [...annotations, ...copies].map((annotation) => {
     const edit = editsBySource.get(annotation.id);

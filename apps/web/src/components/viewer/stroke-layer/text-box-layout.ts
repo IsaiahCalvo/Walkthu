@@ -1,3 +1,4 @@
+import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
 import { textFont, type TextFormat } from "@/lib/text-format";
 import { calloutTip, withCalloutLeader } from "./callout-leader";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
@@ -104,29 +105,29 @@ function measureBrowserTextWidthPx(
   return Number.isFinite(width) && width >= 0 ? width : null;
 }
 
-function countWrappedLinesWithMeasurer(
+function wrappedLinesWithMeasurer(
   text: string,
   innerWidthPx: number,
   measure: (segment: string) => number,
-): number {
+): string[] {
   const available = Math.max(1, innerWidthPx);
   const paragraphs = text.split(/\r?\n/);
-  let totalLines = 0;
+  const lines: string[] = [];
 
   for (const paragraph of paragraphs) {
     if (paragraph.length === 0) {
-      totalLines += 1;
+      lines.push("");
       continue;
     }
     const tokens = paragraph.match(/\S+\s*|\s+/gu) ?? [paragraph];
     let currentLine = "";
-    let paragraphLines = 0;
+    const before = lines.length;
 
     for (const token of tokens) {
       const candidate = currentLine + token;
       // Trailing spaces on a line hang/collapse at wrap points in CSS pre-wrap.
       if (currentLine.length > 0 && measure(candidate.trimEnd()) > available) {
-        paragraphLines += 1;
+        lines.push(currentLine);
         currentLine = "";
       }
 
@@ -134,7 +135,7 @@ function countWrappedLinesWithMeasurer(
         // Single overlong token: break character-by-character (overflow-wrap: break-word).
         for (const ch of token) {
           if (currentLine.length > 0 && measure(currentLine + ch) > available) {
-            paragraphLines += 1;
+            lines.push(currentLine);
             currentLine = ch;
           } else {
             currentLine += ch;
@@ -145,13 +146,50 @@ function countWrappedLinesWithMeasurer(
       }
     }
 
-    if (currentLine.length > 0 || paragraphLines === 0) {
-      paragraphLines += 1;
+    if (currentLine.length > 0 || lines.length === before) {
+      lines.push(currentLine);
     }
-    totalLines += paragraphLines;
   }
 
-  return Math.max(1, totalLines);
+  return lines;
+}
+
+// Hit only the words the browser lays out, never a box's unused width or
+// blank rows. The same line breaks and font metrics fit the rendered box.
+export function textWordRects(
+  box: TextRingFrame,
+  text: NonNullable<CanonicalAnnotationStroke["text"]>,
+): TextRingFrame[] {
+  const { kind, value, format, fontSizePx } = text;
+  if (kind === "stamp") {
+    const { fontSize } = stampLayout(value, box.w, box.h);
+    const w = stampTextWidth(value, fontSize);
+    return [{ x: box.x + (box.w - w) / 2, y: box.y + (box.h - fontSize) / 2, w, h: fontSize }];
+  }
+  const pad = textBoxPaddingPx(kind);
+  const width = Math.max(1, box.w - pad * 2);
+  const measure = (str: string) => measureBrowserTextWidthPx(str, fontSizePx, format)
+    ?? estimateTextWidthPx(str, fontSizePx, format);
+  const lines = wrappedLinesWithMeasurer(value, width, measure);
+  const height = fontSizePx * TEXT_BOX_LINE_HEIGHT;
+  const spare = box.h - pad * 2 - height * lines.length;
+  const top = box.y + pad + (format?.verticalAlign === "middle" ? spare / 2 : format?.verticalAlign === "bottom" ? spare : 0);
+  const words: TextRingFrame[] = [];
+  lines.forEach((line, i) => {
+    const y = top + height * i + (height - fontSizePx) / 2;
+    if (y >= box.y + box.h || y + fontSizePx <= box.y) return;
+    const free = width - measure(line.trimEnd());
+    const left = box.x + pad + (format?.textAlign === "center" ? free / 2 : format?.textAlign === "right" ? free : 0);
+    let x = left;
+    for (const token of line.match(/\S+|\s+/gu) ?? []) {
+      const advance = measure(token);
+      if (token.trim() && advance > 0) {
+        words.push({ x, y, w: Math.min(advance, box.x + box.w - x), h: fontSizePx });
+      }
+      x += advance;
+    }
+  });
+  return words;
 }
 
 /**
@@ -168,20 +206,20 @@ export function countWrappedLines(
   const trimmed = value.replace(/\r\n/g, "\n");
   if (!trimmed) return 1;
 
-  const estimatedLines = countWrappedLinesWithMeasurer(trimmed, innerWidthPx, (segment) =>
+  const estimatedLines = wrappedLinesWithMeasurer(trimmed, innerWidthPx, (segment) =>
     estimateTextWidthPx(segment, fontSizePx, format),
-  );
+  ).length;
 
   const probe = measureBrowserTextWidthPx("M", fontSizePx, format);
   if (probe === null || probe <= 0) {
     return estimatedLines;
   }
 
-  const browserLines = countWrappedLinesWithMeasurer(
+  const browserLines = wrappedLinesWithMeasurer(
     trimmed,
     innerWidthPx,
     (segment) => measureBrowserTextWidthPx(segment, fontSizePx, format) ?? estimateTextWidthPx(segment, fontSizePx, format),
-  );
+  ).length;
 
   return Math.max(estimatedLines, browserLines);
 }
@@ -362,6 +400,48 @@ export function fitTextBoxRingToContent(options: {
   return rounded;
 }
 
+/** Move a grown label only if it covers a previously visible arrow.
+ * Use its actual edges so a rotated label keeps its width and angle. */
+function clearNewlyCoveredTip(
+  original: StrokePoint[], grown: StrokePoint[], tip: StrokePoint, pageWidth: number, pageHeight: number,
+) {
+  function edges(ring: StrokePoint[]) {
+    // Signed distance from the tip along each inward normal, in page pixels.
+    const [a, b, , d] = ring;
+    const winding = Math.sign((b!.xPct - a!.xPct) * (d!.yPct - a!.yPct) -
+      (b!.yPct - a!.yPct) * (d!.xPct - a!.xPct));
+    return ring.slice(0, 4).map((start, i) => {
+      const end = ring[i + 1]!;
+      const dx = (end.xPct - start.xPct) * pageWidth;
+      const dy = (end.yPct - start.yPct) * pageHeight;
+      const scale = winding / Math.hypot(dx, dy);
+      const nx = -dy * scale, ny = dx * scale;
+      const distance = (tip.xPct - start.xPct) * pageWidth * nx + (tip.yPct - start.yPct) * pageHeight * ny;
+      return { nx, ny, distance };
+    });
+  }
+
+  const sides = edges(grown);
+  const outside = (side: { distance: number }) => side.distance < -1e-7;
+  if (sides.some(outside) || !edges(original).some(outside)) return null;
+
+  // Prefer the nearest edge with room for the same landing as on mobile.
+  // If even a short leader won't fit, retain the fully sized text box.
+  sides.sort((a, b) => a.distance - b.distance);
+  for (const gap of [24, 8, 1]) {
+    for (const { nx, ny, distance } of sides) {
+      const shift = (p: StrokePoint, amount: number) => ({
+        xPct: round6(p.xPct + nx * amount / pageWidth),
+        yPct: round6(p.yPct + ny * amount / pageHeight),
+      });
+      const ring = grown.map((p) => shift(p, distance + gap));
+      if (!ring.every((p) => p.xPct >= 0 && p.xPct <= 1 && p.yPct >= 0 && p.yPct <= 1)) continue;
+      return { ring, leader: [tip, shift(tip, gap / 2), shift(tip, gap)] };
+    }
+  }
+  return null;
+}
+
 /**
  * Returns a text or callout stroke whose box ring (and callout leader) is at
  * least tall enough to fit all wrapped lines without clipping. Stamps,
@@ -403,7 +483,17 @@ export function withFittedTextBoxHeight<T extends CanonicalAnnotationStroke>(
     return stroke;
   }
 
-  let next: T = {
+  const tip = calloutTip(stroke);
+  const cleared = tip && clearNewlyCoveredTip(ring, nextRing, tip, pageWidth, pageHeight);
+  if (cleared) {
+    return {
+      ...stroke,
+      points: cleared.ring,
+      geometry: { type: "centerline", segments: [cleared.ring, cleared.leader] },
+    };
+  }
+
+  const next: T = {
     ...stroke,
     points: nextRing,
     geometry: {
@@ -411,9 +501,5 @@ export function withFittedTextBoxHeight<T extends CanonicalAnnotationStroke>(
       segments: [nextRing, ...geometry.segments.slice(1)],
     },
   };
-  const tip = calloutTip(stroke);
-  if (tip) {
-    next = withCalloutLeader(next, tip, pageWidth, pageHeight);
-  }
-  return next;
+  return tip ? withCalloutLeader(next, tip, pageWidth, pageHeight) : next;
 }

@@ -62,17 +62,17 @@ export function ViewerShareMenu({
   // So does the Share dialog it opens there.
   useBackLayer(rail && shareOpen, () => setShareOpen(false));
   const csvPending = useRef(false);
-  const [csvBusy, setCsvBusy] = useState(false);
+  const [pendingFormat, setPendingFormat] = useState<"xlsx" | "csv" | null>(null);
+  const csvBusy = pendingFormat !== null;
   const [csvError, setCsvError] = useState<string | null>(null);
   const csvUrl = `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list`;
 
   async function downloadNodeList(event: MouseEvent<HTMLAnchorElement>) {
-    const url = event.currentTarget.href;
-    const excel = new URL(url).searchParams.get("format") === "xlsx";
     event.preventDefault();
-    if (!menuOpen || csvPending.current) return;
+    if (!menuOpen || csvPending.current || !event.currentTarget.href) return;
+    const excel = new URL(event.currentTarget.href).searchParams.get("format") === "xlsx";
     csvPending.current = true;
-    setCsvBusy(true);
+    setPendingFormat(excel ? "xlsx" : "csv");
     setCsvError(null);
     try {
       const response = await fetch(excel ? `${csvUrl}?format=xlsx` : csvUrl, { cache: "no-store" });
@@ -90,7 +90,7 @@ export function ViewerShareMenu({
       setCsvError("Could not download the node list. Try again.");
     } finally {
       csvPending.current = false;
-      setCsvBusy(false);
+      setPendingFormat(null);
     }
   }
   // A guest from a guest edit link edits but never shares.
@@ -114,6 +114,18 @@ export function ViewerShareMenu({
   const saveBack = viewerSaveBack?.saveBack ?? ownSaveBack;
   const sheet = viewerSaveBack?.sheet ?? ownSheet;
   const attention = saveBack.needsAttention || sheet.needsAttention;
+
+  // The phone can open this menu for a specific synced document. Nothing
+  // gets shared, downloaded or published until the user picks an action.
+  useEffect(() => {
+    if (deviceFile) return;
+    const url = new URL(window.location.href);
+    if (url.pathname !== `/walkthroughs/${encodeURIComponent(walkthroughId)}`
+      || url.searchParams.get("share") !== "1") return;
+    url.searchParams.delete("share");
+    window.history.replaceState(window.history.state, "", url);
+    setMenuOpen(true);
+  }, [deviceFile, walkthroughId]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -220,25 +232,28 @@ export function ViewerShareMenu({
               <div>
                 <a
                   role="menuitem"
-                  href={`${csvUrl}?format=xlsx`}
-                  download
+                  href={csvBusy ? undefined : `${csvUrl}?format=xlsx`}
+                  download={!csvBusy}
+                  tabIndex={csvBusy ? -1 : 0}
                   aria-disabled={csvBusy}
+                  aria-busy={pendingFormat === "xlsx"}
                   onClick={downloadNodeList}
                   className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
                 >
-                  <DownloadRowIcon />
+                  {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <DownloadRowIcon />}
                   Download Excel (.xlsx)
                 </a>
                 <a
                   role="menuitem"
-                  href={csvUrl}
-                  download
+                  href={csvBusy ? undefined : csvUrl}
+                  download={!csvBusy}
+                  tabIndex={csvBusy ? -1 : 0}
                   aria-disabled={csvBusy}
-                  aria-busy={csvBusy}
+                  aria-busy={pendingFormat === "csv"}
                   onClick={downloadNodeList}
                   className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] aria-disabled:cursor-progress"
                 >
-                  {csvBusy ? <Spinner className="shrink-0" /> : <ListIcon className="h-4 w-4" />}
+                  {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <ListIcon className="h-4 w-4" />}
                   Download node list
                 </a>
                 {csvError ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError}</p> : null}

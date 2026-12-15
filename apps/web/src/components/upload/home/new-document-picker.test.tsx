@@ -9,7 +9,12 @@ vi.mock("@/lib/microsoft-drive", () => ({
   microsoftStatus: async () => ({ connected: false }), isDriveError: () => false,
 }));
 vi.mock("./google-drive-picker", () => ({ GoogleDrivePicker: () => null }));
-vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({}) }));
+const db = vi.hoisted(() => ({
+  auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "me" } } }) },
+  schema: vi.fn().mockReturnThis(), from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
+  is: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), order: vi.fn(),
+}));
+vi.mock("@/utils/supabase/client", () => ({ createClient: () => db }));
 
 afterEach(() => {
   cleanup();
@@ -48,4 +53,29 @@ it("offers direct Plot import, prefers an existing transfer and labels the local
   expect(row("Local drawing").getByRole("link", { name: "Open in Plot" }).getAttribute("href"))
     .toBe("https://plot.kalvoe.com/?nightly=1&project=project-1&job=local");
   expect(row("Local drawing").queryByRole("link", { name: "Import into Walkthru" })).toBeNull();
+});
+
+it("searches current Survey documents, distinguishes unavailable PDFs and resets the filter for Plot", async () => {
+  db.order.mockResolvedValueOnce({ data: [
+    { id: "a", name: "Level 1", file_path: "/test.pdf" },
+    { id: "b", name: "Roof plan", file_path: null },
+  ] });
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ projects: [], nextOffset: null })));
+  render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} onProjectCreated={vi.fn()} />);
+  const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
+  dialog.open = true;
+  dialog.close = () => { dialog.open = false; };
+  fireEvent.click(screen.getByRole("button", { name: "Survey" }));
+  const search = await screen.findByRole("searchbox", { name: "Search Survey documents" });
+  expect(db.is).toHaveBeenCalledWith("superseded_by", null);
+  expect(db.eq).toHaveBeenCalledWith("user_id", "me");
+  fireEvent.change(search, { target: { value: " ROOF " } });
+  expect(screen.queryByText("Level 1")).toBeNull();
+  expect(screen.getByText("No PDF is available for this document.")).toBeTruthy();
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Import PDF into Walkthru" }).disabled).toBe(true);
+  fireEvent.change(search, { target: { value: "missing" } });
+  expect(screen.getByText("No names match your search.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Plot" }));
+  await screen.findByText("No Plot drawings in your projects yet.");
+  expect(screen.queryByText("No names match your search.")).toBeNull();
 });

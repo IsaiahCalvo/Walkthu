@@ -1,4 +1,5 @@
 import { downloadStorageBlobViaR2 } from "@/lib/r2/r2-reads";
+import { readCuePages } from "../transcript-cue-pages";
 import { pgrErrorFields } from "./errors";
 import {
   mapActionItems,
@@ -23,6 +24,7 @@ type QueryBuilder<T> = PromiseLike<QueryResult<T>> & {
   is(column: string, value: null): QueryBuilder<T>;
   maybeSingle(): Promise<QueryResult<T>>;
   order(column: string, options?: { ascending?: boolean }): QueryBuilder<T>;
+  range(start: number, end: number): QueryBuilder<T>;
 };
 
 type TableBuilder<T> = {
@@ -184,13 +186,15 @@ export async function loadTranscriptCues({
   if (transcriptIds.length === 0) return [];
 
   const db = supabase as SupabaseClient;
-  const readCues = (columns: string) =>
+  const readCues = (columns: string) => readCuePages<TranscriptCueRecord>((start, end) =>
     db
       .from<TranscriptCueRecord[]>("transcript_cues")
       .select(columns)
       .in("transcript_id", transcriptIds)
       .is("deleted_at", null)
-      .order("cue_index", { ascending: true });
+      .order("cue_index", { ascending: true })
+      .order("id", { ascending: true })
+      .range(start, end));
   let { data: cueRows, error: cuesErr } = await readCues(TRANSCRIPT_CUE_SELECT);
   if ((cuesErr as { code?: unknown } | null)?.code === UNDEFINED_COLUMN) {
     // The speaker column ships through Survey's database deploy, which can

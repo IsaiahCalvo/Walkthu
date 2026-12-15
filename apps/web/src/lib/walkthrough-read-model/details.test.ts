@@ -598,6 +598,14 @@ function makeQuery(
     is: vi.fn(() => query),
     order: vi.fn(() => query),
     limit: vi.fn(() => query),
+    range: vi.fn(async (start: number, end: number) => {
+      const rows = rowsForTable(table, rowsByTable);
+      return {
+        data: rows.slice(start, end + 1),
+        count: rows.length,
+        error: errorsByTable[table] ?? null,
+      };
+    }),
     maybeSingle: vi.fn(async () => ({
       data:
         table === "walkthroughs"
@@ -645,3 +653,43 @@ function rowsForTable(table: string, rowsByTable: RowsByTable) {
   }
   return [];
 }
+
+describe("floor plans with many revisions", () => {
+  const previewRows = Array.from({ length: 1000 }, (_, index) =>
+    assetRow("preview-" + index, "raster", "jpeg", "revision-" + index, {
+      original_filename: "first-page.jpg",
+      width: 100,
+      height: 200,
+    }),
+  );
+  const active = assetRow("revision-999", "source", "pdf", null);
+
+  it.each([true, false])("loads the active PDF and preview when the PDF is embedded %s", async embedded => {
+    const supabase = supabaseForRows({
+      floors: [floorRow("floor-1", 0, active.id, embedded ? [active, ...previewRows.slice(0, 999)] : previewRows)],
+      floor_assets: [...previewRows, active],
+    });
+    createClientMock.mockResolvedValueOnce(supabase);
+    const details = await getWalkthroughDetails("walkthrough-1", { detailLevel: "initial" });
+    const sources = details?.floors[0].floor_assets;
+    expect(sources?.map(asset => asset.id)).toEqual([active.id]);
+    expect(sources?.[0].preview?.assetId).toBe("preview-999");
+    const pages = supabase.from.mock.results.map(r => r.value).filter(query => query.table === "floor_assets");
+    expect(pages.map(q => q.range.mock.calls[0][0])).toEqual([0, 500, 1000]);
+    for (const query of pages) {
+      expect(query.eq).toHaveBeenCalledWith("walkthrough_id", "walkthrough-1");
+      expect(query.eq).toHaveBeenCalledWith("floor_id", "floor-1");
+      expect(query.is).toHaveBeenCalledWith("deleted_at", null);
+      expect(query.order).toHaveBeenCalledWith("id");
+    }
+  });
+
+  it("fails closed when the active plan is missing and the follow-up query fails", async () => {
+    const supabase = supabaseForRows({});
+    supabase.from.mockImplementation(table => makeQuery(table, {
+      floors: [floorRow("floor-1", 0, active.id, previewRows.slice(0, 50))],
+    }, { floor_assets: { message: "upstream timeout", code: "57014" } }));
+    createClientMock.mockResolvedValueOnce(supabase);
+    await expect(getWalkthroughDetails("walkthrough-1")).rejects.toThrow("Failed to load walkthrough floor plans.");
+  });
+});

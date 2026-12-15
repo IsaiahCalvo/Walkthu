@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { beginPanelGlide } from "@/lib/panel-glide";
-import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
+import { NodeSearchPanel } from "./floor-rail-node-search";
+import type { FloorRecord, NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 import {
   deriveSheetEntries,
   type RailSearchResult,
@@ -43,6 +44,8 @@ type Props = {
   walkthroughId: string;
   floors: FloorRecord[];
   nodes: NodeRecord[];
+  nodeTypes?: readonly Pick<NodeTypeRecord, "id" | "name">[];
+  onJumpToNode?: (node: NodeRecord) => void;
   pdfPageCounts: Record<string, number>;
   activePageKey: string | null;
   searchResults: RailSearchResult[];
@@ -101,6 +104,8 @@ export function FloorRail({
   walkthroughId,
   floors,
   nodes,
+  nodeTypes,
+  onJumpToNode,
   pdfPageCounts,
   activePageKey,
   searchResults,
@@ -131,6 +136,8 @@ export function FloorRail({
   const railTabs = [...tabs, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])];
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
+  const [searchNodes, setSearchNodes] = useState(false);
+  const showNodes = Boolean(searchNodes && !deviceFile && nodeTypes && onJumpToNode);
   const [headActions, setHeadActions] = useState<HTMLDivElement | null>(null);
   const isPhone = usePhoneWidth();
   // A phone, or a desktop window too narrow for the panel's room (Slide
@@ -346,17 +353,47 @@ export function FloorRail({
               />
             </div>
             <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-              <SearchPanel
-                visible={!isCollapsed && activeTab === "search"}
-                entries={entries}
-                searchResults={searchResults}
-                activeSearchResultId={activeSearchResultId}
-                onSearchResultsChange={onSearchResultsChange}
-                onActiveSearchResultChange={onActiveSearchResultChange}
-                onJumpToSearchResult={jumpToSearchResult}
-                pdfCache={caches.pdf}
-                pageTextCache={caches.pageText}
-              />
+              {!deviceFile && nodeTypes && onJumpToNode ? (
+                <div role="group" aria-label="Search in" className="mx-3 mt-2 flex rounded-md bg-[var(--bg-elev-2)] p-1">
+                  {["PDF text", "Nodes"].map((label, index) => (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-pressed={showNodes === (index === 1)}
+                      className="min-h-9 flex-1 rounded text-[13px] aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:font-medium"
+                      onClick={() => setSearchNodes(index === 1)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              {showNodes && nodeTypes && onJumpToNode && activeTab === "search" ? (
+                <NodeSearchPanel
+                  key={walkthroughId}
+                  walkthroughId={walkthroughId}
+                  entries={entries}
+                  nodeTypes={nodeTypes}
+                  nodes={nodes}
+                  onJump={(node) => {
+                    onJumpToNode(node);
+                    closeOnPhone();
+                  }}
+                />
+              ) : null}
+              <div className={showNodes ? "hidden" : "min-h-0 flex-1"}>
+                <SearchPanel
+                  visible={!isCollapsed && activeTab === "search" && !showNodes}
+                  entries={entries}
+                  searchResults={searchResults}
+                  activeSearchResultId={activeSearchResultId}
+                  onSearchResultsChange={onSearchResultsChange}
+                  onActiveSearchResultChange={onActiveSearchResultChange}
+                  onJumpToSearchResult={jumpToSearchResult}
+                  pdfCache={caches.pdf}
+                  pageTextCache={caches.pageText}
+                />
+              </div>
             </div>
             <div className={activeTab === "bookmarks" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
               <SidePanelActionsProvider value={actionsFor("bookmarks")}>

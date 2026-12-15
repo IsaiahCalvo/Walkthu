@@ -81,6 +81,22 @@ describe("SavePdfToOneDrive", () => {
     expect(saveToOneDrive).not.toHaveBeenCalled();
   });
 
+  it("allows retry after the browser fails to read the PDF", async () => {
+    exportActiveFloor.mockResolvedValueOnce({
+      ...built(), blob: { arrayBuffer: async () => { throw new DOMException("Read failed", "NotReadableError"); } },
+    }).mockResolvedValueOnce(built());
+    browseDrive.mockResolvedValue({ folders: [], places: [], files: [] });
+    render(<SavePdfToOneDrive {...props} />);
+    const save = screen.getByRole("menuitem");
+    fireEvent.click(save);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/try saving it again/i);
+    expect(save.getAttribute("aria-busy")).toBe("false");
+    expect(saveToOneDrive).not.toHaveBeenCalled();
+    fireEvent.click(save);
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("stays hidden without the OneDrive flag", () => {
     flagOn = false;
     render(<SavePdfToOneDrive {...props} />);

@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BUTTON_PRIMARY, FIELD, PAGE_CARD, buttonClass } from "./home/home-control-classes";
+import { isPanelsOverlay } from "@/lib/phone-layout";
 import { useHomePhone, useHomeTwoPane } from "./home/home-pointer";
 import { useHomeToast } from "./home/home-toast";
 import { useBackLayer } from "@/lib/back-layer";
@@ -358,7 +359,9 @@ export function TemplatesPanel({
       }
       setTileRenameId(null);
       setCategoryQuery("");
-      if (onePane) {
+      // A linked template may open during hydration, before the layout
+      // hook replaces its desktop server snapshot with the phone layout.
+      if (isPanelsOverlay()) {
         // A double tap must not land its second click on the screen that opens.
         swallowTrailingClicks();
         openOnPhone(template.id);
@@ -451,6 +454,20 @@ export function TemplatesPanel({
     cancelEdits();
   }
 
+  const openLinkedTemplate = useEffectEvent(openTemplate);
+  // The native Templates tab may ask to open a specific editor. Resolve the
+  // id only against this account’s loaded rows. Never call a write action.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const id = url.searchParams.get("template");
+    if (!id || url.searchParams.get("section") !== "templates") return;
+    url.searchParams.delete("template");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    const target = templates.find(item => item.id === id);
+    if (target) openLinkedTemplate(target);
+    else setError("That template is unavailable. Check your account or choose another template.");
+  }, [templates, setError]);
+
   const templateLimit = accountPlan ? planConfigFor(accountPlan).templateLimit : null;
   // The server counts only templates this person owns. One made here this
   // session carries no owner yet, and is theirs.
@@ -465,7 +482,10 @@ export function TemplatesPanel({
   const [templateQuery, setTemplateQuery] = useState("");
   const templateNeedle = templateQuery.trim().toLowerCase();
   const listedTemplates = templateNeedle
-    ? templates.filter((template) => template.name.toLowerCase().includes(templateNeedle))
+    ? templates.filter((template) =>
+        template.name.toLowerCase().includes(templateNeedle)
+        || template.nodeTypes.some((category) => category.name.toLowerCase().includes(templateNeedle)),
+      )
     : templates;
   // Select acts on what the list shows (Survey's visibleSelectedIds): a
   // template the search hides is never duplicated, shared or deleted.
@@ -673,6 +693,7 @@ export function TemplatesPanel({
       {editorActions.confirmDialog}
       <TemplatesPanelHeader
         templateCount={templates.length}
+        matchCount={templateNeedle ? listedTemplates.length : undefined}
         atTemplateLimit={atTemplateLimit}
         phone={phone}
         // A template open on a phone: the head holds the way back and its own

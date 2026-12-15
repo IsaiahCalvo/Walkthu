@@ -271,10 +271,9 @@ export async function requestPasswordResetAction(formData: FormData) {
     formData.get("username") ?? formData.get("email") ?? "",
   ).trim();
 
+  const next = nextFrom(formData);
   if (!EMAIL_PATTERN.test(email)) {
-    redirect(
-      `/auth?view=forgot&error=${encodeURIComponent(INVALID_EMAIL_MESSAGE)}`,
-    );
+    redirect(authPage(INVALID_EMAIL_MESSAGE, next, "forgot"));
   }
 
   let rejectedCode: unknown;
@@ -294,9 +293,10 @@ export async function requestPasswordResetAction(formData: FormData) {
   }
 
   if (rejectedCode === "captcha_failed") {
-    redirect(authPage(CAPTCHA_FAILED_MESSAGE, nextFrom(formData), "forgot"));
+    redirect(authPage(CAPTCHA_FAILED_MESSAGE, next, "forgot"));
   }
-  redirect(authNotice(RESET_REQUEST_MESSAGE, "/"));
+  // Keep the return path in this tab only, out of the reset email.
+  redirect(authNotice(RESET_REQUEST_MESSAGE, next));
 }
 
 export async function updatePasswordAction(formData: FormData) {

@@ -1,5 +1,5 @@
 import { CanvasContextMenu, type CanvasMenuItem } from "../canvas-context-menu";
-import { shortcutModifier } from "../stroke-layer/mark-clipboard";
+import { IMPORTED_PASTE_HINT, shortcutModifier } from "../stroke-layer/mark-clipboard";
 import { movedImportedOrder, type ImportedShapeMove } from "@/lib/imported-shape-order";
 
 export type ImportedShapeCommand = "duplicate" | "cut" | "copy" | "paste" | "delete" | "lock";
@@ -20,7 +20,7 @@ export function ImportedShapeMenu({x, y, touch, locked, canPaste, stack, index, 
     const rank = movedImportedOrder(stack, index, action);
     return {label, shortcut, disabled: locked || rank === null, onSelect: () => { if (rank !== null) onArrange(action); }};
   };
-  return <CanvasContextMenu x={x} y={y} touch={touch} label="Annotation actions" groupLabel="Edit" selectionTarget={selectionTarget} onClose={onClose} items={[
+  return <CanvasContextMenu x={x} y={y} touch={touch} label="Annotation actions" groupLabel={IMPORTED_PASTE_HINT} selectionTarget={selectionTarget} onClose={onClose} items={[
     { label: "Duplicate", icon: "copy", shortcut: mod + "D", onSelect: () => onCommand("duplicate") },
     { label: "Cut", icon: "cut", shortcut: mod + "X", disabled: locked, onSelect: () => onCommand("cut") },
     { label: "Copy", icon: "copy", shortcut: mod + "C", onSelect: () => onCommand("copy") },

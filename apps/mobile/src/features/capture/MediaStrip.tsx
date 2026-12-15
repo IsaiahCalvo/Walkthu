@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createVideoPlayer, VideoView, type VideoPlayer } from "expo-video";
 import { StatusBar } from "expo-status-bar";
@@ -33,7 +33,13 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
 
   function openViewer(item: LocalMediaAsset) {
     disposePlayer();
-    if (item.kind === "video") activePlayer.current = createVideoPlayer(item.local_path);
+    if (item.kind === "video") {
+      try { activePlayer.current = createVideoPlayer(item.local_path); }
+      catch {
+        Alert.alert("Couldn’t play video", "Sync this walkthrough, then try again.");
+        return;
+      }
+    }
     setViewing(item);
   }
 
@@ -51,15 +57,22 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
     <>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {media.map((item, index) => {
-          const gone = missing.has(item.id);
+          const key = item.id + ":" + item.local_path;
+          const gone = missing.has(key);
           const label = `${item.kind === "photo" ? "Photo" : "Video"} ${media.length - index} of ${media.length}`;
           return (
             <Pressable
               key={item.id}
               accessibilityRole="button"
-              accessibilityLabel={gone ? `${label}, not on this device` : label}
-              disabled={gone}
-              onPress={() => openViewer(item)}
+              accessibilityLabel={gone ? `${label}, retry loading photo` : label}
+              onPress={() => {
+                if (!gone) return openViewer(item);
+                setMissing(previous => {
+                  const next = new Set(previous);
+                  next.delete(key);
+                  return next;
+                });
+              }}
               style={styles.tile}
             >
               {({ pressed }) => (
@@ -69,7 +82,7 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
                   source={{ uri: item.local_path }}
                   style={StyleSheet.absoluteFill}
                   resizeMode="cover"
-                  onError={() => markMissing(item.id)}
+                  onError={() => markMissing(key)}
                 />
               ) : (
                 <View style={styles.tileInner}>
@@ -78,7 +91,7 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
                   ) : (
                     <Play size={18} color={colors.ink} strokeWidth={1.75} />
                   )}
-                  <Text style={styles.tileText}>{gone ? "Not here" : "Video"}</Text>
+                  <Text style={styles.tileText}>{gone ? "Retry" : "Video"}</Text>
                 </View>
               )}
                   {pressed ? <View style={styles.pressTint} /> : null}
@@ -103,6 +116,11 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
               style={styles.viewerImage}
               resizeMode="contain"
               accessibilityLabel="Photo"
+              onError={() => {
+                markMissing(viewing.id + ":" + viewing.local_path);
+                closeViewer();
+                Alert.alert("Couldn’t open photo", "Sync this walkthrough or tap Retry on the photo.");
+              }}
             />
           ) : null}
           <Pressable

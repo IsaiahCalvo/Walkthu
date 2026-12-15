@@ -5,6 +5,18 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 // Wide enough to read as "more this way" at a glance (#520 found 20px faint).
 const FADE_PX = 36;
 
+/** Show a newly opened tool strip without scrolling the page or its canvas.
+ * For a wide strip, start at its first tool unless the last pick is farther
+ * right. Leave the active button clear of the fades at both ends. */
+export function revealToolStrip(row: HTMLElement, strip: HTMLElement, active: HTMLElement) {
+  const max = row.scrollWidth - row.clientWidth;
+  if (max <= 1) return;
+  const left = row.getBoundingClientRect().left;
+  const start = strip.getBoundingClientRect().left - left - FADE_PX;
+  const end = active.getBoundingClientRect().right - left - row.clientWidth + FADE_PX;
+  row.scrollLeft = Math.min(max, Math.max(0, row.scrollLeft + Math.max(start, end)));
+}
+
 export type ScrollEdges = { left: boolean; right: boolean };
 
 /** Which sides of a sideways-scrolling row still hide content. */

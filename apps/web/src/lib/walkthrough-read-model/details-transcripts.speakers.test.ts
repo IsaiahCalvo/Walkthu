@@ -29,7 +29,8 @@ function cueTable(results: Array<{ data: unknown; error: unknown }>) {
         }),
         in: vi.fn(() => query),
         is: vi.fn(() => query),
-        order: vi.fn(async () => result),
+        order: vi.fn(() => query),
+        range: vi.fn(async () => result),
       };
       return query;
     }),
@@ -42,6 +43,16 @@ afterEach(() => {
 });
 
 describe("transcript cue speakers on reload (#538)", () => {
+  it("includes later cue times and speakers past the first API response", async () => {
+    const { supabase } = cueTable([
+      { data: Array.from({ length: 1000 }, (_, i) => ({ ...cueRow, cue_index: i, id: String(i) })), error: null },
+      { data: [{ ...cueRow, cue_index: 1000, id: "last", text: "Last room", speaker: "B" }], error: null },
+    ]);
+    const cues = await loadTranscriptCues({ supabase, walkthroughId: "walk-1", transcriptIds: ["cleaned-1"] });
+    expect(cues).toHaveLength(1001);
+    expect(cues.at(-1)).toMatchObject({ text: "Last room", speaker: "B" });
+  });
+
   it("reads each cue's speaker and keeps it", async () => {
     const { supabase, selects } = cueTable([
       { data: [{ ...cueRow, speaker: "A" }], error: null },

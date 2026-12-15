@@ -313,6 +313,22 @@ describe("useViewerPageNavigation", () => {
     vi.clearAllMocks();
   });
 
+  it("does not replace a user’s later navigation while a phone target waits for exact geometry", async () => {
+    const { result, setTransform } = renderNavigationHarness({ offsets: { 19: 3000 }, layerHeight: { current: 7000 } });
+    const pending = deferredGeometry();
+    mocks.preparePdfPage.mockReturnValueOnce(pending.promise);
+    let current = true;
+    const jump = result.current.handleJump(floor.id, 19, () => current);
+    current = false;
+    pending.resolve(exactGeometry(19));
+    await expect(jump).resolves.toBe(false);
+    expect(mocks.setActivePageKey).not.toHaveBeenCalled();
+    expect(setTransform).not.toHaveBeenCalled();
+    await act(() => result.current.handleJump(floor.id, 19, () => true));
+    expect(mocks.setActivePageKey).toHaveBeenLastCalledWith("floor-1:19");
+    expect(setTransform).toHaveBeenCalledOnce();
+  });
+
   it("steps a full spread with Page Down and keeps direct page jumps", async () => {
     setPageSpread("double");
     setPageScroll("paged");

@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaFileInput } from "./media-file-input";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, ReactNode, RefObject } from "react";
 import { canGlide } from "@/lib/layout-glide";
@@ -238,15 +239,7 @@ export function PinSidebarPanel({
                 Add audio
               </button>
             </div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*,video/*"
-              multiple
-              onChange={onFilesSelected}
-              className="hidden"
-              aria-hidden
-            />
+            <MediaFileInput inputRef={fileInputRef} onChange={onFilesSelected} />
 
             {(nodeMedia.length > 0 || pendingMediaUploads.length > 0) && (
               <section className={SIDEBAR_SECTION_CLASS}>

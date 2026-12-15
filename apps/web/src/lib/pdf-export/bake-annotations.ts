@@ -6,8 +6,8 @@
 // nothing Node-specific.
 
 import { isAddedPageIndex } from "@/lib/page-order";
-import { PDFArray, PDFName, PDFNumber, PDFWriter } from "pdf-lib";
-import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
+import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRef, PDFStream, PDFWriter } from "pdf-lib";
+import type { PDFDocument, PDFObject, PDFPage } from "pdf-lib";
 import { imageBytes } from "@/lib/inserted-image";
 import { writeAndAttach, type AdapterContext } from "./adapters";
 import {
@@ -91,6 +91,31 @@ async function loadPdfDocument(
       );
     }
     throw new PdfExportError("The source PDF is malformed or unsupported.");
+  }
+}
+
+// pdf-lib writes every registered object, including detached annotations.
+// Follow the trailer after all edits and embeds so a removed comment's text
+// and appearance leave the file, but fonts or images still in use survive.
+function dropDetachedObjects({ context }: PDFDocument) {
+  const pending: (PDFObject | undefined)[] = Object.values(context.trailerInfo);
+  const reached = new Set<PDFRef>();
+  while (pending.length) {
+    const object = pending.pop();
+    if (object instanceof PDFRef) {
+      if (reached.has(object)) continue;
+      reached.add(object);
+      pending.push(context.lookup(object));
+    } else if (object instanceof PDFStream) {
+      pending.push(object.dict);
+    } else if (object instanceof PDFDict) {
+      for (const [, value] of object.entries()) pending.push(value);
+    } else if (object instanceof PDFArray) {
+      for (const value of object.asArray()) pending.push(value);
+    }
+  }
+  for (const [ref] of context.enumerateIndirectObjects()) {
+    if (!reached.has(ref)) context.delete(ref);
   }
 }
 
@@ -371,6 +396,7 @@ export async function bakeAnnotationsIntoPdf(
   // the size preflight below is exact. Default-page insertion and
   // field appearance updates stay disabled so save cannot add objects after it.
   await pdfDoc.flush();
+  if (audit.removed > 0) dropDetachedObjects(pdfDoc);
   const expectedOutputSize = await enforceOutputAllocationLimit(pdfDoc);
   const expectedIndirectObjectCount = pdfDoc.context.enumerateIndirectObjects().length;
   throwIfPdfExportAborted(options.signal);

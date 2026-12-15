@@ -26,9 +26,10 @@ import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { useSelectionMode } from "./selection/selection-mode";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
-import { importedQuickBarMark, patchImportedPaint } from "./selection/imported-mark-paint";
+import { copyOrigin, samePdf } from "@/lib/imported-copy-origin";
+import { importedQuickBarMark, patchImportedPaint, resolveImportedPaint } from "./selection/imported-mark-paint";
 import { applyImportedPdfAnnotationEdits } from "./pdf-imported-annotation-edits";
-import { useImportedPdfAnnotationEditPageScope } from "./pdf-imported-annotation-overlay-edit-context";
+import { importedPdfAnnotationEditScopeKey, useImportedPdfAnnotationEditPageScope } from "./pdf-imported-annotation-overlay-edit-context";
 import {
   PdfImportedAnnotationItem,
   PdfImportedAnnotationSelectionBox,
@@ -44,6 +45,7 @@ import {
   scaledImportedAnnotationBox,
   type ImportedAnnotationDragMode,
 } from "./pdf-imported-annotation-overlay-model";
+import { isModalDialogOpen, shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 import { useViewerActiveState } from "./viewer-active-state";
 import { useIsReadonly } from "./viewer-mode";
 import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit-actions";
@@ -78,6 +80,17 @@ function mergeImportedAnnotationSelection(
   return incoming;
 }
 
+// Neighboring pages stay mounted for preloading and also receive window keys.
+function pageInView(layer: HTMLElement | null) {
+  if (!layer) return false;
+  const viewport = layer.closest('[data-testid="viewer-viewport"]');
+  if (!viewport) return true;
+  const view = viewport.getBoundingClientRect();
+  const page = layer.getBoundingClientRect();
+  return page.right > view.left && page.left < view.right &&
+    page.bottom > view.top && page.top < view.bottom;
+}
+
 function isImportedAnnotationEditKey(key: string) {
   return (
     key === "Delete" ||
@@ -92,6 +105,7 @@ function isImportedAnnotationEditKey(key: string) {
 }
 
 export function PdfImportedAnnotationOverlay({
+  sourcePageIndex,
   width,
   height,
   userScale,
@@ -106,6 +120,7 @@ export function PdfImportedAnnotationOverlay({
   onSelectionChange,
   onAnnotationsChange,
 }: {
+  sourcePageIndex?: number;
   width: number;
   height: number;
   userScale: number;
@@ -241,15 +256,13 @@ export function PdfImportedAnnotationOverlay({
     editScope !== null &&
     editActions.status !== "saving";
   const keyboardEditOwnershipKey =
-    ownsActiveViewer && editScope
-      ? [
-          editScope.walkthroughId,
-          editScope.floorId,
-          editScope.assetId,
-          editScope.sourceAssetId,
-          editScope.pageIndex,
-        ].join("\u0000")
+    ownsActiveViewer && editScope && activeViewer.walkthroughId === editScope.walkthroughId
+      ? importedPdfAnnotationEditScopeKey(editScope)
       : null;
+  const accepts = useCallback((clip: ReturnType<typeof readCopiedImportedMark>) =>
+    !!keyboardEditOwnershipKey && !!clip && (clip.scope === keyboardEditOwnershipKey ||
+      !!(editScope && clip.origin && samePdf(clip.origin, editScope))), [editScope, keyboardEditOwnershipKey]);
+  const canPasteHere = accepts(clipboard);
   useEffect(
     () => () => {
       keyboardEditGenerationRef.current += 1;
@@ -370,11 +383,14 @@ export function PdfImportedAnnotationOverlay({
     if (!canEdit && !drainingKeyboardEditsRef.current) return;
     const clip = readCopiedImportedMark();
     const source = command === "paste"
-      ? (clip?.scope === keyboardEditOwnershipKey ? clip.annotation : undefined)
+      ? (accepts(clip) ? clip?.annotation : undefined)
       : annotation;
     if (!source || !/^(square|circle)$/i.test(source.subtype)) return;
     const copy = (annotation: PdfImportedAnnotation) => copyImportedMark({
       scope: keyboardEditOwnershipKey, walkthroughId: editScope.walkthroughId, pageKey, annotation,
+      ...(annotation.copyOrigin || (sourcePageIndex ?? editScope.pageIndex) <= 9999 ? { origin: copyOrigin({ ...editScope, pageIndex: sourcePageIndex ?? editScope.pageIndex }, annotation) } : {}),
+      paint: resolveImportedPaint(annotation, annotationAppearances.get(annotation.copySourceId ?? annotation.id)?.originalPaint),
+      explicit: command === "copy" || command === "cut",
     });
     if (command === "copy" || command === "cut") {
       if (command === "cut" && source.style?.locked) return;
@@ -382,16 +398,18 @@ export function PdfImportedAnnotationOverlay({
       if (command === "copy") return;
     }
     if (command === "duplicate" || command === "paste") {
+      const cross = command === "paste" && clip?.scope !== keyboardEditOwnershipKey ? clip : null;
       const offset = 16 * (source.metadata.viewportScale ?? 1);
       const lastRank = orderedAnnotations.at(-1)?.rank ?? 0;
       const next = clampImportedAnnotationToPage({
         ...source,
         id: `copy:${crypto.randomUUID()}`,
         copySourceId: source.copySourceId ?? source.id,
+        ...(cross ? { copyOrigin: cross.origin } : {}),
         left: at ? at.xPct * pageWidth - source.width / 2 : source.left + offset,
         top: at ? at.yPct * pageHeight - source.height / 2 : source.top + offset,
         hidden: false, editRevision: 0,
-        style: { ...source.style, locked: false, order: lastRank + 1024 },
+        style: { ...source.style, ...cross?.paint, locked: false, order: lastRank + 1024 },
       }, pageWidth, pageHeight);
       if (command === "paste" && !at) copy(next);
       keyboardEditQueueRef.current.push({
@@ -407,7 +425,7 @@ export function PdfImportedAnnotationOverlay({
       command === "lock" ? {...current, style: {...current.style, locked: !current.style?.locked}}
         : {...current, hidden: true}});
     void drainKeyboardEdits();
-  }, [canEdit, editScope, interactive, isReadonly, pageKey, keyboardEditOwnershipKey, orderedAnnotations, pageWidth, pageHeight, selectImportedAnnotations, drainKeyboardEdits]);
+  }, [accepts, sourcePageIndex, annotationAppearances, canEdit, editScope, interactive, isReadonly, pageKey, keyboardEditOwnershipKey, orderedAnnotations, pageWidth, pageHeight, selectImportedAnnotations, drainKeyboardEdits]);
 
   useEffect(() => addWalkthroughEventListener("walkthrough.pdfAnnotations.paste.requested", ({ detail }) => {
     if (detail.walkthroughId === editScope?.walkthroughId && detail.pageKey === pageKey)
@@ -432,34 +450,38 @@ export function PdfImportedAnnotationOverlay({
       ) {
         return;
       }
+      const command = markClipboardCommand(e);
+      const direction = zOrderDirectionForKey(e);
+      if (!isImportedAnnotationEditKey(e.key) && !command && !direction) return;
+      if (command === "paste") {
+        const viewport = layerRef.current?.closest<HTMLElement>('[data-testid="viewer-viewport"]');
+        const targetKey = viewport?.dataset.activePageKey || viewport?.querySelector<HTMLElement>("[data-page-key]:hover")?.dataset.pageKey || clipboard?.pageKey;
+        if (targetKey !== pageKey) return;
+      }
+      if (command === "paste" && (e.defaultPrevented || shouldIgnoreViewerHotkeyTarget(document.activeElement) || isModalDialogOpen())) return;
+      if (!primarySelectedAnnotationId && !dragRef.current && !(command === "paste" && canPasteHere)) return;
+      if (!pageInView(layerRef.current)) return;
       // A pointer drag owns its frozen starting revision until pointer-up.
-      if (dragRef.current && isImportedAnnotationEditKey(e.key)) {
+      if (dragRef.current) {
         e.preventDefault();
         return;
       }
       const selected = annotationsRef.current.find(
-        (annotation) => annotation.id === primarySelectedAnnotationId,
+        (annotation) => annotation.id === primarySelectedAnnotationId && !annotation.hidden &&
+          !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id),
       );
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
-        const command = markClipboardCommand(e);
+      if (command) {
         const pickedText = window.getSelection();
         if ((command === "cut" || command === "copy") && pickedText && !pickedText.isCollapsed) return;
-        if (command && (selected && /^(square|circle)$/i.test(selected.subtype) || command === "paste" && clipboard?.scope === keyboardEditOwnershipKey) &&
-          (command !== "paste" || clipboard?.scope === keyboardEditOwnershipKey)) {
+        if (command === "paste" ? canPasteHere
+          : selected && /^(square|circle)$/i.test(selected.subtype)) {
           e.preventDefault();
           e.stopImmediatePropagation();
           runShapeCommand(command, selected);
           return;
         }
       }
-      if (
-        !selected || selected.style?.locked ||
-        selected.hidden ||
-        unsupportedAppearanceIds.has(selected.copySourceId ?? selected.id)
-      ) {
-        return;
-      }
-      const direction = zOrderDirectionForKey(e);
+      if (!selected || selected.style?.locked) return;
       if (direction && keyboardEditOwnershipKey && /^(square|circle)$/i.test(selected.subtype)) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -513,7 +535,7 @@ export function PdfImportedAnnotationOverlay({
     primarySelectedAnnotationId,
     arrange,
     runShapeCommand,
-    clipboard,
+    canPasteHere, clipboard, pageKey,
     keyboardEditOwnershipKey,
     selectImportedAnnotations,
     unsupportedAppearanceIds,
@@ -559,7 +581,8 @@ export function PdfImportedAnnotationOverlay({
     setSelectionFromExternal,
   ]);
 
-  if (!width || !height || visibleAnnotations.length === 0) return null;
+  // Keep a measurable paste target after cutting the last shape.
+  if (!width || !height || (!visibleAnnotations.length && !canPasteHere)) return null;
 
   // The layer turns with its page, so screen moves map back through the turn.
   function localDelta(e: ReactPointerEvent<Element>) {
@@ -695,6 +718,7 @@ export function PdfImportedAnnotationOverlay({
     <div
       ref={layerRef}
       data-pdf-imported-annotation-layer
+      data-imported-paste-page={canPasteHere ? pageKey : undefined}
       data-pdf-imported-annotation-count={visibleAnnotations.length}
       style={{
         position: "absolute",
@@ -818,7 +842,7 @@ export function PdfImportedAnnotationOverlay({
         : null}
       {canEdit && menu && menuAnnotation && <ImportedShapeMenu {...menu} locked={Boolean(menuAnnotation.style?.locked)}
         selectionTarget={() => layerRef.current?.querySelector("[data-pdf-imported-annotation-selection-box]") ?? null}
-        canPaste={clipboard?.scope === keyboardEditOwnershipKey}
+        canPaste={canPasteHere}
         stack={orderedAnnotations} index={visibleAnnotations.indexOf(menuAnnotation)}
         onCommand={command => runShapeCommand(command, menuAnnotation)}
         onColour={phone && /^(square|circle)$/i.test(menuAnnotation.subtype) ? () => setColourFor(menuAnnotation.id) : undefined}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 import { resetMarkupsStore } from "../markups/markups-store";
@@ -40,6 +40,7 @@ afterEach(() => {
 
 it("opens the phone sheet from both Properties controls, with the selected mark's fields (#650)", async () => {
   vi.stubGlobal("innerWidth", 390);
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ annotations: [mark] })));
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: query.includes("max-device-width: 599px"), addEventListener() {}, removeEventListener() {},
   }));
@@ -84,8 +85,18 @@ it("opens the phone sheet from both Properties controls, with the selected mark'
   expect(screen.getByTestId("properties-panel-backdrop")).toBeTruthy();
   expect(within(panel).getByLabelText<HTMLInputElement>("X").value).toBe("60");
 
-  fireEvent.click(within(panel).getByRole("button", { name: "Close properties" }));
-  await waitFor(() => expect(screen.queryByTestId("properties-panel")).toBeNull());
+  // Flush the slide-out timer after the sheet enters its closing phase.
+  // A busy worker can otherwise miss the real-time waitFor deadline.
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    await act(async () => {
+      fireEvent.click(within(panel).getByRole("button", { name: "Close properties" }));
+    });
+    await act(async () => { await vi.runOnlyPendingTimersAsync(); });
+    expect(screen.queryByTestId("properties-panel")).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
   // The phone bar keeps More, as Survey's ('phone-mark-more'); a long press
   // (the mark's context menu) opens the same full mark menu.
   expect(screen.getByRole("button", { name: "More" })).toBeTruthy();

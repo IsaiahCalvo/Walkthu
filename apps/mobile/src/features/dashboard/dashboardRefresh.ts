@@ -98,3 +98,13 @@ function syncResultMessage(result: SyncOutboxResult, remoteRefreshed: boolean) {
   if (!remoteRefreshed) return DASHBOARD_REFRESH_FAILED_MESSAGE;
   return "Up to date.";
 }
+
+/** Settings sends the local queue but does not refresh the dashboard. */
+export function settingsSyncMessage(result: SyncOutboxResult) {
+  if (result.outcome === "offline") return "Offline. Changes stay on this device until it is back online.";
+  if (result.outcome === "aborted") return DASHBOARD_SESSION_CHANGED_MESSAGE;
+  if (result.deadLettered > 0) return "Some changes need attention before they can sync.";
+  if (result.failed > 0) return "Some changes could not sync yet. They stay queued.";
+  if (result.delayed > 0) return "Some changes are waiting to retry.";
+  return `Up to date. ${result.synced} change${result.synced === 1 ? "" : "s"} sent.`;
+}

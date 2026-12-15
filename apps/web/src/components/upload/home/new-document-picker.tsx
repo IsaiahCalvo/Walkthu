@@ -16,6 +16,8 @@ import { createSuiteProject } from "@/lib/suite/project-client";
 import type { ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
+import { HomeSearchField } from "./home-search-field";
+import type { ImportSource } from "./import-source";
 import { GoogleDrivePicker } from "./google-drive-picker";
 
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((module) => module.OneDrivePicker), { ssr: false });
@@ -31,6 +33,7 @@ type Props = {
   onNewDocument?: () => Promise<void>;
   onProjectCreated: (project: ProjectEntry) => void;
   storageOnly?: boolean;
+  initialSource?: ImportSource | null;
 };
 
 async function accountDocuments(source: Source, project?: ProjectEntry | null): Promise<Entry[]> {
@@ -38,7 +41,7 @@ async function accountDocuments(source: Source, project?: ProjectEntry | null): 
     const db = createClient();
     const { data: { user } } = await db.auth.getUser();
     if (!user) throw new Error("Sign in to see Survey documents.");
-    let query = db.schema("public").from("documents").select("id,name,file_path,project_id").is("user_archived_at", null).eq("archived", false);
+    let query = db.schema("public").from("documents").select("id,name,file_path,project_id").is("user_archived_at", null).is("superseded_by", null).eq("archived", false);
     query = project ? query.eq("project_id", project.id) : query.eq("user_id", user.id);
     const { data, error } = await query.order("name");
     if (error) throw error;
@@ -95,10 +98,15 @@ export async function downloadSurveyPdf(name: string, path: string): Promise<Fil
   return new File([data], `${name.replace(/\.pdf$/i, "")}.pdf`, { type: "application/pdf" });
 }
 
-export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onProjectCreated, storageOnly }: Props) {
+export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onProjectCreated, storageOnly, initialSource }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const keepFocus = useDialogFocus(dialog);
-  const [source, setSource] = useState<Source | null>(null);
+  const [source, setSource] = useState<Source | null>(
+    initialSource === "survey" || initialSource === "plot" ? initialSource : null,
+  );
+  const showMicrosoft = !initialSource || initialSource === "microsoft";
+  const showDrive = !initialSource || initialSource === "drive";
+  const [search, setSearch] = useState("");
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -107,6 +115,8 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
   const [newProject, setNewProject] = useState(false);
   const [name, setName] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const query = search.trim().toLowerCase();
+  const results = entries?.filter(({ name }) => !query || name.toLowerCase().includes(query));
 
   useEffect(() => {
     const node = dialog.current;
@@ -117,11 +127,12 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
 
   useEffect(() => {
     let active = true;
+    if (!showMicrosoft) return;
     void Promise.resolve().then(() => microsoftStatus(createClient())).then((status) => {
       if (active && !isDriveError(status)) setMicrosoftConnected(status.connected);
     }).catch(() => {});
     return () => { active = false; };
-  }, []);
+  }, [showMicrosoft]);
 
   async function openOneDrive() {
     if (microsoftConnected !== false) {
@@ -185,24 +196,25 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
       onKeyDown={keepFocus}
       onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
       <header className={DIALOG_HEAD}>
-        <h2 id="new-document-heading" className={DIALOG_TITLE}>{storageOnly ? "Connected Storage" : "New / Import"}</h2>
+        <h2 id="new-document-heading" className={DIALOG_TITLE}>{initialSource ? "Import into Walkthru" : storageOnly ? "Connected Storage" : "New / Import"}</h2>
         <DialogCloseButton onClick={onClose} disabled={busy} touchTarget />
       </header>
       <div className="space-y-4 px-[18px] pb-[18px]">
-        {!storageOnly && <>
-          <div className="flex flex-wrap gap-2">
+        {!storageOnly && (!initialSource || source) && <>
+          {!initialSource && <div className="flex flex-wrap gap-2">
             {onNewDocument && <button className={BUTTON} disabled={busy} onClick={() => {
               setBusy(true);
               setError("");
               void onNewDocument().then(onClose, (failure) => { setBusy(false); setError(failure.message); });
             }}>New document</button>}
-            {!project && <button className={BUTTON} aria-expanded={newProject} onClick={() => setNewProject(!newProject)}>New project</button>}
-          </div>
+            {!project && <button className={BUTTON} aria-expanded={newProject} disabled={busy} onClick={() => setNewProject(!newProject)}>New project</button>}
+          </div>}
           {newProject && <form className="flex gap-2" onSubmit={(event) => {
             event.preventDefault();
+            if (busy || !name.trim()) return;
             setBusy(true);
             setError("");
-            void createSuiteProject(name).then((entry) => { onProjectCreated(entry); onClose(); },
+            void createSuiteProject(name.trim()).then((entry) => { onProjectCreated(entry); onClose(); },
               (failure) => { setBusy(false); setError(failure.message); });
           }}>
             <input className={`${DIALOG_INPUT} min-w-0 flex-1`} aria-label="Project name" placeholder="Project name" required maxLength={200} value={name} onChange={(event) => setName(event.target.value)} />
@@ -215,6 +227,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
                 onClick={() => {
                   if (app === source) return;
                   setEntries(null);
+                  setSearch("");
                   setError("");
                   setSource(app);
                 }} disabled={busy}>{app === "survey" ? "Survey" : "Plot"}</button>)}
@@ -222,8 +235,10 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
             {source && entries === null && !error && <p role="status" className={PAGE_COUNT}>Loading documents…</p>}
             {source && entries === null && error && <button className={BUTTON} onClick={() => { setError(""); setAttempt(attempt + 1); }}>Try again</button>}
             {entries?.length === 0 && <p className={PAGE_COUNT}>{source === "plot" ? "No Plot drawings in your projects yet." : "No Survey documents yet."}</p>}
-            {!!entries?.length && <ul className="max-h-48 divide-y divide-[var(--rule)] overflow-y-auto rounded-md border border-[var(--rule)]">
-              {entries.map((entry) => {
+            {!!entries?.length && <HomeSearchField label={source === "plot" ? "Search Plot drawings" : "Search Survey documents"} value={search} onChange={setSearch} />}
+            {!!entries?.length && !results?.length && <p className={PAGE_COUNT} role="status">No names match your search.</p>}
+            {!!results?.length && <ul className="max-h-48 divide-y divide-[var(--rule)] overflow-y-auto rounded-md border border-[var(--rule)]">
+              {results.map((entry) => {
                 const href = entry.projectId && entry.canImport !== false && (
                   entry.transferId ? importHref(entry.projectId, { transfer: entry.transferId }) :
                     entry.openUrl && entry.hasCloudFile !== false ? importHref(entry.projectId, { plotJob: entry.id }) : null
@@ -231,6 +246,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
                 return <li key={`${entry.projectId ?? ""}:${entry.id}`} className="flex flex-wrap items-center justify-between gap-2 p-2 text-sm">
                   <div className="min-w-0 flex-1">
                     <p className="break-words">{entry.name}</p>
+                    {!href && source === "survey" && !entry.path && <p className={PAGE_COUNT}>No PDF is available for this document.</p>}
                     {!entry.transferId && entry.openUrl && entry.hasCloudFile === false && <p className={PAGE_COUNT}>{LOCAL_PLOT_JOB}</p>}
                   </div>
                   {href ? <Link className={BUTTON} href={href}>Import into Walkthru</Link> :
@@ -241,19 +257,19 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
             </ul>}
           </section>
         </>}
-        <section aria-label="From Cloud Storage" className="space-y-2 border-t border-[var(--rule)] pt-3">
+        {(showMicrosoft || showDrive) && <section aria-label="From Cloud Storage" className="space-y-2 border-t border-[var(--rule)] pt-3">
           <h3 className="text-sm font-semibold">From Cloud Storage</h3>
           <div className="flex flex-col items-start gap-2">
-            <button className={BUTTON} disabled={busy} onClick={() => void openOneDrive()}>
+            {showMicrosoft && <button className={BUTTON} disabled={busy} onClick={() => void openOneDrive()}>
               {microsoftConnected === false ? "Connect OneDrive / SharePoint" : "OneDrive / SharePoint"}
-            </button>
-            <GoogleDrivePicker disabled={busy} onPicked={picked} onPickerVisibility={(visible) => {
+            </button>}
+            {showDrive && <GoogleDrivePicker disabled={busy} onPicked={picked} onPickerVisibility={(visible) => {
               if (visible) dialog.current?.close();
               else dialog.current?.showModal?.();
-            }} />
+            }} />}
           </div>
-        </section>
-        {!storageOnly && <section aria-label="From this device" className="space-y-2 border-t border-[var(--rule)] pt-3">
+        </section>}
+        {!storageOnly && (!initialSource || initialSource === "file") && <section aria-label="From this device" className="space-y-2 border-t border-[var(--rule)] pt-3">
           <h3 className="text-sm font-semibold">From this device</h3>
           <p className={PAGE_COUNT}>PDF, Visio, Excel as reference pages, job packages and images</p>
           <label className={BUTTON_PRIMARY}>

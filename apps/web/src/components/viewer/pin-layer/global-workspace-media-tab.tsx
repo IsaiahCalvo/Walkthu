@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaFileInput } from "./media-file-input";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { dropPendingMedia } from "@/lib/pending-media";
@@ -19,7 +20,6 @@ import type { PendingMediaUpload } from "./pin-state";
 import { MediaCarousel } from "./media-carousel";
 import { MediaLightbox } from "./media-lightbox";
 
-const MAX_MEDIA_FILES = 10;
 
 export type GlobalWorkspaceMediaTabProps = {
   walkthroughId: string;
@@ -136,7 +136,7 @@ export function GlobalWorkspaceMediaTab({
   }
 
   function onMediaFilesSelected(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []).slice(0, MAX_MEDIA_FILES);
+    const files = Array.from(event.target.files ?? []);
     event.target.value = "";
     for (const file of files) {
       const kind = file.type.startsWith("video/") ? "video" : "photo";
@@ -177,15 +177,7 @@ export function GlobalWorkspaceMediaTab({
               </svg>
               Add photos or video
             </button>
-            <input
-              ref={mediaInputRef}
-              type="file"
-              accept="image/*,video/*"
-              multiple
-              onChange={onMediaFilesSelected}
-              className="hidden"
-              aria-hidden
-            />
+            <MediaFileInput inputRef={mediaInputRef} onChange={onMediaFilesSelected} />
           </>
         )}
 

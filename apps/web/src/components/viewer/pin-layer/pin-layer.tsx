@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type ReactElement } from "react";
+import { usePublishSearchNodes } from "../floor-rail-node-search";
 import { nextDefaultNodeTitle } from "./node-default-title";
 import { NotesLoadedContext } from "./notes-loaded-context";
 import { PinOverlay } from "./pin-overlay";
@@ -228,6 +229,7 @@ export function PinLayer({
       state.deletedNodeIds,
     ],
   );
+  usePublishSearchNodes(effectiveNodes, state.optimisticPositions);
   const nextNodeTitle = useMemo(() => nextDefaultNodeTitle(effectiveNodes), [effectiveNodes]);
   const pageLocationByPage = useMemo(() => mapPageLocationFields(pageLocations), [pageLocations]);
 

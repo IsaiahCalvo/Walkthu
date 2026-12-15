@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
+import { LinkedDocumentActions } from "./linked-document-actions";
 import { useHomeLayout } from "./use-home-layout";
 import { useHomeGlide } from "./use-home-glide";
 import { WalkthroughCard } from "./walkthrough-card";
@@ -462,6 +463,9 @@ export function HomeIndex({
         </div>
       </header>
 
+      {userId && onWalkthroughAction ? (
+        <LinkedDocumentActions key={userId} userId={userId} onAction={onWalkthroughAction} />
+      ) : null}
       {deleteError ? (
         <Notice kind="error" name="delete-error">Couldn&rsquo;t delete: {deleteError}</Notice>
       ) : null}

@@ -81,6 +81,47 @@ function buildNodeContentAudit({
   return audit;
 }
 
+const FLOOR_ASSET_FIELDS = "id,kind,format,storage_path,original_filename,width,height,source_asset_id,deleted_at";
+
+// Embedded relations inherit PostgREST's row limit (supabase/config.toml).
+// Only re-read a floor if that limit was reached or its active file is missing.
+async function completeFloorAssets(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  walkthroughId: string,
+  floor: FloorRecord,
+): Promise<FloorRecord> {
+  const embedded = floor.floor_assets ?? [];
+  if (embedded.length < 1000 && (!floor.active_asset_id || embedded.some(asset => asset.id === floor.active_asset_id))) {
+    return floor;
+  }
+  const assets: FloorRecord["floor_assets"] = [];
+  const seen = new Set<string>();
+  let expected: number | null = null;
+  const pageSize = 500;
+  for (;;) {
+    const { data, count, error } = await supabase
+      .from("floor_assets")
+      .select(FLOOR_ASSET_FIELDS, { count: "exact" })
+      .eq("walkthrough_id", walkthroughId)
+      .eq("floor_id", floor.id)
+      .is("deleted_at", null)
+      .order("id")
+      .range(assets.length, assets.length + pageSize - 1);
+    if (error) throw error;
+    if (count === null || (expected !== null && expected !== count)) {
+      throw new Error("Floor assets changed while loading");
+    }
+    expected = count;
+    for (const asset of data ?? []) {
+      if (seen.has(asset.id)) throw new Error("Floor assets changed while loading");
+      seen.add(asset.id);
+      assets.push(asset);
+    }
+    if (assets.length === count) return { ...floor, floor_assets: assets };
+    if (!data?.length || assets.length > count) throw new Error("Incomplete floor assets");
+  }
+}
+
 export async function getWalkthroughDetails(
   walkthroughId: string,
   options: { detailLevel?: "initial" | "full" } = {},
@@ -160,7 +201,7 @@ export async function getWalkthroughDetails(
       .from("floors")
       // The explicit FK avoids PostgREST ambiguity when embedding floor assets.
       .select(
-        "id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height,source_asset_id,deleted_at)",
+        `id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(${FLOOR_ASSET_FIELDS})`,
       )
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
@@ -219,7 +260,12 @@ export async function getWalkthroughDetails(
   }
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
-  const floorRows = (floors as FloorRecord[] | null) ?? [];
+  const floorRows = await Promise.all(
+    ((floors as FloorRecord[] | null) ?? []).map(floor => completeFloorAssets(supabase, walkthroughId, floor)),
+  ).catch(cause => {
+    logDetailsQueryErrors(walkthroughId, { floorsErr: cause });
+    throw new WalkthroughFloorsLoadError(walkthroughId, cause);
+  });
   const firstDisplayedFloor = floorRows.find(
     (floor) =>
       floor.active_asset_id &&
@@ -343,8 +389,8 @@ export async function getWalkthroughDetails(
   if (process.env.NODE_ENV !== "production") {
     console.log("[getWalkthroughDetails] result", {
       walkthroughId,
-      floorsCount: ((floors as FloorRecord[] | null) ?? []).length,
-      floorAssetsTotal: ((floors as FloorRecord[] | null) ?? []).reduce(
+      floorsCount: floorRows.length,
+      floorAssetsTotal: floorRows.reduce(
         (n, f) => n + (f.floor_assets?.length ?? 0),
         0,
       ),

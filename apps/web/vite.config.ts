@@ -75,6 +75,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: {
           app: path.join(webRoot, "index.html"),
+          mobilePlanEditor: path.join(webRoot, "mobile-plan-editor.html"),
           mobilePlanPreview: path.join(webRoot, "mobile-plan-preview.html"),
         },
         output: {

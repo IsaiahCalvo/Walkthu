@@ -1,5 +1,6 @@
 "use server";
 
+import { samePdf } from "@/lib/imported-copy-origin";
 import { isDeepStrictEqual } from "node:util";
 import { requireUser } from "@/lib/auth";
 import {
@@ -59,6 +60,7 @@ type CommitRpcRow = {
   rotation_deg?: unknown;
   hidden?: unknown;
   copy_source_id?: unknown;
+  copy_origin?: unknown;
   style?: unknown;
   revision?: unknown;
   updated_at?: unknown;
@@ -94,6 +96,7 @@ function validateInput(
   for (const edit of input.edits) {
     const validationError = validateImportedPdfAnnotationEditProposal(edit);
     if (validationError) return validationError;
+    if (edit.copyOrigin && !samePdf(input, edit.copyOrigin)) return "Invalid copy scope.";
     if (sourceIds.has(edit.sourceId)) return "Duplicate edit source id.";
     sourceIds.add(edit.sourceId);
   }
@@ -147,6 +150,7 @@ function parsePresentRow(
     },
     rotationDeg: row.rotation_deg,
     hidden: row.hidden,
+    ...(row.copy_origin == null ? {} : { copyOrigin: row.copy_origin }),
     ...(row.copy_source_id == null ? {} : {copySourceId: row.copy_source_id}),
     ...(row.style === undefined ? {} : { style: row.style }),
     revision: row.revision,
@@ -168,6 +172,7 @@ function isExactCommittedEdit(
     edit.rotationDeg === requested.rotationDeg &&
     edit.hidden === requested.hidden &&
     edit.copySourceId === requested.copySourceId &&
+    isDeepStrictEqual(edit.copyOrigin, requested.copyOrigin) &&
     (requested.style === undefined || isDeepStrictEqual(edit.style, requested.style))
   );
 }
@@ -225,7 +230,7 @@ export async function commitImportedPdfAnnotationEditsAction(
   const scope = { floorId, assetId, sourceAssetId, pageIndex };
   async function loadCurrent(sourceIds: string[]) {
     const { data, error } = await supabase.from("imported_pdf_annotation_edits")
-      .select("source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, style, copy_source_id, revision, updated_at")
+      .select("source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, style, copy_source_id, copy_origin, revision, updated_at")
       .eq("walkthrough_id", input.walkthroughId).eq("floor_id", floorId)
       .eq("asset_id", assetId).eq("source_asset_id", sourceAssetId)
       .eq("page_index", pageIndex).in("source_annotation_id", sourceIds);
@@ -250,6 +255,7 @@ export async function commitImportedPdfAnnotationEditsAction(
         ...edit,
         style: input.edits[i]!.style ?? current?.get(edit.sourceId)?.style ?? {},
         copySourceId: input.edits[i]!.copySourceId ?? null,
+        ...(input.edits[i]!.copyOrigin ? { copyOrigin: input.edits[i]!.copyOrigin } : {}),
       }));
       const { data, error } = await supabase.rpc("commit_selected_annotation_edits", {
         p_walkthrough_id: input.walkthroughId,

@@ -118,6 +118,7 @@ export function placeImportedEditsOnCopies(
   return edits.flatMap((edit) => {
     if (!isAddedPageIndex(edit.pageIndex)) return [edit];
     const added = placed.get(edit.pageIndex);
+    if (added && edit.copyOrigin) return [{ ...edit, pageIndex: added.at }];
     if (!added || added.copyOf === undefined) return [];
     const match = PDFJS_REF.exec(edit.copySourceId ?? edit.sourceId);
     const sourceRefs = annotRefs(pdfDoc.getPage(added.copyOf));

@@ -317,11 +317,13 @@ function mockSupabase({
 
 function listQuery<T>(data: T, error: unknown = null) {
   const query = {
+    data, error,
     select: vi.fn(() => query),
     eq: vi.fn(() => query),
     in: vi.fn(() => query),
     is: vi.fn(() => query),
-    order: vi.fn(async () => ({ data, error })),
+    order: vi.fn(() => query),
+    range: vi.fn(async () => ({ data, error })),
   };
   return query;
 }

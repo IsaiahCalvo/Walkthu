@@ -57,6 +57,7 @@ import { useViewerAudioSession } from "./use-viewer-audio-session";
 import { useViewerDragPan } from "./use-viewer-drag-pan";
 import { useViewerInitialCentering } from "./use-viewer-initial-centering";
 import { reloadViewerFitted } from "./viewer-session";
+import { MobileSheetHandoff } from "./mobile-sheet-handoff";
 import { useViewerPageNavigation } from "./use-viewer-page-navigation";
 import { useLiveThumbnailCapture } from "./use-live-thumbnail-capture";
 import { useViewerToolState } from "./use-viewer-tool-state";
@@ -67,6 +68,7 @@ import { MarksHiddenChip } from "./marks-hidden-chip";
 import { useMarksHiddenGuard } from "./marks-hidden";
 import { useFitShortcutKeys } from "./fit-shortcut-keys";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
+import { NodeSearchProvider } from "./floor-rail-node-search";
 import { SelectionModeProvider } from "./selection/selection-mode";
 import { NodeSelectionToolbarProvider } from "./pin-layer/node-selection-toolbar-context";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
@@ -492,6 +494,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   useViewerTouchNavigation({
     viewportRef, transformRef, viewportSizeRef, layerNaturalRef,
     canPan: activeTool === "pan" || activeTool === "select", isActive,
+    panTool: activeTool === "pan", zoomLayerRef,
     applyLiveTransform, notifyViewerInteraction, setZoomMode,
   });
 
@@ -548,6 +551,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         activeFloorId={activeSheetEntry?.floorId ?? null}
       >
       <SelectionModeProvider activeTool={activeTool} isActive={isActive} onSelectTool={() => setActiveTool("select")}>
+      <NodeSearchProvider>
       <NodeSelectionToolbarProvider visibleTileLimit={nodeToolbarVisibleCount}>
         <div
           data-testid="walkthrough-viewer"
@@ -632,6 +636,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               walkthroughId={initialData.id}
               floors={initialData.floors}
               nodes={initialData.nodes}
+              nodeTypes={initialData.nodeTypes}
+              onJumpToNode={(node) => {
+                void handleJumpToPagePoint(node.floor_id, node.pageIndex, node, "node");
+              }}
               pdfPageCounts={pdfPageCounts}
               activePageKey={activePageKey}
               searchResults={searchResults}
@@ -695,6 +703,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                       : "cursor-default"
                   }`}
                 >
+                  {isActive && !deviceFile ? (
+                    <MobileSheetHandoff walkthroughId={walkthroughId} entries={sheetEntries}
+                      floors={initialData.floors} counts={pdfPageCounts} fitting={isFittingPdf} jump={handleJump} />
+                  ) : null}
                   {!isEmpty && isFittingPdf ? (
                     <QuietLoading
                       testId="pdf-opening-progress"
@@ -817,6 +829,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         {isActive ? <KeyboardShortcutsSheet /> : null}
         {suiteMatch && isActive && !isEmpty ? <MarksHiddenChip /> : null}
       </NodeSelectionToolbarProvider>
+      </NodeSearchProvider>
       </SelectionModeProvider>
       </ViewerSaveBackProvider>
       </ViewerModeProvider>

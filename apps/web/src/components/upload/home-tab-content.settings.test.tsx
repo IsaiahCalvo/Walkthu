@@ -21,7 +21,7 @@ vi.mock("./home/projects-panel", () => ({
   }) => <div>Project {initialProjectId}, document {initialDocumentId}</div>,
 }));
 vi.mock("./home/settings-view", () => ({
-  SettingsView: () => <div>Settings content</div>,
+  SettingsView: ({ section }: { section: string }) => <div data-section={section}>Settings content</div>,
 }));
 vi.mock("./templates-panel", () => ({
   TemplatesPanel: () => <div>Template editor content</div>,
@@ -71,6 +71,24 @@ describe("HomeTabContent settings layout", () => {
       />,
     );
     expect(screen.getByText("Project p12, document pdf-2")).toBeTruthy();
+  });
+
+  it.each(["connected", "nodes", "capture", "subscription"])("opens %s from the mobile Settings menu", (tab) => {
+    navMocks.search = new URLSearchParams({ section: "settings", tab });
+    render(
+      <HomeTabContent
+        initialUpdatedAtReferenceTimeMs={0}
+        user={{
+          id: "user-1", email: null, verifiedDeletionEmail: null, displayName: null,
+          preferences: DEFAULT_USER_PREFERENCES, accountPlan: "free", billingPlanId: "free",
+        }}
+        walkthroughs={[]}
+        initialWalkthroughPageInfo={{ hasNextPage: false, nextCursor: null }}
+        templates={[]}
+        initialWorkspace={null}
+      />,
+    );
+    expect(screen.getByText("Settings content").getAttribute("data-section")).toBe(tab);
   });
 
   // KAL-917: Settings is a dialog over Home, as Survey's is; the section it
