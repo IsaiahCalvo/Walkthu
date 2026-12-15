@@ -89,6 +89,8 @@ vi.mock("./PlanView", () => ({
   },
 }));
 vi.mock("lucide-react-native", () => ({
+  ArrowUpRight: () => null, Circle: () => null, Cloud: () => null, Eraser: () => null, Highlighter: () => null,
+  Minus: () => null, Pentagon: () => null, Plus: () => null, Square: () => null, Spline: () => null,
   Tags: () => null, PanelsLeftRight: () => null, Hand: () => null, Camera: () => null, EllipsisVertical: () => null, PencilLine: () => null, Shapes: () => null, Type: () => null, Ruler: () => null, ChevronDown: () => null,
   ChevronLeft: () => null, ChevronRight: () => null, CirclePlus: () => null, ClipboardPaste: () => null,
   List: () => null, Copy: () => null, MessageSquareText: () => null, MousePointer2: () => null,
@@ -1373,4 +1375,22 @@ it("opens Pages from the dock, keeps bookmarks scoped to the account and lets th
   tap("Media");
   expect(screen.getByText("Media panel")).toBeTruthy();
   tap("Done");
+});
+
+it("opens the floating tools from the plan and keeps pen settings separate from highlights", async () => {
+  await ready();
+  tap("Show drawing tools");
+  tap("pen");
+  tap("Stroke color");
+  tap("Blue");
+  tap("Stroke width");
+  tap("5 pt");
+  expect(screen.getByText("5 pt")).toBeTruthy();
+  tap("highlighter");
+  expect(screen.getByText("20 pt")).toBeTruthy();
+  tap("pen");
+  expect(screen.getByText("5 pt")).toBeTruthy();
+  tap("Pan");
+  expect(screen.queryByRole("button", { name: "Stroke width" })).toBeNull();
+  expect(screen.getByTestId("plan").getAttribute("data-pan")).toBe("true");
 });

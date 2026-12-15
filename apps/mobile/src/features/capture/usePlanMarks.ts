@@ -1,3 +1,4 @@
+import { paintStroke, type ToolPaints } from "./toolPaint";
 import { measurementStroke, type MeasureKind } from "./pageMeasure";
 import type { MeasureScale } from "../../../../web/src/lib/measure/measure-scale";
 import { validVertices } from "./vertexPath";
@@ -22,7 +23,7 @@ function sheetKey(floorId: string | null, pageIndex: number) {
 }
 
 export function usePlanMarks(userId: string, walkthroughId: string, floorId: string | null, pageIndex: number,
-  fail: (error: unknown) => void, ownerId?: string) {
+  fail: (error: unknown) => void, ownerId?: string, paints?: ToolPaints) {
   // Accepted writes may outlive the screen. Keep their working set separate
   // from the next account or walkthrough, even while SQLite is still busy.
   const cache = useMemo(() => ({
@@ -244,7 +245,7 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
 
   function create(tool: Exclude<DrawTool, "eraser">, points: MarkPoint[], text?: string) {
     if (!floorId || !points.length || (!text?.trim() && (tool === "callout" || tool === "text"))) return;
-    const stroke = makeStroke(tool, points, text, draftPageWidth.current);
+    const stroke = paintStroke(makeStroke(tool, points, text, draftPageWidth.current), paints?.[tool]);
     if ((tool === "polygon" || tool === "polyline") && !validVertices(tool, points)) return;
     if (tool === "rectangle" || tool === "ellipse" || tool === "cloud") {
       const first = stroke.points[0]!;
