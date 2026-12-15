@@ -1,5 +1,6 @@
 "use client";
 
+import { PageUnavailable } from "./page-unavailable";
 import { useState } from "react";
 import type { FloorAssetFormat } from "@walkthrough/shared";
 import { HeicRenderer } from "./heic-renderer";
@@ -79,6 +80,7 @@ function RasterImage({
   // (Survey draws no fake page while a file opens, KAL-850); the viewer's thin
   // opening bar shows above it. When loaded, the <img> fades to 1 and the box goes.
   const [loaded, setLoaded] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   return (
     <div className="relative inline-block">
@@ -98,11 +100,15 @@ function RasterImage({
         data-format={format}
         src={signedUrl}
         alt={alt}
-        onLoad={() => setLoaded(true)}
+        onLoad={() => { setFailedUrl(null); setLoaded(true); }}
+        onError={() => { setFailedUrl(signedUrl); setLoaded(false); }}
         className={`max-w-full bg-white shadow-lg ${
           loaded ? "" : "absolute inset-0 opacity-0"
         }`}
       />
+      {failedUrl === signedUrl ? (
+        <div className="absolute inset-x-0 top-0"><PageUnavailable /></div>
+      ) : null}
     </div>
   );
 }

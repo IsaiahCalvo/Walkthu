@@ -20,6 +20,7 @@ import {
   sessionPrincipalId,
 } from "@/lib/sessionPrincipal";
 import type { LocalWalkthrough } from "@/storage/localDatabase";
+import { confirmSignOut } from "@/features/auth/accountActions";
 import { AuthScreen } from "@/features/auth/AuthScreen";
 import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
@@ -110,10 +111,11 @@ function AppShell() {
       setSession(nextSession);
     };
 
-    supabase.auth.getSession().then(async ({ data }) => {
+    void supabase.auth.getSession().then(async ({ data }) => {
       await applySession(data.session);
-      setLoading(false);
-    });
+    }).catch(() => {
+      Alert.alert("Could not restore your session", "Sign in again to open your documents.");
+    }).finally(() => setLoading(false));
 
     const {
       data: { subscription },
@@ -157,13 +159,6 @@ function AppShell() {
   const accountName = String(session?.user.user_metadata?.full_name ?? session?.user.user_metadata?.name ?? "").trim();
   const avatar = avatarInitials(accountName, session?.user.email);
 
-  function confirmSignOut() {
-    Alert.alert("Sign out?", "Documents saved on this device stay here until you sign in again.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Sign out", style: "destructive", onPress: () => void supabase.auth.signOut() },
-    ]);
-  }
-
   if (loading || (!fontsLoaded && !fontError)) {
     return (
       <View style={styles.loading}>
@@ -201,9 +196,9 @@ function AppShell() {
                       onAvatar={() => setAccountOpen(true)}
                     />
                   ) : tab === "projects" ? (
-                    <ProjectsTab key={session.user.id} avatar={avatar} onAvatar={() => setAccountOpen(true)} />
+                    <ProjectsTab key={session.user.id} userId={session.user.id} onOpenWalkthrough={setActiveWalkthrough} avatar={avatar} onAvatar={() => setAccountOpen(true)} />
                   ) : (
-                    <TemplatesTab userId={session.user.id} plan={session.user.app_metadata?.account_plan} avatar={avatar} onAvatar={() => setAccountOpen(true)} />
+                    <TemplatesTab key={session.user.id} userId={session.user.id} plan={session.user.app_metadata?.account_plan} avatar={avatar} onAvatar={() => setAccountOpen(true)} />
                   )}
                 </SafeAreaView>
                 {/* Documents, Projects, Templates on every channel, as Survey and the web (KAL-917). */}

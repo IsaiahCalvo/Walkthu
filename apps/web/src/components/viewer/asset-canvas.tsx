@@ -1,5 +1,6 @@
 "use client";
 
+import { PageUnavailable } from "./page-unavailable";
 import dynamic from "next/dynamic";
 import type { RefObject } from "react";
 import type { FloorAssetRecord } from "@/lib/walkthroughs";
@@ -70,7 +71,7 @@ export function AssetCanvas({
         data-state="missing-url"
         className="px-4 py-3 text-[12px] text-[var(--text-muted)]"
       >
-        Asset URL unavailable.
+        <PageUnavailable />
       </div>
     );
   }

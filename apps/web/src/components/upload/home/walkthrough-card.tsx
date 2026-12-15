@@ -4,7 +4,7 @@ import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEve
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import { fmtEditedTime, fmtLongDate, fmtSize } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
-import { LEDGER_ROW, ledgerGridClass } from "./home-control-classes";
+import { DOCUMENT_ROW, DOCUMENT_PICTURE, DOCUMENT_FILE, ledgerGridClass } from "./home-control-classes";
 import { SelectCheckbox } from "./select-mode-bar";
 import { menuAtButton, ROW_MORE_BUTTON, type RowMenuAt } from "./home-row-menu";
 import { MoreDots } from "@/components/ui/action-icons";
@@ -164,16 +164,16 @@ export function WalkthroughCard({
       data-picked={!selectMode && picked ? "true" : undefined}
       data-selected={selected ? "true" : undefined}
       aria-pressed={selected}
-      className={`relative w-full cursor-pointer text-left transition-[background-color,opacity] ${LEDGER_ROW} ${ledgerGridClass(compact)} ${dragClass}`}
+      className={`relative w-full cursor-pointer text-left transition-[background-color,opacity] ${DOCUMENT_ROW} ${ledgerGridClass(compact)} ${dragClass}`}
       style={{ background: filled ? "var(--bg-elev-3)" : "transparent", opacity: drag?.dragging ? 0.5 : undefined }}
     >
-      <span className="flex items-center justify-center px-2 empty:px-0" data-ledger-cell="select">
+      <span className="flex items-center justify-center px-2 empty:px-0 phone:px-0" data-ledger-cell="select">
         {selectMode ? <SelectCheckbox checked={isSelected} /> : null}
       </span>
-      <span className="flex items-center justify-center" data-ledger-cell="picture">
+      <span className={DOCUMENT_PICTURE} data-ledger-cell="picture">
         <WalkthroughThumbnail walkthroughId={w.id} thumbnail={w.thumbnail} variant="row" />
       </span>
-      <span className="flex min-w-0 flex-col justify-center px-[14px] py-3" data-ledger-cell="file">
+      <span className={DOCUMENT_FILE} data-ledger-cell="file">
         <span className="truncate text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
           {w.name}
         </span>
@@ -206,7 +206,7 @@ export function WalkthroughCard({
       >
         {size}
       </span>
-      <span aria-hidden="true" />
+      <span aria-hidden="true" className="phone:hidden" />
     </button>
     {moreButton}
     </div>
@@ -245,7 +245,7 @@ function MoreButton({
       className={`absolute z-10 ${ROW_MORE_BUTTON} pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:min-h-[44px] phone:min-w-[44px] ${
         placement === "grid"
           ? "right-2 top-2 border border-[var(--rule)] bg-[var(--paper-overlay)]"
-          : "right-[6px] top-1/2 -translate-y-1/2 phone:right-0"
+          : "right-[6px] top-1/2 -translate-y-1/2 phone:right-auto phone:left-0"
       }`}
     >
       <MoreDots />

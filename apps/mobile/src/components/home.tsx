@@ -2,10 +2,10 @@
 // two-row header, the search field, the one rounded list panel, the empty
 // state and the avatar's account menu. Numbers come from src/phoneLayout.ts.
 import type { ComponentType, ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
-import { LogOut, Search, Settings } from "lucide-react-native";
+import { CircleHelp, LogOut, Search, Settings, X } from "lucide-react-native";
 import { fonts, radii } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { HOME_HEADER, ICON_STROKE, LIST_PANEL, SHEET, hitPad } from "@/phoneLayout";
@@ -21,12 +21,14 @@ export function HomeHeader({
   count,
   avatar,
   onAvatar,
+  titleAction,
   children,
 }: {
   title: string;
   count?: string;
   avatar: string;
   onAvatar: () => void;
+  titleAction?: ReactNode;
   children?: ReactNode;
 }) {
   const styles = useStyles();
@@ -40,6 +42,7 @@ export function HomeHeader({
           </Text>
           {count ? <Text style={styles.count}>{count}</Text> : null}
         </View>
+        {titleAction}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Account"
@@ -60,7 +63,9 @@ export function SearchField({
   value,
   onChangeText,
   placeholder,
+  compact = false,
 }: {
+  compact?: boolean;
   value: string;
   onChangeText: (text: string) => void;
   placeholder: string;
@@ -69,18 +74,25 @@ export function SearchField({
   const styles = useStyles();
   return (
     <View style={styles.search}>
-      <Search size={13} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+      {!compact && <Search size={13} color={colors.inkMuted} strokeWidth={ICON_STROKE} />}
       <TextInput
         value={value}
         onChangeText={onChangeText}
-        placeholder={placeholder}
+        placeholder={compact ? "Search" : placeholder}
         placeholderTextColor={colors.inkMuted}
         accessibilityLabel={placeholder}
         style={[styles.searchInput, !value && styles.searchPlaceholder]}
         returnKeyType="search"
         autoCorrect={false}
+        autoCapitalize="none"
         keyboardAppearance={theme}
       />
+      {value ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Clear ${placeholder.toLowerCase()}`}
+          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }} onPress={() => onChangeText("")}>
+          <X size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -141,8 +153,17 @@ export function AccountMenu({
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const rows: Array<{ label: string; Icon: IconType; run: () => void; danger?: boolean }> = [
+  const rows: Array<{ label: string; Icon: IconType; run: () => void; danger?: boolean; keepOpen?: boolean }> = [
     { label: "Settings", Icon: Settings, run: onSettings },
+    {
+      label: "Missing documents?",
+      Icon: CircleHelp,
+      keepOpen: true,
+      run: () => Alert.alert(
+        "Missing documents?",
+        "Check that you’re signed in to the same account on the web and on this device. Pull down on Documents to refresh. Let pending changes sync before switching accounts.",
+      ),
+    },
     { label: "Sign out", Icon: LogOut, run: onSignOut, danger: true },
   ];
   return (
@@ -157,17 +178,18 @@ export function AccountMenu({
             <Text style={styles.avatarText}>{avatar}</Text>
           </View>
           <View style={styles.menuWhoText}>
+            <Text style={styles.menuEmail}>Signed in as</Text>
             {name ? <Text style={styles.menuName} numberOfLines={1}>{name}</Text> : null}
-            <Text style={styles.menuEmail} numberOfLines={1}>{email}</Text>
+            {email ? <Text style={styles.menuAddress}>{email}</Text> : null}
           </View>
         </View>
-        {rows.map(({ label, Icon, run, danger }) => (
+        {rows.map(({ label, Icon, run, danger, keepOpen }) => (
           <Pressable
             key={label}
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={() => {
-              onClose();
+              if (!keepOpen) onClose();
               run();
             }}
             style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
@@ -193,7 +215,7 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.rule,
   },
   headerRow: { height: HOME_HEADER.rowHeight, flexDirection: "row", alignItems: "center", gap: 8 },
-  headerRowTwo: { gap: 6 },
+  headerRowTwo: { gap: 8 },
   titleWrap: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "baseline", gap: 8 },
   title: { flexShrink: 1, fontFamily: fonts.bold, fontSize: HOME_HEADER.title, color: colors.ink },
   count: { fontFamily: fonts.medium, fontSize: HOME_HEADER.count, color: colors.inkMuted },
@@ -283,6 +305,7 @@ const useStyles = makeStyles((colors) => ({
   menuWhoText: { flex: 1, minWidth: 0, gap: 2 },
   menuName: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   menuEmail: { fontFamily: fonts.medium, fontSize: 12, color: colors.inkMuted },
+  menuAddress: { fontFamily: fonts.medium, fontSize: 12, color: colors.ink },
   menuRow: { minHeight: SHEET.row, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10 },
   menuText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
   menuDanger: { color: colors.dangerText },

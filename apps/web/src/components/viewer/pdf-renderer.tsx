@@ -170,6 +170,7 @@ function PdfRendererSession({
   // Set once when the R2 link failed; the session keeps `sessionFile` as its identity.
   const [fallbackFile, setFallbackFile] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
+  const [skipDeviceCopy, setSkipDeviceCopy] = useState(false);
   // If the prior signed URL failed to load (e.g. expired before first fetch),
   // adopt a refreshed URL for the same asset so the session can recover.
   if (error && file !== sessionFile) {
@@ -181,7 +182,7 @@ function PdfRendererSession({
     documentFile,
     source: documentSource,
     rememberDocument,
-  } = usePdfDeviceSource(fallbackFile ?? sessionFile, deviceCacheKey);
+  } = usePdfDeviceSource(fallbackFile ?? sessionFile, deviceCacheKey, skipDeviceCopy);
   const [firstPageReadyFor, setFirstPageReadyFor] = useState<string | null>(
     null,
   );
@@ -706,8 +707,20 @@ function PdfRendererSession({
   if (error) {
     return (
       <div role="alert" className="rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-3 text-[13px] text-[var(--text-primary)]">
-        Couldn&rsquo;t load PDF{" · "}
-        {error.message}
+        <div>
+          {typeof navigator !== "undefined" && navigator.onLine === false
+            ? "This PDF isn’t available offline. Reconnect and try again."
+            : /https?:|[?&]|\//i.test(error.message)
+              ? "Couldn’t load PDF. Check your connection and try again."
+              : `Couldn’t load PDF · ${error.message}`}
+        </div>
+        <button
+          type="button"
+          className="mt-2 min-h-10 rounded-md border border-current px-3 font-medium"
+          onClick={() => setError(null)}
+        >
+          Retry loading PDF
+        </button>
       </div>
     );
   }
@@ -750,6 +763,7 @@ function PdfRendererSession({
       ) : (
         <Document
           file={documentFile}
+          externalLinkTarget="_blank"
           options={PDF_DOCUMENT_RANGE_OPTIONS}
           onLoadSuccess={(pdf) => {
             rememberDocument(pdf);
@@ -763,11 +777,16 @@ function PdfRendererSession({
             );
           }}
           onLoadError={(e) => {
+            // A corrupt device copy is no evidence that the remote file is missing.
+            if (documentSource === "device") {
+              setSkipDeviceCopy(true);
+              return;
+            }
             const fallback = fallbackFile
               ? null
               : pdfFallbackFileUrl(sessionFile, assetId, storagePath);
             if (fallback) {
-              reportMissingR2Copy(assetId);
+              if (navigator.onLine !== false) reportMissingR2Copy(assetId);
               setFallbackFile(fallback);
               return;
             }

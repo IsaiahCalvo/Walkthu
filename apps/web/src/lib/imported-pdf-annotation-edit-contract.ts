@@ -1,3 +1,4 @@
+import { validCopyOrigin } from "./imported-copy-origin";
 import { validImportedPdfAnnotationStyle, type ImportedPdfAnnotationStyle } from "./imported-pdf-annotation-style";
 export type { ImportedPdfAnnotationStyle } from "./imported-pdf-annotation-style";
 export { validImportedPdfAnnotationStyle } from "./imported-pdf-annotation-style";
@@ -38,6 +39,7 @@ export type ImportedPdfAnnotationEditBox = {
 export type ImportedPdfAnnotationEditProposal = {
   sourceId: string;
   copySourceId?: string;
+  copyOrigin?: import("@/lib/imported-copy-origin").ImportedCopyOrigin;
   style?: ImportedPdfAnnotationStyle;
   box: ImportedPdfAnnotationEditBox;
   rotationDeg: number;
@@ -108,6 +110,7 @@ export function validateImportedPdfAnnotationEditProposal(
     Array.isArray(value) ||
     !hasExactKeys(value, [
       ...(Object.hasOwn(value, "copySourceId") ? ["copySourceId"] : []),
+      ...(Object.hasOwn(value, "copyOrigin") ? ["copyOrigin"] : []),
       ...(Object.hasOwn(value, "style") ? ["style"] : []),
       "sourceId",
       "box",
@@ -132,6 +135,7 @@ export function validateImportedPdfAnnotationEditProposal(
       typeof candidate.copySourceId !== "string" || !/^[1-9]\d*R\d*$/.test(candidate.copySourceId) ||
       candidate.copySourceId.length > IMPORTED_PDF_ANNOTATION_SOURCE_ID_MAX_LENGTH) return "Invalid copy source.";
   }
+  if (candidate.copyOrigin !== undefined && !validCopyOrigin(candidate.copyOrigin, candidate.copySourceId, isImportedPdfAnnotationEditUuid)) return "Invalid copy origin.";
   if (candidate.style !== undefined && !validImportedPdfAnnotationStyle(candidate.style)) return "Invalid edit style.";
   const box = candidate.box;
   if (
@@ -217,6 +221,7 @@ export function parsePersistedImportedPdfAnnotationEdit(
   const proposal = {
     sourceId: candidate.sourceId,
     ...(candidate.copySourceId === undefined ? {} : { copySourceId: candidate.copySourceId }),
+    ...(candidate.copyOrigin === undefined ? {} : { copyOrigin: candidate.copyOrigin }),
     ...(candidate.style === undefined ? {} : { style: candidate.style }),
     box: candidate.box,
     rotationDeg: candidate.rotationDeg,
@@ -227,6 +232,7 @@ export function parsePersistedImportedPdfAnnotationEdit(
   return {
     sourceId: proposal.sourceId!,
     ...(proposal.copySourceId === undefined ? {} : { copySourceId: proposal.copySourceId }),
+    ...(proposal.copyOrigin === undefined ? {} : { copyOrigin: proposal.copyOrigin }),
     ...(proposal.style === undefined ? {} : { style: proposal.style }),
     box: proposal.box!,
     rotationDeg: proposal.rotationDeg!,

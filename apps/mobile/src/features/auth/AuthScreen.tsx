@@ -58,9 +58,14 @@ export function AuthScreen() {
 
   async function testerSignIn() {
     setPending("finishing");
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setPending(null);
-    if (error) Alert.alert("Sign-in failed", error.message);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) Alert.alert("Sign-in failed", error.message);
+    } catch {
+      Alert.alert("Sign-in failed", "Check your connection and try again.");
+    } finally {
+      setPending(null);
+    }
   }
 
   async function finish(url: string | null) {
@@ -73,14 +78,19 @@ export function AuthScreen() {
     if (usedCodes.current.has(answer.code)) return;
     usedCodes.current.add(answer.code);
     setPending("finishing");
-    const { error } = await supabase.auth.exchangeCodeForSession(answer.code);
-    setPending(null);
-    if (error) Alert.alert("Sign-in failed", error.message);
+    try {
+      const { error } = await supabase.auth.exchangeCodeForSession(answer.code);
+      if (error) Alert.alert("Sign-in failed", error.message);
+    } catch {
+      Alert.alert("Sign-in failed", "Check your connection and start sign-in again.");
+    } finally {
+      setPending(null);
+    }
   }
 
   useEffect(() => {
     // A return link can also arrive from outside the in-app browser.
-    void Linking.getInitialURL().then((url) => finish(url ?? null));
+    void Linking.getInitialURL().then((url) => finish(url ?? null)).catch(() => setPending(null));
     const subscription = Linking.addEventListener("url", (event) => void finish(event.url));
     return () => subscription.remove();
   }, []);
@@ -125,25 +135,34 @@ export function AuthScreen() {
   }
 
   async function signInWith(provider: MobileOAuthProvider) {
+    if (pending) return;
     setPending(provider);
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: AUTH_CALLBACK,
-        skipBrowserRedirect: true,
-        ...(provider === "azure" ? { scopes: "email" } : {}),
-      },
-    });
-    if (error || !data?.url) {
-      setPending(null);
-      Alert.alert("Sign-in failed", error?.message ?? "Could not open the sign-in page.");
-      return;
-    }
-    const result = await WebBrowser.openAuthSessionAsync(data.url, AUTH_CALLBACK);
-    if (result.type === "success") {
-      await finish(result.url);
-    } else {
-      setPending(null);
+    try {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: AUTH_CALLBACK,
+          skipBrowserRedirect: true,
+          ...(provider === "azure" ? { scopes: "email" } : {}),
+        },
+      });
+      if (error || !data?.url) {
+        Alert.alert("Sign-in failed", error?.message ?? "Could not open the sign-in page.");
+        return;
+      }
+      const result = await WebBrowser.openAuthSessionAsync(data.url, AUTH_CALLBACK);
+      if (result.type === "success") {
+        if (!parseAuthCallback(result.url, AUTH_CALLBACK)) {
+          Alert.alert("Sign-in failed", "The sign-in page did not return a code. Try again.");
+          return;
+        }
+        await finish(result.url);
+      }
+    } catch {
+      Alert.alert("Sign-in failed", "Could not open or complete sign-in. Check your connection and try again.");
+    } finally {
+      // The link listener may still be exchanging the same code.
+      setPending((current) => current === provider ? null : current);
     }
   }
 

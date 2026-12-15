@@ -5,6 +5,9 @@ import type { ImportedShapeFrame } from "@/lib/imported-shape-frame";
 export type RawPdfAnnotation = {
   id?: string;
   subtype?: string;
+  readOnly?: boolean;
+  fieldName?: string;
+  alternativeText?: string;
   rect?: number[];
   titleObj?: { str?: string };
   contentsObj?: { str?: string };
@@ -19,6 +22,19 @@ export type RawPdfAnnotation = {
   inkLists?: unknown;
   vertices?: unknown;
 };
+
+export const PDF_FORM_NOTICE = "PDF form fields are read-only in Walkthru.";
+
+// Walkthru exports the source form unchanged. Do not let a keyboard user
+// enter answers in PDF.js that would disappear on export or reload.
+export function asReadOnlyPdfWidget(annotation: RawPdfAnnotation): RawPdfAnnotation {
+  if (annotation.subtype !== "Widget") return annotation;
+  const name = annotation.alternativeText || annotation.fieldName;
+  return {
+    ...annotation, readOnly: true,
+    alternativeText: name ? `${name} · ${PDF_FORM_NOTICE}` : PDF_FORM_NOTICE,
+  };
+}
 
 export type PdfViewportWithRect = {
   width?: number;
@@ -43,6 +59,7 @@ export type PdfImportedAnnotation = {
   rotation: number;
   hidden?: boolean;
   copySourceId?: string;
+  copyOrigin?: import("@/lib/imported-copy-origin").ImportedCopyOrigin;
   style?: import("@/lib/imported-pdf-annotation-edit-contract").ImportedPdfAnnotationStyle;
   sourceFrame?: ImportedShapeFrame;
   sourceBox?: { left: number; top: number; width: number; height: number };

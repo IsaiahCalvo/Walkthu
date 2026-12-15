@@ -99,3 +99,40 @@ export async function addCategory(userId: string, templateId: string, rawName: s
   if (error || !data) return { ok: false, reason: "The category couldn't be added. Check your connection and try again." };
   return { ok: true, id: data.id as string };
 }
+
+/** Keep descriptions, memberships and categories unchanged on rename. */
+export async function renameTemplate(userId: string, templateId: string, rawName: string): Promise<EditResult> {
+  const name = cleanTemplateName(rawName, "Template name");
+  if (!name.ok) return name;
+  const { data, error } = await supabase.from("templates")
+    .update({ name: name.value })
+    .eq("id", templateId)
+    .eq("owner_id", userId)
+    .is("deleted_at", null)
+    .select("id")
+    .maybeSingle();
+  if (error) return { ok: false, reason: "Could not rename this template. Check your connection and try again." };
+  return data ? { ok: true, id: data.id } : { ok: false, reason: "Only the owner can rename an active template." };
+}
+
+export async function editCategoryAppearance(
+  userId: string, templateId: string, categoryId: string, rawColor: string, glyph?: string,
+): Promise<EditResult> {
+  const color = rawColor.trim().toLowerCase() || null;
+  if (color && !/^#[0-9a-f]{6}$/.test(color)) return { ok: false, reason: "Use a hex color like #2563eb." };
+  const symbol = glyph?.trim();
+  if (symbol && (symbol.length > 2 || /[\uD800-\uDFFF]/u.test(symbol))) {
+    return { ok: false, reason: "Use one symbol or up to two letters." };
+  }
+  const { data, error } = await supabase.from("node_types")
+    .update({ color, ...(glyph === undefined ? {} : { glyph: symbol || null }) })
+    .eq("id", categoryId)
+    .eq("template_id", templateId)
+    .eq("owner_id", userId)
+    .is("walkthrough_id", null)
+    .is("deleted_at", null)
+    .select("id")
+    .maybeSingle();
+  if (error) return { ok: false, reason: "Could not edit this category. Check your connection and try again." };
+  return data ? { ok: true, id: data.id } : { ok: false, reason: "Only the owner can edit an active template category." };
+}

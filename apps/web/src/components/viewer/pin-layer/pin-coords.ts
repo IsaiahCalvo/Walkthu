@@ -148,3 +148,19 @@ export function pinScreenStyle(
 function percent(value: number): string {
   return `${value * 100}%`;
 }
+
+/** Position in the untransformed shell's coordinate system after both turns.
+ * CSS rotates the shell about its center. Its offsetLeft/Top don't rotate. */
+export function pinJumpCenter(wrapper: HTMLElement, point: DisplayFraction) {
+  const displayed = canonicalToDisplayFraction(point, pageRotation(wrapper));
+  const halfWidth = wrapper.offsetWidth / 2;
+  const halfHeight = wrapper.offsetHeight / 2;
+  const dx = (displayed.xPct - 0.5) * wrapper.offsetWidth;
+  const dy = (displayed.yPct - 0.5) * wrapper.offsetHeight;
+  switch (viewRotationOf(wrapper)) {
+    case 90: return { centerX: halfWidth - dy, centerY: halfHeight + dx };
+    case 180: return { centerX: halfWidth - dx, centerY: halfHeight - dy };
+    case 270: return { centerX: halfWidth + dy, centerY: halfHeight - dx };
+    default: return { centerX: halfWidth + dx, centerY: halfHeight + dy };
+  }
+}

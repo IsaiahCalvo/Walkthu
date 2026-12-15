@@ -4,6 +4,7 @@ import {
   PDFArray,
   PDFDict,
   PDFDocument,
+  PDFHexString,
   PDFName,
   PDFNumber,
   PDFString,
@@ -38,6 +39,40 @@ function edit(
 }
 
 describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
+  it("does not ship a deleted comment or popup, and keeps shared objects and other comments", async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([200, 400]);
+    const { context } = doc;
+    const shared = context.register(PDFString.of("Shared author"));
+    const note = context.obj({
+      Type: "Annot", Subtype: "Text", T: shared, Rect: [10, 10, 30, 30],
+      Contents: context.register(PDFString.of("Deleted comment")),
+    });
+    const parent = context.register(note);
+    const popup = context.register(context.obj({
+      Type: "Annot", Subtype: "Popup", Parent: parent, Rect: [30, 10, 90, 70],
+    }));
+    note.set(PDFName.of("Popup"), popup);
+    const reply = context.register(context.obj({
+      Type: "Annot", Subtype: "Text", T: shared, Rect: [40, 40, 60, 60], IRT: parent,
+      Contents: PDFString.of("Keep this reply"),
+    }));
+    page.node.set(PDFName.of("Annots"), context.obj([parent, popup, reply]));
+    const result = (await bakeAnnotationsIntoPdf(await doc.save(), {}, {
+      returnAudit: true, importedEdits: [edit(pdfjsId(parent))],
+    })) as BakeResult;
+    const out = await PDFDocument.load(result.bytes);
+    const all = out.context.enumerateIndirectObjects().map(([, value]) => value.toString()).join("\n");
+    expect(all).not.toContain("Deleted comment");
+    expect(out.context.lookup(parent)).toBeUndefined();
+    expect(out.context.lookup(popup)).toBeUndefined();
+    expect(out.getPage(0).node.Annots()?.asArray()).toEqual([reply]);
+    const kept = out.context.lookup(reply, PDFDict);
+    expect(kept.has(PDFName.of("IRT"))).toBe(false);
+    expect(kept.lookup(PDFName.of("Contents"), PDFString).decodeText()).toBe("Keep this reply");
+    expect(kept.lookup(PDFName.of("T"), PDFString).decodeText()).toBe("Shared author");
+  });
+
   it("removes a hidden annotation by exact PDF.js ref and preserves similar refs/names", async () => {
     const document = await PDFDocument.create();
     const page = document.addPage([200, 400]);
@@ -112,6 +147,74 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
     })) as BakeResult;
 
     expect(result.audit).toMatchObject({ removed: 0, updated: 0 });
+  });
+
+  it("cannot resolve an imported shape copy against a different page's annotations", async () => {
+    const document = await PDFDocument.create();
+    const original = document.addPage([200, 400]);
+    const destination = document.addPage([600, 300]);
+    const square = () => document.context.register(
+      document.context.obj({ Type: "Annot", Subtype: "Square", Rect: [10, 10, 30, 30] }),
+    );
+    const sourceRef = square();
+    original.node.set(PDFName.of("Annots"), document.context.obj([sourceRef]));
+    destination.node.set(PDFName.of("Annots"), document.context.obj([square()]));
+    const bytes = await document.save({ useObjectStreams: false });
+    await expect(bakeAnnotationsIntoPdf(bytes, {}, {
+      importedEdits: [edit("copy:55555555-5555-4555-8555-555555555555", {
+        pageIndex: 1, copySourceId: pdfjsId(sourceRef), hidden: false,
+      })],
+    })).rejects.toThrow(/no longer matches the source PDF/i);
+  });
+
+  it.each([false, true])("round-trips a same-sheet paste without claiming the original popup (cut=%s)", async cut => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([200, 400]);
+    const other = doc.addPage([600, 300]);
+    const { context } = doc;
+    const square = context.obj({
+      Type: "Annot", Subtype: "Square", Rect: [10, 10, 30, 30],
+      Contents: PDFString.of("Check this door"), P: page.ref,
+    });
+    const source = context.register(square);
+    const popup = context.register(context.obj({
+      Type: "Annot", Subtype: "Popup", Parent: source, Rect: [30, 10, 90, 70],
+    }));
+    square.set(PDFName.of("Popup"), popup);
+    const circle = context.register(context.obj({ Type: "Annot", Subtype: "Circle", Rect: [50, 30, 80, 60] }));
+    const untouched = context.register(context.obj({ Type: "Annot", Subtype: "Square", Rect: [10, 10, 30, 30] }));
+    page.node.set(PDFName.of("Annots"), context.obj([source, popup, circle]));
+    other.node.set(PDFName.of("Annots"), context.obj([untouched]));
+    const bytes = await doc.save();
+    const paste = edit("copy:55555555-5555-4555-8555-555555555555", {
+      copySourceId: pdfjsId(source), hidden: false, style: { order: -1024 },
+      box: { leftPct: 0.25, topPct: 0.2, widthPct: 0.15, heightPct: 0.1 },
+    });
+    const exported = async (hidden: boolean) => {
+      const result = (await bakeAnnotationsIntoPdf(bytes, {}, {
+        returnAudit: true, importedEdits: [...(cut ? [edit(pdfjsId(source))] : []), { ...paste, hidden }],
+      })) as BakeResult;
+      return PDFDocument.load(result.bytes);
+    };
+    const out = await exported(false);
+    const [first, ...rest] = out.getPage(0).node.Annots()!.asArray();
+    expect(rest).toEqual(cut ? [circle] : [source, popup, circle]);
+    expect(out.getPage(1).node.Annots()?.asArray()).toEqual([untouched]);
+    const clone = out.context.lookup(first, PDFDict);
+    expect(clone.lookup(PDFName.of("NM"), PDFHexString).decodeText()).toBe(paste.sourceId);
+    expect(clone.lookup(PDFName.of("Contents"), PDFString).decodeText()).toBe("Check this door");
+    expect(clone.lookup(PDFName.of("Rect"), PDFArray).asArray().map(n => (n as PDFNumber).asNumber())).toEqual([50, 280, 80, 320]);
+    if (cut) {
+      expect(out.context.lookup(source)).toBeUndefined();
+      expect(out.context.lookup(popup)).toBeUndefined();
+    } else {
+      expect(out.context.lookup(source, PDFDict).get(PDFName.of("Popup"))).toEqual(popup);
+      expect(out.context.lookup(popup, PDFDict).get(PDFName.of("Parent"))).toEqual(source);
+    }
+    expect(clone.has(PDFName.of("Popup"))).toBe(false);
+    const undone = await exported(true);
+    expect(undone.getPage(0).node.Annots()?.asArray()).toEqual(rest);
+    expect(undone.getPage(1).node.Annots()?.asArray()).toEqual([untouched]);
   });
 
   it("fails closed when a hidden source ref appears more than once", async () => {
@@ -579,4 +682,41 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
       }),
     ).rejects.toThrow(/more than .* annotation records/i);
   });
+});
+
+it.each([false, true])("reopens a cross-sheet copy at its physical size on an empty page (cut=%s)", async cut => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([200, 400]);
+  doc.addPage([600, 300]);
+  const source = doc.context.register(doc.context.obj({
+    Type: "Annot", Subtype: "Square", Rect: [10, 10, 40, 50], P: page.ref,
+    Contents: PDFString.of("Entry"),
+  }));
+  page.node.set(PDFName.of("Annots"), doc.context.obj([source]));
+  const id = pdfjsId(source);
+  const original = edit(id);
+  const { walkthroughId, floorId, assetId, sourceAssetId } = original;
+  const pasted = edit("copy:55555555-5555-4555-8555-555555555555", {
+    hidden: false, pageIndex: 1, copySourceId: id,
+    box: { leftPct: .25, topPct: .25, widthPct: 30/600, heightPct: 40/300 },
+    copyOrigin: { walkthroughId, floorId, assetId, sourceAssetId, sourcePageIndex: 0,
+      annotation: { id, subtype: "Square", label: "Entry", contents: "Entry", left: 10, top: 350, width: 30, height: 40,
+        rotation: 0, originalRect: [10,10,40,50], metadata: {} } },
+  });
+  const bytes = await doc.save();
+  const bake = async (shape: typeof pasted) => {
+    const result = await bakeAnnotationsIntoPdf(bytes, {}, {
+      returnAudit: true, importedEdits: cut ? [original, shape] : [shape],
+    }) as BakeResult;
+    return PDFDocument.load(result.bytes);
+  };
+  const out = await bake(pasted);
+  expect(out.getPage(0).node.Annots()?.size() ?? 0).toBe(cut ? 0 : 1);
+  const dest = out.getPage(1);
+  const clone = dest.node.Annots()!.lookup(0, PDFDict);
+  expect(clone.get(PDFName.of("P"))).toEqual(dest.ref);
+  expect(clone.lookup(PDFName.of("Contents"), PDFString).decodeText()).toBe("Entry");
+  expect(clone.lookup(PDFName.of("Rect"), PDFArray).asRectangle()).toMatchObject({ width: 30, height: 40 });
+  expect((await bake({ ...pasted, hidden: true })).getPage(1).node.Annots()?.size() ?? 0).toBe(0);
+  await expect(bake({ ...pasted, sourceAssetId: floorId })).rejects.toThrow(/another PDF/);
 });

@@ -55,6 +55,7 @@ import { EditorialSidebar } from "./home/home-sidebar";
 import { linkProjectWalk, newProjectWalk } from "@/lib/suite/project-client";
 import { ArchivePanel } from "./home/archive-panel";
 import { DocumentSendDialog } from "./home/document-send-dialog";
+import { importSource, type ImportSource } from "./home/import-source";
 import { NewDocumentPicker } from "./home/new-document-picker";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
@@ -144,7 +145,10 @@ export function HomeTabContent({
   routeProjectId?: string;
 }) {
   const [sendTarget, setSendTarget] = useState<{ document: Walkthrough; app: "survey" | "plot" } | null>(null);
-  const [picker, setPicker] = useState<"new" | "storage" | null>(null);
+  const searchParams = useSearchParams();
+  const [picker, setPicker] = useState<"new" | "storage" | ImportSource | null>(() =>
+    routeProjectId || searchParams?.has("project") || searchParams?.has("section")
+      ? null : importSource(searchParams?.get("importSource")));
   const [uploadProjectId, setUploadProjectId] = useState<string>();
   const [selected, setSelected] = useState<File | null>(null);
   const [phase, setPhase] = useState<
@@ -201,7 +205,6 @@ export function HomeTabContent({
     setSearchError(null);
   }
 
-  const searchParams = useSearchParams();
   const linkedProjectId = routeProjectId ?? (searchParams?.get("project") || null);
   const linkedDocId = searchParams?.get("doc") || null;
   const requestedHomeSection = routeProjectId ? "projects" : (parseHomeSection(searchParams?.get("section"))
@@ -252,6 +255,7 @@ export function HomeTabContent({
     if (next === homeSection || next === "settings" || homeSection === "settings") apply();
     else swapSurface("home", apply);
     const params = new URLSearchParams(searchParams?.toString() ?? "");
+    params.delete("importSource");
     if (next !== "projects") {
       params.delete("project");
       params.delete("doc");
@@ -922,9 +926,13 @@ export function HomeTabContent({
       {shownSection === "archive" && <ArchivePanel onRestore={() => router.refresh()} />}
       {picker && <NewDocumentPicker
         storageOnly={picker === "storage"}
-        onClose={() => setPicker(null)}
+        initialSource={importSource(picker)}
+        onClose={() => {
+          setPicker(null);
+          if (importSource(picker)) selectHomeSection("home");
+        }}
         onFile={(file, projectId) => {
-          selectHomeSection("home");
+          if (!importSource(picker)) selectHomeSection("home");
           void handleUpload(file, projectId);
         }}
         onNewDocument={async () => {

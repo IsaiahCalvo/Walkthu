@@ -25,3 +25,8 @@ describe("parseAuthCallback", () => {
     expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}?code=xyz`, go)).toBeNull();
   });
 });
+
+it("accepts the provider's trailing slash and ignores a different path with a similar prefix", () => {
+  expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}/?code=ok`)).toEqual({ kind: "code", code: "ok" });
+  expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}-other?x=1&code=wrong`)).toBeNull();
+});

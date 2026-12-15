@@ -12,6 +12,7 @@ const OneDriveSaveDialog = dynamic(() => import("@/components/upload/onedrive-sa
 
 type State =
   | { kind: "idle" }
+  | { kind: "failed" }
   | { kind: "busy"; text: string }
   | { kind: "picking"; bytes: Uint8Array; name: string }
   | { kind: "done"; name: string; webUrl: string | null; place: string };
@@ -40,17 +41,23 @@ export function SavePdfToOneDrive({
 
   async function save() {
     setState({ kind: "busy", text: "Making the PDF…" });
-    const built = await pdf.exportActiveFloor("build");
-    if (!built) {
-      // The export shows its own error, or the page changed under it.
-      setState({ kind: "idle" });
-      return;
+    try {
+      const built = await pdf.exportActiveFloor("build");
+      if (!built) {
+        // The export shows its own error, or the page changed under it.
+        setState({ kind: "idle" });
+        return;
+      }
+      setState({ kind: "picking", bytes: new Uint8Array(await built.blob.arrayBuffer()), name: built.fileName });
+    } catch {
+      setState({ kind: "failed" });
     }
-    setState({ kind: "picking", bytes: new Uint8Array(await built.blob.arrayBuffer()), name: built.fileName });
   }
 
   const busy = state.kind === "busy";
-  const exportError = state.kind === "idle" && pdf.status === "error" ? pdf.error : null;
+  const exportError = state.kind === "failed"
+    ? "Could not prepare the PDF. Try saving it again."
+    : state.kind === "idle" && pdf.status === "error" ? pdf.error : null;
   const picking = state.kind === "picking";
 
   const savedUrl = state.kind === "done" ? safeHttpsUrl(state.webUrl) : null;

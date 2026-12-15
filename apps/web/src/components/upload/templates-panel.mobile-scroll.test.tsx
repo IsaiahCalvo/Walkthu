@@ -4,6 +4,7 @@
 // (#404 scrolled the editor into view under the full list).
 
 import { act, cleanup, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 
@@ -99,6 +100,46 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     resetBackLayersForTests();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it.each([false, true])("opens the requested editor once and preserves unrelated query parameters (hydrate %s)", async (hydrate) => {
+    stubMatchMedia(true);
+    window.history.replaceState(null, "", "/?section=templates&template=tpl-2&keep=yes#editor");
+    try {
+      const panel = <TemplatesPanel templates={templates} />;
+      const container = document.body.appendChild(document.createElement("div"));
+      if (hydrate) container.innerHTML = renderToString(panel);
+      render(panel, { container, hydrate });
+      expect(await screen.findByRole("heading", { level: 2, name: templates[1]!.name })).toBeTruthy();
+      expect(window.location.search + window.location.hash).toBe("?section=templates&keep=yes#editor");
+      fireEvent.click(screen.getByRole("button", { name: "Back to Templates" }));
+      await flush();
+      fireEvent.click(screen.getByRole("button", { name: /^South Amboy QA Template/ }));
+      expect(screen.getByRole("heading", { level: 2, name: templates[0]!.name })).toBeTruthy();
+      expect(mockCreateTemplateAction).not.toHaveBeenCalled();
+    } finally { window.history.replaceState(null, "", "/"); }
+  });
+
+  it("reports unavailable template ids from another account instead of claiming the first row was requested", async () => {
+    window.history.replaceState(null, "", "/?section=templates&template=not-visible");
+    try {
+      render(<TemplatesPanel templates={templates} />);
+      expect(await screen.findByText(/That template is unavailable/)).toBeTruthy();
+      expect(mockCreateTemplateAction).not.toHaveBeenCalled();
+    } finally { window.history.replaceState(null, "", "/"); }
+  });
+
+  it("matches Categories in any template and keeps the open editor in place", () => {
+    stubMatchMedia(false);
+    const phones = makeTemplate("phones", "VoIP");
+    phones.nodeTypes[0]!.name = "Desk phone";
+    render(<TemplatesPanel templates={[phones, ...templates]} />);
+    const list = screen.getByRole("complementary", { name: "Template list" });
+    fireEvent.change(screen.getByPlaceholderText("Search templates"), { target: { value: " CAMERA  " } });
+    expect(list.textContent).toContain("Pass99 Template QA");
+    expect(list.textContent).not.toContain("VoIP");
+    expect(screen.getByText(/2 of 3 templates/)).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "VoIP" })).toBeTruthy();
   });
 
   it("shows the template list alone, and a tapped template full width with a way back", async () => {

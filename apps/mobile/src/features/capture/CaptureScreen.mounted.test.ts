@@ -1,0 +1,1376 @@
+// @vitest-environment jsdom
+import { createElement as h, useImperativeHandle, type Ref, type ReactNode } from "react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { Session } from "@supabase/supabase-js";
+import type { LocalWalkthrough } from "@/storage/localDatabase";
+import { CaptureScreen } from "./CaptureScreen";
+import { makeStroke, type PlanMark } from "./marks";
+import { updatedPlanMark, updatablePlanMark } from "./markSelection";
+
+// Mount the screen's real hooks, node filters, edit queue and sheet handlers.
+// Only the platform, storage/network and the heavy child surfaces are stand-ins.
+vi.mock("react", async () => {
+  const { createRequire } = await import("node:module");
+  const require = createRequire(import.meta.url);
+  return createRequire(require.resolve("react-dom/package.json"))("react");
+});
+
+const fx = vi.hoisted(() => ({
+  loadComments: vi.fn(), postComment: vi.fn(),
+  saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), undo: vi.fn(),
+  webCheck: vi.fn(), openWeb: vi.fn(), writes: vi.fn(), channel: vi.fn(),
+  zoom: vi.fn(), audioStatus: vi.fn(), order: vi.fn(), cachedLayout: vi.fn(), recording: vi.fn(), audioRange: vi.fn(), sync: vi.fn(), shareState: vi.fn(), clipboard: vi.fn(),
+  start: vi.fn(), stop: vi.fn(), back: vi.fn(), onClose: vi.fn(), background: vi.fn(),
+  pick: vi.fn(), copy: vi.fn(), saveMedia: vi.fn(), listMedia: vi.fn(), camera: vi.fn(),
+  alert: vi.fn(), paste: vi.fn(), nodes: vi.fn(), notes: vi.fn(), createNote: vi.fn(),
+  deleteNode: vi.fn(), updateNote: vi.fn(), updateNode: vi.fn(), pull: vi.fn(), loadFloors: vi.fn(), deleteNote: vi.fn(),
+}));
+
+type ButtonProps = {
+  accessibilityLabel?: string; label?: string; disabled?: boolean;
+  children?: ReactNode; onPress?: () => void;
+};
+function button({ label, accessibilityLabel, children, disabled, onPress }: ButtonProps) {
+  return h("button", { disabled, "aria-label": accessibilityLabel ?? label, onClick: onPress }, children ?? label);
+}
+function block({ children }: ButtonProps) { return h("div", {}, children); }
+function input({ accessibilityLabel, placeholder, value, onChangeText, editable, onBlur, multiline }: {
+  multiline?: boolean;
+  accessibilityLabel?: string; placeholder?: string; value: string; editable?: boolean;
+  onChangeText: (value: string) => void; onBlur?: () => void;
+}) {
+  return h(multiline ? "textarea" : "input", { value, placeholder, "aria-label": accessibilityLabel, disabled: editable === false, onBlur,
+    onChange: (e: { target: { value: string } }) => onChangeText(e.target.value) });
+}
+
+vi.mock("react-native", () => ({
+  Linking: { openURL: fx.openWeb }, AppState: { addEventListener: () => ({ remove: vi.fn() }) }, Alert: { alert: fx.alert }, Platform: { OS: "android" }, Keyboard: { dismiss: vi.fn() },
+  Pressable: button, View: block, Text: block, TextInput: input, ScrollView: block,
+  useWindowDimensions: () => ({ width: 390 }), StyleSheet: { hairlineWidth: 1 },
+}));
+vi.mock("react-native-safe-area-context", () => ({ SafeAreaView: block, useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
+vi.mock("@/components/ui", () => ({
+  Button: button, IconButton: button, SectionLabel: block,
+  Sheet: ({ visible, title, children, footer, onClose, onDone }: {
+    visible: boolean; title: string; children: ReactNode; footer?: ReactNode; onClose: () => void; onDone?: () => void;
+  }) => visible ? h("section", {}, h("h2", {}, title), children, footer,
+    h("button", { onClick: onClose }, "Dismiss"), h("button", { onClick: onDone ?? onClose }, "Done")) : null,
+}));
+vi.mock("./HubMedia", () => ({ HubMedia: () => h("div", {}, "Media panel") }));
+vi.mock("./RecordingPanel", () => ({ RecordingPanel: () => null }));
+vi.mock("./PdfPageSearch", () => ({ PdfPageSearch: () => null }));
+
+vi.mock("./MeasurePageSize", () => ({
+  MeasurePageSize: ({ onResult }: { onResult: (paper: { width: number; height: number }) => void }) =>
+    h("button", { onClick: () => onResult({ width: 800, height: 400 }) }, "Verify test paper size"),
+}));
+vi.mock("./SavedPdfPage", () => ({ SavedPdfPage: () => null }));
+vi.mock("./pdfDocument", () => ({ loadComments: fx.loadComments, postComment: fx.postComment }));
+vi.mock("./PlanView", () => ({
+  PlanView: ({ panOnly, nodes, onTapNode, selectedNodeId, zoomControls, paper, drawTool, marks, onSelectMark, onDraw, adjustment }: {
+    panOnly?: boolean; adjustment?: { mark: PlanMark };
+    onDraw: (path: unknown[], width: number, height: number, zoom: number) => void;
+    marks: { id: string }[]; onSelectMark?: (mark: unknown) => void;
+    drawTool?: string;
+    paper: string;
+    zoomControls: Ref<{ percent: () => number; apply: () => void }>;
+    nodes: { id: string; title: string }[]; onTapNode: (node: unknown) => void; selectedNodeId: string | null;
+  }) => {
+    fx.adjustment(adjustment);
+    useImperativeHandle(zoomControls, () => ({ percent: () => 175, apply: fx.zoom }));
+    return h("div", { "data-testid": "plan", "data-pan": panOnly, "data-adjusting": adjustment?.mark.id, "data-tool": drawTool, "data-paper": paper, "data-selected": selectedNodeId },
+    drawTool === "polygon" || drawTool === "polyline" ? [
+      { xPct: 0.5, yPct: 0.3 }, { xPct: 0.8, yPct: 0.7 },
+    ].map((point, index) => h("button", { key: index, onClick: () => onDraw([point], 800, 400, 2) }, "Corner " + (index + 2))) : null,
+    drawTool ? h("button", { onClick: () => onDraw([{ xPct: 0.2, yPct: 0.6 }], 800, 400, 2) }, "Draw on test plan") : null,
+    onSelectMark ? marks.map(mark => h("button", { key: mark.id, onClick: () => onSelectMark(mark) }, "Select " + mark.id)) : null,
+    nodes.map(node => h("button", { key: node.id, onClick: () => onTapNode(node) }, "Pin " + node.title)));
+  },
+}));
+vi.mock("lucide-react-native", () => ({
+  Tags: () => null, PanelsLeftRight: () => null, Hand: () => null, Camera: () => null, EllipsisVertical: () => null, PencilLine: () => null, Shapes: () => null, Type: () => null, Ruler: () => null, ChevronDown: () => null,
+  ChevronLeft: () => null, ChevronRight: () => null, CirclePlus: () => null, ClipboardPaste: () => null,
+  List: () => null, Copy: () => null, MessageSquareText: () => null, MousePointer2: () => null,
+  RefreshCw: () => null, Redo2: () => null, StickyNote: () => null, Trash2: () => null, Undo2: () => null,
+}));
+vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {}, type: {} }) }));
+vi.mock("@/theme", () => ({ fonts: {}, radii: {}, radius: {} }));
+vi.mock("@/lib/motion", () => ({ useLayoutGlide: vi.fn(), useReduceMotion: () => false }));
+vi.mock("@/lib/env", () => ({ mobileAppUrl: () => "https://walkthru.kalvoe.com" }));
+vi.mock("@/lib/releaseChannel", () => ({ mobileReleaseChannel: fx.channel, isMobileFeatureOn: (feature: string) => feature === "suite" }));
+vi.mock("@/lib/planImage", () => ({ planImageUri: async () => null, planPageCount: async () => 2, savePlanPagesForOffline: async () => null }));
+vi.mock("@react-native-async-storage/async-storage", () => ({ default: { getItem: fx.cachedLayout, setItem: async () => {} } }));
+vi.mock("@/lib/supabase", () => {
+  const query = { select: () => query, eq: () => query, maybeSingle: fx.order, is: () => query, order: () => ({ order: fx.loadFloors }) };
+  return { supabase: { from: () => query } };
+});
+vi.mock("@/storage/localDatabase", () => ({
+  getLocalAudioRecording: fx.audioStatus, listNodes: fx.nodes, listNodeTypes: async () => [], listNotes: fx.notes, listMediaAssets: fx.listMedia, createMediaAsset: fx.saveMedia,
+  readyForDocumentActions: fx.webCheck, documentShareState: fx.shareState, createAudioRange: fx.audioRange, countPendingUploads: async () => 0, updateNode: fx.updateNode, createNote: fx.createNote,
+  updateNote: fx.updateNote, deleteNode: fx.deleteNode, deleteNote: fx.deleteNote,
+}));
+vi.mock("@/storage/walkthroughFiles", () => ({ ensureWalkthroughFolders: vi.fn(), writeWalkthroughManifest: vi.fn(), copyIntoWalkthroughMedia: fx.copy }));
+vi.mock("@/sync/syncQueue", () => ({ syncOutbox: fx.sync, refreshWalkthroughNodes: fx.pull, refreshWalkthroughPhotos: vi.fn() }));
+vi.mock("@/sync/recordingTraces", () => ({}));
+vi.mock("expo-audio", () => ({}));
+vi.mock("expo-clipboard", () => ({ getStringAsync: fx.paste, setStringAsync: fx.clipboard }));
+vi.mock("expo-image-picker", () => ({ launchImageLibraryAsync: fx.pick }));
+vi.mock("expo-image-manipulator", () => ({ SaveFormat: { JPEG: "jpeg" }, manipulateAsync: async (uri: string) => ({ uri }) }));
+vi.mock("./activeAudioCapture", () => ({
+  activeAudioCapture: {
+    getSnapshot: fx.recording, subscribe: () => () => {}, claimStopControl: () => () => {},
+    start: fx.start, stopAndKeep: fx.stop, handleBack: fx.back, handleAppStateChange: fx.background,
+  },
+}));
+vi.mock("./masterAudioCapture", () => ({}));
+vi.mock("./usePlanMarks", () => ({
+  usePlanMarks: () => ({
+    saveMeasurement: fx.saveMeasurement, count: fx.count, create: fx.create, draw: fx.draw, waitForWrites: fx.writes, history: fx.history() ?? { undo: fx.markRemove.mock.calls.length ? ["mark"] : [], redo: [] },
+    restoreHistory: fx.undo, visible: fx.marks(), canEdit: fx.markEdit, canUpdate: fx.canUpdate, update: fx.markUpdate, remove: fx.markRemove, duplicate: fx.markDuplicate,
+    draft: null, refresh: vi.fn(), setDraft: vi.fn(),
+  }),
+}));
+vi.mock("./planUpload", () => ({}));
+vi.mock("./CategoryChips", () => ({ CategoryChips: () => null, DEFAULT_NODE_RING: "#000" }));
+vi.mock("react-native-webview", () => ({ WebView: () => null }));
+vi.mock("./PdfPlanPreview", () => ({ PdfPlanPreview: () => null }));
+vi.mock("./CameraCapture", () => ({
+  CameraCapture: ({ onCapture }: { onCapture: (input: unknown) => unknown }) => {
+    fx.camera(onCapture);
+    return null;
+  },
+}));
+vi.mock("./MediaStrip", () => ({ MediaStrip: () => null }));
+vi.mock("@/lib/ids", () => ({ createUuid: () => "audio-clip" }));
+vi.mock("@/features/tracker/TrackerCard", () => ({ TrackerCard: () => null }));
+
+const first = { base_updated_at: "2026-11-11T10:00:00Z", id: "one", title: "Lobby", floor_id: "f", page_index: 0, location: "Room 1", synced: 1 };
+const second = { ...first, id: "two", title: "Riser", page_index: 1 };
+const notes = [
+  { base_updated_at: first.base_updated_at, id: "a", node_id: first.id, text: "First note", synced: 1 },
+  { id: "b", node_id: second.id, text: "Second note", synced: 1 },
+];
+beforeEach(() => {
+  vi.resetAllMocks();
+  fx.order.mockResolvedValue({ data: { page_order: [] } });
+  fx.marks.mockReturnValue([]);
+  fx.markEdit.mockReturnValue(true);
+  fx.canUpdate.mockReturnValue(true);
+  fx.webCheck.mockResolvedValue(true);
+  fx.channel.mockReturnValue("stable");
+  fx.recording.mockReturnValue({ active: null });
+  fx.shareState.mockResolvedValue({ localOnly: false, unsent: 0 });
+  fx.sync.mockResolvedValue({ outcome: "online", synced: 1, failed: 0, delayed: 0, deadLettered: 0 });
+  fx.nodes.mockResolvedValue([first, second]);
+  fx.notes.mockResolvedValue(notes);
+  fx.listMedia.mockResolvedValue([]);
+  fx.saveMedia.mockResolvedValue("asset-1");
+  fx.copy.mockResolvedValue("file:///local.jpg");
+  fx.loadFloors.mockResolvedValue({ data: [] });
+});
+afterEach(cleanup);
+
+function mount() {
+  render(h(CaptureScreen, {
+    session: { user: { id: "me" } } as Session,
+    walkthrough: { id: "walk", default_floor_id: "f" } as LocalWalkthrough, onClose: fx.onClose,
+  }));
+}
+async function ready() {
+  mount();
+  await waitFor(() => expect(fx.loadFloors).toHaveBeenCalled());
+}
+function tap(name: string | RegExp) { fireEvent.click(screen.getByRole("button", { name })); }
+function type(input: HTMLElement, value: string) { fireEvent.change(input, { target: { value } }); }
+
+it("saves an off-page synced note by ID without changing the node for the next note", async () => {
+  await ready();
+  tap("Pin Lobby");
+  tap("Note");
+  type(await screen.findByPlaceholderText("A note for Lobby"), "Draft");
+  tap(/Second note/);
+  expect(fx.alert).toHaveBeenCalledWith("Discard draft?", expect.anything(), expect.any(Array));
+  expect(screen.getByDisplayValue("Draft")).toBeTruthy();
+  act(() => fx.alert.mock.calls[0][2][1].onPress());
+  type(screen.getByDisplayValue("Second note"), "Edited");
+  tap("Save");
+  await screen.findByPlaceholderText("A note for Lobby");
+  expect(fx.updateNote).toHaveBeenCalledWith({ id: "b", ownerId: "me", walkthroughId: "walk", text: "Edited" });
+  type(screen.getByPlaceholderText("A note for Lobby"), "For lobby");
+  tap("Done");
+  await waitFor(() => expect(screen.queryByText("Done")).toBeNull());
+  expect(fx.createNote).toHaveBeenCalledWith(expect.objectContaining({ nodeId: first.id, text: "For lobby" }));
+  tap("Next page");
+  expect(screen.queryByText("Pin Lobby")).toBeNull();
+  expect(screen.getByTestId("plan").getAttribute("data-selected")).toBeNull();
+  tap("Notes");
+  expect(screen.getByPlaceholderText("A note for the whole walkthrough")).toBeTruthy();
+});
+
+it("keeps failed node edits, retries only the changed fields and survives a post-write reload error", async () => {
+  await ready();
+  tap("Pin Lobby");
+  fx.updateNode.mockRejectedValueOnce(new Error("No space"));
+  type(screen.getByLabelText("Tag"), "New tag");
+  tap("Note");
+  await waitFor(() => expect(fx.alert).toHaveBeenCalled());
+  expect(screen.getByDisplayValue("New tag")).toBeTruthy();
+  fx.nodes.mockRejectedValueOnce(new Error("Read failed"));
+  tap("Done");
+  await waitFor(() => expect(screen.queryByText("Done")).toBeNull());
+  expect(fx.updateNode).toHaveBeenCalledTimes(2);
+  expect(fx.updateNode).toHaveBeenLastCalledWith({ id: first.id, ownerId: "me", walkthroughId: "walk", title: "New tag" });
+  expect(screen.getByText(/Node saved on this device/)).toBeTruthy();
+});
+
+it("does not reassign an open note draft to the whole walkthrough if sync moves the pin to another page", async () => {
+  const finish = await mountDuringPull();
+  tap("Pin Lobby");
+  tap("Note");
+  type(await screen.findByPlaceholderText("A note for Lobby"), "Still for Lobby");
+  fx.nodes.mockResolvedValue([{ ...first, page_index: 1 }, second]);
+  await finish();
+  tap("Done");
+  await waitFor(() => expect(fx.createNote).toHaveBeenCalled());
+  expect(fx.createNote).toHaveBeenCalledWith(expect.objectContaining({ nodeId: first.id, text: "Still for Lobby" }));
+});
+
+async function mountDuringPull() {
+  let finish!: () => void;
+  fx.pull.mockReturnValue(new Promise<void>(resolve => { finish = resolve; }));
+  mount();
+  await screen.findByText("Pin Lobby");
+  return () => act(async () => finish());
+}
+
+it("retains a note draft for a remotely removed node without creating a detached note", async () => {
+  const finish = await mountDuringPull();
+  tap("Pin Lobby");
+  tap("Note");
+  type(await screen.findByPlaceholderText("A note for Lobby"), "Recoverable");
+  fx.nodes.mockResolvedValue([second]);
+  await finish();
+  await act(async () => tap("Done"));
+  expect(fx.createNote).not.toHaveBeenCalled();
+  expect(screen.getByDisplayValue("Recoverable")).toBeTruthy();
+});
+
+it("keeps an open node tag edit when the node changes pages during a pull", async () => {
+  const finish = await mountDuringPull();
+  tap("Pin Lobby");
+  type(screen.getByLabelText("Tag"), "Pending tag");
+  fx.nodes.mockResolvedValue([{ ...first, page_index: 1 }, second]);
+  await finish();
+  expect(screen.getByDisplayValue("Pending tag")).toBeTruthy();
+  tap("Done");
+  await waitFor(() => expect(fx.updateNode).toHaveBeenCalledWith(expect.objectContaining({ id: first.id, title: "Pending tag" })));
+});
+
+it("does not overwrite a synced tag changed by a remote pull during editing", async () => {
+  const finish = await mountDuringPull();
+  tap("Pin Lobby");
+  type(screen.getByLabelText("Tag"), "Local tag");
+  fx.nodes.mockResolvedValue([{ ...first, title: "New server tag", base_updated_at: "2026-11-11T11:00:00Z" }, second]);
+  await finish();
+  await act(async () => tap("Done"));
+  expect(fx.updateNode).not.toHaveBeenCalled();
+  expect(screen.getByDisplayValue("Local tag")).toBeTruthy();
+});
+
+it("does not overwrite a synced note changed by a remote pull during editing", async () => {
+  const finish = await mountDuringPull();
+  tap("Notes");
+  tap(/First note/);
+  type(screen.getByDisplayValue("First note"), "Local note");
+  fx.notes.mockResolvedValue([{ ...notes[0], text: "New server note", base_updated_at: "2026-11-11T11:00:00Z" }, notes[1]]);
+  await finish();
+  await act(async () => tap("Done"));
+  expect(fx.updateNote).not.toHaveBeenCalled();
+  expect(screen.getByDisplayValue("Local note")).toBeTruthy();
+});
+
+it("ignores stale clipboard contents and keeps a failed write editable, then closes after local success even when reload fails", async () => {
+  await ready();
+  let paste!: (value: string) => void;
+  fx.paste.mockReturnValue(new Promise<string>(resolve => { paste = resolve; }));
+  tap("Notes");
+  tap(/First note/);
+  tap("Paste");
+  tap(/Second note/);
+  await act(async () => paste("Old paste"));
+  type(screen.getByDisplayValue("Second note"), "Retry note");
+  fx.updateNote.mockRejectedValueOnce(new Error("No space"));
+  await act(async () => tap("Done"));
+  expect(screen.getByDisplayValue("Retry note")).toBeTruthy();
+  fx.notes.mockRejectedValueOnce(new Error("Read failed"));
+  await act(async () => tap("Done"));
+  expect(screen.queryByText("Done")).toBeNull();
+  expect(fx.updateNote).toHaveBeenCalledTimes(2);
+  expect(screen.getByText(/Note saved on this device/)).toBeTruthy();
+});
+
+function confirm(label: string) {
+  const actions = fx.alert.mock.calls.at(-1)?.[2] as { text: string; onPress?: () => void }[];
+  const action = actions?.find(row => row.text === label);
+  expect(action?.onPress).toBeTruthy();
+  action!.onPress!();
+}
+
+it("rechecks the synced note when confirming a delete after a remote edit", async () => {
+  const finish = await mountDuringPull();
+  tap("Notes");
+  tap(/First note/);
+  tap("Delete note");
+  fx.notes.mockResolvedValue([{ ...notes[0], text: "New server note", base_updated_at: "2026-11-11T11:00:00Z" }, notes[1]]);
+  await finish();
+  await act(async () => confirm("Delete"));
+  expect(fx.deleteNote).not.toHaveBeenCalled();
+  expect(fx.alert).toHaveBeenCalledTimes(2);
+});
+
+async function addMedia() {
+  tap("Pin Lobby");
+  await act(async () => tap("Add media"));
+  expect(fx.alert).toHaveBeenCalledWith("Add media", undefined, expect.any(Array));
+}
+
+it("keeps the original target for a video captured while a synced pin moves pages", async () => {
+  const finish = await mountDuringPull();
+  await addMedia();
+  act(() => confirm("Camera"));
+  const capture = fx.camera.mock.calls.at(-1)![0];
+  fx.nodes.mockResolvedValue([{ ...first, page_index: 1 }, second]);
+  await finish();
+  await act(async () => { await capture({ kind: "video", uri: "file:///clip.mp4" }); });
+  expect(fx.saveMedia).toHaveBeenCalledWith(expect.objectContaining({ nodeId: first.id, kind: "video" }));
+});
+
+it("handles a node deletion during capture with a user-visible error", async () => {
+  const finish = await mountDuringPull();
+  await addMedia();
+  act(() => confirm("Camera"));
+  const capture = fx.camera.mock.calls.at(-1)![0];
+  fx.nodes.mockResolvedValue([second]);
+  await finish();
+  await act(async () => { await capture({ kind: "photo", uri: "file:///photo.jpg" }); });
+  expect(fx.saveMedia).not.toHaveBeenCalled();
+  expect(fx.alert).toHaveBeenCalledTimes(2);
+});
+
+it("rechecks the node after a library photo is picked and its bytes are copied", async () => {
+  const finish = await mountDuringPull();
+  await addMedia();
+  fx.pick.mockResolvedValue({ assets: [{ uri: "file:///library.jpg" }] });
+  let copied!: () => void;
+  fx.copy.mockReturnValue(new Promise<string>(resolve => { copied = () => resolve("file:///local.jpg"); }));
+  await act(async () => confirm("Photo library"));
+  expect(fx.copy).toHaveBeenCalled();
+  fx.nodes.mockResolvedValue([second]);
+  await finish();
+  await act(async () => copied());
+  expect(fx.saveMedia).not.toHaveBeenCalled();
+  expect(fx.alert).toHaveBeenCalledTimes(2);
+});
+
+it("does not report a failed photo save when only its preview reload failed", async () => {
+  await ready();
+  await addMedia();
+  fx.pick.mockResolvedValue({ assets: [{ uri: "file:///library.jpg" }] });
+  fx.listMedia.mockRejectedValueOnce(new Error("Reload failed"));
+  await act(async () => confirm("Photo library"));
+  expect(fx.saveMedia).toHaveBeenCalledTimes(1);
+  expect(fx.alert).not.toHaveBeenCalledWith("Couldn’t add photo", expect.anything());
+  expect(screen.getByText(/saved on this device/i)).toBeTruthy();
+});
+
+it("allows a second local tag edit after the first blur saved but the following read failed", async () => {
+  await ready();
+  tap("Pin Lobby");
+  const tag = screen.getByLabelText("Tag");
+  type(tag, "First local edit");
+  fx.nodes.mockRejectedValueOnce(new Error("Reload failed"));
+  await act(async () => { fireEvent.blur(tag); });
+  expect(fx.updateNode).toHaveBeenCalledTimes(1);
+  type(tag, "Final local edit");
+  fx.nodes.mockResolvedValue([{ ...first, title: "Final local edit", synced: 0 }, second]);
+  await act(async () => tap("Done"));
+  expect(fx.updateNode).toHaveBeenLastCalledWith(expect.objectContaining({ title: "Final local edit" }));
+  expect(screen.queryByText("Done")).toBeNull();
+});
+
+it("does not overwrite a concurrent location update when only the tag changes", async () => {
+  const finish = await mountDuringPull();
+  tap("Pin Lobby");
+  type(screen.getByLabelText("Tag"), "New local tag");
+  fx.nodes.mockResolvedValue([{ ...first, location: "New server location", base_updated_at: "2026-11-11T11:00:00Z" }, second]);
+  await finish();
+  await act(async () => tap("Done"));
+  expect(fx.updateNode).toHaveBeenCalledWith({ id: first.id, ownerId: "me", walkthroughId: "walk", title: "New local tag" });
+});
+
+it("rechecks the synced node before confirming a delete after a remote edit", async () => {
+  const finish = await mountDuringPull();
+  tap("Pin Lobby");
+  tap("Delete");
+  fx.nodes.mockResolvedValue([{ ...first, title: "New server tag", base_updated_at: "2026-11-11T11:00:00Z" }, second]);
+  await finish();
+  await act(async () => confirm("Delete"));
+  expect(fx.deleteNode).not.toHaveBeenCalled();
+  expect(fx.alert).toHaveBeenCalledTimes(2);
+});
+
+it("reopens the saved text, not a stale row, after an edit succeeds and the subsequent note list reload fails", async () => {
+  await ready();
+  tap("Notes");
+  tap(/First note/);
+  type(screen.getByDisplayValue("First note"), "Saved edit");
+  fx.notes.mockRejectedValueOnce(new Error("No read"));
+  await act(async () => tap("Save"));
+  expect(fx.updateNote).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText("First note")).toBeNull();
+  tap(/Saved edit/);
+  expect(screen.getByDisplayValue("Saved edit")).toBeTruthy();
+});
+
+it("keeps a newly saved note visible even if the following reload fails", async () => {
+  await ready();
+  tap("Notes");
+  type(screen.getByPlaceholderText("A note for the whole walkthrough"), "Newly saved note");
+  fx.createNote.mockResolvedValueOnce("new-id");
+  fx.notes.mockRejectedValueOnce(new Error("No read"));
+  await act(async () => tap("Add note"));
+  expect(fx.createNote).toHaveBeenCalledTimes(1);
+  expect(screen.getByText("Newly saved note")).toBeTruthy();
+});
+
+it("removes a deleted note even if the following reload fails", async () => {
+  await ready();
+  tap("Notes");
+  tap(/First note/);
+  tap("Delete note");
+  fx.notes.mockRejectedValueOnce(new Error("No read"));
+  await act(async () => confirm("Delete"));
+  expect(fx.deleteNote).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText("First note")).toBeNull();
+});
+
+it("stores one photo when its callback fires twice before the first copy finishes", async () => {
+  await ready();
+  await addMedia();
+  act(() => confirm("Camera"));
+  const capture = fx.camera.mock.calls.at(-1)![0];
+  const photo = { kind: "photo", uri: "file:///photo.jpg" };
+  await act(async () => { await Promise.all([capture(photo), capture(photo)]); });
+  expect(fx.saveMedia).toHaveBeenCalledTimes(1);
+  expect(fx.copy).toHaveBeenCalledTimes(1);
+});
+
+it("navigates by thumbnail, page number and arrows without stale selection or invalid jumps", async () => {
+  await ready();
+  tap("Page 1 of 2. Show all pages");
+  tap("Page 2, 1 node");
+  expect(screen.getByText("Pin Riser")).toBeTruthy();
+  tap("Page 2 of 2. Show all pages");
+  type(screen.getByLabelText("Page number"), "3");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Go to page" }).disabled).toBe(true);
+  type(screen.getByLabelText("Page number"), "1");
+  tap("Go to page");
+  expect(screen.getByText("Pin Lobby")).toBeTruthy();
+  tap("Next page");
+  tap("Previous page");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Previous page" }).disabled).toBe(true);
+});
+
+it("jumps to an off-page node from a filtered list, then copies its note text", async () => {
+  await ready();
+  tap("All nodes");
+  type(screen.getByLabelText("Find a node"), "Riser");
+  tap(/Riser, .*page 2/);
+  expect(screen.getByLabelText<HTMLInputElement>("Tag").value).toBe("Riser");
+  tap("Second note");
+  await screen.findByDisplayValue("Second note");
+  tap("Copy");
+  expect(fx.clipboard).toHaveBeenCalledWith("Second note");
+});
+
+it("offers the same local export from Capture without opening the web or sharing automatically", async () => {
+  await ready();
+  tap("Capture menu");
+  await act(async () => tap("Share or export"));
+  expect(fx.clipboard).not.toHaveBeenCalled();
+  await act(async () => tap("Copy node list"));
+  expect(fx.clipboard.mock.calls[0][0]).toContain("Lobby");
+  expect(fx.clipboard.mock.calls[0][0]).toContain("Riser");
+});
+
+it("recovers from thrown sync failures, rejects overlapping retries and sends one sync when online again", async () => {
+  await ready();
+  let fail!: (error: Error) => void;
+  fx.sync.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+  tap("Sync now");
+  tap("Syncing");
+  expect(fx.sync).toHaveBeenCalledTimes(1);
+  await act(async () => fail(new Error("offline")));
+  expect(screen.getByText(/Your local changes are still on this device/)).toBeTruthy();
+  await act(async () => tap(/Retry/));
+  expect(fx.sync).toHaveBeenCalledTimes(2);
+  expect(screen.getByText(/Synced 1/)).toBeTruthy();
+});
+
+it.each([
+  [{ outcome: "offline" }, /Offline.*queued/],
+  [{ outcome: "aborted" }, /signed-in account changed/],
+  [{ deadLettered: 1 }, /need attention/],
+  [{ failed: 1 }, /remain queued to retry/],
+  [{ delayed: 1 }, /waiting to retry/],
+] as const)("does not claim success for an interrupted sync %j", async (result, notice) => {
+  await ready();
+  fx.sync.mockResolvedValueOnce(result);
+  await act(async () => tap("Sync now"));
+  expect(screen.getByText(notice)).toBeTruthy();
+  expect(screen.queryByText(/Synced /)).toBeNull();
+});
+
+function mountRecording() {
+  fx.recording.mockReturnValue({ active: {
+    recordingId: "take", ownerId: "me", walkthroughId: "walk", startedAtMs: Date.now() - 21000,
+    recorder: { getStatus: () => ({ durationMillis: 21000 }) },
+  } });
+  return ready();
+}
+
+it("links a new node photo with the current recording and the exact 15 second window on each side", async () => {
+  await mountRecording();
+  await addMedia();
+  act(() => confirm("Camera"));
+  const capture = fx.camera.mock.calls.at(-1)![0];
+  await act(async () => { await capture({ kind: "photo", uri: "file:///photo.jpg" }); });
+  expect(fx.audioRange).toHaveBeenCalledWith({
+    id: "audio-clip", nodeId: "one", mediaAssetId: "asset-1", ownerId: "me",
+    walkthroughId: "walk", recordingId: "take", startMs: 6000, endMs: 36000, durationMs: 30000,
+  });
+});
+
+it("preserves the saved photo and reports a failed audio link separately", async () => {
+  await mountRecording();
+  fx.audioRange.mockRejectedValueOnce(new Error("No link"));
+  tap("Photo or video");
+  act(() => confirm("Camera"));
+  const capture = fx.camera.mock.calls.at(-1)![0];
+  await act(async () => { await capture({ kind: "photo", uri: "file:///photo.jpg" }); });
+  expect(fx.saveMedia).toHaveBeenCalledTimes(1);
+  expect(fx.audioRange).toHaveBeenCalledWith(expect.objectContaining({ nodeId: null }));
+  expect(screen.getByText(/saved on this device.*audio clip/i)).toBeTruthy();
+});
+
+it("shows an actionable recording start failure and remains ready to retry", async () => {
+  await ready();
+  fx.start.mockResolvedValue({ executed: true, result: { ok: false, alert: "Allow microphone access" } });
+  await act(async () => tap("Start recording"));
+  expect(fx.alert).toHaveBeenCalledWith("Allow microphone access");
+  expect(fx.start).toHaveBeenCalledWith(expect.objectContaining({ ownerId: "me", walkthroughId: "walk" }));
+});
+
+it("keeps the recorder in place when stopping fails and routes Back through the active controller", async () => {
+  await mountRecording();
+  fx.stop.mockResolvedValue({ executed: true, result: { ok: false, reason: "stop_failed" } });
+  await act(async () => tap("Stop recording"));
+  expect(fx.alert).toHaveBeenCalledWith(expect.stringContaining("Try tapping Stop again"));
+  tap("Back to documents");
+  expect(fx.back).toHaveBeenCalledWith(fx.onClose);
+});
+
+const floor = { id: "f", name: "First", active_asset_id: "a" };
+const hiddenFirst = { floorId: "f", assetId: "a", pageIndex: 0, hidden: true };
+it("opens a sparse copy by identity, counts only visible pages and skips the hidden original", async () => {
+  const copy = { floorId: "f", assetId: "a", pageIndex: 1_000_001, sourcePageIndex: 1, rotation: 90 };
+  fx.order.mockResolvedValue({ data: { page_order: [copy, hiddenFirst] } });
+  fx.loadFloors.mockResolvedValue({ data: [floor] });
+  fx.nodes.mockResolvedValue([first, second, { ...first, id: "copy", title: "Copy", page_index: copy.pageIndex }]);
+  await ready();
+  await screen.findByText("Pin Copy");
+  expect(screen.queryByText("Pin Lobby")).toBeNull();
+  tap("Page 1 of 2. Show all pages");
+  tap("Page 2, 1 node");
+  expect(screen.getByText("Pin Riser")).toBeTruthy();
+  tap("Previous page");
+  expect(screen.getByText("Pin Copy")).toBeTruthy();
+});
+
+it("keeps the account’s last page order if both network requests fail", async () => {
+  fx.cachedLayout.mockResolvedValue(JSON.stringify({ floors: [floor], order: [hiddenFirst] }));
+  fx.loadFloors.mockRejectedValue(new Error("offline"));
+  fx.order.mockRejectedValue(new Error("offline"));
+  await ready();
+  expect(fx.cachedLayout).toHaveBeenCalledWith("walkthrough.pages.me.walk");
+  await screen.findByText("Pin Riser");
+  expect(screen.getByLabelText("Page 1 of 1. Show all pages")).toBeTruthy();
+});
+
+it("shows an empty floor instead of reintroducing a deleted last sheet", async () => {
+  fx.loadFloors.mockResolvedValue({ data: [floor] });
+  fx.order.mockResolvedValue({ data: { page_order: [hiddenFirst, { ...hiddenFirst, pageIndex: 1 }] } });
+  await ready();
+  await screen.findByText("There are no visible pages on this floor.");
+  expect(screen.queryByTestId("plan")).toBeNull();
+  expect(screen.queryByLabelText("Page 1 of 1. Show all pages")).toBeNull();
+});
+
+it("saves a photo even when the recorder cannot report duration", async () => {
+  fx.recording.mockReturnValue({ active: {
+    recordingId: "take", ownerId: "me", walkthroughId: "walk", startedAtMs: Date.now() - 21000,
+    recorder: { getStatus: () => { throw new Error("interrupted"); } },
+  } });
+  await ready();
+  tap("Photo or video");
+  act(() => confirm("Camera"));
+  await act(async () => { await fx.camera.mock.calls.at(-1)![0]({ kind: "photo", uri: "file:///photo.jpg" }); });
+  expect(fx.saveMedia).toHaveBeenCalledTimes(1);
+  expect(fx.audioRange).toHaveBeenCalledWith(expect.objectContaining({ recordingId: "take", mediaAssetId: "asset-1" }));
+});
+
+it("continues upload after a successful stop even if reading local audio status fails", async () => {
+  await mountRecording();
+  fx.stop.mockResolvedValue({ executed: true, result: {
+    ok: true, ownerId: "me", walkthroughId: "walk", capture: { recordingId: "take" }, durationMs: 21000, levelSamples: [],
+  } });
+  fx.audioStatus.mockRejectedValue(new Error("status unavailable"));
+  await act(async () => tap("Stop recording"));
+  await waitFor(() => expect(fx.sync).toHaveBeenCalledWith("me", { afterWrite: true }));
+  expect(screen.getByText("Master audio status unavailable.")).toBeTruthy();
+});
+
+it("prevents oversized saves and pastes without truncating or replacing a draft", async () => {
+  await ready();
+  tap("Notes");
+  const input = screen.getByPlaceholderText("A note for the whole walkthrough") as HTMLInputElement;
+  type(input, "Current draft");
+  fx.paste.mockResolvedValue("x".repeat(1_000_000));
+  await act(async () => tap("Paste"));
+  expect(input.value.length).toBe("Current draft".length);
+  type(input, "x".repeat(1_000_001));
+  await act(async () => tap("Done"));
+  expect(fx.createNote).not.toHaveBeenCalled();
+  expect(fx.alert).toHaveBeenCalledWith("Note is too long", expect.any(String));
+  expect(input.value.length).toBe(1_000_001);
+});
+
+it("keeps the complete text when reopening and copying a long preview", async () => {
+  const text = "123456789".repeat(1000) + "last word";
+  fx.notes.mockResolvedValue([{ ...notes[0], text }]);
+  await ready();
+  tap("Notes");
+  expect(screen.queryByText(/last word/)).toBeNull();
+  tap(/123456789/);
+  await act(async () => tap("Copy"));
+  expect(fx.clipboard).toHaveBeenCalledWith(text);
+});
+
+it("shows the current zoom, applies each fit mode and blocks invalid numeric zoom", async () => {
+  await ready();
+  for (const mode of ["width", "height", "page"]) {
+    tap("Capture menu");
+    tap("Fit " + mode);
+    expect(fx.zoom).toHaveBeenLastCalledWith(mode);
+  }
+  tap("Capture menu");
+  const input = screen.getByLabelText<HTMLInputElement>("Zoom percent");
+  expect(input.value).toBe("175");
+  for (const value of ["-10", "0", "99", "501", "300px"]) {
+    type(input, value);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Set zoom" }).disabled).toBe(true);
+  }
+  type(input, "235");
+  tap("Set zoom");
+  expect(fx.zoom).toHaveBeenLastCalledWith(235);
+  expect(fx.zoom).toHaveBeenCalledTimes(4);
+});
+
+it("changes grid density without changing the active page or page identities", async () => {
+  await ready();
+  tap("Page 1 of 2. Show all pages");
+  tap("3 columns");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "3 columns" }).disabled).toBe(true);
+  tap("Page 2, 1 node");
+  expect(screen.getByText("Pin Riser")).toBeTruthy();
+  tap("Page 2 of 2. Show all pages");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "3 columns" }).disabled).toBe(true);
+  tap("1 column");
+  tap("Dismiss");
+  expect(screen.getByText("Pin Riser")).toBeTruthy();
+});
+
+it("offers a replacement floor even when it is the only one left online", async () => {
+  fx.loadFloors.mockResolvedValue({ data: [{ ...floor, name: "New floor", id: "new" }] });
+  fx.nodes.mockResolvedValue([first, { ...second, title: "Room B", floor_id: "new", page_index: 0 }]);
+  await ready();
+  tap("Capture menu");
+  tap("New floor");
+  expect(screen.getByText("Pin Room B")).toBeTruthy();
+  expect(screen.queryByText("Pin Lobby")).toBeNull();
+});
+
+it("keeps paper guides across pages and lets the user return to a plain plan", async () => {
+  await ready();
+  const guide = () => screen.getByTestId("plan").dataset.paper;
+  expect(guide()).toBe("Plain");
+  tap("Capture menu");
+  tap("Graph");
+  tap("Page 1 of 2. Show all pages");
+  tap("Page 2, 1 node");
+  expect(guide()).toBe("Graph");
+  for (const kind of ["Ruled", "Plain"]) {
+    tap("Capture menu");
+    tap(kind);
+    expect(guide()).toBe(kind);
+  }
+  expect(fx.zoom).not.toHaveBeenCalled();
+});
+
+it("saves only on request after the bridge verifies the calibration in PDF points", async () => {
+  fx.loadFloors.mockResolvedValue({ data: [floor] });
+  fx.saveMeasurement.mockResolvedValue(undefined);
+  await ready();
+  tap("Measure");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  tap("Set scale");
+  type(screen.getByLabelText("Known distance"), "10");
+  tap("Meters");
+  tap("Apply scale");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  expect(screen.queryByRole("button", { name: "Save measurement" })).toBeNull();
+  tap("Verify test paper size");
+  expect(screen.getByText("10.00 m")).toBeTruthy();
+  expect(fx.saveMeasurement).not.toHaveBeenCalled();
+  await act(async () => tap("Save measurement"));
+  expect(fx.saveMeasurement).toHaveBeenCalledExactlyOnceWith("Length", [
+    { xPct: .2, yPct: .6 }, { xPct: .5, yPct: .3 },
+  ], { ptPerUnit: Math.hypot(240, 120) / 10, unit: "m", label: "10 m (calibrated)" });
+  expect(screen.queryByRole("button", { name: "Save measurement" })).toBeNull();
+});
+
+it("keeps measurement previews out of saved ink and adds number labels only with Counter", async () => {
+  await ready();
+  tap("Measure");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  tap("Set scale");
+  type(screen.getByLabelText("Known distance"), "10");
+  tap("Meters");
+  tap("Apply scale");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  expect(screen.getByText("10 m")).toBeTruthy();
+  tap("Area");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  tap("Corner 3");
+  expect(screen.getByText(/m²$/)).toBeTruthy();
+  expect(fx.create).not.toHaveBeenCalled();
+  expect(fx.draw).not.toHaveBeenCalled();
+  tap("Counter");
+  tap("Draw on test plan");
+  expect(fx.count).toHaveBeenCalledWith({ xPct: 0.2, yPct: 0.6 }, 400, 200);
+});
+
+it("places one polygon per Finish and clears partial shapes between pages", async () => {
+  await ready();
+  tap("Shapes");
+  tap("polygon");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  tap("Finish shape");
+  expect(fx.create).not.toHaveBeenCalled();
+  tap("Corner 3");
+  tap("Undo point");
+  tap("Corner 3");
+  tap("Finish shape");
+  expect(fx.create).toHaveBeenCalledWith("polygon", [
+    { xPct: 0.2, yPct: 0.6 }, { xPct: 0.5, yPct: 0.3 }, { xPct: 0.8, yPct: 0.7 },
+  ]);
+  tap("polyline");
+  tap("Corner 2");
+  tap("Next page");
+  tap("Corner 3");
+  tap("Finish shape");
+  expect(fx.create).toHaveBeenCalledTimes(1);
+  tap("Cancel shape");
+  expect(screen.getByTestId("plan").dataset.tool).toBeUndefined();
+  tap("Text tools");
+  tap("Draw on test plan");
+  expect(fx.draw.mock.calls.at(-1)?.[0]).toBe("text");
+});
+
+it("switches drawing tools on the plan and exits drawing when selecting nodes", async () => {
+  await ready();
+  tap("Draw");
+  const current = () => screen.getByTestId("plan").dataset.tool;
+  expect(current()).toBe("pen");
+  for (const tool of ["highlighter", "rectangle", "ellipse", "line", "arrow", "eraser", "callout"]) {
+    tap(tool);
+    expect(current()).toBe(tool);
+  }
+  tap("Select");
+  expect(current()).toBeUndefined();
+  expect(screen.queryByRole("button", { name: "highlighter" })).toBeNull();
+});
+
+it.each(["stable", "nightly"])("opens only the matching %s document after saving and a deliberate tap", async channel => {
+  fx.channel.mockReturnValue(channel);
+  await ready();
+  tap("Draw");
+  tap("More tools on web");
+  expect(fx.openWeb).not.toHaveBeenCalled();
+  const write = Promise.withResolvers<void>();
+  fx.writes.mockReturnValueOnce(write.promise);
+  tap("Open document on web");
+  tap("Open document on web");
+  expect(fx.webCheck).not.toHaveBeenCalled();
+  await act(async () => write.resolve());
+  expect(fx.webCheck).toHaveBeenCalledWith("me", "walk");
+  const host = channel === "nightly" ? "walkthru-nightly" : "walkthru";
+  expect(fx.openWeb.mock.calls).toEqual([["https://" + host + ".kalvoe.com/walkthroughs/walk"]]);
+});
+
+it.each(["active", "starting", "stopping", "unsynced", "save failed", "closed"])("blocks a web tool handoff when %s", async reason => {
+  await ready();
+  tap("Capture menu");
+  tap("More tools on web");
+  if (reason === "save failed") fx.writes.mockRejectedValueOnce(new Error("storage full"));
+  const gate = Promise.withResolvers<boolean>();
+  fx.webCheck.mockReturnValueOnce(gate.promise);
+  tap("Open document on web");
+  if (reason === "closed") tap("Dismiss");
+  if (["active", "starting", "stopping"].includes(reason)) fx.recording.mockReturnValue({ [reason]: true });
+  await act(async () => gate.resolve(reason !== "unsynced"));
+  expect(fx.openWeb).not.toHaveBeenCalled();
+  if (reason !== "closed") expect(screen.getByText(/Finish recording|Sync all changes|Couldn’t open/)).toBeTruthy();
+});
+
+const planMark = {
+  id: "box", floor_id: "f", walkthrough_id: "walk", version: 7, page_index: 0, deleted_at: null,
+  stroke: { widthPx: 3, opacity: 0.5, shape: { kind: "rect" } },
+};
+
+it("keeps recording, cancels Delete, and confirms only the chosen mark with Undo available", async () => {
+  fx.marks.mockReturnValue([planMark, { ...planMark, id: "another" }]);
+  await mountRecording();
+  tap("Select box");
+  expect(screen.getByText("Rectangle")).toBeTruthy();
+  expect(screen.getByText("3 px · 50% opacity")).toBeTruthy();
+  tap("Delete");
+  tap("Cancel");
+  expect(fx.markRemove).not.toHaveBeenCalled();
+  tap("Select box");
+  tap("Delete");
+  await act(async () => tap("Delete markup"));
+  expect(fx.markRemove.mock.calls).toEqual([[planMark]]);
+  tap("Undo markup");
+  expect(fx.undo).toHaveBeenCalledWith("undo");
+  expect(fx.stop).not.toHaveBeenCalled();
+  expect(fx.deleteNode).not.toHaveBeenCalled();
+});
+
+it("does not overlap Duplicate actions and leaves a failed action visible for retry or dismissal", async () => {
+  fx.marks.mockReturnValue([planMark]);
+  const pending = Promise.withResolvers<void>();
+  fx.markDuplicate.mockReturnValueOnce(pending.promise);
+  await ready();
+  tap("Select box");
+  tap("Duplicate");
+  tap("Duplicate");
+  expect(fx.markDuplicate.mock.calls).toEqual([[planMark]]);
+  await act(async () => pending.reject(new Error("Storage full")));
+  expect(screen.getByText("Storage full")).toBeTruthy();
+  await act(async () => tap("Duplicate"));
+  expect(fx.markDuplicate).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText("Rectangle")).toBeNull();
+  expect(fx.markRemove).not.toHaveBeenCalled();
+});
+
+it.each([true, false])("offers no edits on a view-only markup (locked %s)", async locked => {
+  fx.marks.mockReturnValue([{ ...planMark, stroke: { ...planMark.stroke, locked } }]);
+  fx.markEdit.mockReturnValue(locked);
+  await ready();
+  tap("Select box");
+  expect(screen.getByText(locked ? "Locked markup" : "View only on this device.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Duplicate" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+  tap("More tools on web");
+  expect(fx.openWeb).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Open document on web" })).toBeTruthy();
+});
+
+it("does not retarget a Delete confirmation after a revision change or page turn", async () => {
+  fx.marks.mockReturnValue([planMark]);
+  await ready();
+  tap("Select box");
+  tap("Delete");
+  fx.marks.mockReturnValue([{ ...planMark, version: 8 }]);
+  await act(async () => tap("Sync now"));
+  expect(screen.queryByRole("button", { name: "Delete markup" })).toBeNull();
+  tap("Select box");
+  expect(screen.queryByRole("button", { name: "Delete markup" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Duplicate" })).toBeTruthy();
+  tap("Next page");
+  expect(screen.queryByText("Rectangle")).toBeNull();
+  expect(fx.markRemove).not.toHaveBeenCalled();
+});
+
+it("selects marks only in Select mode and keeps node taps on their original sheet", async () => {
+  fx.marks.mockReturnValue([planMark]);
+  await ready();
+  tap("Place nodes");
+  expect(screen.queryByText("Select box")).toBeNull();
+  tap("Draw");
+  expect(screen.queryByText("Select box")).toBeNull();
+  tap("Select");
+  tap("Select box");
+  tap("Dismiss");
+  tap("Pin Lobby");
+  expect(screen.queryByText("Rectangle")).toBeNull();
+  expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
+  expect(fx.markRemove).not.toHaveBeenCalled();
+});
+
+it("shows whole-mark erasure, starts at 24 points and retains the chosen diameter when switching tools", async () => {
+  await ready();
+  tap("Draw");
+  tap("eraser");
+  expect(screen.getByText("Whole mark")).toBeTruthy();
+  tap("Draw on test plan");
+  for (const diameter of [12, 24, 48]) {
+    tap("Eraser diameter " + diameter + " points");
+    tap("Draw on test plan");
+  }
+  tap("pen");
+  expect(screen.queryByText("Whole mark")).toBeNull();
+  tap("eraser");
+  tap("Draw on test plan");
+  expect(fx.draw.mock.calls.map(call => call[5])).toEqual([12, 6, 12, 24, 24]);
+  for (const call of fx.draw.mock.calls) expect(call.slice(0, 5)).toEqual(["eraser", [{ xPct: 0.2, yPct: 0.6 }], 800, 400, 2]);
+});
+
+const linePoints = [{ xPct: 0.2, yPct: 0.2 }, { xPct: 0.65, yPct: 0.6 }];
+const existingCallout: PlanMark = {
+  ...planMark, id: "callout", kind: "pen", stroke: makeStroke("callout", linePoints, "Original"),
+};
+
+it("edits a selected callout in place, retaining its frame, path, leader and identity", async () => {
+  const format = { fillColor: "#ffffff", fillOpacity: 0.75, borderColor: "#223344" };
+  const mark = { ...existingCallout, stroke: { ...existingCallout.stroke, stackOrder: 8,
+    text: { ...existingCallout.stroke.text!, format } } };
+  fx.marks.mockReturnValue([planMark, mark]);
+  await ready();
+  tap("Select callout");
+  expect(screen.getByText("1 px border · 100% opacity")).toBeTruthy();
+  tap("Edit");
+  const save = () => screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement;
+  expect(save().disabled).toBe(true);
+  const input = screen.getByLabelText("Callout text");
+  expect((input as HTMLInputElement).value).toBe("Original");
+  type(input, "   ");
+  expect(save().disabled).toBe(true);
+  expect(screen.getByText("Enter callout text.")).toBeTruthy();
+  type(input, " Check ceiling ");
+  tap("Blue");
+  tap("Border width 2 px");
+  tap("Border opacity 50%");
+  await act(async () => tap("Save changes"));
+  expect(fx.markUpdate.mock.calls).toEqual([[mark, { ...mark.stroke, color: "#3b82f6",
+    text: { ...mark.stroke.text, value: "Check ceiling", format: { ...format, borderWidth: 2, borderOpacity: 0.5 } } }]]);
+  expect(updatedPlanMark(mark, fx.markUpdate.mock.calls[0]![1])).toMatchObject({ id: "callout", version: 8 });
+  expect(mark.stroke.text.value).toBe("Original");
+  expect(screen.queryByText("Save changes")).toBeNull();
+  expect(fx.markDuplicate).not.toHaveBeenCalled();
+  expect(fx.markRemove).not.toHaveBeenCalled();
+});
+
+it.each(["rectangle", "ellipse", "pen", "line", "arrow", "highlighter"] as const)(
+  "applies style to the selected %s only and preserves geometry", async tool => {
+    const stroke = makeStroke(tool, linePoints);
+    const mark: PlanMark = { ...planMark, kind: tool === "highlighter" ? "highlighter" : "pen", stroke };
+    fx.marks.mockReturnValue([mark, existingCallout]);
+    await ready();
+    tap("Select box");
+    tap("Edit");
+    const highlighter = tool === "highlighter";
+    tap(highlighter ? "Pink" : "Blue");
+    tap("Line width " + (highlighter ? "12" : "4") + " px");
+    tap("Opacity 75%");
+    await act(async () => tap("Save changes"));
+    expect(fx.markUpdate.mock.calls).toEqual([[mark,
+      { ...stroke, widthPx: highlighter ? 12 : 4, opacity: 0.75, color: highlighter ? "#f9a8d4" : "#3b82f6" }]]);
+    expect(fx.markUpdate.mock.calls[0]![1].geometry).toBe(stroke.geometry);
+    expect(updatedPlanMark(mark, fx.markUpdate.mock.calls[0]![1])).toMatchObject({ id: mark.id, version: 8 });
+  });
+
+it("keeps an edit through a failed save, prevents double writes and lets the owner retry", async () => {
+  fx.marks.mockReturnValue([existingCallout]);
+  const pending = Promise.withResolvers<void>();
+  fx.markUpdate.mockReturnValueOnce(pending.promise);
+  await ready();
+  tap("Select callout");
+  tap("Edit");
+  type(screen.getByLabelText("Callout text"), "Replace sign");
+  tap("Save changes");
+  tap("Save changes");
+  tap("Dismiss");
+  expect(fx.markUpdate).toHaveBeenCalledTimes(1);
+  await act(async () => pending.reject(new Error("No storage space")));
+  expect(screen.getByText("No storage space")).toBeTruthy();
+  expect((screen.getByLabelText("Callout text") as HTMLInputElement).value).toBe("Replace sign");
+  await act(async () => tap("Save changes"));
+  expect(fx.markUpdate).toHaveBeenCalledTimes(2);
+  expect(fx.markUpdate.mock.calls[1]).toEqual([existingCallout, { ...existingCallout.stroke,
+    text: { ...existingCallout.stroke.text, value: "Replace sign" } }]);
+});
+
+it.each(["locked", "unsupported", "viewer"] as const)("hides edits and adjustment for %s selections", async mode => {
+  fx.marks.mockReturnValue([{ ...existingCallout, stroke: { ...existingCallout.stroke, locked: mode === "locked" } }]);
+  fx.markEdit.mockReturnValue(mode !== "viewer");
+  fx.canUpdate.mockReturnValue(mode !== "unsupported");
+  await ready();
+  tap("Select callout");
+  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Adjust" })).toBeNull();
+  expect(screen.getByRole("button", { name: "More tools on web" })).toBeTruthy();
+  expect(fx.markUpdate).not.toHaveBeenCalled();
+});
+
+it("never reuses drafts across a same-version content replacement", async () => {
+  fx.marks.mockReturnValue([existingCallout]);
+  await ready();
+  tap("Select callout");
+  tap("Edit");
+  type(screen.getByLabelText("Callout text"), "Old draft");
+  fx.marks.mockReturnValue([{ ...existingCallout, stroke: makeStroke("callout", linePoints, "New server text") }]);
+  await act(async () => tap("Sync now"));
+  expect(screen.queryByText("Save changes")).toBeNull();
+  tap("Select callout");
+  tap("Edit");
+  expect((screen.getByLabelText("Callout text") as HTMLInputElement).value).toBe("New server text");
+  tap("Cancel");
+  expect(fx.markUpdate).not.toHaveBeenCalled();
+});
+
+it("a late save never closes a newer selection", async () => {
+  const pending = Promise.withResolvers<void>();
+  fx.markUpdate.mockReturnValueOnce(pending.promise);
+  fx.marks.mockReturnValue([existingCallout, planMark]);
+  await ready();
+  tap("Select callout");
+  tap("Edit");
+  tap("Blue");
+  tap("Save changes");
+  fx.marks.mockReturnValue([planMark]);
+  await act(async () => tap("Sync now"));
+  tap("Select box");
+  await act(async () => pending.resolve());
+  expect(screen.getByText("Rectangle")).toBeTruthy();
+});
+
+it("preserves a hidden callout border and significant whitespace when changing only color", async () => {
+  const text = { ...existingCallout.stroke.text!, value: " room ", format: { borderOpacity: 0 } };
+  const mark = { ...existingCallout, stroke: { ...existingCallout.stroke, text } };
+  fx.marks.mockReturnValue([mark]);
+  fx.canUpdate.mockImplementation(updatablePlanMark);
+  await ready();
+  tap("Select callout");
+  expect(screen.getByText("No border")).toBeTruthy();
+  tap("Edit");
+  expect(screen.queryByText("Border width")).toBeNull();
+  expect(screen.queryByText("Border opacity")).toBeNull();
+  tap("Red");
+  tap("Original color");
+  expect((screen.getByText("Save changes") as HTMLButtonElement).disabled).toBe(true);
+  tap("Blue");
+  tap("Dismiss");
+  const buttons = fx.alert.mock.calls[0]![2];
+  expect(buttons.map((b: { text: string }) => b.text)).toEqual(["Keep editing", "Discard changes"]);
+  expect(fx.markUpdate).not.toHaveBeenCalled();
+  await act(async () => tap("Save changes"));
+  expect(fx.markUpdate.mock.calls).toEqual([[mark, { ...mark.stroke, color: "#3b82f6" }]]);
+});
+
+it("discarding edits cancels without making a local change", async () => {
+  fx.marks.mockReturnValue([existingCallout]);
+  await ready();
+  tap("Select callout");
+  tap("Edit");
+  type(screen.getByLabelText("Callout text"), "Draft");
+  tap("Cancel");
+  act(() => fx.alert.mock.calls[0]![2][1].onPress());
+  expect(screen.queryByText("Save changes")).toBeNull();
+  expect(fx.markUpdate).not.toHaveBeenCalled();
+  tap("Select callout");
+  tap("Edit");
+  expect((screen.getByLabelText("Callout text") as HTMLInputElement).value).toBe("Original");
+});
+
+it("hands only the selected mark to Adjust and releases it after a new version arrives", async () => {
+  fx.canUpdate.mockImplementation(updatablePlanMark);
+  fx.marks.mockReturnValue([existingCallout, planMark]);
+  await ready();
+  tap("Select callout");
+  tap("Adjust");
+  const adjusted = () => screen.getByTestId("plan").getAttribute("data-adjusting");
+  expect(adjusted()).toBe(existingCallout.id);
+  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  fx.marks.mockReturnValue([{ ...existingCallout, version: existingCallout.version + 1 }, planMark]);
+  await act(async () => tap("Sync now"));
+  expect(adjusted()).toBeNull();
+  expect(fx.markUpdate).not.toHaveBeenCalled();
+});
+
+it("keeps malformed open polygons out of both native edit modes", async () => {
+  fx.canUpdate.mockImplementation(updatablePlanMark);
+  const stroke = makeStroke("polyline", [...linePoints, { xPct: 0.8, yPct: 0.8 }]);
+  fx.marks.mockReturnValue([{ ...planMark, stroke: { ...stroke, shape: { kind: "polygon" } } }]);
+  await ready();
+  tap("Select box");
+  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Adjust" })).toBeNull();
+  expect(screen.getByRole("button", { name: "More tools on web" })).toBeTruthy();
+});
+
+it("preserves Adjust through zoom and disables history until the session ends", async () => {
+  fx.history.mockReturnValue({ undo: ["a"], redo: ["b"] });
+  fx.marks.mockReturnValue([existingCallout]);
+  await ready();
+  tap("Select callout");
+  tap("Adjust");
+  const adjustment = () => fx.adjustment.mock.calls.at(-1)![0];
+  const initial = adjustment();
+  expect(initial.mark).toBe(existingCallout);
+  for (const action of ["Undo markup", "Redo markup"]) {
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: action }).disabled).toBe(true);
+    tap(action);
+  }
+  expect(fx.undo).not.toHaveBeenCalled();
+  tap("Capture menu");
+  expect(adjustment().mark).toBe(initial.mark);
+  tap("Fit width");
+  expect(fx.zoom).toHaveBeenCalledWith("width");
+  expect(adjustment().mark).toBe(initial.mark);
+  tap("Capture menu");
+  type(screen.getByLabelText("Zoom percent"), "250");
+  tap("Set zoom");
+  expect(fx.zoom).toHaveBeenCalledWith(250);
+  expect(adjustment().mark).toBe(initial.mark);
+  tap("Capture menu");
+  tap("Dismiss");
+  expect(adjustment().mark).toBe(initial.mark);
+  act(() => initial.close());
+  expect(adjustment()).toBeUndefined();
+  tap("Undo markup");
+  tap("Redo markup");
+  expect(fx.undo.mock.calls).toEqual([["undo"], ["redo"]]);
+  tap("Select callout");
+  tap("Adjust");
+  act(() => initial.close());
+  await expect(initial.save(initial.mark.stroke)).rejects.toThrow("Select the markup again.");
+  expect(adjustment().mark).toBe(initial.mark);
+  expect(fx.markUpdate).not.toHaveBeenCalled();
+});
+
+it.each(["page", "permission", "stroke"] as const)("drops a stale adjustment after a change of %s", async reason => {
+  fx.marks.mockReturnValue([existingCallout]);
+  await ready();
+  tap("Select callout");
+  tap("Adjust");
+  expect(screen.getByTestId("plan").dataset.adjusting).toBe("callout");
+  if (reason === "page") {
+    tap("Next page");
+    tap("Previous page");
+  } else {
+    tap("Capture menu");
+    if (reason === "permission") fx.canUpdate.mockReturnValue(false);
+    else fx.marks.mockReturnValue([{ ...existingCallout, stroke: { ...existingCallout.stroke, color: "#008000" } }]);
+    tap("Fit page");
+  }
+  expect(screen.getByTestId("plan").dataset.adjusting).toBeUndefined();
+  expect(fx.markUpdate).not.toHaveBeenCalled();
+});
+
+const webFloor = { id: "31000000-0000-4000-8000-000000000111", name: "North floor",
+  active_asset_id: "31000000-0000-4000-8000-000000000112" };
+
+it("opens the saved copy by identity, explains web-only actions and asks the user to select again", async () => {
+  const sheet = { floorId: webFloor.id, assetId: webFloor.active_asset_id, pageIndex: 1000001, sourcePageIndex: 1 };
+  fx.loadFloors.mockResolvedValue({ data: [floor, webFloor] });
+  fx.order.mockResolvedValue({ data: { page_order: [sheet] } });
+  fx.marks.mockReturnValue([{ ...existingCallout, floor_id: webFloor.id, page_index: sheet.pageIndex }]);
+  await ready();
+  tap("Capture menu");
+  tap("North floor");
+  tap("Select callout");
+  tap("More tools on web");
+  await screen.findByText(/North floor · Page 1 of 3/);
+  expect(screen.getByText(/Select the mark again/)).toBeTruthy();
+  expect(screen.getByText(/PDF text and shapes.*across sheets in the same PDF/)).toBeTruthy();
+  expect(screen.getByText(/formatted text.*stamps and measurements/)).toBeTruthy();
+  fx.webCheck.mockResolvedValueOnce(false);
+  await act(async () => tap("Open document on web"));
+  expect(fx.openWeb).not.toHaveBeenCalled();
+  expect(screen.getByText(/tap Sync now/)).toBeTruthy();
+  await act(async () => tap("Open document on web"));
+  expect(fx.openWeb.mock.calls).toEqual([[
+    `https://walkthru.kalvoe.com/walkthroughs/walk?sheet=${webFloor.id}:1000001:${webFloor.active_asset_id}`,
+  ]]);
+});
+
+it("does not lose a live Adjust preview by opening a web, export or floor action from the zoom menu", async () => {
+  fx.marks.mockReturnValue([existingCallout]);
+  fx.loadFloors.mockResolvedValue({ data: [floor, webFloor] });
+  await ready();
+  tap("Select callout");
+  tap("Adjust");
+  tap("Capture menu");
+  expect(screen.getByText(/Done or Cancel on the plan/)).toBeTruthy();
+  for (const label of ["More tools on web", "Share or export", "Upload Floor Plan (PDF or Image)", "North floor"]) {
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: label }).disabled).toBe(true);
+    tap(label);
+  }
+  tap("Dismiss");
+  expect(screen.getByTestId("plan").dataset.adjusting).toBe("callout");
+  expect(fx.markUpdate).not.toHaveBeenCalled();
+  expect(fx.openWeb).not.toHaveBeenCalled();
+});
+
+it("opens just the document when there is no visible sheet", async () => {
+  fx.loadFloors.mockResolvedValue({ data: [floor] });
+  fx.order.mockResolvedValue({ data: { page_order: [hiddenFirst, { ...hiddenFirst, pageIndex: 1 }] } });
+  await ready();
+  await screen.findByText("There are no visible pages on this floor.");
+  tap("Capture menu");
+  tap("More tools on web");
+  expect(screen.getByText(/Choose your page there/)).toBeTruthy();
+  await act(async () => tap("Open document on web"));
+  expect(fx.openWeb.mock.calls).toEqual([["https://walkthru.kalvoe.com/walkthroughs/walk"]]);
+});
+
+it("protects an unsaved adjustment from page changes, sheet changes and sync until Done or Cancel", async () => {
+  const mark = { ...existingCallout, page_index: 1 };
+  fx.marks.mockReturnValue([mark]);
+  await ready();
+  tap("Next page");
+  tap("Select callout");
+  tap("Adjust");
+  const edit = fx.adjustment.mock.calls.at(-1)![0];
+  act(() => edit.onChange(true));
+  for (const action of ["Back to documents", "Previous page", "Page 2 of 2. Show all pages", "Place nodes",
+    "Draw", "Photo or video", "Notes", "Pages", "Pan", "Category for new nodes", "All nodes", "Sync now"]) {
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: action }).disabled).toBe(true);
+    tap(action);
+    expect(screen.getByTestId("plan").dataset.adjusting).toBe("callout");
+  }
+  tap("Capture menu");
+  tap("Fit width");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Previous page" }).disabled).toBe(true);
+  expect(fx.markUpdate).not.toHaveBeenCalled();
+  expect(fx.onClose).not.toHaveBeenCalled();
+  act(() => edit.close());
+  tap("Previous page");
+  expect(screen.getByText("Pin Lobby")).toBeTruthy();
+  tap("Draw");
+  expect(screen.getByTestId("plan").dataset.tool).toBe("pen");
+});
+
+it("unlocks Next after a cancelled drag and ignores a stale adjustment callback", async () => {
+  fx.marks.mockReturnValue([existingCallout]);
+  await ready();
+  tap("Select callout");
+  tap("Adjust");
+  const edit = fx.adjustment.mock.calls.at(-1)![0];
+  act(() => edit.onChange(true));
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next page" }).disabled).toBe(true);
+  act(() => edit.onChange(false));
+  tap("Next page");
+  tap("Previous page");
+  tap("Select callout");
+  tap("Adjust");
+  act(() => edit.onChange(true));
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next page" }).disabled).toBe(false);
+});
+
+it("edits plain text without adding a callout frame or a leader", async () => {
+  const raw = existingCallout.stroke;
+  const mark: PlanMark = { ...existingCallout, id: "label", stroke: { ...raw,
+    text: { kind: "text", value: "Room", fontSizePx: 14 },
+    geometry: { type: "centerline", segments: [raw.points] } } };
+  fx.marks.mockReturnValue([mark]);
+  await ready();
+  tap("Select label");
+  tap("Edit");
+  const input = screen.getByLabelText("Text");
+  type(input, "   ");
+  expect(screen.getByText("Enter text.")).toBeTruthy();
+  expect((screen.getByRole("button", {name: "Save changes"}) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByText("Border width")).toBeNull();
+  expect(screen.queryByText("Line style")).toBeNull();
+  type(input, "Lobby\nSuite 101");
+  await act(async () => tap("Save changes"));
+  expect(fx.markUpdate).toHaveBeenCalledExactlyOnceWith(mark, { ...mark.stroke,
+    text: { ...mark.stroke.text, value: "Lobby\nSuite 101" } });
+});
+
+it("keeps the draft and retry identity when posting a reply on a selected mark fails", async () => {
+  fx.marks.mockReturnValue([existingCallout]);
+  const root = { id: "first", thread_id: null, author_id: "them", body: "Move this?", deleted_at: null };
+  fx.loadComments.mockResolvedValueOnce([root]).mockResolvedValueOnce([root,
+    { ...root, id: "reply", thread_id: root.id, author_id: "me", body: "Yes please" }]);
+  fx.postComment.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(undefined);
+  await ready();
+  tap("Select callout");
+  tap("Comment");
+  await screen.findByText("Move this?");
+  const target = { userId: "me", walkthroughId: "walk", floorId: "f", pageIndex: 0, annotationId: "callout" };
+  expect(fx.loadComments).toHaveBeenCalledWith(target);
+  tap("Reply");
+  type(screen.getByLabelText("Comment"), " Yes please ");
+  tap("Post reply");
+  await screen.findByText(/Couldn’t post/);
+  expect((screen.getByLabelText("Comment") as HTMLTextAreaElement).value).toBe(" Yes please ");
+  tap("Post reply");
+  await screen.findByText("Yes please", { selector: "div" });
+  expect(fx.postComment.mock.calls[0]).toEqual([target, "Yes please", expect.any(String), "first"]);
+  expect(fx.postComment.mock.calls[1]).toEqual(fx.postComment.mock.calls[0]);
+  expect((screen.getByLabelText("Comment") as HTMLTextAreaElement).value).toBe("");
+  tap("Close");
+  expect(screen.queryByText("Markup comments")).toBeNull();
+});
+
+it("lets the user pan without selecting or drawing, then return to Select", async () => {
+  await ready();
+  tap("Draw");
+  expect(screen.getByTestId("plan").dataset.tool).toBe("pen");
+  tap("Pan");
+  expect(screen.getByTestId("plan").dataset.pan).toBe("true");
+  expect(screen.getByTestId("plan").dataset.tool).toBeUndefined();
+  tap("Select");
+  expect(screen.getByTestId("plan").dataset.pan).toBe("false");
+});
+
+it("opens Pages from the dock, keeps bookmarks scoped to the account and lets the header reset the tab", async () => {
+  await ready();
+  tap("Pages");
+  for (const title of ["Search", "Bookmarks", "Media", "Audio", "Summary"]) {
+    expect(screen.getByRole("button", { name: title })).toBeTruthy();
+  }
+  fx.cachedLayout.mockResolvedValueOnce(null);
+  tap("Bookmarks");
+  await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", {name: "Bookmark current page"}).disabled).toBe(false));
+  expect(fx.cachedLayout).toHaveBeenCalledWith(expect.stringContaining('walkthru.bookmarks.["me","walk","f",'));
+  tap("Bookmark current page");
+  await screen.findByRole("button", { name: "Remove current bookmark" });
+  tap("Go to page 1");
+  tap("Page 1 of 2. Show all pages");
+  expect(screen.getByRole("heading", { name: "Pages · 2" })).toBeTruthy();
+  tap("Media");
+  expect(screen.getByText("Media panel")).toBeTruthy();
+  tap("Done");
+});

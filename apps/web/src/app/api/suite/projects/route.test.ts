@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => {
     order: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
     in: vi.fn().mockReturnThis(), not: vi.fn(),
     insert: vi.fn().mockReturnThis(), update: vi.fn().mockReturnThis(),
-    range: vi.fn(), maybeSingle: vi.fn(),
+    range: vi.fn(), maybeSingle: vi.fn(), regexIMatch: vi.fn().mockReturnThis(),
   };
   return { user: vi.fn(), schema: vi.fn(), from: vi.fn(), rpc: vi.fn(), filter };
 });
@@ -269,4 +269,19 @@ it("sends each project document's owner so Home can tell who may delete it", asy
   mocks.filter.in.mockResolvedValueOnce({ data: [{ id, owner_id: "user-2", archived_at: null }] });
   const response = await GET(new Request(url + "?project=" + id));
   await expect(response.json()).resolves.toMatchObject({ walks: [{ id, name: "Site survey", ownerId: "user-2" }] });
+});
+
+it("searches the accessible projects by literal name before taking a page", async () => {
+  mocks.rpc.mockReturnValueOnce(mocks.filter);
+  const name = "Late [East] 50%*_";
+  mocks.filter.range.mockResolvedValueOnce({
+    data: [{ project_id: id, name, role: "editor" }], error: null,
+  });
+  const response = await GET(new Request(url + "?offset=0&q=" + encodeURIComponent(" [East] 50%*_ ")));
+  expect(mocks.rpc).toHaveBeenCalledWith("plot_my_projects");
+  expect(mocks.filter.regexIMatch).toHaveBeenCalledWith("name", "\\[East\\] 50%\\*_");
+  expect(mocks.filter.regexIMatch.mock.invocationCallOrder[0]).toBeLessThan(mocks.filter.range.mock.invocationCallOrder[0]);
+  await expect(response.json()).resolves.toMatchObject({
+    projects: [{ id, name, role: "editor" }], nextOffset: null, previousOffset: null,
+  });
 });

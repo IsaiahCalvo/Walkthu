@@ -2,10 +2,21 @@ import { describe, expect, it } from "vitest";
 import {
   annotationColor,
   annotationText,
+  asReadOnlyPdfWidget,
   mapPdfAnnotation,
   type PdfAnnotationViewportSource,
   type RawPdfAnnotation,
 } from "./pdf-imported-annotations";
+
+it("shows source form answers read-only without changing the source or blocking links", () => {
+  const input = { subtype: "Widget", fieldName: "Name", fieldValue: "Ada", readOnly: false };
+  expect(asReadOnlyPdfWidget(input)).toMatchObject({
+    readOnly: true, fieldValue: "Ada", alternativeText: expect.stringMatching(/Name.*read-only/),
+  });
+  expect(input.readOnly).toBe(false);
+  const link = { subtype: "Link", url: "https://example.test/" };
+  expect(asReadOnlyPdfWidget(link)).toBe(link);
+});
 
 function source(): PdfAnnotationViewportSource {
   return {

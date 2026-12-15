@@ -1,3 +1,4 @@
+import { pinJumpCenter } from "./pin-layer/pin-coords";
 import { flushSync } from "react-dom";
 import { usePageScroll, usePageSpread, spreadIndex, spreadStart } from "./page-spread";
 import { isAddedPageIndex } from "@/lib/page-order";
@@ -332,13 +333,14 @@ export function useViewerPageNavigation({
   // The viewer has no native scroll; jumps query the mounted page wrapper or
   // asset canvas and reposition the zoom layer transform directly.
   const handleJump = useCallback(
-    async (floorId: string, pageIndex: number) => {
+    async (floorId: string, pageIndex: number, stillRequested?: () => boolean) => {
       if (!zoomLayerRef.current || !viewportRef.current) return;
 
       const request = beginPageJump();
       const snapshots = await prepareGeometryForJump(floorId, pageIndex, request);
       if (
         !snapshots ||
+        (stillRequested && !stillRequested()) ||
         !isCurrentPageJump({ ...request, snapshots })
       ) return false;
       const layer = zoomLayerRef.current;
@@ -348,9 +350,9 @@ export function useViewerPageNavigation({
         (layer.querySelector(
           `[data-page-key="${floorId}:${pageIndex}"]`,
         ) as HTMLElement | null) ??
-        (layer.querySelector(
+        (stillRequested ? null : layer.querySelector<HTMLElement>(
           `[data-testid="asset-canvas"][data-floor-id="${floorId}"]`,
-        ) as HTMLElement | null);
+        ));
       if (!target) return false;
 
       const targetPdfDocument = activePdfDocuments.get(floorId);
@@ -489,6 +491,7 @@ export function useViewerPageNavigation({
       floorId: string,
       pageIndex: number,
       point: { xPct: number; yPct: number },
+      kind: "markup" | "node" = "markup",
     ) => {
       const request = beginPageJump();
       const snapshots = await prepareGeometryForJump(floorId, pageIndex, request);
@@ -514,7 +517,7 @@ export function useViewerPageNavigation({
       layerNaturalRef.current = layerSize;
       const next = transformForSearchResult({
         offset: getElementOffsetWithinLayer(target, layer),
-        bounds: {
+        bounds: kind === "node" ? pinJumpCenter(target, point) : {
           centerX: point.xPct * target.offsetWidth,
           centerY: point.yPct * target.offsetHeight,
         },

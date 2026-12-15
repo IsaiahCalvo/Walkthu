@@ -182,7 +182,7 @@ export function SelectModeBar({
 /** A section head's icon toggle (Survey's SectionIconButton): 28px, 44px
  * for a finger, a 16px glyph (18px on a phone), its word as its name. */
 const SECTION_ICON_BUTTON =
-  "inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11 phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)]";
+  "inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:min-h-[44px] pointer-coarse:w-11 phone:h-11 phone:min-h-[44px] phone:w-11 phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)]";
 
 /** Select, and Done in its place while Select mode is on. `look="icon"` is
  * Survey's section-head toggle (Templates, its Categories): listChecks, and
@@ -199,10 +199,10 @@ export function SelectToggle({
   /** Nothing to pick: Select is off and says so. Done always works. */
   disabled?: boolean;
   testId?: string;
-  look?: "word" | "icon";
+  look?: "word" | "icon" | "document";
 }) {
   const off = disabled && !active;
-  if (look === "icon") {
+  if (look !== "word") {
     const word = active ? "Done" : "Select";
     return (
       <button
@@ -217,6 +217,7 @@ export function SelectToggle({
         onClick={() => { if (!off) onChange(!active); }}
         className={SECTION_ICON_BUTTON}
       >
+        {look === "document" && <span className="sr-only">{word}</span>}
         {active ? ACTION_ICONS.done : ACTION_ICONS.select}
       </button>
     );

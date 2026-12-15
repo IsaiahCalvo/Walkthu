@@ -27,6 +27,7 @@ import {
 } from "react";
 import { getSignedReadUrlForRecordingAction } from "@/app/actions/audio-actions";
 import type { AudioRecordingRecord, AudioRangeRecord } from "@/lib/walkthroughs";
+import { useAudioScrubber } from "./use-audio-scrubber";
 import { findActiveRangeAt } from "./playback-range";
 import type { PinLayerAction } from "./pin-layer/pin-state";
 
@@ -259,16 +260,7 @@ export function PlaybackTimeline({
     };
   }, [seekHandleRef, audioRanges, seekToMs]);
 
-  function handleScrubClick(e: React.MouseEvent<HTMLDivElement>) {
-    const audio = audioRef.current;
-    if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = Math.max(
-      0,
-      Math.min(1, (e.clientX - rect.left) / rect.width),
-    );
-    seekToMs(Math.floor(ratio * audio.duration * 1000));
-  }
+  const scrubber = useAudioScrubber(audioRef, seekToMs);
 
   // ── Empty / placeholder states ───────────────────────────────────────────
   if (!latestCompletedRecording && !activeRecording) {
@@ -309,11 +301,12 @@ export function PlaybackTimeline({
   return (
     <div
       data-testid="playback-timeline"
-      className="pointer-events-auto absolute bottom-3 left-1/2 z-30 flex h-10 w-[min(720px,calc(100%-7rem))] -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 shadow-[0_4px_12px_rgba(0,0,0,0.25)]"
+      className="pointer-events-auto absolute bottom-3 left-1/2 z-30 flex h-12 w-[min(720px,calc(100%-7rem))] phone:w-[calc(100%-1rem)] phone:gap-1 phone:px-2 -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 shadow-[0_4px_12px_rgba(0,0,0,0.25)]"
     >
       <audio
         ref={audioRef}
-        src={signedUrl ?? ""}
+        key={recordingId}
+        src={signedUrl ?? undefined}
         preload="metadata"
         onLoadedMetadata={handleLoadedMetadata}
         onEnded={handleEnded}
@@ -325,7 +318,7 @@ export function PlaybackTimeline({
         aria-label={playing ? "Pause" : "Play"}
         onClick={handlePlayPause}
         disabled={signedUrlPending || !signedUrl}
-        className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-primary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-40"
         data-testid="playback-play"
       >
         {playing ? (
@@ -347,16 +340,17 @@ export function PlaybackTimeline({
         aria-label="Playback scrubber"
         aria-valuemin={0}
         aria-valuemax={durationMs}
-        aria-valuenow={currentMs}
-        tabIndex={0}
-        onClick={handleScrubClick}
-        className="relative h-2 flex-1 cursor-pointer rounded-full bg-[var(--bg-elev-2)]"
+        aria-valuenow={Math.min(currentMs, durationMs)}
+        aria-valuetext={`${elapsedLabel} of ${totalLabel}`}
+        aria-disabled={!(durationMs > 0)}
+        tabIndex={durationMs > 0 ? 0 : -1}
+        {...scrubber}
+        className="flex h-11 min-w-0 flex-1 touch-none cursor-pointer select-none items-center rounded-sm focus-visible:outline-2 focus-visible:outline-[var(--focus)]"
         data-testid="playback-scrub"
       >
-        <div
-          className="absolute inset-y-0 left-0 rounded-full bg-[var(--accent)]"
-          style={{ width: `${progress * 100}%` }}
-        />
+        <div className="h-2 w-full rounded-full bg-[var(--bg-elev-2)]">
+          <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${progress * 100}%` }} />
+        </div>
       </div>
       <span className="min-w-[36px] text-right text-[11px] tabular-nums text-[var(--text-secondary)]">
         {totalLabel}

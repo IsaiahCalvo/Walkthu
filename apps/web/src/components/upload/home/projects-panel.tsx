@@ -109,19 +109,34 @@ function ProjectsPanelBody({
   const [listSelected, setListSelected] = useState<ReadonlySet<string>>(() => new Set());
   const listAnchor = useRef<string | null>(null);
 
-  const listPath = `/api/suite/projects?offset=${offset}&survey=1`;
+  const needle = query.trim().toLowerCase();
+  const complete = listResult?.path === "/api/suite/projects?offset=0&survey=1" &&
+    "data" in listResult && listResult.data.nextOffset === null;
+  const remoteQuery = complete ? "" : needle;
+  const listPath = `/api/suite/projects?offset=${offset}&survey=1` +
+    (remoteQuery ? `&q=${encodeURIComponent(remoteQuery)}` : "");
   const list = listResult?.path === listPath && "data" in listResult ? listResult.data : null;
   const listFailed = listResult?.path === listPath && "error" in listResult;
+  const matches = list?.projects
+    .filter(({ id }) => !projectActions.hiddenIds.has(id))
+    .map(projectActions.shownEntry)
+    .filter((entry) => !needle || entry.name.toLowerCase().includes(needle));
   const linkedPath = !picked && linkedProjectId ? `/api/suite/projects?project=${encodeURIComponent(linkedProjectId)}` : null;
   const linkedDetail = linkedPath && detailResult?.path === linkedPath && "data" in detailResult ? detailResult.data : null;
   // A link opens its project; else the desktop opens on the first project and the phone waits for a tap.
   const linkedEntry = linkedDetail && linkedProjectId ? linkedDetail.project ?? { id: linkedProjectId, name: "Project" } : null;
-  const firstProject = list?.projects.find(({ id }) => !projectActions.hiddenIds.has(id)) ?? null;
+  const firstProject = matches?.[0] ?? null;
   const pickedShown = picked && !projectActions.hiddenIds.has(picked.id) ? projectActions.shownEntry(picked) : null;
-  const project = pickedShown ?? linkedEntry ?? (linkedProjectId ? null : twoPane ? firstProject && projectActions.shownEntry(firstProject) : null);
+  const project = pickedShown ?? linkedEntry ?? (linkedProjectId ? null : twoPane ? firstProject : null);
   const detailPath = linkedPath ?? (project ? `/api/suite/projects?project=${encodeURIComponent(project.id)}` : null);
 
-  useEffect(() => load(listPath, setListResult, userId), [listPath, listAttempt, userId]);
+  useEffect(() => {
+    if (!remoteQuery) return load(listPath, setListResult, userId);
+    // Avoid persisting a copy of the list for every fragment typed.
+    let cancel: (() => void) | undefined;
+    const timer = setTimeout(() => { cancel = load(listPath, setListResult); }, 180);
+    return () => { clearTimeout(timer); cancel?.(); };
+  }, [listPath, listAttempt, userId, remoteQuery]);
   useEffect(() => (detailPath ? load(detailPath, setDetailResult, userId) : undefined), [detailPath, detailAttempt, userId]);
   useEffect(() => {
     if (!project || project.role === "viewer" || isLooseSurveyDocuments(project.id)) return;
@@ -144,27 +159,23 @@ function ProjectsPanelBody({
     document.getElementById(`project-doc-${activeDocument}`)?.scrollIntoView?.({ block: "nearest" });
   }, [activeDocument]);
   const shownTransfers = project && transfers?.projectId === project.id ? transfers.list : [];
-  const needle = query.trim().toLowerCase();
   // "Survey documents" (yours, in no project) leads the first page's list.
   const showLoose = Boolean(list?.looseSurveyCount) &&
     (!needle || `${LOOSE_SURVEY_DOCUMENTS.name} not in a project`.toLowerCase().includes(needle));
   const shownProjects = list
     ? [
       ...(showLoose ? [LOOSE_SURVEY_DOCUMENTS] : []),
-      ...list.projects
-        .filter(({ id }) => !projectActions.hiddenIds.has(id))
-        .map(projectActions.shownEntry)
-        .filter((entry) => !needle || entry.name.toLowerCase().includes(needle)),
+      ...(matches ?? []),
     ]
     : null;
   const loose = isLooseSurveyDocuments(project?.id);
-  const total = list?.projects.length ?? 0;
+  const total = matches?.length ?? 0;
   const count = list
     ? `${total}${list.nextOffset !== null ? "+" : ""} project${total === 1 ? "" : "s"}`
     : " ";
   const emptyText = !list
     ? null
-    : total === 0 && !list.looseSurveyCount
+    : !needle && total === 0 && !list.looseSurveyCount
       ? "No projects yet."
       : shownProjects?.length === 0
         ? "No projects match your search."
@@ -199,7 +210,7 @@ function ProjectsPanelBody({
     try {
       const inProject = !isLooseSurveyDocuments(projectId);
       const query = createClient().schema("public").from("documents").select("file_path")
-        .eq("id", entry.id).is("user_archived_at", null);
+        .eq("id", entry.id).is("user_archived_at", null).eq("archived", false).is("superseded_by", null);
       const { data, error } = await (inProject ? query.eq("project_id", projectId) : query.is("project_id", null)).maybeSingle();
       if (error || !data?.file_path) throw new Error("Could not find the Survey PDF.");
       onFile(await downloadSurveyPdf(entry.name, data.file_path), inProject ? projectId : undefined);
@@ -308,9 +319,9 @@ function ProjectsPanelBody({
   const paging = list && (list.previousOffset !== null || list.nextOffset !== null) ? (
     <nav aria-label="Project pages" className="mt-2 flex shrink-0 gap-[5px] border-t pt-2" style={{ borderColor: "var(--rule)" }}>
       <button type="button" className={BUTTON} disabled={list.previousOffset === null}
-        onClick={() => setOffset(list.previousOffset ?? offset)}>Previous</button>
+        onClick={() => { showAllProjects(); setOffset(list.previousOffset ?? offset); }}>Previous</button>
       <button type="button" className={BUTTON} disabled={list.nextOffset === null}
-        onClick={() => setOffset(list.nextOffset ?? offset)}>Next</button>
+        onClick={() => { showAllProjects(); setOffset(list.nextOffset ?? offset); }}>Next</button>
     </nav>
   ) : null;
 
@@ -346,7 +357,14 @@ function ProjectsPanelBody({
           <p className={PAGE_HEAD_COUNT} data-testid="projects-count">{count}</p>
         </div>
         <div className={`${PAGE_HEAD_ACTIONS} phone:w-full phone:justify-start ${showDetailOnPhone ? onePaneHidden : ""}`}>
-          <HomeSearchField label="Search projects" value={query} onChange={setQuery} />
+          <HomeSearchField label="Search projects" value={query} onChange={(next) => {
+            const term = next.trim().toLowerCase();
+            if (term !== needle) {
+              setOffset(0);
+              if (!complete || !pickedShown?.name.toLowerCase().includes(term)) showAllProjects();
+            }
+            setQuery(next);
+          }} />
           {/* Survey's Projects head holds search only: + New project opens the
               list card, and New / Import sits on the picked project (KAL-917). */}
         </div>
@@ -500,7 +518,9 @@ function ProjectsPanelBody({
               )}
             </div>
           ) : !linkedProjectId && list && total === 0 ? (
-            <p className={`px-4 py-10 text-center ${PAGE_COUNT}`}>No projects yet.</p>
+            <p className={`px-4 py-10 text-center ${PAGE_COUNT}`}>
+              {showLoose ? "Select Survey documents to view your files." : needle ? "Try a different project name." : "No projects yet."}
+            </p>
           ) : (!list && !listFailed) || linkedProjectId ? (
             <>
               <DetailHeadPlaceholder />

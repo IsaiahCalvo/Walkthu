@@ -127,6 +127,20 @@ describe("auth callback", () => {
     }
   });
 
+  it.each([
+    ["/walkthroughs/w1?share=1", "/walkthroughs/w1?share=1"],
+    ["/?section=settings&tab=connected", "/?section=settings&tab=connected"],
+    ["/auth/update-password", null],
+    ["//other.example", null],
+  ])("keeps an app destination for another attempt after cancelled sign-in (%s)", async (next, expected) => {
+    const response = await GET(
+      new NextRequest("https://app.example/auth/callback?error=cancelled&next=" + encodeURIComponent(next)),
+    );
+    const retry = new URL(response.headers.get("location") ?? "");
+    expect(retry.pathname).toBe("/auth");
+    expect(retry.searchParams.get("next")).toBe(expected);
+  });
+
   it("returns to the host the browser used, not the server's own name", async () => {
     const response = await GET(
       new NextRequest(

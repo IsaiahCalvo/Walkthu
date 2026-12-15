@@ -46,6 +46,20 @@ describe("usePdfDeviceSource", () => {
     expect(storePdfBytes).not.toHaveBeenCalled();
   });
 
+  it("bypasses a failed device copy for both the primary and fallback link", async () => {
+    loadCachedPdfBytesWithin.mockResolvedValue(new Uint8Array([1, 2]));
+    const { result, rerender } = renderHook(
+      ({ file, failed }) => usePdfDeviceSource(file, key, failed),
+      { initialProps: { file: "/signed.pdf", failed: false } },
+    );
+    await waitFor(() => expect(result.current.source).toBe("device"));
+    rerender({ file: "/signed.pdf", failed: true });
+    expect(result.current.documentFile).toBe("/signed.pdf");
+    rerender({ file: "/fallback.pdf", failed: true });
+    expect(result.current.documentFile).toBe("/fallback.pdf");
+    expect(loadCachedPdfBytesWithin).toHaveBeenCalledTimes(1);
+  });
+
   it("streams from the link on a miss and keeps the bytes afterwards", async () => {
     loadCachedPdfBytesWithin.mockResolvedValue(null);
     const { result } = renderHook(() => usePdfDeviceSource("/signed.pdf", key));

@@ -1,47 +1,99 @@
+import { measurementStroke, type MeasureKind } from "./pageMeasure";
+import type { MeasureScale } from "../../../../web/src/lib/measure/measure-scale";
+import { validVertices } from "./vertexPath";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createUuid } from "@/lib/ids";
 import { supabase } from "@/lib/supabase";
-import { listPlanMarks, storePlanMarks } from "@/storage/localDatabase";
+import { listCachedWalkthroughs, listPlanMarks, storePlanMarks } from "@/storage/localDatabase";
 import { syncOutbox } from "@/sync/syncQueue";
-import { hitMark, makeStroke, type DrawTool, type MarkPoint, type PlanMark } from "./marks";
+import { eraserHitTest, makeStroke, type DrawTool, type EraserRadius, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
+import { batchEligible } from "./markBatch";
+import { duplicateStroke, duplicateStrokes, editablePlanMark, pickPlanMark, sameStroke, updatablePlanMark, updatedPlanMark } from "./markSelection";
 
 import { createMarkWriteQueue } from "./markWriteQueue";
 
-type Change = { ids: string[]; deleted: boolean };
+type Change = { ids: string[]; deleted: boolean } | { id: string; before: MarkStroke; after: MarkStroke };
+const stale = "This mark changed or is no longer editable. Select it again.";
+type History = { undo: Change[]; redo: Change[] };
+const emptyHistory: History = { undo: [], redo: [] };
 
-export function usePlanMarks(userId: string, walkthroughId: string, floorId: string | null, pageIndex: number, fail: (error: unknown) => void) {
-  const [marks, setMarks] = useState<PlanMark[]>([]);
+function sheetKey(floorId: string | null, pageIndex: number) {
+  return JSON.stringify([floorId, pageIndex]);
+}
+
+export function usePlanMarks(userId: string, walkthroughId: string, floorId: string | null, pageIndex: number,
+  fail: (error: unknown) => void, ownerId?: string) {
+  // Accepted writes may outlive the screen. Keep their working set separate
+  // from the next account or walkthrough, even while SQLite is still busy.
+  const cache = useMemo(() => ({
+    marks: [] as PlanMark[],
+    histories: new Map<string, History>(),
+    needsReload: false,
+    latestWrite: Promise.resolve(),
+  }), [userId, walkthroughId, ownerId]);
+  const [snapshot, setSnapshot] = useState({ cache, marks: cache.marks });
+  const marks = snapshot.cache === cache ? snapshot.marks : [];
   const [draft, setDraft] = useState<MarkPoint[] | null>(null);
-  const current = useRef(marks);
-  const scope = useMemo(() => ({ userId, walkthroughId, floorId, pageIndex }), [userId, walkthroughId, floorId, pageIndex]);
+  const draftPageWidth = useRef(0);
+  const scope = useMemo(() => ({ cache, floorId, pageIndex }), [cache, floorId, pageIndex]);
   const activeScope = useRef<typeof scope | null>(scope);
   activeScope.current = scope;
   const [queue] = useState(() => createMarkWriteQueue());
-  const stacks = useMemo(() => ({ undo: [] as Change[], redo: [] as Change[] }), [scope]);
-  const [historyView, setHistory] = useState({ scope, ...stacks });
-  const history = historyView.scope === scope ? historyView : stacks;
+  // A fresh scope rejects gestures from a prior visit, but a return to the
+  // same sheet resumes the history of its last committed write.
+  const key = sheetKey(floorId, pageIndex);
+  const history = cache.histories.get(key) ?? emptyHistory;
+
+  function publish(rows: PlanMark[]) {
+    cache.marks = rows;
+    if (activeScope.current?.cache === cache) setSnapshot({ cache, marks: rows });
+  }
 
   async function load() {
-    const result = await listPlanMarks(userId, walkthroughId);
-    if (activeScope.current?.userId === userId && activeScope.current.walkthroughId === walkthroughId) {
-      current.current = result;
-      setMarks(result);
+    const rows = await listPlanMarks(userId, walkthroughId);
+    if (cache.histories.size) {
+      const current = new Map(rows.map((row) => [row.id, row]));
+      for (const old of cache.marks) {
+        const sheet = sheetKey(old.floor_id, old.page_index);
+        if (!cache.histories.has(sheet)) continue;
+        const row = current.get(old.id);
+        // Do not replay a local action against a different revision or a
+        // moved/locked record. Keep other sheets' history intact.
+        if (!row || old.version !== row.version || old.floor_id !== row.floor_id ||
+            old.page_index !== row.page_index || old.walkthrough_id !== row.walkthrough_id ||
+            Boolean(old.deleted_at) !== Boolean(row.deleted_at) || old.kind !== row.kind || !sameStroke(old.stroke, row.stroke)) {
+          cache.histories.delete(sheet);
+        }
+      }
     }
+    cache.needsReload = false;
+    publish(rows);
   }
 
   async function refresh() {
     for (let offset = 0; ; offset += 500) {
       const { data, error } = await supabase.from("annotations")
-        .select("id,walkthrough_id,floor_id,page_index,version,deleted_at,stroke")
+        .select("id,walkthrough_id,floor_id,page_index,version,deleted_at,kind,stroke,updated_at")
         .eq("walkthrough_id", walkthroughId).order("id").range(offset, offset + 499);
       if (error) throw error;
-      await storePlanMarks(userId, (data ?? []) as PlanMark[]);
-      if (!data || data.length < 500) break;
+      // Network waits stay outside the queue. Merge a batch and reconcile
+      // history together so a queued Undo cannot see pre-sync revisions.
+      await queue(async () => {
+        if (activeScope.current?.cache !== cache) return;
+        const versions = new Map(cache.marks.map((mark) => [mark.id, mark.version]));
+        const incoming = ((data ?? []) as PlanMark[]).filter((mark) =>
+          mark.walkthrough_id === walkthroughId && mark.version >= (versions.get(mark.id) ?? 0));
+        if (incoming.length) {
+          await storePlanMarks(userId, incoming);
+          cache.needsReload = true;
+        }
+        await load();
+      });
+      if (!data || data.length < 500 || activeScope.current?.cache !== cache) break;
     }
-    await queue(load);
   }
 
-  useEffect(() => { void queue(load).catch(fail); }, [walkthroughId, userId]);
+  useEffect(() => { void queue(load).catch(fail); }, [cache]);
   useEffect(() => {
     activeScope.current = scope;
     setDraft(null);
@@ -53,52 +105,208 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
   const onPage = (mark: PlanMark) => mark.walkthrough_id === walkthroughId && mark.floor_id === floorId && mark.page_index === pageIndex;
   const visible = marks.filter((mark) => onPage(mark) && !mark.deleted_at);
 
-  type Edit = { rows: PlanMark[]; action: "create" | "delete" | "restore"; next: typeof stacks };
-  function save(buildEdit: () => Edit | undefined) {
-    void queue(async () => {
-      if (activeScope.current !== scope) return;
-      const edit = buildEdit();
+  type Edit = { rows: PlanMark[]; action: "create" | "delete" | "restore"; next: History }
+    | { rows: [PlanMark]; action: "update"; previous: PlanMark; next: History };
+  function enqueue(buildEdit: (stacks: History) => Edit | undefined, verify?: () => Promise<void>) {
+    // Reject late gestures here. Once accepted, the edit belongs to this
+    // page even if the user navigates away before it reaches the queue head.
+    if (activeScope.current !== scope) return;
+    cache.latestWrite = queue(async () => {
+      // A sync batch can commit and then fail to read back. Never write an
+      // undo, erase or redo against the old cache before retrying that read.
+      if (verify) await verify();
+      if (cache.needsReload) await load();
+      const edit = buildEdit(cache.histories.get(key) ?? emptyHistory);
       if (!edit || !edit.rows.length) return;
-      await storePlanMarks(userId, edit.rows, edit.action);
+      if (edit.action === "update") {
+        try {
+          await storePlanMarks(userId, edit.rows, edit.action, edit.previous);
+        } catch (error) {
+          // Another mounted screen may have saved first. Reconcile history
+          // before accepting the next edit, even if this read also fails.
+          cache.needsReload = true;
+          await load().catch(fail);
+          throw error;
+        }
+      } else {
+        await storePlanMarks(userId, edit.rows, edit.action);
+      }
       // Advance history only after SQLite commits. Each queued edit uses the
       // last committed revision and history, even if React has not rendered yet.
-      Object.assign(stacks, edit.next);
-      if (activeScope.current === scope) setHistory({ scope, ...stacks });
-      void syncOutbox(userId).then((result) => {
+      cache.histories.set(key, edit.next);
+      void syncOutbox(userId, { afterWrite: true }).then((result) => {
         if (result.deadLettered) fail(new Error("Some marks couldn’t sync."));
       }).catch(fail);
-      if (activeScope.current?.userId === userId && activeScope.current.walkthroughId === walkthroughId) {
-        const updated = new Map(current.current.map((mark) => [mark.id, mark]));
-        for (const mark of edit.rows) updated.set(mark.id, mark);
-        current.current = [...updated.values()];
-        setMarks(current.current);
-      }
-    }).catch(fail);
+      const updated = new Map(cache.marks.map((mark) => [mark.id, mark]));
+      for (const mark of edit.rows) updated.set(mark.id, mark);
+      publish([...updated.values()]);
+    });
+    return cache.latestWrite;
+  }
+
+  function save(buildEdit: (stacks: History) => Edit | undefined) {
+    void enqueue(buildEdit)?.catch(fail);
   }
 
   function changed(ids: string[], deleted: boolean) {
-    return current.current.filter((mark) => ids.includes(mark.id)).map((mark) => ({
+    const selected = new Set(ids);
+    const rows = cache.marks.filter((mark) => onPage(mark) && selected.has(mark.id) && !mark.stroke.locked);
+    if (rows.length !== selected.size) return [];
+    return rows.map((mark) => ({
       ...mark, deleted_at: deleted ? new Date().toISOString() : null, version: mark.version + 1,
     }));
   }
 
+  function pick(point: MarkPoint, width: number, height: number, zoom: number) {
+    return activeScope.current === scope ? pickPlanMark(visible, point, width, height, zoom) : null;
+  }
+
+  function selectedRow(mark: PlanMark) {
+    // The offline walk cache carries the owner ID, but no editor grant.
+    if (!floorId || !userId || ownerId !== userId || activeScope.current !== scope ||
+        !onPage(mark) || mark.deleted_at) return null;
+    const row = cache.marks.find(candidate => candidate.id === mark.id);
+    return row && onPage(row) && row.version === mark.version && row.kind === mark.kind &&
+      sameStroke(row.stroke, mark.stroke) && editablePlanMark(row) ? row : null;
+  }
+
+  function canEdit(mark: PlanMark) {
+    return !cache.needsReload && Boolean(selectedRow(mark));
+  }
+
+  function canUpdate(mark: PlanMark) {
+    const row = !cache.needsReload && selectedRow(mark);
+    return Boolean(row && updatablePlanMark(row));
+  }
+
+  async function update(mark: PlanMark, stroke: MarkStroke) {
+    if (!userId || userId !== ownerId) throw new Error("View only here. Open this walkthrough on the web to check edit access.");
+    const selected = selectedRow(mark);
+    if (!selected) throw new Error(stale);
+    // The gesture or style sheet can continue changing while SQLite is busy.
+    // Capture an independent value before yielding to any earlier write.
+    const after: MarkStroke = JSON.parse(JSON.stringify(stroke));
+    await enqueue(stacks => {
+      const row = selectedRow(selected);
+      if (!row) throw new Error(stale);
+      const next = updatedPlanMark(row, after);
+      if (sameStroke(row.stroke, after)) return;
+      const change = { id: row.id, before: row.stroke, after };
+      return { rows: [next], action: "update", previous: row, next: { undo: [...stacks.undo, change], redo: [] } };
+    });
+  }
+
+  async function editSelection(mark: PlanMark, action: "create" | "delete") {
+    if (!userId || userId !== ownerId) throw new Error("View only here. Open this walkthrough on the web to check edit access.");
+    if (!selectedRow(mark)) throw new Error(stale);
+    await enqueue(stacks => {
+      // A refresh, page change or earlier write may have invalidated the pick.
+      const row = selectedRow(mark);
+      if (!row) throw new Error(stale);
+      const deleted = action === "delete";
+      const id = deleted ? row.id : createUuid();
+      const rows = deleted ? changed([id], true) : [{
+        id, walkthrough_id: walkthroughId, floor_id: row.floor_id, page_index: pageIndex,
+        kind: row.kind ?? "pen", version: 1, deleted_at: null,
+        stroke: duplicateStroke(row.stroke, cache.marks.filter(m => onPage(m) && !m.deleted_at)),
+      }];
+      return { rows, action, next: { undo: [...stacks.undo, { ids: [id], deleted }], redo: [] } };
+    });
+  }
+
+  async function duplicateSelection(selection: PlanMark[]) {
+    const picks = [...selection];
+    if (!userId || userId !== ownerId || !picks.length || new Set(picks.map(row => row.id)).size !== picks.length ||
+        picks.some(mark => !selectedRow(mark) || !batchEligible(mark))) throw new Error(stale);
+    await enqueue(stacks => {
+      const selected = new Set(picks.map(mark => selectedRow(mark)));
+      if (selected.has(null) || selected.size !== picks.length) throw new Error(stale);
+      const page = cache.marks.filter(mark => onPage(mark) && !mark.deleted_at);
+      const originals = page.filter(mark => selected.has(mark));
+      const copies = duplicateStrokes(originals.map(row => row.stroke), page);
+      const rows: PlanMark[] = originals.map((row, i) => ({
+        id: createUuid(), walkthrough_id: walkthroughId, floor_id: row.floor_id, page_index: pageIndex,
+        kind: row.kind ?? "pen", version: 1, deleted_at: null, stroke: copies[i]!,
+      }));
+      return { rows, action: "create", next: {
+        undo: [...stacks.undo, { ids: rows.map(row => row.id), deleted: false }], redo: [],
+      } };
+    }, async () => {
+      // A second screen, sync or sign-out can invalidate the picks while
+      // the group waits behind a write. Make no copies if any pick changed.
+      const walks = await listCachedWalkthroughs(userId);
+      if (!walks.some(walk => walk.id === walkthroughId && walk.owner_id === userId && !walk.archived_at)) {
+        throw new Error("This walkthrough is no longer available to edit.");
+      }
+      await load();
+    });
+  }
+
   function create(tool: Exclude<DrawTool, "eraser">, points: MarkPoint[], text?: string) {
-    if (!floorId || !points.length || (!text && tool === "callout")) return;
+    if (!floorId || !points.length || (!text?.trim() && (tool === "callout" || tool === "text"))) return;
+    const stroke = makeStroke(tool, points, text, draftPageWidth.current);
+    if ((tool === "polygon" || tool === "polyline") && !validVertices(tool, points)) return;
+    if (tool === "rectangle" || tool === "ellipse" || tool === "cloud") {
+      const first = stroke.points[0]!;
+      if (stroke.points.every(p => p.xPct === first.xPct) || stroke.points.every(p => p.yPct === first.yPct)) return;
+    }
     const id = createUuid();
-    save(() => ({ rows: [{
+    save((stacks) => ({ rows: [{
       id, floor_id: floorId, walkthrough_id: walkthroughId, page_index: pageIndex,
-      version: 1, deleted_at: null, stroke: makeStroke(tool, points, text),
+      version: 1, deleted_at: null, kind: tool === "highlighter" ? "highlighter" : "pen", stroke,
     }], action: "create", next: { undo: [...stacks.undo, { ids: [id], deleted: false }], redo: [] } }));
   }
 
-  function draw(tool: DrawTool, points: MarkPoint[], width: number, height: number) {
+  function saveMeasurement(kind: MeasureKind, points: MarkPoint[], scale: MeasureScale) {
+    if (!floorId) return;
+    const stroke = measurementStroke(kind, points, scale);
+    if (!stroke) return;
+    const id = createUuid();
+    return enqueue(stacks => ({ rows: [{
+      id, floor_id: floorId, walkthrough_id: walkthroughId, page_index: pageIndex,
+      updated_at: new Date().toISOString(), version: 1, deleted_at: null, kind: "pen", stroke,
+    }], action: "create", next: { undo: [...stacks.undo, { ids: [id], deleted: false }], redo: [] } }));
+  }
+
+  // Number markers as ordinary text so older clients can display, move
+  // and edit them. Resolve the next number inside the serialized save, even
+  // for several taps before the first SQLite write completes.
+  function count(point: MarkPoint, pageWidth: number, pageHeight: number) {
+    if (!floorId || !(pageWidth > 0 && pageHeight > 0)) return;
+    save(stacks => {
+      const next = cache.marks.reduce((n, mark) => {
+        const label = mark.stroke.text;
+        if (!onPage(mark) || mark.deleted_at || label?.kind !== "text" || !/^#\d{1,8}$/.test(label.value)) return n;
+        return Math.max(n, Number(label.value.slice(1)) + 1);
+      }, 1);
+      const text = "#" + next;
+      const stroke = makeStroke("text", [point], text, pageWidth);
+      const size = stroke.text!.fontSizePx;
+      const w = Math.min(1, (text.length * 0.8 + 0.25) * size / pageWidth);
+      const h = Math.min(1, 1.4 * size / pageHeight);
+      const x = Math.max(0, Math.min(point.xPct - w / 2, 1 - w));
+      const y = Math.max(0, Math.min(point.yPct - h / 2, 1 - h));
+      const origin = { xPct: x, yPct: y };
+      stroke.points = [origin, { xPct: x + w, yPct: y }, { xPct: x + w, yPct: y + h }, { xPct: x, yPct: y + h }, origin];
+      stroke.geometry = { type: "centerline", segments: [stroke.points] };
+      const id = createUuid();
+      return { rows: [{
+        id, floor_id: floorId, walkthrough_id: walkthroughId, page_index: pageIndex,
+        version: 1, deleted_at: null, kind: "pen", stroke,
+      }], action: "create", next: { undo: [...stacks.undo, { ids: [id], deleted: false }], redo: [] } };
+    });
+  }
+
+  function draw(tool: DrawTool, points: MarkPoint[], width: number, height: number, zoom: number, eraserRadius: EraserRadius = 12) {
     if (!points.length || activeScope.current !== scope) return;
-    if (tool === "callout") {
+    if (tool === "callout" || tool === "text") {
+      draftPageWidth.current = width / zoom;
       setDraft(points);
     } else if (tool === "eraser") {
-      save(() => {
-        const ids = current.current.filter((mark) => onPage(mark) && !mark.deleted_at &&
-          points.some((point) => hitMark(mark.stroke, point, width, height))).map(({ id }) => id);
+      save((stacks) => {
+        const hits = eraserHitTest(points, width, height, zoom, eraserRadius);
+        const ids = cache.marks.filter((mark) => onPage(mark) && !mark.deleted_at &&
+          hits(mark.stroke)).map(({ id }) => id);
         return {
           rows: changed(ids, true), action: "delete",
           next: { undo: [...stacks.undo, { ids, deleted: true }], redo: [] },
@@ -110,17 +318,29 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
   }
 
   function restoreHistory(direction: "undo" | "redo") {
-    save(() => {
+    save((stacks) => {
       const entries = stacks[direction];
       const entry = entries.at(-1);
       if (!entry) return;
-      const deleted = direction === "redo" ? entry.deleted : !entry.deleted;
       const next = direction === "undo"
         ? { undo: entries.slice(0, -1), redo: [...stacks.redo, entry] }
         : { redo: entries.slice(0, -1), undo: [...stacks.undo, entry] };
+      if ("before" in entry) {
+        const row = cache.marks.find(candidate => candidate.id === entry.id && onPage(candidate));
+        const undo = direction === "undo";
+        if (!row || !userId || ownerId !== userId || !sameStroke(row.stroke, undo ? entry.after : entry.before)) {
+          throw new Error(stale);
+        }
+        return { rows: [updatedPlanMark(row, undo ? entry.before : entry.after)], action: "update", previous: row, next };
+      }
+      const deleted = direction === "redo" ? entry.deleted : !entry.deleted;
       return { rows: changed(entry.ids, deleted), action: deleted ? "delete" : "restore", next };
     });
   }
 
-  return { visible, refresh, draft, setDraft, create, draw, history, restoreHistory };
+  return {
+    visible, refresh, waitForWrites: () => cache.latestWrite, draft, setDraft, create, count, saveMeasurement, draw, history, restoreHistory,
+    pick, canEdit, canUpdate, update, duplicateSelection, duplicate: (mark: PlanMark) => editSelection(mark, "create"),
+    remove: (mark: PlanMark) => editSelection(mark, "delete"),
+  };
 }

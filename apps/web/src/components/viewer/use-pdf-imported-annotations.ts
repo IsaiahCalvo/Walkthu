@@ -227,7 +227,7 @@ export function usePdfImportedAnnotations({
                   editScope.initialEdits,
                   pageSize.width,
                   pageSize.height,
-                )
+                ).map(mark => mark.copyOrigin ? { ...mark, metadata: { ...mark.metadata, viewportScale } } : mark)
               : mapped;
           if (
             annotationLoadRef.current?.id === loadId &&
@@ -301,7 +301,9 @@ export function usePdfImportedAnnotations({
       appearanceAbortRef.current?.abort();
       appearanceAbortRef.current = controller;
       const promise = (async () => {
-        const mapped = await loadAnnotations(page);
+        // Cross-sheet copies paint from their saved style. They have no
+        // appearance stream in this page's PDF.js operator list.
+        const mapped = (await loadAnnotations(page)).filter(mark => !mark.copyOrigin);
         if (
           controller.signal.aborted ||
           !shouldRetainThisLoad() ||

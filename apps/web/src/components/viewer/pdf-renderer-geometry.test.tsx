@@ -63,6 +63,7 @@ const pdfMocks = vi.hoisted(() => ({
     Record<number, { width: number; height: number }>
   >,
   loadAnnotationAppearances: vi.fn(),
+  failure: "broken PDF",
 }));
 
 vi.mock("react-pdf", async () => {
@@ -114,7 +115,7 @@ vi.mock("react-pdf", async () => {
           <button
             type="button"
             data-testid="fail-pdf-document"
-            onClick={() => onLoadError(new Error("broken PDF"))}
+            onClick={() => onLoadError(new Error(pdfMocks.failure))}
           >
             Fail document
           </button>
@@ -124,12 +125,14 @@ vi.mock("react-pdf", async () => {
     ),
     Page: ({
       pageNumber,
+      error,
       onLoadSuccess,
       onRenderSuccess,
       renderMode,
       renderAnnotationLayer,
     }: {
       pageNumber: number;
+      error: React.ReactNode;
       onLoadSuccess: (page: {
         originalWidth: number;
         originalHeight: number;
@@ -140,6 +143,8 @@ vi.mock("react-pdf", async () => {
       renderAnnotationLayer?: boolean;
     }) => {
       const file = React.useContext(MockPdfFileContext);
+      const [failed, setFailed] = React.useState(false);
+      if (failed) return error;
       return (
         <div
           data-testid={`pdf-raster-${pageNumber}`}
@@ -147,6 +152,7 @@ vi.mock("react-pdf", async () => {
           data-render-mode={renderMode}
           data-render-annotation-layer={String(renderAnnotationLayer)}
         >
+          <button type="button" data-testid={`fail-pdf-page-${pageNumber}`} onClick={() => setFailed(true)} />
           <button
             type="button"
             data-testid={`load-pdf-page-${pageNumber}`}
@@ -2110,6 +2116,52 @@ describe("PdfRenderer page geometry", () => {
       expect(pageShell(0).style.width).toBe("800px");
       expect(pageShell(0).style.height).toBe("1200px");
     });
+  });
+
+  it("explains an individual offline page failure without removing the rest of the PDF", async () => {
+    const handles: PdfRendererHandle[] = [];
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    try {
+      render(
+        <PdfRenderer signedUrl="https://files.test/doc.pdf" activeTool="select" scale={1}
+          onPagesLoaded={vi.fn()} floorId="floor-1"
+          onReady={(_, event) => { if (event.status === "ready") handles.push(event.handle); }} />,
+      );
+      fireEvent.click(screen.getByTestId("load-pdf-document"));
+      fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+      fireEvent.click(screen.getByTestId("render-pdf-page-1"));
+      act(() => { handles.at(-1)?.preparePage(1, 1); });
+      fireEvent.click(await screen.findByTestId("fail-pdf-page-2"));
+      expect(screen.getByRole("alert").textContent).toContain("Reconnect and reopen the drawing");
+      expect(screen.getByTestId("pdf-raster-1")).toBeTruthy();
+    } finally {
+      online.mockRestore();
+    }
+  });
+
+  it("explains an uncached offline PDF, hides signed links, and can retry after reconnecting", () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    pdfMocks.failure = "Unexpected response for https://files.test/doc.pdf?token=private";
+    try {
+      render(
+        <PdfRenderer signedUrl="https://files.test/doc.pdf" activeTool="select" scale={1}
+          onPagesLoaded={vi.fn()} floorId="floor-1" />,
+      );
+      fireEvent.click(screen.getByTestId("fail-pdf-document"));
+      expect(screen.getByRole("alert").textContent).toContain("Reconnect and try again");
+      expect(screen.getByRole("alert").textContent).not.toContain("private");
+      online.mockReturnValue(true);
+      fireEvent.click(screen.getByRole("button", { name: "Retry loading PDF" }));
+      fireEvent.click(screen.getByTestId("fail-pdf-document"));
+      expect(screen.getByRole("alert").textContent).not.toContain("private");
+      fireEvent.click(screen.getByRole("button", { name: "Retry loading PDF" }));
+      fireEvent.click(screen.getByTestId("load-pdf-document"));
+      expect(screen.getByTestId("pdf-raster-1")).toBeTruthy();
+      expect(screen.queryByRole("alert")).toBeNull();
+    } finally {
+      online.mockRestore();
+      pdfMocks.failure = "broken PDF";
+    }
   });
 
   it("starts a clean document session after a prior URL failed", () => {

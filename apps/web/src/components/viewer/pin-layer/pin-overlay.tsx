@@ -10,6 +10,9 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useSelectionMode } from "../selection/selection-mode";
+import { PDF_FORM_NOTICE } from "../pdf-imported-annotations";
+import { StackedToast } from "@/components/toast-stack";
+import { TOAST } from "@/components/toast-look";
 import { resolveLassoPolygon, resolveLassoSelection } from "./lasso-selection";
 import {
   cycleLassoMode, getLassoModeFromTrail, getLassoGestureIntent, getLassoPointerSamples,
@@ -289,6 +292,24 @@ function PinOverlayComponent({
   const isMarqueeActive = ownsActiveViewer && marquee !== null;
   const isPanMode = overlayState.activeTool === "pan";
   const suppressNextOverlayClickRef = useRef(false);
+  const pdfTap = useRef<{ target: Element; x: number; y: number; pointer: number } | null>(null);
+  const [formNotice, setFormNotice] = useState(0);
+  useEffect(() => {
+    if (!formNotice) return;
+    const timer = window.setTimeout(() => setFormNotice(0), 3500);
+    return () => window.clearTimeout(timer);
+  }, [formNotice]);
+
+  // Pins sit above PDF.js. Pass through only a deliberate tap on the same
+  // native control, never a drag, a second finger, or a mark placement.
+  function pdfControlAt(e: ReactPointerEvent<HTMLDivElement>) {
+    if (e.target !== e.currentTarget || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey ||
+        !(isPanMode || (overlayState.activeTool === "select" && selection.mode === "rectangle"))) return;
+    const page = e.currentTarget.closest("[data-page-frame]");
+    if (!page) return;
+    return document.elementsFromPoint?.(e.clientX, e.clientY).find(el =>
+      page.contains(el) && el.matches(".annotationLayer .linkAnnotation a, .annotationLayer :is(input, textarea, select):disabled"));
+  }
   const disarmPlacedNodeTapRef = useRef<(() => void) | null>(null);
 
   useEffect(() => () => disarmPlacedNodeTapRef.current?.(), []);
@@ -855,6 +876,8 @@ function PinOverlayComponent({
   }
 
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    const tap = pdfTap.current;
+    pdfTap.current = null;
     if (!ownsActiveViewer) return;
     if (e.button !== 0 || (e.pointerType === "touch" && !e.isPrimary)) return;
     if (suppressNextOverlayClickRef.current) {
@@ -894,6 +917,14 @@ function PinOverlayComponent({
 
     if (isPlaceMode) return;
 
+    if (tap && tap.pointer === e.pointerId &&
+        Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < MARQUEE_MIN_DRAG_PX &&
+        pdfControlAt(e) === tap.target) {
+      if (tap.target instanceof HTMLAnchorElement) tap.target.click();
+      else setFormNotice(n => n + 1);
+      return;
+    }
+
     // D-23 partial: empty-canvas click clears any selection and closes all popups.
     if (!isPlaceMode) {
       dispatch({ type: "PIN_DESELECTED" });
@@ -931,6 +962,7 @@ function PinOverlayComponent({
       }}
       onPointerUp={onPointerUp}
       onPointerDown={(e) => {
+        pdfTap.current = null;
         if (!ownsActiveViewer) return;
         if (e.button !== 0) return;
         if (lassoByFinger && e.pointerType === "touch" && !e.isPrimary) {
@@ -942,6 +974,8 @@ function PinOverlayComponent({
         }
         suppressNextOverlayClickRef.current = false;
         if (maybeSelectImportedPdfAnnotationFromOverlayClick(e)) return;
+        const target = e.isPrimary && pdfControlAt(e);
+        if (target) pdfTap.current = { target, x: e.clientX, y: e.clientY, pointer: e.pointerId };
         if (isPlaceMode) {
           if ((e.target as Element).closest("[data-pin-id]")) return;
           e.preventDefault();
@@ -978,6 +1012,10 @@ function PinOverlayComponent({
         }
       }}
       onPointerMove={(e) => {
+        const tap = pdfTap.current;
+        if (tap && (e.pointerId !== tap.pointer || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) >= MARQUEE_MIN_DRAG_PX)) {
+          pdfTap.current = null;
+        }
         if (!ownsActiveViewer) return;
         const drag = marqueeDragRef.current;
         if (!drag || drag.input !== "pointer" || drag.pointerId !== e.pointerId) return;
@@ -988,7 +1026,10 @@ function PinOverlayComponent({
           clientY: sample.clientY,
         });
       }}
-      onPointerCancel={(e) => cancelMarqueePointer(e.currentTarget, e.pointerId)}
+      onPointerCancel={(e) => {
+        pdfTap.current = null;
+        cancelMarqueePointer(e.currentTarget, e.pointerId);
+      }}
       onLostPointerCapture={(e) => cancelMarqueePointer(e.currentTarget, e.pointerId)}
       onMouseDown={(e) => {
         if (!ownsActiveViewer) return;
@@ -1033,6 +1074,9 @@ function PinOverlayComponent({
         finishMarqueeDrag(e.currentTarget);
       }}
     >
+      {formNotice > 0 && ownsActiveViewer ? (
+        <StackedToast show><div role="status" className={TOAST}>{PDF_FORM_NOTICE}</div></StackedToast>
+      ) : null}
       {nodes.map((n) => {
         // Plan 03-09: prefer optimistic drag-end position over the stale prop coords.
         // updateNodeAction no longer revalidates the route, so initialData.nodes only

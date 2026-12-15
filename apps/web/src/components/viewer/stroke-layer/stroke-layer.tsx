@@ -22,19 +22,23 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
+  type RefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { registerPageMarkHits } from "../blank-page-double-tap";
 import { usePageOrderDisplay } from "../page-order-display";
 import { useCanvasPageActions } from "../canvas-page-actions";
 import { CanvasContextMenu, type CanvasMenuAction, type CanvasMenuItem } from "../canvas-context-menu";
 import { BlankPageDialog } from "../blank-page-dialog";
 import type { SheetPageActions } from "../floor-rail-sheets-panel";
-import { TOAST_ACTION, TOAST_ERROR } from "@/components/toast-look";
+import { useImportedPaste } from "./use-imported-paste";
+import { TOAST, TOAST_ACTION, TOAST_ERROR } from "@/components/toast-look";
 import { StackedToast } from "@/components/toast-stack";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import {
@@ -46,7 +50,7 @@ import {
   marksBounds,
   pastedMarks,
   readCopiedMarks,
-  readCopiedImportedMark,
+  IMPORTED_PASTE_HINT,
   shiftMark,
   shiftMarks,
   subscribeCopiedMarks,
@@ -96,6 +100,7 @@ import {
   transformStroke,
 } from "../selection/stroke-selection-model";
 import { StrokeResizeHandles, StrokePointHandles } from "../selection/stroke-resize-handles";
+import { fullEraserSweep } from "./full-eraser";
 import { strokeHitPaths, strokeHitSlop } from "../selection/stroke-hit-paths";
 import { getAdaptiveSelectionHandleSpec } from "../selection/selection-handle-visibility";
 import { GRAB_HANDLE_CURSOR } from "../selection/handle-cursors";
@@ -470,6 +475,7 @@ function textBoxSize(pageWidth: number, pageHeight: number, fontSizePx: number, 
 export type AnnotationRecord = ServerAnnotationRecord;
 
 export type StrokeLayerProps = {
+  viewportRef?: RefObject<HTMLElement | null>;
   walkthroughId: string;
   floors: FloorRecord[];
   pageCount: Record<string, number>;
@@ -490,6 +496,7 @@ function strokePointsDataAttribute(
 }
 
 export function StrokeLayer({
+  viewportRef,
   walkthroughId,
   floors,
   pageCount,
@@ -592,7 +599,9 @@ export function StrokeLayer({
       root.style.removeProperty("--walkthru-pdf-content-opacity");
     };
   }, [isFrontViewer, pdfOpacity]);
-  useEffect(() => {
+  // Commit the rail selection with the visible strokes. A rejected save
+  // can remove a temporary line between a paint and a passive effect.
+  useLayoutEffect(() => {
     if (!isFrontViewer) return;
     publishMarkups(walkthroughId, effectiveByPage, selectedAnnotationIds);
   }, [effectiveByPage, isFrontViewer, selectedAnnotationIds, walkthroughId]);
@@ -924,6 +933,7 @@ export function StrokeLayer({
 
   // Survey's mark commands, from the right-click menu and ⌘/Ctrl keys.
   const canvasPageActions = useCanvasPageActions(walkthroughId);
+  const importedPaste = useImportedPaste(walkthroughId, ownsActiveViewer, activeTool === "select", viewportRef);
   const hasCopiedMark = useSyncExternalStore(
     subscribeCopiedMarks,
     () => readCopiedMarks() !== null,
@@ -1430,6 +1440,9 @@ export function StrokeLayer({
       {/* A row of the viewer's toast stack (toast-stack.tsx): it fades out
           instead of cutting and never covers another toast. Only the viewer
           on screen shows it; cached viewers stay mounted. */}
+      <StackedToast show={Boolean(importedPaste.notice)}>
+        <div role="status" className={TOAST}>{importedPaste.notice}</div>
+      </StackedToast>
       <StackedToast show={Boolean(visibleMutationError) && activeViewer.isActive}>
         <div role="status" className={TOAST_ERROR}>
           <span>{visibleMutationError?.message}</span>
@@ -1497,6 +1510,7 @@ export function StrokeLayer({
             onClearSelection={clearSelection}
             onPageRendered={loadPageAnnotations}
             hasCopiedMark={hasCopiedMark}
+            importedPastePage={importedPaste.source}
             pageActions={canvasPageActions}
             onMarkCommand={runMarkCommand}
             walkthroughId={walkthroughId}
@@ -1601,6 +1615,7 @@ type PageStrokeOverlayProps = {
     pageKey: string;
   }) => void;
   hasCopiedMark: boolean;
+  importedPastePage: string | null;
   /** The Sheets panel's page commands, for the page's right-click menu. */
   pageActions?: SheetPageActions;
   onMarkCommand: (
@@ -1655,6 +1670,7 @@ function PageStrokeOverlay({
   onClearSelection,
   onPageRendered,
   hasCopiedMark,
+  importedPastePage,
   pageActions,
   onMarkCommand,
   walkthroughId,
@@ -1938,7 +1954,12 @@ function PageStrokeOverlay({
   const [eraserTrail, setEraserTrail] = useState<StrokePoint[] | null>(null);
   const [eraserNodeTap] = useState(() => createEraserNodeTap());
   useEffect(() => () => eraserNodeTap.cancel(), [eraserNodeTap]);
+  const eraseSession = useRef<{
+    pointerId: number;
+    versions: Map<string, number | string>;
+  } | null>(null);
   const fullEraseDragRef = useRef<{
+    moved: boolean;
     points: StrokePoint[];
     hitIds: Set<string>;
     startClient: { x: number; y: number };
@@ -1970,75 +1991,6 @@ function PageStrokeOverlay({
       interruptSmartInk();
     };
   }, [activeTool, clearSmartInk]);
-  const hitTestFullEraser = useCallback(
-    (points: ReadonlyArray<StrokePoint>, hitSet: Set<string>) => {
-      if (pageRect.w <= 0 || pageRect.h <= 0) return;
-      const svg = svgRef.current;
-      const scale = (svg && screenToLocalScale(svg)) || visualScreenToLocalScale;
-      const localRadius = eraserRadiusPx * scale;
-      const bounds = strokePointBounds(points);
-      if (!bounds) return;
-      for (const annotation of annotations) {
-        if (annotation.id.startsWith("optimistic-") || annotation.stroke.locked || hitSet.has(annotation.id)) {
-          continue;
-        }
-        const inkRadius = strokeInkPaddingPx(annotation.stroke);
-        const padX = (localRadius + inkRadius) / pageRect.w;
-        const padY = (localRadius + inkRadius) / pageRect.h;
-        if (
-          annotation.stroke.text ||
-          annotation.stroke.image ||
-          annotation.stroke.textMarkup
-        ) {
-          const box = markBounds(annotation.stroke);
-          if (
-            box &&
-            !(
-              box.right < bounds.left - padX ||
-              box.left > bounds.right + padX ||
-              box.bottom < bounds.top - padY ||
-              box.top > bounds.bottom + padY
-            )
-          ) {
-            hitSet.add(annotation.id);
-          }
-          continue;
-        }
-        if (strokeIntersectsEraserBounds(annotation.stroke, bounds, padX, padY)) {
-          // Verify actual segment proximity so hollow shapes don't erase from distant corners.
-          const geomPts = strokeGeometryPoints(annotation.stroke);
-          const thresholdSq = (localRadius + Math.max(inkRadius, 4)) ** 2;
-          let hit = false;
-          for (const ep of points) {
-            const ex = ep.xPct * pageRect.w;
-            const ey = ep.yPct * pageRect.h;
-            for (let i = 0; i < geomPts.length; i += 1) {
-              const a = geomPts[i]!;
-              const ax = a.xPct * pageRect.w;
-              const ay = a.yPct * pageRect.h;
-              const b = geomPts[i + 1];
-              if (!b) {
-                if ((ex - ax) ** 2 + (ey - ay) ** 2 <= thresholdSq) { hit = true; break; }
-                continue;
-              }
-              const bx = b.xPct * pageRect.w;
-              const by = b.yPct * pageRect.h;
-              const dx = bx - ax;
-              const dy = by - ay;
-              const len2 = dx * dx + dy * dy;
-              const t = len2 > 0 ? Math.max(0, Math.min(1, ((ex - ax) * dx + (ey - ay) * dy) / len2)) : 0;
-              const px = ax + t * dx;
-              const py = ay + t * dy;
-              if ((ex - px) ** 2 + (ey - py) ** 2 <= thresholdSq) { hit = true; break; }
-            }
-            if (hit) break;
-          }
-          if (hit) hitSet.add(annotation.id);
-        }
-      }
-    },
-    [annotations, eraserRadiusPx, pageRect.h, pageRect.w, visualScreenToLocalScale],
-  );
   // Survey eraser-look uses the 42x42 cross+eraser cursor with no reach circle.
   useEraserRing(svgRef, false, eraserRadiusPx);
   const interactive =
@@ -2056,6 +2008,20 @@ function PageStrokeOverlay({
   // Cloud scallops are sized in PDF points, like Survey's.
   const cloudUnitScale =
     pageSizePt && pageSizePt.width > 0 && pageRect.w > 0 ? pageRect.w / pageSizePt.width : 1;
+  const hitTestFullEraser = useCallback(
+    (from: StrokePoint, to: StrokePoint, hitIds: Set<string>) => {
+      if (!canMutate || !fullEraserActive || !isNearViewport || marksHidden()) return;
+      const svg = svgRef.current;
+      const scale = (svg && screenToLocalScale(svg)) || visualScreenToLocalScale;
+      const hit = fullEraserSweep(from, to, pageRect.w, pageRect.h, eraserRadiusPx * scale, cloudUnitScale);
+      for (const { id, stroke } of annotations) {
+        if (hitIds.has(id) || id.startsWith("optimistic-") || id === textEdit?.annotationId) continue;
+        if (hit(stroke)) hitIds.add(id);
+      }
+    },
+    [annotations, canMutate, cloudUnitScale, eraserRadiusPx, fullEraserActive, isNearViewport,
+      pageRect.h, pageRect.w, textEdit?.annotationId, visualScreenToLocalScale],
+  );
   const hitCandidates = useMemo(
     () => annotations.filter(({ id }) => erasePreview.get(id) !== "deleted" && id !== textEdit?.annotationId),
     [annotations, erasePreview, textEdit?.annotationId],
@@ -2081,6 +2047,13 @@ function PageStrokeOverlay({
     },
     [annotations.length, cloudUnitScale, hitCandidates, pageRect.h, pageRect.w],
   );
+
+  useEffect(() => {
+    const page = svgRef.current?.closest<HTMLElement>("[data-page-key]");
+    if (isPanTool && shouldPaintAnnotations && page) {
+      return registerPageMarkHits(page, pickMarkAtClientPoint);
+    }
+  }, [isPanTool, shouldPaintAnnotations, pickMarkAtClientPoint, pageKey]);
 
   // Pan and Text Select own their drags. Their quick taps can still pick a mark.
   useEffect(() => {
@@ -2459,6 +2432,7 @@ function PageStrokeOverlay({
           annotation.stroke.image ||
           annotation.stroke.shape ||
           annotation.stroke.measure ||
+          annotation.stroke.opacity === 0 ||
           annotation.stroke.locked
         )
           return false;
@@ -2956,7 +2930,8 @@ function PageStrokeOverlay({
       clearTouchTextTap();
       if (!canMutate) return;
       if (e.pointerType === "touch" && (stylusOnly || isPalmContact(e))) return;
-      if (partialEraserActive) {
+      if (partialEraserActive || fullEraserActive) {
+        if (eraseSession.current || marksHidden() || (e.button !== 0 && !(e.pointerType === "pen" && e.button === 5))) return;
         const point = eventToPercent(e);
         if (!point) return;
         e.preventDefault();
@@ -2965,26 +2940,24 @@ function PageStrokeOverlay({
         } catch {
           // Capture can fail in synthetic environments.
         }
-        const drag = beginPartialEraserDrag(point);
-        eraseDragRef.current = drag;
-        eraseBudgetRejectedRef.current = false;
-        setEraserTrail(drag.points);
-        previewPartialErase(drag.points);
-        return;
-      }
-      if (fullEraserActive) {
-        const point = eventToPercent(e);
-        if (!point) return;
-        e.preventDefault();
-        try {
-          e.currentTarget.setPointerCapture(e.pointerId);
-        } catch {
-          // Capture can fail in synthetic environments.
+        eraseSession.current = {
+          pointerId: e.pointerId,
+          versions: new Map(annotations.filter(({ stroke }) => !stroke.locked && stroke.opacity > 0)
+            .map((a) => [a.id, a.revision ?? a.updated_at])),
+        };
+        if (partialEraserActive) {
+          const drag = beginPartialEraserDrag(point);
+          eraseDragRef.current = drag;
+          eraseBudgetRejectedRef.current = false;
+          setEraserTrail(drag.points);
+          previewPartialErase(drag.points);
+          return;
         }
         const hitIds = new Set<string>();
         const points = [point];
-        hitTestFullEraser(points, hitIds);
+        hitTestFullEraser(point, point, hitIds);
         fullEraseDragRef.current = {
+          moved: false,
           points,
           hitIds,
           startClient: { x: e.clientX, y: e.clientY },
@@ -3150,6 +3123,7 @@ function PageStrokeOverlay({
     },
     [
       activeTool,
+      annotations,
       canMutate,
       stylusOnly,
       commitPathDraft,
@@ -3209,13 +3183,15 @@ function PageStrokeOverlay({
         setHighlightPreview(pick?.rects ?? null);
         return;
       }
+      if (eraseSession.current && eraseSession.current.pointerId !== e.pointerId) return;
       const fullEraseDrag = fullEraseDragRef.current;
       if (fullEraseDrag) {
         const point = eventToPercent(e);
         if (!point) return;
-        fullEraseDrag.points = [...fullEraseDrag.points, point];
         const prevSize = fullEraseDrag.hitIds.size;
-        hitTestFullEraser(fullEraseDrag.points, fullEraseDrag.hitIds);
+        hitTestFullEraser(fullEraseDrag.points.at(-1)!, point, fullEraseDrag.hitIds);
+        fullEraseDrag.moved ||= !isEraserTap(fullEraseDrag.startClient, e.clientX, e.clientY);
+        fullEraseDrag.points = [...fullEraseDrag.points, point];
         setEraserTrail(fullEraseDrag.points);
         if (fullEraseDrag.hitIds.size !== prevSize) {
           setFullEraseHitIds(new Set(fullEraseDrag.hitIds));
@@ -3590,20 +3566,28 @@ function PageStrokeOverlay({
         });
         return;
       }
+      if (eraseSession.current && eraseSession.current.pointerId !== e.pointerId) return;
+      const session = eraseSession.current;
+      eraseSession.current = null;
+      const stillEditable = (a: AnnotationRecord) =>
+        !a.stroke.locked && a.stroke.opacity > 0 && session?.versions.get(a.id) === (a.revision ?? a.updated_at);
       const fullEraseDrag = fullEraseDragRef.current;
       if (fullEraseDrag) {
         const hitIds = fullEraseDrag.hitIds;
         fullEraseDragRef.current = null;
         setEraserTrail(null);
         setFullEraseHitIds(new Set());
+        if (!canMutate || !fullEraserActive || !isNearViewport || marksHidden()) return;
+        const end = eventToPercent(e);
+        if (end) hitTestFullEraser(fullEraseDrag.points.at(-1)!, end, hitIds);
         if (hitIds.size > 0) {
           const changes: SavedStrokeMutation[] = [];
           for (const annotation of annotations) {
-            if (!hitIds.has(annotation.id)) continue;
+            if (!hitIds.has(annotation.id) || !stillEditable(annotation)) continue;
             changes.push({ annotation, stroke: null });
           }
           if (changes.length > 0) void onPartialErase(changes);
-        } else if (isEraserTap(fullEraseDrag.startClient, e.clientX, e.clientY)) {
+        } else if (!fullEraseDrag.moved && isEraserTap(fullEraseDrag.startClient, e.clientX, e.clientY)) {
           // This layer sits over the Nodes while the eraser is on, so a tap
           // that erased no mark goes to the Node under it, which asks before
           // deleting (#583). It is passed on with the tap's own click, not
@@ -3616,21 +3600,30 @@ function PageStrokeOverlay({
       }
       const eraseDrag = eraseDragRef.current;
       if (eraseDrag) {
+        const end = eventToPercent(e);
+        const last = eraseDrag.points.at(-1)!;
+        // Pointer-up often repeats the last sample. Don't charge it twice
+        // against the sample limit or discard a rejected drag.
+        const finalDrag = end && (end.xPct !== last.xPct || end.yPct !== last.yPct)
+          ? advancePartialEraserDrag(eraseDrag, end) : eraseDrag;
+        if (finalDrag !== eraseDrag && !finalDrag.rejected && !eraseBudgetRejectedRef.current) {
+          previewPartialErase(finalDrag.points);
+        }
         const preview = erasePreviewRef.current;
-        const wasRejected =
-          eraseDrag.rejected || eraseBudgetRejectedRef.current;
+        const wasRejected = finalDrag.rejected || eraseBudgetRejectedRef.current;
         eraseDragRef.current = null;
         erasePreviewRef.current = new Map();
         eraseBudgetRejectedRef.current = false;
         setEraserTrail(null);
         setErasePreview(new Map());
+        if (!canMutate || !partialEraserActive || !isNearViewport || marksHidden()) return;
         if (wasRejected) {
           onPartialEraseRejected();
         } else if (preview.size > 0) {
           const changes: SavedStrokeMutation[] = [];
           for (const annotation of annotations) {
             const erased = preview.get(annotation.id);
-            if (!erased) continue;
+            if (!erased || !stillEditable(annotation)) continue;
             changes.push({
               annotation,
               stroke: erased === "deleted" ? null : erased,
@@ -3850,6 +3843,12 @@ function PageStrokeOverlay({
     },
     [
       beginTextEdit,
+      canMutate,
+      fullEraserActive,
+      hitTestFullEraser,
+      isNearViewport,
+      partialEraserActive,
+      previewPartialErase,
       clearSmartInk,
       holdToShape,
       floorId,
@@ -3890,6 +3889,8 @@ function PageStrokeOverlay({
 
   const handlePointerCancel = useCallback(
     (event: ReactPointerEvent<SVGSVGElement>) => {
+      if (eraseSession.current && eraseSession.current.pointerId !== event.pointerId) return;
+      eraseSession.current = null;
       clearTouchTextTap();
       calloutPressRef.current = null;
       setCalloutPreview(null);
@@ -4401,10 +4402,10 @@ function PageStrokeOverlay({
     }
     return annotations.filter((annotation) => selectedAnnotationIds.has(annotation.id));
   }, [annotations, menuAnnotation, selectedAnnotationIds]);
-  const hasImportedClipboard = useSyncExternalStore(subscribeCopiedMarks, () => {
-    const clip = readCopiedImportedMark();
-    return clip?.walkthroughId === walkthroughId && clip.pageKey === pageKey;
-  }, () => false);
+  const sameDocument = importedPastePage && importedPastePage.slice(0, importedPastePage.lastIndexOf(":")) === pageKey.slice(0, pageKey.lastIndexOf(":"));
+  const hasImportedClipboard = !!sameDocument && activeTool === "select";
+  const importedPasteHint = !importedPastePage || hasImportedClipboard ? undefined :
+    !sameDocument ? IMPORTED_PASTE_HINT : "Choose Select to paste this shape.";
   const [copiedFormatVersion, setCopiedFormatVersion] = useState(0);
   const layersEnabled = useWebFeatureOn("layers");
   const layerSnapshot = useLayers(walkthroughId, layersEnabled);
@@ -4912,6 +4913,9 @@ function PageStrokeOverlay({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
+        onLostPointerCapture={(event) => {
+          if (eraseSession.current?.pointerId === event.pointerId) handlePointerCancel(event);
+        }}
         onClick={(e) => {
           if (eraserNodeTap.passOn()) return;
           if (isSelectTool && e.target === e.currentTarget) onClearSelection();
@@ -6437,6 +6441,7 @@ function PageStrokeOverlay({
                 : "Annotation"
               : "Page"
           }
+          groupLabel={importedPasteHint}
           quickActions={canvasMenuQuickActions}
           items={canvasMenuItems}
           onClose={closeCanvasMenu}

@@ -62,6 +62,7 @@ const mocks = vi.hoisted(() => {
   return {
     netInfoFetch: vi.fn(),
     listOutboxOperations: vi.fn(),
+    beginWalkthroughRename: vi.fn(),
     markOutboxFailed: vi.fn(),
     markOutboxSynced: vi.fn(),
     updateOutboxPayload: vi.fn(),
@@ -164,6 +165,7 @@ vi.mock("@/sync/audioDeletion", () => ({
 
 vi.mock("@/storage/localDatabase", () => ({
   listOutboxOperations: mocks.listOutboxOperations,
+  beginWalkthroughRename: mocks.beginWalkthroughRename,
   markOutboxFailed: mocks.markOutboxFailed,
   markOutboxSynced: mocks.markOutboxSynced,
   updateOutboxPayload: mocks.updateOutboxPayload,
@@ -237,6 +239,7 @@ beforeEach(() => {
   activeSessionExpiresAt = undefined;
   mocks.netInfoFetch.mockReset().mockResolvedValue({ isConnected: true });
   mocks.listOutboxOperations.mockReset().mockResolvedValue([]);
+  mocks.beginWalkthroughRename.mockReset().mockResolvedValue(walkthroughRenameOperation().payload);
   mocks.markOutboxFailed.mockReset().mockResolvedValue(undefined);
   mocks.markOutboxSynced.mockReset().mockResolvedValue(undefined);
   mocks.updateOutboxPayload.mockReset().mockResolvedValue(undefined);
@@ -355,7 +358,7 @@ describe("mobile remote walkthrough cache", () => {
     expect(result).toEqual({ cached: 3 });
     expect(mocks.from).toHaveBeenCalledWith("walkthroughs");
     expect(mocks.walkthroughQuery.select).toHaveBeenCalledWith(
-      "id,name,address,status,owner_id,updated_at",
+      "id,name,address,status,owner_id,updated_at,archived_at",
     );
     expect(mocks.walkthroughQuery.order).toHaveBeenNthCalledWith(1, "updated_at", {
       ascending: false,
@@ -386,6 +389,36 @@ describe("mobile remote walkthrough cache", () => {
       "owner-1",
       ["wt-1", "wt-2", "wt-3"],
     );
+  });
+
+  it("retains archived IDs in the access map so pending edits survive a refresh", async () => {
+    const archived = { ...walkthroughRow("wt-a", "2026-05-30T12:00:00Z"), archived_at: "2026-06-01T00:00:00Z" };
+    mocks.walkthroughQuery.range.mockResolvedValueOnce({ data: [archived], error: null });
+    mocks.floorQuery.order.mockResolvedValueOnce({ data: [], error: null });
+    await cacheRemoteWalkthroughs({ userId: "owner-1" });
+    expect(mocks.upsertCachedWalkthroughs).toHaveBeenCalledWith([{ ...archived, default_floor_id: null }]);
+    expect(mocks.replaceCachedWalkthroughAccess).toHaveBeenCalledWith("owner-1", ["wt-a"]);
+  });
+
+  it("does not let an older refresh replace a newer name or hide a newly synced document", async () => {
+    const old = walkthroughRow("wt-1", "2026-05-30T12:00:00Z");
+    const newer = { ...old, name: "Second", updated_at: "2026-05-30T13:00:00Z" };
+    const created = walkthroughRow("wt-2", "2026-05-30T13:01:00Z");
+    let release!: () => void;
+    const delayed = new Promise<void>(resolve => { release = resolve; });
+    mocks.walkthroughQuery.range
+      .mockImplementationOnce(async () => { await delayed; return { data: [old], error: null }; })
+      .mockResolvedValueOnce({ data: [newer, created], error: null });
+    const first = cacheRemoteWalkthroughs({ userId: "owner-1" });
+    await vi.waitFor(() => expect(mocks.walkthroughQuery.range).toHaveBeenCalledTimes(1));
+    const second = cacheRemoteWalkthroughs({ userId: "owner-1" });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    release();
+    await Promise.all([first, second]);
+    expect(mocks.replaceCachedWalkthroughAccess).toHaveBeenLastCalledWith("owner-1", ["wt-1", "wt-2"]);
+    expect(mocks.upsertCachedWalkthroughs).toHaveBeenLastCalledWith([
+      { ...newer, default_floor_id: null }, { ...created, default_floor_id: null },
+    ]);
   });
 
   it("throws remote cache errors without mutating the local cache", async () => {
@@ -665,6 +698,15 @@ describe("mobile sync outbox replay", () => {
       outcome: "offline",
       reason: "no_connection",
     });
+  });
+
+  it("does not retry a concurrent save while offline", async () => {
+    mocks.netInfoFetch.mockResolvedValue({ isConnected: false });
+    const first = syncOutbox("owner-1");
+    const second = syncOutbox("owner-1", { afterWrite: true });
+    await expect(second).resolves.toEqual(await first);
+    expect(mocks.netInfoFetch).toHaveBeenCalledTimes(1);
+    expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
   });
 
   it("does not replay one account's queue under another active session", async () => {
@@ -1063,6 +1105,45 @@ describe("mobile sync outbox replay", () => {
     expect(mocks.tableApi.eq).toHaveBeenCalledWith("name", "Site");
     expect(mocks.markOutboxSynced).toHaveBeenCalledWith("op-1");
     expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("sends the latest name returned by the atomic claim, not a stale queue snapshot", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([walkthroughRenameOperation()]);
+    mocks.beginWalkthroughRename.mockResolvedValueOnce(JSON.stringify({
+      id: "wt-1", name: "Revised", base_name: "Site", base_updated_at: "2026-07-14T10:00:00.000Z", replay_started: 1,
+    }));
+    mocks.from.mockImplementation(() => mocks.tableApi);
+    mocks.tableApi.maybeSingle
+      .mockResolvedValueOnce({ data: { id: "wt-1", name: "Site", deleted_at: null }, error: null })
+      .mockResolvedValueOnce({ data: { id: "wt-1" }, error: null });
+    await syncOutbox("owner-1");
+    expect(mocks.beginWalkthroughRename).toHaveBeenCalledWith("owner-1", "op-1");
+    expect(mocks.tableApi.update).toHaveBeenCalledWith({ name: "Revised" });
+    expect(mocks.markOutboxSynced).toHaveBeenCalledWith("op-1");
+  });
+
+  it("does not send a stale rename removed before replay began", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([walkthroughRenameOperation()]);
+    mocks.beginWalkthroughRename.mockResolvedValueOnce(null);
+    await syncOutbox("owner-1");
+    expect(mocks.tableApi.update).not.toHaveBeenCalled();
+    expect(mocks.markOutboxSynced).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+  });
+
+  it("checks for writes saved while a prior sync is still running", async () => {
+    mocks.listOutboxOperations.mockResolvedValueOnce([]).mockResolvedValueOnce([walkthroughRenameOperation()]);
+    mocks.from.mockImplementation(() => mocks.tableApi);
+    mocks.tableApi.maybeSingle
+      .mockResolvedValueOnce({ data: { id: "wt-1", name: "Site", deleted_at: null }, error: null })
+      .mockResolvedValueOnce({ data: { id: "wt-1" }, error: null });
+    const first = syncOutbox("owner-1");
+    const second = syncOutbox("owner-1", { afterWrite: true });
+    const third = syncOutbox("owner-1", { afterWrite: true });
+    await Promise.all([first, second, third]);
+    expect(mocks.listOutboxOperations).toHaveBeenCalledTimes(2);
+    expect(mocks.tableApi.update).toHaveBeenCalledTimes(1);
+    expect(mocks.markOutboxSynced).toHaveBeenCalledWith("op-1");
   });
 
   it("does not write a rename the web already has", async () => {

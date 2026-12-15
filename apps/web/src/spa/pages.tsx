@@ -13,6 +13,8 @@ import {
 } from "@/lib/web-runtime/navigation";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { SuiteAuthTrustFooter as AuthTrustFooter } from "@/components/auth/auth-trust-footer";
+import { walkthroughReturnPath } from "@/lib/walkthrough-return-path";
+import { homeReturnPath } from "./home-return-path";
 import { ImportTransfer } from "@/app/import/import-transfer";
 import { importSignInHref } from "@/lib/suite/import-link";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
@@ -160,8 +162,8 @@ export function HomeRoute({
   if (!state) return bootstrapped ? <HomeSkeleton /> : <LoadingScreen />;
 
   if (state.kind === "signed-out") {
-    const next = projectId ? encodeURIComponent(`/survey-projects/${projectId}`)
-      : new URLSearchParams(search).has("project") ? encodeURIComponent(`/${search}`) : null;
+    const destination = homeReturnPath(search, projectId);
+    const next = destination ? encodeURIComponent(destination) : null;
     return (
       <main className={AUTH_PAGE}>
         <div className={AUTH_COLUMN}>
@@ -240,14 +242,15 @@ export function WalkthroughDetailRoute({
   user: CurrentUser | null;
   bootstrapped: boolean;
 }) {
+  const { pathname, search } = useRouterLocation();
   useEffect(() => {
     if (bootstrapped && !user) {
-      const next = safeNextPath(`/walkthroughs/${encodeURIComponent(walkthroughId)}`);
-      navigateTo(next === "/" ? "/auth" : `/auth?next=${encodeURIComponent(next)}`, {
+      const next = walkthroughReturnPath(walkthroughId, new URLSearchParams(search), pathname);
+      navigateTo(`/auth?next=${encodeURIComponent(next)}`, {
         replace: true,
       });
     }
-  }, [bootstrapped, user, walkthroughId]);
+  }, [bootstrapped, user, walkthroughId, pathname, search]);
 
   if (!bootstrapped || !user) return <LoadingScreen />;
   return <WalkthroughMount walkthroughId={walkthroughId} />;
@@ -434,6 +437,7 @@ export function AuthRoute({
             )}
             className={AUTH_CARD}
           >
+            {nextField}
             <h1 className={AUTH_TITLE}>Reset password</h1>
             <p className={AUTH_SUB}>
               Enter your email and we will send you a link to choose a new password.

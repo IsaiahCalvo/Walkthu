@@ -201,7 +201,7 @@ export async function moveDeviceWalkthroughToAccount(id: string, deps: MoveDeps)
   for (const edit of file.importedEdits ?? []) {
     if (current().editPagesSaved.includes(edit.pageIndex)) continue;
     const list = pages.get(edit.pageIndex) ?? [];
-    list.push({ sourceId: edit.sourceId, ...(edit.copySourceId ? { copySourceId: edit.copySourceId } : {}), box: edit.box, rotationDeg: edit.rotationDeg, hidden: edit.hidden, ...(edit.style ? { style: edit.style } : {}), expectedRevision: 0 });
+    list.push({ sourceId: edit.sourceId, ...(edit.copyOrigin ? { copyOrigin: edit.copyOrigin } : {}), ...(edit.copySourceId ? { copySourceId: edit.copySourceId } : {}), box: edit.box, rotationDeg: edit.rotationDeg, hidden: edit.hidden, ...(edit.style ? { style: edit.style } : {}), expectedRevision: 0 });
     pages.set(edit.pageIndex, list);
   }
   for (const [pageIndex, edits] of pages) {
@@ -220,7 +220,11 @@ export async function moveDeviceWalkthroughToAccount(id: string, deps: MoveDeps)
       sourceAssetId: current().assetId,
       pageIndex,
       mutationId,
-      edits,
+      edits: edits.map((proposal) => {
+        const origin = proposal.copyOrigin;
+        return origin ? { ...proposal, copyOrigin: { ...origin, walkthroughId, floorId: current().floorId,
+          assetId: current().assetId, sourceAssetId: current().assetId } } : proposal;
+      }),
     });
     if (!result.ok) return failed();
     if (!(await keep({ ...current(), editPagesSaved: [...current().editPagesSaved, pageIndex] }))) return failed();

@@ -22,7 +22,7 @@ import {
 import { useViewerActiveState } from "./viewer-active-state";
 import { getStrokeStyleStore, useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
-import { useScrollEdgeFade } from "./use-scroll-edge-fade";
+import { revealToolStrip, useScrollEdgeFade } from "./use-scroll-edge-fade";
 import type { ShapeToolId } from "./stroke-layer/shape-geometry";
 import {
   onAnnotationHistoryState,
@@ -457,7 +457,6 @@ export function ViewerToolbar({
   onToolChange,
   actions,
   nodeDock,
-  selectedNodeTypeId = null,
   subRowPortalTarget,
 }: Props) {
   const isReadonly = useIsReadonly();
@@ -687,6 +686,31 @@ export function ViewerToolbar({
       )
     : null;
 
+  useEffect(() => {
+    // Finishing a tool (including Escape) removes its buttons. Bring Pan and
+    // Select back instead of leaving the row at its old, now empty end.
+    if (!isPhone || activeGroup || !toolSlot) return;
+    const row = toolSlot.closest<HTMLElement>(".viewer-tool-row-scroller");
+    if (row) row.scrollLeft = 0;
+  }, [isPhone, activeGroup, toolSlot]);
+
+  function openGroup(tool: ToolId, button: HTMLButtonElement, keyboard: boolean) {
+    handleClick(tool);
+    if (!isPhone || !toolSlot) return;
+    // The new buttons follow all five group icons, often past the phone's
+    // right edge. Only reveal them on a deliberate group pick, never when
+    // selecting a mark changes the toolbar in the background.
+    requestAnimationFrame(() => {
+      if (!button.isConnected || button.getAttribute("aria-pressed") !== "true") return;
+      const row = toolSlot.closest<HTMLElement>(".viewer-tool-row-scroller");
+      const strip = toolSlot.querySelector<HTMLElement>("[data-chrome-strip]");
+      const active = strip?.querySelector<HTMLElement>('button[aria-pressed="true"]') ?? strip?.querySelector("button");
+      if (!row || !strip || !active) return;
+      revealToolStrip(row, toolSlot, active);
+      if (keyboard) active.focus({ preventScroll: true });
+    });
+  }
+
   const subRow = hasSubRow || leaving ? (
     <div
       ref={setSettingsRowRef}
@@ -817,7 +841,7 @@ export function ViewerToolbar({
                     type="button"
                     aria-label="Draw tools"
                     aria-pressed={activeGroup === "draw"}
-                    onClick={() => handleClick(drawTool.id)}
+                    onClick={(event) => openGroup(drawTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="draw-group" />
@@ -828,7 +852,7 @@ export function ViewerToolbar({
                     type="button"
                     aria-label="Shape tools"
                     aria-pressed={activeGroup === "shapes"}
-                    onClick={() => handleClick(shapeTool.id)}
+                    onClick={(event) => openGroup(shapeTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="shapes-group" />
@@ -839,7 +863,7 @@ export function ViewerToolbar({
                     type="button"
                     aria-label="Text tools"
                     aria-pressed={activeGroup === "text"}
-                    onClick={() => handleClick(textTool.id)}
+                    onClick={(event) => openGroup(textTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="text-group" />
@@ -850,7 +874,7 @@ export function ViewerToolbar({
                     type="button"
                     aria-label="Measure tools"
                     aria-pressed={activeGroup === "measure"}
-                    onClick={() => handleClick(measureTool.id)}
+                    onClick={(event) => openGroup(measureTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="measure-group" />
@@ -861,7 +885,7 @@ export function ViewerToolbar({
                     type="button"
                     aria-label="Insert tools"
                     aria-pressed={activeGroup === "insert"}
-                    onClick={() => handleClick(insertTool.id)}
+                    onClick={(event) => openGroup(insertTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="insert-group" />
@@ -877,6 +901,20 @@ export function ViewerToolbar({
                     ) : null}
                     {setTools.length > 0 ? (
                       <>
+                        {isPhone ? (
+                          <button type="button" aria-label="Back to tool groups"
+                            className={`${TOOL_BUTTON} sticky left-0 z-10 bg-[var(--bg-chrome)]`}
+                            onClick={(event) => {
+                              const row = event.currentTarget.closest<HTMLElement>(".viewer-tool-row-scroller");
+                              if (!row) return;
+                              row.scrollLeft = 0;
+                              if (event.detail === 0) row.querySelector("button")?.focus({ preventScroll: true });
+                            }}>
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                              <path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </button>
+                        ) : null}
                         <span className="chrome-divider" aria-hidden="true" />
                         <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
                           {/* Survey's Insert row puts Image before Stamp (toolbarRows.js FIVE_GROUP_INSERT_IDS). */}

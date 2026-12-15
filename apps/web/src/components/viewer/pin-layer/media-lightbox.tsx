@@ -5,6 +5,7 @@ import { Pause, Play } from "lucide";
 import { MorphIcon } from "morphicons/react";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { useNativeDialogPresence } from "@/components/use-dialog-exit";
+import { seekByKey } from "../media-seek";
 import { isClickOutsideDialog } from "../share-modal-behavior";
 import {
   CHECKERBOARD_STYLE,
@@ -59,6 +60,12 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
   const [progress, setProgress] = useState(0);
   const [rate, setRate] = useState<PlaybackRate>(1);
 
+  const last = Math.max(0, items.length - 1);
+  const safeIndex = Math.min(Math.max(0, index), last);
+  const item = items[safeIndex];
+  const [failed, setFailed] = useState(false);
+  const attempt = useRef(0);
+
   // Each opening starts at the item that was clicked. While it closes it
   // keeps showing the last item, so the fade-out never swaps the picture.
   const openedAt = open ? initialIndex : null;
@@ -78,25 +85,24 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
   // Closing only pauses it: it stays on its frame while the card fades out.
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
-    v.pause();
-    if (!open) return;
-    v.currentTime = 0;
-    setPlaying(false);
-    setProgress(0);
-  }, [index, open]);
-
-  // Apply the playback rate whenever it changes (or the video element re-mounts).
-  useEffect(() => {
-    if (videoRef.current) videoRef.current.playbackRate = rate;
-  }, [rate, index]);
-
-  // Cancel any pending rAF on unmount.
-  useEffect(() => {
+    attempt.current++;
+    v?.pause();
+    if (open) {
+      if (v) v.currentTime = 0;
+      setPlaying(false);
+      setProgress(0);
+      setFailed(false);
+    }
     return () => {
+      attempt.current++;
+      v?.pause();
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-  }, []);
+  }, [item?.id, item?.signedUrl, open]);
+
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.playbackRate = rate;
+  }, [rate, item?.id, item?.signedUrl]);
 
   const close = useCallback(() => {
     if (videoRef.current) videoRef.current.pause();
@@ -104,8 +110,6 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
     onClose();
   }, [onClose]);
 
-  const last = Math.max(0, items.length - 1);
-  const safeIndex = Math.min(Math.max(0, index), last);
   // Survey hides an arrow at either end. When the one in use goes, focus
   // steps to the other so it never falls out of the dialog.
   const refocusNav = useRef<"prev" | "next" | null>(null);
@@ -139,7 +143,7 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
       if (e.key === "Escape") {
         e.preventDefault();
         if (open) close();
-      } else if (!open) {
+      } else if (!open || (e.target instanceof Element && e.target.closest('[role="slider"]'))) {
         return;
       } else if (e.key === "ArrowLeft") {
         goPrev();
@@ -153,13 +157,13 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
 
   if (items.length === 0) return null;
 
-  const item = items[safeIndex];
   const isImage = item.kind === "photo";
   const isVideo = item.kind === "video";
   const kindWord = isVideo ? "Video" : isImage ? "Photo" : "Item";
   const title = `${kindWord} ${safeIndex + 1} of ${items.length}`;
 
   function startProgressLoop() {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     function tick() {
       const v = videoRef.current;
       if (!v || v.paused) return;
@@ -171,14 +175,22 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
     rafRef.current = requestAnimationFrame(tick);
   }
 
-  function handlePlayPause() {
+  async function handlePlayPause() {
     const v = videoRef.current;
     if (!v) return;
     if (v.paused) {
-      void v.play();
-      setPlaying(true);
-      startProgressLoop();
+      const request = ++attempt.current;
+      setFailed(false);
+      try {
+        if (v.error) v.load();
+        await v.play();
+      } catch {
+        if (videoRef.current !== v || request !== attempt.current) return;
+        setPlaying(false);
+        setFailed(true);
+      }
     } else {
+      attempt.current++;
       v.pause();
       setPlaying(false);
       if (rafRef.current !== null) {
@@ -190,8 +202,9 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
 
   function handleScrub(e: React.MouseEvent<HTMLDivElement>) {
     const v = videoRef.current;
-    if (!v || !v.duration) return;
+    if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
     const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width) return;
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     v.currentTime = ratio * v.duration;
     setProgress(ratio);
@@ -245,9 +258,17 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
             </button>
           )}
 
+          {failed || !item.signedUrl ? (
+            <p role="alert" className="pointer-events-none absolute inset-x-14 z-10 text-center text-sm text-[var(--ink)]">
+              {isVideo && item.signedUrl ? "Couldn’t play this video. Press Play to retry."
+                : isImage ? "Photo unavailable." : "Video unavailable."}
+            </p>
+          ) : null}
           {isImage && (
             <img
-              src={item.signedUrl ?? ""}
+              key={item.id}
+              src={item.signedUrl ?? undefined}
+              onError={() => setFailed(true)}
               alt=""
               className={LIGHTBOX_IMAGE_CLASS}
               style={CHECKERBOARD_STYLE}
@@ -257,11 +278,15 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
           {isVideo && (
             <video
               ref={videoRef}
-              src={item.signedUrl ?? ""}
+              key={item.id}
+              src={item.signedUrl ?? undefined}
               className={LIGHTBOX_VIDEO_CLASS}
               playsInline
               preload="metadata"
               data-testid="lightbox-video"
+              onPlaying={() => { setFailed(false); setPlaying(true); startProgressLoop(); }}
+              onPause={() => setPlaying(false)}
+              onError={() => { setPlaying(false); setFailed(true); }}
               onEnded={() => {
                 setPlaying(false);
                 setProgress(1);
@@ -288,6 +313,7 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
             <button
               type="button"
               onClick={handlePlayPause}
+              disabled={!item.signedUrl}
               aria-label={playing ? "Pause" : "Play"}
               className={LIGHTBOX_VIDEO_BUTTON_CLASS}
             >
@@ -295,6 +321,18 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
             </button>
             <div
               onClick={handleScrub}
+              onKeyDown={(event) => {
+                const video = videoRef.current;
+                if (!video) return;
+                // Arrows on this slider must not navigate the gallery.
+                if (event.key === "ArrowLeft" || event.key === "ArrowRight") event.stopPropagation();
+                const next = seekByKey(event.key, video.currentTime, video.duration);
+                if (next === null) return;
+                event.preventDefault();
+                event.stopPropagation();
+                video.currentTime = next;
+                setProgress(next / video.duration);
+              }}
               role="slider"
               aria-label="Video scrubber"
               aria-valuemin={0}

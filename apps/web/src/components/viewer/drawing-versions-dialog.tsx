@@ -55,6 +55,8 @@ export function DrawingVersionsDialog({
   onClose: () => void;
 }) {
   const [versions, setVersions] = useState<DrawingVersion[] | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -66,12 +68,14 @@ export function DrawingVersionsDialog({
     void listDrawingVersionsAction({ walkthroughId, floorId }).then((result) => {
       if (!live) return;
       if (result.ok) setVersions(result.versions);
-      else setError(result.reason);
+      else setListError(result.reason);
+    }).catch(() => {
+      if (live) setListError("Couldn’t load drawing versions. Check your connection.");
     });
     return () => {
       live = false;
     };
-  }, [floorId, walkthroughId]);
+  }, [floorId, walkthroughId, attempt]);
 
   const upload = useCallback(
     async (file: File) => {
@@ -82,6 +86,15 @@ export function DrawingVersionsDialog({
         floorId,
         file,
         onProgress: setProgress,
+      }).catch(() => {
+        // The server may have saved the revision before the connection dropped.
+        setListError(null);
+        setVersions(null);
+        setAttempt((value) => value + 1);
+        return {
+          ok: false as const,
+          reason: "Couldn’t confirm the upload. Check the current version before trying again.",
+        };
       });
       if (result.ok) {
         onRevised(result.version);
@@ -113,8 +126,12 @@ export function DrawingVersionsDialog({
 
   const open = async (assetId: string) => {
     // Opened before the await so Safari doesn't block it as a popup.
+    setError(null);
     const tab = window.open("", "_blank");
-    const result = await openDrawingVersionAction({ walkthroughId, floorId, assetId });
+    const result = await openDrawingVersionAction({ walkthroughId, floorId, assetId }).catch(() => ({
+      ok: false as const,
+      reason: "Couldn’t open this version. Check your connection and try again.",
+    }));
     if (!result.ok) {
       tab?.close();
       setError(result.reason);
@@ -150,6 +167,23 @@ export function DrawingVersionsDialog({
         </div>
         <div className={DIALOG_BODY}>
 
+        {listError ? (
+          <div role="alert" className="mb-3 text-[12px]">
+            {listError}
+            <button
+              type="button"
+              className={buttonClass("ghost")}
+              disabled={uploading}
+              onClick={() => {
+                setListError(null);
+                setAttempt((value) => value + 1);
+              }}
+            >
+              Retry loading versions
+            </button>
+          </div>
+        ) : null}
+
         {error ? (
           <div
             role="alert"
@@ -169,7 +203,7 @@ export function DrawingVersionsDialog({
         ) : null}
 
         <ul className="max-h-[240px] overflow-y-auto" aria-label="Versions">
-          {versions === null && !error ? (
+          {versions === null && !listError ? (
             // Survey's still rows shaped like the versions (KAL-850).
             <li>
               <ListRowsSkeleton rows={2} lead="paper" label="Loading versions…" />

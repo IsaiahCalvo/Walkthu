@@ -1,12 +1,13 @@
 import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
+import { stampLayout } from "@/lib/stamp-layout";
 import { textBoxFrame } from "@/lib/text-format";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { outlineGeometryToSvgPath, visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { cloudFillSvgPath, cloudSvgPath, hasArrowheads, shapeFill, textBoxCloudSvgPath } from "../stroke-layer/shape-decor";
 import { segmentsToSvgPath, type StrokePoint } from "../stroke-layer/stroke-path";
-import { textBoxRingFrame, withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
+import { textBoxRingFrame, textWordRects, withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
 import { turnPoint } from "./rotation";
 
 type Point = { x: number; y: number };
@@ -17,6 +18,8 @@ export type StrokeHitPath = {
   fill?: CanvasFillRule;
   bounds: Bounds;
   canvasPath?: Path2D;
+  /** Original subpaths for continuous eraser sweeps, without joining disjoint marks. */
+  chains?: Point[][];
 };
 
 export function strokeHitSlop(pointerType: string, screenToLocal: number) {
@@ -29,7 +32,7 @@ const chain = (points: readonly Point[], closed = false) =>
   points.length ? `M ${points.map(({ x, y }) => `${x} ${y}`).join(" L ")}${closed ? " Z" : ""}` : "";
 
 function rectangle(x: number, y: number, width: number, height: number) {
-  return chain([{ x, y }, { x: x + width, y }, { x: x + width, y: y + height }, { x, y: y + height }], true);
+  return [{ x, y }, { x: x + width, y }, { x: x + width, y: y + height }, { x, y: y + height }];
 }
 
 // These paths use absolute coordinate pairs, including cubic control points.
@@ -50,19 +53,22 @@ function pathBounds(d: string): Bounds {
   return bounds;
 }
 
-export function strokeHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, cloudScale = 1): StrokeHitPath[] {
-  const key = `${w}:${h}:${cloudScale}`;
+export function strokeHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, cloudScale = 1, purpose: "pick" | "erase" = "pick"): StrokeHitPath[] {
+  const key = `${w}:${h}:${cloudScale}:${purpose}`;
   const cached = cache.get(stroke);
   if (cached?.key === key) return cached.paths;
-  const paths = w > 0 && h > 0 ? buildHitPaths(stroke, w, h, cloudScale) : [];
+  const paths = w > 0 && h > 0 ? buildHitPaths(stroke, w, h, cloudScale, purpose === "erase") : [];
   cache.set(stroke, { key, paths });
   return paths;
 }
 
-function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, cloudScale: number) {
+function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, cloudScale: number, erase: boolean) {
   const paths: StrokeHitPath[] = [];
-  const add = (d: string | null, width: number, fill?: CanvasFillRule, bounds?: Bounds) => {
-    if (d) paths.push({ d, width, fill, bounds: bounds ?? pathBounds(d) });
+  const add = (d: string | null, width: number, fill?: CanvasFillRule, bounds?: Bounds, chains?: Point[][]) => {
+    if (d) paths.push({ d, width, fill, bounds: bounds ?? pathBounds(d), ...(chains && { chains }) });
+  };
+  const addChain = (points: Point[], width: number, closed = false, fill?: CanvasFillRule) => {
+    add(chain(points, closed), width, fill, undefined, erase ? [closed ? [...points, points[0]!] : points] : undefined);
   };
   const project = (points: readonly StrokePoint[]) =>
     points.map((p) => ({ x: p.xPct * w, y: p.yPct * h }));
@@ -73,7 +79,7 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
         add(`M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy} A ${r} ${r} 0 0 1 ${cx-r} ${cy} Z`, width, undefined,
           { left: cx-r, top: cy-r, right: cx+r, bottom: cy+r });
       } else {
-        add(chain(part.points, part.closed), width, part.filled ? "nonzero" : undefined);
+        addChain(part.points, width, part.closed, part.filled ? "nonzero" : undefined);
       }
     }
   };
@@ -86,15 +92,15 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
       const width = Math.max(1, (quad[1].xPct - quad[0].xPct) * w);
       const height = (quad[2].yPct - quad[0].yPct) * h;
       if (!line) {
-        add(rectangle(x, y, width, Math.max(1, height)), 0, "nonzero");
+        addChain(rectangle(x, y, width, Math.max(1, height)), 0, true, "nonzero");
       } else {
         const thickness = Math.max(1, height * line.thickness);
         const baseline = y + height * line.at;
         if (kind === "squiggly") {
-          add(chain(squigglyPoints({ x, y: baseline }, { x: x + width, y: baseline },
-            { x: 0, y: Math.max(2, height * 0.12) }, Math.max(2, height * 0.18))), thickness);
+          addChain(squigglyPoints({ x, y: baseline }, { x: x + width, y: baseline },
+            { x: 0, y: Math.max(2, height * 0.12) }, Math.max(2, height * 0.18)), thickness);
         } else {
-          add(rectangle(x, baseline - thickness / 2, width, thickness), 0, "nonzero");
+          addChain(rectangle(x, baseline - thickness / 2, width, thickness), 0, true, "nonzero");
         }
       }
     }
@@ -104,20 +110,36 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
   const geometry = visibleGeometry(stroke);
   if (!geometry) return paths;
   if (geometry.type === "outline") {
-    add(outlineGeometryToSvgPath(geometry.polygons, w, h), 0, "evenodd");
+    add(outlineGeometryToSvgPath(geometry.polygons, w, h), 0, "evenodd", undefined, erase ? geometry.polygons.flat().map(project) : undefined);
     return paths;
   }
   const [first, leader] = geometry.segments;
   if (stroke.text && first) {
-    add(chain(project(first), true), 0, "nonzero");
     const format = stroke.text.format;
+    const box = textBoxRingFrame(first, w, h);
+    const frame = stroke.text.kind !== "stamp" ? textBoxFrame(stroke.text.kind, stroke.color, format) : null;
+    if (!erase) {
+      addChain(project(first), 0, true, "nonzero");
+    } else if (box) {
+      // A box is a pick target, but the eraser hits words, frame and leader
+      // separately. The foreignObject turns around its top-left corner.
+      const rotate = (p: Point) => stroke.rotationDeg ? turnPoint(p, box, stroke.rotationDeg) : p;
+      const border = stroke.text.kind === "stamp"
+        ? stampLayout(stroke.text.value, box.w, box.h).border
+        : frame?.border?.widthPx;
+      if (border && format?.lineStyle !== "cloud") {
+        addChain(rectangle(box.x, box.y, box.w, box.h).map(rotate), border, true);
+      }
+      for (const word of textWordRects(box, stroke.text)) {
+        addChain(rectangle(word.x, word.y, word.w, word.h).map(rotate), 0, true, "nonzero");
+      }
+    }
     if (stroke.text.kind !== "stamp" && format?.lineStyle === "cloud") {
-      const box = textBoxRingFrame(first, w, h);
-      const border = textBoxFrame(stroke.text.kind, stroke.color, format).border;
+      const border = frame?.border;
       if (box && border) {
         const cloud = textBoxCloudSvgPath(box, format.cloudIntensity, border.widthPx, cloudScale);
         if (cloud && stroke.rotationDeg) {
-          const center = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+          const center = erase ? box : { x: box.x + box.w / 2, y: box.y + box.h / 2 };
           add(cloud.replace(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g, (_, x, y) => {
             const point = turnPoint({ x: Number(x), y: Number(y) }, center, stroke.rotationDeg!);
             return `${point.x} ${point.y}`;
@@ -129,8 +151,8 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
     }
     if (stroke.text.kind === "callout" && leader?.length === 3) {
       const points = project(leader);
-      const width = Math.max(1.25, stroke.widthPx);
-      add(chain(points), width);
+      const width = Math.max(1.25, (erase && frame?.border?.widthPx) || stroke.widthPx);
+      addChain(points, width);
       addEndings(points.reverse(), "none", (format?.arrowheadStyle || "solidTriangle") as ArrowheadStyle, width);
     }
     return paths;
@@ -148,7 +170,8 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
     add(cloud, stroke.widthPx);
     if (fill) add(cloudFillSvgPath(stroke, w, h, cloudScale), 0, "nonzero");
   } else {
-    add(segmentsToSvgPath(geometry.segments, w, h), stroke.widthPx, fill ? "nonzero" : undefined);
+    add(segmentsToSvgPath(geometry.segments, w, h), erase && stroke.image ? 0 : stroke.widthPx,
+      fill ? "nonzero" : undefined, undefined, erase ? geometry.segments.map(project) : undefined);
   }
   if (first && hasArrowheads(stroke)) {
     addEndings(project(first), stroke.shape?.startArrowheadStyle, stroke.shape?.arrowheadStyle, stroke.widthPx);

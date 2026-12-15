@@ -403,6 +403,43 @@ describe("phone walkthrough rename (real SQLite)", () => {
     ]);
   });
 
+  it("keeps a new name through an earlier acknowledgement and remote refresh", async () => {
+    const local = await load();
+    const rename = (name: string) => local.renameWalkthrough({ id: WALKTHROUGH, ownerId: OWNER, name });
+    await rename("First");
+    const [entry] = await local.listOutboxOperations({ ownerId: OWNER });
+    await rename("First revised");
+    expect(await local.beginWalkthroughRename("other", entry!.id)).toBeNull();
+    const payload = await local.beginWalkthroughRename(OWNER, entry!.id);
+    expect(JSON.parse(payload!)).toMatchObject({ name: "First revised", base_name: "Site" });
+    await rename("Second");
+    await rename("Third");
+    expect(queuedPayloads()).toMatchObject([
+      { name: "First revised", base_name: "Site" },
+      { name: "Third", base_name: "First revised" },
+    ]);
+    await local.markOutboxSynced(entry!.id);
+    await local.upsertCachedWalkthroughs([webCopy("First revised")]);
+    expect(walkthroughName()).toBe("Third");
+    expect(queuedPayloads()).toMatchObject([{ name: "Third", base_name: "First revised" }]);
+    expect(await local.beginWalkthroughRename(OWNER, entry!.id)).toBeNull();
+  });
+
+  it("keeps an uncertain first rename intact through retries and a restart", async () => {
+    const local = await load();
+    await local.renameWalkthrough({ id: WALKTHROUGH, ownerId: OWNER, name: "First" });
+    const [entry] = await local.listOutboxOperations({ ownerId: OWNER });
+    const first = await local.beginWalkthroughRename(OWNER, entry!.id);
+    // The server could have accepted First just before the process stopped.
+    vi.resetModules();
+    const restarted = await import("./localDatabase");
+    await restarted.initializeLocalDatabase();
+    await restarted.renameWalkthrough({ id: WALKTHROUGH, ownerId: OWNER, name: "Second" });
+    expect(await restarted.beginWalkthroughRename(OWNER, entry!.id)).toBe(first);
+    await restarted.markOutboxSynced(entry!.id);
+    expect(queuedPayloads()).toMatchObject([{ name: "Second", base_name: "First" }]);
+  });
+
   it("refuses a blank or too-long name and changes nothing", async () => {
     const local = await load();
     await expect(local.renameWalkthrough({ id: WALKTHROUGH, ownerId: OWNER, name: "   " })).rejects.toThrow("blank");
@@ -427,4 +464,106 @@ describe("phone walkthrough rename (real SQLite)", () => {
     await local.upsertCachedWalkthroughs([webCopy("Renamed at the desk", "2026-11-16T02:00:00.000Z")]);
     expect(walkthroughName()).toBe("Renamed at the desk");
   });
+});
+
+it("upgrades the pre-Archive cache and preserves offline names, node inserts and drafts across an archive refresh", async () => {
+  raw.exec(`
+    create table walkthroughs (
+      id text primary key, name text not null, address text, status text not null,
+      owner_id text not null, updated_at text not null, default_floor_id text
+    );
+    insert into walkthroughs values ('${WALKTHROUGH}', 'Site', null, 'active', '${OWNER}', '2026-11-01', '${FLOOR}');
+  `);
+  vi.resetModules();
+  const local = await import("./localDatabase");
+  await local.initializeLocalDatabase();
+  await local.replaceCachedWalkthroughAccess(OWNER, [WALKTHROUGH]);
+  const [original] = await local.listCachedWalkthroughs(OWNER);
+  expect(original).toMatchObject({ id: WALKTHROUGH, name: "Site", archived_at: null, default_floor_id: FLOOR });
+  const draft = await local.createWalkthrough({ ownerId: OWNER, name: "Offline draft" });
+  await local.renameWalkthrough({ id: WALKTHROUGH, ownerId: OWNER, name: "Offline name" });
+  const id = await local.createNode({
+    walkthroughId: WALKTHROUGH, ownerId: OWNER, floorId: FLOOR, pageIndex: 0,
+    title: "Offline node", recordingMs: 0, xPct: 0.6, yPct: 0.3,
+  });
+  const queued = queuedPayloads();
+  const archived_at = "2026-12-12T00:00:00.000Z";
+  await local.upsertCachedWalkthroughs([{ ...original, archived_at }]);
+  await local.replaceCachedWalkthroughAccess(OWNER, [WALKTHROUGH]);
+  expect(await local.listCachedWalkthroughs(OWNER)).toEqual(expect.arrayContaining([
+    expect.objectContaining({ name: "Offline name", archived_at }),
+    expect.objectContaining({ id: draft.id, archived_at: null }),
+  ]));
+  expect(await local.listNodes(WALKTHROUGH, OWNER)).toContainEqual(expect.objectContaining({ id, synced: 0 }));
+  await local.cacheArchiveState(OWNER, WALKTHROUGH, null);
+  expect(queuedPayloads()).toEqual(queued);
+  expect(raw.prepare("select state from outbox where state = 'dead_letter'").all()).toEqual([]);
+});
+
+it("distinguishes device-only walks and unsent node or note edits by document and account", async () => {
+  const local = await load();
+  const draft = await local.createWalkthrough({ ownerId: OWNER, name: "Offline draft" });
+  expect(await local.documentShareState(OWNER, draft.id)).toEqual({ localOnly: true, unsent: 1 });
+  expect(await local.documentShareState(OWNER, WALKTHROUGH)).toEqual({ localOnly: false, unsent: 0 });
+  await local.createNote({ ownerId: OWNER, walkthroughId: WALKTHROUGH, text: "Note" });
+  expect(await local.documentShareState(OWNER, WALKTHROUGH)).toEqual({ localOnly: false, unsent: 1 });
+  raw.exec("update outbox set state = 'dead_letter'");
+  expect(await local.documentShareState(OWNER, WALKTHROUGH)).toEqual({ localOnly: false, unsent: 1 });
+  expect(await local.documentShareState("another", WALKTHROUGH)).toEqual({ localOnly: false, unsent: 0 });
+});
+
+it("rejects oversized inserts and edits before creating unsyncable offline work", async () => {
+  const local = await load();
+  const input = { ownerId: OWNER, walkthroughId: WALKTHROUGH, text: "x".repeat(1_000_001) };
+  await expect(local.createNote(input)).rejects.toThrow(/too large/);
+  const id = await local.createNote({ ...input, text: "Kept" });
+  await expect(local.updateNote({ ...input, id })).rejects.toThrow(/too large/);
+  expect((await local.listNotes(WALKTHROUGH, OWNER)).map(note => note.text.length)).toEqual([4]);
+  expect(await local.documentShareState(OWNER, WALKTHROUGH)).toEqual({ localOnly: false, unsent: 1 });
+});
+
+it("requires an accessible, synced, active walk with no pending media or recovered audio for web actions", async () => {
+  const local = await load();
+  const ready = () => local.readyForDocumentActions(OWNER, WALKTHROUGH);
+  expect(await ready()).toBe(true);
+  expect(await local.readyForDocumentActions("other", WALKTHROUGH)).toBe(false);
+  const draft = await local.createWalkthrough({ ownerId: OWNER, name: "Device only" });
+  expect(await local.readyForDocumentActions(OWNER, draft.id)).toBe(false);
+  expect(await ready()).toBe(true);
+  raw.exec(`insert into audio_capture_intents (id, owner_id, walkthrough_id, source_path, local_path, storage_path,
+    duration_ms, started_at, ended_at) values ('take', '${OWNER}', '${WALKTHROUGH}', 'src', 'dst', 'remote', 1, 'a', 'b')`);
+  expect(await ready()).toBe(false);
+  raw.exec("delete from audio_capture_intents");
+  await local.cacheArchiveState(OWNER, WALKTHROUGH, "2026-12-01");
+  expect(await ready()).toBe(false);
+  await local.cacheArchiveState(OWNER, WALKTHROUGH, null);
+  expect(await ready()).toBe(true);
+  await local.createMediaAsset({ walkthroughId: WALKTHROUGH, ownerId: OWNER, kind: "photo", localPath: "file:///camera.jpg", capturedAtMs: 123 });
+  expect(await ready()).toBe(false);
+  raw.exec("update outbox set state = 'dead_letter'");
+  expect(await ready()).toBe(false);
+});
+
+it("does not overwrite a newer title or queue a rename after losing document access", async () => {
+  const local = await load();
+  const rename = (previousName: string) => local.renameWalkthrough({ id: WALKTHROUGH, ownerId: OWNER, previousName, name: "Edit" });
+  await expect(rename("Outdated title")).rejects.toThrow(/renamed/);
+  await local.replaceCachedWalkthroughAccess(OWNER, []);
+  await expect(rename("Site")).rejects.toThrow(/no longer available/);
+  expect(queuedPayloads()).toEqual([]);
+});
+
+it("retains highlighter kind and keeps older untyped marks as pen when queuing sync", async () => {
+  const local = await load();
+  const { makeStroke } = await import("../features/capture/marks");
+  const points = [{ xPct: 0.2, yPct: 0.4 }, { xPct: 0.7, yPct: 0.4 }];
+  const row = { floor_id: FLOOR, walkthrough_id: WALKTHROUGH, version: 1, page_index: 0, deleted_at: null };
+  await local.storePlanMarks(OWNER, [
+    { ...row, id: CAMERA, kind: "highlighter", stroke: makeStroke("highlighter", points) },
+    { ...row, id: DOOR, stroke: makeStroke("pen", points) },
+  ], "create");
+  expect(queuedPayloads().map(payload => payload.operation.kind)).toEqual(["highlighter", "pen"]);
+  expect(await local.listPlanMarks(OWNER, WALKTHROUGH)).toContainEqual(expect.objectContaining({
+    id: CAMERA, kind: "highlighter", stroke: expect.objectContaining({ opacity: 0.5 }),
+  }));
 });

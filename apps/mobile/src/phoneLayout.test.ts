@@ -35,7 +35,7 @@ describe("Walkthru's phone layout follows Survey's (KAL-906)", () => {
     expect(LIST_PANEL).toMatchObject({ radius: 10, rowMinHeight: 64, title: 13, meta: 11 });
     expect(SHEET).toMatchObject({ radius: 16, handleWidth: 36, handleHeight: 4, headRow: 44, row: 44, openMs: 260, closeMs: 220 });
     expect(SHEET.curve).toEqual([0.32, 0.72, 0, 1]);
-    expect(VIEWER).toMatchObject({ pagePillWidth: 112, railWidth: 36, railChip: 28, dockBar: 36, hubPillMinWidth: 124, hubPillHeight: 30 });
+    expect(VIEWER).toMatchObject({ pagePillWidth: 90, railWidth: 36, railChip: 28, dockBar: 36, hubPillMinWidth: 124, hubPillHeight: 30 });
   });
 
   it("has no Settings tab: Settings opens from the avatar, as in Survey", () => {

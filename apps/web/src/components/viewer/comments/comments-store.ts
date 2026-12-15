@@ -30,6 +30,7 @@ export type CommentsSnapshot = {
 };
 
 type Outgoing = {
+  ownerId: string;
   id: string;
   walkthroughId: string;
   floorId: string;
@@ -42,11 +43,13 @@ type Outgoing = {
   createdAt: string;
 };
 
+type Account = { id: string; sending: boolean; stopLive: () => void };
 type Entry = {
   snapshot: CommentsSnapshot;
   started: boolean;
-  sending: boolean;
-  stop: (() => void) | null;
+  loadId: number;
+  account: Account | null;
+  stopAuth?: () => void;
 };
 
 type Client = ReturnType<typeof createClient>;
@@ -74,9 +77,17 @@ function readOutbox(walkthroughId: string): Outgoing[] {
   }
 }
 
-/** How many comments wait on this device to be posted (the sync status). */
+// Keep the existing storage key. Ownerless legacy rows stay intact but
+// cannot safely be attributed to whoever next opens this walkthrough.
+function ownedBy(item: Outgoing, walkthroughId: string, ownerId: string) {
+  return item?.ownerId === ownerId && item.walkthroughId === walkthroughId &&
+    typeof item.id === "string" && typeof item.body === "string" && Array.isArray(item.mentions);
+}
+
+/** Count only drafts belonging to the account viewing this walkthrough. */
 export function pendingCommentCount(walkthroughId: string): number {
-  return readOutbox(walkthroughId).length;
+  const account = entries.get(walkthroughId)?.account;
+  return account ? readOutbox(walkthroughId).filter(item => ownedBy(item, walkthroughId, account.id)).length : 0;
 }
 
 function writeOutbox(walkthroughId: string, list: Outgoing[]) {
@@ -93,7 +104,7 @@ function writeOutbox(walkthroughId: string, list: Outgoing[]) {
 function entryFor(walkthroughId: string): Entry {
   let entry = entries.get(walkthroughId);
   if (!entry) {
-    entry = { snapshot: EMPTY, started: false, sending: false, stop: null };
+    entry = { snapshot: EMPTY, started: false, account: null, loadId: 0 };
     entries.set(walkthroughId, entry);
   }
   return entry;
@@ -109,7 +120,7 @@ function applyComment(walkthroughId: string, comment: AnnotationComment) {
   update(walkthroughId, (s) => ({ ...s, comments: mergeComment(s.comments, comment) }));
 }
 
-function pendingComment(item: Outgoing, userId: string | null): AnnotationComment {
+function pendingComment(item: Outgoing): AnnotationComment {
   return {
     id: item.id,
     walkthroughId: item.walkthroughId,
@@ -118,7 +129,7 @@ function pendingComment(item: Outgoing, userId: string | null): AnnotationCommen
     importedMark: item.importedMark,
     floorId: item.floorId,
     pageIndex: item.pageIndex,
-    authorId: userId,
+    authorId: item.ownerId,
     body: item.body,
     mentions: item.mentions,
     createdAt: item.createdAt,
@@ -135,14 +146,44 @@ function isRefusal(error: { code?: string } | null | undefined): boolean {
   return typeof error?.code === "string" && /^(42|22|23|P0)/.test(error.code);
 }
 
-async function sendOutbox(walkthroughId: string): Promise<string | null> {
-  const entry = entryFor(walkthroughId);
-  if (entry.sending) return null;
-  entry.sending = true;
+type Identity = { id: string; token?: string };
+const accountChanged = "Check your signed-in account and try again.";
+
+// Verify the user for the exact credential that will dispatch the RPC.
+// PostgREST otherwise consults the current session asynchronously and can
+// pick up a different account between building the request and sending it.
+async function verifiedIdentity(onSession?: (id: string) => void): Promise<Identity | null> {
+  const { auth } = getClient();
+  const session = typeof auth.getSession === "function" ? await auth.getSession() : null;
+  const current = session?.data.session;
+  if (session && (!current?.access_token || !current.user?.id)) return null;
+  if (current) onSession?.(current.user.id);
+  const { data, error } = await auth.getUser(current?.access_token);
+  if (error?.status === 401 || error?.status === 403) return null;
+  if (error) throw error;
+  if (!data.user?.id || (current && data.user.id !== current.user.id)) return null;
+  return { id: data.user.id, token: current?.access_token };
+}
+
+function asUser<T extends { setHeader(name: string, value: string): unknown }>(request: T, identity: Identity): T {
+  if (identity.token && typeof request.setHeader === "function") request.setHeader("Authorization", `Bearer ${identity.token}`);
+  return request;
+}
+
+function active(walkthroughId: string, account: Account) {
+  return entries.get(walkthroughId)?.account === account;
+}
+
+async function sendOutbox(walkthroughId: string, account: Account): Promise<string | null> {
+  if (account.sending || !active(walkthroughId, account)) return null;
+  account.sending = true;
   let refused: string | null = null;
+  const mine = (row: Outgoing) => ownedBy(row, walkthroughId, account.id);
   try {
     let item: Outgoing | undefined;
-    while ((item = readOutbox(walkthroughId)[0])) {
+    while (active(walkthroughId, account) && (item = readOutbox(walkthroughId).find(mine))) {
+      const identity = await verifiedIdentity();
+      if (!active(walkthroughId, account) || identity?.id !== account.id) break;
       const args = {
         p_walkthrough_id: item.walkthroughId,
         p_floor_id: item.floorId,
@@ -151,12 +192,14 @@ async function sendOutbox(walkthroughId: string): Promise<string | null> {
         p_mentions: item.mentions,
         p_id: item.id,
       };
-      const { data, error } = item.importedMark && !item.threadId
-        ? await getClient().rpc("add_imported_shape_comment", { ...args, p_imported_mark: item.importedMark })
-        : await getClient().rpc("add_annotation_comment", { ...args, p_annotation_id: item.annotationId, p_thread_id: item.threadId });
+      const request = item.importedMark && !item.threadId
+        ? getClient().rpc("add_imported_shape_comment", { ...args, p_imported_mark: item.importedMark })
+        : getClient().rpc("add_annotation_comment", { ...args, p_annotation_id: item.annotationId, p_thread_id: item.threadId });
+      const { data, error } = await asUser(request, identity);
       if (error && !isRefusal(error)) break; // Offline: try again when back online.
       const sentId = item.id;
-      writeOutbox(walkthroughId, readOutbox(walkthroughId).filter((other) => other.id !== sentId));
+      writeOutbox(walkthroughId, readOutbox(walkthroughId).filter((other) => !mine(other) || other.id !== sentId));
+      if (!active(walkthroughId, account)) break;
       if (error) {
         refused = error.message || "Could not post the comment.";
         update(walkthroughId, (s) => ({ ...s, comments: s.comments.filter((c) => c.id !== sentId) }));
@@ -168,51 +211,79 @@ async function sendOutbox(walkthroughId: string): Promise<string | null> {
         void notifyCommentMentionsAction({ walkthroughId, commentId: item.id }).catch(() => undefined);
       }
     }
+  } catch {
+    // Auth and transport failures leave the same draft queued for retry.
   } finally {
-    entry.sending = false;
+    account.sending = false;
   }
   return refused;
 }
 
-async function load(walkthroughId: string) {
+function clearAccount(walkthroughId: string, entry: Entry) {
+  const old = entry.account;
+  entry.account = null;
+  old?.stopLive();
+  update(walkthroughId, () => ({ ...EMPTY, status: "loading" }));
+}
+
+async function load(walkthroughId: string, entry: Entry) {
+  const loadId = ++entry.loadId;
+  const current = () => entries.get(walkthroughId) === entry && entry.loadId === loadId;
   const supabase = getClient();
-  update(walkthroughId, (s) => ({ ...s, status: s.status === "ready" ? "ready" : "loading" }));
-  const [{ data: auth }, list, who] = await Promise.all([
-    supabase.auth.getUser(),
-    supabase
-      .from("annotation_comments")
-      .select(COMMENT_COLUMNS)
-      .eq("walkthrough_id", walkthroughId)
-      .order("created_at", { ascending: true })
-      .limit(5000),
-    supabase.rpc("annotation_comment_people", { p_walkthrough_id: walkthroughId }),
-  ]);
-  const userId = auth?.user?.id ?? null;
-  if (list.error) {
-    update(walkthroughId, (s) => ({ ...s, status: s.comments.length ? "ready" : "error", userId }));
-    return;
+  if (!entry.account) update(walkthroughId, () => ({ ...EMPTY, status: "loading" }));
+  try {
+    const identity = await verifiedIdentity(id => {
+      // Cached session data can invalidate the old identity, but it cannot
+      // grant access to drafts until the server verifies the token.
+      if (current() && entry.account && entry.account.id !== id) clearAccount(walkthroughId, entry);
+    });
+    if (!current()) return;
+    if (!identity) {
+      clearAccount(walkthroughId, entry);
+      update(walkthroughId, () => ({ ...EMPTY, status: "error" }));
+      return;
+    }
+    const userId = identity.id;
+    if (entry.account?.id !== userId) {
+      entry.account?.stopLive();
+      const account: Account = { id: userId, sending: false, stopLive: () => undefined };
+      entry.account = account;
+      update(walkthroughId, () => ({ ...EMPTY, userId, status: "loading" }));
+      account.stopLive = subscribeLive(walkthroughId, account);
+    }
+    const account = entry.account;
+    const [list, who] = await Promise.all([
+      asUser(supabase.from("annotation_comments").select(COMMENT_COLUMNS)
+        .eq("walkthrough_id", walkthroughId).order("created_at", { ascending: true }).limit(5000), identity),
+      asUser(supabase.rpc("annotation_comment_people", { p_walkthrough_id: walkthroughId }), identity),
+    ]);
+    if (!current()) return;
+    if (list.error) throw list.error;
+    const people = ((who.data as Array<Record<string, unknown>> | null) ?? []).map((row) => ({
+      id: String(row.user_id),
+      name: typeof row.name === "string" ? row.name : null,
+      email: typeof row.email === "string" ? row.email : null,
+    }));
+    const loaded = (list.data as unknown as Array<Record<string, unknown>>).map(mapCommentRow);
+    const waiting = readOutbox(walkthroughId)
+      .filter((item) => ownedBy(item, walkthroughId, userId) && !loaded.some((c) => c.id === item.id))
+      .map(pendingComment);
+    update(walkthroughId, (s) => ({
+      status: "ready",
+      // Only this account's live rows may supersede the loaded copy.
+      comments: s.comments.filter((c) => !c.pending).reduce(mergeComment, [...loaded, ...waiting].reduce(mergeComment, [] as AnnotationComment[])),
+      people,
+      userId,
+    }));
+    await sendOutbox(walkthroughId, account);
+  } catch {
+    if (current()) update(walkthroughId, (s) => ({ ...s, status: s.comments.length ? "ready" : "error" }));
   }
-  const people = ((who.data as Array<Record<string, unknown>> | null) ?? []).map((row) => ({
-    id: String(row.user_id),
-    name: typeof row.name === "string" ? row.name : null,
-    email: typeof row.email === "string" ? row.email : null,
-  }));
-  const loaded = (list.data as unknown as Array<Record<string, unknown>>).map(mapCommentRow);
-  const waiting = readOutbox(walkthroughId)
-    .filter((item) => !loaded.some((c) => c.id === item.id))
-    .map((item) => pendingComment(item, userId));
-  update(walkthroughId, (s) => ({
-    status: "ready",
-    // Live rows that came in while loading win over the loaded copy.
-    comments: s.comments.filter((c) => !c.pending).reduce(mergeComment, [...loaded, ...waiting].reduce(mergeComment, [] as AnnotationComment[])),
-    people,
-    userId,
-  }));
 }
 
 const HIDDEN_PAUSE_GRACE_MS = 15_000;
 
-function subscribeLive(walkthroughId: string): () => void {
+function subscribeLive(walkthroughId: string, account: Account): () => void {
   const supabase = getClient();
   if (typeof supabase.channel !== "function") return () => undefined;
   const { dbSchema } = getPublicSupabaseEnv("Comments live updates");
@@ -237,7 +308,7 @@ function subscribeLive(walkthroughId: string): () => void {
         { event: "*", schema: dbSchema, table: "annotation_comments", filter: `walkthrough_id=eq.${walkthroughId}` },
         (payload: { new?: Record<string, unknown> }) => {
           const row = payload.new;
-          if (!row?.id || row.walkthrough_id !== walkthroughId) return;
+          if (disposed || !active(walkthroughId, account) || !row?.id || row.walkthrough_id !== walkthroughId) return;
           applyComment(walkthroughId, mapCommentRow(row));
         },
       )
@@ -264,7 +335,7 @@ function subscribeLive(walkthroughId: string): () => void {
       const wasPaused = paused;
       paused = false;
       attach();
-      if (wasPaused) void load(walkthroughId).catch(() => undefined);
+      if (wasPaused && active(walkthroughId, account)) void load(walkthroughId, entryFor(walkthroughId));
     }
   };
 
@@ -291,16 +362,32 @@ export function startComments(walkthroughId: string) {
   const entry = entryFor(walkthroughId);
   if (entry.started) return;
   entry.started = true;
-  entry.stop = subscribeLive(walkthroughId);
-  void load(walkthroughId)
-    .then(() => sendOutbox(walkthroughId))
-    .catch(() => update(walkthroughId, (s) => ({ ...s, status: s.comments.length ? "ready" : "error" })));
+  const { auth } = getClient();
+  if (typeof auth.onAuthStateChange === "function") {
+    const { data } = auth.onAuthStateChange((_event, session) => {
+      if (entries.get(walkthroughId) !== entry || (session && session.user.id === entry.account?.id)) return;
+      entry.loadId++;
+      clearAccount(walkthroughId, entry);
+      if (!session) {
+        update(walkthroughId, () => ({ ...EMPTY, status: "error" }));
+        return;
+      }
+      // Leave Supabase's auth callback before querying auth again.
+      const version = entry.loadId;
+      queueMicrotask(() => {
+        if (entries.get(walkthroughId) === entry && entry.loadId === version) void load(walkthroughId, entry);
+      });
+    });
+    entry.stopAuth = () => data.subscription.unsubscribe();
+  }
+  void load(walkthroughId, entry);
 }
 
 export function stopComments(walkthroughId: string) {
   const entry = entries.get(walkthroughId);
   if (!entry) return;
-  entry.stop?.();
+  entry.stopAuth?.();
+  entry.account?.stopLive();
   entries.delete(walkthroughId);
   listeners.delete(walkthroughId);
 }
@@ -309,22 +396,50 @@ if (typeof window !== "undefined") {
   window.addEventListener("online", () => {
     for (const [walkthroughId, entry] of entries) {
       if (!entry.started) continue;
-      void sendOutbox(walkthroughId);
-      void load(walkthroughId).catch(() => undefined);
+      void load(walkthroughId, entry);
     }
   });
 }
 
 /** Posts a comment or reply. Resolves with an error message, or null once it is posted or queued. */
-export async function postComment(input: Omit<Outgoing, "id" | "createdAt">): Promise<string | null> {
-  const item: Outgoing = { ...input, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+export async function postComment(input: Omit<Outgoing, "id" | "createdAt" | "ownerId">): Promise<string | null> {
+  const entry = entries.get(input.walkthroughId);
+  const account = entry?.account;
+  if (!account) return accountChanged;
+  // A shared login can change in another tab before its auth event reaches
+  // this composer. Never attach that new text to the previous author's queue.
+  const { auth } = getClient();
+  const item: Outgoing = { ...input, ownerId: account.id, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+  const hasSession = typeof auth.getSession === "function";
+  let owner: string | undefined;
+  if (hasSession) {
+    const result = await auth.getSession().catch(() => null);
+    const session = result?.data.session;
+    owner = session?.access_token ? session.user?.id : undefined;
+  } else {
+    // A getUser-only client may take a round trip. Preview locally but
+    // never persist a row under a stale identity while that check runs.
+    applyComment(input.walkthroughId, pendingComment(item));
+    owner = (await verifiedIdentity().catch(() => null))?.id;
+  }
+  if (!active(input.walkthroughId, account)) return accountChanged;
+  if (owner !== account.id) {
+    clearAccount(input.walkthroughId, entry);
+    void load(input.walkthroughId, entry);
+    return accountChanged;
+  }
   writeOutbox(input.walkthroughId, [...readOutbox(input.walkthroughId), item]);
-  applyComment(input.walkthroughId, pendingComment(item, entryFor(input.walkthroughId).snapshot.userId));
-  return sendOutbox(input.walkthroughId);
+  if (hasSession) applyComment(input.walkthroughId, pendingComment(item));
+  return sendOutbox(input.walkthroughId, account);
 }
 
 async function callRow(walkthroughId: string, fn: string, args: Record<string, unknown>, fallback: string) {
-  const { data, error } = await getClient().rpc(fn, args);
+  const account = entries.get(walkthroughId)?.account;
+  if (!account) return accountChanged;
+  const identity = await verifiedIdentity().catch(() => null);
+  if (identity?.id !== account.id || !active(walkthroughId, account)) return accountChanged;
+  const { data, error } = await asUser(getClient().rpc(fn, args), identity);
+  if (!active(walkthroughId, account)) return accountChanged;
   if (error) return isRefusal(error) ? error.message || fallback : `${fallback} Check your connection.`;
   const row = Array.isArray(data) ? data[0] : data;
   if (row) applyComment(walkthroughId, mapCommentRow(row as Record<string, unknown>));
@@ -369,8 +484,7 @@ export function getCommentsSnapshot(walkthroughId: string): CommentsSnapshot {
 }
 
 export function resetCommentsStore() {
-  for (const entry of entries.values()) entry.stop?.();
-  entries.clear();
+  for (const id of entries.keys()) stopComments(id);
   unsavedOutboxes.clear();
   listeners.clear();
   client = null;

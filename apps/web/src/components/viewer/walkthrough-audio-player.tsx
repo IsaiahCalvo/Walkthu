@@ -3,33 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDuration } from "./pin-layer/audio-recorder";
 
-// Visual parity with the per-pin <AudioPlayer> in audio-carousel.tsx — same
-// chunky-bar scrubber, play/pause glyph, rate selector, and elapsed/total
-// labels — adapted to take a plain signed URL + a seed for the deterministic
-// bar envelope. Used by the global Audio panel so the walkthrough-wide
-// recording playback matches the per-pin look.
+import { deterministicEnvelope, PLAYBACK_RATES, type PlaybackRate } from "./pin-layer/audio-carousel-model";
 
-const WAVE_BARS = 44;
-// Arrow keys on the waveform move this far; Page Up/Down move a tenth.
-const KEY_STEP_MS = 5_000;
-const PLAYBACK_RATES = [0.5, 1, 1.5, 2] as const;
-type PlaybackRate = (typeof PLAYBACK_RATES)[number];
-
-function deterministicEnvelope(seed: string, n: number): number[] {
-  let s = 0;
-  for (let i = 0; i < seed.length; i++) s = (s * 31 + seed.charCodeAt(i)) >>> 0;
-  const out: number[] = [];
-  for (let i = 0; i < n; i++) {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    const r = (s & 0xffff) / 0xffff;
-    const env = 0.4 + 0.6 * Math.abs(Math.sin((i / n) * Math.PI * 2.5));
-    out.push(Math.max(0.15, env * (0.4 + r * 0.6)));
-  }
-  return out;
-}
+import { useAudioScrubber } from "./use-audio-scrubber";
 
 export type WalkthroughAudioPlayerProps = {
   src: string;
+  barCount?: number;
+  header?: React.ReactNode;
+  onSourceUnavailable?: () => void;
   // Stable id used to seed the bar envelope so the same recording always
   // renders with the same waveform shape across re-mounts. Recording id is a
   // good fit (one envelope per recording).
@@ -42,12 +24,17 @@ export type WalkthroughAudioPlayerProps = {
 
 export function WalkthroughAudioPlayer({
   src,
+  barCount = 44,
+  header,
+  onSourceUnavailable,
   seedKey,
   onTimeUpdateMs,
   seekRequest,
 }: WalkthroughAudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const rafRef = useRef<number | null>(null);
+  const attempt = useRef(0);
+  const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [currentMs, setCurrentMs] = useState(0);
@@ -55,7 +42,7 @@ export function WalkthroughAudioPlayer({
   const [rate, setRate] = useState<PlaybackRate>(1);
   const [rateOpen, setRateOpen] = useState(false);
 
-  const barAmps = useMemo(() => deterministicEnvelope(seedKey, WAVE_BARS), [seedKey]);
+  const barAmps = useMemo(() => deterministicEnvelope(seedKey, barCount), [seedKey, barCount]);
 
   // WebM blobs from MediaRecorder report Infinity for `duration` until the
   // user seeks past the end (browser bug — the cues at the end of the file
@@ -76,6 +63,8 @@ export function WalkthroughAudioPlayer({
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
+    attempt.current++;
+    setFailed(false);
     audio.pause();
     audio.currentTime = 0;
     setPlaying(false);
@@ -83,7 +72,7 @@ export function WalkthroughAudioPlayer({
     setCurrentMs(0);
     setDurationMs(0);
     setRateOpen(false);
-  }, [src]);
+  }, [src, seedKey]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = rate;
@@ -109,29 +98,51 @@ export function WalkthroughAudioPlayer({
     rafRef.current = requestAnimationFrame(tick);
   }
 
-  function handlePlayPause() {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) {
-      void audio.play();
-      setPlaying(true);
-      startProgressLoop();
-    } else {
-      audio.pause();
-      setPlaying(false);
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-    }
-  }
-
-  function handleEnded() {
+  function stopPlaying() {
+    attempt.current++;
     setPlaying(false);
-    setProgress(1);
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
+    }
+  }
+
+  async function handlePlayPause() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!audio.paused) {
+      audio.pause();
+      stopPlaying();
+      return;
+    }
+    const request = ++attempt.current;
+    setFailed(false);
+    try {
+      if (audio.error) audio.load();
+      await audio.play();
+    } catch {
+      // An intervening pause or a clip change also rejects play().
+      if (audio !== audioRef.current || request !== attempt.current) return;
+      stopPlaying();
+      setFailed(true);
+    }
+  }
+
+  function handlePlaying() {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    setPlaying(true);
+    setFailed(false);
+    startProgressLoop();
+  }
+
+  function handleEnded() {
+    stopPlaying();
+    setProgress(1);
+    const duration = audioRef.current?.duration;
+    if (duration && Number.isFinite(duration)) {
+      const end = Math.floor(duration * 1000);
+      setCurrentMs(end);
+      onTimeUpdateMs?.(end);
     }
   }
 
@@ -165,37 +176,7 @@ export function WalkthroughAudioPlayer({
     if (seekRequest) seekRef.current(seekRequest.ms);
   }, [seekRequest]);
 
-  function handleScrubClick(e: React.MouseEvent<HTMLDivElement>) {
-    const audio = audioRef.current;
-    if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    seekToMs(ratio * audio.duration * 1000);
-  }
-
-  function handleScrubKey(e: React.KeyboardEvent<HTMLDivElement>) {
-    const audio = audioRef.current;
-    if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
-    const durMs = audio.duration * 1000;
-    const nowMs = audio.currentTime * 1000;
-    const next =
-      e.key === "ArrowRight" || e.key === "ArrowUp"
-        ? nowMs + KEY_STEP_MS
-        : e.key === "ArrowLeft" || e.key === "ArrowDown"
-          ? nowMs - KEY_STEP_MS
-          : e.key === "PageUp"
-            ? nowMs + durMs / 10
-            : e.key === "PageDown"
-              ? nowMs - durMs / 10
-              : e.key === "Home"
-                ? 0
-                : e.key === "End"
-                  ? durMs
-                  : null;
-    if (next === null) return;
-    e.preventDefault();
-    seekToMs(next);
-  }
+  const scrubber = useAudioScrubber(audioRef, seekToMs);
 
   function chooseRate(next: PlaybackRate) {
     setRate(next);
@@ -204,35 +185,50 @@ export function WalkthroughAudioPlayer({
 
   const totalLabel = durationMs > 0 ? formatDuration(durationMs) : "--:--";
   const elapsedLabel = formatDuration(currentMs);
-  const playedThreshold = progress * WAVE_BARS;
+  const playedThreshold = progress * barCount;
 
   return (
     <div className="relative -my-1 flex flex-col gap-1 px-1 py-0">
       <audio
         ref={audioRef}
-        src={src}
+        key={src}
+        src={src || undefined}
         preload="metadata"
         onLoadedMetadata={handleLoadedMetadata}
+        onPlaying={handlePlaying}
+        onPause={stopPlaying}
+        onError={() => {
+          stopPlaying();
+          setFailed(true);
+          onSourceUnavailable?.();
+        }}
         onEnded={handleEnded}
         className="hidden"
         aria-hidden
       />
 
+      {header}
+      {failed || !src ? (
+        <p role="alert" className="text-xs text-[var(--danger-text)]">
+          {src ? "Couldn’t play this audio. Press Play to retry." : "Audio unavailable."}
+        </p>
+      ) : null}
       <div className="flex items-center gap-1">
         <span className="min-w-[31px] text-[11px] tabular-nums text-[var(--text-secondary)]">
           {elapsedLabel}
         </span>
         <div
-          onClick={handleScrubClick}
-          onKeyDown={handleScrubKey}
+          {...scrubber}
           role="slider"
+          data-testid="audio-waveform"
           aria-label="Audio scrubber"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
           aria-valuetext={`${elapsedLabel} of ${totalLabel}`}
-          tabIndex={0}
-          className="flex h-7 flex-1 cursor-pointer items-center gap-[2px]"
+          tabIndex={durationMs > 0 ? 0 : -1}
+          aria-disabled={!(durationMs > 0)}
+          className="flex h-11 min-w-0 flex-1 touch-none cursor-pointer select-none items-center gap-[2px] rounded-sm focus-visible:outline-2 focus-visible:outline-[var(--focus)]"
         >
           {barAmps.map((amp, i) => {
             const fill = Math.max(0, Math.min(1, playedThreshold - i));
@@ -260,12 +256,14 @@ export function WalkthroughAudioPlayer({
         </span>
       </div>
 
-      <div className="relative flex h-7 items-center justify-center">
+      <div className="relative flex h-7 items-center justify-center phone:h-11 pointer-coarse:h-11">
         <button
           type="button"
           aria-label={playing ? "Pause" : "Play"}
           onClick={handlePlayPause}
-          className="inline-flex h-5 w-5 items-center justify-center text-[var(--text-primary)] outline-none hover:text-[var(--accent)] focus:outline-none focus-visible:outline-none"
+          data-testid="audio-play"
+          disabled={!src}
+          className="inline-flex h-5 w-5 items-center justify-center text-[var(--text-primary)] rounded-full hover:text-[var(--accent)] focus-visible:outline-2 phone:size-11 pointer-coarse:size-11"
         >
           {playing ? (
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden>
@@ -281,14 +279,15 @@ export function WalkthroughAudioPlayer({
 
         <div className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center gap-1">
           {rateOpen ? (
-            <div className="flex items-center gap-1 rounded-full bg-[var(--bg-elev-2)] p-0.5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]">
+            <div data-testid="audio-rate-options" className="absolute bottom-full right-0 z-10 flex items-center gap-1 rounded-full bg-[var(--bg-elev-2)] p-0.5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]">
               {PLAYBACK_RATES.map((option) => (
                 <button
                   key={option}
                   type="button"
                   aria-label={`Set playback speed ${option}x`}
                   onClick={() => chooseRate(option)}
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                  aria-pressed={option === rate}
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums phone:size-11 pointer-coarse:size-11 ${
                     option === rate
                       ? "bg-[var(--accent)] text-[var(--on-accent)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -302,9 +301,10 @@ export function WalkthroughAudioPlayer({
           <button
             type="button"
             aria-label={`Playback speed ${rate}x`}
+            data-testid="audio-rate"
             aria-expanded={rateOpen}
             onClick={() => setRateOpen((open) => !open)}
-            className="rounded-full bg-[var(--bg-elev-2)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
+            className="rounded-full bg-[var(--bg-elev-2)] px-2 py-0.5 phone:min-h-11 phone:min-w-11 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-[11px] tabular-nums text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
           >
             {rate}&times;
           </button>

@@ -1,12 +1,30 @@
+import { validVertices } from "./vertexPath";
+import { HubMedia } from "./HubMedia";
+import { PlanBookmarks } from "./PlanBookmarks";
+import { RecordingPanel } from "./RecordingPanel";
+import { PdfPageSearch } from "./PdfPageSearch";
+import { SavedPdfPage } from "./SavedPdfPage";
+import { PdfSheetEditor } from "./PdfSheetEditor";
+import { MarkComments } from "./MarkComments";
+import type { CommentTarget } from "./pdfDocument";
+import { WebToolsActions } from "./WebToolsActions";
+import { ShareExportActions } from "../dashboard/ShareExportActions";
 import { PdfPlanPreview } from "./PdfPlanPreview";
 import { pickPlan, uploadPlan, type SelectedPlan } from "./planUpload";
 import { usePlanMarks } from "./usePlanMarks";
 import { supabase } from "@/lib/supabase";
-import type { DrawTool } from "./marks";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { displayPages, readOrder, type FloorLayout } from "@/lib/planLayout";
+import { MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type PlanMark } from "./marks";
+import { MeasurePageSize } from "./MeasurePageSize";
+import { measurePage, calibratedScale, savedPageScale, measurementStroke, measurementLabel, type PaperSize, type MeasureKind, type PageScale } from "./pageMeasure";
+import { useBatchSelection } from "./BatchSelection";
+import { MarkActionsSheet } from "./MarkActionsSheet";
+import { sameStroke } from "./markSelection";
 import { hasCaptureSyncIssue } from "./captureSyncStatus";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   AppState,
@@ -28,6 +46,9 @@ import {
   Camera,
   EllipsisVertical,
   PencilLine,
+  Shapes,
+  Ruler,
+  Type,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -35,7 +56,9 @@ import {
   ClipboardPaste,
   List,
   Copy,
-  MessageSquareText,
+  Hand,
+  PanelsLeftRight,
+  Tags,
   MousePointer2,
   RefreshCw,
   Redo2,
@@ -94,18 +117,20 @@ import {
 } from "@/sync/recordingTraces";
 import { isMobileFeatureOn } from "@/lib/releaseChannel";
 import { planPageCount, savePlanPagesForOffline } from "@/lib/planImage";
-import { pageCountFor } from "@/lib/planPages";
+import { capturePage, NodeEditConflict, nodeFieldWriter, noteSwitch } from "./captureEditing";
 import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
 import { CategoryChips, DEFAULT_NODE_RING } from "./CategoryChips";
-import { PlanView } from "./PlanView";
-import { PageCard } from "./PageCard";
+import type { PaperGuide } from "./PlanPaper";
+import { PlanView, type PlanZoomControls } from "./PlanView";
+import { PageCard, PageJump, ZoomMenu } from "./PageCard";
 import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
 import {
   activeAudioCapture,
   type StopAndKeepResult,
 } from "./activeAudioCapture";
+import { MAX_NOTE_LENGTH, notePreview } from "@/lib/noteText";
 import { audioSyncMessage } from "./audioSyncMessage";
 import { masterAudioCaptureFailureCopy } from "./masterAudioCapture";
 
@@ -150,6 +175,7 @@ export function CaptureScreen({
   const { colors, theme } = useTheme();
   const styles = useStyles();
   const { width: screenWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
@@ -178,23 +204,54 @@ export function CaptureScreen({
     startedAt !== null ? Math.max(0, Date.now() - startedAt) : 0,
   );
   const [nodes, setNodes] = useState<LocalNode[]>([]);
+  const latestNotes = useRef<LocalNote[]>([]);
+  const savingMedia = useRef(false);
+  const latestNodes = useRef<LocalNode[]>([]);
+  const openedNode = useRef<LocalNode | null>(null);
   const [nodeTypes, setNodeTypes] = useState<LocalNodeType[]>([]);
   const [newNodeTypeId, setNewNodeTypeId] = useState<string | null>(null);
   const [notes, setNotes] = useState<LocalNote[]>([]);
   const [media, setMedia] = useState<LocalMediaAsset[]>([]);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [pickedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [notesNodeId, setNotesNodeId] = useState<string | null>(null);
+  const [cameraNodeId, setCameraNodeId] = useState<string | null>(null);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [nodeTitle, setNodeTitle] = useState("");
   const [nodeLocation, setNodeLocation] = useState("");
   const suiteOn = isMobileFeatureOn("suite");
   const trackerOn = isMobileFeatureOn("you-are-here");
-  const [pageIndex, setPageIndex] = useState(0);
+  const tabs = ["Pages", "Search", "Bookmarks", "Notes", "Media", "Audio", "Summary"] as const;
+  const [tab, setTab] = useState<typeof tabs[number]>("Pages");
+  function openPages() {
+    setTab("Pages");
+    setSheet("pages");
+  }
+  const [columns, setColumns] = useState(2);
+  const zoomControls = useRef<PlanZoomControls | null>(null);
+  const [paper, setPaper] = useState<PaperGuide>("Plain");
+  const [zoomPercent, setZoomPercent] = useState<number | null>(null);
+  const [pickedPage, setPickedPage] = useState<number | null>(null);
   const [pictureCount, setPictureCount] = useState(0);
   const [planRevision, setPlanRevision] = useState(0);
   const [planCoverage, setPlanCoverage] = useState<{ cached: number; total: number } | null>(null);
   const [pendingUploads, setPendingUploads] = useState<number | null>(null);
   const [floorId, setFloorId] = useState(walkthrough.default_floor_id);
-  const [floors, setFloors] = useState<{ id: string; name: string }[]>([]);
+  const [layout, setLayout] = useState<FloorLayout>({ floors: [], order: [] });
+  const floors = layout.floors;
+  const hasOtherFloor = floors.some(floor => floor.id !== floorId);
+  const layoutRequest = useRef(0);
+  const pages = useMemo(() => displayPages(layout, floorId, pictureCount, nodes), [layout, floorId, pictureCount, nodes]);
+  const positions = useMemo(() => new Map(pages.map((entry, index) => [entry.pageIndex, index])), [pages]);
+  const visibleNodes = useMemo(() => nodes.filter(node => positions.has(node.page_index)), [nodes, positions]);
+  const position = pickedPage === null ? 0 : positions.get(pickedPage) ?? 0;
+  const activePage = pages[position];
+  const pageIndex = activePage?.pageIndex ?? 0;
+  const pageCount = pages.length;
+  const centerWidth = screenWidth - insets.left - insets.right - 180;
+  const pillWidth = Math.min(Math.max(68, centerWidth - 64), VIEWER.pagePillWidth + Math.max(0, String(pageCount).length - 3) * 15);
+  const arrowWidth = Math.max(28, Math.min(44, (centerWidth - pillWidth) / 2));
+  const [thread, setThread] = useState<CommentTarget | null>(null);
+  const [previews, setPreviews] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   const [pdfPlan, setPdfPlan] = useState<SelectedPlan | null>(null);
   const uploadLock = useRef(false);
@@ -202,7 +259,7 @@ export function CaptureScreen({
   const [callout, setCallout] = useState("");
   const annotations = usePlanMarks(session.user.id, walkthrough.id, floorId, pageIndex, (error) => {
     setSyncMessage(error instanceof Error ? error.message : "Couldn’t save the mark.");
-  });
+  }, walkthrough.owner_id);
 
   function finishUpload() {
     pendingPreview.current = null;
@@ -212,20 +269,38 @@ export function CaptureScreen({
   }
 
   async function loadFloors() {
-    const { data, error } = await supabase.from("floors").select("id,name")
-      .eq("walkthrough_id", walkthrough.id).is("deleted_at", null).order("level_index").order("id");
-    if (!error) setFloors(data ?? []);
+    const request = ++layoutRequest.current;
+    const key = `walkthrough.pages.${session.user.id}.${walkthrough.id}`;
+    let cached: FloorLayout | undefined;
+    try {
+      const value = JSON.parse(await AsyncStorage.getItem(key) ?? "null");
+      if (Array.isArray(value?.floors) && value.floors.every((row: { id: unknown; name: unknown }) =>
+        typeof row?.id === "string" && typeof row.name === "string")) {
+        cached = { floors: value.floors, order: readOrder(value.order) };
+        if (request === layoutRequest.current && mountedRef.current) setLayout(cached);
+      }
+    } catch { /* An unreadable cache must not prevent the next refresh. */ }
+    const [plans, order] = await Promise.allSettled([
+      supabase.from("floors").select("id,name,active_asset_id")
+        .eq("walkthrough_id", walkthrough.id).is("deleted_at", null).order("level_index").order("id"),
+      supabase.from("walkthroughs").select("page_order").eq("id", walkthrough.id).maybeSingle(),
+    ]);
+    if (request !== layoutRequest.current || !mountedRef.current || plans.status !== "fulfilled" || plans.value.error) return;
+    const raw = order.status === "fulfilled" && !order.value.error && order.value.data
+      ? order.value.data.page_order : undefined;
+    const floors = plans.value.data ?? [];
+    setLayout({ floors, order: raw === undefined ? cached?.order ?? [] : readOrder(raw) });
+    if (raw !== undefined) void AsyncStorage.setItem(key, JSON.stringify({ floors, order: raw })).catch(() => {});
+
   }
 
   async function completePlanUpload(plan: SelectedPlan, preview?: string) {
     try {
-      await syncOutbox(session.user.id);
+      await syncOutbox(session.user.id, { afterWrite: true });
       const id = await uploadPlan(walkthrough.id, session.user.id, plan, preview);
       await cacheFirstFloor(walkthrough.id, session.user.id, id);
-      setFloorId(id);
+      switchFloor(id);
       void loadFloors();
-      setPageIndex(0);
-      setPictureCount(0);
       setPlanRevision((revision) => revision + 1);
     } catch (error) {
       Alert.alert("Floor plan upload", error instanceof Error ? error.message : "Couldn’t upload the floor plan.");
@@ -268,10 +343,18 @@ export function CaptureScreen({
     };
   }, [floorId, planRevision]);
   const [noteText, setNoteText] = useState("");
+  const [originalNote, setOriginalNote] = useState("");
+  const noteRevision = useRef(0);
+  const nodeWrite = useRef<ReturnType<typeof nodeFieldWriter> | null>(null);
+  const [closingNode, setClosingNode] = useState(false);
+  const leavingNode = useRef(false);
   const noteWriteInFlight = useRef(false);
   const [savingNote, setSavingNote] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [pullFailures, setPullFailures] = useState<string[]>([]);
+  const syncing = useRef(false);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [lastMove, setLastMove] = useState<{ nodeId: string; tag: string; xPct: number; yPct: number; at: number } | null>(null);
 
@@ -285,15 +368,148 @@ export function CaptureScreen({
   const startingRecording = captureSnapshot.starting;
   // A quick double tap on Stop must not keep the take twice (#602).
   const stoppingRecording = captureSnapshot.stopping;
-  const insets = useSafeAreaInsets();
-  const [tool, setTool] = useState<"select" | "node" | DrawTool>("select");
+  const [tool, setTool] = useState<"pan" | "select" | "node" | "counter" | "measure" | DrawTool>("select");
+  const [measureKind, setMeasureKind] = useState<MeasureKind>("Page scale");
+  const [scaleByPage, setScaleByPage] = useState<Record<string, PageScale>>({});
+  const [aspect, setAspect] = useState(0);
+  const [distance, setDistance] = useState("");
+  const [unit, setUnit] = useState<PageScale["unit"]>("ft");
+  const [calibrating, setCalibrating] = useState(false);
+  const measuring = tool === "measure";
+  const counting = tool === "counter";
   const [drawTray, setDrawTray] = useState(false);
-  const drawTool = tool === "select" || tool === "node" ? undefined : tool;
-  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | "menu" | null>(null);
+  const [eraserRadius, setEraserRadius] = useState<EraserRadius>(12);
+
+  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | "menu" | "share" | "webTools" | "mark" | "pdf" | null>(null);
+  type MarkPick = { scope: string; mark: PlanMark };
+  const [pickedMark, setPickedMark] = useState<MarkPick | null>(null);
+  const [adjustment, setAdjustment] = useState<MarkPick | null>(null);
+  // A floor can replace its PDF without changing its page numbers.
+  const currentFloor = floors.find(floor => floor.id === floorId);
+  const markScope = JSON.stringify([session.user.id, currentFloor?.active_asset_id,
+    activePage?.sourcePageIndex, activePage?.rotation, activePage?.blank]);
+  function liveMark(pick: MarkPick | null) {
+    if (!pick || pick.scope !== markScope || !activePage || tool !== "select") return null;
+    const picked = pick.mark;
+    if (picked.walkthrough_id !== walkthrough.id || picked.floor_id !== floorId || picked.page_index !== pageIndex) return null;
+    return annotations.visible.find(mark => mark.id === picked.id && mark.version === picked.version &&
+      mark.walkthrough_id === walkthrough.id && mark.floor_id === floorId && mark.page_index === pageIndex &&
+      !mark.deleted_at && mark.kind === picked.kind && sameStroke(mark.stroke, picked.stroke)) ?? null;
+  }
+  const pdfScope = JSON.stringify([session.user.id, walkthrough.id, floorId, currentFloor?.active_asset_id, planRevision]);
+  function showPreview(index: number, uri?: string) {
+    const key = pdfScope + ":" + index;
+    setPreviews(previous => {
+      if (previous[key] === uri) return previous;
+      const recent = Object.entries(previous).filter(([id]) => id !== key && id.startsWith(pdfScope)).slice(-5);
+      return uri ? { ...Object.fromEntries(recent), [key]: uri } : Object.fromEntries(recent);
+    });
+  }
+  const pdfPages = useMemo(() => pages.filter(page => !page.blank), [pages]);
+  const pdfStart = pdfPages.findIndex(page => page.pageIndex === pageIndex);
+  const selectedMark = sheet === "mark" ? liveMark(pickedMark) : null;
+  // Zoom lives inside Capture. Keep the same mark object while it is open:
+  // PlanView uses that identity to keep the unsaved drag preview.
+  const adjusting = adjustment && (sheet === null || sheet === "menu") && liveMark(adjustment) &&
+    annotations.canUpdate(adjustment.mark) ? adjustment : null;
+  // Page arrows still work on an untouched selection. Once a drag changes
+  // it, protect that exact preview until Done or Cancel, including on retry.
+  const [changedAdjustment, setChangedAdjustment] = useState<MarkPick | null>(null);
+  const dirtyAdjustment = Boolean(adjusting && changedAdjustment === adjusting);
+  const activeAdjustment = useRef<MarkPick | null>(null);
+  useLayoutEffect(() => {
+    activeAdjustment.current = adjusting;
+    return () => { activeAdjustment.current = null; };
+  }, [adjusting]);
+  useEffect(() => {
+    if (adjustment && !adjusting) setAdjustment(current => current === adjustment ? null : current);
+  }, [adjustment, adjusting]);
+  useEffect(() => {
+    if (sheet === "mark" && !selectedMark) {
+      setPickedMark(null);
+      setSheet(null);
+    }
+  }, [sheet, selectedMark]);
+  const batchScope = JSON.stringify([markScope, walkthrough.id, floorId, pageIndex]);
+  const paperKey = JSON.stringify([batchScope, planRevision]);
+  const [paperSizes, setPaperSizes] = useState<Record<string, PaperSize | null>>({});
+  const paperSize = paperSizes[paperKey];
+  const savedScale = savedPageScale(annotations.visible);
+  const localScale = scaleByPage[paperKey];
+  const calibration = localScale?.calibration;
+  const pdfScale = paperSize && calibration
+    ? calibratedScale(calibration.points, paperSize, calibration.dimension, localScale.unit)
+    : savedScale;
+  const scale = localScale ?? (paperSize && savedScale
+    ? { unit: savedScale.unit, unitsPerWidth: paperSize.width / savedScale.ptPerUnit } : null);
+  const mode = scale ? measureKind : "Page scale";
+  const boundary = mode === "Perimeter" || mode === "Area";
+  const drawTool = tool === "pan" || tool === "select" || tool === "node" ? undefined
+    : measuring ? boundary ? "polygon" : "polyline" : counting ? "text" : tool;
+  const multiPoint = tool === "polygon" || tool === "polyline";
+  const textTool = tool === "text" || tool === "callout";
+  const [corners, setCorners] = useState<MarkPoint[]>([]);
+  useLayoutEffect(() => {
+    setCorners([]);
+    setCalibrating(false);
+    setDistance("");
+  }, [paperKey, tool, mode]);
+  const raw = measuring ? measurePage(mode, corners, aspect, mode === "Page scale" ? 1 : scale?.unitsPerWidth) : null;
+  const dimension = Number(distance.trim().replace(",", "."));
+  const validScale = raw !== null && dimension > 0 && Number.isFinite(dimension / raw);
+  const measureDraft = measuring && pdfScale && paperSize ? measurementStroke(mode, corners, pdfScale) : null;
+  const exact = measureDraft && paperSize ? measurementLabel(measureDraft, paperSize) : null;
+  const preview = exact?.text ?? (!raw ? (boundary ? "Tap corners" : "Tap two points") : mode === "Page scale" ? "Set scale"
+    : raw.toLocaleString(undefined, { maximumSignificantDigits: 5 }) + " " + scale?.unit + (mode === "Area" ? "²" : ""));
+  const savingMeasure = useRef(false);
+  const currentMeasure = useRef({ paperKey, tool, corners });
+  currentMeasure.current = { paperKey, tool, corners };
+  async function saveMeasure() {
+    if (!pdfScale || !exact || savingMeasure.current) return;
+    const write = annotations.saveMeasurement(mode, corners, pdfScale);
+    if (!write) return;
+    savingMeasure.current = true;
+    try {
+      await write;
+      if (currentMeasure.current.paperKey === paperKey && currentMeasure.current.tool === tool &&
+          currentMeasure.current.corners === corners) setCorners([]);
+    } catch {
+      Alert.alert("Couldn’t save measurement", "Your preview is still available. Try saving again.");
+    } finally {
+      savingMeasure.current = false;
+    }
+  }
+  const canFinish = multiPoint && validVertices(tool, corners);
+  const shapeTool = Boolean(drawTool && !measuring && !counting && !textTool && !["pen", "highlighter", "eraser"].includes(drawTool));
+  const inkTool = Boolean(drawTool && !measuring && !counting && !textTool && !shapeTool);
+  // Keep the rest of the strip reachable by scrolling, with the active
+  // rail group first so choosing Shapes or Text needs no horizontal swipe.
+  const ink = ["pen", "highlighter", "eraser"] as const;
+  const shapes = ["rectangle", "ellipse", "polygon", "cloud", "polyline", "line", "arrow"] as const;
+  const labels = ["text", "callout"] as const;
+  const stripTools = textTool ? [...labels, ...ink, ...shapes] : shapeTool
+    ? [...shapes, ...labels, ...ink] : [...ink, ...shapes, ...labels];
+  function openTools(active: boolean, next: DrawTool | "measure" | "counter") {
+    setDrawTray(!active);
+    setTool(active ? "select" : next);
+  }
+  const canStartBatch = Boolean(activePage && floorId && walkthrough.owner_id === session.user.id &&
+    !adjusting && !uploading && !cameraOpen);
+  const batch = useBatchSelection(canStartBatch && tool === "select" && sheet === null ? batchScope : null,
+    annotations.visible, annotations.duplicateSelection);
+  function beginBatch(first?: PlanMark) {
+    if (!canStartBatch) return;
+    setPickedMark(null);
+    setSheet(null);
+    setDrawTray(false);
+    setTool("select");
+    batch.start(batchScope, first);
+  }
   const [nodeSearch, setNodeSearch] = useState("");
   const [nodeCategory, setNodeCategory] = useState<CategoryFilter>("all");
   const [planFocus, setPlanFocus] = useState<{ nodeId: string; key: number } | null>(null);
 
+  const savingForWeb = uploading || savingNote || closingNode || syncBusy || annotations.draft !== null;
   const recording = activeRecording !== null;
   const activeRecordingId = activeRecording?.recordingId ?? null;
   // This screen's Stop pill covers its own take; any other live take gets
@@ -313,7 +529,9 @@ export function CaptureScreen({
     const timer = setInterval(() => {
       setElapsedMs(Math.max(0, Date.now() - activeRecording.startedAtMs));
       if (MULTI_DEVICE_RECORDING) {
-        const status = activeRecording.recorder.getStatus();
+        let status;
+        try { status = activeRecording.recorder.getStatus(); }
+        catch { return; } // An interruption may invalidate the native recorder.
         if (typeof status.metering === "number") {
           activeAudioCapture.recordMeteringSample({
             atMs: status.durationMillis,
@@ -343,31 +561,38 @@ export function CaptureScreen({
     return () => subscription.remove();
   }, [recording]);
 
-  const selectedNode = useMemo(
-    () => nodes.find((node) => node.id === selectedNodeId) ?? null,
-    [nodes, selectedNodeId],
+  const { selectedNode: pageSelection, pageNodes, otherPageNodes } = useMemo(
+    () => capturePage(visibleNodes, floorId, pageIndex, pictureCount, pickedNodeId),
+    [visibleNodes, floorId, pageIndex, pictureCount, pickedNodeId],
   );
-
-  useEffect(() => {
-    setNodeTitle(selectedNode?.title ?? "");
-  }, [selectedNode?.id, selectedNode?.title]);
-
-  useEffect(() => {
-    setNodeLocation(selectedNode?.location ?? "");
-  }, [selectedNode?.id, selectedNode?.location]);
+  // An editor opened from All notes may belong to a different page.
+  // Editing that record must never retarget the next photo or new note.
+  const liveNode = nodes.find(node => node.id === pickedNodeId && !node.deleted_at);
+  const selectedNode = sheet === "node"
+    ? liveNode ?? (openedNode.current?.id === pickedNodeId ? openedNode.current : null)
+    : pageSelection;
+  const selectedNodeId = selectedNode?.id ?? null;
+  const editedNote = notes.find(note => note.id === selectedNoteId);
+  // A sync can move a node to another floor while the keyboard is up.
+  // Keep the draft attached to the node the user chose when opening Notes.
+  const noteTarget = selectedNoteId ? editedNote?.node_id : notesNodeId;
+  const noteNode = nodes.find(node => node.id === noteTarget && !node.deleted_at);
+  const noteTargetMissing = Boolean(noteTarget && !noteNode) || Boolean(selectedNoteId && (!editedNote || editedNote.deleted_at));
 
   async function bootstrap() {
     await ensureWalkthroughFolders(walkthrough.id);
     await writeWalkthroughManifest(walkthrough.id, walkthrough);
     await reloadLocalContent();
-    await refreshFromServer();
     void loadFloors();
+    await refreshFromServer();
   }
 
   async function reloadLocalContent() {
-    setNodes(await listNodes(walkthrough.id, session.user.id));
+    latestNodes.current = await listNodes(walkthrough.id, session.user.id);
+    setNodes(latestNodes.current);
     setNodeTypes(await listNodeTypes(walkthrough.id, session.user.id));
-    setNotes(await listNotes(walkthrough.id, session.user.id));
+    latestNotes.current = await listNotes(walkthrough.id, session.user.id);
+    setNotes(latestNotes.current);
     setMedia(await listMediaAssets(walkthrough.id, session.user.id));
     setPendingUploads(await countPendingUploads(session.user.id));
   }
@@ -432,10 +657,10 @@ export function CaptureScreen({
     }
     if (mountedRef.current) {
       setSyncMessage(
-        audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
+        audioSyncMessage(await getLocalAudioRecording(capture.recordingId).catch(() => null)),
       );
     }
-    const syncPromise = syncOutbox(ownerId).catch(() => undefined);
+    const syncPromise = syncOutbox(ownerId, { afterWrite: true }).catch(() => undefined);
     if (!options.waitForSync) {
       void syncPromise;
       return;
@@ -443,7 +668,7 @@ export function CaptureScreen({
     await syncPromise;
     if (mountedRef.current) {
       setSyncMessage(
-        audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
+        audioSyncMessage(await getLocalAudioRecording(capture.recordingId).catch(() => null)),
       );
     }
   }
@@ -514,6 +739,7 @@ export function CaptureScreen({
       Alert.alert("This walkthrough has no plan yet. Add one on the web, then pull down on the list.");
       return;
     }
+    const targetView = viewId.current;
     const id = await createNode({
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
@@ -525,21 +751,41 @@ export function CaptureScreen({
       recordingMs: elapsedMs,
       nodeTypeId: newNodeTypeId,
     });
-    setSelectedNodeId(id);
     await reloadLocalContent();
+    if (viewId.current === targetView) setSelectedNodeId(id);
   }
 
   async function saveNote(closeAfterSave = false) {
     const text = noteText.trim();
     if (!text || noteWriteInFlight.current) return;
+    if (text.length > MAX_NOTE_LENGTH) {
+      Alert.alert("Note is too long", "Shorten the note to 1,000,000 characters or split it into smaller notes. Your draft is still here.");
+      return;
+    }
+    if (noteTargetMissing) {
+      Alert.alert("Couldn’t save note", "This node or note is no longer available. Copy your draft before closing it.");
+      return;
+    }
+    if (editedNote && editedNote.text !== originalNote) {
+      Alert.alert("Note changed on another device", "Copy your draft, then reopen this note to review the latest text.");
+      return;
+    }
+    noteRevision.current++;
     noteWriteInFlight.current = true;
     setSavingNote(true);
     try {
       if (selectedNoteId) {
         await updateNote({ id: selectedNoteId, ownerId: session.user.id, walkthroughId: walkthrough.id, text });
+        latestNotes.current = latestNotes.current.map(note =>
+          note.id === selectedNoteId ? { ...note, text, synced: 0 } : note);
       } else {
-        await createNote({ ownerId: session.user.id, walkthroughId: walkthrough.id, nodeId: selectedNodeId, text });
+        const id = await createNote({ ownerId: session.user.id, walkthroughId: walkthrough.id, nodeId: notesNodeId, text });
+        latestNotes.current = [{
+          id, walkthrough_id: walkthrough.id, node_id: notesNodeId, text,
+          synced: 0, base_updated_at: null, deleted_at: null,
+        }, ...latestNotes.current.filter(note => note.id !== id)];
       }
+      setNotes(latestNotes.current);
       cancelNoteEditing();
       Keyboard.dismiss();
       if (closeAfterSave) setSheet(null);
@@ -564,9 +810,14 @@ export function CaptureScreen({
     setSheet(null);
   }
 
-  function hasUnsavedNote() {
-    const text = noteText.trim();
-    return Boolean(text && text !== notes.find((note) => note.id === selectedNoteId)?.text.trim());
+  function leaveNote(nextId: string | null, proceed: () => void) {
+    const action = noteSwitch(selectedNoteId, nextId, noteText, originalNote, noteWriteInFlight.current);
+    if (action === "stay") return;
+    if (action === "switch") return proceed();
+    Alert.alert("Discard draft?", "Your changes to this note will be lost.", [
+      { text: "Keep editing", style: "cancel" },
+      { text: "Discard", style: "destructive", onPress: proceed },
+    ]);
   }
 
   async function setSelectedNodeCategory(nodeTypeId: string | null) {
@@ -608,28 +859,38 @@ export function CaptureScreen({
     await reloadLocalContent();
   }
 
-  async function saveSelectedNodeLocation() {
-    if (!selectedNode) return;
-    const next = nodeLocation.trim() || null;
-    if (next === (selectedNode.location ?? null)) return;
-    await updateNode({
-      id: selectedNode.id,
-      ownerId: session.user.id,
-      walkthroughId: walkthrough.id,
-      location: next,
+  // Blur, submit and Done can arrive together. One write saves both
+  // fields, and a failed write leaves the sheet and typed values intact.
+  async function saveNodeFields() {
+    if (!selectedNode || !nodeWrite.current) return true;
+    return nodeWrite.current(nodeTitle, nodeLocation, async changes => {
+      await updateNode({
+        id: selectedNode.id, ownerId: session.user.id, walkthroughId: walkthrough.id, ...changes,
+      });
+      latestNodes.current = latestNodes.current.map(node =>
+        node.id === selectedNode.id ? { ...node, ...changes } : node);
+      setNodes(latestNodes.current);
+      try { await reloadLocalContent(); }
+      catch { setSyncMessage("Node saved on this device. Pull to refresh the list."); }
+    }, error => {
+      if (error instanceof NodeEditConflict) {
+        Alert.alert("Node changed", error.message + " Copy your edits before discarding them.", [
+          { text: "Keep editing", style: "cancel" },
+          { text: "Discard edits", style: "destructive", onPress: () => { setSheet(null); setSelectedNodeId(null); } },
+        ]);
+        return;
+      }
+      Alert.alert("Couldn’t save node", error instanceof Error ? error.message : "Check the tag and location, then retry.");
     });
-    await reloadLocalContent();
   }
 
-  async function renameSelectedNode() {
-    if (!selectedNode || !nodeTitle.trim()) return;
-    await updateNode({
-      id: selectedNode.id,
-      ownerId: session.user.id,
-      walkthroughId: walkthrough.id,
-      title: nodeTitle,
-    });
-    await reloadLocalContent();
+  async function leaveNode(proceed: () => void) {
+    if (leavingNode.current) return;
+    leavingNode.current = true;
+    setClosingNode(true);
+    try {
+      if (await saveNodeFields()) proceed();
+    } finally { leavingNode.current = false; setClosingNode(false); }
   }
 
   function confirmDeleteSelectedNode() {
@@ -649,30 +910,49 @@ export function CaptureScreen({
   }
 
   async function removeSelectedNode(nodeId: string) {
-    await deleteNode({
-      id: nodeId,
-      ownerId: session.user.id,
-      walkthroughId: walkthrough.id,
-    });
+    const latest = latestNodes.current.find(node => node.id === nodeId && !node.deleted_at);
+    if (!latest || !selectedNode || latest.title !== selectedNode.title ||
+      latest.location !== selectedNode.location || latest.base_updated_at !== selectedNode.base_updated_at) {
+      Alert.alert("Node changed", "Review the latest version before deleting this node.");
+      return;
+    }
+    try {
+      await deleteNode({ id: nodeId, ownerId: session.user.id, walkthroughId: walkthrough.id });
+    } catch {
+      Alert.alert("Couldn’t delete node", "Your node is still here. Try again.");
+      return;
+    }
     setSelectedNodeId(null);
-    setSelectedNoteId(null);
-    setNoteText("");
-    await reloadLocalContent();
+    setSheet(null);
+    cancelNoteEditing();
+    latestNodes.current = latestNodes.current.filter(node => node.id !== nodeId);
+    setNodes(latestNodes.current);
+    try { await reloadLocalContent(); }
+    catch { setSyncMessage("Node deleted on this device. Pull to refresh the list."); }
   }
 
   function selectNoteForEditing(note: LocalNote) {
-    setSelectedNoteId(note.id);
-    setSelectedNodeId(note.node_id);
-    setNoteText(note.text);
+    leaveNote(note.id, () => {
+      noteRevision.current++;
+      setSelectedNoteId(note.id);
+      setOriginalNote(note.text);
+      setNoteText(note.text);
+    });
   }
 
   function cancelNoteEditing() {
+    noteRevision.current++;
     setSelectedNoteId(null);
+    setOriginalNote("");
     setNoteText("");
   }
 
   function confirmDeleteSelectedNote() {
     if (!selectedNoteId) return;
+    if (noteTargetMissing || editedNote?.text !== originalNote) {
+      Alert.alert("Note changed", "Reopen the note to check the latest version before deleting it.");
+      return;
+    }
     Alert.alert("Delete note?", "This note will be removed when changes sync.", [
       { text: "Cancel", style: "cancel" },
       {
@@ -684,31 +964,54 @@ export function CaptureScreen({
   }
 
   async function removeSelectedNote(noteId: string) {
-    await deleteNote({
-      id: noteId,
-      ownerId: session.user.id,
-      walkthroughId: walkthrough.id,
-    });
-    setSelectedNoteId(null);
-    setNoteText("");
-    await reloadLocalContent();
+    const latest = latestNotes.current.find(note => note.id === noteId && !note.deleted_at);
+    if (!latest || latest.text !== originalNote || latest.node_id !== editedNote?.node_id) {
+      Alert.alert("Note changed", "Reopen the note to check the latest version before deleting it.");
+      return;
+    }
+    if (noteWriteInFlight.current) return;
+    noteWriteInFlight.current = true;
+    setSavingNote(true);
+    try {
+      await deleteNote({ id: noteId, ownerId: session.user.id, walkthroughId: walkthrough.id });
+      latestNotes.current = latestNotes.current.filter(note => note.id !== noteId);
+      setNotes(latestNotes.current);
+      cancelNoteEditing();
+    } catch {
+      Alert.alert("Couldn’t delete note", "Your note is still here. Try again.");
+      return;
+    } finally {
+      noteWriteInFlight.current = false;
+      setSavingNote(false);
+    }
+    try { await reloadLocalContent(); }
+    catch { setSyncMessage("Note deleted on this device. Pull to refresh the list."); }
   }
 
   async function copySelectedNote() {
-    const selectedNote =
-      notes.find((note) => note.id === selectedNoteId) ??
-      notes.find((note) => note.node_id === selectedNodeId) ??
-      notes[0];
-    if (selectedNote) {
-      await Clipboard.setStringAsync(selectedNote.text);
-    }
+    if (!noteText.trim()) return;
+    try { await Clipboard.setStringAsync(noteText); }
+    catch { Alert.alert("Couldn’t copy the note", "Select the text and try copying it again."); }
   }
 
   async function pasteNoteText() {
-    setNoteText(await Clipboard.getStringAsync());
+    if (noteWriteInFlight.current) return;
+    const revision = ++noteRevision.current;
+    try {
+      const text = await Clipboard.getStringAsync();
+      if (revision !== noteRevision.current || noteWriteInFlight.current) return;
+      if (!text) return Alert.alert("No text to paste");
+      if (text.length + noteText.length + (noteText ? 1 : 0) > MAX_NOTE_LENGTH) {
+        return Alert.alert("Note is too long", "Paste a smaller section. Each note can contain up to 1,000,000 characters.");
+      }
+      setNoteText(current => current ? current + "\n" + text : text);
+    } catch {
+      if (revision === noteRevision.current) Alert.alert("Couldn’t read the clipboard");
+    }
   }
 
   function chooseMediaSource() {
+    setCameraNodeId(selectedNodeId);
     Alert.alert("Add media", undefined, [
       { text: "Cancel", style: "cancel" },
       { text: "Camera", onPress: () => setCameraOpen(true) },
@@ -722,21 +1025,40 @@ export function CaptureScreen({
       const photo = result.assets?.[0];
       if (!photo) return;
       const jpeg = await manipulateAsync(photo.uri, [], { format: SaveFormat.JPEG, compress: 0.85 });
-      await handleCameraCapture({ uri: jpeg.uri, kind: "photo" });
+      await handleCameraCapture({ uri: jpeg.uri, kind: "photo" }, selectedNodeId);
     } catch (error) {
       Alert.alert("Couldn’t add photo", error instanceof Error ? error.message : "Try choosing the photo again.");
     }
   }
 
-  async function handleCameraCapture(input: { uri: string; kind: "photo" | "video" }) {
+  async function handleCameraCapture(input: { uri: string; kind: "photo" | "video" }, target = cameraNodeId) {
+    if (savingMedia.current) return;
+    savingMedia.current = true;
+    try {
+      await saveCapture(input, target);
+    } catch (error) {
+      Alert.alert("Couldn’t save media", error instanceof Error ? error.message : "Try again.");
+    } finally {
+      savingMedia.current = false;
+    }
+  }
+
+  async function saveCapture(input: { uri: string; kind: "photo" | "video" }, target: string | null) {
+    const checkTarget = () => {
+      if (target && !latestNodes.current.some(node => node.id === target && !node.deleted_at)) {
+        throw new Error("The selected node is no longer available. Choose another node.");
+      }
+    };
+    checkTarget();
     const recordingSnapshot = activeRecording
       ? (() => {
-          const recorderStatusMs =
-            activeRecording.recorder.getStatus().durationMillis;
+          let recorderStatusMs = 0;
+          try { recorderStatusMs = activeRecording.recorder.getStatus().durationMillis; }
+          catch { /* Keep the photo and use elapsed time during recorder interruptions. */ }
           const recordingOffsetMs = Math.max(
             0,
             Math.round(
-              recorderStatusMs > 0
+              Number.isFinite(recorderStatusMs) && recorderStatusMs > 0
                 ? recorderStatusMs
                 : Date.now() - activeRecording.startedAtMs,
             ),
@@ -755,110 +1077,148 @@ export function CaptureScreen({
       kind: input.kind,
       filename,
     });
+    checkTarget();
     const mediaAssetId = await createMediaAsset({
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
-      nodeId: selectedNodeId,
+      nodeId: target,
       kind: input.kind,
       localPath: copiedPath,
       capturedAtMs: Date.now(),
     });
 
-    if (recordingSnapshot) {
-      const context = captureWindowForTimestamp({
-        capturedAtMs: recordingSnapshot.recordingOffsetMs,
-        recordingDurationMs: Math.max(
-          recordingSnapshot.recordingOffsetMs + 15_000,
-          1,
-        ),
-        beforeMs: 15_000,
-        afterMs: 15_000,
-      });
-      const range = buildAudioRange({
-        id: createUuid(),
-        walkthroughId: walkthrough.id,
-        recordingId: recordingSnapshot.recordingId,
-        nodeId: selectedNodeId,
-        mediaAssetId,
-        startMs: context.startMs,
-        endMs: Math.max(context.endMs, context.startMs + 1),
-      });
-      await createAudioRange({
-        id: range.id,
-        ownerId: session.user.id,
-        walkthroughId: range.walkthroughId,
-        recordingId: range.recordingId,
-        nodeId: range.nodeId,
-        mediaAssetId: range.mediaAssetId,
-        startMs: range.startMs,
-        endMs: range.endMs ?? range.startMs + 1,
-        durationMs: range.durationMs ?? undefined,
-      });
-    }
-
     setCameraOpen(false);
-    setMedia(await listMediaAssets(walkthrough.id, session.user.id));
-    setPendingUploads(await countPendingUploads(session.user.id));
+    // The media row already exists. A failed audio link or refresh must
+    // never invite a second capture of the same file.
+    try {
+      if (recordingSnapshot) {
+        const context = captureWindowForTimestamp({
+          capturedAtMs: recordingSnapshot.recordingOffsetMs,
+          recordingDurationMs: Math.max(
+            recordingSnapshot.recordingOffsetMs + 15_000,
+            1,
+          ),
+          beforeMs: 15_000,
+          afterMs: 15_000,
+        });
+        const range = buildAudioRange({
+          id: createUuid(),
+          walkthroughId: walkthrough.id,
+          recordingId: recordingSnapshot.recordingId,
+          nodeId: target,
+          mediaAssetId,
+          startMs: context.startMs,
+          endMs: Math.max(context.endMs, context.startMs + 1),
+        });
+        await createAudioRange({
+          id: range.id,
+          ownerId: session.user.id,
+          walkthroughId: range.walkthroughId,
+          recordingId: range.recordingId,
+          nodeId: range.nodeId,
+          mediaAssetId: range.mediaAssetId,
+          startMs: range.startMs,
+          endMs: range.endMs ?? range.startMs + 1,
+          durationMs: range.durationMs ?? undefined,
+        });
+      }
+    } catch {
+      setSyncMessage("Media saved on this device. Couldn’t link the audio clip.");
+    }
+    try {
+      setMedia(await listMediaAssets(walkthrough.id, session.user.id));
+      setPendingUploads(await countPendingUploads(session.user.id));
+    } catch {
+      setSyncMessage("Media saved on this device. Pull to refresh the list.");
+    }
   }
 
   async function runSync() {
-    const result = await syncOutbox(session.user.id);
-    setPendingUploads(await countPendingUploads(session.user.id));
-    setPlanRevision((previous) => previous + 1);
-    if (result.outcome !== "offline" && result.outcome !== "aborted") {
-      await refreshFromServer();
-    }
-    if (lastRecordingId) {
-      setSyncMessage(
-        audioSyncMessage(await getLocalAudioRecording(lastRecordingId)),
-      );
-      return;
-    }
-    if (result.outcome === "offline") {
-      setSyncMessage("Offline. Changes remain queued.");
-    } else if (result.outcome === "aborted") {
-      setSyncMessage("Sync paused because the signed-in account changed.");
-    } else if (result.deadLettered > 0) {
-      setSyncMessage("Some queued changes need attention.");
-    } else if (result.failed > 0) {
-      setSyncMessage("Some changes couldn't sync and remain queued to retry.");
-    } else if (result.delayed > 0) {
-      setSyncMessage("Some changes are waiting to retry.");
-    } else {
-      setSyncMessage(`Synced ${result.synced} change(s).`);
+    if (syncing.current) return;
+    syncing.current = true;
+    setSyncBusy(true);
+    setSyncError(null);
+    setSyncMessage(null);
+    try {
+      const result = await syncOutbox(session.user.id);
+      if (!mountedRef.current) return;
+      if (result.outcome === "aborted") {
+        setSyncError("Sync paused because the signed-in account changed.");
+        return;
+      }
+      if (result.outcome === "offline") {
+        setSyncError("Offline. Changes remain queued.");
+        return;
+      }
+      const issue = result.deadLettered > 0 ? "Some queued changes need attention."
+        : result.failed > 0 ? "Some changes couldn't sync and remain queued to retry."
+        : result.delayed > 0 ? "Some changes are waiting to retry." : null;
+      setSyncError(issue);
+      setPlanRevision(previous => previous + 1);
+      void loadFloors();
+      try {
+        await refreshFromServer();
+      } catch {
+        setSyncError(issue ?? "Couldn’t refresh the local copy. Check sync again.");
+        return;
+      }
+      if (issue || !mountedRef.current) return;
+      const recording = lastRecordingId ? await getLocalAudioRecording(lastRecordingId).catch(() => null) : null;
+      setSyncMessage(recording ? audioSyncMessage(recording) : `Synced ${result.synced} change(s).`);
+    } catch {
+      setSyncError("Couldn’t sync. Your local changes are still on this device.");
+    } finally {
+      syncing.current = false;
+      if (mountedRef.current) setSyncBusy(false);
     }
   }
 
-  const pageNodes = nodes.filter(
-    (node) => node.page_index === pageIndex && (!node.floor_id || node.floor_id === floorId),
-  );
-  const pageCount = pageCountFor(pictureCount, nodes);
-  const otherPageNodes = nodes.length - pageNodes.length;
+  const viewId = useRef(0);
+
+  function switchFloor(id: string) {
+    setFloorId(id);
+    setPictureCount(0);
+    setPlanCoverage(null);
+    setNodeCategory("all");
+    goToPage(null);
+  }
+
   const newCategory = nodeTypes.find((nodeType) => nodeType.id === newNodeTypeId) ?? null;
   const walkthroughMedia = media.filter((item) => !item.node_id);
   const selectedMedia = selectedNodeId ? media.filter((item) => item.node_id === selectedNodeId) : [];
   const selectedNotes = notes.filter((note) => (selectedNodeId ? note.node_id === selectedNodeId : !note.node_id));
 
-  function goToPage(next: number) {
+  function goToPage(next: number | null) {
+    viewId.current++;
+    setPlanFocus(null);
+    setLastMove(null);
+    cancelNoteEditing();
+    annotations.setDraft(null);
     setSelectedNodeId(null);
     setSheet(null);
-    setPageIndex(Math.min(Math.max(next, 0), pageCount - 1));
+    setPickedMark(null);
+    setPickedPage(next);
   }
 
   function tapNode(node: LocalNode) {
+    openedNode.current = node;
+    nodeWrite.current = nodeFieldWriter(node, () => latestNodes.current.find(entry => entry.id === node.id && !entry.deleted_at));
+    setNodeTitle(node.title);
+    setNodeLocation(node.location ?? "");
     setSelectedNodeId(node.id);
-    setSelectedNoteId(null);
-    setNoteText("");
+    cancelNoteEditing();
     setSheet("node");
   }
 
   const mediaCount = (nodeId: string) => media.filter((item) => item.node_id === nodeId).length;
   const noteCount = (nodeId: string) => notes.filter((note) => note.node_id === nodeId).length;
-  const categoryCounts = nodeCategoryCounts(nodes, nodeTypes, floorId);
+  const categoryCounts = nodeCategoryCounts(visibleNodes, nodeTypes, floorId);
   // A Category with no Nodes left falls back to all, so the list never sits empty for no reason.
   const activeNodeCategory =
     nodeCategory === "all" || categoryCounts.some((row) => row.id === nodeCategory) ? nodeCategory : "all";
-  const nodeRows = nodeListRows(nodes, nodeTypes, floorId, nodeSearch, activeNodeCategory);
+  const nodeRows = nodeListRows(visibleNodes, nodeTypes, floorId, nodeSearch, activeNodeCategory)
+    .map(row => ({ ...row, page: (positions.get(row.node.page_index) ?? 0) + 1 }))
+    .sort((a, b) => a.page - b.page);
 
   // The plan keeps its room below a found Node until the Node sheet has slid
   // away, so the view is restored after the sheet, not under it mid-slide.
@@ -900,7 +1260,7 @@ export function CaptureScreen({
 
   function openFromList(node: LocalNode) {
     Keyboard.dismiss();
-    setPageIndex(Math.min(Math.max(node.page_index, 0), Math.max(pageCount - 1, 0)));
+    goToPage(node.page_index);
     tapNode(node);
     setPlanFocus({ nodeId: node.id, key: Date.now() });
   }
@@ -914,41 +1274,45 @@ export function CaptureScreen({
   }
 
   function openNotes() {
-    setSelectedNoteId(null);
-    setNoteText("");
+    cancelNoteEditing();
+    setNotesNodeId(selectedNodeId);
     setSheet("notes");
   }
 
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
-      {/* Survey's phone viewer header: Back, the page pill between its arrows,
-          Undo, Redo, then the one action (Survey's Share; Walkthru's Sync). No title. */}
+      {/* Two equal button pairs keep the page number on the center line. */}
       <View style={[styles.topBar, { paddingTop: insets.top }]}>
         <IconButton
           label="Back to documents"
-          disabled={stoppingRecording}
+          disabled={stoppingRecording || dirtyAdjustment}
           onPress={() => void handleBack()}
           style={styles.headerButton}
         >
           <ChevronLeft size={VIEWER.headerGlyph + 3} color={colors.ink} strokeWidth={ICON_STROKE} />
         </IconButton>
+        <IconButton label={syncBusy ? "Syncing" : "Sync now"} disabled={syncBusy || dirtyAdjustment} onPress={() => void runSync()} style={styles.headerButton}>
+          <RefreshCw size={VIEWER.headerGlyph} color={colors.ink} strokeWidth={ICON_STROKE} />
+        </IconButton>
         <View style={styles.pageNav}>
           <IconButton
             label="Previous page"
-            disabled={pageIndex === 0}
-            onPress={() => goToPage(pageIndex - 1)}
-            style={styles.pageArrow}
+            disabled={position === 0 || dirtyAdjustment}
+            onPress={() => goToPage(pages[position - 1].pageIndex)}
+            style={[styles.pageArrow, { width: arrowWidth }]}
           >
             <ChevronLeft size={16} color={colors.ink} strokeWidth={ICON_STROKE} />
           </IconButton>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Page ${pageIndex + 1} of ${Math.max(pageCount, 1)}. Show all pages`}
-            onPress={() => setSheet("pages")}
-            hitSlop={8}
-            style={({ pressed }) => [styles.pageButton, pressed && styles.pressed]}
+            accessibilityLabel={pageCount ? `Page ${position + 1} of ${pageCount}. Show all pages` : "No visible pages"}
+            disabled={Boolean(adjusting)}
+            accessibilityState={{ disabled: Boolean(adjusting) }}
+            onPress={openPages}
+            hitSlop={{ top: 8, bottom: 8 }}
+            style={({ pressed }) => [styles.pageButton, { width: pillWidth }, adjusting && styles.dim, pressed && styles.pressed]}
           >
-            <Text style={styles.pageText}>{pagePillLabel(pageIndex, pageCount)}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={styles.pageText}>{pageCount ? pagePillLabel(position, pageCount) : "0 / 0"}</Text>
             <View style={styles.pageDivider} />
             <View style={styles.pageChevron}>
               <ChevronDown size={12} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
@@ -956,31 +1320,102 @@ export function CaptureScreen({
           </Pressable>
           <IconButton
             label="Next page"
-            disabled={pageIndex >= pageCount - 1}
-            onPress={() => goToPage(pageIndex + 1)}
-            style={styles.pageArrow}
+            disabled={position >= pageCount - 1 || dirtyAdjustment}
+            onPress={() => goToPage(pages[position + 1].pageIndex)}
+            style={[styles.pageArrow, { width: arrowWidth }]}
           >
             <ChevronRight size={16} color={colors.ink} strokeWidth={ICON_STROKE} />
           </IconButton>
         </View>
-        <IconButton label="Undo markup" disabled={!annotations.history.undo.length}
-          onPress={() => annotations.restoreHistory("undo")} style={styles.headerButton}>
+        <IconButton label="Undo markup" disabled={Boolean(adjusting || batch.gesture?.busy) || !annotations.history.undo.length}
+          onPress={() => annotations.restoreHistory("undo")} style={[styles.headerButton, { paddingLeft: 8 }]}>
           <Undo2 size={VIEWER.undoGlyph + 2} color={colors.ink} strokeWidth={ICON_STROKE} />
         </IconButton>
-        <IconButton label="Redo markup" disabled={!annotations.history.redo.length}
-          onPress={() => annotations.restoreHistory("redo")} style={styles.headerButton}>
+        <IconButton label="Redo markup" disabled={Boolean(adjusting || batch.gesture?.busy) || !annotations.history.redo.length}
+          onPress={() => annotations.restoreHistory("redo")} style={[styles.headerButton, { paddingRight: 8 }]}>
           <Redo2 size={VIEWER.undoGlyph + 2} color={colors.ink} strokeWidth={ICON_STROKE} />
-        </IconButton>
-        <IconButton label="Sync now" onPress={() => void runSync()} style={styles.headerButton}>
-          <RefreshCw size={VIEWER.headerGlyph} color={colors.ink} strokeWidth={ICON_STROKE} />
         </IconButton>
       </View>
 
+      {batch.controls}
+
       {/* Survey's tool strip: a 36px band under the header while a draw tool is chosen. */}
       {drawTray ? (
-        <ScrollView horizontal style={styles.strip} contentContainerStyle={styles.stripContent}
+        <ScrollView key={measuring || counting || multiPoint ? tool : tool === "eraser" ? "eraser" : shapeTool ? "shape" : textTool ? "text" : "draw"} horizontal style={styles.strip}
+          contentContainerStyle={styles.stripContent}
           showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          {(["pen", "line", "arrow", "callout", "eraser"] as const).map((entry) => {
+          {measuring || counting ? <>
+            {measuring ? <>
+              {exact ? <Pressable accessibilityRole="button" accessibilityLabel="Save measurement"
+                hitSlop={6} onPress={() => void saveMeasure()} style={styles.stripChip}>
+                <Text style={styles.stripTextSelected}>Save</Text>
+              </Pressable> : <Text style={styles.stripText}>{paperSize ? mode : "Preview only"}</Text>}
+              <Pressable accessibilityRole="button" accessibilityLabel={mode === "Page scale" ? "Set scale" : "Copy measurement"}
+                disabled={!raw} hitSlop={6} style={[styles.stripChip, styles.stripChipSelected]}
+                onPress={() => {
+                  if (mode === "Page scale") setCalibrating(true);
+                  else void Clipboard.setStringAsync(preview).catch(() => Alert.alert("Couldn’t copy measurement"));
+                }}>
+                <Text accessibilityLiveRegion="polite" style={styles.stripTextSelected}>{preview}</Text>
+              </Pressable>
+              {corners.length ? <>
+                <Pressable accessibilityRole="button" accessibilityLabel="Undo measurement point" hitSlop={6}
+                  onPress={() => setCorners(prev => prev.slice(0, -1))} style={styles.stripChip}>
+                  <Text style={styles.stripText}>Undo</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="Clear measurement" hitSlop={6}
+                  onPress={() => setCorners([])} style={styles.stripChip}>
+                  <Text style={styles.stripText}>Clear</Text>
+                </Pressable>
+              </> : null}
+            </> : <Text style={styles.stripText}>Tap to add numbered text</Text>}
+            {(["Page scale", "Length", "Perimeter", "Area"] as const).map(kind => (
+              <Pressable key={kind} accessibilityRole="button" accessibilityLabel={kind} hitSlop={6}
+                disabled={!scale && kind !== "Page scale"}
+                accessibilityState={{ selected: measuring && kind === mode }}
+                style={[styles.stripChip, measuring && kind === mode && styles.stripChipSelected,
+                  !scale && kind !== "Page scale" && { opacity: 0.45 }]}
+                onPress={() => { setCorners([]); setMeasureKind(kind); setTool("measure"); }}>
+                <Text style={styles.stripText}>{kind}</Text>
+              </Pressable>
+            ))}
+            <Pressable accessibilityRole="button" accessibilityLabel="Counter" hitSlop={6}
+              accessibilityState={{ selected: counting }} onPress={() => setTool("counter")}
+              style={[styles.stripChip, counting && styles.stripChipSelected]}>
+              <Text style={styles.stripText}>Counter</Text>
+            </Pressable>
+          </> : null}
+          {multiPoint ? <>
+            <Text accessibilityLiveRegion="polite" style={styles.stripText}>{corners.length} points</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Finish shape" disabled={!canFinish}
+              onPress={() => { if (canFinish) { annotations.create(tool, corners); setCorners([]); } }}
+              style={[styles.stripChip, { opacity: canFinish ? 1 : 0.45 }]}>
+              <Text style={styles.stripTextSelected}>Finish</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Undo point" disabled={!corners.length}
+              onPress={() => setCorners(prev => prev.slice(0, -1))} style={styles.stripChip}>
+              <Text style={styles.stripText}>Undo point</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Cancel shape"
+              onPress={() => openTools(true, tool)} style={styles.stripChip}>
+              <Text style={styles.stripText}>Cancel</Text>
+            </Pressable>
+          </> : null}
+          {tool === "eraser" ? (
+            <>
+              <Text style={styles.stripTextSelected}>Whole mark</Text>
+              {([6, 12, 24] as const).map(radius => (
+                <Pressable key={radius} accessibilityRole="button"
+                  accessibilityLabel={`Eraser diameter ${radius * 2} points`}
+                  accessibilityState={{ selected: radius === eraserRadius }} onPress={() => setEraserRadius(radius)}
+                  style={[styles.stripChip, { minWidth: 44, height: VIEWER.stripHeight - 4 },
+                    radius === eraserRadius && styles.stripChipSelected]}>
+                  <Text style={[styles.stripText, radius === eraserRadius && styles.stripTextSelected]}>{radius * 2} pt</Text>
+                </Pressable>
+              ))}
+            </>
+          ) : null}
+          {!measuring && !counting && stripTools.map((entry) => {
             const selected = entry === tool;
             return (
               <Pressable key={entry} accessibilityRole="button" accessibilityLabel={entry}
@@ -992,22 +1427,28 @@ export function CaptureScreen({
               </Pressable>
             );
           })}
+          <Pressable accessibilityRole="button" accessibilityLabel="More tools on web"
+            onPress={() => setSheet("webTools")} hitSlop={6} style={styles.stripChip}>
+            <Text style={styles.stripText}>More tools on web</Text>
+          </Pressable>
         </ScrollView>
       ) : null}
 
-      {hasCaptureSyncIssue(pullFailures.length, pendingUploads, planCoverage) ? (
+      {syncError || syncBusy || hasCaptureSyncIssue(pullFailures.length, pendingUploads, planCoverage) ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLiveRegion="polite"
+          disabled={syncBusy || dirtyAdjustment}
           onPress={() => void runSync()}
           style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12 }}
         >
           <Text style={styles.noticeText}>
             {[
+              syncError,
               planCoverage?.total ? `${planCoverage.cached}/${planCoverage.total} plan pages saved` : null,
               pendingUploads ? `${pendingUploads} uploads queued for this account` : null,
               pullFailures.length ? `Couldn’t refresh ${pullFailures.join(" or ")}. Showing saved data` : null,
-              "Retry",
+              syncBusy ? "Syncing…" : "Retry",
             ].filter(Boolean).join(" · ")}
           </Text>
         </Pressable>
@@ -1016,57 +1457,117 @@ export function CaptureScreen({
         {/* Survey's 36px phone rail: 28px glyph chips, the chosen one in accent ink only. */}
         <View style={styles.rail}>
           <ScrollView style={styles.grow} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
-            <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => { setTool("select"); setDrawTray(false); }}>
+            <IconButton style={styles.railButton} label="Pan" disabled={Boolean(adjusting)} active={tool === "pan"}
+              onPress={() => { setTool("pan"); setDrawTray(false); setSelectedNodeId(null); }}>
+              <Hand size={VIEWER.railGlyph} color={tool === "pan" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => {
+              if (tool === "select" && canStartBatch && !batch.gesture) beginBatch();
+              else { setTool("select"); setDrawTray(false); }
+            }}>
               <MousePointer2 size={VIEWER.railGlyph} color={tool === "select" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Place nodes" active={tool === "node"} onPress={() => { setTool("node"); setDrawTray(false); }}>
+            <IconButton style={styles.railButton} label="Place nodes" disabled={Boolean(adjusting)} active={tool === "node"} onPress={() => { setTool("node"); setDrawTray(false); }}>
               <CirclePlus size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Draw" active={Boolean(drawTool)}
-              onPress={() => { setDrawTray(!drawTray); setTool(drawTray ? "select" : "pen"); }}>
-              <PencilLine size={VIEWER.railGlyph} color={drawTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            <IconButton style={styles.railButton} label="Draw" disabled={Boolean(adjusting)} active={inkTool}
+              onPress={() => openTools(inkTool, "pen")}>
+              <PencilLine size={VIEWER.railGlyph} color={inkTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Shapes" disabled={Boolean(adjusting)} active={shapeTool}
+              onPress={() => openTools(shapeTool, "rectangle")}>
+              <Shapes size={VIEWER.railGlyph} color={shapeTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Text tools" disabled={Boolean(adjusting)} active={textTool}
+              onPress={() => openTools(textTool, "text")}>
+              <Type size={VIEWER.railGlyph} color={textTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Measure" disabled={Boolean(adjusting)} active={measuring || counting}
+              onPress={() => openTools(measuring || counting, "measure")}>
+              <Ruler size={VIEWER.railGlyph} color={measuring || counting ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
             <View style={styles.railRule} />
-            <IconButton style={styles.railButton} label="Photo or video" onPress={chooseMediaSource}>
+            <IconButton style={styles.railButton} label="Photo or video" disabled={Boolean(adjusting)} onPress={chooseMediaSource}>
               <Camera size={VIEWER.railGlyph} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Notes" onPress={openNotes}>
+            <IconButton style={styles.railButton} label="Notes" disabled={Boolean(adjusting)} onPress={openNotes}>
               <StickyNote size={VIEWER.railGlyph} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
-            <IconButton style={styles.railButton} label="All nodes" active={sheet === "nodes"} onPress={openNodeList}>
+            <IconButton style={styles.railButton} label="All nodes" disabled={Boolean(adjusting)} active={sheet === "nodes"} onPress={openNodeList}>
               <List size={VIEWER.railGlyph} color={sheet === "nodes" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
           </ScrollView>
           {/* Survey pins More at the foot of the rail. */}
           <View style={styles.railFoot}>
-            <IconButton style={styles.railButton} label="Capture menu" active={sheet === "menu"} onPress={() => setSheet("menu")}>
+            <IconButton style={styles.railButton} label="Capture menu" active={sheet === "menu"} onPress={() => {
+              setZoomPercent(zoomControls.current?.percent() ?? null);
+              setSheet("menu");
+            }}>
               <EllipsisVertical size={VIEWER.railGlyph} color={sheet === "menu" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
           </View>
         </View>
         <View style={styles.grow}>
-        <PlanView
-          key={`${floorId}:${pageIndex}`}
+        {!activePage ? <Text style={styles.sheetNote}>There are no visible pages on this floor.</Text> : <PlanView
+          paper={paper}
+          key={`${floorId}:${pageIndex}:${activePage.rotation ?? 0}`}
+          sheet={activePage}
+          editedPreview={previews[pdfScope + ":" + pageIndex]}
+          zoomControls={zoomControls}
+          pageNumber={position + 1}
           uploading={uploading}
           onUpload={() => void startPlanUpload()}
-          drawTool={drawTool}
+          drawTool={drawTool} corners={corners} paperSize={paperSize ?? undefined}
           marks={annotations.visible}
-          onDraw={(points, width, height) => {
-            if (drawTool) annotations.draw(drawTool, points, width, height);
-            if (drawTool === "callout") setCallout("");
+          onDraw={(points, width, height, zoom) => {
+            if (counting) {
+              if (points[0]) annotations.count(points[0], width / zoom, height / zoom);
+              return;
+            }
+            if (measuring || multiPoint) {
+              if (measuring) setAspect(height / width);
+              const point = points[points.length - 1];
+              if (point) setCorners(prev => {
+                if (measuring && !boundary && prev.length === 2) return [point];
+                const last = prev[prev.length - 1];
+                return prev.length >= MAX_MARK_POINTS - 1 || (last?.xPct === point.xPct && last.yPct === point.yPct)
+                  ? prev : [...prev, point];
+              });
+              return;
+            }
+            if (drawTool) annotations.draw(drawTool, points, width, height, zoom, eraserRadius);
+            if (textTool) setCallout("");
           }}
           floorId={floorId}
           pageIndex={pageIndex}
           nodes={pageNodes}
           nodeTypes={nodeTypes}
-          selectedNodeId={selectedNodeId}
+          selectedNodeId={pageSelection?.id ?? null}
           onTapPage={tapPage}
+          pickMark={annotations.pick}
+          batch={batch.gesture}
+          adjustment={adjusting ? {
+            mark: adjusting.mark,
+            onChange: changed => {
+              if (activeAdjustment.current === adjusting) setChangedAdjustment(changed ? adjusting : null);
+            },
+            save: async stroke => {
+              if (activeAdjustment.current !== adjusting) throw new Error("Select the markup again.");
+              await annotations.update(adjusting.mark, stroke);
+            },
+            close: () => setAdjustment(current => current === adjusting ? null : current),
+          } : undefined}
+          onSelectMark={tool === "select" && !batch.gesture && sheet === null && !adjusting && !cameraOpen && !pdfPlan ? mark => {
+            setPickedMark({ scope: markScope, mark });
+            setSheet(current => current ?? "mark");
+          } : undefined}
+          panOnly={tool === "pan"}
           placingPins={tool === "node"}
           revision={planRevision}
           onTapNode={tapNode}
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
-        />
+        />}
         </View>
         {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
         {lastMove ? (
@@ -1106,27 +1607,117 @@ export function CaptureScreen({
         Alert.alert("Floor plan upload", "Couldn’t prepare the PDF preview.");
       }} /> : null}
 
+      {paperSize === undefined && (measuring || annotations.visible.some(mark => mark.stroke.measure)) &&
+        floorId && currentFloor?.active_asset_id && activePage && !activePage.blank ? (
+        <MeasurePageSize key={paperKey} scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId,
+          assetId: currentFloor.active_asset_id }} pageIndex={pageIndex} sourcePageIndex={activePage.sourcePageIndex ?? pageIndex}
+          onResult={size => setPaperSizes(prev => ({ ...prev, [paperKey]: size }))} />
+      ) : null}
+      {sheet !== "pdf" && floorId && currentFloor?.active_asset_id && activePage && !activePage.blank ? (
+        <SavedPdfPage key={pdfScope + ":" + pageIndex + ":" + (activePage.sourcePageIndex ?? pageIndex)}
+          scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }}
+          page={activePage} onReady={uri => showPreview(pageIndex, uri)}
+          onFailure={() => setSyncMessage("Couldn’t refresh PDF edits. Sync to try again.")} />
+      ) : null}
+      {sheet === "pdf" && floorId && currentFloor?.active_asset_id && pdfStart >= 0 ? (
+        <PdfSheetEditor key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id,
+          floorId, assetId: currentFloor.active_asset_id }} pages={pdfPages} start={pdfStart}
+          preview={showPreview} close={() => setSheet(null)} />
+      ) : null}
+      {thread && <MarkComments target={thread} close={() => setThread(null)} />}
+      <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version : "none"} mark={selectedMark}
+        canEdit={Boolean(selectedMark && annotations.canEdit(selectedMark))}
+        canUpdate={Boolean(selectedMark && annotations.canUpdate(selectedMark))} update={annotations.update}
+        selectMore={canStartBatch ? beginBatch : undefined}
+        onAdjust={mark => {
+          if (!annotations.canUpdate(mark)) return;
+          setAdjustment({ scope: markScope, mark });
+          setSheet(null);
+          setPickedMark(null);
+        }}
+        duplicate={annotations.duplicate} remove={annotations.remove}
+        close={() => {
+          setPickedMark(current => current === pickedMark ? null : current);
+          setSheet(current => current === "mark" ? null : current);
+        }}
+        comment={() => {
+          if (!selectedMark) return;
+          setThread({ userId: session.user.id, walkthroughId: selectedMark.walkthrough_id, floorId: selectedMark.floor_id,
+            pageIndex: selectedMark.page_index, annotationId: selectedMark.id });
+          setPickedMark(null);
+          setSheet(null);
+        }}
+        more={() => { setPickedMark(null); setSheet("webTools"); }}
+      />
+      <Sheet visible={sheet === "share"} title="Share or export" onClose={() => setSheet(null)}>
+        {sheet === "share" ? <ShareExportActions walkthrough={walkthrough} userId={session.user.id} /> : null}
+      </Sheet>
+      <Sheet visible={sheet === "webTools"} title="More tools on web" onClose={() => setSheet(null)}>
+        {sheet === "webTools" ? (
+          <WebToolsActions key={JSON.stringify([session.user.id, walkthrough.id, savingForWeb, floorId, pageIndex, markScope])}
+            target={activePage && floorId ? { floorId, name: currentFloor?.name, assetId: currentFloor?.active_asset_id,
+              pageIndex, number: position + 1, count: pageCount } : undefined}
+            userId={session.user.id} walkthroughId={walkthrough.id} waitForWrites={annotations.waitForWrites}
+            saving={savingForWeb} />
+        ) : null}
+      </Sheet>
       <Sheet visible={sheet === "menu"} title="Capture" onClose={() => setSheet(null)}>
-        <Button label="Upload Floor Plan (PDF or Image)" kind="primary" disabled={uploading}
+        {adjusting ? <Text style={styles.sheetNote}>Tap Done or Cancel on the plan before leaving this adjustment.</Text> : null}
+        {canStartBatch ? <Button label="Select multiple marks" onPress={() => beginBatch()} /> : null}
+        {currentFloor?.active_asset_id && pdfStart >= 0 && <Button label="PDF text and shapes"
+          disabled={Boolean(adjusting || recording || savingForWeb)} onPress={() => setSheet("pdf")} />}
+        <Button label="Share or export" disabled={Boolean(adjusting)} onPress={() => setSheet("share")} />
+        <Button label="More tools on web" disabled={Boolean(adjusting)} onPress={() => setSheet("webTools")} />
+        <Button label="Upload Floor Plan (PDF or Image)" kind="primary" disabled={uploading || Boolean(adjusting)}
           onPress={() => void startPlanUpload()} />
-        {floors.length > 1 ? <SectionLabel>Floor plans</SectionLabel> : null}
-        {floors.length > 1 ? floors.map((floor) => (
-          <Button key={floor.id} label={floor.name} disabled={floor.id === floorId} onPress={() => {
-            setFloorId(floor.id);
-            setPageIndex(0);
-            setPictureCount(0);
+        {sheet === "menu" && zoomPercent !== null && activePage ? (
+          <ZoomMenu percent={zoomPercent} apply={target => {
+            zoomControls.current?.apply(target);
             setSheet(null);
+          }} />
+        ) : null}
+        {sheet === "menu" && zoomPercent !== null && activePage ? (
+          <>
+            <SectionLabel>Paper guides</SectionLabel>
+            <Text style={styles.sheetNote}>View only. Spacing is relative to the page.</Text>
+            <View style={styles.pageGrid}>
+              {(["Plain", "Graph", "Ruled"] as const).map(kind => (
+                <Button key={kind} label={kind} disabled={paper === kind}
+                  onPress={() => { setPaper(kind); setSheet(null); }} />
+              ))}
+            </View>
+          </>
+        ) : null}
+        {hasOtherFloor ? <SectionLabel>Floor plans</SectionLabel> : null}
+        {hasOtherFloor ? floors.map((floor) => (
+          <Button key={floor.id} label={floor.name} disabled={floor.id === floorId || Boolean(adjusting)} onPress={() => {
+            switchFloor(floor.id);
           }} />
         )) : null}
       </Sheet>
-      <Sheet visible={annotations.draft !== null} title="Callout" onClose={() => annotations.setDraft(null)}
-        footer={<Button label="Add callout" kind="primary" disabled={!callout.trim()} onPress={() => {
+      <Sheet visible={calibrating} title="Page scale" onClose={() => setCalibrating(false)}
+        footer={<Button label="Apply scale" kind="primary" disabled={!validScale} onPress={() => {
+          if (!validScale || !raw) return;
+          setScaleByPage(prev => ({ ...prev, [paperKey]: { unit, unitsPerWidth: dimension / raw, calibration: { points: corners, dimension } } }));
+          setCalibrating(false);
+          setCorners([]);
+          setMeasureKind("Length");
+        }} />}>
+        <Text style={styles.sheetNote}>Enter the known distance between the points. Each saved measurement keeps its scale. Preview only means the paper size is unavailable.</Text>
+        <TextInput accessibilityLabel="Known distance" value={distance} onChangeText={setDistance}
+          keyboardType="decimal-pad" autoFocus placeholder="Distance" placeholderTextColor={colors.inkMuted}
+          style={{ minHeight: 44, color: colors.ink }} />
+        {(["ft", "m"] as const).map(entry => <Button key={entry} label={entry === "ft" ? "Feet" : "Meters"}
+          kind={entry === unit ? "primary" : undefined} onPress={() => setUnit(entry)} />)}
+      </Sheet>
+      <Sheet visible={annotations.draft !== null} title={tool === "text" ? "Text" : "Callout"} onClose={() => annotations.setDraft(null)}
+        footer={<Button label={tool === "text" ? "Add text" : "Add callout"} kind="primary" disabled={!callout.trim()} onPress={() => {
           if (!annotations.draft) return;
-          annotations.create("callout", annotations.draft, callout.trim());
+          annotations.create(tool === "text" ? "text" : "callout", annotations.draft, callout.trim());
           annotations.setDraft(null);
         }} />}>
-        <TextInput accessibilityLabel="Callout text" value={callout} onChangeText={setCallout}
-          multiline maxLength={4000} autoFocus placeholder="Callout text" placeholderTextColor={colors.inkMuted}
+        <TextInput accessibilityLabel={tool === "text" ? "Text content" : "Callout text"} value={callout} onChangeText={setCallout}
+          multiline maxLength={4000} autoFocus placeholder={tool === "text" ? "Enter text" : "Callout text"} placeholderTextColor={colors.inkMuted}
           style={{ minHeight: 64, color: colors.ink }} />
       </Sheet>
 
@@ -1139,27 +1730,27 @@ export function CaptureScreen({
         <View style={styles.dockSide}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Notes, ${notes.length}`}
-            hitSlop={8}
-            onPress={openNotes}
-            style={({ pressed }) => [styles.notesButton, pressed && styles.glyphPressed]}
+            accessibilityLabel="Category for new nodes"
+            accessibilityValue={{ text: newCategory?.name ?? "No category" }}
+            disabled={Boolean(adjusting)}
+            hitSlop={7}
+            onPress={() => setSheet("category")}
+            style={({ pressed }) => [styles.notesButton, adjusting && styles.dim, pressed && styles.glyphPressed]}
           >
-            <MessageSquareText size={VIEWER.dockGlyph} color={colors.ink} strokeWidth={ICON_STROKE} />
-            {notes.length > 0 ? <Text style={styles.notesCount}>{notes.length}</Text> : null}
+            <Tags size={VIEWER.dockGlyph} color={newCategory?.color ?? colors.ink} strokeWidth={ICON_STROKE} />
           </Pressable>
         </View>
-
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Category for new nodes"
+          accessibilityLabel="Pages"
+          accessibilityHint="Search, bookmarks, notes, media, audio and summary"
+          disabled={Boolean(adjusting)}
           hitSlop={7}
-          onPress={() => setSheet("category")}
-          style={({ pressed }) => [styles.categoryPill, pressed && styles.pressed]}
+          onPress={openPages}
+          style={({ pressed }) => [styles.categoryPill, adjusting && styles.dim, pressed && styles.pressed]}
         >
-          <View style={[styles.swatch, { borderColor: newCategory?.color ?? colors.inkMuted }]} />
-          <Text style={styles.categoryText} numberOfLines={1}>
-            {newCategory?.name ?? "No category"}
-          </Text>
+          <PanelsLeftRight size={17} color={colors.ink} strokeWidth={ICON_STROKE} />
+          <Text style={styles.categoryText}>Pages</Text>
           <ChevronDown size={12} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
         </Pressable>
 
@@ -1195,25 +1786,24 @@ export function CaptureScreen({
         visible={nodeSheetUp}
         onExited={() => setNodeSheetLeaving(false)}
         title={selectedNode ? selectedNode.title : "Node"}
-        onClose={() => {
-          void renameSelectedNode();
-          void saveSelectedNodeLocation();
-          setSheet(null);
-        }}
+        onClose={() => void leaveNode(() => setSheet(null))}
         footer={
           <>
-            <Button label="Add media" onPress={chooseMediaSource} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />
-            <Button label="Note" onPress={() => setSheet("notes")} icon={<StickyNote size={16} color={colors.ink} />} style={styles.grow} />
+            <Button label="Add media" onPress={() => void leaveNode(chooseMediaSource)} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />
+            <Button label="Note" onPress={() => void leaveNode(openNotes)} icon={<StickyNote size={16} color={colors.ink} />} style={styles.grow} />
             <Button label="Delete" kind="danger" onPress={confirmDeleteSelectedNode} style={styles.grow} />
           </>
         }
       >
         <SectionLabel>Tag</SectionLabel>
         <TextInput
+          accessibilityLabel="Tag"
+          editable={!closingNode}
+          maxLength={200}
           value={nodeTitle}
           onChangeText={setNodeTitle}
-          onBlur={() => void renameSelectedNode()}
-          onSubmitEditing={() => void renameSelectedNode()}
+          onBlur={() => void saveNodeFields()}
+          onSubmitEditing={() => void saveNodeFields()}
           placeholder="Tag, such as C-1-01"
           placeholderTextColor={colors.inkMuted}
           keyboardAppearance={theme}
@@ -1243,10 +1833,12 @@ export function CaptureScreen({
           <>
             <SectionLabel>Location</SectionLabel>
             <TextInput
+              accessibilityLabel="Location"
+              editable={!closingNode}
               value={nodeLocation}
               onChangeText={setNodeLocation}
-              onBlur={() => void saveSelectedNodeLocation()}
-              onSubmitEditing={() => void saveSelectedNodeLocation()}
+              onBlur={() => void saveNodeFields()}
+              onSubmitEditing={() => void saveNodeFields()}
               placeholder="Room or area"
               placeholderTextColor={colors.inkMuted}
               keyboardAppearance={theme}
@@ -1261,13 +1853,14 @@ export function CaptureScreen({
             {selectedNotes.map((note) => (
               <Pressable
                 key={note.id}
-                onPress={() => {
+                onPress={() => void leaveNode(() => {
+                  setNotesNodeId(note.node_id);
                   selectNoteForEditing(note);
                   setSheet("notes");
-                }}
+                })}
                 style={({ pressed }) => [styles.noteRow, pressed && styles.pressed]}
               >
-                <Text style={styles.noteText}>{note.text}</Text>
+                <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
               </Pressable>
             ))}
           </>
@@ -1276,18 +1869,11 @@ export function CaptureScreen({
 
       <Sheet
         visible={sheet === "notes"}
-        title={selectedNoteId ? "Edit note" : selectedNode ? `Notes · ${selectedNode.title}` : "Notes"}
-        onClose={() => {
-          if (noteWriteInFlight.current) return;
-          if (!hasUnsavedNote()) return closeNotes();
-          Alert.alert("Discard draft?", "Your changes to this note will be lost.", [
-            { text: "Keep editing", style: "cancel" },
-            { text: "Discard", style: "destructive", onPress: closeNotes },
-          ]);
-        }}
+        title={noteTargetMissing ? "Unavailable · Copy your draft" : selectedNoteId ? `Edit note · ${noteNode?.title ?? "Walkthrough"}` : noteNode ? `Notes · ${noteNode.title}` : "Notes"}
+        onClose={() => leaveNote(null, closeNotes)}
         onDone={() => {
-          if (hasUnsavedNote()) void saveNote(true);
-          else closeNotes();
+          if (noteText.trim() && noteText.trim() !== originalNote.trim()) void saveNote(true);
+          else leaveNote(null, closeNotes);
         }}
         footer={
           <>
@@ -1298,14 +1884,14 @@ export function CaptureScreen({
               disabled={savingNote || !noteText.trim()}
               style={styles.grow}
             />
-            <IconButton label="Paste" onPress={() => void pasteNoteText()}>
+            <IconButton label="Paste" disabled={savingNote} onPress={() => void pasteNoteText()}>
               <ClipboardPaste size={19} color={colors.ink} strokeWidth={1.75} />
             </IconButton>
-            <IconButton label="Copy" onPress={() => void copySelectedNote()}>
+            <IconButton label="Copy" disabled={!noteText.trim()} onPress={() => void copySelectedNote()}>
               <Copy size={19} color={colors.ink} strokeWidth={1.75} />
             </IconButton>
             {selectedNoteId ? (
-              <IconButton label="Delete note" onPress={confirmDeleteSelectedNote}>
+              <IconButton label="Delete note" disabled={savingNote} onPress={confirmDeleteSelectedNote}>
                 <Trash2 size={19} color={colors.danger} strokeWidth={1.75} />
               </IconButton>
             ) : null}
@@ -1316,13 +1902,13 @@ export function CaptureScreen({
           multiline
           editable={!savingNote}
           value={noteText}
-          onChangeText={setNoteText}
-          placeholder={selectedNode ? `A note for ${selectedNode.title}` : "A note for the whole walkthrough"}
+          onChangeText={text => { noteRevision.current++; setNoteText(text); }}
+          placeholder={noteTargetMissing ? "Copy your draft before closing" : noteNode ? `A note for ${noteNode.title}` : "A note for the whole walkthrough"}
           placeholderTextColor={colors.inkMuted}
           keyboardAppearance={theme}
           style={[styles.input, styles.noteInput]}
         />
-        {!selectedNode && walkthroughMedia.length > 0 ? (
+        {!noteTargetMissing && !noteNode && walkthroughMedia.length > 0 ? (
           <>
             <SectionLabel>Walkthrough media · {walkthroughMedia.length}</SectionLabel>
             <MediaStrip media={walkthroughMedia} />
@@ -1334,6 +1920,7 @@ export function CaptureScreen({
           return (
             <Pressable
               key={note.id}
+              disabled={savingNote}
               onPress={() => selectNoteForEditing(note)}
               style={({ pressed }) => [
                 styles.noteRow,
@@ -1342,13 +1929,13 @@ export function CaptureScreen({
               ]}
             >
               <Text style={styles.noteWhere}>{node ? node.title : "Whole walkthrough"}</Text>
-              <Text style={styles.noteText}>{note.text}</Text>
+              <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
             </Pressable>
           );
         })}
       </Sheet>
 
-      <Sheet visible={sheet === "nodes"} title={`Nodes · ${nodeListRows(nodes, nodeTypes, floorId).length}`} onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === "nodes"} title={`Nodes · ${nodeListRows(visibleNodes, nodeTypes, floorId).length}`} onClose={() => setSheet(null)}>
         <TextInput
           value={nodeSearch}
           onChangeText={setNodeSearch}
@@ -1439,23 +2026,70 @@ export function CaptureScreen({
         )}
       </Sheet>
 
-      <Sheet visible={sheet === "pages"} title={`Pages · ${pageCount}`} onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === "pages"} title={tab === "Pages" ? `Pages · ${pageCount}` : tab} onClose={() => setSheet(null)}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+          {tabs.map(item => <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }}
+            onPress={() => setTab(item)}
+            style={{ minHeight: 44, paddingHorizontal: 9, justifyContent: "center", borderBottomWidth: 2,
+              borderColor: tab === item ? colors.accent : "transparent" }}>
+            <Text style={{ color: tab === item ? colors.accent : colors.ink, fontFamily: fonts.semibold }}>{item}</Text>
+          </Pressable>)}
+        </View>
+        {sheet === "pages" && tab === "Search" && (currentFloor?.active_asset_id && floorId && pdfPages.length ?
+          <PdfPageSearch key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }}
+            pages={pages} go={goToPage} /> : <Text style={styles.sheetNote}>Open a PDF to search its text.</Text>)}
+        {sheet === "pages" && tab === "Bookmarks" && <PlanBookmarks key={pdfScope} storageKey={"walkthru.bookmarks." + JSON.stringify([session.user.id, walkthrough.id, floorId, currentFloor?.active_asset_id])}
+          current={pageIndex} pages={pages} go={goToPage} />}
+        {sheet === "pages" && tab === "Notes" && <>
+          <Button label="New note" onPress={openNotes} />
+          {notes.length === 0 && <Text style={styles.sheetNote}>No notes yet.</Text>}
+          {notes.map(note => (
+            <Pressable key={note.id} accessibilityRole="button" style={styles.noteRow} onPress={() => {
+              openNotes();
+              selectNoteForEditing(note);
+            }}>
+              <Text style={styles.noteWhere}>{nodes.find(n => n.id === note.node_id)?.title ?? "Whole walkthrough"}</Text>
+              <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
+            </Pressable>
+          ))}
+        </>}
+        {sheet === "pages" && tab === "Media" && <HubMedia key={JSON.stringify([session.user.id, walkthrough.id])}
+          owner={session.user.id} walk={walkthrough.id} media={media} />}
+        {sheet === "pages" && (tab === "Audio" || tab === "Summary") && ((captureSnapshot.active || startingRecording || stoppingRecording) && tab === "Audio" ?
+          <Text style={styles.sheetNote}>Stop recording before playing audio.</Text> :
+          <RecordingPanel key={JSON.stringify([session.user.id, walkthrough.id, tab])} owner={session.user.id}
+            walk={walkthrough.id} summary={tab === "Summary"} />)}
+        {tab === "Pages" && <>
+        {!pageCount ? <Text style={styles.sheetNote}>There are no visible pages on this floor.</Text> : null}
+        {sheet === "pages" && pageCount > 1 ? <PageJump count={pageCount} onGo={index => goToPage(pages[index].pageIndex)} /> : null}
+        {pageCount > 1 ? (
+          <View style={styles.pageGrid}>
+            {[1, 2, 3].map(size => (
+              <Button key={size} label={size === 1 ? "1 column" : size + " columns"}
+                disabled={columns === size} onPress={() => setColumns(size)} />
+            ))}
+          </View>
+        ) : null}
         {floorId ? (
           <View style={styles.pageGrid}>
-            {Array.from({ length: pageCount }, (_, index) => (
+            {pages.map((entry, index) => (
               <PageCard
-                key={index}
+                key={entry.pageIndex}
                 floorId={floorId!}
-                pageIndex={index}
-                width={Math.floor((screenWidth - 32 - 10) / 2)}
-                nodes={nodesOnPage(nodes, floorId, index)}
+                pageIndex={entry.sourcePageIndex ?? entry.pageIndex}
+                pageNumber={index + 1}
+                sheet={entry}
+                editedPreview={previews[pdfScope + ":" + entry.pageIndex]}
+                width={Math.floor((Math.min(screenWidth, 640) - 2 * SHEET.inset - 10 * (columns - 1)) / columns)}
+                nodes={nodesOnPage(visibleNodes, floorId, entry.pageIndex)}
                 nodeTypes={nodeTypes}
-                current={index === pageIndex}
-                onPress={() => goToPage(index)}
+                current={index === position}
+                onPress={() => goToPage(entry.pageIndex)}
               />
             ))}
           </View>
         ) : null}
+        </>}
       </Sheet>
 
       <Sheet visible={sheet === "category"} title="Category for new nodes" onClose={() => setSheet(null)}>
@@ -1496,8 +2130,7 @@ function formatElapsed(ms: number) {
 
 const useStyles = makeStyles((colors) => ({
   pageNav: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center" },
-  pageArrow: { minWidth: 28, minHeight: 44 },
-  // Survey's page pill: 112px, 10px corners, "n / N" in 600 11 with even digits.
+  pageArrow: { minWidth: 0, minHeight: 44 },
   pageButton: {
     width: VIEWER.pagePillWidth,
     height: 28,
@@ -1509,8 +2142,8 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.paper,
     overflow: "hidden",
   },
-  pageDivider: { width: 1, alignSelf: "stretch", backgroundColor: colors.rule },
-  pageChevron: { width: 36, alignItems: "center", justifyContent: "center" },
+  pageDivider: { width: 1, height: 12, backgroundColor: colors.rule },
+  pageChevron: { width: 26, alignItems: "center", justifyContent: "center" },
   pageGrid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 10 },
   pageText: { flex: 1, textAlign: "center", fontFamily: fonts.semibold, fontSize: 11, letterSpacing: -0.1, color: colors.ink, fontVariant: ["tabular-nums"] },
   screen: { flex: 1, backgroundColor: colors.paperDeep },

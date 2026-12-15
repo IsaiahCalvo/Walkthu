@@ -1,12 +1,13 @@
 "use client";
 
+import { PageUnavailable } from "./page-unavailable";
 import { useEffect, useState } from "react";
 
 type Props = { signedUrl: string; alt: string };
 
 export function HeicRenderer({ signedUrl, alt }: Props) {
   const [pngBlobUrl, setPngBlobUrl] = useState<string | null>(null);
-  const [error, setError] = useState<Error | null>(null);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -45,11 +46,10 @@ export function HeicRenderer({ signedUrl, alt }: Props) {
         if (cancelled) return;
 
         revokeUrl = URL.createObjectURL(blob);
+        setFailedUrl(null);
         setPngBlobUrl(revokeUrl);
-      } catch (e) {
-        if (!cancelled) {
-          setError(e instanceof Error ? e : new Error(String(e)));
-        }
+      } catch {
+        if (!cancelled) setFailedUrl(signedUrl);
       }
     }
 
@@ -61,14 +61,7 @@ export function HeicRenderer({ signedUrl, alt }: Props) {
     };
   }, [signedUrl]);
 
-  if (error) {
-    return (
-      <div className="rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-3 text-[13px] text-[var(--text-primary)]">
-        Couldn&rsquo;t decode HEIC{" · "}
-        {error.message}
-      </div>
-    );
-  }
+  if (failedUrl === signedUrl) return <PageUnavailable />;
 
   if (!pngBlobUrl) {
     // A still box holds the room while heic-decode downloads and the worker

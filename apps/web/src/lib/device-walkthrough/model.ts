@@ -438,6 +438,11 @@ export function applyImportedEdits(
   for (const edit of input.edits) {
     const problem = validateImportedPdfAnnotationEditProposal(edit);
     if (problem) return { file, result: { ok: false, reason: problem } };
+    const origin = edit.copyOrigin;
+    if (origin && (origin.walkthroughId !== file.id || origin.assetId !== input.assetId ||
+        origin.floorId !== input.floorId || origin.sourceAssetId !== input.sourceAssetId)) {
+      return { file, result: { ok: false, reason: "Invalid copy scope." } };
+    }
     if (seen.has(edit.sourceId)) return { file, result: { ok: false, reason: "Duplicate edit source id." } };
     seen.add(edit.sourceId);
   }
@@ -472,7 +477,7 @@ export function applyImportedEdits(
       sourceAssetId: input.sourceAssetId,
       pageIndex: input.pageIndex,
       sourceId: edit.sourceId,
-      ...(edit.copySourceId ? { copySourceId: edit.copySourceId } : {}),
+      ...(edit.copyOrigin ? { copyOrigin: edit.copyOrigin } : {}), ...(edit.copySourceId ? { copySourceId: edit.copySourceId } : {}),
       box: edit.box,
       rotationDeg: edit.rotationDeg,
       hidden: edit.hidden,
@@ -494,7 +499,7 @@ export function applyImportedEdits(
 function persisted(edit: DeviceImportedEdit): PersistedImportedPdfAnnotationEdit {
   return {
     sourceId: edit.sourceId,
-    ...(edit.copySourceId ? { copySourceId: edit.copySourceId } : {}),
+    ...(edit.copyOrigin ? { copyOrigin: edit.copyOrigin } : {}), ...(edit.copySourceId ? { copySourceId: edit.copySourceId } : {}),
     ...(edit.style === undefined ? {} : { style: edit.style }),
     box: edit.box,
     rotationDeg: edit.rotationDeg,

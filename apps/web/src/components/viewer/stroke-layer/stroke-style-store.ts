@@ -1,5 +1,7 @@
 "use client";
 
+import { annotationDefaults } from "@walkthrough/shared";
+
 import { MIN_STROKE_OPACITY } from "../suite-opacity";
 import { useSyncExternalStore } from "react";
 import { ARROWHEAD_STYLES, type ArrowheadStyle } from "@/lib/annotation-mutation";
@@ -71,24 +73,22 @@ export const ERASER_MAX_RADIUS_PX = 64;
 
 export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
   // Survey's first quick colours and widths, so a new pen draws the same in both apps.
-  pen: { color: "#ff0000", widthPx: 4, opacity: 1, lineStyle: "solid" },
-  highlighter: { color: "#ffff00", widthPx: 26.667, opacity: 0.5, lineStyle: "solid" },
+  pen: { ...annotationDefaults.pen, lineStyle: "solid" },
+  highlighter: { ...annotationDefaults.highlighter, lineStyle: "solid" },
   // Survey's text starts at 16 pt.
-  text: { color: "#000000", widthPx: 21.333, opacity: 1, lineStyle: "solid" },
-  callout: { color: "#000000", widthPx: 21.333, opacity: 1, lineStyle: "solid" },
+  text: { color: annotationDefaults.text.color, widthPx: annotationDefaults.text.fontSizePx, opacity: 1, lineStyle: "solid" },
+  callout: { color: annotationDefaults.text.color, widthPx: annotationDefaults.text.fontSizePx, opacity: 1, lineStyle: "solid" },
   // Survey starts every shape at 2 pt red.
   // The Arrow ends in Survey's open arrow.
   shapes: Object.fromEntries(
     SHAPE_STYLE_TOOLS.map((tool) => [
       tool,
       {
-        color: "#ff0000",
-        widthPx: 2.667,
-        opacity: 1,
+        ...annotationDefaults.shape,
         lineStyle: "solid",
         ...(tool === "shape-arrow" ? { endArrowhead: "vShape" } : {}),
         // Survey's Cloud: 2.5 pt, bump 2.
-        ...(tool === "shape-cloud" ? { widthPx: 3.333, lineStyle: "cloud", cloudIntensity: 2 } : {}),
+        ...(tool === "shape-cloud" ? { ...annotationDefaults.cloud, lineStyle: "cloud", cloudIntensity: 2 } : {}),
       },
     ]),
   ) as Record<ShapeStyleTool, StrokeToolStyle>,

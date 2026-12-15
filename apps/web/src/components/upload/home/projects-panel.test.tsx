@@ -231,3 +231,53 @@ it("leads with your Survey documents in no project, opened by their own link", a
   expect(detail.queryByRole("button", { name: "New / Import in project" })).toBeNull();
   expect(detail.queryByRole("link", { name: "Project details" })).toBeNull();
 });
+
+describe("project name search", () => {
+  it("finds a project off the current page and starts every search at the first match", async () => {
+    const projects = [...Array.from({ length: 51 }, (_, i) => ({ id: "p" + i, name: "School " + i })), projectB];
+    const fetch = vi.fn(async (path: string) => {
+      const params = new URL(path, "https://walkthru.test").searchParams;
+      if (params.has("project")) return Response.json({ walks: [], documents: [], drawings: [] });
+      const offset = Number(params.get("offset"));
+      const term = params.get("q") ?? "";
+      const rows = projects.filter(({ name }) => name.toLowerCase().includes(term));
+      return Response.json({
+        projects: rows.slice(offset, offset + 50),
+        nextOffset: rows.length > offset + 50 ? offset + 50 : null,
+        previousOffset: offset ? 0 : null,
+      });
+    });
+    vi.stubGlobal("fetch", fetch);
+    render(<ProjectsPanel />);
+    await screen.findByRole("button", { name: "School 0" });
+    expect(screen.queryByRole("button", { name: "Hospital wing" })).toBeNull();
+    const search = screen.getByRole("searchbox", { name: "Search projects" });
+    fireEvent.change(search, { target: { value: " Hospital " } });
+    await screen.findByRole("heading", { name: "Hospital wing" });
+    expect(screen.getByTestId("projects-count").textContent).toBe("1 project");
+    fireEvent.change(search, { target: { value: "" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+    await screen.findByRole("heading", { name: "School 50" });
+    fireEvent.change(search, { target: { value: " SCHOOL 0 " } });
+    await screen.findByRole("heading", { name: "School 0" });
+    expect(screen.queryByRole("button", { name: "Previous" })).toBeNull();
+    fireEvent.change(search, { target: { value: "no such project" } });
+    await screen.findByText("No projects match your search.");
+    expect(screen.queryByText("No projects yet.")).toBeNull();
+  });
+
+  it("locally filters a complete list and shows only a matching project in the detail pane", async () => {
+    const fetch = routeFetch();
+    vi.stubGlobal("fetch", fetch);
+    render(<ProjectsPanel />);
+    fireEvent.click(await screen.findByRole("button", { name: "Hospital wing" }));
+    const search = screen.getByRole("searchbox", { name: "Search projects" });
+    fireEvent.change(search, { target: { value: "o" } });
+    expect(screen.getByRole("heading", { name: "Hospital wing" })).toBeTruthy();
+    fireEvent.change(search, { target: { value: "  SCHOOL  " } });
+    expect(screen.getByRole("heading", { name: "School fit-out" })).toBeTruthy();
+    expect(screen.queryByText("Hospital wing")).toBeNull();
+    await screen.findByRole("button", { name: "Level one walk" });
+    expect(fetch.mock.calls.filter(([path]) => path.includes("offset="))).toHaveLength(1);
+  });
+});

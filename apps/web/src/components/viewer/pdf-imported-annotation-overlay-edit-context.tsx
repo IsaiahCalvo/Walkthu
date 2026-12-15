@@ -77,6 +77,7 @@ export type ImportedPdfHistorySide = {
   sourceId: string;
   box: PersistedImportedPdfAnnotationEdit["box"];
   copySourceId?: string;
+  copyOrigin?: import("@/lib/imported-copy-origin").ImportedCopyOrigin;
   style?: PersistedImportedPdfAnnotationEdit["style"];
   rotationDeg: number;
   hidden: boolean;
@@ -228,7 +229,7 @@ export function ImportedPdfAnnotationEditProvider({
               box: side.box,
               rotationDeg: side.rotationDeg,
               hidden: side.hidden,
-              ...(side.copySourceId ? { copySourceId: side.copySourceId } : {}),
+              ...(side.copyOrigin ? { copyOrigin: side.copyOrigin } : {}), ...(side.copySourceId ? { copySourceId: side.copySourceId } : {}),
               ...(side.style === undefined ? {} : { style: side.style }),
               expectedRevision,
             },
@@ -288,7 +289,7 @@ export function ImportedPdfAnnotationEditProvider({
   );
 }
 
-function importedPdfAnnotationEditScopeKey(
+export function importedPdfAnnotationEditScopeKey(
   scope: ImportedPdfAnnotationEditScopeIdentity,
 ) {
   return [

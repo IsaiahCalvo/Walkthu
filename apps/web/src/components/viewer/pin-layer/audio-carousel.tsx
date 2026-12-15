@@ -123,14 +123,13 @@ export function AudioCarousel({
               storage_path: "",
               signedUrl: pendingAudio.url,
             }}
-            onDelete={() => {}}
             onSourceUnavailable={onPendingAudioUnavailable}
           />
         ) : (
           <UploadingPlayer />
         )
       ) : (
-        <AudioPlayer item={item} onDelete={handleDelete} />
+        <AudioPlayer key={item.id} item={item} onDelete={handleDelete} />
       )}
 
       <div className="mt-2 flex items-center justify-between">

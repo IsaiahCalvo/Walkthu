@@ -211,9 +211,10 @@ export function PdfImportedAnnotationItem({
     if (!interactive) return;
     const selectionMode = selectionModeForModifiers(e, selected);
     if (selectionMode !== "replace") {
+      // The click applies the modifier once. Selecting on pointer-down too
+      // makes Shift immediately undo its own toggle.
       e.preventDefault();
       e.stopPropagation();
-      onSelect(annotation.id, selectionMode);
       return;
     }
     if (!canTransform) return;

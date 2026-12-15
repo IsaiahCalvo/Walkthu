@@ -14,6 +14,7 @@ import {
   pctRectToPdfRect,
 } from "./coordinate-space";
 import { frameRotatedImportedAppearance, framedImportedContent } from "./imported-appearance-frame";
+import { samePdf } from "../imported-copy-origin";
 import { importedShapeOrder } from "../imported-shape-order";
 import { PdfExportError } from "./errors";
 import { hasImportedShapePaint, importedEditAppearance } from "./imported-edit-appearance";
@@ -72,6 +73,7 @@ export function applyImportedPdfAnnotationEdits(
   let updated = 0;
   const targets = new Map<ConfirmedImportedPdfAnnotationEdit, string>();
   const ranks = new Map<number, Map<PDFRef, number>>();
+  const deleted = new Map<number, Set<PDFRef>>();
   // Clone each original before geometry, paint, or deletion can change it.
   for (const edit of edits) {
     if (!Number.isInteger(edit.pageIndex) || edit.pageIndex < 0 || edit.pageIndex >= pdfDoc.getPageCount() ||
@@ -79,6 +81,13 @@ export function applyImportedPdfAnnotationEdits(
       throw new PdfExportError("An imported PDF edit has invalid source identity.");
     }
     const page = pdfDoc.getPage(edit.pageIndex);
+    const origin = edit.copyOrigin;
+    if (origin && (!edit.copySourceId || !samePdf(origin, edit) || origin.annotation.id !== edit.copySourceId ||
+        origin.sourcePageIndex < 0 || origin.sourcePageIndex >= pdfDoc.getPageCount())) {
+      throw new PdfExportError("The copied shape belongs to another PDF.");
+    }
+    if (origin && edit.hidden) continue;
+    if (origin && !page.node.has(PDFName.of("Annots"))) page.node.set(PDFName.of("Annots"), pdfDoc.context.obj([]));
     const annots = page.node.lookup(PDFName.of("Annots"));
     if (!(annots instanceof PDFArray)) continue;
     let pageRanks = ranks.get(edit.pageIndex);
@@ -87,7 +96,9 @@ export function applyImportedPdfAnnotationEdits(
       annots.asArray().forEach((ref, i) => { if (ref instanceof PDFRef) pageRanks!.set(ref, importedShapeOrder(i)); });
       ranks.set(edit.pageIndex, pageRanks);
     }
-    const ref = annots.asArray().find(value => matchesPdfJsRef(value, edit.copySourceId ?? edit.sourceId));
+    const source = origin ? pdfDoc.getPage(origin.sourcePageIndex).node.Annots() : annots;
+    const matches = source?.asArray().filter(value => matchesPdfJsRef(value, edit.copySourceId ?? edit.sourceId));
+    const ref = matches?.length === 1 ? matches[0] : undefined;
     if (!(ref instanceof PDFRef)) {
       if (!edit.hidden) throw new PdfExportError("An imported PDF edit no longer matches the source PDF.");
       continue;
@@ -96,7 +107,19 @@ export function applyImportedPdfAnnotationEdits(
       if (edit.hidden) continue;
       const original = pdfDoc.context.lookup(ref);
       if (!(original instanceof PDFDict)) throw new PdfExportError("An imported PDF copy no longer matches the source PDF.");
+      if (origin && original.lookup(PDFName.of("Subtype")) !== PDFName.of(origin.annotation.subtype)) {
+        throw new PdfExportError("The copied shape no longer matches the source page.");
+      }
       const clone = original.clone(pdfDoc.context);
+      if (origin) {
+        clone.set(PDFName.of("P"), page.ref);
+        clone.delete(PDFName.of("IRT"));
+        clone.delete(PDFName.of("RT"));
+      }
+      // A popup belongs to one annotation. Sharing it would point the new
+      // shape back to the original via /Parent, even after cutting it.
+      // Keep /Contents on the copy so readers can show its own note.
+      clone.delete(PDFName.of("Popup"));
       clone.set(PDFName.of("NM"), PDFHexString.fromText(edit.sourceId));
       const cloneRef = pdfDoc.context.register(clone);
       targets.set(edit, `${cloneRef.objectNumber}R${cloneRef.generationNumber || ""}`);
@@ -136,6 +159,12 @@ export function applyImportedPdfAnnotationEdits(
       );
     }
     if (edit.hidden) {
+      const parent = matches[0]!.value;
+      if (parent instanceof PDFRef) {
+        const refs = deleted.get(edit.pageIndex) ?? new Set<PDFRef>();
+        refs.add(parent);
+        deleted.set(edit.pageIndex, refs);
+      }
       annots.remove(matches[0]!.index);
       removed += 1;
       continue;
@@ -206,6 +235,26 @@ export function applyImportedPdfAnnotationEdits(
     const page = pdfDoc.getPage(pageIndex);
     const annots = page.node.lookup(PDFName.of("Annots"));
     if (!(annots instanceof PDFArray)) continue;
+    // A popup and its parent can both be on the page. Keep replies as
+    // independent comments, without carrying the deleted text via /IRT.
+    const removedParents = deleted.get(pageIndex);
+    if (removedParents) {
+      for (let i = annots.size() - 1; i >= 0; i--) {
+        const entry = annots.lookup(i);
+        if (!(entry instanceof PDFDict)) continue;
+        const parent = entry.get(PDFName.of("Parent"));
+        if (entry.get(PDFName.of("Subtype")) === PDFName.of("Popup") &&
+            parent instanceof PDFRef && removedParents.has(parent)) {
+          annots.remove(i);
+          continue;
+        }
+        const replyTo = entry.get(PDFName.of("IRT"));
+        if (replyTo instanceof PDFRef && removedParents.has(replyTo)) {
+          entry.delete(PDFName.of("IRT"));
+          entry.delete(PDFName.of("RT"));
+        }
+      }
+    }
     const ordered = annots.asArray().map((ref,i) => ({ref, rank: ref instanceof PDFRef ? pageRanks.get(ref) ?? importedShapeOrder(i) : importedShapeOrder(i)}))
       .sort((a,b) => a.rank - b.rank);
     ordered.forEach(({ref}, i) => annots.set(i, ref));

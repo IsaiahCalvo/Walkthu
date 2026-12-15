@@ -87,6 +87,7 @@ describe("mobile local outbox database", () => {
       .map(([statement]) => String(statement))
       .join("\n");
     expect(execStatements).toContain("create table if not exists outbox");
+    expect(execStatements).toContain("alter table walkthroughs add column archived_at text");
     expect(execStatements).toContain("create table if not exists audio_recordings");
     expect(execStatements).toContain("create table if not exists audio_capture_intents");
     expect(execStatements).toContain(
@@ -269,6 +270,7 @@ describe("mobile local outbox database", () => {
         owner_id: "owner-1",
         updated_at: "2026-05-30T11:00:00Z",
         default_floor_id: "floor-2",
+        archived_at: "2026-06-01T11:00:00Z",
       },
     ]);
 
@@ -285,6 +287,7 @@ describe("mobile local outbox database", () => {
         "owner-1",
         "2026-05-30T12:00:00Z",
         "floor-1",
+        null,
       ],
     );
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
@@ -298,6 +301,7 @@ describe("mobile local outbox database", () => {
         "owner-1",
         "2026-05-30T11:00:00Z",
         "floor-2",
+        "2026-06-01T11:00:00Z",
       ],
     );
   });

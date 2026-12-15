@@ -1,3 +1,13 @@
+/** Same drawing units as the web pin. The visible marker follows page zoom. */
+export const NODE = 22;
+
+/** Extra touch room, independent of the page zoom. A 22-point dot at fit
+ * gets a 44-point target, without a 55-point invisible margin at 5x. */
+export function nodeHitSlop(zoom: number) {
+  "worklet";
+  return (44 - NODE) / 2 / Math.max(1, zoom);
+}
+
 /** The largest page of this shape that fits the box, leaving `gap` on every side. */
 export function fitPage(box: { width: number; height: number }, aspect: number, gap = 0) {
   const width = Math.max(box.width - gap * 2, 1);
@@ -88,4 +98,25 @@ export function boundPlan(
     x: freeX >= 0 ? freeX / 2 : Math.min(0, Math.max(freeX, transform.x)),
     y: freeY >= 0 ? freeY / 2 : Math.min(0, Math.max(freeY, transform.y)),
   };
+}
+
+export type ZoomTarget = "page" | "width" | "height" | number;
+
+/** Numeric zoom is relative to fit-page. Fit options center the entire axis. */
+export function setPlanZoom(
+  target: ZoomTarget,
+  current: { scale: number; x: number; y: number },
+  page: { width: number; height: number },
+  viewport: { width: number; height: number },
+) {
+  if (!page.width || !page.height || !viewport.width || !viewport.height) return current;
+  const center = { x: viewport.width / 2, y: viewport.height / 2 };
+  if (typeof target === "number") {
+    if (!Number.isFinite(target)) return current;
+    return boundPlan(zoomAt(current, center, target / 100), page, viewport);
+  }
+  const fit = target === "width" ? viewport.width / page.width
+    : target === "height" ? viewport.height / page.height : 1;
+  const scale = Math.min(5, Math.max(1, fit));
+  return { scale, x: center.x - page.width * scale / 2, y: center.y - page.height * scale / 2 };
 }

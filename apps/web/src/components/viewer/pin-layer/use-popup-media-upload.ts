@@ -6,7 +6,6 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { uploadOrKeepMedia } from "./media-upload-or-keep";
 import type { PendingMediaUpload, PinLayerAction } from "./pin-state";
 
-export const MAX_MEDIA_FILES = 10; // UI-SPEC default: max-files-at-once 10
 
 type PopupMediaKind = "photo" | "video";
 
@@ -31,7 +30,7 @@ export function usePopupMediaUpload({
   }
 
   function onFilesSelected(e: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []).slice(0, MAX_MEDIA_FILES);
+    const files = Array.from(e.target.files ?? []);
     e.target.value = "";
     for (const file of files) {
       const localId = `optimistic-${nodeId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

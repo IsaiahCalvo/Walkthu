@@ -43,3 +43,16 @@ describe("walkthroughStatusLabel", () => {
     expect(walkthroughStatusLabel("on_hold")).toBe("On hold");
   });
 });
+
+it("supports reverse natural order and compares edits by instant across time zones", () => {
+  const list = [w("A2", "2026-11-01T09:00:00-05:00"), w("A10", "2026-11-01T13:00:00Z"), w("A1", "invalid")];
+  expect(filterWalkthroughs(list, "", "reverseName").map((item) => item.name)).toEqual(["A10", "A2", "A1"]);
+  expect(filterWalkthroughs(list, "", "edited").map((item) => item.name)).toEqual(["A2", "A10", "A1"]);
+  expect(filterWalkthroughs(list, "", "oldest").map((item) => item.name)).toEqual(["A10", "A2", "A1"]);
+});
+
+it("keeps a Nightly document link on its release channel", async () => {
+  const { walkthroughWebLink } = await import("./walkthroughList");
+  expect(walkthroughWebLink("https://walkthru.kalvoe.com", "id/2", "nightly"))
+    .toBe("https://walkthru-nightly.kalvoe.com/walkthroughs/id%2F2");
+});

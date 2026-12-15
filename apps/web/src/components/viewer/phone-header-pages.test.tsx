@@ -216,3 +216,21 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     );
   });
 });
+
+it("switches scroll direction and boosts thin lines in the phone View menu", async () => {
+  flags.add("view-strip").add("suite-match").add("page-spreads");
+  setup();
+  await act(async () => {});
+  fireEvent.click(screen.getByRole("button", { name: "View" }));
+  const view = within(screen.getByRole("dialog", { name: "View" }));
+  for (const name of ["Across", "Down"]) {
+    const option = view.getByRole("radio", { name });
+    fireEvent.click(option);
+    expect(option.getAttribute("aria-checked")).toBe("true");
+  }
+  fireEvent.click(view.getByRole("button", { name: "Thin PDF lines" }));
+  const medium = screen.getByRole("radio", { name: "Medium" });
+  fireEvent.click(medium);
+  expect(medium.getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(screen.getByRole("radio", { name: "Off" }));
+});

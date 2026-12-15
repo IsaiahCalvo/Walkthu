@@ -353,3 +353,13 @@ describe("dashboard refresh", () => {
     ]);
   });
 });
+
+it("only calls a manual sync up to date when nothing needs attention or awaits retry", async () => {
+  const { settingsSyncMessage } = await import("./dashboardRefresh");
+  const clean = { outcome: "completed", reason: null, synced: 1, failed: 0, delayed: 0, deadLettered: 0 } as const;
+  expect(settingsSyncMessage(clean)).toBe("Up to date. 1 change sent.");
+  expect(settingsSyncMessage({ ...clean, delayed: 1 })).toContain("retry");
+  expect(settingsSyncMessage({ ...clean, failed: 1 })).toContain("could not sync");
+  expect(settingsSyncMessage({ ...clean, deadLettered: 1 })).toContain("attention");
+  expect(settingsSyncMessage({ ...clean, outcome: "aborted", reason: "session_changed" })).toContain("paused");
+});

@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaFileInput } from "./media-file-input";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, ReactNode, RefObject } from "react";
 import { canGlide } from "@/lib/layout-glide";
@@ -150,7 +151,8 @@ export function PinSidebarPanel({
 
   // Escape closes the panel as it closes the pop-up (#615). A menu or list
   // open inside it takes the key first; so does the photo viewer.
-  useEffect(() => {
+  // Bind in the same commit as focus so the first Escape cannot be lost.
+  useLayoutEffect(() => {
     if (!open || !nodeId || lightboxIndex !== null) return;
     function onKeyDown(event: globalThis.KeyboardEvent) {
       if (
@@ -238,15 +240,7 @@ export function PinSidebarPanel({
                 Add audio
               </button>
             </div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*,video/*"
-              multiple
-              onChange={onFilesSelected}
-              className="hidden"
-              aria-hidden
-            />
+            <MediaFileInput inputRef={fileInputRef} onChange={onFilesSelected} />
 
             {(nodeMedia.length > 0 || pendingMediaUploads.length > 0) && (
               <section className={SIDEBAR_SECTION_CLASS}>

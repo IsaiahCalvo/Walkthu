@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>PDF text and shapes</title>
+  <style>
+    body { margin: 0; display: grid; place-items: center; min-height: 100dvh; background: #171719; }
+    main { position: relative; background: white; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .textLayer { --scale-round-x: 1px; --scale-round-y: 1px; user-select: text; -webkit-user-select: text; }
+    .textLayer ::selection { background-color: #d8a84e77; }
+    main:not(.reading) .textLayer { visibility: hidden; }
+    #selection { position: absolute; border: 2px solid #946409; box-shadow: 0 0 0 1px white; pointer-events: none; }
+  </style>
+</head>
+<body><main><canvas></canvas><div class="textLayer"></div><div id="selection" hidden></div></main>
+<script type="module" src="/src/mobile-plan-editor.ts"></script></body>
+</html>

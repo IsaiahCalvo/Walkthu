@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { PHONE_LAYOUT_MEDIA } from "@/lib/phone-layout";
 import {
   cleanup,
   fireEvent,
@@ -9,7 +10,7 @@ import {
 } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
 import { ViewerModeProvider } from "./viewer-mode";
@@ -53,6 +54,41 @@ function PortaledToolbarHarness() {
 afterEach(cleanup);
 
 describe("ViewerToolbar Survey layout", () => {
+  it("reveals phone tools on request, remembers a far pick, and lets Back restore Pan", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === PHONE_LAYOUT_MEDIA, media: query,
+      addEventListener() {}, removeEventListener() {},
+    }));
+    try {
+      render(<ToolbarHarness />);
+      const row = screen.getByTestId("viewer-tool-row").parentElement!;
+      Object.defineProperties(row, { scrollWidth: { value: 816 }, clientWidth: { value: 286 } });
+      row.getBoundingClientRect = () => new DOMRect(98, 0, 286, 44);
+      const shapes = screen.getByRole("button", { name: "Shape tools" });
+      fireEvent.click(shapes);
+      const slot = screen.getByTestId("viewer-set-tools").parentElement!;
+      slot.getBoundingClientRect = () => new DOMRect(520 - row.scrollLeft, 0, 394, 44);
+      const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      await nextFrame();
+      expect(row.scrollLeft).toBe(386);
+      expect(document.activeElement?.getAttribute("aria-label")).toBe("Rectangle tool");
+      const arrow = screen.getByRole("button", { name: "Arrow tool" });
+      arrow.getBoundingClientRect = () => new DOMRect(870 - row.scrollLeft, 0, 44, 44);
+      fireEvent.click(arrow);
+      fireEvent.click(screen.getByRole("button", { name: "Back to tool groups" }));
+      expect(row.scrollLeft).toBe(0);
+      expect(document.activeElement?.getAttribute("aria-label")).toBe("Pan tool");
+      fireEvent.click(shapes);
+      await nextFrame();
+      expect(row.scrollLeft).toBe(530);
+      expect(document.activeElement).toBe(arrow);
+      fireEvent.click(screen.getByRole("button", { name: "Pan tool" }));
+      expect(row.scrollLeft).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("shows the picked imported shape tool while Select stays active", () => {
     render(
       <SelectionModeProvider isActive activeTool="select" onSelectTool={() => undefined}>

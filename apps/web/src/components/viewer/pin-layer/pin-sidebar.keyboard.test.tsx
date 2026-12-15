@@ -106,6 +106,28 @@ describe("Node side panel keyboard", () => {
     expect(dispatch).toHaveBeenNthCalledWith(2, { type: "POPUP_OPENED", pinId: mockNode.id });
   });
 
+  it("handles Escape as soon as the sidebar receives focus", async () => {
+    const dispatch = vi.fn();
+    const root = document.getElementById("viewer-pin-sidebar-root");
+    if (!root) throw new Error("Missing sidebar portal");
+    // The portal can be visible before React flushes passive effects.
+    const observer = new MutationObserver(() => {
+      const panel = screen.queryByTestId("pin-sidebar");
+      const active = document.activeElement;
+      if (!active || !panel?.contains(active)) return;
+      observer.disconnect();
+      fireEvent.keyDown(active, { key: "Escape" });
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    try {
+      await renderOpen(dispatch);
+      expect(dispatch).toHaveBeenNthCalledWith(1, { type: "SIDEBAR_CLOSED" });
+      expect(dispatch).toHaveBeenNthCalledWith(2, { type: "POPUP_OPENED", pinId: mockNode.id });
+    } finally {
+      observer.disconnect();
+    }
+  });
+
   it("leaves Escape to a menu open inside the panel", async () => {
     const dispatch = await renderOpen();
     const menu = document.createElement("div");

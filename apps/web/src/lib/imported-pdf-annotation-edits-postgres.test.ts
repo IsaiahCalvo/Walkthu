@@ -1526,3 +1526,31 @@ async function one<T extends Record<string, unknown>>(
   expect(result.rows).toHaveLength(1);
   return result.rows[0]!;
 }
+
+it("keeps the source of a cross-sheet copy through lock, unlock, cut and undo", async () => {
+  const database = await deployedDatabase();
+  for (const name of ["20261025160000_selected_annotation_commands", "20261025180000_selected_imported_text"]) {
+    await database.exec(readFileSync(join(repoRoot, "supabase/migrations", name + ".sql"), "utf8"));
+  }
+  await becomeAuthenticated(database, MEMBER);
+  const scope = { floorId: FLOOR, assetId: ASSET, sourceAssetId: SOURCE, pageIndex: 1 };
+  const sourceId = "copy:" + mutationId(201);
+  const copyOrigin = {
+    walkthroughId: WALKTHROUGH, floorId: FLOOR, assetId: ASSET, sourceAssetId: SOURCE, sourcePageIndex: 0,
+    annotation: { id: "12R", subtype: "Square", label: "Box", contents: "", left: 4, top: 10,
+      width: 50, height: 80, rotation: 0, originalRect: [4, 10, 54, 90], metadata: {} },
+  };
+  const write = (expected: number, locked: boolean, hidden: boolean, origin = copyOrigin) =>
+    database.query("select public.commit_selected_annotation_edits($1::uuid, $2::uuid, '[]'::jsonb, $3::jsonb) as result",
+      [WALKTHROUGH, mutationId(210 + expected), JSON.stringify([{ ...scope, edits: [
+        proposal(sourceId, expected, { copySourceId: "12R", copyOrigin: origin, hidden, style: { locked, order: 1024 } }),
+      ] }])]);
+  for (let i = 0; i < 5; i++) {
+    const hidden = i === 3;
+    const { rows } = await write(i, i === 1, hidden);
+    expect(rows[0]).toMatchObject({ result: { imported: [{ scope, rows: [{
+      source_id: sourceId, hidden, revision: i + 1, copy_source_id: "12R", copy_origin: copyOrigin,
+    }] }] } });
+  }
+  await expect(write(5, false, false, { ...copyOrigin, sourcePageIndex: 1 })).rejects.toMatchObject({ code: "22023" });
+});

@@ -97,6 +97,18 @@ export const PAGE_HEAD_COUNT = `mt-1.5 flex h-[22px] items-center whitespace-now
  * its controls (under 776px, KAL-931 D14) lets them take a second line. */
 export const PAGE_HEAD_ACTIONS = "ml-auto flex min-w-0 items-center gap-1.5 [@media(max-width:775px)]:flex-wrap [@media(max-width:775px)]:justify-end";
 
+/** Both the loading and loaded Documents headers reserve the same rows. */
+export const DOCUMENT_HEAD = `${PAGE_HEAD} phone:flex-col phone:items-stretch phone:gap-3 phone:px-3 phone:py-[14px] phone:border-b phone:border-[var(--rule)]`;
+export const DOCUMENT_TITLE_ROW = `${PAGE_HEAD_TITLE} shrink-0 phone:flex phone:items-center phone:gap-2`;
+export const DOCUMENT_COUNT = `${PAGE_HEAD_COUNT} gap-2.5 phone:mt-0 phone:h-7 phone:flex-1`;
+export const DOCUMENT_ACTIONS = `${PAGE_HEAD_ACTIONS} phone:ml-0 phone:gap-2`;
+export const DOCUMENT_BUTTONS = "flex flex-none items-center gap-1.5 phone:gap-2 phone:flex-wrap [@media(max-width:775px)]:flex-initial [@media(max-width:775px)]:flex-wrap [@media(max-width:775px)]:justify-end";
+// Keep the 28px painted height even for a coarse pointer. An extra 8px on
+// each side gives the full 44px hit area without shifting the header.
+const DOC_CONTROL = "relative h-7! min-h-7! text-[11px]! after:absolute after:-inset-y-2 after:inset-x-0";
+export const DOCUMENT_EXPORT = `${BUTTON} ${DOC_CONTROL} px-2!`;
+export const DOCUMENT_NEW = `${BUTTON_PRIMARY} ${DOC_CONTROL} px-2! phone:px-2.5!`;
+
 /**
  * Home's Documents list, Survey's columns (globals.css .home-ledger-grid):
  * select, picture, File, Project, Last edited, Size and the ⋯ button. With
@@ -111,6 +123,11 @@ export const LEDGER_HEAD =
   "sticky top-0 z-[3] border-b border-l-2 border-b-[var(--rule)] border-l-transparent bg-[var(--paper)] py-2 text-[11px] font-semibold leading-[1.4] tracking-normal text-[var(--ink-muted)]";
 /** One row: a line under it, the 2px edge Survey's previewed row wears. */
 export const LEDGER_ROW = "border-b border-l-2 border-b-[var(--rule)] border-l-transparent";
+// On phones the menu takes the checkbox slot and the picture moves to the
+// end. Reserve that column even while the thumbnail is loading.
+export const DOCUMENT_ROW = `${LEDGER_ROW} phone:grid-cols-[22px_minmax(0,1fr)_52px]! phone:gap-2 phone:py-2 phone:pl-1 phone:pr-2.5 phone:border-l-0`;
+export const DOCUMENT_PICTURE = "flex items-center justify-center phone:order-last phone:h-[54px] phone:overflow-hidden";
+export const DOCUMENT_FILE = "flex min-w-0 flex-col justify-center px-[14px] py-3 phone:p-0";
 
 /**
  * The list card beside Projects and Templates (Survey's .hub-panel-head and

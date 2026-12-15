@@ -1,4 +1,6 @@
 // Which saved pictures make up a drawing's pages. No phone APIs here, so it can be tested.
+import { naturalIndices } from "./planLayout";
+
 export type RasterRow = {
   id: string;
   storage_path: string;
@@ -45,7 +47,8 @@ export function pagesFor(rows: readonly RasterRow[], activeAssetId: string | nul
     if (!match || !first.source_asset_id || row.source_asset_id !== first.source_asset_id) continue;
     const page = Number(match[1]) - 1;
     // Rows come newest first, so the newest picture of a page wins.
-    if (page < 1 || seen.has(page)) continue;
+    // Match web's four-digit page filename guard before allocating a grid.
+    if (match[1].length > 4 || page < 1 || seen.has(page)) continue;
     seen.add(page);
     pages.push({ id: row.id, storage_path: row.storage_path, page, ...(row.updated_at && { updated_at: row.updated_at }) });
   }
@@ -54,5 +57,5 @@ export function pagesFor(rows: readonly RasterRow[], activeAssetId: string | nul
 
 /** Pages to offer: every page with a picture, and every page a node sits on. */
 export function pageCountFor(pictureCount: number, nodes: readonly { page_index: number }[]) {
-  return Math.max(1, pictureCount, ...nodes.map((node) => node.page_index + 1));
+  return naturalIndices(pictureCount, nodes).length;
 }

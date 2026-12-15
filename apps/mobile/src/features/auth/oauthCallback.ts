@@ -24,6 +24,7 @@ export function parseAuthCallback(
 ): AuthCallback {
   if (!url || !url.startsWith(callback)) return null;
   const rest = url.slice(callback.length);
+  if (!/^\/?[?#]/.test(rest)) return null;
   const params = new URLSearchParams(rest.replace(/^[/?#]+/, "").replace(/#/g, "&"));
   const error = params.get("error_description") ?? params.get("error");
   if (error) return { kind: "error", message: error.replace(/\+/g, " ") };

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type MutableRefObject, type RefObject } from "react";
+import { installBlankPageDoubleTap } from "./blank-page-double-tap";
 import { installCanvasTouchNavigation } from "@walkthrough/shared";
 import { clampTransform, MIN_SCALE, MAX_SCALE, phoneTopInset, type ViewerTransform } from "./viewer-transform";
 
@@ -14,14 +15,16 @@ type Options = {
   viewportSizeRef: MutableRefObject<Size>;
   layerNaturalRef: MutableRefObject<Size>;
   canPan: boolean;
+  panTool: boolean;
+  zoomLayerRef: RefObject<HTMLDivElement | null>;
   isActive: boolean;
   applyLiveTransform: (next: ViewerTransform) => void;
   notifyViewerInteraction: () => void;
-  setZoomMode: (mode: "custom") => void;
+  setZoomMode: (mode: "custom" | "fit-page") => void;
 };
 
 export function useViewerTouchNavigation({ viewportRef, transformRef, viewportSizeRef, layerNaturalRef,
-  canPan, isActive, applyLiveTransform, notifyViewerInteraction, setZoomMode }: Options) {
+  canPan, panTool, zoomLayerRef, isActive, applyLiveTransform, notifyViewerInteraction, setZoomMode }: Options) {
   const { stylusOnly } = useDrawInputSettings();
   const guardRef = useRef<ReturnType<typeof createStylusPalmGuard> | null>(null);
   guardRef.current ??= createStylusPalmGuard();
@@ -54,7 +57,19 @@ export function useViewerTouchNavigation({ viewportRef, transformRef, viewportSi
         setZoomMode("custom");
       },
     });
+    const removeDoubleTap = panTool ? installBlankPageDoubleTap(host, {
+      layer: () => zoomLayerRef.current,
+      size: () => layerNaturalRef.current,
+      transform: () => transformRef.current,
+      reject: guard.rejectsTouch,
+      apply: (next, mode) => {
+        notifyViewerInteraction();
+        applyLiveTransform(next);
+        setZoomMode(mode);
+      },
+    }) : null;
     return () => {
+      removeDoubleTap?.();
       uninstall();
       root.removeEventListener("pointerup", end, true);
       root.removeEventListener("pointercancel", end, true);
@@ -62,6 +77,6 @@ export function useViewerTouchNavigation({ viewportRef, transformRef, viewportSi
       root.defaultView?.removeEventListener("blur", reset);
       reset();
     };
-  }, [stylusOnly, viewportRef, transformRef, viewportSizeRef, layerNaturalRef, canPan, isActive,
+  }, [stylusOnly, viewportRef, transformRef, viewportSizeRef, layerNaturalRef, canPan, panTool, zoomLayerRef, isActive,
     applyLiveTransform, notifyViewerInteraction, setZoomMode]);
 }

@@ -128,3 +128,67 @@ describe("Stamp picker: your own words", () => {
     expect(screen.queryByRole("option", { name: "NVR" })).toBeNull();
   });
 });
+
+describe("markup style editing", () => {
+  afterEach(cleanup);
+
+  it("allows replacing a cloud bump size without inserting a leading 1 or saving a blank field", () => {
+    const store = getStrokeStyleStore();
+    store.setToolStyle("shape-rect", { lineStyle: "cloud", cloudIntensity: 8 });
+    render(<AnnotationToolDock activeTool="shape-rect" />);
+    const input = screen.getByLabelText<HTMLInputElement>("Cloud bump size");
+    const size = () => store.getState().shapes["shape-rect"].cloudIntensity;
+    fireEvent.change(input, { target: { value: "" } });
+    expect(input.value).toBe("");
+    expect(size()).toBe(8);
+    fireEvent.change(input, { target: { value: input.value + "6" } });
+    expect(size()).toBe(6);
+    fireEvent.change(input, { target: { value: "" } });
+    fireEvent.blur(input);
+    expect(input.value).toBe("6");
+    fireEvent.change(input, { target: { value: "25" } });
+    expect(size()).toBe(20);
+  });
+
+  it("toggles text styles independently and keeps the current font size while changing both alignments", () => {
+    const store = getStrokeStyleStore();
+    store.setTextStyle({ widthPx: 16, textFormat: undefined });
+    render(<AnnotationToolDock activeTool="text" />);
+    const toggle = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    for (const name of ["Bold", "Italic", "Underline", "Strikethrough", "Align center", "Words at bottom"]) toggle(name);
+    expect(store.getState().text).toMatchObject({
+      widthPx: 16,
+      textFormat: { bold: true, italic: true, underline: true, strike: true, textAlign: "center", verticalAlign: "bottom" },
+    });
+    toggle("Italic");
+    expect(store.getState().text.textFormat?.italic).toBeFalsy();
+    expect(store.getState().text.textFormat?.bold).toBe(true);
+    toggle("Align left");
+    toggle("Words at top");
+    expect(store.getState().text.textFormat?.verticalAlign ?? "top").toBe("top");
+    expect(store.getState().text.textFormat?.textAlign ?? "left").toBe("left");
+  });
+
+  it("can add and clear a hatch without changing the fill", () => {
+    const store = getStrokeStyleStore();
+    store.setToolStyle("shape-ellipse", { fillColor: "#ff0000", fillOpacity: 0.4 });
+    render(<AnnotationToolDock activeTool="shape-ellipse" />);
+    for (const label of ["Crosshatch", "No hatch"]) {
+      fireEvent.click(screen.getByRole("button", { name: /^Hatch:/ }));
+      fireEvent.click(screen.getByRole("option", { name: label }));
+      const shape = store.getState().shapes["shape-ellipse"];
+      expect(shape.hatch).toBe(label === "Crosshatch" ? "crosshatch" : undefined);
+      expect(shape).toMatchObject({ fillColor: "#ff0000", fillOpacity: 0.4 });
+    }
+  });
+
+  it("switches a polyline between curved and straight paths", () => {
+    const store = getStrokeStyleStore();
+    render(<AnnotationToolDock activeTool="shape-polyline" />);
+    const toggle = screen.getByRole("button", { name: "Curve" });
+    fireEvent.click(toggle);
+    expect(store.getState().shapes["shape-polyline"].curved).toBe(true);
+    fireEvent.click(toggle);
+    expect(store.getState().shapes["shape-polyline"].curved).toBeFalsy();
+  });
+});

@@ -17,7 +17,12 @@ const LAST_GOOD_PAGE_LIST = "last-good-pages.json";
 async function cachedPages(floorId: string, filename = PAGE_LIST): Promise<PlanPage[]> {
   try {
     const parsed: unknown = JSON.parse(await FileSystem.readAsStringAsync(floorFolder(floorId) + filename));
-    return Array.isArray(parsed) ? (parsed as PlanPage[]) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((entry): entry is PlanPage =>
+      typeof entry?.id === "string" && typeof entry.storage_path === "string"
+      && Number.isInteger(entry.page) && entry.page >= 0 && entry.page < 9999
+      && (entry.updated_at == null || typeof entry.updated_at === "string")
+    ).sort((a, b) => a.page - b.page);
   } catch {
     return [];
   }
@@ -37,8 +42,9 @@ async function cachedPlan(floorId: string, page: number): Promise<string | null>
     if (known) return null;
     if (page !== 0) return null;
     // A copy saved before the phone kept a page list holds only the first page.
-    const jpg = names.find((name) => name.endsWith(".jpg"));
-    return jpg ? folder + jpg : null;
+    if (names.includes(PAGE_LIST) || names.includes(LAST_GOOD_PAGE_LIST)) return null;
+    const jpgs = names.filter((name) => name.endsWith(".jpg"));
+    return jpgs.length === 1 ? folder + jpgs[0] : null;
   } catch {
     return null;
   }
@@ -51,27 +57,44 @@ async function remotePages(floorId: string): Promise<PlanPage[]> {
     .eq("id", floorId)
     .maybeSingle();
   if (floorError) throw floorError;
-  const { data: rows, error } = await supabase
-    .from("floor_assets")
-    .select("id,storage_path,source_asset_id,original_filename,updated_at")
-    .eq("floor_id", floorId)
-    .eq("kind", "raster")
-    .is("deleted_at", null)
-    .order("updated_at", { ascending: false })
-    .limit(400);
-  if (error) throw error;
-  const pages = pagesFor(
-    (rows ?? []) as RasterRow[],
-    (floor as { active_asset_id?: string | null } | null)?.active_asset_id ?? null,
-  );
-  if (pages.length || !floor?.active_asset_id) return pages;
+  const activeId = floor?.active_asset_id ?? null;
+  const rows: RasterRow[] = [];
+  const seen = new Set<string>();
+  const batchSize = 400;
+  let total: number | null = null;
+  // Select the current drawing before paging. Older revisions can have newer
+  // previews. A partial or shifting index must never replace the offline one.
+  for (;;) {
+    const query = supabase.from("floor_assets")
+      .select("id,storage_path,source_asset_id,original_filename,updated_at", { count: "exact" })
+      .eq("floor_id", floorId)
+      .eq("kind", "raster")
+      .is("deleted_at", null);
+    if (activeId) query.eq("source_asset_id", activeId);
+    const { data, count, error } = await query
+      .order("updated_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(rows.length, rows.length + batchSize - 1);
+    if (error) throw error;
+    if (total !== null && total !== count) throw new Error("Plan changed while loading");
+    total = count ?? null;
+    for (const row of data ?? []) {
+      if (seen.has(row.id)) throw new Error("Plan changed while loading");
+      seen.add(row.id);
+      rows.push(row);
+    }
+    if (total === null ? (data?.length ?? 0) < batchSize : rows.length === total) break;
+    if (!data?.length || (total !== null && rows.length > total)) throw new Error("Incomplete plan index");
+  }
+  const pages = pagesFor(activeId ? rows.filter(row => row.source_asset_id === activeId) : rows, activeId);
+  if (!activeId || pages.length) return pages;
   const { data: source, error: sourceError } = await supabase.from("floor_assets")
     .select("id, storage_path, format, updated_at")
-    .eq("id", floor.active_asset_id).eq("floor_id", floorId).is("deleted_at", null).maybeSingle();
+    .eq("id", activeId).eq("floor_id", floorId).is("deleted_at", null).maybeSingle();
   if (sourceError) throw sourceError;
   return source && ["png", "jpg", "jpeg", "webp"].includes(source.format)
     ? [{ id: source.id, storage_path: source.storage_path, updated_at: source.updated_at, page: 0 }]
-    : [];
+    : pages;
 }
 
 async function download(floorId: string, entry: PlanPage): Promise<string | null> {
@@ -104,13 +127,18 @@ const listInFlight = new Map<string, Promise<PlanPage[]>>();
  * the list saved on this phone. Saves the list and drops pictures of older
  * drawings.
  */
+async function offlineIndex(floorId: string) {
+  const current = await cachedPages(floorId);
+  return current.length ? current : cachedPages(floorId, LAST_GOOD_PAGE_LIST);
+}
+
 function planPages(floorId: string): Promise<PlanPage[]> {
   const running = listInFlight.get(floorId);
   if (running) return running;
   const job = (async () => {
     try {
       const pages = await remotePages(floorId);
-      if (pages.length === 0) return await cachedPages(floorId);
+      if (pages.length === 0) return await offlineIndex(floorId);
       const folder = floorFolder(floorId);
       await FileSystem.makeDirectoryAsync(folder, { intermediates: true });
       const previous = await cachedPages(floorId);
@@ -127,7 +155,7 @@ function planPages(floorId: string): Promise<PlanPage[]> {
       }
       return pages;
     } catch {
-      return await cachedPages(floorId);
+      return await offlineIndex(floorId);
     }
   })().finally(() => listInFlight.delete(floorId));
   listInFlight.set(floorId, job);
@@ -144,23 +172,21 @@ export async function planPageCount(floorId: string): Promise<number> {
 const inFlight = new Map<string, Promise<string | null>>();
 
 /** A local file:// address for one page of the floor's plan, or null if there is none. */
-export function planImageUri(floorId: string, page = 0): Promise<string | null> {
-  const key = `${floorId}:${page}`;
-  const running = inFlight.get(key);
-  if (running) return running;
-  const job = loadPlan(floorId, page).finally(() => inFlight.delete(key));
-  inFlight.set(key, job);
-  return job;
+export async function planImageUri(floorId: string, page = 0): Promise<string | null> {
+  const entry = (await planPages(floorId)).find(candidate => candidate.page === page);
+  return entry ? loadPlan(floorId, entry) : cachedPlan(floorId, page);
 }
 
-async function loadPlan(floorId: string, page: number): Promise<string | null> {
-  try {
-    const entry = (await planPages(floorId)).find((candidate) => candidate.page === page);
-    if (!entry) return await cachedPlan(floorId, page);
-    return (await download(floorId, entry)) ?? (await cachedPlan(floorId, page));
-  } catch {
-    return await cachedPlan(floorId, page);
-  }
+function loadPlan(floorId: string, entry: PlanPage): Promise<string | null> {
+  const key = `${floorId}:${planCacheFilename(entry)}`;
+  const running = inFlight.get(key);
+  if (running) return running;
+  const job = download(floorId, entry)
+    .catch(() => null)
+    .then(uri => uri ?? cachedPlan(floorId, entry.page))
+    .finally(() => inFlight.delete(key));
+  inFlight.set(key, job);
+  return job;
 }
 
 /** Brings every page down, one at a time, so the whole drawing works with no signal. */
@@ -172,8 +198,8 @@ export async function savePlanPagesForOffline(floorId: string) {
   }
   let cached = 0;
   for (const entry of pages) {
-    const uri = await planImageUri(floorId, entry.page);
+    const uri = await loadPlan(floorId, entry);
     if (uri === floorFolder(floorId) + planCacheFilename(entry)) cached += 1;
   }
-  return { cached, total: pages.length };
+  return { cached, total: pages[pages.length - 1].page + 1 };
 }

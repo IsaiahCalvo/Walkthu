@@ -193,6 +193,20 @@ describe("auth actions", () => {
     expect(error.url).toContain("reset%20link");
   });
 
+  it("retains the walk on the sign-in page without putting the document in the reset email", async () => {
+    const form = credentials("person@example.com", "");
+    const next = "/walkthroughs/w1?share=1";
+    form.set("next", next);
+    const notice = await captureRedirect(requestPasswordResetAction(form));
+    expect(new URL(notice.url, "https://app.example").searchParams.get("next")).toBe(next);
+    const { redirectTo } = resetPasswordForEmailMock.mock.calls[0][1];
+    expect(new URL(redirectTo).searchParams.get("next")).toBe("/auth/update-password");
+
+    form.set("email", "invalid");
+    const retry = await captureRedirect(requestPasswordResetAction(form));
+    expect(new URL(retry.url, "https://app.example").searchParams.get("next")).toBe(next);
+  });
+
   it("answers the same whether or not a reset email exists", async () => {
     const sent = await captureRedirect(
       requestPasswordResetAction(credentials("person@example.com", "")),

@@ -14,7 +14,7 @@ export function checkWalkthroughName(raw: string): string | null {
 export function walkthroughNameProblem(raw: string): string | null {
   const name = raw.trim();
   if (!name) return "Name can't be blank.";
-  if (name.length > WALKTHROUGH_NAME_MAX) return `Name is too long (most ${WALKTHROUGH_NAME_MAX} letters).`;
+  if (name.length > WALKTHROUGH_NAME_MAX) return `Name is too long. Use up to ${WALKTHROUGH_NAME_MAX} characters.`;
   if (/[\x00-\x1f]/.test(name)) return "Name has a character that can't be saved.";
   return null;
 }

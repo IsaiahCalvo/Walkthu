@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useRouterLocation } from "@/lib/web-runtime/navigation";
+import { walkthroughReturnPath } from "@/lib/walkthrough-return-path";
 import { signOutAction } from "@/app/auth/actions";
 
 /**
@@ -104,6 +106,7 @@ export function WalkthroughWrongAccount({
   walkthroughId: string;
   signOut?: (formData: FormData) => void | Promise<void>;
 }) {
+  const { pathname, search } = useRouterLocation();
   return (
     <div className="flex h-full items-center justify-center bg-[var(--bg-canvas)] px-6">
       <div role="alert" className="max-w-md text-center" data-wrong-account>
@@ -125,7 +128,7 @@ export function WalkthroughWrongAccount({
             <input
               type="hidden"
               name="next"
-              value={`/walkthroughs/${encodeURIComponent(walkthroughId)}`}
+              value={walkthroughReturnPath(walkthroughId, new URLSearchParams(search), pathname)}
             />
             <button
               type="submit"
