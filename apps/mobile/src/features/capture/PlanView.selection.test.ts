@@ -3,6 +3,7 @@ import { createElement, createRef, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { LocalNode } from "@/storage/localDatabase";
 import { PlanView, type PlanZoomControls } from "./PlanView";
 import { makeStroke, markPoint, type PlanMark } from "./marks";
 
@@ -13,13 +14,14 @@ vi.mock("react", async () => {
 });
 
 type PagePress = {
-  onTouchStart: () => void;
   onPress: (event: { nativeEvent: { locationX: number; locationY: number } }) => void;
 };
-type Gesture = { onActivate: (event: { x: number; y: number }) => void; minPointers?: number };
+type Contact = { changedTouches: { id: number; x: number; y: number }[] };
+type Ink = { onTouchesDown: (event: Contact) => void; onTouchesUp: (event: Contact) => void; onTouchesMove: (event: Contact) => void };
+type Gesture = { onTouchesDown: (event: { numberOfTouches: number }) => void; onActivate: (event: { x: number; y: number }) => void; minPointers?: number };
 const host = vi.hoisted(() => ({
   layout: (_event: { nativeEvent: { layout: { width: number; height: number } } }) => {},
-  press: {} as PagePress, double: {} as Gesture, pan: {} as Gesture, pinch: {} as Gesture,
+  press: {} as PagePress, ink: {} as Ink, twoPan: {} as Gesture, pan: {} as Gesture, pinch: {} as Gesture,
 }));
 vi.mock("react-native", () => ({
   View: (props: { onLayout?: typeof host.layout; children: ReactNode }) => {
@@ -27,14 +29,15 @@ vi.mock("react-native", () => ({
     return props.children;
   },
   Pressable: (props: PagePress & { children: ReactNode }) => { host.press = props; return props.children; },
+  PanResponder: { create: () => ({ panHandlers: {} }) },
   StyleSheet: { absoluteFill: {} }, ActivityIndicator: () => null, Text: () => null,
 }));
 vi.mock("react-native-gesture-handler", () => ({
   GestureDetector: ({ children }: { children: ReactNode }) => children,
-  usePanGesture: (config: Gesture) => { if (!config.minPointers) host.pan = config; },
-  useTapGesture: (config: Gesture) => { host.double = config; },
+  usePanGesture: (config: Gesture) => { if (!config.minPointers) host.pan = config; else host.twoPan = config; },
+  PointerType: { STYLUS: 1, MOUSE: 2 },
   usePinchGesture: (config: Gesture) => { host.pinch = config; },
-  useManualGesture: () => ({}),
+  useManualGesture: (config: Ink) => { host.ink = config; },
   useSimultaneousGestures: () => ({}),
 }));
 vi.mock("react-native-reanimated", async () => {
@@ -44,6 +47,8 @@ vi.mock("react-native-reanimated", async () => {
     useSharedValue(initial: unknown) {
       return useRef({ value: initial, get() { return this.value; }, set(value: unknown) { this.value = value; } }).current;
     },
+    cancelAnimation: vi.fn(),
+    useAnimatedProps: (get: () => object) => get(),
     useAnimatedStyle: (get: () => object) => get(), withTiming: (value: unknown) => value,
   };
 });
@@ -52,7 +57,8 @@ vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => (
 vi.mock("@/theme", () => ({}));
 vi.mock("@/lib/planImage", () => ({}));
 vi.mock("@/components/ui", () => ({ Button: () => null }));
-vi.mock("./CategoryChips", () => ({}));
+vi.mock("./CategoryChips", () => ({ nodeTypeColor: () => "#aaa" }));
+vi.mock("./PlanRaster", () => ({ PlanRaster: () => null }));
 vi.mock("./PlanMarks", () => ({ PlanMarks: () => null }));
 vi.mock("./PlanPaper", () => ({ PlanPaper: () => null }));
 
@@ -78,7 +84,7 @@ function mount(changes: Partial<Parameters<typeof PlanView>[0]> = {}) {
   flushSync(() => host.layout({ nativeEvent: { layout: { width: 224, height: 424 } } }));
 }
 function tap(x = 100, y = 50) {
-  host.press.onTouchStart();
+  host.pinch.onTouchesDown({ numberOfTouches: 1 });
   host.press.onPress({ nativeEvent: { locationX: x, locationY: y } });
 }
 beforeEach(() => {
@@ -94,27 +100,78 @@ it("uses local unrotated page coordinates and scaled dimensions at 4×", () => {
   zoom.current!.apply(400);
   tap();
   expect(pick).toHaveBeenCalledWith({ xPct: 0.25, yPct: 0.25 }, 1600, 800, 4);
-  expect(select).not.toHaveBeenCalled();
-  vi.advanceTimersByTime(501);
+
   expect(select.mock.calls).toEqual([[mark]]);
   expect(page).not.toHaveBeenCalled();
 });
 
-it.each(["double", "pan", "pinch", "page", "draw", "node", "menu"] as const)(
-  "drops selection when interrupted by %s", mode => {
-    tap();
-    if (mode === "double") tap();
-    if (mode === "double" || mode === "pan" || mode === "pinch") {
-      host[mode].onActivate({ x: 120, y: 200 });
-    } else if (mode === "page") mount({ pageIndex: 1 });
-    else if (mode === "draw") mount({ drawTool: "pen" });
-    else if (mode === "node") mount({ placingPins: true });
-    else mount({ onSelectMark: undefined });
-    vi.advanceTimersByTime(1000);
+it.each(["pan", "pinch", "twoPan", "second finger"] as const)(
+  "suppresses a press released after %s, then accepts the next tap", mode => {
+    mount({ panOnly: true });
+    host.pinch.onTouchesDown({ numberOfTouches: 1 });
+    if (mode === "second finger") host.pinch.onTouchesDown({ numberOfTouches: 2 });
+    else host[mode].onActivate({ x: 120, y: 200 });
+    host.press.onPress({ nativeEvent: { locationX: 100, locationY: 50 } });
     expect(select).not.toHaveBeenCalled();
-    if (mode === "double") expect(zoom.current!.percent()).toBe(200);
+    expect(page).not.toHaveBeenCalled();
+    tap();
+    expect(select).toHaveBeenCalledWith(mark);
   },
 );
+
+it("keeps zoom when the selection toolbar changes the viewport", () => {
+  zoom.current!.apply(300);
+  flushSync(() => host.layout({ nativeEvent: { layout: { width: 224, height: 380 } } }));
+  expect(zoom.current!.percent()).toBe(300);
+});
+
+it("leaves blank double taps at the current zoom", () => {
+  pick.mockReturnValue(null);
+  zoom.current!.apply(200);
+  tap();
+  tap();
+  expect(page).toHaveBeenCalledTimes(2);
+  expect(zoom.current!.percent()).toBe(200);
+});
+
+it.each(["Box", "Lasso"] as const)("opens one mark on a quick %s tap but respects an existing batch", tool => {
+  const choose = vi.fn();
+  const batch = { tool, choose, busy: false, selected: [], removing: false };
+  const contact = (x: number) => ({ changedTouches: [{ id: 1, x, y: 212 }] });
+  mount({ batch });
+  flushSync(() => {
+    host.ink.onTouchesDown(contact(112));
+    host.ink.onTouchesUp(contact(115));
+  });
+  expect(select).toHaveBeenCalledWith(mark);
+  expect(choose).not.toHaveBeenCalled();
+  flushSync(() => {
+    host.ink.onTouchesDown(contact(112));
+    host.ink.onTouchesMove(contact(160));
+    host.ink.onTouchesUp(contact(112));
+  });
+  expect(choose).toHaveBeenCalledOnce();
+  mount({ batch: { ...batch, selected: [mark] } });
+  flushSync(() => {
+    host.ink.onTouchesDown(contact(112));
+    host.ink.onTouchesUp(contact(112));
+  });
+  expect(select).toHaveBeenCalledOnce();
+  expect(choose).toHaveBeenLastCalledWith([mark]);
+});
+
+it("opens the nearest node above a mark through the Box overlay", () => {
+  const onTapNode = vi.fn();
+  const nodes = [{ id: "near", x: 50, y: 50 }, { id: "far", x: 52, y: 50 }] as LocalNode[];
+  mount({ nodes, onTapNode, batch: { tool: "Box", removing: false, busy: false, selected: [], choose: vi.fn() } });
+  const event = { changedTouches: [{ id: 1, x: 112, y: 212 }] };
+  flushSync(() => {
+    host.ink.onTouchesDown(event);
+    host.ink.onTouchesUp(event);
+  });
+  expect(onTapNode).toHaveBeenCalledWith(nodes[0]);
+  expect(select).not.toHaveBeenCalled();
+});
 
 it("sends blank presses and node placement immediately and ignores drawing presses", () => {
   pick.mockReturnValueOnce(null);

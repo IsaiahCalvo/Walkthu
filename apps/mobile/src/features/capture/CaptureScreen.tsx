@@ -1,3 +1,5 @@
+import { SurveyIcon, type SurveyIconName } from "@/components/SurveyIcon";
+import { PlanDrawer } from "./PlanDrawer";
 import { DrawingPalette, PaintStrip } from "./DrawingPalette";
 import { paintFor, type ToolPaints } from "./toolPaint";
 import { validVertices } from "./vertexPath";
@@ -46,32 +48,16 @@ import * as Clipboard from "expo-clipboard";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Camera,
-  EllipsisVertical,
-  PencilLine,
-  Shapes,
-  Ruler,
-  Type,
-  ChevronDown,
-  ChevronLeft,
   ChevronRight,
-  CirclePlus,
   ClipboardPaste,
-  List,
   Copy,
-  Hand,
-  PanelsLeftRight,
-  Tags,
-  MousePointer2,
-  RefreshCw,
-  Redo2,
   StickyNote,
   Trash2,
-  Undo2,
 } from "lucide-react-native";
 import { Button, IconButton, SectionLabel, Sheet } from "@/components/ui";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { fonts, radii, radius } from "@/theme";
-import { ICON_STROKE, SHEET, VIEWER, pagePillLabel } from "@/phoneLayout";
+import { SHEET, VIEWER, pagePillLabel } from "@/phoneLayout";
 import { makeStyles, useTheme } from "@/appearance";
 import type { Session } from "@supabase/supabase-js";
 import {
@@ -223,6 +209,9 @@ export function CaptureScreen({
   const suiteOn = isMobileFeatureOn("suite");
   const trackerOn = isMobileFeatureOn("you-are-here");
   const tabs = ["Pages", "Search", "Bookmarks", "Notes", "Media", "Audio", "Summary"] as const;
+  const tabIcon: Record<typeof tabs[number], SurveyIconName> = {
+    Pages: "pages", Search: "search", Bookmarks: "bookmarks", Notes: "notes", Media: "media", Audio: "audio", Summary: "summary",
+  };
   const [tab, setTab] = useState<typeof tabs[number]>("Pages");
   function openPages() {
     setTab("Pages");
@@ -255,6 +244,7 @@ export function CaptureScreen({
   const [thread, setThread] = useState<CommentTarget | null>(null);
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
+  const [readText, setReadText] = useState(false);
   const [pdfPlan, setPdfPlan] = useState<SelectedPlan | null>(null);
   const uploadLock = useRef(false);
   const pendingPreview = useRef<SelectedPlan | null>(null);
@@ -371,7 +361,7 @@ export function CaptureScreen({
   const startingRecording = captureSnapshot.starting;
   // A quick double tap on Stop must not keep the take twice (#602).
   const stoppingRecording = captureSnapshot.stopping;
-  const [tool, setTool] = useState<"pan" | "select" | "node" | "counter" | "measure" | DrawTool>("select");
+  const [tool, setTool] = useState<"pan" | "select" | "node" | "counter" | "measure" | DrawTool>("pan");
   const [measureKind, setMeasureKind] = useState<MeasureKind>("Page scale");
   const [scaleByPage, setScaleByPage] = useState<Record<string, PageScale>>({});
   const [aspect, setAspect] = useState(0);
@@ -392,7 +382,7 @@ export function CaptureScreen({
   const markScope = JSON.stringify([session.user.id, currentFloor?.active_asset_id,
     activePage?.sourcePageIndex, activePage?.rotation, activePage?.blank]);
   function liveMark(pick: MarkPick | null) {
-    if (!pick || pick.scope !== markScope || !activePage || tool !== "select") return null;
+    if (!pick || pick.scope !== markScope || !activePage || (tool !== "select" && tool !== "pan")) return null;
     const picked = pick.mark;
     if (picked.walkthrough_id !== walkthrough.id || picked.floor_id !== floorId || picked.page_index !== pageIndex) return null;
     return annotations.visible.find(mark => mark.id === picked.id && mark.version === picked.version &&
@@ -494,26 +484,28 @@ export function CaptureScreen({
     ? [...shapes, ...labels, ...ink] : [...ink, ...shapes, ...labels];
   function openTools(active: boolean, next: DrawTool | "measure" | "counter") {
     setDrawTray(!active);
-    setTool(active ? "select" : next);
+    setTool(active ? "pan" : next);
   }
   const canStartBatch = Boolean(activePage && floorId && walkthrough.owner_id === session.user.id &&
     !adjusting && !uploading && !cameraOpen);
+  const recording = activeRecording !== null;
+  const savingForWeb = uploading || savingNote || closingNode || syncBusy || annotations.draft !== null;
   const batch = useBatchSelection(canStartBatch && tool === "select" && sheet === null ? batchScope : null,
-    annotations.visible, annotations.duplicateSelection);
-  function beginBatch(first?: PlanMark) {
+    annotations.visible, annotations.duplicateSelection, true,
+    currentFloor?.active_asset_id && pdfStart >= 0 && !recording && !savingForWeb
+      ? () => { setReadText(true); setSheet("pdf"); } : undefined);
+  function beginBatch(first?: PlanMark, mode: "Box" | "Tap" = "Tap") {
     if (!canStartBatch) return;
     setPickedMark(null);
     setSheet(null);
     setDrawTray(false);
     setTool("select");
-    batch.start(batchScope, first);
+    batch.start(batchScope, first, mode);
   }
   const [nodeSearch, setNodeSearch] = useState("");
   const [nodeCategory, setNodeCategory] = useState<CategoryFilter>("all");
   const [planFocus, setPlanFocus] = useState<{ nodeId: string; key: number } | null>(null);
 
-  const savingForWeb = uploading || savingNote || closingNode || syncBusy || annotations.draft !== null;
-  const recording = activeRecording !== null;
   const activeRecordingId = activeRecording?.recordingId ?? null;
   // This screen's Stop pill covers its own take; any other live take gets
   // the app-wide Stop bar.
@@ -1274,6 +1266,7 @@ export function CaptureScreen({
       return;
     }
     setSelectedNodeId(null);
+    setPickedMark(null);
   }
 
   function openNotes() {
@@ -1292,10 +1285,10 @@ export function CaptureScreen({
           onPress={() => void handleBack()}
           style={styles.headerButton}
         >
-          <ChevronLeft size={VIEWER.headerGlyph + 3} color={colors.ink} strokeWidth={ICON_STROKE} />
+          <SurveyIcon name="back" size={VIEWER.headerGlyph} color={colors.ink} />
         </IconButton>
         <IconButton label={syncBusy ? "Syncing" : "Sync now"} disabled={syncBusy || dirtyAdjustment} onPress={() => void runSync()} style={styles.headerButton}>
-          <RefreshCw size={VIEWER.headerGlyph} color={colors.ink} strokeWidth={ICON_STROKE} />
+          <SurveyIcon name="sync" size={VIEWER.headerGlyph} color={colors.ink} />
         </IconButton>
         <View style={styles.pageNav}>
           <IconButton
@@ -1304,7 +1297,7 @@ export function CaptureScreen({
             onPress={() => goToPage(pages[position - 1].pageIndex)}
             style={[styles.pageArrow, { width: arrowWidth }]}
           >
-            <ChevronLeft size={16} color={colors.ink} strokeWidth={ICON_STROKE} />
+            <SurveyIcon name="previous" size={16} color={colors.ink} />
           </IconButton>
           <Pressable
             accessibilityRole="button"
@@ -1318,7 +1311,7 @@ export function CaptureScreen({
             <Text numberOfLines={1} adjustsFontSizeToFit style={styles.pageText}>{pageCount ? pagePillLabel(position, pageCount) : "0 / 0"}</Text>
             <View style={styles.pageDivider} />
             <View style={styles.pageChevron}>
-              <ChevronDown size={12} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+              <SurveyIcon name="down" size={12} color={colors.inkMuted} />
             </View>
           </Pressable>
           <IconButton
@@ -1327,20 +1320,28 @@ export function CaptureScreen({
             onPress={() => goToPage(pages[position + 1].pageIndex)}
             style={[styles.pageArrow, { width: arrowWidth }]}
           >
-            <ChevronRight size={16} color={colors.ink} strokeWidth={ICON_STROKE} />
+            <SurveyIcon name="next" size={16} color={colors.ink} />
           </IconButton>
         </View>
         <IconButton label="Undo markup" disabled={Boolean(adjusting || batch.gesture?.busy) || !annotations.history.undo.length}
           onPress={() => annotations.restoreHistory("undo")} style={[styles.headerButton, { paddingLeft: 8 }]}>
-          <Undo2 size={VIEWER.undoGlyph + 2} color={colors.ink} strokeWidth={ICON_STROKE} />
+          <SurveyIcon name="undo" size={VIEWER.undoGlyph} color={colors.ink} />
         </IconButton>
         <IconButton label="Redo markup" disabled={Boolean(adjusting || batch.gesture?.busy) || !annotations.history.redo.length}
           onPress={() => annotations.restoreHistory("redo")} style={[styles.headerButton, { paddingRight: 8 }]}>
-          <Redo2 size={VIEWER.undoGlyph + 2} color={colors.ink} strokeWidth={ICON_STROKE} />
+          <SurveyIcon name="redo" size={VIEWER.undoGlyph} color={colors.ink} />
         </IconButton>
       </View>
 
       {batch.controls}
+      {tool === "node" && <View style={styles.nodeSettings}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Category for new nodes" onPress={() => setSheet("category")}
+          style={[styles.stripChip, styles.nodeChoice]}>
+          <SurveyIcon name="category" size={16} color={newCategory?.color ?? colors.ink} />
+          <Text numberOfLines={1} style={styles.stripTextSelected}>{newCategory?.name ?? "Choose category"}</Text>
+          <SurveyIcon name="down" size={12} color={colors.inkMuted} />
+        </Pressable>
+      </View>}
 
       {/* Survey's tool strip: a 36px band under the header while a draw tool is chosen. */}
       {drawTray ? (
@@ -1424,7 +1425,7 @@ export function CaptureScreen({
           )}
           <Pressable accessibilityRole="button" accessibilityLabel="More tools on web"
             onPress={() => setSheet("webTools")} style={styles.stripChip}>
-            <EllipsisVertical size={16} color={colors.inkSoft} style={{ transform: [{ rotate: "90deg" }] }} />
+            <SurveyIcon name="moreHorizontal" size={16} color={colors.inkSoft} />
           </Pressable>
         </ScrollView>
       ) : null}
@@ -1453,44 +1454,35 @@ export function CaptureScreen({
         <View style={styles.rail}>
           <ScrollView style={styles.grow} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
             <IconButton style={styles.railButton} label="Pan" disabled={Boolean(adjusting)} active={tool === "pan"}
-              onPress={() => { setTool("pan"); setDrawTray(false); setSelectedNodeId(null); }}>
-              <Hand size={VIEWER.railGlyph} color={tool === "pan" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+              onPress={() => { setTool("pan"); setDrawTray(false); }}>
+              <SurveyIcon name="pan" size={VIEWER.railGlyph} color={tool === "pan" ? colors.accent : colors.inkSoft} />
             </IconButton>
             <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => {
-              if (tool === "select" && canStartBatch && !batch.gesture) beginBatch();
+              if (canStartBatch && !batch.gesture) beginBatch(undefined, "Box");
               else { setTool("select"); setDrawTray(false); }
             }}>
-              <MousePointer2 size={VIEWER.railGlyph} color={tool === "select" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+              <SurveyIcon name="select" size={VIEWER.railGlyph} color={tool === "select" ? colors.accent : colors.inkSoft} />
             </IconButton>
             <View style={styles.railRule} />
             <IconButton style={styles.railButton} label="Draw" disabled={Boolean(adjusting)} active={inkTool}
               onPress={() => openTools(inkTool, "pen")}>
-              <PencilLine size={VIEWER.railGlyph} color={inkTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+              <SurveyIcon name="draw" size={VIEWER.railGlyph} color={inkTool ? colors.accent : colors.inkSoft} />
             </IconButton>
             <IconButton style={styles.railButton} label="Shapes" disabled={Boolean(adjusting)} active={shapeTool}
               onPress={() => openTools(shapeTool, "rectangle")}>
-              <Shapes size={VIEWER.railGlyph} color={shapeTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+              <SurveyIcon name="shapes" size={VIEWER.railGlyph} color={shapeTool ? colors.accent : colors.inkSoft} />
             </IconButton>
             <IconButton style={styles.railButton} label="Text tools" disabled={Boolean(adjusting)} active={textTool}
               onPress={() => openTools(textTool, "text")}>
-              <Type size={VIEWER.railGlyph} color={textTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+              <SurveyIcon name="text" size={VIEWER.railGlyph} color={textTool ? colors.accent : colors.inkSoft} />
             </IconButton>
             <IconButton style={styles.railButton} label="Measure" disabled={Boolean(adjusting)} active={measuring || counting}
               onPress={() => openTools(measuring || counting, "measure")}>
-              <Ruler size={VIEWER.railGlyph} color={measuring || counting ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+              <SurveyIcon name="measure" size={VIEWER.railGlyph} color={measuring || counting ? colors.accent : colors.inkSoft} />
             </IconButton>
             <View style={styles.railRule} />
-            <IconButton style={styles.railButton} label="Place nodes" disabled={Boolean(adjusting)} active={tool === "node"} onPress={() => { setTool("node"); setDrawTray(false); }}>
-              <CirclePlus size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
-            </IconButton>
-            <IconButton style={styles.railButton} label="Photo or video" disabled={Boolean(adjusting)} onPress={chooseMediaSource}>
-              <Camera size={VIEWER.railGlyph} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
-            </IconButton>
-            <IconButton style={styles.railButton} label="Notes" disabled={Boolean(adjusting)} onPress={openNotes}>
-              <StickyNote size={VIEWER.railGlyph} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
-            </IconButton>
-            <IconButton style={styles.railButton} label="All nodes" disabled={Boolean(adjusting)} active={sheet === "nodes"} onPress={openNodeList}>
-              <List size={VIEWER.railGlyph} color={sheet === "nodes" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            <IconButton style={styles.railButton} label="Place nodes" disabled={Boolean(adjusting)} active={tool === "node"} onPress={() => { setTool(tool === "node" ? "pan" : "node"); setDrawTray(false); }}>
+              <SurveyIcon name="node" size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} />
             </IconButton>
           </ScrollView>
           {/* Survey pins More at the foot of the rail. */}
@@ -1499,12 +1491,15 @@ export function CaptureScreen({
               setZoomPercent(zoomControls.current?.percent() ?? null);
               setSheet("menu");
             }}>
-              <EllipsisVertical size={VIEWER.railGlyph} color={sheet === "menu" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+              <SurveyIcon name="more" size={VIEWER.railGlyph} color={sheet === "menu" ? colors.accent : colors.inkSoft} />
             </IconButton>
           </View>
         </View>
         <View style={styles.grow}>
         {!activePage ? <Text style={styles.sheetNote}>There are no visible pages on this floor.</Text> : <PlanView
+          detailScope={floorId && currentFloor?.active_asset_id && sheet !== "pdf"
+            ? { userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }
+            : undefined}
           paper={paper}
           key={`${floorId}:${pageIndex}:${activePage.rotation ?? 0}`}
           sheet={activePage}
@@ -1554,7 +1549,7 @@ export function CaptureScreen({
             },
             close: () => setAdjustment(current => current === adjusting ? null : current),
           } : undefined}
-          onSelectMark={tool === "select" && !batch.gesture && sheet === null && !adjusting && !cameraOpen && !pdfPlan ? mark => {
+          onSelectMark={(tool === "select" || tool === "pan") && sheet === null && !adjusting && !cameraOpen && !pdfPlan ? mark => {
             setPickedMark({ scope: markScope, mark });
             setSheet(current => current ?? "mark");
           } : undefined}
@@ -1623,7 +1618,7 @@ export function CaptureScreen({
       {sheet === "pdf" && floorId && currentFloor?.active_asset_id && pdfStart >= 0 ? (
         <PdfSheetEditor key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id,
           floorId, assetId: currentFloor.active_asset_id }} pages={pdfPages} start={pdfStart}
-          preview={showPreview} close={() => setSheet(null)} />
+          initialReading={readText} preview={showPreview} close={() => { setReadText(false); setSheet(null); }} />
       ) : null}
       {thread && <MarkComments target={thread} close={() => setThread(null)} />}
       <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version : "none"} mark={selectedMark}
@@ -1666,7 +1661,7 @@ export function CaptureScreen({
         {adjusting ? <Text style={styles.sheetNote}>Tap Done or Cancel on the plan before leaving this adjustment.</Text> : null}
         {canStartBatch ? <Button label="Select multiple marks" onPress={() => beginBatch()} /> : null}
         {currentFloor?.active_asset_id && pdfStart >= 0 && <Button label="PDF text and shapes"
-          disabled={Boolean(adjusting || recording || savingForWeb)} onPress={() => setSheet("pdf")} />}
+          disabled={Boolean(adjusting || recording || savingForWeb)} onPress={() => { setReadText(false); setSheet("pdf"); }} />}
         <Button label="Share or export" disabled={Boolean(adjusting)} onPress={() => setSheet("share")} />
         <Button label="More tools on web" disabled={Boolean(adjusting)} onPress={() => setSheet("webTools")} />
         <Button label="Upload Floor Plan (PDF or Image)" kind="primary" disabled={uploading || Boolean(adjusting)}
@@ -1731,28 +1726,28 @@ export function CaptureScreen({
         <View style={styles.dockSide}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Category for new nodes"
-            accessibilityValue={{ text: newCategory?.name ?? "No category" }}
+            accessibilityLabel="All nodes"
             disabled={Boolean(adjusting)}
             hitSlop={7}
-            onPress={() => setSheet("category")}
+            onPress={openNodeList}
             style={({ pressed }) => [styles.notesButton, adjusting && styles.dim, pressed && styles.glyphPressed]}
           >
-            <Tags size={VIEWER.dockGlyph} color={newCategory?.color ?? colors.ink} strokeWidth={ICON_STROKE} />
+            <SurveyIcon name="nodes" size={VIEWER.dockGlyph} color={colors.ink} />
           </Pressable>
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Pages"
+          accessibilityLabel={sheet === "pages" ? "Close panel" : tab}
+          accessibilityState={{ expanded: sheet === "pages" }}
           accessibilityHint="Search, bookmarks, notes, media, audio and summary"
           disabled={Boolean(adjusting)}
           hitSlop={7}
-          onPress={openPages}
+          onPress={() => setSheet(current => current === "pages" ? null : "pages")}
           style={({ pressed }) => [styles.categoryPill, adjusting && styles.dim, pressed && styles.pressed]}
         >
-          <PanelsLeftRight size={17} color={colors.ink} strokeWidth={ICON_STROKE} />
-          <Text style={styles.categoryText}>Pages</Text>
-          <ChevronDown size={12} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+          <SurveyIcon name={tabIcon[tab]} size={VIEWER.dockGlyph} color={colors.ink} />
+          <Text style={styles.categoryText}>{tab}</Text>
+          <SurveyIcon name="down" size={12} color={colors.inkMuted} />
         </Pressable>
 
         <View style={[styles.dockSide, styles.dockSideEnd]}>
@@ -2027,15 +2022,14 @@ export function CaptureScreen({
         )}
       </Sheet>
 
-      <Sheet visible={sheet === "pages"} title={tab === "Pages" ? `Pages · ${pageCount}` : tab} onClose={() => setSheet(null)}>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
-          {tabs.map(item => <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }}
-            onPress={() => setTab(item)}
-            style={{ minHeight: 44, paddingHorizontal: 9, justifyContent: "center", borderBottomWidth: 2,
-              borderColor: tab === item ? colors.accent : "transparent" }}>
-            <Text style={{ color: tab === item ? colors.accent : colors.ink, fontFamily: fonts.semibold }}>{item}</Text>
+      <PlanDrawer visible={sheet === "pages"} title={tab === "Pages" ? `Pages · ${pageCount}` : tab} onClose={() => setSheet(null)}
+        tabs={<View style={styles.tabs} accessibilityRole="tablist">
+          {tabs.map(item => <Pressable key={item} accessibilityRole="tab" accessibilityLabel={item}
+            accessibilityState={{ selected: tab === item }} onPress={() => { Keyboard.dismiss(); setTab(item); }}
+            style={({ pressed }) => [styles.tab, pressed && styles.glyphPressed]}>
+            <SurveyIcon name={tabIcon[item]} size={18} color={tab === item ? colors.accent : colors.inkMuted} />
           </Pressable>)}
-        </View>
+        </View>}>
         {sheet === "pages" && tab === "Search" && (currentFloor?.active_asset_id && floorId && pdfPages.length ?
           <PdfPageSearch key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }}
             pages={pages} go={goToPage} /> : <Text style={styles.sheetNote}>Open a PDF to search its text.</Text>)}
@@ -2054,23 +2048,30 @@ export function CaptureScreen({
             </Pressable>
           ))}
         </>}
-        {sheet === "pages" && tab === "Media" && <HubMedia key={JSON.stringify([session.user.id, walkthrough.id])}
-          owner={session.user.id} walk={walkthrough.id} media={media} />}
+        {sheet === "pages" && tab === "Media" && <>
+          <Button label="Photo or video" onPress={() => { setSheet(null); chooseMediaSource(); }}
+            icon={<SurveyIcon name="camera" color={colors.ink} size={16} />} />
+          <HubMedia key={JSON.stringify([session.user.id, walkthrough.id])}
+          owner={session.user.id} walk={walkthrough.id} media={media} /></>}
         {sheet === "pages" && (tab === "Audio" || tab === "Summary") && ((captureSnapshot.active || startingRecording || stoppingRecording) && tab === "Audio" ?
           <Text style={styles.sheetNote}>Stop recording before playing audio.</Text> :
           <RecordingPanel key={JSON.stringify([session.user.id, walkthrough.id, tab])} owner={session.user.id}
             walk={walkthrough.id} summary={tab === "Summary"} />)}
         {tab === "Pages" && <>
         {!pageCount ? <Text style={styles.sheetNote}>There are no visible pages on this floor.</Text> : null}
-        {sheet === "pages" && pageCount > 1 ? <PageJump count={pageCount} onGo={index => goToPage(pages[index].pageIndex)} /> : null}
-        {pageCount > 1 ? (
-          <View style={styles.pageGrid}>
+        {sheet === "pages" && pageCount > 1 && <View style={styles.pageControls}>
+          <View style={styles.jump}><PageJump count={pageCount} onGo={index => goToPage(pages[index].pageIndex)} /></View>
+          <View style={styles.gridChoices}>
             {[1, 2, 3].map(size => (
-              <Button key={size} label={size === 1 ? "1 column" : size + " columns"}
-                disabled={columns === size} onPress={() => setColumns(size)} />
+              <Pressable key={size} accessibilityRole="button" accessibilityLabel={size === 1 ? "1 column" : size + " columns"}
+                accessibilityState={{ selected: columns === size }} disabled={columns === size} onPress={() => setColumns(size)}
+                style={[styles.gridChoice, size === columns && styles.gridChosen]}>
+                {Array.from({ length: size }, (_, index) => <View key={index} style={[styles.gridLine,
+                  { width: 16 / size - 1, borderColor: size === columns ? colors.accent : colors.inkMuted }]} />)}
+              </Pressable>
             ))}
           </View>
-        ) : null}
+        </View>}
         {floorId ? (
           <View style={styles.pageGrid}>
             {pages.map((entry, index) => (
@@ -2081,7 +2082,7 @@ export function CaptureScreen({
                 pageNumber={index + 1}
                 sheet={entry}
                 editedPreview={previews[pdfScope + ":" + entry.pageIndex]}
-                width={Math.floor((Math.min(screenWidth, 640) - 2 * SHEET.inset - 10 * (columns - 1)) / columns)}
+                width={Math.floor((Math.min(screenWidth - insets.left - insets.right, 640) - 2 * SHEET.inset - 10 * (columns - 1)) / columns)}
                 nodes={nodesOnPage(visibleNodes, floorId, entry.pageIndex)}
                 nodeTypes={nodeTypes}
                 current={index === position}
@@ -2091,7 +2092,7 @@ export function CaptureScreen({
           </View>
         ) : null}
         </>}
-      </Sheet>
+      </PlanDrawer>
 
       <Sheet visible={sheet === "category"} title="Category for new nodes" onClose={() => setSheet(null)}>
         {nodeTypes.length === 0 ? (
@@ -2145,6 +2146,16 @@ const useStyles = makeStyles((colors) => ({
   },
   pageDivider: { width: 1, height: 12, backgroundColor: colors.rule },
   pageChevron: { width: 26, alignItems: "center", justifyContent: "center" },
+  tabs: { flexDirection: "row", justifyContent: "center", paddingHorizontal: 6, borderBottomWidth: 1, borderColor: colors.rule },
+  tab: { height: 44, maxWidth: 48, flex: 1, alignItems: "center", justifyContent: "center" },
+  nodeSettings: { height: VIEWER.stripHeight, backgroundColor: colors.paper, alignItems: "center" },
+  nodeChoice: { height: VIEWER.stripHeight, maxWidth: "85%", flexDirection: "row", alignItems: "center", gap: 8 },
+  pageControls: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
+  jump: { flexGrow: 1, flexBasis: 186 },
+  gridChoices: { flexDirection: "row", backgroundColor: colors.paperRaised, borderRadius: 9 },
+  gridChoice: { width: 44, height: 44, flexDirection: "row", gap: 2, alignItems: "center", justifyContent: "center", borderRadius: 9 },
+  gridChosen: { backgroundColor: colors.accentTint },
+  gridLine: { height: 16, borderWidth: 1.25, borderRadius: 1 },
   pageGrid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 10 },
   pageText: { flex: 1, textAlign: "center", fontFamily: fonts.semibold, fontSize: 11, letterSpacing: -0.1, color: colors.ink, fontVariant: ["tabular-nums"] },
   screen: { flex: 1, backgroundColor: colors.paperDeep },

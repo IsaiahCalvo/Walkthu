@@ -15,21 +15,25 @@ type Session = {
   message: string;
 };
 
-export function useBatchSelection(scope: string | null, visible: PlanMark[], duplicate: (marks: PlanMark[]) => Promise<void>) {
+export function useBatchSelection(scope: string | null, visible: PlanMark[], duplicate: (marks: PlanMark[]) => Promise<void>, resumeSelect = false, readText?: () => void) {
   const [session, setSession] = useState<Session | null>(null);
+  const lastMode = useRef<BatchTool>("Box");
   const writing = useRef(false);
   const active = session && session.scope === scope ? session : null;
   const stale = active?.selected.some(mark => !visible.some(row => row.id === mark.id &&
     row.version === mark.version && row.kind === mark.kind && sameStroke(mark.stroke, row.stroke) && batchEligible(row)));
   useLayoutEffect(() => {
-    if (session && !active) setSession(null);
+    if (active) lastMode.current = active.tool;
+    if (!active && scope && resumeSelect) {
+      setSession({ scope, key: Symbol(), tool: lastMode.current, selected: [], removing: false, busy: false, message: "" });
+    } else if (session && !active) setSession(null);
     else if (active && stale) setSession({ ...active, selected: [], removing: false,
       message: "Marks changed. Select again." });
-  }, [session, active, stale]);
+  }, [session, active, stale, scope, resumeSelect]);
 
-  function start(key: string, first?: PlanMark) {
+  function start(key: string, first?: PlanMark, tool: BatchTool = "Tap") {
     if (writing.current) return;
-    setSession({ scope: key, key: Symbol(), tool: "Tap", removing: false,
+    setSession({ scope: key, key: Symbol(), tool, removing: false,
       selected: first && batchEligible(first) ? [first] : [], message: "", busy: false });
   }
 
@@ -71,34 +75,39 @@ export function useBatchSelection(scope: string | null, visible: PlanMark[], dup
       });
     },
   };
-  return { start, gesture, controls: <BatchControls session={active} patch={patch} copy={copy} close={close} /> };
+  return { start, gesture, controls: <BatchControls readText={readText} session={active} patch={patch} copy={copy} close={close} /> };
 }
 
-function BatchControls({ session, patch, close, copy }: {
+function BatchControls({ session, patch, close, copy, readText }: {
+  readText?: () => void;
   session: Session; patch: (values: Partial<Session>) => void; close: () => void; copy: () => void;
 }) {
   const { type } = useTheme();
   const styles = useStyles();
   const { selected, busy, tool, removing, message } = session;
   function choice(label: string, action: () => void, chosen?: boolean, disabled = false) {
-    return <Pressable key={label} accessibilityRole="button" accessibilityLabel={label}
+    const mode = ["Tap", "Box", "Lasso", "Text"].includes(label);
+    return <Pressable hitSlop={mode ? { top: 6, bottom: 6 } : undefined} key={label} accessibilityRole="button" accessibilityLabel={label}
       accessibilityState={{ selected: chosen, disabled: disabled || busy }} disabled={disabled || busy} onPress={action}
-      style={({ pressed }) => [styles.chip, chosen && styles.active, (pressed || disabled || busy) && styles.dim]}>
+      style={({ pressed }) => [mode ? styles.mode : styles.chip, chosen && (mode ? styles.chosen : styles.active), (pressed || disabled || busy) && styles.dim]}>
       <Text style={type.label}>{label}</Text>
     </Pressable>;
   }
   return <View style={styles.bar}>
-    <View style={styles.line}>
-      {(["Tap", "Box", "Lasso"] as const).map(method => choice(method, () => patch({ tool: method }), tool === method))}
-      <View style={styles.rule} />
-      {choice("Add", () => patch({ removing: false }), !removing)}
-      {choice("Remove", () => patch({ removing: true }), removing, !selected.length)}
+    <View style={[styles.line, !selected.length && styles.center]}>
+      <View style={styles.modes}>
+        {(["Box", "Lasso"] as const).map(method => choice(method, () => patch({ tool: method }), tool === method))}
+        {readText && !selected.length && tool !== "Tap" ? choice("Text", readText) :
+          choice("Tap", () => patch({ tool: "Tap" }), tool === "Tap")}
+      </View>
+      {!!selected.length && choice("Add", () => patch({ removing: false }), !removing)}
+      {!!selected.length && choice("Remove", () => patch({ removing: true }), removing, !selected.length)}
     </View>
-    <View style={styles.line}>
+    {!!selected.length && <View style={styles.line}>
       <Text style={[type.body, styles.count]} accessibilityLiveRegion="polite">{selected.length} selected</Text>
       {choice(busy ? "Copying…" : "Duplicate", copy, undefined, !selected.length)}
       {choice("Cancel", close)}
-    </View>
+    </View>}
     {message ? <Text accessibilityRole="alert" style={type.body}>{message}</Text> : null}
   </View>;
 }
@@ -110,6 +119,9 @@ const useStyles = makeStyles(colors => ({
     borderRadius: 8, borderColor: colors.rule, borderWidth: 1, backgroundColor: colors.paperRaised },
   active: { backgroundColor: colors.accentTint, borderColor: colors.accent, borderWidth: 2 },
   count: { flexGrow: 1, paddingHorizontal: 5 },
-  rule: { width: 1, height: 24, backgroundColor: colors.ruleStrong },
+  center: { justifyContent: "center" },
+  modes: { flexDirection: "row", padding: 2, backgroundColor: colors.paperRaised, borderRadius: 9 },
+  mode: { minWidth: 50, minHeight: 32, paddingHorizontal: 5, alignItems: "center", justifyContent: "center", borderRadius: 7 },
+  chosen: { backgroundColor: colors.accentTint },
   dim: { opacity: 0.45 },
 }));

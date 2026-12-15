@@ -1,14 +1,11 @@
 import { useRef, useState, type ComponentRef } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { ArrowUpRight, ChevronDown, ChevronRight, Circle, Cloud, Eraser, Highlighter, MessageSquareText, Minus,
-  Pentagon, PencilLine, Plus, Square, Spline, Type } from "lucide-react-native";
+import { SurveyIcon } from "@/components/SurveyIcon";
 import { makeStyles, useTheme } from "@/appearance";
 import { fonts } from "@/theme";
 import type { DrawTool } from "./marks";
 import { paintFor, points, type PaintTool, type ToolPaint, type ToolPaints } from "./toolPaint";
 
-const icons = { arrow: ArrowUpRight, pen: PencilLine, highlighter: Highlighter, line: Minus, eraser: Eraser,
-  polygon: Pentagon, polyline: Spline, rectangle: Square, ellipse: Circle, cloud: Cloud, text: Type, callout: MessageSquareText };
 const swatches = { Red: "#ff0000", Blue: "#3388ff", Green: "#00b878", Yellow: "#ffff00", Black: "#000000", White: "#ffffff", Crimson: "#c42747" };
 
 export function PaintStrip({ tool, paint, change }: { tool: PaintTool; paint: ToolPaint; change: (value: ToolPaint) => void }) {
@@ -31,7 +28,7 @@ export function PaintStrip({ tool, paint, change }: { tool: PaintTool; paint: To
       </Pressable>) : tool !== "text" && <>
       <Pressable accessibilityRole="button" accessibilityLabel="Stroke width" accessibilityValue={{ text: width + " pt" }}
         accessibilityState={{ expanded: menu === "width" }} style={styles.width} onPress={() => setMenu(menu ? null : "width")}>
-        <Text style={styles.value}>{width} pt</Text><ChevronDown size={12} color={colors.ink} />
+        <Text style={styles.value}>{width} pt</Text><SurveyIcon name="down" size={12} color={colors.ink} />
       </Pressable>
       {menu === "width" && widths.map(pt => <Pressable key={pt} accessibilityRole="button" accessibilityLabel={pt + " pt"}
         accessibilityState={{ selected: pt === width }} style={[styles.choice, width === pt && styles.active]}
@@ -61,23 +58,22 @@ export function DrawingPalette({ tool, tools, paints, pick, raised }: {
         snapToInterval={44} decelerationRate="fast"
         style={{ width: step, flexShrink: 1, flexGrow: 0 }} contentContainerStyle={{ alignItems: "center" }}>
         {tools.map(entry => {
-          const Icon = icons[entry];
           const paint = entry === "eraser" ? undefined : paintFor(entry, paints);
           return <Pressable key={entry} accessibilityRole="button" accessibilityLabel={entry}
             accessibilityState={{ selected: tool === entry }} onPress={() => pick(entry)}
             style={[styles.slot, tool === entry && styles.active]}>
             <Text style={styles.caption}>{paint?.widthPx ? points(paint.widthPx) : ""}</Text>
-            <Icon size={17} strokeWidth={1.8} color={!paint || paint.color === "#000000" ? colors.ink : paint.color} />
+            <SurveyIcon name={entry === "text" ? "textBox" : entry} size={17} color={!paint || paint.color === "#000000" ? colors.ink : paint.color} />
           </Pressable>;
         })}
       </ScrollView>}
       {tool && overflow && <Pressable accessibilityRole="button" accessibilityLabel={atEnd ? "First tools" : "More drawing tools"}
         style={styles.slot} onPress={() => scroll.current?.scrollTo({ x: atEnd ? 0 : Math.min(offset + step, (tools.length - count) * 44) })}>
-        <ChevronRight size={17} color={colors.inkSoft} style={atEnd ? { transform: [{ rotate: "180deg" }] } : undefined} />
+        <SurveyIcon name={atEnd ? "previous" : "next"} size={17} color={colors.inkSoft} />
       </Pressable>}
       {!tool && <Pressable accessibilityRole="button" accessibilityLabel={expanded ? "Hide drawing tools" : "Show drawing tools"}
         style={styles.slot} onPress={() => setExpanded(!expanded)}>
-        <Plus size={18} color={colors.ink} style={expanded ? { transform: [{ rotate: "45deg" }] } : undefined} />
+        <SurveyIcon name={expanded ? "close" : "plus"} size={18} color={colors.ink} />
       </Pressable>}
     </View>
   </View>;

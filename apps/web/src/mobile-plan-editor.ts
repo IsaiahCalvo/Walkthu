@@ -1,3 +1,4 @@
+import { detailCanvas, type Detail } from "./mobile-plan-detail";
 import { pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
 import { pdfjsFontOptions, pdfWorkerUrl } from "./lib/pdfjs-assets";
@@ -15,7 +16,7 @@ import { copyOrigin, type CopyScope } from "./lib/imported-copy-origin";
 import { parsePersistedImportedPdfAnnotationEdit, validateImportedPdfAnnotationEditProposal } from "./lib/imported-pdf-annotation-edit-contract";
 
 type Sheet = CopyScope & { pageIndex: number; sourcePageIndex: number; rotation?: number };
-type Input = { sizeOnly?: boolean; previewOnly?: boolean; url: string; sheet: Sheet; rows: Record<string, unknown>[] };
+type Input = { detail?: Detail; sizeOnly?: boolean; previewOnly?: boolean; url: string; sheet: Sheet; rows: Record<string, unknown>[] };
 type SearchInput = {
   id: number; url: string; sources: number[]; query: string; matchCase: boolean; wholeWord: boolean;
 };
@@ -94,7 +95,7 @@ bridge.searchPages = async ({ id, url, sources, query, matchCase, wholeWord }) =
   }
 };
 
-bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly }) => {
+bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail }) => {
   const attempt = ++generation;
   cleanup();
   bridge.pdfCommand = undefined;
@@ -118,11 +119,12 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly }) => {
     }
     const viewport = page.getViewport({ scale });
     const { width, height } = viewport;
-    const ratio = Math.min(2, 2600 / Math.max(width, height));
+    const crop = previewOnly && detail ? detailCanvas(detail, width, height) : null;
+    const ratio = crop?.ratio ?? Math.min(2, 2600 / Math.max(width, height));
     const bitmap = document.createElement("canvas");
     const raster = page.getViewport({ scale: scale * ratio });
-    canvas.width = bitmap.width = Math.ceil(raster.width);
-    canvas.height = bitmap.height = Math.ceil(raster.height);
+    canvas.width = bitmap.width = crop?.width ?? Math.ceil(raster.width);
+    canvas.height = bitmap.height = crop?.height ?? Math.ceil(raster.height);
     const raw = await page.getAnnotations({ intent: "display" });
     const shapes = raw.flatMap((item, index) => {
       if (!["Square", "Circle"].includes(item.subtype) || !/^[1-9]\d*R\d*$/.test(item.id)) return [];
@@ -137,7 +139,9 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly }) => {
       const range = ranges.get(shape.id);
       if (range) skip.fill(1, range.start, range.end + 1);
     }
-    await page.render({ canvas: bitmap, viewport: raster, operationsFilter: i =>
+    await page.render({ canvas: bitmap, viewport: raster,
+      transform: crop ? [1, 0, 0, 1, -crop.x, -crop.y] : undefined,
+      operationsFilter: i =>
       !skip[i] || ops.fnArray[i] === PDF_OP_DEPENDENCY }).promise;
     if (generation !== attempt) return;
     const edits = rows.map(row => {
@@ -165,6 +169,7 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly }) => {
     function draw() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(bitmap, 0, 0);
+      if (crop) ctx.translate(-crop.x, -crop.y);
       ctx.scale(ratio, ratio);
       for (const { annotation: item } of stack()) {
         const mark = { ...item, metadata: { ...item.metadata, viewportScale: scale } };
@@ -203,7 +208,8 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly }) => {
         canPaste: !!clipboard, canUndo: !!undo.length, canRedo: !!redo.length } });
     }
     function snapshot() {
-      post({ preview: canvas.toDataURL("image/jpeg", .85), pageIndex: sheet.pageIndex });
+      post({ preview: canvas.toDataURL("image/jpeg", crop ? .95 : .85), pageIndex: sheet.pageIndex,
+        ...(crop && { detail: { width: crop.width, height: crop.height, aspect: crop.aspect } }) });
     }
     function save(step: RecordStep, action: Command) {
       const item = action === "undo" ? step.before : step.after;

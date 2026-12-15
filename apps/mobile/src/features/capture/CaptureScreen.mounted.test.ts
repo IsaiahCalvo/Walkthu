@@ -57,6 +57,11 @@ vi.mock("@/components/ui", () => ({
   }) => visible ? h("section", {}, h("h2", {}, title), children, footer,
     h("button", { onClick: onClose }, "Dismiss"), h("button", { onClick: onDone ?? onClose }, "Done")) : null,
 }));
+vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
+vi.mock("./PlanDrawer", () => ({
+  PlanDrawer: ({ visible, tabs, children, onClose }: { visible: boolean; tabs: ReactNode; children: ReactNode; onClose: () => void }) =>
+    visible ? h("section", {}, tabs, children, h("button", { onClick: onClose }, "Close drawer")) : null,
+}));
 vi.mock("./HubMedia", () => ({ HubMedia: () => h("div", {}, "Media panel") }));
 vi.mock("./RecordingPanel", () => ({ RecordingPanel: () => null }));
 vi.mock("./PdfPageSearch", () => ({ PdfPageSearch: () => null }));
@@ -173,10 +178,10 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-function mount() {
+function mount(owner?: string) {
   render(h(CaptureScreen, {
     session: { user: { id: "me" } } as Session,
-    walkthrough: { id: "walk", default_floor_id: "f" } as LocalWalkthrough, onClose: fx.onClose,
+    walkthrough: { id: "walk", owner_id: owner, default_floor_id: "f" } as LocalWalkthrough, onClose: fx.onClose,
   }));
 }
 async function ready() {
@@ -206,7 +211,7 @@ it("saves an off-page synced note by ID without changing the node for the next n
   tap("Next page");
   expect(screen.queryByText("Pin Lobby")).toBeNull();
   expect(screen.getByTestId("plan").getAttribute("data-selected")).toBeNull();
-  tap("Notes");
+  tap("Pages"); tap("Notes"); tap("New note");
   expect(screen.getByPlaceholderText("A note for the whole walkthrough")).toBeTruthy();
 });
 
@@ -282,7 +287,7 @@ it("does not overwrite a synced tag changed by a remote pull during editing", as
 
 it("does not overwrite a synced note changed by a remote pull during editing", async () => {
   const finish = await mountDuringPull();
-  tap("Notes");
+  tap("Pages"); tap("Notes"); tap("New note");
   tap(/First note/);
   type(screen.getByDisplayValue("First note"), "Local note");
   fx.notes.mockResolvedValue([{ ...notes[0], text: "New server note", base_updated_at: "2026-11-11T11:00:00Z" }, notes[1]]);
@@ -296,7 +301,7 @@ it("ignores stale clipboard contents and keeps a failed write editable, then clo
   await ready();
   let paste!: (value: string) => void;
   fx.paste.mockReturnValue(new Promise<string>(resolve => { paste = resolve; }));
-  tap("Notes");
+  tap("Pages"); tap("Notes"); tap("New note");
   tap(/First note/);
   tap("Paste");
   tap(/Second note/);
@@ -321,7 +326,7 @@ function confirm(label: string) {
 
 it("rechecks the synced note when confirming a delete after a remote edit", async () => {
   const finish = await mountDuringPull();
-  tap("Notes");
+  tap("Pages"); tap("Notes"); tap("New note");
   tap(/First note/);
   tap("Delete note");
   fx.notes.mockResolvedValue([{ ...notes[0], text: "New server note", base_updated_at: "2026-11-11T11:00:00Z" }, notes[1]]);
@@ -424,7 +429,7 @@ it("rechecks the synced node before confirming a delete after a remote edit", as
 
 it("reopens the saved text, not a stale row, after an edit succeeds and the subsequent note list reload fails", async () => {
   await ready();
-  tap("Notes");
+  tap("Pages"); tap("Notes"); tap("New note");
   tap(/First note/);
   type(screen.getByDisplayValue("First note"), "Saved edit");
   fx.notes.mockRejectedValueOnce(new Error("No read"));
@@ -437,7 +442,7 @@ it("reopens the saved text, not a stale row, after an edit succeeds and the subs
 
 it("keeps a newly saved note visible even if the following reload fails", async () => {
   await ready();
-  tap("Notes");
+  tap("Pages"); tap("Notes"); tap("New note");
   type(screen.getByPlaceholderText("A note for the whole walkthrough"), "Newly saved note");
   fx.createNote.mockResolvedValueOnce("new-id");
   fx.notes.mockRejectedValueOnce(new Error("No read"));
@@ -448,7 +453,7 @@ it("keeps a newly saved note visible even if the following reload fails", async 
 
 it("removes a deleted note even if the following reload fails", async () => {
   await ready();
-  tap("Notes");
+  tap("Pages"); tap("Notes"); tap("New note");
   tap(/First note/);
   tap("Delete note");
   fx.notes.mockRejectedValueOnce(new Error("No read"));
@@ -557,7 +562,7 @@ it("links a new node photo with the current recording and the exact 15 second wi
 it("preserves the saved photo and reports a failed audio link separately", async () => {
   await mountRecording();
   fx.audioRange.mockRejectedValueOnce(new Error("No link"));
-  tap("Photo or video");
+  tap("Pages"); tap("Media"); tap("Photo or video");
   act(() => confirm("Camera"));
   const capture = fx.camera.mock.calls.at(-1)![0];
   await act(async () => { await capture({ kind: "photo", uri: "file:///photo.jpg" }); });
@@ -625,7 +630,7 @@ it("saves a photo even when the recorder cannot report duration", async () => {
     recorder: { getStatus: () => { throw new Error("interrupted"); } },
   } });
   await ready();
-  tap("Photo or video");
+  tap("Pages"); tap("Media"); tap("Photo or video");
   act(() => confirm("Camera"));
   await act(async () => { await fx.camera.mock.calls.at(-1)![0]({ kind: "photo", uri: "file:///photo.jpg" }); });
   expect(fx.saveMedia).toHaveBeenCalledTimes(1);
@@ -645,7 +650,7 @@ it("continues upload after a successful stop even if reading local audio status 
 
 it("prevents oversized saves and pastes without truncating or replacing a draft", async () => {
   await ready();
-  tap("Notes");
+  tap("Pages"); tap("Notes"); tap("New note");
   const input = screen.getByPlaceholderText("A note for the whole walkthrough") as HTMLInputElement;
   type(input, "Current draft");
   fx.paste.mockResolvedValue("x".repeat(1_000_000));
@@ -662,7 +667,7 @@ it("keeps the complete text when reopening and copying a long preview", async ()
   const text = "123456789".repeat(1000) + "last word";
   fx.notes.mockResolvedValue([{ ...notes[0], text }]);
   await ready();
-  tap("Notes");
+  tap("Pages"); tap("Notes"); tap("New note");
   expect(screen.queryByText(/last word/)).toBeNull();
   tap(/123456789/);
   await act(async () => tap("Copy"));
@@ -699,7 +704,7 @@ it("changes grid density without changing the active page or page identities", a
   tap("Page 2 of 2. Show all pages");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "3 columns" }).disabled).toBe(true);
   tap("1 column");
-  tap("Dismiss");
+  tap("Close drawer");
   expect(screen.getByText("Pin Riser")).toBeTruthy();
 });
 
@@ -922,9 +927,11 @@ it("does not retarget a Delete confirmation after a revision change or page turn
   expect(fx.markRemove).not.toHaveBeenCalled();
 });
 
-it("selects marks only in Select mode and keeps node taps on their original sheet", async () => {
+it("allows a tap in Pan or Select and keeps node taps on their original sheet", async () => {
   fx.marks.mockReturnValue([planMark]);
   await ready();
+  expect(screen.getByTestId("plan").dataset.pan).toBe("true");
+  expect(screen.getByText("Select box")).toBeTruthy();
   tap("Place nodes");
   expect(screen.queryByText("Select box")).toBeNull();
   tap("Draw");
@@ -1265,7 +1272,7 @@ it("protects an unsaved adjustment from page changes, sheet changes and sync unt
   const edit = fx.adjustment.mock.calls.at(-1)![0];
   act(() => edit.onChange(true));
   for (const action of ["Back to documents", "Previous page", "Page 2 of 2. Show all pages", "Place nodes",
-    "Draw", "Photo or video", "Notes", "Pages", "Pan", "Category for new nodes", "All nodes", "Sync now"]) {
+    "Draw", "Pages", "Pan", "All nodes", "Sync now"]) {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: action }).disabled).toBe(true);
     tap(action);
     expect(screen.getByTestId("plan").dataset.adjusting).toBe("callout");
@@ -1357,6 +1364,18 @@ it("lets the user pan without selecting or drawing, then return to Select", asyn
   expect(screen.getByTestId("plan").dataset.pan).toBe("false");
 });
 
+it("restores selection controls after closing Pages and changing sheets", async () => {
+  mount("me");
+  await waitFor(() => expect(fx.loadFloors).toHaveBeenCalled());
+  tap("Select");
+  tap("Lasso");
+  tap("Pages");
+  tap("Close drawer");
+  expect(screen.getByRole("button", { name: "Lasso" })).toBeTruthy();
+  tap("Next page");
+  expect(screen.getByRole("button", { name: "Box" })).toBeTruthy();
+});
+
 it("opens Pages from the dock, keeps bookmarks scoped to the account and lets the header reset the tab", async () => {
   await ready();
   tap("Pages");
@@ -1371,10 +1390,11 @@ it("opens Pages from the dock, keeps bookmarks scoped to the account and lets th
   await screen.findByRole("button", { name: "Remove current bookmark" });
   tap("Go to page 1");
   tap("Page 1 of 2. Show all pages");
-  expect(screen.getByRole("heading", { name: "Pages · 2" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Page 1, 1 node" })).toBeTruthy();
   tap("Media");
   expect(screen.getByText("Media panel")).toBeTruthy();
-  tap("Done");
+  tap("Close drawer");
+  expect(screen.getByRole("button", { name: "Media" })).toBeTruthy();
 });
 
 it("opens the floating tools from the plan and keeps pen settings separate from highlights", async () => {
@@ -1393,4 +1413,19 @@ it("opens the floating tools from the plan and keeps pen settings separate from 
   tap("Pan");
   expect(screen.queryByRole("button", { name: "Stroke width" })).toBeNull();
   expect(screen.getByTestId("plan").getAttribute("data-pan")).toBe("true");
+});
+
+it("keeps notes and media in the drawer and gives nodes a dedicated tool", async () => {
+  await ready();
+  for (const name of ["Notes", "Media", "Photo or video", "New note"]) {
+    expect(screen.queryByRole("button", { name })).toBeNull();
+  }
+  tap("Place nodes");
+  expect(screen.getByRole("button", { name: "Category for new nodes" })).toBeTruthy();
+  tap("Pages");
+  tap("Media");
+  expect(screen.getByRole("button", { name: "Photo or video" })).toBeTruthy();
+  tap("Notes");
+  expect(screen.getByRole("button", { name: "New note" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Photo or video" })).toBeNull();
 });

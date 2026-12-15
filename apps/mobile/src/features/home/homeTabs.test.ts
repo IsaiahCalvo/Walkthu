@@ -35,6 +35,8 @@ function block({ children }: Props) { return createElement("div", {}, children);
 vi.mock("@react-native-community/netinfo", () => ({ default: { addEventListener: () => () => {} } }));
 vi.mock("expo-file-system/legacy", () => ({ cacheDirectory: null }));
 vi.mock("react-native", () => ({
+  Animated: { View: block, Value: class { interpolate() { return 1; } setValue() {} }, timing: () => ({ start() {}, stop() {} }) },
+  Keyboard: { dismiss: vi.fn() },
   AppState: { currentState: "active", addEventListener: () => ({ remove: vi.fn() }) },
   Pressable: button, Text: block, ScrollView: block, KeyboardAvoidingView: block, View: block, TextInput: input,
   ActivityIndicator: () => null, RefreshControl: () => null, Alert: { alert: mocks.alert }, Platform: { OS: "android" },
@@ -66,7 +68,7 @@ vi.mock("lucide-react-native", () => ({
 }));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {}, type: {} }) }));
 vi.mock("@/theme", () => ({ fonts: {}, radii: {} }));
-vi.mock("@/lib/motion", () => ({ useLayoutGlide: vi.fn(), useReduceMotion: () => false }));
+vi.mock("@/lib/motion", () => ({ useLayoutGlide: vi.fn(), MOTION_STATE_MS: 150, EASE_OUT: vi.fn(), useReduceMotion: () => false }));
 vi.mock("@/storage/localDatabase", () => ({
   createWalkthrough: mocks.createWalk, renameWalkthrough: mocks.rename,
   readyForDocumentActions: mocks.readyForActions, documentShareState: mocks.state, listNodes: mocks.nodes, listNodeTypes: async () => [],

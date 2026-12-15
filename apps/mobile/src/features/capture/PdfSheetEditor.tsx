@@ -15,13 +15,15 @@ type Status = {
 };
 const arrange = [["forward", "Bring forward"], ["front", "Bring to front"], ["backward", "Send backward"], ["back", "Send to back"]] as const;
 
-export function PdfSheetEditor({ scope, pages, start, close, preview }: {
+export function PdfSheetEditor({ scope, pages, start, close, preview, initialReading = false }: {
+  initialReading?: boolean;
   scope: DocumentScope; pages: PlanSheet[]; start: number; close: () => void;
   preview: (pageIndex: number, uri: string) => void;
 }) {
   const { colors, type } = useTheme();
   const web = useRef<WebView<object>>(null);
   const [document, setDocument] = useState<Awaited<ReturnType<typeof openPdf>>>();
+  const startReading = useRef(initialReading);
   const [ready, setReady] = useState(false);
   const [index, setIndex] = useState(start);
   const [state, setState] = useState<Status>();
@@ -105,6 +107,10 @@ export function PdfSheetEditor({ scope, pages, start, close, preview }: {
       if (message.error) { fail(message.error); return; }
       if (!page || !document) return;
       if (message.state?.pageIndex === page.pageIndex) {
+        if (startReading.current && web.current) {
+          startReading.current = false;
+          if (!message.state.reading) web.current.injectJavaScript('window.pdfCommand("text");true;');
+        }
         setState(message.state);
         pending.current = false;
         setBusy(false);

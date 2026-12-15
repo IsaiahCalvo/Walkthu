@@ -1,3 +1,5 @@
+import { PlanRaster } from "./PlanRaster";
+import type { DocumentScope } from "./pdfDocument";
 import { paintStroke, type ToolPaint } from "./toolPaint";
 import type { PaperSize } from "./pageMeasure";
 import { createMarkupPointerGuard } from "./stylus-palm-guard";
@@ -20,9 +22,9 @@ import {
 } from "react-native";
 import {
   GestureDetector, PointerType, type GestureTouchEvent, useManualGesture,
-  usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture,
+  usePanGesture, usePinchGesture, useSimultaneousGestures,
 } from "react-native-gesture-handler";
-import Animated, { useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { turnPoint, turnedFrame, unturnTravel, type PlanSheet } from "@/lib/planLayout";
@@ -33,8 +35,9 @@ import { DEFAULT_NODE_RING, nodeTypeColor } from "./CategoryChips";
 import { boundPlan, dropSpot, fitPage, nodeHitSlop, NODE, setPlanZoom, tagShift, zoomAt, type ZoomTarget } from "./planGeometry";
 
 import { PlanPaper, type PaperGuide } from "./PlanPaper";
+import { planGlide } from "./planPan";
 
-const DOUBLE_TAP_MS = 500;
+const DRAG_SLOP = 8;
 type InkContact = Pick<PointerEvent["nativeEvent"],
   "offsetX" | "offsetY" | "pointerId" | "pointerType" | "button" | "width" | "height">;
 
@@ -46,7 +49,7 @@ export function PlanView({
   marks = [], drawTool, paint, paperSize, corners = [], onDraw, onUpload, uploading, adjustment, batch,
   floorId,
   pageIndex,
-  sheet, editedPreview,
+  sheet, editedPreview, detailScope,
   pageNumber = pageIndex + 1,
   nodes,
   nodeTypes,
@@ -82,6 +85,7 @@ export function PlanView({
   pageIndex: number;
   sheet?: PlanSheet;
   editedPreview?: string;
+  detailScope?: DocumentScope;
   pageNumber?: number;
   nodes: readonly LocalNode[];
   nodeTypes: readonly LocalNodeType[];
@@ -105,10 +109,12 @@ export function PlanView({
   const [uri, setUri] = useState<string | null>(null);
   // Which page the picture in `uri` is, so a jump to another page waits for its picture.
   const [uriPage, setUriPage] = useState<number | null>(null);
+  const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
   const [aspect, setAspect] = useState<number | null>(null);
   const [retry, setRetry] = useState(0);
   const [loading, setLoading] = useState(Boolean(floorId));
   const [box, setBox] = useState({ width: 0, height: 0 });
+  const tags = useRef(new Map<string, { width: number; height: number }>()).current;
   const transform = useSharedValue({ scale: 1, x: 0, y: 0 });
   const pinchStart = useSharedValue({ scale: 1, x: 0, y: 0, focalX: 0, focalY: 0 });
   const panStart = useSharedValue({ x: 0, y: 0 });
@@ -149,6 +155,7 @@ export function PlanView({
         next,
         (w, h) => {
           if (!live) return;
+          setImageSize({ width: w, height: h });
           setAspect(h > 0 ? w / h : 4 / 3);
           setLoading(false);
         },
@@ -175,11 +182,27 @@ export function PlanView({
     },
   } : null, [page, box, loading, uriPage, pageIndex, transform]);
   const focusNode = focus ? nodes.find((node) => node.id === focus.nodeId) ?? null : null;
+  const layoutKey = JSON.stringify([floorId, pageIndex, sourceIndex, rotation, revision]);
+  const previousLayout = useRef<{ key: string; box: typeof box; page: NonNullable<typeof page> } | null>(null);
   useEffect(() => {
+    const previous = previousLayout.current;
+    previousLayout.current = page ? { key: layoutKey, box, page } : null;
+    if (page && previous?.key === layoutKey && previous.page.width && previous.page.height) {
+      // Toolbar changes must keep the same point of the sheet under the viewport center.
+      const resize = (view: { scale: number; x: number; y: number }) => boundPlan({
+        scale: view.scale,
+        x: box.width / 2 - (previous.box.width / 2 - view.x) * page.width / previous.page.width,
+        y: box.height / 2 - (previous.box.height / 2 - view.y) * page.height / previous.page.height,
+      }, page, box);
+      transform.value = resize(transform.get());
+      if (viewBeforeFocus.current) viewBeforeFocus.current = resize(viewBeforeFocus.current);
+      focusedKey.current = null;
+      return;
+    }
     transform.value = { scale: 1, x: (box.width - (page?.width ?? 0)) / 2, y: (box.height - (page?.height ?? 0)) / 2 };
     focusedKey.current = null;
     viewBeforeFocus.current = null;
-  }, [floorId, pageIndex, box.width, box.height, page?.width, page?.height, transform]);
+  }, [layoutKey, box.width, box.height, page?.width, page?.height, transform]);
 
   useEffect(() => {
     if (!focus) {
@@ -201,24 +224,17 @@ export function PlanView({
   }, [focus, focusNode, page, box, loading, uriPage, pageIndex, rotation, transform]);
 
   const pageSize = { width: page?.width ?? 0, height: page?.height ?? 0 };
-  const centered = { x: (box.width - (page?.width ?? 0)) / 2, y: (box.height - (page?.height ?? 0)) / 2 };
   const animatedPage = useAnimatedStyle(() => ({
     transformOrigin: "top left",
     transform: [{ translateX: transform.value.x }, { translateY: transform.value.y }, { scale: transform.value.scale }],
   }));
 
-  // A Pressable fires on the first tap, before the native double-tap zoom
-  // recognizer has decided. Delay only a hit on a mark. Nodes and placement
-  // keep their existing responders and respond immediately.
-  const pendingMark = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const secondTap = useRef(false);
-  const cancelMarkTap = useCallback(() => {
-    if (pendingMark.current !== null) clearTimeout(pendingMark.current);
-    pendingMark.current = null;
-  }, []);
+  const navigated = useSharedValue(false);
+  const multiTouch = useSharedValue(false);
+  const lastPan = useSharedValue(0);
+  const batchDragged = useRef(false);
   const tracing = Boolean(drawTool || batch);
   const canPick = Boolean(!adjustment && onSelectMark && pickMark && !tracing && !placingPins && !dragging);
-  useEffect(() => cancelMarkTap, [cancelMarkTap, canPick, floorId, pageIndex, rotation, revision, loading]);
   const cancelMarkupForNavigation = useCallback(() => {
     if (!pointerGuard.cancelForNavigation()) return;
     drawPath.current = [];
@@ -228,10 +244,18 @@ export function PlanView({
   const pinch = usePinchGesture({
     enabled: Boolean(page),
     cancelsTouchesInView: !tracing,
+    onTouchesDown: event => {
+      cancelAnimation(transform);
+      multiTouch.value = event.numberOfTouches > 1;
+      navigated.value = multiTouch.value;
+      if (multiTouch.value && tracing && !penDrawing.value) scheduleOnRN(cancelMarkupForNavigation);
+    },
     onActivate: (event) => {
       if (penDrawing.value) return;
-      scheduleOnRN(cancelMarkTap);
+      multiTouch.value = true;
+      navigated.value = true;
       if (tracing) scheduleOnRN(cancelMarkupForNavigation);
+      lastPan.value = 0;
       pinching.value = true;
       pinchStart.value = { ...transform.value, focalX: event.focalX, focalY: event.focalY };
     },
@@ -248,21 +272,32 @@ export function PlanView({
     onFinalize: () => { pinching.value = false; },
   });
 
+  const coast = (vx: number, vy: number) => {
+    "worklet";
+    const glide = planGlide(transform.value, pageSize, box, vx, vy, performance.now() - lastPan.value);
+    if (glide) transform.value = withTiming(glide.target, { duration: glide.duration, easing: glide.easing });
+  };
+
   const pan = usePanGesture({
     enabled: Boolean(page) && !dragging && !tracing,
     maxPointers: 1,
-    minDistance: 8,
+    minDistance: DRAG_SLOP,
     onActivate: () => {
-      scheduleOnRN(cancelMarkTap);
+      navigated.value = true;
+      lastPan.value = performance.now();
       panStart.value = transform.value;
     },
     onUpdate: (event) => {
-      if (pinching.value || event.numberOfPointers !== 1) return;
+      if (multiTouch.value || pinching.value || event.numberOfPointers !== 1) return;
+      lastPan.value = performance.now();
       transform.value = boundPlan({
         scale: transform.value.scale,
         x: panStart.value.x + event.translationX,
         y: panStart.value.y + event.translationY,
       }, pageSize, box);
+    },
+    onDeactivate: event => {
+      if (!event.canceled && !multiTouch.value) coast(event.velocityX, event.velocityY);
     },
   });
 
@@ -273,7 +308,9 @@ export function PlanView({
     maxPointers: 2,
     averageTouches: true,
     onActivate: (event) => {
-      scheduleOnRN(cancelMarkTap);
+      multiTouch.value = true;
+      navigated.value = true;
+      lastPan.value = 0;
       if (tracing && !penDrawing.value) scheduleOnRN(cancelMarkupForNavigation);
       twoFingerStart.value = { x: event.translationX, y: event.translationY };
     },
@@ -281,6 +318,7 @@ export function PlanView({
       const previous = twoFingerStart.value;
       twoFingerStart.value = { x: event.translationX, y: event.translationY };
       if (pinching.value || penDrawing.value || event.numberOfPointers !== 2) return;
+      lastPan.value = performance.now();
       const current = transform.value;
       transform.value = boundPlan({
         ...current,
@@ -288,19 +326,13 @@ export function PlanView({
         y: current.y + event.translationY - previous.y,
       }, pageSize, box);
     },
-  });
-
-  const doubleTap = useTapGesture({
-    enabled: Boolean(page) && !dragging && !placingPins && !tracing,
-    numberOfTaps: 2,
-    maxDelay: DOUBLE_TAP_MS,
-    onActivate: (event) => {
-      scheduleOnRN(cancelMarkTap);
-      const current = transform.value;
-      const next = current.scale > 1 ? { ...centered, scale: 1 } : zoomAt(current, event, 2);
-      transform.value = withTiming(boundPlan(next, pageSize, box));
+    onDeactivate: event => {
+      if (!event.canceled && !pinching.value && !penDrawing.value && lastPan.value) {
+        coast(event.velocityX, event.velocityY);
+      }
     },
   });
+
   useEffect(() => {
     pointerGuard.reset();
     penDrawing.set(false);
@@ -325,6 +357,7 @@ export function PlanView({
     if (result === "ignore") return;
     if (contact.pointerType === "pen") penDrawing.set(true);
     const point = result === "cancel" ? null : pointOnPlan(contact, true);
+    batchDragged.current = false;
     if (batch) traceZoom.current = transform.get().scale;
     drawPath.current = point ? [point] : [];
     setPreview([]);
@@ -335,12 +368,12 @@ export function PlanView({
     if (!pointerGuard.owns(contact.pointerId) || !path.length || path.length >= MAX_MARK_POINTS) return;
     const point = pointOnPlan(contact);
     if (!point) return;
-    if (batch?.tool === "Tap") {
+    if (batch) {
       const start = path[0]!;
-      if (Math.hypot((point.xPct - start.xPct) * frame.width, (point.yPct - start.yPct) * frame.height) * transform.get().scale > 8) {
-        drawPath.current = [];
+      if (Math.hypot((point.xPct - start.xPct) * frame.width, (point.yPct - start.yPct) * frame.height) * traceZoom.current > DRAG_SLOP) {
+        batchDragged.current = true;
       }
-      return;
+      if (batch.tool === "Tap") return;
     }
     if (drawTool === "pen" || drawTool === "highlighter" || drawTool === "eraser" || batch?.tool === "Lasso") {
       drawPath.current = [...path, point];
@@ -365,9 +398,38 @@ export function PlanView({
         if (batch.busy || !up || path.length >= MAX_MARK_POINTS) return;
         const start = path[0]!;
         const width = frame.width * scale, height = frame.height * scale;
-        if (batch.tool === "Tap" && Math.hypot((up.xPct - start.xPct) * width, (up.yPct - start.yPct) * height) > 8) return;
+        const tap = !batchDragged.current && Math.hypot((up.xPct - start.xPct) * width, (up.yPct - start.yPct) * height) <= DRAG_SLOP;
+        if (!tap && batch.tool === "Tap") return;
+        if (tap && batch.tool !== "Tap" && !batch.removing && !batch.selected.length && pickMark && onSelectMark) {
+          // The selection overlay owns this touch. Honor the node target
+          // above the marks just as a direct tap on the plan would.
+          let nearest: LocalNode | undefined;
+          let limit = (NODE / 2 + nodeHitSlop(scale)) * scale;
+          for (const node of nodes) {
+            const distance = Math.hypot((start.xPct - node.x / 100) * width, (start.yPct - node.y / 100) * height);
+            if (distance <= limit) {
+              nearest = node;
+              limit = distance;
+            }
+          }
+          if (!nearest) {
+            for (const node of nodes) {
+              const tag = tags.get(node.id);
+              if (!tag) continue;
+              const center = node.x / 100 * frame.width;
+              const dx = start.xPct * frame.width - center - tagShift(center, tag.width, frame.width);
+              const dy = (start.yPct - node.y / 100) * frame.height - NODE / 2 - 3;
+              if (Math.abs(dx) <= tag.width / 2 && dy >= 0 && dy <= tag.height) return onTapNode(node);
+            }
+          }
+          if (nearest) return onTapNode(nearest);
+          const hit = pickMark(start, width, height, scale);
+          if (hit) onSelectMark(hit);
+          else onTapPage(start.xPct, start.yPct);
+          return;
+        }
         const candidates = batch.removing ? batch.selected : marks;
-        batch.choose(marksInGesture(candidates, batch.tool, finishEraserPath(path, up), width, height, scale));
+        batch.choose(marksInGesture(candidates, tap ? "Tap" : batch.tool, finishEraserPath(path, up), width, height, scale));
         return;
       }
       const points = drawTool === "eraser" || drawTool === "highlighter"
@@ -409,7 +471,7 @@ export function PlanView({
     onTouchesUp: event => contacts(event, contact => finishMarkup(contact, "up")),
     onTouchesCancel: event => contacts(event, contact => finishMarkup(contact, "cancel")),
   });
-  const gestures = useSimultaneousGestures(pinch, pan, twoFingerPan, doubleTap, ink);
+  const gestures = useSimultaneousGestures(pinch, pan, twoFingerPan, ink);
   const [, refreshHandles] = useState(0);
   const [edit, setEdit] = useState<{ original: PlanMark; stroke: PlanMark["stroke"] } | null>(null);
   const adjusting = adjustment?.mark;
@@ -457,28 +519,21 @@ export function PlanView({
           <View style={StyleSheet.absoluteFill} collapsable={false}>
             <Animated.View style={[styles.positionedPage, pageSize, animatedPage]}>
               <Pressable
-                disabled={Boolean(panOnly || tracing || adjustment)}
-                onTouchStart={() => {
-                  secondTap.current = pendingMark.current !== null;
-                  cancelMarkTap();
-                }}
+                disabled={Boolean(tracing || adjustment)}
                 onPress={(event) => {
-                  if (panOnly || tracing || adjustment || dragging) return;
+                  if (navigated.get() || tracing || adjustment || dragging) return;
                   // This responder is inside the transformed frame, so the
                   // location is already in the unrotated source page.
                   const { locationX, locationY } = event.nativeEvent;
                   const x = locationX / frame.width, y = locationY / frame.height;
                   if (!Number.isFinite(x) || !Number.isFinite(y)) return;
                   const point = markPoint(x, y);
-                  if (canPick && pickMark && onSelectMark && !secondTap.current &&
+                  if (canPick && pickMark && onSelectMark &&
                       x >= 0 && x <= 1 && y >= 0 && y <= 1) {
                     const zoom = transform.get().scale;
                     const hit = pickMark(point, frame.width * zoom, frame.height * zoom, zoom);
                     if (hit) {
-                      pendingMark.current = setTimeout(() => {
-                        pendingMark.current = null;
-                        onSelectMark(hit);
-                      }, DOUBLE_TAP_MS);
+                      onSelectMark(hit);
                       return;
                     }
                   }
@@ -486,7 +541,8 @@ export function PlanView({
                 }}
                 style={[styles.page, frame]}
               >
-                {!blank && <Image source={{ uri: uri! }} style={StyleSheet.absoluteFill} resizeMode="stretch" />}
+                {!blank && uri && <PlanRaster uri={uri} source={imageSize} frame={frame} box={box}
+                  pageIndex={pageIndex} sourceIndex={sourceIndex} scope={detailScope} rotation={rotation} transform={transform} />}
                 <PlanPaper paper={paper} width={frame.width} height={frame.height} />
                 <PlanMarks paperSize={paperSize} strokes={strokes} width={frame.width} height={frame.height}
                   onMeasured={draft ? stroke => { if (stroke === draft) refreshHandles(n => n + 1); } : undefined} />
@@ -494,14 +550,16 @@ export function PlanView({
                   <Animated.View key={id} pointerEvents="none"
                     style={[{ position: "absolute", ...bounds, borderColor: "#2563eb", backgroundColor: "#2563eb20" }, highlight]} />
                 ))}
-                <View pointerEvents={panOnly || tracing || adjustment ? "none" : "box-none"} style={StyleSheet.absoluteFill}>
+                <View pointerEvents={tracing || adjustment ? "none" : "box-none"} style={StyleSheet.absoluteFill}>
                 {nodes.map((node) => (
                   <NodeMarker
                     key={node.id}
                     node={node}
+                    onTagLayout={layout => tags.set(node.id, layout)}
                     page={frame}
                     rotation={rotation}
                     ring={nodeTypeColor(nodeTypes, node.node_type_id) ?? DEFAULT_NODE_RING}
+                    panOnly={panOnly}
                     selected={node.id === selectedNodeId}
                     zoom={transform}
                     onDragging={setDragging}
@@ -540,11 +598,9 @@ export function PlanView({
   );
 }
 
-/** Finger travel, in screen points, before a press on a node counts as a drag. */
-const DRAG_SLOP = 6;
-
 export function NodeMarker({
-  node,
+  node, onTagLayout,
+  panOnly = false,
   page,
   rotation = 0,
   ring,
@@ -555,6 +611,8 @@ export function NodeMarker({
   onMove,
 }: {
   node: LocalNode;
+  onTagLayout?: (size: { width: number; height: number }) => void;
+  panOnly?: boolean;
   page: { width: number; height: number };
   ring: string;
   rotation?: number;
@@ -581,8 +639,8 @@ export function NodeMarker({
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (holdTimer.current) clearTimeout(holdTimer.current);
-    if (dragStart.current) latest.current.onDragging(false);
-  }, []);
+    if (dragStart.current && !panOnly) latest.current.onDragging(false);
+  }, [panOnly]);
 
   const responder = useMemo(() => {
     const position = (travel: { dx: number; dy: number }) => {
@@ -592,27 +650,33 @@ export function NodeMarker({
     const end = () => {
       setSpot(null);
       dragStart.current = null;
-      latest.current.onDragging(false);
+      if (!panOnly) latest.current.onDragging(false);
     };
     return PanResponder.create({
-      // Claim the touch at once so the plan does not start to pan under it.
+      // Pan accepts a tap on a node but leaves all travel to the plan.
       onStartShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
         if (holdTimer.current) clearTimeout(holdTimer.current);
         const { node: current, spot: held } = latest.current;
         dragStart.current = held ? { x: held.xPct * 100, y: held.yPct * 100 } : current;
-        latest.current.onDragging(true);
+        if (!panOnly) latest.current.onDragging(true);
+      },
+      onPanResponderStart: (_event, gesture) => {
+        if (gesture.numberActiveTouches > 1) end();
       },
       onPanResponderMove: (_event, gesture) => {
-        if (Math.hypot(gesture.dx, gesture.dy) < DRAG_SLOP) return;
+        if (!dragStart.current || Math.hypot(gesture.dx, gesture.dy) <= DRAG_SLOP) return;
+        if (panOnly) return end();
         setSpot(position(gesture));
       },
       onPanResponderRelease: (_event, gesture) => {
-        if (Math.hypot(gesture.dx, gesture.dy) < DRAG_SLOP) {
+        if (!dragStart.current) return;
+        if (Math.hypot(gesture.dx, gesture.dy) <= DRAG_SLOP) {
           end();
           latest.current.onTap();
           return;
         }
+        if (panOnly) return end();
         const landed = position(gesture);
         dragStart.current = null;
         latest.current.onDragging(false);
@@ -621,9 +685,9 @@ export function NodeMarker({
         latest.current.onMove(landed.xPct, landed.yPct);
       },
       onPanResponderTerminate: end,
-      onPanResponderTerminationRequest: () => false,
+      onPanResponderTerminationRequest: () => panOnly || !dragStart.current,
     });
-  }, [zoom]);
+  }, [zoom, panOnly]);
 
   const centre = (spot?.xPct ?? node.x / 100) * page.width;
   const left = centre - 50;
@@ -638,7 +702,7 @@ export function NodeMarker({
         accessible
         accessibilityRole="button"
         accessibilityLabel={`Node ${node.title}`}
-        accessibilityHint="Drag to move it."
+        accessibilityHint={panOnly ? "Tap to open." : "Drag to move it."}
         onAccessibilityTap={onTap}
         animatedProps={target}
         style={[styles.node, { borderColor: ring }, selected && styles.nodeSelected]}
@@ -650,7 +714,7 @@ export function NodeMarker({
         importantForAccessibility="no-hide-descendants"
         animatedProps={target}
         style={[styles.tagGrip, { left: shift }]}
-        onLayout={(event) => setTagWidth(event.nativeEvent.layout.width)}
+        onLayout={({ nativeEvent: { layout } }) => { setTagWidth(layout.width); onTagLayout?.(layout); }}
         {...responder.panHandlers}
       >
         <Text style={[styles.tag, selected && styles.tagSelected]} numberOfLines={1}>
