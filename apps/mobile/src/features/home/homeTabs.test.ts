@@ -16,7 +16,7 @@ vi.mock("react", async () => {
 });
 
 const mocks = vi.hoisted(() => ({
-  createWalk: vi.fn(), rename: vi.fn(), readyForActions: vi.fn(), recorder: vi.fn(), width: 390, setItem: vi.fn(), state: vi.fn(), nodes: vi.fn(), page: vi.fn(), createProject: vi.fn(), archive: vi.fn(), exit: null as null | (() => void), alert: vi.fn(), open: vi.fn(), list: vi.fn(), share: vi.fn(), copy: vi.fn(), order: vi.fn(),
+  sortExit: null as null | (() => void), createWalk: vi.fn(), rename: vi.fn(), readyForActions: vi.fn(), recorder: vi.fn(), width: 390, setItem: vi.fn(), state: vi.fn(), nodes: vi.fn(), page: vi.fn(), createProject: vi.fn(), archive: vi.fn(), exit: null as null | (() => void), alert: vi.fn(), open: vi.fn(), list: vi.fn(), share: vi.fn(), copy: vi.fn(), order: vi.fn(),
   rpc: vi.fn(), session: vi.fn(), OAuth: vi.fn(), exchange: vi.fn(), getItem: vi.fn(),
 }));
 type Props = {
@@ -32,7 +32,10 @@ function input({ placeholder, accessibilityLabel, value, onChangeText }: Props) 
     onChange: (e: { target: { value: string } }) => onChangeText?.(e.target.value) });
 }
 function block({ children }: Props) { return createElement("div", {}, children); }
+vi.mock("@react-native-community/netinfo", () => ({ default: { addEventListener: () => () => {} } }));
+vi.mock("expo-file-system/legacy", () => ({ cacheDirectory: null }));
 vi.mock("react-native", () => ({
+  AppState: { currentState: "active", addEventListener: () => ({ remove: vi.fn() }) },
   Pressable: button, Text: block, ScrollView: block, KeyboardAvoidingView: block, View: block, TextInput: input,
   ActivityIndicator: () => null, RefreshControl: () => null, Alert: { alert: mocks.alert }, Platform: { OS: "android" },
   Linking: { openURL: mocks.open, getInitialURL: async () => null, addEventListener: () => ({ remove: vi.fn() }) },
@@ -47,17 +50,18 @@ vi.mock("react-native", () => ({
 vi.mock("@/components/ui", () => ({
   Button: button, SectionLabel: block, useFocusWhenOpen: () => null,
   SheetModal: ({ visible, title, children, footer, onExited }: Props) => {
-    if (onExited) mocks.exit = onExited;
+    if (onExited && title === "Sort documents") mocks.sortExit = onExited;
+    else if (onExited) mocks.exit = onExited;
     return visible ? createElement("div", {}, title, children, footer) : null;
   },
 }));
 vi.mock("@/components/home", () => ({
-  HomeHeader: block, ListPanel: block, EmptyState: ({ title }: Props) => title, SearchField: input,
+  HomeHeader: ({ titleAction, children }: Props & { titleAction?: ReactNode }) => createElement("div", {}, titleAction, children), ListPanel: block, EmptyState: ({ title }: Props) => title, SearchField: input,
 }));
 vi.mock("lucide-react-native", () => ({
   Archive: () => null, ChevronLeft: () => null, ChevronRight: () => null, ChevronDown: () => null, Search: () => null,
   Plus: () => null, PencilLine: () => null, ArrowDownUp: () => null, Check: () => null,
-  CircleCheck: () => null, Circle: () => null, EllipsisVertical: () => null, FileText: () => null,
+  ListChecks: () => null, CircleCheck: () => null, Circle: () => null, EllipsisVertical: () => null, FileText: () => null,
   LayoutTemplate: () => null, Folder: () => null, FolderOpen: () => null, Link: () => null, RefreshCw: () => null, Share2: () => null,
 }));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {}, type: {} }) }));
@@ -168,7 +172,7 @@ it("shares just the selected document links and leaves access unchanged", async 
   expect(mocks.copy.mock.calls[1][0]).toContain(first.id);
   expect(mocks.copy.mock.calls[1][0]).not.toContain(second.id);
   fireEvent.click(screen.getByText("Select shown"));
-  fireEvent.click(screen.getByText("Done"));
+  fireEvent.click(screen.getByLabelText("Done"));
   expect(screen.queryByText("Share links")).toBeNull();
 });
 
@@ -314,8 +318,10 @@ it("keeps rows on phones, switches grid density on tablets and opens the correct
   await screen.findByText(first.name);
   expect(screen.queryByText("Grid view")).toBeNull();
   expect(columns()).toBe("1");
+  expect(screen.queryByText("Export list")).toBeNull();
   mocks.width = 768;
   rerender(dashboard());
+  expect(screen.getByText("Export list")).toBeTruthy();
   fireEvent.click(screen.getByText("Grid view"));
   expect(columns()).toBe("3");
   expect(mocks.setItem).toHaveBeenCalledWith("walkthrough.homeLayout.me", "grid");
@@ -405,13 +411,13 @@ it("opens New / Import from Documents, cancels without a write and still offers 
   const onOpenWalkthrough = vi.fn();
   render(createElement(DashboardScreen, { ...props, session, onOpenWalkthrough }));
   await screen.findByText("First floor");
-  fireEvent.click(screen.getByText("New"));
+  fireEvent.click(screen.getByText("New / Import"));
   for (const label of ["Survey", "Plot", "File from this device", "Google Drive", "OneDrive / SharePoint"]) {
     expect(screen.getByRole("button", { name: label })).toBeTruthy();
   }
   fireEvent.click(screen.getByText("Cancel"));
   expect(screen.queryByText("Import on the web")).toBeNull();
-  fireEvent.click(screen.getByText("New"));
+  fireEvent.click(screen.getByText("New / Import"));
   fireEvent.click(screen.getByText("New document"));
   expect(screen.getByLabelText("Document name")).toBeTruthy();
   fireEvent.click(screen.getByText("Cancel"));
@@ -426,7 +432,7 @@ it("creates and opens one offline document from an empty list after validating a
   const onOpenWalkthrough = vi.fn();
   render(createElement(DashboardScreen, { ...props, session, onOpenWalkthrough }));
   await screen.findByText("No documents yet");
-  fireEvent.click(screen.getByText("New"));
+  fireEvent.click(screen.getByText("New / Import"));
   fireEvent.click(screen.getByText("New document"));
   const input = screen.getByLabelText("Document name") as HTMLInputElement;
   fireEvent.change(input, { target: { value: "a".repeat(300) } });
@@ -464,4 +470,21 @@ it("clears an empty search and keeps a committed rename visible after a failed l
   expect(mocks.rename).toHaveBeenCalledWith({ ownerId: "me", previousName: first.name, name: "East hall", id: first.id });
   expect(screen.getByText("East hall")).toBeTruthy();
   expect(screen.queryByLabelText("Document name")).toBeNull();
+});
+
+it("selects from the heading and exports only the matching documents from Sort", async () => {
+  const session = { user: { id: "me" } } as Session;
+  render(createElement(DashboardScreen, { ...props, session, onOpenWalkthrough: vi.fn() }));
+  await screen.findByText(first.name);
+  fireEvent.click(screen.getByLabelText("Select"));
+  expect(screen.getByText("Select all")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Done"));
+  fireEvent.change(screen.getByLabelText("Search documents"), { target: { value: "second" } });
+  fireEvent.click(screen.getByText("Last edited"));
+  fireEvent.click(screen.getByText("Export list (CSV)"));
+  expect(mocks.share).not.toHaveBeenCalled();
+  await act(async () => { mocks.sortExit?.(); });
+  expect(mocks.share).toHaveBeenCalledOnce();
+  expect(mocks.share.mock.calls[0][0].message).toContain(second.name);
+  expect(mocks.share.mock.calls[0][0].message).not.toContain(first.name);
 });

@@ -262,7 +262,7 @@ describe("native drawing tools", () => {
     const points = [a, markPoint(0.5, 0.25), b];
     const path = drawing(makeStroke("highlighter", points))[0]!.props;
     expect(path).toMatchObject({ d: "M250,125 L500,250 L750,875", stroke: "#ffff00", opacity: 0.5, strokeWidth: 26.667 });
-    expect(drawing(makeStroke("pen", points))[0]!.props).toMatchObject({ opacity: 1, strokeWidth: 3 });
+    expect(drawing(makeStroke("pen", points))[0]!.props).toMatchObject({ opacity: 1, strokeWidth: 4 });
   });
   it.each(["rectangle", "ellipse"] as const)("creates the same closed %s in each drag direction", tool => {
     const c = markPoint(0.25, 0.875), d = markPoint(0.75, 0.125);

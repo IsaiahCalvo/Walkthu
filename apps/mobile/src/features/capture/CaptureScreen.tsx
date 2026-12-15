@@ -1,3 +1,7 @@
+import { HubMedia } from "./HubMedia";
+import { PlanBookmarks } from "./PlanBookmarks";
+import { RecordingPanel } from "./RecordingPanel";
+import { PdfPageSearch } from "./PdfPageSearch";
 import { SavedPdfPage } from "./SavedPdfPage";
 import { PdfSheetEditor } from "./PdfSheetEditor";
 import { MarkComments } from "./MarkComments";
@@ -46,7 +50,9 @@ import {
   ClipboardPaste,
   List,
   Copy,
-  MessageSquareText,
+  Hand,
+  PanelsLeftRight,
+  Tags,
   MousePointer2,
   RefreshCw,
   Redo2,
@@ -208,6 +214,12 @@ export function CaptureScreen({
   const [nodeLocation, setNodeLocation] = useState("");
   const suiteOn = isMobileFeatureOn("suite");
   const trackerOn = isMobileFeatureOn("you-are-here");
+  const tabs = ["Pages", "Search", "Bookmarks", "Notes", "Media", "Audio", "Summary"] as const;
+  const [tab, setTab] = useState<typeof tabs[number]>("Pages");
+  function openPages() {
+    setTab("Pages");
+    setSheet("pages");
+  }
   const [columns, setColumns] = useState(2);
   const zoomControls = useRef<PlanZoomControls | null>(null);
   const [paper, setPaper] = useState<PaperGuide>("Plain");
@@ -350,10 +362,10 @@ export function CaptureScreen({
   const startingRecording = captureSnapshot.starting;
   // A quick double tap on Stop must not keep the take twice (#602).
   const stoppingRecording = captureSnapshot.stopping;
-  const [tool, setTool] = useState<"select" | "node" | DrawTool>("select");
+  const [tool, setTool] = useState<"pan" | "select" | "node" | DrawTool>("select");
   const [drawTray, setDrawTray] = useState(false);
   const [eraserRadius, setEraserRadius] = useState<EraserRadius>(12);
-  const drawTool = tool === "select" || tool === "node" ? undefined : tool;
+  const drawTool = tool === "pan" || tool === "select" || tool === "node" ? undefined : tool;
   const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | "menu" | "share" | "webTools" | "mark" | "pdf" | null>(null);
   type MarkPick = { scope: string; mark: PlanMark };
   const [pickedMark, setPickedMark] = useState<MarkPick | null>(null);
@@ -1220,7 +1232,7 @@ export function CaptureScreen({
             accessibilityLabel={pageCount ? `Page ${position + 1} of ${pageCount}. Show all pages` : "No visible pages"}
             disabled={Boolean(adjusting)}
             accessibilityState={{ disabled: Boolean(adjusting) }}
-            onPress={() => setSheet("pages")}
+            onPress={openPages}
             hitSlop={{ top: 8, bottom: 8 }}
             style={({ pressed }) => [styles.pageButton, { width: pillWidth }, adjusting && styles.dim, pressed && styles.pressed]}
           >
@@ -1312,6 +1324,10 @@ export function CaptureScreen({
         {/* Survey's 36px phone rail: 28px glyph chips, the chosen one in accent ink only. */}
         <View style={styles.rail}>
           <ScrollView style={styles.grow} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
+            <IconButton style={styles.railButton} label="Pan" disabled={Boolean(adjusting)} active={tool === "pan"}
+              onPress={() => { setTool("pan"); setDrawTray(false); setSelectedNodeId(null); }}>
+              <Hand size={VIEWER.railGlyph} color={tool === "pan" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
             <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => {
               if (tool === "select" && canStartBatch && !batch.gesture) beginBatch();
               else { setTool("select"); setDrawTray(false); }
@@ -1385,6 +1401,7 @@ export function CaptureScreen({
             setPickedMark({ scope: markScope, mark });
             setSheet(current => current ?? "mark");
           } : undefined}
+          panOnly={tool === "pan"}
           placingPins={tool === "node"}
           revision={planRevision}
           onTapNode={tapNode}
@@ -1532,31 +1549,27 @@ export function CaptureScreen({
         <View style={styles.dockSide}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Notes, ${notes.length}`}
+            accessibilityLabel="Category for new nodes"
+            accessibilityValue={{ text: newCategory?.name ?? "No category" }}
             disabled={Boolean(adjusting)}
-            accessibilityState={{ disabled: Boolean(adjusting) }}
-            hitSlop={8}
-            onPress={openNotes}
+            hitSlop={7}
+            onPress={() => setSheet("category")}
             style={({ pressed }) => [styles.notesButton, adjusting && styles.dim, pressed && styles.glyphPressed]}
           >
-            <MessageSquareText size={VIEWER.dockGlyph} color={colors.ink} strokeWidth={ICON_STROKE} />
-            {notes.length > 0 ? <Text style={styles.notesCount}>{notes.length}</Text> : null}
+            <Tags size={VIEWER.dockGlyph} color={newCategory?.color ?? colors.ink} strokeWidth={ICON_STROKE} />
           </Pressable>
         </View>
-
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Category for new nodes"
+          accessibilityLabel="Pages"
+          accessibilityHint="Search, bookmarks, notes, media, audio and summary"
           disabled={Boolean(adjusting)}
-          accessibilityState={{ disabled: Boolean(adjusting) }}
           hitSlop={7}
-          onPress={() => setSheet("category")}
+          onPress={openPages}
           style={({ pressed }) => [styles.categoryPill, adjusting && styles.dim, pressed && styles.pressed]}
         >
-          <View style={[styles.swatch, { borderColor: newCategory?.color ?? colors.inkMuted }]} />
-          <Text style={styles.categoryText} numberOfLines={1}>
-            {newCategory?.name ?? "No category"}
-          </Text>
+          <PanelsLeftRight size={17} color={colors.ink} strokeWidth={ICON_STROKE} />
+          <Text style={styles.categoryText}>Pages</Text>
           <ChevronDown size={12} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
         </Pressable>
 
@@ -1832,7 +1845,40 @@ export function CaptureScreen({
         )}
       </Sheet>
 
-      <Sheet visible={sheet === "pages"} title={`Pages · ${pageCount}`} onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === "pages"} title={tab === "Pages" ? `Pages · ${pageCount}` : tab} onClose={() => setSheet(null)}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+          {tabs.map(item => <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }}
+            onPress={() => setTab(item)}
+            style={{ minHeight: 44, paddingHorizontal: 9, justifyContent: "center", borderBottomWidth: 2,
+              borderColor: tab === item ? colors.accent : "transparent" }}>
+            <Text style={{ color: tab === item ? colors.accent : colors.ink, fontFamily: fonts.semibold }}>{item}</Text>
+          </Pressable>)}
+        </View>
+        {sheet === "pages" && tab === "Search" && (currentFloor?.active_asset_id && floorId && pdfPages.length ?
+          <PdfPageSearch key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }}
+            pages={pages} go={goToPage} /> : <Text style={styles.sheetNote}>Open a PDF to search its text.</Text>)}
+        {sheet === "pages" && tab === "Bookmarks" && <PlanBookmarks key={pdfScope} storageKey={"walkthru.bookmarks." + JSON.stringify([session.user.id, walkthrough.id, floorId, currentFloor?.active_asset_id])}
+          current={pageIndex} pages={pages} go={goToPage} />}
+        {sheet === "pages" && tab === "Notes" && <>
+          <Button label="New note" onPress={openNotes} />
+          {notes.length === 0 && <Text style={styles.sheetNote}>No notes yet.</Text>}
+          {notes.map(note => (
+            <Pressable key={note.id} accessibilityRole="button" style={styles.noteRow} onPress={() => {
+              openNotes();
+              selectNoteForEditing(note);
+            }}>
+              <Text style={styles.noteWhere}>{nodes.find(n => n.id === note.node_id)?.title ?? "Whole walkthrough"}</Text>
+              <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
+            </Pressable>
+          ))}
+        </>}
+        {sheet === "pages" && tab === "Media" && <HubMedia key={JSON.stringify([session.user.id, walkthrough.id])}
+          owner={session.user.id} walk={walkthrough.id} media={media} />}
+        {sheet === "pages" && (tab === "Audio" || tab === "Summary") && ((captureSnapshot.active || startingRecording || stoppingRecording) && tab === "Audio" ?
+          <Text style={styles.sheetNote}>Stop recording before playing audio.</Text> :
+          <RecordingPanel key={JSON.stringify([session.user.id, walkthrough.id, tab])} owner={session.user.id}
+            walk={walkthrough.id} summary={tab === "Summary"} />)}
+        {tab === "Pages" && <>
         {!pageCount ? <Text style={styles.sheetNote}>There are no visible pages on this floor.</Text> : null}
         {sheet === "pages" && pageCount > 1 ? <PageJump count={pageCount} onGo={index => goToPage(pages[index].pageIndex)} /> : null}
         {pageCount > 1 ? (
@@ -1862,6 +1908,7 @@ export function CaptureScreen({
             ))}
           </View>
         ) : null}
+        </>}
       </Sheet>
 
       <Sheet visible={sheet === "category"} title="Category for new nodes" onClose={() => setSheet(null)}>

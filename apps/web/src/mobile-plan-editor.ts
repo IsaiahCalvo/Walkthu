@@ -1,6 +1,9 @@
 import { pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
 import { pdfjsFontOptions, pdfWorkerUrl } from "./lib/pdfjs-assets";
+import { buildPageTextData } from "./components/viewer/floor-rail-pdf";
+import { createSnippet } from "./components/viewer/floor-rail-model";
+import { searchMatchStarts } from "./components/viewer/search-match-options";
 import { annotationOperationRanges, PDF_OP_DEPENDENCY } from "./components/viewer/pdf-imported-annotation-rendering";
 import { mapPdfAnnotation, type PdfImportedAnnotation as Shape } from "./components/viewer/pdf-imported-annotations";
 import { importedPaintPaths, resolveImportedPaint } from "./components/viewer/selection/imported-mark-paint";
@@ -13,10 +16,14 @@ import { parsePersistedImportedPdfAnnotationEdit, validateImportedPdfAnnotationE
 
 type Sheet = CopyScope & { pageIndex: number; sourcePageIndex: number; rotation?: number };
 type Input = { previewOnly?: boolean; url: string; sheet: Sheet; rows: Record<string, unknown>[] };
+type SearchInput = {
+  id: number; url: string; sources: number[]; query: string; matchCase: boolean; wholeWord: boolean;
+};
 type Command = "copy" | "cut" | "lock" | "paste" | "undo" | "redo" | "text" | "next" | ImportedShapeMove;
 type RecordStep = { before: Shape; after: Shape };
 const bridge = window as Window & {
   ReactNativeWebView?: { postMessage(data: string): void };
+  searchPages?: (input: SearchInput) => Promise<void>;
   openSheet?: (input: Input) => Promise<void>;
   pdfCommand?: (action: Command) => void;
   confirmEdit?: (revision: number | null) => void;
@@ -38,6 +45,54 @@ let generation = 0;
 const historyByPage = new Map<number, {
   source: number; versions: Map<string, number>; undo: RecordStep[]; redo: RecordStep[];
 }>();
+
+// The search WebView lives for one document. Keep text in memory there, so
+// typing and duplicate sheets share page reads and never rasterize the plan.
+let index: {
+  url: string;
+  document: ReturnType<typeof pdfjs.getDocument>["promise"];
+  pages: Map<number, Promise<string>>;
+} | undefined;
+bridge.searchPages = async ({ id, url, sources, query, matchCase, wholeWord }) => {
+  const attempt = ++generation;
+  try {
+    if (!index || index.url !== url) {
+      if (index) void index.document.then(doc => doc.destroy()).catch(() => {});
+      index = { url, document: pdfjs.getDocument({ ...pdfjsFontOptions, url }).promise, pages: new Map() };
+    }
+    const cache = index.pages;
+    const doc = await index.document;
+    let failed = 0;
+    let hasText = false;
+    const hits = [];
+    for (const source of new Set(sources)) {
+      if (generation !== attempt) return;
+      let text: string;
+      try {
+        if (!cache.has(source)) {
+          cache.set(source, doc.getPage(source + 1).then(async page => {
+            try { return (await buildPageTextData(page)).text; }
+            finally { page.cleanup(); }
+          }));
+        }
+        text = await cache.get(source)!;
+      } catch {
+        cache.delete(source);
+        failed++;
+        continue;
+      }
+      if (text.trim()) hasText = true;
+      const starts = searchMatchStarts(text, query, { matchCase, wholeWord });
+      if (starts.length) {
+        const { snippet } = createSnippet(text, starts[0], starts[0] + query.length);
+        hits.push({ source, count: starts.length, snippet });
+      }
+    }
+    if (generation === attempt) post({ id, hits, failed, hasText });
+  } catch {
+    if (generation === attempt) post({ id, error: true });
+  }
+};
 
 bridge.openSheet = async ({ url, sheet, rows, previewOnly }) => {
   const attempt = ++generation;

@@ -179,3 +179,51 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     ...overrides,
   };
 }
+
+describe("Survey-style Documents controls", () => {
+  it("keeps selection beside the count and search, CSV and New / Import together", () => {
+    const onNewImport = vi.fn();
+    render(<HomeIndex {...props({ onNewImport })} />);
+    const search = screen.getByRole("searchbox", { name: "Search documents" });
+    const group = search.closest("label")!.parentElement!;
+    expect(Array.from(group.querySelectorAll("[data-home-control]")).map(el => el.getAttribute("data-home-control")))
+      .toEqual(["search", "export", "upload"]);
+    expect(screen.getByTestId("home-walkthrough-count").parentElement?.contains(screen.getByTestId("select-mode-toggle"))).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "New / Import" }));
+    expect(onNewImport).toHaveBeenCalledOnce();
+    const download = screen.getByRole<HTMLButtonElement>("button", { name: "Export list" });
+    expect(download.disabled).toBe(false);
+    fireEvent.change(search, { target: { value: "zzz" } });
+    expect(download.disabled).toBe(true);
+  });
+
+  it("focuses search with the visible keyboard shortcut but leaves an inert tab alone", () => {
+    render(<HomeIndex {...props()} />);
+    const search = screen.getByRole("searchbox", { name: "Search documents" });
+    Object.defineProperty(search, "offsetParent", { value: document.body });
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    expect(document.activeElement).toBe(search);
+    search.blur();
+    search.parentElement!.setAttribute("inert", "");
+    fireEvent.keyDown(window, { key: "k", metaKey: true });
+    expect(document.activeElement).not.toBe(search);
+  });
+
+  it("keeps CSV in the phone sort menu and changes the list order", () => {
+    stubPhoneMedia(true);
+    render(<HomeIndex {...props()} />);
+    expect(screen.queryByRole("button", { name: "Export list" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Sort documents" }));
+    expect(screen.getByRole("menuitem", { name: "Export list (CSV)" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: "File name" }));
+    expect(document.querySelector("[data-walkthrough-card]")?.getAttribute("data-walkthrough-card")).toBe("w2");
+  });
+
+  it("asks before exporting an incomplete document list", () => {
+    const confirm = vi.fn(() => false);
+    vi.stubGlobal("confirm", confirm);
+    render(<HomeIndex {...props({ hasMoreWalkthroughs: true })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Export list" }));
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("Only 2 documents"));
+  });
+});

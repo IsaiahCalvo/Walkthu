@@ -2,9 +2,7 @@ import { useEffect, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { planImageUri } from "@/lib/planImage";
 import { makeStyles } from "@/appearance";
-
-// Survey's row thumbnail is 54px tall (LIST_PANEL.thumbHeight).
-const HEIGHT = 54;
+import { LIST_PANEL } from "@/phoneLayout";
 
 /**
  * The plan's first page, edge to edge: the box takes the page's own shape, so
@@ -23,24 +21,32 @@ export function PlanThumb({ floorId, expanded }: { floorId: string | null; expan
     void planImageUri(floorId).then((next) => {
       if (!live || !next) return;
       setUri(next);
-      Image.getSize(next, (w, h) => live && h > 0 && setAspect(w / h), () => { if (live) setUri(null); });
+      Image.getSize(next, (w, h) => live && w > 0 && h > 0 && setAspect(w / h), () => { if (live) setUri(null); });
     }).catch(() => { if (live) setUri(null); });
     return () => {
       live = false;
     };
   }, [floorId]);
 
-  const width = Math.round(Math.min(Math.max(HEIGHT * aspect, 40), 72));
-  return (
-    <View style={[styles.box, expanded ? styles.large : { width }, !uri && styles.empty]}>
-      {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode={expanded ? "contain" : "cover"} /> : null}
+  // Reserve the same space before and after the image loads. The page
+  // keeps its own proportions inside that space, even on landscape plans.
+  const width = Math.min(LIST_PANEL.thumbWidth, LIST_PANEL.thumbHeight * aspect);
+  const page = (
+    <View style={[styles.box, expanded ? styles.large : { width, height: width / aspect }, !uri && styles.empty]}>
+      {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="contain" /> : null}
     </View>
   );
+  return expanded ? page : <View style={styles.slot}>{page}</View>;
 }
 
 const useStyles = makeStyles((colors) => ({
+  slot: {
+    width: LIST_PANEL.thumbWidth,
+    height: LIST_PANEL.thumbHeight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   box: {
-    height: HEIGHT,
     backgroundColor: colors.pageWhite,
     overflow: "hidden",
     // Survey frames its thumbnails, so a white page still shows on a white row.

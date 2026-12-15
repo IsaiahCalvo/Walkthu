@@ -90,6 +90,7 @@ describe("phone plan lines on a wide sheet", () => {
     back.shape = { kind: "rect", fillColor: "#009988", fillOpacity: 0.4 };
     back.stackOrder = -1;
     back.opacity = 0.85;
+    back.widthPx = 3; // A saved border keeps its width when the default pen changes.
     const middle = { ...line(), color: "#123456" };
     const tied = { ...line(), color: "#abcdef" };
     const strokes = [front, middle, back, tied];

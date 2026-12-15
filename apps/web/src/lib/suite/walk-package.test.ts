@@ -56,7 +56,7 @@ describe("buildWalkPackage", () => {
     }));
     expect(pkg.annotations.map(({ shape }) => shape)).toEqual(["pen", "line", "arrow", "callout"]);
     expect(pkg.annotations[2]).toMatchObject({
-      id: "arrow", pageId: "P01", color: "#ba4f2c", points: [{ x: 0.2, y: 0.3 }, { x: 0.6, y: 0.8 }],
+      id: "arrow", pageId: "P01", color: "#ff0000", points: [{ x: 0.2, y: 0.3 }, { x: 0.6, y: 0.8 }],
     });
     expect(pkg.annotations[3]).toMatchObject({ id: "callout", text: "Check this" });
   });

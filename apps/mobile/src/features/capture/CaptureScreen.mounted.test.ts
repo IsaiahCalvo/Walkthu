@@ -57,11 +57,15 @@ vi.mock("@/components/ui", () => ({
   }) => visible ? h("section", {}, h("h2", {}, title), children, footer,
     h("button", { onClick: onClose }, "Dismiss"), h("button", { onClick: onDone ?? onClose }, "Done")) : null,
 }));
+vi.mock("./HubMedia", () => ({ HubMedia: () => h("div", {}, "Media panel") }));
+vi.mock("./RecordingPanel", () => ({ RecordingPanel: () => null }));
+vi.mock("./PdfPageSearch", () => ({ PdfPageSearch: () => null }));
+
 vi.mock("./SavedPdfPage", () => ({ SavedPdfPage: () => null }));
 vi.mock("./pdfDocument", () => ({ loadComments: fx.loadComments, postComment: fx.postComment }));
 vi.mock("./PlanView", () => ({
-  PlanView: ({ nodes, onTapNode, selectedNodeId, zoomControls, paper, drawTool, marks, onSelectMark, onDraw, adjustment }: {
-    adjustment?: { mark: PlanMark };
+  PlanView: ({ panOnly, nodes, onTapNode, selectedNodeId, zoomControls, paper, drawTool, marks, onSelectMark, onDraw, adjustment }: {
+    panOnly?: boolean; adjustment?: { mark: PlanMark };
     onDraw: (path: unknown[], width: number, height: number, zoom: number) => void;
     marks: { id: string }[]; onSelectMark?: (mark: unknown) => void;
     drawTool?: string;
@@ -71,14 +75,14 @@ vi.mock("./PlanView", () => ({
   }) => {
     fx.adjustment(adjustment);
     useImperativeHandle(zoomControls, () => ({ percent: () => 175, apply: fx.zoom }));
-    return h("div", { "data-testid": "plan", "data-adjusting": adjustment?.mark.id, "data-tool": drawTool, "data-paper": paper, "data-selected": selectedNodeId },
+    return h("div", { "data-testid": "plan", "data-pan": panOnly, "data-adjusting": adjustment?.mark.id, "data-tool": drawTool, "data-paper": paper, "data-selected": selectedNodeId },
     drawTool ? h("button", { onClick: () => onDraw([{ xPct: 0.2, yPct: 0.6 }], 800, 400, 2) }, "Draw on test plan") : null,
     onSelectMark ? marks.map(mark => h("button", { key: mark.id, onClick: () => onSelectMark(mark) }, "Select " + mark.id)) : null,
     nodes.map(node => h("button", { key: node.id, onClick: () => onTapNode(node) }, "Pin " + node.title)));
   },
 }));
 vi.mock("lucide-react-native", () => ({
-  Camera: () => null, EllipsisVertical: () => null, PencilLine: () => null, ChevronDown: () => null,
+  Tags: () => null, PanelsLeftRight: () => null, Hand: () => null, Camera: () => null, EllipsisVertical: () => null, PencilLine: () => null, ChevronDown: () => null,
   ChevronLeft: () => null, ChevronRight: () => null, CirclePlus: () => null, ClipboardPaste: () => null,
   List: () => null, Copy: () => null, MessageSquareText: () => null, MousePointer2: () => null,
   RefreshCw: () => null, Redo2: () => null, StickyNote: () => null, Trash2: () => null, Undo2: () => null,
@@ -1102,7 +1106,7 @@ it.each(["page", "permission", "stroke"] as const)("drops a stale adjustment aft
   } else {
     tap("Capture menu");
     if (reason === "permission") fx.canUpdate.mockReturnValue(false);
-    else fx.marks.mockReturnValue([{ ...existingCallout, stroke: { ...existingCallout.stroke, color: "#ff0000" } }]);
+    else fx.marks.mockReturnValue([{ ...existingCallout, stroke: { ...existingCallout.stroke, color: "#008000" } }]);
     tap("Fit page");
   }
   expect(screen.getByTestId("plan").dataset.adjusting).toBeUndefined();
@@ -1176,7 +1180,7 @@ it("protects an unsaved adjustment from page changes, sheet changes and sync unt
   const edit = fx.adjustment.mock.calls.at(-1)![0];
   act(() => edit.onChange(true));
   for (const action of ["Back to documents", "Previous page", "Page 2 of 2. Show all pages", "Place nodes",
-    "Draw", "Photo or video", "Notes", "Notes, 2", "Category for new nodes", "All nodes", "Sync now"]) {
+    "Draw", "Photo or video", "Notes", "Pages", "Pan", "Category for new nodes", "All nodes", "Sync now"]) {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: action }).disabled).toBe(true);
     tap(action);
     expect(screen.getByTestId("plan").dataset.adjusting).toBe("callout");
@@ -1255,4 +1259,35 @@ it("keeps the draft and retry identity when posting a reply on a selected mark f
   expect((screen.getByLabelText("Comment") as HTMLTextAreaElement).value).toBe("");
   tap("Close");
   expect(screen.queryByText("Markup comments")).toBeNull();
+});
+
+it("lets the user pan without selecting or drawing, then return to Select", async () => {
+  await ready();
+  tap("Draw");
+  expect(screen.getByTestId("plan").dataset.tool).toBe("pen");
+  tap("Pan");
+  expect(screen.getByTestId("plan").dataset.pan).toBe("true");
+  expect(screen.getByTestId("plan").dataset.tool).toBeUndefined();
+  tap("Select");
+  expect(screen.getByTestId("plan").dataset.pan).toBe("false");
+});
+
+it("opens Pages from the dock, keeps bookmarks scoped to the account and lets the header reset the tab", async () => {
+  await ready();
+  tap("Pages");
+  for (const title of ["Search", "Bookmarks", "Media", "Audio", "Summary"]) {
+    expect(screen.getByRole("button", { name: title })).toBeTruthy();
+  }
+  fx.cachedLayout.mockResolvedValueOnce(null);
+  tap("Bookmarks");
+  await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", {name: "Bookmark current page"}).disabled).toBe(false));
+  expect(fx.cachedLayout).toHaveBeenCalledWith(expect.stringContaining('walkthru.bookmarks.["me","walk","f",'));
+  tap("Bookmark current page");
+  await screen.findByRole("button", { name: "Remove current bookmark" });
+  tap("Go to page 1");
+  tap("Page 1 of 2. Show all pages");
+  expect(screen.getByRole("heading", { name: "Pages · 2" })).toBeTruthy();
+  tap("Media");
+  expect(screen.getByText("Media panel")).toBeTruthy();
+  tap("Done");
 });

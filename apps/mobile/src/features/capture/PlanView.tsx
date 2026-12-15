@@ -52,6 +52,7 @@ export function PlanView({
   onTapPage,
   pickMark,
   onSelectMark,
+  panOnly = false,
   placingPins = false,
   revision = 0,
   onTapNode,
@@ -81,6 +82,7 @@ export function PlanView({
   nodeTypes: readonly LocalNodeType[];
   selectedNodeId: string | null;
   revision?: number;
+  panOnly?: boolean;
   placingPins?: boolean;
   onTapPage: (xPct: number, yPct: number) => void;
   pickMark?: (point: MarkPoint, width: number, height: number, zoom: number) => PlanMark | null;
@@ -441,13 +443,13 @@ export function PlanView({
           <View style={StyleSheet.absoluteFill} collapsable={false}>
             <Animated.View style={[styles.positionedPage, pageSize, animatedPage]}>
               <Pressable
-                disabled={Boolean(tracing || adjustment)}
+                disabled={Boolean(panOnly || tracing || adjustment)}
                 onTouchStart={() => {
                   secondTap.current = pendingMark.current !== null;
                   cancelMarkTap();
                 }}
                 onPress={(event) => {
-                  if (tracing || adjustment || dragging) return;
+                  if (panOnly || tracing || adjustment || dragging) return;
                   // This responder is inside the transformed frame, so the
                   // location is already in the unrotated source page.
                   const { locationX, locationY } = event.nativeEvent;
@@ -478,7 +480,7 @@ export function PlanView({
                   <Animated.View key={id} pointerEvents="none"
                     style={[{ position: "absolute", ...bounds, borderColor: "#2563eb", backgroundColor: "#2563eb20" }, highlight]} />
                 ))}
-                <View pointerEvents={tracing || adjustment ? "none" : "box-none"} style={StyleSheet.absoluteFill}>
+                <View pointerEvents={panOnly || tracing || adjustment ? "none" : "box-none"} style={StyleSheet.absoluteFill}>
                 {nodes.map((node) => (
                   <NodeMarker
                     key={node.id}

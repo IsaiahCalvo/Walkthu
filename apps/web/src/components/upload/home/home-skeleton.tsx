@@ -11,16 +11,17 @@
  */
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import {
-  BUTTON,
-  BUTTON_PRIMARY,
+  DOCUMENT_EXPORT,
   LEDGER_HEAD,
-  LEDGER_ROW,
+  DOCUMENT_ROW, DOCUMENT_PICTURE, DOCUMENT_FILE,
   ledgerGridClass,
   PAGE_CARD,
-  PAGE_HEAD,
-  PAGE_HEAD_ACTIONS,
-  PAGE_HEAD_TITLE,
-  PAGE_HEAD_COUNT,
+  DOCUMENT_HEAD,
+  DOCUMENT_TITLE_ROW,
+  DOCUMENT_COUNT,
+  DOCUMENT_ACTIONS,
+  DOCUMENT_BUTTONS,
+  DOCUMENT_NEW,
   PAGE_TITLE,
 } from "./home-control-classes";
 import { HomeSearchField } from "./home-search-field";
@@ -60,22 +61,22 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         style={{ background: "var(--paper-deep)" }}
       >
         <header
-          className={`${PAGE_HEAD} phone:grid phone:grid-cols-[auto_minmax(0,1fr)] phone:items-center phone:gap-2 phone:px-3 phone:py-1.5`}
+          className={DOCUMENT_HEAD}
         >
-          <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
-            <h1 className={PAGE_TITLE}>Documents</h1>
-            <div className={`${PAGE_HEAD_COUNT} phone:mt-0 phone:h-auto`} data-testid="home-skeleton-count">
+          <div className={DOCUMENT_TITLE_ROW}>
+            <h1 className={`${PAGE_TITLE} phone:text-[22px]`}>Documents</h1>
+            <div className={DOCUMENT_COUNT} data-testid="home-skeleton-count">
               <Skeleton label="Loading documents…" className="flex items-center">
                 <SkeletonBlock w={78} h={9} />
               </Skeleton>
             </div>
           </div>
           {/* The loaded head's own controls, unseen, so the head is its height. */}
-          <div aria-hidden="true" className={`${PAGE_HEAD_ACTIONS} invisible phone:contents`} data-testid="home-skeleton-actions">
-            <HomeSearchField label="Search documents" value="" onChange={noop} />
-            <div className="flex flex-none items-center gap-1.5 phone:col-span-2 phone:flex-wrap">
-              <button type="button" tabIndex={-1} className={BUTTON}>Select</button>
-              <button type="button" tabIndex={-1} className={BUTTON_PRIMARY}>
+          <div aria-hidden="true" className={`${DOCUMENT_ACTIONS} invisible`} data-testid="home-skeleton-actions">
+            <HomeSearchField documents label="Search documents" value="" onChange={noop} />
+            <div className={DOCUMENT_BUTTONS}>
+              <button type="button" tabIndex={-1} className={DOCUMENT_EXPORT}><svg aria-hidden="true" /><span className="desk:[@media(max-width:1099px)]:hidden">Export list</span></button>
+              <button type="button" tabIndex={-1} className={DOCUMENT_NEW}>
                 <svg aria-hidden="true" viewBox="0 0 16 16" />
                 New / Import
               </button>
@@ -84,7 +85,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         </header>
         <section
           aria-hidden="true"
-          className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-0 phone:mb-0 phone:rounded-none phone:border-x-0 ${
+          className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-2.5 phone:my-2 phone:rounded-[10px] ${
             preview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
           }`}
           data-testid="home-skeleton-card"
@@ -100,12 +101,12 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
               <span />
             </div>
             {range(ROWS).map((i) => (
-              <div key={i} className={`${LEDGER_ROW} ${ledgerGridClass(preview)}`} data-testid="home-skeleton-row">
-                <span className="px-2 empty:px-0" />
-                <span className="flex items-center justify-center">
+              <div key={i} className={`${DOCUMENT_ROW} ${ledgerGridClass(preview)}`} data-testid="home-skeleton-row">
+                <span className="px-2 empty:px-0 phone:px-0" />
+                <span className={DOCUMENT_PICTURE}>
                   <SkeletonBlock w={23} h={ROW_PICTURE_HEIGHT} paper />
                 </span>
-                <span className="flex min-w-0 flex-col justify-center px-[14px] py-3">
+                <span className={DOCUMENT_FILE}>
                   <Line className="text-[13px] font-semibold" w={skeletonWidth(i)} h={11} />
                   <Line className="hidden text-[12px] leading-[1.4] phone:block" w={skeletonWidth(i + 3, 0.6)} />
                 </span>
@@ -119,7 +120,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
                 <span className="home-col-size min-w-0 py-3 text-[11px]">
                   <Line w={36} h={8} />
                 </span>
-                <span />
+                <span className="phone:hidden" />
               </div>
             ))}
           </Skeleton>

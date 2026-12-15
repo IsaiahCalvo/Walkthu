@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Clipboard from "expo-clipboard";
-import { Archive, ArrowDownUp, Check, Circle, CircleCheck, Share2, EllipsisVertical, FileText, FolderOpen, Link, PencilLine, Plus, RefreshCw, Search } from "lucide-react-native";
+import { Archive, ArrowDownUp, Check, Circle, CircleCheck, ListChecks, Share2, EllipsisVertical, FileText, FolderOpen, Link, PencilLine, Plus, RefreshCw, Search } from "lucide-react-native";
 import type { Session } from "@supabase/supabase-js";
 import {
   documentShareState,
@@ -37,6 +37,8 @@ import { ImportDocumentOptions } from "./ImportDocumentOptions";
 import { ShareExportActions } from "./ShareExportActions";
 import { setDocumentArchived } from "./archive";
 import { DashboardSyncStatus } from "./DashboardSyncStatus";
+import { shareDocumentList } from "./shareDocumentList";
+import { useDocumentRefresh } from "./useDocumentRefresh";
 import { runDashboardRefresh } from "./dashboardRefresh";
 import { PlanThumb } from "./PlanThumb";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
@@ -94,6 +96,7 @@ export function DashboardScreen({
   }
   const [archiving, setArchiving] = useState(false);
   const [sorting, setSorting] = useState(false);
+  const pendingExport = useRef<LocalWalkthrough[] | null>(null);
   const [selected, setSelected] = useState<Set<string> | null>(null);
   const [menuFor, setMenuFor] = useState<LocalWalkthrough | null>(null);
   const [exportFor, setExportFor] = useState<LocalWalkthrough | null>(null);
@@ -276,9 +279,7 @@ export function DashboardScreen({
     }
   }
 
-  useEffect(() => {
-    void refresh();
-  }, []);
+  useDocumentRefresh(refresh);
 
   async function archiveDocument(walk: LocalWalkthrough, archive: boolean) {
     if (archiving) return;
@@ -338,23 +339,35 @@ export function DashboardScreen({
           <Button size="compact" label="Back to documents" onPress={() => { setArchiveOpen(false); setSearch(""); }} />
         </HomeHeader>
       ) : (
-      <HomeHeader title="Documents" count={selected ? `${chosen.length} selected` : countLabel(shown.length, "document")} avatar={avatar} onAvatar={onAvatar}>
-        <SearchField value={search} onChangeText={setSearch} placeholder="Search documents" />
+      <HomeHeader title="Documents" count={selected ? `${chosen.length} selected` : countLabel(shown.length, "file")} avatar={avatar} onAvatar={onAvatar}
+        titleAction={
+          <Pressable accessibilityRole="button" accessibilityLabel={selected ? "Done" : "Select"}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
+            disabled={!selected && !shown.length} accessibilityState={{ selected: Boolean(selected), disabled: !selected && !shown.length }}
+            onPress={() => setSelected(selected ? null : new Set())}
+            style={({ pressed }) => [styles.selectButton, pressed && styles.pressed]}>
+            {selected ? <Check size={18} color={colors.accent} /> :
+              <ListChecks size={18} color={shown.length ? colors.inkSoft : colors.inkMuted} strokeWidth={ICON_STROKE} />}
+          </Pressable>
+        }>
+        <SearchField value={search} onChangeText={setSearch} placeholder="Search documents" compact={width < 420} />
         <Button
           size="compact"
-          label={sortLabels[sort]}
+          label={sort === "edited" ? "Last edited" : sortLabels[sort]}
           icon={<ArrowDownUp size={11} color={colors.ink} strokeWidth={ICON_STROKE} />}
           onPress={() => setSorting(true)}
           style={styles.sort}
         />
         {width >= 640 ? <Button size="compact" label={grid ? "List view" : "Grid view"} onPress={toggleLayout} /> : null}
-        {selected ? <Button size="compact" label="Done" onPress={() => setSelected(null)} /> : <Button
+        {width >= 640 && <Button size="compact" label="Export list" disabled={!shown.length}
+          onPress={() => void shareDocumentList(shown).catch(() => Alert.alert("Couldn’t export the list", "Try again."))} />}
+        <Button
           size="compact"
           kind="primary"
-          label="New"
+          label="New / Import"
           icon={<Plus size={11} color={colors.onAccent} strokeWidth={2} />}
-          onPress={() => setImportMenu(new AbortController())}
-        />}
+          onPress={() => { setSelected(null); setImportMenu(new AbortController()); }}
+        />
       </HomeHeader>
       )}
       {selected ? (
@@ -468,7 +481,12 @@ export function DashboardScreen({
         {exportFor ? <ShareExportActions walkthrough={exportFor} userId={session.user.id} /> : null}
       </SheetModal>
 
-      <SheetModal visible={sorting} title="Sort documents" onClose={() => setSorting(false)}>
+      <SheetModal visible={sorting} title="Sort documents" onClose={() => setSorting(false)}
+        onExited={() => {
+          const rows = pendingExport.current;
+          pendingExport.current = null;
+          if (rows) void shareDocumentList(rows).catch(() => Alert.alert("Couldn’t export the list", "Try again."));
+        }}>
         <View style={styles.menu}>
           {(Object.keys(sortLabels) as WalkthroughSort[]).map((key) => (
             <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: key === sort }}
@@ -478,6 +496,10 @@ export function DashboardScreen({
               {key === sort && <Check size={16} color={colors.accent} />}
             </Pressable>
           ))}
+          <Button label="Export list (CSV)" disabled={!shown.length} onPress={() => {
+            pendingExport.current = shown;
+            setSorting(false);
+          }} />
         </View>
       </SheetModal>
 
@@ -572,6 +594,7 @@ export function DashboardScreen({
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   sort: { maxWidth: 112 },
+  selectButton: { height: 28, width: 28, alignItems: "center", justifyContent: "center" },
   selection: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, paddingTop: 8, paddingHorizontal: LIST_PANEL.marginHorizontal },
   syncMessage: {
     marginHorizontal: LIST_PANEL.marginHorizontal,

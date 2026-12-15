@@ -11,6 +11,7 @@ import { useHomeLayout } from "./use-home-layout";
 import { useHomeGlide } from "./use-home-glide";
 import { WalkthroughCard } from "./walkthrough-card";
 import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
+import { DocumentListControl } from "./document-list-control";
 import { HomeSearchField } from "./home-search-field";
 import { opensOnTap, useHomePhone, useHomeTwoPane } from "./home-pointer";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
@@ -34,10 +35,12 @@ import {
   buttonClass,
   BUTTON_PRIMARY,
   PAGE_CARD,
-  PAGE_HEAD,
-  PAGE_HEAD_ACTIONS,
-  PAGE_HEAD_TITLE,
-  PAGE_HEAD_COUNT,
+  DOCUMENT_HEAD,
+  DOCUMENT_TITLE_ROW,
+  DOCUMENT_COUNT,
+  DOCUMENT_ACTIONS,
+  DOCUMENT_BUTTONS,
+  DOCUMENT_NEW,
   PAGE_TITLE,
 } from "./home-control-classes";
 import {
@@ -299,6 +302,7 @@ export function HomeIndex({
   const everyPicked = allPicked(selectedIds, visibleIds);
   const selectToggle = isEmpty ? null : (
     <SelectToggle
+      look="document"
       active={selectMode}
       onChange={(on) => (on ? onEnterSelectMode() : onExitSelectMode())}
     />
@@ -390,20 +394,23 @@ export function HomeIndex({
     >
       {/* Survey's page head (KAL-907): the 20px title over its count's 22px
           band, and every control 28px tall on one line, the coral one last. */}
-      <header className={`${PAGE_HEAD} phone:grid phone:grid-cols-[auto_minmax(0,1fr)] phone:items-center phone:gap-2 phone:px-3 phone:py-1.5`}>
-        <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
-          <h1 className={PAGE_TITLE}>Documents</h1>
-          <p className={`${PAGE_HEAD_COUNT} phone:mt-0 phone:h-auto`} data-testid="home-walkthrough-count">
-            {countLabel}
-          </p>
+      <header className={DOCUMENT_HEAD}>
+        <div className={DOCUMENT_TITLE_ROW}>
+          <h1 className={`${PAGE_TITLE} phone:text-[22px]`}>Documents</h1>
+          <div className={DOCUMENT_COUNT}>
+            <span data-testid="home-walkthrough-count" aria-live="polite">
+              {selectMode && selectedDocs.length ? `${selectedDocs.length} selected` : countLabel}
+            </span>
+            {selectToggle}
+          </div>
         </div>
-        <div className={`${PAGE_HEAD_ACTIONS} phone:contents`}>
-          <HomeSearchField label="Search documents" value={query} onChange={setQuery} controlKey="search" />
-          <div className="flex flex-none items-center gap-1.5 phone:col-span-2 phone:flex-wrap [@media(max-width:775px)]:flex-initial [@media(max-width:775px)]:flex-wrap [@media(max-width:775px)]:justify-end">
-            {/* Select mode (KAL-932): Survey's action row, then Done where
-                Select was. On a phone the actions take the head's second
-                row and Done stays first in it, under the thumb. */}
-            {phone ? selectToggle : null}
+        <div className={DOCUMENT_ACTIONS}>
+          <HomeSearchField documents compact={phone} label="Search documents" value={query} onChange={setQuery} controlKey="search" />
+          <div className={DOCUMENT_BUTTONS}>
+            {!selectMode && (
+              <DocumentListControl phone={phone} rows={filtered} busy={isSearchingWalkthroughs}
+                partial={hasMoreWalkthroughs} sort={sort} onSort={setSort} />
+            )}
             {selectMode ? (
               <SelectModeBar
                 phone={phone}
@@ -418,7 +425,6 @@ export function HomeIndex({
                 onExplain={bulk.explain}
               />
             ) : null}
-            {phone ? null : selectToggle}
             {oneDriveOn && !onNewImport && !(phone && selectMode) ? (
               <button
                 type="button"
@@ -438,10 +444,10 @@ export function HomeIndex({
               data-home-control="upload"
               onClick={onNewImport ?? (() => fileInputRef.current?.click())}
               disabled={uploadDisabled}
-              className={BUTTON_PRIMARY}
+              className={DOCUMENT_NEW}
             >
               <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
+                <path d="M8 2v12M2 8h12" />
               </svg>
               New / Import
             </button>
@@ -487,7 +493,7 @@ export function HomeIndex({
           dragged file it takes the selected fill and a 2px coral outline. */}
       <section
         ref={sectionRef}
-        className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-0 phone:mb-0 phone:rounded-none phone:border-x-0 ${
+        className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-2.5 phone:my-2 phone:rounded-[10px] ${
           showPreview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
         }`}
         data-preview={showPreview ? "open" : "closed"}

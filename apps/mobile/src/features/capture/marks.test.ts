@@ -7,7 +7,7 @@ describe("native mark geometry", () => {
     expect(makeStroke("pen", points)).toMatchObject({
       points: [{ xPct: 0, yPct: 0.2 }, { xPct: 0.5, yPct: 1 }],
       geometry: { type: "centerline", segments: [points] },
-      color: "#ba4f2c", widthPx: 3, opacity: 1,
+      color: "#ff0000", widthPx: 4, opacity: 1,
     });
   });
 

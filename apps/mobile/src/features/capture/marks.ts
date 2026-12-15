@@ -1,3 +1,4 @@
+import { annotationDefaults } from "@walkthrough/shared";
 import { markLines, type LineShape } from "./markLines";
 
 export type MarkPoint = { xPct: number; yPct: number };
@@ -47,9 +48,9 @@ export function markPoint(x: number, y: number): MarkPoint {
 export function makeStroke(tool: Exclude<DrawTool, "eraser">, path: MarkPoint[], value = "", pageWidth = 0): MarkStroke {
   const first = path[0]!;
   const last = path[path.length - 1]!;
-  const stroke = { points: path, geometry: { type: "centerline" as const, segments: [path] }, color: "#ba4f2c", widthPx: 3, opacity: 1 };
-  if (tool === "pen") return stroke;
-  if (tool === "highlighter") return { ...stroke, color: "#ffff00", widthPx: 26.667, opacity: 0.5 };
+  const stroke = { points: path, geometry: { type: "centerline" as const, segments: [path] }, ...annotationDefaults.shape };
+  if (tool === "pen") return { ...stroke, ...annotationDefaults.pen };
+  if (tool === "highlighter") return { ...stroke, ...annotationDefaults.highlighter };
   if (tool === "rectangle" || tool === "ellipse") {
     // Match web shapeDraftStroke. Saving the closed path also lets older
     // phones display the mark without understanding its shape metadata.

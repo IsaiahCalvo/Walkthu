@@ -21,12 +21,14 @@ export function HomeHeader({
   count,
   avatar,
   onAvatar,
+  titleAction,
   children,
 }: {
   title: string;
   count?: string;
   avatar: string;
   onAvatar: () => void;
+  titleAction?: ReactNode;
   children?: ReactNode;
 }) {
   const styles = useStyles();
@@ -40,6 +42,7 @@ export function HomeHeader({
           </Text>
           {count ? <Text style={styles.count}>{count}</Text> : null}
         </View>
+        {titleAction}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Account"
@@ -60,7 +63,9 @@ export function SearchField({
   value,
   onChangeText,
   placeholder,
+  compact = false,
 }: {
+  compact?: boolean;
   value: string;
   onChangeText: (text: string) => void;
   placeholder: string;
@@ -69,11 +74,11 @@ export function SearchField({
   const styles = useStyles();
   return (
     <View style={styles.search}>
-      <Search size={13} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+      {!compact && <Search size={13} color={colors.inkMuted} strokeWidth={ICON_STROKE} />}
       <TextInput
         value={value}
         onChangeText={onChangeText}
-        placeholder={placeholder}
+        placeholder={compact ? "Search" : placeholder}
         placeholderTextColor={colors.inkMuted}
         accessibilityLabel={placeholder}
         style={[styles.searchInput, !value && styles.searchPlaceholder]}
@@ -200,7 +205,7 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.rule,
   },
   headerRow: { height: HOME_HEADER.rowHeight, flexDirection: "row", alignItems: "center", gap: 8 },
-  headerRowTwo: { gap: 6 },
+  headerRowTwo: { gap: 8 },
   titleWrap: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "baseline", gap: 8 },
   title: { flexShrink: 1, fontFamily: fonts.bold, fontSize: HOME_HEADER.title, color: colors.ink },
   count: { fontFamily: fonts.medium, fontSize: HOME_HEADER.count, color: colors.inkMuted },
