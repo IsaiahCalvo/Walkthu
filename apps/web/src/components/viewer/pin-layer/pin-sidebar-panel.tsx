@@ -151,7 +151,8 @@ export function PinSidebarPanel({
 
   // Escape closes the panel as it closes the pop-up (#615). A menu or list
   // open inside it takes the key first; so does the photo viewer.
-  useEffect(() => {
+  // Bind in the same commit as focus so the first Escape cannot be lost.
+  useLayoutEffect(() => {
     if (!open || !nodeId || lightboxIndex !== null) return;
     function onKeyDown(event: globalThis.KeyboardEvent) {
       if (
