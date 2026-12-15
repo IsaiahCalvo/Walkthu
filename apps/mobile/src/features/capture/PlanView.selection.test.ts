@@ -18,8 +18,22 @@ type PagePress = {
 };
 type Contact = { changedTouches: { id: number; x: number; y: number }[] };
 type Ink = { onTouchesDown: (event: Contact) => void; onTouchesUp: (event: Contact) => void; onTouchesMove: (event: Contact) => void };
-type Gesture = { onTouchesDown: (event: { numberOfTouches: number }) => void; onActivate: (event: { x: number; y: number }) => void; minPointers?: number };
+type MotionFrame = { x: number; y: number; scale: number };
+type Animation = {
+  current: MotionFrame; reduceMotion: boolean;
+  onStart: (animation: Animation, current: MotionFrame, time: number) => void;
+  onFrame: (animation: Animation, time: number) => boolean;
+};
+type Gesture = {
+  onUpdate: (event: { translationX: number; translationY: number; numberOfPointers: number }) => void;
+  onDeactivate: (event: { velocityX: number; velocityY: number; canceled: boolean }) => void;
+  onTouchesDown: (event: { numberOfTouches: number }) => void; onActivate: (event: { x: number; y: number }) => void; minPointers?: number };
 const host = vi.hoisted(() => ({
+  reduced: false,
+  release: vi.fn(),
+  ring: vi.fn(),
+  size: vi.fn(),
+  raster: vi.fn(),
   layout: (_event: { nativeEvent: { layout: { width: number; height: number } } }) => {},
   press: {} as PagePress, ink: {} as Ink, twoPan: {} as Gesture, pan: {} as Gesture, pinch: {} as Gesture,
 }));
@@ -29,6 +43,7 @@ vi.mock("react-native", () => ({
     return props.children;
   },
   Pressable: (props: PagePress & { children: ReactNode }) => { host.press = props; return props.children; },
+  Image: { getSize: host.size },
   PanResponder: { create: () => ({ panHandlers: {} }) },
   StyleSheet: { absoluteFill: {} }, ActivityIndicator: () => null, Text: () => null,
 }));
@@ -43,13 +58,27 @@ vi.mock("react-native-gesture-handler", () => ({
 vi.mock("react-native-reanimated", async () => {
   const { useRef } = await import("react");
   return {
-    default: { View: ({ children }: { children: ReactNode }) => children },
+    default: { View: ({ children, style }: { children: ReactNode; style?: { borderRadius?: number }[] }) => {
+      if (style?.[0]?.borderRadius) host.ring(style);
+      return children;
+    } },
     useSharedValue(initial: unknown) {
       return useRef({ value: initial, get() { return this.value; }, set(value: unknown) { this.value = value; } }).current;
     },
     cancelAnimation: vi.fn(),
+    defineAnimation(_initial: unknown, factory: () => Animation) {
+      const animation = factory();
+      animation.reduceMotion = host.reduced;
+      animation.onStart(animation, animation.current, 0);
+      for (const time of [0, 100, 3000]) {
+        const done = animation.onFrame(animation, time);
+        host.release(animation.current);
+        if (done) break;
+      }
+      return animation.current;
+    },
     useAnimatedProps: (get: () => object) => get(),
-    useAnimatedStyle: (get: () => object) => get(), withTiming: (value: unknown) => value,
+    useAnimatedStyle: (get: () => object) => get, withTiming: (value: unknown) => value,
   };
 });
 vi.mock("react-native-worklets", () => ({ scheduleOnRN: (fn: () => void) => fn() }));
@@ -58,7 +87,7 @@ vi.mock("@/theme", () => ({}));
 vi.mock("@/lib/planImage", () => ({}));
 vi.mock("@/components/ui", () => ({ Button: () => null }));
 vi.mock("./CategoryChips", () => ({ nodeTypeColor: () => "#aaa" }));
-vi.mock("./PlanRaster", () => ({ PlanRaster: () => null }));
+vi.mock("./PlanRaster", () => ({ PlanRaster: (props: unknown) => { host.raster(props); return null; } }));
 vi.mock("./PlanMarks", () => ({ PlanMarks: () => null }));
 vi.mock("./PlanPaper", () => ({ PlanPaper: () => null }));
 
@@ -90,6 +119,7 @@ function tap(x = 100, y = 50) {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
+  host.reduced = false;
   root = createRoot(document.createElement("div"));
   pick.mockReturnValue(mark);
   mount();
@@ -199,4 +229,59 @@ it("signals a changed adjustment preview and clears the guard on gesture cancell
   flushSync(() => current().preview(mark.stroke));
   expect(current().changed).toBe(false);
   expect(onChange.mock.calls).toEqual([[true], [false]]);
+});
+
+it.each([false, true])("springs back after cancellation and respects reduced motion (%s)", reduced => {
+  host.reduced = reduced;
+  host.pinch.onTouchesDown({ numberOfTouches: 1 });
+  host.pan.onActivate({ x: 112, y: 212 });
+  host.pan.onUpdate({ numberOfPointers: 1, translationX: 20, translationY: 100 });
+  host.pan.onDeactivate({ canceled: true, velocityX: 800, velocityY: 1200 });
+  const frames = host.release.mock.calls.map(call => call[0]);
+  expect(frames.at(-1)).toEqual({ x: 12, y: 12, scale: 1 });
+  if (reduced) expect(frames).toHaveLength(1);
+  else {
+    expect(frames[0].y).toBeGreaterThan(frames[1].y);
+    expect(frames[1].y).toBeGreaterThan(12);
+    expect(frames[0].x).toBe(12);
+  }
+});
+
+it("keeps the previous picture and zoom during a same-source refresh, but resets for a new source", async () => {
+  const sheet = { pageIndex: 0, sourcePageIndex: 4 };
+  mount({ sheet, editedPreview: "old" });
+  await Promise.resolve();
+  flushSync(() => host.size.mock.calls.at(-1)![1](600, 1200));
+  zoom.current!.apply(300);
+  mount({ sheet, editedPreview: "new", revision: 1 });
+  await Promise.resolve();
+  expect(host.raster.mock.calls.at(-1)![0].uri).toBe("old");
+  expect(zoom.current!.percent()).toBe(300);
+  flushSync(() => host.size.mock.calls.at(-1)![1](1200, 2400));
+  expect(host.raster.mock.calls.at(-1)![0].uri).toBe("new");
+  expect(zoom.current!.percent()).toBe(300);
+  mount({ sheet, editedPreview: "unreadable", revision: 2 });
+  await Promise.resolve();
+  flushSync(() => host.size.mock.calls.at(-1)![2]());
+  expect(host.raster.mock.calls.at(-1)![0].uri).toBe("new");
+  expect(zoom.current!.percent()).toBe(300);
+  mount({ sheet: { ...sheet, sourcePageIndex: 5 }, editedPreview: "other" });
+  await Promise.resolve();
+  flushSync(() => host.size.mock.calls.at(-1)![1](600, 1200));
+  expect(zoom.current!.percent()).toBe(100);
+});
+
+it.each([.5, 10, 50] as const)("tracks eraser radius %s in screen points at 4× and hides it on lift", eraserRadius => {
+  mount({ drawTool: "eraser", eraserRadius });
+  zoom.current!.apply(400);
+  const [geometry, animated] = host.ring.mock.calls.at(-1)![0];
+  expect(geometry.width).toBe(eraserRadius * 2);
+  expect(geometry.height).toBe(eraserRadius * 2);
+  const contact = (x: number) => ({ changedTouches: [{ id: 1, x, y: 212 }] });
+  flushSync(() => host.ink.onTouchesDown(contact(112)));
+  expect(animated()).toEqual({ opacity: 1, transform: [{ translateX: 112 - eraserRadius }, { translateY: 212 - eraserRadius }] });
+  flushSync(() => host.ink.onTouchesMove(contact(132)));
+  expect(animated().transform[0].translateX).toBe(132 - eraserRadius);
+  flushSync(() => host.ink.onTouchesUp(contact(136)));
+  expect(animated().opacity).toBe(0);
 });

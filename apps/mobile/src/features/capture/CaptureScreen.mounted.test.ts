@@ -46,7 +46,7 @@ function input({ accessibilityLabel, placeholder, value, onChangeText, editable,
 
 vi.mock("react-native", () => ({
   Linking: { openURL: fx.openWeb }, AppState: { addEventListener: () => ({ remove: vi.fn() }) }, Alert: { alert: fx.alert }, Platform: { OS: "android" }, Keyboard: { dismiss: vi.fn() },
-  Pressable: button, View: block, Text: block, TextInput: input, ScrollView: block,
+  Pressable: button, View: block, Text: block, TextInput: input, ScrollView: block, Modal: block,
   useWindowDimensions: () => ({ width: 390 }), StyleSheet: { hairlineWidth: 1 },
 }));
 vi.mock("react-native-safe-area-context", () => ({ SafeAreaView: block, useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
@@ -516,14 +516,19 @@ it("recovers from thrown sync failures, rejects overlapping retries and sends on
   await ready();
   let fail!: (error: Error) => void;
   fx.sync.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+  expect(screen.queryByRole("button", { name: "Sync now" })).toBeNull();
+  tap("Capture menu");
   tap("Sync now");
+  tap("Capture menu");
   tap("Syncing");
+  tap("Dismiss");
   expect(fx.sync).toHaveBeenCalledTimes(1);
   await act(async () => fail(new Error("offline")));
   expect(screen.getByText(/Your local changes are still on this device/)).toBeTruthy();
   await act(async () => tap(/Retry/));
   expect(fx.sync).toHaveBeenCalledTimes(2);
-  expect(screen.getByText(/Synced 1/)).toBeTruthy();
+  expect(screen.queryByText(/Synced /)).toBeNull();
+  expect(screen.queryByText(/Retry/)).toBeNull();
 });
 
 it.each([
@@ -535,6 +540,7 @@ it.each([
 ] as const)("does not claim success for an interrupted sync %j", async (result, notice) => {
   await ready();
   fx.sync.mockResolvedValueOnce(result);
+  tap("Capture menu");
   await act(async () => tap("Sync now"));
   expect(screen.getByText(notice)).toBeTruthy();
   expect(screen.queryByText(/Synced /)).toBeNull();
@@ -918,6 +924,7 @@ it("does not retarget a Delete confirmation after a revision change or page turn
   tap("Select box");
   tap("Delete");
   fx.marks.mockReturnValue([{ ...planMark, version: 8 }]);
+  tap("Capture menu");
   await act(async () => tap("Sync now"));
   expect(screen.queryByRole("button", { name: "Delete markup" })).toBeNull();
   tap("Select box");
@@ -946,22 +953,54 @@ it("allows a tap in Pan or Select and keeps node taps on their original sheet", 
   expect(fx.markRemove).not.toHaveBeenCalled();
 });
 
-it("shows whole-mark erasure, starts at 24 points and retains the chosen diameter when switching tools", async () => {
+it("shows whole-mark erasure, starts at Survey’s 20 and retains the chosen diameter when switching tools", async () => {
   await ready();
   tap("Draw");
   tap("eraser");
   expect(screen.getByText("Whole mark")).toBeTruthy();
   tap("Draw on test plan");
-  for (const diameter of [12, 24, 48]) {
+  for (const diameter of [1, 100, 12, 24, 48]) {
+    tap("Eraser size");
     tap("Eraser diameter " + diameter + " points");
+    for (const name of ["Eraser size", "eraser"]) {
+      expect(screen.getByRole("button", { name }).textContent).toBe(String(diameter));
+    }
     tap("Draw on test plan");
   }
   tap("pen");
   expect(screen.queryByText("Whole mark")).toBeNull();
   tap("eraser");
   tap("Draw on test plan");
-  expect(fx.draw.mock.calls.map(call => call[5])).toEqual([12, 6, 12, 24, 24]);
+  expect(fx.draw.mock.calls.map(call => call[5])).toEqual([10, 0.5, 50, 6, 12, 24, 24]);
   for (const call of fx.draw.mock.calls) expect(call.slice(0, 5)).toEqual(["eraser", [{ xPct: 0.2, yPct: 0.6 }], 800, 400, 2]);
+});
+
+it("saves new eraser sizes alongside old pins and uses their diameters after reopening", async () => {
+  const key = "walkthru.pins.me";
+  let saved = JSON.stringify([{ tool: "eraser", radius: 12 }]);
+  fx.cachedLayout.mockImplementation(async (name: string) => name === key ? saved : null);
+  fx.writeStorage.mockImplementation(async (name: string, value: string) => { if (name === key) saved = value; });
+  await ready();
+  tap("Draw");
+  tap("eraser");
+  for (const diameter of [1, 20, 100]) {
+    tap("Eraser size");
+    tap("Eraser diameter " + diameter + " points");
+    tap("Pinned tools");
+    await act(async () => tap("Pin current tool"));
+    tap("Done");
+  }
+  expect(JSON.parse(saved).map((pin: { radius: number }) => pin.radius)).toEqual([12, 0.5, 10, 50]);
+  cleanup();
+  fx.loadFloors.mockClear();
+  await ready();
+  for (const diameter of [24, 1, 20, 100]) {
+    tap("Use pinned eraser " + diameter + " pt");
+    expect(screen.getByRole("button", { name: "Eraser size" }).textContent).toBe(String(diameter));
+    tap("Draw on test plan");
+    tap("Pan");
+  }
+  expect(fx.draw.mock.calls.map(call => call[5])).toEqual([12, 0.5, 10, 50]);
 });
 
 const linePoints = [{ xPct: 0.2, yPct: 0.2 }, { xPct: 0.65, yPct: 0.6 }];
@@ -1058,6 +1097,7 @@ it("never reuses drafts across a same-version content replacement", async () => 
   tap("Edit");
   type(screen.getByLabelText("Callout text"), "Old draft");
   fx.marks.mockReturnValue([{ ...existingCallout, stroke: makeStroke("callout", linePoints, "New server text") }]);
+  tap("Capture menu");
   await act(async () => tap("Sync now"));
   expect(screen.queryByText("Save changes")).toBeNull();
   tap("Select callout");
@@ -1077,6 +1117,7 @@ it("a late save never closes a newer selection", async () => {
   tap("Blue");
   tap("Save changes");
   fx.marks.mockReturnValue([planMark]);
+  tap("Capture menu");
   await act(async () => tap("Sync now"));
   tap("Select box");
   await act(async () => pending.resolve());
@@ -1131,6 +1172,7 @@ it("hands only the selected mark to Adjust and releases it after a new version a
   expect(adjusted()).toBe(existingCallout.id);
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   fx.marks.mockReturnValue([{ ...existingCallout, version: existingCallout.version + 1 }, planMark]);
+  tap("Capture menu");
   await act(async () => tap("Sync now"));
   expect(adjusted()).toBeNull();
   expect(fx.markUpdate).not.toHaveBeenCalled();
@@ -1273,12 +1315,13 @@ it("protects an unsaved adjustment from page changes, sheet changes and sync unt
   const edit = fx.adjustment.mock.calls.at(-1)![0];
   act(() => edit.onChange(true));
   for (const action of ["Back to documents", "Previous page", "Page 2 of 2. Show all pages", "Place nodes",
-    "Draw", "Pages", "Pan", "All nodes", "Sync now"]) {
+    "Draw", "Pages", "Pan", "All nodes"]) {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: action }).disabled).toBe(true);
     tap(action);
     expect(screen.getByTestId("plan").dataset.adjusting).toBe("callout");
   }
   tap("Capture menu");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Sync now" }).disabled).toBe(true);
   tap("Fit width");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Previous page" }).disabled).toBe(true);
   expect(fx.markUpdate).not.toHaveBeenCalled();
@@ -1520,4 +1563,21 @@ it("pins two pen styles, changes their order, recalls one from Pan and unpins it
   tap("Pinned tools");
   await act(async () => tap("Unpin Pen 3 pt"));
   expect(screen.queryByText("Pen 3 pt")).toBeNull();
+});
+
+it("keeps a no-op sync out of the editor and restores each drawing group after Pan", async () => {
+  await ready();
+  expect(screen.queryByRole("button", { name: "Sync now" })).toBeNull();
+  fx.sync.mockResolvedValueOnce({ outcome: "online", synced: 0, failed: 0, delayed: 0, deadLettered: 0 });
+  tap("Capture menu");
+  await act(async () => tap("Sync now"));
+  expect(screen.queryByText(/Synced|on other pages|Syncing/)).toBeNull();
+  for (const [group, tool] of [["Draw", "Highlighter"], ["Shapes", "Ellipse"], ["Text tools", "Callout"]] as const) {
+    tap(group);
+    tap(tool);
+    tap("Pan");
+    tap(group);
+    expect(screen.getByTestId("plan").dataset.tool).toBe(tool.toLowerCase());
+    tap("Pan");
+  }
 });

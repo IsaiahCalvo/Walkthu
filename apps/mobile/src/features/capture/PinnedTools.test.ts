@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { preset, samePin, validPin } from "./PinnedTools";
+import { eraserRadii } from "./marks";
 import { paintFor, pixels, widthSteps } from "./toolPaint";
 
 vi.mock("react-native", () => ({}));
@@ -33,4 +34,13 @@ it.each([
   ["polygon", { lineStyle: "broken" }], ["arrow", { fillColor: "#ff0000" }], ["cloud", { lineStyle: "solid" }],
 ] as const)("rejects corrupt %s settings %j", (tool, invalid) => {
   expect(validPin({ tool, paint: { ...paintFor(tool, {}), ...invalid } })).toBe(false);
+});
+
+it("round trips all Survey eraser stops and old Walkthru choices", () => {
+  expect(eraserRadii.map(radius => radius * 2)).toEqual([1, 4, 8, 12, 16, 20, 24, 32, 48, 64, 80, 100]);
+  for (const radius of eraserRadii) {
+    const pin = preset("eraser", {}, radius);
+    expect(validPin(JSON.parse(JSON.stringify(pin)))).toBe(true);
+  }
+  for (const radius of [0, 7, -2, "10", Infinity, NaN]) expect(validPin({ tool: "eraser", radius })).toBe(false);
 });

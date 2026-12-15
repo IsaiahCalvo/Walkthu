@@ -17,7 +17,7 @@ import { copyOrigin, type CopyScope } from "./lib/imported-copy-origin";
 import { parsePersistedImportedPdfAnnotationEdit, validateImportedPdfAnnotationEditProposal } from "./lib/imported-pdf-annotation-edit-contract";
 
 type Sheet = CopyScope & { pageIndex: number; sourcePageIndex: number; rotation?: number };
-type Input = { detail?: Detail; sizeOnly?: boolean; previewOnly?: boolean; url: string; sheet: Sheet; rows: Record<string, unknown>[] };
+type Input = { liveDetail?: boolean; detail?: Detail; sizeOnly?: boolean; previewOnly?: boolean; url: string; sheet: Sheet; rows: Record<string, unknown>[] };
 type SearchInput = {
   id: number; url: string; sources: number[]; query: string; matchCase: boolean; wholeWord: boolean;
 };
@@ -96,7 +96,7 @@ bridge.searchPages = async ({ id, url, sources, query, matchCase, wholeWord }) =
   }
 };
 
-bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail }) => {
+bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail, liveDetail }) => {
   const attempt = ++generation;
   cleanup();
   bridge.pdfCommand = undefined;
@@ -122,7 +122,10 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail }) =
     const { width, height } = viewport;
     const crop = previewOnly && detail ? detailCanvas(detail, width, height) : null;
     const ratio = crop?.ratio ?? Math.min(2, 2600 / Math.max(width, height));
-    const bitmap = document.createElement("canvas");
+    // Live zoom has its own WebView and never redraws editable overlays.
+    // Use a single canvas and retain PDF.js resources between adjacent pans.
+    const liveCrop = Boolean(crop && liveDetail);
+    const bitmap = liveCrop ? canvas : document.createElement("canvas");
     const raster = page.getViewport({ scale: scale * ratio });
     canvas.width = bitmap.width = crop?.width ?? Math.ceil(raster.width);
     canvas.height = bitmap.height = crop?.height ?? Math.ceil(raster.height);
@@ -133,7 +136,7 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail }) =
       return shape ? [shape] : [];
     });
     // Exclude editable shapes only. Other annotations stay on the PDF.
-    const ops = await page.getOperatorList({ intent: "display" });
+    const ops = shapes.length ? await page.getOperatorList({ intent: "display" }) : { fnArray: [], argsArray: [] };
     const ranges = annotationOperationRanges(ops.fnArray, ops.argsArray);
     const skip = new Uint8Array(ops.fnArray.length);
     for (const shape of shapes) {
@@ -142,8 +145,7 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail }) =
     }
     await page.render({ canvas: bitmap, viewport: raster,
       transform: crop ? [1, 0, 0, 1, -crop.x, -crop.y] : undefined,
-      operationsFilter: i =>
-      !skip[i] || ops.fnArray[i] === PDF_OP_DEPENDENCY }).promise;
+      operationsFilter: shapes.length ? i => !skip[i] || ops.fnArray[i] === PDF_OP_DEPENDENCY : undefined }).promise;
     if (generation !== attempt) return;
     const edits = rows.map(row => {
       const edit = parsePersistedImportedPdfAnnotationEdit({
@@ -169,7 +171,7 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail }) =
     const stack = () => sortedImportedMarks(marks);
     function draw() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(bitmap, 0, 0);
+      if (bitmap !== canvas) ctx.drawImage(bitmap, 0, 0);
       if (crop) ctx.translate(-crop.x, -crop.y);
       ctx.scale(ratio, ratio);
       for (const { annotation: item } of stack()) {
@@ -209,7 +211,11 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail }) =
         canPaste: !!clipboard, canUndo: !!undo.length, canRedo: !!redo.length } });
     }
     function snapshot() {
-      post({ preview: canvas.toDataURL("image/jpeg", crop ? .95 : .85), pageIndex: sheet.pageIndex,
+      // Lossless linework keeps small labels and thin strokes readable.
+      // Bound bridge traffic on scanned pages. Older clients only accept JPEG.
+      const png = liveCrop ? canvas.toDataURL("image/png") : "";
+      const preview = png && png.length <= 4 * 1024 * 1024 ? png : canvas.toDataURL("image/jpeg", crop ? .95 : .85);
+      post({ preview, pageIndex: sheet.pageIndex,
         ...(crop && { detail: { width: crop.width, height: crop.height, aspect: crop.aspect } }) });
     }
     function save(step: RecordStep, action: Command) {
@@ -304,7 +310,7 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail }) =
     draw();
     if (previewOnly) {
       snapshot();
-      page.cleanup();
+      if (!liveCrop) page.cleanup();
       return;
     }
     fit();

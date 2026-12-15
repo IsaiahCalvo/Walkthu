@@ -56,22 +56,27 @@ import {
 
 // Store the tablet and phone choices separately so rotating a tablet never
 // changes the phone layout. Older tablets saved just "grid" or "list".
+const recentSizes = new Map<string, ListSize>();
 function useListPreference(key: string, legacyGrid = false) {
-  const [size, setSize] = useState<ListSize>("medium");
+  const [choice, setChoice] = useState(() => ({ key, size: recentSizes.get(key) ?? "medium" as ListSize }));
+  const size = choice.key === key ? choice.size : recentSizes.get(key) ?? "medium";
   const touched = useRef(false);
   useEffect(() => {
     let live = true;
     touched.current = false;
     void AsyncStorage.getItem(key).then(saved => {
       if (!live || touched.current) return;
-      if (legacyGrid && saved === "grid") setSize("tiles");
-      else setSize(saved && Object.hasOwn(listSizes, saved) ? saved as ListSize : "medium");
+      const next = legacyGrid && saved === "grid" ? "tiles"
+        : saved && Object.hasOwn(listSizes, saved) ? saved as ListSize : "medium";
+      recentSizes.set(key, next);
+      setChoice({ key, size: next });
     }).catch(() => {});
     return () => { live = false; };
   }, [key, legacyGrid]);
   function save(next: ListSize) {
     touched.current = true;
-    setSize(next);
+    recentSizes.set(key, next);
+    setChoice({ key, size: next });
     void AsyncStorage.setItem(key, legacyGrid && next === "tiles" ? "grid" : next).catch(() => {});
   }
   return [size, save] as const;
@@ -317,6 +322,7 @@ export function DashboardScreen({
     setLoading(true);
     try {
       const result = await runDashboardRefresh(session.user.id, {
+        quietSuccess: true,
         initialize: initializeLocalDatabase,
         listCachedWalkthroughs,
         cacheRemoteWalkthroughs: (userId) => cacheRemoteWalkthroughs({ userId }),

@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTheme } from "@/appearance";
 import { Button, IconButton, Sheet } from "@/components/ui";
 import { SurveyIcon } from "@/components/SurveyIcon";
-import type { DrawTool, EraserRadius } from "./marks";
+import { eraserRadii, type DrawTool, type EraserRadius } from "./marks";
 import { paintFor, patterns, points, samePaint, type PaintTool, type ToolPaint, type ToolPaints } from "./toolPaint";
 
 export type Pin = { tool: PaintTool; paint: ToolPaint } | { tool: "eraser"; radius: EraserRadius };
@@ -22,7 +22,7 @@ const between = (value: unknown, min: number, max: number) =>
 export function validPin(value: unknown): value is Pin {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const pin = value as Pin;
-  if (pin.tool === "eraser") return [6, 12, 24].includes(pin.radius);
+  if (pin.tool === "eraser") return eraserRadii.includes(pin.radius);
   if (!["pen", "highlighter", "rectangle", "ellipse", "polygon", "polyline", "cloud", "arrow", "line", "text", "callout"].includes(pin.tool)) return false;
   const p = pin.paint;
   if (!p || !color(p.color) || !between(p.widthPx, 0, 200)) return false;

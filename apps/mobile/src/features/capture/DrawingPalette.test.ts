@@ -2,8 +2,8 @@
 import { createElement as h, useState, type ReactNode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { DrawingPalette, PaintStrip } from "./DrawingPalette";
-import { makeStroke, markPoint } from "./marks";
+import { DrawingPalette, EraserStrip, PaintStrip } from "./DrawingPalette";
+import { eraserRadii, makeStroke, markPoint, type EraserRadius } from "./marks";
 import { paintFor, paintStroke, samePaint, type PaintTool, type ToolPaint, widthSteps } from "./toolPaint";
 import { updatablePlanMark } from "./markSelection";
 
@@ -16,8 +16,11 @@ vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => (
 vi.mock("@/theme", () => ({ fonts: {} }));
 vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
 vi.mock("react-native", () => ({
+  Modal: ({ children }: { children: ReactNode }) => h("section", {}, children),
+  useWindowDimensions: () => ({ width: 390, height: 844 }),
   ScrollView: ({ children }: { children: ReactNode }) => h("div", {}, children),
-  View: ({ children }: { children: ReactNode }) => h("div", {}, children),
+  View: ({ children, onLayout }: { children: ReactNode; onLayout?: (event: unknown) => void }) =>
+    h("div", { onDoubleClick: () => onLayout?.({ nativeEvent: { layout: { width: 272 } } }) }, children),
   Text: ({ children }: { children: ReactNode }) => h("span", {}, children),
   Pressable: ({ accessibilityLabel, accessibilityState, onPress, children }: { accessibilityLabel: string; accessibilityState?: { selected?: boolean }; onPress: () => void; children: ReactNode }) =>
     h("button", { "aria-label": accessibilityLabel, "aria-pressed": accessibilityState?.selected, onClick: onPress }, children),
@@ -117,4 +120,53 @@ it("distinguishes two same-width pins with different opacity", () => {
   expect(screen.getByText("3 · 25%")).toBeTruthy();
   tap("Use pinned pen 3 pt, #3388ff, 75% opacity, preset 2");
   expect(choosePin.mock.calls[0]![0].paint.opacity).toBe(.75);
+});
+
+it("keeps the eraser strip, tray and hit radius in step before and after choosing a size", () => {
+  function Mounted() {
+    const [radius, set] = useState<EraserRadius>(10);
+    return h("div", {}, h(EraserStrip, { radius, change: set }), h(DrawingPalette, {
+      tool: "eraser", tools: ["pen", "eraser"], raised: false, paints: {}, eraserRadius: radius,
+      pick: vi.fn(), manage: vi.fn(), choosePin: vi.fn(),
+    }));
+  }
+  render(h(Mounted));
+  const check = (diameter: number) => {
+    for (const name of ["Eraser size", "eraser"]) {
+      expect(screen.getByRole("button", { name }).textContent).toBe(String(diameter));
+    }
+  };
+  check(20);
+  for (const radius of eraserRadii) {
+    tap("Eraser size", "Eraser diameter " + radius * 2 + " points");
+    check(radius * 2);
+    expect(screen.queryByRole("button", { name: "Close Eraser size" })).toBeNull();
+  }
+  tap("Eraser size", "Close Eraser size");
+  check(100);
+});
+
+it("does not replace controls when a menu opens or reset transparent fill on recoloring", () => {
+  const stroke = setup("ellipse");
+  const width = screen.getByRole("button", { name: "Stroke width" });
+  tap("Stroke color");
+  expect(screen.getByRole("button", { name: "Stroke width" })).toBe(width);
+  tap("Close Stroke color", "Fill color", "Fill Blue", "Fill opacity", "0%", "Fill color", "Fill Green");
+  expect(stroke().shape).toMatchObject({ fillOpacity: 0, fillColor: "#22c55e" });
+});
+
+it("exposes overflow navigation for pinned tools and the expanded tray in Pan", () => {
+  const props = {
+    tools: ["pen", "arrow", "line", "highlighter", "text", "eraser", "callout"] as const,
+    raised: false, paints: {}, eraserRadius: 10 as const, pick: vi.fn(), manage: vi.fn(), choosePin: vi.fn(),
+  };
+  const ui = render(h(DrawingPalette, props));
+  fireEvent.doubleClick(ui.container.firstElementChild!);
+  expect(screen.queryByRole("button", { name: "More drawing tools" })).toBeNull();
+  tap("Show drawing tools");
+  expect(screen.getByRole("button", { name: "More drawing tools" })).toBeTruthy();
+  ui.rerender(h(DrawingPalette, { ...props, pins: eraserRadii.map(radius => ({ tool: "eraser" as const, radius })) }));
+  expect(screen.getByRole("button", { name: "More pinned tools" })).toBeTruthy();
+  tap("Show all tools");
+  expect(screen.getByRole("button", { name: "More drawing tools" })).toBeTruthy();
 });

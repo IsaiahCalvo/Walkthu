@@ -7,7 +7,7 @@ import { Button } from "@/components/ui";
 import { batchBounds, marksInGesture, selectionOutline, type BatchGesture } from "./markBatch";
 import { MarkAdjustment } from "./MarkAdjustment";
 import { PlanMarks } from "./PlanMarks";
-import { finishEraserPath, markPoint, makeStroke, MAX_MARK_POINTS, type DrawTool, type MarkPoint, type PlanMark } from "./marks";
+import { finishEraserPath, markPoint, makeStroke, MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type PlanMark } from "./marks";
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import {
   ActivityIndicator,
@@ -24,7 +24,7 @@ import {
   GestureDetector, PointerType, type GestureTouchEvent, useManualGesture,
   usePanGesture, usePinchGesture, useSimultaneousGestures,
 } from "react-native-gesture-handler";
-import Animated, { cancelAnimation, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, defineAnimation, type AnimationObject, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { turnPoint, turnedFrame, unturnTravel, type PlanSheet } from "@/lib/planLayout";
@@ -32,10 +32,38 @@ import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { DEFAULT_NODE_RING, nodeTypeColor } from "./CategoryChips";
-import { boundPlan, dropSpot, fitPage, nodeHitSlop, NODE, setPlanZoom, tagShift, zoomAt, type ZoomTarget } from "./planGeometry";
+import { boundPlan, dropSpot, fitPage, nodeHitSlop, NODE, setPlanZoom, tagShift, type ZoomTarget } from "./planGeometry";
 
 import { PlanPaper, type PaperGuide } from "./PlanPaper";
-import { planGlide } from "./planPan";
+import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
+
+// One UI-thread clock drives both axes and zoom, so cancelling an
+// animation catches the exact transform used by the raster and marks.
+type Motion = ReturnType<typeof planRelease>;
+type ReleaseAnimation = AnimationObject<Motion["start"]> & { startTime: number };
+function withPlanRelease(motion: Motion): Motion["start"] {
+  "worklet";
+  return defineAnimation<ReleaseAnimation>(motion.target, () => {
+    "worklet";
+    return {
+      isHigherOrder: true,
+      current: motion.start,
+      startTime: 0,
+      onStart(animation: ReleaseAnimation, _value, timestamp) {
+        animation.startTime = timestamp;
+      },
+      onFrame(animation: ReleaseAnimation, timestamp) {
+        if (animation.reduceMotion) {
+          animation.current = motion.target;
+          return true;
+        }
+        const frame = planFrame(motion, timestamp - animation.startTime);
+        animation.current = frame.view;
+        return frame.done;
+      },
+    };
+  }) as unknown as Motion["start"];
+}
 
 const DRAG_SLOP = 8;
 type InkContact = Pick<PointerEvent["nativeEvent"],
@@ -46,7 +74,7 @@ export type PlanZoomControls = { percent: () => number; apply: (target: ZoomTarg
 export function PlanView({
   zoomControls,
   paper = "Plain",
-  marks = [], drawTool, paint, paperSize, corners = [], onDraw, onUpload, uploading, adjustment, batch,
+  marks = [], drawTool, eraserRadius = 10, paint, paperSize, corners = [], onDraw, onUpload, uploading, adjustment, batch,
   floorId,
   pageIndex,
   sheet, editedPreview, detailScope,
@@ -75,6 +103,7 @@ export function PlanView({
     close: () => void;
   };
   drawTool?: DrawTool;
+  eraserRadius?: EraserRadius;
   paint?: ToolPaint;
   corners?: MarkPoint[];
   paperSize?: PaperSize;
@@ -106,6 +135,8 @@ export function PlanView({
   const sourceIndex = sheet?.sourcePageIndex ?? pageIndex;
   const rotation = sheet?.rotation ?? 0;
   const blank = Boolean(sheet?.blank);
+  const sourceKey = JSON.stringify([floorId, pageIndex, sourceIndex, blank]);
+  const loadedKey = useRef<string | null>(null);
   const [uri, setUri] = useState<string | null>(null);
   // Which page the picture in `uri` is, so a jump to another page waits for its picture.
   const [uriPage, setUriPage] = useState<number | null>(null);
@@ -116,14 +147,21 @@ export function PlanView({
   const [box, setBox] = useState({ width: 0, height: 0 });
   const tags = useRef(new Map<string, { width: number; height: number }>()).current;
   const transform = useSharedValue({ scale: 1, x: 0, y: 0 });
-  const pinchStart = useSharedValue({ scale: 1, x: 0, y: 0, focalX: 0, focalY: 0 });
-  const panStart = useSharedValue({ x: 0, y: 0 });
+  const pinchStart = useSharedValue({ scale: 1, x: 0, y: 0 });
+  const eraser = useSharedValue<{ x: number; y: number } | null>(null);
+  const eraserStyle = useAnimatedStyle(() => ({
+    opacity: eraser.value ? 1 : 0,
+    transform: [{ translateX: (eraser.value?.x ?? 0) - eraserRadius }, { translateY: (eraser.value?.y ?? 0) - eraserRadius }],
+  }));
+  const panTravel = useSharedValue({ x: 0, y: 0 });
+  const rail = useSharedValue(startRail());
   const twoFingerStart = useSharedValue({ x: 0, y: 0 });
   const drawPath = useRef<MarkPoint[]>([]);
   const traceZoom = useRef(1);
   const [pointerGuard] = useState(() => createMarkupPointerGuard());
   const [preview, setPreview] = useState<MarkPoint[]>([]);
   const pinching = useSharedValue(false);
+  const caughtEdge = useSharedValue(false);
   const penDrawing = useSharedValue(false);
   const [dragging, setDragging] = useState(false);
   const focusedKey = useRef<number | null>(null);
@@ -131,41 +169,44 @@ export function PlanView({
 
   useEffect(() => {
     let live = true;
-    setDragging(false);
-    setPreview([]);
     if (!floorId) return;
-    setLoading(true);
-    setUri(null);
-    setAspect(null);
+    // Keep the current image and transform while sync or the PDF editor
+    // upgrades this page. Only a different source starts a new viewport.
+    const refreshing = loadedKey.current === sourceKey;
+    if (!refreshing) {
+      loadedKey.current = null;
+      setDragging(false);
+      setPreview([]);
+      setLoading(true);
+      setUri(null);
+      setAspect(null);
+    }
     if (blank && sheet?.aspect) {
+      loadedKey.current = sourceKey;
       setUriPage(pageIndex);
       setAspect(sheet.aspect);
       setLoading(false);
       return;
     }
+    const failed = () => {
+      if (live && !refreshing) setLoading(false);
+    };
     void (editedPreview ? Promise.resolve(editedPreview) : planImageUri(floorId, sourceIndex)).then((next) => {
       if (!live) return;
-      setUri(next);
-      setUriPage(pageIndex);
-      if (!next) {
+      if (!next) return failed();
+      Image.getSize(next, (w, h) => {
+        if (!live) return;
+        if (!(w > 0 && h > 0)) return failed();
+        loadedKey.current = sourceKey;
+        setUri(next);
+        setUriPage(pageIndex);
+        setImageSize({ width: w, height: h });
+        setAspect(w / h);
         setLoading(false);
-        return;
-      }
-      Image.getSize(
-        next,
-        (w, h) => {
-          if (!live) return;
-          setImageSize({ width: w, height: h });
-          setAspect(h > 0 ? w / h : 4 / 3);
-          setLoading(false);
-        },
-        () => { if (live) { setUri(null); setLoading(false); } },
-      );
-    });
-    return () => {
-      live = false;
-    };
-  }, [floorId, pageIndex, sourceIndex, blank, sheet?.aspect, revision, retry, editedPreview]);
+      }, failed);
+    }).catch(failed);
+    return () => { live = false; };
+  }, [sourceKey, floorId, pageIndex, sourceIndex, blank, sheet?.aspect, revision, retry, editedPreview]);
 
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -182,7 +223,7 @@ export function PlanView({
     },
   } : null, [page, box, loading, uriPage, pageIndex, transform]);
   const focusNode = focus ? nodes.find((node) => node.id === focus.nodeId) ?? null : null;
-  const layoutKey = JSON.stringify([floorId, pageIndex, sourceIndex, rotation, revision]);
+  const layoutKey = JSON.stringify([sourceKey, rotation]);
   const previousLayout = useRef<{ key: string; box: typeof box; page: NonNullable<typeof page> } | null>(null);
   useEffect(() => {
     const previous = previousLayout.current;
@@ -231,23 +272,36 @@ export function PlanView({
 
   const navigated = useSharedValue(false);
   const multiTouch = useSharedValue(false);
-  const lastPan = useSharedValue(0);
+  const lastPan = useSharedValue(-1);
   const batchDragged = useRef(false);
   const tracing = Boolean(drawTool || batch);
   const canPick = Boolean(!adjustment && onSelectMark && pickMark && !tracing && !placingPins && !dragging);
   const cancelMarkupForNavigation = useCallback(() => {
     if (!pointerGuard.cancelForNavigation()) return;
+    eraser.set(null);
     drawPath.current = [];
     setPreview([]);
-  }, [pointerGuard]);
+  }, [pointerGuard, eraser]);
+
+  const release = (vx = 0, vy = 0) => {
+    "worklet";
+    const motion = planRelease(transform.value, pageSize, box, vx, vy,
+      performance.now() - lastPan.value, pinchStart.value);
+    lastPan.value = -1;
+    caughtEdge.value = false;
+    transform.value = withPlanRelease(motion);
+  };
 
   const pinch = usePinchGesture({
     enabled: Boolean(page),
     cancelsTouchesInView: !tracing,
     onTouchesDown: event => {
       cancelAnimation(transform);
+      const view = transform.value;
+      const rest = boundPlan(view, pageSize, box);
+      caughtEdge.value = view.scale < 1 || view.scale > 5 || view.x !== rest.x || view.y !== rest.y;
       multiTouch.value = event.numberOfTouches > 1;
-      navigated.value = multiTouch.value;
+      navigated.value = multiTouch.value || caughtEdge.value;
       if (multiTouch.value && tracing && !penDrawing.value) scheduleOnRN(cancelMarkupForNavigation);
     },
     onActivate: (event) => {
@@ -255,28 +309,27 @@ export function PlanView({
       multiTouch.value = true;
       navigated.value = true;
       if (tracing) scheduleOnRN(cancelMarkupForNavigation);
-      lastPan.value = 0;
+      lastPan.value = -1;
       pinching.value = true;
-      pinchStart.value = { ...transform.value, focalX: event.focalX, focalY: event.focalY };
+      pinchStart.value = {
+        scale: event.scale > 0 && Number.isFinite(event.scale) ? event.scale : 1,
+        x: Number.isFinite(event.focalX) ? event.focalX : box.width / 2,
+        y: Number.isFinite(event.focalY) ? event.focalY : box.height / 2,
+      };
     },
     onUpdate: (event) => {
       if (!pinching.value || penDrawing.value) return;
       const start = pinchStart.value;
-      const next = zoomAt(start, { x: start.focalX, y: start.focalY }, start.scale * event.scale);
-      transform.value = boundPlan({
-        ...next,
-        x: next.x + event.focalX - start.focalX,
-        y: next.y + event.focalY - start.focalY,
-      }, pageSize, box);
+      if (!(event.scale > 0) || !Number.isFinite(event.scale) || !Number.isFinite(event.focalX) || !Number.isFinite(event.focalY)) return;
+      const next = { x: event.focalX, y: event.focalY, scale: event.scale };
+      transform.value = pinchPlan(transform.value, start, next, event.scale / start.scale, pageSize, box);
+      pinchStart.value = next;
     },
-    onFinalize: () => { pinching.value = false; },
+    onFinalize: () => {
+      if (pinching.value || caughtEdge.value) release();
+      pinching.value = false;
+    },
   });
-
-  const coast = (vx: number, vy: number) => {
-    "worklet";
-    const glide = planGlide(transform.value, pageSize, box, vx, vy, performance.now() - lastPan.value);
-    if (glide) transform.value = withTiming(glide.target, { duration: glide.duration, easing: glide.easing });
-  };
 
   const pan = usePanGesture({
     enabled: Boolean(page) && !dragging && !tracing,
@@ -285,19 +338,28 @@ export function PlanView({
     onActivate: () => {
       navigated.value = true;
       lastPan.value = performance.now();
-      panStart.value = transform.value;
+      caughtEdge.value = false;
+      panTravel.value = { x: 0, y: 0 };
+      rail.value = startRail();
     },
     onUpdate: (event) => {
       if (multiTouch.value || pinching.value || event.numberOfPointers !== 1) return;
       lastPan.value = performance.now();
-      transform.value = boundPlan({
-        scale: transform.value.scale,
-        x: panStart.value.x + event.translationX,
-        y: panStart.value.y + event.translationY,
+      const dx = event.translationX - panTravel.value.x, dy = event.translationY - panTravel.value.y;
+      panTravel.value = { x: event.translationX, y: event.translationY };
+      const current = elasticPlan(transform.value, pageSize, box, true);
+      if (current.scale * pageSize.width > box.width) rail.value = railStep(rail.value, dx, dy, lastPan.value);
+      transform.value = elasticPlan({
+        scale: current.scale,
+        x: current.x + (rail.value.axis === "vertical" ? 0 : dx),
+        y: current.y + (rail.value.axis === "horizontal" ? 0 : dy),
       }, pageSize, box);
     },
     onDeactivate: event => {
-      if (!event.canceled && !multiTouch.value) coast(event.velocityX, event.velocityY);
+      if (pinching.value || multiTouch.value) return;
+      if (event.canceled) release();
+      else release(rail.value.axis === "vertical" ? 0 : event.velocityX,
+        rail.value.axis === "horizontal" ? 0 : event.velocityY);
     },
   });
 
@@ -310,7 +372,7 @@ export function PlanView({
     onActivate: (event) => {
       multiTouch.value = true;
       navigated.value = true;
-      lastPan.value = 0;
+      lastPan.value = -1;
       if (tracing && !penDrawing.value) scheduleOnRN(cancelMarkupForNavigation);
       twoFingerStart.value = { x: event.translationX, y: event.translationY };
     },
@@ -319,26 +381,28 @@ export function PlanView({
       twoFingerStart.value = { x: event.translationX, y: event.translationY };
       if (pinching.value || penDrawing.value || event.numberOfPointers !== 2) return;
       lastPan.value = performance.now();
-      const current = transform.value;
-      transform.value = boundPlan({
+      caughtEdge.value = false;
+      const current = elasticPlan(transform.value, pageSize, box, true);
+      transform.value = elasticPlan({
         ...current,
         x: current.x + event.translationX - previous.x,
         y: current.y + event.translationY - previous.y,
       }, pageSize, box);
     },
     onDeactivate: event => {
-      if (!event.canceled && !pinching.value && !penDrawing.value && lastPan.value) {
-        coast(event.velocityX, event.velocityY);
-      }
+      if (pinching.value || penDrawing.value || lastPan.value < 0) return;
+      if (event.canceled) release();
+      else release(event.velocityX, event.velocityY);
     },
   });
 
   useEffect(() => {
     pointerGuard.reset();
+    eraser.set(null);
     penDrawing.set(false);
     drawPath.current = [];
     setPreview([]);
-  }, [pointerGuard, penDrawing, floorId, pageIndex, drawTool, loading, batch?.tool, batch?.removing, batch?.busy]);
+  }, [pointerGuard, penDrawing, eraser, floorId, pageIndex, drawTool, loading, batch?.tool, batch?.removing, batch?.busy]);
 
   function pointOnPlan(contact: InkContact, requireInside = false) {
     const { offsetX, offsetY } = contact;
@@ -357,6 +421,7 @@ export function PlanView({
     if (result === "ignore") return;
     if (contact.pointerType === "pen") penDrawing.set(true);
     const point = result === "cancel" ? null : pointOnPlan(contact, true);
+    eraser.set(point && drawTool === "eraser" ? { x: contact.offsetX, y: contact.offsetY } : null);
     batchDragged.current = false;
     if (batch) traceZoom.current = transform.get().scale;
     drawPath.current = point ? [point] : [];
@@ -381,12 +446,14 @@ export function PlanView({
       drawPath.current = [path[0]!, point];
     }
     if (drawTool !== "eraser") setPreview(drawPath.current);
+    else eraser.set({ x: contact.offsetX, y: contact.offsetY });
   }
 
   function finishMarkup(contact: InkContact, phase: "up" | "leave" | "cancel") {
     const { pointerId, pointerType } = contact;
     const result = pointerGuard.end(pointerId, phase === "cancel");
     if (result === "ignore") return;
+    eraser.set(null);
     if (pointerType === "pen") penDrawing.set(false);
     const path = drawPath.current;
     drawPath.current = [];
@@ -570,6 +637,10 @@ export function PlanView({
                 </View>
               </Pressable>
             </Animated.View>
+            {drawTool === "eraser" && <Animated.View pointerEvents="none" style={[{
+              position: "absolute", top: 0, left: 0, width: eraserRadius * 2, height: eraserRadius * 2,
+              borderRadius: eraserRadius, borderWidth: Math.min(1.5, eraserRadius), borderColor: "#1e293b", backgroundColor: "#ffffff99",
+            }, eraserStyle]} />}
             {tracing ? (
               <View
                 collapsable={false}

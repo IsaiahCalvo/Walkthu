@@ -49,7 +49,7 @@ export function WebToolsActions({ userId, walkthroughId, waitForWrites, saving, 
         return;
       }
       if (!ready) {
-        setMessage("Sync all changes to this document before opening the web app. Close this panel, tap Sync now, then try again.");
+        setMessage("Sync all changes to this document before opening the web app. Close this panel, open the capture menu, tap Sync now, then try again.");
         return;
       }
       await Linking.openURL(walkthroughWebLink(mobileAppUrl(), walkthroughId, mobileReleaseChannel()) + query);
