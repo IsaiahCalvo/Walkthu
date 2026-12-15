@@ -2,10 +2,10 @@
 // two-row header, the search field, the one rounded list panel, the empty
 // state and the avatar's account menu. Numbers come from src/phoneLayout.ts.
 import type { ComponentType, ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
-import { LogOut, Search, Settings, X } from "lucide-react-native";
+import { CircleHelp, LogOut, Search, Settings, X } from "lucide-react-native";
 import { fonts, radii } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { HOME_HEADER, ICON_STROKE, LIST_PANEL, SHEET, hitPad } from "@/phoneLayout";
@@ -153,8 +153,17 @@ export function AccountMenu({
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const rows: Array<{ label: string; Icon: IconType; run: () => void; danger?: boolean }> = [
+  const rows: Array<{ label: string; Icon: IconType; run: () => void; danger?: boolean; keepOpen?: boolean }> = [
     { label: "Settings", Icon: Settings, run: onSettings },
+    {
+      label: "Missing documents?",
+      Icon: CircleHelp,
+      keepOpen: true,
+      run: () => Alert.alert(
+        "Missing documents?",
+        "Check that you’re signed in to the same account on the web and on this device. Pull down on Documents to refresh. Let pending changes sync before switching accounts.",
+      ),
+    },
     { label: "Sign out", Icon: LogOut, run: onSignOut, danger: true },
   ];
   return (
@@ -169,17 +178,18 @@ export function AccountMenu({
             <Text style={styles.avatarText}>{avatar}</Text>
           </View>
           <View style={styles.menuWhoText}>
+            <Text style={styles.menuEmail}>Signed in as</Text>
             {name ? <Text style={styles.menuName} numberOfLines={1}>{name}</Text> : null}
-            <Text style={styles.menuEmail} numberOfLines={1}>{email}</Text>
+            {email ? <Text style={styles.menuAddress}>{email}</Text> : null}
           </View>
         </View>
-        {rows.map(({ label, Icon, run, danger }) => (
+        {rows.map(({ label, Icon, run, danger, keepOpen }) => (
           <Pressable
             key={label}
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={() => {
-              onClose();
+              if (!keepOpen) onClose();
               run();
             }}
             style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
@@ -295,6 +305,7 @@ const useStyles = makeStyles((colors) => ({
   menuWhoText: { flex: 1, minWidth: 0, gap: 2 },
   menuName: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   menuEmail: { fontFamily: fonts.medium, fontSize: 12, color: colors.inkMuted },
+  menuAddress: { fontFamily: fonts.medium, fontSize: 12, color: colors.ink },
   menuRow: { minHeight: SHEET.row, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10 },
   menuText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
   menuDanger: { color: colors.dangerText },

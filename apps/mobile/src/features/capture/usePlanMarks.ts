@@ -1,3 +1,6 @@
+import { measurementStroke, type MeasureKind } from "./pageMeasure";
+import type { MeasureScale } from "../../../../web/src/lib/measure/measure-scale";
+import { validVertices } from "./vertexPath";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createUuid } from "@/lib/ids";
 import { supabase } from "@/lib/supabase";
@@ -70,7 +73,7 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
   async function refresh() {
     for (let offset = 0; ; offset += 500) {
       const { data, error } = await supabase.from("annotations")
-        .select("id,walkthrough_id,floor_id,page_index,version,deleted_at,kind,stroke")
+        .select("id,walkthrough_id,floor_id,page_index,version,deleted_at,kind,stroke,updated_at")
         .eq("walkthrough_id", walkthroughId).order("id").range(offset, offset + 499);
       if (error) throw error;
       // Network waits stay outside the queue. Merge a batch and reconcile
@@ -240,9 +243,10 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
   }
 
   function create(tool: Exclude<DrawTool, "eraser">, points: MarkPoint[], text?: string) {
-    if (!floorId || !points.length || (!text && tool === "callout")) return;
+    if (!floorId || !points.length || (!text?.trim() && (tool === "callout" || tool === "text"))) return;
     const stroke = makeStroke(tool, points, text, draftPageWidth.current);
-    if (tool === "rectangle" || tool === "ellipse") {
+    if ((tool === "polygon" || tool === "polyline") && !validVertices(tool, points)) return;
+    if (tool === "rectangle" || tool === "ellipse" || tool === "cloud") {
       const first = stroke.points[0]!;
       if (stroke.points.every(p => p.xPct === first.xPct) || stroke.points.every(p => p.yPct === first.yPct)) return;
     }
@@ -253,9 +257,49 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
     }], action: "create", next: { undo: [...stacks.undo, { ids: [id], deleted: false }], redo: [] } }));
   }
 
+  function saveMeasurement(kind: MeasureKind, points: MarkPoint[], scale: MeasureScale) {
+    if (!floorId) return;
+    const stroke = measurementStroke(kind, points, scale);
+    if (!stroke) return;
+    const id = createUuid();
+    return enqueue(stacks => ({ rows: [{
+      id, floor_id: floorId, walkthrough_id: walkthroughId, page_index: pageIndex,
+      updated_at: new Date().toISOString(), version: 1, deleted_at: null, kind: "pen", stroke,
+    }], action: "create", next: { undo: [...stacks.undo, { ids: [id], deleted: false }], redo: [] } }));
+  }
+
+  // Number markers as ordinary text so older clients can display, move
+  // and edit them. Resolve the next number inside the serialized save, even
+  // for several taps before the first SQLite write completes.
+  function count(point: MarkPoint, pageWidth: number, pageHeight: number) {
+    if (!floorId || !(pageWidth > 0 && pageHeight > 0)) return;
+    save(stacks => {
+      const next = cache.marks.reduce((n, mark) => {
+        const label = mark.stroke.text;
+        if (!onPage(mark) || mark.deleted_at || label?.kind !== "text" || !/^#\d{1,8}$/.test(label.value)) return n;
+        return Math.max(n, Number(label.value.slice(1)) + 1);
+      }, 1);
+      const text = "#" + next;
+      const stroke = makeStroke("text", [point], text, pageWidth);
+      const size = stroke.text!.fontSizePx;
+      const w = Math.min(1, (text.length * 0.8 + 0.25) * size / pageWidth);
+      const h = Math.min(1, 1.4 * size / pageHeight);
+      const x = Math.max(0, Math.min(point.xPct - w / 2, 1 - w));
+      const y = Math.max(0, Math.min(point.yPct - h / 2, 1 - h));
+      const origin = { xPct: x, yPct: y };
+      stroke.points = [origin, { xPct: x + w, yPct: y }, { xPct: x + w, yPct: y + h }, { xPct: x, yPct: y + h }, origin];
+      stroke.geometry = { type: "centerline", segments: [stroke.points] };
+      const id = createUuid();
+      return { rows: [{
+        id, floor_id: floorId, walkthrough_id: walkthroughId, page_index: pageIndex,
+        version: 1, deleted_at: null, kind: "pen", stroke,
+      }], action: "create", next: { undo: [...stacks.undo, { ids: [id], deleted: false }], redo: [] } };
+    });
+  }
+
   function draw(tool: DrawTool, points: MarkPoint[], width: number, height: number, zoom: number, eraserRadius: EraserRadius = 12) {
     if (!points.length || activeScope.current !== scope) return;
-    if (tool === "callout") {
+    if (tool === "callout" || tool === "text") {
       draftPageWidth.current = width / zoom;
       setDraft(points);
     } else if (tool === "eraser") {
@@ -295,7 +339,7 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
   }
 
   return {
-    visible, refresh, waitForWrites: () => cache.latestWrite, draft, setDraft, create, draw, history, restoreHistory,
+    visible, refresh, waitForWrites: () => cache.latestWrite, draft, setDraft, create, count, saveMeasurement, draw, history, restoreHistory,
     pick, canEdit, canUpdate, update, duplicateSelection, duplicate: (mark: PlanMark) => editSelection(mark, "create"),
     remove: (mark: PlanMark) => editSelection(mark, "delete"),
   };

@@ -1,8 +1,9 @@
+import type { AnnotationMeasure } from "../../../../web/src/lib/measure/measure-scale";
 import { annotationDefaults } from "@walkthrough/shared";
 import { markLines, type LineShape } from "./markLines";
 
 export type MarkPoint = { xPct: number; yPct: number };
-export type DrawTool = "pen" | "highlighter" | "rectangle" | "ellipse" | "line" | "arrow" | "callout" | "eraser";
+export type DrawTool = "pen" | "highlighter" | "rectangle" | "ellipse" | "cloud" | "polygon" | "polyline" | "text" | "line" | "arrow" | "callout" | "eraser";
 type FrameFormat = {
   borderColor?: string;
   borderOpacity?: number;
@@ -12,6 +13,8 @@ type FrameFormat = {
   lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
 };
 export type MarkStroke = {
+  measure?: AnnotationMeasure;
+  pageScale?: unknown; // Legacy page records vary. Validate before using.
   points: MarkPoint[];
   color: string;
   widthPx: number;
@@ -30,6 +33,7 @@ export type MarkStroke = {
 };
 
 export type PlanMark = {
+  updated_at?: string;
   kind?: "pen" | "highlighter";
   id: string;
   walkthrough_id: string;
@@ -51,6 +55,14 @@ export function makeStroke(tool: Exclude<DrawTool, "eraser">, path: MarkPoint[],
   const stroke = { points: path, geometry: { type: "centerline" as const, segments: [path] }, ...annotationDefaults.shape };
   if (tool === "pen") return { ...stroke, ...annotationDefaults.pen };
   if (tool === "highlighter") return { ...stroke, ...annotationDefaults.highlighter };
+  if (tool === "polygon" || tool === "polyline") {
+    const close = tool === "polygon" && (first.xPct !== last.xPct || first.yPct !== last.yPct);
+    const points = close ? [...path, first] : path;
+    return { ...stroke, points, geometry: { type: "centerline", segments: [points] }, shape: { kind: tool } };
+  }
+  if (tool === "cloud") {
+    return { ...makeStroke("rectangle", path), lineStyle: "cloud", ...annotationDefaults.cloud };
+  }
   if (tool === "rectangle" || tool === "ellipse") {
     // Match web shapeDraftStroke. Saving the closed path also lets older
     // phones display the mark without understanding its shape metadata.
@@ -74,6 +86,13 @@ export function makeStroke(tool: Exclude<DrawTool, "eraser">, path: MarkPoint[],
   if (tool === "line" || tool === "arrow") return { ...stroke, points: [first, last], geometry: { type: "centerline", segments: [[first, last]] }, shape: tool === "arrow" ? { kind: tool, arrowheadStyle: "vShape" } : { kind: tool } };
   // Web's defaultTextBoxWidthPct, in unzoomed page points.
   const width = pageWidth > 0 ? Math.min(0.42, Math.max(120 / pageWidth, 0.22)) : 0.18;
+  if (tool === "text") {
+    const left = Math.min(first.xPct, 1 - width), top = Math.min(first.yPct, 0.94);
+    const origin = markPoint(left, top);
+    const points = [origin, markPoint(left + width, top), markPoint(left + width, top + 0.06), markPoint(left, top + 0.06), origin];
+    return { ...stroke, points, geometry: { type: "centerline", segments: [points] },
+      color: annotationDefaults.text.color, text: { kind: "text", value, fontSizePx: annotationDefaults.text.fontSizePx } };
+  }
   // Store the tip outside the label, including when the web viewer opens
   // this mark without running the phone's text fitting.
   const gap = 0.08;

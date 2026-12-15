@@ -18,7 +18,7 @@ vi.mock("react", async () => {
 
 const fx = vi.hoisted(() => ({
   loadComments: vi.fn(), postComment: vi.fn(),
-  draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), undo: vi.fn(),
+  saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), undo: vi.fn(),
   webCheck: vi.fn(), openWeb: vi.fn(), writes: vi.fn(), channel: vi.fn(),
   zoom: vi.fn(), audioStatus: vi.fn(), order: vi.fn(), cachedLayout: vi.fn(), recording: vi.fn(), audioRange: vi.fn(), sync: vi.fn(), shareState: vi.fn(), clipboard: vi.fn(),
   start: vi.fn(), stop: vi.fn(), back: vi.fn(), onClose: vi.fn(), background: vi.fn(),
@@ -61,6 +61,10 @@ vi.mock("./HubMedia", () => ({ HubMedia: () => h("div", {}, "Media panel") }));
 vi.mock("./RecordingPanel", () => ({ RecordingPanel: () => null }));
 vi.mock("./PdfPageSearch", () => ({ PdfPageSearch: () => null }));
 
+vi.mock("./MeasurePageSize", () => ({
+  MeasurePageSize: ({ onResult }: { onResult: (paper: { width: number; height: number }) => void }) =>
+    h("button", { onClick: () => onResult({ width: 800, height: 400 }) }, "Verify test paper size"),
+}));
 vi.mock("./SavedPdfPage", () => ({ SavedPdfPage: () => null }));
 vi.mock("./pdfDocument", () => ({ loadComments: fx.loadComments, postComment: fx.postComment }));
 vi.mock("./PlanView", () => ({
@@ -76,13 +80,16 @@ vi.mock("./PlanView", () => ({
     fx.adjustment(adjustment);
     useImperativeHandle(zoomControls, () => ({ percent: () => 175, apply: fx.zoom }));
     return h("div", { "data-testid": "plan", "data-pan": panOnly, "data-adjusting": adjustment?.mark.id, "data-tool": drawTool, "data-paper": paper, "data-selected": selectedNodeId },
+    drawTool === "polygon" || drawTool === "polyline" ? [
+      { xPct: 0.5, yPct: 0.3 }, { xPct: 0.8, yPct: 0.7 },
+    ].map((point, index) => h("button", { key: index, onClick: () => onDraw([point], 800, 400, 2) }, "Corner " + (index + 2))) : null,
     drawTool ? h("button", { onClick: () => onDraw([{ xPct: 0.2, yPct: 0.6 }], 800, 400, 2) }, "Draw on test plan") : null,
     onSelectMark ? marks.map(mark => h("button", { key: mark.id, onClick: () => onSelectMark(mark) }, "Select " + mark.id)) : null,
     nodes.map(node => h("button", { key: node.id, onClick: () => onTapNode(node) }, "Pin " + node.title)));
   },
 }));
 vi.mock("lucide-react-native", () => ({
-  Tags: () => null, PanelsLeftRight: () => null, Hand: () => null, Camera: () => null, EllipsisVertical: () => null, PencilLine: () => null, ChevronDown: () => null,
+  Tags: () => null, PanelsLeftRight: () => null, Hand: () => null, Camera: () => null, EllipsisVertical: () => null, PencilLine: () => null, Shapes: () => null, Type: () => null, Ruler: () => null, ChevronDown: () => null,
   ChevronLeft: () => null, ChevronRight: () => null, CirclePlus: () => null, ClipboardPaste: () => null,
   List: () => null, Copy: () => null, MessageSquareText: () => null, MousePointer2: () => null,
   RefreshCw: () => null, Redo2: () => null, StickyNote: () => null, Trash2: () => null, Undo2: () => null,
@@ -119,7 +126,7 @@ vi.mock("./activeAudioCapture", () => ({
 vi.mock("./masterAudioCapture", () => ({}));
 vi.mock("./usePlanMarks", () => ({
   usePlanMarks: () => ({
-    draw: fx.draw, waitForWrites: fx.writes, history: fx.history() ?? { undo: fx.markRemove.mock.calls.length ? ["mark"] : [], redo: [] },
+    saveMeasurement: fx.saveMeasurement, count: fx.count, create: fx.create, draw: fx.draw, waitForWrites: fx.writes, history: fx.history() ?? { undo: fx.markRemove.mock.calls.length ? ["mark"] : [], redo: [] },
     restoreHistory: fx.undo, visible: fx.marks(), canEdit: fx.markEdit, canUpdate: fx.canUpdate, update: fx.markUpdate, remove: fx.markRemove, duplicate: fx.markDuplicate,
     draft: null, refresh: vi.fn(), setDraft: vi.fn(),
   }),
@@ -721,6 +728,82 @@ it("keeps paper guides across pages and lets the user return to a plain plan", a
   expect(fx.zoom).not.toHaveBeenCalled();
 });
 
+it("saves only on request after the bridge verifies the calibration in PDF points", async () => {
+  fx.loadFloors.mockResolvedValue({ data: [floor] });
+  fx.saveMeasurement.mockResolvedValue(undefined);
+  await ready();
+  tap("Measure");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  tap("Set scale");
+  type(screen.getByLabelText("Known distance"), "10");
+  tap("Meters");
+  tap("Apply scale");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  expect(screen.queryByRole("button", { name: "Save measurement" })).toBeNull();
+  tap("Verify test paper size");
+  expect(screen.getByText("10.00 m")).toBeTruthy();
+  expect(fx.saveMeasurement).not.toHaveBeenCalled();
+  await act(async () => tap("Save measurement"));
+  expect(fx.saveMeasurement).toHaveBeenCalledExactlyOnceWith("Length", [
+    { xPct: .2, yPct: .6 }, { xPct: .5, yPct: .3 },
+  ], { ptPerUnit: Math.hypot(240, 120) / 10, unit: "m", label: "10 m (calibrated)" });
+  expect(screen.queryByRole("button", { name: "Save measurement" })).toBeNull();
+});
+
+it("keeps measurement previews out of saved ink and adds number labels only with Counter", async () => {
+  await ready();
+  tap("Measure");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  tap("Set scale");
+  type(screen.getByLabelText("Known distance"), "10");
+  tap("Meters");
+  tap("Apply scale");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  expect(screen.getByText("10 m")).toBeTruthy();
+  tap("Area");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  tap("Corner 3");
+  expect(screen.getByText(/m²$/)).toBeTruthy();
+  expect(fx.create).not.toHaveBeenCalled();
+  expect(fx.draw).not.toHaveBeenCalled();
+  tap("Counter");
+  tap("Draw on test plan");
+  expect(fx.count).toHaveBeenCalledWith({ xPct: 0.2, yPct: 0.6 }, 400, 200);
+});
+
+it("places one polygon per Finish and clears partial shapes between pages", async () => {
+  await ready();
+  tap("Shapes");
+  tap("polygon");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  tap("Finish shape");
+  expect(fx.create).not.toHaveBeenCalled();
+  tap("Corner 3");
+  tap("Undo point");
+  tap("Corner 3");
+  tap("Finish shape");
+  expect(fx.create).toHaveBeenCalledWith("polygon", [
+    { xPct: 0.2, yPct: 0.6 }, { xPct: 0.5, yPct: 0.3 }, { xPct: 0.8, yPct: 0.7 },
+  ]);
+  tap("polyline");
+  tap("Corner 2");
+  tap("Next page");
+  tap("Corner 3");
+  tap("Finish shape");
+  expect(fx.create).toHaveBeenCalledTimes(1);
+  tap("Cancel shape");
+  expect(screen.getByTestId("plan").dataset.tool).toBeUndefined();
+  tap("Text tools");
+  tap("Draw on test plan");
+  expect(fx.draw.mock.calls.at(-1)?.[0]).toBe("text");
+});
+
 it("switches drawing tools on the plan and exits drawing when selecting nodes", async () => {
   await ready();
   tap("Draw");
@@ -1043,9 +1126,9 @@ it("hands only the selected mark to Adjust and releases it after a new version a
   expect(fx.markUpdate).not.toHaveBeenCalled();
 });
 
-it("keeps unsupported web geometry out of both native edit modes", async () => {
+it("keeps malformed open polygons out of both native edit modes", async () => {
   fx.canUpdate.mockImplementation(updatablePlanMark);
-  const stroke = makeStroke("rectangle", linePoints);
+  const stroke = makeStroke("polyline", [...linePoints, { xPct: 0.8, yPct: 0.8 }]);
   fx.marks.mockReturnValue([{ ...planMark, stroke: { ...stroke, shape: { kind: "polygon" } } }]);
   await ready();
   tap("Select box");

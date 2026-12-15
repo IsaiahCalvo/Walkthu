@@ -19,7 +19,7 @@ type Props = {
   box: Frame;
   preview: (stroke: MarkStroke) => void;
 };
-const labels: Record<Grip, string> = {
+const labels: Partial<Record<Grip, string>> = {
   tip: "Leader tip", bend: "Leader bend", move: "Move markup",
   tl: "Top left corner", tr: "Top right corner", bl: "Bottom left corner", br: "Bottom right corner",
   t: "Top edge", b: "Bottom edge", l: "Left edge", r: "Right edge",
@@ -73,7 +73,7 @@ function Handle({ anchor, others, ...props }: Props & { anchor: Anchor; others: 
   });
   const diameter = move ? 36 : 11;
   return (
-    <Animated.View accessibilityLabel={labels[id]} accessible {...handlers.panHandlers}
+    <Animated.View accessibilityLabel={labels[id] ?? `Vertex ${Number(id.slice(7)) + 1}`} accessible {...handlers.panHandlers}
       style={[{ position: "absolute", width: 44, height: 44, alignItems: "center", justifyContent: "center" }, position]}>
       <View pointerEvents="none" style={{ width: diameter, height: diameter, borderRadius: diameter / 2,
         alignItems: "center", justifyContent: "center", backgroundColor: colors.pageWhite,
@@ -168,7 +168,15 @@ export function MarkAdjustment({ save, close, changed, ...props }: Props & {
     warn(!valid ? "Enter an angle from −360° to 360°." : !next ? "Move the mark away from the page edge first." : "");
     if (next) props.preview(next);
   }
-  const anchors = adjustmentGrips(props.stroke, props.view);
+  // A traced plan can contain thousands of points. Keep only a bounded
+  // set of touch responders on screen, with access to every vertex.
+  const [firstVertex, setFirstVertex] = useState(0);
+  const grips = adjustmentGrips(props.stroke, props.view);
+  const vertexCount = grips[0]?.id.startsWith("vertex:") ? grips.length - 1 : 0;
+  const perPage = 32;
+  const anchors = vertexCount > perPage
+    ? [...grips.slice(firstVertex, Math.min(firstVertex + perPage, vertexCount)), grips[vertexCount]!]
+    : grips;
   async function apply() {
     if (pending.current || !changed || warning) return;
     pending.current = true;
@@ -199,6 +207,10 @@ export function MarkAdjustment({ save, close, changed, ...props }: Props & {
             borderColor: colors.accent, borderWidth: 1, borderRadius: 8, paddingHorizontal: 8 }} />
       </View> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
+        {vertexCount > perPage && !rotation ? (
+          <Button label={`Vertices ${firstVertex + 1}–${Math.min(firstVertex + perPage, vertexCount)} of ${vertexCount} ›`}
+            disabled={busy} onPress={() => setFirstVertex(firstVertex + perPage < vertexCount ? firstVertex + perPage : 0)} />
+        ) : null}
         <Button label="Cancel" disabled={busy} onPress={close} />
         {!props.stroke.text && (rotation ?
           <Button label="Back" disabled={busy} onPress={() => {

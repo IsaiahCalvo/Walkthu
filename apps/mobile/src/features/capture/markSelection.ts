@@ -1,3 +1,5 @@
+import { isValidAnnotationMeasure } from "../../../../web/src/lib/measure/measure-scale";
+import { validVertices } from "./vertexPath";
 import { markHitTest, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
 import { markLines } from "./markLines";
 
@@ -33,10 +35,12 @@ export function editablePlanMark(mark: PlanMark) {
   const s = mark.stroke;
   if (mark.deleted_at || !Number.isInteger(mark.version) || mark.version < 1 || mark.version >= 2147483646 ||
       (mark.kind !== undefined && mark.kind !== "pen" && mark.kind !== "highlighter") ||
-      !s || s.locked || !style(s.lineStyle) || !only(s, ["points", "geometry", "color", "widthPx", "opacity",
-        "rotationDeg", "stackOrder", "locked", "lineStyle", "shape", "text"]) ||
+      !s || s.locked || (!style(s.lineStyle) && !(s.lineStyle === "cloud" && s.shape?.kind === "rect")) || !only(s, ["points", "geometry", "color", "widthPx", "opacity",
+        "rotationDeg", "stackOrder", "locked", "lineStyle", "shape", "text", "measure"]) ||
       !Number.isFinite(s.widthPx) || !(s.widthPx > 0 && s.widthPx <= 200) ||
       !Number.isFinite(s.opacity) || !(s.opacity >= 0 && s.opacity <= 1) || !color(s.color)) return false;
+  if (s.measure !== undefined && (!isValidAnnotationMeasure(s.measure, s.shape?.kind) ||
+      !s.geometry || s.text || (s.shape && "midpoint" in s.shape && s.shape.midpoint))) return false;
   const geometry = s.geometry;
   if (geometry && (geometry.type !== "centerline" || !only(geometry, ["type", "segments"]))) return false;
   const paths = geometry ? geometry.segments : [s.points];
@@ -111,7 +115,9 @@ export function updatablePlanMark(mark: PlanMark) {
     return points.length === 2 && !closed && (shape.midpoint === undefined || validPoint(shape.midpoint)) &&
       (shape.kind !== "arrow" || shape.arrowheadStyle !== undefined);
   }
-  if (shape.kind !== "rect" && shape.kind !== "ellipse") return false;
+  if (shape.kind === "polyline") return !!geometry && validVertices("polyline", points);
+  if (shape.kind === "polygon" && (!geometry || !validVertices("polygon", points))) return false;
+  if (shape.kind !== "rect" && shape.kind !== "ellipse" && shape.kind !== "polygon") return false;
   if (!closed || !validOpacity(shape.fillOpacity) || (shape.fillColor !== undefined && shape.fillColor !== "none" &&
       (typeof shape.fillColor !== "string" || !/^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(shape.fillColor)))) return false;
   const count = new Set(points.map(p => p.xPct + ":" + p.yPct)).size;

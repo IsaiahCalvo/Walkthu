@@ -148,3 +148,22 @@ it("uses the live zoom at touch start and cancels if it changes during a turn", 
   expect(current).toBe(rectangle);
   expect(save).not.toHaveBeenCalled();
 });
+
+it.each(["polygon", "polyline"] as const)("moves only one %s vertex at 8×, then saves the original shape type", async tool => {
+  const stroke = makeStroke(tool, [markPoint(.1, .2), markPoint(.7, .3), markPoint(.5, .7)]);
+  save.mockImplementationOnce(async next => { updatedPlanMark({ ...stored, stroke }, next); });
+  mount(8, stroke);
+  const grip = capture.get("Vertex 1")!;
+  expect(grip.style[0]).toMatchObject({ width: 44, height: 44 });
+  expect((grip.children as { props: {style: object} }).props.style).toMatchObject({ width: 11, height: 11 });
+  expect(capture.has("Vertex 4")).toBe(false);
+  grip.onPanResponderGrant({ nativeEvent: { locationX: 22, locationY: 22 } });
+  flushSync(() => grip.onPanResponderRelease({}, { dx: 48, dy: 0, numberActiveTouches: 0 }));
+  expect(current.points[0]!.xPct).toBeCloseTo(.11);
+  expect(current.points.slice(1, 3)).toEqual(stroke.points.slice(1, 3));
+  expect(current.geometry?.segments).toEqual([current.points]);
+  if (tool === "polygon") expect(current.points.at(-1)).toEqual(current.points[0]);
+  flushSync(() => button("Done").click());
+  await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
+  expect(save).toHaveBeenCalledOnce();
+});

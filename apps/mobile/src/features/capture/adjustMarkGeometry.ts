@@ -1,8 +1,9 @@
+import { validVertices } from "./vertexPath";
 import { markLines } from "./markLines";
 import { turnPoint, unturnTravel } from "@/lib/planLayout";
 import { markPoint, markTextLayout, type MarkPoint, type MarkStroke } from "./marks";
 
-export type Grip = "move" | "tip" | "bend" | "tl" | "tr" | "bl" | "br" | "t" | "b" | "l" | "r";
+export type Grip = `vertex:${number}` | "move" | "tip" | "bend" | "tl" | "tr" | "bl" | "br" | "t" | "b" | "l" | "r";
 export type MarkView = { width: number; height: number; rotation: number };
 type Bounds = { left: number; right: number; top: number; bottom: number };
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
@@ -38,7 +39,11 @@ export function adjustmentGrips(stroke: MarkStroke, view: MarkView) {
   const entries: [Grip, MarkPoint][] = [];
   const leader = stroke.text?.kind === "callout" && paths[1];
   if (leader && leader.length === 3) entries.push(["tip", leader[0]!], ["bend", leader[1]!]);
-  if (!stroke.rotationDeg && right > left && bottom > top) {
+  const kind = stroke.shape?.kind;
+  if (kind === "polygon" || kind === "polyline") {
+    const count = stroke.points.length - (kind === "polygon" ? 1 : 0);
+    for (let i = 0; i < count; i++) entries.push([`vertex:${i}`, stroke.points[i]!]);
+  } else if (!stroke.rotationDeg && right > left && bottom > top) {
     entries.push(["tl", markPoint(left, top)], ["tr", markPoint(right, top)],
       ["bl", markPoint(left, bottom)], ["br", markPoint(right, bottom)],
       ["t", markPoint(x, top)], ["b", markPoint(x, bottom)],
@@ -59,6 +64,20 @@ export function dragMark(stroke: MarkStroke, grip: Grip, screenX: number, screen
   // Never write the phone's wrapped text layout into the document.
   // Map drag deltas to the original points, including the untouched axis.
   const paths = stroke.geometry?.segments ?? [stroke.points];
+  if (grip.startsWith("vertex:")) {
+    const kind = stroke.shape?.kind;
+    if ((kind !== "polygon" && kind !== "polyline") || paths.length !== 1) return stroke;
+    const index = Number(grip.slice(7));
+    const point = stroke.points[index];
+    const count = stroke.points.length - (kind === "polygon" ? 1 : 0);
+    if (!point || index >= count) return stroke;
+    const moved = markPoint(point.xPct + dx, point.yPct + dy);
+    const points = stroke.points.slice();
+    points[index] = moved;
+    if (kind === "polygon" && !index) points[count] = moved;
+    if (!validVertices(kind, points)) return stroke;
+    return { ...stroke, points, geometry: { type: "centerline", segments: [points] } };
+  }
   const display = pathsOf(stroke, view);
   const shape = stroke.shape;
   const mid = shape && "midpoint" in shape ? shape.midpoint : undefined;

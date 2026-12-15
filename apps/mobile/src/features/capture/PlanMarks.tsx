@@ -1,17 +1,18 @@
+import { measurementLabel, type PaperSize } from "./pageMeasure";
 import { useReducer } from "react";
 import { StyleSheet, Text as NativeText, View } from "react-native";
 import Svg, { Circle, G, Path, Text } from "react-native-svg";
 import { markLines } from "./markLines";
 import { acceptMarkLines, calloutFrame, lineDashes, markFill, markTextLayout, measureMarkLine, type MarkPoint, type MarkStroke } from "./marks";
 
-type Props = { strokes: MarkStroke[]; width: number; height: number; onMeasured?: (stroke: MarkStroke) => void };
+type Props = { paperSize?: PaperSize; strokes: MarkStroke[]; width: number; height: number; onMeasured?: (stroke: MarkStroke) => void };
 
 export function PlanMarks(props: Props) {
   const [, refresh] = useReducer((revision: number) => revision + 1, 0);
   return <PlanMarksLayer {...props} refresh={refresh} />;
 }
 
-export function PlanMarksLayer({ strokes: source, width, height, refresh, onMeasured }: Props & { refresh: () => void }) {
+export function PlanMarksLayer({ strokes: source, width, height, paperSize, refresh, onMeasured }: Props & { refresh: () => void }) {
   // Keep the same stable back-to-front order as web without mutating the cache.
   const strokes = source.some((s) => s.stackOrder)
     ? [...source].sort((a, b) => (a.stackOrder ?? 0) - (b.stackOrder ?? 0))
@@ -27,6 +28,9 @@ export function PlanMarksLayer({ strokes: source, width, height, refresh, onMeas
         if (!first) return null;
         const frame = calloutFrame(stroke);
         const layout = layouts[index];
+        const measurement = paperSize && stroke.measure ? measurementLabel(stroke, paperSize) : null;
+        const labelX = measurement && paperSize ? measurement.x * width / paperSize.width : 0;
+        const labelY = measurement && paperSize ? measurement.y * height / paperSize.height : 0;
         const border = frame?.border;
         const paint = markFill(stroke);
         const { paths, heads } = markLines(stroke, width, height);
@@ -50,6 +54,8 @@ export function PlanMarksLayer({ strokes: source, width, height, refresh, onMeas
               strokeOpacity={border?.opacity} strokeDasharray={border?.dashArray}
               strokeLinecap="round" strokeLinejoin="round" />
           ) : null}
+          {measurement ? <Text x={labelX} y={labelY - 4} fill={stroke.color} fontSize={12} textAnchor="middle"
+            transform={`rotate(${measurement.angle} ${labelX} ${labelY})`}>{measurement.text}</Text> : null}
           {layout?.lines.map((line) => (
             <Text key={line.index} x={layout.x + layout.pad} y={line.baseline} fill={stroke.color} fontSize={layout.size}
               transform={layout.angle ? `rotate(${layout.angle} ${layout.x} ${layout.y})` : undefined}

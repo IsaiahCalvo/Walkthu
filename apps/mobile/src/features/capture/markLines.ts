@@ -1,3 +1,4 @@
+import { cloudOutline } from "./cloudOutline";
 import type { MarkPoint, MarkStroke } from "./marks";
 
 type Ending = "none" | "solidTriangle" | "openTriangle" | "openCircle" | "vShape" | "rOpenArrow" |
@@ -34,7 +35,7 @@ function visiblePaths(stroke: MarkStroke) {
 // Rotate in page points, then convert back to fractions for the eraser.
 // Do not clamp: an ending at the page edge should clip, not change shape.
 export function markLines(stroke: MarkStroke, width: number, height: number) {
-  const paths = visiblePaths(stroke);
+  const paths = cloudOutline(stroke, width, height) ?? visiblePaths(stroke);
   const heads: Head[] = [];
   const shaft = paths[0];
   const shape = stroke.shape;

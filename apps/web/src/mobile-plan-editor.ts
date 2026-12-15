@@ -15,7 +15,7 @@ import { copyOrigin, type CopyScope } from "./lib/imported-copy-origin";
 import { parsePersistedImportedPdfAnnotationEdit, validateImportedPdfAnnotationEditProposal } from "./lib/imported-pdf-annotation-edit-contract";
 
 type Sheet = CopyScope & { pageIndex: number; sourcePageIndex: number; rotation?: number };
-type Input = { previewOnly?: boolean; url: string; sheet: Sheet; rows: Record<string, unknown>[] };
+type Input = { sizeOnly?: boolean; previewOnly?: boolean; url: string; sheet: Sheet; rows: Record<string, unknown>[] };
 type SearchInput = {
   id: number; url: string; sources: number[]; query: string; matchCase: boolean; wholeWord: boolean;
 };
@@ -94,7 +94,7 @@ bridge.searchPages = async ({ id, url, sources, query, matchCase, wholeWord }) =
   }
 };
 
-bridge.openSheet = async ({ url, sheet, rows, previewOnly }) => {
+bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly }) => {
   const attempt = ++generation;
   cleanup();
   bridge.pdfCommand = undefined;
@@ -109,6 +109,13 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly }) => {
       lastUrl = url;
     }
     const page = await pdf.getPage(sheet.sourcePageIndex + 1);
+    if (sizeOnly) {
+      // Match the viewer's originalWidth/originalHeight, before CSS scaling.
+      const { width, height } = page.getViewport({ scale: 1 });
+      if (generation === attempt) post({ pageIndex: sheet.pageIndex, sourcePageIndex: sheet.sourcePageIndex, widthPt: width, heightPt: height });
+      page.cleanup();
+      return;
+    }
     const viewport = page.getViewport({ scale });
     const { width, height } = viewport;
     const ratio = Math.min(2, 2600 / Math.max(width, height));
@@ -314,4 +321,4 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly }) => {
     if (attempt === generation) post({ error: "Couldn’t load this PDF page. Check your connection and try again." });
   }
 };
-post({ ready: true });
+post({ ready: true, sizeOnly: true });

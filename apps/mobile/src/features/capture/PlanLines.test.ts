@@ -145,3 +145,15 @@ describe("phone plan lines on a wide sheet", () => {
     expect(tap(500, 425)(polygon)).toBe(false);
   });
 });
+
+it("paints Survey's cloud crowns and hits their outline at high zoom", () => {
+  const cloud = makeStroke("cloud", [markPoint(0.2, 0.2), markPoint(0.7, 0.7)]);
+  const [outline] = drawing(cloud);
+  const path = outline.props.d as string;
+  expect(path.split("L").length).toBeGreaterThan(32);
+  expect(path).not.toMatch(/NaN|Infinity/);
+  const painted = path.split(" ").map(pair => pair.slice(1).split(",").map(Number));
+  const [x, y] = painted.reduce((top, p) => p[1]! < top[1]! ? p : top);
+  expect(tap(x!, y!, 10)(cloud)).toBe(true);
+  expect(tap(450, 200, 10)(cloud)).toBe(false);
+});

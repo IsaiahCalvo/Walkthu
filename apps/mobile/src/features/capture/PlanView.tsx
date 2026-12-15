@@ -1,3 +1,4 @@
+import type { PaperSize } from "./pageMeasure";
 import { createMarkupPointerGuard } from "./stylus-palm-guard";
 import { Button } from "@/components/ui";
 import { batchBounds, marksInGesture, selectionOutline, type BatchGesture } from "./markBatch";
@@ -41,7 +42,7 @@ export type PlanZoomControls = { percent: () => number; apply: (target: ZoomTarg
 export function PlanView({
   zoomControls,
   paper = "Plain",
-  marks = [], drawTool, onDraw, onUpload, uploading, adjustment, batch,
+  marks = [], drawTool, paperSize, corners = [], onDraw, onUpload, uploading, adjustment, batch,
   floorId,
   pageIndex,
   sheet, editedPreview,
@@ -70,6 +71,8 @@ export function PlanView({
     close: () => void;
   };
   drawTool?: DrawTool;
+  corners?: MarkPoint[];
+  paperSize?: PaperSize;
   onDraw?: (points: MarkPoint[], width: number, height: number, zoom: number) => void;
   onUpload?: () => void;
   uploading?: boolean;
@@ -367,7 +370,7 @@ export function PlanView({
       }
       const points = drawTool === "eraser" || drawTool === "highlighter"
         ? finishEraserPath(path, up)
-        : up && (drawTool === "rectangle" || drawTool === "ellipse") ? [path[0]!, up] : path;
+        : up && (drawTool === "rectangle" || drawTool === "ellipse" || drawTool === "cloud" || drawTool === "line" || drawTool === "arrow") ? [path[0]!, up] : path;
       onDraw?.(points, frame.width * scale, frame.height * scale, scale);
     }
   }
@@ -420,7 +423,16 @@ export function PlanView({
     if (outline.length) strokes.push({ ...makeStroke("pen", outline), lineStyle: "dashed", stackOrder: Infinity,
       color: batch.removing ? "#dc2626" : "#2563eb", widthPx: 1.6 / traceZoom.current });
   }
-  if (drawTool && drawTool !== "eraser" && preview.length > 1) strokes.push(makeStroke(drawTool, preview, "", frame.width));
+  if (drawTool === "polygon" || drawTool === "polyline") {
+    const path = preview.length ? [...corners, preview[preview.length - 1]!] : corners;
+    if (path.length > 1) strokes.push(makeStroke(drawTool, path));
+    // A single vertex has no segment yet. Keep a dot on every corner.
+    for (const corner of corners) {
+      strokes.push({ ...makeStroke("pen", [corner, corner]), widthPx: 6, stackOrder: Infinity });
+    }
+  } else if (drawTool && drawTool !== "eraser" && preview.length > 1) {
+    strokes.push(makeStroke(drawTool, preview, "", frame.width));
+  }
 
   return (
     <View style={styles.canvas} onLayout={onLayout}>
@@ -474,7 +486,7 @@ export function PlanView({
               >
                 {!blank && <Image source={{ uri: uri! }} style={StyleSheet.absoluteFill} resizeMode="stretch" />}
                 <PlanPaper paper={paper} width={frame.width} height={frame.height} />
-                <PlanMarks strokes={strokes} width={frame.width} height={frame.height}
+                <PlanMarks paperSize={paperSize} strokes={strokes} width={frame.width} height={frame.height}
                   onMeasured={draft ? stroke => { if (stroke === draft) refreshHandles(n => n + 1); } : undefined} />
                 {selectionBounds?.map(({ id, bounds }) => (
                   <Animated.View key={id} pointerEvents="none"

@@ -50,3 +50,18 @@ it("keeps good matches when a page fails and never replies for a superseded quer
   await Promise.all([bridge.searchPages(input), bridge.searchPages({ ...input, id: 2, query: "window" })]);
   expect(reply).toHaveBeenCalledExactlyOnceWith({ id: 2, hits: [], failed: 0, hasText: true });
 });
+
+it("reports PDF point dimensions for a copied sheet without rendering any content", async () => {
+  document.body.innerHTML = "<main></main>";
+  vi.resetModules();
+  await import("./mobile-plan-editor");
+  expect(reply).toHaveBeenLastCalledWith({ ready: true, sizeOnly: true });
+  const plan = { getViewport: vi.fn(() => ({ width: 1728, height: 1296 })), cleanup: vi.fn() };
+  pdf.getPage.mockResolvedValue(plan);
+  const editor = bridge as typeof bridge & { openSheet(input: object): Promise<void> };
+  await editor.openSheet({ sizeOnly: true, url: "plan.pdf", sheet: { pageIndex: 1000001, sourcePageIndex: 4 }, rows: [] });
+  expect(pdf.getPage).toHaveBeenCalledExactlyOnceWith(5);
+  expect(plan.getViewport).toHaveBeenCalledExactlyOnceWith({ scale: 1 });
+  expect(plan.cleanup).toHaveBeenCalledOnce();
+  expect(reply).toHaveBeenLastCalledWith({ pageIndex: 1000001, sourcePageIndex: 4, widthPt: 1728, heightPt: 1296 });
+});

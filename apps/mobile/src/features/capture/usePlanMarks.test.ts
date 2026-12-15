@@ -126,3 +126,46 @@ it("holds web opening for a local write and reports a failed save", async () => 
   await expect(settled).rejects.toThrow("disk full");
   expect(done).not.toHaveBeenCalled();
 });
+
+it.each(["polygon", "polyline", "cloud", "text"] as const)("round trips a %s through save, undo and redo", async tool => {
+  const vertices = [...points, { xPct: 0.2, yPct: 0.8 }];
+  if (tool === "text") {
+    view.draw(tool, points.slice(0, 1), 800, 400, 2);
+    await vi.waitFor(() => expect(view.draft).toEqual(points.slice(0, 1)));
+    view.create(tool, view.draft!, "Room 3");
+  } else if (tool === "cloud") {
+    view.draw(tool, points, 800, 400, 2);
+  } else {
+    view.create(tool, vertices.slice(0, 1));
+    view.create(tool, vertices);
+  }
+  await vi.waitFor(() => expect(view.visible).toHaveLength(1));
+  const stroke = view.visible[0]!.stroke;
+  if (tool === "text") {
+    expect(stroke.text).toMatchObject({ kind: "text", value: "Room 3" });
+    expect(stroke.geometry?.segments).toHaveLength(1);
+  } else if (tool === "cloud") {
+    expect(stroke).toMatchObject({ lineStyle: "cloud", shape: { kind: "rect" } });
+  } else {
+    expect(stroke.shape?.kind).toBe(tool);
+    expect(stroke.points).toEqual(tool === "polygon" ? [...vertices, vertices[0]] : vertices);
+  }
+  view.restoreHistory("undo");
+  await vi.waitFor(() => expect(view.visible).toHaveLength(0));
+  view.restoreHistory("redo");
+  await vi.waitFor(() => expect(view.visible[0]?.stroke).toEqual(stroke));
+  expect(db.storePlanMarks.mock.calls.map(call => call[2])).toEqual(["create", "delete", "restore"]);
+});
+
+it("serializes rapid counter taps as editable, in-bounds text on the current page", async () => {
+  view.count({ xPct: 0, yPct: 0 }, 400, 800);
+  view.count({ xPct: 1, yPct: 1 }, 400, 800);
+  await vi.waitFor(() => expect(view.visible.map(m => m.stroke.text?.value)).toEqual(["#1", "#2"]));
+  for (const mark of view.visible) {
+    expect(mark.stroke.text?.kind).toBe("text");
+    expect(mark.stroke.points.every(p => p.xPct >= 0 && p.xPct <= 1 && p.yPct >= 0 && p.yPct <= 1)).toBe(true);
+  }
+  open(2);
+  view.count(points[0]!, 400, 800);
+  await vi.waitFor(() => expect(view.visible.map(m => m.stroke.text?.value)).toEqual(["#1"]));
+});

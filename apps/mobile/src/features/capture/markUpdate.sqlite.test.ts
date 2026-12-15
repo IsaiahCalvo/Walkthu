@@ -1,3 +1,4 @@
+import { dragMark } from "./adjustMarkGeometry";
 // @vitest-environment jsdom
 import { createRequire } from "node:module";
 import { createElement, useState, type ReactNode } from "react";
@@ -399,4 +400,34 @@ it("updates plain text on its original frame and keeps other kinds and rich text
   expect((await read())?.stroke).toEqual(initial);
   await replay("redo");
   expect((await read())?.stroke).toEqual(edited);
+});
+
+it.each(["polygon", "polyline"] as const)("saves a single rotated-page %s vertex and undoes and redoes it", async tool => {
+  const stroke = makeStroke(tool, [markPoint(.2, .2), markPoint(.5, .8), markPoint(.7, .2)]);
+  incoming.push({ ...source, stroke, version: 7 });
+  await view.refresh();
+  await vi.waitFor(() => expect(current().version).toBe(7));
+  expect(view.canUpdate(current())).toBe(true);
+  const next = dragMark(stroke, "vertex:0", 80, 100, 2, { width: 500, height: 400, rotation: 90 });
+  expect(next.points[0]!.xPct).toBeCloseTo(.3);
+  expect(next.points[0]!.yPct).toBeCloseTo(.1);
+  expect(next.points[1]).toEqual(stroke.points[1]);
+  await view.update(current(), next);
+  await replay("undo");
+  await replay("redo");
+  expect(operations().map(op => op.stroke)).toEqual([next, stroke, next]);
+  expect(await read()).toMatchObject({ id, version: 10, stroke: next });
+});
+
+it("puts the scale only in an explicitly saved measurement and replays its history", async () => {
+  const scale = { unit: "ft", ptPerUnit: 18, label: "Calibrated" } as const;
+  await view.saveMeasurement("Area", points, scale);
+  expect(operations()).toEqual([]);
+  await view.saveMeasurement("Length", points, scale);
+  expect(operations()[0]).toMatchObject({ type: "create", stroke: { shape: { kind: "line" }, measure: { kind: "length", scale } } });
+  const mark = (await listPlanMarks("me", walk)).find(item => item.stroke.measure)!;
+  expect(mark.stroke.measure?.scale).toEqual(scale);
+  await replay("undo");
+  await replay("redo");
+  expect(operations().map(op => op.type)).toEqual(["create", "delete", "restore"]);
 });

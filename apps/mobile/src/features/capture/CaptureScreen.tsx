@@ -1,3 +1,4 @@
+import { validVertices } from "./vertexPath";
 import { HubMedia } from "./HubMedia";
 import { PlanBookmarks } from "./PlanBookmarks";
 import { RecordingPanel } from "./RecordingPanel";
@@ -14,7 +15,9 @@ import { usePlanMarks } from "./usePlanMarks";
 import { supabase } from "@/lib/supabase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { displayPages, readOrder, type FloorLayout } from "@/lib/planLayout";
-import type { DrawTool, EraserRadius, PlanMark } from "./marks";
+import { MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type PlanMark } from "./marks";
+import { MeasurePageSize } from "./MeasurePageSize";
+import { measurePage, calibratedScale, savedPageScale, measurementStroke, measurementLabel, type PaperSize, type MeasureKind, type PageScale } from "./pageMeasure";
 import { useBatchSelection } from "./BatchSelection";
 import { MarkActionsSheet } from "./MarkActionsSheet";
 import { sameStroke } from "./markSelection";
@@ -43,6 +46,9 @@ import {
   Camera,
   EllipsisVertical,
   PencilLine,
+  Shapes,
+  Ruler,
+  Type,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -362,10 +368,18 @@ export function CaptureScreen({
   const startingRecording = captureSnapshot.starting;
   // A quick double tap on Stop must not keep the take twice (#602).
   const stoppingRecording = captureSnapshot.stopping;
-  const [tool, setTool] = useState<"pan" | "select" | "node" | DrawTool>("select");
+  const [tool, setTool] = useState<"pan" | "select" | "node" | "counter" | "measure" | DrawTool>("select");
+  const [measureKind, setMeasureKind] = useState<MeasureKind>("Page scale");
+  const [scaleByPage, setScaleByPage] = useState<Record<string, PageScale>>({});
+  const [aspect, setAspect] = useState(0);
+  const [distance, setDistance] = useState("");
+  const [unit, setUnit] = useState<PageScale["unit"]>("ft");
+  const [calibrating, setCalibrating] = useState(false);
+  const measuring = tool === "measure";
+  const counting = tool === "counter";
   const [drawTray, setDrawTray] = useState(false);
   const [eraserRadius, setEraserRadius] = useState<EraserRadius>(12);
-  const drawTool = tool === "pan" || tool === "select" || tool === "node" ? undefined : tool;
+
   const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | "menu" | "share" | "webTools" | "mark" | "pdf" | null>(null);
   type MarkPick = { scope: string; mark: PlanMark };
   const [pickedMark, setPickedMark] = useState<MarkPick | null>(null);
@@ -417,6 +431,68 @@ export function CaptureScreen({
     }
   }, [sheet, selectedMark]);
   const batchScope = JSON.stringify([markScope, walkthrough.id, floorId, pageIndex]);
+  const paperKey = JSON.stringify([batchScope, planRevision]);
+  const [paperSizes, setPaperSizes] = useState<Record<string, PaperSize | null>>({});
+  const paperSize = paperSizes[paperKey];
+  const savedScale = savedPageScale(annotations.visible);
+  const localScale = scaleByPage[paperKey];
+  const calibration = localScale?.calibration;
+  const pdfScale = paperSize && calibration
+    ? calibratedScale(calibration.points, paperSize, calibration.dimension, localScale.unit)
+    : savedScale;
+  const scale = localScale ?? (paperSize && savedScale
+    ? { unit: savedScale.unit, unitsPerWidth: paperSize.width / savedScale.ptPerUnit } : null);
+  const mode = scale ? measureKind : "Page scale";
+  const boundary = mode === "Perimeter" || mode === "Area";
+  const drawTool = tool === "pan" || tool === "select" || tool === "node" ? undefined
+    : measuring ? boundary ? "polygon" : "polyline" : counting ? "text" : tool;
+  const multiPoint = tool === "polygon" || tool === "polyline";
+  const textTool = tool === "text" || tool === "callout";
+  const [corners, setCorners] = useState<MarkPoint[]>([]);
+  useLayoutEffect(() => {
+    setCorners([]);
+    setCalibrating(false);
+    setDistance("");
+  }, [paperKey, tool, mode]);
+  const raw = measuring ? measurePage(mode, corners, aspect, mode === "Page scale" ? 1 : scale?.unitsPerWidth) : null;
+  const dimension = Number(distance.trim().replace(",", "."));
+  const validScale = raw !== null && dimension > 0 && Number.isFinite(dimension / raw);
+  const measureDraft = measuring && pdfScale && paperSize ? measurementStroke(mode, corners, pdfScale) : null;
+  const exact = measureDraft && paperSize ? measurementLabel(measureDraft, paperSize) : null;
+  const preview = exact?.text ?? (!raw ? (boundary ? "Tap corners" : "Tap two points") : mode === "Page scale" ? "Set scale"
+    : raw.toLocaleString(undefined, { maximumSignificantDigits: 5 }) + " " + scale?.unit + (mode === "Area" ? "²" : ""));
+  const savingMeasure = useRef(false);
+  const currentMeasure = useRef({ paperKey, tool, corners });
+  currentMeasure.current = { paperKey, tool, corners };
+  async function saveMeasure() {
+    if (!pdfScale || !exact || savingMeasure.current) return;
+    const write = annotations.saveMeasurement(mode, corners, pdfScale);
+    if (!write) return;
+    savingMeasure.current = true;
+    try {
+      await write;
+      if (currentMeasure.current.paperKey === paperKey && currentMeasure.current.tool === tool &&
+          currentMeasure.current.corners === corners) setCorners([]);
+    } catch {
+      Alert.alert("Couldn’t save measurement", "Your preview is still available. Try saving again.");
+    } finally {
+      savingMeasure.current = false;
+    }
+  }
+  const canFinish = multiPoint && validVertices(tool, corners);
+  const shapeTool = Boolean(drawTool && !measuring && !counting && !textTool && !["pen", "highlighter", "eraser"].includes(drawTool));
+  const inkTool = Boolean(drawTool && !measuring && !counting && !textTool && !shapeTool);
+  // Keep the rest of the strip reachable by scrolling, with the active
+  // rail group first so choosing Shapes or Text needs no horizontal swipe.
+  const ink = ["pen", "highlighter", "eraser"] as const;
+  const shapes = ["rectangle", "ellipse", "polygon", "cloud", "polyline", "line", "arrow"] as const;
+  const labels = ["text", "callout"] as const;
+  const stripTools = textTool ? [...labels, ...ink, ...shapes] : shapeTool
+    ? [...shapes, ...labels, ...ink] : [...ink, ...shapes, ...labels];
+  function openTools(active: boolean, next: DrawTool | "measure" | "counter") {
+    setDrawTray(!active);
+    setTool(active ? "select" : next);
+  }
   const canStartBatch = Boolean(activePage && floorId && walkthrough.owner_id === session.user.id &&
     !adjusting && !uploading && !cameraOpen);
   const batch = useBatchSelection(canStartBatch && tool === "select" && sheet === null ? batchScope : null,
@@ -1265,9 +1341,66 @@ export function CaptureScreen({
 
       {/* Survey's tool strip: a 36px band under the header while a draw tool is chosen. */}
       {drawTray ? (
-        <ScrollView key={tool === "eraser" ? "eraser" : "draw"} horizontal style={styles.strip}
+        <ScrollView key={measuring || counting || multiPoint ? tool : tool === "eraser" ? "eraser" : shapeTool ? "shape" : textTool ? "text" : "draw"} horizontal style={styles.strip}
           contentContainerStyle={styles.stripContent}
           showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          {measuring || counting ? <>
+            {measuring ? <>
+              {exact ? <Pressable accessibilityRole="button" accessibilityLabel="Save measurement"
+                hitSlop={6} onPress={() => void saveMeasure()} style={styles.stripChip}>
+                <Text style={styles.stripTextSelected}>Save</Text>
+              </Pressable> : <Text style={styles.stripText}>{paperSize ? mode : "Preview only"}</Text>}
+              <Pressable accessibilityRole="button" accessibilityLabel={mode === "Page scale" ? "Set scale" : "Copy measurement"}
+                disabled={!raw} hitSlop={6} style={[styles.stripChip, styles.stripChipSelected]}
+                onPress={() => {
+                  if (mode === "Page scale") setCalibrating(true);
+                  else void Clipboard.setStringAsync(preview).catch(() => Alert.alert("Couldn’t copy measurement"));
+                }}>
+                <Text accessibilityLiveRegion="polite" style={styles.stripTextSelected}>{preview}</Text>
+              </Pressable>
+              {corners.length ? <>
+                <Pressable accessibilityRole="button" accessibilityLabel="Undo measurement point" hitSlop={6}
+                  onPress={() => setCorners(prev => prev.slice(0, -1))} style={styles.stripChip}>
+                  <Text style={styles.stripText}>Undo</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="Clear measurement" hitSlop={6}
+                  onPress={() => setCorners([])} style={styles.stripChip}>
+                  <Text style={styles.stripText}>Clear</Text>
+                </Pressable>
+              </> : null}
+            </> : <Text style={styles.stripText}>Tap to add numbered text</Text>}
+            {(["Page scale", "Length", "Perimeter", "Area"] as const).map(kind => (
+              <Pressable key={kind} accessibilityRole="button" accessibilityLabel={kind} hitSlop={6}
+                disabled={!scale && kind !== "Page scale"}
+                accessibilityState={{ selected: measuring && kind === mode }}
+                style={[styles.stripChip, measuring && kind === mode && styles.stripChipSelected,
+                  !scale && kind !== "Page scale" && { opacity: 0.45 }]}
+                onPress={() => { setCorners([]); setMeasureKind(kind); setTool("measure"); }}>
+                <Text style={styles.stripText}>{kind}</Text>
+              </Pressable>
+            ))}
+            <Pressable accessibilityRole="button" accessibilityLabel="Counter" hitSlop={6}
+              accessibilityState={{ selected: counting }} onPress={() => setTool("counter")}
+              style={[styles.stripChip, counting && styles.stripChipSelected]}>
+              <Text style={styles.stripText}>Counter</Text>
+            </Pressable>
+          </> : null}
+          {multiPoint ? <>
+            <Text accessibilityLiveRegion="polite" style={styles.stripText}>{corners.length} points</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Finish shape" disabled={!canFinish}
+              onPress={() => { if (canFinish) { annotations.create(tool, corners); setCorners([]); } }}
+              style={[styles.stripChip, { opacity: canFinish ? 1 : 0.45 }]}>
+              <Text style={styles.stripTextSelected}>Finish</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Undo point" disabled={!corners.length}
+              onPress={() => setCorners(prev => prev.slice(0, -1))} style={styles.stripChip}>
+              <Text style={styles.stripText}>Undo point</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Cancel shape"
+              onPress={() => openTools(true, tool)} style={styles.stripChip}>
+              <Text style={styles.stripText}>Cancel</Text>
+            </Pressable>
+          </> : null}
           {tool === "eraser" ? (
             <>
               <Text style={styles.stripTextSelected}>Whole mark</Text>
@@ -1282,7 +1415,7 @@ export function CaptureScreen({
               ))}
             </>
           ) : null}
-          {(["pen", "highlighter", "eraser", "line", "arrow", "rectangle", "ellipse", "callout"] as const).map((entry) => {
+          {!measuring && !counting && stripTools.map((entry) => {
             const selected = entry === tool;
             return (
               <Pressable key={entry} accessibilityRole="button" accessibilityLabel={entry}
@@ -1337,9 +1470,21 @@ export function CaptureScreen({
             <IconButton style={styles.railButton} label="Place nodes" disabled={Boolean(adjusting)} active={tool === "node"} onPress={() => { setTool("node"); setDrawTray(false); }}>
               <CirclePlus size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Draw" disabled={Boolean(adjusting)} active={Boolean(drawTool)}
-              onPress={() => { setDrawTray(!drawTray); setTool(drawTray ? "select" : "pen"); }}>
-              <PencilLine size={VIEWER.railGlyph} color={drawTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            <IconButton style={styles.railButton} label="Draw" disabled={Boolean(adjusting)} active={inkTool}
+              onPress={() => openTools(inkTool, "pen")}>
+              <PencilLine size={VIEWER.railGlyph} color={inkTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Shapes" disabled={Boolean(adjusting)} active={shapeTool}
+              onPress={() => openTools(shapeTool, "rectangle")}>
+              <Shapes size={VIEWER.railGlyph} color={shapeTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Text tools" disabled={Boolean(adjusting)} active={textTool}
+              onPress={() => openTools(textTool, "text")}>
+              <Type size={VIEWER.railGlyph} color={textTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
+            <IconButton style={styles.railButton} label="Measure" disabled={Boolean(adjusting)} active={measuring || counting}
+              onPress={() => openTools(measuring || counting, "measure")}>
+              <Ruler size={VIEWER.railGlyph} color={measuring || counting ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
             <View style={styles.railRule} />
             <IconButton style={styles.railButton} label="Photo or video" disabled={Boolean(adjusting)} onPress={chooseMediaSource}>
@@ -1372,11 +1517,26 @@ export function CaptureScreen({
           pageNumber={position + 1}
           uploading={uploading}
           onUpload={() => void startPlanUpload()}
-          drawTool={drawTool}
+          drawTool={drawTool} corners={corners} paperSize={paperSize ?? undefined}
           marks={annotations.visible}
           onDraw={(points, width, height, zoom) => {
+            if (counting) {
+              if (points[0]) annotations.count(points[0], width / zoom, height / zoom);
+              return;
+            }
+            if (measuring || multiPoint) {
+              if (measuring) setAspect(height / width);
+              const point = points[points.length - 1];
+              if (point) setCorners(prev => {
+                if (measuring && !boundary && prev.length === 2) return [point];
+                const last = prev[prev.length - 1];
+                return prev.length >= MAX_MARK_POINTS - 1 || (last?.xPct === point.xPct && last.yPct === point.yPct)
+                  ? prev : [...prev, point];
+              });
+              return;
+            }
             if (drawTool) annotations.draw(drawTool, points, width, height, zoom, eraserRadius);
-            if (drawTool === "callout") setCallout("");
+            if (textTool) setCallout("");
           }}
           floorId={floorId}
           pageIndex={pageIndex}
@@ -1447,6 +1607,12 @@ export function CaptureScreen({
         Alert.alert("Floor plan upload", "Couldn’t prepare the PDF preview.");
       }} /> : null}
 
+      {paperSize === undefined && (measuring || annotations.visible.some(mark => mark.stroke.measure)) &&
+        floorId && currentFloor?.active_asset_id && activePage && !activePage.blank ? (
+        <MeasurePageSize key={paperKey} scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId,
+          assetId: currentFloor.active_asset_id }} pageIndex={pageIndex} sourcePageIndex={activePage.sourcePageIndex ?? pageIndex}
+          onResult={size => setPaperSizes(prev => ({ ...prev, [paperKey]: size }))} />
+      ) : null}
       {sheet !== "pdf" && floorId && currentFloor?.active_asset_id && activePage && !activePage.blank ? (
         <SavedPdfPage key={pdfScope + ":" + pageIndex + ":" + (activePage.sourcePageIndex ?? pageIndex)}
           scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }}
@@ -1529,14 +1695,29 @@ export function CaptureScreen({
           }} />
         )) : null}
       </Sheet>
-      <Sheet visible={annotations.draft !== null} title="Callout" onClose={() => annotations.setDraft(null)}
-        footer={<Button label="Add callout" kind="primary" disabled={!callout.trim()} onPress={() => {
+      <Sheet visible={calibrating} title="Page scale" onClose={() => setCalibrating(false)}
+        footer={<Button label="Apply scale" kind="primary" disabled={!validScale} onPress={() => {
+          if (!validScale || !raw) return;
+          setScaleByPage(prev => ({ ...prev, [paperKey]: { unit, unitsPerWidth: dimension / raw, calibration: { points: corners, dimension } } }));
+          setCalibrating(false);
+          setCorners([]);
+          setMeasureKind("Length");
+        }} />}>
+        <Text style={styles.sheetNote}>Enter the known distance between the points. Each saved measurement keeps its scale. Preview only means the paper size is unavailable.</Text>
+        <TextInput accessibilityLabel="Known distance" value={distance} onChangeText={setDistance}
+          keyboardType="decimal-pad" autoFocus placeholder="Distance" placeholderTextColor={colors.inkMuted}
+          style={{ minHeight: 44, color: colors.ink }} />
+        {(["ft", "m"] as const).map(entry => <Button key={entry} label={entry === "ft" ? "Feet" : "Meters"}
+          kind={entry === unit ? "primary" : undefined} onPress={() => setUnit(entry)} />)}
+      </Sheet>
+      <Sheet visible={annotations.draft !== null} title={tool === "text" ? "Text" : "Callout"} onClose={() => annotations.setDraft(null)}
+        footer={<Button label={tool === "text" ? "Add text" : "Add callout"} kind="primary" disabled={!callout.trim()} onPress={() => {
           if (!annotations.draft) return;
-          annotations.create("callout", annotations.draft, callout.trim());
+          annotations.create(tool === "text" ? "text" : "callout", annotations.draft, callout.trim());
           annotations.setDraft(null);
         }} />}>
-        <TextInput accessibilityLabel="Callout text" value={callout} onChangeText={setCallout}
-          multiline maxLength={4000} autoFocus placeholder="Callout text" placeholderTextColor={colors.inkMuted}
+        <TextInput accessibilityLabel={tool === "text" ? "Text content" : "Callout text"} value={callout} onChangeText={setCallout}
+          multiline maxLength={4000} autoFocus placeholder={tool === "text" ? "Enter text" : "Callout text"} placeholderTextColor={colors.inkMuted}
           style={{ minHeight: 64, color: colors.ink }} />
       </Sheet>
 
