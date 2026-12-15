@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Image, PixelRatio, View } from "react-native";
-import { type SharedValue, useAnimatedReaction } from "react-native-reanimated";
+import { PixelRatio, View } from "react-native";
+import Animated, { type SharedValue, useAnimatedReaction, useAnimatedStyle } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { WebView } from "react-native-webview";
 import { editor, trusted } from "./pdfEditorUrl";
 import { openPdf, pageEdits, type DocumentScope } from "./pdfDocument";
 import { validJpeg } from "./editedPlanCache";
+import { turnPoint } from "@/lib/planLayout";
 import { detailRegion, rasterLayout, type Detail, type PlanTransform } from "./planDetail";
 
 type Size = { width: number; height: number };
@@ -15,12 +16,27 @@ type Props = {
   pageIndex: number; sourceIndex: number;
 };
 
-function Raster({ uri, frame, source, left = 0, top = 0 }: {
-  uri: string; frame: Size; source: Size; left?: number; top?: number;
+// Keep the image outside the scaled annotation view. iOS otherwise shrinks
+// the bitmap to fit the page before zooming that entire layer back up.
+type Placement = Pick<Props, "transform" | "rotation" | "frame">;
+function Raster({ uri, frame, source, transform, rotation, region }: Placement & {
+  uri: string; source: Size; region?: Detail;
 }) {
-  const { width, height, scale } = rasterLayout(frame, source, PixelRatio.get());
-  return <Image pointerEvents="none" source={{ uri }} resizeMode="stretch" fadeDuration={0}
-    style={{ position: "absolute", left, top, width, height, transformOrigin: "top left", transform: [{ scale }] }} />;
+  const size = region ? { width: region.width * frame.width, height: region.height * frame.height } : frame;
+  const { width, height, scale } = rasterLayout(size, source, PixelRatio.get());
+  const origin = turnPoint(region?.left ?? 0, region?.top ?? 0, rotation);
+  const turned = rotation === 90 || rotation === 270;
+  const left = origin.x * (turned ? frame.height : frame.width);
+  const top = origin.y * (turned ? frame.width : frame.height);
+  const placement = useAnimatedStyle(() => {
+    const view = transform.value;
+    return { transform: [
+      { translateX: view.x + left * view.scale }, { translateY: view.y + top * view.scale },
+      { rotate: `${rotation}deg` as const }, { scale: scale * view.scale },
+    ] };
+  });
+  return <Animated.Image pointerEvents="none" source={{ uri }} resizeMode="stretch" fadeDuration={0}
+    style={[{ position: "absolute", left: 0, top: 0, width, height, transformOrigin: "top left" }, placement]} />;
 }
 
 export function PlanRaster({ uri, frame, source, transform, box, rotation, scope, pageIndex, sourceIndex }: Props) {
@@ -38,10 +54,10 @@ export function PlanRaster({ uri, frame, source, transform, box, rotation, scope
   const detail = useMemo(() => view && detailRegion(view, { width, height }, box, rotation, PixelRatio.get()),
     [view, width, height, box, rotation]);
   return <>
-    <Raster uri={uri} frame={frame} source={source} />
+    <Raster rotation={rotation} transform={transform} uri={uri} frame={frame} source={source} />
     {scope && detail && detail.pixels > source.width && <PdfDetail
       key={JSON.stringify([scope.userId, scope.walkthroughId, scope.floorId, scope.assetId, pageIndex, sourceIndex, uri])}
-      scope={scope} pageIndex={pageIndex} sourceIndex={sourceIndex} frame={frame} source={source} detail={detail} />}
+      transform={transform} rotation={rotation} scope={scope} pageIndex={pageIndex} sourceIndex={sourceIndex} frame={frame} source={source} detail={detail} />}
   </>;
 }
 
@@ -49,8 +65,8 @@ type Tile = { uri: string; detail: Detail; source: Size };
 
 // Keep the offline raster on screen while a single PDF.js instance renders
 // just the visible area. Only one request may own its canvas at a time.
-function PdfDetail({ scope, pageIndex, sourceIndex, detail, frame, source }: {
-  scope: DocumentScope; pageIndex: number; sourceIndex: number; detail: Detail; frame: Size; source: Size;
+function PdfDetail({ scope, pageIndex, sourceIndex, detail, frame, source, transform, rotation }: Placement & {
+  scope: DocumentScope; pageIndex: number; sourceIndex: number; detail: Detail; source: Size;
 }) {
   const [tile, setTile] = useState<Tile | null>(null);
   const [input, setInput] = useState<string | null>(null);
@@ -83,8 +99,8 @@ function PdfDetail({ scope, pageIndex, sourceIndex, detail, frame, source }: {
   if (!input || failed) return null;
   const fail = () => setFailed(true);
   return <>
-    {tile && <Raster uri={tile.uri} source={tile.source} left={tile.detail.left * frame.width} top={tile.detail.top * frame.height}
-      frame={{ width: tile.detail.width * frame.width, height: tile.detail.height * frame.height }} />}
+    {tile && <Raster uri={tile.uri} source={tile.source} region={tile.detail}
+      frame={frame} rotation={rotation} transform={transform} />}
     <View pointerEvents="none" style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}
       accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <WebView<object> ref={web} source={{ uri: editor.href }} originWhitelist={[editor.origin]}

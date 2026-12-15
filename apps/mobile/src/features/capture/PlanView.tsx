@@ -517,6 +517,8 @@ export function PlanView({
       ) : (
         <GestureDetector gesture={gestures}>
           <View style={StyleSheet.absoluteFill} collapsable={false}>
+            {!blank && uri && <PlanRaster uri={uri} source={imageSize} frame={frame} box={box}
+              pageIndex={pageIndex} sourceIndex={sourceIndex} scope={detailScope} rotation={rotation} transform={transform} />}
             <Animated.View style={[styles.positionedPage, pageSize, animatedPage]}>
               <Pressable
                 disabled={Boolean(tracing || adjustment)}
@@ -539,10 +541,8 @@ export function PlanView({
                   }
                   onTapPage(point.xPct, point.yPct);
                 }}
-                style={[styles.page, frame]}
+                style={[(blank || !uri) && styles.page, frame]}
               >
-                {!blank && uri && <PlanRaster uri={uri} source={imageSize} frame={frame} box={box}
-                  pageIndex={pageIndex} sourceIndex={sourceIndex} scope={detailScope} rotation={rotation} transform={transform} />}
                 <PlanPaper paper={paper} width={frame.width} height={frame.height} />
                 <PlanMarks paperSize={paperSize} strokes={strokes} width={frame.width} height={frame.height}
                   onMeasured={draft ? stroke => { if (stroke === draft) refreshHandles(n => n + 1); } : undefined} />
