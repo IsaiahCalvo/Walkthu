@@ -1,0 +1,18 @@
+Walkthru Nightly, phone emulation 390x844 (isMobile, hasTouch, iPhone Safari user agent), Dec 15 2026, about 8:17-8:20 AM ET.
+Made-up walk "Chain-1215A Phone Walk Renamed", 2 pages, 5 Nodes.
+Each trial: Select tool, tap a Node, tap "Open node details: <tag>", tap "Close sidebar", then tap another Node.
+
+trial | opened details | small card still open after Close sidebar | next tap | element on top at tap point | result
+1 | P-CAM1 | yes | P-P2-DR (not covered) | Node P-P2-DR | P-P2-DR selected
+2 | P-CAM1 | yes | P-P2-DR (not covered) | Node P-P2-DR | P-P2-DR selected
+3 | P-CAM1 | yes | P-DR1 (under card) | card body (Location area) | still P-CAM1
+4 | P-CAM1 | yes | P-DR1 (under card) | card body (Location area) | still P-CAM1
+5 | P-P2-CAM | yes | P-DR1 (not covered, card lower) | Node P-DR1 | P-DR1 selected
+6 | P-CAM2 | yes | P-DR1 (under card) | card body (Location area) | still P-CAM2
+7 | P-CAM1 | yes | P-DR1 (under card) | card body (Location area) | still P-CAM1
+8 | P-CAM2 | yes | P-DR1 (under card) | card body (Location area) | still P-CAM2
+9 | P-CAM1 | yes | P-CAM2 (not covered) | Node P-CAM2 | P-CAM2 selected
+
+Card stayed open after Close sidebar: 9 of 9.
+Tap on a Node hidden under the card did not select it: 5 of 5.
+The card's own X closes it.
