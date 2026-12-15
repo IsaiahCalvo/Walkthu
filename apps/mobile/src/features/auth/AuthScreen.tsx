@@ -297,18 +297,7 @@ export function AuthScreen() {
           {!company && <View style={styles.divider}>
             <View style={styles.line} /><Text style={styles.muted}>or</Text><View style={styles.line} />
           </View>}
-          <Pressable accessibilityRole="button" disabled={busy} onPress={() => showCompany(!company)}
-            style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
-            <Text style={styles.linkText}>{company ? "Back to sign in" : "Sign in with company SSO"}</Text>
-          </Pressable>
           {!company && <>
-            <View style={styles.footer}>
-              <Text style={styles.muted}>Don’t have an account?</Text>
-              <Pressable accessibilityRole="link" disabled={busy} onPress={() => void openAccount("create")}
-                style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
-                <Text style={styles.linkText}>Create an account</Text>
-              </Pressable>
-            </View>
             <View style={styles.buttons}>
               {appleAvailable ? (
                 <View pointerEvents={pending ? "none" : "auto"} accessibilityElementsHidden={pending !== null}
@@ -339,6 +328,17 @@ export function AuthScreen() {
           </>}
           {pending === "finishing" || pending === "apple" ? <Text accessibilityLiveRegion="polite" style={styles.muted}>Finishing sign-in…</Text> : null}
           <StoreLegalLinks />
+          <Pressable accessibilityRole="button" disabled={busy} onPress={() => showCompany(!company)}
+            style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+            <Text style={styles.linkText}>{company ? "Back to sign in" : "Sign in with company SSO"}</Text>
+          </Pressable>
+          {!company && <View style={styles.footer}>
+              <Text style={styles.muted}>Don’t have an account?</Text>
+              <Pressable accessibilityRole="link" disabled={busy} onPress={() => void openAccount("create")}
+                style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+                <Text style={styles.linkText}>Create an account</Text>
+              </Pressable>
+          </View>}
         </Animated.View>
       </ScrollView>
     </KeyboardAvoidingView>

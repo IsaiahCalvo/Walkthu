@@ -92,3 +92,11 @@ it("opens the existing reset and account creation pages without including creden
   tap("Create an account");
   expect(fake.open.mock.calls).toEqual([["https://app.example/auth?view=forgot"], ["https://app.example/auth?view=create"]]);
 });
+
+it("matches Survey's provider, company and account creation order", () => {
+  const labels = ["Sign in", "Continue with Google", "Continue with Microsoft", "Sign in with company SSO", "Create an account"];
+  const actions = labels.map(label => screen.getByText(label));
+  for (const [index, action] of actions.slice(1).entries()) {
+    expect(actions[index]!.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }
+});
