@@ -1,0 +1,205 @@
+{
+ "note": "Resource Timing entries for the sign-in page currently shown (after the redirect to /auth). responseStatus is as reported by the browser; null/0 means not exposed. Cookies, headers, tokens and signed query values are not included. Requests made before the redirect are not available because the capture hooks were reset when the browser context was relaunched for phone size.",
+ "entries": [
+  {
+   "startMs": 64,
+   "durationMs": 33,
+   "initiator": "link",
+   "status": 0,
+   "host": "fonts.googleapis.com",
+   "url": "https://fonts.googleapis.com/css2?family=<x>&family=<x>&display=<x>"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 54,
+   "initiator": "script",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/boot-frame.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 49,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/rolldown-runtime-aKtaBQYM.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 50,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/modulepreload-polyfill-Dezn_h7o.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 58,
+   "initiator": "script",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/app-IiG940op.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 56,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/vendor-supabase-eBpIWY2m.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 66,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/vendor-editor-BYEsJdUD.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 67,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/vendor-pdfjs-BVtqzwb2.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 45,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/walkthrough-events-DhismZUG.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 47,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/release-channel-B1g6eyGJ.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 60,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/client-DfV1Y3MG.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 52,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/home-control-classes-DAN0MlCU.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 57,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/suite-apps-TR3PKfl8.js"
+  },
+  {
+   "startMs": 64,
+   "durationMs": 62,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/action-client-E7BrHJMn.js"
+  },
+  {
+   "startMs": 65,
+   "durationMs": 55,
+   "initiator": "link",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/app-DUrNrko7.css"
+  },
+  {
+   "startMs": 65,
+   "durationMs": 56,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/page-preview-cache-uI97amPq.js"
+  },
+  {
+   "startMs": 65,
+   "durationMs": 58,
+   "initiator": "link",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/vendor-pdfjs-ChVDk_g3.css"
+  },
+  {
+   "startMs": 75,
+   "durationMs": 38,
+   "initiator": "link",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/manifest.webmanifest"
+  },
+  {
+   "startMs": 176,
+   "durationMs": 33,
+   "initiator": "fetch",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/api/_page-data/auth-state"
+  },
+  {
+   "startMs": 178,
+   "durationMs": 3041,
+   "initiator": "fetch",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/api/_page-data/bootstrap"
+  },
+  {
+   "startMs": 178,
+   "durationMs": 50,
+   "initiator": "other",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/icon-192.png"
+  },
+  {
+   "startMs": 3222,
+   "durationMs": 18,
+   "initiator": "script",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/tab-shell-DzUWbhcS.js"
+  },
+  {
+   "startMs": 3222,
+   "durationMs": 35,
+   "initiator": "script",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/sortable.esm-C59zUCmn.js"
+  },
+  {
+   "startMs": 3222,
+   "durationMs": 33,
+   "initiator": "script",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/assets/stamp-tool-hRg5yeW6.js"
+  },
+  {
+   "startMs": 3529,
+   "durationMs": 32,
+   "initiator": "fetch",
+   "status": 200,
+   "host": "walkthu-nightly.vercel.app",
+   "url": "https://walkthu-nightly.vercel.app/api/_page-data/auth-state"
+  }
+ ]
+}
