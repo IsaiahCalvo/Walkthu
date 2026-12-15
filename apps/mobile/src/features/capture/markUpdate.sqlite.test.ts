@@ -1,3 +1,4 @@
+import { quadFromRect } from "../../../../web/src/lib/text-markup";
 import { dragMark } from "./adjustMarkGeometry";
 // @vitest-environment jsdom
 import { createRequire } from "node:module";
@@ -276,7 +277,7 @@ it("rejects linked, locked, invalid or structurally changed marks", async () => 
   const callout = makeStroke("callout", points, "Original", 640);
   const mark = { ...source, stroke: callout };
   for (const patch of [
-    { value: " " }, { value: "a".repeat(4001) }, { fontSizePx: 8 }, { format: { borderWidth: 0 } },
+    { value: " " }, { value: "a".repeat(4001) }, { fontSizePx: 5.999 }, { fontSizePx: 201 }, { fontSizePx: NaN }, { format: { borderWidth: 0 } },
     { format: { borderOpacity: 1.1 } }, { format: { fillColor: "#abc" } }, { format: { borderColor: "#abc" } },
   ]) {
     expect(() => updatedPlanMark(mark, { ...callout, text: { ...callout.text!, ...patch } })).toThrow();
@@ -430,4 +431,89 @@ it("puts the scale only in an explicitly saved measurement and replays its histo
   await replay("undo");
   await replay("redo");
   expect(operations().map(op => op.type)).toEqual(["create", "delete", "restore"]);
+});
+
+it.each(["text", "callout"] as const)("changes %s font size through SQLite and undo/redo without moving its anchor", async kind => {
+  const initial = makeStroke(kind, points, "Room label", 600);
+  incoming.push({ ...source, stroke: initial, version: 7 });
+  await view.refresh();
+  await vi.waitFor(() => expect(current().version).toBe(7));
+  const stroke = editedStroke(initial, { ...markFields(initial), fontSizePx: 32 })!;
+  expect(stroke).toEqual({ ...initial, text: { ...initial.text, fontSizePx: 32 } });
+  await view.update(current(), stroke);
+  expect((await read())?.stroke).toEqual(stroke);
+  await replay("undo");
+  expect((await read())?.stroke).toEqual(initial);
+  await replay("redo");
+  expect((await read())?.stroke).toEqual(stroke);
+});
+
+it.each(["rectangle", "ellipse", "cloud"] as const)("updates %s fill and restores the outline without losing geometry", async tool => {
+  const initial = makeStroke(tool, points);
+  incoming.push({ ...source, stroke: initial, version: 7 });
+  await view.refresh();
+  await vi.waitFor(() => expect(current().version).toBe(7));
+  const fields = markFields(initial);
+  const stroke = editedStroke(initial, { ...fields, fillColor: "#3388ff", fillOpacity: 0.25 })!;
+  expect(stroke).toEqual({ ...initial, shape: { ...initial.shape, fillColor: "#3388ff", fillOpacity: 0.25 } });
+  await view.update(current(), stroke);
+  expect((await read())?.stroke).toEqual(stroke);
+  await replay("undo");
+  expect((await read())?.stroke).toEqual(initial);
+  await replay("redo");
+  expect((await read())?.stroke).toEqual(stroke);
+});
+
+it.each(["line", "arrow", "polyline"] as const)("edits both %s heads and undoes the change without moving the shaft", async tool => {
+  const initial = makeStroke(tool, points);
+  incoming.push({ ...source, stroke: initial, version: 7 });
+  await view.refresh();
+  await vi.waitFor(() => expect(current().version).toBe(7));
+  const stroke = editedStroke(initial, { ...markFields(initial), start: "diamond", end: "solidTriangle" })!;
+  expect(stroke).toEqual({ ...initial, shape: { ...initial.shape, startArrowheadStyle: "diamond", arrowheadStyle: "solidTriangle" } });
+  await view.update(current(), stroke);
+  expect((await read())?.stroke).toEqual(stroke);
+  await replay("undo");
+  expect((await read())?.stroke).toEqual(initial);
+  await replay("redo");
+  expect((await read())?.stroke).toEqual(stroke);
+});
+
+it.each(["arrow", "rectangle", "callout"] as const)("keeps edited %s paint through resizing, reopening and the queued update", async tool => {
+  const initial = makeStroke(tool, points, "Conference room", 640);
+  incoming.push({ ...source, kind: "pen", stroke: initial, version: 7 });
+  await view.refresh();
+  await vi.waitFor(() => expect(current().version).toBe(7));
+  const fields = markFields(initial);
+  const stroke = editedStroke(initial, { ...fields, color: "#3b82f6", width: 3.333, opacity: .25, lineStyle: "dashDot",
+    ...(tool === "arrow" && { start: "diamond", end: "solidTriangle" }),
+    ...(tool === "rectangle" && { fillColor: "#ffff00", fillOpacity: .1 }),
+    ...(tool === "callout" && { fontSizePx: 21.333 }),
+  })!;
+  await view.update(current(), stroke);
+  await vi.waitFor(() => expect(current().version).toBe(8));
+  const resized = dragMark(current().stroke, "br", 25, 20, 2, { width: 640, height: 800, rotation: 0 });
+  expect(resized.points).not.toEqual(stroke.points);
+  expect(markFields(resized)).toEqual(markFields(stroke));
+  await view.update(current(), resized);
+  expect(operations().at(-1)).toMatchObject({ type: "update", stroke: resized, expectedRevision: 8 });
+  root.unmount();
+  root = createRoot(document.createElement("div"));
+  open();
+  await vi.waitFor(() => expect(current()?.version).toBe(9));
+  expect(current().stroke).toEqual(resized);
+  expect(markFields(current().stroke)).toEqual(markFields(stroke));
+});
+
+it.each(["highlight", "underline", "strikeout", "squiggly"] as const)("saves %s words on the source page only and replays history", async kind => {
+  const markup = { kind, text: "Lobby", quads: [quadFromRect({ left: .1, top: .1, right: .3, bottom: .2 })] };
+  expect(view.saveMarkup(1, markup)).toBeUndefined();
+  await view.saveMarkup(0, markup);
+  expect(operations()).toMatchObject([{ type: "create", stroke: { textMarkup: markup } }]);
+  await replay("undo");
+  await replay("redo");
+  expect(operations().map(op => op.type)).toEqual(["create", "delete", "restore"]);
+  expect((await listPlanMarks("me", walk)).find(row => row.stroke.textMarkup)).toMatchObject({
+    page_index: 0, kind: "highlighter", deleted_at: null, stroke: { textMarkup: markup },
+  });
 });

@@ -6,7 +6,7 @@ import { expect, it, vi } from "vitest";
 import { SurveyIcon, type SurveyIconName } from "./SurveyIcon";
 
 vi.mock("react-native-svg", () => ({
-  default: "svg", G: "g", Rect: "rect", Path: "path", Circle: "circle", Line: "line",
+  default: "svg", Defs: "defs", Mask: "mask", G: "g", Rect: "rect", Path: "path", Circle: "circle", Line: "line",
 }));
 
 function paths(node: ReactNode): string[] {
@@ -45,4 +45,13 @@ it("keeps the source view boxes at phone button sizes", () => {
   expect(SurveyIcon({ name: "highlighter" })).toMatchObject({
     props: { viewBox: "0 0 128 128" },
   });
+});
+
+
+it("keeps the counter numeral cut out when the rail changes color", () => {
+  const svg = SurveyIcon({ name: "counter", color: "#ee8465" });
+  const [defs, path] = svg.props.children;
+  const mask = defs.props.children;
+  expect(path.props.mask).toBe("url(#" + mask.props.id + ")");
+  expect(mask.props.children.map((item: { props: { fill: string } }) => item.props.fill)).toEqual(["#fff", "#000"]);
 });

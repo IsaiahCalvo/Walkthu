@@ -1,4 +1,5 @@
-import { paintStroke, type ToolPaints } from "./toolPaint";
+import { textHighlightStroke, rectFromQuad, type TextMarkup } from "../../../../web/src/lib/text-markup";
+import { paintFor, paintStroke, type ToolPaints } from "./toolPaint";
 import { measurementStroke, type MeasureKind } from "./pageMeasure";
 import type { MeasureScale } from "../../../../web/src/lib/measure/measure-scale";
 import { validVertices } from "./vertexPath";
@@ -258,7 +259,19 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
     }], action: "create", next: { undo: [...stacks.undo, { ids: [id], deleted: false }], redo: [] } }));
   }
 
-  function saveMeasurement(kind: MeasureKind, points: MarkPoint[], scale: MeasureScale) {
+  function saveMarkup(target: number, markup: TextMarkup) {
+    if (!floorId || target !== pageIndex) return;
+    const paint = paintFor("highlighter", paints ?? {});
+    const stroke = textHighlightStroke({ text: markup.text, rects: markup.quads.map(rectFromQuad) },
+      paint.color, markup.kind, paint.opacity);
+    const id = createUuid();
+    return enqueue(stacks => ({ rows: [{
+      id, floor_id: floorId, walkthrough_id: walkthroughId, page_index: pageIndex,
+      updated_at: new Date().toISOString(), version: 1, deleted_at: null, kind: "highlighter", stroke,
+    }], action: "create", next: { undo: [...stacks.undo, { ids: [id], deleted: false }], redo: [] } }));
+  }
+
+  function saveMeasurement(kind: MeasureKind, points: MarkPoint[], scale?: MeasureScale) {
     if (!floorId) return;
     const stroke = measurementStroke(kind, points, scale);
     if (!stroke) return;
@@ -340,7 +353,7 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
   }
 
   return {
-    visible, refresh, waitForWrites: () => cache.latestWrite, draft, setDraft, create, count, saveMeasurement, draw, history, restoreHistory,
+    visible, refresh, waitForWrites: () => cache.latestWrite, draft, setDraft, create, count, saveMarkup, saveMeasurement, draw, history, restoreHistory,
     pick, canEdit, canUpdate, update, duplicateSelection, duplicate: (mark: PlanMark) => editSelection(mark, "create"),
     remove: (mark: PlanMark) => editSelection(mark, "delete"),
   };

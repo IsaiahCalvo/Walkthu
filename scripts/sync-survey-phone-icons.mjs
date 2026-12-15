@@ -9,6 +9,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 const names = {
   pan: "pan", select: "selectGroup", draw: "drawGroup", shapes: "shapes", text: "textGroup",
+  measureLength: "measureLength", measureScale: "measureScale", measurePolylength: "measurePolylength",
+  measureAngle: "measureAngle", measureArea: "measureArea", measurePerimeter: "measurePerimeter", counter: "counter",
   measure: "tapeMeasure", node: "record-node", more: "more", moreHorizontal: "moreHorizontal",
   back: "chevronLeft", previous: "chevronLeft", next: "chevronRight", down: "chevronDown",
   undo: "undo", redo: "redo", pages: "pages", search: "search", bookmarks: "bookmark",
@@ -48,7 +50,7 @@ function render(element, indent = "") {
   const props = root ? ["width={size}", "height={size}", "accessible={false}"] : [];
   let transform;
   for (const { name, value } of element.attributes) {
-    if (/^(xmlns|role|aria-|data-|class|id)/.test(name) || (root && ["width", "height"].includes(name))) continue;
+    if ((name === "id" && tag !== "Mask") || /^(xmlns|role|aria-|data-|class)/.test(name) || (root && ["width", "height"].includes(name))) continue;
     if (name === "style") {
       // CSS transforms use the icon's centre, while native SVG groups use (0, 0).
       if (value === "transform:rotate(180deg) scaleX(-1)") transform = "translate(0 24) scale(1 -1)";
@@ -59,7 +61,7 @@ function render(element, indent = "") {
     const key = name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
     if (key === "strokeWidth") {
       props.push(key + (value === "1.5" ? "={strokeWidth}" : "={strokeWidth * " + value + " / 1.5}"));
-    } else if ((key === "stroke" || key === "fill") && value !== "none") {
+    } else if ((key === "stroke" || key === "fill") && value !== "none" && !element.closest("mask")) {
       props.push(key + "={color}");
     } else props.push(key + "=" + JSON.stringify(value));
   }

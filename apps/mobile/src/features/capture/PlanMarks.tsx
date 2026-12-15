@@ -1,3 +1,4 @@
+import { markupBands } from "./markupBands";
 import { measurementLabel, type PaperSize } from "./pageMeasure";
 import { useReducer } from "react";
 import { StyleSheet, Text as NativeText, View } from "react-native";
@@ -24,6 +25,12 @@ export function PlanMarksLayer({ strokes: source, width, height, paperSize, refr
   return <View pointerEvents="none" style={StyleSheet.absoluteFill}>
     <Svg width={width} height={height}>
       {strokes.map((stroke, index) => {
+        if (stroke.textMarkup) return <G key={index}>
+          {markupBands(stroke.textMarkup, width, height).map(({ points, thickness }, i) =>
+            <Path key={i} d={pathData(points)} opacity={stroke.opacity} strokeLinejoin="round"
+              stroke={thickness ? stroke.color : "none"} strokeWidth={thickness}
+              fill={thickness ? "none" : stroke.color} />)}
+        </G>;
         const first = stroke.points[0];
         if (!first) return null;
         const frame = calloutFrame(stroke);

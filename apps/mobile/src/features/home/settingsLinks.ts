@@ -1,9 +1,10 @@
 // Match parseSettingsSection in web/Home. Never put the phone's session in
 // a browser URL. Web sign-in stays separate from the native session.
 export const webSettings = [
-  { tab: "connected", label: "Connected services" },
-  { tab: "capture", label: "Capture and transcription" },
+  { tab: "general", label: "Profile and signed-in devices" },
   { tab: "nodes", label: "Node settings" },
+  { tab: "capture", label: "Capture and transcription" },
+  { tab: "connected", label: "Connected services" },
   { tab: "subscription", label: "Plan and workspace" },
 ] as const;
 

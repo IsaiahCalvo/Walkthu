@@ -1,3 +1,4 @@
+import { sheetTextPick } from "./lib/sheet-text-pick";
 import { detailCanvas, type Detail } from "./mobile-plan-detail";
 import { pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -203,7 +204,7 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail }) =
       });
       const moves = (["forward", "front", "backward", "back"] as const)
         .filter(direction => movedImportedOrder(ordered, index, direction) !== null);
-      post({ state: { pageIndex: sheet.pageIndex, reading, count: ordered.length, index, moves,
+      post({ state: { pageIndex: sheet.pageIndex, textMarks: true, reading, count: ordered.length, index, moves,
         selected: selected && { sourceId: selected.id, subtype: selected.subtype, locked: !!selected.style?.locked },
         canPaste: !!clipboard, canUndo: !!undo.length, canRedo: !!redo.length } });
     }
@@ -319,7 +320,22 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail }) =
     };
     resize();
     window.addEventListener("resize", resize);
-    cleanup = () => { window.removeEventListener("resize", resize); page.cleanup(); };
+    function selectionChanged() {
+      if (generation !== attempt || !reading) return;
+      const selection = window.getSelection();
+      const range = selection?.rangeCount === 1 && !selection.isCollapsed ? selection.getRangeAt(0) : null;
+      const bounds = layer.getBoundingClientRect();
+      const pick = range && layer.contains(range.commonAncestorContainer) && bounds.width && bounds.height
+        ? sheetTextPick(range.toString(), Array.from(range.getClientRects()), bounds, angle)
+        : null;
+      post({ pageIndex: sheet.pageIndex, pick });
+    }
+    document.addEventListener("selectionchange", selectionChanged);
+    cleanup = () => {
+      document.removeEventListener("selectionchange", selectionChanged);
+      window.removeEventListener("resize", resize);
+      page.cleanup();
+    };
     paper.style.visibility = "visible";
     report();
     if (edits.length) snapshot();

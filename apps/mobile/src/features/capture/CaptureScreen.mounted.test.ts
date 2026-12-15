@@ -20,7 +20,7 @@ const fx = vi.hoisted(() => ({
   loadComments: vi.fn(), postComment: vi.fn(),
   saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), undo: vi.fn(),
   webCheck: vi.fn(), openWeb: vi.fn(), writes: vi.fn(), channel: vi.fn(),
-  zoom: vi.fn(), audioStatus: vi.fn(), order: vi.fn(), cachedLayout: vi.fn(), recording: vi.fn(), audioRange: vi.fn(), sync: vi.fn(), shareState: vi.fn(), clipboard: vi.fn(),
+  zoom: vi.fn(), audioStatus: vi.fn(), order: vi.fn(), cachedLayout: vi.fn(), writeStorage: vi.fn(), recording: vi.fn(), audioRange: vi.fn(), sync: vi.fn(), shareState: vi.fn(), clipboard: vi.fn(),
   start: vi.fn(), stop: vi.fn(), back: vi.fn(), onClose: vi.fn(), background: vi.fn(),
   pick: vi.fn(), copy: vi.fn(), saveMedia: vi.fn(), listMedia: vi.fn(), camera: vi.fn(),
   alert: vi.fn(), paste: vi.fn(), nodes: vi.fn(), notes: vi.fn(), createNote: vi.fn(),
@@ -107,7 +107,7 @@ vi.mock("@/lib/motion", () => ({ useLayoutGlide: vi.fn(), useReduceMotion: () =>
 vi.mock("@/lib/env", () => ({ mobileAppUrl: () => "https://walkthru.kalvoe.com" }));
 vi.mock("@/lib/releaseChannel", () => ({ mobileReleaseChannel: fx.channel, isMobileFeatureOn: (feature: string) => feature === "suite" }));
 vi.mock("@/lib/planImage", () => ({ planImageUri: async () => null, planPageCount: async () => 2, savePlanPagesForOffline: async () => null }));
-vi.mock("@react-native-async-storage/async-storage", () => ({ default: { getItem: fx.cachedLayout, setItem: async () => {} } }));
+vi.mock("@react-native-async-storage/async-storage", () => ({ default: { getItem: fx.cachedLayout, setItem: fx.writeStorage } }));
 vi.mock("@/lib/supabase", () => {
   const query = { select: () => query, eq: () => query, maybeSingle: fx.order, is: () => query, order: () => ({ order: fx.loadFloors }) };
   return { supabase: { from: () => query } };
@@ -160,6 +160,7 @@ const notes = [
 ];
 beforeEach(() => {
   vi.resetAllMocks();
+  fx.writeStorage.mockResolvedValue(undefined);
   fx.order.mockResolvedValue({ data: { page_order: [] } });
   fx.marks.mockReturnValue([]);
   fx.markEdit.mockReturnValue(true);
@@ -562,7 +563,7 @@ it("links a new node photo with the current recording and the exact 15 second wi
 it("preserves the saved photo and reports a failed audio link separately", async () => {
   await mountRecording();
   fx.audioRange.mockRejectedValueOnce(new Error("No link"));
-  tap("Pages"); tap("Media"); tap("Photo or video");
+  tap("Pages"); tap("Media"); tap("Add walkthrough photo or video");
   act(() => confirm("Camera"));
   const capture = fx.camera.mock.calls.at(-1)![0];
   await act(async () => { await capture({ kind: "photo", uri: "file:///photo.jpg" }); });
@@ -630,7 +631,7 @@ it("saves a photo even when the recorder cannot report duration", async () => {
     recorder: { getStatus: () => { throw new Error("interrupted"); } },
   } });
   await ready();
-  tap("Pages"); tap("Media"); tap("Photo or video");
+  tap("Pages"); tap("Media"); tap("Add walkthrough photo or video");
   act(() => confirm("Camera"));
   await act(async () => { await fx.camera.mock.calls.at(-1)![0]({ kind: "photo", uri: "file:///photo.jpg" }); });
   expect(fx.saveMedia).toHaveBeenCalledTimes(1);
@@ -867,7 +868,7 @@ it("keeps recording, cancels Delete, and confirms only the chosen mark with Undo
   await mountRecording();
   tap("Select box");
   expect(screen.getByText("Rectangle")).toBeTruthy();
-  expect(screen.getByText("3 px · 50% opacity")).toBeTruthy();
+  expect(screen.getByText("2.25 pt · 50% opacity")).toBeTruthy();
   tap("Delete");
   tap("Cancel");
   expect(fx.markRemove).not.toHaveBeenCalled();
@@ -975,7 +976,7 @@ it("edits a selected callout in place, retaining its frame, path, leader and ide
   fx.marks.mockReturnValue([planMark, mark]);
   await ready();
   tap("Select callout");
-  expect(screen.getByText("1 px border · 100% opacity")).toBeTruthy();
+  expect(screen.getByText("0.75 pt border · 100% opacity")).toBeTruthy();
   tap("Edit");
   const save = () => screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement;
   expect(save().disabled).toBe(true);
@@ -986,7 +987,7 @@ it("edits a selected callout in place, retaining its frame, path, leader and ide
   expect(screen.getByText("Enter callout text.")).toBeTruthy();
   type(input, " Check ceiling ");
   tap("Blue");
-  tap("Border width 2 px");
+  tap("Border width 1.5 pt");
   tap("Border opacity 50%");
   await act(async () => tap("Save changes"));
   expect(fx.markUpdate.mock.calls).toEqual([[mark, { ...mark.stroke, color: "#3b82f6",
@@ -1008,7 +1009,7 @@ it.each(["rectangle", "ellipse", "pen", "line", "arrow", "highlighter"] as const
     tap("Edit");
     const highlighter = tool === "highlighter";
     tap(highlighter ? "Pink" : "Blue");
-    tap("Line width " + (highlighter ? "12" : "4") + " px");
+    tap("Line width " + (highlighter ? "9" : "3") + " pt");
     tap("Opacity 75%");
     await act(async () => tap("Save changes"));
     expect(fx.markUpdate.mock.calls).toEqual([[mark,
@@ -1417,15 +1418,106 @@ it("opens the floating tools from the plan and keeps pen settings separate from 
 
 it("keeps notes and media in the drawer and gives nodes a dedicated tool", async () => {
   await ready();
-  for (const name of ["Notes", "Media", "Photo or video", "New note"]) {
+  for (const name of ["Notes", "Media", "Add walkthrough photo or video", "New note"]) {
     expect(screen.queryByRole("button", { name })).toBeNull();
   }
   tap("Place nodes");
   expect(screen.getByRole("button", { name: "Category for new nodes" })).toBeTruthy();
   tap("Pages");
   tap("Media");
-  expect(screen.getByRole("button", { name: "Photo or video" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Add walkthrough photo or video" })).toBeTruthy();
   tap("Notes");
   expect(screen.getByRole("button", { name: "New note" })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Photo or video" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Add walkthrough photo or video" })).toBeNull();
+});
+
+it("saves an uncalibrated angle and starts another on the fourth tap", async () => {
+  fx.loadFloors.mockResolvedValue({ data: [floor] });
+  fx.saveMeasurement.mockResolvedValue(undefined);
+  await ready();
+  tap("Measure");
+  tap("Angle");
+  tap("Verify test paper size");
+  tap("Draw on test plan");
+  tap("Corner 2");
+  expect(screen.queryByText("Save")).toBeNull();
+  tap("Corner 3");
+  expect(screen.getByText(/°$/)).toBeTruthy();
+  tap("Draw on test plan");
+  expect(screen.queryByText(/°$/)).toBeNull();
+  tap("Corner 2");
+  tap("Corner 3");
+  await act(async () => tap("Save measurement"));
+  expect(fx.saveMeasurement).toHaveBeenCalledWith("Angle", expect.arrayContaining([{ xPct: .5, yPct: .3 }]), undefined);
+});
+
+it("keeps a drawer note on its original node and starts new drawer notes at walkthrough level", async () => {
+  await ready();
+  tap("Pin Lobby");
+  await act(async () => tap("Done"));
+  tap("Pages");
+  tap("Notes");
+  tap(/Second note/);
+  expect(screen.getByText("Edit note · Riser")).toBeTruthy();
+  await act(async () => tap("Done"));
+  tap("Notes");
+  tap("New note");
+  expect(screen.getByPlaceholderText("A note for the whole walkthrough")).toBeTruthy();
+});
+
+it("keeps older bookmarks and their destinations through reordering, naming and failed writes", async () => {
+  await ready();
+  tap("Pages");
+  fx.cachedLayout.mockResolvedValueOnce("[0,1]");
+  tap("Bookmarks");
+  await screen.findByRole("button", { name: "Move Page 2 up" });
+  await act(async () => tap("Move Page 2 up"));
+  expect(JSON.parse(fx.writeStorage.mock.calls.at(-1)![1])).toMatchObject([{ id: 1 }, { id: 0 }]);
+  tap("Edit Page 2");
+  type(screen.getByLabelText("Bookmark name"), "Equipment");
+  type(screen.getByLabelText("Folder name"), "Inspection");
+  fx.writeStorage.mockRejectedValueOnce(new Error("disk full"));
+  await act(async () => tap("Save bookmark"));
+  expect(screen.getByDisplayValue("Equipment")).toBeTruthy();
+  await act(async () => tap("Save bookmark"));
+  expect(screen.getByText("Inspection")).toBeTruthy();
+  tap("Go to Equipment · Page 2");
+  expect(screen.getByText("Pin Riser")).toBeTruthy();
+});
+
+it("adds drawer photos to the walkthrough after viewing a node", async () => {
+  await ready();
+  tap("Pin Lobby");
+  await act(async () => tap("Done"));
+  tap("Pages");
+  tap("Media");
+  tap("Add walkthrough photo or video");
+  act(() => confirm("Camera"));
+  await act(async () => { await fx.camera.mock.calls.at(-1)![0]({ kind: "photo", uri: "file:///photo.jpg" }); });
+  expect(fx.saveMedia).toHaveBeenCalledWith(expect.objectContaining({ nodeId: null }));
+});
+
+it("pins two pen styles, changes their order, recalls one from Pan and unpins it", async () => {
+  fx.cachedLayout.mockImplementation(async (key: string) => key === "walkthru.pins.me" ? "[]" : null);
+  await ready();
+  tap("Draw");
+  tap("Pinned tools");
+  await act(async () => tap("Pin current tool"));
+  expect(screen.getByText("Already pinned")).toBeTruthy();
+  tap("Done");
+  tap("Stroke width");
+  tap("5 pt");
+  tap("Pinned tools");
+  await act(async () => tap("Pin current tool"));
+  await act(async () => tap("Move Pen 5 pt up"));
+  const [key, data] = fx.writeStorage.mock.calls.at(-1)!;
+  expect(key).toBe("walkthru.pins.me");
+  expect(JSON.parse(data).map((item: { paint: { widthPx: number } }) => item.paint.widthPx)).toEqual([6.667, 4]);
+  tap("Done");
+  tap("Pan");
+  tap("Use pinned pen 3 pt");
+  expect(screen.getByText("3 pt")).toBeTruthy();
+  tap("Pinned tools");
+  await act(async () => tap("Unpin Pen 3 pt"));
+  expect(screen.queryByText("Pen 3 pt")).toBeNull();
 });

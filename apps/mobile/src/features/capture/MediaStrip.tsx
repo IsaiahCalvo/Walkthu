@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ComponentRef, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createVideoPlayer, VideoView, type VideoPlayer } from "expo-video";
@@ -10,18 +10,31 @@ import { makeStyles, useTheme } from "@/appearance";
 
 const TILE = 76;
 
-export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
+type RemoteVideo = Pick<LocalMediaAsset, "id" | "node_id" | "captured_at_ms"> & { kind: "video"; local_path: null };
+export type ViewerMedia = LocalMediaAsset | RemoteVideo;
+
+export function MediaStrip({ media: source, remoteVideo }: {
+  media: readonly ViewerMedia[]; remoteVideo?: (item: RemoteVideo) => ReactNode;
+}) {
+  const media = useMemo(() => [...source].sort((a, b) => a.captured_at_ms - b.captured_at_ms || a.id.localeCompare(b.id)), [source]);
+  const strip = useRef<ComponentRef<typeof ScrollView>>(null);
+  const followLatest = useRef(true);
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const [viewing, setViewing] = useState<LocalMediaAsset | null>(null);
+  const [viewing, setViewing] = useState<ViewerMedia | null>(null);
+  const index = viewing ? media.findIndex(item => item.id === viewing.id && item.local_path === viewing.local_path && item.node_id === viewing.node_id) : -1;
   const activePlayer = useRef<VideoPlayer | null>(null);
+  const listener = useRef<{ remove: () => void } | null>(null);
+  const [failedVideo, setFailedVideo] = useState(false);
   const [missing, setMissing] = useState<Set<string>>(new Set());
 
   function disposePlayer() {
     const player = activePlayer.current;
     if (!player) return;
     activePlayer.current = null;
+    listener.current?.remove();
+    listener.current = null;
     try {
       player.pause();
     } finally {
@@ -31,11 +44,24 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
 
   useEffect(() => disposePlayer, []);
 
-  function openViewer(item: LocalMediaAsset) {
+  useEffect(() => {
+    if (viewing && index < 0) closeViewer();
+  }, [index, viewing]);
+
+  function openViewer(item: ViewerMedia) {
     disposePlayer();
-    if (item.kind === "video") {
-      try { activePlayer.current = createVideoPlayer(item.local_path); }
-      catch {
+    setFailedVideo(false);
+    if (item.kind === "video" && item.local_path !== null) {
+      try {
+        const player = createVideoPlayer(item.local_path);
+        activePlayer.current = player;
+        listener.current = player.addListener?.("statusChange", event => {
+          if (event.status === "error" && activePlayer.current === player) setFailedVideo(true);
+        }) ?? null;
+        if (player.status === "error") setFailedVideo(true);
+      } catch {
+        disposePlayer();
+        setViewing(null);
         Alert.alert("Couldn’t play video", "Sync this walkthrough, then try again.");
         return;
       }
@@ -55,11 +81,13 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
 
   return (
     <>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+      <ScrollView ref={strip} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}
+        onScrollBeginDrag={() => { followLatest.current = false; }}
+        onContentSizeChange={() => { if (followLatest.current) strip.current?.scrollToEnd({ animated: false }); }}>
         {media.map((item, index) => {
           const key = item.id + ":" + item.local_path;
           const gone = missing.has(key);
-          const label = `${item.kind === "photo" ? "Photo" : "Video"} ${media.length - index} of ${media.length}`;
+          const label = `${item.kind === "photo" ? "Photo" : item.local_path === null ? "Web video" : "Video"} ${index + 1} of ${media.length}`;
           return (
             <Pressable
               key={item.id}
@@ -91,7 +119,7 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
                   ) : (
                     <Play size={18} color={colors.ink} strokeWidth={1.75} />
                   )}
-                  <Text style={styles.tileText}>{gone ? "Retry" : "Video"}</Text>
+                  <Text style={styles.tileText}>{gone ? "Retry" : item.local_path === null ? "Web video" : "Video"}</Text>
                 </View>
               )}
                   {pressed ? <View style={styles.pressTint} /> : null}
@@ -102,16 +130,22 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
         })}
       </ScrollView>
 
-      <Modal visible={Boolean(viewing)} animationType="fade" onRequestClose={closeViewer}>
+      <Modal visible={index >= 0} animationType="fade" onRequestClose={closeViewer}>
         <View style={styles.viewer}>
           {/* The viewer is black in both modes, so the clock and battery stay white over it. */}
           {viewing ? <StatusBar style="light" /> : null}
-          {viewing?.kind === "video" ? (
-            activePlayer.current ? (
-              <VideoView player={activePlayer.current} nativeControls contentFit="contain" style={styles.viewerImage} />
+          {index < 0 ? null : viewing?.local_path === null ? remoteVideo?.(viewing) : viewing?.kind === "video" ? (
+            failedVideo ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Retry video" onPress={() => openViewer(viewing)}
+                style={[styles.pager, { padding: 16 }]}>
+                <Text style={styles.position}>Couldn’t play video · Retry</Text>
+              </Pressable>
+            ) : activePlayer.current ? (
+              <VideoView key={viewing.id} player={activePlayer.current} nativeControls contentFit="contain" style={styles.viewerImage} />
             ) : null
           ) : viewing ? (
             <Image
+              key={viewing.id}
               source={{ uri: viewing.local_path }}
               style={styles.viewerImage}
               resizeMode="contain"
@@ -123,6 +157,19 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
               }}
             />
           ) : null}
+          {index >= 0 && media.length > 1 && (
+            <View style={[styles.pager, { top: insets.top + 8 }]}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Previous media" disabled={index === 0}
+                onPress={() => openViewer(media[index - 1]!)} style={[styles.step, index === 0 && styles.dim]}>
+                <Text style={styles.arrow}>‹</Text>
+              </Pressable>
+              <Text style={styles.position} accessibilityLiveRegion="polite">{index + 1} of {media.length}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Next media" disabled={index === media.length - 1}
+                onPress={() => openViewer(media[index + 1]!)} style={[styles.step, index === media.length - 1 && styles.dim]}>
+                <Text style={styles.arrow}>›</Text>
+              </Pressable>
+            </View>
+          )}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close viewer"
@@ -154,6 +201,11 @@ const useStyles = makeStyles((colors) => ({
   // The photo viewer is black in both modes, like the camera.
   viewer: { flex: 1, backgroundColor: "#000000", alignItems: "center", justifyContent: "center" },
   viewerImage: { width: "100%" as const, height: "100%" as const },
+  pager: { position: "absolute", flexDirection: "row", alignItems: "center", borderRadius: 22, backgroundColor: "#141414d9" },
+  position: { color: "#ffffff", fontFamily: fonts.medium, fontSize: 13, fontVariant: ["tabular-nums"] },
+  step: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  arrow: { color: "#ffffff", fontSize: 28, lineHeight: 32 },
+  dim: { opacity: 0.4 },
   close: {
     position: "absolute",
     right: 12,
@@ -162,7 +214,7 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#ffffff1f",
+    backgroundColor: "#141414d9",
   },
   closePressed: { backgroundColor: "#ffffff40" },
 }));

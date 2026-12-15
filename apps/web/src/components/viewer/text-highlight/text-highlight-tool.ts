@@ -1,9 +1,6 @@
-import type { AnnotationStrokeShape } from "@/lib/walkthroughs";
 import {
   mergeLineRects,
-  quadFromRect,
   type PctRect,
-  type TextMarkupKind,
 } from "@/lib/text-markup";
 import {
   buildRectanglesForMatch,
@@ -17,7 +14,7 @@ import {
  * words (or click one) and the words get a see-through colour band, line by
  * line. Works only where the sheet has real text; a scanned image has none.
  */
-export const TEXT_HIGHLIGHT_OPACITY = 0.4;
+export { TEXT_HIGHLIGHT_OPACITY, textHighlightStroke } from "@/lib/text-markup";
 // How far from a word (CSS px at 100%) a press still counts as on it.
 const START_REACH_PX = 14;
 
@@ -87,43 +84,4 @@ function textBetween(pageData: PageTextData, lo: number, hi: number): string {
     parts.push(pageData.text.slice(Math.max(lo, range.start), Math.min(hi, range.end)));
   }
   return parts.join(" ").replace(/\s+/g, " ").trim();
-}
-
-/** The saved mark: its quads, plus their outer box as the stroke's outline. */
-export function textHighlightStroke(
-  pick: TextHighlightPick,
-  color: string,
-  kind: TextMarkupKind = "highlight",
-  opacity?: number,
-): AnnotationStrokeShape {
-  const left = Math.min(...pick.rects.map((rect) => rect.left));
-  const top = Math.min(...pick.rects.map((rect) => rect.top));
-  const right = Math.max(...pick.rects.map((rect) => rect.right));
-  const bottom = Math.max(...pick.rects.map((rect) => rect.bottom));
-  const points = [
-    { xPct: left, yPct: top },
-    { xPct: right, yPct: top },
-    { xPct: right, yPct: bottom },
-    { xPct: left, yPct: bottom },
-    { xPct: left, yPct: top },
-  ];
-  const resolvedOpacity =
-    kind === "highlight"
-      ? typeof opacity === "number" && Number.isFinite(opacity) && opacity >= 0.1 && opacity <= 1
-        ? opacity
-        : TEXT_HIGHLIGHT_OPACITY
-      : 1;
-  return {
-    points,
-    geometry: { type: "centerline", segments: [points] },
-    color,
-    // Lines are drawn solid; only the highlight band is see-through.
-    opacity: resolvedOpacity,
-    widthPx: 1,
-    textMarkup: {
-      kind,
-      text: pick.text.slice(0, 16_000),
-      quads: pick.rects.map(quadFromRect),
-    },
-  };
 }

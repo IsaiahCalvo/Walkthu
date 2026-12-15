@@ -1,12 +1,13 @@
 import { SurveyIcon, type SurveyIconName } from "@/components/SurveyIcon";
 import { PlanDrawer } from "./PlanDrawer";
+import { PinnedTools, preset, usePins, type Pin } from "./PinnedTools";
 import { DrawingPalette, PaintStrip } from "./DrawingPalette";
 import { paintFor, type ToolPaints } from "./toolPaint";
 import { validVertices } from "./vertexPath";
 import { HubMedia } from "./HubMedia";
 import { PlanBookmarks } from "./PlanBookmarks";
 import { RecordingPanel } from "./RecordingPanel";
-import { PdfPageSearch } from "./PdfPageSearch";
+import { PdfPageSearch, type SearchMemory } from "./PdfPageSearch";
 import { SavedPdfPage } from "./SavedPdfPage";
 import { PdfSheetEditor } from "./PdfSheetEditor";
 import { MarkComments } from "./MarkComments";
@@ -212,6 +213,7 @@ export function CaptureScreen({
   const tabIcon: Record<typeof tabs[number], SurveyIconName> = {
     Pages: "pages", Search: "search", Bookmarks: "bookmarks", Notes: "notes", Media: "media", Audio: "audio", Summary: "summary",
   };
+  const searchMemory = useRef<SearchMemory | null>(null);
   const [tab, setTab] = useState<typeof tabs[number]>("Pages");
   function openPages() {
     setTab("Pages");
@@ -249,6 +251,7 @@ export function CaptureScreen({
   const uploadLock = useRef(false);
   const pendingPreview = useRef<SelectedPlan | null>(null);
   const [callout, setCallout] = useState("");
+  const pinStore = usePins(session.user.id);
   const [paints, setPaints] = useState<ToolPaints>({});
   const annotations = usePlanMarks(session.user.id, walkthrough.id, floorId, pageIndex, (error) => {
     setSyncMessage(error instanceof Error ? error.message : "Couldn’t save the mark.");
@@ -373,7 +376,7 @@ export function CaptureScreen({
   const [drawTray, setDrawTray] = useState(false);
   const [eraserRadius, setEraserRadius] = useState<EraserRadius>(12);
 
-  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | "menu" | "share" | "webTools" | "mark" | "pdf" | null>(null);
+  const [sheet, setSheet] = useState<"pins" | "node" | "notes" | "category" | "nodes" | "pages" | "menu" | "share" | "webTools" | "mark" | "pdf" | null>(null);
   type MarkPick = { scope: string; mark: PlanMark };
   const [pickedMark, setPickedMark] = useState<MarkPick | null>(null);
   const [adjustment, setAdjustment] = useState<MarkPick | null>(null);
@@ -435,7 +438,7 @@ export function CaptureScreen({
     : savedScale;
   const scale = localScale ?? (paperSize && savedScale
     ? { unit: savedScale.unit, unitsPerWidth: paperSize.width / savedScale.ptPerUnit } : null);
-  const mode = scale ? measureKind : "Page scale";
+  const mode = scale || measureKind === "Angle" ? measureKind : "Page scale";
   const boundary = mode === "Perimeter" || mode === "Area";
   const drawTool = tool === "pan" || tool === "select" || tool === "node" ? undefined
     : measuring ? boundary ? "polygon" : "polyline" : counting ? "text" : tool;
@@ -450,16 +453,16 @@ export function CaptureScreen({
   const raw = measuring ? measurePage(mode, corners, aspect, mode === "Page scale" ? 1 : scale?.unitsPerWidth) : null;
   const dimension = Number(distance.trim().replace(",", "."));
   const validScale = raw !== null && dimension > 0 && Number.isFinite(dimension / raw);
-  const measureDraft = measuring && pdfScale && paperSize ? measurementStroke(mode, corners, pdfScale) : null;
+  const measureDraft = measuring && paperSize ? measurementStroke(mode, corners, pdfScale ?? undefined) : null;
   const exact = measureDraft && paperSize ? measurementLabel(measureDraft, paperSize) : null;
-  const preview = exact?.text ?? (!raw ? (boundary ? "Tap corners" : "Tap two points") : mode === "Page scale" ? "Set scale"
+  const preview = exact?.text ?? (mode === "Angle" ? (raw === null ? "Tap start, vertex, end" : raw.toFixed(1) + "°") : !raw ? (boundary ? "Tap corners" : "Tap two points") : mode === "Page scale" ? "Set scale"
     : raw.toLocaleString(undefined, { maximumSignificantDigits: 5 }) + " " + scale?.unit + (mode === "Area" ? "²" : ""));
   const savingMeasure = useRef(false);
   const currentMeasure = useRef({ paperKey, tool, corners });
   currentMeasure.current = { paperKey, tool, corners };
   async function saveMeasure() {
-    if (!pdfScale || !exact || savingMeasure.current) return;
-    const write = annotations.saveMeasurement(mode, corners, pdfScale);
+    if ((!pdfScale && mode !== "Angle") || !exact || savingMeasure.current) return;
+    const write = annotations.saveMeasurement(mode, corners, mode === "Angle" ? undefined : pdfScale ?? undefined);
     if (!write) return;
     savingMeasure.current = true;
     try {
@@ -482,6 +485,26 @@ export function CaptureScreen({
   const labels = ["text", "callout"] as const;
   const stripTools = textTool ? [...labels, ...ink, ...shapes] : shapeTool
     ? [...shapes, ...labels, ...ink] : [...ink, ...shapes, ...labels];
+  const reduceMotion = useReduceMotion();
+  const group = inkTool ? ink : shapeTool ? shapes : textTool ? labels : null;
+  const measures = [
+    ["Page scale", "measureScale"], ["Length", "measureLength"], ["Polylength", "measurePolylength"],
+    ["Perimeter", "measurePerimeter"], ["Area", "measureArea"], ["Angle", "measureAngle"],
+  ] as const;
+  useLayoutGlide(drawTray ? group?.[0] ?? "measure" : "", reduceMotion);
+  function railChoice(label: string, icon: SurveyIconName, active: boolean, pick: () => void, disabled = false) {
+    return <IconButton key={label} label={label} active={active} disabled={disabled || Boolean(adjusting)}
+      style={styles.railButton} onPress={pick}>
+      <SurveyIcon name={icon} size={VIEWER.railGlyph} color={active ? colors.accent : colors.inkSoft} />
+    </IconButton>;
+  }
+  function choosePin(pin: Pin) {
+    if (pin.tool === "eraser") setEraserRadius(pin.radius);
+    else setPaints(prev => ({ ...prev, [pin.tool]: pin.paint }));
+    setTool(pin.tool);
+    setDrawTray(true);
+    setSheet(null);
+  }
   function openTools(active: boolean, next: DrawTool | "measure" | "counter") {
     setDrawTray(!active);
     setTool(active ? "pan" : next);
@@ -1005,22 +1028,22 @@ export function CaptureScreen({
     }
   }
 
-  function chooseMediaSource() {
-    setCameraNodeId(selectedNodeId);
+  function chooseMediaSource(target = selectedNodeId) {
+    setCameraNodeId(target);
     Alert.alert("Add media", undefined, [
       { text: "Cancel", style: "cancel" },
       { text: "Camera", onPress: () => setCameraOpen(true) },
-      { text: "Photo library", onPress: () => void pickPhoto() },
+      { text: "Photo library", onPress: () => void pickPhoto(target) },
     ]);
   }
 
-  async function pickPhoto() {
+  async function pickPhoto(target: string | null) {
     try {
       const result = await launchImageLibraryAsync({ mediaTypes: ["images"] });
       const photo = result.assets?.[0];
       if (!photo) return;
       const jpeg = await manipulateAsync(photo.uri, [], { format: SaveFormat.JPEG, compress: 0.85 });
-      await handleCameraCapture({ uri: jpeg.uri, kind: "photo" }, selectedNodeId);
+      await handleCameraCapture({ uri: jpeg.uri, kind: "photo" }, target);
     } catch (error) {
       Alert.alert("Couldn’t add photo", error instanceof Error ? error.message : "Try choosing the photo again.");
     }
@@ -1234,7 +1257,6 @@ export function CaptureScreen({
   // Inside an open sheet, a first or last photo or note, a late place row, or
   // a changed count glides the rows and the sheet's top edge to their new
   // places instead of jumping (native collapse time, lib/motion.ts).
-  const reduceMotion = useReduceMotion();
   const sheetShape =
     sheet === "node"
       ? [
@@ -1269,14 +1291,16 @@ export function CaptureScreen({
     setPickedMark(null);
   }
 
-  function openNotes() {
+  function openNotes(target = selectedNodeId) {
     cancelNoteEditing();
-    setNotesNodeId(selectedNodeId);
+    setNotesNodeId(target);
     setSheet("notes");
   }
 
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
+      <View style={styles.grow} accessibilityElementsHidden={sheet === "pages"}
+        importantForAccessibility={sheet === "pages" ? "no-hide-descendants" : "auto"}>
       {/* Two equal button pairs keep the page number on the center line. */}
       <View style={[styles.topBar, { paddingTop: insets.top }]}>
         <IconButton
@@ -1355,7 +1379,7 @@ export function CaptureScreen({
                 <Text style={styles.stripTextSelected}>Save</Text>
               </Pressable> : <Text style={styles.stripText}>{paperSize ? mode : "Preview only"}</Text>}
               <Pressable accessibilityRole="button" accessibilityLabel={mode === "Page scale" ? "Set scale" : "Copy measurement"}
-                disabled={!raw} hitSlop={6} style={[styles.stripChip, styles.stripChipSelected]}
+                disabled={raw === null || (raw === 0 && mode !== "Angle")} hitSlop={6} style={[styles.stripChip, styles.stripChipSelected]}
                 onPress={() => {
                   if (mode === "Page scale") setCalibrating(true);
                   else void Clipboard.setStringAsync(preview).catch(() => Alert.alert("Couldn’t copy measurement"));
@@ -1373,21 +1397,6 @@ export function CaptureScreen({
                 </Pressable>
               </> : null}
             </> : <Text style={styles.stripText}>Tap to add numbered text</Text>}
-            {(["Page scale", "Length", "Perimeter", "Area"] as const).map(kind => (
-              <Pressable key={kind} accessibilityRole="button" accessibilityLabel={kind} hitSlop={6}
-                disabled={!scale && kind !== "Page scale"}
-                accessibilityState={{ selected: measuring && kind === mode }}
-                style={[styles.stripChip, measuring && kind === mode && styles.stripChipSelected,
-                  !scale && kind !== "Page scale" && { opacity: 0.45 }]}
-                onPress={() => { setCorners([]); setMeasureKind(kind); setTool("measure"); }}>
-                <Text style={styles.stripText}>{kind}</Text>
-              </Pressable>
-            ))}
-            <Pressable accessibilityRole="button" accessibilityLabel="Counter" hitSlop={6}
-              accessibilityState={{ selected: counting }} onPress={() => setTool("counter")}
-              style={[styles.stripChip, counting && styles.stripChipSelected]}>
-              <Text style={styles.stripText}>Counter</Text>
-            </Pressable>
           </> : null}
           {multiPoint ? <>
             <Text accessibilityLiveRegion="polite" style={styles.stripText}>{corners.length} points</Text>
@@ -1480,6 +1489,15 @@ export function CaptureScreen({
               onPress={() => openTools(measuring || counting, "measure")}>
               <SurveyIcon name="measure" size={VIEWER.railGlyph} color={measuring || counting ? colors.accent : colors.inkSoft} />
             </IconButton>
+            {drawTray && <View style={styles.railGroup}>
+              {group ? group.map(entry => railChoice(entry === "text" ? "Text box" : entry[0]!.toUpperCase() + entry.slice(1),
+                entry === "text" ? "textBox" : entry, entry === tool, () => setTool(entry))) : <>
+                {measures.map(([kind, icon]) => railChoice(kind, icon, measuring && kind === mode,
+                  () => { setCorners([]); setMeasureKind(kind); setTool("measure"); },
+                  !scale && kind !== "Page scale" && kind !== "Angle"))}
+                {railChoice("Counter", "counter", counting, () => setTool("counter"))}
+              </>}
+            </View>}
             <View style={styles.railRule} />
             <IconButton style={styles.railButton} label="Place nodes" disabled={Boolean(adjusting)} active={tool === "node"} onPress={() => { setTool(tool === "node" ? "pan" : "node"); setDrawTray(false); }}>
               <SurveyIcon name="node" size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} />
@@ -1520,7 +1538,7 @@ export function CaptureScreen({
               if (measuring) setAspect(height / width);
               const point = points[points.length - 1];
               if (point) setCorners(prev => {
-                if (measuring && !boundary && prev.length === 2) return [point];
+                if (measuring && !boundary && mode !== "Polylength" && prev.length === (mode === "Angle" ? 3 : 2)) return [point];
                 const last = prev[prev.length - 1];
                 return prev.length >= MAX_MARK_POINTS - 1 || (last?.xPct === point.xPct && last.yPct === point.yPct)
                   ? prev : [...prev, point];
@@ -1561,7 +1579,7 @@ export function CaptureScreen({
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
         />}
         {activePage && floorId && !adjusting && !batch.gesture && !measuring && !counting && tool !== "node" && !pdfPlan &&
-          <DrawingPalette key={drawTray ? stripTools[0] : "idle"} tool={drawTool} tools={stripTools} paints={paints}
+          <DrawingPalette eraserRadius={eraserRadius} pins={pinStore.pins} choosePin={choosePin} manage={() => setSheet("pins")} key={drawTray ? stripTools[0] : "idle"} tool={drawTool} tools={stripTools} paints={paints}
             raised={Boolean(lastMove || recordingNotice || syncMessage || otherPageNodes)}
             pick={entry => { setDrawTray(true); setTool(entry); }} />}
         </View>
@@ -1592,6 +1610,9 @@ export function CaptureScreen({
         ) : null}
       </View>
 
+      </View>
+      {sheet === "pins" && <PinnedTools store={pinStore} choose={choosePin} close={() => setSheet(null)}
+        current={drawTool && !measuring && !counting ? preset(drawTool, paints, eraserRadius) : undefined} />}
       {pdfPlan ? <PdfPlanPreview plan={pdfPlan} onReady={(preview) => {
         if (pendingPreview.current !== pdfPlan) return;
         pendingPreview.current = null;
@@ -1618,6 +1639,7 @@ export function CaptureScreen({
       {sheet === "pdf" && floorId && currentFloor?.active_asset_id && pdfStart >= 0 ? (
         <PdfSheetEditor key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id,
           floorId, assetId: currentFloor.active_asset_id }} pages={pdfPages} start={pdfStart}
+          saveMarkup={canStartBatch && pdfPages[pdfStart]?.pageIndex === pageIndex ? annotations.saveMarkup : undefined}
           initialReading={readText} preview={showPreview} close={() => { setReadText(false); setSheet(null); }} />
       ) : null}
       {thread && <MarkComments target={thread} close={() => setThread(null)} />}
@@ -1659,6 +1681,7 @@ export function CaptureScreen({
       </Sheet>
       <Sheet visible={sheet === "menu"} title="Capture" onClose={() => setSheet(null)}>
         {adjusting ? <Text style={styles.sheetNote}>Tap Done or Cancel on the plan before leaving this adjustment.</Text> : null}
+        <Button label="Pinned tools" disabled={Boolean(adjusting)} onPress={() => setSheet("pins")} />
         {canStartBatch ? <Button label="Select multiple marks" onPress={() => beginBatch()} /> : null}
         {currentFloor?.active_asset_id && pdfStart >= 0 && <Button label="PDF text and shapes"
           disabled={Boolean(adjusting || recording || savingForWeb)} onPress={() => { setReadText(false); setSheet("pdf"); }} />}
@@ -2031,16 +2054,16 @@ export function CaptureScreen({
           </Pressable>)}
         </View>}>
         {sheet === "pages" && tab === "Search" && (currentFloor?.active_asset_id && floorId && pdfPages.length ?
-          <PdfPageSearch key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }}
+          <PdfPageSearch memory={searchMemory} key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }}
             pages={pages} go={goToPage} /> : <Text style={styles.sheetNote}>Open a PDF to search its text.</Text>)}
         {sheet === "pages" && tab === "Bookmarks" && <PlanBookmarks key={pdfScope} storageKey={"walkthru.bookmarks." + JSON.stringify([session.user.id, walkthrough.id, floorId, currentFloor?.active_asset_id])}
           current={pageIndex} pages={pages} go={goToPage} />}
         {sheet === "pages" && tab === "Notes" && <>
-          <Button label="New note" onPress={openNotes} />
+          <Button label="New note" onPress={() => openNotes(null)} />
           {notes.length === 0 && <Text style={styles.sheetNote}>No notes yet.</Text>}
           {notes.map(note => (
             <Pressable key={note.id} accessibilityRole="button" style={styles.noteRow} onPress={() => {
-              openNotes();
+              openNotes(note.node_id);
               selectNoteForEditing(note);
             }}>
               <Text style={styles.noteWhere}>{nodes.find(n => n.id === note.node_id)?.title ?? "Whole walkthrough"}</Text>
@@ -2049,7 +2072,7 @@ export function CaptureScreen({
           ))}
         </>}
         {sheet === "pages" && tab === "Media" && <>
-          <Button label="Photo or video" onPress={() => { setSheet(null); chooseMediaSource(); }}
+          <Button label="Add walkthrough photo or video" onPress={() => { setSheet(null); chooseMediaSource(null); }}
             icon={<SurveyIcon name="camera" color={colors.ink} size={16} />} />
           <HubMedia key={JSON.stringify([session.user.id, walkthrough.id])}
           owner={session.user.id} walk={walkthrough.id} media={media} /></>}
@@ -2199,6 +2222,8 @@ const useStyles = makeStyles((colors) => ({
     height: VIEWER.railChip,
     borderRadius: VIEWER.railChipRadius,
   },
+  railGroup: { alignItems: "center", gap: 4, paddingVertical: 3, borderRadius: 8, borderWidth: 1,
+    borderColor: colors.rule, backgroundColor: colors.paperRaised },
   railRule: { width: 20, height: 1, backgroundColor: colors.rule, marginVertical: 2 },
   railFoot: { alignItems: "center", paddingVertical: 7, borderTopWidth: 1, borderColor: colors.rule },
   notice: {

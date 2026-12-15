@@ -104,3 +104,17 @@ it.each(["Close", "Back"])("stops and discards a take before closing via %s", as
   await Promise.resolve();
   expect(onCapture).not.toHaveBeenCalled();
 });
+
+it("pages through media in display order and closes when the active file is removed", () => {
+  const clip = { id: "clip", kind: "video", local_path: "file:///clip.mp4" } as LocalMediaAsset;
+  const photo = { id: "picture", kind: "photo", local_path: "file:///picture.jpg" } as LocalMediaAsset;
+  flushSync(() => root.render(createElement(MediaStrip, { media: [clip, photo] })));
+  press("Video 1 of 2");
+  press("Next media");
+  expect(native.release).toHaveBeenCalledOnce();
+  expect(container.textContent).toContain("2 of 2");
+  press("Previous media");
+  flushSync(() => root.render(createElement(MediaStrip, { media: [photo] })));
+  expect(native.release).toHaveBeenCalledTimes(2);
+  expect(container.textContent).not.toContain("of 2");
+});

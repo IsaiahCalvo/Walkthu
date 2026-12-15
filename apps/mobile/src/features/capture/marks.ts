@@ -1,3 +1,4 @@
+import { markupBands } from "./markupBands";
 import type { AnnotationMeasure } from "../../../../web/src/lib/measure/measure-scale";
 import { annotationDefaults } from "@walkthrough/shared";
 import { markLines, type LineShape } from "./markLines";
@@ -13,6 +14,7 @@ type FrameFormat = {
   lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
 };
 export type MarkStroke = {
+  textMarkup?: unknown;
   measure?: AnnotationMeasure;
   pageScale?: unknown; // Legacy page records vary. Validate before using.
   points: MarkPoint[];
@@ -454,7 +456,11 @@ export function markHitTest(swipe: MarkPoint[], width: number, height: number, z
     const { paths, heads } = markLines(stroke, width / zoom, height / zoom);
     if (fill && insideFill(swipe[0], paths)) return true;
     let segments = paths;
-    if (stroke.text) {
+    if (stroke.textMarkup) {
+      const bands = markupBands(stroke.textMarkup, width / zoom, height / zoom);
+      if (bands.some(b => !b.thickness && insideFill(swipe[0]!, [b.points]))) return true;
+      segments = bands.map(b => b.points);
+    } else if (stroke.text) {
       const layout = markTextLayout(stroke, width / zoom, height / zoom);
       if (!layout) return false;
       const lines = transparentColor(stroke.color) ? [] : textHitRings(layout, swipe[0]);

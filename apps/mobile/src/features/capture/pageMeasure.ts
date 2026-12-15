@@ -1,21 +1,26 @@
 import { makeStroke, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
 import { validVertices } from "./vertexPath";
-import { isValidAnnotationMeasure, isValidMeasureScale, measureLabelPt, polylineLengthPt, scaleFromCalibration,
+import { isValidAnnotationMeasure, isValidMeasureScale, measureAngleDegrees, measureLabelPt, polylineLengthPt, scaleFromCalibration,
   type MeasureScale, type MeasureUnit } from "../../../../web/src/lib/measure/measure-scale";
 
-export type MeasureKind = "Page scale" | "Length" | "Perimeter" | "Area";
+export type MeasureKind = "Page scale" | "Length" | "Polylength" | "Angle" | "Perimeter" | "Area";
 export type PageScale = { unitsPerWidth: number; unit: MeasureUnit; calibration?: { points: MarkPoint[]; dimension: number } };
 
 // The zoom cancels in height/width. Keeping the known dimension in page
 // widths avoids ties to the pixel density or the current zoom.
 export function measurePage(kind: MeasureKind, points: MarkPoint[], heightOverWidth: number, unitsPerWidth = 1) {
   if (![heightOverWidth, unitsPerWidth].every(n => n > 0 && Number.isFinite(n))) return null;
+  if (kind === "Angle") {
+    if (points.length !== 3) return null;
+    const [a, vertex, b] = pagePoints(points, { width: 1, height: heightOverWidth });
+    return measureAngleDegrees(a!, vertex!, b!);
+  }
   const closed = kind === "Perimeter" || kind === "Area";
-  if (closed ? points.length < 3 : points.length !== 2) return null;
+  if (closed ? points.length < 3 : kind === "Polylength" ? points.length < 2 : points.length !== 2) return null;
   let length = 0, twiceArea = 0;
   for (let i = 0; i < points.length; i++) {
     const a = points[i]!, b = points[(i + 1) % points.length]!;
-    if (!closed && i === 1) break;
+    if (!closed && i === points.length - 1) break;
     length += Math.hypot(b.xPct - a.xPct, (b.yPct - a.yPct) * heightOverWidth);
     twiceArea += a.xPct * b.yPct - a.yPct * b.xPct;
   }
@@ -53,7 +58,14 @@ export function savedPageScale(marks: PlanMark[]) {
   return newest?.scale;
 }
 
-export function measurementStroke(kind: MeasureKind, points: MarkPoint[], scale: MeasureScale): MarkStroke | null {
+export function measurementStroke(kind: MeasureKind, points: MarkPoint[], scale?: MeasureScale): MarkStroke | null {
+  if (kind === "Angle" || kind === "Polylength") {
+    if (!validVertices("polyline", points)) return null;
+    if (kind === "Angle" ? measurePage(kind, points, 1) === null : !isValidMeasureScale(scale)) return null;
+    const stroke = makeStroke("polyline", points);
+    stroke.measure = kind === "Angle" ? { kind: "angle" } : { kind: "length", scale };
+    return stroke;
+  }
   if (kind === "Page scale" || !isValidMeasureScale(scale)) return null;
   const shape = kind === "Length" ? "line" : "polygon";
   if (shape === "line" ? points.length !== 2 || !validVertices("polyline", points) : !validVertices("polygon", points)) return null;

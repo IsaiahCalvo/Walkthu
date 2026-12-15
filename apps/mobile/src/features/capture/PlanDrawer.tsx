@@ -80,7 +80,7 @@ export function PlanDrawer({ visible, title, onClose, tabs, children }: {
   if (!visible && !mounted) return null;
   return <View style={[styles.overlay, { bottom: bounds.inset }]} pointerEvents={visible ? "auto" : "none"} onAccessibilityEscape={onClose}>
     <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, { opacity: slide }]} />
-    <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Close panel" onPress={onClose} />
+    <Pressable style={StyleSheet.absoluteFill} accessible={false} importantForAccessibility="no" onPress={onClose} />
     <Animated.View style={{ transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [target, 0] }) }] }}>
       <Animated.View style={[styles.panel, { height: size, maxHeight: bounds.full }]}>
       <View {...drag.panHandlers}>
