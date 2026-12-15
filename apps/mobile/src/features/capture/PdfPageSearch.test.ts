@@ -59,3 +59,20 @@ it("searches visible source pages and jumps to the selected copy, ignoring stale
   expect(screen.queryByText("Office")).toBeNull();
   expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("");
 });
+
+it("retains a query and its filters when returning to Search but clears on another plan", () => {
+  const memory = { current: null };
+  const scope = { userId: "one", walkthroughId: "walk", floorId: "f", assetId: "a" };
+  const props = { go: vi.fn(), scope, pages: [{ pageIndex: 0 }], memory };
+  fx.open.mockReturnValue(new Promise(() => {}));
+  const first = render(h(PdfPageSearch, props));
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "office" } });
+  fireEvent.click(screen.getByText("Match case"));
+  first.unmount();
+  const next = render(h(PdfPageSearch, props));
+  expect(screen.getByDisplayValue("office")).toBeTruthy();
+  expect(screen.getByText("✓ Match case")).toBeTruthy();
+  next.rerender(h(PdfPageSearch, { ...props, scope: { ...scope, assetId: "b" } }));
+  expect(screen.queryByDisplayValue("office")).toBeNull();
+  expect(screen.getByText("Match case")).toBeTruthy();
+});

@@ -19,6 +19,7 @@ type Grip = {
   animatedProps: { hitSlop: number };
   style: Record<string, number>[];
   onLayout: (event: { nativeEvent: { layout: { width: number } } }) => void;
+  onPanResponderStart: (event: null, state: { numberActiveTouches: number }) => void;
   onPanResponderGrant: () => void;
   onPanResponderMove: (event: null, travel: { dx: number; dy: number }) => void;
   onPanResponderRelease: Grip["onPanResponderMove"];
@@ -47,21 +48,22 @@ vi.mock("@/appearance", () => ({ makeStyles: (styles: (theme: object) => object)
 vi.mock("@/theme", () => ({ fonts: {} }));
 vi.mock("@/components/ui", () => ({}));
 vi.mock("./CategoryChips", () => ({}));
+vi.mock("./PlanRaster", () => ({ PlanRaster: () => null }));
 vi.mock("./PlanMarks", () => ({}));
 
 let root: Root;
 beforeEach(() => { root = createRoot(document.createElement("div")); });
 afterEach(() => { flushSync(() => root.unmount()); });
 
-function mount(scale: number, x = 50, rotation = 0) {
+function mount(scale: number, x = 50, rotation = 0, panOnly = false) {
   const node = { title: "Drill room", x, y: 50 } as LocalNode;
-  const onMove = vi.fn(), onTap = vi.fn();
+  const onMove = vi.fn(), onTap = vi.fn(), onDragging = vi.fn();
   flushSync(() => root.render(createElement(NodeMarker, {
     node, rotation, page: { width: 200, height: 100 }, ring: "#f00", selected: false,
-    zoom: { value: { scale } }, onDragging: vi.fn(), onMove, onTap,
+    zoom: { value: { scale } }, panOnly, onDragging, onMove, onTap,
   })));
   flushSync(() => native.tag.onLayout({ nativeEvent: { layout: { width: 56 } } }));
-  return { node, onTap, onMove };
+  return { node, onTap, onMove, onDragging };
 }
 
 it.each([1, 2, 5])("at %sx the dot scales with the page, and the finger padding and drag distance stay in screen points", (scale) => {
@@ -121,4 +123,26 @@ it("draws bounded, touch-transparent paper guides at the same spacing in both di
   expect(graph.props.children.props.d).toContain("M0,10H480");
   const long = PlanPaper({ width: 100000, height: 42, paper: "Graph" })!;
   expect(long.props.children.props.d.split(" ").length).toBeLessThanOrEqual(120);
+});
+
+it("opens nodes in Pan while leaving drag and flick gestures to the plan", () => {
+  const { onMove, onDragging, onTap } = mount(2, 50, 0, true);
+  native.dot.onPanResponderGrant();
+  native.dot.onPanResponderRelease(null, { dx: 5, dy: 0 });
+  native.tag.onPanResponderGrant();
+  native.tag.onPanResponderMove(null, { dx: 15, dy: 10 });
+  native.tag.onPanResponderRelease(null, { dx: 0, dy: 0 });
+  expect(onTap).toHaveBeenCalledOnce();
+  expect(onMove).not.toHaveBeenCalled();
+  expect(onDragging).not.toHaveBeenCalled();
+});
+
+it("cancels a node drag as soon as another finger lands", () => {
+  const { onMove, onTap, onDragging } = mount(2);
+  native.dot.onPanResponderGrant();
+  native.dot.onPanResponderStart(null, { numberActiveTouches: 2 });
+  native.dot.onPanResponderRelease(null, { dx: 20, dy: 10 });
+  expect(onDragging).toHaveBeenLastCalledWith(false);
+  expect(onTap).not.toHaveBeenCalled();
+  expect(onMove).not.toHaveBeenCalled();
 });

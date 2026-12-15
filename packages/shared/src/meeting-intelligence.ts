@@ -298,3 +298,40 @@ function slugSectionTitle(title: string): string {
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
 }
+
+export function fallbackMeetingSections(input: {
+  summary: string | null;
+  talkingPoints: string[];
+  actionItems: ReadonlyArray<{ title: string }>;
+  nextSteps: string[];
+}): MeetingNoteSection[] {
+  const sections: MeetingNoteSection[] = [];
+  if (input.summary) {
+    sections.push({
+      title: "Key Outcomes",
+      kind: "key_outcomes",
+      body: input.summary,
+      items: [],
+    });
+  }
+  if (input.talkingPoints.length > 0) {
+    sections.push({
+      title: "Discussion Notes",
+      kind: "discussion_notes",
+      items: input.talkingPoints,
+    });
+  }
+  sections.push({
+    title: "Action Items",
+    kind: "action_items",
+    items: input.actionItems.map((item) => item.title),
+  });
+  if (input.nextSteps.length > 0) {
+    sections.push({
+      title: "Next Steps",
+      kind: "next_steps",
+      items: input.nextSteps,
+    });
+  }
+  return sections;
+}

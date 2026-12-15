@@ -144,3 +144,44 @@ export function mergeLineRects(rects: ReadonlyArray<PctRect>): PctRect[] {
     bottom: Math.min(1, line.bottom),
   }));
 }
+
+export const TEXT_HIGHLIGHT_OPACITY = 0.4;
+
+/** The saved mark: its quads, plus their outer box as the stroke's outline. */
+export function textHighlightStroke(
+  pick: { text: string; rects: PctRect[] },
+  color: string,
+  kind: TextMarkupKind = "highlight",
+  opacity?: number,
+) {
+  const left = Math.min(...pick.rects.map((rect) => rect.left));
+  const top = Math.min(...pick.rects.map((rect) => rect.top));
+  const right = Math.max(...pick.rects.map((rect) => rect.right));
+  const bottom = Math.max(...pick.rects.map((rect) => rect.bottom));
+  const points = [
+    { xPct: left, yPct: top },
+    { xPct: right, yPct: top },
+    { xPct: right, yPct: bottom },
+    { xPct: left, yPct: bottom },
+    { xPct: left, yPct: top },
+  ];
+  const resolvedOpacity =
+    kind === "highlight"
+      ? typeof opacity === "number" && Number.isFinite(opacity) && opacity >= 0.1 && opacity <= 1
+        ? opacity
+        : TEXT_HIGHLIGHT_OPACITY
+      : 1;
+  return {
+    points,
+    geometry: { type: "centerline" as const, segments: [points] },
+    color,
+    // Lines are drawn solid; only the highlight band is see-through.
+    opacity: resolvedOpacity,
+    widthPx: 1,
+    textMarkup: {
+      kind,
+      text: pick.text.slice(0, 16_000),
+      quads: pick.rects.map(quadFromRect),
+    },
+  };
+}

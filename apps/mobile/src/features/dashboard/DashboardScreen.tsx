@@ -40,6 +40,7 @@ import { DashboardSyncStatus } from "./DashboardSyncStatus";
 import { shareDocumentList } from "./shareDocumentList";
 import { useDocumentRefresh } from "./useDocumentRefresh";
 import { runDashboardRefresh } from "./dashboardRefresh";
+import { documentViews, listSizes, sharedDocumentIds, type DocumentView, type ListSize } from "./documentViews";
 import { PlanThumb } from "./PlanThumb";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { mobileAppUrl } from "@/lib/env";
@@ -52,6 +53,29 @@ import {
   walkthroughWebLink,
   type WalkthroughSort,
 } from "./walkthroughList";
+
+// Store the tablet and phone choices separately so rotating a tablet never
+// changes the phone layout. Older tablets saved just "grid" or "list".
+function useListPreference(key: string, legacyGrid = false) {
+  const [size, setSize] = useState<ListSize>("medium");
+  const touched = useRef(false);
+  useEffect(() => {
+    let live = true;
+    touched.current = false;
+    void AsyncStorage.getItem(key).then(saved => {
+      if (!live || touched.current) return;
+      if (legacyGrid && saved === "grid") setSize("tiles");
+      else setSize(saved && Object.hasOwn(listSizes, saved) ? saved as ListSize : "medium");
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [key, legacyGrid]);
+  function save(next: ListSize) {
+    touched.current = true;
+    setSize(next);
+    void AsyncStorage.setItem(key, legacyGrid && next === "tiles" ? "grid" : next).catch(() => {});
+  }
+  return [size, save] as const;
+}
 
 export function DashboardScreen({
   session,
@@ -75,24 +99,40 @@ export function DashboardScreen({
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<WalkthroughSort>("edited");
   const [archiveOpen, setArchiveOpen] = useState(false);
-  // Walkthru web and Survey use rows below 640, with a layout choice on tablets.
-  const { width } = useWindowDimensions();
-  const layoutKey = "walkthrough.homeLayout." + session.user.id;
-  const [grid, setGrid] = useState(false);
-  const layoutTouched = useRef(false);
-  const columns = width >= 640 && grid && !archiveOpen ? Math.min(5, Math.floor(width / 210)) : 1;
+  const [view, setView] = useState<DocumentView>("all");
+  const [sent, setSent] = useState<Set<string> | null>(null);
+  const [sharingFailed, setSharingFailed] = useState(false);
+  const [sharingRefresh, setSharingRefresh] = useState(0);
   useEffect(() => {
+    if (view !== "sent") {
+      setSent(null);
+      return;
+    }
     let live = true;
-    layoutTouched.current = false;
-    void AsyncStorage.getItem(layoutKey).then(saved => {
-      if (live && !layoutTouched.current) setGrid(saved === "grid");
-    }).catch(() => {});
+    setSharingFailed(false);
+    void sharedDocumentIds(session.user.id).then(ids => {
+      if (live) setSent(ids);
+    }).catch(() => {
+      if (live) {
+        setSent(null);
+        setSharingFailed(true);
+      }
+    });
     return () => { live = false; };
-  }, [layoutKey]);
-  function toggleLayout() {
-    layoutTouched.current = true;
-    setGrid(!grid);
-    void AsyncStorage.setItem(layoutKey, grid ? "list" : "grid").catch(() => {});
+  }, [view, sharingRefresh, session.user.id]);
+  const { width, fontScale = 1 } = useWindowDimensions();
+  const tablet = width >= 640;
+  const narrow = width < 360 || fontScale > 1.15;
+  const [phoneSize, savePhoneSize] = useListPreference("walkthrough.listSize." + session.user.id);
+  const [tabletSize, saveTabletSize] = useListPreference("walkthrough.homeLayout." + session.user.id, true);
+  const listSize = tablet ? tabletSize : phoneSize;
+  const tiles = listSize === "tiles";
+  const columns = tiles && !archiveOpen ? Math.max(2, Math.min(5, Math.floor(width / 210))) : 1;
+  const compact = listSize === "compact";
+  const large = listSize === "large";
+  function changeSize(next: ListSize) {
+    (tablet ? saveTabletSize : savePhoneSize)(next);
+    setSorting(false);
   }
   const [archiving, setArchiving] = useState(false);
   const [sorting, setSorting] = useState(false);
@@ -127,7 +167,16 @@ export function DashboardScreen({
   }, [notice]);
 
   const actionRequest = useRef<symbol | null>(null);
-  useEffect(() => () => { actionRequest.current = null; }, [session.user.id]);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      actionRequest.current = null;
+      pendingMenuAction.current = null;
+      pendingExport.current = null;
+    };
+  }, [session.user.id]);
   async function openDocumentActions(doc: LocalWalkthrough) {
     if (actionRequest.current) return;
     const request = Symbol();
@@ -155,6 +204,7 @@ export function DashboardScreen({
   async function shareLinks(documents: LocalWalkthrough[], copy: boolean) {
     try {
       const states = await Promise.all(documents.map(doc => documentShareState(session.user.id, doc.id)));
+      if (!mounted.current) return;
       if (states.some(state => state.localOnly)) {
         return setNotice("Sync documents saved only on this device before sharing links.");
       }
@@ -171,6 +221,7 @@ export function DashboardScreen({
   }
 
   async function sendLinks(documents: LocalWalkthrough[], copy: boolean) {
+    if (!mounted.current) return;
     try {
       const links = documents.map((doc) => walkthroughWebLink(mobileAppUrl(), doc.id, mobileReleaseChannel())).join("\n");
       if (copy) {
@@ -221,6 +272,7 @@ export function DashboardScreen({
     try {
       const name = draftName.trim();
       await renameWalkthrough({ id: renaming.id, ownerId: session.user.id, name, previousName: renaming.name });
+      if (!mounted.current) return;
       // The new name is already durable. A failed read during refresh must
       // not invite a second rename against a stale base.
       setWalkthroughs(rows => rows.map(row => row.id === renaming.id ? { ...row, name } : row));
@@ -243,7 +295,9 @@ export function DashboardScreen({
     setSavingName(true);
     try {
       const walkthrough = await createWalkthrough({ ownerId: session.user.id, name: draftName });
+      if (!mounted.current) return;
       setSearch("");
+      setView("all");
       setWalkthroughs((current) => [walkthrough, ...current.filter(row => row.id !== walkthrough.id)]);
       setCreating(false);
       onOpenWalkthrough(walkthrough);
@@ -258,6 +312,7 @@ export function DashboardScreen({
 
   const latestRefresh = useRef(0);
   async function refresh(afterWrite = false) {
+    setSharingRefresh(n => n + 1);
     const request = ++latestRefresh.current;
     setLoading(true);
     try {
@@ -295,14 +350,55 @@ export function DashboardScreen({
     }
   }
 
+  const bulkInProgress = useRef(false);
+  async function archiveSelection(rows: LocalWalkthrough[]) {
+    if (!mounted.current || bulkInProgress.current || !rows.length || rows.some(row => row.owner_id !== session.user.id)) return;
+    bulkInProgress.current = true;
+    setArchiving(true);
+    const changed = new Map<string, string>();
+    try {
+      const { activeAudioCapture } = await import("../capture/activeAudioCapture");
+      for (const row of rows) {
+        if (!mounted.current) return;
+        const ready = await readyForDocumentActions(session.user.id, row.id);
+        if (!mounted.current) return;
+        const take = activeAudioCapture.getSnapshot();
+        if (!ready || take.starting || take.stopping || take.active?.walkthroughId === row.id) continue;
+        const stamp = await setDocumentArchived(session.user.id, row, true);
+        if (stamp) changed.set(row.id, stamp);
+      }
+    } catch {
+      // Keep only confirmed changes. The rest stay selected for retry.
+    } finally {
+      bulkInProgress.current = false;
+      if (mounted.current) {
+        setArchiving(false);
+        setWalkthroughs(current => current.map(row => changed.has(row.id) ? { ...row, archived_at: changed.get(row.id) } : row));
+        setSelected(current => {
+          const next = new Set(current);
+          for (const id of changed.keys()) next.delete(id);
+          return next.size ? next : null;
+        });
+        if (changed.size === rows.length) setNotice("Moved to Archive. Open Archive to restore.");
+        else Alert.alert("Some documents stayed in Documents", `Archived ${changed.size} of ${rows.length}. Finish recordings, check your connection and sync before trying again.`);
+      }
+    }
+  }
+
   const active = useMemo(() => documentsForView(walkthroughs, session.user.id, false), [walkthroughs, session.user.id]);
   const archived = useMemo(() => documentsForView(walkthroughs, session.user.id, true), [walkthroughs, session.user.id]);
+  const scoped = useMemo(() => {
+    if (view === "all") return active;
+    return active.filter(row => view === "received" ? row.owner_id && row.owner_id !== session.user.id
+      : row.owner_id === session.user.id && sent?.has(row.id));
+  }, [active, view, session.user.id, sent]);
   const shown = useMemo(() => archiveOpen
     ? archived.filter((entry) => entry.name.toLowerCase().includes(search.trim().toLowerCase()))
-    : filterWalkthroughs(active, search, sort),
-  [archiveOpen, active, archived, search, sort]);
+    : filterWalkthroughs(scoped, search, sort),
+  [archiveOpen, scoped, archived, search, sort]);
 
-  const chosen = active.filter((walk) => selected?.has(walk.id));
+  const chosen = scoped.filter(walk => selected?.has(walk.id));
+  const canArchive = chosen.length > 0 && chosen.every(walk => walk.owner_id === session.user.id);
   const allShown = shown.length > 0 && shown.every((walk) => selected?.has(walk.id));
 
   // "Up to date." is the normal case and needs no banner.
@@ -351,28 +447,36 @@ export function DashboardScreen({
           </Pressable>
         }>
         <SearchField value={search} onChangeText={setSearch} placeholder="Search documents" compact={width < 420} />
-        <Button
+        {narrow ? <Pressable accessibilityRole="button" accessibilityLabel="Sort documents"
+          accessibilityHint={documentViews[view]} onPress={() => setSorting(true)}
+          hitSlop={{ top: 8, bottom: 8 }} style={styles.iconAction}>
+          <ArrowDownUp size={16} color={view === "all" ? colors.ink : colors.accent} />
+        </Pressable> : <Button
           size="compact"
-          label={sort === "edited" ? "Last edited" : sortLabels[sort]}
-          icon={<ArrowDownUp size={11} color={colors.ink} strokeWidth={ICON_STROKE} />}
+          label={view !== "all" ? documentViews[view] : sort === "edited" ? "Last edited" : sortLabels[sort]}
+          icon={view === "all" && <ArrowDownUp size={11} color={colors.ink} strokeWidth={ICON_STROKE} />}
           onPress={() => setSorting(true)}
           style={styles.sort}
-        />
-        {width >= 640 ? <Button size="compact" label={grid ? "List view" : "Grid view"} onPress={toggleLayout} /> : null}
-        {width >= 640 && <Button size="compact" label="Export list" disabled={!shown.length}
+        />}
+        {tablet && !narrow ? <Button size="compact" label={tiles ? "List view" : "Grid view"} onPress={() => changeSize(tiles ? "medium" : "tiles")} /> : null}
+        {tablet && !narrow && <Button size="compact" label="Export list" disabled={!shown.length}
           onPress={() => void shareDocumentList(shown).catch(() => Alert.alert("Couldn’t export the list", "Try again."))} />}
-        <Button
+        {narrow ? <Pressable accessibilityRole="button" accessibilityLabel="New / Import"
+          onPress={() => { setSelected(null); setImportMenu(new AbortController()); }}
+          hitSlop={{ top: 8, bottom: 8 }} style={[styles.iconAction, styles.newAction]}>
+          <Plus size={18} color={colors.onAccent} />
+        </Pressable> : <Button
           size="compact"
           kind="primary"
           label="New / Import"
           icon={<Plus size={11} color={colors.onAccent} strokeWidth={2} />}
           onPress={() => { setSelected(null); setImportMenu(new AbortController()); }}
-        />
+        />}
       </HomeHeader>
       )}
       {selected ? (
         <View style={styles.selection}>
-          <Button size="compact" label={`${allShown ? "Deselect" : "Select"} ${search.trim() ? "shown" : "all"}`} disabled={!shown.length}
+          <Button size={narrow ? "regular" : "compact"} label={`${allShown ? "Deselect" : "Select"} ${search.trim() || view !== "all" ? "shown" : "all"}`} disabled={!shown.length}
             onPress={() => {
               const next = new Set(selected);
               for (const walk of shown) {
@@ -381,8 +485,15 @@ export function DashboardScreen({
               }
               setSelected(next);
             }} />
-          <Button size="compact" label="Copy links" disabled={!chosen.length} onPress={() => void shareLinks(chosen, true)} />
-          <Button size="compact" label="Share links" disabled={!chosen.length} onPress={() => void shareLinks(chosen, false)} />
+          <Button size={narrow ? "regular" : "compact"} label="Copy links" disabled={!chosen.length} onPress={() => void shareLinks(chosen, true)} />
+          <Button size={narrow ? "regular" : "compact"} label="Share links" disabled={!chosen.length} onPress={() => void shareLinks(chosen, false)} />
+          <Button size={narrow ? "regular" : "compact"} label="Export selected" disabled={!chosen.length}
+            onPress={() => void shareDocumentList(filterWalkthroughs(chosen, "", sort)).catch(() => Alert.alert("Couldn’t export the list", "Try again."))} />
+          {canArchive && <Button size={narrow ? "regular" : "compact"} label={archiving ? "Archiving…" : "Archive selected"} disabled={archiving || loading}
+            onPress={() => Alert.alert(`Archive ${countLabel(chosen.length, "document")}?`,
+              "This includes selected documents hidden by search. You can restore them from Archive.", [
+                { text: "Cancel", style: "cancel" }, { text: "Archive", onPress: () => void archiveSelection(chosen) },
+              ])} />}
         </View>
       ) : null}
 
@@ -420,7 +531,7 @@ export function DashboardScreen({
             </View>
           ) : (
             <View style={columns > 1
-              ? [styles.card, { width: `${100 / columns}%` }] : [styles.row, index > 0 && styles.rowDivider]}>
+              ? [styles.card, { width: `${100 / columns}%` }] : [styles.row, compact && styles.compactRow, large && styles.largeRow, index > 0 && styles.rowDivider]}>
               <Pressable
                 disabled={archiving}
                 accessibilityRole={selected ? "checkbox" : "button"}
@@ -438,11 +549,11 @@ export function DashboardScreen({
                 accessibilityRole="button"
                 onPress={() => selected ? toggleSelection(walkthrough.id) : onOpenWalkthrough(walkthrough)}
                 onLongPress={() => toggleSelection(walkthrough.id)}
-                style={({ pressed }) => [columns > 1 ? styles.cardMain : styles.rowMain, pressed && styles.pressed]}
+                style={({ pressed }) => [columns > 1 ? styles.cardMain : styles.rowMain, columns === 1 && compact && styles.compactMain, pressed && styles.pressed]}
               >
                 {columns > 1 ? <PlanThumb floorId={walkthrough.default_floor_id} expanded /> : null}
                 <View style={columns === 1 ? styles.rowText : undefined}>
-                  <Text style={styles.rowTitle} numberOfLines={columns > 1 ? 2 : 1} ellipsizeMode="middle">
+                  <Text style={styles.rowTitle} numberOfLines={columns > 1 || large ? 2 : 1} ellipsizeMode="middle">
                     {walkthrough.name}
                   </Text>
                   <Text style={styles.rowMeta} numberOfLines={1}>
@@ -451,12 +562,20 @@ export function DashboardScreen({
                       .join(" · ")}
                   </Text>
                 </View>
-                {columns === 1 ? <PlanThumb floorId={walkthrough.default_floor_id} /> : null}
+                {columns === 1 && !compact ? <PlanThumb floorId={walkthrough.default_floor_id} /> : null}
               </Pressable>
             </View>
           )}
           ListEmptyComponent={loading ? undefined : archiveOpen ? (
             <EmptyState Icon={Archive} title={archived.length ? "No archived documents match." : "Nothing in Archive"} />
+          ) : view === "sent" && !sent ? (
+            sharingFailed ? <EmptyState Icon={Share2} title="Couldn’t check shared files"
+              text="Check your connection and try again."
+              action={<Button label="Retry" onPress={() => setSharingRefresh(n => n + 1)} />} />
+              : <ActivityIndicator accessibilityLabel="Checking shared files" style={styles.loading} color={colors.inkMuted} />
+          ) : view !== "all" && !scoped.length ? (
+            <EmptyState Icon={Share2} title={view === "sent" ? "You haven’t shared any files" : "No files shared with you"}
+              action={<Button label="Show all files" onPress={() => setView("all")} />} />
           ) : active.length === 0 ? (
             <EmptyState
               Icon={FileText}
@@ -488,6 +607,20 @@ export function DashboardScreen({
           if (rows) void shareDocumentList(rows).catch(() => Alert.alert("Couldn’t export the list", "Try again."));
         }}>
         <View style={styles.menu}>
+          <Text style={styles.group}>Show</Text>
+          {(Object.keys(documentViews) as DocumentView[]).map(key => (
+            <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: key === view }}
+              onPress={() => {
+                if (key !== view) setSelected(null);
+                if (key === "sent") setSharingRefresh(n => n + 1);
+                setView(key);
+                setSorting(false);
+              }} style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}>
+              <Text style={styles.menuText}>{documentViews[key]}</Text>
+              {key === view && <Check size={16} color={colors.accent} />}
+            </Pressable>
+          ))}
+          <Text style={styles.group}>Sort</Text>
           {(Object.keys(sortLabels) as WalkthroughSort[]).map((key) => (
             <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: key === sort }}
               onPress={() => { setSort(key); setSorting(false); }}
@@ -496,6 +629,15 @@ export function DashboardScreen({
               {key === sort && <Check size={16} color={colors.accent} />}
             </Pressable>
           ))}
+          <Text style={styles.group}>Layout</Text>
+          {(Object.keys(listSizes) as ListSize[]).map(key => {
+            const checked = key === listSize;
+            return <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked }}
+              onPress={() => changeSize(key)} style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}>
+              <Text style={styles.menuText}>{listSizes[key]}</Text>
+              {checked && <Check size={16} color={colors.accent} />}
+            </Pressable>;
+          })}
           <Button label="Export list (CSV)" disabled={!shown.length} onPress={() => {
             pendingExport.current = shown;
             setSorting(false);
@@ -593,9 +735,11 @@ export function DashboardScreen({
 
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
-  sort: { maxWidth: 112 },
+  iconAction: { height: 28, width: 44, alignItems: "center", justifyContent: "center", borderRadius: 7, backgroundColor: colors.paperRaised },
+  newAction: { backgroundColor: colors.accent },
+  sort: { maxWidth: 112, paddingHorizontal: 8 },
   selectButton: { height: 28, width: 28, alignItems: "center", justifyContent: "center" },
-  selection: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, paddingTop: 8, paddingHorizontal: LIST_PANEL.marginHorizontal },
+  selection: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, rowGap: 16, paddingVertical: 8, paddingHorizontal: LIST_PANEL.marginHorizontal },
   syncMessage: {
     marginHorizontal: LIST_PANEL.marginHorizontal,
     marginTop: LIST_PANEL.marginVertical,
@@ -629,12 +773,16 @@ const useStyles = makeStyles((colors) => ({
   // Survey's document row: ⋯ on the left, the name and one meta line, the page on the right.
   row: { flexDirection: "row", alignItems: "stretch", minHeight: LIST_PANEL.rowMinHeight },
   archiveRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, minHeight: 44, gap: 8, borderBottomWidth: 1, borderColor: colors.rule },
+  group: { paddingHorizontal: SHEET.inset, paddingVertical: 8, color: colors.inkMuted, fontFamily: fonts.medium, fontSize: 12 },
+  compactRow: { minHeight: 48 },
+  compactMain: { paddingVertical: 4 },
+  largeRow: { minHeight: 76 },
   rowDivider: { borderTopWidth: 1, borderColor: colors.rule },
   card: { borderColor: colors.rule, borderWidth: 0.5 },
   cardMain: { padding: 10, gap: 10, flexGrow: 1 },
   cardDots: { position: "absolute", zIndex: 1, top: 12, right: 12, width: 44, height: 44,
     borderRadius: 8, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.rule },
-  dots: { width: 36, alignItems: "center", justifyContent: "center" },
+  dots: { width: 44, alignItems: "center", justifyContent: "center" },
   rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, paddingRight: 10 },
   rowText: { flex: 1, minWidth: 0 },
   rowTitle: { fontFamily: fonts.bold, fontSize: LIST_PANEL.title, color: colors.ink },

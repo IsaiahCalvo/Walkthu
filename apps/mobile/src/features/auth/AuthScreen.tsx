@@ -1,8 +1,10 @@
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Animated,
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -11,6 +13,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ExpoLinking from "expo-linking";
@@ -20,7 +23,11 @@ import * as WebBrowser from "expo-web-browser";
 import Svg, { Path, Rect } from "react-native-svg";
 import { StoreLegalLinks } from "@/components/StoreLegalLinks";
 import { supabase } from "@/lib/supabase";
-import { WalkthroughLogo } from "@/components/WalkthroughLogo";
+import { mobileAppUrl } from "@/lib/env";
+import { EASE_OUT, MOTION_STATE_MS, useReduceMotion } from "@/lib/motion";
+import {
+  companyDomainFrom, companySignInErrorMessage, companySignInRequiredFor, companySignInRequiredMessage,
+} from "../../../../web/src/lib/company-sign-in";
 import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { MOBILE_OAUTH_PROVIDERS, parseAuthCallback, type MobileOAuthProvider } from "./oauthCallback";
@@ -31,10 +38,10 @@ const AUTH_CALLBACK = ExpoLinking.createURL("auth-callback");
 WebBrowser.maybeCompleteAuthSession();
 
 export function AuthScreen() {
-  const { colors, type, theme } = useTheme();
+  const { colors, theme } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const [pending, setPending] = useState<MobileOAuthProvider | "apple" | "finishing" | null>(null);
+  const [pending, setPending] = useState<MobileOAuthProvider | "apple" | "password" | "company" | "finishing" | null>(null);
   const [appleAvailable, setAppleAvailable] = useState(false);
   const appleRequest = useRef(false);
 
@@ -49,20 +56,67 @@ export function AuthScreen() {
 
   // The in-app browser and the link listener can both hand back the same code.
   const usedCodes = useRef(new Set<string>());
-  // Testers and app-store reviewers have no Google or Microsoft account for
-  // the app: five taps on the logo show an email sign-in for them.
-  const [testerOpen, setTesterOpen] = useState(false);
-  const logoTaps = useRef(0);
+  const wide = useWindowDimensions().width >= 768;
+  const reduceMotion = useReduceMotion();
+  const enter = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (reduceMotion) { enter.setValue(1); return; }
+    const animation = Animated.timing(enter, {
+      toValue: 1, duration: MOTION_STATE_MS, easing: EASE_OUT, useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [enter, reduceMotion]);
+
+  const [company, setCompany] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [work, setWork] = useState("");
+  const [errorText, setErrorText] = useState("");
+  const [focused, setFocused] = useState<"email" | "password" | null>(null);
+  const passwordField = useRef<ComponentRef<typeof TextInput>>(null);
+  const busy = pending !== null;
+  const canSubmit = !busy && (company ? !!work.trim() : !!email.trim() && !!password);
 
-  async function testerSignIn() {
-    setPending("finishing");
+  function showCompany(on: boolean, message = "") {
+    Keyboard.dismiss();
+    setPassword("");
+    if (on) setWork(email.trim());
+    setErrorText(message);
+    setCompany(on);
+  }
+
+  async function openAccount(view: "create" | "forgot") {
+    Keyboard.dismiss();
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (error) Alert.alert("Sign-in failed", error.message);
+      // The web forms manage email verification, consent and password recovery.
+      await WebBrowser.openBrowserAsync(mobileAppUrl() + "/auth?view=" + view);
     } catch {
-      Alert.alert("Sign-in failed", "Check your connection and try again.");
+      setErrorText("Couldn’t open the account page. Check your connection and try again.");
+    }
+  }
+
+  async function submit() {
+    if (!canSubmit) return;
+    Keyboard.dismiss();
+    setErrorText("");
+    if (company) return signInWith("company");
+    setPending("password");
+    try {
+      const address = email.trim();
+      // As on web, the optional domain lookup must not stall a password login.
+      const required = await Promise.race([
+        companySignInRequiredFor(supabase, address),
+        new Promise<boolean>(resolve => setTimeout(() => resolve(false), 1500)),
+      ]);
+      if (required) {
+        showCompany(true, companySignInRequiredMessage(companyDomainFrom(address)));
+        return;
+      }
+      const { error } = await supabase.auth.signInWithPassword({ email: address, password });
+      if (error) setErrorText(error.message);
+    } catch {
+      setErrorText("Check your connection and try again.");
     } finally {
       setPending(null);
     }
@@ -134,20 +188,29 @@ export function AuthScreen() {
     }
   }
 
-  async function signInWith(provider: MobileOAuthProvider) {
+  async function signInWith(provider: MobileOAuthProvider | "company") {
     if (pending) return;
+    const domain = provider === "company" ? companyDomainFrom(work) : "";
+    if (provider === "company" && !domain) {
+      setErrorText("Enter your work email or company domain.");
+      return;
+    }
     setPending(provider);
+    setErrorText("");
     try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: AUTH_CALLBACK,
-          skipBrowserRedirect: true,
-          ...(provider === "azure" ? { scopes: "email" } : {}),
-        },
-      });
+      const { data, error } = provider === "company"
+        ? await supabase.auth.signInWithSSO({ domain, options: { redirectTo: AUTH_CALLBACK, skipBrowserRedirect: true } })
+        : await supabase.auth.signInWithOAuth({
+          provider,
+          options: {
+            redirectTo: AUTH_CALLBACK,
+            skipBrowserRedirect: true,
+            ...(provider === "azure" ? { scopes: "email" } : {}),
+          },
+        });
       if (error || !data?.url) {
-        Alert.alert("Sign-in failed", error?.message ?? "Could not open the sign-in page.");
+        if (provider === "company") setErrorText(companySignInErrorMessage(error, domain));
+        else Alert.alert("Sign-in failed", error?.message ?? "Could not open the sign-in page.");
         return;
       }
       const result = await WebBrowser.openAuthSessionAsync(data.url, AUTH_CALLBACK);
@@ -169,37 +232,72 @@ export function AuthScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={styles.screen}
+      style={[styles.screen, wide && styles.backdrop]}
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         contentContainerStyle={[styles.scroll, {
-          paddingTop: insets.top + 24,
-          paddingBottom: insets.bottom + 28,
-          paddingLeft: insets.left + 24,
-          paddingRight: insets.right + 24,
+          paddingTop: insets.top + 20,
+          paddingBottom: insets.bottom + 20,
+          paddingLeft: insets.left + 20,
+          paddingRight: insets.right + 20,
         }]}
       >
-        <View style={styles.column}>
-          <Pressable
-            accessibilityLabel="Walkthrough"
-            onPress={() => {
-              logoTaps.current += 1;
-              if (logoTaps.current >= 5) setTesterOpen(true);
-            }}
-          >
-            <WalkthroughLogo size={30} color={colors.ink} />
-          </Pressable>
-          <View style={styles.middle}>
-            {/* The tester form needs the room once the keyboard is up. */}
-            {testerOpen ? null : (
-              <>
-                <Text style={styles.title}>Walk the site.{"\n"}Drop nodes as you go.</Text>
-                <Text style={[type.body, styles.lead]}>
-                  Sign in to your {SUITE_ACCOUNT_NAME} to open your walkthroughs.
-                </Text>
-              </>
-            )}
+        <Animated.View style={[styles.column, wide && styles.dialog, {
+          opacity: enter, transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.98, 1] }) }],
+        }]}>
+          <Text accessibilityRole="header" style={styles.title}>{company ? "Company sign-in" : "Welcome back"}</Text>
+          <Text style={styles.lead}>{company ? "Sign in with your company credentials" : `Sign in to your ${SUITE_ACCOUNT_NAME}`}</Text>
+          {errorText ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{errorText}</Text> : null}
+          <View style={styles.form}>
+            <View style={styles.field}>
+              <Text style={styles.label}>{company ? "Work email or company domain" : "Email"}</Text>
+              <TextInput
+                key={company ? "company" : "email"}
+                accessibilityLabel={company ? "Work email or company domain" : "Email"}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete={company ? "email" : "username"}
+                editable={!busy}
+                inputMode="email"
+                placeholder={company ? "you@company.com" : "you@example.com"}
+                placeholderTextColor={colors.inkQuiet}
+                keyboardAppearance={theme}
+                value={company ? work : email}
+                onChangeText={company ? setWork : setEmail}
+                returnKeyType={company ? "go" : "next"}
+                onSubmitEditing={() => company ? void submit() : passwordField.current?.focus()}
+                onFocus={() => setFocused("email")} onBlur={() => setFocused(null)}
+                style={[styles.input, focused === "email" && styles.focused]}
+              />
+            </View>
+            {!company && <View style={styles.field}>
+              <View style={styles.row}>
+                <Text style={styles.label}>Password</Text>
+                <Pressable accessibilityRole="link" disabled={busy} onPress={() => void openAccount("forgot")}
+                  style={({ pressed }) => [styles.forgot, pressed && styles.pressed]}>
+                  <Text style={styles.forgotText}>Forgot password?</Text>
+                </Pressable>
+              </View>
+              <TextInput ref={passwordField} accessibilityLabel="Password"
+                keyboardAppearance={theme} editable={!busy} autoCapitalize="none" autoCorrect={false}
+                autoComplete="current-password" secureTextEntry value={password} onChangeText={setPassword}
+                onSubmitEditing={() => void submit()} returnKeyType="go"
+                onFocus={() => setFocused("password")} onBlur={() => setFocused(null)}
+                style={[styles.input, focused === "password" && styles.focused]} />
+            </View>}
+            <Pressable accessibilityRole="button" disabled={!canSubmit}
+              onPress={() => void submit()}
+              style={({ pressed }) => [styles.submit, pressed && styles.submitPressed, busy && styles.dim]}>
+              {pending === "password" || pending === "company" ? <ActivityIndicator color={colors.onAccent} /> : null}
+              <Text style={styles.submitText}>{company ? "Continue with SSO" : "Sign in"}</Text>
+            </Pressable>
+          </View>
+          {!company && <View style={styles.divider}>
+            <View style={styles.line} /><Text style={styles.muted}>or</Text><View style={styles.line} />
+          </View>}
+          {!company && <>
             <View style={styles.buttons}>
               {appleAvailable ? (
                 <View pointerEvents={pending ? "none" : "auto"} accessibilityElementsHidden={pending !== null}
@@ -227,50 +325,21 @@ export function AuthScreen() {
                 </Pressable>
               ))}
             </View>
-            {testerOpen ? (
-              <View style={styles.buttons}>
-                <TextInput
-                  accessibilityLabel="Tester email"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  inputMode="email"
-                  placeholder="Tester email"
-                  placeholderTextColor={colors.inkMuted}
-                  keyboardAppearance={theme}
-                  value={email}
-                  onChangeText={setEmail}
-                  style={styles.input}
-                />
-                <TextInput
-                  accessibilityLabel="Tester password"
-                  placeholder="Password"
-                  placeholderTextColor={colors.inkMuted}
-                  keyboardAppearance={theme}
-                  secureTextEntry
-                  value={password}
-                  onChangeText={setPassword}
-                  onSubmitEditing={() => void testerSignIn()}
-                  style={styles.input}
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={pending !== null || !email.trim() || !password}
-                  onPress={() => void testerSignIn()}
-                  style={({ pressed }) => [styles.provider, styles.tester, pressed && styles.pressed]}
-                >
-                  <Text style={styles.providerText}>Sign in as a tester</Text>
-                </Pressable>
-              </View>
-            ) : null}
-            {pending === "finishing" || pending === "apple" ? <Text style={[type.meta, styles.finishing]}>Finishing sign-in…</Text> : null}
-          </View>
-          {testerOpen ? null : (
-            <View style={styles.footer}>
-              <Text style={[type.meta, styles.foot]}>Your walkthroughs save on this device and sync when it is online.</Text>
-              <StoreLegalLinks />
-            </View>
-          )}
-        </View>
+          </>}
+          {pending === "finishing" || pending === "apple" ? <Text accessibilityLiveRegion="polite" style={styles.muted}>Finishing sign-in…</Text> : null}
+          <StoreLegalLinks />
+          <Pressable accessibilityRole="button" disabled={busy} onPress={() => showCompany(!company)}
+            style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+            <Text style={styles.linkText}>{company ? "Back to sign in" : "Sign in with company SSO"}</Text>
+          </Pressable>
+          {!company && <View style={styles.footer}>
+              <Text style={styles.muted}>Don’t have an account?</Text>
+              <Pressable accessibilityRole="link" disabled={busy} onPress={() => void openAccount("create")}
+                style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+                <Text style={styles.linkText}>Create an account</Text>
+              </Pressable>
+          </View>}
+        </Animated.View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -298,43 +367,51 @@ function MicrosoftMark() {
   );
 }
 
+// Survey AuthModal.css: full-width below 768px, centered dialog on tablets.
 const useStyles = makeStyles((colors) => ({
-  screen: { flex: 1, backgroundColor: colors.paperDeep },
+  screen: { flex: 1, backgroundColor: colors.paper },
+  backdrop: { backgroundColor: colors.paperDeep },
   scroll: { flexGrow: 1 },
-  column: { flexGrow: 1, width: "100%" as const, maxWidth: 480, alignSelf: "center", gap: 20 },
-  middle: { flexGrow: 1, justifyContent: "center", gap: 14 },
-  appleButton: { width: "100%" as const, height: 50 },
-  footer: { gap: 4 },
-  title: { fontFamily: fonts.semibold, fontSize: 30, lineHeight: 36, letterSpacing: -0.5, color: colors.ink },
-  lead: { color: colors.inkMuted, marginBottom: 12 },
-  buttons: { gap: 10 },
-  provider: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    height: 50,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderRadius: radius,
-    backgroundColor: colors.paper,
-  },
-  providerText: { flex: 1, fontFamily: fonts.medium, fontSize: 15.5, color: colors.ink },
+  column: { width: "100%" as const, alignSelf: "center" },
+  dialog: { maxWidth: 440, padding: 28, marginVertical: "auto", borderRadius: 10, borderWidth: 1, borderColor: colors.rule, backgroundColor: colors.paper },
+  title: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 20.4, color: colors.ink, marginBottom: 6 },
+  lead: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18.75, color: colors.inkMuted, marginBottom: 16 },
+  form: { gap: 14 },
+  field: { gap: 6 },
+  label: { fontFamily: fonts.semibold, fontSize: 12, color: colors.inkMuted },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" },
   input: {
-    height: 46,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderRadius: radius,
-    backgroundColor: colors.paperDeep,
-    color: colors.ink,
-    fontFamily: fonts.regular,
-    fontSize: 15,
+    minHeight: 44, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1,
+    borderColor: colors.edge, borderRadius: radius, backgroundColor: colors.paperDeep,
+    color: colors.ink, fontFamily: fonts.regular, fontSize: 13,
   },
-  tester: { justifyContent: "center" },
-  spinner: { marginLeft: "auto" },
+  focused: { borderColor: colors.inkMuted },
+  forgot: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4, marginTop: -14, marginBottom: -6, marginRight: -4 },
+  forgotText: { fontFamily: fonts.medium, fontSize: 12, color: colors.inkSoft },
+  submit: {
+    marginTop: 6, minHeight: 44, paddingVertical: 10, borderRadius: radius, backgroundColor: colors.accent,
+    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
+  },
+  submitText: { fontFamily: fonts.bold, fontSize: 13, color: colors.onAccent },
+  submitPressed: { backgroundColor: colors.accentPressed },
+  divider: { flexDirection: "row", gap: 14, marginVertical: 12, alignItems: "center" },
+  line: { flex: 1, height: 1, backgroundColor: colors.paperRaised2 },
+  footer: {
+    flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: 4,
+    borderTopWidth: 1, borderColor: colors.rule, paddingTop: 4, marginTop: 12,
+  },
+  link: { minHeight: 44, justifyContent: "center", alignItems: "center" },
+  linkText: { fontFamily: fonts.semibold, fontSize: 12.5, color: colors.inkSoft, textDecorationLine: "underline" },
+  muted: { textAlign: "center", fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkMuted },
+  error: { fontFamily: fonts.medium, fontSize: 13, marginBottom: 12, color: colors.dangerText },
+  buttons: { gap: 10, marginVertical: 12 },
+  appleButton: { width: "100%" as const, height: 44 },
+  provider: {
+    flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 8, minHeight: 44, paddingVertical: 10,
+    paddingHorizontal: 12, borderWidth: 1, borderColor: colors.rule, borderRadius: radius, backgroundColor: colors.paperRaised2,
+  },
+  providerText: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
+  spinner: { marginLeft: 4 },
   pressed: { backgroundColor: colors.pressed },
   dim: { opacity: 0.45 },
-  finishing: { textAlign: "center" },
-  foot: { textAlign: "center", color: colors.inkMuted },
 }));

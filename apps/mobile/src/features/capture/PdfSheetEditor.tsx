@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Modal, Text, View } from "react-native";
+import { normalizeTextMarkup, type TextMarkup, type TextMarkupKind } from "../../../../web/src/lib/text-markup";
+import { ScrollView, Modal, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { useTheme } from "@/appearance";
@@ -10,23 +11,27 @@ import { MarkComments } from "./MarkComments";
 import { openPdf, pageEdits, saveShape, type CommentTarget, type DocumentScope, type ShapeTarget } from "./pdfDocument";
 
 type Status = {
-  pageIndex: number; reading: boolean; selected?: ShapeTarget & { locked: boolean };
+  pageIndex: number; reading: boolean; textMarks?: boolean; selected?: ShapeTarget & { locked: boolean };
   index: number; count: number; canPaste: boolean; canUndo: boolean; canRedo: boolean; moves: string[];
 };
 const arrange = [["forward", "Bring forward"], ["front", "Bring to front"], ["backward", "Send backward"], ["back", "Send to back"]] as const;
 
-export function PdfSheetEditor({ scope, pages, start, close, preview }: {
+export function PdfSheetEditor({ scope, pages, start, close, preview, saveMarkup, initialReading = false }: {
+  initialReading?: boolean;
+  saveMarkup?: (target: number, markup: TextMarkup) => Promise<void> | undefined;
   scope: DocumentScope; pages: PlanSheet[]; start: number; close: () => void;
   preview: (pageIndex: number, uri: string) => void;
 }) {
   const { colors, type } = useTheme();
   const web = useRef<WebView<object>>(null);
   const [document, setDocument] = useState<Awaited<ReturnType<typeof openPdf>>>();
+  const startReading = useRef(initialReading);
   const [ready, setReady] = useState(false);
   const [index, setIndex] = useState(start);
   const [state, setState] = useState<Status>();
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [pick, setPick] = useState<TextMarkup | null>(null);
   const [busy, setBusy] = useState(false);
   const [arranging, setArranging] = useState(false);
   const [comments, setComments] = useState<CommentTarget | null>(null);
@@ -86,6 +91,19 @@ export function PdfSheetEditor({ scope, pages, start, close, preview }: {
     }
     web.current?.injectJavaScript("window.pdfCommand(" + JSON.stringify(name) + ");true;");
   }
+  async function markWords(kind: TextMarkupKind) {
+    if (!pick || pending.current || !state?.reading || !saveMarkup || index !== start || state.pageIndex !== pageIndex) return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      const write = saveMarkup(state.pageIndex, { ...pick, kind });
+      if (!write) throw new Error();
+      await write;
+      if (active.current) close();
+    } catch {
+      if (active.current) fail("Couldn’t save the text mark. Reload to try again.");
+    }
+  }
   function finish() {
     if (!pending.current) close();
   }
@@ -104,7 +122,18 @@ export function PdfSheetEditor({ scope, pages, start, close, preview }: {
       if (message.ready) { setReady(true); return; }
       if (message.error) { fail(message.error); return; }
       if (!page || !document) return;
+      if (message.pageIndex === page.pageIndex && "pick" in message) {
+        if (state?.reading && !pending.current && index === start && saveMarkup) {
+          setPick(normalizeTextMarkup({ kind: "highlight", text: message.pick?.text, quads: message.pick?.quads }));
+        }
+        return;
+      }
       if (message.state?.pageIndex === page.pageIndex) {
+        if (!message.state.reading) setPick(null);
+        if (startReading.current && web.current) {
+          startReading.current = false;
+          if (!message.state.reading) web.current.injectJavaScript('window.pdfCommand("text");true;');
+        }
         setState(message.state);
         pending.current = false;
         setBusy(false);
@@ -124,9 +153,10 @@ export function PdfSheetEditor({ scope, pages, start, close, preview }: {
 
   function go(next: number) {
     if (pending.current || !pages[next]) return;
-    setState(undefined);
+    setPick(null); setState(undefined);
     setIndex(next);
   }
+  const marking = state?.reading && state.textMarks && index === start && !!saveMarkup;
   const selection = state?.selected;
   const controls = (action: string, label: string, disabled = false) =>
     <Button key={action} size="compact" label={label} disabled={disabled || busy || !!error} onPress={() => command(action)} />;
@@ -154,12 +184,12 @@ export function PdfSheetEditor({ scope, pages, start, close, preview }: {
       {error ? <View style={{ gap: 12, padding: 16 }}>
         <Text accessibilityRole="alert" style={type.body}>{error}</Text>
         <Button label="Reload" onPress={() => {
-          setState(undefined); setReady(false); setError(""); setDocument(undefined); setRetry(n => n + 1);
+          setPick(null); setState(undefined); setReady(false); setError(""); setDocument(undefined); setRetry(n => n + 1);
         }} />
       </View> : state ? <>
         <View style={{ flexDirection: "row", alignItems: "center", minHeight: 44, paddingHorizontal: 10, gap: 8 }}>
           <Text accessibilityLiveRegion="polite" numberOfLines={2} style={[type.body, { flex: 1 }]}>
-          {busy ? "Saving…" : state.reading ? "Hold a word, then drag the handles to copy text." :
+          {busy ? "Saving…" : marking ? "Hold a word and drag the handles. Choose a mark to save." : state.reading ? "Hold a word, then drag the handles to copy text." :
             selection ? (selection.subtype === "Circle" ? "Ellipse" : "Rectangle") + " · " + (state.index + 1) + " of " + state.count +
               (selection.locked ? " · Locked" : "") :
             state.count ? "Tap a shape. Tap again to select behind it." : "No editable shapes on this sheet."}
@@ -170,6 +200,11 @@ export function PdfSheetEditor({ scope, pages, start, close, preview }: {
               onPress={() => setArranging(true)} />}
           </>}
         </View>
+        {marking && <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 10, gap: 6 }}>
+          {([["highlight", "Highlight"], ["underline", "Underline"], ["strikeout", "Strikeout"], ["squiggly", "Squiggly"]] as const)
+            .map(([kind, label]) => <Button key={kind} size="compact" label={label} disabled={!pick || busy}
+              onPress={() => void markWords(kind)} />)}
+        </ScrollView>}
         {!state.reading && (state.count > 0 || state.canPaste) && <View style={{
           flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center",
           columnGap: 8, rowGap: 16, paddingHorizontal: 8, paddingVertical: 8,

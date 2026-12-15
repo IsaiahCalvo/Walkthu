@@ -97,6 +97,7 @@ export function IconButton({
   style?: StyleProp<ViewStyle>;
 }) {
   const styles = useStyles();
+  const reduced = useReduceMotion();
   return (
     <Pressable
       accessibilityRole="button"
@@ -109,6 +110,7 @@ export function IconButton({
         styles.iconButton,
         active && styles.iconButtonActive,
         pressed && styles.pressed,
+        pressed && !reduced && { transform: [{ scale: 0.92 }] },
         disabled && styles.iconDisabled,
         style,
       ]}

@@ -54,7 +54,6 @@ function operations() {
 vi.mock("react-native-gesture-handler", () => ({
   GestureDetector: ({ children }: { children: ReactNode }) => children,
   usePanGesture: (config: Gesture) => { if (config.minPointers) host.pan = config; },
-  useTapGesture: (config: Gesture) => { host.double = config; },
   usePinchGesture: (config: Gesture) => { host.pinch = config; },
   useManualGesture: () => ({}),
   useSimultaneousGestures: () => ({}),
@@ -75,6 +74,7 @@ vi.mock("@/theme", () => ({}));
 vi.mock("@/lib/planImage", () => ({}));
 vi.mock("@/components/ui", () => ({ Button: () => null }));
 vi.mock("./CategoryChips", () => ({}));
+vi.mock("./PlanRaster", () => ({ PlanRaster: () => null }));
 vi.mock("./PlanMarks", () => ({ PlanMarks: () => null }));
 vi.mock("./PlanPaper", () => ({ PlanPaper: () => null }));
 
@@ -84,7 +84,7 @@ type Press = (event: { nativeEvent: Record<string, unknown> }) => void;
 type Overlay = Record<"onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel" | "onPointerLeave", Press>;
 const host = vi.hoisted(() => ({
   layout: (_event: { nativeEvent: { layout: { width: number; height: number } } }) => {},
-  overlay: {} as Overlay, double: {} as Gesture, pan: {} as Gesture, pinch: {} as Gesture,
+  overlay: {} as Overlay, pan: {} as Gesture, pinch: {} as Gesture,
 }));
 vi.mock("react-native", () => ({
   View: (props: Overlay & { onLayout?: typeof host.layout; children: ReactNode }) => {

@@ -7,7 +7,8 @@ import type { PlanSheet } from "@/lib/planLayout";
 import { openPdf, type DocumentScope } from "./pdfDocument";
 import { editor, trusted } from "./pdfEditorUrl";
 
-type Props = { scope: DocumentScope; pages: PlanSheet[]; go: (pageIndex: number) => void };
+export type SearchMemory = { key: string; value: string; matchCase: boolean; wholeWord: boolean };
+type Props = { memory?: { current: SearchMemory | null }; scope: DocumentScope; pages: PlanSheet[]; go: (pageIndex: number) => void };
 type Hit = { source: number; count: number; snippet: string };
 type Results = { hits: Hit[]; failed: number; hasText: boolean };
 
@@ -16,11 +17,17 @@ export function PdfPageSearch(props: Props) {
   return <Search key={JSON.stringify([userId, walkthroughId, floorId, assetId])} {...props} />;
 }
 
-function Search({ scope, pages, go }: Props) {
+function Search({ scope, pages, go, memory }: Props) {
   const { colors, type } = useTheme();
-  const [value, setValue] = useState("");
-  const [matchCase, setCase] = useState(false);
-  const [wholeWord, setWord] = useState(false);
+  // Keep the query for the next result, never the signed URL or PDF text.
+  const key = JSON.stringify([scope.userId, scope.walkthroughId, scope.floorId, scope.assetId]);
+  const previous = memory?.current?.key === key ? memory.current : null;
+  const [value, setValue] = useState(previous?.value ?? "");
+  const [matchCase, setCase] = useState(previous?.matchCase ?? false);
+  const [wholeWord, setWord] = useState(previous?.wholeWord ?? false);
+  useEffect(() => {
+    if (memory) memory.current = { key, value, matchCase, wholeWord };
+  }, [memory, key, value, matchCase, wholeWord]);
   const [retry, setRetry] = useState(0);
   const [url, setUrl] = useState("");
   const [ready, setReady] = useState(false);
@@ -84,8 +91,8 @@ function Search({ scope, pages, go }: Props) {
   if (sources === "[]") return <Text style={type.body}>This plan has no PDF pages to search.</Text>;
   return <View style={{ gap: 8 }}>
     <TextInput accessibilityLabel="Search PDF text" placeholder="Search PDF text" placeholderTextColor={colors.inkMuted}
-      autoCorrect={false} autoCapitalize="none" clearButtonMode="while-editing" returnKeyType="search" maxLength={256}
-      value={value} onChangeText={text => { if (!text.trim()) clear(); setValue(text); }}
+      autoCorrect={false} autoCapitalize="none" returnKeyType="search" maxLength={256}
+      value={value} onChangeText={text => { if (!text.trim() || error) clear(); if (error) setRetry(n => n + 1); setValue(text); }}
       style={[type.body, { fontSize: 16, minHeight: 44, paddingHorizontal: 12, color: colors.ink,
         borderColor: colors.edge, borderWidth: 1, borderRadius: 6, backgroundColor: colors.paperDeep }]} />
     <View style={{ flexDirection: "row", gap: 16 }}>
@@ -114,6 +121,10 @@ function Search({ scope, pages, go }: Props) {
           } catch { fail(); }
         }} />
     </View>}
+    {value.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Clear search"
+      style={{ minHeight: 44, justifyContent: "center" }} onPress={() => { clear(); setValue(""); }}>
+      <Text style={[type.label, { color: colors.accent }]}>Clear search</Text>
+    </Pressable>}
     {active && <Text style={type.meta} accessibilityLiveRegion="polite">{error || (!result ? "Searching…" :
       matches.length ? `${matches.length} matching ${matches.length === 1 ? "page" : "pages"}` :
       result.failed ? "No matches on the pages searched." : result.hasText ? "No matches." : "No searchable text in this PDF.")}</Text>}

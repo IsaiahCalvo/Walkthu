@@ -65,3 +65,29 @@ it("reports PDF point dimensions for a copied sheet without rendering any conten
   expect(plan.cleanup).toHaveBeenCalledOnce();
   expect(reply).toHaveBeenLastCalledWith({ pageIndex: 1000001, sourcePageIndex: 4, widthPt: 1728, heightPt: 1296 });
 });
+
+it("renders just the displayed region of a copied page and offsets the edit layer by the same amount", async () => {
+  document.body.innerHTML = "<main><canvas></canvas></main>";
+  vi.resetModules();
+  await import("./mobile-plan-editor");
+  const canvas = document.querySelector("canvas")!;
+  const ctx = { setTransform: vi.fn(), drawImage: vi.fn(), translate: vi.fn(), scale: vi.fn() };
+  vi.spyOn(canvas, "getContext").mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+  vi.spyOn(canvas, "toDataURL").mockReturnValue("jpeg");
+  const plan = {
+    getViewport: ({ scale }: { scale: number }) => ({ width: 900 * scale, height: 600 * scale }),
+    getAnnotations: async () => [], getOperatorList: async () => ({ fnArray: [], argsArray: [] }),
+    render: vi.fn(() => ({ promise: Promise.resolve() })), cleanup: vi.fn(),
+  };
+  pdf.getPage.mockResolvedValue(plan);
+  const editor = bridge as typeof bridge & { openSheet(input: object): Promise<void> };
+  await editor.openSheet({
+    url: "plan.pdf", previewOnly: true, sheet: { pageIndex: 8, sourcePageIndex: 2 }, rows: [],
+    detail: { left: .25, top: .375, width: .5, height: .5, pixels: 4200 },
+  });
+  expect(pdf.getPage).toHaveBeenCalledExactlyOnceWith(3);
+  expect(plan.render).toHaveBeenCalledWith(expect.objectContaining({ transform: [1, 0, 0, 1, -1050, -1050] }));
+  expect(ctx.translate).toHaveBeenCalledWith(-1050, -1050);
+  expect(reply).toHaveBeenLastCalledWith({ pageIndex: 8, preview: "jpeg", detail: { width: 2100, height: 1400, aspect: 1.5 } });
+  expect(plan.cleanup).toHaveBeenCalledOnce();
+});

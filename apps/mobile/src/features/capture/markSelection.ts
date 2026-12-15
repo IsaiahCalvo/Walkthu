@@ -1,3 +1,4 @@
+import { fillable } from "./toolPaint";
 import { isValidAnnotationMeasure } from "../../../../web/src/lib/measure/measure-scale";
 import { validVertices } from "./vertexPath";
 import { markHitTest, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
@@ -131,8 +132,9 @@ function fixedFields(stroke: MarkStroke) {
     ...rest,
     // Positions may move, but vertices and any leader must survive edits.
     paths: (geometry?.segments ?? [points]).map(segment => segment.length),
-    shape: shape && "midpoint" in shape ? { ...shape, midpoint: Boolean(shape.midpoint) } : shape,
-    text: text && { kind: text.kind, fontSizePx: text.fontSizePx, frame, widthPx, opacity, lineStyle },
+    shape: !shape || stroke.measure ? shape : fillable(shape) ? { kind: shape.kind } :
+      { kind: shape.kind, midpoint: Boolean(shape.midpoint) },
+    text: text && { kind: text.kind, frame, widthPx, opacity, lineStyle },
   };
 }
 

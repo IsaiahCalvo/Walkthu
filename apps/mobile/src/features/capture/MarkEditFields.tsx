@@ -1,53 +1,83 @@
+import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { makeStyles, useTheme } from "@/appearance";
 import { radius } from "@/theme";
 import { calloutFrame, lineDashes, type MarkStroke, type PlanMark } from "./marks";
 
-// Use the web stroke palette and keep the saved value available, even for
-// custom colors and fractional widths. Only changed properties are written.
-const pen = [["Black", "#000000"], ["Red", "#ef4444"], ["Blue", "#3b82f6"], ["Green", "#22c55e"], ["Amber", "#f59e0b"]] as const;
-const highlight = [["Yellow", "#fde047"], ["Green", "#86efac"], ["Blue", "#93c5fd"], ["Pink", "#f9a8d4"], ["Orange", "#fdba74"]] as const;
+import { fillable, patterns, fontSizes, highlightSwatches, opacitySteps, pixels, points, swatches, widthSteps } from "./toolPaint";
 
-const patterns = [
-  ["solid", "Solid"], ["dashed", "Dash"], ["dotted", "Dot"], ["longDash", "Long dash"], ["dashDot", "Dash-dot"],
+// Reverse heads can be drawn from a web import, but the local sync schema
+// does not accept new reverse heads. Preserve them until explicitly changed.
+const endings = [
+  ["none", "None"], ["slash", "Slash"], ["square", "Square"], ["vShape", "Open arrow"],
+  ["openCircle", "Circle"], ["solidTriangle", "Closed arrow"], ["diamond", "Diamond"],
+  ["horizontalLine", "Butt"], ["openTriangle", "Open triangle"],
 ] as const;
 
 export function markFields(stroke: MarkStroke) {
   const frame = calloutFrame(stroke);
   const plain = stroke.text?.kind === "text";
+  const line = !stroke.measure && stroke.shape && !fillable(stroke.shape) ? stroke.shape : undefined;
+  const shape = !stroke.measure && fillable(stroke.shape) ? stroke.shape : undefined;
   return {
     text: stroke.text?.value,
+    fontSizePx: stroke.text?.fontSizePx,
     color: stroke.color,
+    start: line ? line.startArrowheadStyle ?? "none" : undefined,
+    end: line ? line.arrowheadStyle ?? "none" : undefined,
+    fillColor: shape ? shape.fillColor ?? "none" : undefined,
+    fillOpacity: shape ? shape.fillOpacity ?? 1 : undefined,
     lineStyle: plain ? undefined : frame ? (frame.border ? stroke.text?.format?.lineStyle ?? "solid" : undefined) : stroke.lineStyle ?? "solid",
     width: plain ? undefined : frame ? frame.border?.width : stroke.widthPx,
     opacity: plain ? undefined : frame ? frame.border?.opacity : stroke.opacity,
   };
 }
 type Fields = ReturnType<typeof markFields>;
-const px = (width: number) => `${Number(Number(width).toFixed(3))} px`;
+const pt = (width: number) => `${points(width)} pt`;
 const percent = (opacity: number) => `${Math.round(opacity * 10000) / 100}%`;
 
 export function styleSummary(stroke: MarkStroke) {
-  if (stroke.text?.kind === "text") return px(stroke.text.fontSizePx) + " text";
+  if (stroke.text?.kind === "text") return pt(stroke.text.fontSizePx) + " text";
   const { width, opacity, lineStyle } = markFields(stroke);
   const pattern = patterns.find(([key]) => key === lineStyle)?.[1];
   return width === undefined || opacity === undefined ? "No border" :
-    `${px(width)}${stroke.text?.kind === "callout" ? " border" : ""} · ${percent(opacity)} opacity${pattern && lineStyle !== "solid" ? " · " + pattern : ""}`;
+    `${pt(width)}${stroke.text?.kind === "callout" ? " border" : ""} · ${percent(opacity)} opacity${pattern && lineStyle !== "solid" ? " · " + pattern : ""}`;
 }
 
 export function editedStroke(stroke: MarkStroke, fields: Fields): MarkStroke | null {
   const before = markFields(stroke);
+  const resized = fields.fontSizePx !== before.fontSizePx;
+  if (resized && (!stroke.text || !fields.fontSizePx || fields.fontSizePx < 6 || fields.fontSizePx > 200)) return null;
   const color = fields.color !== before.color;
+  const ends = fields.start !== before.start || fields.end !== before.end;
+  const fill = fields.fillColor !== before.fillColor || fields.fillOpacity !== before.fillOpacity;
   const width = fields.width !== before.width;
   const opacity = fields.opacity !== before.opacity;
   const style = fields.lineStyle !== before.lineStyle;
   if (style && (!before.lineStyle || !patterns.some(([value]) => value === fields.lineStyle))) return null;
   const value = fields.text === before.text ? before.text : fields.text?.trim();
   if (stroke.text && (!value || value.length > 4000)) return null;
-  if (!color && !width && !opacity && !style && value === before.text) return null;
+  if (!ends && !resized && !color && !fill && !width && !opacity && !style && value === before.text) return null;
   const next = { ...stroke, color: fields.color };
+  if (ends && stroke.shape && !fillable(stroke.shape) && !stroke.measure) {
+    const line = { ...stroke.shape };
+    if (fields.start !== before.start) {
+      if (fields.start === "none") delete line.startArrowheadStyle;
+      else line.startArrowheadStyle = fields.start;
+    }
+    if (fields.end !== before.end) {
+      if (fields.end === "none" && line.kind !== "arrow") delete line.arrowheadStyle;
+      else line.arrowheadStyle = fields.end;
+    }
+    next.shape = line;
+  }
+  if (fill && fillable(stroke.shape) && !stroke.measure) {
+    const shape = { ...stroke.shape, fillColor: fields.fillColor, fillOpacity: fields.fillOpacity };
+    if (fields.fillColor === "none") { delete shape.fillColor; delete shape.fillOpacity; }
+    next.shape = shape;
+  }
   if (stroke.text && value) {
-    const text = { ...stroke.text, value };
+    const text = { ...stroke.text, value, fontSizePx: fields.fontSizePx! };
     if (width || opacity || style) text.format = {
       ...text.format,
       ...(width && { borderWidth: fields.width }),
@@ -112,9 +142,11 @@ export function MarkEditFields({ mark, draft, change, busy }: {
   const { type, colors } = useTheme();
   const styles = useStyles();
   const original = markFields(mark.stroke);
+  const [end, setEnd] = useState<"start" | "end" | null>(null);
   const highlighter = mark.kind === "highlighter";
-  const palette: (readonly [string, string])[] = [...(highlighter ? highlight : pen)];
-  if (!palette.some(([, hex]) => hex === original.color)) palette.unshift(["Original color", original.color]);
+  const palette = Object.entries(highlighter ? highlightSwatches : swatches)
+    .filter(([, hex]) => hex !== original.color);
+  palette.unshift(["Original color", original.color]);
   const callout = mark.stroke.text;
   const plain = callout?.kind === "text";
   const textLabel = plain ? "Text" : "Callout text";
@@ -126,6 +158,10 @@ export function MarkEditFields({ mark, draft, change, busy }: {
         editable={!busy} multiline maxLength={4000} style={styles.input} placeholder={textLabel}
         placeholderTextColor={colors.inkMuted} />
       {!draft.text?.trim() ? <Text accessibilityRole="alert" style={styles.error}>{plain ? "Enter text." : "Enter callout text."}</Text> : null}
+      {draft.fontSizePx !== undefined && original.fontSizePx !== undefined && (
+        <Choices title="Font size" values={fontSizes.map(pixels)} original={original.fontSizePx}
+          selected={draft.fontSizePx} label={pt} disabled={busy} choose={fontSizePx => change({ ...draft, fontSizePx })} />
+      )}
     </> : null}
     <Text style={type.label}>{callout ? customBorder ? "Text color" : "Text and border color" : "Color"}</Text>
     <View style={styles.row}>
@@ -137,11 +173,52 @@ export function MarkEditFields({ mark, draft, change, busy }: {
         </Pressable>
       ))}
     </View>
+    {draft.start && draft.end && <>
+      <Text style={type.label}>Line endings</Text>
+      <View style={styles.row}>
+        {(["start", "end"] as const).map(side => {
+          const value = draft[side];
+          const name = endings.find(([key]) => key === value)?.[1] ??
+            (value === "rOpenArrow" ? "Reverse open arrow" : "Reverse closed arrow");
+          const label = side === "start" ? "Start" : "End";
+          return <Pressable key={side} accessibilityRole="button" disabled={busy}
+            accessibilityState={{ expanded: side === end, disabled: busy }}
+            accessibilityLabel={label + " " + name} onPress={() => setEnd(side === end ? null : side)}
+            style={[styles.option, end === side && styles.selected]}>
+            <Text style={type.body}>{label} · {name}</Text>
+          </Pressable>;
+        })}
+      </View>
+      {end && <View style={styles.row}>
+        {endings.map(([key, name]) => <Pressable key={key} accessibilityRole="button" accessibilityLabel={name}
+          accessibilityState={{ selected: draft[end] === key, disabled: busy }} disabled={busy}
+          style={[styles.option, draft[end] === key && styles.selected]}
+          onPress={() => { change({ ...draft, [end]: key }); setEnd(null); }}>
+          <Text style={type.body}>{name}</Text>
+        </Pressable>)}
+      </View>}
+    </>}
+    {draft.fillColor !== undefined && <>
+      <Text style={type.label}>Fill</Text>
+      <View style={styles.row}>
+        {Object.entries({ None: "none", ...swatches }).map(([name, hex]) =>
+          <Pressable key={hex} accessibilityRole="button" accessibilityLabel={"Fill " + name}
+            accessibilityState={{ selected: draft.fillColor === hex, disabled: busy }} disabled={busy}
+            onPress={() => change({ ...draft, fillColor: hex, fillOpacity: draft.fillOpacity || 1 })}
+            style={[styles.option, draft.fillColor === hex && styles.selected]}>
+            {hex === "none" ? <Text style={type.label}>None</Text> :
+              <View style={[styles.swatch, { backgroundColor: hex }]} />}
+          </Pressable>)}
+      </View>
+      {draft.fillColor !== "none" && <Choices title="Fill opacity" values={[0, ...opacitySteps]}
+        selected={draft.fillOpacity!} original={original.fillOpacity!} label={percent} disabled={busy}
+        choose={fillOpacity => change({ ...draft, fillOpacity })} />}
+    </>}
     {draft.width !== undefined && original.width !== undefined ? (
-      <Choices title={callout ? "Border width" : "Line width"} values={highlighter ? [8, 12, 20, 40] : [1, 2, 4, 8]}
-        selected={draft.width} original={original.width} label={px} disabled={busy} choose={width => change({ ...draft, width })} />
+      <Choices title={callout ? "Border width" : "Line width"} values={widthSteps(highlighter ? "highlighter" : callout ? "callout" : "pen").map(pixels)}
+        selected={draft.width} original={original.width} label={pt} disabled={busy} choose={width => change({ ...draft, width })} />
     ) : null}
-    {draft.lineStyle ? <>
+    {draft.lineStyle && draft.lineStyle !== "cloud" ? <>
       <Text style={type.label}>{callout ? "Border style" : "Line style"}</Text>
       <View style={styles.row}>
         {patterns.map(([value, label]) => (
@@ -157,7 +234,7 @@ export function MarkEditFields({ mark, draft, change, busy }: {
       </View>
     </> : null}
     {draft.opacity !== undefined && original.opacity !== undefined ? (
-      <Choices title={callout ? "Border opacity" : "Opacity"} values={[0.1, 0.25, 0.5, 0.75, 1]}
+      <Choices title={callout ? "Border opacity" : "Opacity"} values={opacitySteps}
         selected={draft.opacity} original={original.opacity} label={percent} disabled={busy} choose={opacity => change({ ...draft, opacity })} />
     ) : null}
   </>;

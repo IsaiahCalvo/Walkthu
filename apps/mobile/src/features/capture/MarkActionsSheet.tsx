@@ -9,7 +9,7 @@ import { editedStroke, markFields, MarkEditFields, styleSummary } from "./MarkEd
 function nameOf(mark: PlanMark) {
   const { stroke } = mark;
   if (stroke.text) return stroke.text.kind === "callout" ? "Callout" : "Text";
-  if (stroke.shape?.kind === "rect") return "Rectangle";
+  if (stroke.shape?.kind === "rect") return stroke.lineStyle === "cloud" ? "Cloud" : "Rectangle";
   const kind = stroke.shape?.kind ?? mark.kind ?? "pen";
   return typeof kind === "string" && kind ? kind[0]!.toUpperCase() + kind.slice(1) : "Markup";
 }

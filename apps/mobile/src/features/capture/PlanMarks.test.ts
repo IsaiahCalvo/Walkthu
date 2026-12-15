@@ -279,3 +279,18 @@ describe("native drawing tools", () => {
     expect(eraserHitTest([markPoint(0.5, 0.5)], 1000, 1000)(expected)).toBe(false);
   });
 });
+
+describe("web PDF text marks", () => {
+  it.each(["highlight", "underline", "strikeout", "squiggly"])("paints and hits only %s runs", (kind) => {
+    const quad = (x: number) => [markPoint(x, .2), markPoint(x + .2, .2), markPoint(x, .24), markPoint(x + .2, .24)];
+    const stroke = makeStroke("rectangle", [markPoint(.1, .2), markPoint(.9, .24)]);
+    stroke.textMarkup = { kind, text: "one two", quads: [quad(.1), quad(.7)] };
+    const paths = drawing(stroke);
+    expect(paths).toHaveLength(2);
+    expect(paths[0].props.fill).toBe(kind === "highlight" ? stroke.color : "none");
+    expect(paths[0].props.d.split("L").length).toBeGreaterThan(kind === "squiggly" ? 10 : 1);
+    const y = kind === "strikeout" || kind === "highlight" ? .222 : .234;
+    expect(eraserHitTest([markPoint(.2, y)], 1000, 1000)(stroke)).toBe(true);
+    expect(eraserHitTest([markPoint(.5, .2)], 1000, 1000)(stroke)).toBe(false);
+  });
+});
