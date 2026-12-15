@@ -6,6 +6,8 @@ import { SidePanelHead } from "../side-panel-head";
 import { PANEL_EXIT_MS, useExitPresence } from "../use-exit-presence";
 import { railHoldsOpenWidth, useRailEdgeGlide } from "../use-rail-edge-glide";
 import { usePhoneSheetEscape } from "../use-phone-sheet-escape";
+import { usePhoneWidth } from "../use-phone-width";
+import { useBackLayer } from "@/lib/back-layer";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
@@ -119,6 +121,9 @@ export function GlobalWorkspaceRail({
     onClose: closeSheet,
     reopenTestId: "phone-right-rail-toggle",
   });
+  // On a phone the open rail covers the page: back closes it first.
+  const isPhone = usePhoneWidth();
+  useBackLayer(isPhone && open, closeSheet);
   const wide = railHoldsOpenWidth(open, leaving);
   return (
     <>
@@ -128,7 +133,7 @@ export function GlobalWorkspaceRail({
           data-testid="phone-right-rail-toggle"
           aria-label="Open notes and workspace"
           onClick={() => onOpenChange(true)}
-          className="pointer-events-auto absolute right-2 top-2 z-[65] hidden h-11 w-11 items-center justify-center rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-[var(--text-secondary)] shadow-[var(--shadow-float)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] max-sm:inline-flex"
+          className="pointer-events-auto absolute right-2 top-2 z-[65] hidden h-11 w-11 items-center justify-center rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-[var(--text-secondary)] shadow-[var(--shadow-float)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] phone:inline-flex"
         >
           <WorkspaceIcon name="notes" size={20} color="currentColor" />
         </button>
@@ -142,10 +147,10 @@ export function GlobalWorkspaceRail({
         data-phone-rail="right"
         data-leaving={leaving ? "" : undefined}
         // Survey's right rail: the strip of icons stays on the right edge and
-        // the open panel sits to its left. On phone (<640px) the closed strip
+        // the open panel sits to its left. On a phone (lib/phone-layout.ts) the closed strip
         // hides behind the floating toggle so the plan gets full width (#372).
         className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] ${
-          open || leaving ? "" : "max-sm:hidden"
+          open || leaving ? "" : "phone:hidden"
         }`}
         style={{ width: wide ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100vw" }}
       >
@@ -194,7 +199,7 @@ export function GlobalWorkspaceRail({
           inert={leaving || undefined}
           className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-l border-[var(--rule)] bg-[var(--bg-chrome)]"
         >
-          <div className="flex min-h-0 w-full flex-1 flex-col sm:w-[320px] sm:shrink-0">
+          <div className="flex min-h-0 w-full flex-1 flex-col desk:w-[320px] desk:shrink-0">
             <SidePanelHead
               title={activeLabel}
               onClose={() => onOpenChange(false)}

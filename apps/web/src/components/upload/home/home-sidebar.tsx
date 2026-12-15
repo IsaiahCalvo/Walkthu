@@ -1,10 +1,12 @@
-import type { ReactNode } from "react";
+import { Fragment, type DragEvent, type ReactNode } from "react";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { signOutAction } from "@/app/auth/actions";
 import type { SettingsUser, HomeSection } from "./home-types";
 import { PICK_OFF, PICK_ON } from "./home-control-classes";
 import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-channel";
+import type { ProjectEntry } from "@/lib/suite/project-types";
+import { cachedDropProjects, isDocumentDrag, readDropProjects, useDocumentDrag } from "./document-drag";
 
 // Survey's side menu (KAL-789, KAL-907): a 168px column on the ground with
 // 16px 10px padding, the app's name (15px bold, a 7px dot) on top, 18px to
@@ -16,7 +18,7 @@ const MENU_ROW =
   "group relative flex h-8 w-full items-center gap-2.5 rounded-[6px] px-2.5 text-left text-[13px] leading-4 [&>svg]:size-[15px] [&>svg]:shrink-0 [&>svg]:text-[var(--ink-muted)] pointer-coarse:min-h-[44px] " + PICK_OFF;
 
 const ROW =
-  "group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:w-auto max-sm:shrink-0 max-md:h-auto max-md:min-h-[44px]";
+  "group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] compact:w-auto compact:shrink-0 compact:h-auto compact:min-h-[44px]";
 
 export function EditorialSidebar({
   section,
@@ -55,11 +57,11 @@ export function EditorialSidebar({
     // was drawn under that panel past the column's edge (#962).
     <nav
       aria-label="Home navigation"
-      className="sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 max-sm:static max-sm:h-auto max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:border-r-0 max-sm:border-b max-sm:px-2 max-sm:py-1.5"
+      className="sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 compact:static compact:h-auto compact:w-full compact:flex-row compact:items-center compact:border-r-0 compact:border-b compact:px-2 compact:py-1.5"
       style={{ background: "var(--paper-deep)", borderColor: "var(--rule)" }}
     >
       <p
-        className="mb-4 flex select-none items-center gap-1.5 truncate pl-0 text-[15px] font-bold leading-[21px] tracking-[-0.6px] max-sm:hidden"
+        className="mb-4 flex select-none items-center gap-1.5 truncate pl-0 text-[15px] font-bold leading-[21px] tracking-[-0.6px] compact:hidden"
         style={{ color: "var(--ink)" }}
       >
         {(
@@ -74,8 +76,8 @@ export function EditorialSidebar({
       {items.map((it) => {
         const active = section === it.id;
         return (
+          <Fragment key={it.id}>
           <button
-            key={it.id}
             type="button"
             onClick={() => onChange(it.id)}
             aria-label={it.label}
@@ -93,7 +95,7 @@ export function EditorialSidebar({
             <span className="min-w-0 flex-1 truncate">{it.label}</span>
             {it.count !== undefined ? (
               <span
-                className="tabular-nums max-sm:hidden"
+                className="tabular-nums compact:hidden"
                 style={{ color: loading ? "transparent" : "var(--ink-muted)" }}
                 aria-hidden={loading || undefined}
                 data-testid={`sidebar-${it.id}-count`}
@@ -102,12 +104,14 @@ export function EditorialSidebar({
               </span>
             ) : null}
           </button>
+          {it.id === "projects" ? <ProjectDropList /> : null}
+          </Fragment>
         );
       })}
 
-      <div className="mt-auto max-sm:ml-auto max-sm:mt-0">
+      <div className="mt-auto compact:ml-auto compact:mt-0">
         <button type="button" aria-label="Archive" data-active={section === "archive"} aria-current={section === "archive" ? "page" : undefined}
-          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? PICK_ON : PICK_OFF} max-sm:hidden`}>
+          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? PICK_ON : PICK_OFF} compact:hidden`}>
           <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 shrink-0"
             style={{ color: section === "archive" ? "var(--ink)" : "var(--ink-muted)" }}>
             <ArchiveIcon />
@@ -153,18 +157,18 @@ function ProfileMenu({ user, onChange, onStorage }: {
     };
   }, [open]);
   return (
-    <div ref={ref} className="relative mt-2.5 border-t border-[var(--rule)] pt-2 max-sm:mt-0 max-sm:border-0 max-sm:pt-0">
+    <div ref={ref} className="relative mt-2.5 border-t border-[var(--rule)] pt-2 compact:mt-0 compact:border-0 compact:pt-0">
       <button ref={trigger} type="button" aria-label="Account menu" aria-expanded={open}
-        className={`${ROW} h-auto py-1.5 max-sm:min-w-[44px] max-sm:justify-center ${PICK_OFF}`} onClick={() => setOpen(!open)}>
+        className={`${ROW} h-auto py-1.5 compact:min-w-[44px] compact:justify-center ${PICK_OFF}`} onClick={() => setOpen(!open)}>
         <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
           style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
-        <span className="min-w-0 max-sm:hidden">
+        <span className="min-w-0 compact:hidden">
           <span className="block truncate text-[11.5px] font-semibold leading-tight">{name}</span>
           <span className="block text-[10px] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
         </span>
       </button>
       {open && (
-        <div ref={menuRef} role="menu" aria-label="Account" onKeyDown={menuKeys} className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] max-sm:bottom-auto max-sm:left-auto max-sm:right-0 max-sm:top-full max-sm:mt-1">
+        <div ref={menuRef} role="menu" aria-label="Account" onKeyDown={menuKeys} className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] compact:bottom-auto compact:left-auto compact:right-0 compact:top-full compact:mt-1">
           {/* Survey's account menu (KAL-917): your picture, name and email on
               top, then one row per place, each with its icon. */}
           <div className="-m-1 mb-1 flex items-center gap-2.5 border-b border-[var(--rule)] p-3">
@@ -175,7 +179,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
               {user.email ? <span className="block truncate text-[11px] text-[var(--ink-muted)]">{user.email}</span> : null}
             </span>
           </div>
-          <button type="button" role="menuitem" data-menu-row className={`${MENU_ROW} sm:!hidden`}
+          <button type="button" role="menuitem" data-menu-row className={`${MENU_ROW} roomy:!hidden`}
             onClick={() => { setOpen(false); onChange("archive"); }}>
             <ArchiveIcon /> Archive
           </button>
@@ -284,4 +288,90 @@ function SignOutIcon() {
 
 function ArchiveIcon() {
   return <svg {...iconProps} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7V12L15 14" /></svg>;
+}
+
+/**
+ * While documents are dragged, Projects lists the projects they can move
+ * to, as Survey's side menu does (HubShell's ProjectDropList, KAL-932). A
+ * project under the pointer takes the selected fill and a 2px accent
+ * outline; anything else shows the not-allowed cursor. Only projects this
+ * person may add to are listed.
+ */
+function ProjectDropList() {
+  const drag = useDocumentDrag();
+  const [projects, setProjects] = useState<ProjectEntry[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [overId, setOverId] = useState<string | null>(null);
+
+  // Read afresh on every drag (KAL-931 D8): the last list shows at once,
+  // and the server's answer replaces it, so a project deleted or archived
+  // since (here or in Survey) never takes a drop.
+  useEffect(() => {
+    if (!drag) {
+      setOverId(null);
+      return;
+    }
+    let live = true;
+    setProjects(cachedDropProjects());
+    readDropProjects().then(
+      (list) => { if (live) { setProjects(list); setFailed(false); } },
+      () => { if (live && cachedDropProjects() === null) setFailed(true); },
+    );
+    return () => { live = false; };
+  }, [drag]);
+
+  if (!drag) return null;
+  const over = (event: DragEvent<HTMLElement>, id: string) => {
+    if (!isDocumentDrag(event.dataTransfer)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    if (overId !== id) setOverId(id);
+  };
+  return (
+    <ul
+      aria-label="Move to project"
+      data-testid="project-drop-list"
+      data-menu-motion=""
+      className="mb-1 ml-3.5 grid max-h-[min(50vh,360px)] gap-0.5 overflow-y-auto compact:hidden"
+    >
+      {failed ? (
+        <li className="px-2 py-1 text-[11px] text-[var(--ink-muted)]">Could not load projects</li>
+      ) : projects === null ? (
+        <li className="px-2 py-1 text-[11px] text-[var(--ink-muted)]" role="status">Loading projects…</li>
+      ) : projects.length === 0 ? (
+        <li className="px-2 py-1 text-[11px] text-[var(--ink-muted)]">No projects you can add to</li>
+      ) : projects.map((project) => {
+        const isOver = overId === project.id;
+        return (
+          <li
+            key={project.id}
+            data-project-drop={project.id}
+            data-over={isOver ? "true" : undefined}
+            onDragEnter={(event) => over(event, project.id)}
+            onDragOver={(event) => over(event, project.id)}
+            onDragLeave={(event) => {
+              if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+              setOverId((id) => (id === project.id ? null : id));
+            }}
+            onDrop={(event) => {
+              if (!isDocumentDrag(event.dataTransfer)) return;
+              event.preventDefault();
+              setOverId(null);
+              drag.drop(project);
+            }}
+            className="flex min-h-7 items-center gap-[7px] rounded-[6px] px-2 text-[12px] transition-[background-color,color] duration-[var(--motion-state)]"
+            style={{
+              background: isOver ? "var(--bg-elev-3)" : undefined,
+              outline: isOver ? "2px solid var(--accent)" : undefined,
+              outlineOffset: -2,
+              color: isOver ? "var(--ink)" : "var(--ink-soft)",
+            }}
+          >
+            <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]"><ProjectsIcon /></span>
+            <span className="min-w-0 truncate">{project.name || "Untitled project"}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }

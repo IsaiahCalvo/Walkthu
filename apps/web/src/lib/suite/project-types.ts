@@ -1,5 +1,19 @@
-export type ProjectEntry = { id: string; name: string; role?: string };
-export type ProjectAsset = { id: string; name: string; transferId?: string; hasCloudFile?: boolean };
+export type ProjectEntry = {
+  id: string;
+  name: string;
+  role?: string;
+  /** This person made the project (projects.user_id): only they may delete
+   * it. Absent when the server could not tell. */
+  creator?: boolean;
+};
+export type ProjectAsset = {
+  id: string;
+  name: string;
+  transferId?: string;
+  hasCloudFile?: boolean;
+  /** A Walkthru or Survey document's owner, when this person may read it. */
+  ownerId?: string;
+};
 export type ProjectList = {
   projects: ProjectEntry[];
   previousOffset: number | null;
@@ -17,3 +31,14 @@ export const LOOSE_SURVEY_DOCUMENTS: ProjectEntry = { id: "survey-documents", na
 export const isLooseSurveyDocuments = (projectId: string | null | undefined) => projectId === LOOSE_SURVEY_DOCUMENTS.id;
 
 export type ProjectAssets = { project?: ProjectEntry; walks: ProjectAsset[]; documents: ProjectAsset[]; drawings: ProjectAsset[] };
+
+/** A project of yours in Survey's Archive (deleted from Home or Survey). */
+export type ArchivedProject = {
+  id: string;
+  name: string;
+  archivedAt: string | null;
+  /** When Survey's sweep deletes it forever. */
+  expiresAt: string | null;
+  /** The Survey documents that went to Archive with it. */
+  documentCount: number;
+};

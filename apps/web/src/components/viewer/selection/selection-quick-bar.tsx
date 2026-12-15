@@ -6,6 +6,18 @@
  * and style), Duplicate, Delete, Properties and More. It sits 18px under the
  * mark, turns above it when there is no room, and is gone while the mark is
  * being dragged.
+ *
+ * On a phone (the screen's short side under 600 px) the bar holds Duplicate,
+ * Delete, Properties and More, sized for a finger, as Survey's phone bar
+ * does ('phone-mark-more'). Where the rest goes:
+ *  - Walkthru's own marks: colour and line on the tool bar's style row (the
+ *    StrokeStyleFlyout); More (or a long press) opens the mark menu, which
+ *    holds Edit text, Comment and the rest.
+ *  - A PDF's own rectangle or ellipse: the style row has nothing for it, so
+ *    its menu (More or a long press, imported-shape-menu.tsx) holds
+ *    "Color…", which opens a colour sheet, and Comment.
+ * It keeps clear of the chrome laid over the page there (the pinned bar, the
+ * rail, a sheet).
  */
 
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -15,10 +27,12 @@ import { watchLightPopover } from "@/vendor/survey-color/components/dismissRules
 import { ColourCluster, type ColourChange } from "../markup-style-controls";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
-import { placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
+import { occludedViewerBounds, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { bindSelectionToolbar, placeSelectionMenu, protectedSelection, selectionParts } from "./clear-menu-placement";
 import { longPressMayArm } from "../touch-long-press";
 import "./selection-quick-bar.css";
+import { ACTION_GLYPHS } from "@/components/ui/action-icons";
 
 const QUICK_BAR_WIDTHS = [1, 2, 3, 4, 6, 8] as const;
 const QUICK_BAR_OPACITIES = [25, 50, 75, 100] as const;
@@ -73,12 +87,11 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z" />
     </g>
   ),
+  // Duplicate and Delete are the app's one icon set (components/ui/action-icons.tsx),
+  // the same glyphs Home's and Templates' menus, bars and swipes draw.
   duplicate: (
     <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="15" x2="15" y1="12" y2="18" />
-      <line x1="12" x2="18" y1="15" y2="15" />
-      <rect width="14" height="14" x="8" y="8" rx="1.56" ry="1.56" />
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      {ACTION_GLYPHS.duplicate}
     </g>
   ),
   rotate: (
@@ -89,10 +102,7 @@ const ICONS: Record<string, ReactNode> = {
   ),
   trash: (
     <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 6H5H21" />
-      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z" />
-      <path d="M10 11V17" />
-      <path d="M14 11V17" />
+      {ACTION_GLYPHS.delete}
     </g>
   ),
   expandMenu: (
@@ -110,35 +120,6 @@ const ICONS: Record<string, ReactNode> = {
     </g>
   ),
 };
-
-const NARROW_QUICK_BAR_QUERY = "(max-width: 639px)";
-
-function matchesNarrowQuickBar(): boolean {
-  if (typeof window === "undefined") return false;
-  if (typeof window.matchMedia === "function") {
-    return window.matchMedia(NARROW_QUICK_BAR_QUERY).matches;
-  }
-  return window.innerWidth <= 639;
-}
-
-function useNarrowQuickBar(): boolean {
-  const [narrow, setNarrow] = useState<boolean>(matchesNarrowQuickBar);
-  useLayoutEffect(() => {
-    if (typeof window === "undefined") return;
-    if (typeof window.matchMedia === "function") {
-      const mql = window.matchMedia(NARROW_QUICK_BAR_QUERY);
-      const sync = () => setNarrow(mql.matches);
-      sync();
-      mql.addEventListener("change", sync);
-      return () => mql.removeEventListener("change", sync);
-    }
-    const sync = () => setNarrow(window.innerWidth <= 639);
-    sync();
-    window.addEventListener("resize", sync);
-    return () => window.removeEventListener("resize", sync);
-  }, []);
-  return narrow;
-}
 
 export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>({
   frameRef,
@@ -166,7 +147,25 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   onProperties?: () => void;
   onMore?: (point: { x: number; y: number; touch: boolean }) => void;
 }) {
-  const narrow = useNarrowQuickBar();
+  const phone = usePhoneLayout();
+  const phoneRef = useRef(phone);
+  phoneRef.current = phone;
+  // What the bar holds for this mark. A phone keeps More, as Survey's phone
+  // bar does ('phone-mark-more'), so the mark's menu (Comment, Edit text,
+  // and for a PDF's own shape Color…) stays one tap away; a pick with
+  // nothing to offer draws no empty pill.
+  const showStyle = Boolean(mark && !mark.locked && onStyle && !phone);
+  const showComment = Boolean(onComment && !phone);
+  const showEditText = Boolean(!mark?.locked && onEditText && !phone);
+  const showRotate = Boolean(!mark?.locked && onRotate && !phone);
+  const showDuplicate = Boolean(!mark?.locked && onDuplicate);
+  const showDelete = Boolean(!mark?.locked && onDelete);
+  const showProperties = Boolean(onProperties);
+  const showMore = Boolean(onMore);
+  const actionsBefore = showComment || showEditText || showRotate || showDuplicate || showDelete;
+  const hasAny = showStyle || actionsBefore || showProperties || showMore;
+  const hasAnyRef = useRef(hasAny);
+  hasAnyRef.current = hasAny;
   const touchPress = useRef(false);
   const barRef = useRef<HTMLDivElement | null>(null);
   const lineRef = useRef<HTMLDivElement | null>(null);
@@ -212,7 +211,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         parts ??= selectionParts(target);
         const width = bar.offsetWidth;
         const height = bar.offsetHeight;
-        const bounds = viewerBounds(target);
+        const bounds = phoneRef.current ? occludedViewerBounds(target) : viewerBounds(target);
         const rect = protectedSelection(target, bounds, parts);
         if (!rect && target.getBoundingClientRect().width) {
           if (bar.dataset.visible !== "false") bar.dataset.visible = "false";
@@ -227,7 +226,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           const top = Math.round(side === "below" ? below : Math.max(bounds.top + MARGIN_PX, anchor.top - GAP_PX - height));
           const clear = placeSelectionMenu(target, { width, height }, { left, top }, { bounds, protectedBox: rect });
           // The camera writes its transform directly. Move the bar before paint too.
-          const shown = clear ? "true" : "false";
+          const shown = clear && hasAnyRef.current ? "true" : "false";
           if (bar.dataset.visible !== shown) bar.dataset.visible = shown;
           if (clear) {
             const x = clear.left + "px", y = clear.top + "px";
@@ -269,7 +268,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         width,
         height,
         preferred: place?.side === "above" ? "above" : "below",
-        bounds: viewerBounds(target),
+        bounds: phoneRef.current ? occludedViewerBounds(target) : viewerBounds(target),
       });
       const clear = placeSelectionMenu(target, { width, height }, next, { extra: [bar.getBoundingClientRect()], scrollable: true });
       if (!clear) {
@@ -304,7 +303,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   }, [lineOpen]);
 
   if (typeof document === "undefined") return null;
-  const shown = visible && place !== null;
+  const shown = visible && place !== null && hasAny;
   const button = (label: string, icon: string, onActivate: (element: HTMLButtonElement, touch: boolean) => void, tone?: "danger") => (
     <button
       type="button"
@@ -331,13 +330,14 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           data-survey-part=""
           data-selection-quick-bar=""
           data-visible={shown ? "true" : "false"}
+          data-phone={phone ? "true" : undefined}
           role="toolbar"
           aria-label="Selection actions"
           onPointerDown={(event) => event.stopPropagation()}
           onClick={(event) => event.stopPropagation()}
           onContextMenu={(event) => event.preventDefault()}
         >
-          {mark && !mark.locked && onStyle ? (
+          {mark && !mark.locked && onStyle && !phone ? (
             <>
               <div className="selection-quick-bar__group" data-annotation-color-trigger="">
                 <ColourCluster
@@ -347,7 +347,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
                   fillColor={mark.fillable ? mark.fillColor : undefined}
                   fillOpacity={mark.fillable ? mark.fillOpacity : undefined}
                   hasFill={mark.fillable}
-                  swatch={mark.fillable || narrow}
+                  swatch={mark.fillable}
                   lineStyle={mark.lineStyle}
                   onChange={(change: ColourChange) => {
                     const patch: QuickBarStylePatch<S> = {};
@@ -377,24 +377,20 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
               <span className="selection-quick-bar__divider" aria-hidden="true" />
             </>
           ) : null}
-          {onComment ? button("Comment", "comment", onComment) : null}
-          {!mark?.locked ? (
+          {showComment && onComment ? button("Comment", "comment", onComment) : null}
+          {showEditText && onEditText ? button("Edit text", "edit", onEditText) : null}
+          {showRotate && onRotate ? button("Edit rotation", "rotate", onRotate) : null}
+          {showDuplicate && onDuplicate ? button("Duplicate", "duplicate", onDuplicate) : null}
+          {showDelete && onDelete ? button("Delete", "trash", onDelete, "danger") : null}
+          {showProperties && onProperties ? (
             <>
-              {onEditText ? button("Edit text", "edit", onEditText) : null}
-              {onRotate ? button("Edit rotation", "rotate", onRotate) : null}
-              {onDuplicate ? button("Duplicate", "duplicate", onDuplicate) : null}
-              {onDelete ? button("Delete", "trash", onDelete, "danger") : null}
-            </>
-          ) : null}
-          {onProperties ? (
-            <>
-              {!mark?.locked ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
+              {actionsBefore ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
               {button("Properties", "expandMenu", onProperties)}
             </>
           ) : null}
-          {onMore ? (
+          {showMore && onMore ? (
             <>
-              <span className="selection-quick-bar__divider" aria-hidden="true" />
+              {actionsBefore || showProperties || showStyle ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
               {button("More", "more", (element, touch) => {
                 const rect = element.getBoundingClientRect();
                 onMore({ x: rect.left, y: rect.bottom + 4, touch });
@@ -404,7 +400,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         </div>,
         document.body,
       )}
-      {mark && !mark.locked && onStyle && lineOpen && visible
+      {mark && !mark.locked && onStyle && lineOpen && visible && !phone
         ? createPortal(
             <div
               ref={lineCardRef}

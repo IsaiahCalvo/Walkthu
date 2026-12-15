@@ -974,6 +974,9 @@ export function FavoriteToolsDock({
           ref={dockRef}
           data-testid="favorite-tools-dock"
           data-placement={state.placement}
+          // On a phone the bar lies over the page: a selection's quick bar
+          // keeps clear of it (lib/keep-on-screen.ts occludedViewerBounds).
+          data-viewer-occluder={isPhone ? "" : undefined}
           data-preview-placement={previewPlacement}
           style={
             dragActive && !vertical
@@ -982,9 +985,9 @@ export function FavoriteToolsDock({
           }
           className={`pointer-events-auto relative flex ${collapseTowardBottom ? "items-end" : "items-center"} ${
             vertical
-              ? `${sideColumnTall ? "h-72" : "h-auto"} w-10 max-sm:w-12 pointer-coarse:w-12 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
+              ? `${sideColumnTall ? "h-72" : "h-auto"} w-10 phone:w-12 pointer-coarse:w-12 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[var(--shadow-float)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
               : dragActive
-                ? "h-12 w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
+                ? "h-12 w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[var(--shadow-float)] backdrop-blur-md"
                 : "h-full w-max flex-row justify-center bg-transparent px-2"
           } ${dragActive ? "pointer-events-none overflow-hidden" : ""} max-w-full min-w-0 will-change-transform`}
           data-dragging={dragActive ? "true" : "false"}
@@ -1009,7 +1012,7 @@ export function FavoriteToolsDock({
                 menuOpen ? "Close tool set settings" : "Open tool set settings"
               }
               aria-expanded={menuOpen}
-              title="Tool set settings"
+              data-tip="Tool set settings"
               data-control-state={menuOpen ? "open" : "closed"}
               onClick={() => {
                 if (menuOpen) closeControl();
@@ -1019,7 +1022,7 @@ export function FavoriteToolsDock({
                 menuOpen || editing
                   ? "bg-[var(--bg-elev-2)] text-[var(--accent)]"
                   : "text-[var(--text-muted)]"
-              } ${vertical ? "h-8 w-8" : "h-9 w-8"} max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
+              } ${vertical ? "h-8 w-8" : "h-9 w-8"} phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
             >
               <MorphIcon
                 icon={Settings}
@@ -1092,7 +1095,7 @@ export function FavoriteToolsDock({
                           if (reorder.shouldSuppressClick()) return;
                           applyFavorite(favorite);
                         }}
-                        className="relative flex h-8 w-8 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
+                        className="relative flex h-8 w-8 phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
                       >
                         <FavoriteToolFace favorite={favorite} tool={tool} />
                       </button>
@@ -1101,7 +1104,7 @@ export function FavoriteToolsDock({
                       <button
                         type="button"
                         aria-label={`Remove pinned ${favorite.label}`}
-                        title={`Remove ${favorite.label}`}
+                        data-tip={`Remove ${favorite.label}`}
                         onClick={() => removeFavorite(favorite)}
                         className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--bg-chrome)] text-[10px] leading-none text-[var(--text-secondary)] shadow"
                       >
@@ -1129,7 +1132,7 @@ export function FavoriteToolsDock({
                     captureFavoriteToolPreset(activeTool, strokeStyles, selectedNodeTypeId),
                   )
                 }
-                className="flex h-8 w-8 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] disabled:hover:bg-transparent"
+                className="flex h-8 w-8 phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] disabled:hover:bg-transparent"
               >
                 <MorphIcon icon={Plus} size={16} strokeWidth={1.5} reducedMotion="user" />
               </button>
@@ -1148,12 +1151,12 @@ export function FavoriteToolsDock({
               type="button"
               aria-label="Move pinned tools"
               aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown"
-              title="Drag pinned tools, or use arrow keys"
+              data-tip="Drag pinned tools, or use arrow keys"
               onPointerDown={handlePointerDown}
               onKeyDown={handleDockKeyDown}
               className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
                 vertical ? "order-5 h-8 w-8" : "order-5 h-9 w-7"
-              } max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
+              } phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
             >
               <GripIcon vertical={vertical} />
             </button>
@@ -1221,7 +1224,7 @@ export function FavoriteToolsDock({
                                 <button
                                   type="button"
                                   aria-label={`Cancel deleting ${toolSet.name}`}
-                                  title="Cancel"
+                                  data-tip="Cancel"
                                   onClick={() =>
                                     setPendingDeleteToolSetId(null)
                                   }
@@ -1236,7 +1239,7 @@ export function FavoriteToolsDock({
                                 <button
                                   type="button"
                                   aria-label={`Confirm delete ${toolSet.name}`}
-                                  title="Delete"
+                                  data-tip="Delete"
                                   onClick={() => {
                                     store.deleteToolSet(toolSet.id);
                                     setPendingDeleteToolSetId(null);
@@ -1284,7 +1287,7 @@ export function FavoriteToolsDock({
                                   {...dragHandleProps}
                                   aria-label={`Reorder ${toolSet.name}`}
                                   aria-describedby="tool-set-reorder-instructions"
-                                  title="Drag to reorder"
+                                  data-tip="Drag to reorder"
                                   className="flex h-7 w-5 shrink-0 touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] active:cursor-grabbing"
                                 >
                                   <ToolSetGripIcon />
@@ -1312,7 +1315,7 @@ export function FavoriteToolsDock({
                                     aria-expanded={
                                       toolSetActionsId === toolSet.id
                                     }
-                                    title="Tool set actions"
+                                    data-tip="Tool set actions"
                                     onClick={() =>
                                       setToolSetActionsId((current) =>
                                         current === toolSet.id
@@ -1320,7 +1323,7 @@ export function FavoriteToolsDock({
                                           : toolSet.id,
                                       )
                                     }
-                                    className={`flex h-7 w-7 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded transition-colors ${
+                                    className={`flex h-7 w-7 phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded transition-colors ${
                                       toolSetActionsId === toolSet.id
                                         ? "bg-[var(--bg-elev-3)] text-[var(--accent)]"
                                         : "text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
@@ -1401,7 +1404,7 @@ export function FavoriteToolsDock({
                         // menuitemradio sits outside the shared state rule in
                         // globals.css, so it carries its own hover and press;
                         // the chosen set takes the one selected fill.
-                        className={`menu-row flex h-7 w-full items-center rounded text-left transition-colors max-sm:h-11 pointer-coarse:h-11 ${
+                        className={`menu-row flex h-7 w-full items-center rounded text-left transition-colors phone:h-11 pointer-coarse:h-11 ${
                           state.activeToolSetId === toolSet.id
                             ? "cursor-default bg-[var(--bg-elev-3)] text-[var(--text-primary)]"
                             : "cursor-pointer text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] active:bg-[var(--state-pressed)] active:transition-none"
@@ -1811,10 +1814,10 @@ function IconMenuButton({
       aria-label={label}
       aria-checked={role === "menuitemradio" ? checked : undefined}
       aria-pressed={role === "menuitem" && checked ? true : undefined}
-      title={label}
+      data-tip={label}
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-7 w-7 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+      className={`flex h-7 w-7 phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
         checked
           ? "text-[var(--accent)]"
           : "cursor-pointer text-[var(--text-muted)] enabled:hover:bg-[var(--state-hover)] enabled:hover:text-[var(--text-primary)] enabled:active:bg-[var(--state-pressed)] enabled:active:transition-none"
@@ -1884,7 +1887,7 @@ function menuPositionClass(placement: FavoriteDockPlacement) {
   if (placement === "right") return "right-full top-0 mr-2";
   // On a phone the bar is centred between the two rails and the menu is
   // wider than what is left beside the gear, so the menu centres on the bar.
-  return "bottom-full left-0 mb-2 max-sm:left-1/2 max-sm:-ml-28";
+  return "bottom-full left-0 mb-2 phone:left-1/2 phone:-ml-28";
 }
 
 function GripIcon({ vertical }: { vertical: boolean }) {

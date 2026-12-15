@@ -1,0 +1,176 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+/**
+ * The back gesture (and Android's back button) closes the top open sheet or
+ * menu first, as in Survey (src/utils/backNavigation.js, useBackLayer).
+ *
+ * While any layer is open, the page owns one extra history entry at the same
+ * address. Back pops it: the top layer closes, and if more stay open the
+ * entry is put back, so the next back closes the next one. When the last
+ * layer closes some other way (its close button, a tap outside) the entry is
+ * taken off again quietly, so the next back leaves the page as it always did.
+ * The entry never changes the address, so the router and the tabs never hear
+ * about these backs: the one listener here takes them first.
+ *
+ * Each pushed entry carries its own token, so an entry left behind (a reload
+ * while a sheet was open, a navigation that left the entry under a new page)
+ * is never taken for the live one: it is cleared (replaceState) when it is
+ * met with no layer open.
+ */
+
+const MARK = "walkthruBackLayer";
+type Layer = { close: () => void };
+const layers: Layer[] = [];
+let quietBacks = 0;
+let takeOffTimer: ReturnType<typeof setTimeout> | null = null;
+let installedOn: Window | null = null;
+/** The token on the one entry this page pushed and still owns, if any. */
+let liveToken: string | null = null;
+let tokenCount = 0;
+
+function stateOf(win: Window): Record<string, unknown> | null {
+  // A page being torn down (or a test's window after it closes) has no
+  // history to read; nothing is marked there.
+  const state = win.history?.state as unknown;
+  return state && typeof state === "object" ? (state as Record<string, unknown>) : null;
+}
+
+/** Is the current entry the live one this page pushed? */
+function hasMark(win: Window): boolean {
+  return liveToken !== null && stateOf(win)?.[MARK] === liveToken;
+}
+
+/** A mark left from before (another load, another token). */
+function hasStaleMark(win: Window): boolean {
+  const mark = stateOf(win)?.[MARK];
+  return Boolean(mark) && mark !== liveToken;
+}
+
+function clearStaleMark(win: Window) {
+  const state = stateOf(win);
+  if (!state || !(MARK in state)) return;
+  const rest = { ...state };
+  delete rest[MARK];
+  try {
+    win.history.replaceState(rest, "");
+  } catch {
+    // A sandboxed frame may refuse; the entry stays and does no harm.
+  }
+}
+
+function pushMark(win: Window) {
+  const state = stateOf(win) ?? {};
+  tokenCount += 1;
+  liveToken = `${Date.now().toString(36)}-${tokenCount}`;
+  win.history.pushState({ ...state, [MARK]: liveToken }, "");
+}
+
+function onPopState(event: PopStateEvent) {
+  const win = event.currentTarget as Window;
+  if (quietBacks > 0) {
+    // Our own back, taking a closed layer's entry off.
+    quietBacks -= 1;
+    event.stopImmediatePropagation();
+    return;
+  }
+  if (hasMark(win)) return;
+  if (layers.length === 0) {
+    // Landed on an entry left from before: clear it, so it is never taken
+    // for a live one. The router hears this back as it always did.
+    if (hasStaleMark(win)) clearStaleMark(win);
+    return;
+  }
+  // The user's back popped our entry: it closes the top layer, and nothing
+  // else hears it (the address is the same).
+  event.stopImmediatePropagation();
+  liveToken = null;
+  if (hasStaleMark(win)) clearStaleMark(win);
+  const top = layers.pop()!;
+  top.close();
+  sync(win);
+}
+
+function install(win: Window) {
+  if (installedOn === win) return;
+  installedOn = win;
+  win.addEventListener("popstate", onPopState, true);
+  // A reload while a sheet was open leaves its entry marked; nothing is open
+  // now, so it is just a page entry again.
+  if (layers.length === 0 && hasStaleMark(win)) clearStaleMark(win);
+}
+
+function sync(win: Window) {
+  if (!win.history?.pushState) return;
+  if (layers.length > 0) {
+    if (takeOffTimer) {
+      clearTimeout(takeOffTimer);
+      takeOffTimer = null;
+    }
+    if (!hasMark(win) && quietBacks === 0) pushMark(win);
+    return;
+  }
+  if (!hasMark(win)) {
+    // The page moved on (a navigation pushed or replaced the entry): the old
+    // entry is no longer ours to take off.
+    if (!takeOffTimer) liveToken = null;
+    return;
+  }
+  if (takeOffTimer) return;
+  // A moment later, not at once: a sheet that hands over to another keeps
+  // the entry instead of backing off and pushing again.
+  takeOffTimer = setTimeout(() => {
+    takeOffTimer = null;
+    if (layers.length === 0 && hasMark(win)) {
+      liveToken = null;
+      quietBacks += 1;
+      win.history?.back();
+    } else if (layers.length === 0) {
+      liveToken = null;
+    }
+  }, 120);
+}
+
+/** Register an open layer; returns its removal. */
+export function pushBackLayer(close: () => void, win: Window | undefined = typeof window === "undefined" ? undefined : window): () => void {
+  if (!win?.history?.pushState) return () => {};
+  install(win);
+  const entry: Layer = { close };
+  layers.push(entry);
+  sync(win);
+  return () => {
+    const index = layers.indexOf(entry);
+    if (index === -1) return;
+    layers.splice(index, 1);
+    sync(win);
+  };
+}
+
+/** While `open`, the back gesture closes this layer by calling `close`. */
+export function useBackLayer(open: boolean, close: () => void) {
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  }, [close]);
+  useEffect(() => {
+    if (!open) return undefined;
+    return pushBackLayer(() => closeRef.current());
+  }, [open]);
+}
+
+/** How many layers are open (tests). */
+export function backLayerCount(): number {
+  return layers.length;
+}
+
+/** For tests. */
+export function resetBackLayersForTests() {
+  layers.length = 0;
+  quietBacks = 0;
+  if (takeOffTimer) clearTimeout(takeOffTimer);
+  takeOffTimer = null;
+  liveToken = null;
+  installedOn?.removeEventListener("popstate", onPopState, true);
+  installedOn = null;
+}

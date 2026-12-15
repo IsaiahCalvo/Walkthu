@@ -32,7 +32,7 @@ export function TemplatesSkeleton() {
       style={{ background: "var(--paper-deep)" }}
       data-testid="templates-skeleton"
     >
-      <header className={`${PAGE_HEAD} max-sm:flex-wrap max-sm:gap-3 max-sm:px-3`}>
+      <header className={`${PAGE_HEAD} phone:flex-wrap phone:gap-3 phone:px-3`}>
         <div className={`${PAGE_HEAD_TITLE} shrink`}>
           <h1 className={PAGE_TITLE}>Templates</h1>
           <div className={PAGE_HEAD_COUNT} data-testid="templates-skeleton-count">
@@ -41,12 +41,14 @@ export function TemplatesSkeleton() {
             </Skeleton>
           </div>
         </div>
-        <div aria-hidden="true" className={`${PAGE_HEAD_ACTIONS} invisible max-sm:w-full max-sm:justify-start`}>
+        <div aria-hidden="true" className={`${PAGE_HEAD_ACTIONS} invisible phone:w-full phone:justify-start`}>
           <HomeSearchField label="Search templates" value="" onChange={noop} />
         </div>
       </header>
-      <div className="grid flex-1 items-stretch gap-2 px-2 pb-2 max-sm:px-0 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside aria-hidden="true" className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD}`}>
+      {/* The loaded page's own columns (templates-panel.tsx): the list and
+          the editor side by side on a desk, the list alone on a phone. */}
+      <div className="grid flex-1 grid-cols-[240px_minmax(0,1fr)] items-stretch gap-2 px-2 pb-2 lg:grid-cols-[260px_minmax(0,1fr)] phone:grid-cols-1 phone:px-0 phone:pb-0">
+        <aside aria-hidden="true" className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD} phone:rounded-none phone:border-x-0`}>
           <div className={LIST_CARD_HEAD} data-testid="templates-skeleton-head">
             <button type="button" tabIndex={-1} className={`${BUTTON_PRIMARY} invisible`}>
               <svg aria-hidden="true" viewBox="0 0 16 16" />
@@ -62,7 +64,7 @@ export function TemplatesSkeleton() {
             ))}
           </Skeleton>
         </aside>
-        <section aria-hidden="true" className={`min-w-0 overflow-hidden ${PAGE_CARD}`} />
+        <section aria-hidden="true" className={`min-w-0 overflow-hidden ${PAGE_CARD} phone:hidden`} />
       </div>
     </div>
   );

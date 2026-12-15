@@ -19,8 +19,11 @@ import { SearchPanel } from "./floor-rail-search-panel";
 import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
-import { isPhoneWidth, usePhoneWidth } from "./use-phone-width";
+import { usePhoneWidth } from "./use-phone-width";
+import { isPanelsOverlay, usePanelsOverlay } from "@/lib/phone-layout";
 import { usePhoneSheetEscape } from "./use-phone-sheet-escape";
+import { useBackLayer } from "@/lib/back-layer";
+import { PHONE_RAIL_WIDTH } from "./phone-rail-look";
 import { useViewerMode } from "./viewer-mode";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
@@ -51,6 +54,8 @@ type Props = {
   onOpenMarkup?: (row: MarkupRow) => void;
   onOpenImportedComment?: (target: ImportedCommentTarget) => void;
   footerAction?: ReactNode;
+  /** The phone rail's foot: Share above More (phone-rail-foot.tsx). */
+  phoneFoot?: ReactNode;
   pageOrder?: readonly PageOrderReference[];
   pageActions?: SheetPageActions;
 };
@@ -80,16 +85,17 @@ const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as co
  * mount (#958). A clip-path glide waited on the main thread and fell a
  * frame or two behind. It starts shut each time it is drawn
  * (@starting-style) and glides on the panel time, which Reduce motion sets
- * to 0. Only above a phone: there the whole rail slides (globals.css,
- * [data-phone-rail]). 320px is the panel's width (SIDE_PANEL_WIDTH).
+ * to 0. A phone does the same beside its slim strip (phone-rail-look.ts).
+ * The travel is the panel's own width (100%): 320px on a desk
+ * (SIDE_PANEL_WIDTH), the rest of the screen past the strip on a phone.
  */
 const PANEL_SLIDE = {
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:0px_0px] sm:starting:[translate:-320px_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:-320px_0px]",
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:-100%_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:-100%_0px]",
 };
 const PANEL_CONTENTS_HOLD = {
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:0px_0px] sm:starting:[translate:320px_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] sm:[translate:320px_0px]",
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:100%_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:100%_0px]",
 };
 export function FloorRail({
   walkthroughId,
@@ -106,6 +112,7 @@ export function FloorRail({
   onOpenMarkup,
   onOpenImportedComment,
   footerAction,
+  phoneFoot,
   pageOrder,
   pageActions,
 }: Props) {
@@ -126,6 +133,10 @@ export function FloorRail({
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
   const [headActions, setHeadActions] = useState<HTMLDivElement | null>(null);
   const isPhone = usePhoneWidth();
+  // A phone, or a desktop window too narrow for the panel's room (Slide
+  // Over, a window dragged narrow): the strip keeps its place and the open
+  // panel covers the drawing instead of pushing it to nothing.
+  const overlay = usePanelsOverlay();
   // A plan file added from the Pages panel reloads the page; open that panel
   // again so the new pages show where they were added (Walkthu #358).
   useEffect(() => {
@@ -145,7 +156,7 @@ export function FloorRail({
     setActiveTab("comments");
   }, []);
   const closeOnPhone = () => {
-    if (isPhoneWidth()) setIsCollapsed(true);
+    if (isPanelsOverlay()) setIsCollapsed(true);
   };
   const jump = (floorId: string, pageIndex: number) => {
     onJump(floorId, pageIndex);
@@ -159,10 +170,8 @@ export function FloorRail({
     floors,
   });
   // The panel's contents stay drawn (and inert) while it closes, so the rail
-  // folds shut over them instead of cutting to an empty frame. The phone
-  // toggle stays under the rail while the rail slides in over it.
+  // folds shut over them instead of cutting to an empty frame.
   const [panelShown, panelLeaving] = useExitPresence(!isCollapsed, PANEL_EXIT_MS);
-  const [toggleShown] = useExitPresence(isCollapsed, PANEL_EXIT_MS);
   // Neither the slot nor the rail animates its width (SUITE-RULES Motion).
   // The slot takes its new width at once and the drawing column beside it
   // glides over from its old place (lib/panel-glide.ts); the panel's right
@@ -170,28 +179,39 @@ export function FloorRail({
   const slotRef = useRef<HTMLDivElement | null>(null);
   const railRef = useRef<HTMLElement | null>(null);
   const closeSheet = useCallback(() => setIsCollapsed(true), [setIsCollapsed]);
+  // On a phone the open panel is the sheet: opening it from a strip tab
+  // takes focus into it, and Escape hands focus back to that tab.
+  const panelRef = useRef<HTMLDivElement | null>(null);
   usePhoneSheetEscape({
     open: !isCollapsed,
-    sheetRef: railRef,
+    sheetRef: panelRef,
     onClose: closeSheet,
-    reopenTestId: "phone-left-rail-toggle",
+    reopenTestId: `floor-rail-tab-${activeTab}`,
   });
+  // On a phone the open panel covers the page: the back gesture closes it
+  // first, as Survey's (useBackLayer), before it leaves the walk.
+  useBackLayer(isPhone && !isCollapsed, closeSheet);
   const slotWasCollapsed = useRef(isCollapsed);
   useLayoutEffect(() => {
     const wasCollapsed = slotWasCollapsed.current;
     slotWasCollapsed.current = isCollapsed;
     const slot = slotRef.current;
-    // On a phone the slot stays 0 wide and the rail floats over the drawing.
-    if (wasCollapsed === isCollapsed || !slot || isPhone) return;
+    // Where the panel covers the drawing the slot keeps the strip's width
+    // and the rail floats over the drawing: nothing beside it moves.
+    if (wasCollapsed === isCollapsed || !slot || overlay) return;
     // React already gave the slot its new width: put the old one back for
     // one measure, so the column beside it knows where it was drawn.
     slot.style.width = `${wasCollapsed ? SIDE_STRIP_WIDTH : SIDE_OPEN_WIDTH}px`;
     const glide = beginPanelGlide(viewerScopeFor(slot));
     slot.style.width = "";
     glide?.play();
-  }, [isCollapsed, isPhone]);
+  }, [isCollapsed, overlay]);
 
-  if (entries.length === 0) return null;
+  // A walk with no pages yet has no panels to open. A desk shows no rail
+  // then; a phone keeps its slim strip for the foot (Share, More), which
+  // lives nowhere else on a phone.
+  const hasPages = entries.length > 0;
+  if (!hasPages && !(isPhone && phoneFoot)) return null;
 
   const actionsFor = (id: RailTabId) => (activeTab === id ? headActions : null);
   const activeLabel = railTabs.find((tab) => tab.id === activeTab)?.label ?? "";
@@ -206,9 +226,10 @@ export function FloorRail({
   };
 
   return (
-    // The slot holds the rail's place in the row. On a phone it stays 48 px
-    // while the open panel floats over the canvas (368 px of a 390 px screen
-    // would leave the sheet a sliver). Open, it also sits above the pinned
+    // The slot holds the rail's place in the row. On a phone it is the slim
+    // rail, always on screen as Survey's (44 px: the panel tabs, then Share
+    // and More at its foot), and the open panel floats over the canvas (368
+    // px of a 390 px screen would leave the sheet a sliver). Open, it also sits above the pinned
     // tools bar (z-75), which would otherwise cover the strip's footer tools.
     // So does an open share menu, which on a small phone reaches over that bar.
     // On a phone it stays above the right rail's corner button (z-90)
@@ -217,28 +238,17 @@ export function FloorRail({
       ref={slotRef}
       data-testid="floor-rail-slot"
       className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 ${
-        isCollapsed ? "w-12 max-sm:w-0" : "w-[368px] max-sm:w-0"
+        isCollapsed || overlay ? "w-12 phone:w-11" : "w-[368px] phone:w-11"
       }`}
-      style={isPhone && panelShown ? { zIndex: 91 } : undefined}
+      style={overlay && panelShown ? { zIndex: 91 } : undefined}
     >
-    {toggleShown ? (
-      <button
-        type="button"
-        data-testid="phone-left-rail-toggle"
-        aria-label="Open pages and panels"
-        onClick={() => setIsCollapsed(false)}
-        className="pointer-events-auto absolute left-2 top-2 z-[65] hidden h-11 w-11 items-center justify-center rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-[var(--text-secondary)] shadow-[var(--shadow-float)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] max-sm:inline-flex"
-      >
-        <RailIcon name="pages" size={20} color="currentColor" />
-      </button>
-    ) : null}
     <aside
       ref={railRef}
       data-testid="floor-rail"
       data-open={!isCollapsed}
-      // Phone: the rail slides in from the left and back out (globals.css,
-      // [data-phone-rail]); it hides only once it is off screen.
-      data-phone-rail="left"
+      // Phone: the slim strip always shows, and the panel slides out from
+      // under it over the drawing, as on a desk (PANEL_SLIDE), never the
+      // whole rail from the screen's edge.
       data-leaving={panelLeaving ? "" : undefined}
       // z-50 (on the slot) so the rail paints OVER the pin popup (popup is
       // z-10 and lives in the sibling `[data-popup-portal]` container; the
@@ -248,24 +258,34 @@ export function FloorRail({
       // theirs. Its left edge cuts off the panel while it waits under the
       // strip (PANEL_SLIDE); the other three sides reach far out, so menus
       // are never cut.
-      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] max-sm:bg-[var(--bg-chrome)] sm:[clip-path:inset(-9999px_-9999px_-9999px_0px)] ${
-        isCollapsed && !panelLeaving ? "max-sm:hidden" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
+      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] phone:bg-[var(--bg-chrome)] [clip-path:inset(-9999px_-9999px_-9999px_0px)] ${
+        overlay && (!isCollapsed || panelLeaving) ? "shadow-[var(--shadow-float)]" : ""
       }`}
       style={{
-        width: railHoldsOpenWidth(!isCollapsed, panelLeaving) ? `${SIDE_OPEN_WIDTH}px` : `${SIDE_STRIP_WIDTH}px`,
+        width: railHoldsOpenWidth(!isCollapsed, panelLeaving)
+          ? `${SIDE_OPEN_WIDTH}px`
+          : `${isPhone ? PHONE_RAIL_WIDTH : SIDE_STRIP_WIDTH}px`,
         fontFamily: FONT_FAMILY,
       }}
     >
       <div
-        className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${SIDE_STRIP_SHORT_SCREEN}`}
+        data-testid="floor-rail-strip"
+        // On a phone the foot (Share, More) stays pinned and only the tabs
+        // scroll, so a phone held sideways keeps both in reach (Survey's
+        // short-screen rail); a desk's short screen scrolls the whole strip.
+        className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] phone:w-11 ${SIDE_STRIP_SHORT_SCREEN} phone:overflow-hidden`}
       >
-        <div className={`${SIDE_STRIP_TABS} shrink-0`}>
-          {railTabs.map((tab) => {
+        <div
+          data-testid="floor-rail-tabs"
+          className={`${SIDE_STRIP_TABS} shrink-0 phone:min-h-0 phone:shrink phone:overflow-y-auto phone:overflow-x-hidden phone:overscroll-y-contain phone:px-0 phone:[scrollbar-width:none] phone:[&::-webkit-scrollbar]:hidden`}
+        >
+          {(hasPages ? railTabs : []).map((tab) => {
             const isOpen = !isCollapsed && activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
+                data-testid={`floor-rail-tab-${tab.id}`}
                 onClick={() => pickTab(tab.id)}
                 aria-label={tab.label}
                 aria-pressed={isOpen}
@@ -278,9 +298,11 @@ export function FloorRail({
             );
           })}
         </div>
-        {footerAction ? (
-          <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1">
-            <div data-rail-foot-actions="">{footerAction}</div>
+        {footerAction || (isPhone && phoneFoot) ? (
+          <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1 phone:px-0">
+            {footerAction ? <div data-rail-foot-actions="">{footerAction}</div> : null}
+            {/* Survey's phone rail foot: Share above More, beside their menus. */}
+            {isPhone && phoneFoot ? <div className={footerAction ? "mt-1 border-t border-[var(--rule)] pt-1" : ""}>{phoneFoot}</div> : null}
           </div>
         ) : null}
       </div>
@@ -290,7 +312,11 @@ export function FloorRail({
           while the rail widens or narrows, so nothing rewraps mid-glide; the
           outer box clips them. */}
           <div
+            ref={panelRef}
             data-testid="floor-rail-panel"
+            // On a phone the open panel lies over the page: a selection's
+            // quick bar keeps clear of it.
+            data-viewer-occluder={overlay && panelShown ? "" : undefined}
             data-panel-glide-sync=""
             inert={panelLeaving || undefined}
             className={`${panelShown ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${
@@ -299,7 +325,7 @@ export function FloorRail({
           >
           <div
             data-panel-glide-sync=""
-            className={`flex min-h-0 w-full flex-1 flex-col sm:w-[320px] sm:shrink-0 ${
+            className={`flex min-h-0 w-full flex-1 flex-col desk:w-[320px] desk:shrink-0 ${
               panelLeaving ? PANEL_CONTENTS_HOLD.shut : PANEL_CONTENTS_HOLD.open
             }`}
           >

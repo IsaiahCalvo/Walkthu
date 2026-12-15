@@ -25,7 +25,7 @@ import {
 } from "./home-control-classes";
 import { HomeSearchField } from "./home-search-field";
 import { EditorialSidebar } from "./home-sidebar";
-import { useHomeWide } from "./home-pointer";
+import { useHomeTwoPane } from "./home-pointer";
 import { ROW_PICTURE_HEIGHT } from "../walkthrough-thumbnail";
 
 const ROWS = 7;
@@ -45,9 +45,9 @@ function Line({ className = "", w, h = 9 }: { className?: string; w: number | st
 export function HomeSkeleton({ preview: previewWanted = true }: { preview?: boolean }) {
   // The Preview shows beside the list only in a desktop-wide window, as on
   // the loaded screen, and the rows take the columns they will have.
-  const preview = useHomeWide() && previewWanted;
+  const preview = useHomeTwoPane() && previewWanted;
   return (
-    <div className="flex h-full min-h-0 max-sm:flex-col" data-testid="home-skeleton">
+    <div className="flex h-full min-h-0 phone:flex-col" data-testid="home-skeleton">
       <EditorialSidebar
         section="home"
         onChange={() => {}}
@@ -60,20 +60,20 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         style={{ background: "var(--paper-deep)" }}
       >
         <header
-          className={`${PAGE_HEAD} max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-1.5`}
+          className={`${PAGE_HEAD} phone:grid phone:grid-cols-[auto_minmax(0,1fr)] phone:items-center phone:gap-2 phone:px-3 phone:py-1.5`}
         >
           <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
             <h1 className={PAGE_TITLE}>Documents</h1>
-            <div className={`${PAGE_HEAD_COUNT} max-sm:mt-0 max-sm:h-auto`} data-testid="home-skeleton-count">
+            <div className={`${PAGE_HEAD_COUNT} phone:mt-0 phone:h-auto`} data-testid="home-skeleton-count">
               <Skeleton label="Loading documents…" className="flex items-center">
                 <SkeletonBlock w={78} h={9} />
               </Skeleton>
             </div>
           </div>
           {/* The loaded head's own controls, unseen, so the head is its height. */}
-          <div aria-hidden="true" className={`${PAGE_HEAD_ACTIONS} invisible max-sm:contents`} data-testid="home-skeleton-actions">
+          <div aria-hidden="true" className={`${PAGE_HEAD_ACTIONS} invisible phone:contents`} data-testid="home-skeleton-actions">
             <HomeSearchField label="Search documents" value="" onChange={noop} />
-            <div className="flex flex-none items-center gap-1.5 max-sm:col-span-2 max-sm:flex-wrap">
+            <div className="flex flex-none items-center gap-1.5 phone:col-span-2 phone:flex-wrap">
               <button type="button" tabIndex={-1} className={BUTTON}>Select</button>
               <button type="button" tabIndex={-1} className={BUTTON_PRIMARY}>
                 <svg aria-hidden="true" viewBox="0 0 16 16" />
@@ -84,13 +84,13 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         </header>
         <section
           aria-hidden="true"
-          className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} max-sm:mx-0 max-sm:mb-0 max-sm:rounded-none max-sm:border-x-0 ${
-            preview ? "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
+          className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-0 phone:mb-0 phone:rounded-none phone:border-x-0 ${
+            preview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
           }`}
           data-testid="home-skeleton-card"
         >
           <Skeleton label="Loading documents…" className="home-ledger-scroll min-h-0 min-w-0 overflow-hidden">
-            <div className={`${LEDGER_HEAD} ${ledgerGridClass(preview)} max-sm:hidden`} data-testid="home-skeleton-head">
+            <div className={`${LEDGER_HEAD} ${ledgerGridClass(preview)} phone:hidden`} data-testid="home-skeleton-head">
               <span />
               <span />
               <Line className="px-[14px]" w={22} h={8} />
@@ -107,7 +107,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
                 </span>
                 <span className="flex min-w-0 flex-col justify-center px-[14px] py-3">
                   <Line className="text-[13px] font-semibold" w={skeletonWidth(i)} h={11} />
-                  <Line className="hidden text-[12px] leading-[1.4] max-sm:block" w={skeletonWidth(i + 3, 0.6)} />
+                  <Line className="hidden text-[12px] leading-[1.4] phone:block" w={skeletonWidth(i + 3, 0.6)} />
                 </span>
                 <span className="home-col-project min-w-0 py-3 pr-3 text-[12px]">
                   <Line w={skeletonWidth(i + 5, 0.7)} />
@@ -125,7 +125,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
           </Skeleton>
           {preview ? (
             <aside
-              className="box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] max-md:hidden"
+              className="box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
               style={{ borderColor: "var(--rule)" }}
               data-testid="home-skeleton-preview"
             >

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { tidyCanvasMenu, type CanvasMenuItem } from "@/components/viewer/canvas-context-menu";
-import { keepOnScreenFit, placeHangingPopover, placeMenuAtPoint, placeSubmenu } from "./keep-on-screen";
+import { keepOnScreenFit, occlusionInsets, placeHangingPopover, placeMenuAtPoint, placeSubmenu } from "./keep-on-screen";
 
 const viewport = { width: 1280, height: 600 };
 const noop = () => undefined;
@@ -96,5 +96,22 @@ describe("tidyCanvasMenu", () => {
       },
     ]);
     expect(arrange !== "separator" && arrange.disabled).toBe(true);
+  });
+});
+
+describe("occlusionInsets (the phone's chrome laid over the page)", () => {
+  const area = { left: 0, top: 0, right: 390, bottom: 844 };
+
+  it("a bar across the foot covers the bottom, a rail down the side covers that side", () => {
+    expect(occlusionInsets(area, [{ left: 40, top: 780, right: 350, bottom: 844 }])).toEqual({ left: 0, top: 0, right: 0, bottom: 64 });
+    expect(occlusionInsets(area, [{ left: 0, top: 48, right: 36, bottom: 800 }])).toEqual({ left: 36, top: 0, right: 0, bottom: 0 });
+    expect(occlusionInsets(area, [{ left: 0, top: 0, right: 390, bottom: 48 }])).toEqual({ left: 0, top: 48, right: 0, bottom: 0 });
+  });
+
+  it("ignores what lies outside the page area and always leaves 80px", () => {
+    expect(occlusionInsets(area, [{ left: 0, top: 900, right: 390, bottom: 960 }])).toEqual({ left: 0, top: 0, right: 0, bottom: 0 });
+    // A sheet edge to edge across is a sheet even when taller than wide.
+    expect(occlusionInsets(area, [{ left: 0, top: 400, right: 390, bottom: 844 }])).toEqual({ left: 0, top: 0, right: 0, bottom: 444 });
+    expect(occlusionInsets(area, [{ left: 0, top: 20, right: 390, bottom: 844 }]).bottom).toBe(0);
   });
 });

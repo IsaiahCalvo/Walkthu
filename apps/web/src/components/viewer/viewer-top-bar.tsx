@@ -6,6 +6,7 @@ import { formatExpiryLabel } from "@/lib/share-links";
 import type { AudioRecordingRecord, FloorRecord } from "@/lib/walkthroughs";
 import { PinnedToolsToggle } from "./pinned-tools-toggle";
 import { ViewerShareMenu } from "./viewer-share-menu";
+import { usePhoneWidth } from "./use-phone-width";
 
 type Props = {
   walkthroughId: string;
@@ -32,10 +33,11 @@ export function ViewerTopBar({
 }: Props) {
   const { mode, shareCreatedAt, shareExpiresAt, invite } = useViewerMode();
   const isReadonly = mode === "readonly";
+  const isPhone = usePhoneWidth();
   return (
     <div
       data-testid="viewer-top-bar"
-      className="flex min-w-max items-center justify-end gap-2 max-sm:gap-1"
+      className="flex min-w-max items-center justify-end gap-2 phone:gap-1"
     >
       <span className="sr-only">{title}</span>
 
@@ -60,13 +62,13 @@ export function ViewerTopBar({
           {invite ? (
             <span>
               View only
-              <span className="max-sm:hidden">. Ask the owner if you need to edit.</span>
+              <span className="phone:hidden">. Ask the owner if you need to edit.</span>
             </span>
           ) : (
           <span>
-            Read-only<span className="max-sm:hidden"> share view</span>
+            Read-only<span className="phone:hidden"> share view</span>
             {/* The dates don't fit a phone's bar; they would push it wide. */}
-            <span className="max-sm:hidden">
+            <span className="phone:hidden">
               {shareCreatedAt
                 ? `. Shared ${new Date(shareCreatedAt).toLocaleDateString()}`
                 : ""}
@@ -83,13 +85,17 @@ export function ViewerTopBar({
               pinned tools, then Share with export inside. Start, Walkthru's
               own main action, stays last. */}
           <PinnedToolsToggle />
-          <ViewerShareMenu
-            walkthroughId={walkthroughId}
-            title={title}
-            floors={floors}
-            activeFloorId={activeFloorId}
-          />
-          <span className="chrome-divider max-sm:hidden" aria-hidden="true" />
+          {/* On a phone Share sits at the foot of the left rail, above More
+              (phone-rail-foot.tsx). Mounted once, so saving back runs once. */}
+          {isPhone ? null : (
+            <ViewerShareMenu
+              walkthroughId={walkthroughId}
+              title={title}
+              floors={floors}
+              activeFloorId={activeFloorId}
+            />
+          )}
+          <span className="chrome-divider phone:hidden" aria-hidden="true" />
           <RecordingToggle
             walkthroughId={walkthroughId}
             activeRecordingId={activeRecordingId}

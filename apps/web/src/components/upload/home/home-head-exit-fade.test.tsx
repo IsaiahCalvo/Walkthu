@@ -40,7 +40,7 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     initialUpdatedAtReferenceTimeMs: Date.parse("2026-05-29T12:00:00Z"),
     walkthroughs: [walkthrough("a"), walkthrough("b")],
     templates: [],
-    selectMode: true,
+    selectMode: false,
     selectedIds: new Set<string>(),
     deleteError: null,
     onToggleSelect: vi.fn(),
@@ -78,11 +78,11 @@ afterEach(() => {
 });
 
 describe("Home's page head fades out the buttons that go", () => {
-  it("keeps Share and Delete drawn where they were while they fade out", () => {
-    const view = render(<HomeIndex {...props({ selectedIds: new Set(["a"]) })} />);
+  it("keeps the Select-mode actions drawn where they were while they fade out", () => {
+    const view = render(<HomeIndex {...props({ selectMode: true })} />);
     view.rerender(<HomeIndex {...props()} />);
     const ghosts = Array.from(document.querySelectorAll<HTMLElement>("[data-exit-ghost]"));
-    expect(ghosts.map((ghost) => ghost.dataset.homeControl).sort()).toEqual(["delete", "share"]);
+    expect(ghosts.map((ghost) => ghost.dataset.homeControl).sort()).toEqual(["all", "copy", "delete", "duplicate", "move", "share"]);
     for (const ghost of ghosts) {
       const [fade] = fake.on(ghost);
       expect(fade.keyframes).toEqual([{ opacity: 1 }, { opacity: 0 }]);
@@ -99,23 +99,23 @@ describe("Home's page head fades out the buttons that go", () => {
   });
 
   it("drops the ghosts when the fade ends", () => {
-    const view = render(<HomeIndex {...props({ selectedIds: new Set(["a"]) })} />);
+    const view = render(<HomeIndex {...props({ selectMode: true })} />);
     view.rerender(<HomeIndex {...props()} />);
     for (const ghost of document.querySelectorAll<HTMLElement>("[data-exit-ghost]")) fake.on(ghost)[0].finish();
     expect(document.querySelectorAll("[data-exit-ghost]")).toHaveLength(0);
   });
 
   it("a ghost is never taken for a control on the next change", () => {
-    const view = render(<HomeIndex {...props({ selectedIds: new Set(["a"]) })} />);
+    const view = render(<HomeIndex {...props({ selectMode: true })} />);
     view.rerender(<HomeIndex {...props()} />);
-    view.rerender(<HomeIndex {...props({ selectedIds: new Set(["b"]) })} />);
+    view.rerender(<HomeIndex {...props({ selectMode: true })} />);
     expect(fake.on(control("share"))[0].keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
     expect(document.querySelectorAll('[data-home-control="share"]:not([data-exit-ghost])')).toHaveLength(1);
   });
 
   it("goes at once under Reduce motion", () => {
     setReducedMotion(true);
-    const view = render(<HomeIndex {...props({ selectedIds: new Set(["a"]) })} />);
+    const view = render(<HomeIndex {...props({ selectMode: true })} />);
     view.rerender(<HomeIndex {...props()} />);
     expect(document.querySelectorAll("[data-exit-ghost]")).toHaveLength(0);
     expect(fake.calls).toHaveLength(0);

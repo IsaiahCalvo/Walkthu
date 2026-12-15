@@ -17,7 +17,7 @@ let phone = true;
 beforeEach(() => {
   phone = true;
   window.matchMedia = ((query: string) => ({
-    matches: query.includes("max-width: 639px") ? phone : false,
+    matches: query.includes("max-device-width: 599px") ? phone : false,
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},
@@ -190,10 +190,20 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     const toolbar = readFileSync(join(__dirname, "viewer-toolbar.tsx"), "utf8");
     expect(toolbar).toContain("viewer-toolbar-history");
     expect(toolbar).toContain("viewer-toolbar-actions");
-    const narrowPhone = css.slice(css.indexOf("@media (max-width: 439px)"));
+    const narrowPhone = css.slice(css.indexOf("and (max-width: 439px) {"));
     expect(narrowPhone).toMatch(/\.viewer-toolbar-actions\s*\{\s*grid-column: 1 \/ -1;\s*grid-row: 1;/);
     expect(narrowPhone).toMatch(/\.viewer-toolbar-history\s*\{\s*grid-column: 1;\s*grid-row: 2;/);
     expect(narrowPhone).toMatch(/\.viewer-tool-row-scroller\s*\{\s*grid-column: 2 \/ -1;/);
+  });
+
+  it("goes back to one header row on a phone held sideways, as Survey's short-screen rule", () => {
+    const css = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
+    const at = css.indexOf("(orientation: landscape) and (max-height: 500px)");
+    expect(at).toBeGreaterThan(css.indexOf("and (max-width: 439px) {"));
+    const landscape = css.slice(css.lastIndexOf("@media", at), css.indexOf("\n}\n", at));
+    expect(landscape).toContain("max-device-width: 599px");
+    expect(landscape).toMatch(/\.viewer-toolbar-grid \{\s*height: 48px;\s*grid-template-rows: 48px;/);
+    expect(landscape).toMatch(/\.viewer-tool-row-scroller \{\s*grid-column: 2;\s*grid-row: 1;/);
   });
 
   it("gives the tool row its own line under the header, so it is never squeezed to nothing (#537)", () => {

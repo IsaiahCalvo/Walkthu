@@ -3,6 +3,7 @@
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
+import { useBackLayer } from "@/lib/back-layer";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { nodeListFileName } from "@/lib/node-list-export";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
@@ -20,9 +21,12 @@ import { SaveBackToOneDrive } from "./save-back-to-onedrive";
 import { useFloorSaveBack } from "./use-floor-save-back";
 import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
 import { useNodeSheetSync } from "./use-node-sheet-sync";
+import { useViewerSaveBack } from "./viewer-save-back";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile, useViewerMode } from "./viewer-mode";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
+import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom } from "./phone-rail-look";
+import "./phone-rail.css";
 import { DownloadRowIcon, ShareMenuSeparator } from "./share-menu-icons";
 
 type Props = {
@@ -30,6 +34,9 @@ type Props = {
   title: string;
   floors: ReadonlyArray<FloorRecord>;
   activeFloorId: string | null;
+  /** "rail": the phone's left rail foot, where the menu opens beside the
+   * button, bottom edges lined up (SUITE-RULES, "Where things sit"). */
+  placement?: "top" | "rail";
 };
 
 /**
@@ -42,11 +49,18 @@ export function ViewerShareMenu({
   title,
   floors,
   activeFloorId,
+  placement = "top",
 }: Props) {
+  const rail = placement === "rail";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [railBottom, setRailBottom] = useState<number | null>(null);
+  // On the phone the back gesture closes the menu first (Survey's useBackLayer).
+  useBackLayer(rail && menuOpen, () => setMenuOpen(false));
   // The menu slides back up and fades on the menu exit time when it closes.
   const [menuShown, menuLeaving] = useExitPresence(menuOpen);
   const [shareOpen, setShareOpen] = useState(false);
+  // So does the Share dialog it opens there.
+  useBackLayer(rail && shareOpen, () => setShareOpen(false));
   const csvPending = useRef(false);
   const [csvBusy, setCsvBusy] = useState(false);
   const [csvError, setCsvError] = useState<string | null>(null);
@@ -91,10 +105,14 @@ export function ViewerShareMenu({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const menuKeys = useMenuKeyboard({ open: menuOpen, menuRef, triggerRef, onClose: closeMenu });
-  // Mounted with the top bar, not the menu, so saving back on its own keeps
-  // running while the menu is shut.
-  const saveBack = useFloorSaveBack({ walkthroughId, floors, activeFloorId, title, enabled: !deviceFile });
-  const sheet = useNodeSheetSync({ walkthroughId, enabled: !deviceFile });
+  // Saving back and the Excel sync run with the viewer, once
+  // (viewer-save-back.tsx), so they keep going wherever Share is drawn, or
+  // when it is not. A menu used alone, with no viewer round it, runs its own.
+  const viewerSaveBack = useViewerSaveBack();
+  const ownSaveBack = useFloorSaveBack({ walkthroughId, floors, activeFloorId, title, enabled: !viewerSaveBack && !deviceFile });
+  const ownSheet = useNodeSheetSync({ walkthroughId, enabled: !viewerSaveBack && !deviceFile });
+  const saveBack = viewerSaveBack?.saveBack ?? ownSaveBack;
+  const sheet = viewerSaveBack?.sheet ?? ownSheet;
   const attention = saveBack.needsAttention || sheet.needsAttention;
 
   useEffect(() => {
@@ -127,13 +145,20 @@ export function ViewerShareMenu({
             role={menuLeaving ? undefined : "menu"}
             aria-label={menuLeaving ? undefined : "Share or export"}
             data-rail-menu=""
-            data-menu-motion=""
+            data-menu-motion={rail ? "right" : ""}
             {...leavingProps(menuLeaving)}
             // Opens down from the top bar, right edges lined up, as Survey's
             // export menu does. A short screen scrolls the menu, not the page.
             // As wide as its longest row, as Survey's, so no label wraps
             // (#900); never wider than the screen.
-            className="absolute right-0 top-full z-[90] mt-2 max-h-[calc(100dvh-64px)] w-max min-w-56 max-w-[min(22rem,calc(100vw-16px))] overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"
+            // On the phone's rail it opens beside its button instead, bottom
+            // edges lined up, as Survey's phone rail menus do.
+            data-placement={placement}
+            style={rail ? { left: RAIL_MENU_LEFT, bottom: railBottom ?? 8 } : undefined}
+            className={`${rail
+              ? "fixed max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-64px)] max-w-[calc(100vw-60px)]"
+              : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))]"
+            }${rail ? " phone-rail-menu" : ""} z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]`}
           >
             {guestSession || editInvite ? null : (
               <button
@@ -225,7 +250,7 @@ export function ViewerShareMenu({
             {deviceFile || guestSession || editInvite ? null : <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} />}
           </div>
         ) : null}
-        <span className="inline-flex" data-tip="Share or export" data-tip-side="below">
+        <span className="inline-flex" data-tip="Share or export" data-tip-side={rail ? "right" : "below"}>
           <button
             type="button"
             ref={triggerRef}
@@ -233,8 +258,11 @@ export function ViewerShareMenu({
             aria-label={attention ? "Share or export: OneDrive needs you" : "Share or export"}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-            className={`${TOP_BAR_BUTTON} relative`}
+            onClick={(event) => {
+              if (rail) setRailBottom(railMenuBottom(event.currentTarget));
+              setMenuOpen((open) => !open);
+            }}
+            className={`${rail ? PHONE_RAIL_BUTTON : TOP_BAR_BUTTON} relative`}
           >
             <ShareIcon className="h-4 w-4" />
             {attention ? (

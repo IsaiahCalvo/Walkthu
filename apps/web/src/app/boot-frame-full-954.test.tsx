@@ -11,6 +11,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { FrameReady } from "@/components/frame-ready";
 import { bootFrameShown, markFrameReady } from "@/lib/boot-frame";
+import { PHONE_LAYOUT_MEDIA } from "@/lib/phone-layout";
 
 const html = readFileSync(new NodeURL("../../index.html", import.meta.url), "utf8");
 const script = readFileSync(new NodeURL("../../public/boot-frame.js", import.meta.url), "utf8");
@@ -62,11 +63,30 @@ describe("index.html paints the whole frame (#954)", () => {
 
   it("draws the real sizes: Home's 168px side menu, a 57px row on a phone, a walk's 36px bar and 48px rails", () => {
     expect(rule("#boot-frame .boot-home-menu")).toContain("width: 168px");
-    const phone = html.slice(html.indexOf("@media (max-width: 639px)"));
+    // KAL-931: the phone row follows the suite's one phone rule
+    // (PHONE_LAYOUT_MEDIA), never a window width.
+    expect(html).not.toContain("max-width: 639px");
+    const media = `@media ${PHONE_LAYOUT_MEDIA} {`;
+    const home = html.indexOf(media, html.indexOf("Home on a phone"));
+    expect(home).toBeGreaterThan(-1);
+    const phone = html.slice(home, html.indexOf("\n      }\n", home));
+    expect(phone).toContain('html[data-boot-page="home"] #boot-frame .boot-body');
     expect(phone).toContain("height: 57px");
     expect(rule('html[data-boot-page="walk"] #boot-frame .boot-walk-bar')).toContain("height: 36px");
     expect(rule('html[data-boot-page="walk"] #boot-frame .boot-walk-rail')).toContain("width: 48px");
     expect(rule("#boot-frame .boot-strip")).toContain("height: 32px");
+  });
+});
+
+describe("a walk's frame on a phone (KAL-934)", () => {
+  it("draws the phone viewer's frame on the phone rule: a 96px header, the 44px left strip, no right strip", () => {
+    const media = "@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {";
+    const phone = html.slice(html.indexOf(media), html.indexOf("\n      }\n", html.indexOf(media)));
+    expect(phone).toMatch(/\.boot-walk-bar \{\s*height: 96px;/);
+    expect(phone).toMatch(/\.boot-walk-rail:first-child \{\s*width: 44px;/);
+    expect(phone).toMatch(/\.boot-walk-rail:last-child \{\s*display: none;/);
+    const sideways = html.slice(html.indexOf("(orientation: landscape) and (max-height: 500px)"));
+    expect(sideways).toMatch(/\.boot-walk-bar \{\s*height: 48px;/);
   });
 });
 

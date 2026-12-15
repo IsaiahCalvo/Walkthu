@@ -1,0 +1,292 @@
+"use client";
+
+import { useRef, useState, type ReactNode } from "react";
+import { buttonClass } from "./home-control-classes";
+import { selectAllCheckState, selectAllState, selectModeActionState } from "./document-selection";
+import { HomeRowMenu, menuAtButton, type RowMenuAt } from "./home-row-menu";
+import { ACTION_ICONS, MoreDots } from "@/components/ui/action-icons";
+
+/**
+ * Home's Select mode, one control set for Documents, Projects and Archive,
+ * copied from Survey's SelectModeButtons (KAL-932):
+ *
+ *   [All] [Duplicate] [Move] [Copy] [Share] [Delete] ... then Done
+ *
+ * Each action is a 28px icon button (44px on a phone) whose words are its
+ * name and tooltip. With nothing picked every action is off and its tooltip
+ * says what is missing; an action the picks can't take says why, and on a
+ * tap (a phone has no hover) the reason shows as a toast through `onExplain`.
+ * "All" is a word and reads "None" once everything is picked.
+ */
+export type SelectAction = {
+  key: string;
+  label: string;
+  /** The verb in "Select something to …". */
+  verb: string;
+  icon: ReactNode;
+  danger?: boolean;
+  /** True (default), false, or the reason in words why these picks can't. */
+  can?: boolean | string | null;
+  run: () => void;
+  testId?: string;
+};
+
+const ICON_BUTTON =
+  "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:w-11";
+const PHONE_ICON_BUTTON = "h-11 w-11 [&_svg]:!h-[18px] [&_svg]:!w-[18px]";
+
+/** On a phone this many actions show; the rest fold into More, so the bar
+ * never scrolls sideways (Survey's "⋯ More actions"). */
+export const PHONE_INLINE_ACTIONS = 2;
+
+/** Which actions show and which fold into More. The red one stays out on a
+ * phone only if it fits; desktop shows every one. */
+export function splitBarActions<T>(actions: readonly T[], phone: boolean): { inline: T[]; more: T[] } {
+  if (!phone || actions.length <= PHONE_INLINE_ACTIONS + 1) return { inline: [...actions], more: [] };
+  return { inline: actions.slice(0, PHONE_INLINE_ACTIONS), more: actions.slice(PHONE_INLINE_ACTIONS) };
+}
+
+/** "3 selected", or what to do when nothing is. */
+export function selectedCountLabel(count: number): string {
+  return count ? `${count} selected` : "None selected";
+}
+
+export function SelectModeBar({
+  count,
+  total,
+  allSelected,
+  onToggleAll,
+  actions,
+  phone = false,
+  onExplain,
+  label = "Selection actions",
+  testId = "select-mode-bar",
+}: {
+  count: number;
+  total: number;
+  allSelected: boolean;
+  onToggleAll?: () => void;
+  actions: SelectAction[];
+  phone?: boolean;
+  /** Shows a reason in words, for a tap on an action that can't run. */
+  onExplain?: (reason: string) => void;
+  label?: string;
+  /** Two bars on one screen (Templates: the list's and the Categories') need two ids. */
+  testId?: string;
+}) {
+  const all = selectAllState(total, allSelected);
+  const { inline, more } = splitBarActions(actions, phone);
+  const [moreAt, setMoreAt] = useState<RowMenuAt | null>(null);
+  const touch = useRef(false);
+  return (
+    <div
+      role="toolbar"
+      aria-label={label}
+      data-testid={testId}
+      className={`flex min-w-0 items-center gap-0.5 ${phone ? "flex-wrap" : ""}`}
+    >
+      {/* How many are picked: shown on a phone, read out everywhere. */}
+      <span
+        aria-live="polite"
+        data-testid="select-count"
+        className={phone ? "mr-1 whitespace-nowrap text-[13px] tabular-nums text-[var(--ink-soft)]" : "sr-only"}
+      >
+        {selectedCountLabel(count)}
+      </span>
+      {onToggleAll ? (
+        <button
+          type="button"
+          data-testid="select-all-toggle"
+          data-home-control="all"
+          aria-label={allSelected ? "Select none" : "Select all"}
+          aria-disabled={all.enabled ? undefined : true}
+          data-tip={all.tooltip}
+          data-tip-side="below"
+          onClick={() => { if (all.enabled) onToggleAll(); }}
+          className={`${buttonClass("word")} ${phone ? "min-h-11 px-3 text-[13px]" : ""}`}
+        >
+          {allSelected ? "None" : "All"}
+        </button>
+      ) : null}
+      {inline.map((action) => {
+        const state = selectModeActionState(action.verb, action.label, { count, can: action.can });
+        const ink = !state.enabled
+          ? "text-[var(--disabled-ink)]"
+          : action.danger
+            ? "text-[var(--danger-text)]"
+            : "text-[var(--ink-soft)] hover:text-[var(--ink)]";
+        return (
+          <button
+            key={action.key}
+            type="button"
+            data-testid={action.testId ?? `select-action-${action.key}`}
+            data-select-action={action.key}
+            data-home-control={action.key}
+            aria-label={action.label}
+            aria-disabled={state.enabled ? undefined : true}
+            data-tip={state.tooltip}
+            data-tip-side="below"
+            data-danger={action.danger ? "true" : undefined}
+            onClick={() => {
+              if (state.enabled) action.run();
+              else if (state.reason) onExplain?.(state.reason);
+            }}
+            className={`${ICON_BUTTON} ${phone ? PHONE_ICON_BUTTON : ""} ${ink}`}
+          >
+            {action.icon}
+          </button>
+        );
+      })}
+      {more.length ? (
+        <>
+          <button
+            type="button"
+            data-testid="select-action-more"
+            aria-label="More actions"
+            aria-haspopup="menu"
+            aria-expanded={moreAt !== null}
+            data-tip="More actions"
+            data-tip-side="below"
+            onPointerDown={(event) => { touch.current = event.pointerType === "touch"; }}
+            onClick={(event) => {
+              const button = event.currentTarget;
+              setMoreAt((open) => (open ? null : menuAtButton(button, touch.current || phone)));
+            }}
+            className={`${ICON_BUTTON} ${phone ? PHONE_ICON_BUTTON : ""} text-[var(--ink-soft)] hover:text-[var(--ink)]`}
+          >
+            <MoreDots />
+          </button>
+          <HomeRowMenu
+            at={moreAt}
+            label="More actions"
+            items={more.map((action) => {
+              const state = selectModeActionState(action.verb, action.label, { count, can: action.can });
+              return {
+                key: action.key,
+                label: action.label,
+                icon: action.icon,
+                danger: action.danger,
+                reason: state.enabled ? null : state.tooltip,
+              };
+            })}
+            onClose={() => setMoreAt(null)}
+            onExplain={onExplain}
+            onPick={(key) => more.find((action) => action.key === key)?.run()}
+          />
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+/** A section head's icon toggle (Survey's SectionIconButton): 28px, 44px
+ * for a finger, a 16px glyph (18px on a phone), its word as its name. */
+const SECTION_ICON_BUTTON =
+  "inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11 phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)]";
+
+/** Select, and Done in its place while Select mode is on. `look="icon"` is
+ * Survey's section-head toggle (Templates, its Categories): listChecks, and
+ * editListDone while on. */
+export function SelectToggle({
+  active,
+  onChange,
+  disabled = false,
+  testId = "select-mode-toggle",
+  look = "word",
+}: {
+  active: boolean;
+  onChange: (next: boolean) => void;
+  /** Nothing to pick: Select is off and says so. Done always works. */
+  disabled?: boolean;
+  testId?: string;
+  look?: "word" | "icon";
+}) {
+  const off = disabled && !active;
+  if (look === "icon") {
+    const word = active ? "Done" : "Select";
+    return (
+      <button
+        type="button"
+        data-testid={testId}
+        data-home-control="select"
+        aria-label={word}
+        aria-pressed={active}
+        aria-disabled={off || undefined}
+        data-tip={off ? "Nothing to select" : word}
+        data-tip-side="below"
+        onClick={() => { if (!off) onChange(!active); }}
+        className={SECTION_ICON_BUTTON}
+      >
+        {active ? ACTION_ICONS.done : ACTION_ICONS.select}
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      data-testid={testId}
+      data-home-control="select"
+      aria-pressed={active}
+      aria-disabled={off || undefined}
+      data-tip={off ? "Nothing to select" : undefined}
+      onClick={() => { if (!off) onChange(!active); }}
+      className={buttonClass("ghost")}
+    >
+      {active ? "Done" : "Select"}
+    </button>
+  );
+}
+
+/** Survey's row check (KAL-851): a 14px box, a 1.4px edge, 3px corners, a
+ * short bar when picked, and a dash in a header box when some are. */
+export function SelectCheckbox({ checked, mixed = false }: { checked: boolean; mixed?: boolean }) {
+  const on = checked || mixed;
+  return (
+    <span
+      data-testid="walkthrough-card-checkbox"
+      data-checked={checked ? "true" : mixed ? "mixed" : "false"}
+      aria-hidden="true"
+      className="inline-flex h-[14px] w-[14px] items-center justify-center rounded-[3px] border-[1.4px]"
+      style={{
+        borderColor: on ? "var(--accent)" : "var(--edge)",
+        background: on ? "var(--accent)" : "var(--paper)",
+      }}
+    >
+      {on ? (
+        <span className={`block h-[1.6px] rounded-[1px] ${mixed && !checked ? "w-1.5" : "w-2"}`} style={{ background: "var(--on-accent)" }} />
+      ) : null}
+    </span>
+  );
+}
+
+/** The column head's box: picks every shown row, or none. */
+export function SelectAllBox({
+  count,
+  total,
+  onToggleAll,
+}: {
+  count: number;
+  total: number;
+  onToggleAll: () => void;
+}) {
+  const state = selectAllCheckState(count, total);
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={state}
+      aria-label={state === "true" ? "Select none" : "Select all"}
+      data-testid="select-all-box"
+      data-plain-states=""
+      disabled={total === 0}
+      onClick={onToggleAll}
+      className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11"
+    >
+      <SelectCheckbox checked={state === "true"} mixed={state === "mixed"} />
+    </button>
+  );
+}
+
+// One icon set for every action (components/ui/action-icons.tsx); kept here
+// under its old name so Home's imports read as before.
+export const SELECT_ICONS = ACTION_ICONS;

@@ -184,7 +184,7 @@ export function ProTierCards({
   onSelectTier: (billingPlanId: ProCloudTier["id"]) => void;
 }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
       {PRO_CLOUD_TIERS.map((tier) => (
         <ProTierCard
           key={tier.id}

@@ -1,0 +1,205 @@
+// @vitest-environment jsdom
+// KAL-932: Projects pick, rename, share, delete, move and remove as Survey's.
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ProjectsPanel } from "./projects-panel";
+import type { Walkthrough } from "./home-types";
+import { stubPhoneMedia } from "@/test/phone-media";
+import { backLayerCount, resetBackLayersForTests } from "@/lib/back-layer";
+
+vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn(async () => ({ transfers: [] })) }));
+vi.mock("@/app/actions/document-archive-actions", () => ({ setDocumentArchived: vi.fn(async () => ({ ok: true })) }));
+vi.mock("@/app/actions/walkthrough-duplicate-actions", () => ({ duplicateWalkthroughAction: vi.fn() }));
+
+const own = { id: "00000000-0000-4000-8000-0000000000a1", name: "School fit-out", role: "owner" };
+const shared = { id: "00000000-0000-4000-8000-0000000000b2", name: "Hospital wing", role: "editor" };
+const walkA = "00000000-0000-4000-8000-0000000000c1";
+const walkB = "00000000-0000-4000-8000-0000000000c2";
+
+let posts: Array<Record<string, unknown>> = [];
+
+function routeFetch() {
+  return vi.fn(async (path: string, init?: RequestInit) => {
+    if (init?.method === "POST") {
+      posts.push(JSON.parse(String(init.body)));
+      return new Response(null, { status: 204 });
+    }
+    if (path.startsWith("/api/suite/projects?offset=")) {
+      return Response.json({ projects: [own, shared], nextOffset: null, previousOffset: null });
+    }
+    if (path.startsWith("/api/suite/projects?roles=")) {
+      return Response.json({ roles: { [own.id]: own.role, [shared.id]: shared.role } });
+    }
+    return Response.json({
+      walks: [{ id: walkA, name: "Level one walk", ownerId: "user-1" }, { id: walkB, name: "Roof walk", ownerId: "user-1" }],
+      documents: [],
+      drawings: [],
+    });
+  });
+}
+
+const documents: Walkthrough[] = [walkA, walkB].map((id, index) => ({
+  id,
+  name: index ? "Roof walk" : "Level one walk",
+  address: null,
+  status: "field-ready",
+  updated_at: "2026-05-29T12:00:00Z",
+  owner_id: "user-1",
+}));
+
+beforeEach(() => {
+  posts = [];
+  vi.stubGlobal("fetch", routeFetch());
+});
+
+afterEach(() => {
+  cleanup();
+  resetBackLayersForTests();
+  vi.unstubAllGlobals();
+  window.localStorage.clear();
+});
+
+const projectRow = (name: string) => screen.getByRole("button", { name });
+
+describe("the project list", () => {
+  it("offers Rename, Share and Delete on a right-click, and says why Delete is off", async () => {
+    render(<ProjectsPanel userId="user-1" documents={documents} />);
+    fireEvent.contextMenu(await screen.findByRole("button", { name: "Hospital wing" }), { clientX: 5, clientY: 5 });
+    const menu = screen.getByRole("menu", { name: "Actions for Hospital wing" });
+    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Rename…", "Share…", "Delete…"]);
+    const remove = within(menu).getByRole("menuitem", { name: "Delete…" });
+    expect(remove.getAttribute("aria-disabled")).toBe("true");
+    expect(remove.getAttribute("data-tip")).toBe("Only the project’s owner can delete it.");
+    // A finger sees no tooltip: a tap says why, and the menu stays.
+    fireEvent.click(remove);
+    expect((await screen.findByTestId("home-toast")).textContent).toBe("Only the project’s owner can delete it.");
+    expect(screen.getByRole("menu", { name: "Actions for Hospital wing" })).toBeTruthy();
+  });
+
+  it("asks first, naming what goes with it, then deletes an owned project to Archive, with Undo", async () => {
+    render(<ProjectsPanel userId="user-1" documents={documents} />);
+    fireEvent.click(await screen.findByRole("button", { name: "More actions for School fit-out" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete…" }));
+    });
+    const ask = await screen.findByRole("alertdialog");
+    expect(ask.textContent).toContain("Delete “School fit-out”?");
+    expect(ask.textContent).toContain("Your 2 Walkthru documents in it stay in Documents.");
+    expect(posts).toEqual([]);
+    await act(async () => {
+      fireEvent.click(within(ask).getByRole("button", { name: "Delete" }));
+    });
+    expect(posts).toEqual([{ op: "archive-project", projectId: own.id }]);
+    expect(screen.queryByRole("button", { name: "School fit-out" })).toBeNull();
+    const toast = await screen.findByTestId("home-toast");
+    expect(toast.textContent).toContain("Moved to Archive");
+    await act(async () => {
+      fireEvent.click(within(toast).getByRole("button", { name: "Undo" }));
+    });
+    expect(posts.at(-1)).toEqual({ op: "restore-project", projectId: own.id });
+    expect(await screen.findByRole("button", { name: "School fit-out" })).toBeTruthy();
+  });
+
+  it("renames a project and shows the new name at once", async () => {
+    render(<ProjectsPanel userId="user-1" documents={documents} />);
+    fireEvent.contextMenu(await screen.findByRole("button", { name: "School fit-out" }), { clientX: 5, clientY: 5 });
+    fireEvent.click(screen.getByRole("menuitem", { name: "Rename…" }));
+    expect(screen.getByRole("heading", { name: "Rename project" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "School fit-out B" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    });
+    expect(posts).toEqual([{ op: "rename-project", projectId: own.id, name: "School fit-out B" }]);
+    expect(projectRow("School fit-out B")).toBeTruthy();
+  });
+
+  it("picks projects in Select mode and shares one at a time", async () => {
+    render(<ProjectsPanel userId="user-1" documents={documents} />);
+    await screen.findByRole("button", { name: "School fit-out" });
+    fireEvent.click(screen.getByTestId("projects-select"));
+    const bar = screen.getByRole("toolbar", { name: "Project actions" });
+    fireEvent.click(within(bar).getByRole("button", { name: "Select all" }));
+    expect(projectRow("School fit-out").getAttribute("aria-pressed")).toBe("true");
+    expect(within(bar).getByRole("button", { name: "Share…" }).getAttribute("data-tip")).toBe("Share one project at a time");
+    expect(within(bar).getByRole("button", { name: "Delete…" }).getAttribute("data-tip")).toBe("Only the project’s owner can delete it.");
+    fireEvent.click(projectRow("Hospital wing"));
+    fireEvent.click(within(bar).getByRole("button", { name: "Share…" }));
+    expect(screen.getByRole("region", { name: "Share project" })).toBeTruthy();
+    expect(screen.queryByRole("toolbar", { name: "Project actions" })).toBeNull();
+  });
+});
+
+describe("a project's files", () => {
+  it("removes picked documents from the project, with Undo", async () => {
+    const onChanged = vi.fn();
+    render(<ProjectsPanel userId="user-1" documents={documents} onChanged={onChanged} />);
+    await screen.findByRole("button", { name: "Level one walk" });
+    fireEvent.click(screen.getByTestId("project-files-select"));
+    const bar = screen.getByRole("toolbar", { name: "Document actions" });
+    fireEvent.click(within(bar).getByRole("button", { name: "Select all" }));
+    await act(async () => {
+      fireEvent.click(within(bar).getByRole("button", { name: "Remove from project" }));
+    });
+    expect(posts).toEqual([
+      { op: "unlink", projectId: own.id, walkthroughId: walkA },
+      { op: "unlink", projectId: own.id, walkthroughId: walkB },
+    ]);
+    expect(onChanged).toHaveBeenCalled();
+    const toast = await screen.findByTestId("home-toast");
+    expect(toast.textContent).toContain("Removed 2 documents from the project");
+    await act(async () => {
+      fireEvent.click(within(toast).getByRole("button", { name: "Undo" }));
+    });
+    expect(posts.slice(2)).toEqual([
+      { op: "link", projectId: own.id, walkthroughId: walkA },
+      { op: "link", projectId: own.id, walkthroughId: walkB },
+    ]);
+  });
+
+  it("picks every document on Cmd/Ctrl+A, but not while a dialog is open (D15)", async () => {
+    render(<ProjectsPanel userId="user-1" documents={documents} />);
+    const first = await screen.findByRole("button", { name: "Level one walk" });
+    fireEvent.keyDown(window, { key: "a", ctrlKey: true });
+    expect(first.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Roof walk" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(first.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("moves a document from its row menu, out of this project", async () => {
+    render(<ProjectsPanel userId="user-1" documents={documents} />);
+    fireEvent.click(await screen.findByRole("button", { name: "More actions for Roof walk" }));
+    const menu = screen.getByRole("menu", { name: "Actions for Roof walk" });
+    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent))
+      .toEqual(["Open", "Move to project…", "Copy to project…", "Remove from project", "Delete"]);
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Move to project…" }));
+    const dialog = await screen.findByTestId("move-to-project-dialog");
+    expect((await within(dialog).findByRole("option", { name: "School fit-out (in it now)" })).getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(within(dialog).getByRole("option", { name: "Hospital wing" }));
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole("button", { name: "Move here" }));
+    });
+    expect(posts).toEqual([
+      { op: "link", projectId: shared.id, walkthroughId: walkB },
+      { op: "unlink", projectId: own.id, walkthroughId: walkB },
+    ]);
+  });
+});
+
+describe("on a phone (KAL-931 P4)", () => {
+  it("Back from an open project returns to the project list", async () => {
+    stubPhoneMedia(true);
+    render(<ProjectsPanel userId="user-1" documents={documents} />);
+    await screen.findByText("School fit-out");
+    expect(backLayerCount()).toBe(0);
+    fireEvent.click(projectRow("School fit-out"));
+    expect(screen.getByTestId("project-detail").className).not.toMatch(/(^|\s)hidden(\s|$)/);
+    expect(backLayerCount()).toBe(1);
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+    expect(backLayerCount()).toBe(0);
+    expect(screen.getByTestId("project-detail").className).toMatch(/(^|\s)hidden(\s|$)/);
+  });
+});

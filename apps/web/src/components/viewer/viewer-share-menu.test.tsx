@@ -1,8 +1,32 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { resetBackLayersForTests } from "@/lib/back-layer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ViewerShareMenu } from "./viewer-share-menu";
+import { ViewerSaveBackProvider } from "./viewer-save-back";
+
+const hooks = vi.hoisted(() => ({ saveBack: [] as boolean[], sheet: [] as boolean[] }));
+vi.mock("./use-floor-save-back", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./use-floor-save-back")>();
+  return {
+    ...actual,
+    useFloorSaveBack: (args: Parameters<typeof actual.useFloorSaveBack>[0]) => {
+      hooks.saveBack.push(args.enabled);
+      return actual.useFloorSaveBack(args);
+    },
+  };
+});
+vi.mock("./use-node-sheet-sync", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./use-node-sheet-sync")>();
+  return {
+    ...actual,
+    useNodeSheetSync: (args: Parameters<typeof actual.useNodeSheetSync>[0]) => {
+      hooks.sheet.push(args.enabled);
+      return actual.useNodeSheetSync(args);
+    },
+  };
+});
 
 vi.mock("./pdf-export-button", () => ({
   PdfExportButton: ({ mode }: { mode?: "download" | "print" }) => (
@@ -19,7 +43,79 @@ afterEach(() => {
   cleanup();
 });
 
+describe("saving back and the Excel sync run with the viewer, once (KAL-934)", () => {
+  it("run in the viewer even when no Share menu is drawn", () => {
+    hooks.saveBack.length = 0;
+    hooks.sheet.length = 0;
+    render(
+      <ViewerSaveBackProvider walkthroughId="w" title="Plan" floors={[]} activeFloorId={null}>
+        <div />
+      </ViewerSaveBackProvider>,
+    );
+    expect(hooks.saveBack).toContain(true);
+    expect(hooks.sheet).toContain(true);
+  });
+
+  it("a Share menu inside the viewer reads them and runs no copy of its own", () => {
+    hooks.saveBack.length = 0;
+    hooks.sheet.length = 0;
+    render(
+      <ViewerSaveBackProvider walkthroughId="w" title="Plan" floors={[]} activeFloorId={null}>
+        <ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} />
+      </ViewerSaveBackProvider>,
+    );
+    // One enabled copy per render (the viewer's); the menu's own copies stay off.
+    const renders = hooks.saveBack.length / 2;
+    expect(hooks.saveBack.filter(Boolean)).toHaveLength(renders);
+    expect(hooks.sheet.filter(Boolean)).toHaveLength(hooks.sheet.length / 2);
+  });
+});
+
 describe("ViewerShareMenu", () => {
+  it("on the phone rail opens beside its button, bottom edges lined up, and slides from the rail", () => {
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
+    render(
+      <ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} placement="rail" />,
+    );
+    const button = screen.getByRole("button", { name: "Share or export" });
+    vi.spyOn(button, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 650, 44, 44));
+    expect(button.className).toContain("h-11 w-11");
+    fireEvent.click(button);
+    const menu = screen.getByRole("menu", { name: "Share or export" });
+    expect(menu.dataset.placement).toBe("rail");
+    expect(menu.dataset.menuMotion).toBe("right");
+    expect(menu.className).toContain("fixed");
+    expect(menu.className).toContain("phone-rail-menu");
+    expect(menu.style.bottom).toBe("150px");
+    expect(menu.style.left).toContain("50px");
+  });
+
+  it("on the phone rail, the back gesture closes the Share dialog it opened", async () => {
+    render(
+      <ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} placement="rail" />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Share walkthrough" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    resetBackLayersForTests();
+  });
+
+  it("drops down from the top bar by default", () => {
+    render(<ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
+    const menu = screen.getByRole("menu", { name: "Share or export" });
+    expect(menu.className).toContain("top-full");
+    expect(menu.style.bottom).toBe("");
+  });
+
   it("opens one share menu with share and download choices", () => {
     render(
       <ViewerShareMenu

@@ -2,7 +2,7 @@
 
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AppViewport } from "./app-viewport";
+import { AppViewport, measureKeyboardInset } from "./app-viewport";
 
 class VisibleViewport extends EventTarget {
   width = 1280;
@@ -55,6 +55,26 @@ describe("AppViewport", () => {
     viewport.height = 782; viewport.offsetTop = 0; viewport.offsetLeft = 0;
     window.dispatchEvent(new Event("pageshow")); paint();
     expect(value("height")).toBe("782px"); expect(value("top")).toBe("0px");
+  });
+
+  it("marks the page while the on-screen keyboard is up, and only then (KAL-931 P2)", () => {
+    vi.stubGlobal("innerHeight", 782);
+    render(<AppViewport>Workspace</AppViewport>);
+    expect(document.documentElement.hasAttribute("data-keyboard-open")).toBe(false);
+    viewport.height = 420; viewport.dispatchEvent(new Event("resize")); paint();
+    expect(document.documentElement.getAttribute("data-keyboard-open")).toBe("true");
+    // A URL bar collapsing is not a keyboard.
+    viewport.height = 740; viewport.dispatchEvent(new Event("resize")); paint();
+    expect(document.documentElement.hasAttribute("data-keyboard-open")).toBe(false);
+    cleanup();
+    expect(document.documentElement.hasAttribute("data-keyboard-open")).toBe(false);
+  });
+
+  it("measures the keyboard from the layout and visible heights", () => {
+    expect(measureKeyboardInset({ innerHeight: 844, visualViewport: { height: 508, offsetTop: 0, scale: 1 } })).toBe(336);
+    expect(measureKeyboardInset({ innerHeight: 844, visualViewport: { height: 800, offsetTop: 0, scale: 1 } })).toBe(0);
+    expect(measureKeyboardInset({ innerHeight: 844, visualViewport: { height: 400, offsetTop: 0, scale: 2 } })).toBe(0);
+    expect(measureKeyboardInset({ innerHeight: 844, visualViewport: null })).toBe(0);
   });
 
   it("keeps the layout stable during native page zoom", () => {

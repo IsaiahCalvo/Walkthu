@@ -23,7 +23,7 @@ export function PinnedToolsToggle({
     // Hidden on a phone: the pinned bar is the phone's tool bar and always
     // shows there (favorite-tools-dock.tsx).
     <span
-      className="inline-flex max-sm:hidden"
+      className="inline-flex phone:hidden"
       data-tip={visible ? "Hide pinned tools" : "Show pinned tools"}
       data-tip-side="below"
     >

@@ -51,21 +51,21 @@ export function RecordingToggleView({
       {devicesText ? (
         <span
           data-testid="other-device-recordings"
-          title={numberRepeatedLabels(otherDevices.map((device) => device.label)).join(", ")}
+          data-tip={numberRepeatedLabels(otherDevices.map((device) => device.label)).join(", ")}
           className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]"
         >
           <span
             aria-hidden="true"
             className="inline-block h-2 w-2 rounded-full bg-[var(--destructive)] opacity-70"
           />
-          <span className="max-sm:hidden">{devicesText.long}</span>
-          <span className="sm:hidden">{devicesText.short}</span>
+          <span className="phone:hidden">{devicesText.long}</span>
+          <span className="desk:hidden">{devicesText.short}</span>
         </span>
       ) : null}
       {isRecording ? (
         <span
           aria-label={isPaused ? "Walkthrough paused" : "Recording"}
-          title={isPaused ? "Paused" : "Recording"}
+          data-tip={isPaused ? "Paused" : "Recording"}
           data-testid="recording-indicator"
           className={`inline-block h-2.5 w-2.5 rounded-full ${
             isPaused ? "bg-[var(--warn)]" : "animate-pulse bg-[var(--destructive)]"
@@ -76,10 +76,10 @@ export function RecordingToggleView({
       {isRecording ? (
         <div
           aria-label={isPaused ? "Recording paused" : "Recording"}
-          title={isPaused ? "Paused" : "Recording"}
+          data-tip={isPaused ? "Paused" : "Recording"}
           // A phone's bar has no room for the wave: the dot and the clock
           // say the same thing there.
-          className={`flex h-8 w-[92px] items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-2 transition-opacity max-sm:hidden ${
+          className={`flex h-8 w-[92px] items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-2 transition-opacity phone:hidden ${
             isPaused ? "opacity-60" : "opacity-100"
           }`}
         >
@@ -108,15 +108,15 @@ export function RecordingToggleView({
               aria-hidden="true"
               className="inline-block h-2 w-2 rounded-full bg-[var(--destructive)] opacity-70"
             />
-            <span className="max-sm:hidden">Recording on another screen</span>
-            <span className="sm:hidden">Recording elsewhere</span>
+            <span className="phone:hidden">Recording on another screen</span>
+            <span className="desk:hidden">Recording elsewhere</span>
           </span>
           {onEndElsewhere ? (
             <button
               type="button"
               onClick={onEndElsewhere}
               disabled={isPending}
-              className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60 max-sm:min-h-[44px] pointer-coarse:min-h-[44px]"
+              className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:min-h-[44px] pointer-coarse:min-h-[44px]"
             >
               End it
             </button>
@@ -130,7 +130,7 @@ export function RecordingToggleView({
           aria-busy={isUploading || undefined}
           aria-label={isUploading ? "Saving the recording" : undefined}
           // Busy keeps the button's size: a spinner sits where the word was.
-          className={`relative inline-flex h-7 items-center self-center rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12px] font-medium text-[var(--on-accent)] max-sm:h-11 max-sm:px-2.5 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px] ${
+          className={`relative inline-flex h-7 items-center self-center rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12px] font-medium text-[var(--on-accent)] phone:h-11 phone:px-2.5 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px] ${
             isUploading ? "cursor-progress" : "disabled:opacity-60"
           }`}
         >
@@ -152,7 +152,7 @@ export function RecordingToggleView({
             type="button"
             onClick={isPaused ? onResume : onPause}
             disabled={isPending}
-            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60 max-sm:min-h-[44px] pointer-coarse:min-h-[44px]"
+            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:min-h-[44px] pointer-coarse:min-h-[44px]"
           >
             {isPaused ? "Resume" : "Pause"}
           </button>
@@ -161,9 +161,9 @@ export function RecordingToggleView({
             onClick={onStop}
             disabled={isPending}
             aria-label="Stop Walkthrough"
-            className="rounded-md border border-[var(--danger-fill)] bg-[var(--danger-fill)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-destructive)] disabled:opacity-60 max-sm:min-h-[44px] pointer-coarse:min-h-[44px]"
+            className="rounded-md border border-[var(--danger-fill)] bg-[var(--danger-fill)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-destructive)] disabled:opacity-60 phone:min-h-[44px] pointer-coarse:min-h-[44px]"
           >
-            Stop<span className="max-sm:hidden"> Walkthrough</span>
+            Stop<span className="phone:hidden"> Walkthrough</span>
           </button>
         </>
       )}
@@ -171,7 +171,7 @@ export function RecordingToggleView({
       {error ? (
         <span
           role={errorTone === "info" ? "status" : "alert"}
-          className={`text-[12px] max-sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
+          className={`text-[12px] phone:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
         >
           {error}
         </span>
@@ -191,7 +191,7 @@ export function RecordingToggleView({
               role={errorTone === "info" ? "status" : "alert"}
               data-toast-motion=""
               data-recording-phone-note=""
-              className={`viewer-editorial pointer-events-none fixed inset-x-[60px] bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-[120] flex items-center gap-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] py-0.5 pl-3 pr-0.5 text-[12px] leading-5 shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
+              className={`viewer-editorial pointer-events-none fixed inset-x-[60px] bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-[120] flex items-center gap-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] py-0.5 pl-3 pr-0.5 text-[12px] leading-5 shadow-[var(--shadow-float)] desk:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
             >
               <span className="min-w-0 flex-1 py-1.5">{error}</span>
               {onDismissError ? (

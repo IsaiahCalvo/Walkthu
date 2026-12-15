@@ -24,10 +24,10 @@ describe("Walkthru Wave 8 phone pan, zoom, and sidebar fixes (#370, #374, #386, 
   });
 
   it("docks PinSidebar as a bottom half-sheet on phone so the plan and header stay visible (#370)", () => {
-    expect(SIDEBAR_OUTER_CLASS).toContain("max-sm:bottom-0");
-    expect(SIDEBAR_OUTER_CLASS).toContain("max-sm:h-[55%]");
-    expect(SIDEBAR_OPEN_CLASS).toContain("max-sm:translate-y-0");
-    expect(SIDEBAR_CLOSED_CLASS).toContain("max-sm:translate-y-full");
+    expect(SIDEBAR_OUTER_CLASS).toContain("phone:bottom-0");
+    expect(SIDEBAR_OUTER_CLASS).toContain("phone:h-[55%]");
+    expect(SIDEBAR_OPEN_CLASS).toContain("phone:translate-y-0");
+    expect(SIDEBAR_CLOSED_CLASS).toContain("phone:translate-y-full");
   });
 
   it("anchors zoom + on the active page visible midpoint so phone zoom keeps page 1 in view (#390)", () => {

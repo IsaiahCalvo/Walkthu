@@ -762,7 +762,7 @@
   translate: 0 -48px;
 }
 /* suite-match: on desktop the right rail carries page and fit, as in Survey. */
-@media (min-width: 640px) {
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
   .document-view-pill-wrap[data-phone-only="true"] {
     display: none;
   }
@@ -898,7 +898,7 @@
   background: var(--bg-elev-2);
   color: var(--text-primary);
 }
-@media (max-width: 639px) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .document-view-pill__step {
     display: none;
   }
@@ -1018,7 +1018,7 @@
 /* Phone and touch tap targets >=44px (#411): keep desktop chrome compact while
    giving narrow phone viewports and coarse pointers 44px colour swatches and
    Width / Style / Endings pickers. */
-@media (max-width: 639px), (pointer: coarse) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px), (pointer: coarse) {
   .chrome-pill {
     height: 44px;
     min-height: 44px;
@@ -1137,7 +1137,7 @@
     translate: 0 -100%;
   }
 }
-@media (max-width: 639px) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-testid="viewer-tool-subrow"] {
     animation-name: wt-subrow-drop-in;
   }
@@ -1146,13 +1146,14 @@
     animation: wt-subrow-lift-out var(--motion-panel) var(--ease-out) forwards;
   }
 
-  [data-testid="phone-left-rail-toggle"],
+  /* The left rail is a slim strip on a phone (no floating toggle); the
+     right rail's toggle steps under the tool's options row. */
   [data-testid="phone-right-rail-toggle"] {
     transition: transform var(--motion-panel) var(--ease-out);
   }
 
   [data-testid="walkthrough-viewer"]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"])
-    :is([data-testid="phone-left-rail-toggle"], [data-testid="phone-right-rail-toggle"]) {
+    [data-testid="phone-right-rail-toggle"] {
     transform: translateY(48px);
   }
 }
@@ -1161,7 +1162,7 @@
    fill the top bar, which squeezed the tool row to a few pixels, so no
    markup tool could be reached (#537). As in Survey, the phone header holds
    history and pages, and the tools get their own line below it. */
-@media (max-width: 639px) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) .viewer-toolbar-grid {
     height: auto;
     grid-template-rows: 48px 48px;
@@ -1175,7 +1176,7 @@
 }
 
 /* Keep the 44px page buttons clear of Undo and Redo on narrow phones. */
-@media (max-width: 439px) {
+@media screen and (max-device-width: 599px) and (max-width: 439px), screen and (max-device-height: 599px) and (max-width: 439px) {
   .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) .viewer-toolbar-actions {
     grid-column: 1 / -1;
     grid-row: 1;
@@ -1188,6 +1189,27 @@
 
   .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) .viewer-tool-row-scroller {
     grid-column: 2 / -1;
+  }
+}
+
+/* A phone held sideways (Survey's short-screen rule, mobilePdfViewer.css:
+   landscape and at most 500px tall): two 48px header rows left the drawing
+   a sliver, so the header goes back to one row, history, the tools and the
+   page buttons side by side, as Survey's one-row phone header. */
+@media screen and (max-device-width: 599px) and (orientation: landscape) and (max-height: 500px),
+  screen and (max-device-height: 599px) and (orientation: landscape) and (max-height: 500px) {
+  .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) .viewer-toolbar-grid {
+    height: 48px;
+    grid-template-rows: 48px;
+  }
+
+  .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) .viewer-tool-row-scroller {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .viewer-toolbar-bar:has([data-testid="phone-header-pages"]) :is(.viewer-toolbar-history, .viewer-toolbar-actions) {
+    grid-row: 1;
   }
 }
 

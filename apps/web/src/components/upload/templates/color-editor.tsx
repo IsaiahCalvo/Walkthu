@@ -1,4 +1,9 @@
 import type { ReactNode } from "react";
+import { colorName } from "./template-node-appearance";
+
+/** A swatch: 24px on a desk, 44px for a finger (a phone or a coarse
+ * pointer), with room between them so a tap never lands on the next. */
+const SWATCH = "h-6 w-6 phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11";
 
 export function ColorEditor({
   value,
@@ -16,14 +21,14 @@ export function ColorEditor({
   const isEmpty = value === "";
   return (
     <div className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5 phone:gap-2.5 pointer-coarse:gap-2.5">
         {allowEmpty ? (
           <button
             type="button"
             onClick={() => onChange("")}
             aria-label={emptyLabel}
-            title={emptyLabel}
-            className="flex h-6 w-6 items-center justify-center rounded-full border-2"
+            data-tip={emptyLabel}
+            className={`flex ${SWATCH} items-center justify-center rounded-full border-2`}
             style={{
               borderColor: isEmpty ? "var(--ink)" : "var(--rule-strong)",
               outline: isEmpty ? "1px solid var(--ink)" : "1px solid var(--rule)",
@@ -34,18 +39,19 @@ export function ColorEditor({
         ) : null}
         {swatches.map((c) => {
           const active = !isEmpty && value.toLowerCase() === c.toLowerCase();
+          const name = colorName(c);
           return (
             <button
               key={c}
               type="button"
               onClick={() => onChange(c)}
-              aria-label={c}
+              aria-label={name}
               aria-pressed={active}
-              title={c}
+              data-tip={name}
               // Suite rule: a swatch never gets a hover or press fill over the
               // user's colour; it gets a ring instead.
               data-plain-states=""
-              className="h-6 w-6 cursor-pointer rounded-full border-2 transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)] hover:shadow-[0_0_0_2px_var(--edge)]"
+              className={`${SWATCH} cursor-pointer rounded-full border-2 transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)] hover:shadow-[0_0_0_2px_var(--edge)]`}
               style={{
                 background: c,
                 borderColor: active ? "var(--ink)" : "var(--paper)",
@@ -55,14 +61,15 @@ export function ColorEditor({
           );
         })}
         <label
-          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-dashed"
+          className={`flex ${SWATCH} cursor-pointer items-center justify-center rounded-full border border-dashed`}
           style={{ borderColor: "var(--rule-strong)" }}
-          title="Custom color"
+          data-tip="Custom color"
         >
           <input
             type="color"
             value={isEmpty ? "#000000" : value}
             onChange={(e) => onChange(e.target.value)}
+            aria-label="Custom color"
             className="h-0 w-0 opacity-0"
           />
           <svg
@@ -83,7 +90,9 @@ export function ColorEditor({
         placeholder={allowEmpty ? "auto · paste hex" : "#000000 — paste hex"}
         onChange={(e) => onChange(e.target.value.trim())}
         spellCheck={false}
-        className="rounded-[6px] border bg-transparent px-2 py-1 text-[12px] focus:outline-none"
+        aria-label="Hex color"
+        // 16px on a phone keeps iOS from zooming the page on focus.
+        className="rounded-[6px] border bg-transparent px-2 py-1 text-[12px] focus:outline-none phone:min-h-11 phone:text-[16px] pointer-coarse:min-h-11 pointer-coarse:text-[16px]"
         style={{ borderColor: "var(--rule)", color: "var(--ink)" }}
       />
     </div>
@@ -126,7 +135,7 @@ export function CollapsibleSection({
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left pointer-coarse:min-h-[44px] max-md:min-h-[44px] aria-disabled:cursor-not-allowed"
+        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left pointer-coarse:min-h-[44px] phone:min-h-[44px] aria-disabled:cursor-not-allowed"
         aria-disabled={disabled}
       >
         <span

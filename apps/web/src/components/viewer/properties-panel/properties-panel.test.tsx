@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { publishMarkups, resetMarkupsStore, setMarkupPageSize } from "../markups/markups-store";
 import { PropertiesPanel } from "./properties-panel";
 import {
+  isPropertiesPanelOpen,
   PROPERTIES_APPLY_EVENT,
   setPropertiesPanelOpen,
   type PropertiesApplyDetail,
@@ -64,13 +65,19 @@ describe("PropertiesPanel", () => {
     expect(seen).toHaveLength(1);
     expect(seen[0]!.changes[0]!.annotationId).toBe("a");
 
-    fireEvent.click(screen.getByRole("button", { name: "Close properties" }));
+    // The shared tooltip, never a native title; no selected grey on hover.
+    const close = screen.getByRole("button", { name: "Close properties" });
+    expect(close.getAttribute("data-tip")).toBe("Close properties");
+    expect(close.hasAttribute("title")).toBe(false);
+    expect(close.className).not.toContain("bg-elev-3");
+    expect(document.querySelector("[data-testid='properties-panel'] [title]")).toBeNull();
+    fireEvent.click(close);
     expect(screen.queryByTestId("properties-panel")).toBeNull();
   });
 
-  it("keeps phone Properties open when Escape cancels a field, then closes the sheet", () => {
+  it("keeps phone Properties open when Escape cancels a field, then closes the sheet", async () => {
     const matchMedia = vi.fn((media: string) => ({
-      matches: media === "(max-width: 767px)",
+      matches: media.includes("max-device-width: 599px"),
       media,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -84,13 +91,18 @@ describe("PropertiesPanel", () => {
       });
       render(<PropertiesPanel walkthroughId="w" />);
 
+      // The phone sheet (../phone-sheet.tsx): its close button is 44px in its
+      // stylesheet, and every box is 44px tall with 16px words.
+      const sheet = screen.getByRole("dialog", { name: "Properties" });
+      expect(sheet.getAttribute("aria-modal")).toBe("true");
       const close = screen.getByRole("button", { name: "Close properties" });
-      expect(close.classList).toContain("pointer-coarse:min-h-11");
-      expect(close.classList).toContain("pointer-coarse:min-w-11");
+      expect(close.classList).toContain("phone-sheet__close");
       for (const name of ["X", "Y", "W", "H", "Turn"]) {
-        const box = screen.getByRole("textbox", { name }).closest("label");
-        expect(box?.classList).toContain("pointer-coarse:min-h-11");
+        const input = screen.getByRole("textbox", { name });
+        const box = input.closest("label");
+        expect(box?.classList).toContain("phone:h-11");
         expect(box?.classList).toContain("focus-within:ring-2");
+        expect(input.classList).toContain("phone:text-base");
       }
 
       const x = screen.getByRole<HTMLInputElement>("textbox", { name: "X" });
@@ -104,8 +116,10 @@ describe("PropertiesPanel", () => {
         expect(onApply).not.toHaveBeenCalled();
         expect(screen.getByTestId("properties-panel")).toBeTruthy();
 
-        expect(fireEvent.keyDown(document.body, { key: "Escape" })).toBe(false);
-        expect(screen.queryByTestId("properties-panel")).toBeNull();
+        // Escape anywhere in the sheet closes it; it slides out, then goes.
+        expect(fireEvent.keyDown(sheet, { key: "Escape" })).toBe(false);
+        expect(isPropertiesPanelOpen()).toBe(false);
+        await waitFor(() => expect(screen.queryByTestId("properties-panel")).toBeNull());
       } finally {
         window.removeEventListener(PROPERTIES_APPLY_EVENT, onApply);
       }

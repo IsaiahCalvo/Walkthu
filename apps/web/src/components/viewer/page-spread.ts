@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { PHONE_LAYOUT_MEDIA } from "@/lib/phone-layout";
 import { isWebFeatureOn } from "@/lib/release-channel";
 
 // Page view (Nightly, flag "page-spreads"), as in Survey: Single (one
@@ -18,7 +19,7 @@ export const PAGE_SPREADS: ReadonlyArray<{ id: Exclude<PageSpread, "grid">; labe
 ];
 
 const STORAGE_KEY = "walkthrough.pageSpread";
-const PHONE_QUERY = "(max-width: 767px)";
+const PHONE_QUERY = PHONE_LAYOUT_MEDIA;
 
 /** Nightly "suite-match": Survey's Pages row adds Grid, N pages to a row
  * (Survey: src/utils/pageSpreads.js, 'grid-N' and 'grid-auto'). */
@@ -85,7 +86,10 @@ export function usePageSpreadSetting(): PageSpread {
   return useSyncExternalStore(subscribe, getPageSpread, () => "single");
 }
 
-/** What the canvas lays out now: the saved choice, or Single on a phone. */
+/** What the canvas lays out now: the saved choice, or Single on a phone,
+ * either way up, as Survey's viewer does (PdfjsViewerContainer.jsx:
+ * `spreadMode = phoneLayout ? 'single' : pageSpreadSetting`, on the same
+ * screen rule). */
 export function usePageSpread(): PageSpread {
   return useSyncExternalStore(
     subscribe,

@@ -98,8 +98,9 @@ describe("the Projects list card (KAL-907)", () => {
     expectClasses(head, LIST_CARD_HEAD);
     expect(classes(LIST_CARD_HEAD)).toEqual(expect.arrayContaining(["min-h-9", "px-1.5", "pt-1", "pb-2"]));
     expect(within(head).getByRole("button", { name: "New project" }).className).toContain("h-7");
-    // No Select here: Walkthru has none, so the right side stays empty.
-    expect(within(head).getAllByRole("button")).toHaveLength(1);
+    // Walkthru's Select (KAL-932) is the only other control, on the right.
+    expect(within(head).getAllByRole("button")).toHaveLength(2);
+    expect(within(head).getByTestId("projects-select").closest("span")?.className).toContain("ml-auto");
     const list = screen.getByTestId("project-list-rows");
     expectClasses(list, LIST_CARD_LIST);
     expect(classes(LIST_CARD_LIST)).toEqual(expect.arrayContaining(["-mx-2", "border-t"]));
@@ -154,9 +155,10 @@ describe("the open project's head (KAL-907)", () => {
     for (const name of ["Share / Members", "New / Import in project"]) {
       expect(within(head).getByRole("button", { name }).className).toContain("h-7");
     }
-    // The way back to all projects shares the line and hides on a desktop.
+    // The way back to all projects shares the line and hides on a desktop
+    // beside the list (the device rule's desk: variant, never md:).
     const nav = within(head).getByRole("navigation", { name: "Breadcrumb" });
-    expect(nav.className).toContain("md:hidden");
+    expect(nav.className).toContain("desk:hidden");
     expect(nav.parentElement).toBe(head);
   });
 });

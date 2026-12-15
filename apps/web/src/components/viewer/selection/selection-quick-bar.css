@@ -34,7 +34,10 @@
   display: none;
 }
 
+/* A phone sheet (Properties) is modal and sits below the bar's layer: the
+   bar steps away while one is open, as Survey's does under its sheets. */
 body:has([data-canvas-menu]) .selection-quick-bar,
+body:has(.phone-sheet) .selection-quick-bar,
 .selection-quick-bar[data-visible="false"] {
   visibility: hidden;
   pointer-events: none;
@@ -229,7 +232,7 @@ body:has([data-canvas-menu]) .selection-quick-bar,
   color: var(--text-1);
 }
 
-@media (max-width: 639px), (pointer: coarse) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px), (pointer: coarse) {
   .selection-quick-bar { height: 48px; }
   .selection-quick-bar__group[data-annotation-color-trigger] { padding: 0; gap: 0; }
   .selection-quick-bar__button { width: 44px; height: 44px; }

@@ -2,10 +2,15 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectsPanel } from "./projects-panel";
+import { stubPhoneMedia } from "@/test/phone-media";
+import { resetBackLayersForTests } from "@/lib/back-layer";
 
 vi.mock("@/lib/suite/suite-transfer", () => ({ listSuiteTransfers: vi.fn(async () => ({ transfers: [] })) }));
 
 afterEach(() => {
+  // A phone test's back layer must not take its history entry off during
+  // the next test.
+  resetBackLayersForTests();
   cleanup();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -31,7 +36,8 @@ it.each(["stable", "nightly"] as const)("opens project documents from the %s cha
   render(<ProjectsPanel onFile={vi.fn()} />);
 
   fireEvent.click(await screen.findByRole("button", { name: "School fit-out" }));
-  const walk = await screen.findByRole("link", { name: "Level one site walk" });
+  // A row picks on a click and opens on a double-click, as Documents' do.
+  const walk = await screen.findByRole("button", { name: "Level one site walk" });
   const detail = within(screen.getByTestId("project-detail"));
   expect(detail.getByRole("link", { name: "Project details" }).getAttribute("href"))
     .toBe(`/survey-projects/${projectId}`);
@@ -39,7 +45,12 @@ it.each(["stable", "nightly"] as const)("opens project documents from the %s cha
   expect(detail.getByRole("button", { name: "Share / Members" })).toBeTruthy();
   const plotRow = within(screen.getByText("Plot plan").closest("li")!);
   const plot = plotRow.getByRole("link", { name: "Open in Plot" });
-  expect(walk.getAttribute("href")).toBe(`/survey-projects/${projectId}/walks/${walkId}`);
+  fireEvent.click(walk);
+  expect(walk.getAttribute("aria-pressed")).toBe("true");
+  const before = window.location.href;
+  fireEvent.doubleClick(walk);
+  expect(window.location.pathname).toBe(`/survey-projects/${projectId}/walks/${walkId}`);
+  window.history.replaceState(null, "", before);
   expect(plot.getAttribute("href")).toBe(`https://plot.kalvoe.com/?nightly=${nightly ? "1" : "0"}&project=${projectId}&job=${walkId}`);
   expect(screen.getByRole("link", { name: "Open in Survey" }).getAttribute("href"))
     .toBe(`https://${nightly ? "survey-nightly" : "survey"}.kalvoe.com/?project=${projectId}&doc=${walkId}`);
@@ -86,7 +97,7 @@ describe("Projects in two panes, as Survey's (KAL-907)", () => {
     expect(screen.getByRole("button", { name: "School fit-out" }).getAttribute("aria-current")).toBe("true");
     expect(screen.getByTestId("projects-count").textContent).toBe("2 projects");
     expect(within(detail).getByRole("button", { name: "New document in project" })).toBeTruthy();
-    expect(await within(detail).findByRole("link", { name: "Level one walk" })).toBeTruthy();
+    expect(await within(detail).findByRole("button", { name: "Level one walk" })).toBeTruthy();
     for (const title of ["Documents", "Survey documents", "Plot drawings"]) {
       expect(within(detail).getByRole("region", { name: title })).toBeTruthy();
     }
@@ -99,7 +110,7 @@ describe("Projects in two panes, as Survey's (KAL-907)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Hospital wing" }));
     const detail = screen.getByTestId("project-detail");
     expect(within(detail).getByRole("heading", { name: "Hospital wing" })).toBeTruthy();
-    expect(await within(detail).findByRole("link", { name: "Wing walk" })).toBeTruthy();
+    expect(await within(detail).findByRole("button", { name: "Wing walk" })).toBeTruthy();
     expect(within(detail).queryByRole("button", { name: "New / Import in project" })).toBeNull();
     expect(fetch).toHaveBeenCalledWith(`/api/suite/projects?project=${projectB.id}`, expect.anything());
   });
@@ -118,17 +129,32 @@ describe("Projects in two panes, as Survey's (KAL-907)", () => {
   });
 
   it("drills in on a phone and goes back to the list", async () => {
-    vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {},
-    }));
+    stubPhoneMedia(true);
     vi.stubGlobal("fetch", routeFetch());
     render(<ProjectsPanel />);
+    // One pane: the list alone until a tap drills in.
+    expect(screen.getByTestId("project-detail").classList.contains("hidden")).toBe(true);
     fireEvent.click(await screen.findByRole("button", { name: "Hospital wing" }));
     const detail = screen.getByTestId("project-detail");
-    expect(detail.className).not.toContain("max-md:hidden");
-    expect(screen.getByRole("region", { name: "Project list" }).className).toContain("max-md:hidden");
+    expect(detail.classList.contains("hidden")).toBe(false);
+    expect(screen.getByRole("region", { name: "Project list" }).classList.contains("hidden")).toBe(true);
     fireEvent.click(within(detail).getByRole("button", { name: "All projects" }));
-    expect(screen.getByTestId("project-detail").className).toContain("max-md:hidden");
+    expect(screen.getByTestId("project-detail").classList.contains("hidden")).toBe(true);
+  });
+
+  it("shows one pane in a desktop window too narrow for two, and two in a wide one", async () => {
+    stubPhoneMedia(false, { narrowDesk: true });
+    vi.stubGlobal("fetch", routeFetch());
+    const { unmount } = render(<ProjectsPanel />);
+    await screen.findByRole("button", { name: "Hospital wing" });
+    expect(screen.getByTestId("project-detail").classList.contains("hidden")).toBe(true);
+    unmount();
+    stubPhoneMedia(false);
+    render(<ProjectsPanel />);
+    await screen.findByRole("button", { name: "Hospital wing" });
+    // Wide: the detail shows beside the list; only the phone's first-paint guard is on it.
+    expect(screen.getByTestId("project-detail").classList.contains("hidden")).toBe(false);
+    expect(screen.getByRole("region", { name: "Project list" }).classList.contains("hidden")).toBe(false);
   });
 });
 

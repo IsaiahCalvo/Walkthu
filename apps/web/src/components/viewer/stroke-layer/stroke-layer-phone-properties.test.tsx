@@ -41,7 +41,7 @@ afterEach(() => {
 it("opens the phone sheet from both Properties controls, with the selected mark's fields (#650)", async () => {
   vi.stubGlobal("innerWidth", 390);
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query === "(max-width: 767px)", addEventListener() {}, removeEventListener() {},
+    matches: query.includes("max-device-width: 599px"), addEventListener() {}, removeEventListener() {},
   }));
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("IntersectionObserver", class {
@@ -78,15 +78,19 @@ it("opens the phone sheet from both Properties controls, with the selected mark'
   const properties = await screen.findByRole("button", { name: "Properties" });
   expect(screen.queryByTestId("properties-panel")).toBeNull();
   fireEvent.click(properties);
-  const panel = await screen.findByRole("complementary", { name: "Properties" });
-  expect(panel.className).toContain("bottom-0");
-  expect(panel.classList.contains("hidden")).toBe(false);
+  // The phone's bottom sheet (components/phone-sheet), modal, over a backdrop.
+  const panel = await screen.findByRole("dialog", { name: "Properties" });
+  expect(panel.className).toContain("phone-sheet");
+  expect(screen.getByTestId("properties-panel-backdrop")).toBeTruthy();
   expect(within(panel).getByLabelText<HTMLInputElement>("X").value).toBe("60");
 
   fireEvent.click(within(panel).getByRole("button", { name: "Close properties" }));
-  expect(screen.queryByTestId("properties-panel")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "More" }));
+  await waitFor(() => expect(screen.queryByTestId("properties-panel")).toBeNull());
+  // The phone bar keeps More, as Survey's ('phone-mark-more'); a long press
+  // (the mark's context menu) opens the same full mark menu.
+  expect(screen.getByRole("button", { name: "More" })).toBeTruthy();
+  fireEvent.contextMenu(document.querySelector(`[data-stroke-hit-segment^="${MARK}"]`)!, { clientX: 60, clientY: 60 });
   const menu = await screen.findByRole("menu", { name: "Annotation" });
   fireEvent.click(within(menu).getByRole("menuitem", { name: "Properties" }));
-  expect(await screen.findByRole("complementary", { name: "Properties" })).toBeTruthy();
+  expect(await screen.findByRole("dialog", { name: "Properties" })).toBeTruthy();
 });

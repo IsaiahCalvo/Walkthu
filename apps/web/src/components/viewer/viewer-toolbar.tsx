@@ -29,8 +29,10 @@ import {
   requestAnnotationHistory,
   type UndoRedoAvailability,
 } from "./stroke-layer/undo-command-bus";
+import { PhoneSheet } from "@/components/phone-sheet";
 import {
   AnnotationToolDock,
+  toolHasMoreSettings,
   CLOUD_TOOLS,
   FILL_TOOLS,
   CurveControl,
@@ -660,6 +662,31 @@ export function ViewerToolbar({
   // goes (markup-chrome.css); the desktop row fades in place instead.
   useSubRowExitGhost(settingsRow, hasSubRow, activeViewer.isActive && isPhone);
 
+  // Survey's phone strip (MobilePdfViewerChrome.jsx MobileToolProperties):
+  // the armed tool's colour and width stay on the strip, and "…" at its end
+  // opens every setting of that tool in a bottom sheet, so the strip never
+  // scrolls sideways. The sheet closes when the tool changes.
+  const dockTool = activeTool as Parameters<typeof AnnotationToolDock>[0]["activeTool"];
+  const phoneMoreOn = isPhone && annotationToolOn && toolHasMoreSettings(dockTool);
+  const [moreFor, setMoreFor] = useState<string | null>(null);
+  const moreOpen = phoneMoreOn && moreFor === activeTool;
+  const toolName = VIEWER_TOOLS.find((tool) => tool.id === activeTool)?.label ?? "this tool";
+  const moreLabel = `More settings for ${toolName}`;
+  const moreSheet = phoneMoreOn && typeof document !== "undefined"
+    ? createPortal(
+        <PhoneSheet
+          open={moreOpen}
+          onClose={() => setMoreFor(null)}
+          label={`${toolName} settings`}
+          title={`${toolName} settings`}
+          testId="tool-settings-sheet"
+        >
+          <AnnotationToolDock activeTool={dockTool} placement="command-bar" part="sheet" />
+        </PhoneSheet>,
+        document.body,
+      )
+    : null;
+
   const subRow = hasSubRow || leaving ? (
     <div
       ref={setSettingsRowRef}
@@ -668,7 +695,7 @@ export function ViewerToolbar({
       // while they fit, the row lets them show past its new end meanwhile.
       data-panel-glide-unclip
       data-testid="viewer-tool-subrow"
-      className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:h-12 max-sm:px-2 pointer-coarse:h-12"
+      className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
     >
       <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
@@ -676,12 +703,12 @@ export function ViewerToolbar({
           <div role="group" aria-label="Lasso options" className="flex items-center gap-1.5">
             {(["add", "subtract"] as const).map((operation) => (
               <button key={operation} type="button" aria-pressed={selection.operation === operation}
-                className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] aria-pressed:text-[var(--accent)] max-sm:h-11 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
+                className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] aria-pressed:text-[var(--accent)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
                 onClick={() => selection.setOperation(selection.operation === operation ? "replace" : operation)}>
                 {operation}
               </button>
             ))}
-            <button type="button" className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] max-sm:h-11 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
+            <button type="button" className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
               onClick={() => selection.setLassoMode(cycleLassoMode(selection.lassoMode))}>
               {selection.lassoMode}
             </button>
@@ -690,7 +717,27 @@ export function ViewerToolbar({
         {activeGroup === "node" ? nodeDock : null}
         {nodePicked ? <div ref={setToolbarSlot} /> : null}
         {annotationToolOn ? (
-          <AnnotationToolDock activeTool={activeTool as Parameters<typeof AnnotationToolDock>[0]["activeTool"]} placement="command-bar" />
+          <AnnotationToolDock activeTool={dockTool} placement="command-bar" part={isPhone ? "quick" : "all"} />
+        ) : null}
+        {phoneMoreOn ? (
+          <ToolButtonTooltip label={moreLabel}>
+            <button
+              type="button"
+              aria-label={moreLabel}
+              aria-haspopup="dialog"
+              aria-expanded={moreOpen}
+              data-active={moreOpen}
+              data-testid="tool-settings-more"
+              className={TOOL_BUTTON}
+              onClick={() => setMoreFor(moreOpen ? null : activeTool)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="19" cy="12" r="1.6" fill="currentColor" />
+              </svg>
+            </button>
+          </ToolButtonTooltip>
         ) : null}
         {strokePicked && selectedStrokeStyle ? (
           <StrokeStyleFlyout
@@ -721,7 +768,7 @@ export function ViewerToolbar({
       data-readonly={isReadonly ? "true" : "false"}
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
-      <div className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 max-sm:h-12 max-sm:gap-1 max-sm:px-1.5 pointer-coarse:h-12">
+      <div className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
         <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
@@ -939,6 +986,7 @@ export function ViewerToolbar({
         : subRowPortalTarget && subRow
           ? createPortal(subRow, subRowPortalTarget)
           : null}
+      {moreSheet}
     </div>
   );
 }
@@ -966,7 +1014,7 @@ function UndoRedoControls({
       : { canUndo: false, canRedo: false, busy: false };
 
   return (
-    <div className="flex items-center gap-1.5 max-sm:gap-0">
+    <div className="flex items-center gap-1.5 phone:gap-0">
       {(["undo", "redo"] as const).map((direction) => {
         const available =
           direction === "undo" ? availability.canUndo : availability.canRedo;

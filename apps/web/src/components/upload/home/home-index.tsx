@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackLayer } from "@/lib/back-layer";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
@@ -10,13 +11,26 @@ import { useHomeGlide } from "./use-home-glide";
 import { WalkthroughCard } from "./walkthrough-card";
 import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
 import { HomeSearchField } from "./home-search-field";
-import { opensOnTap, useHomePhone, useHomeWide } from "./home-pointer";
+import { opensOnTap, useHomePhone, useHomeTwoPane } from "./home-pointer";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
-import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
+import {
+  allPicked,
+  keyIsForSomethingElse,
+  nextSelection,
+  pruneSelection,
+  selectionModeFromEvent,
+  selectionToggles,
+  toggleAll,
+} from "./document-selection";
+import { deleteModeFor, useDocumentsBulk } from "./documents-bulk";
+import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage, type RowDrag } from "./document-drag";
+import type { RowMenuAt } from "./home-row-menu";
+import { SelectModeBar, SelectToggle } from "./select-mode-bar";
+import { SelectionPane } from "./selection-pane";
+import { SwipeActionsRow } from "./swipe-actions-row";
 import {
   BUTTON,
   buttonClass,
-  BUTTON_DANGER,
   BUTTON_PRIMARY,
   PAGE_CARD,
   PAGE_HEAD,
@@ -63,6 +77,7 @@ export function HomeIndex({
   onDeleteSelected,
   onShareSelected,
   onWalkthroughAction,
+  onChanged,
   hasMoreWalkthroughs,
   isLoadingMoreWalkthroughs,
   loadMoreWalkthroughsError,
@@ -93,10 +108,14 @@ export function HomeIndex({
   onOpenWalkthrough: (id: string, name: string) => void;
   onEnterSelectMode: () => void;
   onExitSelectMode: () => void;
-  onDeleteSelected: () => void;
-  onShareSelected: () => void;
+  /** Deletes the picks for good, after a confirm: only for company documents
+   * an admin may delete but doesn't own. Your own go to Archive. */
+  onDeleteSelected?: () => void;
+  onShareSelected?: () => void;
   /** One walkthrough's ⋯ / right-click menu. Without it cards show no menu. */
   onWalkthroughAction?: (action: WalkthroughCardAction, walkthrough: Walkthrough) => void;
+  /** The server changed (Archive, Move, Duplicate): read the list again. */
+  onChanged?: () => void;
   hasMoreWalkthroughs: boolean;
   isLoadingMoreWalkthroughs: boolean;
   loadMoreWalkthroughsError: string | null;
@@ -132,7 +151,7 @@ export function HomeIndex({
   };
   const openCardMenu = onWalkthroughAction
     ? (walkthroughId: string) =>
-        (at: { x: number; y: number; touch: boolean }) =>
+        (at: RowMenuAt) =>
           setCardMenu({ walkthroughId, ...at })
     : null;
   // The server serializes one request-scoped clock value, so SSR and hydration
@@ -155,7 +174,22 @@ export function HomeIndex({
   }, []);
 
   const trimmedQuery = query.trim().toLowerCase();
-  const sourceWalkthroughs = searchResults ?? walkthroughs;
+  // The rows the server last sent: a server search's own results as well as
+  // the loaded list, so a row archived during a search stays hidden until a
+  // fresh answer leaves it out (KAL-931 D1).
+  const listedIds = useMemo(
+    () => [...new Set([...(searchResults ?? []), ...walkthroughs].map(({ id }) => id))],
+    [searchResults, walkthroughs],
+  );
+  const bulk = useDocumentsBulk({ userId, listedIds, onChanged, onWalkthroughAction, onDeleteSelected, onShareSelected });
+  // Rows sent to Archive leave at once; Undo or a failure brings them back.
+  const hiddenIds = bulk.hiddenIds;
+  const allSource = searchResults ?? walkthroughs;
+  const sourceWalkthroughs = useMemo(
+    () => (hiddenIds.size ? allSource.filter((item) => !hiddenIds.has(item.id)) : allSource),
+    [allSource, hiddenIds],
+  );
+  const listedWalkthroughs = hiddenIds.size ? walkthroughs.filter((item) => !hiddenIds.has(item.id)) : walkthroughs;
 
   // Survey's column sorts: newest edit first until a heading is clicked.
   const [sort, setSort] = useState<HomeSort>({ key: "edited", dir: "desc" });
@@ -164,17 +198,23 @@ export function HomeIndex({
     [sourceWalkthroughs, query, sort],
   );
 
-  const isEmpty = walkthroughs.length === 0;
+  const isEmpty = listedWalkthroughs.length === 0;
   const selectedCount = selectedIds.size;
-  // Delete stays greyed out while any picked walkthrough is one this person
-  // may not delete, so the confirm box never promises what the server refuses.
-  const selectionHasUndeletable = sourceWalkthroughs.some(
-    (item) => selectedIds.has(item.id) && item.can_delete === false,
+  const selectedDocs = useMemo(
+    () => filtered.filter((item) => selectedIds.has(item.id)),
+    [filtered, selectedIds],
   );
+  const visibleIds = useMemo(() => filtered.map((item) => item.id), [filtered]);
+  // The parent keeps the picks and offers "toggle one"; a whole new
+  // selection is the toggles that get there.
+  const setSelection = useCallback((next: ReadonlySet<string>) => {
+    for (const id of selectionToggles(selectedIds, next)) onToggleSelect(id);
+  }, [onToggleSelect, selectedIds]);
+  const anchorRef = useRef<string | null>(null);
 
   const isFiltered = trimmedQuery.length > 0;
   const hasMoreForTotal = hasMoreTotalWalkthroughs ?? hasMoreWalkthroughs;
-  const totalSuffix = `${walkthroughs.length}${hasMoreForTotal ? "+" : ""}`;
+  const totalSuffix = `${listedWalkthroughs.length}${hasMoreForTotal ? "+" : ""}`;
   const filteredSuffix =
     searchResults !== null && hasMoreWalkthroughs
       ? `${filtered.length}+`
@@ -183,37 +223,91 @@ export function HomeIndex({
     ? "No documents yet"
     : isFiltered
       ? `${filteredSuffix} of ${totalSuffix} document${
-          walkthroughs.length === 1 ? "" : "s"
+          listedWalkthroughs.length === 1 ? "" : "s"
         }`
-      : `${totalSuffix} document${walkthroughs.length === 1 ? "" : "s"}`;
+      : `${totalSuffix} document${listedWalkthroughs.length === 1 ? "" : "s"}`;
 
   // Survey's Preview (DocumentsLedger): on a desktop a click picks a row and
   // the pane beside the list shows it; double-click or Enter opens. The list
   // opens previewing its first row. A finger, a pen or the phone layout
-  // opens on a tap, as Survey's phone and tablet do.
-  const wide = useHomeWide();
+  // opens on a tap, as Survey's phone and tablet do. A desktop window too
+  // narrow for two panes shows the list alone (home-pointer.ts).
+  const twoPane = useHomeTwoPane();
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(true);
   const lastPointerType = useRef("");
   const previewWalkthrough =
     filtered.find((item) => item.id === previewId) ?? filtered[0] ?? null;
-  const showPreview = wide && previewOpen && previewWalkthrough !== null;
-  const pickedId = showPreview ? previewWalkthrough.id : null;
+  const showPreview = twoPane && previewOpen && previewWalkthrough !== null;
+  // Two or more picked: the pane lists them and what can be done to all.
+  const showSelectionPane = showPreview && selectedDocs.length >= 2;
+  const pickedId = showPreview && !showSelectionPane &&
+    (selectedIds.size === 0 || selectedIds.has(previewWalkthrough.id)) ? previewWalkthrough.id : null;
+  // Survey's list (KAL-932): a click picks the row and previews it,
+  // Shift-click picks a range, Cmd/Ctrl-click adds or takes away one. In
+  // Select mode a plain click adds or takes away one.
   const onCardClick = (w: Walkthrough) => (event: MouseEvent<HTMLButtonElement>) => {
-    if (selectMode) {
-      onToggleSelect(w.id);
-      return;
-    }
-    if (opensOnTap(event, lastPointerType.current)) {
+    const tap = opensOnTap(event, lastPointerType.current);
+    if (!selectMode && tap) {
       onOpenWalkthrough(w.id, w.name);
       return;
     }
-    setPreviewId(w.id);
-    setPreviewOpen(true);
+    const mode = selectionModeFromEvent(tap ? null : event, selectMode);
+    const next = nextSelection({ order: visibleIds, selected: selectedIds, anchor: anchorRef.current, id: w.id, mode });
+    anchorRef.current = next.anchor;
+    setSelection(next.selected);
+    if (!selectMode) {
+      // The pane shows the one picked row, or the row just added; a row
+      // Cmd-clicked away leaves the pane on what it showed.
+      const only = next.selected.size === 1 ? [...next.selected][0] : null;
+      if (only || next.selected.has(w.id)) setPreviewId(only ?? w.id);
+      setPreviewOpen(true);
+    }
   };
+
+  // A row archived, moved out or searched away is no longer picked.
+  useEffect(() => {
+    if (isSearchingWalkthroughs) return;
+    const pruned = pruneSelection(selectedIds, visibleIds);
+    if (pruned !== selectedIds) setSelection(pruned);
+  }, [isSearchingWalkthroughs, selectedIds, setSelection, visibleIds]);
+
+  // Cmd/Ctrl+A picks every shown row and Escape lets go of them, while
+  // Documents is the page on screen and the key isn't meant for a field.
+  const selectAllRef = useRef<() => void>(() => {});
+  const clearRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    selectAllRef.current = () => setSelection(new Set(visibleIds));
+    clearRef.current = () => setSelection(new Set());
+  });
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || keyIsForSomethingElse(event.target)) return;
+      const main = mainRef.current;
+      if (!main?.isConnected || main.closest("[aria-hidden='true'], [hidden], [inert]")) return;
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "a") {
+        event.preventDefault();
+        selectAllRef.current();
+      } else if (event.key === "Escape" && !selectMode) {
+        clearRef.current();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectMode]);
+  const everyPicked = allPicked(selectedIds, visibleIds);
+  const selectToggle = isEmpty ? null : (
+    <SelectToggle
+      active={selectMode}
+      onChange={(on) => (on ? onEnterSelectMode() : onExitSelectMode())}
+    />
+  );
+  const onToggleAll = () => setSelection(toggleAll(selectedIds, visibleIds));
 
   // A phone lists rows only, as Survey's phone does; the grid is a wider pick.
   const phone = useHomePhone();
+  // On a phone, Back leaves Select mode before it leaves the page (KAL-931 P4).
+  useBackLayer(phone && selectMode, onExitSelectMode);
   const shownLayout = phone ? "list" : layout;
   const showListHeader = filtered.length > 0;
   const resultsKind = isEmpty
@@ -236,68 +330,95 @@ export function HomeIndex({
   ].join("|");
   useHomeGlide({ mainRef, sectionRef, resultsRef, glideKey, resultsKind });
 
+  // Drag a row, or every picked row when the drag starts on one of them,
+  // onto a project the side menu lists while the drag is on (Survey's
+  // DocumentsLedger, KAL-932). Desktop only, outside Select mode: a phone
+  // moves with Select mode or a swipe instead.
+  const [draggingIds, setDraggingIds] = useState<ReadonlySet<string>>(() => new Set());
+  const canDrag = !phone && !selectMode && Boolean(onWalkthroughAction);
+  const rowDrag = (w: Walkthrough): RowDrag | undefined => canDrag ? {
+    dragging: draggingIds.has(w.id),
+    onDragStart: (event) => {
+      const multi = selectedIds.has(w.id) && selectedDocs.length > 1;
+      const docs = multi ? selectedDocs : [w];
+      if (!multi) {
+        anchorRef.current = w.id;
+        setSelection(new Set([w.id]));
+        setPreviewId(w.id);
+      }
+      const ids = docs.map(({ id }) => id);
+      try {
+        event.dataTransfer.effectAllowed = "move";
+        // Only Home's own type: a drop on a text field can't paste names.
+        event.dataTransfer.setData(DOCUMENT_DRAG_TYPE, JSON.stringify(ids));
+        const image = makeDragImage(docs.map(({ name }) => name));
+        if (image) {
+          event.dataTransfer.setDragImage(image, 16, 16);
+          requestAnimationFrame(() => image.remove());
+        }
+      } catch {
+        // A script-made DataTransfer may refuse some calls.
+      }
+      setCardMenu(null);
+      setDraggingIds(new Set(ids));
+      documentDrag.start({ ids, drop: (project) => bulk.moveToProject(docs, project) });
+    },
+    onDragEnd: () => {
+      setDraggingIds(new Set());
+      documentDrag.end();
+    },
+  } : undefined;
+  useEffect(() => () => documentDrag.end(), []);
+
+  // A right-click on one of several picked rows acts on all of them, as
+  // Survey's list does; on any other row, on that row alone.
+  const menuRow = cardMenu ? sourceWalkthroughs.find((item) => item.id === cardMenu.walkthroughId) : undefined;
+  const menuDocs = !menuRow
+    ? []
+    : selectedIds.has(menuRow.id) && selectedDocs.length > 1
+      ? selectedDocs
+      : [menuRow];
+  const menuDeleteMode = deleteModeFor(menuDocs, userId);
+
   return (
     <main
       ref={mainRef}
-      className="relative flex min-h-0 w-full flex-1 flex-col"
+      tabIndex={-1}
+      className="relative flex min-h-0 w-full min-w-0 flex-1 flex-col focus:outline-none"
       style={{ background: "var(--paper-deep)" }}
     >
       {/* Survey's page head (KAL-907): the 20px title over its count's 22px
           band, and every control 28px tall on one line, the coral one last. */}
-      <header className={`${PAGE_HEAD} max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-1.5`}>
+      <header className={`${PAGE_HEAD} phone:grid phone:grid-cols-[auto_minmax(0,1fr)] phone:items-center phone:gap-2 phone:px-3 phone:py-1.5`}>
         <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
           <h1 className={PAGE_TITLE}>Documents</h1>
-          <p className={`${PAGE_HEAD_COUNT} max-sm:mt-0 max-sm:h-auto`} data-testid="home-walkthrough-count">
+          <p className={`${PAGE_HEAD_COUNT} phone:mt-0 phone:h-auto`} data-testid="home-walkthrough-count">
             {countLabel}
           </p>
         </div>
-        <div className={`${PAGE_HEAD_ACTIONS} max-sm:contents`}>
+        <div className={`${PAGE_HEAD_ACTIONS} phone:contents`}>
           <HomeSearchField label="Search documents" value={query} onChange={setQuery} controlKey="search" />
-          <div className="flex flex-none items-center gap-1.5 max-sm:col-span-2 max-sm:flex-wrap">
-            {selectMode && selectedCount > 0 ? (
-              <>
-                <button
-                  type="button"
-                  data-testid="share-selected-button"
-                  data-home-control="share"
-                  onClick={onShareSelected}
-                  disabled={selectedCount !== 1}
-                  title={
-                    selectedCount === 1
-                      ? "Share selected document"
-                      : "Select one document to share"
-                  }
-                  className={BUTTON}
-                >
-                  Share
-                </button>
-                <button
-                  type="button"
-                  data-testid="delete-selected-button"
-                  data-home-control="delete"
-                  onClick={onDeleteSelected}
-                  disabled={selectionHasUndeletable}
-                  title={selectionHasUndeletable ? WALKTHROUGH_DELETE_NOT_ALLOWED : undefined}
-                  // A red delete, never coral (suite rules); globals.css gives it
-                  // the red hover and press.
-                  className={BUTTON_DANGER}
-                >
-                  Delete ({selectedCount})
-                </button>
-              </>
+          <div className="flex flex-none items-center gap-1.5 phone:col-span-2 phone:flex-wrap [@media(max-width:775px)]:flex-initial [@media(max-width:775px)]:flex-wrap [@media(max-width:775px)]:justify-end">
+            {/* Select mode (KAL-932): Survey's action row, then Done where
+                Select was. On a phone the actions take the head's second
+                row and Done stays first in it, under the thumb. */}
+            {phone ? selectToggle : null}
+            {selectMode ? (
+              <SelectModeBar
+                phone={phone}
+                count={selectedDocs.length}
+                total={visibleIds.length}
+                allSelected={everyPicked}
+                onToggleAll={onToggleAll}
+                actions={bulk.selectActions(selectedDocs).map((action) => ({
+                  ...action,
+                  testId: action.key === "share" ? "share-selected-button" : action.key === "delete" ? "delete-selected-button" : undefined,
+                }))}
+                onExplain={bulk.explain}
+              />
             ) : null}
-            {isEmpty ? null : (
-            <button
-              type="button"
-              data-testid="select-mode-toggle"
-              data-home-control="select"
-              onClick={() => (selectMode ? onExitSelectMode() : onEnterSelectMode())}
-              className={BUTTON}
-            >
-              {selectMode ? "Cancel" : "Select"}
-            </button>
-            )}
-            {oneDriveOn && !onNewImport ? (
+            {phone ? null : selectToggle}
+            {oneDriveOn && !onNewImport && !(phone && selectMode) ? (
               <button
                 type="button"
                 data-home-control="onedrive"
@@ -311,6 +432,7 @@ export function HomeIndex({
             ) : null}
             <button
               type="button"
+              hidden={phone && selectMode}
               data-testid="home-upload-button"
               data-home-control="upload"
               onClick={onNewImport ?? (() => fileInputRef.current?.click())}
@@ -361,8 +483,8 @@ export function HomeIndex({
           dragged file it takes the selected fill and a 2px coral outline. */}
       <section
         ref={sectionRef}
-        className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} max-sm:mx-0 max-sm:mb-0 max-sm:rounded-none max-sm:border-x-0 ${
-          showPreview ? "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
+        className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-0 phone:mb-0 phone:rounded-none phone:border-x-0 ${
+          showPreview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
         }`}
         data-preview={showPreview ? "open" : "closed"}
         data-testid="dropzone"
@@ -406,6 +528,7 @@ export function HomeIndex({
                 )
               }
               onLayout={setLayout}
+              selectAll={selectMode ? { count: selectedDocs.length, total: visibleIds.length, onToggleAll } : null}
             />
           ) : null}
           {isEmpty ? (
@@ -443,19 +566,21 @@ export function HomeIndex({
                 <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
                   {searchWalkthroughsError ?? "No documents match."}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                  }}
-                  className={buttonClass("word")}
-                >
-                  Show all documents
-                </button>
+                {trimmedQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                    }}
+                    className={buttonClass("ghost")}
+                  >
+                    Clear search
+                  </button>
+                ) : null}
               </div>
             )
           ) : shownLayout === "grid" ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 p-3 max-sm:grid-cols-1">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 p-3 phone:grid-cols-1">
               {filtered.map((w) => (
                 <WalkthroughCard
                   key={w.id}
@@ -466,6 +591,7 @@ export function HomeIndex({
                   selected={selectedIds.has(w.id)}
                   picked={w.id === pickedId}
                   onOpenMenu={openCardMenu?.(w.id)}
+                  drag={rowDrag(w)}
                   onClick={onCardClick(w)}
                   onOpen={() => onOpenWalkthrough(w.id, w.name)}
                   onOpenIntent={
@@ -477,22 +603,31 @@ export function HomeIndex({
           ) : (
             <div className="grid">
               {filtered.map((w) => (
-                <WalkthroughCard
+                <SwipeActionsRow
                   key={w.id}
-                  w={w}
-                  updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
-                  layout="list"
-                  selectMode={selectMode}
-                  selected={selectedIds.has(w.id)}
-                  picked={w.id === pickedId}
-                  compact={showPreview}
-                  onOpenMenu={openCardMenu?.(w.id)}
-                  onClick={onCardClick(w)}
-                  onOpen={() => onOpenWalkthrough(w.id, w.name)}
-                  onOpenIntent={
-                    selectMode ? undefined : () => warmWalkthroughOpen(w.id)
-                  }
-                />
+                  // A phone row slides left for Share, Duplicate, Move and
+                  // Delete, as Survey's does (KAL-932).
+                  disabled={!phone || selectMode || !onWalkthroughAction}
+                  actions={bulk.swipeActions(w)}
+                  onExplain={bulk.explain}
+                >
+                  <WalkthroughCard
+                    w={w}
+                    updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
+                    layout="list"
+                    selectMode={selectMode}
+                    selected={selectedIds.has(w.id)}
+                    picked={w.id === pickedId}
+                    compact={showPreview}
+                    onOpenMenu={openCardMenu?.(w.id)}
+                    drag={rowDrag(w)}
+                    onClick={onCardClick(w)}
+                    onOpen={() => onOpenWalkthrough(w.id, w.name)}
+                    onOpenIntent={
+                      selectMode ? undefined : () => warmWalkthroughOpen(w.id)
+                    }
+                  />
+                </SwipeActionsRow>
               ))}
             </div>
           )}
@@ -520,7 +655,21 @@ export function HomeIndex({
             </div>
           ) : null}
         </div>
-        {showPreview ? (
+        {showSelectionPane ? (
+          <SelectionPane
+            names={selectedDocs.map((item) => item.name)}
+            actions={bulk.selectActions(selectedDocs)}
+            onClear={() => setSelection(new Set())}
+            onExplain={bulk.explain}
+            onLeaveFocus={() => {
+              // KAL-931 D16: back to a picked row, else the first row, else the list.
+              const main = mainRef.current;
+              const row = main?.querySelector<HTMLElement>("[data-walkthrough-card][aria-pressed='true']")
+                ?? main?.querySelector<HTMLElement>("[data-walkthrough-card]");
+              (row ?? main)?.focus({ preventScroll: true });
+            }}
+          />
+        ) : showPreview ? (
           <WalkthroughPreviewPane
             walkthrough={previewWalkthrough}
             updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
@@ -530,21 +679,23 @@ export function HomeIndex({
           />
         ) : null}
       </section>
-      {cardMenu && onWalkthroughAction ? (
+      {onWalkthroughAction ? (
         <WalkthroughCardMenu
-          menu={cardMenu}
-          canDelete={
-            sourceWalkthroughs.find((item) => item.id === cardMenu.walkthroughId)
-              ?.can_delete !== false
-          }
+          menu={cardMenu && menuDocs.length ? cardMenu : null}
+          count={Math.max(1, menuDocs.length)}
+          canDelete={menuDeleteMode !== "off"}
+          deleteArchives={menuDeleteMode === "archive"}
+          deleteLabel={menuDeleteMode === "mixed" ? "Delete…" : undefined}
           onClose={closeCardMenu}
-          canArchive={userId ? sourceWalkthroughs.find((item) => item.id === cardMenu.walkthroughId)?.owner_id === userId : undefined}
+          onExplain={bulk.explain}
           onAction={(action, id) => {
+            if (bulk.runMenuAction(action, menuDocs)) return;
             const walkthrough = sourceWalkthroughs.find((item) => item.id === id);
             if (walkthrough) onWalkthroughAction(action, walkthrough);
           }}
         />
       ) : null}
+      {bulk.nodes}
     </main>
   );
 }
@@ -566,7 +717,7 @@ function Notice({
       role={kind === "error" ? "alert" : "status"}
       data-home-notice={name}
       data-testid={testId}
-      className="mx-2 mb-2 flex items-center gap-3 rounded-[6px] border px-3 py-2 text-[12px] max-sm:mx-3"
+      className="mx-2 mb-2 flex items-center gap-3 rounded-[6px] border px-3 py-2 text-[12px] phone:mx-3"
       style={{
         borderColor: kind === "error" ? "var(--destructive)" : "var(--rule)",
         background: kind === "error" ? "var(--destructive-bg)" : "var(--paper)",

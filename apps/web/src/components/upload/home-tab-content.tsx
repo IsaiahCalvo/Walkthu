@@ -23,7 +23,7 @@ import {
   consumeWalkthroughStatDeltas,
   type WalkthroughStats,
 } from "./home-stats";
-import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
+import { deleteWalkthroughsInChunks } from "./home/delete-in-chunks";
 import { duplicateWalkthroughAction } from "@/app/actions/walkthrough-duplicate-actions";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type {
@@ -52,7 +52,6 @@ import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
-import { setDocumentArchived } from "@/app/actions/document-archive-actions";
 import { linkProjectWalk, newProjectWalk } from "@/lib/suite/project-client";
 import { ArchivePanel } from "./home/archive-panel";
 import { DocumentSendDialog } from "./home/document-send-dialog";
@@ -194,6 +193,8 @@ export function HomeTabContent({
     pageInfo: WalkthroughListPageInfo;
   } | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
+  // Bumped when Home changed documents, so a server search asks again.
+  const [searchRefresh, setSearchRefresh] = useState(0);
 
   function handleSearchQueryChange(nextQuery: string) {
     setSearchQuery(nextQuery);
@@ -353,6 +354,7 @@ export function HomeTabContent({
     needsServerSearch,
     trimmedSearchQuery,
     initialUpdatedAtReferenceTimeMs,
+    searchRefresh,
   ]);
 
   useEffect(() => {
@@ -649,12 +651,18 @@ export function HomeTabContent({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectMode]);
 
-  async function handleDeleteSelected() {
-    const ids = [...selectedIds];
+  /**
+   * Deletes documents forever after a confirm: Select mode's picks, or the
+   * ones Documents names. With `notOwned`, the rest of a mixed pick whose
+   * own documents already went to Archive (KAL-931 D12).
+   */
+  async function handleDeleteSelected(request?: { ids: string[]; notOwned?: boolean }) {
+    const ids = Array.isArray(request?.ids) ? request.ids : [...selectedIds];
     if (ids.length === 0) return;
+    const noun = `${ids.length} ${request?.notOwned ? "company " : ""}document${ids.length === 1 ? "" : "s"}`;
     const confirmed = await confirm({
-      title: `Delete ${ids.length} document${ids.length === 1 ? "" : "s"}?`,
-      message: "Their Nodes, photos, notes and recordings go too. This can\u2019t be undone.",
+      title: request?.notOwned ? `Delete forever ${noun} you don’t own?` : `Delete ${noun}?`,
+      message: `${ids.length === 1 ? "Its" : "Their"} Nodes, photos, notes and recordings go too. This can’t be undone.`,
       confirmLabel: "Delete",
       danger: true,
     });
@@ -662,7 +670,7 @@ export function HomeTabContent({
 
     // Not inside a transition: React holds a transition's updates until it
     // ends, so the "Deleting…" notice would never show.
-    if (await runDelete(ids, `Deleting ${ids.length} document${ids.length === 1 ? "" : "s"}\u2026`)) {
+    if (await runDelete(ids, `Deleting ${ids.length} document${ids.length === 1 ? "" : "s"}…`)) {
       exitSelectMode();
     }
   }
@@ -671,31 +679,31 @@ export function HomeTabContent({
    * Deletes, showing that it is working, and takes the walkthroughs off the
    * list once the server says they are gone (already gone counts). A failure,
    * even a dropped connection, always says so: the confirm box never just
-   * closes on nothing (Muse, 2026-11-25).
+   * closes on nothing (Muse, 2026-11-25). More than 100 go in chunks; the
+   * ones that went leave the list even when a later chunk fails.
    */
   async function runDelete(ids: string[], busyText: string): Promise<boolean> {
     setDeleteError(null);
     setActionNotice({ kind: "busy", text: busyText });
-    let result: Awaited<ReturnType<typeof deleteWalkthroughsAction>>;
-    try {
-      result = await deleteWalkthroughsAction(ids);
-    } catch {
-      result = { ok: false, reason: "Check your connection and try again." };
-    }
+    const { deleted, failed, reason } = await deleteWalkthroughsInChunks(ids);
     setActionNotice(null);
-    if (!result.ok) {
-      setDeleteError(result.reason);
-      return false;
-    }
-    for (const id of ids) {
+    for (const id of deleted) {
       deletedThisSession.add(id);
       dispatchWalkthroughEvent("walkthrough.close", { walkthroughId: id });
     }
-    setVisibleWalkthroughs((prev) => withoutDeleted(prev));
-    setSearchState((prev) =>
-      prev ? { ...prev, walkthroughs: withoutDeleted(prev.walkthroughs) } : prev,
-    );
-    router.refresh();
+    if (deleted.length) {
+      setVisibleWalkthroughs((prev) => withoutDeleted(prev));
+      setSearchState((prev) =>
+        prev ? { ...prev, walkthroughs: withoutDeleted(prev.walkthroughs) } : prev,
+      );
+      router.refresh();
+    }
+    if (failed.length) {
+      setDeleteError(deleted.length
+        ? `${deleted.length} deleted, ${failed.length} not: ${reason ?? "Try again."}`
+        : reason ?? "Try again.");
+      return false;
+    }
     return true;
   }
 
@@ -710,13 +718,6 @@ export function HomeTabContent({
       void handleDuplicate(walkthrough);
     } else if (action === "send-survey" || action === "send-plot") {
       setSendTarget({ document: walkthrough, app: action === "send-survey" ? "survey" : "plot" });
-    } else if (action === "archive") {
-      void setDocumentArchived(walkthrough.id, true).then((result) => {
-        if (!result.ok) throw new Error("Archive update failed.");
-        setVisibleWalkthroughs((rows) => rows.filter(({ id }) => id !== walkthrough.id));
-        setSearchState(null);
-        router.refresh();
-      }).catch(() => setActionNotice({ kind: "error", text: "Could not archive the document. You must own it." }));
     } else if (action === "delete") {
       void confirm({
         title: `Delete \u201c${walkthrough.name}\u201d?`,
@@ -894,7 +895,7 @@ export function HomeTabContent({
     <div
       data-testid="home-tab-content"
       style={homeSurface}
-      className="flex h-full min-h-0 max-sm:flex-col"
+      className="flex h-full min-h-0 compact:flex-col"
     >
       <EditorialSidebar
         section={shownSection}
@@ -915,6 +916,7 @@ export function HomeTabContent({
         onFile={(file, projectId) => { void handleUpload(file, projectId); }}
         uploadError={errorMessage}
         onRetry={() => { if (selected) void handleUpload(selected, uploadProjectId); }}
+        onChanged={() => router.refresh()}
       /> : null}
 
       {shownSection === "archive" && <ArchivePanel onRestore={() => router.refresh()} />}
@@ -996,6 +998,10 @@ export function HomeTabContent({
           onDeleteSelected={handleDeleteSelected}
           onShareSelected={handleShareSelected}
           onWalkthroughAction={handleWalkthroughAction}
+          onChanged={() => {
+            setSearchRefresh((n) => n + 1);
+            router.refresh();
+          }}
           hasMoreWalkthroughs={
             activeSearchResults
               ? activeSearchResults.pageInfo.hasNextPage

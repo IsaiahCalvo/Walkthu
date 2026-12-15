@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { viewerScopeForId } from "../viewer-scope";
 import { beginPanelGlide } from "@/lib/panel-glide";
 import { usePhoneWidth } from "../use-phone-width";
+import { usePanelsOverlay } from "@/lib/phone-layout";
 import type {
   ActionItemRecord,
   AudioRecordingRecord,
@@ -149,10 +150,14 @@ export function GlobalWorkspacePanel({
   // its new room at once and glides over from its old place on the panel
   // time (lib/panel-glide.ts); nothing animates `right` or `width`.
   const isPhone = usePhoneWidth();
+  // A desktop window too narrow for the panel's room (Slide Over, a window
+  // dragged narrow): the strip keeps its room and the open panel covers the
+  // drawing, as on a phone, so the drawing column never drops to nothing.
+  const overlay = usePanelsOverlay();
   useLayoutEffect(() => {
     const scope = viewerScopeForId(portalRootId);
     if (!scope) return;
-    const width = isPhone ? "0px" : open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH;
+    const width = isPhone ? "0px" : open && !overlay ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH;
     if (scope.style.getPropertyValue("--notes-rail-width") === width) return;
     // The first write matches the viewer's own default (viewer-room.css),
     // so there is nothing to glide from on mount.
@@ -164,7 +169,7 @@ export function GlobalWorkspacePanel({
       width,
     );
     glide?.play();
-  }, [open, isPhone, portalRootId]);
+  }, [open, isPhone, overlay, portalRootId]);
   // Cleared only when the rail goes: clearing it between two widths would
   // hide the old width from the glide above.
   useLayoutEffect(() => {

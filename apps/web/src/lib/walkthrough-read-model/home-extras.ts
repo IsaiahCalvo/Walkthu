@@ -12,6 +12,8 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export type HomeExtras = {
   createdAt: Map<string, string>;
   projects: Map<string, { id: string; name: string }>;
+  /** Every project of this person's each document is in, first put first. */
+  projectIds: Map<string, string[]>;
   sizes: Map<string, number>;
 };
 
@@ -25,14 +27,14 @@ export async function loadHomeExtras(
 ): Promise<HomeExtras> {
   const unique = [...new Set(ids)];
   if (unique.length === 0) {
-    return { createdAt: new Map(), projects: new Map(), sizes: new Map() };
+    return { createdAt: new Map(), projects: new Map(), projectIds: new Map(), sizes: new Map() };
   }
-  const [createdAt, projects, sizes] = await Promise.all([
+  const [createdAt, links, sizes] = await Promise.all([
     loadCreatedAt(supabase, unique).catch(() => new Map<string, string>()),
-    loadProjects(supabase, unique).catch(() => new Map<string, { id: string; name: string }>()),
+    loadProjects(supabase, unique).catch(() => ({ projects: new Map<string, { id: string; name: string }>(), projectIds: new Map<string, string[]>() })),
     loadSizes(supabase, unique, readSizes).catch(() => new Map<string, number>()),
   ]);
-  return { createdAt, projects, sizes };
+  return { createdAt, projects: links.projects, projectIds: links.projectIds, sizes };
 }
 
 async function loadCreatedAt(supabase: Supabase, ids: string[]) {
@@ -52,22 +54,25 @@ async function loadCreatedAt(supabase: Supabase, ids: string[]) {
 }
 
 /** The first project each document was put in, among the projects this
- * person belongs to. The standalone database has no projects: none then. */
+ * person belongs to, and every one of them (a document can be in several).
+ * The standalone database has no projects: none then. */
 async function loadProjects(supabase: Supabase, ids: string[]) {
   const found = new Map<string, { id: string; name: string }>();
-  if (typeof supabase.schema !== "function") return found;
+  const all = new Map<string, string[]>();
+  const result = { projects: found, projectIds: all };
+  if (typeof supabase.schema !== "function") return result;
   const db = supabase.schema("public");
   const links = await db
     .from("project_walkthroughs")
     .select("walkthrough_id,project_id,created_at")
     .in("walkthrough_id", ids)
     .order("created_at");
-  if (links.error || !Array.isArray(links.data) || links.data.length === 0) return found;
+  if (links.error || !Array.isArray(links.data) || links.data.length === 0) return result;
   const rows = links.data as { walkthrough_id?: unknown; project_id?: unknown }[];
   const projectIds = [...new Set(rows.flatMap((row) =>
     typeof row.project_id === "string" ? [row.project_id] : []))];
   const members = await db.rpc("plot_my_projects").in("project_id", projectIds);
-  if (members.error || !Array.isArray(members.data)) return found;
+  if (members.error || !Array.isArray(members.data)) return result;
   const names = new Map<string, string>();
   for (const raw of members.data as { project_id?: unknown; name?: unknown }[]) {
     if (typeof raw?.project_id === "string" && typeof raw.name === "string") {
@@ -76,11 +81,13 @@ async function loadProjects(supabase: Supabase, ids: string[]) {
   }
   for (const row of rows) {
     if (typeof row.walkthrough_id !== "string" || typeof row.project_id !== "string") continue;
-    if (found.has(row.walkthrough_id)) continue;
     const name = names.get(row.project_id);
-    if (name) found.set(row.walkthrough_id, { id: row.project_id, name });
+    if (!name) continue;
+    const list = all.get(row.walkthrough_id) ?? [];
+    if (!list.includes(row.project_id)) all.set(row.walkthrough_id, [...list, row.project_id]);
+    if (!found.has(row.walkthrough_id)) found.set(row.walkthrough_id, { id: row.project_id, name });
   }
-  return found;
+  return result;
 }
 
 /** A document's size is its plan files' (each page's source PDF or picture),

@@ -2,7 +2,8 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { resetBackLayersForTests } from "@/lib/back-layer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { SIDE_PANEL_CLOSE, SIDE_STRIP_BUTTON } from "./side-rail-look";
@@ -23,12 +24,12 @@ const deviceTrySrc = readFileSync(join(__dirname, "../device/device-try.tsx"), "
 
 describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)", () => {
   it("gives top-bar, rail, Start, and zoom controls 44px phone/coarse targets (#411)", () => {
-    expect(TOP_BAR_BUTTON).toContain("max-sm:h-11");
-    expect(TOP_BAR_BUTTON).toContain("max-sm:w-11");
-    expect(SIDE_STRIP_BUTTON).toContain("max-sm:h-11");
-    expect(SIDE_STRIP_BUTTON).toContain("max-sm:min-w-[44px]");
-    expect(SIDE_PANEL_CLOSE).toContain("max-sm:h-11");
-    expect(SIDE_PANEL_CLOSE).toContain("max-sm:w-11");
+    expect(TOP_BAR_BUTTON).toContain("phone:h-11");
+    expect(TOP_BAR_BUTTON).toContain("phone:w-11");
+    expect(SIDE_STRIP_BUTTON).toContain("phone:h-11");
+    expect(SIDE_STRIP_BUTTON).toContain("phone:min-w-[44px]");
+    expect(SIDE_PANEL_CLOSE).toContain("phone:h-11");
+    expect(SIDE_PANEL_CLOSE).toContain("phone:w-11");
 
     render(
       <>
@@ -56,9 +57,9 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     );
 
     const startBtn = screen.getByRole("button", { name: "Start" });
-    expect(startBtn.className).toContain("max-sm:h-11");
-    expect(screen.getByRole("button", { name: "Zoom in" }).className).toContain("max-sm:h-11");
-    expect(screen.getByRole("button", { name: "Zoom out" }).className).toContain("max-sm:h-11");
+    expect(startBtn.className).toContain("phone:h-11");
+    expect(screen.getByRole("button", { name: "Zoom in" }).className).toContain("phone:h-11");
+    expect(screen.getByRole("button", { name: "Zoom out" }).className).toContain("phone:h-11");
   });
 
   it("gives the dock Move pinned tools handle >=44x44px phone/coarse sizing (#411)", () => {
@@ -78,8 +79,8 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     );
 
     const handle = screen.getByRole("button", { name: "Move pinned tools" });
-    expect(handle.className).toContain("max-sm:h-11");
-    expect(handle.className).toContain("max-sm:w-11");
+    expect(handle.className).toContain("phone:h-11");
+    expect(handle.className).toContain("phone:w-11");
     expect(handle.className).toContain("pointer-coarse:h-11");
     expect(handle.className).toContain("pointer-coarse:w-11");
   });
@@ -120,7 +121,7 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     expect(endsPill.className).toContain("chrome-pill");
 
     const phoneTouchMedia = markupChromeCss.match(
-      /@media \(max-width: 639px\), \(pointer: coarse\) \{[\s\S]*?\n\}/,
+      /@media screen and \(max-device-width: 599px\), screen and \(max-device-height: 599px\), \(pointer: coarse\) \{[\s\S]*?\n\}/,
     )?.[0];
     expect(phoneTouchMedia).toBeTruthy();
     expect(phoneTouchMedia).toMatch(/\.chrome-pill \{[^}]*height: 44px;[^}]*min-height: 44px;/s);
@@ -128,8 +129,29 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     expect(phoneTouchMedia).toMatch(/\.quick-style__dot\.hero-swatch \.quick-style__dot-fill\.hero-swatch__fill \{[^}]*width: 20px !important;[^}]*height: 20px !important;/s);
 
     const subRowBlock = viewerToolbarSrc.match(/data-testid="viewer-tool-subrow"[\s\S]{0,250}/)?.[0];
-    expect(subRowBlock).toContain("max-sm:h-12");
+    expect(subRowBlock).toContain("phone:h-12");
     expect(subRowBlock).toContain("pointer-coarse:h-12");
+  });
+
+  it("closes the open right rail on the back gesture, on a phone", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("max-device-width: 599px"),
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    const onOpenChange = vi.fn();
+    render(
+      <GlobalWorkspaceRail open activeTab="notes" onOpenChange={onOpenChange} onSelectTab={() => {}}>
+        <div>Notes body</div>
+      </GlobalWorkspaceRail>,
+    );
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    resetBackLayersForTests();
+    vi.unstubAllGlobals();
   });
 
   it("hides the closed right workspace rail on phone behind a 44x44px toggle button (#372)", () => {
@@ -146,7 +168,7 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     );
 
     const aside = screen.getByTestId("global-workspace-panel");
-    expect(aside.className).toContain("max-sm:hidden");
+    expect(aside.className).toContain("phone:hidden");
 
     const toggle = screen.getByTestId("phone-right-rail-toggle");
     expect(toggle.className).toContain("h-11");

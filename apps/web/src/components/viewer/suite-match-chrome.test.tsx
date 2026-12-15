@@ -74,12 +74,12 @@ describe("bottom pill (Nightly suite-match)", () => {
     onFitHeight: () => {},
   };
 
-  it("marks the pill phone-only, and the stylesheet hides it from 640px up", () => {
+  it("marks the pill phone-only, and the stylesheet hides it on a desktop screen", () => {
     const { container } = render(<DocumentViewPill {...props} phoneOnly />);
     const wrap = container.querySelector(".document-view-pill-wrap");
     expect(wrap?.getAttribute("data-phone-only")).toBe("true");
     expect(css).toMatch(
-      /@media \(min-width: 640px\) \{\s*\.document-view-pill-wrap\[data-phone-only="true"\] \{\s*display: none;/,
+      /@media screen and \(min-device-width: 600px\) and \(min-device-height: 600px\) \{\s*\.document-view-pill-wrap\[data-phone-only="true"\] \{\s*display: none;/,
     );
   });
 

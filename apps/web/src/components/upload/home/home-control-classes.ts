@@ -42,9 +42,9 @@ type ButtonSize = "xs" | "sm" | "md";
 const BUTTON_SHAPE =
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border font-semibold leading-none disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] [&_svg]:h-[11px] [&_svg]:w-[11px]";
 const BUTTON_SIZE: Record<ButtonSize, string> = {
-  xs: "h-6 min-w-6 px-1.5 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-2.5 pointer-coarse:text-[12px] max-md:h-auto max-md:min-h-[44px] max-md:min-w-[44px] max-md:px-2.5 max-md:text-[12px]",
-  sm: "h-7 px-2 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 pointer-coarse:text-[13px] max-md:h-auto max-md:min-h-[44px] max-md:px-3 max-md:text-[13px]",
-  md: "h-8 px-3 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[13px] max-md:h-auto max-md:min-h-[44px] max-md:text-[13px]",
+  xs: "h-6 min-w-6 px-1.5 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-2.5 pointer-coarse:text-[12px] phone:h-auto phone:min-h-[44px] phone:min-w-[44px] phone:px-2.5 phone:text-[12px]",
+  sm: "h-7 px-2 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 pointer-coarse:text-[13px] phone:h-auto phone:min-h-[44px] phone:px-3 phone:text-[13px]",
+  md: "h-8 px-3 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[13px] phone:h-auto phone:min-h-[44px] phone:text-[13px]",
 };
 const BUTTON_KIND: Record<ButtonKind, string> = {
   ghost: "border-[var(--edge)] text-[var(--ink)] disabled:border-[var(--border-1)]",
@@ -91,9 +91,11 @@ export const PAGE_CARD = "rounded-[10px] border border-[var(--rule)] bg-[var(--p
  */
 export const PAGE_HEAD = "flex shrink-0 items-start gap-[14px] px-[18px] pb-2 pt-3";
 /** The title and count block in PAGE_HEAD: Survey's 3.5px baseline drop. */
-export const PAGE_HEAD_TITLE = "min-w-0 pt-[3.5px] max-sm:pt-0";
+export const PAGE_HEAD_TITLE = "min-w-0 pt-[3.5px] phone:pt-0";
 export const PAGE_HEAD_COUNT = `mt-1.5 flex h-[22px] items-center whitespace-nowrap ${PAGE_COUNT}`;
-export const PAGE_HEAD_ACTIONS = "ml-auto flex min-w-0 items-center gap-1.5";
+/** Survey never wraps the head on a desktop; only a window too narrow for
+ * its controls (under 776px, KAL-931 D14) lets them take a second line. */
+export const PAGE_HEAD_ACTIONS = "ml-auto flex min-w-0 items-center gap-1.5 [@media(max-width:775px)]:flex-wrap [@media(max-width:775px)]:justify-end";
 
 /**
  * Home's Documents list, Survey's columns (globals.css .home-ledger-grid):
@@ -142,4 +144,4 @@ export const DETAIL_TITLE =
   "min-w-0 truncate text-[22px] font-bold leading-[35px] tracking-[-0.015em] text-[var(--ink)]";
 /** Survey's 24px square icon button (.hub-icon-btn) with its 14px glyph. */
 export const ICON_BUTTON =
-  "inline-grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] [&_svg]:h-[14px] [&_svg]:w-[14px] pointer-coarse:h-11 pointer-coarse:w-11 max-md:h-11 max-md:w-11";
+  "inline-grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] [&_svg]:h-[14px] [&_svg]:w-[14px] pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11";

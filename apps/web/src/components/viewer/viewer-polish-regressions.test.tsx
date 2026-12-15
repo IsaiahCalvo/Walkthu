@@ -72,7 +72,7 @@ describe("Walkthru viewer polish", () => {
     const onClose = vi.fn();
     render(<ShareModal walkthroughId="walk-1" open onClose={onClose} />);
     const close = await screen.findByLabelText("Close share dialog");
-    expect(close).toHaveClass("max-sm:h-11", "max-sm:w-11", "pointer-coarse:h-11", "pointer-coarse:w-11");
+    expect(close).toHaveClass("phone:h-11", "phone:w-11", "pointer-coarse:h-11", "pointer-coarse:w-11");
     expect(close.querySelector("svg")).toHaveAttribute("width", "13");
     fireEvent.click(close);
     expect(onClose).toHaveBeenCalledOnce();
@@ -98,7 +98,7 @@ describe("Walkthru viewer polish", () => {
 
   it("returns keyboard focus from the phone View dialog to its chevron on Escape", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: query.includes("max-width: 639px"),
+      matches: query.includes("max-device-width: 599px"),
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     }));

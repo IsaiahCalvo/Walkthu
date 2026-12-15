@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { cleanup, render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ACTION_GLYPHS, ACTION_ICONS } from "./action-icons";
+import { WalkthroughCardMenu } from "@/components/upload/home/walkthrough-card-menu";
+import { SELECT_ICONS } from "@/components/upload/home/select-mode-bar";
+import { TemplateItemMenu } from "@/components/upload/templates/template-item-menu";
+
+afterEach(cleanup);
+
+const markup = (node: unknown) => renderToStaticMarkup(<>{node as never}</>);
+
+describe("one icon for one action (SUITE-RULES, KAL-931)", () => {
+  it("never draws two actions alike: Duplicate (copy-plus) is not Copy", () => {
+    const drawn = Object.values(ACTION_GLYPHS).map(markup);
+    expect(new Set(drawn).size).toBe(drawn.length);
+    expect(markup(ACTION_GLYPHS.duplicate)).toContain("M15 12v6M12 15h6");
+    expect(markup(ACTION_GLYPHS.copy)).not.toContain("M15 12v6");
+  });
+
+  it("is the set Home's Select bars use", () => {
+    expect(SELECT_ICONS).toBe(ACTION_ICONS);
+  });
+
+  it("draws the same Duplicate, Move, Copy, Share and Delete in Home's and Templates' menus", () => {
+    render(
+      <>
+        <WalkthroughCardMenu menu={{ walkthroughId: "w", x: 10, y: 10, touch: false }} onAction={vi.fn()} onClose={vi.fn()} />
+        <TemplateItemMenu
+          menu={{ id: "c", x: 10, y: 300, touch: false }}
+          label="Category actions"
+          items={[
+            { action: "duplicate", label: "Duplicate" },
+            { action: "move", label: "Move…" },
+            { action: "copy", label: "Copy…" },
+            { action: "share", label: "Share…" },
+            { action: "delete", label: "Delete forever…" },
+          ]}
+          onAction={vi.fn()}
+          onClose={vi.fn()}
+        />
+      </>,
+    );
+    const home = screen.getByRole("menu", { name: "Walkthrough actions" });
+    const templates = screen.getByRole("menu", { name: "Category actions" });
+    const glyph = (menu: HTMLElement, name: RegExp) =>
+      [...menu.querySelectorAll('[role="menuitem"]')].find((row) => name.test(row.textContent ?? ""))?.querySelector("svg")?.innerHTML;
+    for (const name of [/^Duplicate$/, /^Move/, /^Copy/, /^Share/, /^Delete/]) {
+      expect(glyph(home, name), String(name)).toBeTruthy();
+      expect(glyph(templates, name), String(name)).toBe(glyph(home, name));
+    }
+  });
+
+  it("is what the viewer's quick bar draws for Duplicate and Delete", () => {
+    const source = readFileSync(join(__dirname, "../viewer/selection/selection-quick-bar.tsx"), "utf8");
+    expect(source).toContain("{ACTION_GLYPHS.duplicate}");
+    expect(source).toContain("{ACTION_GLYPHS.delete}");
+  });
+});

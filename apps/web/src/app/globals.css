@@ -1,5 +1,34 @@
 @import "tailwindcss";
 
+/* The suite's one phone rule (lib/phone-layout.ts, Survey's layoutMode): the
+   screen's short side under 600 px. `phone:` and `desk:` follow the screen,
+   never the window width, so the code and the classes never disagree. */
+@custom-variant phone {
+  @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+    @slot;
+  }
+}
+@custom-variant desk {
+  @media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+    @slot;
+  }
+}
+/* Home's side menu folds into a top row on a phone and in a desktop window
+   too narrow for the 168px column beside a list (a window dragged narrow,
+   iPad Split View or Slide Over), as Survey's hub.css keeps a width fallback
+   (KAL-931 P5). `roomy:` is its opposite. Layout chrome only: what the code
+   decides still follows the phone rule. */
+@custom-variant compact {
+  @media screen and (max-device-width: 599px), screen and (max-device-height: 599px), (max-width: 639px) {
+    @slot;
+  }
+}
+@custom-variant roomy {
+  @media screen and (min-device-width: 600px) and (min-device-height: 600px) and (min-width: 640px) {
+    @slot;
+  }
+}
+
 /* One font for the chrome, as in every suite app: Geist for words, Geist Mono
    for numbers that line up. next/font loads both in layout.tsx. Words drawn
    on a page keep their own font (see [data-mark-font] below). */
@@ -1016,7 +1045,7 @@ html[data-focus-ring="keyboard"]
     translate: 100% 0;
   }
 }
-@media (width < 40rem) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-phone-rail="left"][data-open="true"] {
     animation: wt-rail-in-left var(--motion-panel) var(--ease-out);
   }
@@ -1072,7 +1101,7 @@ html[data-focus-ring="keyboard"]
 /* A finger needs 44px (#955, phone and tablet pass). Every menu row grows
    to that on a touch screen or a phone-wide window. Outside the layer, so it
    beats a row's own fixed height. */
-@media (pointer: coarse), (max-width: 767px) {
+@media (pointer: coarse), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .menu-row {
     min-height: 44px;
   }
@@ -1308,7 +1337,7 @@ select {
 }
 /* Phones: the viewer's toast stack stands clear of the bottom tool bar, as
    Survey's marks-hidden chip does. */
-@media (max-width: 639px) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-toast-stack] {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
   }
@@ -1321,13 +1350,13 @@ select {
   --viewer-notice-subrow: 36px;
 }
 
-@media (pointer: coarse), (max-width: 639px) {
+@media (pointer: coarse), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-popup-portal]:has([data-testid="viewer-tool-subrow-slot"] > [data-testid="viewer-tool-subrow"]) {
     --viewer-notice-subrow: 48px;
   }
 }
 
-@media (max-width: 639px) {
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-popup-portal] > [data-load-failure="compact"] {
     top: calc(64px + var(--viewer-notice-subrow, 0px));
   }
@@ -1527,9 +1556,20 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .home-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(0, 1fr) 116px 36px; }
   .home-ledger-grid.is-preview .home-col-project { display: none; }
 }
-/* A phone has no column heads: each row stacks its name over the project
-   and the date, as Survey's phone rows do. */
-@media (width < 40rem) {
+/* A desktop window dragged narrow (no Preview) drops Size, then Project,
+   as the narrow list beside the Preview does; head and rows alike. */
+@container (max-width: 560px) {
+  .home-ledger-grid:not(.is-preview) { grid-template-columns: 32px 54px minmax(0, 1fr) 110px 116px 36px; }
+  .home-ledger-grid:not(.is-preview) .home-col-size { display: none; }
+}
+@container (max-width: 420px) {
+  .home-ledger-grid:not(.is-preview) { grid-template-columns: 32px 54px minmax(0, 1fr) 116px 36px; }
+  .home-ledger-grid:not(.is-preview) .home-col-project { display: none; }
+}
+/* A phone (the suite's one phone rule, lib/phone-layout.ts, as `phone:`)
+   has no column heads: each row stacks its name over the project and the
+   date, as Survey's phone rows do. */
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .home-ledger-grid,
   .home-ledger-grid.is-preview { grid-template-columns: auto 54px minmax(0, 1fr) 44px; }
   .home-ledger-grid :is(.home-col-project, .home-col-edited, .home-col-size) { display: none; }

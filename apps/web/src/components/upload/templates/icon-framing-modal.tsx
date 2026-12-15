@@ -159,7 +159,7 @@ export function IconFramingModal({
               type="button"
               onClick={() => setIconMode("inset")}
               data-active={!isFullbleed}
-              className="flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
+              className="flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors pointer-coarse:min-h-[44px] phone:min-h-[44px]"
               style={{
                 background: !isFullbleed ? "var(--ink)" : "transparent",
                 color: !isFullbleed ? "var(--paper)" : "var(--ink-muted)",
@@ -172,7 +172,7 @@ export function IconFramingModal({
               type="button"
               onClick={() => setIconMode("fullbleed")}
               data-active={isFullbleed}
-              className="flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
+              className="flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors pointer-coarse:min-h-[44px] phone:min-h-[44px]"
               style={{
                 background: isFullbleed ? "var(--ink)" : "transparent",
                 color: isFullbleed ? "var(--paper)" : "var(--ink-muted)",

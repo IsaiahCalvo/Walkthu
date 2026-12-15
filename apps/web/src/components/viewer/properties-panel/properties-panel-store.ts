@@ -1,10 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { PHONE_LAYOUT_MEDIA } from "@/lib/phone-layout";
 
 // Desktop shows the inspector on selection. The phone sheet opens on request
-// so tapping a mark never covers the canvas by itself.
-const PHONE_QUERY = "(max-width: 767px)";
+// so tapping a mark never covers the canvas by itself. Phone is the suite's
+// one rule (lib/phone-layout.ts), not the window width.
+const PHONE_QUERY = PHONE_LAYOUT_MEDIA;
 let desktopOpen = true;
 let phoneOpen = false;
 const listeners = new Set<() => void>();

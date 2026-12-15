@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { PHONE_LAYOUT_MEDIA } from "@/lib/phone-layout";
 import { propertiesPanelFits } from "./properties-panel-store";
 
-function screenWidth(px: number) {
+function phoneScreen(phone: boolean) {
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({
-      matches: query === "(max-width: 767px)" ? px <= 767 : false,
+      matches: query === PHONE_LAYOUT_MEDIA ? phone : false,
       media: query,
       addEventListener: () => {},
       removeEventListener: () => {},
@@ -17,15 +18,13 @@ function screenWidth(px: number) {
 describe("propertiesPanelFits (#650)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("is off on a phone, where the panel never shows", () => {
-    screenWidth(390);
+  it("is off on a phone screen, where the panel opens as a sheet on request", () => {
+    phoneScreen(true);
     expect(propertiesPanelFits()).toBe(false);
   });
 
-  it("is on from 768px up, where the panel shows", () => {
-    screenWidth(768);
-    expect(propertiesPanelFits()).toBe(true);
-    screenWidth(1280);
+  it("is on for any other screen, a narrow desktop window included", () => {
+    phoneScreen(false);
     expect(propertiesPanelFits()).toBe(true);
   });
 });
