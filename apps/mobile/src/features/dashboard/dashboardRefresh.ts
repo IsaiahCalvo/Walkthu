@@ -28,6 +28,7 @@ export const DASHBOARD_NEEDS_ATTENTION_MESSAGE =
   "Some queued changes need attention. Saved walkthroughs refreshed.";
 
 export type DashboardRefreshDependencies<Walkthrough> = {
+  quietSuccess?: boolean;
   initialize: () => Promise<void>;
   listCachedWalkthroughs: (userId: string) => Promise<Walkthrough[]>;
   cacheRemoteWalkthroughs: (userId: string) => Promise<unknown>;
@@ -70,7 +71,8 @@ export async function runDashboardRefresh<Walkthrough>(
     return { message: syncResultMessage(result, false) };
   }
 
-  return { message: syncResultMessage(result, true) };
+  const quiet = dependencies.quietSuccess && !result.failed && !result.delayed && !result.deadLettered;
+  return { message: quiet ? "Up to date." : syncResultMessage(result, true) };
 }
 
 function syncResultMessage(result: SyncOutboxResult, remoteRefreshed: boolean) {

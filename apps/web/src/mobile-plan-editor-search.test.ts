@@ -91,3 +91,31 @@ it("renders just the displayed region of a copied page and offsets the edit laye
   expect(reply).toHaveBeenLastCalledWith({ pageIndex: 8, preview: "jpeg", detail: { width: 2100, height: 1400, aspect: 1.5 } });
   expect(plan.cleanup).toHaveBeenCalledOnce();
 });
+
+it("renders live crops directly, retaining PDF resources and falling back to JPEG for large scans", async () => {
+  document.body.innerHTML = "<main><canvas></canvas></main>";
+  vi.resetModules();
+  await import("./mobile-plan-editor");
+  const canvas = document.querySelector("canvas")!;
+  const ctx = { setTransform: vi.fn(), drawImage: vi.fn(), translate: vi.fn(), scale: vi.fn() };
+  vi.spyOn(canvas, "getContext").mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+  vi.spyOn(canvas, "toDataURL").mockReturnValueOnce("png").mockReturnValueOnce("x".repeat(5_000_000)).mockReturnValue("jpeg");
+  const plan = {
+    getViewport: ({ scale }: { scale: number }) => ({ width: 900 * scale, height: 600 * scale }),
+    getAnnotations: async () => [], getOperatorList: vi.fn(),
+    render: vi.fn(() => ({ promise: Promise.resolve() })), cleanup: vi.fn(),
+  };
+  pdf.getPage.mockResolvedValue(plan);
+  const editor = bridge as typeof bridge & { openSheet(input: object): Promise<void> };
+  for (const [left, preview] of [[.1, "png"], [.25, "jpeg"]]) {
+    await editor.openSheet({
+      url: "plan.pdf", previewOnly: true, liveDetail: true, sheet: { pageIndex: 8, sourcePageIndex: 2 }, rows: [],
+      detail: { left, top: .375, width: .5, height: .5, pixels: 4200 },
+    });
+    expect(reply).toHaveBeenLastCalledWith(expect.objectContaining({ preview, pageIndex: 8 }));
+  }
+  expect(plan.render).toHaveBeenCalledWith(expect.objectContaining({ canvas }));
+  expect(ctx.drawImage).not.toHaveBeenCalled();
+  expect(plan.cleanup).not.toHaveBeenCalled();
+  expect(plan.getOperatorList).not.toHaveBeenCalled();
+});

@@ -160,7 +160,10 @@ export function calloutFrame(stroke: MarkStroke) {
   };
 }
 
-export type EraserRadius = 6 | 12 | 24;
+// Screen-space radii. The controls and pins show twice these values, as
+// Survey's eraser does. Include its default 20 alongside the preset stops.
+export const eraserRadii = [0.5, 2, 4, 6, 8, 10, 12, 16, 24, 32, 40, 50] as const;
+export type EraserRadius = typeof eraserRadii[number];
 export const MAX_MARK_POINTS = 2000;
 
 type TextRun = { text: string; width: number };

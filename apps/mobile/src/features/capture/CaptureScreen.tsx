@@ -1,7 +1,7 @@
 import { SurveyIcon, type SurveyIconName } from "@/components/SurveyIcon";
 import { PlanDrawer } from "./PlanDrawer";
 import { PinnedTools, preset, usePins, type Pin } from "./PinnedTools";
-import { DrawingPalette, PaintStrip } from "./DrawingPalette";
+import { DrawingPalette, EraserStrip, PaintStrip } from "./DrawingPalette";
 import { paintFor, type ToolPaints } from "./toolPaint";
 import { validVertices } from "./vertexPath";
 import { HubMedia } from "./HubMedia";
@@ -374,7 +374,7 @@ export function CaptureScreen({
   const measuring = tool === "measure";
   const counting = tool === "counter";
   const [drawTray, setDrawTray] = useState(false);
-  const [eraserRadius, setEraserRadius] = useState<EraserRadius>(12);
+  const [eraserRadius, setEraserRadius] = useState<EraserRadius>(10);
 
   const [sheet, setSheet] = useState<"pins" | "node" | "notes" | "category" | "nodes" | "pages" | "menu" | "share" | "webTools" | "mark" | "pdf" | null>(null);
   type MarkPick = { scope: string; mark: PlanMark };
@@ -427,7 +427,7 @@ export function CaptureScreen({
     }
   }, [sheet, selectedMark]);
   const batchScope = JSON.stringify([markScope, walkthrough.id, floorId, pageIndex]);
-  const paperKey = JSON.stringify([batchScope, planRevision]);
+  const paperKey = batchScope;
   const [paperSizes, setPaperSizes] = useState<Record<string, PaperSize | null>>({});
   const paperSize = paperSizes[paperKey];
   const savedScale = savedPageScale(annotations.visible);
@@ -505,9 +505,15 @@ export function CaptureScreen({
     setDrawTray(true);
     setSheet(null);
   }
+  const recentTools = useRef<Partial<Record<DrawTool, DrawTool>>>({});
+  useLayoutEffect(() => {
+    if (drawTool && !measuring && !counting) {
+      recentTools.current[inkTool ? "pen" : textTool ? "text" : "rectangle"] = drawTool;
+    }
+  }, [drawTool, measuring, counting, inkTool, textTool]);
   function openTools(active: boolean, next: DrawTool | "measure" | "counter") {
     setDrawTray(!active);
-    setTool(active ? "pan" : next);
+    setTool(active ? "pan" : next === "measure" || next === "counter" ? next : recentTools.current[next] ?? next);
   }
   const canStartBatch = Boolean(activePage && floorId && walkthrough.owner_id === session.user.id &&
     !adjusting && !uploading && !cameraOpen);
@@ -579,7 +585,7 @@ export function CaptureScreen({
     return () => subscription.remove();
   }, [recording]);
 
-  const { selectedNode: pageSelection, pageNodes, otherPageNodes } = useMemo(
+  const { selectedNode: pageSelection, pageNodes } = useMemo(
     () => capturePage(visibleNodes, floorId, pageIndex, pictureCount, pickedNodeId),
     [visibleNodes, floorId, pageIndex, pictureCount, pickedNodeId],
   );
@@ -598,10 +604,10 @@ export function CaptureScreen({
   const noteTargetMissing = Boolean(noteTarget && !noteNode) || Boolean(selectedNoteId && (!editedNote || editedNote.deleted_at));
 
   async function bootstrap() {
+    void loadFloors();
     await ensureWalkthroughFolders(walkthrough.id);
     await writeWalkthroughManifest(walkthrough.id, walkthrough);
     await reloadLocalContent();
-    void loadFloors();
     await refreshFromServer();
   }
 
@@ -817,7 +823,7 @@ export function CaptureScreen({
     try {
       await reloadLocalContent();
     } catch {
-      setSyncMessage("Note saved on this device. Pull to refresh the list.");
+      setSyncMessage("Note saved on this device. Open the capture menu and choose Sync now.");
     }
   }
 
@@ -889,7 +895,7 @@ export function CaptureScreen({
         node.id === selectedNode.id ? { ...node, ...changes } : node);
       setNodes(latestNodes.current);
       try { await reloadLocalContent(); }
-      catch { setSyncMessage("Node saved on this device. Pull to refresh the list."); }
+      catch { setSyncMessage("Node saved on this device. Open the capture menu and choose Sync now."); }
     }, error => {
       if (error instanceof NodeEditConflict) {
         Alert.alert("Node changed", error.message + " Copy your edits before discarding them.", [
@@ -946,7 +952,7 @@ export function CaptureScreen({
     latestNodes.current = latestNodes.current.filter(node => node.id !== nodeId);
     setNodes(latestNodes.current);
     try { await reloadLocalContent(); }
-    catch { setSyncMessage("Node deleted on this device. Pull to refresh the list."); }
+    catch { setSyncMessage("Node deleted on this device. Open the capture menu and choose Sync now."); }
   }
 
   function selectNoteForEditing(note: LocalNote) {
@@ -1003,7 +1009,7 @@ export function CaptureScreen({
       setSavingNote(false);
     }
     try { await reloadLocalContent(); }
-    catch { setSyncMessage("Note deleted on this device. Pull to refresh the list."); }
+    catch { setSyncMessage("Note deleted on this device. Open the capture menu and choose Sync now."); }
   }
 
   async function copySelectedNote() {
@@ -1147,7 +1153,7 @@ export function CaptureScreen({
       setMedia(await listMediaAssets(walkthrough.id, session.user.id));
       setPendingUploads(await countPendingUploads(session.user.id));
     } catch {
-      setSyncMessage("Media saved on this device. Pull to refresh the list.");
+      setSyncMessage("Media saved on this device. Open the capture menu and choose Sync now.");
     }
   }
 
@@ -1182,7 +1188,7 @@ export function CaptureScreen({
       }
       if (issue || !mountedRef.current) return;
       const recording = lastRecordingId ? await getLocalAudioRecording(lastRecordingId).catch(() => null) : null;
-      setSyncMessage(recording ? audioSyncMessage(recording) : `Synced ${result.synced} change(s).`);
+      if (recording && recording.upload_state !== "attached") setSyncMessage(audioSyncMessage(recording));
     } catch {
       setSyncError("Couldn’t sync. Your local changes are still on this device.");
     } finally {
@@ -1301,7 +1307,7 @@ export function CaptureScreen({
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
       <View style={styles.grow} accessibilityElementsHidden={sheet === "pages"}
         importantForAccessibility={sheet === "pages" ? "no-hide-descendants" : "auto"}>
-      {/* Two equal button pairs keep the page number on the center line. */}
+      {/* Reserve the same space as Undo and Redo so the page control stays centered. */}
       <View style={[styles.topBar, { paddingTop: insets.top }]}>
         <IconButton
           label="Back to documents"
@@ -1311,9 +1317,7 @@ export function CaptureScreen({
         >
           <SurveyIcon name="back" size={VIEWER.headerGlyph} color={colors.ink} />
         </IconButton>
-        <IconButton label={syncBusy ? "Syncing" : "Sync now"} disabled={syncBusy || dirtyAdjustment} onPress={() => void runSync()} style={styles.headerButton}>
-          <SurveyIcon name="sync" size={VIEWER.headerGlyph} color={colors.ink} />
-        </IconButton>
+        <View pointerEvents="none" style={styles.headerButton} />
         <View style={styles.pageNav}>
           <IconButton
             label="Previous page"
@@ -1357,6 +1361,9 @@ export function CaptureScreen({
         </IconButton>
       </View>
 
+      <View style={styles.body}>
+        {/* Match Survey: keep the rail and page in place as properties change. */}
+        <View pointerEvents="box-none" style={[styles.properties, batch.controls ? styles.batchInset : null]}>
       {batch.controls}
       {tool === "node" && <View style={styles.nodeSettings}>
         <Pressable accessibilityRole="button" accessibilityLabel="Category for new nodes" onPress={() => setSheet("category")}
@@ -1414,20 +1421,7 @@ export function CaptureScreen({
               <Text style={styles.stripText}>Cancel</Text>
             </Pressable>
           </> : null}
-          {tool === "eraser" ? (
-            <>
-              <Text style={styles.stripTextSelected}>Whole mark</Text>
-              {([6, 12, 24] as const).map(radius => (
-                <Pressable key={radius} accessibilityRole="button"
-                  accessibilityLabel={`Eraser diameter ${radius * 2} points`}
-                  accessibilityState={{ selected: radius === eraserRadius }} onPress={() => setEraserRadius(radius)}
-                  style={[styles.stripChip, { minWidth: 44, height: VIEWER.stripHeight - 4 },
-                    radius === eraserRadius && styles.stripChipSelected]}>
-                  <Text style={[styles.stripText, radius === eraserRadius && styles.stripTextSelected]}>{radius * 2} pt</Text>
-                </Pressable>
-              ))}
-            </>
-          ) : null}
+          {tool === "eraser" && <EraserStrip radius={eraserRadius} change={setEraserRadius} />}
           {drawTool && !measuring && !counting && drawTool !== "eraser" && (
             <PaintStrip key={drawTool} tool={drawTool} paint={paintFor(drawTool, paints)}
               change={paint => setPaints(prev => ({ ...prev, [drawTool]: paint }))} />
@@ -1439,26 +1433,7 @@ export function CaptureScreen({
         </ScrollView>
       ) : null}
 
-      {syncError || syncBusy || hasCaptureSyncIssue(pullFailures.length, pendingUploads, planCoverage) ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLiveRegion="polite"
-          disabled={syncBusy || dirtyAdjustment}
-          onPress={() => void runSync()}
-          style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12 }}
-        >
-          <Text style={styles.noticeText}>
-            {[
-              syncError,
-              planCoverage?.total ? `${planCoverage.cached}/${planCoverage.total} plan pages saved` : null,
-              pendingUploads ? `${pendingUploads} uploads queued for this account` : null,
-              pullFailures.length ? `Couldn’t refresh ${pullFailures.join(" or ")}. Showing saved data` : null,
-              syncBusy ? "Syncing…" : "Retry",
-            ].filter(Boolean).join(" · ")}
-          </Text>
-        </Pressable>
-      ) : null}
-      <View style={styles.body}>
+        </View>
         {/* Survey's 36px phone rail: 28px glyph chips, the chosen one in accent ink only. */}
         <View style={styles.rail}>
           <ScrollView style={styles.grow} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
@@ -1467,8 +1442,7 @@ export function CaptureScreen({
               <SurveyIcon name="pan" size={VIEWER.railGlyph} color={tool === "pan" ? colors.accent : colors.inkSoft} />
             </IconButton>
             <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => {
-              if (canStartBatch && !batch.gesture) beginBatch(undefined, "Box");
-              else { setTool("select"); setDrawTray(false); }
+              setTool("select"); setDrawTray(false);
             }}>
               <SurveyIcon name="select" size={VIEWER.railGlyph} color={tool === "select" ? colors.accent : colors.inkSoft} />
             </IconButton>
@@ -1519,7 +1493,7 @@ export function CaptureScreen({
             ? { userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }
             : undefined}
           paper={paper}
-          key={`${floorId}:${pageIndex}:${activePage.rotation ?? 0}`}
+          key={`${floorId}:${currentFloor?.active_asset_id}:${pageIndex}:${activePage.rotation ?? 0}`}
           sheet={activePage}
           editedPreview={previews[pdfScope + ":" + pageIndex]}
           zoomControls={zoomControls}
@@ -1527,7 +1501,7 @@ export function CaptureScreen({
           uploading={uploading}
           onUpload={() => void startPlanUpload()}
           paint={drawTool && drawTool !== "eraser" && !measuring && !counting ? paints[drawTool] : undefined}
-          drawTool={drawTool} corners={corners} paperSize={paperSize ?? undefined}
+          eraserRadius={eraserRadius} drawTool={drawTool} corners={corners} paperSize={paperSize ?? undefined}
           marks={annotations.visible}
           onDraw={(points, width, height, zoom) => {
             if (counting) {
@@ -1580,8 +1554,17 @@ export function CaptureScreen({
         />}
         {activePage && floorId && !adjusting && !batch.gesture && !measuring && !counting && tool !== "node" && !pdfPlan &&
           <DrawingPalette eraserRadius={eraserRadius} pins={pinStore.pins} choosePin={choosePin} manage={() => setSheet("pins")} key={drawTray ? stripTools[0] : "idle"} tool={drawTool} tools={stripTools} paints={paints}
-            raised={Boolean(lastMove || recordingNotice || syncMessage || otherPageNodes)}
+            raised={Boolean(lastMove || recordingNotice || syncMessage)}
             pick={entry => { setDrawTray(true); setTool(entry); }} />}
+        {syncError || pullFailures.length ? (
+          <Pressable accessibilityRole="button" accessibilityLiveRegion="polite"
+            disabled={syncBusy || dirtyAdjustment} onPress={() => void runSync()}
+            style={styles.syncRetry}>
+            <Text style={styles.noticeText}>
+              {syncError ?? `Couldn’t refresh ${pullFailures.join(" or ")}. Showing saved data.`} · {syncBusy ? "Syncing…" : "Retry"}
+            </Text>
+          </Pressable>
+        ) : null}
         </View>
         {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
         {lastMove ? (
@@ -1599,12 +1582,12 @@ export function CaptureScreen({
               <Text style={styles.undoText}>Undo</Text>
             </Pressable>
           </View>
-        ) : tool === "node" || syncMessage || recordingNotice || otherPageNodes > 0 ? (
+        ) : tool === "node" || syncMessage || recordingNotice ? (
           <View style={styles.notice}>
             <Text style={styles.noticeText} numberOfLines={2}>
               {tool === "node"
                 ? `Tap the plan to place a ${newCategory ? newCategory.name : "node"}.`
-                : recordingNotice ?? syncMessage ?? `${otherPageNodes} node${otherPageNodes === 1 ? " is" : "s are"} on other pages.`}
+                : recordingNotice ?? syncMessage}
             </Text>
           </View>
         ) : null}
@@ -1634,7 +1617,7 @@ export function CaptureScreen({
         <SavedPdfPage key={pdfScope + ":" + pageIndex + ":" + (activePage.sourcePageIndex ?? pageIndex)}
           scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }}
           page={activePage} onReady={uri => showPreview(pageIndex, uri)}
-          onFailure={() => setSyncMessage("Couldn’t refresh PDF edits. Sync to try again.")} />
+          onFailure={() => setSyncMessage("Couldn’t refresh PDF edits. Choose Sync now in the capture menu.")} />
       ) : null}
       {sheet === "pdf" && floorId && currentFloor?.active_asset_id && pdfStart >= 0 ? (
         <PdfSheetEditor key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id,
@@ -1689,6 +1672,15 @@ export function CaptureScreen({
         <Button label="More tools on web" disabled={Boolean(adjusting)} onPress={() => setSheet("webTools")} />
         <Button label="Upload Floor Plan (PDF or Image)" kind="primary" disabled={uploading || Boolean(adjusting)}
           onPress={() => void startPlanUpload()} />
+        <Button label={syncBusy ? "Syncing" : "Sync now"} disabled={syncBusy || dirtyAdjustment}
+          onPress={() => { setSheet(null); void runSync(); }} />
+        {hasCaptureSyncIssue(pullFailures.length, pendingUploads, planCoverage) && (
+          <Text style={styles.sheetNote}>{[
+            planCoverage && planCoverage.cached < planCoverage.total ? `${planCoverage.cached}/${planCoverage.total} plan pages saved` : null,
+            pendingUploads ? `${pendingUploads} uploads queued for this account` : null,
+            pullFailures.length ? `Couldn’t refresh ${pullFailures.join(" or ")}` : null,
+          ].filter(Boolean).join(" · ")}</Text>
+        )}
         {sheet === "menu" && zoomPercent !== null && activePage ? (
           <ZoomMenu percent={zoomPercent} apply={target => {
             zoomControls.current?.apply(target);
@@ -2045,7 +2037,7 @@ export function CaptureScreen({
         )}
       </Sheet>
 
-      <PlanDrawer visible={sheet === "pages"} title={tab === "Pages" ? `Pages · ${pageCount}` : tab} onClose={() => setSheet(null)}
+      <PlanDrawer visible={sheet === "pages"} title={tab} onClose={() => setSheet(null)}
         tabs={<View style={styles.tabs} accessibilityRole="tablist">
           {tabs.map(item => <Pressable key={item} accessibilityRole="tab" accessibilityLabel={item}
             accessibilityState={{ selected: tab === item }} onPress={() => { Keyboard.dismiss(); setTab(item); }}
@@ -2205,8 +2197,16 @@ const useStyles = makeStyles((colors) => ({
   stripText: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkSoft },
   stripTextSelected: { fontFamily: fonts.semibold, color: colors.ink },
   body: { flex: 1, flexDirection: "row" },
+  properties: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 2 },
+  batchInset: { left: VIEWER.railWidth },
+  syncRetry: {
+    position: "absolute", left: 10, right: 10, top: VIEWER.stripHeight + 8,
+    backgroundColor: colors.paperRaised, borderColor: colors.rule, borderWidth: 1,
+    borderRadius: 10, minHeight: 44, justifyContent: "center", padding: 10,
+  },
   // Survey's phone rail: narrow, on the panel colour, beside the darker ground the plan sits on.
   rail: {
+    paddingTop: VIEWER.stripHeight + 7,
     width: VIEWER.railWidth,
     flexGrow: 0,
     flexShrink: 0,
@@ -2214,7 +2214,7 @@ const useStyles = makeStyles((colors) => ({
     borderRightWidth: 1,
     borderColor: colors.rule,
   },
-  railContent: { alignItems: "center", gap: VIEWER.railGap, paddingVertical: 7 },
+  railContent: { alignItems: "center", gap: VIEWER.railGap, paddingBottom: 7 },
   railButton: {
     minWidth: VIEWER.railChip,
     minHeight: VIEWER.railChip,

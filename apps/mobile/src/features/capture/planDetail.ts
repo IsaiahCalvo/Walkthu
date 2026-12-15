@@ -30,3 +30,29 @@ export function detailRegion(view: PlanTransform, frame: Size, box: Size, rotati
   return { left: Math.min(a.x, b.x), top: Math.min(a.y, b.y), width, height,
     pixels: Math.ceil(frame.width * view.scale * density) };
 }
+
+// A JPEG preview is already lossy, and iOS may have decoded it below its
+// reported size. Start warming the PDF before a pinch exhausts either size.
+export function requestedDetail(detail: Detail, frame: Size, source: Size, density: number) {
+  const decoded = rasterLayout(frame, source, density);
+  const basePixels = Math.ceil(Math.min(source.width, decoded.width * density));
+  if (detail.pixels < .75 * basePixels) return null;
+  // Starting early should never replace a sharper existing preview with
+  // fewer pixels. The PDF host caps allocation for the actual crop.
+  return { ...detail, pixels: Math.max(detail.pixels, basePixels) };
+}
+
+// The previous image includes a 48pt margin. Reuse it for small pans and
+// subpixel spring settling, but never reuse an undersampled crop on zoom-in.
+export function coversView(tile: Detail, target: Detail, frame: Size, density: number) {
+  if (tile.pixels < target.pixels || tile.pixels > target.pixels * 1.5) return false;
+  const dx = 32 * density / target.pixels;
+  const dy = dx * frame.width / frame.height;
+  // At page edges the viewport may use the full crop. Its margin is
+  // clipped, so require coverage right through the edge.
+  const right = target.left + target.width, bottom = target.top + target.height;
+  return tile.left <= (target.left === 0 ? 0 : target.left + dx) &&
+    tile.top <= (target.top === 0 ? 0 : target.top + dy) &&
+    tile.left + tile.width >= (right >= 1 ? 1 : right - dx) &&
+    tile.top + tile.height >= (bottom >= 1 ? 1 : bottom - dy);
+}

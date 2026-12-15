@@ -363,3 +363,13 @@ it("only calls a manual sync up to date when nothing needs attention or awaits r
   expect(settingsSyncMessage({ ...clean, deadLettered: 1 })).toContain("attention");
   expect(settingsSyncMessage({ ...clean, outcome: "aborted", reason: "session_changed" })).toContain("paused");
 });
+
+it("keeps background sync quiet while still reporting failed uploads", async () => {
+  for (const failed of [0, 1]) {
+    const result = await runDashboardRefresh("me", dependencies({
+      quietSuccess: true,
+      syncOutbox: async () => ({ outcome: "completed", synced: 3, delayed: 0, deadLettered: 0, failed, reason: null }),
+    }));
+    expect(result.message).toBe(failed ? DASHBOARD_RETRYING_MESSAGE : "Up to date.");
+  }
+});
