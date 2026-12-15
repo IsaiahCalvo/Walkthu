@@ -1,3 +1,5 @@
+import { DrawingPalette, PaintStrip } from "./DrawingPalette";
+import { paintFor, type ToolPaints } from "./toolPaint";
 import { validVertices } from "./vertexPath";
 import { HubMedia } from "./HubMedia";
 import { PlanBookmarks } from "./PlanBookmarks";
@@ -257,9 +259,10 @@ export function CaptureScreen({
   const uploadLock = useRef(false);
   const pendingPreview = useRef<SelectedPlan | null>(null);
   const [callout, setCallout] = useState("");
+  const [paints, setPaints] = useState<ToolPaints>({});
   const annotations = usePlanMarks(session.user.id, walkthrough.id, floorId, pageIndex, (error) => {
     setSyncMessage(error instanceof Error ? error.message : "Couldn’t save the mark.");
-  }, walkthrough.owner_id);
+  }, walkthrough.owner_id, paints);
 
   function finishUpload() {
     pendingPreview.current = null;
@@ -1415,21 +1418,13 @@ export function CaptureScreen({
               ))}
             </>
           ) : null}
-          {!measuring && !counting && stripTools.map((entry) => {
-            const selected = entry === tool;
-            return (
-              <Pressable key={entry} accessibilityRole="button" accessibilityLabel={entry}
-                accessibilityState={{ selected }} hitSlop={8} onPress={() => setTool(entry)}
-                style={({ pressed }) => [styles.stripChip, selected && styles.stripChipSelected, pressed && styles.pressed]}>
-                <Text style={[styles.stripText, selected && styles.stripTextSelected]}>
-                  {entry[0]!.toUpperCase() + entry.slice(1)}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {drawTool && !measuring && !counting && drawTool !== "eraser" && (
+            <PaintStrip key={drawTool} tool={drawTool} paint={paintFor(drawTool, paints)}
+              change={paint => setPaints(prev => ({ ...prev, [drawTool]: paint }))} />
+          )}
           <Pressable accessibilityRole="button" accessibilityLabel="More tools on web"
-            onPress={() => setSheet("webTools")} hitSlop={6} style={styles.stripChip}>
-            <Text style={styles.stripText}>More tools on web</Text>
+            onPress={() => setSheet("webTools")} style={styles.stripChip}>
+            <EllipsisVertical size={16} color={colors.inkSoft} style={{ transform: [{ rotate: "90deg" }] }} />
           </Pressable>
         </ScrollView>
       ) : null}
@@ -1467,9 +1462,7 @@ export function CaptureScreen({
             }}>
               <MousePointer2 size={VIEWER.railGlyph} color={tool === "select" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Place nodes" disabled={Boolean(adjusting)} active={tool === "node"} onPress={() => { setTool("node"); setDrawTray(false); }}>
-              <CirclePlus size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
-            </IconButton>
+            <View style={styles.railRule} />
             <IconButton style={styles.railButton} label="Draw" disabled={Boolean(adjusting)} active={inkTool}
               onPress={() => openTools(inkTool, "pen")}>
               <PencilLine size={VIEWER.railGlyph} color={inkTool ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
@@ -1487,6 +1480,9 @@ export function CaptureScreen({
               <Ruler size={VIEWER.railGlyph} color={measuring || counting ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
             <View style={styles.railRule} />
+            <IconButton style={styles.railButton} label="Place nodes" disabled={Boolean(adjusting)} active={tool === "node"} onPress={() => { setTool("node"); setDrawTray(false); }}>
+              <CirclePlus size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} strokeWidth={ICON_STROKE} />
+            </IconButton>
             <IconButton style={styles.railButton} label="Photo or video" disabled={Boolean(adjusting)} onPress={chooseMediaSource}>
               <Camera size={VIEWER.railGlyph} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
             </IconButton>
@@ -1517,6 +1513,7 @@ export function CaptureScreen({
           pageNumber={position + 1}
           uploading={uploading}
           onUpload={() => void startPlanUpload()}
+          paint={drawTool && drawTool !== "eraser" && !measuring && !counting ? paints[drawTool] : undefined}
           drawTool={drawTool} corners={corners} paperSize={paperSize ?? undefined}
           marks={annotations.visible}
           onDraw={(points, width, height, zoom) => {
@@ -1568,6 +1565,10 @@ export function CaptureScreen({
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
         />}
+        {activePage && floorId && !adjusting && !batch.gesture && !measuring && !counting && tool !== "node" && !pdfPlan &&
+          <DrawingPalette key={drawTray ? stripTools[0] : "idle"} tool={drawTool} tools={stripTools} paints={paints}
+            raised={Boolean(lastMove || recordingNotice || syncMessage || otherPageNodes)}
+            pick={entry => { setDrawTray(true); setTool(entry); }} />}
         </View>
         {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
         {lastMove ? (
@@ -2164,7 +2165,7 @@ const useStyles = makeStyles((colors) => ({
     borderBottomWidth: 1,
     borderColor: colors.paperDeep,
   },
-  stripContent: { alignItems: "center", gap: 4, paddingHorizontal: 8 },
+  stripContent: { flexGrow: 1, justifyContent: "center", alignItems: "center", gap: 4, paddingHorizontal: 8 },
   stripChip: { height: 22, justifyContent: "center", paddingHorizontal: 8, borderRadius: radii.chip },
   stripChipSelected: { backgroundColor: colors.paperRaised2 },
   stripText: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkSoft },

@@ -1,3 +1,4 @@
+import { paintStroke, type ToolPaint } from "./toolPaint";
 import type { PaperSize } from "./pageMeasure";
 import { createMarkupPointerGuard } from "./stylus-palm-guard";
 import { Button } from "@/components/ui";
@@ -42,7 +43,7 @@ export type PlanZoomControls = { percent: () => number; apply: (target: ZoomTarg
 export function PlanView({
   zoomControls,
   paper = "Plain",
-  marks = [], drawTool, paperSize, corners = [], onDraw, onUpload, uploading, adjustment, batch,
+  marks = [], drawTool, paint, paperSize, corners = [], onDraw, onUpload, uploading, adjustment, batch,
   floorId,
   pageIndex,
   sheet, editedPreview,
@@ -71,6 +72,7 @@ export function PlanView({
     close: () => void;
   };
   drawTool?: DrawTool;
+  paint?: ToolPaint;
   corners?: MarkPoint[];
   paperSize?: PaperSize;
   onDraw?: (points: MarkPoint[], width: number, height: number, zoom: number) => void;
@@ -425,13 +427,13 @@ export function PlanView({
   }
   if (drawTool === "polygon" || drawTool === "polyline") {
     const path = preview.length ? [...corners, preview[preview.length - 1]!] : corners;
-    if (path.length > 1) strokes.push(makeStroke(drawTool, path));
+    if (path.length > 1) strokes.push(paintStroke(makeStroke(drawTool, path), paint));
     // A single vertex has no segment yet. Keep a dot on every corner.
     for (const corner of corners) {
       strokes.push({ ...makeStroke("pen", [corner, corner]), widthPx: 6, stackOrder: Infinity });
     }
   } else if (drawTool && drawTool !== "eraser" && preview.length > 1) {
-    strokes.push(makeStroke(drawTool, preview, "", frame.width));
+    strokes.push(paintStroke(makeStroke(drawTool, preview, "", frame.width), paint));
   }
 
   return (

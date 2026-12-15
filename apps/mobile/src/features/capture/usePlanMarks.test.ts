@@ -169,3 +169,21 @@ it("serializes rapid counter taps as editable, in-bounds text on the current pag
   view.count(points[0]!, 400, 800);
   await vi.waitFor(() => expect(view.visible.map(m => m.stroke.text?.value)).toEqual(["#1"]));
 });
+
+it("stores the chosen pen paint without changing other tools or the callout leader", async () => {
+  const pen = { color: "#3388ff", widthPx: 6.667 };
+  function WithPaint() {
+    view = usePlanMarks("A", "walk", "floor", 0, fail, "A", { pen, callout: pen });
+    return null;
+  }
+  flushSync(() => root!.render(createElement(WithPaint)));
+  view.draw("pen", points, 300, 400, 1);
+  view.draw("highlighter", points, 300, 400, 1);
+  view.create("callout", points, "Door");
+  await vi.waitFor(() => expect(db.storePlanMarks).toHaveBeenCalledTimes(3));
+  const saved = db.storePlanMarks.mock.calls.map(([, [mark]]) => mark.stroke);
+  expect(saved[0]).toMatchObject(pen);
+  expect(saved[1]).toMatchObject({ color: "#ffff00", opacity: 0.5, widthPx: 26.667 });
+  expect(saved[2]).toMatchObject({ ...pen, text: { format: { borderWidth: pen.widthPx } } });
+  expect(saved[2].geometry?.segments).toHaveLength(2);
+});
