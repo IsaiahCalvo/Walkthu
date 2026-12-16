@@ -1,0 +1,47 @@
+Console errors and blocked requests, signed out, headless Chrome, Dec 15 2026
+
+== walkthru.tools/auth (Stable, opened directly)
+Page address after load: https://walkthru.tools/auth
+Buttons: Sign in
+Console:
+  error: Loading a manifest from 'https://walkthru.kalvoe.com/manifest.webmanifest' violates the following Content Security Policy directive: "default-src 'self'". Note that 'manifest-src' was not explicitly set, so 'default-src' is used as a fallback. The ac
+  error: Executing inline script violates the following Content Security Policy directive 'script-src 'self' 'wasm-unsafe-eval' 'sha256-IEinHReCMhGYO1I7a2jKvEuCzhk6RkMlGhQexJrYZSw=' https://challenges.cloudflare.com https://accounts.google.com/gsi/client http
+  error: Loading a manifest from 'https://walkthru.kalvoe.com/manifest.webmanifest' violates the following Content Security Policy directive: "default-src 'self'". Note that 'manifest-src' was not explicitly set, so 'default-src' is used as a fallback. The ac
+  error: Connecting to 'https://walkthru.kalvoe.com/api/_page-data/auth-state' violates the following Content Security Policy directive: "connect-src 'self' blob: data: https://cvamwtpsuvxvjdnotbeg.supabase.co wss://cvamwtpsuvxvjdnotbeg.supabase.co https://*.
+  error: Connecting to 'https://walkthru.kalvoe.com/api/_page-data/bootstrap' violates the following Content Security Policy directive: "connect-src 'self' blob: data: https://cvamwtpsuvxvjdnotbeg.supabase.co wss://cvamwtpsuvxvjdnotbeg.supabase.co https://*.r
+Blocked/failed requests:
+  FAILED csp walkthru.kalvoe.com/manifest.webmanifest
+  FAILED csp walkthru.kalvoe.com/manifest.webmanifest
+  FAILED csp walkthru.kalvoe.com/api/_page-data/auth-state
+  FAILED csp walkthru.kalvoe.com/api/_page-data/bootstrap
+
+== walkthru.tools/auth (Stable, second visit)
+Page address after load: https://walkthru.tools/auth
+Buttons: Sign in
+Console:
+  error: Executing inline script violates the following Content Security Policy directive 'script-src 'self' 'wasm-unsafe-eval' 'sha256-IEinHReCMhGYO1I7a2jKvEuCzhk6RkMlGhQexJrYZSw=' https://challenges.cloudflare.com https://accounts.google.com/gsi/client http
+  error: Loading a manifest from 'https://walkthru.kalvoe.com/manifest.webmanifest' violates the following Content Security Policy directive: "default-src 'self'". Note that 'manifest-src' was not explicitly set, so 'default-src' is used as a fallback. The ac
+  error: Connecting to 'https://walkthru.kalvoe.com/api/_page-data/auth-state' violates the following Content Security Policy directive: "connect-src 'self' blob: data: https://cvamwtpsuvxvjdnotbeg.supabase.co wss://cvamwtpsuvxvjdnotbeg.supabase.co https://*.
+  error: Connecting to 'https://walkthru.kalvoe.com/api/_page-data/bootstrap' violates the following Content Security Policy directive: "connect-src 'self' blob: data: https://cvamwtpsuvxvjdnotbeg.supabase.co wss://cvamwtpsuvxvjdnotbeg.supabase.co https://*.r
+  error: Loading a manifest from 'https://walkthru.kalvoe.com/manifest.webmanifest' violates the following Content Security Policy directive: "default-src 'self'". Note that 'manifest-src' was not explicitly set, so 'default-src' is used as a fallback. The ac
+Blocked/failed requests:
+  FAILED csp walkthru.kalvoe.com/manifest.webmanifest
+  FAILED csp walkthru.kalvoe.com/api/_page-data/auth-state
+  FAILED csp walkthru.kalvoe.com/api/_page-data/bootstrap
+  FAILED csp walkthru.kalvoe.com/manifest.webmanifest
+
+== walkthru.kalvoe.com/auth (Stable, the address the landing page sends you to)
+Page address after load: https://walkthru.kalvoe.com/auth
+Buttons: Sign in, Continue with Google, Continue with Microsoft
+Console:
+  (none)
+Blocked/failed requests:
+  (none)
+
+== walkthu-nightly.vercel.app/auth (Nightly)
+Page address after load: https://walkthu-nightly.vercel.app/auth
+Buttons: Sign in, Continue with Google, Continue with Microsoft
+Console:
+  (none)
+Blocked/failed requests:
+  (none)
