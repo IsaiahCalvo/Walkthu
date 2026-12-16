@@ -16,6 +16,7 @@ import { WebToolsActions } from "./WebToolsActions";
 import { ShareExportActions } from "../dashboard/ShareExportActions";
 import { PdfPlanPreview } from "./PdfPlanPreview";
 import { pickPlan, uploadPlan, type SelectedPlan } from "./planUpload";
+import { afterExit } from "./modalExit";
 import { usePlanMarks } from "./usePlanMarks";
 import { supabase } from "@/lib/supabase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -228,9 +229,18 @@ export function CaptureScreen({
   const statusButton = useRef<ComponentRef<typeof View>>(null);
   function openPopover(kind: "more" | "view" | "status", ref: typeof moreButton) {
     if (kind === "view") setZoomPercent(zoomControls.current?.percent() ?? null);
+    popoverExit.drop();
     measureAnchor(ref, anchor => setPopover({ kind, anchor }));
   }
   const closePopover = () => setPopover(null);
+  // A row that opens a sheet, a native Modal, a picker or a dialog runs only
+  // once the popover's own Modal is gone (modalExit.ts): iOS will not present
+  // one Modal while another is still dismissing.
+  const [popoverExit] = useState(afterExit);
+  function closePopoverThen(action: () => void) {
+    popoverExit.hold(action);
+    setPopover(null);
+  }
   // A tap on the number swaps it for a page field (Survey's inline page jump).
   const [pageField, setPageField] = useState<string | null>(null);
   // "Annotate with": a finger draws, or only a stylus draws and a finger pans.
@@ -1898,33 +1908,33 @@ export function CaptureScreen({
       </Sheet>
       {/* Survey's More: a popover of 44pt rows beside the rail foot, never a sheet. */}
       <Popover anchor={popover?.kind === "more" ? popover.anchor : null} placement="right" width={248}
-        label="More document options" onClose={closePopover}>
+        label="More document options" onClose={closePopover} onExited={popoverExit.run} scroll>
         <MenuHeading>Annotate with</MenuHeading>
         <MenuRow icon="draw" label="Pencil or Touch" checked={drawMode === "touch"} onPress={() => { closePopover(); chooseDrawMode("touch"); }} />
         <MenuRow icon="pen" label="Stylus only" checked={drawMode === "pen"} onPress={() => { closePopover(); chooseDrawMode("pen"); }} />
         <MenuRule />
-        <MenuRow icon="insert" label="Pinned tools" disabled={dirtyAdjustment} onPress={() => { closePopover(); setSheet("pins"); }} />
-        {canStartBatch ? <MenuRow icon="select" label="Select multiple marks" onPress={() => { closePopover(); beginBatch(); }} /> : null}
+        <MenuRow icon="insert" label="Pinned tools" disabled={dirtyAdjustment} onPress={() => closePopoverThen(() => setSheet("pins"))} />
+        {canStartBatch ? <MenuRow icon="select" label="Select multiple marks" onPress={() => closePopoverThen(beginBatch)} /> : null}
         {currentFloor?.active_asset_id && pdfStart >= 0 ? <MenuRow icon="textBox" label="PDF text and shapes"
-          disabled={Boolean(dirtyAdjustment || recording || savingForWeb)} onPress={() => { closePopover(); setReadText(false); setSheet("pdf"); }} /> : null}
-        <MenuRow icon="spaces" label="More tools on web" disabled={dirtyAdjustment} onPress={() => { closePopover(); setSheet("webTools"); }} />
+          disabled={Boolean(dirtyAdjustment || recording || savingForWeb)} onPress={() => closePopoverThen(() => { setReadText(false); setSheet("pdf"); })} /> : null}
+        <MenuRow icon="spaces" label="More tools on web" disabled={dirtyAdjustment} onPress={() => closePopoverThen(() => setSheet("webTools"))} />
         <MenuRow icon="plus" label={uploading ? "Uploading floor plan…" : "Upload floor plan"} disabled={uploading || dirtyAdjustment}
-          onPress={() => { closePopover(); void startPlanUpload(); }} />
+          onPress={() => closePopoverThen(() => void startPlanUpload())} />
         {hasOtherFloor ? <>
           <MenuRule />
           <MenuHeading>Floor plans</MenuHeading>
           {floors.map(floor => <MenuRow key={floor.id} icon="pages" label={floor.name} checked={floor.id === floorId}
             disabled={dirtyAdjustment && floor.id !== floorId}
-            onPress={() => { closePopover(); if (floor.id !== floorId) switchFloor(floor.id); }} />)}
+            onPress={() => closePopoverThen(() => { if (floor.id !== floorId) switchFloor(floor.id); })} />)}
         </> : null}
       </Popover>
-      <Popover anchor={popover?.kind === "view" ? popover.anchor : null} width={248} label="View options" onClose={closePopover}>
+      <Popover anchor={popover?.kind === "view" ? popover.anchor : null} width={248} label="View options" onClose={closePopover} onExited={popoverExit.run}>
         <ViewCard percent={zoomPercent} fit={fit} paper={paper}
           zoom={percent => { zoomControls.current?.apply(percent); setZoomPercent(percent); setFit(percent === 100 ? "page" : null); }}
           chooseFit={target => { zoomControls.current?.apply(target); setFit(target); closePopover(); }}
           choosePaper={setPaper} />
       </Popover>
-      <Popover anchor={popover?.kind === "status" ? popover.anchor : null} placement="right" width={248} label="Save status" onClose={closePopover}>
+      <Popover anchor={popover?.kind === "status" ? popover.anchor : null} placement="right" width={248} label="Save status" onClose={closePopover} onExited={popoverExit.run}>
         <View style={styles.statusHead}>
           <View style={[styles.statusDot, { backgroundColor: saveColor }]} />
           <Text style={styles.statusWord}>{save.word}</Text>
@@ -1934,7 +1944,7 @@ export function CaptureScreen({
         ].filter(Boolean).join(" ")}</Text>
         <MenuRule />
         <MenuRow icon="sync" label={syncBusy ? "Syncing…" : "Retry now"} disabled={syncBusy || dirtyAdjustment}
-          onPress={() => { closePopover(); void runSync(); }} />
+          onPress={() => closePopoverThen(() => void runSync())} />
       </Popover>
       <ToolSettingsSheet tool={toolSheet && drawTool && !measuring && !counting ? drawTool : null}
         panel={toolSheet?.panel ?? "settings"} paint={toolPaint} eraserRadius={eraserRadius} changeEraser={setEraserRadius}

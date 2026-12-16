@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement as h, useImperativeHandle, type Ref, type ReactNode } from "react";
+import { createElement as h, useEffect, useImperativeHandle, useRef, type Ref, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Session } from "@supabase/supabase-js";
@@ -26,6 +26,7 @@ const fx = vi.hoisted(() => ({
   pick: vi.fn(), copy: vi.fn(), saveMedia: vi.fn(), listMedia: vi.fn(), camera: vi.fn(),
   alert: vi.fn(), paste: vi.fn(), nodes: vi.fn(), notes: vi.fn(), createNote: vi.fn(),
   deleteNode: vi.fn(), updateNote: vi.fn(), updateNode: vi.fn(), pull: vi.fn(), loadFloors: vi.fn(), deleteNote: vi.fn(),
+  holdPopoverExit: false, popoverGone: null as null | (() => void),
 }));
 
 type ButtonProps = {
@@ -81,8 +82,19 @@ vi.mock("./PlanDrawer", () => ({
 vi.mock("./HubMedia", () => ({ HubMedia: () => h("div", {}, "Media panel") }));
 vi.mock("./PlanPopover", () => ({
   measureAnchor: (_ref: unknown, done: (anchor: object) => void) => done({ x: 0, y: 0, width: 28, height: 28 }),
-  Popover: ({ anchor, label, onClose, children }: { anchor: object | null; label: string; onClose: () => void; children: ReactNode }) =>
-    anchor ? h("section", {}, h("button", { onClick: onClose }, "Close " + label), children) : null,
+  // Like the real one: onExited runs only after the popover has gone, and
+  // fx.popoverGone can hold it back to show nothing opens before then.
+  Popover: ({ anchor, label, onClose, onExited, children }: { anchor: object | null; label: string; onClose: () => void; onExited?: () => void; children: ReactNode }) => {
+    const was = useRef(anchor);
+    useEffect(() => {
+      if (was.current && !anchor && onExited) {
+        if (fx.holdPopoverExit) fx.popoverGone = onExited;
+        else onExited();
+      }
+      was.current = anchor;
+    });
+    return anchor ? h("section", {}, h("button", { onClick: onClose }, "Close " + label), children) : null;
+  },
   MenuRow: ({ label, onPress, disabled, checked }: { label: string; onPress: () => void; disabled?: boolean; checked?: boolean }) =>
     h("button", { disabled, onClick: onPress, "aria-label": label, "aria-checked": checked }, label),
   MenuHeading: ({ children }: { children: ReactNode }) => h("h3", {}, children),
@@ -200,6 +212,8 @@ const notes = [
 ];
 beforeEach(() => {
   vi.resetAllMocks();
+  fx.holdPopoverExit = false;
+  fx.popoverGone = null;
   fx.writeStorage.mockResolvedValue(undefined);
   fx.order.mockResolvedValue({ data: { page_order: [] } });
   fx.marks.mockReturnValue([]);
@@ -1732,4 +1746,27 @@ it("asks before the dock drops an edited note that has nothing to save", async (
   expect(screen.queryByText("Close drawer")).toBeNull();
   await act(async () => fx.alert.mock.calls.at(-1)![2][1].onPress());
   expect(screen.getByText("Close drawer")).toBeTruthy();
+});
+
+// Review 2, blocker 2: iOS will not present a Modal while the More popover's
+// Modal is still dismissing, so its rows act only once the popover is gone.
+it("opens a More row's sheet only after the popover has gone, and drops it if the popover reopens", async () => {
+  fx.holdPopoverExit = true;
+  await ready();
+  const webSheet = () => screen.queryByRole("heading", { name: "More tools on web" });
+  tap("More document options");
+  tap("More tools on web");
+  expect(screen.queryByText("Close More document options")).toBeNull();
+  expect(webSheet()).toBeNull();
+  act(() => fx.popoverGone!());
+  expect(webSheet()).toBeTruthy();
+  tap("Done");
+  // Reopened before the exit was reported: the earlier choice is void.
+  fx.popoverGone = null;
+  tap("More document options");
+  tap("More tools on web");
+  const stale = fx.popoverGone as null | (() => void);
+  tap("More document options");
+  act(() => stale?.());
+  expect(webSheet()).toBeNull();
 });
