@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { capturePage, nodeEdits, nodeFieldWriter, noteSwitch } from "./captureEditing";
+import { capturePage, nodeEdits, nodeFieldWriter, noteSwitch, pageFieldTarget } from "./captureEditing";
 
 describe("mobile capture context", () => {
   const a = { id: "A7", floor_id: "A", page_index: 6, deleted_at: null };
@@ -68,5 +68,18 @@ describe("editing a node with slow local storage", () => {
     expect(errors).toHaveLength(1);
     expect(await save("B", "", async changes => { writes.push(changes); }, onError)).toBe(true);
     expect(writes).toEqual([{ title: "B" }]);
+  });
+});
+
+describe("pageFieldTarget", () => {
+  it("goes to a typed page in range and ignores stray characters", () => {
+    expect(pageFieldTarget("3", 5, 0)).toBe(2);
+    expect(pageFieldTarget(" 4.", 5, 0)).toBe(3);
+  });
+  it("stays put for empty, out of range or current pages", () => {
+    expect(pageFieldTarget("", 5, 0)).toBeNull();
+    expect(pageFieldTarget("0", 5, 0)).toBeNull();
+    expect(pageFieldTarget("6", 5, 0)).toBeNull();
+    expect(pageFieldTarget("1", 5, 0)).toBeNull();
   });
 });

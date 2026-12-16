@@ -109,7 +109,7 @@ import {
 } from "@/sync/recordingTraces";
 import { isMobileFeatureOn } from "@/lib/releaseChannel";
 import { planPageCount, savePlanPagesForOffline } from "@/lib/planImage";
-import { capturePage, NodeEditConflict, nodeFieldWriter, noteSwitch } from "./captureEditing";
+import { capturePage, NodeEditConflict, nodeFieldWriter, noteSwitch, pageFieldTarget } from "./captureEditing";
 import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
 import { CategoryChips, DEFAULT_NODE_RING } from "./CategoryChips";
@@ -243,6 +243,19 @@ export function CaptureScreen({
   }
   // A tap on the number swaps it for a page field (Survey's inline page jump).
   const [pageField, setPageField] = useState<string | null>(null);
+  // Return and the blur that follows it arrive together; the first commits.
+  const pageFieldOpen = useRef(false);
+  function openPageField() {
+    pageFieldOpen.current = true;
+    setPageField(String(position + 1));
+  }
+  function commitPageField(text: string) {
+    if (!pageFieldOpen.current) return;
+    pageFieldOpen.current = false;
+    setPageField(null);
+    const target = pageFieldTarget(text, pageCount, position);
+    if (target !== null) goToPage(pages[target]!.pageIndex);
+  }
   // "Annotate with": a finger draws, or only a stylus draws and a finger pans.
   const [drawMode, setDrawMode] = useState<"touch" | "pen">("touch");
   const drawModeKey = `walkthru.drawMode.${session.user.id}`;
@@ -1437,7 +1450,7 @@ export function CaptureScreen({
   const commentDismiss = useRef<((after?: () => void) => void) | null>(null);
   const backLayers: BackLayer[] = [
     { name: "popover", open: popover !== null, close: closePopover },
-    { name: "page field", open: pageField !== null, close: () => setPageField(null) },
+    { name: "page field", open: pageField !== null, close: () => { pageFieldOpen.current = false; setPageField(null); } },
     { name: "tool settings", open: toolSheet !== null, close: () => setToolSheet(null) },
     { name: "page scale", open: calibrating, close: () => setCalibrating(false) },
     { name: "text", open: annotations.draft !== null, close: () => annotations.setDraft(null) },
@@ -1491,22 +1504,22 @@ export function CaptureScreen({
               chevron opens the View card 9pt below it. */}
           <View ref={viewButton} collapsable={false} style={[styles.pageButton, { width: pillWidth }, dirtyAdjustment && styles.dim]}>
             {pageField !== null ? (
-              <TextInput accessibilityLabel="Page number" autoFocus selectTextOnFocus keyboardType="number-pad" returnKeyType="go"
-                keyboardAppearance={theme} value={pageField} onChangeText={setPageField} maxLength={String(pageCount).length}
-                onBlur={() => setPageField(null)}
-                onSubmitEditing={() => {
-                  const page = Number(pageField);
-                  setPageField(null);
-                  if (Number.isInteger(page) && page >= 1 && page <= pageCount && page - 1 !== position) goToPage(pages[page - 1]!.pageIndex);
-                }}
-                style={[styles.pageText, styles.pageField]} />
+              <View style={styles.pageFieldRow}>
+                <TextInput accessibilityLabel="Page number" autoFocus selectTextOnFocus keyboardType="number-pad" returnKeyType="go"
+                  keyboardAppearance={theme} value={pageField} onChangeText={text => setPageField(text.replace(/\D/g, ""))} maxLength={String(pageCount).length}
+                  // iOS's number pad has no return key, so a blur commits too (Survey's handlePageInputBlur).
+                  onBlur={() => commitPageField(pageField)}
+                  onSubmitEditing={() => commitPageField(pageField)}
+                  style={[styles.pageText, styles.pageField]} />
+                <Text style={styles.pageTotal}>/ {pageCount}</Text>
+              </View>
             ) : (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={pageCount ? `Page ${position + 1} of ${pageCount}. Go to page` : "No visible pages"}
                 disabled={dirtyAdjustment || pageCount < 2}
                 accessibilityState={{ disabled: dirtyAdjustment || pageCount < 2 }}
-                onPress={() => setPageField(String(position + 1))}
+                onPress={openPageField}
                 hitSlop={{ top: 8, bottom: 8 }}
                 style={({ pressed }) => [styles.pageNumber, pressed && styles.pressed]}
               >
@@ -2422,7 +2435,9 @@ const useStyles = makeStyles((colors) => ({
   },
   pageDivider: { width: 1, height: 12, backgroundColor: colors.rule },
   pageNumber: { flex: 1, alignSelf: "stretch", justifyContent: "center" },
-  pageField: { alignSelf: "stretch", padding: 0 },
+  pageField: { alignSelf: "stretch", padding: 0, textAlign: "right" },
+  pageFieldRow: { flex: 1, alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 3 },
+  pageTotal: { flex: 1, fontFamily: fonts.semibold, fontSize: 11, color: colors.inkMuted, fontVariant: ["tabular-nums"] },
   pageChevron: { width: 26, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
   // Survey's hub tab row: at least 40 tall, 4/16 padding, 14pt apart, 34 by 32 tabs.
   tabs: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 14, minHeight: 40,

@@ -1770,3 +1770,19 @@ it("opens a More row's sheet only after the popover has gone, and drops it if th
   act(() => stale?.());
   expect(webSheet()).toBeNull();
 });
+
+// Review 2, major 3: iOS's number pad has no return key, so a blur commits.
+it("goes to the page typed in the header field when the field loses focus", async () => {
+  await ready();
+  tap("Page 1 of 2. Go to page");
+  expect(screen.getByText("/ 2")).toBeTruthy();
+  type(screen.getByLabelText("Page number"), "2");
+  fireEvent.blur(screen.getByLabelText("Page number"));
+  expect(await screen.findByText("Pin Riser")).toBeTruthy();
+  // Back closes the field without going anywhere.
+  tap("Page 2 of 2. Go to page");
+  type(screen.getByLabelText("Page number"), "1");
+  act(() => { handleAppBack(); });
+  expect(screen.queryByLabelText("Page number")).toBeNull();
+  expect(screen.getByText("Pin Riser")).toBeTruthy();
+});
