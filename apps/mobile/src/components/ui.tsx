@@ -1,30 +1,46 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
 import {
+  AccessibilityInfo,
   Animated,
   Dimensions,
   Easing,
   Keyboard,
   LayoutAnimation,
   Modal,
+  PanResponder,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
+  type GestureResponderEvent,
   type KeyboardEvent,
+  type PanResponderGestureState,
   type StyleProp,
   TextInput,
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { X } from "lucide-react-native";
 import { fonts, radii, radius } from "@/theme";
-import { useReduceMotion } from "@/lib/motion";
-import { SHEET, buttonHitPad } from "@/phoneLayout";
+import { EASE_OUT, MOTION_MS, PRESS_SCALE, useReduceMotion } from "@/lib/motion";
+import { useBackLayer } from "@/lib/backStack";
+import { haptics } from "@/lib/haptics";
+import {
+  SHEET_DISMISS_DY,
+  isBodySheetDrag,
+  isSheetDrag,
+  sheetDragOffset,
+  sheetParkedOffset,
+  sheetReleaseAction,
+  sheetSpringConfig,
+} from "@/lib/sheetGesture";
+import { ICON_STROKE, SHEET, buttonHitPad, hitPad } from "@/phoneLayout";
+import { makeStyles, useTheme } from "@/appearance";
 
 // Survey's sheet curve, cubic-bezier(0.32, 0.72, 0, 1): 260ms up, 220ms down.
 const SHEET_EASE = Easing.bezier(...SHEET.curve);
-import { makeStyles, useTheme } from "@/appearance";
 
 export function Button({
   label,
@@ -120,37 +136,76 @@ export function IconButton({
   );
 }
 
-/** A sheet that slides up from the bottom, like Survey's phone sheets. */
+/**
+ * A sheet that slides up from the bottom, like Survey's phone sheets
+ * (src/mobile/useMobileSheetMotion.js):
+ *  - it waits fully off screen (its own height below the edge), then slides
+ *    up once over 260ms on the iOS sheet curve, and slides away over 220ms on
+ *    the same curve before it unmounts;
+ *  - the scrim fades in over --motion-dialog (150ms ease out) and goes with
+ *    the sheet's close; while the sheet is pulled it lightens with it;
+ *  - a pull from the handle or the head, or from the body while its list is
+ *    at the top, moves the sheet with the finger; letting go past 82pt or on
+ *    a flick faster than 0.65pt/ms closes it, otherwise it springs back;
+ *  - a tap on the scrim, the X, Android Back and the screen reader's escape
+ *    all call onClose, the same close a caller's save runs on;
+ *  - Reduce motion: no slides; a drag still follows the finger and lands at once.
+ */
 export function Sheet({
   visible,
   title,
+  subtitle,
   onClose,
   onDone = onClose,
   children,
   footer,
   hideDone = false,
+  closeButton = hideDone,
+  dragToClose = true,
+  bottomInset = 0,
   onExited,
 }: {
   visible: boolean;
   title: string;
+  /** One quiet line under the title (Survey's sheet subtitle, 12/16/500 text-3). */
+  subtitle?: string;
   onClose: () => void;
   onDone?: () => void;
   children: ReactNode;
   footer?: ReactNode;
   /** For a sheet whose footer already has Cancel, so Done would repeat it. */
   hideDone?: boolean;
+  /** An X at the right of the head. On by default when there is no Done. */
+  closeButton?: boolean;
+  /** Pull down to close. On by default. */
+  dragToClose?: boolean;
+  /**
+   * Room kept clear under the sheet and its scrim (the plan's dock), so the
+   * sheet stands on it as Survey's do. The home-bar inset is then the dock's.
+   */
+  bottomInset?: number;
   /** Called once a sheet that was shown has slid all the way away. */
   onExited?: () => void;
 }) {
-  const { type } = useTheme();
+  const { type, colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const slide = useRef(new Animated.Value(0)).current;
   const reduceMotion = useReduceMotion();
+  // 1 open, 0 parked below the edge.
+  const progress = useRef(new Animated.Value(0)).current;
+  const scrim = useRef(new Animated.Value(0)).current;
+  // The finger's pull, down positive, on top of the open slide.
+  const drag = useRef(new Animated.Value(0)).current;
+  // How far below rest the sheet is parked: its measured height. Until the
+  // first layout it waits far below any screen.
+  const parked = useRef(new Animated.Value(4000)).current;
+  const [height, setHeight] = useState(0);
+  const heightRef = useRef(0);
   // Stays up while it slides away, showing what it showed when it was asked to close.
   const [mounted, setMounted] = useState(visible);
-  const shown = useRef({ title, children, footer });
-  if (visible) shown.current = { title, children, footer };
+  const shown = useRef({ title, subtitle, children, footer });
+  if (visible) shown.current = { title, subtitle, children, footer };
+  const titleRef = useRef<ComponentRef<typeof Text> | null>(null);
   // The sheet sits on the keyboard. React Native's KeyboardAvoidingView missed
   // it inside a native Modal: a field that takes focus as the sheet opens fires
   // the keyboard event before the view has measured itself, so it added no
@@ -158,8 +213,11 @@ export function Sheet({
   // top edge straight from the event (and from Keyboard.metrics() in case it
   // was already up) and lift the sheet by that much, timed with the keyboard.
   // With the keyboard up the home-bar inset sits under it, so the sheet drops it.
+  // Android: edge-to-edge windows no longer shrink for the keyboard, so the
+  // lift is measured the same way; a window that did shrink measures 0.
   const [keyboardHeight, setKeyboardHeight] = useState(() => keyboardOverlap(Keyboard.metrics()?.screenY));
-  const keyboardUp = keyboardHeight > 0;
+  const [keyboardShown, setKeyboardShown] = useState(() => Boolean(Keyboard.isVisible?.()));
+  const keyboardUp = keyboardShown || keyboardHeight > 0;
   const keyboardNow = useRef(keyboardHeight);
   useEffect(() => {
     const move = (next: number, duration?: number) => {
@@ -171,8 +229,14 @@ export function Sheet({
       }
       setKeyboardHeight(next);
     };
-    const onFrame = (event: KeyboardEvent) => move(keyboardOverlap(event.endCoordinates.screenY), event.duration);
-    const onHide = (event?: KeyboardEvent) => move(0, event?.duration);
+    const onFrame = (event: KeyboardEvent) => {
+      setKeyboardShown(true);
+      move(keyboardOverlap(event.endCoordinates.screenY), event.duration);
+    };
+    const onHide = (event?: KeyboardEvent) => {
+      setKeyboardShown(false);
+      move(0, event?.duration);
+    };
     const subs =
       Platform.OS === "ios"
         ? [
@@ -181,74 +245,204 @@ export function Sheet({
             Keyboard.addListener("keyboardDidShow", onFrame),
             Keyboard.addListener("keyboardWillHide", onHide),
           ]
-        : [
-            Keyboard.addListener("keyboardDidShow", () => {
-              keyboardNow.current = 1;
-              setKeyboardHeight(1);
-            }),
-            Keyboard.addListener("keyboardDidHide", () => {
-              keyboardNow.current = 0;
-              setKeyboardHeight(0);
-            }),
-          ];
+        : [Keyboard.addListener("keyboardDidShow", onFrame), Keyboard.addListener("keyboardDidHide", onHide)];
     const now = Keyboard.metrics();
     if (now) move(keyboardOverlap(now.screenY));
     return () => subs.forEach((sub) => sub.remove());
   }, [reduceMotion]);
+  useEffect(() => {
+    parked.setValue(sheetParkedOffset(height || 4000, keyboardHeight));
+  }, [height, keyboardHeight, parked]);
+
+  const latest = useRef({ onClose, visible, reduceMotion, keyboardUp, dragToClose, height });
+  latest.current = { onClose, visible, reduceMotion, keyboardUp, dragToClose, height };
   const onExitedRef = useRef(onExited);
   useEffect(() => {
     onExitedRef.current = onExited;
   });
+  const running = useRef<Animated.CompositeAnimation | null>(null);
+  const openWhenMeasured = useRef(false);
   const wasShown = useRef(false);
+
+  function startOpen() {
+    openWhenMeasured.current = false;
+    const reduce = latest.current.reduceMotion;
+    running.current?.stop();
+    drag.setValue(0);
+    const open = Animated.parallel([
+      Animated.timing(progress, { toValue: 1, duration: reduce ? 0 : SHEET.openMs, easing: SHEET_EASE, useNativeDriver: true }),
+      Animated.timing(scrim, { toValue: 1, duration: reduce ? 0 : MOTION_MS.dialog, easing: EASE_OUT, useNativeDriver: true }),
+    ]);
+    running.current = open;
+    open.start(({ finished }) => {
+      if (!finished) return;
+      // The screen reader starts on the sheet's title, not behind it.
+      if (titleRef.current) AccessibilityInfo.sendAccessibilityEvent?.(titleRef.current, "focus");
+    });
+  }
+
   useEffect(() => {
     if (visible) {
       wasShown.current = true;
       setMounted(true);
-      slide.setValue(0);
-      Animated.timing(slide, { toValue: 1, duration: reduceMotion ? 0 : SHEET.openMs, easing: SHEET_EASE, useNativeDriver: true }).start();
+      if (heightRef.current > 0) startOpen();
+      else openWhenMeasured.current = true;
       return;
     }
-    Animated.timing(slide, { toValue: 0, duration: reduceMotion ? 0 : SHEET.closeMs, easing: SHEET_EASE, useNativeDriver: true }).start(({ finished }) => {
+    openWhenMeasured.current = false;
+    running.current?.stop();
+    const reduce = latest.current.reduceMotion;
+    const close = Animated.parallel([
+      Animated.timing(progress, { toValue: 0, duration: reduce ? 0 : SHEET.closeMs, easing: SHEET_EASE, useNativeDriver: true }),
+      Animated.timing(scrim, { toValue: 0, duration: reduce ? 0 : SHEET.closeMs, easing: SHEET_EASE, useNativeDriver: true }),
+    ]);
+    running.current = close;
+    close.start(({ finished }) => {
       if (!finished) return;
+      drag.setValue(0);
       setMounted(false);
       if (wasShown.current) {
         wasShown.current = false;
         onExitedRef.current?.();
       }
     });
-    // reduceMotion is read when a sheet opens or closes, not watched.
-  }, [visible, slide]);
+    // startOpen reads the latest props through refs.
+  }, [visible, progress, scrim, drag]);
+
+  // Android Back closes the newest open sheet first.
+  useBackLayer(visible, () => latest.current.onClose());
+
+  // The drag. One pan for the handle and head, one for the body that takes
+  // over only from a list at its top; both move the same value.
+  const scrollTop = useRef(0);
+  const pastLine = useRef(false);
+  const [pans] = useState(() => {
+    const settle = (vy: number) => {
+      drag.stopAnimation();
+      if (latest.current.reduceMotion) {
+        drag.setValue(0);
+        return;
+      }
+      Animated.spring(drag, { ...sheetSpringConfig(vy), useNativeDriver: true }).start();
+    };
+    const handlers = {
+      onPanResponderGrant: () => {
+        drag.stopAnimation();
+        pastLine.current = false;
+      },
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderMove: (_: GestureResponderEvent, g: PanResponderGestureState) => {
+        const offset = sheetDragOffset(g.dy);
+        drag.setValue(offset);
+        const past = offset >= SHEET_DISMISS_DY;
+        if (past && !pastLine.current) haptics.light();
+        pastLine.current = past;
+      },
+      onPanResponderRelease: (_: GestureResponderEvent, g: PanResponderGestureState) => {
+        if (sheetReleaseAction(sheetDragOffset(g.dy), g.vy) === "settle") {
+          settle(g.vy);
+          return;
+        }
+        latest.current.onClose();
+        // A caller may keep the sheet (it asks something first): it springs back.
+        setTimeout(() => {
+          if (latest.current.visible) settle(0);
+        }, 300);
+      },
+      onPanResponderTerminate: () => settle(0),
+    };
+    return {
+      head: PanResponder.create({
+        ...handlers,
+        onMoveShouldSetPanResponderCapture: (_, g) => latest.current.dragToClose && isSheetDrag(g.dx, g.dy),
+      }),
+      body: PanResponder.create({
+        ...handlers,
+        onMoveShouldSetPanResponderCapture: (_, g) =>
+          latest.current.dragToClose && isBodySheetDrag(g.dx, g.dy, scrollTop.current, latest.current.keyboardUp),
+      }),
+    };
+  });
+
   if (!mounted && !visible) return null;
+  const travel = Math.max(1, height);
+  const scrimOpacity = Animated.multiply(
+    scrim,
+    drag.interpolate({ inputRange: [0, travel], outputRange: [1, 0], extrapolate: "clamp" }),
+  );
+  const translateY = Animated.add(Animated.multiply(Animated.subtract(1, progress), parked), drag);
+  const restInset = bottomInset > 0 ? 0 : insets.bottom;
+  const showClose = closeButton;
   // A plain overlay, not a native Modal: iOS will not open one Modal (the
   // camera, or the next sheet) while another is still closing.
   return (
-    <View style={styles.sheetLayer} pointerEvents={visible ? "auto" : "none"}>
-      <View style={[styles.sheetBackdrop, Platform.OS === "ios" ? { paddingBottom: keyboardHeight } : null]}>
-        <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, { opacity: slide }]} />
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+    <View style={[styles.sheetLayer, bottomInset > 0 && { bottom: bottomInset }]} pointerEvents={visible ? "auto" : "none"}>
+      <View style={[styles.sheetBackdrop, { paddingBottom: Math.max(0, keyboardHeight - bottomInset) }]}>
+        <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, { opacity: scrimOpacity }]} />
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          importantForAccessibility="no"
+        />
         <Animated.View
-          style={[
-            styles.sheet,
-            { paddingBottom: keyboardUp ? 12 : insets.bottom + 12 },
-            { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [400, 0] }) }] },
-          ]}
+          accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
+          onLayout={(event) => {
+            const next = Math.round(event.nativeEvent.layout.height);
+            if (next <= 0) return;
+            heightRef.current = next;
+            if (next !== height) setHeight(next);
+            parked.setValue(sheetParkedOffset(next, keyboardNow.current));
+            if (openWhenMeasured.current && latest.current.visible) startOpen();
+          }}
+          style={[styles.sheet, { paddingBottom: keyboardUp ? 12 : restInset + 12 }, { transform: [{ translateY }] }]}
         >
-          <View style={styles.handleRow}>
-            <View style={styles.grabber} />
+          {/* Below the sheet's foot, so a pull upward never opens a gap. */}
+          <View style={styles.sheetUnderfill} pointerEvents="none" />
+          <View {...pans.head.panHandlers}>
+            <View style={styles.handleRow}>
+              <View style={styles.grabber} />
+            </View>
+            <View style={styles.sheetHead}>
+              <View style={styles.sheetTitleBlock}>
+                <Text ref={titleRef} accessibilityRole="header" style={[type.title, styles.sheetTitle]}>
+                  {shown.current.title}
+                </Text>
+                {shown.current.subtitle ? <Text style={styles.sheetSubtitle}>{shown.current.subtitle}</Text> : null}
+              </View>
+              {hideDone ? null : (
+                <Pressable onPress={onDone} hitSlop={12} accessibilityRole="button" accessibilityLabel="Done">
+                  <Text style={styles.sheetDone}>Done</Text>
+                </Pressable>
+              )}
+              {showClose ? (
+                <Pressable
+                  onPress={onClose}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close"
+                  hitSlop={hitPad(28)}
+                  style={({ pressed }) => [styles.sheetClose, pressed && !reduceMotion && { transform: [{ scale: PRESS_SCALE }] }]}
+                >
+                  <X size={13} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
+                </Pressable>
+              ) : null}
+            </View>
           </View>
-          <View style={styles.sheetHead}>
-            <Text style={[type.title, styles.sheetTitle]}>
-              {shown.current.title}
-            </Text>
-            {hideDone ? null : (
-              <Pressable onPress={onDone} hitSlop={12} accessibilityRole="button" accessibilityLabel="Done">
-                <Text style={styles.sheetDone}>Done</Text>
-              </Pressable>
-            )}
+          <View style={styles.sheetBodyWrap} {...pans.body.panHandlers}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              bounces={false}
+              scrollEventThrottle={16}
+              onScroll={(event) => {
+                scrollTop.current = event.nativeEvent.contentOffset.y;
+              }}
+              contentContainerStyle={styles.sheetBody}
+            >
+              {shown.current.children}
+            </ScrollView>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" bounces={false} contentContainerStyle={styles.sheetBody}>
-            {shown.current.children}
-          </ScrollView>
           {shown.current.footer ? <View style={styles.sheetFooter}>{shown.current.footer}</View> : null}
         </Animated.View>
       </View>
@@ -256,9 +450,9 @@ export function Sheet({
   );
 }
 
-/** How far a keyboard whose top edge is at screenY covers the window (iOS). */
+/** How far a keyboard whose top edge is at screenY covers the window. */
 function keyboardOverlap(screenY: number | undefined): number {
-  if (Platform.OS !== "ios" || screenY === undefined) return 0;
+  if (screenY === undefined) return 0;
   return Math.max(0, Math.round(Dimensions.get("window").height - screenY));
 }
 
@@ -385,6 +579,8 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: 2,
     backgroundColor: colors.edge,
   },
+  // The sheet's own fill carried below its foot for a pull upward.
+  sheetUnderfill: { position: "absolute", left: 0, right: 0, top: "100%", height: 400, backgroundColor: colors.paper },
   sheetHead: {
     minHeight: SHEET.headRow,
     flexDirection: "row",
@@ -396,7 +592,11 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.rule,
   },
   // Survey's sheet action word: 600 13 in plain ink, never the accent.
+  sheetTitleBlock: { flex: 1, minWidth: 0, paddingVertical: 6 },
   sheetTitle: { flexShrink: 1 },
+  sheetSubtitle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.inkMuted, marginTop: 2 },
+  sheetClose: { width: 28, height: 28, alignItems: "center", justifyContent: "center", marginRight: -6 },
+  sheetBodyWrap: { flexShrink: 1 },
   sheetDone: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   sheetBody: { padding: SHEET.inset, gap: 12 },
   sheetFooter: {

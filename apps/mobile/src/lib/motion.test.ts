@@ -42,7 +42,7 @@ describe("native sheets slide out before their Modal goes (KAL-865)", () => {
   it("the shared sheet reports its exit once it has slid away, and only if it was shown", () => {
     const ui = source("../components/ui.tsx");
     expect(ui).toContain("onExited?: () => void;");
-    expect(ui).toMatch(/if \(!finished\) return;\s*setMounted\(false\);\s*if \(wasShown\.current\) \{/);
+    expect(ui).toMatch(/if \(!finished\) return;\s*drag\.setValue\(0\);\s*setMounted\(false\);\s*if \(wasShown\.current\) \{/);
     expect(ui).toContain("<Modal visible={visible || held} transparent animationType=\"none\"");
     expect(MOTION_SLIDE_MS).toBe(200);
   });
