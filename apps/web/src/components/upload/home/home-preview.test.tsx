@@ -32,7 +32,7 @@ describe("Documents preview, built as Survey's (KAL-907)", () => {
     const pane = screen.getByTestId("walkthrough-preview");
     expect(within(pane).getByRole("heading", { name: "Level 2" })).toBeTruthy();
     // Survey's meta line: Project · Size; then its dates, never a status.
-    expect(within(pane).getByTestId("walkthrough-preview-meta").textContent).toBe("Hospital wing · 3.1 KB");
+    expect(within(pane).getByTestId("walkthrough-preview-meta").textContent).toBe("Hospital wing · 3.1 KB · 2 pages");
     expect(within(pane).getByText("Last edited").nextElementSibling?.textContent).toBe("May 29, 2026");
     expect(within(pane).getByText("Created").nextElementSibling?.textContent).toBe("May 1, 2026");
     expect(within(pane).queryByText("Status")).toBeNull();
@@ -91,11 +91,15 @@ describe("Documents preview, built as Survey's (KAL-907)", () => {
     expect(onOpenWalkthrough).toHaveBeenCalledWith("w2", "Level 2");
   });
 
-  it("shows one pane in a desktop window too narrow for two; a mouse click picks, a double-click opens (D2)", () => {
+  it("keeps the desktop layout in a narrow desktop window; a mouse click picks, a double-click opens (D2)", () => {
+    // The pane hides by a container query on the card's width (globals.css
+    // home-docs, Survey's 608px rule), not by the window: it stays in the
+    // page, marked as the pane that rule drops.
     stubPhoneMedia(false, { narrowDesk: true });
     const onOpenWalkthrough = vi.fn();
     render(<HomeIndex {...props({ onOpenWalkthrough })} />);
-    expect(screen.queryByTestId("walkthrough-preview")).toBeNull();
+    expect(screen.getByTestId("walkthrough-preview").hasAttribute("data-home-pane")).toBe(true);
+    expect(screen.getByTestId("dropzone").hasAttribute("data-home-card")).toBe(true);
     // Still the desktop layout: the column heads stay.
     expect(screen.getByTestId("home-ledger-head")).toBeTruthy();
     fireEvent.click(card("w2"));

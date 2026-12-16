@@ -15,6 +15,15 @@ export type HomeExtras = {
   /** Every project of this person's each document is in, first put first. */
   projectIds: Map<string, string[]>;
   sizes: Map<string, number>;
+  /**
+   * Home's Shared by me (KAL-907 round 3): the owner's own documents someone
+   * else can open. Read from the sharing Walkthru already keeps: an invite
+   * (walkthrough_shares) not turned off, a live view-only link (share_links)
+   * or guest edit link (walkthrough_guest_links), or a project the document
+   * is in that has another member (project_collaborators). Each is read on
+   * its own and left out if it fails, so a missing table only drops its part.
+   */
+  sharedByMe: Set<string>;
 };
 
 /** How long the size lookup may take before Home goes on without it. */
@@ -24,17 +33,100 @@ export async function loadHomeExtras(
   supabase: Supabase,
   ids: string[],
   readSizes: (paths: string[]) => Promise<Map<string, number>> = readStorageSizes,
+  /** Each document's owner, for Shared by me (none read without it). */
+  owners?: ReadonlyMap<string, string>,
 ): Promise<HomeExtras> {
   const unique = [...new Set(ids)];
   if (unique.length === 0) {
-    return { createdAt: new Map(), projects: new Map(), projectIds: new Map(), sizes: new Map() };
+    return { createdAt: new Map(), projects: new Map(), projectIds: new Map(), sizes: new Map(), sharedByMe: new Set() };
   }
-  const [createdAt, links, sizes] = await Promise.all([
+  const [createdAt, links, sizes, sharedByMe] = await Promise.all([
     loadCreatedAt(supabase, unique).catch(() => new Map<string, string>()),
     loadProjects(supabase, unique).catch(() => ({ projects: new Map<string, { id: string; name: string }>(), projectIds: new Map<string, string[]>() })),
     loadSizes(supabase, unique, readSizes).catch(() => new Map<string, number>()),
+    owners ? loadSharedByMe(supabase, unique, owners).catch(() => new Set<string>()) : Promise.resolve(new Set<string>()),
   ]);
-  return { createdAt, projects: links.projects, projectIds: links.projectIds, sizes };
+  return { createdAt, projects: links.projects, projectIds: links.projectIds, sizes, sharedByMe };
+}
+
+type Row = Record<string, unknown>;
+
+function rowsOf(result: { data?: unknown; error?: unknown } | null | undefined): Row[] {
+  if (!result || result.error || !Array.isArray(result.data)) return [];
+  return result.data.filter((row): row is Row => typeof row === "object" && row !== null);
+}
+
+function liveAt(expiresAt: unknown, now: number) {
+  if (expiresAt == null) return true;
+  const at = typeof expiresAt === "string" ? Date.parse(expiresAt) : Number.NaN;
+  return Number.isFinite(at) && at > now;
+}
+
+/**
+ * Which of these documents someone besides their owner can open (see
+ * HomeExtras.sharedByMe). The owner's own client reads every part (the rows
+ * are theirs under RLS); a row someone else owns is never counted, as Shared
+ * by me lists only your own documents.
+ */
+export async function loadSharedByMe(
+  supabase: Supabase,
+  ids: string[],
+  owners: ReadonlyMap<string, string>,
+  now = Date.now(),
+): Promise<Set<string>> {
+  const shared = new Set<string>();
+  const mark = (id: unknown, other?: unknown) => {
+    if (typeof id !== "string" || !owners.has(id)) return;
+    if (typeof other === "string" && other === owners.get(id)) return;
+    shared.add(id);
+  };
+  const quiet = <T,>(read: () => PromiseLike<T>) => Promise.resolve().then(read).catch(() => null);
+  const [invites, viewLinks, guestLinks, projectLinks] = await Promise.all([
+    quiet(() => supabase.from("walkthrough_shares")
+      .select("walkthrough_id,invitee_user_id")
+      .in("walkthrough_id", ids)
+      .is("revoked_at", null)),
+    quiet(() => supabase.from("share_links")
+      .select("walkthrough_id,expires_at")
+      .in("walkthrough_id", ids)
+      .is("revoked_at", null)),
+    quiet(() => supabase.from("walkthrough_guest_links")
+      .select("walkthrough_id,expires_at")
+      .in("walkthrough_id", ids)
+      .is("revoked_at", null)),
+    typeof supabase.schema === "function"
+      ? quiet(() => supabase.schema("public").from("project_walkthroughs")
+        .select("walkthrough_id,project_id")
+        .in("walkthrough_id", ids))
+      : Promise.resolve(null),
+  ]);
+  for (const row of rowsOf(invites)) mark(row.walkthrough_id, row.invitee_user_id);
+  for (const row of rowsOf(viewLinks)) if (liveAt(row.expires_at, now)) mark(row.walkthrough_id);
+  for (const row of rowsOf(guestLinks)) if (liveAt(row.expires_at, now)) mark(row.walkthrough_id);
+
+  const links = rowsOf(projectLinks).flatMap((row) =>
+    typeof row.walkthrough_id === "string" && typeof row.project_id === "string" && !shared.has(row.walkthrough_id)
+      ? [{ walkthroughId: row.walkthrough_id, projectId: row.project_id }]
+      : []);
+  if (links.length && typeof supabase.schema === "function") {
+    const members = await quiet(() => supabase.schema("public").from("project_collaborators")
+      .select("project_id,user_id,status")
+      .in("project_id", [...new Set(links.map(({ projectId }) => projectId))])
+      .in("status", ["active", "pending"]));
+    const people = new Map<string, Set<string | null>>();
+    for (const row of rowsOf(members)) {
+      if (typeof row.project_id !== "string") continue;
+      const set = people.get(row.project_id) ?? new Set<string | null>();
+      set.add(typeof row.user_id === "string" ? row.user_id : null);
+      people.set(row.project_id, set);
+    }
+    for (const { walkthroughId, projectId } of links) {
+      const owner = owners.get(walkthroughId);
+      // A pending invite with no account yet (null) is someone else too.
+      if ([...(people.get(projectId) ?? [])].some((person) => person !== owner)) shared.add(walkthroughId);
+    }
+  }
+  return shared;
 }
 
 async function loadCreatedAt(supabase: Supabase, ids: string[]) {

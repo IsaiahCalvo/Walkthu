@@ -347,6 +347,7 @@ function Frame({
   variant,
   aspect,
   loaded,
+  blank = false,
   rotation = 0,
   hostRef,
   children,
@@ -355,6 +356,9 @@ function Frame({
   /** Width over height, as drawn. */
   aspect: number;
   loaded: boolean;
+  /** No picture to draw: a plain white page, as Survey's stand-in sheet
+   * (KAL-907 round 3), never a dark box round a line drawing. */
+  blank?: boolean;
   rotation?: ThumbnailRotation;
   hostRef?: Ref<HTMLDivElement>;
   children?: ReactNode;
@@ -373,7 +377,7 @@ function Frame({
         style={{
           width: Math.round(width),
           height: Math.round(width / aspect),
-          background: loaded ? "white" : "var(--paper-deep)",
+          background: loaded || blank ? "white" : "var(--paper-deep)",
           ...turnBox,
         }}
       >
@@ -389,8 +393,13 @@ function Frame({
         <div
           ref={hostRef}
           data-loaded={loaded ? "true" : undefined}
+          data-blank={blank ? "true" : undefined}
+          // Survey's frame: the page itself, a 1px line and 2px corners, no
+          // backdrop; while it loads, a raised-1 box with the same line.
           className={`relative flex min-h-0 w-full shrink items-center justify-center ${
-            loaded ? "" : "rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)]"
+            loaded ? "" : blank
+              ? "overflow-hidden rounded-[2px] border border-[var(--rule)] bg-white"
+              : "rounded-[2px] border border-[var(--rule)] bg-[var(--surface-2)]"
           }`}
           style={{ aspectRatio: `${aspect} / 1`, ...turnBox }}
         >
@@ -405,7 +414,7 @@ function Frame({
       data-thumbnail-frame="fill"
       data-loaded={loaded ? "true" : undefined}
       className="relative h-full w-full overflow-hidden"
-      style={{ background: loaded ? "white" : "var(--paper-deep)", ...turnBox }}
+      style={{ background: loaded || blank ? "white" : "var(--paper-deep)", ...turnBox }}
     >
       {children}
     </div>
@@ -458,8 +467,8 @@ function ServerThumbnail({
   }
 
   return (
-    <Frame variant={variant} aspect={variant === "fill" ? 4 / 3 : DEFAULT_ASPECT} loaded={false}>
-      <span className="flex h-full w-full items-center justify-center" style={{ color: "var(--rule-strong)" }}>
+    <Frame variant={variant} aspect={variant === "fill" ? 4 / 3 : DEFAULT_ASPECT} loaded={false} blank>
+      <span className="flex h-full w-full items-center justify-center" style={{ color: "rgba(20, 20, 20, 0.28)" }}>
         <FloorPlanThumb kind={kindForId(walkthroughId)} className="h-[82%] w-[72%]" />
       </span>
     </Frame>

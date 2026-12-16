@@ -185,7 +185,7 @@ export function TabStrip({
   return (
     <div
       data-testid="tab-strip"
-      className="viewer-editorial relative flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1"
+      className="viewer-editorial relative flex h-[33px] shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1"
     >
       <div
         ref={scroller}

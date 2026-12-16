@@ -51,13 +51,16 @@ describe("Phone 44px touch targets (#411)", () => {
       />,
     );
 
-    for (const name of [/Documents/i, /Projects/i, /Templates/i]) {
+    // Survey's 28.8px rail rows; the phone rule (the screen's short side,
+    // never the window's width) turns them into 44px top tabs (KAL-907).
+    for (const name of [/^Documents$/i, /^Projects$/i, /^Templates$/i]) {
       const button = screen.getByRole("button", { name });
-      expect(button.className).toContain("h-[29px]");
+      expect(button.className).toContain("h-[28.8px]");
       expect(button.className).toContain("pointer-coarse:min-h-[44px]");
       expect(button.className).toContain("pointer-coarse:h-auto");
-      expect(button.className).toContain("compact:min-h-[44px]");
-      expect(button.className).toContain("compact:h-auto");
+      expect(button.className).toContain("phone:min-h-[44px]");
+      expect(button.className).toContain("phone:h-auto");
+      expect(button.className).not.toContain("compact:");
     }
   });
 

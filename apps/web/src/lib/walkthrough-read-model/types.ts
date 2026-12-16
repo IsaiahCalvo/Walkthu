@@ -25,6 +25,8 @@ export type WalkthroughSummary = {
   project_ids?: string[];
   /** The plan files' bytes, as Survey's Size is its PDF's. */
   size_bytes?: number;
+  /** Someone else can open this one of the owner's own (Home's Shared by me). */
+  shared_by_me?: boolean;
   thumbnail?: {
     format: string;
     signedUrl: string | null;

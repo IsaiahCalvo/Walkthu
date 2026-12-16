@@ -132,7 +132,12 @@ export async function getWalkthroughsPage(
       loadPdfRasterThumbnails(supabase, pageRows),
       loadWalkthroughDeletePermissions(supabase, pageRows),
       loadThumbnailRotations(supabase, pageRows),
-      loadHomeExtras(supabase, pageRows.map(({ id }) => id)),
+      loadHomeExtras(
+        supabase,
+        pageRows.map(({ id }) => id),
+        undefined,
+        new Map(pageRows.map(({ id, owner_id }) => [id, owner_id])),
+      ),
     ]);
 
   const walkthroughs = await Promise.all(
@@ -153,6 +158,7 @@ export async function getWalkthroughsPage(
         ...(extras.projects.has(w.id) ? { project: extras.projects.get(w.id) } : {}),
         ...((extras.projectIds?.get(w.id)?.length ?? 0) > 1 ? { project_ids: extras.projectIds.get(w.id) } : {}),
         ...(extras.sizes.has(w.id) ? { size_bytes: extras.sizes.get(w.id) } : {}),
+        ...(extras.sharedByMe?.has(w.id) ? { shared_by_me: true } : {}),
         ...(deletePermissions?.has(w.id)
           ? { can_delete: deletePermissions.get(w.id) }
           : {}),
