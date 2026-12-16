@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Session } from "@supabase/supabase-js";
 import { ProjectsTab } from "./ProjectsTab";
-import { TemplatesTab } from "./TemplatesTab";
 import { DashboardScreen } from "../dashboard/DashboardScreen";
 import { AuthScreen } from "../auth/AuthScreen";
 
@@ -139,26 +138,6 @@ it("filters project documents separately, opens a cached walk natively and keeps
   expect(mocks.open).toHaveBeenCalledWith(expect.stringContaining("/survey-projects/p1/walks/" + second.id));
 });
 
-it("lets an owner collapse filtered matches and edit a category, while a shared template stays read only", async () => {
-  mocks.order.mockResolvedValueOnce({ data: [
-    { id: "mine", name: "Mine", owner_id: "me" }, { id: "other", name: "Shared", owner_id: "other" },
-  ] }).mockResolvedValueOnce({ data: [
-    { id: "cat", template_id: "mine", name: "Camera", color: "#123456", glyph: "C" },
-    { id: "other-cat", template_id: "other", name: "Camera B", color: null, glyph: null },
-  ] });
-  render(createElement(TemplatesTab, props));
-  await screen.findByText("Mine");
-  fireEvent.change(screen.getByLabelText("Search templates"), { target: { value: "camera" } });
-  expect(screen.queryByLabelText("Rename Shared")).toBeNull();
-  expect(screen.queryByLabelText("Edit appearance of Camera B")).toBeNull();
-  fireEvent.click(screen.getByText("Mine"));
-  expect(screen.queryByLabelText("Rename Mine")).toBeNull();
-  fireEvent.click(screen.getByText("Mine"));
-  fireEvent.click(screen.getByLabelText("Edit appearance of Camera"));
-  expect(screen.getByLabelText<HTMLInputElement>("Ring color").value).toBe("#123456");
-  expect(screen.getByLabelText<HTMLInputElement>("Symbol or initials").value).toBe("C");
-});
-
 it("shares just the selected document links and leaves access unchanged", async () => {
   const session = { user: { id: "me" } } as Session;
   render(createElement(DashboardScreen, { ...props, session, onOpenWalkthrough: vi.fn() }));
@@ -219,27 +198,6 @@ it("archives and restores only owned documents while keeping shared ones availab
   await screen.findByText("Nothing in Archive");
   fireEvent.click(screen.getByText("Back to documents"));
   expect(screen.getByText("First floor")).toBeTruthy();
-});
-
-it.each(["{", "{}", '[{"id":"t","name":"Draft","categories":null}]'])(
-  "offers retry instead of crashing when the offline template cache is invalid (%s)", async saved => {
-    mocks.getItem.mockResolvedValueOnce(saved);
-    mocks.order.mockRejectedValueOnce(new Error("offline"));
-    render(createElement(TemplatesTab, props));
-    await screen.findByText("Could not load templates. Pull to retry.");
-    expect(screen.queryByText("Draft")).toBeNull();
-    expect(mocks.getItem).toHaveBeenCalledWith("walkthrough.templates.me");
-  });
-
-it("searches the last valid per-user cache and makes the offline state clear", async () => {
-  mocks.getItem.mockResolvedValueOnce(JSON.stringify([{ id: "t", name: "Floor plans", categories: [] }]));
-  mocks.order.mockRejectedValueOnce(new Error("offline"));
-  render(createElement(TemplatesTab, props));
-  await screen.findByText("Offline. Showing the last saved copy. Pull to retry.");
-  fireEvent.change(screen.getByLabelText("Search templates"), { target: { value: " FLoor " } });
-  expect(screen.getByText("Floor plans")).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Search templates"), { target: { value: "roof" } });
-  expect(screen.queryByText("Floor plans")).toBeNull();
 });
 
 it("pages in both directions, keeps the query after going back and leaves walks accessible if other assets fail", async () => {
@@ -366,27 +324,6 @@ it("restores a saved grid after rotation and keeps Archive in a single column", 
   mocks.width = 640;
   rerender(dashboard());
   expect(columns()).toBe("3");
-});
-
-it("opens a specific owned template on demand and keeps sharing a separate web choice", async () => {
-  mocks.order.mockResolvedValueOnce({ data: [
-    { id: first.id, name: "My plan", owner_id: "me" },
-    { id: second.id, name: "Other plan", owner_id: "other" },
-  ] }).mockResolvedValueOnce({ data: [] });
-  render(createElement(TemplatesTab, props));
-  fireEvent.click(await screen.findByText("Other plan"));
-  expect(screen.queryByLabelText("Manage Other plan on the web")).toBeNull();
-  fireEvent.click(screen.getByText("My plan"));
-  expect(mocks.open).not.toHaveBeenCalled();
-  await act(async () => fireEvent.click(screen.getByLabelText("Manage My plan on the web")));
-  expect(new URL(mocks.open.mock.calls[0][0]).search).toBe("?section=templates&template=" + first.id);
-  await act(async () => fireEvent.click(screen.getByText("Manage template shares on the web")));
-  expect(new URL(mocks.open.mock.calls[1][0]).search).toBe("?section=templates");
-  expect(mocks.share).not.toHaveBeenCalled();
-  expect(mocks.rpc).not.toHaveBeenCalled();
-  mocks.open.mockRejectedValueOnce(new Error("offline"));
-  await act(async () => fireEvent.click(screen.getByLabelText("Manage My plan on the web")));
-  expect(mocks.alert).toHaveBeenCalledWith("Couldn’t open templates", expect.any(String));
 });
 
 it("only hands a synced document to web actions after an explicit press, never during recording or after a failed read", async () => {

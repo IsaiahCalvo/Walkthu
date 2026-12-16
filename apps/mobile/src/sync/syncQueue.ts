@@ -160,7 +160,10 @@ async function cacheRemoteWalkthroughsOnce(options: CacheOptions) {
   return { cached };
 }
 
-const NODE_TYPE_CACHE_SELECT = "id,walkthrough_id,template_id,name,color,sort_order";
+// The whole Node look comes down with each Category (KAL-945), so the plan
+// and the Category chips draw what the web draws.
+const NODE_TYPE_CACHE_SELECT =
+  "id,walkthrough_id,template_id,name,color,sort_order,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale";
 const REMOTE_NODE_SELECT =
   "id,walkthrough_id,floor_id,title,x_pct,y_pct,page_index,node_type_id,location,building,wing,floor_label,updated_at,deleted_at";
 const REMOTE_NODE_PAGE_SIZE = 500;
