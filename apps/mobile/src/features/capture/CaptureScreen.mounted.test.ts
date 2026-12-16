@@ -63,6 +63,23 @@ vi.mock("./PlanDrawer", () => ({
     visible ? h("section", {}, tabs, children, h("button", { onClick: onClose }, "Close drawer")) : null,
 }));
 vi.mock("./HubMedia", () => ({ HubMedia: () => h("div", {}, "Media panel") }));
+vi.mock("./PlanPopover", () => ({
+  measureAnchor: (_ref: unknown, done: (anchor: object) => void) => done({ x: 0, y: 0, width: 28, height: 28 }),
+  Popover: ({ anchor, label, onClose, children }: { anchor: object | null; label: string; onClose: () => void; children: ReactNode }) =>
+    anchor ? h("section", {}, h("button", { onClick: onClose }, "Close " + label), children) : null,
+  MenuRow: ({ label, onPress, disabled, checked }: { label: string; onPress: () => void; disabled?: boolean; checked?: boolean }) =>
+    h("button", { disabled, onClick: onPress, "aria-label": label, "aria-checked": checked }, label),
+  MenuHeading: ({ children }: { children: ReactNode }) => h("h3", {}, children),
+  MenuRule: () => null,
+}));
+vi.mock("./PlanControls", () => ({
+  Segmented: ({ options, value, onChange }: { options: string[]; value: string; onChange: (value: string) => void }) =>
+    h("div", {}, options.map(option => h("button", { key: option, "aria-pressed": option === value, onClick: () => onChange(option) }, option))),
+  FadeSwap: block, PlanSlider: () => null,
+}));
+vi.mock("./ToolSettingsSheet", () => ({
+  ToolSettingsSheet: ({ tool, panel }: { tool: string | null; panel: string }) => tool ? h("section", {}, "Tool settings " + tool + " " + panel) : null,
+}));
 vi.mock("./RecordingPanel", () => ({ RecordingPanel: () => null }));
 vi.mock("./PdfPageSearch", () => ({ PdfPageSearch: () => null }));
 
@@ -476,10 +493,10 @@ it("stores one photo when its callback fires twice before the first copy finishe
 
 it("navigates by thumbnail, page number and arrows without stale selection or invalid jumps", async () => {
   await ready();
-  tap("Page 1 of 2. Show all pages");
+  tap("Pages");
   tap("Page 2, 1 node");
   expect(screen.getByText("Pin Riser")).toBeTruthy();
-  tap("Page 2 of 2. Show all pages");
+  tap("Pages");
   type(screen.getByLabelText("Page number"), "3");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Go to page" }).disabled).toBe(true);
   type(screen.getByLabelText("Page number"), "1");
@@ -504,8 +521,7 @@ it("jumps to an off-page node from a filtered list, then copies its note text", 
 
 it("offers the same local export from Capture without opening the web or sharing automatically", async () => {
   await ready();
-  tap("Capture menu");
-  await act(async () => tap("Share or export"));
+  await act(async () => tap("Share"));
   expect(fx.clipboard).not.toHaveBeenCalled();
   await act(async () => tap("Copy node list"));
   expect(fx.clipboard.mock.calls[0][0]).toContain("Lobby");
@@ -516,12 +532,12 @@ it("recovers from thrown sync failures, rejects overlapping retries and sends on
   await ready();
   let fail!: (error: Error) => void;
   fx.sync.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
-  expect(screen.queryByRole("button", { name: "Sync now" })).toBeNull();
-  tap("Capture menu");
-  tap("Sync now");
-  tap("Capture menu");
-  tap("Syncing");
-  tap("Dismiss");
+  expect(screen.queryByRole("button", { name: "Retry now" })).toBeNull();
+  tap(/Save status/);
+  tap("Retry now");
+  tap(/Save status/);
+  tap("Syncing…");
+  tap("Close Save status");
   expect(fx.sync).toHaveBeenCalledTimes(1);
   await act(async () => fail(new Error("offline")));
   expect(screen.getByText(/Your local changes are still on this device/)).toBeTruthy();
@@ -540,8 +556,8 @@ it.each([
 ] as const)("does not claim success for an interrupted sync %j", async (result, notice) => {
   await ready();
   fx.sync.mockResolvedValueOnce(result);
-  tap("Capture menu");
-  await act(async () => tap("Sync now"));
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
   expect(screen.getByText(notice)).toBeTruthy();
   expect(screen.queryByText(/Synced /)).toBeNull();
 });
@@ -605,7 +621,7 @@ it("opens a sparse copy by identity, counts only visible pages and skips the hid
   await ready();
   await screen.findByText("Pin Copy");
   expect(screen.queryByText("Pin Lobby")).toBeNull();
-  tap("Page 1 of 2. Show all pages");
+  tap("Pages");
   tap("Page 2, 1 node");
   expect(screen.getByText("Pin Riser")).toBeTruthy();
   tap("Previous page");
@@ -619,7 +635,7 @@ it("keeps the account’s last page order if both network requests fail", async 
   await ready();
   expect(fx.cachedLayout).toHaveBeenCalledWith("walkthrough.pages.me.walk");
   await screen.findByText("Pin Riser");
-  expect(screen.getByLabelText("Page 1 of 1. Show all pages")).toBeTruthy();
+  expect(screen.getByLabelText("Page 1 of 1. Go to page")).toBeTruthy();
 });
 
 it("shows an empty floor instead of reintroducing a deleted last sheet", async () => {
@@ -628,7 +644,7 @@ it("shows an empty floor instead of reintroducing a deleted last sheet", async (
   await ready();
   await screen.findByText("There are no visible pages on this floor.");
   expect(screen.queryByTestId("plan")).toBeNull();
-  expect(screen.queryByLabelText("Page 1 of 1. Show all pages")).toBeNull();
+  expect(screen.queryByLabelText("Page 1 of 1. Go to page")).toBeNull();
 });
 
 it("saves a photo even when the recorder cannot report duration", async () => {
@@ -684,31 +700,27 @@ it("keeps the complete text when reopening and copying a long preview", async ()
 it("shows the current zoom, applies each fit mode and blocks invalid numeric zoom", async () => {
   await ready();
   for (const mode of ["width", "height", "page"]) {
-    tap("Capture menu");
+    tap("View options");
     tap("Fit " + mode);
     expect(fx.zoom).toHaveBeenLastCalledWith(mode);
   }
-  tap("Capture menu");
-  const input = screen.getByLabelText<HTMLInputElement>("Zoom percent");
-  expect(input.value).toBe("175");
-  for (const value of ["-10", "0", "99", "501", "300px"]) {
-    type(input, value);
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Set zoom" }).disabled).toBe(true);
-  }
-  type(input, "235");
-  tap("Set zoom");
-  expect(fx.zoom).toHaveBeenLastCalledWith(235);
-  expect(fx.zoom).toHaveBeenCalledTimes(4);
+  tap("View options");
+  expect(screen.getByText("175%")).toBeTruthy();
+  tap("Zoom in");
+  expect(fx.zoom).toHaveBeenLastCalledWith(219);
+  tap("Zoom out");
+  expect(fx.zoom).toHaveBeenLastCalledWith(175);
+  expect(fx.zoom).toHaveBeenCalledTimes(5);
 });
 
 it("changes grid density without changing the active page or page identities", async () => {
   await ready();
-  tap("Page 1 of 2. Show all pages");
+  tap("Pages");
   tap("3 columns");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "3 columns" }).disabled).toBe(true);
   tap("Page 2, 1 node");
   expect(screen.getByText("Pin Riser")).toBeTruthy();
-  tap("Page 2 of 2. Show all pages");
+  tap("Pages");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "3 columns" }).disabled).toBe(true);
   tap("1 column");
   tap("Close drawer");
@@ -719,7 +731,7 @@ it("offers a replacement floor even when it is the only one left online", async 
   fx.loadFloors.mockResolvedValue({ data: [{ ...floor, name: "New floor", id: "new" }] });
   fx.nodes.mockResolvedValue([first, { ...second, title: "Room B", floor_id: "new", page_index: 0 }]);
   await ready();
-  tap("Capture menu");
+  tap("More document options");
   tap("New floor");
   expect(screen.getByText("Pin Room B")).toBeTruthy();
   expect(screen.queryByText("Pin Lobby")).toBeNull();
@@ -729,13 +741,13 @@ it("keeps paper guides across pages and lets the user return to a plain plan", a
   await ready();
   const guide = () => screen.getByTestId("plan").dataset.paper;
   expect(guide()).toBe("Plain");
-  tap("Capture menu");
+  tap("View options");
   tap("Graph");
-  tap("Page 1 of 2. Show all pages");
+  tap("Pages");
   tap("Page 2, 1 node");
   expect(guide()).toBe("Graph");
   for (const kind of ["Ruled", "Plain"]) {
-    tap("Capture menu");
+    tap("View options");
     tap(kind);
     expect(guide()).toBe(kind);
   }
@@ -836,6 +848,7 @@ it.each(["stable", "nightly"])("opens only the matching %s document after saving
   fx.channel.mockReturnValue(channel);
   await ready();
   tap("Draw");
+  tap("More document options");
   tap("More tools on web");
   expect(fx.openWeb).not.toHaveBeenCalled();
   const write = Promise.withResolvers<void>();
@@ -851,7 +864,7 @@ it.each(["stable", "nightly"])("opens only the matching %s document after saving
 
 it.each(["active", "starting", "stopping", "unsynced", "save failed", "closed"])("blocks a web tool handoff when %s", async reason => {
   await ready();
-  tap("Capture menu");
+  tap("More document options");
   tap("More tools on web");
   if (reason === "save failed") fx.writes.mockRejectedValueOnce(new Error("storage full"));
   const gate = Promise.withResolvers<boolean>();
@@ -924,8 +937,8 @@ it("does not retarget a Delete confirmation after a revision change or page turn
   tap("Select box");
   tap("Delete");
   fx.marks.mockReturnValue([{ ...planMark, version: 8 }]);
-  tap("Capture menu");
-  await act(async () => tap("Sync now"));
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
   expect(screen.queryByRole("button", { name: "Delete markup" })).toBeNull();
   tap("Select box");
   expect(screen.queryByRole("button", { name: "Delete markup" })).toBeNull();
@@ -1097,8 +1110,8 @@ it("never reuses drafts across a same-version content replacement", async () => 
   tap("Edit");
   type(screen.getByLabelText("Callout text"), "Old draft");
   fx.marks.mockReturnValue([{ ...existingCallout, stroke: makeStroke("callout", linePoints, "New server text") }]);
-  tap("Capture menu");
-  await act(async () => tap("Sync now"));
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
   expect(screen.queryByText("Save changes")).toBeNull();
   tap("Select callout");
   tap("Edit");
@@ -1117,8 +1130,8 @@ it("a late save never closes a newer selection", async () => {
   tap("Blue");
   tap("Save changes");
   fx.marks.mockReturnValue([planMark]);
-  tap("Capture menu");
-  await act(async () => tap("Sync now"));
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
   tap("Select box");
   await act(async () => pending.resolve());
   expect(screen.getByText("Rectangle")).toBeTruthy();
@@ -1172,8 +1185,8 @@ it("hands only the selected mark to Adjust and releases it after a new version a
   expect(adjusted()).toBe(existingCallout.id);
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   fx.marks.mockReturnValue([{ ...existingCallout, version: existingCallout.version + 1 }, planMark]);
-  tap("Capture menu");
-  await act(async () => tap("Sync now"));
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
   expect(adjusted()).toBeNull();
   expect(fx.markUpdate).not.toHaveBeenCalled();
 });
@@ -1203,18 +1216,17 @@ it("preserves Adjust through zoom and disables history until the session ends", 
     tap(action);
   }
   expect(fx.undo).not.toHaveBeenCalled();
-  tap("Capture menu");
+  tap("View options");
   expect(adjustment().mark).toBe(initial.mark);
   tap("Fit width");
   expect(fx.zoom).toHaveBeenCalledWith("width");
   expect(adjustment().mark).toBe(initial.mark);
-  tap("Capture menu");
-  type(screen.getByLabelText("Zoom percent"), "250");
-  tap("Set zoom");
-  expect(fx.zoom).toHaveBeenCalledWith(250);
+  tap("View options");
+  tap("Zoom in");
+  expect(fx.zoom).toHaveBeenCalledWith(219);
   expect(adjustment().mark).toBe(initial.mark);
-  tap("Capture menu");
-  tap("Dismiss");
+  tap("More document options");
+  tap("Close More document options");
   expect(adjustment().mark).toBe(initial.mark);
   act(() => initial.close());
   expect(adjustment()).toBeUndefined();
@@ -1239,7 +1251,7 @@ it.each(["page", "permission", "stroke"] as const)("drops a stale adjustment aft
     tap("Next page");
     tap("Previous page");
   } else {
-    tap("Capture menu");
+    tap("View options");
     if (reason === "permission") fx.canUpdate.mockReturnValue(false);
     else fx.marks.mockReturnValue([{ ...existingCallout, stroke: { ...existingCallout.stroke, color: "#008000" } }]);
     tap("Fit page");
@@ -1257,7 +1269,7 @@ it("opens the saved copy by identity, explains web-only actions and asks the use
   fx.order.mockResolvedValue({ data: { page_order: [sheet] } });
   fx.marks.mockReturnValue([{ ...existingCallout, floor_id: webFloor.id, page_index: sheet.pageIndex }]);
   await ready();
-  tap("Capture menu");
+  tap("More document options");
   tap("North floor");
   tap("Select callout");
   tap("More tools on web");
@@ -1268,7 +1280,7 @@ it("opens the saved copy by identity, explains web-only actions and asks the use
   fx.webCheck.mockResolvedValueOnce(false);
   await act(async () => tap("Open document on web"));
   expect(fx.openWeb).not.toHaveBeenCalled();
-  expect(screen.getByText(/tap Sync now/)).toBeTruthy();
+  expect(screen.getByText(/tap Retry now/)).toBeTruthy();
   await act(async () => tap("Open document on web"));
   expect(fx.openWeb.mock.calls).toEqual([[
     `https://walkthru.kalvoe.com/walkthroughs/walk?sheet=${webFloor.id}:1000001:${webFloor.active_asset_id}`,
@@ -1281,13 +1293,13 @@ it("does not lose a live Adjust preview by opening a web, export or floor action
   await ready();
   tap("Select callout");
   tap("Adjust");
-  tap("Capture menu");
-  expect(screen.getByText(/Done or Cancel on the plan/)).toBeTruthy();
-  for (const label of ["More tools on web", "Share or export", "Upload Floor Plan (PDF or Image)", "North floor"]) {
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Share" }).disabled).toBe(true);
+  tap("More document options");
+  for (const label of ["More tools on web", "Upload floor plan", "North floor"]) {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: label }).disabled).toBe(true);
     tap(label);
   }
-  tap("Dismiss");
+  tap("Close More document options");
   expect(screen.getByTestId("plan").dataset.adjusting).toBe("callout");
   expect(fx.markUpdate).not.toHaveBeenCalled();
   expect(fx.openWeb).not.toHaveBeenCalled();
@@ -1298,7 +1310,7 @@ it("opens just the document when there is no visible sheet", async () => {
   fx.order.mockResolvedValue({ data: { page_order: [hiddenFirst, { ...hiddenFirst, pageIndex: 1 }] } });
   await ready();
   await screen.findByText("There are no visible pages on this floor.");
-  tap("Capture menu");
+  tap("More document options");
   tap("More tools on web");
   expect(screen.getByText(/Choose your page there/)).toBeTruthy();
   await act(async () => tap("Open document on web"));
@@ -1314,14 +1326,15 @@ it("protects an unsaved adjustment from page changes, sheet changes and sync unt
   tap("Adjust");
   const edit = fx.adjustment.mock.calls.at(-1)![0];
   act(() => edit.onChange(true));
-  for (const action of ["Back to documents", "Previous page", "Page 2 of 2. Show all pages", "Place nodes",
+  for (const action of ["Back to documents", "Previous page", "Page 2 of 2. Go to page", "Place nodes",
     "Draw", "Pages", "Pan", "All nodes"]) {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: action }).disabled).toBe(true);
     tap(action);
     expect(screen.getByTestId("plan").dataset.adjusting).toBe("callout");
   }
-  tap("Capture menu");
-  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Sync now" }).disabled).toBe(true);
+  tap(/Save status/);
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Retry now" }).disabled).toBe(true);
+  tap("View options");
   tap("Fit width");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Previous page" }).disabled).toBe(true);
   expect(fx.markUpdate).not.toHaveBeenCalled();
@@ -1420,7 +1433,7 @@ it("restores selection controls after closing Pages and changing sheets", async 
   expect(screen.getByRole("button", { name: "Box" })).toBeTruthy();
 });
 
-it("opens Pages from the dock, keeps bookmarks scoped to the account and lets the header reset the tab", async () => {
+it("opens Pages from the dock, keeps bookmarks scoped to the account and remembers the tab", async () => {
   await ready();
   tap("Pages");
   for (const title of ["Search", "Bookmarks", "Media", "Audio", "Summary"]) {
@@ -1433,7 +1446,9 @@ it("opens Pages from the dock, keeps bookmarks scoped to the account and lets th
   tap("Bookmark current page");
   await screen.findByRole("button", { name: "Remove current bookmark" });
   tap("Go to page 1");
-  tap("Page 1 of 2. Show all pages");
+  fx.cachedLayout.mockResolvedValueOnce(null);
+  tap("Bookmarks");
+  tap("Pages");
   expect(screen.getByRole("button", { name: "Page 1, 1 node" })).toBeTruthy();
   tap("Media");
   expect(screen.getByText("Media panel")).toBeTruthy();
@@ -1446,7 +1461,8 @@ it("opens the floating tools from the plan and keeps pen settings separate from 
   tap("Show drawing tools");
   tap("pen");
   tap("Stroke color");
-  tap("Blue");
+  expect(screen.getByText("Tool settings pen color")).toBeTruthy();
+  tap("Tool settings");
   tap("Stroke width");
   tap("5 pt");
   expect(screen.getByText("5 pt")).toBeTruthy();
@@ -1567,10 +1583,10 @@ it("pins two pen styles, changes their order, recalls one from Pan and unpins it
 
 it("keeps a no-op sync out of the editor and restores each drawing group after Pan", async () => {
   await ready();
-  expect(screen.queryByRole("button", { name: "Sync now" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Retry now" })).toBeNull();
   fx.sync.mockResolvedValueOnce({ outcome: "online", synced: 0, failed: 0, delayed: 0, deadLettered: 0 });
-  tap("Capture menu");
-  await act(async () => tap("Sync now"));
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
   expect(screen.queryByText(/Synced|on other pages|Syncing/)).toBeNull();
   for (const [group, tool] of [["Draw", "Highlighter"], ["Shapes", "Ellipse"], ["Text tools", "Callout"]] as const) {
     tap(group);
@@ -1580,4 +1596,23 @@ it("keeps a no-op sync out of the editor and restores each drawing group after P
     expect(screen.getByTestId("plan").dataset.tool).toBe(tool.toLowerCase());
     tap("Pan");
   }
+});
+
+it("closes the newest plan layer on Android Back before leaving the document", async () => {
+  await ready();
+  const back = () => act(() => { fx.backHandler.mock.calls.at(-1)![1](); });
+  tap("Pages");
+  expect(screen.getByRole("button", { name: "Close drawer" })).toBeTruthy();
+  tap("View options");
+  back();
+  expect(screen.queryByRole("button", { name: "Close View options" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Close drawer" })).toBeTruthy();
+  back();
+  expect(screen.queryByRole("button", { name: "Close drawer" })).toBeNull();
+  tap("Draw");
+  back();
+  expect(screen.getByTestId("plan").dataset.pan).toBe("true");
+  expect(fx.back).not.toHaveBeenCalled();
+  back();
+  expect(fx.back).toHaveBeenCalledTimes(1);
 });

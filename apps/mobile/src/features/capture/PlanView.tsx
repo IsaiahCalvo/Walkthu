@@ -32,7 +32,7 @@ import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { DEFAULT_NODE_RING, nodeTypeColor } from "./CategoryChips";
-import { boundPlan, dropSpot, fitPage, nodeHitSlop, NODE, setPlanZoom, tagShift, type ZoomTarget } from "./planGeometry";
+import { boundPlan, dropSpot, fitPage, MAX_PLAN_ZOOM, nodeHitSlop, NODE, setPlanZoom, tagShift, type ZoomTarget } from "./planGeometry";
 
 import { PlanPaper, type PaperGuide } from "./PlanPaper";
 import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
@@ -86,6 +86,7 @@ export function PlanView({
   pickMark,
   onSelectMark,
   panOnly = false,
+  penOnly = false,
   placingPins = false,
   revision = 0,
   onTapNode,
@@ -121,6 +122,8 @@ export function PlanView({
   selectedNodeId: string | null;
   revision?: number;
   panOnly?: boolean;
+  /** "Annotate with: Stylus only": only a pen draws, and one finger pans as in Pan. */
+  penOnly?: boolean;
   placingPins?: boolean;
   onTapPage: (xPct: number, yPct: number) => void;
   pickMark?: (point: MarkPoint, width: number, height: number, zoom: number) => PlanMark | null;
@@ -299,7 +302,7 @@ export function PlanView({
       cancelAnimation(transform);
       const view = transform.value;
       const rest = boundPlan(view, pageSize, box);
-      caughtEdge.value = view.scale < 1 || view.scale > 5 || view.x !== rest.x || view.y !== rest.y;
+      caughtEdge.value = view.scale < 1 || view.scale > MAX_PLAN_ZOOM || view.x !== rest.x || view.y !== rest.y;
       multiTouch.value = event.numberOfTouches > 1;
       navigated.value = multiTouch.value || caughtEdge.value;
       if (multiTouch.value && tracing && !penDrawing.value) scheduleOnRN(cancelMarkupForNavigation);
@@ -332,7 +335,7 @@ export function PlanView({
   });
 
   const pan = usePanGesture({
-    enabled: Boolean(page) && !dragging && !tracing,
+    enabled: Boolean(page) && !dragging && (!tracing || (penOnly && !batch)),
     maxPointers: 1,
     minDistance: DRAG_SLOP,
     onActivate: () => {
@@ -417,6 +420,7 @@ export function PlanView({
 
   function startMarkup(contact: InkContact) {
     if (contact.button > 0 || batch?.busy) return;
+    if (penOnly && !batch && contact.pointerType !== "pen") return;
     const result = pointerGuard.down(contact);
     if (result === "ignore") return;
     if (contact.pointerType === "pen") penDrawing.set(true);
