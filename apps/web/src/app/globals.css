@@ -1062,11 +1062,13 @@ html[data-focus-ring="keyboard"]
   [data-phone-rail="right"][data-open="true"] {
     animation: wt-rail-in-right var(--motion-panel) var(--ease-out);
   }
+  /* Leaving is a little faster than coming, on the ease-in curve
+     (SUITE-RULES Motion; Survey's panelExit). */
   [data-phone-rail="left"][data-leaving] {
-    animation: wt-rail-out-left var(--motion-panel) var(--ease-out) forwards;
+    animation: wt-rail-out-left var(--motion-panel-exit) var(--ease-in) forwards;
   }
   [data-phone-rail="right"][data-leaving] {
-    animation: wt-rail-out-right var(--motion-panel) var(--ease-out) forwards;
+    animation: wt-rail-out-right var(--motion-panel-exit) var(--ease-in) forwards;
   }
   [data-phone-rail][data-leaving] {
     width: min(368px, 100vw) !important;

@@ -1,5 +1,6 @@
 "use client";
 
+import { CloseIcon } from "@/components/ui/action-icons";
 import { useBackLayer } from "@/lib/back-layer";
 import { watchLightPopover } from "@/lib/dismiss-rules";
 import { useExitCopyRef } from "@/lib/exit-copy";
@@ -969,7 +970,7 @@ function StampControl({
                       onClick={() => saveWords(custom.filter((word) => word !== text))}
                       className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--bg-elev-2)] text-[10px] leading-none text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                     >
-                      ×
+                      <CloseIcon size={9} />
                     </button>
                   </div>
                 ))}

@@ -12,6 +12,7 @@
 //   - select: narrow HTML hit regions stay interactive; the SVG passes through.
 //   - other tools: pointer-events:none so PinLayer / smart-delete still work.
 //
+import { CloseIcon } from "@/components/ui/action-icons";
 import {
   LONG_PRESS_MOVE_CANCEL_PX,
   longPressMayArm,
@@ -1457,7 +1458,7 @@ export function StrokeLayer({
               setHistoryError(null);
             }}
           >
-            ×
+            <CloseIcon size={13} />
           </button>
         </div>
       </StackedToast>

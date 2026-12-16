@@ -503,7 +503,7 @@ export function BookmarkGroupModal({
   };
   return (
     <ModalShell
-      title="Create Bookmark Group"
+      title="Create bookmark group"
       onClose={onClose}
       returnFocusRef={returnFocusRef}
     >
@@ -574,7 +574,7 @@ export function BookmarkAddToGroupModal({
     onSave();
   };
   return (
-    <ModalShell title={`Add Bookmarks to ${targetGroupName}`} onClose={onClose}>
+    <ModalShell title={`Add bookmarks to ${targetGroupName}`} onClose={onClose}>
       <GroupDraftList
         drafts={drafts}
         maxSheetNumber={maxSheetNumber}
@@ -589,7 +589,7 @@ export function BookmarkAddToGroupModal({
       />
       <ModalFooter
         error={error}
-        confirmLabel="Add Bookmarks"
+        confirmLabel="Add bookmarks"
         onClose={onClose}
         onSave={handleSave}
       />

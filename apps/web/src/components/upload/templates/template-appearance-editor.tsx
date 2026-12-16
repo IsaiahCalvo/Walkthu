@@ -394,7 +394,7 @@ export function TemplateAppearanceEditor({
               iconOnlyMode
                 ? "Text color · transparent"
                 : selectedType?.iconSignedUrl
-                  ? "Text color · N/A while icon active"
+                  ? "Text color (not used with an icon)"
                   : "Text color"
             }
             open={openSection === "text"}

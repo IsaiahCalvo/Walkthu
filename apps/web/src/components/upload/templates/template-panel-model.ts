@@ -34,15 +34,15 @@ export function templateMenuItems({
   atTemplateLimit: boolean;
 }): TemplateItemMenuItem[] {
   return [
-    { action: "rename", label: "Rename…", disabledReason: readOnly ? READ_ONLY_REASONS.rename : undefined },
+    { action: "rename", label: "Rename", disabledReason: readOnly ? READ_ONLY_REASONS.rename : undefined },
     {
       // A shared template can be duplicated into one's own (Survey allows it).
       action: "duplicate",
       label: "Duplicate",
       disabledReason: atTemplateLimit ? TEMPLATE_LIMIT_DUPLICATE_REASON : undefined,
     },
-    { action: "share", label: "Share…", disabledReason: readOnly ? READ_ONLY_REASONS.share : undefined },
-    { action: "delete", label: "Delete forever\u2026", disabledReason: readOnly ? READ_ONLY_REASONS.delete : undefined },
+    { action: "share", label: "Share", disabledReason: readOnly ? READ_ONLY_REASONS.share : undefined },
+    { action: "delete", label: "Delete forever", disabledReason: readOnly ? READ_ONLY_REASONS.delete : undefined },
   ];
 }
 
@@ -63,12 +63,12 @@ export function categoryMenuItems({
   const waiting = pendingSave ? "Still saving this category." : undefined;
   const nowhere = waiting ?? (hasOtherOwnTemplate ? undefined : NO_OTHER_TEMPLATE_REASON);
   return [
-    { action: "rename", label: "Rename\u2026", disabledReason: waiting },
+    { action: "rename", label: "Rename", disabledReason: waiting },
     { action: "duplicate", label: "Duplicate", disabledReason: waiting },
-    { action: "move", label: "Move\u2026", disabledReason: nowhere },
-    { action: "copy", label: "Copy\u2026", disabledReason: nowhere },
-    { action: "share", label: "Share\u2026", disabledReason: waiting },
-    { action: "delete", label: "Delete forever\u2026", disabledReason: waiting },
+    { action: "move", label: "Move", disabledReason: nowhere },
+    { action: "copy", label: "Copy", disabledReason: nowhere },
+    { action: "share", label: "Share", disabledReason: waiting },
+    { action: "delete", label: "Delete forever", disabledReason: waiting },
   ];
 }
 

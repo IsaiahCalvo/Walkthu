@@ -384,10 +384,10 @@ export function TemplateListSidebar({
                     can: duplicateDisabled ? duplicateDisabledReason ?? false : true,
                     run: () => onDuplicateSelected?.(),
                   },
-                  { key: "share", label: "Share\u2026", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
+                  { key: "share", label: "Share", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
                   {
                     key: "delete",
-                    label: "Delete forever\u2026",
+                    label: "Delete forever",
                     verb: "delete",
                     icon: ACTION_ICONS.delete,
                     danger: true,
