@@ -63,6 +63,11 @@ export const POPUP_OBSTACLE_GAP = 8;
 // The card never caps itself shorter than its head, Category and tab rows.
 export const POPUP_MIN_MAX_HEIGHT = 160;
 export const POPUP_MAX_HEIGHT_VAR = "--popup-max-h";
+// Nor narrower than this: on a 320px screen no side of a node had room for
+// the full 220px card, so it ran past the screen's edge and hid its Expand
+// and Close (#1097). It narrows to the room on its side instead.
+export const POPUP_MIN_MAX_WIDTH = 160;
+export const POPUP_MAX_WIDTH_VAR = "--popup-max-w";
 
 export type RectBox = {
   left: number;
@@ -276,11 +281,16 @@ export function popupPlacementMiddleware({
     size((state) => ({
       padding: resolvePadding(state.rects.floating, false),
       boundary: boundaryNow(),
-      apply({ availableHeight, elements }) {
+      apply({ availableHeight, availableWidth, elements }) {
         const style = (elements.floating as HTMLElement | undefined)?.style;
         if (!style || typeof style.setProperty !== "function") return;
-        const cap = Math.max(POPUP_MIN_MAX_HEIGHT, Math.floor(availableHeight / Math.max(scale, 0.01)));
+        const unscale = Math.max(scale, 0.01);
+        const cap = Math.max(POPUP_MIN_MAX_HEIGHT, Math.floor(availableHeight / unscale));
         style.setProperty(POPUP_MAX_HEIGHT_VAR, `${cap}px`);
+        if (Number.isFinite(availableWidth)) {
+          const widthCap = Math.max(POPUP_MIN_MAX_WIDTH, Math.floor(availableWidth / unscale));
+          style.setProperty(POPUP_MAX_WIDTH_VAR, `${widthCap}px`);
+        }
       },
     })),
     ...(arrowElement ? [arrow({ element: arrowElement })] : []),

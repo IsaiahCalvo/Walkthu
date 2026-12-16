@@ -4,6 +4,13 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GlobalWorkspaceRail } from "./global-workspace-rail";
 
+const phoneLayout = vi.hoisted(() => ({ on: false }));
+vi.mock("../use-phone-width", () => ({
+  usePhoneWidth: () => phoneLayout.on,
+  isPhoneWidth: () => phoneLayout.on,
+  PHONE_WIDTH_QUERY: "(max-width: 0px)",
+}));
+
 function RailControl({ railOpen }: { railOpen?: boolean }) {
   return <span>{railOpen ? "open controls" : "closed controls"}</span>;
 }
@@ -11,6 +18,7 @@ function RailControl({ railOpen }: { railOpen?: boolean }) {
 describe("GlobalWorkspaceRail", () => {
   afterEach(() => {
     cleanup();
+    phoneLayout.on = false;
   });
 
   it("renders open tab chrome and reports tab/collapse actions", () => {
@@ -36,6 +44,41 @@ describe("GlobalWorkspaceRail", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Close Notes" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("never slides under the left tool strip in a desktop window as narrow as a phone (#1096)", () => {
+    render(
+      <GlobalWorkspaceRail
+        open
+        activeTab="notes"
+        onOpenChange={vi.fn()}
+        onSelectTab={vi.fn()}
+        railControls={null}
+      >
+        <div>Panel body</div>
+      </GlobalWorkspaceRail>,
+    );
+    const aside = screen.getByTestId("global-workspace-panel");
+    expect(aside.style.maxWidth).toBe("calc(100vw - 48px)");
+    // The body shrinks with it, so its first letters stay on screen.
+    const body = screen.getByTestId("global-workspace-body").firstElementChild as HTMLElement;
+    expect(body.className).toContain("desk:w-[min(320px,calc(100vw-96px))]");
+  });
+
+  it("stops at the phone's 44px left rail on a phone (#1096)", () => {
+    phoneLayout.on = true;
+    render(
+      <GlobalWorkspaceRail
+        open
+        activeTab="notes"
+        onOpenChange={vi.fn()}
+        onSelectTab={vi.fn()}
+        railControls={null}
+      >
+        <div>Panel body</div>
+      </GlobalWorkspaceRail>,
+    );
+    expect(screen.getByTestId("global-workspace-panel").style.maxWidth).toBe("calc(100vw - 44px)");
   });
 
   it("closes the panel when the open tab's icon is tapped again", () => {

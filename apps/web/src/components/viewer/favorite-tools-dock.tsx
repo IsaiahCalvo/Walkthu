@@ -49,6 +49,7 @@ import {
 import { useFavoriteReorder } from "./favorite-tools-reorder";
 import { pagePxToPt } from "./markup-units";
 import { usePhoneWidth } from "./use-phone-width";
+import { useToolDockRoom } from "./use-tool-dock-room";
 
 type Props = {
   activeTool: ToolId;
@@ -142,6 +143,11 @@ export function FavoriteToolsDock({
   const contentRef = useRef<HTMLDivElement | null>(null);
   const favoritesListRef = useRef<HTMLDivElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const [shellEl, setShellEl] = useState<HTMLDivElement | null>(null);
+  const setShell = useCallback((el: HTMLDivElement | null) => {
+    shellRef.current = el;
+    setShellEl(el);
+  }, []);
   const controlRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const dropCleanupRef = useRef<(() => void) | null>(null);
@@ -771,6 +777,10 @@ export function FavoriteToolsDock({
     });
   });
 
+  // At the foot the bar takes its own band, so the plan never sits under it
+  // (#1098). Hidden, the shell unmounts and the room goes with it.
+  useToolDockRoom(shellEl, state.visible && state.placement === "bottom");
+
   if (!state.visible) return null;
 
   const dragActive = Boolean(drag?.activated && !settling);
@@ -963,7 +973,7 @@ export function FavoriteToolsDock({
         visible={dragActive}
       />
       <div
-        ref={shellRef}
+        ref={setShell}
         className={`${shellClass} ${state.placement === "bottom" ? "justify-center" : ""}`}
         data-favorite-dock-shell={state.placement}
         // A side panel opening or closing moves the dock in one glide,

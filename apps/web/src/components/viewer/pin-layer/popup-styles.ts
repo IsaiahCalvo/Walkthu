@@ -23,11 +23,12 @@ export const POPUP_CARD_STAGE_CLASS: Record<
   string
 > = {
   "compact-pill": "w-[160px] rounded-full",
-  "compact-mid": "w-[220px] rounded-[8px]",
+  // Both narrow to the room on the node's side on a small screen (#1097).
+  "compact-mid": "w-[220px] max-w-[var(--popup-max-w,none)] rounded-[8px]",
   // Capped to the room on the card's side (use-popup-floating-position.ts).
   // On a short screen (a phone held sideways) the cap leaves no room for the
   // notes editor, so the card scrolls instead (#692).
-  "full": "w-[220px] rounded-[8px] flex flex-col max-h-[var(--popup-max-h,none)] [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:overscroll-contain",
+  "full": "w-[220px] max-w-[var(--popup-max-w,none)] rounded-[8px] flex flex-col max-h-[var(--popup-max-h,none)] [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:overscroll-contain",
 };
 
 // Phase 03.5-06: stage-1 inline minimal header. Bypasses <PopupHeader> so

@@ -90,7 +90,8 @@ describe("right Notes rail closes in one glide (KAL-865)", () => {
     render(rightRail(true));
     const body = screen.getByTestId("global-workspace-body");
     expect(body.className).toContain("overflow-hidden");
-    expect((body.firstElementChild as HTMLElement).className).toContain("desk:w-[320px]");
+    // A fixed width (never the rail's own), capped to the screen (#1096).
+    expect((body.firstElementChild as HTMLElement).className).toContain("desk:w-[min(320px,calc(100vw-96px))]");
   });
 
   it("leaves the phone toggle under the rail while the rail slides in over it", () => {

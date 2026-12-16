@@ -27,6 +27,7 @@ vi.mock("./upload-progress-overlay", () => ({ UploadProgressOverlay: () => null 
 vi.mock("@/components/viewer/share-modal", () => ({ ShareModal: () => null }));
 vi.mock("@/lib/walkthrough-rename-sync", () => ({
   announceWalkthroughRename: (...args: unknown[]) => mockAnnounceRename(...args),
+  withRecentWalkthroughRenames: <T,>(list: T[]) => list,
 }));
 vi.mock("@/lib/walkthrough-events", () => ({
   addWalkthroughEventListener: (

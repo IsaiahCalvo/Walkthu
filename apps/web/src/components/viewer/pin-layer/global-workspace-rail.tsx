@@ -15,9 +15,17 @@ import {
   SIDE_STRIP_TABS,
   SIDE_STRIP_WIDTH,
 } from "../side-rail-look";
+import { PHONE_RAIL_WIDTH } from "../phone-rail-look";
 
 export const RAIL_OPEN_WIDTH = `${SIDE_OPEN_WIDTH}px`;
 export const RAIL_CLOSED_WIDTH = `${SIDE_STRIP_WIDTH}px`;
+/**
+ * The open rail stops at the left tool strip, so the strip never covers the
+ * start of the panel's lines on a narrow screen (#1096): 48px on a desk, the
+ * phone strip's 44px on a phone.
+ */
+export const RAIL_MAX_WIDTH_DESK = `calc(100vw - ${SIDE_STRIP_WIDTH}px)`;
+export const RAIL_MAX_WIDTH_PHONE = `calc(100vw - ${PHONE_RAIL_WIDTH}px)`;
 
 const RAIL_ACCENT = "var(--accent)";
 
@@ -152,7 +160,12 @@ export function GlobalWorkspaceRail({
         className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] ${
           open || leaving ? "" : "phone:hidden"
         }`}
-        style={{ width: wide ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100vw" }}
+        // A screen as narrow as the open rail keeps the left tool strip in
+        // view: the rail stops at its edge instead of sliding under it.
+        style={{
+          width: wide ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH,
+          maxWidth: isPhone ? RAIL_MAX_WIDTH_PHONE : RAIL_MAX_WIDTH_DESK,
+        }}
       >
       {/* A small phone (360x572) or one held sideways (about 340px tall) has
           less height than the strip's icons and zoom controls: there the
@@ -199,7 +212,7 @@ export function GlobalWorkspaceRail({
           inert={leaving || undefined}
           className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-l border-[var(--rule)] bg-[var(--bg-chrome)]"
         >
-          <div className="flex min-h-0 w-full flex-1 flex-col desk:w-[320px] desk:shrink-0">
+          <div className="flex min-h-0 w-full flex-1 flex-col desk:w-[min(320px,calc(100vw-96px))] desk:shrink-0">
             <SidePanelHead
               title={activeLabel}
               onClose={() => onOpenChange(false)}
