@@ -160,6 +160,12 @@ export type PinPaint = {
 
 /** The web's NodePin rules, as numbers and colours a native view can draw. */
 export function pinPaint(look: NodeLook, size: number): PinPaint {
+  // An icon-only Node whose icon can't be drawn (offline, or not signed yet)
+  // has no colours of its own: it wears the default ring and fill, so its
+  // letter never draws as a bare white mark on paper.
+  if (look.iconMode === "fullbleed" && !look.iconUrl) {
+    look = { ...look, color: look.color || undefined, fill: look.fill || undefined, textColor: look.textColor || null };
+  }
   const ringIsTransparent = look.color === "" || look.color === null;
   const fillIsTransparent = look.fill === "" || look.fill === null;
   const ring = ringIsTransparent ? null : (look.color ?? DEFAULT_RING);
@@ -265,19 +271,41 @@ export function buildLookPatch(state: LookState, hasIcon: boolean): { ok: true; 
     return { ok: false, reason: "Invalid icon offset." };
   }
   const glyph = state.glyph.trim();
-  const fullbleed = state.iconMode === "fullbleed";
+  // "No ring" means something only while there is an icon: without one the
+  // Node is an inset pin, and its colours are kept (the server clears them
+  // for fullbleed).
   return {
     ok: true,
     patch: {
-      color: fullbleed ? null : ring.value,
-      fill_color: fullbleed ? null : fill.value,
-      text_color: fullbleed ? null : text.value,
+      color: ring.value,
+      fill_color: fill.value,
+      text_color: text.value,
       glyph: glyph ? glyph.slice(0, 2) : null,
-      icon_mode: state.iconMode,
+      icon_mode: iconOnly ? "fullbleed" : "inset",
       icon_offset_x: clamp(state.iconOffsetX, -1, 1),
       icon_offset_y: clamp(state.iconOffsetY, -1, 1),
       icon_scale: clamp(state.iconScale, 0.1, 4),
     },
+  };
+}
+
+/**
+ * Remove icon: the Category goes back to an inset pin. An icon-only one has
+ * no colours left (fullbleed clears them), so it takes a ring no other
+ * Category in its template wears and a white fill; an inset one keeps its own.
+ */
+export function removeIconPatch(
+  category: Pick<CategoryLookColumns, "icon_mode" | "color" | "fill_color">,
+  siblings: ReadonlyArray<{ color: string | null }>,
+  random: () => number = Math.random,
+): { icon_storage_path: null; icon_mode: IconMode; color?: string; fill_color?: string; text_color?: null } {
+  if (category.icon_mode !== "fullbleed") return { icon_storage_path: null, icon_mode: "inset" };
+  return {
+    icon_storage_path: null,
+    icon_mode: "inset",
+    color: category.color || pickUniqueRingColor(siblings, random),
+    fill_color: category.fill_color || DEFAULT_FILL,
+    text_color: null,
   };
 }
 

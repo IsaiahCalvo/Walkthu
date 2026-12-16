@@ -245,7 +245,8 @@ export function NodeLookSheet({
     textColor: state.textColor.trim() || null,
     glyph: state.glyph,
     iconUrl: category.iconUrl ?? null,
-    iconMode: state.iconMode,
+    // "No ring" only applies while there is an icon (buildLookPatch saves inset).
+    iconMode: hasIcon ? state.iconMode : "inset",
     iconOffsetX: state.iconOffsetX,
     iconOffsetY: state.iconOffsetY,
     iconScale: state.iconScale,

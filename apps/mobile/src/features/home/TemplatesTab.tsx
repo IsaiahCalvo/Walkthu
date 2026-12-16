@@ -70,7 +70,7 @@ import {
   type QueuedTemplateEdit,
   type TemplateView,
 } from "@/lib/templateOutbox";
-import type { LookPatch } from "@/lib/templateAppearance";
+import { removeIconPatch, type LookPatch } from "@/lib/templateAppearance";
 import { settingsLink } from "./settingsLinks";
 import { ActionMenu } from "../templates/ActionMenu";
 import { CategoryList } from "../templates/CategoryList";
@@ -834,7 +834,9 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
         onPickIcon={() => (lookCategory ? pickIcon(lookCategory.id) : Promise.resolve(null))}
         onRemoveIcon={async () => {
           if (!lookCategory) return { ok: true };
-          const result = await updateCategory(userId, lookCategory.id, { icon_storage_path: null });
+          // Back to an inset pin, so its ring and fill can be picked and saved again.
+          const siblings = (lookTemplate?.categories ?? []).filter((category) => category.id !== lookCategory.id);
+          const result = await updateCategory(userId, lookCategory.id, removeIconPatch(lookCategory, siblings));
           if (result.ok) await refresh();
           return result.ok ? { ok: true } : { ok: false, reason: result.reason };
         }}
