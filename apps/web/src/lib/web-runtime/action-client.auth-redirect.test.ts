@@ -6,7 +6,13 @@ import { afterEach, expect, it, vi } from "vitest";
 const navigateTo = vi.fn();
 vi.mock("./navigation", () => ({ navigateTo: (to: string) => navigateTo(to), triggerRouterRefresh: vi.fn() }));
 
-import { AUTH_ACTIONS_MODULE, invokeServerAction } from "./action-client";
+import { SESSION_CHECK_UNAVAILABLE_MESSAGE } from "@/lib/auth-errors";
+import {
+  AUTH_ACTIONS_MODULE,
+  invokeServerAction,
+  isSessionCheckOutageRedirect,
+  ServerActionError,
+} from "./action-client";
 
 // Walkthru #563: signing in from a saved walk link came back to the sign-in
 // form. The sign-in redirect must load the walk as a fresh page, so the new
@@ -47,4 +53,47 @@ it("other actions still move within the app", async () => {
   );
   await invokeServerAction("app/actions/share-actions", "acceptShare", []);
   expect(navigateTo).toHaveBeenCalledWith("/walkthroughs/w1");
+});
+
+// Walkthru #1093: a backend stall made the session check fail mid-walk and
+// the app sent testers to the sign-in page. A stall must not sign anyone out.
+function outageRedirect(next = "/walkthroughs/w1") {
+  const params = new URLSearchParams({ error: SESSION_CHECK_UNAVAILABLE_MESSAGE, next });
+  return `/auth?${params.toString()}`;
+}
+
+it("a session check that failed on a stall keeps the person on their page", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(JSON.stringify({ ok: true, __redirect: outageRedirect() }), {
+      headers: { "content-type": "application/json" },
+    }),
+  );
+  const assign = vi.fn();
+  vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, assign } as Location);
+
+  const call = invokeServerAction("app/actions/walkthrough-actions", "saveNode", []);
+  await expect(call).rejects.toBeInstanceOf(ServerActionError);
+  await expect(call).rejects.toMatchObject({ isTransportError: true, status: 503 });
+  expect(assign).not.toHaveBeenCalled();
+  expect(navigateTo).not.toHaveBeenCalled();
+});
+
+it("a real sign-out still goes to sign-in", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(JSON.stringify({ ok: true, __redirect: "/auth?next=%2Fwalkthroughs%2Fw1" }), {
+      headers: { "content-type": "application/json" },
+    }),
+  );
+  const assign = vi.fn();
+  vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, assign } as Location);
+
+  await invokeServerAction("app/actions/walkthrough-actions", "saveNode", []);
+  expect(assign).toHaveBeenCalledWith("/auth?next=%2Fwalkthroughs%2Fw1");
+});
+
+it("tells an outage redirect from a sign-out", () => {
+  expect(isSessionCheckOutageRedirect(outageRedirect())).toBe(true);
+  expect(isSessionCheckOutageRedirect("/auth")).toBe(false);
+  expect(isSessionCheckOutageRedirect("/auth?error=Something%20else")).toBe(false);
+  expect(isSessionCheckOutageRedirect("/walkthroughs/w1")).toBe(false);
 });
