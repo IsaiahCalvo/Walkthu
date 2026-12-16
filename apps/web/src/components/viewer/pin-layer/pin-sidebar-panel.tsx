@@ -1,5 +1,10 @@
 "use client";
 
+import { commitTypingIn } from "@/components/phone-sheet/sheet-motion";
+import { useSwipeToClose } from "@/components/phone-sheet/use-swipe-to-close";
+import { CloseIcon } from "@/components/ui/action-icons";
+import { useBackLayer } from "@/lib/back-layer";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { MediaFileInput } from "./media-file-input";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, ReactNode, RefObject } from "react";
@@ -19,6 +24,7 @@ import {
   SIDEBAR_OUTER_CLASS,
   SIDEBAR_SECTION_CLASS,
   SIDEBAR_SECTION_EYEBROW_CLASS,
+  SIDEBAR_HANDLE_CLASS,
   SIDEBAR_TITLE_INPUT_CLASS,
 } from "./pin-sidebar-styles";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
@@ -120,9 +126,14 @@ export function PinSidebarPanel({
 
   // Closing goes back to the Node's pop-up; focus goes back to its Expand
   // menu when it was in the panel.
+  // On a phone it is a bottom sheet: Back closes it before it leaves the
+  // walk, and a swipe down anywhere on it closes it (Survey's sheets).
+  const phone = usePhoneLayout();
   const closeSidebar = useCallback(() => {
     const aside = asideRef.current;
     const hadFocus = aside?.contains(document.activeElement);
+    // What you were typing (the Tag) is saved before it goes (Survey KAL-461).
+    commitTypingIn(aside);
     const viewer = aside?.closest('[data-testid="walkthrough-viewer"]') ?? document;
     onCloseSidebar();
     if (!hadFocus || !nodeId) return;
@@ -138,6 +149,8 @@ export function PinSidebarPanel({
       if (!focusExpand()) pendingFocus.current.timer = window.setTimeout(focusExpand, 50);
     });
   }, [nodeId, onCloseSidebar]);
+  useBackLayer(phone && open, closeSidebar);
+  useSwipeToClose(asideRef, phone && open, closeSidebar, "down");
 
   // A focus still waiting when the panel unmounts would land on whatever is
   // on screen by then.
@@ -177,6 +190,22 @@ export function PinSidebarPanel({
   }, [closeSidebar, lightboxIndex, nodeId, open]);
 
   return (
+    <>
+    {/* On a phone the sheet dims the page behind it, as Survey's do; a tap
+        there closes it. */}
+    {phone && open ? (
+      <div
+        aria-hidden="true"
+        data-testid="pin-sidebar-scrim"
+        className="phone-panel-scrim pointer-events-auto"
+        style={{ zIndex: 49 }}
+        onPointerDown={(event) => {
+          event.stopPropagation();
+          event.preventDefault();
+        }}
+        onClick={closeSidebar}
+      />
+    ) : null}
     <aside
       ref={asideRef}
       tabIndex={-1}
@@ -191,6 +220,8 @@ export function PinSidebarPanel({
         // own flex rows; the wrapper is only the one node that is kept on
         // screen while the closing sidebar slides out.
         <div ref={contentRef} className="contents">
+          {/* A phone's sheet: its grab handle (a swipe down anywhere closes it). */}
+          <div aria-hidden="true" data-testid="pin-sidebar-handle" className={SIDEBAR_HANDLE_CLASS} />
           <header className={SIDEBAR_HEAD_CLASS}>
             <NodeTitleInput
               ref={titleRef}
@@ -209,12 +240,12 @@ export function PinSidebarPanel({
 
             <button
               type="button"
-              aria-label="Close sidebar"
-              title="Close"
+              aria-label="Collapse menu"
+              data-tip="Collapse menu"
               onClick={closeSidebar}
               className={SIDEBAR_HEAD_BTN_CLASS}
             >
-              ×
+              <CloseIcon />
             </button>
           </header>
 
@@ -244,7 +275,7 @@ export function PinSidebarPanel({
 
             {(nodeMedia.length > 0 || pendingMediaUploads.length > 0) && (
               <section className={SIDEBAR_SECTION_CLASS}>
-                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>MEDIA</h3>
+                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Media</h3>
                 <MediaCarousel
                   items={nodeMedia}
                   thumbSize="full"
@@ -257,12 +288,12 @@ export function PinSidebarPanel({
 
             {nodeAudio.length > 0 ? (
               <section className={SIDEBAR_SECTION_CLASS}>
-                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>AUDIO</h3>
+                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Audio</h3>
                 <AudioCarousel items={nodeAudio} onDeleted={onDeleteMedia} />
               </section>
             ) : !audioLoaded && (activeRecording || latestCompletedRecording) ? (
               <section className={SIDEBAR_SECTION_CLASS}>
-                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>AUDIO</h3>
+                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Audio</h3>
                 <div
                   role="status"
                   data-testid="sidebar-audio-loading"
@@ -274,7 +305,7 @@ export function PinSidebarPanel({
             ) : null}
 
             <section className={SIDEBAR_SECTION_CLASS}>
-              <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>WALKTHROUGH AUDIO RANGE</h3>
+              <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Walkthrough audio range</h3>
               {/* Keyed so an unfinished range can't carry over to the next Node. */}
               <AudioRangeControls
                 key={node.id}
@@ -288,7 +319,7 @@ export function PinSidebarPanel({
             </section>
 
             <section className={`${SIDEBAR_SECTION_CLASS} flex-1`}>
-              <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>NOTES</h3>
+              <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Notes</h3>
               {notesConflictBanner}
               <div className="flex flex-1 flex-col">
                 <DeferredTipTapEditor
@@ -313,6 +344,7 @@ export function PinSidebarPanel({
         onClose={onCloseLightbox}
       />
     </aside>
+    </>
   );
 }
 

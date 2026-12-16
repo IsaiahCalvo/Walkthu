@@ -183,7 +183,7 @@ export function GlobalWorkspaceMediaTab({
 
         {visibleGlobalMedia.length > 0 || pendingMediaUploads.length > 0 ? (
           <section className="rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
-            <div className="mb-3 text-[10px] font-semibold uppercase text-[var(--text-muted)]">
+            <div className="mb-3 text-[12px] font-semibold text-[var(--text-muted)]">
               Media
             </div>
             <MediaCarousel

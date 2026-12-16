@@ -24,7 +24,7 @@ import { usePhoneWidth } from "./use-phone-width";
 import { isPanelsOverlay, usePanelsOverlay } from "@/lib/phone-layout";
 import { usePhoneSheetEscape } from "./use-phone-sheet-escape";
 import { useBackLayer } from "@/lib/back-layer";
-import { usePanelSwipe } from "./use-panel-swipe";
+import { useSwipeToClose } from "@/components/phone-sheet/use-swipe-to-close";
 import { PHONE_RAIL_WIDTH } from "./phone-rail-look";
 import { useViewerMode } from "./viewer-mode";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
@@ -201,10 +201,10 @@ export function FloorRail({
   // On a phone the open panel covers the page: the back gesture closes it
   // first, as Survey's (useBackLayer), before it leaves the walk. A swipe
   // toward the strip anywhere on it closes it too, as Survey's sheets close
-  // on a swipe (use-panel-swipe.ts), and a dim over the page behind it takes
+  // on a swipe (use-swipe-to-close.ts), and a dim over the page behind it takes
   // a tap to close it.
   useBackLayer(isPhone && !isCollapsed, closeSheet);
-  usePanelSwipe(panelRef, isPhone && panelShown && !panelLeaving, closeSheet);
+  useSwipeToClose(panelRef, isPhone && panelShown && !panelLeaving, closeSheet, "left");
   const slotWasCollapsed = useRef(isCollapsed);
   useLayoutEffect(() => {
     const wasCollapsed = slotWasCollapsed.current;
