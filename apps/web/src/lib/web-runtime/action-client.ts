@@ -1,3 +1,4 @@
+import { SESSION_CHECK_UNAVAILABLE_MESSAGE } from "@/lib/auth-errors";
 import { navigateTo, triggerRouterRefresh } from "./navigation";
 
 /** The module id the actions plugin gives `src/app/auth/actions.ts`. */
@@ -20,6 +21,26 @@ export class ServerActionError extends Error {
     this.name = "ServerActionError";
     this.status = options?.status;
     this.isTransportError = options?.isTransportError ?? false;
+  }
+}
+
+/**
+ * True when the server sent a person to sign-in only because it could not
+ * reach the sign-in service to check their session (a timeout or outage), not
+ * because they are signed out. Walkthru #1093: a short backend stall in the
+ * middle of a walk sent testers to the sign-in page, which looked like being
+ * signed out.
+ */
+export function isSessionCheckOutageRedirect(dest: string): boolean {
+  if (!dest.startsWith("/auth")) return false;
+  try {
+    const url = new URL(dest, "https://walkthru.invalid");
+    return (
+      url.pathname === "/auth" &&
+      url.searchParams.get("error") === SESSION_CHECK_UNAVAILABLE_MESSAGE
+    );
+  } catch {
+    return false;
   }
 }
 
@@ -72,6 +93,15 @@ export async function invokeServerAction<T = unknown>(
 
   if ("__redirect" in payload && typeof payload.__redirect === "string") {
     const dest = payload.__redirect;
+    // A session check that failed on a stall is not a sign-out. Keep the
+    // person on their page and fail this one call like a network error, so the
+    // caller's own retry (autosave, reload) takes over once the stall passes.
+    if (moduleId !== AUTH_ACTIONS_MODULE && isSessionCheckOutageRedirect(dest)) {
+      throw new ServerActionError(SESSION_CHECK_UNAVAILABLE_MESSAGE, {
+        status: 503,
+        isTransportError: true,
+      });
+    }
     if (typeof window !== "undefined") {
       if (
         /^https?:\/\//i.test(dest) ||
