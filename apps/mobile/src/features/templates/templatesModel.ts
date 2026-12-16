@@ -26,7 +26,7 @@ export function templateIsReadOnly(template: Pick<TemplateView, "ownerId"> | nul
 }
 
 /**
- * A template row's menu: Rename, Duplicate, Copy, Share, Delete forever (Survey's
+ * A template row's menu: Rename, Duplicate, Copy, Share, Delete (Survey's
  * and the web's order and reasons). A template has nowhere to be copied to, so
  * Copy makes a copy of it, as Survey's row menu does.
  */
@@ -37,25 +37,25 @@ export function templateMenuItems({ readOnly, atTemplateLimit, offline = false }
 }): MenuItem[] {
   const online = offline ? OFFLINE_ONLY_REASON : undefined;
   return [
-    { action: "rename", label: "Rename…", disabledReason: readOnly ? READ_ONLY_REASONS.rename : undefined },
+    { action: "rename", label: "Rename", disabledReason: readOnly ? READ_ONLY_REASONS.rename : undefined },
     { action: "duplicate", label: "Duplicate", disabledReason: online ?? (atTemplateLimit ? TEMPLATE_LIMIT_DUPLICATE_REASON : undefined) },
     { action: "copy", label: "Copy", disabledReason: online ?? (atTemplateLimit ? TEMPLATE_LIMIT_COPY_REASON : undefined) },
-    { action: "share", label: "Share…", disabledReason: readOnly ? READ_ONLY_REASONS.share : online },
-    { action: "delete", label: "Delete forever…", danger: true, disabledReason: readOnly ? READ_ONLY_REASONS.delete : online },
+    { action: "share", label: "Share", disabledReason: readOnly ? READ_ONLY_REASONS.share : online },
+    { action: "delete", label: "Delete", danger: true, disabledReason: readOnly ? READ_ONLY_REASONS.delete : online },
   ];
 }
 
-/** A Category row's menu: Rename, Duplicate, Move, Copy, Share, Delete forever (web order). */
+/** A Category row's menu: Rename, Duplicate, Move, Copy, Share, Delete (web order, Survey's words). */
 export function categoryMenuItems({ hasOtherOwnTemplate, offline = false }: { hasOtherOwnTemplate: boolean; offline?: boolean }): MenuItem[] {
   const online = offline ? OFFLINE_ONLY_REASON : undefined;
   const nowhere = online ?? (hasOtherOwnTemplate ? undefined : NO_OTHER_TEMPLATE_REASON);
   return [
-    { action: "rename", label: "Rename…" },
+    { action: "rename", label: "Rename" },
     { action: "duplicate", label: "Duplicate", disabledReason: online },
-    { action: "move", label: "Move…", disabledReason: nowhere },
-    { action: "copy", label: "Copy…", disabledReason: nowhere },
-    { action: "share", label: "Share…", disabledReason: online },
-    { action: "delete", label: "Delete forever…", danger: true, disabledReason: online },
+    { action: "move", label: "Move", disabledReason: nowhere },
+    { action: "copy", label: "Copy", disabledReason: nowhere },
+    { action: "share", label: "Share", disabledReason: online },
+    { action: "delete", label: "Delete", danger: true, disabledReason: online },
   ];
 }
 
@@ -186,3 +186,37 @@ export const SKELETON_ROWS = [
   { title: 0.75, meta: 0.45 },
   { title: 0.58, meta: 0.38 },
 ] as const;
+
+// -------------------------------------------------------------- Sharing
+
+/**
+ * What a share of one or more items says. Every item is tried; the note
+ * names the ones that didn't go, so a retry can be aimed at them. Nothing
+ * went: the dialog stays with the reason. Some went: it closes and says
+ * "Shared 2 of 3".
+ */
+export function shareOutcomeText(
+  outcomes: ReadonlyArray<{ name: string; reason: string | null }>,
+  recipient: string,
+): { ok: boolean; partial: boolean; text: string } {
+  const failed = outcomes.filter((outcome) => outcome.reason !== null);
+  const sent = outcomes.length - failed.length;
+  if (failed.length === 0) {
+    return { ok: true, partial: false, text: `Shared with ${recipient}. It waits under their Shared with me.` };
+  }
+  if (sent === 0) {
+    return { ok: false, partial: false, text: outcomes.length === 1 ? failed[0]!.reason! : `None were shared. ${failed[0]!.reason}` };
+  }
+  const skipped = failed.map((outcome) => `“${outcome.name}” (${outcome.reason})`).join(", ");
+  return { ok: true, partial: true, text: `Shared ${sent} of ${outcomes.length} with ${recipient}. Not shared: ${skipped}.` };
+}
+
+// ------------------------------------------------------------ Connection
+
+/**
+ * NetInfo calls its listener at once with the current state, then on each
+ * change. Only a change from offline to online should read and send again.
+ */
+export function wentOnline(was: boolean | null | undefined, now: boolean | null | undefined): boolean {
+  return was === false && now === true;
+}

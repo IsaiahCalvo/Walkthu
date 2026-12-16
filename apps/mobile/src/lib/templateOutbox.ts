@@ -42,13 +42,23 @@ export type CategoryView = {
   iconUrl?: string | null;
 };
 
-function sameTarget(a: QueuedTemplateEdit, b: QueuedTemplateEdit) {
+/** True when both edits change the same template, Category or Category order. */
+export function sameTarget(a: QueuedTemplateEdit, b: QueuedTemplateEdit) {
   if (a.kind !== b.kind) return false;
   if (a.kind === "order") return a.templateId === (b as typeof a).templateId;
   return a.id === (b as typeof a).id;
 }
 
-/** Adds an edit, merged into any waiting edit to the same thing. */
+/** True when an edit to the same thing waits in the queue. */
+export function queueHolds(queue: readonly QueuedTemplateEdit[], edit: QueuedTemplateEdit): boolean {
+  return queue.some((queued) => sameTarget(queued, edit));
+}
+
+/**
+ * Adds an edit, merged into any waiting edit to the same thing. The merged
+ * edit moves to the end: it carries the newest change, so it is sent after
+ * every edit made before it (a rename that frees a name goes first).
+ */
 export function mergeQueuedEdit(queue: readonly QueuedTemplateEdit[], edit: QueuedTemplateEdit): QueuedTemplateEdit[] {
   const index = queue.findIndex((queued) => sameTarget(queued, edit));
   if (index < 0) return [...queue, edit];
@@ -58,7 +68,20 @@ export function mergeQueuedEdit(queue: readonly QueuedTemplateEdit[], edit: Queu
     : queued.kind === "template" && edit.kind === "template"
       ? { ...queued, ...edit }
       : edit;
-  return queue.map((item, at) => (at === index ? merged : item));
+  return [...queue.filter((_, at) => at !== index), merged];
+}
+
+/** The same edit with its name left out, or null when the name was all it changed. */
+export function withoutName(edit: QueuedTemplateEdit): QueuedTemplateEdit | null {
+  if (edit.kind === "category" && edit.patch.name !== undefined) {
+    const { name: _name, ...rest } = edit.patch;
+    return Object.keys(rest).length > 0 ? { ...edit, patch: rest } : null;
+  }
+  if (edit.kind === "template" && edit.name !== undefined) {
+    const { name: _name, ...rest } = edit;
+    return rest.description !== undefined ? rest : null;
+  }
+  return null;
 }
 
 /** Shows waiting edits on the rows read from the server or the cache. */
@@ -148,10 +171,23 @@ export async function replayTemplateEdits(
   let sent = 0;
   let index = 0;
   for (; index < queue.length; index += 1) {
-    const result = await send(queue[index]!);
+    const edit = queue[index]!;
+    const result = await send(edit);
     if (!result.ok && result.offline) break;
-    if (result.ok) sent += 1;
-    else refused.push(result.reason);
+    if (result.ok) {
+      sent += 1;
+      continue;
+    }
+    refused.push(result.reason);
+    // A refused name (taken, too long) must not take the look or description
+    // made with it down too: those go again on their own.
+    const rest = withoutName(edit);
+    if (!rest) continue;
+    const again = await send(rest);
+    // The connection went: the whole edit stays for the next run.
+    if (!again.ok && again.offline) break;
+    if (again.ok) sent += 1;
+    else refused.push(again.reason);
   }
   // Drop only what was handled exactly as it was read: an edit queued or
   // merged while this ran is kept for the next run.

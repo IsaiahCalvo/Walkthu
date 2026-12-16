@@ -205,7 +205,7 @@ it("deletes a template forever only after the web's confirm", async () => {
   render(createElement(TemplatesTab, props));
   fireEvent.contextMenu(await screen.findByLabelText("Office, 2 categories"));
   const menu = screen.getByRole("dialog", { name: "Office" });
-  await act(async () => { fireEvent.click(within(menu).getByLabelText("Delete forever")); });
+  await act(async () => { fireEvent.click(within(menu).getByLabelText("Delete")); });
   // The menu slid away first; then the confirm. Nothing is written before "Delete forever".
   expect(screen.queryByRole("dialog", { name: "Office" })).toBeNull();
   expect(buttons.map((button) => button.text)).toEqual(["Cancel", "Delete forever"]);

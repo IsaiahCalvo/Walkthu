@@ -15,7 +15,15 @@ import { ROW_SWIPE, swipeOutcome } from "./templatesModel";
 
 const SPRING = Easing.bezier(0.32, 0.72, 0, 1);
 
-export type SwipeAction = { key: string; label: string; Icon: LucideIcon; danger?: boolean; run: () => void };
+export type SwipeAction = {
+  key: string;
+  label: string;
+  Icon: LucideIcon;
+  danger?: boolean;
+  /** Shown dimmed: a tap says why it can't run (Survey keeps it in the row). */
+  disabledReason?: string;
+  run: () => void;
+};
 
 let shutOpenRow: (() => void) | null = null;
 
@@ -70,7 +78,9 @@ export function SwipeRow({ actions, disabled = false, children }: { actions: Swi
         return;
       }
       const offset = rest.current + g.dx;
-      const outcome = swipeOutcome(offset, g.vx, live.current.actionsWidth, rowWidth.current, live.current.actions.length > 0);
+      const lastAction = live.current.actions[live.current.actions.length - 1];
+      // A full swipe never runs an action that can't run here.
+      const outcome = swipeOutcome(offset, g.vx, live.current.actionsWidth, rowWidth.current, Boolean(lastAction && !lastAction.disabledReason));
       if (outcome === "full") {
         const last = live.current.actions[live.current.actions.length - 1];
         settle(-rowWidth.current, ROW_SWIPE.slideAwayMs, () => {
@@ -95,11 +105,13 @@ export function SwipeRow({ actions, disabled = false, children }: { actions: Swi
   return (
     <View style={styles.wrap} onLayout={(event: LayoutChangeEvent) => { rowWidth.current = event.nativeEvent.layout.width; }}>
       <View style={[styles.actions, { width: actionsWidth }]}>
-        {actions.map(({ key, label, Icon, danger, run }) => (
+        {actions.map(({ key, label, Icon, danger, disabledReason, run }) => (
           <Pressable
             key={key}
             accessibilityRole="button"
             accessibilityLabel={label}
+            accessibilityState={{ disabled: Boolean(disabledReason) }}
+            accessibilityHint={disabledReason}
             onPress={() => {
               settle(0);
               shutOpenRow = null;
@@ -107,8 +119,10 @@ export function SwipeRow({ actions, disabled = false, children }: { actions: Swi
             }}
             style={({ pressed }) => [styles.block, danger ? styles.danger : styles.plain, pressed && (danger ? styles.dangerPressed : styles.pressed)]}
           >
-            <Icon size={16} color={danger ? colors.onAccent : colors.ink} strokeWidth={ICON_STROKE} />
-            <Text style={[styles.label, danger && { color: colors.onAccent }]}>{label}</Text>
+            <View style={[styles.blockInner, disabledReason ? styles.off : null]}>
+              <Icon size={16} color={danger ? colors.onAccent : colors.ink} strokeWidth={ICON_STROKE} />
+              <Text style={[styles.label, danger && { color: colors.onAccent }]}>{label}</Text>
+            </View>
           </Pressable>
         ))}
       </View>
@@ -125,7 +139,9 @@ export function SwipeRow({ actions, disabled = false, children }: { actions: Swi
 const useStyles = makeStyles((colors) => ({
   wrap: { overflow: "hidden" },
   actions: { position: "absolute", top: 0, bottom: 0, right: 0, flexDirection: "row" },
-  block: { width: ROW_SWIPE.block, alignItems: "center", justifyContent: "center", gap: 4 },
+  block: { width: ROW_SWIPE.block, alignItems: "center", justifyContent: "center" },
+  blockInner: { alignItems: "center", justifyContent: "center", gap: 4 },
+  off: { opacity: 0.45 },
   plain: { backgroundColor: colors.paperRaised2 },
   pressed: { backgroundColor: colors.pressed },
   danger: { backgroundColor: colors.danger },
