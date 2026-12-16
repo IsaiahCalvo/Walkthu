@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ExternalLink, X } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
@@ -12,6 +12,7 @@ import { confirmSignOut } from "@/features/auth/accountActions";
 import { settingsSyncMessage } from "@/features/dashboard/dashboardRefresh";
 import { syncOutbox } from "@/sync/syncQueue";
 import { Button, SheetModal } from "@/components/ui";
+import { TextField } from "@/components/TextField";
 import { Avatar } from "@/components/home";
 import { accountDisplayName, accountInitials } from "@/components/avatar";
 import { notice } from "@/components/dialogStore";
@@ -22,7 +23,7 @@ import { isSheetDrag, sheetReleaseAction, sheetSpringConfig } from "@/lib/sheetG
 import { confirmsAccountEmail, deleteMobileAccount } from "@/sync/accountDeletion";
 import { StoreLegalLinks, openInApp } from "@/components/StoreLegalLinks";
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
-import { fonts, radii, radius } from "@/theme";
+import { fonts, radii } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { ICON_STROKE, hitPad } from "@/phoneLayout";
 
@@ -44,7 +45,7 @@ function providerName(session: Session) {
  * 82pt close it.
  */
 export function SettingsTab({ session, onClose, visible = true }: { session: Session; onClose: () => void; visible?: boolean }) {
-  const { colors, type, theme } = useTheme();
+  const { colors, type } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
@@ -351,23 +352,18 @@ export function SettingsTab({ session, onClose, visible = true }: { session: Ses
           have not synced are lost too. This can't be undone.
         </Text>
         <Text style={type.meta}>Type {email || "your email"} to confirm.</Text>
-        <TextInput
+        <TextField
           accessibilityLabel="Type your email to confirm"
           value={deleteTyped}
-          editable={!deleting}
+          busy={deleting}
           onChangeText={(text) => {
             setDeleteTyped(text);
             setDeleteError(null);
           }}
           placeholder="Your email"
-          placeholderTextColor={colors.inkQuiet}
-          selectionColor={colors.accentTint}
-          cursorColor={colors.ink}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
-          keyboardAppearance={theme}
-          style={[styles.deleteInput, deleting && styles.deleteInputBusy]}
         />
         {deleteError ? <Text style={styles.deleteError}>{deleteError}</Text> : null}
       </SheetModal>
@@ -448,17 +444,5 @@ const useStyles = makeStyles((colors) => ({
   rowWords: { flex: 1, minWidth: 0, gap: 2 },
   rowLabel: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   deleteActions: { flex: 1, flexDirection: "row", justifyContent: "flex-end", gap: 8 },
-  deleteInput: {
-    height: 44,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colors.edge,
-    borderRadius: radius,
-    backgroundColor: colors.paperDeep,
-    fontFamily: fonts.regular,
-    fontSize: 16,
-    color: colors.ink,
-  },
-  deleteInputBusy: { backgroundColor: colors.paper, color: colors.inkQuiet },
   deleteError: { fontFamily: fonts.regular, fontSize: 13, color: colors.dangerText },
 }));

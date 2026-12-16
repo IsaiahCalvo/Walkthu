@@ -86,6 +86,7 @@ export function Button({
   const compact = size === "compact";
   const off = Boolean(disabled || busy);
   const press = useRef(new Animated.Value(0)).current;
+  const [focused, setFocused] = useState(false);
   const solid = kind === "primary" || kind === "danger";
   const rest =
     kind === "primary" ? colors.accent : kind === "danger" ? colors.dangerFill : "rgba(0,0,0,0)";
@@ -109,6 +110,8 @@ export function Button({
       onPressOut={() => {
         Animated.timing(press, { toValue: 0, duration: reduced ? 0 : MOTION_MS.state, easing: EASE_OUT, useNativeDriver: false }).start();
       }}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       hitSlop={buttonHitPad(size)}
       style={[
         styles.button,
@@ -121,6 +124,7 @@ export function Button({
         style,
       ]}
     >
+      {focused ? <FocusRing /> : null}
       {busy ? <ActivityIndicator size="small" color={textColor} style={styles.busyRing} /> : icon}
       <Text style={[styles.buttonText, compact && styles.compactText, { color: textColor }]}>{label}</Text>
     </AnimatedPressable>
@@ -150,6 +154,7 @@ export function IconButton({
   const styles = useStyles();
   const reduced = useReduceMotion();
   const scale = useRef(new Animated.Value(1)).current;
+  const [focused, setFocused] = useState(false);
   const to = (value: number, ms: number) =>
     Animated.timing(scale, { toValue: value, duration: reduced ? 0 : ms, easing: EASE_OUT, useNativeDriver: true }).start();
   return (
@@ -162,11 +167,25 @@ export function IconButton({
       onPress={onPress}
       onPressIn={() => to(PRESS_SCALE, MOTION_MS.pressIn)}
       onPressOut={() => to(1, MOTION_MS.pressOut)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       style={[styles.iconButton, active && styles.iconButtonActive, disabled && styles.iconDisabled, style]}
     >
+      {focused ? <FocusRing /> : null}
       <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>
     </Pressable>
   );
+}
+
+/**
+ * The 2px keyboard focus ring (SUITE-RULES "Keyboard focus always shows"),
+ * 2px outside the control. A Pressable only takes focus from a keyboard
+ * (an iPad's, or a phone's on Android), never from a touch, so it never
+ * shows for a tap. Drawn over the control, so it never moves anything.
+ */
+export function FocusRing({ radius: corner = radius }: { radius?: number }) {
+  const styles = useStyles();
+  return <View pointerEvents="none" style={[styles.focusRing, { borderRadius: corner + 4 }]} />;
 }
 
 /**
@@ -582,6 +601,7 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: radius,
   },
   iconButtonActive: {},
+  focusRing: { position: "absolute", top: -4, right: -4, bottom: -4, left: -4, borderWidth: 2, borderColor: colors.focus },
   sheetLayer: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, elevation: 50 },
   sheetBackdrop: { flex: 1, justifyContent: "flex-end" },
   // Survey's phone sheet backdrop: black at 30%.

@@ -40,6 +40,10 @@ vi.mock("@/components/ui", () => ({
   SheetModal: ({ visible, title, children, footer }: Props) => (visible ? h("div", { role: "dialog" }, title, children, footer) : null),
 }));
 vi.mock("@/components/home", () => ({ Avatar: () => null }));
+vi.mock("@/components/TextField", () => ({
+  TextField: ({ accessibilityLabel, value, onChangeText }: Props & { accessibilityLabel?: string }) =>
+    h("input", { "aria-label": accessibilityLabel, value, onChange: (e: { target: { value: string } }) => onChangeText?.(e.target.value) }),
+}));
 vi.mock("@/components/dialogStore", () => ({ notice: vi.fn() }));
 vi.mock("@/components/StoreLegalLinks", () => ({ StoreLegalLinks: () => null, openInApp: mocks.open }));
 vi.mock("@/components/WalkthroughLogo", () => ({ WalkthroughLogo: () => null }));
