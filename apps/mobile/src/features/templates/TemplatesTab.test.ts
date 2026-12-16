@@ -104,7 +104,7 @@ vi.mock("@/lib/supabase", () => ({ supabase: {
   storage: { from: () => ({ createSignedUrls: async () => ({ data: [], error: null }) }) },
 } }));
 
-import { TemplatesTab } from "../home/TemplatesTab";
+import { TemplatesTab, forgetTemplatesTabState } from "../home/TemplatesTab";
 
 const op = (call: Call, name: string) => call.ops.find(([n]) => n === name)?.[1];
 const templates = [
@@ -118,6 +118,7 @@ const categories = [
 ];
 
 beforeEach(() => {
+  forgetTemplatesTabState();
   mocks.state.calls = [];
   mocks.state.store.clear();
   mocks.state.alert = null;
@@ -144,8 +145,13 @@ it("lists templates with their count and description, and marks a shared one", a
   expect(screen.getByText("1 of 2 templates")).toBeTruthy();
 });
 
-it("opens a template's own screen and goes back", async () => {
+it("opens a template's own screen, keeps it open across a tab switch and goes back", async () => {
+  const first = render(createElement(TemplatesTab, props));
+  fireEvent.click(await screen.findByLabelText("Office, 2 categories"));
+  first.unmount();
   render(createElement(TemplatesTab, props));
+  expect(await screen.findByLabelText("Back to Templates")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Back to Templates"));
   fireEvent.click(await screen.findByLabelText("Office, 2 categories"));
   expect(screen.getByLabelText("Back to Templates")).toBeTruthy();
   expect((screen.getByLabelText("Template name") as HTMLInputElement).value).toBe("Office");

@@ -51,7 +51,8 @@ export function SwipeRow({ actions, disabled = false, children }: { actions: Swi
   const pan = useRef(PanResponder.create({
     // A tap on an open row shuts it instead of opening the row.
     onStartShouldSetPanResponderCapture: () => rest.current !== 0,
-    onMoveShouldSetPanResponder: (_, g) => !live.current.disabled && live.current.actions.length > 0
+    // Capture: a sideways drag belongs to the row even when it began on a button in it.
+    onMoveShouldSetPanResponderCapture: (_, g) => !live.current.disabled && live.current.actions.length > 0
       && Math.abs(g.dx) > ROW_SWIPE.slop && Math.abs(g.dx) > Math.abs(g.dy) * 1.2,
     onPanResponderGrant: () => {
       if (shutOpenRow && shutOpenRow !== shut) shutSwipeRows();

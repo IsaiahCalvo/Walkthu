@@ -136,7 +136,8 @@ function CategoryRow({
         dragging && styles.lifted,
       ]}
     >
-      {readOnly || selectMode || dragging ? row : <SwipeRow actions={swipeActions}>{row}</SwipeRow>}
+      {/* Always inside the same SwipeRow, so a lift never remounts the grip under the finger. */}
+      <SwipeRow actions={readOnly || selectMode ? [] : swipeActions} disabled={dragging}>{row}</SwipeRow>
     </Animated.View>
   );
 }

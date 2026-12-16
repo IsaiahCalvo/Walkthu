@@ -101,6 +101,17 @@ import {
 } from "../templates/templatesModel";
 
 const cacheKey = (userId: string) => `walkthrough.templates.${userId}`;
+
+/**
+ * Home unmounts a tab when another is chosen; the open template and both
+ * searches are kept here per account, so coming back finds them as left.
+ */
+const kept = new Map<string, { openId: string | null; search: string; detailSearch: string }>();
+
+/** Signing out forgets it too; tests start clean. */
+export function forgetTemplatesTabState() {
+  kept.clear();
+}
 const PUSH_EASE = Easing.bezier(...EDGE_SWIPE.curve);
 const SWIPE_LABELS: Record<MenuAction, string> = {
   rename: "Rename", duplicate: "Duplicate", move: "Move", copy: "Copy", share: "Share", delete: "Delete",
@@ -209,9 +220,9 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   const [pulling, setPulling] = useState(false);
   const [offline, setOffline] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [search, setSearch] = useState("");
-  const [detailSearch, setDetailSearch] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [search, setSearch] = useState(() => kept.get(userId)?.search ?? "");
+  const [detailSearch, setDetailSearch] = useState(() => kept.get(userId)?.detailSearch ?? "");
+  const [openId, setOpenId] = useState<string | null>(() => kept.get(userId)?.openId ?? null);
   const [select, setSelect] = useState<null | "templates" | "categories">(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [shares, setShares] = useState<IncomingShare[]>([]);
@@ -301,6 +312,10 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   }, [userId]);
 
   useEffect(() => {
+    kept.set(userId, { openId, search, detailSearch });
+  }, [userId, openId, search, detailSearch]);
+
+  useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), 5000);
     return () => clearTimeout(timer);
@@ -338,9 +353,10 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
 
   // Survey's back swipe: from the left edge, claimed after 12px, committed past
   // 18% of the width (64 to 96px) or on a flick, else it springs back.
+  // It listens on the whole screen in the capture phase, so nothing is laid
+  // over the rows' left edge, and takes only a drag that began in the edge zone.
   const edge = useRef(PanResponder.create({
-    onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponder: (_, g) => g.dx > EDGE_SWIPE.claim && Math.abs(g.dx) > Math.abs(g.dy),
+    onMoveShouldSetPanResponderCapture: (_, g) => g.x0 <= EDGE_SWIPE.zone && g.dx > EDGE_SWIPE.claim && Math.abs(g.dx) > Math.abs(g.dy),
     onPanResponderMove: (_, g) => push.setValue(Math.max(0, g.dx)),
     onPanResponderRelease: (_, g) => {
       if (edgeSwipeCommits(g.dx, g.vx, screenWidth.current)) closeRef.current(Math.max(0, g.dx));
@@ -384,16 +400,21 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
       return { ok: true };
     };
     if (offline) return queueIt();
+    // Shown at once (a dropped row stays where it landed); a refusal reads the server's copy back.
+    const before = serverRows;
+    setServerRows((current) => (current ? applyQueuedEdits(current, [edit]) : current));
     const result = await sendQueuedEdit(userId, edit);
     if (result.ok) {
-      setServerRows((current) => (current ? applyQueuedEdits(current, [edit]) : current));
       void refresh();
       return { ok: true };
     }
     if (result.offline) {
+      setServerRows(before);
       setOffline(true);
       return queueIt();
     }
+    setServerRows(before);
+    void refresh();
     return { ok: false, reason: result.reason };
   }
 
@@ -783,9 +804,8 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
       <View style={styles.stage}>
         <ListPanel>{list}</ListPanel>
         {openTemplate ? (
-          <Animated.View style={[styles.detailLayer, { transform: [{ translateX: push }] }]}>
+          <Animated.View {...edge.panHandlers} style={[styles.detailLayer, { transform: [{ translateX: push }] }]}>
             <ListPanel>{detail}</ListPanel>
-            <View style={styles.edge} {...edge.panHandlers} />
           </Animated.View>
         ) : null}
       </View>
@@ -1154,7 +1174,6 @@ const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   stage: { flex: 1 },
   detailLayer: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.paperDeep },
-  edge: { position: "absolute", top: 0, bottom: 0, left: 0, width: EDGE_SWIPE.zone },
   banner: { marginHorizontal: LIST_PANEL.marginHorizontal + 2, marginTop: 6, fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.inkMuted },
   bannerDanger: { color: colors.dangerText },
   grow: { flex: 1, minWidth: 0 },
