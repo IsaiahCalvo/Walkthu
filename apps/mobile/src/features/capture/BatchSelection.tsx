@@ -89,8 +89,9 @@ function BatchControls({ session, patch, close, copy, readText }: {
     const mode = ["Tap", "Box", "Lasso", "Text"].includes(label);
     return <Pressable hitSlop={mode ? { top: 6, bottom: 6 } : undefined} key={label} accessibilityRole="button" accessibilityLabel={label}
       accessibilityState={{ selected: chosen, disabled: disabled || busy }} disabled={disabled || busy} onPress={action}
-      style={({ pressed }) => [mode ? styles.mode : styles.chip, chosen && (mode ? styles.chosen : styles.active), (pressed || disabled || busy) && styles.dim]}>
-      <Text style={type.label}>{label}</Text>
+      style={({ pressed }) => [mode ? styles.mode : styles.chip, chosen && (mode ? styles.chosen : styles.active),
+        pressed && styles.pressed, (disabled || busy) && styles.dim]}>
+      <Text style={[type.label, chosen && styles.chosenText]}>{label}</Text>
     </Pressable>;
   }
   return <View style={styles.bar}>
@@ -113,15 +114,21 @@ function BatchControls({ session, patch, close, copy, readText }: {
 }
 
 const useStyles = makeStyles(colors => ({
-  bar: { backgroundColor: colors.paperDeep, paddingHorizontal: 6, paddingVertical: 4, gap: 2 },
+  bar: { backgroundColor: colors.paper, paddingHorizontal: 6, paddingVertical: 4, gap: 2, borderBottomWidth: 1, borderColor: colors.rule },
   line: { flexDirection: "row", alignItems: "center", gap: 3, flexWrap: "wrap" },
   chip: { minWidth: 44, minHeight: 44, flexGrow: 1, paddingHorizontal: 5, alignItems: "center", justifyContent: "center",
     borderRadius: 8, borderColor: colors.rule, borderWidth: 1, backgroundColor: colors.paperRaised },
-  active: { backgroundColor: colors.accentTint, borderColor: colors.accent, borderWidth: 2 },
+  // The suite's state rules: chosen is the selected fill, pressed a darker fill, never a fade.
+  active: { backgroundColor: colors.paperRaised2, borderColor: colors.edge },
+  pressed: { backgroundColor: colors.pressed },
+  chosenText: { color: colors.ink },
   count: { flexGrow: 1, paddingHorizontal: 5 },
   center: { justifyContent: "center" },
-  modes: { flexDirection: "row", padding: 2, backgroundColor: colors.paperRaised, borderRadius: 9 },
-  mode: { minWidth: 50, minHeight: 32, paddingHorizontal: 5, alignItems: "center", justifyContent: "center", borderRadius: 7 },
-  chosen: { backgroundColor: colors.accentTint },
+  // Survey's segmented control: one well, 2pt padding and gap, 28pt segments;
+  // the chosen one is raised-2 with a small shadow.
+  modes: { flexDirection: "row", padding: 2, gap: 2, backgroundColor: colors.paperDeep, borderRadius: 8 },
+  mode: { minWidth: 50, minHeight: 28, paddingHorizontal: 8, alignItems: "center", justifyContent: "center", borderRadius: 6 },
+  chosen: { backgroundColor: colors.paperRaised2, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   dim: { opacity: 0.45 },
 }));
