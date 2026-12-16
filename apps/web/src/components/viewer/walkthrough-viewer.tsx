@@ -681,7 +681,9 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               />
 
               {/* A tool's options row takes its own band above the plan
-                  (use-tool-row-room.ts, #947): the plan sits below it. */}
+                  (use-tool-row-room.ts, #947): the plan sits below it. The
+                  pinned bar at the foot takes its band from the viewport
+                  (use-tool-dock-room.ts, #1098): the plan stops above it. */}
               <div
                 data-document-pill-host
                 className="relative min-h-0 flex-1 mt-[var(--tool-row-room,0px)]"
@@ -697,7 +699,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   data-panel-glide="clip"
                   data-panel-glide-over="left"
                   style={{ touchAction: "none" }}
-                  className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] [clip-path:inset(0)] ${
+                  className={`absolute top-0 bottom-[var(--tool-dock-room,0px)] left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] [clip-path:inset(0)] ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
                       : "cursor-default"

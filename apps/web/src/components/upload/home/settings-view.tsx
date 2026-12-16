@@ -111,14 +111,15 @@ export function SettingsView({
             </button>
           ) : null}
         </header>
-      <div className="grid min-h-0 flex-1 grid-cols-[200px_minmax(0,1fr)] phone:grid-cols-1 phone:grid-rows-[auto_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[200px_minmax(0,1fr)] compact:grid-cols-1 compact:grid-rows-[auto_minmax(0,1fr)]">
         <aside
           aria-label="Settings navigation"
-          className="border-r phone:border-b phone:border-r-0"
+          className="border-r compact:border-b compact:border-r-0"
           style={{ borderColor: "var(--rule)" }}
         >
-          {/* On a phone the sections scroll sideways in one row. */}
-          <div className="sticky top-0 grid gap-0.5 p-2 phone:static phone:flex phone:overflow-x-auto phone:[scrollbar-width:none]">
+          {/* On a phone, and in a window too narrow for the side column (Walkthru
+              #1094), the sections scroll sideways in one row, as Home's menu does. */}
+          <div className="sticky top-0 grid gap-0.5 p-2 compact:static compact:flex compact:overflow-x-auto compact:[scrollbar-width:none]">
             {sections.map((s) => {
               const active = section === s.id;
               return (
@@ -129,7 +130,7 @@ export function SettingsView({
                   onClick={() => {
                     if (s.id !== section) swapSurface("settings", () => setSection(s.id));
                   }}
-                  className={`flex h-8 items-center rounded-[6px] px-2.5 text-left text-[13px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] phone:shrink-0 phone:whitespace-nowrap phone:h-auto phone:min-h-[44px] ${
+                  className={`flex h-8 items-center rounded-[6px] px-2.5 text-left text-[13px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] compact:shrink-0 compact:whitespace-nowrap phone:h-auto phone:min-h-[44px] ${
                     active ? PICK_ON : PICK_OFF
                   }`}
                 >
@@ -141,7 +142,7 @@ export function SettingsView({
         </aside>
 
         <main
-          className="min-h-0 min-w-0 overflow-y-auto px-6 py-5 phone:px-4"
+          className="min-h-0 min-w-0 overflow-y-auto px-6 py-5 compact:px-4"
           data-surface="settings"
           data-surface-current=""
         >

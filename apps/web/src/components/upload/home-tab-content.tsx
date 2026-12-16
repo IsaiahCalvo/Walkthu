@@ -39,7 +39,10 @@ import {
 } from "@/lib/walkthrough-events";
 import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { announceWalkthroughRename } from "@/lib/walkthrough-rename-sync";
+import {
+  announceWalkthroughRename,
+  withRecentWalkthroughRenames,
+} from "@/lib/walkthrough-rename-sync";
 import {
   saveWalkthroughRename,
   WALKTHROUGH_RENAME_REFUSED_EVENT,
@@ -78,9 +81,10 @@ function withoutDeleted<T extends { id: string }>(list: T[]): T[] {
     : list.filter((item) => !deletedThisSession.has(item.id));
 }
 
-/** The list as Home shows it: no walk deleted here, renames kept offline shown. */
+/** The list as Home shows it: no walk deleted here, renames made here shown
+ * (kept offline, or saved but newer than the list Home was handed). */
 function shownOnHome<T extends { id: string; name: string }>(list: T[]): T[] {
-  return withPendingWalkthroughRenames(withoutDeleted(list));
+  return withPendingWalkthroughRenames(withRecentWalkthroughRenames(withoutDeleted(list)));
 }
 
 const DeferredTemplatesPanel = dynamic(() =>
