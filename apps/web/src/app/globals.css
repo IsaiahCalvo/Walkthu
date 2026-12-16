@@ -1739,3 +1739,21 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 [data-exit-copy="menu"][data-popover][data-side="right"][data-leaving] {
   animation-name: wt-pop-out-right;
 }
+
+/* A phone's open side panel (the left strip's Pages, Search…) dims the page
+   behind it, as Survey's sheets do: 30% dark, fading in on the dialog time
+   and out with the panel. It sits under the strip and its panel. */
+.phone-panel-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--scrim);
+  opacity: 0.5;
+  -webkit-tap-highlight-color: transparent;
+  animation: wt-scrim-in var(--motion-dialog) var(--ease-out);
+}
+.phone-panel-scrim[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-sheet);
+}
