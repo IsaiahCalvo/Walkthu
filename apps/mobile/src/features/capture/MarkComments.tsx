@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { SkeletonRows } from "./Skeleton";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { Alert, Text, TextInput, View } from "react-native";
 import { useTheme } from "@/appearance";
 import { Button, Sheet } from "@/components/ui";
 import { createUuid } from "@/lib/ids";
 import { loadComments, postComment, type CommentTarget, type Reply } from "./pdfDocument";
 
-export function MarkComments({ target, close }: { target: CommentTarget; close: () => void }) {
+export function MarkComments({ target, close, visible = true, dismissRef }: {
+  target: CommentTarget; close: () => void; visible?: boolean;
+  /** Filled with this sheet's dismiss, so Android Back keeps a typed comment the same way a tap outside does. */
+  dismissRef?: MutableRefObject<(() => void) | null>;
+}) {
   const { colors, type } = useTheme();
   const [rows, setRows] = useState<Reply[] | null>(null);
   const [reply, setReply] = useState<string | null>(null);
@@ -30,6 +35,7 @@ export function MarkComments({ target, close }: { target: CommentTarget; close: 
       { text: "Keep writing", style: "cancel" }, { text: "Discard", style: "destructive", onPress: close },
     ]);
   }
+  if (dismissRef) dismissRef.current = visible ? dismiss : null;
   async function send() {
     const body = draft.trim();
     if (!body || writing.current) return;
@@ -51,8 +57,8 @@ export function MarkComments({ target, close }: { target: CommentTarget; close: 
       setBusy(false);
     }
   }
-  return <Sheet visible title="Markup comments" onClose={dismiss} hideDone>
-    {!rows && !error && <Text style={type.body}>Loading comments…</Text>}
+  return <Sheet visible={visible} title="Markup comments" onClose={dismiss} hideDone>
+    {!rows && !error && <SkeletonRows count={2} height={52} label="Loading comments" />}
     {rows?.length === 0 && <Text style={type.body}>No comments on this mark yet.</Text>}
     {rows?.filter(row => !row.thread_id).map(root => <View key={root.id} style={{ gap: 6 }}>
       {[root, ...rows.filter(row => row.thread_id === root.id)].map(row => (

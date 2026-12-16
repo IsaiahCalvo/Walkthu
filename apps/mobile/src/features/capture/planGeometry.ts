@@ -76,7 +76,7 @@ export function zoomAt(
   requestedScale: number,
 ) {
   "worklet";
-  const scale = Math.min(5, Math.max(1, requestedScale));
+  const scale = Math.min(MAX_PLAN_ZOOM, Math.max(1, requestedScale));
   const ratio = scale / (current.scale > 0 ? current.scale : 1);
   return {
     scale,
@@ -100,6 +100,9 @@ export function boundPlan(
   };
 }
 
+/** Survey zooms to 4000%; a phone plan zooms to 20x the fitted page (2000%). */
+export const MAX_PLAN_ZOOM = 20;
+
 export type ZoomTarget = "page" | "width" | "height" | number;
 
 /** Numeric zoom is relative to fit-page. Fit options center the entire axis. */
@@ -117,6 +120,6 @@ export function setPlanZoom(
   }
   const fit = target === "width" ? viewport.width / page.width
     : target === "height" ? viewport.height / page.height : 1;
-  const scale = Math.min(5, Math.max(1, fit));
+  const scale = Math.min(MAX_PLAN_ZOOM, Math.max(1, fit));
   return { scale, x: center.x - page.width * scale / 2, y: center.y - page.height * scale / 2 };
 }

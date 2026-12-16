@@ -26,10 +26,11 @@ function button({ children, accessibilityLabel, onPress, label, disabled }: {
 function block({ children, visible }: { children: ReactNode; visible?: boolean }) {
   return visible === false ? null : h("div", {}, children);
 }
+vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
 vi.mock("react-native", () => ({
   Alert: { alert: native.alert }, Linking: { openSettings: native.settings },
   AppState: { addEventListener: native.appState },
-  Modal: block, Pressable: button, ScrollView: block, Text: block, View: block,
+  Modal: block, Pressable: button, ScrollView: block, Text: block, View: block, PanResponder: { create: () => ({ panHandlers: {} }) },
   StyleSheet: { absoluteFill: {} },
   Image: ({ source, onError }: { source: { uri: string }; onError: () => void }) => h("img", { alt: source.uri, onError }),
 }));

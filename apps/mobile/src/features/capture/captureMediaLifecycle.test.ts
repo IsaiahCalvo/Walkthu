@@ -21,6 +21,7 @@ vi.mock("react", async () => {
   return createRequire(require.resolve("react-dom/package.json"))("react");
 });
 
+vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
 vi.mock("react-native", async () => {
   const { createElement } = await import("react");
   type Props = { children?: React.ReactNode; accessibilityLabel?: string; onPress?: () => void; onRequestClose?: () => void };
@@ -34,6 +35,7 @@ vi.mock("react-native", async () => {
         typeof children === "function" ? null : children),
     ScrollView: ({ children }: Props) => createElement("div", {}, children),
     StyleSheet: { absoluteFill: {} },
+    PanResponder: { create: () => ({ panHandlers: {} }) },
     Text: ({ children }: Props) => createElement("span", {}, children),
     View: ({ children }: Props) => createElement("div", {}, children),
   };

@@ -5,12 +5,12 @@ import type { PaperSize } from "./pageMeasure";
 import { createMarkupPointerGuard } from "./stylus-palm-guard";
 import { Button } from "@/components/ui";
 import { batchBounds, marksInGesture, selectionOutline, type BatchGesture } from "./markBatch";
-import { MarkAdjustment } from "./MarkAdjustment";
+import { MarkAdjustment, type SelectionActions } from "./MarkAdjustment";
+import { LONG_PRESS_MS, SELECTION_BLUE } from "./selectionStyle";
 import { PlanMarks } from "./PlanMarks";
 import { finishEraserPath, markPoint, makeStroke, MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type PlanMark } from "./marks";
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import {
-  ActivityIndicator,
   Image,
   PanResponder,
   Pressable,
@@ -32,7 +32,7 @@ import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { DEFAULT_NODE_RING, nodeTypeColor } from "./CategoryChips";
-import { boundPlan, dropSpot, fitPage, nodeHitSlop, NODE, setPlanZoom, tagShift, type ZoomTarget } from "./planGeometry";
+import { boundPlan, dropSpot, fitPage, MAX_PLAN_ZOOM, nodeHitSlop, NODE, setPlanZoom, tagShift, type ZoomTarget } from "./planGeometry";
 
 import { PlanPaper, type PaperGuide } from "./PlanPaper";
 import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
@@ -66,6 +66,13 @@ function withPlanRelease(motion: Motion): Motion["start"] {
 }
 
 const DRAG_SLOP = 8;
+// Survey's zoom glide (utils/zoomGlide.js): 220ms ease out. The suite's ease
+// out, cubic-bezier(0.33, 1, 0.68, 1), is the cubic ease out.
+function easeOutCubic(t: number) {
+  "worklet";
+  return 1 - Math.pow(1 - t, 3);
+}
+const ZOOM_GLIDE = { duration: 220, easing: easeOutCubic };
 type InkContact = Pick<PointerEvent["nativeEvent"],
   "offsetX" | "offsetY" | "pointerId" | "pointerType" | "button" | "width" | "height">;
 
@@ -85,7 +92,9 @@ export function PlanView({
   onTapPage,
   pickMark,
   onSelectMark,
+  onLongPressMark,
   panOnly = false,
+  penOnly = false,
   placingPins = false,
   revision = 0,
   onTapNode,
@@ -101,6 +110,12 @@ export function PlanView({
     onChange?: (changed: boolean) => void;
     save: (stroke: PlanMark["stroke"]) => Promise<void>;
     close: () => void;
+    /** Selected but not adjustable here: the quick bar only. */
+    readOnly?: boolean;
+    /** The angle grip and field are on (the mark menu's Rotate). */
+    rotating?: boolean;
+    endRotation?: () => void;
+    actions?: SelectionActions;
   };
   drawTool?: DrawTool;
   eraserRadius?: EraserRadius;
@@ -121,10 +136,14 @@ export function PlanView({
   selectedNodeId: string | null;
   revision?: number;
   panOnly?: boolean;
+  /** "Annotate with: Stylus only": only a pen draws, and one finger pans as in Pan. */
+  penOnly?: boolean;
   placingPins?: boolean;
   onTapPage: (xPct: number, yPct: number) => void;
   pickMark?: (point: MarkPoint, width: number, height: number, zoom: number) => PlanMark | null;
   onSelectMark?: (mark: PlanMark) => void;
+  /** Survey's L1: a 380ms hold on a mark in Pan or Select opens its menu. */
+  onLongPressMark?: (mark: PlanMark) => void;
   onTapNode: (node: LocalNode) => void;
   onMoveNode: (node: LocalNode, xPct: number, yPct: number) => void;
   /** A Node picked from the list: zoom in so it shows above the sheet. A new `key` asks again. */
@@ -142,6 +161,8 @@ export function PlanView({
   const [uriPage, setUriPage] = useState<number | null>(null);
   const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
   const [aspect, setAspect] = useState<number | null>(null);
+  const lastAspect = useRef(1.5);
+  if (aspect) lastAspect.current = rotation === 90 || rotation === 270 ? 1 / aspect : aspect;
   const [retry, setRetry] = useState(0);
   const [loading, setLoading] = useState(Boolean(floorId));
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -219,7 +240,7 @@ export function PlanView({
   useImperativeHandle<PlanZoomControls | null, PlanZoomControls | null>(zoomControls, () => page && !loading && uriPage === pageIndex ? {
     percent: () => Math.round(transform.get().scale * 100),
     apply: (target: ZoomTarget) => {
-      transform.value = withTiming(setPlanZoom(target, transform.get(), page, box));
+      transform.value = withTiming(setPlanZoom(target, transform.get(), page, box), ZOOM_GLIDE);
     },
   } : null, [page, box, loading, uriPage, pageIndex, transform]);
   const focusNode = focus ? nodes.find((node) => node.id === focus.nodeId) ?? null : null;
@@ -247,7 +268,7 @@ export function PlanView({
 
   useEffect(() => {
     if (!focus) {
-      if (viewBeforeFocus.current) transform.value = withTiming(viewBeforeFocus.current);
+      if (viewBeforeFocus.current) transform.value = withTiming(viewBeforeFocus.current, ZOOM_GLIDE);
       viewBeforeFocus.current = null;
       focusedKey.current = null;
       return;
@@ -261,7 +282,7 @@ export function PlanView({
       scale,
       x: box.width / 2 - page.width * focusPoint.x * scale,
       y: box.height * 0.28 - page.height * focusPoint.y * scale,
-    });
+    }, ZOOM_GLIDE);
   }, [focus, focusNode, page, box, loading, uriPage, pageIndex, rotation, transform]);
 
   const pageSize = { width: page?.width ?? 0, height: page?.height ?? 0 };
@@ -275,7 +296,6 @@ export function PlanView({
   const lastPan = useSharedValue(-1);
   const batchDragged = useRef(false);
   const tracing = Boolean(drawTool || batch);
-  const canPick = Boolean(!adjustment && onSelectMark && pickMark && !tracing && !placingPins && !dragging);
   const cancelMarkupForNavigation = useCallback(() => {
     if (!pointerGuard.cancelForNavigation()) return;
     eraser.set(null);
@@ -299,7 +319,7 @@ export function PlanView({
       cancelAnimation(transform);
       const view = transform.value;
       const rest = boundPlan(view, pageSize, box);
-      caughtEdge.value = view.scale < 1 || view.scale > 5 || view.x !== rest.x || view.y !== rest.y;
+      caughtEdge.value = view.scale < 1 || view.scale > MAX_PLAN_ZOOM || view.x !== rest.x || view.y !== rest.y;
       multiTouch.value = event.numberOfTouches > 1;
       navigated.value = multiTouch.value || caughtEdge.value;
       if (multiTouch.value && tracing && !penDrawing.value) scheduleOnRN(cancelMarkupForNavigation);
@@ -332,7 +352,7 @@ export function PlanView({
   });
 
   const pan = usePanGesture({
-    enabled: Boolean(page) && !dragging && !tracing,
+    enabled: Boolean(page) && !dragging && (!tracing || (penOnly && !batch)),
     maxPointers: 1,
     minDistance: DRAG_SLOP,
     onActivate: () => {
@@ -417,6 +437,7 @@ export function PlanView({
 
   function startMarkup(contact: InkContact) {
     if (contact.button > 0 || batch?.busy) return;
+    if (penOnly && !batch && contact.pointerType !== "pen") return;
     const result = pointerGuard.down(contact);
     if (result === "ignore") return;
     if (contact.pointerType === "pen") penDrawing.set(true);
@@ -544,6 +565,10 @@ export function PlanView({
   const adjusting = adjustment?.mark;
   useEffect(() => { setEdit(null); }, [adjusting]);
   const draft = adjusting && edit?.original === adjusting ? edit.stroke : adjusting?.stroke;
+  // A selected mark keeps the plan live: a tap elsewhere picks another mark or
+  // clears it. Only an unsaved drag or angle holds the plan still.
+  const held = Boolean(adjusting && !adjustment?.readOnly && draft !== adjusting.stroke);
+  const canPick = Boolean(onSelectMark && pickMark && !tracing && !placingPins && !dragging && !held);
   const strokes = marks.map((mark) => adjusting?.id === mark.id && draft ? draft : mark.stroke);
   const highlight = useAnimatedStyle(() => ({ borderWidth: 1.5 / transform.value.scale }));
   const selectionBounds = useMemo(() => batch?.selected.map(mark => ({
@@ -552,7 +577,7 @@ export function PlanView({
   if (batch && preview.length > 1) {
     const outline = selectionOutline(batch.tool, preview);
     if (outline.length) strokes.push({ ...makeStroke("pen", outline), lineStyle: "dashed", stackOrder: Infinity,
-      color: batch.removing ? "#dc2626" : "#2563eb", widthPx: 1.6 / traceZoom.current });
+      color: batch.removing ? "#dc2626" : SELECTION_BLUE, widthPx: 1.6 / traceZoom.current });
   }
   if (drawTool === "polygon" || drawTool === "polyline") {
     const path = preview.length ? [...corners, preview[preview.length - 1]!] : corners;
@@ -568,10 +593,13 @@ export function PlanView({
   return (
     <View style={styles.canvas} onLayout={onLayout}>
       {!floorId ? (
-        <Button label={uploading ? "Uploading…" : "Upload Floor Plan (PDF or Image)"} kind="primary"
+        <Button label={uploading ? "Uploading…" : "Upload floor plan"} kind="primary"
           disabled={uploading || !onUpload} onPress={() => onUpload?.()} />
       ) : loading ? (
-        <ActivityIndicator color={colors.inkMuted} />
+        // The page's paper at its fitted size while its picture loads, never a
+        // spinner on the ground (Survey: show the frame at once).
+        <View accessibilityLabel="Loading page" style={[styles.page, box.width > 0
+          ? fitPage(box, sheet?.aspect ?? lastAspect.current, 12) : null]} />
       ) : !page ? (
         <>
         <Text style={styles.message}>
@@ -588,9 +616,19 @@ export function PlanView({
               pageIndex={pageIndex} sourceIndex={sourceIndex} scope={detailScope} rotation={rotation} transform={transform} />}
             <Animated.View style={[styles.positionedPage, pageSize, animatedPage]}>
               <Pressable
-                disabled={Boolean(tracing || adjustment)}
+                disabled={Boolean(tracing)}
+                delayLongPress={LONG_PRESS_MS}
+                onLongPress={(event) => {
+                  if (navigated.get() || tracing || dragging || held || !onLongPressMark || !pickMark) return;
+                  const { locationX, locationY } = event.nativeEvent;
+                  const x = locationX / frame.width, y = locationY / frame.height;
+                  if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return;
+                  const zoom = transform.get();
+                  const hit = pickMark(markPoint(x, y), frame.width * zoom.scale, frame.height * zoom.scale, zoom.scale);
+                  if (hit) onLongPressMark(hit);
+                }}
                 onPress={(event) => {
-                  if (navigated.get() || tracing || adjustment || dragging) return;
+                  if (navigated.get() || tracing || held || dragging) return;
                   // This responder is inside the transformed frame, so the
                   // location is already in the unrotated source page.
                   const { locationX, locationY } = event.nativeEvent;
@@ -615,9 +653,9 @@ export function PlanView({
                   onMeasured={draft ? stroke => { if (stroke === draft) refreshHandles(n => n + 1); } : undefined} />
                 {selectionBounds?.map(({ id, bounds }) => (
                   <Animated.View key={id} pointerEvents="none"
-                    style={[{ position: "absolute", ...bounds, borderColor: "#2563eb", backgroundColor: "#2563eb20" }, highlight]} />
+                    style={[{ position: "absolute", ...bounds, borderColor: SELECTION_BLUE, backgroundColor: SELECTION_BLUE + "20" }, highlight]} />
                 ))}
-                <View pointerEvents={tracing || adjustment ? "none" : "box-none"} style={StyleSheet.absoluteFill}>
+                <View pointerEvents={tracing || held ? "none" : "box-none"} style={StyleSheet.absoluteFill}>
                 {nodes.map((node) => (
                   <NodeMarker
                     key={node.id}
@@ -659,11 +697,12 @@ export function PlanView({
         <MarkAdjustment key={adjusting.id + ":" + adjusting.version} stroke={draft}
           changed={draft !== adjusting.stroke} page={pageSize} box={box} zoom={transform}
           view={{ width: frame.width, height: frame.height, rotation }}
+          readOnly={adjustment.readOnly} rotating={adjustment.rotating} endRotation={adjustment.endRotation} actions={adjustment.actions}
           preview={stroke => {
             adjustment.onChange?.(stroke !== adjusting.stroke);
             setEdit({ original: adjusting, stroke });
           }}
-          close={adjustment.close} save={() => adjustment.save(draft)} />
+          close={adjustment.close} save={stroke => adjustment.save(stroke)} />
       ) : null}
     </View>
   );
@@ -812,9 +851,10 @@ const useStyles = makeStyles((colors) => ({
     borderWidth: 3,
     backgroundColor: "#ffffff",
   },
+  // The suite's selection blue, never the app's accent (SUITE-RULES).
   nodeSelected: {
     borderWidth: 4,
-    shadowColor: colors.accent,
+    shadowColor: "#4a90e2",
     shadowOpacity: 0.9,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 0 },
@@ -831,5 +871,5 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: fonts.medium,
     fontSize: 10,
   },
-  tagSelected: { backgroundColor: colors.accent, color: colors.onAccent },
+  tagSelected: { backgroundColor: "#4a90e2", color: "#ffffff" },
 }));

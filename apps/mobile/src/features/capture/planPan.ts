@@ -1,4 +1,4 @@
-import { boundPlan, zoomAt } from "./planGeometry";
+import { boundPlan, MAX_PLAN_ZOOM, zoomAt } from "./planGeometry";
 
 type View = { x: number; y: number; scale: number };
 type Size = { width: number; height: number };
@@ -55,7 +55,7 @@ export function railStep(state: ReturnType<typeof startRail>, dx: number, dy: nu
 
 function elasticScale(scale: number, inverse: boolean) {
   "worklet";
-  const limit = Math.max(1, Math.min(scale, 5));
+  const limit = Math.max(1, Math.min(scale, MAX_PLAN_ZOOM));
   if (scale === limit) return scale;
   const ceiling = scale < 1 ? Math.log(1 / 0.43) : Math.log(1.8);
   const delta = Math.log(Math.max(1e-6, scale) / limit) / ceiling;
@@ -123,7 +123,7 @@ function axisFrame(axis: ReturnType<typeof releaseAxis>, now: number, stop: numb
 
 export function planRelease(start: View, page: Size, box: Size, vx: number, vy: number, idle: number, focal: Point) {
   "worklet";
-  const target = boundPlan(start.scale >= 1 && start.scale <= 5 ? start : zoomAt(start, focal, start.scale), page, box);
+  const target = boundPlan(start.scale >= 1 && start.scale <= MAX_PLAN_ZOOM ? start : zoomAt(start, focal, start.scale), page, box);
   if (!Number.isFinite(vx)) vx = 0;
   if (!Number.isFinite(vy)) vy = 0;
   if (page.width * start.scale <= box.width) vx = 0;

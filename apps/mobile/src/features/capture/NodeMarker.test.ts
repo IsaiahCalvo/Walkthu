@@ -27,6 +27,7 @@ type Grip = {
 };
 const native = vi.hoisted(() => ({ dot: {} as Grip, tag: {} as Grip, left: 0, top: 0 }));
 vi.mock("react-native-svg", () => ({ default: "svg", Path: "path" }));
+vi.mock("./MarkAdjustment", () => ({ MarkAdjustment: () => null }));
 vi.mock("react-native", () => ({
   StyleSheet: { absoluteFill: {} },
   View: ({ children, style }: Grip) => {

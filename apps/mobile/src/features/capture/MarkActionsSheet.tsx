@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type MutableRefObject } from "react";
 import { Alert, Text, View } from "react-native";
 import { Button, Sheet } from "@/components/ui";
 import { useTheme } from "@/appearance";
@@ -14,12 +14,17 @@ function nameOf(mark: PlanMark) {
   return typeof kind === "string" && kind ? kind[0]!.toUpperCase() + kind.slice(1) : "Markup";
 }
 
-export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, selectMore, duplicate, remove, close, more, comment }: {
+export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, selectMore, duplicate, remove, close, more, comment, dismissRef, startEditing = false }: {
   mark: PlanMark | null;
+  /** Filled with this sheet's own dismiss, so Android Back takes the same path as a tap outside. */
+  dismissRef?: MutableRefObject<(() => void) | null>;
+  /** Open straight in Edit (a double tap on a text mark). */
+  startEditing?: boolean;
   canEdit: boolean;
   canUpdate: boolean;
   update: (mark: PlanMark, stroke: MarkStroke) => Promise<void>;
-  onAdjust?: (mark: PlanMark) => void;
+  /** Turn on the angle grip on the plan. */
+  onRotate?: (mark: PlanMark) => void;
   selectMore?: (mark: PlanMark) => void;
   duplicate: (mark: PlanMark) => Promise<void>;
   remove: (mark: PlanMark) => Promise<void>;
@@ -29,7 +34,8 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, s
 }) {
   const { type, colors } = useTheme();
   const [confirming, setConfirming] = useState(false);
-  const [draft, setDraft] = useState<ReturnType<typeof markFields> | null>(null);
+  const [draft, setDraft] = useState<ReturnType<typeof markFields> | null>(() =>
+    startEditing && mark && canEdit && canUpdate && !mark.stroke.locked ? markFields(mark.stroke) : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const writing = useRef(false);
@@ -56,6 +62,8 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, s
       ]);
     } else close();
   }
+
+  if (dismissRef) dismissRef.current = mark ? dismiss : null;
 
   async function save(action: (mark: PlanMark) => Promise<void>) {
     if (!mark || !editable || writing.current || !active.current) return;
@@ -102,7 +110,7 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, s
                   <>
                     <Button label="Edit" kind="primary" disabled={busy}
                       onPress={() => { setDraft(markFields(mark.stroke)); setError(""); }} />
-                    {onAdjust ? <Button label="Adjust" disabled={busy} onPress={() => onAdjust(mark)} /> : null}
+                    {onRotate && !mark.stroke.text ? <Button label="Rotate" disabled={busy} onPress={() => onRotate(mark)} /> : null}
                   </>
                 ) : null}
                 {!confirming && adjustable && selectMore && batchEligible(mark) ? (
