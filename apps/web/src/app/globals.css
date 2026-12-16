@@ -1873,3 +1873,58 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .properties-panel[data-docked][data-leaving] {
   animation-name: wt-props-dock-out;
 }
+
+/* The menus' one hover strip (lib/menu-glide.ts, Survey's MenuGlide.css):
+   the raised grey with 4px corners and a 3x14px ink bar at its left (2px
+   corners), behind the rows, gliding to the hovered or keyboard row over
+   --motion-glide on --ease-glide. It fades in on the first row, turns the
+   soft red with a red bar on a danger row, and shows the pressed grey while
+   a row is held. While it shows, the rows' own hover fill and bar stand
+   down, so moving down a menu never flashes row by row. */
+[data-menu-glide] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 4px;
+  background: var(--bg-elev-3);
+  opacity: 0;
+  pointer-events: none;
+  /* Transform only: a row of another height takes its size at once. */
+  transition:
+    transform var(--motion-glide) var(--ease-glide),
+    opacity var(--motion-state) var(--ease-out),
+    background-color var(--motion-state) var(--ease-out);
+}
+[data-menu-glide]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--text-primary);
+  transform: translateY(-50%);
+}
+[data-menu-glide][data-shown] {
+  opacity: 1;
+}
+[data-menu-glide][data-danger] {
+  background: var(--danger-soft);
+}
+[data-menu-glide][data-danger]::before {
+  background: var(--danger-text);
+}
+[data-menu-glide][data-pressed] {
+  background: var(--state-pressed);
+  transition-duration: var(--motion-glide), var(--motion-state), 0s;
+}
+[data-menu-glide-ready] {
+  isolation: isolate;
+}
+[data-menu-glide-ready]
+  :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], .canvas-menu-row):not(:disabled):hover {
+  background-color: transparent !important;
+  background-image: none !important;
+}
