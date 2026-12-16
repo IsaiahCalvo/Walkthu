@@ -16,10 +16,13 @@ vi.mock("./pdfEditorUrl", () => ({
 }));
 vi.mock("@/appearance", () => ({ useTheme: () => ({ colors: {}, type: {} }) }));
 vi.mock("@/components/ui", () => ({ Button: "button" }));
+vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
+vi.mock("@/theme", () => ({ fonts: {} }));
 vi.mock("react-native", () => ({
   Text: ({ children }: { children: ReactNode }) => h("span", {}, children),
   View: ({ children }: { children: ReactNode }) => h("div", {}, children),
-  Pressable: ({ children, onPress }: { children: ReactNode; onPress: () => void }) => h("button", { onClick: onPress }, children),
+  Pressable: ({ children, onPress, accessibilityLabel }: { children: ReactNode; onPress: () => void; accessibilityLabel?: string }) =>
+    h("button", { onClick: onPress, "aria-label": accessibilityLabel }, children),
   TextInput: ({ value, onChangeText }: { value: string; onChangeText: (v: string) => void }) =>
     h("input", { value, onChange: (event: { target: { value: string } }) => onChangeText(event.target.value) }),
 }));
@@ -52,9 +55,14 @@ it("searches visible source pages and jumps to the selected copy, ignoring stale
   send({ ...reply, id: input.id - 1 });
   expect(screen.queryByText("Office")).toBeNull();
   send(reply);
+  // The snippet shows with the term highlighted, under a "Page N" header.
   expect(screen.getAllByText("Office")).toHaveLength(2);
-  fireEvent.click(screen.getByText("Page 3 · 1 match"));
+  expect(screen.getByText("1 match · 1 page")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Page 3, 1 match" }));
   expect(go).toHaveBeenCalledExactlyOnceWith(1000002);
+  fireEvent.click(screen.getByRole("button", { name: "Next match" }));
+  expect(screen.getByText("1 of 1 · 1 page")).toBeTruthy();
+  expect(go).toHaveBeenLastCalledWith(1000002);
   rerender(h(PdfPageSearch, { go, scope: { ...scope, userId: "two" }, pages }));
   expect(screen.queryByText("Office")).toBeNull();
   expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("");
@@ -67,12 +75,12 @@ it("retains a query and its filters when returning to Search but clears on anoth
   fx.open.mockReturnValue(new Promise(() => {}));
   const first = render(h(PdfPageSearch, props));
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "office" } });
-  fireEvent.click(screen.getByText("Match case"));
+  fireEvent.click(screen.getByRole("button", { name: "Match case" }));
   first.unmount();
   const next = render(h(PdfPageSearch, props));
   expect(screen.getByDisplayValue("office")).toBeTruthy();
-  expect(screen.getByText("✓ Match case")).toBeTruthy();
+  expect(props.memory.current).toMatchObject({ value: "office", matchCase: true, wholeWord: false });
   next.rerender(h(PdfPageSearch, { ...props, scope: { ...scope, assetId: "b" } }));
   expect(screen.queryByDisplayValue("office")).toBeNull();
-  expect(screen.getByText("Match case")).toBeTruthy();
+  expect(screen.getByText("Type a word to search")).toBeTruthy();
 });
