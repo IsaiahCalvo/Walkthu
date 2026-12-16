@@ -37,7 +37,7 @@ export function useBatchSelection(scope: string | null, visible: PlanMark[], dup
       selected: first && batchEligible(first) ? [first] : [], message: "", busy: false });
   }
 
-  if (!active || stale) return { start, gesture: undefined, controls: null };
+  if (!active || stale) return { start, gesture: undefined, close: undefined, controls: null };
   function patch(values: Partial<Session>) {
     setSession(prev => prev && prev.key === active?.key ? { ...prev, message: "", ...values } : prev);
   }
@@ -75,7 +75,7 @@ export function useBatchSelection(scope: string | null, visible: PlanMark[], dup
       });
     },
   };
-  return { start, gesture, controls: <BatchControls readText={readText} session={active} patch={patch} copy={copy} close={close} /> };
+  return { start, gesture, close, controls: <BatchControls readText={readText} session={active} patch={patch} copy={copy} close={close} /> };
 }
 
 function BatchControls({ session, patch, close, copy, readText }: {

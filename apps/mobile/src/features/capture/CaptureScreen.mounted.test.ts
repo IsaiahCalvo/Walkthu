@@ -21,7 +21,7 @@ const fx = vi.hoisted(() => ({
   saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), undo: vi.fn(),
   webCheck: vi.fn(), openWeb: vi.fn(), writes: vi.fn(), channel: vi.fn(),
   zoom: vi.fn(), audioStatus: vi.fn(), order: vi.fn(), cachedLayout: vi.fn(), writeStorage: vi.fn(), recording: vi.fn(), audioRange: vi.fn(), sync: vi.fn(), shareState: vi.fn(), clipboard: vi.fn(),
-  start: vi.fn(), stop: vi.fn(), back: vi.fn(), onClose: vi.fn(), background: vi.fn(),
+  start: vi.fn(), stop: vi.fn(), back: vi.fn(), onClose: vi.fn(), background: vi.fn(), backHandler: vi.fn(() => ({ remove: vi.fn() })),
   pick: vi.fn(), copy: vi.fn(), saveMedia: vi.fn(), listMedia: vi.fn(), camera: vi.fn(),
   alert: vi.fn(), paste: vi.fn(), nodes: vi.fn(), notes: vi.fn(), createNote: vi.fn(),
   deleteNode: vi.fn(), updateNote: vi.fn(), updateNode: vi.fn(), pull: vi.fn(), loadFloors: vi.fn(), deleteNote: vi.fn(),
@@ -45,7 +45,7 @@ function input({ accessibilityLabel, placeholder, value, onChangeText, editable,
 }
 
 vi.mock("react-native", () => ({
-  Linking: { openURL: fx.openWeb }, AppState: { addEventListener: () => ({ remove: vi.fn() }) }, Alert: { alert: fx.alert }, Platform: { OS: "android" }, Keyboard: { dismiss: vi.fn() },
+  Linking: { openURL: fx.openWeb }, AppState: { addEventListener: () => ({ remove: vi.fn() }) }, BackHandler: { addEventListener: fx.backHandler }, Alert: { alert: fx.alert }, Platform: { OS: "android" }, Keyboard: { dismiss: vi.fn() },
   Pressable: button, View: block, Text: block, TextInput: input, ScrollView: block, Modal: block,
   useWindowDimensions: () => ({ width: 390 }), StyleSheet: { hairlineWidth: 1 },
 }));

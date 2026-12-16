@@ -33,6 +33,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   AppState,
+  BackHandler,
   Keyboard,
   PermissionsAndroid,
   Platform,
@@ -122,6 +123,8 @@ import {
 import { MAX_NOTE_LENGTH, notePreview } from "@/lib/noteText";
 import { audioSyncMessage } from "./audioSyncMessage";
 import { masterAudioCaptureFailureCopy } from "./masterAudioCapture";
+import { runBack, type BackLayer } from "./backLayers";
+import { dockHeight } from "./sheetMotion";
 
 function chooseBackgroundRecording(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -1303,6 +1306,32 @@ export function CaptureScreen({
     setSheet("notes");
   }
 
+  // Android Back: the newest layer first (Survey's useBackLayer), each closed
+  // through the same path as a tap outside it, and only then the document.
+  const markDismiss = useRef<(() => void) | null>(null);
+  const backLayers: BackLayer[] = [
+    { name: "page scale", open: calibrating, close: () => setCalibrating(false) },
+    { name: "text", open: annotations.draft !== null, close: () => annotations.setDraft(null) },
+    { name: "comments", open: thread !== null, close: () => setThread(null) },
+    { name: "markup", open: sheet === "mark", close: () => markDismiss.current ? markDismiss.current() : setSheet(null) },
+    { name: "node", open: sheet === "node", close: () => void leaveNode(() => setSheet(null)) },
+    { name: "notes", open: sheet === "notes", close: () => leaveNote(null, closeNotes) },
+    { name: "sheet", open: sheet !== null && sheet !== "pages" && sheet !== "pdf", close: () => setSheet(null) },
+    { name: "drawer", open: sheet === "pages", close: () => setSheet(null) },
+    { name: "selection", open: Boolean(batch.gesture?.selected.length), close: () => batch.close?.() },
+    { name: "adjustment", open: Boolean(adjusting), close: () => setAdjustment(null) },
+    { name: "tool", open: tool !== "pan" || drawTray, close: () => { setTool("pan"); setDrawTray(false); } },
+  ];
+  const back = useRef({ backLayers, leave: () => {} });
+  back.current = { backLayers, leave: () => { if (!stoppingRecording) void handleBack(); } };
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      runBack(back.current.backLayers, back.current.leave);
+      return true;
+    });
+    return () => subscription.remove();
+  }, []);
+
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
       <View style={styles.grow} accessibilityElementsHidden={sheet === "pages"}
@@ -1626,7 +1655,7 @@ export function CaptureScreen({
           initialReading={readText} preview={showPreview} close={() => { setReadText(false); setSheet(null); }} />
       ) : null}
       {thread && <MarkComments target={thread} close={() => setThread(null)} />}
-      <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version : "none"} mark={selectedMark}
+      <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version : "none"} mark={selectedMark} dismissRef={markDismiss}
         canEdit={Boolean(selectedMark && annotations.canEdit(selectedMark))}
         canUpdate={Boolean(selectedMark && annotations.canUpdate(selectedMark))} update={annotations.update}
         selectMore={canStartBatch ? beginBatch : undefined}
@@ -1737,7 +1766,7 @@ export function CaptureScreen({
       {/* Survey's phone dock: a 36px band with a glyph button on each side and
           the pill in the middle. Walkthru's right side is Record: the field
           app's main job, so it keeps its words. */}
-      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + VIEWER.dockMinInset }]}>
+      <View style={[styles.bottomBar, { height: dockHeight(insets.bottom), paddingBottom: dockHeight(insets.bottom) - VIEWER.dockBar + 3 }]}>
         <View style={styles.dockSide}>
           <Pressable
             accessibilityRole="button"
@@ -2263,8 +2292,8 @@ const useStyles = makeStyles((colors) => ({
     alignItems: "flex-start",
     gap: 8,
     paddingHorizontal: 10,
-    paddingTop: (VIEWER.dockBar - VIEWER.hubPillHeight) / 2,
-    minHeight: VIEWER.dockBar,
+    // A 36pt band (1pt line, 2 above and 3 below the 30pt controls), then the inset.
+    paddingTop: 2,
     backgroundColor: colors.paper,
     borderTopWidth: 1,
     borderColor: colors.rule,
