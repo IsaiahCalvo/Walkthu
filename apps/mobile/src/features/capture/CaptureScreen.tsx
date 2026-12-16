@@ -2111,7 +2111,7 @@ export function CaptureScreen({
 
       <Sheet visible={sheet === "category"} title="Category for new nodes" onClose={() => setSheet(null)}>
         {nodeTypes.length === 0 ? (
-          <Text style={styles.sheetNote}>This walkthrough has no Categories yet. Add a Template on the web.</Text>
+          <Text style={styles.sheetNote}>This walkthrough has no Categories yet. Make one in Templates on the Home screen.</Text>
         ) : (
           <CategoryChips
             label="New nodes get"

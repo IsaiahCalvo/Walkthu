@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import {
+  categoryMenuItems,
+  deleteTemplatesConfirm,
+  dragTarget,
+  edgeSwipeCommits,
+  emptyCategoriesText,
+  filterTemplates,
+  moveItem,
+  neighbourShift,
+  swipeOutcome,
+  templateIsReadOnly,
+  templateMenuItems,
+  templatesCountLabel,
+} from "./templatesModel";
+
+describe("the phone's Templates rules", () => {
+  it("keeps the web's menus, order and reasons", () => {
+    expect(templateMenuItems({ readOnly: false, atTemplateLimit: false }).map((item) => item.label))
+      .toEqual(["Rename…", "Duplicate", "Share…", "Delete forever…"]);
+    const shared = templateMenuItems({ readOnly: true, atTemplateLimit: true });
+    expect(shared.find((item) => item.action === "rename")?.disabledReason).toBe("Only the template owner can rename this template.");
+    expect(shared.find((item) => item.action === "duplicate")?.disabledReason).toBe("Free plan limit reached. Upgrade to Pro to duplicate.");
+    expect(categoryMenuItems({ hasOtherOwnTemplate: false }).filter((item) => item.disabledReason).map((item) => item.action)).toEqual(["move", "copy"]);
+    expect(categoryMenuItems({ hasOtherOwnTemplate: true, offline: true }).filter((item) => !item.disabledReason).map((item) => item.action)).toEqual(["rename"]);
+    expect(deleteTemplatesConfirm(2).title).toBe("Delete 2 templates forever?");
+  });
+
+  it("counts, searches and says why a list is empty", () => {
+    expect(templatesCountLabel({ shown: 2, total: 5, searching: true, atLimit: false })).toBe("2 of 5 templates");
+    expect(templatesCountLabel({ shown: 1, total: 1, searching: false, atLimit: true })).toBe("1 template · Free plan limit reached");
+    const rows = [
+      { id: "a", name: "Office", description: null, categories: [{ id: "c", name: "Camera", color: null }] },
+      { id: "b", name: "Roof", description: null, categories: [] },
+    ];
+    expect(filterTemplates(rows, " CAM ").map((row) => row.id)).toEqual(["a"]);
+    expect(emptyCategoriesText({ readOnly: true, searching: false })).toBe("No categories in this template.");
+    expect(templateIsReadOnly({ ownerId: "them" }, "me")).toBe(true);
+    expect(templateIsReadOnly({ ownerId: undefined }, "me")).toBe(false);
+  });
+
+  it("commits Survey's back swipe past 18% of the width (64 to 96px) or on a flick", () => {
+    expect(edgeSwipeCommits(71, 0, 390)).toBe(true);
+    expect(edgeSwipeCommits(70, 0, 390)).toBe(false);
+    expect(edgeSwipeCommits(95, 0, 1000)).toBe(false);
+    expect(edgeSwipeCommits(10, 0.4, 390)).toBe(true);
+  });
+
+  it("settles a swiped row as Survey's does", () => {
+    expect(swipeOutcome(-120, 0, 228, 390, true)).toBe("open");
+    expect(swipeOutcome(-100, 0, 228, 390, true)).toBe("shut");
+    expect(swipeOutcome(-230, 0, 228, 390, true)).toBe("full");
+    expect(swipeOutcome(-20, -1, 228, 390, true)).toBe("open");
+    expect(swipeOutcome(-200, 1, 228, 390, true)).toBe("shut");
+  });
+
+  it("opens the gap a dragged row will land in", () => {
+    expect(dragTarget(0, 100, 44, 5)).toBe(2);
+    expect(dragTarget(0, -100, 44, 5)).toBe(0);
+    expect([0, 1, 2, 3].map((index) => neighbourShift(index, 0, 2, 44))).toEqual([0, -44, -44, 0]);
+    expect([0, 1, 2, 3].map((index) => neighbourShift(index, 3, 1, 44))).toEqual([0, 44, 44, 0]);
+    expect(moveItem(["a", "b", "c", "d"], 3, 1)).toEqual(["a", "d", "b", "c"]);
+  });
+});

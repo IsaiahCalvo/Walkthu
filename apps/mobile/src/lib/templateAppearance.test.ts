@@ -1,41 +1,82 @@
-import { beforeEach, expect, it, vi } from "vitest";
-import { editCategoryAppearance, renameTemplate } from "./templateEdits";
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_FILL,
+  PRESET_COLORS,
+  buildLookPatch,
+  chosenMark,
+  colorGrid,
+  colorName,
+  glyphFor,
+  isLookDirty,
+  lookStateFrom,
+  pickUniqueRingColor,
+  pinPaint,
+} from "./templateAppearance";
 
-const db = vi.hoisted(() => ({
-  from: vi.fn().mockReturnThis(), update: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
-  is: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), maybeSingle: vi.fn(),
-}));
-vi.mock("@/lib/supabase", () => ({ supabase: db }));
+describe("the Node look, as the web draws it", () => {
+  it("uses the web's eleven named presets", () => {
+    expect(PRESET_COLORS).toHaveLength(11);
+    expect(colorName("#CA8A04")).toBe("Yellow");
+    expect(colorName("#123456")).toBe("#123456");
+  });
 
-beforeEach(() => { vi.clearAllMocks(); });
+  it("paints a pin by the web's rules", () => {
+    const base = { name: "Camera", glyph: null, iconUrl: null };
+    // null is explicit transparent; undefined falls back to coral and white.
+    expect(pinPaint({ ...base, color: undefined, fill: undefined, textColor: null }, 28)).toMatchObject({ ring: "#e07a5e", fill: "#ffffff", text: "#e07a5e" });
+    expect(pinPaint({ ...base, color: null, fill: null, textColor: null }, 28)).toMatchObject({ ring: null, fill: null, text: "#ffffff", outline: true, ringWidth: 0 });
+    expect(pinPaint({ ...base, color: "#ffffff", fill: null, textColor: null }, 28).text).toBe("#000000");
+    expect(pinPaint({ ...base, color: "#2563eb", fill: "#ffffff", textColor: "#dc2626" }, 40)).toMatchObject({ text: "#dc2626", ringWidth: 4.4, fontSize: 16.8 });
+    expect(pinPaint({ ...base, color: "#2563eb", fill: "#ffffff", textColor: null }, 10).ringWidth).toBe(2);
+  });
 
-it("renames only the active template owned by the current user", async () => {
-  db.maybeSingle.mockResolvedValueOnce({ data: { id: "t1" } });
-  expect(await renameTemplate("me", "t1", "  Office  ")).toEqual({ ok: true, id: "t1" });
-  expect(db.update).toHaveBeenCalledWith({ name: "Office" });
-  expect(db.eq).toHaveBeenCalledWith("owner_id", "me");
-  expect(db.eq).toHaveBeenCalledWith("id", "t1");
-  expect(db.is).toHaveBeenCalledWith("deleted_at", null);
-});
+  it("draws the picked glyph, else the name's first letter, else the icon", () => {
+    expect(pinPaint({ name: "camera", glyph: " DCX ", color: null, fill: null, textColor: null }, 28).glyph).toEqual({ kind: "glyph", text: "DC" });
+    expect(pinPaint({ name: "camera", glyph: "", color: null, fill: null, textColor: null }, 28).glyph).toEqual({ kind: "glyph", text: "c" });
+    expect(pinPaint({ name: "", glyph: null, color: null, fill: null, textColor: null }, 28).glyph).toEqual({ kind: "glyph", text: "·" });
+    const icon = pinPaint({ name: "x", glyph: "X", color: "#000000", fill: null, textColor: null, iconUrl: "https://i", iconMode: "fullbleed" }, 28);
+    expect(icon).toMatchObject({ glyph: { kind: "icon", url: "https://i" }, fullbleed: true });
+    expect(glyphFor("Éclairage")).toBe("É");
+  });
 
-it("scopes category edits to the template, excluding copied walkthrough types and custom images", async () => {
-  db.maybeSingle.mockResolvedValue({ data: { id: "c1" } });
-  expect((await editCategoryAppearance("me", "t1", "c1", " #AB76FE ", "DC")).ok).toBe(true);
-  expect(db.update).toHaveBeenCalledWith({ color: "#ab76fe", glyph: "DC" });
-  expect(db.eq).toHaveBeenCalledWith("template_id", "t1");
-  expect(db.eq).toHaveBeenCalledWith("owner_id", "me");
-  expect(db.eq).toHaveBeenCalledWith("id", "c1");
-  expect(db.is).toHaveBeenCalledWith("walkthrough_id", null);
-  expect(db.is).toHaveBeenCalledWith("deleted_at", null);
-  await editCategoryAppearance("me", "t1", "c1", "");
-  expect(db.update).toHaveBeenLastCalledWith({ color: null });
-});
+  it("gives a new Category a ring no sibling wears, never white", () => {
+    const ring = pickUniqueRingColor([{ color: "#000000" }, { color: "#DC2626" }], () => 0);
+    expect(ring).toBe("#d97706");
+    for (let i = 0; i < 20; i += 1) expect(pickUniqueRingColor([], () => i / 20)).not.toBe(DEFAULT_FILL);
+    const all = PRESET_COLORS.map((color) => ({ color }));
+    expect(PRESET_COLORS).toContain(pickUniqueRingColor(all, () => 0.5));
+  });
 
-it("rejects invalid inputs locally and detects an inaccessible record", async () => {
-  expect((await renameTemplate("me", "t1", "  ")).ok).toBe(false);
-  expect((await editCategoryAppearance("me", "t1", "c1", "red")).ok).toBe(false);
-  expect((await editCategoryAppearance("me", "t1", "c1", "#ffffff", "far too long")).ok).toBe(false);
-  expect(db.from).not.toHaveBeenCalled();
-  db.maybeSingle.mockResolvedValueOnce({ data: null });
-  expect((await renameTemplate("me", "t1", "Office")).ok).toBe(false);
+  it("opens the sheet on the saved look with the automatic letter, and knows when it changed", () => {
+    const category = { name: "Door", color: "#2563eb", fill_color: "#ffffff", text_color: null, glyph: null };
+    const state = lookStateFrom(category);
+    expect(state).toMatchObject({ ringColor: "#2563eb", fillColor: "#ffffff", textColor: "", glyph: "D", iconMode: "inset", iconScale: 1 });
+    expect(isLookDirty(category, state)).toBe(false);
+    expect(isLookDirty(category, { ...state, fillColor: "" })).toBe(true);
+  });
+
+  it("builds the saved columns with the server's checks", () => {
+    const state = lookStateFrom({ name: "Door", color: "#2563EB", fill_color: null, text_color: null, glyph: "🚪" });
+    expect(buildLookPatch({ ...state, ringColor: "#2563EB", textColor: " ", iconScale: 9, iconOffsetX: -3 }, false)).toEqual({
+      ok: true,
+      patch: { color: "#2563eb", fill_color: null, text_color: null, glyph: "🚪", icon_mode: "inset", icon_offset_x: -1, icon_offset_y: 0, icon_scale: 4 },
+    });
+    expect(buildLookPatch({ ...state, fillColor: "white" }, false)).toEqual({ ok: false, reason: "Use a hex color like #2563eb." });
+    // An icon that is the whole Node drops ring, fill and text colour.
+    expect(buildLookPatch({ ...state, ringColor: "#000000", iconMode: "fullbleed" }, true)).toMatchObject({
+      ok: true, patch: { color: null, fill_color: null, text_color: null, icon_mode: "fullbleed" },
+    });
+    expect(buildLookPatch({ ...state, glyph: "  " }, false)).toMatchObject({ ok: true, patch: { glyph: null } });
+  });
+
+  it("builds Survey's phone colour grid and chosen mark", () => {
+    const grid = colorGrid(12);
+    expect(grid).toHaveLength(6);
+    expect(grid.every((row) => row.length === 12)).toBe(true);
+    expect(grid[0]![11]).toBe("#ffffff");
+    expect(grid.flat().every((hex) => /^#[0-9a-f]{6}$/.test(hex))).toBe(true);
+    expect(chosenMark("#000000")).toEqual({ ring: "#d7dce5", check: "#ffffff" });
+    expect(chosenMark("#ffffff")).toEqual({ ring: "#ffffff", check: "#0b0d12" });
+    expect(chosenMark("#dc2626").ring).toBe("#dc2626");
+  });
 });

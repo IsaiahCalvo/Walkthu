@@ -68,7 +68,7 @@ describe("native sheets slide out before their Modal goes (KAL-865)", () => {
 
   it("banners and inline errors glide instead of shoving what follows", () => {
     expect(source("../features/dashboard/DashboardScreen.tsx")).toContain('useLayoutGlide(syncBanner ?? "", reduceMotion);');
-    expect(source("../features/home/TemplatesTab.tsx")).toContain('useLayoutGlide(offline ? "offline" : "", reduceMotion);');
+    expect(source("../features/home/TemplatesTab.tsx")).toContain('useLayoutGlide(`${offline}:${notice?.text ?? ""}:${shares.length}:${queue.length}`, reduceMotion, openId ?? "list");');
     expect(source("../features/home/SettingsTab.tsx")).toContain('useLayoutGlide(syncText ?? "", reduceMotion);');
     expect(source("../features/capture/CaptureScreen.tsx")).toContain('useLayoutGlide(sheetShape, reduceMotion, sheet ?? "");');
   });
