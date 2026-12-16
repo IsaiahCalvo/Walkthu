@@ -27,6 +27,20 @@ has run the same setup for PDFs since October 2026 (Survey `docs/PDF-R2.md`).
    - No: it copies the file into R2 after the response (Next `after()` or
      Cloudflare Pages `context.waitUntil()`) and falls back to Supabase Storage
      this time.
+   - A request starts at most four copies, smallest first, one after
+     another (`MAX_BACKGROUND_COPIES_PER_REQUEST`). A walk's details can list
+     100+ uncopied files, and starting them all at once ran past Cloudflare's
+     50 subrequests per request, so no copy landed (KAL-944). The server
+     routes that download the bytes anyway (`downloadStorageBlobViaR2`: page
+     previews, transcripts, walk packages) copy those same bytes instead of
+     downloading the file from Supabase a second time.
+   - A file under a version folder (`.../v3/...`) never changes in place, so
+     its R2 link is signed for the start of the current window of one link
+     lifetime and lives two: every open in that window gets the same URL and
+     the browser reuses what it already downloaded.
+   - On Vercel, when the platform gives no `waitUntil`, the handler waits for
+     this work after it has sent the response, so a copy is not cut off
+     halfway (`vercel-handler.ts`).
 4. Anything else (R2 off, not configured, over the cap, a status answer slower
    than 1.5 s, an upstream R2 fetch error on a proxy route, or any exception)
    and Supabase Storage serves the file exactly as before.

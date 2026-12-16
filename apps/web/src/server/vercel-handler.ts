@@ -124,17 +124,19 @@ export function createVercelNodeHandler(options?: {
     const method = (req.method || "GET").toUpperCase();
     try {
       const webReq = await nodeRequestToWebRequest(req);
-      const vercelWaitUntil = getVercelWaitUntil();
+      // Work after the response (R2 copies, cleanup). Without the platform's
+      // waitUntil the handler waits for it after the response has been sent,
+      // so a frozen function can't cut a copy off halfway (KAL-944).
+      const pending: Promise<unknown>[] = [];
       const serverRes = await handle(webReq, {
         env: getEnv(),
         waitUntil: (promise) => {
-          if (vercelWaitUntil) {
-            vercelWaitUntil(promise);
-          } else {
-            void promise.catch((err) => {
-              console.error("[vercel-api:waitUntil]", err);
-            });
-          }
+          const guarded = promise.catch((err) => {
+            console.error("[vercel-api:waitUntil]", err);
+          });
+          const vercelWaitUntil = getVercelWaitUntil();
+          if (vercelWaitUntil) vercelWaitUntil(guarded);
+          else pending.push(guarded);
         },
       });
 
@@ -142,6 +144,7 @@ export function createVercelNodeHandler(options?: {
         serverRes ?? Response.json({ error: "Not found." }, { status: 404 }),
       );
       await writeWebResponseToNodeResponse(res, finalRes, method);
+      if (pending.length > 0) await Promise.allSettled(pending);
     } catch (error) {
       console.error("[vercel-api-handler]", error);
       if (!res.headersSent) {

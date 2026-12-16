@@ -33,6 +33,12 @@ export const linkReadOps = (size: number) =>
 // Server-side proxy routes (/file, /shared/.../asset) never hand the link to
 // the browser and make at most two R2 requests (HEAD + GET fallback, or 1 GET).
 export const PROXY_FETCH_READ_OPS = 2;
+// Copies one request starts at most, smallest first, one after another. A
+// walk's details can list 100+ uncopied files; starting them all at once blew
+// through Cloudflare's 50-subrequests-per-request cap (each copy is a claim, a
+// download, a PUT and a finish) and the work after the response, so no copy
+// landed. A few per request still copies everything after a few opens.
+export const MAX_BACKGROUND_COPIES_PER_REQUEST = 4;
 // Writes one copy takes: one PUT, or start + parts + finish.
 export const copyWriteOps = (size: number) =>
   size <= PART_SIZE ? 1 : 2 + Math.ceil(size / PART_SIZE);
@@ -157,6 +163,31 @@ const toSize = (value: number | string | null) => {
   return Number.isFinite(n) && n >= 0 ? n : null;
 };
 
+// A file under a version folder (".../v3/plan.pdf") never changes in place: a
+// new version gets a new path. Its link is signed for the start of the
+// current window of `ttlSeconds` and lives two windows, so every open inside
+// one window gets the same URL and the browser can reuse what it already
+// downloaded, while a link still lives at least `ttlSeconds` (and at most
+// twice that) after it is handed out.
+export const isImmutableVersionedPath = (path: string) =>
+  /(^|\/)v\d+\//.test(path);
+
+export function stableLinkTiming(path: string, ttlSeconds: number, now: Date) {
+  const ttl = Math.max(1, Math.floor(ttlSeconds));
+  if (!isImmutableVersionedPath(path)) return { expiresIn: ttl, now };
+  const windowMs = ttl * 1000;
+  const start = new Date(Math.floor(now.getTime() / windowMs) * windowMs);
+  return { expiresIn: ttl * 2, now: start };
+}
+
+export type R2MissingCopy = { path: string; etag: string; size: number };
+
+export type R2ReadLookup = {
+  links: Map<string, string>;
+  // Paths Storage holds with no current R2 copy and no copy under way.
+  missing: R2MissingCopy[];
+};
+
 /**
  * R2 links for the paths that have a current copy and fit under the cap.
  * Paths without one start a background copy and are left out. Never throws.
@@ -166,10 +197,50 @@ export async function resolveR2ReadUrls(
   ttlSeconds: number,
   deps: R2ReadDeps = defaultR2ReadDeps(),
 ): Promise<Map<string, string>> {
+  const { links, missing } = await lookupR2ReadUrls(paths, ttlSeconds, deps);
+  scheduleR2Copies(missing, deps);
+  return links;
+}
+
+/** Starts the background copies for one request's misses (bounded). */
+export function scheduleR2Copies(
+  missing: R2MissingCopy[],
+  deps: R2ReadDeps,
+  source?: { path: string; blob: Blob; etag: string | null },
+) {
+  const config = deps.config;
+  if (!config || missing.length === 0) return;
+  const queue = [...missing]
+    .sort((a, b) => a.size - b.size)
+    .slice(0, MAX_BACKGROUND_COPIES_PER_REQUEST);
+  deps.background(async () => {
+    for (const item of queue) {
+      const bytes =
+        source &&
+        source.path === item.path &&
+        source.blob.size === item.size &&
+        (source.etag === null || source.etag === item.etag)
+          ? source.blob
+          : undefined;
+      await copyToR2(item.path, item, config, deps, bytes);
+    }
+  });
+}
+
+/**
+ * Like resolveR2ReadUrls, but hands the misses back instead of copying them,
+ * so a caller that is about to download the bytes anyway can copy those.
+ */
+export async function lookupR2ReadUrls(
+  paths: string[],
+  ttlSeconds: number,
+  deps: R2ReadDeps = defaultR2ReadDeps(),
+): Promise<R2ReadLookup> {
   const links = new Map<string, string>();
+  const missing: R2MissingCopy[] = [];
   const config = deps.config;
   const wanted = [...new Set(paths.filter(validStoragePath))];
-  if (!config || wanted.length === 0) return links;
+  if (!config || wanted.length === 0) return { links, missing };
 
   try {
     const ledger = deps.ledger();
@@ -179,11 +250,11 @@ export async function resolveR2ReadUrls(
     );
     if (!answer) {
       deps.log("status_timeout", { paths: wanted.length });
-      return links;
+      return { links, missing };
     }
     if (answer.error || !Array.isArray(answer.data)) {
       deps.log("status_failed", { message: messageOf(answer.error) });
-      return links;
+      return { links, missing };
     }
 
     const ready: { path: string; size: number }[] = [];
@@ -194,12 +265,10 @@ export async function resolveR2ReadUrls(
       if (row.copy_ready) {
         ready.push({ path: row.path, size });
       } else if (!row.copy_claimed) {
-        const expected = { etag, size };
-        const path = row.path;
-        deps.background(() => copyToR2(path, expected, config, deps));
+        missing.push({ path: row.path, etag, size });
       }
     }
-    if (ready.length === 0) return links;
+    if (ready.length === 0) return { links, missing };
 
     const readOps = deps.readOps ?? linkReadOps;
     const reads = ready.reduce((sum, item) => sum + readOps(item.size), 0);
@@ -212,22 +281,23 @@ export async function resolveR2ReadUrls(
         class_b: reads,
         message: reserved ? messageOf(reserved.error) : "timeout",
       });
-      return links;
+      return { links, missing };
     }
 
     for (const item of ready) {
       links.set(
         item.path,
-        await presignGet(config, r2KeyForStoragePath(item.path), {
-          expiresIn: ttlSeconds,
-          now: deps.now(),
-        }),
+        await presignGet(
+          config,
+          r2KeyForStoragePath(item.path),
+          stableLinkTiming(item.path, ttlSeconds, deps.now()),
+        ),
       );
     }
-    return links;
+    return { links, missing };
   } catch (error) {
     deps.log("resolve_failed", { message: messageOf(error) });
-    return new Map();
+    return { links: new Map(), missing };
   }
 }
 
@@ -268,7 +338,10 @@ export type DownloadViaR2Options = {
   bucket: StorageReadBucket;
   storagePath: string;
   ttlSeconds?: number;
+  // Tests and old callers: a plain link lookup (copies on a miss download the
+  // file again). Without it, a miss copies the bytes fetched here.
   resolveProxyUrl?: typeof resolveR2ProxyReadUrl;
+  deps?: R2ReadDeps;
   fetchImpl?: typeof fetch;
 };
 
@@ -282,7 +355,8 @@ export async function downloadStorageBlobViaR2({
   bucket,
   storagePath,
   ttlSeconds = 300,
-  resolveProxyUrl = resolveR2ProxyReadUrl,
+  resolveProxyUrl,
+  deps,
   fetchImpl = fetch,
 }: DownloadViaR2Options): Promise<{ data: Blob | null; error: unknown }> {
   if (typeof bucket.createSignedUrl === "function") {
@@ -294,7 +368,24 @@ export async function downloadStorageBlobViaR2({
       };
     }
 
-    const r2Url = await resolveProxyUrl(storagePath, ttlSeconds).catch(() => null);
+    let r2Url: string | null = null;
+    let missing: R2MissingCopy[] = [];
+    let readDeps: R2ReadDeps | null = null;
+    if (resolveProxyUrl) {
+      r2Url = await resolveProxyUrl(storagePath, ttlSeconds).catch(() => null);
+    } else {
+      try {
+        readDeps = deps ?? defaultR2ReadDeps();
+        const lookup = await lookupR2ReadUrls([storagePath], ttlSeconds, {
+          ...readDeps,
+          readOps: readDeps.readOps ?? (() => PROXY_FETCH_READ_OPS),
+        });
+        r2Url = lookup.links.get(storagePath) ?? null;
+        missing = lookup.missing;
+      } catch {
+        r2Url = null;
+      }
+    }
     if (r2Url) {
       try {
         const r2Response = await fetchImpl(r2Url, { cache: "no-store" });
@@ -312,12 +403,21 @@ export async function downloadStorageBlobViaR2({
         cache: "no-store",
       });
       if (storageResponse.ok) {
-        return { data: await storageResponse.blob(), error: null };
+        const blob = await storageResponse.blob();
+        if (readDeps && missing.length > 0) {
+          scheduleR2Copies(missing, readDeps, {
+            path: storagePath,
+            blob,
+            etag: normalizeEtag(storageResponse.headers.get("etag")),
+          });
+        }
+        return { data: blob, error: null };
       }
       await storageResponse.body?.cancel();
     } catch {
       // Fall through to bucket.download below.
     }
+    if (readDeps && missing.length > 0) scheduleR2Copies(missing, readDeps);
   }
 
   return bucket.download(storagePath);
@@ -364,6 +464,9 @@ export async function copyToR2(
   expected: { etag: string; size: number },
   config: R2Config,
   deps: Pick<R2ReadDeps, "ledger" | "download" | "log" | "fetchImpl">,
+  // The same bytes, already downloaded from Storage for this request: copied
+  // as they are, so the copy costs no second Supabase download.
+  bytes?: Blob,
 ): Promise<string> {
   const ledger = deps.ledger();
   let outcome = "failed";
@@ -382,7 +485,15 @@ export async function copyToR2(
     let etag: string | null = null;
     let size = 0;
     try {
-      const res = await deps.download(path);
+      const res = bytes
+        ? new Response(bytes.stream(), {
+            headers: {
+              etag: `"${expected.etag}"`,
+              "content-length": String(bytes.size),
+              "content-type": bytes.type || "application/octet-stream",
+            },
+          })
+        : await deps.download(path);
       if (!res.ok || !res.body) {
         await res.body?.cancel();
         outcome = `download_${res.status}`;
