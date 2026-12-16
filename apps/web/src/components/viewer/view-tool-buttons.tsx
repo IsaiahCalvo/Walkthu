@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useBackLayer } from "@/lib/back-layer";
+import { useLightPopover } from "@/lib/dismiss-rules";
+import { useExitCopyRef } from "@/lib/exit-copy";
+import { useRef, useState } from "react";
 import { PAGE_GRID_SIZES, type PageGridSize } from "./page-grid";
 import { viewToolWord } from "./view-card-layout";
 
@@ -45,25 +48,12 @@ export function PageGridButton({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inStrip = placement === "strip";
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const close = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setMenuOpen(false);
-    };
-    // In the strip the menu takes Escape first, so Escape closes the menu,
-    // then the strip.
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      if (inStrip) event.stopPropagation();
-      setMenuOpen(false);
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", closeOnEscape, inStrip);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", closeOnEscape, inStrip);
-    };
-  }, [menuOpen, inStrip]);
+  // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
+  // the menu and still does its job, and Escape closes this menu before the
+  // card or strip under it (R5).
+  useLightPopover(menuOpen, { refs: [rootRef], close: () => setMenuOpen(false) });
+  useBackLayer(menuOpen, () => setMenuOpen(false));
+  const menuExitRef = useExitCopyRef<HTMLDivElement>("menu");
 
   const gridOn = size !== "off";
   const menuPlace = inStrip
@@ -78,8 +68,10 @@ export function PageGridButton({
     >
       {menuOpen ? (
         <div
+          ref={menuExitRef}
           role="menu"
           aria-label="Page grid"
+          data-side={inStrip ? undefined : "top"}
           className={`absolute ${menuPlace} z-[90] w-44 rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)]`}
         >
           {[{ id: "off" as const, label: "No grid", hint: "" }, ...PAGE_GRID_SIZES].map((option) => (

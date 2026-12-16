@@ -120,7 +120,8 @@ describe("menus leave the same way (M4)", () => {
 
   it("gives every menu and popover the menu entrance by default", () => {
     const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8");
-    expect(css).toMatch(/:where\(\[role="menu"\], \[role="listbox"\]\[data-popover\], \[data-popover\]\) \{\s*animation: wt-menu-in var\(--motion-menu\) var\(--ease-out\);/);
+    expect(css).toMatch(/:where\(\[role="menu"\]\) \{\s*animation: wt-menu-in var\(--motion-menu\) var\(--ease-out\);/);
+    expect(css).toMatch(/:where\(\[data-popover\]\) \{\s*animation: wt-pop-in var\(--motion-menu\) var\(--ease-out\);/);
     expect(css).toMatch(/\[data-exit-copy="menu"\]\[data-leaving\] \{\s*animation: wt-menu-out var\(--motion-menu-exit\) var\(--ease-in\) forwards;/);
   });
 });

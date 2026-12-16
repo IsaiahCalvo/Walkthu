@@ -693,9 +693,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   data-testid="viewer-viewport"
                   data-active-page-key={activePageKey ?? undefined}
                   // The page area for the dismiss rules (lib/dismiss-rules.ts,
-                  // R2): a bare press here while a menu is open only closes it.
-                  data-page-surface=""
-                  data-interaction-mode={activeTool}
+                  // R2, Survey's names): a bare press here while a menu is
+                  // open only closes it; the Pan tool is exempt.
+                  data-mobile-pdf-surface=""
+                  data-interaction-mode={activeTool === "pan" ? "Pan" : activeTool}
                   // Clipped with clip-path, not overflow: when a panel takes
                   // its room, the drawing keeps showing in the strip until
                   // the panel slides over it (lib/panel-glide.ts). The left

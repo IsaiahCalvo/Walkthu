@@ -1655,16 +1655,87 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 /* Every menu and listed popover arrives the same way, at no specificity, so
    a component's own animation still wins (Survey motion.css, MENUS AND
    POPOVERS): 100ms, an 8px slide from its button, on the ease-out curve.
-   data-popover marks a popover that is not a menu (a colour card, a list
-   that drops from a field); data-side="top" one that opens upward. */
+   data-popover marks a popover that is not a menu (a colour card, a tool
+   card, a list that drops from a field); data-side="top" one that opens
+   upward. A popover slides on `transform`, so one centred with a translate
+   class (-translate-x-1/2) keeps its place while it moves. */
+@keyframes wt-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes wt-pop-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes wt-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes wt-pop-out-up {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes wt-pop-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+@keyframes wt-pop-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+@keyframes wt-pop-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+@keyframes wt-pop-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  :where([role="menu"], [role="listbox"][data-popover], [data-popover]) {
+  :where([role="menu"]) {
     animation: wt-menu-in var(--motion-menu) var(--ease-out);
   }
-  :where([role="menu"][data-side="top"], [data-popover][data-side="top"]) {
+  :where([role="menu"][data-side="top"]) {
     animation-name: wt-menu-in-up;
   }
-  :where([data-popover="fade"]) {
-    animation-name: wt-scrim-in;
+  :where([data-popover]) {
+    animation: wt-pop-in var(--motion-menu) var(--ease-out);
   }
+  :where([data-popover][data-side="top"]) {
+    animation-name: wt-pop-in-up;
+  }
+  :where([data-popover][data-side="left"]) {
+    animation-name: wt-pop-in-left;
+  }
+  :where([data-popover][data-side="right"]) {
+    animation-name: wt-pop-in-right;
+  }
+}
+[data-exit-copy="menu"][data-popover][data-leaving] {
+  animation-name: wt-pop-out;
+}
+[data-exit-copy="menu"][data-popover][data-side="top"][data-leaving] {
+  animation-name: wt-pop-out-up;
+}
+[data-exit-copy="menu"][data-popover][data-side="left"][data-leaving] {
+  animation-name: wt-pop-out-left;
+}
+[data-exit-copy="menu"][data-popover][data-side="right"][data-leaving] {
+  animation-name: wt-pop-out-right;
 }

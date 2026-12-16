@@ -1,5 +1,6 @@
 "use client";
 
+import { useExitCopyRef } from "@/lib/exit-copy";
 import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -65,6 +66,8 @@ function CommentBox({
   const ref = useRef<HTMLTextAreaElement>(null);
   const mention = mentionQueryAt(text, caret);
   const matches = mention ? matchPeople(people, mention.query, picked.map((p) => p.id)) : [];
+  // The @-mention list drops in and out as a menu does (lib/exit-copy.ts).
+  const mentionExitRef = useExitCopyRef<HTMLDivElement>("menu");
   const trimmed = text.trim();
 
   const pick = (person: CommentPerson) => {
@@ -112,7 +115,7 @@ function CommentBox({
         className={`w-full resize-y rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-[6px] text-[13px] text-[var(--text-primary)] outline-none ${FIELD_FOCUS}`}
       />
       {matches.length > 0 ? (
-        <div role="listbox" aria-label="People on this walkthrough" className="absolute left-0 right-0 z-10 rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] py-1 shadow-lg">
+        <div ref={mentionExitRef} role="listbox" aria-label="People on this walkthrough" data-popover="" className="absolute left-0 right-0 z-10 rounded-[var(--radius-md)] border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] py-1 shadow-[var(--shadow-popover)]">
           {matches.map((person) => (
             <button
               key={person.id}
