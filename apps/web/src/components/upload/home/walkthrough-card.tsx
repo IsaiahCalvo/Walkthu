@@ -254,13 +254,19 @@ export function WalkthroughCard({
         <span className="truncate text-[13px] font-semibold leading-[1.2]" style={{ color: "var(--ink)" }}>
           {w.name}
         </span>
-        {/* A phone has no columns: the project and the date go under the name. */}
+        {/* A phone has no columns: the project and the date go under the name,
+            and its labels under them (Survey's phone card). */}
         <span
           className="hidden truncate text-[12px] leading-[1.4] phone:block"
           style={{ color: "var(--ink-muted)" }}
         >
           {[project || null, editedDate || null].filter(Boolean).join(" · ") || " "}
         </span>
+        {labels.length ? (
+          <span className="mt-1 hidden gap-1 overflow-hidden phone:flex" data-phone-labels="">
+            {labels.slice(0, 3).map((label) => <span key={label} className="home-tag-chip">{label}</span>)}
+          </span>
+        ) : null}
       </span>
       {columns.keys.map(cell)}
       <span aria-hidden="true" className="phone:hidden" />

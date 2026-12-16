@@ -370,9 +370,11 @@ export function HomeIndex({
   // Documents is the page on screen and the key isn't meant for a field.
   const selectAllRef = useRef<() => void>(() => {});
   const clearRef = useRef<() => void>(() => {});
+  const exitRef = useRef<() => void>(() => {});
   useEffect(() => {
     selectAllRef.current = () => setSelection(new Set(visibleIds));
     clearRef.current = () => setSelection(new Set());
+    exitRef.current = onExitSelectMode;
   });
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -382,8 +384,10 @@ export function HomeIndex({
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "a") {
         event.preventDefault();
         selectAllRef.current();
-      } else if (event.key === "Escape" && !selectMode) {
-        clearRef.current();
+      } else if (event.key === "Escape") {
+        // Esc leaves Select mode, as Survey's does; out of it, it lets go.
+        if (selectMode) exitRef.current();
+        else clearRef.current();
       }
     }
     window.addEventListener("keydown", onKeyDown);

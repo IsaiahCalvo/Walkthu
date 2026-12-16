@@ -281,8 +281,10 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
   const onToggleAll = () => setSelected(toggleAll(selected, visibleKeys));
   const can = busy ? "Working…" : true;
   const foreverCan = busy ? "Working…" : picked.some(({ kind }) => kind === "project") ? PROJECT_FOREVER_IN_SURVEY : true;
-  const selectToggle = entries?.length ? (
-    <SelectToggle active={selectMode} onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())} />
+  // Survey's Archive keeps Select on the count's line, as Documents does
+  // (KAL-907 round 4): the same 24px box; a phone keeps its own row.
+  const selectToggle = (look: "word" | "count") => entries?.length ? (
+    <SelectToggle look={look} active={selectMode} onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())} />
   ) : null;
   const docCount = documents?.length ?? 0;
   const projectCount = projects.length;
@@ -300,13 +302,16 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
       <header className={`${PAGE_HEAD} phone:flex-wrap phone:gap-3 phone:px-3`}>
         <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
           <h1 className={PAGE_TITLE}>Archive</h1>
-          <p className={PAGE_HEAD_COUNT} data-testid="archive-count">{countLabel}</p>
+          <div className={`${PAGE_HEAD_COUNT} gap-2.5`} data-testid="archive-count-row">
+            <span className="leading-[1.4]" data-testid="archive-count">{countLabel}</span>
+            {phone ? null : selectToggle("count")}
+          </div>
         </div>
         <div className={`${PAGE_HEAD_ACTIONS} phone:w-full phone:flex-wrap`}>
           {/* On a phone the Select-mode actions take the search field's
               row, and Done stays first in it (Survey's hub head). */}
           {phone && selectMode ? null : <HomeSearchField label="Search archive" value={query} onChange={setQuery} />}
-          {phone ? selectToggle : null}
+          {phone ? selectToggle("word") : null}
           {holding ? (
             <SelectModeBar
               phone={phone}
@@ -321,7 +326,6 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
               ]}
             />
           ) : null}
-          {phone ? null : selectToggle}
         </div>
       </header>
       {projectCount ? (
