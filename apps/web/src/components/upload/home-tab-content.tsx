@@ -56,6 +56,8 @@ import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
 import { homeViewCounts, type HomeView } from "./home/home-views";
+import { labelCounts, useHomeLabels } from "./home/home-labels";
+import { EMPTY_HOME_FILTER, pickRailLabel, railLabel, type HomeFilter } from "./home/home-filter-model";
 import { linkProjectWalk, newProjectWalk } from "@/lib/suite/project-client";
 import { ArchivePanel } from "./home/archive-panel";
 import { DocumentSendDialog } from "./home/document-send-dialog";
@@ -206,6 +208,9 @@ export function HomeTabContent({
   const [searchRefresh, setSearchRefresh] = useState(0);
   // All files, Shared by me or Shared with me (the side menu's Documents fold).
   const [homeView, setHomeView] = useState<HomeView>("all");
+  // Filter's Project, Labels and Edited (KAL-907 round 4); the rail's
+  // Labels group picks a label through it.
+  const [homeFilter, setHomeFilter] = useState<HomeFilter>(EMPTY_HOME_FILTER);
 
   function handleSearchQueryChange(nextQuery: string) {
     setSearchQuery(nextQuery);
@@ -907,6 +912,17 @@ export function HomeTabContent({
     () => homeViewCounts(shownSection === "home" ? filteredWalkthroughs : visibleWalkthroughs, user.id),
     [shownSection, filteredWalkthroughs, visibleWalkthroughs, user.id],
   );
+  // This person's labels (KAL-907 round 4), shared by the list and the
+  // rail's Labels group, counted over the same rows as All files.
+  const labelSource = useMemo(
+    () => (displayedSearchResults ? [...visibleWalkthroughs, ...displayedSearchResults] : visibleWalkthroughs),
+    [displayedSearchResults, visibleWalkthroughs],
+  );
+  const homeLabels = useHomeLabels(labelSource, (text) => setActionNotice({ kind: "error", text }));
+  const labelRows = useMemo(
+    () => labelCounts(homeLabels.byDoc, (shownSection === "home" ? filteredWalkthroughs : visibleWalkthroughs).map(({ id }) => id)),
+    [homeLabels, shownSection, filteredWalkthroughs, visibleWalkthroughs],
+  );
 
   return (
     <div
@@ -921,7 +937,20 @@ export function HomeTabContent({
         onStorage={() => setPicker("storage")}
         templateCount={templates.length}
         walkthroughCount={sidebarWalkthroughCount}
-        documentsNav={{ view: homeView, counts: viewCounts, onView: setHomeView }}
+        documentsNav={{
+          view: homeView,
+          counts: viewCounts,
+          onView: (next) => {
+            setHomeView(next);
+            // A view picked from the rail shows that view whole.
+            if (railLabel(homeFilter)) setHomeFilter({ ...homeFilter, labels: [] });
+          },
+          labels: {
+            rows: labelRows,
+            picked: railLabel(homeFilter),
+            onPick: (label) => setHomeFilter(pickRailLabel(homeFilter, label)),
+          },
+        }}
       />
 
       {shownSection === "projects" ? <ProjectsPanel
@@ -1002,6 +1031,9 @@ export function HomeTabContent({
           userId={user.id}
           view={homeView}
           onViewChange={setHomeView}
+          filter={homeFilter}
+          onFilterChange={setHomeFilter}
+          labels={homeLabels}
           initialUpdatedAtReferenceTimeMs={initialUpdatedAtReferenceTimeMs}
           walkthroughs={visibleWalkthroughs}
           searchResults={displayedSearchResults}

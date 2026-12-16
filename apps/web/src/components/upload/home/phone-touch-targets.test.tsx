@@ -243,7 +243,7 @@ describe("Phone 44px touch targets (#411)", () => {
     expect(more.className).toContain("phone:min-w-[44px]");
     // The view switch sits in the column heads, which a phone hides (as
     // Survey's phone list has none); a finger still gets 44px elsewhere.
-    const view = screen.getByRole("button", { name: "Grid view" });
+    const view = screen.getByRole("button", { name: "List view" });
     expect(view.className).toContain("pointer-coarse:min-h-[44px]");
     expect(view.className).toContain("pointer-coarse:min-w-[44px]");
     expect(view.closest('[data-testid="home-ledger-head"]')?.className).toContain("phone:hidden");

@@ -39,7 +39,7 @@ describe("HomeIndex", () => {
       />,
     );
 
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1+ document");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1+ file");
 
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
 
@@ -136,7 +136,7 @@ describe("HomeIndex", () => {
   it("shows the first-walkthrough empty state in the list's card before any document", () => {
     const onJumpToTemplates = vi.fn();
     render(<HomeIndex {...baseProps()} walkthroughs={[]} onJumpToTemplates={onJumpToTemplates} />);
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("No documents yet");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 files");
     expect(screen.getByTestId("home-first-walkthrough")).toBeTruthy();
     expect(screen.queryByTestId("select-mode-toggle")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Set up a template" }));
@@ -154,30 +154,30 @@ describe("HomeIndex", () => {
         ]}
       />,
     );
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 files");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "Pass28" } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 files");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "zzz" } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 3 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 3 files");
     expect(screen.getByText("No documents match.")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(screen.queryByText("No documents match.")).toBeNull();
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 files");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "   " } });
     expect(screen.queryByText("No documents match.")).toBeNull();
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 files");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: " Pass28 " } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 files");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "" } });
     expect(screen.queryByRole("button", { name: "Draft" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Ready" })).toBeNull();
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 files");
   });
 });
 

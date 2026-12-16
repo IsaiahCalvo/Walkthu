@@ -2,7 +2,9 @@
 
 import type { ReactNode } from "react";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
-import { fmtLongDate, fmtSize } from "./home-formatters";
+import { fmtLongDate, fmtSize, relativeTime } from "./home-formatters";
+import { LabelCell } from "./home-label-bits";
+import type { AnchorRect } from "./home-popover";
 import { buttonClass, LABEL } from "./home-control-classes";
 import type { Walkthrough } from "./home-types";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
@@ -24,18 +26,28 @@ export function WalkthroughPreviewPane({
   walkthrough: w,
   onClose,
   onOpen,
-  onOpenMenu,
   onShare,
+  onDownload,
+  labels,
+  onLabels,
+  nowMs,
 }: {
   walkthrough: Walkthrough;
   /** Kept for callers; the pane shows Survey's absolute dates. */
   updatedAtReferenceTimeMs?: number;
   onClose: () => void;
   onOpen: () => void;
-  /** The same ⋯ menu as the row's. */
+  /** Kept for callers: Download took the ⋯'s place (KAL-907 round 4). */
   onOpenMenu?: (at: { x: number; y: number; touch: boolean }) => void;
   /** Share this document (the row menu's Share…), Survey's square Share. */
   onShare?: () => void;
+  /** Download its plan file, Survey's square Download after Share. */
+  onDownload?: () => void;
+  /** This person's labels on it; with onLabels the Labels fact shows. */
+  labels?: readonly string[];
+  onLabels?: (rect: AnchorRect, opener: HTMLElement) => void;
+  /** Now, for Last opened. */
+  nowMs?: number;
 }) {
   // Survey's meta line: "Project · size · N pages", each part when known.
   const pages = w.stats?.floors ?? 0;
@@ -86,15 +98,27 @@ export function WalkthroughPreviewPane({
           priority
         />
       </div>
-      <dl className="mt-3.5 grid flex-none gap-2.5">
+      {/* Survey's facts, in its order: Last edited, Created, Last opened,
+          Labels. */}
+      <dl className="mt-3.5 grid flex-none gap-2.5" data-testid="walkthrough-preview-facts">
         <Fact label="Last edited">{fmtLongDate(w.updated_at) || "—"}</Fact>
-        {w.created_at ? <Fact label="Created">{fmtLongDate(w.created_at)}</Fact> : null}
+        <Fact label="Created">{fmtLongDate(w.created_at) || "—"}</Fact>
+        <Fact label="Last opened" testId="walkthrough-preview-opened">
+          {w.opened_at ? relativeTime(w.opened_at, nowMs) : "Not opened yet"}
+        </Fact>
+        {onLabels ? (
+          <div className="min-w-0">
+            <dt className={LABEL}>Labels</dt>
+            <dd className="mt-[3px] flex min-w-0">
+              <LabelCell labels={labels ?? []} onOpen={onLabels} />
+            </dd>
+          </div>
+        ) : null}
       </dl>
       {/* Soaks up spare height so Open stays at the foot, as in Survey. */}
       <div className="min-h-0 flex-1" />
       {/* Survey's footer: Open file filling the width, then its 28px square
-          icon buttons (Share; Walkthru exports from the open document, so
-          its ⋯ menu takes Download's place). */}
+          icon buttons, Share and Download. */}
       <div className="mt-3.5 flex flex-none gap-2" data-testid="walkthrough-preview-footer">
         <button
           type="button"
@@ -116,24 +140,18 @@ export function WalkthroughPreviewPane({
             {ACTION_ICONS.share}
           </button>
         ) : null}
-        {onOpenMenu ? (
+        {onDownload ? (
           <button
             type="button"
-            aria-label="More actions"
-            title="More actions"
-            aria-haspopup="menu"
-            data-testid="walkthrough-preview-more"
-            onClick={(event) => {
-              const rect = event.currentTarget.getBoundingClientRect();
-              onOpenMenu({ x: rect.right - 180, y: rect.top - 4, touch: false });
-            }}
+            aria-label="Download"
+            data-tip="Download the plan file"
+            data-tip-side="above"
+            data-testid="walkthrough-preview-download"
+            data-home-download=""
+            onClick={onDownload}
             className={SQUARE_BUTTON}
           >
-            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
-              <circle cx="3.5" cy="8" r="1.4" />
-              <circle cx="8" cy="8" r="1.4" />
-              <circle cx="12.5" cy="8" r="1.4" />
-            </svg>
+            {ACTION_ICONS.download}
           </button>
         ) : null}
       </div>
@@ -148,9 +166,9 @@ export function WalkthroughPreviewPane({
   );
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+function Fact({ label, children, testId }: { label: string; children: ReactNode; testId?: string }) {
   return (
-    <div className="min-w-0">
+    <div className="min-w-0" data-testid={testId}>
       <dt className={LABEL}>{label}</dt>
       <dd className="mt-[3px] truncate text-[12px] tabular-nums" style={{ color: "var(--ink)" }}>
         {children}

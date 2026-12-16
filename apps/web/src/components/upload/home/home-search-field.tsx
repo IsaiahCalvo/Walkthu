@@ -19,6 +19,7 @@ export const SEARCH_HINT =
  */
 export function HomeSearchField({
   label,
+  placeholder,
   value,
   onChange,
   controlKey,
@@ -26,6 +27,10 @@ export function HomeSearchField({
   compact = false,
 }: {
   label: string;
+  /** Words in the empty field, when they differ from its label (Survey's
+   * Documents: "Search documents" on a field labelled "Search documents
+   * and labels"). */
+  placeholder?: string;
   value: string;
   onChange: (value: string) => void;
   /** Home's page head glides its controls by this key (use-home-glide). */
@@ -72,7 +77,8 @@ export function HomeSearchField({
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={compact ? "Search" : label}
+        aria-label={placeholder && placeholder !== label ? label : undefined}
+        placeholder={compact ? "Search" : placeholder ?? label}
         className={`h-7 w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper)] pl-[30px] pr-[9px] text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--text-muted)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)] focus:outline-solid focus:outline-2 focus:outline-offset-1 focus:outline-[var(--focus)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:h-auto phone:min-h-[44px] phone:text-[14px] ${documents ? `text-ellipsis ${hintRoom} h-7! min-h-7! desk:text-[12px]! phone:text-[16px]! phone:placeholder:text-[12px] max-[360px]:pl-2! max-[360px]:pr-1!` : ""}`}
       />
       {documents && !value && (

@@ -142,9 +142,10 @@ describe("Home's list glides instead of jumping (KAL-865)", () => {
     expect(translateOf(fake.on(screen.getByTestId("dropzone")).at(-1)!)).toBe("0px 30px");
   });
 
-  it("a switch to Grid fades the new results in instead of sliding every card", () => {
+  it("a switch to Tiles fades the new results in instead of sliding every card", () => {
     render(<HomeIndex {...props()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Grid view" }));
+    fireEvent.click(screen.getByRole("button", { name: "List view" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Tiles" }));
     const results = card("a").closest(".overflow-y-auto") as HTMLElement;
     expect(fake.on(results)[0].keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
     expect(fake.on(card("a"))).toHaveLength(0);

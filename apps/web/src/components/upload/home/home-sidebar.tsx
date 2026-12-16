@@ -8,6 +8,7 @@ import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-ch
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { cachedDropProjects, isDocumentDrag, readDropProjects, useDocumentDrag } from "./document-drag";
 import { Expander } from "@/components/ui/expander";
+import { LabelGlyph } from "./home-label-bits";
 import {
   docsNavCountPlacement,
   docsNavHasActive,
@@ -41,11 +42,23 @@ const COUNT = "ml-auto flex-none text-[11px] tabular-nums text-[var(--ink-muted)
 const SUB_ROW =
   "relative flex h-[28.8px] w-full min-w-0 items-center gap-1.5 rounded-[6px] pl-[30px] pr-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px]";
 
+/** The Labels group's head (Survey's .home-nav-group): 6px above it, its
+ * chevron where a row's icon sits, 11px semibold quiet words. */
+const GROUP_ROW =
+  "mt-1.5 flex h-[27.4px] w-full min-w-0 items-center gap-1.5 rounded-[6px] pl-3 pr-2 text-left text-[11px] font-semibold leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px]";
+
 /** The Documents fold's rows and their counts (null: still loading). */
 export type DocumentsNav = {
   view: HomeView;
   counts: HomeViewCounts;
   onView: (view: HomeView) => void;
+  /** The Labels group (KAL-907 round 4, Survey's): each label with how
+   * many listed files carry it; picking one filters the list by it. */
+  labels?: {
+    rows: ReadonlyArray<{ label: string; count: number }>;
+    picked: string | null;
+    onPick: (label: string) => void;
+  };
 };
 
 /**
@@ -107,7 +120,9 @@ export function EditorialSidebar({
   const channel = webReleaseChannel();
   const nightly = channel === "nightly";
   const view = documentsNav?.view ?? "all";
-  const [docsNavOpen, toggleDocsNav] = useDocsNavOpen(section === "home" && docsNavHasActive(view));
+  const pickedLabel = documentsNav?.labels?.picked ?? null;
+  const [docsNavOpen, toggleDocsNav] = useDocsNavOpen(section === "home" && (docsNavHasActive(view) || Boolean(pickedLabel)));
+  const [labelsOpen, setLabelsOpen] = useState(true);
   const allCount = loading ? null : (documentsNav ? documentsNav.counts.all : walkthroughCount);
   const counts: HomeViewCounts = loading
     ? PENDING_VIEW_COUNTS
@@ -200,7 +215,7 @@ export function EditorialSidebar({
         <Expander open={docsNavOpen}>
           <div className="mb-1.5 flex flex-col gap-px pt-0.5" data-home-nav="">
             {HOME_VIEWS.map((key) => {
-              const picked = section === "home" && view === key;
+              const picked = section === "home" && view === key && !pickedLabel;
               return (
                 <button
                   key={key}
@@ -220,6 +235,46 @@ export function EditorialSidebar({
                 </button>
               );
             })}
+            {documentsNav?.labels ? (
+              <>
+                <button
+                  type="button"
+                  data-home-nav-group="labels"
+                  aria-expanded={labelsOpen}
+                  onClick={() => setLabelsOpen((open) => !open)}
+                  className={`${GROUP_ROW} ${PICK_OFF}`}
+                >
+                  <ChevronIcon open={labelsOpen} />
+                  Labels
+                </button>
+                <Expander open={labelsOpen}>
+                  <div className="flex flex-col gap-px" data-home-nav-labels="">
+                    {documentsNav.labels.rows.length ? documentsNav.labels.rows.map((row) => {
+                      const picked = section === "home" && Boolean(pickedLabel) && pickedLabel!.toLowerCase() === row.label.toLowerCase();
+                      return (
+                        <button
+                          key={row.label}
+                          type="button"
+                          data-home-label={row.label}
+                          aria-current={picked ? "true" : undefined}
+                          onClick={() => {
+                            documentsNav.labels?.onPick(row.label);
+                            onChange("home");
+                          }}
+                          className={`${SUB_ROW} ${picked ? PICK_ON : PICK_OFF}`}
+                        >
+                          <span aria-hidden="true" className="inline-flex shrink-0"><LabelGlyph size={11} /></span>
+                          <span className="min-w-0 flex-1 truncate">{row.label}</span>
+                          <span className={`${COUNT} phone:hidden`}>{row.count}</span>
+                        </button>
+                      );
+                    }) : (
+                      <p className="py-1 pl-[30px] pr-2 text-[11px] leading-[1.4] text-[var(--ink-muted)]" data-testid="home-nav-labels-empty">No labels yet</p>
+                    )}
+                  </div>
+                </Expander>
+              </>
+            ) : null}
           </div>
         </Expander>
       </div>

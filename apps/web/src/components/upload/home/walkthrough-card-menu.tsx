@@ -5,10 +5,12 @@ import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
 import { HomeRowMenu, type RowMenuItem } from "./home-row-menu";
 
-export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "move" | "copy" | "delete" | "send-survey" | "send-plot";
+export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "download" | "labels" | "move" | "copy" | "delete" | "send-survey" | "send-plot";
 
 /** The rows a menu for several picked documents keeps (KAL-932). */
-const BULK_ACTIONS: readonly WalkthroughCardAction[] = ["duplicate", "share", "move", "copy", "delete"];
+const BULK_ACTIONS: readonly WalkthroughCardAction[] = ["duplicate", "share", "download", "labels", "move", "copy", "delete"];
+/** Rows that show only when Home can run them (Download, Add labels…). */
+const OPTIONAL_ACTIONS: readonly WalkthroughCardAction[] = ["download", "labels"];
 
 export type WalkthroughCardMenuState = {
   walkthroughId: string;
@@ -60,6 +62,17 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
     action: "share",
     label: "Share…",
     icon: ACTION_ICONS.share,
+  },
+  // KAL-907 round 4, as Survey's row menu: the plan file, and labels.
+  {
+    action: "download",
+    label: "Download",
+    icon: ACTION_ICONS.download,
+  },
+  {
+    action: "labels",
+    label: "Add labels…",
+    icon: ACTION_ICONS.label,
   },
   // One icon set (components/ui/action-icons.tsx): Survey's glyphs.
   {
@@ -120,6 +133,7 @@ export function WalkthroughCardMenu({
   deleteReason = WALKTHROUGH_DELETE_NOT_ALLOWED,
   count = 1,
   canMove = true,
+  extras = [],
   onAction,
   onClose,
   onExplain,
@@ -139,6 +153,8 @@ export function WalkthroughCardMenu({
   count?: number;
   /** False hides Move and Copy (no projects to put a document in here). */
   canMove?: boolean;
+  /** Download and Add labels… show only when listed here. */
+  extras?: readonly WalkthroughCardAction[];
   onAction: (action: WalkthroughCardAction, walkthroughId: string) => void;
   onClose: () => void;
   /** Says why a tapped row is off (a finger sees no tooltip). */
@@ -148,6 +164,7 @@ export function WalkthroughCardMenu({
   const items: RowMenuItem[] = ITEMS
     .filter((item) =>
       (canMove || (item.action !== "move" && item.action !== "copy")) &&
+      (!OPTIONAL_ACTIONS.includes(item.action) || extras.includes(item.action)) &&
       (!bulk || BULK_ACTIONS.includes(item.action)))
     .map((item) => ({
       key: item.action,

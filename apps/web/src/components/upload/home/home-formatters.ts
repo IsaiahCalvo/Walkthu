@@ -94,3 +94,21 @@ export function fmtLongDate(iso: string | null | undefined): string {
   const d = validDate(iso);
   return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
 }
+
+/** Survey's relative time (homeLibrary.js relativeTime), for Last opened and
+ * Created: "Just now", "3 mins ago", "2 hours ago", "Yesterday", "4 days
+ * ago", then the date. Empty when unknown. */
+export function relativeTime(iso: string | number | null | undefined, now = Date.now()): string {
+  const t = typeof iso === "number" ? iso : iso ? Date.parse(iso) : 0;
+  if (!t || Number.isNaN(t)) return "";
+  const diff = Math.max(0, now - t);
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return "Just now";
+  if (min < 60) return `${min} min${min === 1 ? "" : "s"} ago`;
+  const hours = Math.floor(min / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days} days ago`;
+  return new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}

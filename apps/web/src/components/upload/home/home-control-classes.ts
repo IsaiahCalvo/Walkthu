@@ -127,6 +127,12 @@ export const LEDGER_ROW = "border-b border-l-2 border-b-[var(--rule)] border-l-t
 // On phones the menu takes the checkbox slot and the picture moves to the
 // end. Reserve that column even while the thumbnail is loading.
 export const DOCUMENT_ROW = `${LEDGER_ROW} phone:grid-cols-[22px_minmax(0,1fr)_52px]! phone:gap-2 phone:py-2 phone:pl-1 phone:pr-2.5 phone:border-l-0`;
+/** A Documents row's wrapper, which holds the row's grid (round 4): the
+ * same phone columns as the row, so its subgrid row lines up on a phone. */
+export const DOCUMENT_ROW_GRID = "items-center border-l-2 border-l-transparent phone:border-l-0 phone:grid-cols-[22px_minmax(0,1fr)_52px]! phone:gap-2";
+/** The row's own button inside that wrapper: the line under it; the
+ * wrapper keeps the 2px edge, so the tracks line up with the heads'. */
+export const DOCUMENT_ROW_BUTTON = "border-b border-b-[var(--rule)] phone:grid-cols-[22px_minmax(0,1fr)_52px]! phone:gap-2 phone:py-2 phone:pl-1 phone:pr-2.5";
 export const DOCUMENT_PICTURE = "flex items-center justify-center phone:order-last phone:h-[54px] phone:overflow-hidden";
 export const DOCUMENT_FILE = "flex min-w-0 flex-col justify-center px-[14px] py-3 phone:p-0";
 

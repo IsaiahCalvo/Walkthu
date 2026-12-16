@@ -133,7 +133,7 @@ describe("HomeTabContent search across unloaded pages (#592)", () => {
     // The row and the Preview pane both name it.
     expect((await screen.findAllByText("Older Building 51")).length).toBeGreaterThan(0);
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe(
-      "1 of 50+ documents",
+      "1 of 50+ files",
     );
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("1");
 

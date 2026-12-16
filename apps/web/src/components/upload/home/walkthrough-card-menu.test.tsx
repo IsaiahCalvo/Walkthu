@@ -50,7 +50,7 @@ describe("walkthrough card menu", () => {
     renderHome({ onWalkthroughAction });
     fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    expect(items).toEqual(["Open", "Rename…", "Duplicate", "Share…", "Move to project…", "Copy to project…", "Send to Survey", "Send to Plot", "Delete forever…"]);
+    expect(items).toEqual(["Open", "Rename…", "Duplicate", "Share…", "Download", "Add labels…", "Move to project…", "Copy to project…", "Send to Survey", "Send to Plot", "Delete forever…"]);
     fireEvent.click(screen.getByRole("menuitem", { name: "Rename…" }));
     expect(onWalkthroughAction).toHaveBeenCalledWith("rename", card);
     expect(screen.queryByRole("menu")).toBeNull();

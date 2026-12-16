@@ -2,9 +2,13 @@
 
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
-import { fmtEditedTime, fmtLongDate, fmtSize } from "./home-formatters";
+import { RowPictureHeight } from "../row-picture-height";
+import { fmtEditedTime, fmtLongDate, fmtSize, relativeTime } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
-import { DOCUMENT_ROW, DOCUMENT_PICTURE, DOCUMENT_FILE, ledgerGridClass } from "./home-control-classes";
+import { DOCUMENT_ROW_BUTTON, DOCUMENT_ROW_GRID, DOCUMENT_PICTURE, DOCUMENT_FILE } from "./home-control-classes";
+import { DEFAULT_HOME_COLUMNS, DENSITY_ROW, homeLedgerColumns, type HomeDensity, type LedgerColumns } from "./home-columns";
+import { LabelCell } from "./home-label-bits";
+import type { AnchorRect } from "./home-popover";
 import { SelectCheckbox } from "./select-mode-bar";
 import { menuAtButton, ROW_MORE_BUTTON, type RowMenuAt } from "./home-row-menu";
 import { MoreDots } from "@/components/ui/action-icons";
@@ -17,22 +21,28 @@ export function WalkthroughCard({
   selectMode,
   selected,
   picked = false,
-  compact = false,
   onClick,
   onOpen,
   onOpenIntent,
   onOpenMenu,
   drag,
+  density = "medium",
+  columns = DEFAULT_LEDGER,
+  labels = NO_LABELS,
+  onLabels,
+  nowMs,
+  meta,
 }: {
   w: Walkthrough;
   /** Kept for callers; the list shows Survey's absolute times. */
   updatedAtReferenceTimeMs?: number;
+  /** list: one row of the list; grid: a tile (Survey's Tiles). */
   layout: "list" | "grid";
   selectMode: boolean;
   selected: boolean;
   /** The one shown in the Preview pane: it takes the selected fill. */
   picked?: boolean;
-  /** The Preview pane is open beside the list: Survey's preview columns. */
+  /** Kept for callers: the columns now come from `columns`. */
   compact?: boolean;
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Double-click or Enter: open it, whatever a single click does. */
@@ -43,12 +53,25 @@ export function WalkthroughCard({
   onOpenMenu?: (at: RowMenuAt) => void;
   /** Desktop: the row can be dragged onto a project (KAL-932). */
   drag?: RowDrag;
+  /** The list size (KAL-907 round 4): the row's padding and picture. */
+  density?: Exclude<HomeDensity, "tiles">;
+  /** The shown columns and their grid (Survey's homeLedgerColumns). */
+  columns?: LedgerColumns;
+  /** This person's labels on it. */
+  labels?: readonly string[];
+  /** The Labels cell was pressed: open the label popover there. */
+  onLabels?: (rect: AnchorRect, opener: HTMLElement) => void;
+  /** Now, for Last opened and Created ("3 mins ago"). */
+  nowMs?: number;
+  /** Tiles: the line under the name. */
+  meta?: string;
 }) {
   const intentProps = useOpenIntent(onOpenIntent);
   const project = w.project?.name ?? "";
   const size = fmtSize(w.size_bytes);
   const editedTime = fmtEditedTime(w.updated_at);
   const editedDate = fmtLongDate(w.updated_at);
+  const now = nowMs ?? Date.now();
   // A desktop click picks rows without Select mode (Survey's list), so a
   // picked row takes the selected fill either way; the box shows in Select
   // mode only.
@@ -91,68 +114,116 @@ export function WalkthroughCard({
   ) : null;
 
   if (layout === "grid") {
+    // Survey's Tiles (HomeLibraryBits HomeTiles): the first page in a 150px
+    // box, the name and one line under it, up to three label chips, the ⋯
+    // at the picture's foot.
     return (
-      <div className="group relative flex self-start" data-home-card={w.id}>
-      <button
-        type="button"
-        onClick={onClick}
-        {...openProps}
-        {...intentProps}
-        onContextMenu={onContextMenu}
-        {...dragProps}
-        data-walkthrough-card={w.id}
-        data-picked={!selectMode && picked ? "true" : undefined}
-        data-selected={selected ? "true" : undefined}
-        aria-pressed={selected}
-        className={`relative flex w-full flex-col overflow-hidden rounded-[8px] border text-left transition-[background-color,border-color,opacity] ${dragClass}`}
-        style={{
-          background: filled ? "var(--bg-elev-3)" : "var(--paper)",
-          borderColor: selectMode && isSelected ? "var(--accent)" : "var(--rule)",
-          opacity: drag?.dragging ? 0.5 : undefined,
-        }}
-      >
-        {selectMode ? (
-          <span className="absolute left-2 top-2 z-10 flex">
-            <SelectCheckbox checked={isSelected} />
+      <div className={`home-tile group${filled ? " is-selected" : ""}`} data-home-card={w.id} data-home-tile="">
+        <button
+          type="button"
+          onClick={onClick}
+          {...openProps}
+          {...intentProps}
+          onContextMenu={onContextMenu}
+          {...dragProps}
+          data-walkthrough-card={w.id}
+          data-picked={!selectMode && picked ? "true" : undefined}
+          data-selected={selected ? "true" : undefined}
+          aria-pressed={selected}
+          aria-label={w.name}
+          className={`flex w-full min-w-0 flex-1 cursor-pointer flex-col items-stretch rounded-[inherit] text-left transition-opacity ${dragClass}`}
+          style={{ opacity: drag?.dragging ? 0.5 : undefined }}
+        >
+          {selectMode ? (
+            <span className="home-tile__check">
+              <SelectCheckbox checked={isSelected} />
+            </span>
+          ) : null}
+          <span className="home-tile__thumb">
+            <WalkthroughThumbnail walkthroughId={w.id} thumbnail={w.thumbnail} variant="fill" />
+          </span>
+          <span className="home-tile__foot">
+            <span className="home-tile__text">
+              <span className="home-tile__name">{w.name}</span>
+              <span className="home-tile__meta">{meta ?? ([project || null, editedDate || null].filter(Boolean).join(" · ") || "\u00a0")}</span>
+              {labels.length ? (
+                <span className="home-tile__tags">
+                  {labels.slice(0, 3).map((label) => <span key={label} className="home-tag-chip">{label}</span>)}
+                </span>
+              ) : null}
+            </span>
+          </span>
+        </button>
+        {showMenu ? (
+          <span className="home-tile__more">
+            <MoreButton name={w.name} placement="tile" onOpen={(at) => onOpenMenu?.(at)} />
           </span>
         ) : null}
-        {/* One shape for every card, so a tall page doesn't stretch its row;
-            the picture fills it and shows the page's top. */}
-        <div
-          className="relative aspect-[4/3] w-full overflow-hidden border-b"
-          style={{
-            background: "var(--paper-deep)",
-            borderColor: "var(--rule)",
-          }}
-        >
-          <WalkthroughThumbnail walkthroughId={w.id} thumbnail={w.thumbnail} variant="fill" />
-        </div>
-        <div className="px-3 py-2.5">
-          <h3
-            className="truncate text-[13px] font-semibold leading-[1.4]"
-            style={{ color: "var(--ink)" }}
-          >
-            {w.name}
-          </h3>
-          {/* The list's columns in one line: Project · Last edited · Size. */}
-          <p
-            className="truncate text-[12px] leading-[1.4]"
-            style={{ color: "var(--ink-muted)" }}
-          >
-            {[project || null, editedDate || null, size || null].filter(Boolean).join(" · ") || " "}
-          </p>
-        </div>
-      </button>
-      {moreButton}
       </div>
     );
   }
 
-  // List: one row of Survey's ledger (KAL-907): select, picture, File,
-  // Project, Last edited, Size and the ⋯ button. No status: Survey's list
-  // has none.
+  // List: one row of Survey's ledger (KAL-907): select, picture, File, the
+  // shown columns and the ⋯ button. The row's grid lives on its wrapper so
+  // the Labels cell (a button of its own) can sit in its column over the
+  // row's button; the row's button takes the same tracks (subgrid).
+  const row = DENSITY_ROW[density];
+  const cell = (key: LedgerColumns["keys"][number]) => {
+    if (key === "project") {
+      return (
+        <span key={key} className="min-w-0 truncate pr-3 text-[12px] phone:hidden" style={{ color: "var(--ink-muted)" }} data-ledger-cell="project">
+          {project}
+        </span>
+      );
+    }
+    if (key === "opened") {
+      return (
+        <span key={key} className="home-rel-time min-w-0 phone:hidden" data-ledger-cell="opened" data-home-opened={w.opened_at ? "yes" : "no"}>
+          {w.opened_at ? relativeTime(w.opened_at, now) : "—"}
+        </span>
+      );
+    }
+    if (key === "created") {
+      return (
+        <span key={key} className="home-rel-time min-w-0 phone:hidden" data-ledger-cell="created">
+          {w.created_at ? relativeTime(w.created_at, now) : "—"}
+        </span>
+      );
+    }
+    if (key === "edited") {
+      return density === "compact" ? (
+        <span key={key} className="home-rel-time min-w-0 phone:hidden" data-ledger-cell="edited">
+          {relativeTime(w.updated_at, now) || "—"}
+        </span>
+      ) : (
+        <span key={key} className="min-w-0 py-1.5 text-[11px] leading-[1.35] tabular-nums phone:hidden" data-ledger-cell="edited">
+          <span className="block font-semibold" style={{ color: "var(--ink)" }}>{editedTime}</span>
+          <span className="block" style={{ color: "var(--ink-muted)" }}>{editedDate}</span>
+        </span>
+      );
+    }
+    if (key === "size") {
+      return (
+        <span key={key} className="min-w-0 text-[11px] tabular-nums phone:hidden" style={{ color: "var(--ink)" }} data-ledger-cell="size">
+          {size}
+        </span>
+      );
+    }
+    // Labels: the cell is a button, so it sits over the row's button in the
+    // same column; the row's own cell holds the room.
+    return <span key={key} aria-hidden="true" className="phone:hidden" data-ledger-cell="labels-room" />;
+  };
+  const labelsColumn = columns.keys.indexOf("labels");
   return (
-    <div className="group relative grid" data-home-card={w.id}>
+    <div
+      className={`group relative grid transition-[background-color] ${DOCUMENT_ROW_GRID}`}
+      data-home-card={w.id}
+      data-home-row=""
+      data-density={density}
+      data-filled={filled ? "true" : undefined}
+      // The fill runs under the 2px edge too, as Survey's row's does.
+      style={{ gridTemplateColumns: columns.template, background: filled ? "var(--bg-elev-3)" : undefined }}
+    >
     <button
       type="button"
       onClick={onClick}
@@ -164,17 +235,23 @@ export function WalkthroughCard({
       data-picked={!selectMode && picked ? "true" : undefined}
       data-selected={selected ? "true" : undefined}
       aria-pressed={selected}
-      className={`relative w-full cursor-pointer text-left transition-[background-color,opacity] ${DOCUMENT_ROW} ${ledgerGridClass(compact)} ${dragClass}`}
-      style={{ background: filled ? "var(--bg-elev-3)" : "transparent", opacity: drag?.dragging ? 0.5 : undefined }}
+      className={`relative col-span-full row-start-1 grid w-full cursor-pointer grid-cols-subgrid items-center text-left transition-[background-color,opacity] ${DOCUMENT_ROW_BUTTON} ${dragClass}`}
+      style={{
+        background: "transparent",
+        opacity: drag?.dragging ? 0.5 : undefined,
+        minHeight: density === "large" ? row.height : undefined,
+      }}
     >
       <span className="flex items-center justify-center px-2 empty:px-0 phone:px-0" data-ledger-cell="select">
         {selectMode ? <SelectCheckbox checked={isSelected} /> : null}
       </span>
       <span className={DOCUMENT_PICTURE} data-ledger-cell="picture">
-        <WalkthroughThumbnail walkthroughId={w.id} thumbnail={w.thumbnail} variant="row" />
+        <RowPictureHeight.Provider value={row.thumb}>
+          <WalkthroughThumbnail walkthroughId={w.id} thumbnail={w.thumbnail} variant="row" />
+        </RowPictureHeight.Provider>
       </span>
-      <span className={DOCUMENT_FILE} data-ledger-cell="file">
-        <span className="truncate text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
+      <span className={DOCUMENT_FILE} data-ledger-cell="file" style={{ paddingTop: row.pad, paddingBottom: row.pad }}>
+        <span className="truncate text-[13px] font-semibold leading-[1.2]" style={{ color: "var(--ink)" }}>
           {w.name}
         </span>
         {/* A phone has no columns: the project and the date go under the name. */}
@@ -182,36 +259,28 @@ export function WalkthroughCard({
           className="hidden truncate text-[12px] leading-[1.4] phone:block"
           style={{ color: "var(--ink-muted)" }}
         >
-          {[project || null, editedDate || null].filter(Boolean).join(" · ") || " "}
+          {[project || null, editedDate || null].filter(Boolean).join(" · ") || " "}
         </span>
       </span>
-      <span
-        className="home-col-project min-w-0 truncate py-3 pr-3 text-[12px]"
-        style={{ color: "var(--ink-muted)" }}
-        data-ledger-cell="project"
-      >
-        {project}
-      </span>
-      <span
-        className="home-col-edited min-w-0 py-[10px] text-[11px] leading-[1.35] tabular-nums"
-        data-ledger-cell="edited"
-      >
-        <span className="block font-semibold" style={{ color: "var(--ink)" }}>{editedTime}</span>
-        <span className="block" style={{ color: "var(--ink-muted)" }}>{editedDate}</span>
-      </span>
-      <span
-        className="home-col-size min-w-0 py-3 text-[11px] tabular-nums"
-        style={{ color: "var(--ink)" }}
-        data-ledger-cell="size"
-      >
-        {size}
-      </span>
+      {columns.keys.map(cell)}
       <span aria-hidden="true" className="phone:hidden" />
     </button>
+    {labelsColumn >= 0 && onLabels ? (
+      <span
+        className="relative z-[1] row-start-1 flex min-w-0 items-center self-center pr-2 phone:hidden"
+        style={{ gridColumn: labelsColumn + 4 }}
+        data-ledger-cell="labels"
+      >
+        <LabelCell labels={labels} compact={density === "compact"} onOpen={onLabels} />
+      </span>
+    ) : null}
     {moreButton}
     </div>
   );
 }
+
+const NO_LABELS: readonly string[] = [];
+const DEFAULT_LEDGER: LedgerColumns = homeLedgerColumns({ shown: DEFAULT_HOME_COLUMNS });
 
 /**
  * The ⋯ button: Survey's 24px icon button with a 14px glyph, always shown.
@@ -224,7 +293,7 @@ function MoreButton({
   onOpen,
 }: {
   name: string;
-  placement: "list" | "grid";
+  placement: "list" | "grid" | "tile";
   onOpen: (at: RowMenuAt) => void;
 }) {
   const touchRef = useRef(false);
@@ -242,10 +311,12 @@ function MoreButton({
       data-tip="More actions"
       data-tip-side="below"
       // Home's one ⋯ (home-row-menu.tsx), placed on the card.
-      className={`absolute z-10 ${ROW_MORE_BUTTON} pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:min-h-[44px] phone:min-w-[44px] ${
-        placement === "grid"
-          ? "right-2 top-2 border border-[var(--rule)] bg-[var(--paper-overlay)]"
-          : "right-[6px] top-1/2 -translate-y-1/2 phone:right-auto phone:left-0"
+      className={`${ROW_MORE_BUTTON} pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:min-h-[44px] phone:min-w-[44px] ${
+        placement === "tile"
+          ? "relative"
+          : placement === "grid"
+            ? "absolute z-10 right-2 top-2 border border-[var(--rule)] bg-[var(--paper-overlay)]"
+            : "absolute z-10 right-[6px] top-1/2 -translate-y-1/2 phone:right-auto phone:left-0"
       }`}
     >
       <MoreDots />

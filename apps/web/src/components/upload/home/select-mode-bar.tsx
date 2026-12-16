@@ -27,7 +27,8 @@ export type SelectAction = {
   danger?: boolean;
   /** True (default), false, or the reason in words why these picks can't. */
   can?: boolean | string | null;
-  run: () => void;
+  /** `trigger`: the control pressed, for an action that opens a popover there. */
+  run: (trigger?: HTMLElement) => void;
   testId?: string;
 };
 
@@ -78,6 +79,7 @@ export function SelectModeBar({
   const { inline, more } = splitBarActions(actions, phone);
   const [moreAt, setMoreAt] = useState<RowMenuAt | null>(null);
   const touch = useRef(false);
+  const moreRef = useRef<HTMLButtonElement>(null);
   return (
     <div
       role="toolbar"
@@ -127,8 +129,8 @@ export function SelectModeBar({
             data-tip={state.tooltip}
             data-tip-side="below"
             data-danger={action.danger ? "true" : undefined}
-            onClick={() => {
-              if (state.enabled) action.run();
+            onClick={(event) => {
+              if (state.enabled) action.run(event.currentTarget);
               else if (state.reason) onExplain?.(state.reason);
             }}
             className={`${ICON_BUTTON} ${phone ? PHONE_ICON_BUTTON : ""} ${ink}`}
@@ -140,6 +142,7 @@ export function SelectModeBar({
       {more.length ? (
         <>
           <button
+            ref={moreRef}
             type="button"
             data-testid="select-action-more"
             aria-label="More actions"
@@ -171,7 +174,7 @@ export function SelectModeBar({
             })}
             onClose={() => setMoreAt(null)}
             onExplain={onExplain}
-            onPick={(key) => more.find((action) => action.key === key)?.run()}
+            onPick={(key) => more.find((action) => action.key === key)?.run(moreRef.current ?? undefined)}
           />
         </>
       ) : null}
@@ -183,6 +186,12 @@ export function SelectModeBar({
  * for a finger, a 16px glyph (18px on a phone), its word as its name. */
 const SECTION_ICON_BUTTON =
   "inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:min-h-[44px] pointer-coarse:w-11 phone:h-11 phone:min-h-[44px] phone:w-11 phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)]";
+
+/** The count row's Select (KAL-907 round 4): the Filter button's 24px box
+ * and 14px glyph beside it, so the count, Filter and Select share one
+ * centre line. A finger gets 44px round it without moving the row. */
+const COUNT_SELECT_BUTTON =
+  "relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] aria-pressed:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] [&_svg]:h-[14px] [&_svg]:w-[14px] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:min-h-[44px] phone:min-w-[44px] phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px]";
 
 /** Select, and Done in its place while Select mode is on. `look="icon"` is
  * Survey's section-head toggle (Templates, its Categories): listChecks, and
@@ -199,7 +208,7 @@ export function SelectToggle({
   /** Nothing to pick: Select is off and says so. Done always works. */
   disabled?: boolean;
   testId?: string;
-  look?: "word" | "icon" | "document";
+  look?: "word" | "icon" | "document" | "count";
 }) {
   const off = disabled && !active;
   if (look !== "word") {
@@ -215,9 +224,9 @@ export function SelectToggle({
         data-tip={off ? "Nothing to select" : word}
         data-tip-side="below"
         onClick={() => { if (!off) onChange(!active); }}
-        className={SECTION_ICON_BUTTON}
+        className={look === "count" ? COUNT_SELECT_BUTTON : SECTION_ICON_BUTTON}
       >
-        {look === "document" && <span className="sr-only">{word}</span>}
+        {(look === "document" || look === "count") && <span className="sr-only">{word}</span>}
         {active ? ACTION_ICONS.done : ACTION_ICONS.select}
       </button>
     );

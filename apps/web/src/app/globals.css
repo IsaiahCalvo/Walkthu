@@ -1609,3 +1609,120 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .home-ledger-grid.is-preview { grid-template-columns: auto 54px minmax(0, 1fr) 44px; }
   .home-ledger-grid :is(.home-col-project, .home-col-edited, .home-col-size) { display: none; }
 }
+
+/* KAL-907 round 4: Home's labels, Filter, list sizes and Tiles, Survey's
+   (homeLibrary.css) in Survey's own colour names (the :root block above
+   maps them to Walkthru's). */
+.home-tag-chip {
+  display: inline-flex; align-items: center; max-width: 100%; flex: none;
+  height: 20px; padding: 0 7px; border-radius: 10px; box-sizing: border-box;
+  background: var(--surface-3); color: var(--text-2);
+  border: 1px solid var(--border);
+  font: 500 11px/1 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.home-tag-chip.is-more { color: var(--text-3); }
+.home-tag-chip.is-toggle { cursor: pointer; height: 26px; padding: 0 10px; font-size: 12px; }
+.home-tag-chip.is-toggle.is-on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .home-tag-chip.is-toggle.is-on:hover:not(:active) { background: var(--accent-hover); border-color: var(--accent-hover); }
+}
+.home-tag-chip.is-toggle.is-on:active { background: var(--accent-pressed); border-color: var(--accent-pressed); transition-duration: 0s; }
+
+.home-tag-cell {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%;
+  height: 26px; padding: 0 6px; margin-left: -6px; border: 0; border-radius: var(--radius-xs);
+  background: transparent; color: var(--text-2); font: 500 11px var(--font-ui); cursor: pointer; overflow: hidden;
+}
+.home-tag-cell > svg { width: 12px; height: 12px; flex: none; }
+.home-tag-cell.is-empty { color: var(--text-3); }
+@media (hover: hover) and (pointer: fine) {
+  .home-tag-cell:hover { background: var(--surface-3); }
+  [data-home-row] .home-tag-cell.is-empty { opacity: 0; }
+  [data-home-row]:hover .home-tag-cell.is-empty,
+  [data-home-row][data-filled="true"] .home-tag-cell.is-empty,
+  .home-tag-cell.is-empty:focus-visible { opacity: 1; }
+}
+
+/* A popover under a Home control (Add label, Filter), portalled to <body>. */
+.home-popover {
+  position: fixed; z-index: 210; width: 300px; max-width: calc(100vw - 16px);
+  padding: 12px; box-sizing: border-box;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover); color: var(--text-1); font-family: var(--font-ui);
+}
+.home-tag-popover__title { font-size: 13px; font-weight: 600; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tag-popover__field {
+  display: flex; align-items: center; gap: 4px; margin-top: 10px;
+  height: 32px; padding: 0 2px 0 9px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-1);
+}
+.home-tag-popover__field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-1); font: 13px var(--font-ui); }
+.home-tag-popover__field input::placeholder { color: var(--text-3); }
+.home-tag-popover__field:focus-within { border-color: var(--text-3); }
+.home-tag-popover__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 180px; overflow-y: auto; }
+.home-tag-popover__empty { margin-top: 10px; font-size: 12px; color: var(--text-3); }
+@media (pointer: coarse) {
+  .home-tag-popover__field { height: 44px; }
+  .home-tag-popover__field input { align-self: stretch; height: auto; font-size: 16px; }
+  .home-tag-popover__chips { gap: 8px; }
+  .home-tag-chip.is-toggle { height: 44px; padding: 0 14px; font-size: 13px; border-radius: var(--radius-pill); }
+}
+
+/* Filter: sections with an 11px/600 heading over an 11px plain-words line. */
+.home-filter { max-height: min(560px, calc(100vh - 16px)); overflow-y: auto; }
+.home-filter__section + .home-filter__section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.home-filter__heading { font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--text-1); }
+.home-filter__explainer { margin-top: 1px; font-size: 11px; line-height: 1.4; color: var(--text-3); }
+.home-filter__options { display: flex; flex-direction: column; gap: 1px; margin-top: 6px; }
+.home-filter__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.home-filter__option {
+  display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 0 6px; margin: 0 -6px;
+  border-radius: var(--radius-xs); font-size: 12px; line-height: 1.4; color: var(--text-2); cursor: pointer;
+}
+.home-filter__option:has(input:disabled) { cursor: default; color: var(--text-3); }
+.home-filter__option input { margin: 0; width: 14px; height: 14px; flex: none; accent-color: var(--accent); cursor: inherit; }
+.home-filter__option-text { display: flex; flex-direction: column; min-width: 0; }
+.home-filter__option-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-filter__option-hint { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) and (pointer: fine) {
+  .home-filter__option:not(:has(input:disabled)):hover { background: var(--hover); color: var(--text-1); }
+}
+.home-filter__foot { display: flex; justify-content: flex-end; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+@media (pointer: coarse) {
+  .home-filter__option { min-height: 44px; font-size: 14px; }
+}
+/* The Filter button's count: a 14px pill beside the funnel. */
+.home-filter-count {
+  display: inline-grid; place-items: center; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box;
+  border-radius: 7px; background: var(--surface-3); color: var(--text-1);
+  font: 600 10px/1 var(--font-ui); font-variant-numeric: tabular-nums;
+}
+
+/* Tiles (Survey's .home-tiles): a card per document, 150px picture, the
+   name and one line under it, ⋯ at the picture's foot. */
+.home-tiles {
+  display: grid; gap: 12px; padding: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.home-tile {
+  position: relative;
+  display: flex; flex-direction: column; min-width: 0; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: var(--surface-2); overflow: hidden;
+}
+.home-tile.is-selected { background: var(--surface-3); border-color: var(--border-strong); }
+.home-tile__thumb { display: block; width: 100%; height: 150px; background: var(--surface-1); overflow: hidden; }
+.home-tile__foot { display: flex; align-items: flex-start; gap: 4px; padding: 8px 34px 8px 10px; }
+.home-tile__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.home-tile__name { display: block; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tile__meta { display: block; margin-top: 2px; font-size: 11px; line-height: 1.4; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tile__tags { display: flex; gap: 4px; margin-top: 6px; overflow: hidden; }
+.home-tile__more { position: absolute; top: 156px; right: 4px; z-index: 1; }
+.home-tile__check { position: absolute; top: 8px; left: 8px; z-index: 1; display: flex; }
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px 10px 12px; gap: 10px; }
+  .home-tile__thumb { height: 130px; }
+  .home-tile__more { top: 136px; }
+  .home-tile__name { font-size: 14px; }
+  .home-tile__meta { font-size: 12px; }
+}
+/* Last opened and Created cells (Survey's .home-rel-time). */
+.home-rel-time { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; font-variant-numeric: tabular-nums; }

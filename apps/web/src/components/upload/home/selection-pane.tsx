@@ -87,8 +87,8 @@ export function SelectionPane({
               aria-disabled={state.enabled ? undefined : true}
               data-tip={state.enabled ? undefined : state.tooltip}
               data-tip-side="left"
-              onClick={() => {
-                if (state.enabled) action.run();
+              onClick={(event) => {
+                if (state.enabled) action.run(event.currentTarget);
                 else if (state.reason) onExplain?.(state.reason);
               }}
               className="menu-row flex h-8 w-full items-center rounded-[6px] text-left text-[13px] [&_svg]:h-[15px] [&_svg]:w-[15px] pointer-coarse:min-h-11"

@@ -7,7 +7,19 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
 import { LinkedDocumentActions } from "./linked-document-actions";
-import { useHomeLayout } from "./use-home-layout";
+import { homeLedgerColumns, DENSITY_ROW, useContentWidth, useHomeColumns, useHomeDensity } from "./home-columns";
+import { allLabels, useHomeLabels, type HomeLabels } from "./home-labels";
+import { LabelPopover } from "./home-label-bits";
+import type { AnchorRect } from "./home-popover";
+import { HomeFilterButton } from "./home-filter";
+import {
+  EMPTY_HOME_FILTER,
+  homeFilterCount,
+  homeFilterProjects,
+  passesHomeFilter,
+  type HomeFilter,
+} from "./home-filter-model";
+import { fmtLongDate, relativeTime } from "./home-formatters";
 import { useHomeGlide } from "./use-home-glide";
 import { WalkthroughCard } from "./walkthrough-card";
 import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
@@ -50,7 +62,7 @@ import {
   type WalkthroughCardMenuState,
 } from "./walkthrough-card-menu";
 import { filterHomeWalkthroughs } from "./walkthrough-status";
-import { sortHomeWalkthroughs, type HomeSort } from "./home-sort";
+import { nextHomeSort, sortHomeWalkthroughs, type HomeSort } from "./home-sort";
 import { LedgerHead } from "./home-ledger-head";
 
 // Loaded only when someone opens it, so the home page stays small.
@@ -63,8 +75,11 @@ export const PLAN_FILE_ACCEPT =
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
   userId,
-  view = "all",
+  view: controlledView,
   onViewChange,
+  filter: controlledFilter,
+  onFilterChange,
+  labels: controlledLabels,
   walkthroughs,
   searchResults = null,
   isSearchingWalkthroughs = false,
@@ -100,8 +115,14 @@ export function HomeIndex({
   userId?: string;
   /** The side menu's Documents fold: All files, Shared by me or with me. */
   view?: HomeView;
-  /** Back to All files, from a shared view's empty state. */
+  /** Back to All files, from a shared view's empty state, or Filter's Show. */
   onViewChange?: (view: HomeView) => void;
+  /** Filter's Project, Labels and Edited (KAL-907 round 4). Kept here
+   * when the page doesn't keep it (the rail's Labels then can't pick). */
+  filter?: HomeFilter;
+  onFilterChange?: (filter: HomeFilter) => void;
+  /** This person's labels, shared with the rail's Labels list. */
+  labels?: HomeLabels;
   walkthroughs: Walkthrough[];
   searchResults?: Walkthrough[] | null;
   isSearchingWalkthroughs?: boolean;
@@ -138,7 +159,23 @@ export function HomeIndex({
   uploadError: string | null;
   onRetryUpload: () => void;
 }) {
-  const [layout, setLayout] = useHomeLayout();
+  const [density, setDensity] = useHomeDensity();
+  const [columns, setColumns] = useHomeColumns();
+  const [ownView, setOwnView] = useState<HomeView>("all");
+  const view = controlledView ?? ownView;
+  const setView = useCallback((next: HomeView) => {
+    setOwnView(next);
+    onViewChange?.(next);
+  }, [onViewChange]);
+  const [ownFilter, setOwnFilter] = useState<HomeFilter>(EMPTY_HOME_FILTER);
+  const filter = controlledFilter ?? ownFilter;
+  const setFilter = useCallback((next: HomeFilter) => {
+    setOwnFilter(next);
+    onFilterChange?.(next);
+  }, [onFilterChange]);
+  const labelErrorRef = useRef<(message: string) => void>(() => {});
+  const ownLabels = useHomeLabels(controlledLabels ? NO_ROWS : walkthroughs, (message) => labelErrorRef.current(message));
+  const labels = controlledLabels ?? ownLabels;
   const [uncontrolledQuery, setUncontrolledQuery] = useState("");
   const query = controlledQuery ?? uncontrolledQuery;
   const setQuery = onQueryChange ?? setUncontrolledQuery;
@@ -192,7 +229,26 @@ export function HomeIndex({
     () => [...new Set([...(searchResults ?? []), ...walkthroughs].map(({ id }) => id))],
     [searchResults, walkthroughs],
   );
-  const bulk = useDocumentsBulk({ userId, listedIds, onChanged, onWalkthroughAction, onDeleteSelected, onShareSelected });
+  const [labelPopover, setLabelPopover] = useState<{ ids: string[]; anchor: AnchorRect; opener: HTMLElement | null } | null>(null);
+  const openLabels = useCallback((docs: readonly Walkthrough[], anchor: AnchorRect, opener: HTMLElement | null = null) => {
+    if (!docs.length) return;
+    setCardMenu(null);
+    setLabelPopover({ ids: docs.map(({ id }) => id), anchor, opener });
+  }, []);
+  const bulk = useDocumentsBulk({
+    userId,
+    listedIds,
+    onChanged,
+    onWalkthroughAction,
+    onDeleteSelected,
+    onShareSelected,
+    canDownload: true,
+    onLabels: (docs, trigger) => {
+      const at = trigger?.getBoundingClientRect() ?? mainRef.current?.getBoundingClientRect();
+      if (at) openLabels(docs, at, trigger ?? null);
+    },
+  });
+  labelErrorRef.current = bulk.explain;
   // Rows sent to Archive leave at once; Undo or a failure brings them back.
   const hiddenIds = bulk.hiddenIds;
   const allSource = searchResults ?? walkthroughs;
@@ -208,11 +264,20 @@ export function HomeIndex({
   );
   const listedWalkthroughs = hiddenIds.size ? walkthroughs.filter((item) => !hiddenIds.has(item.id)) : walkthroughs;
 
+  // Filter's Project, Labels and Edited narrow the view's rows (KAL-907
+  // round 4); the search then matches names, addresses and labels.
+  const filterNow = updatedAtReferenceTimeMs;
+  const filteredByFilter = useMemo(
+    () => (homeFilterCount(filter) === 0
+      ? viewedWalkthroughs
+      : viewedWalkthroughs.filter((item) => passesHomeFilter(item, filter, labels.of(item.id), filterNow))),
+    [viewedWalkthroughs, filter, labels, filterNow],
+  );
   // Survey's column sorts: newest edit first until a heading is clicked.
   const [sort, setSort] = useState<HomeSort>({ key: "edited", dir: "desc" });
   const filtered = useMemo(
-    () => sortHomeWalkthroughs(filterHomeWalkthroughs(viewedWalkthroughs, query), sort),
-    [viewedWalkthroughs, query, sort],
+    () => sortHomeWalkthroughs(filterHomeWalkthroughs(filteredByFilter, query, labels.of), sort),
+    [filteredByFilter, query, labels, sort],
   );
 
   const isEmpty = listedWalkthroughs.length === 0;
@@ -229,7 +294,8 @@ export function HomeIndex({
   }, [onToggleSelect, selectedIds]);
   const anchorRef = useRef<string | null>(null);
 
-  const isFiltered = trimmedQuery.length > 0;
+  const filterOn = homeFilterCount(filter) > 0;
+  const isFiltered = trimmedQuery.length > 0 || filterOn;
   const hasMoreForTotal = hasMoreTotalWalkthroughs ?? hasMoreWalkthroughs;
   // The total the count speaks of: every loaded row, or the picked view's.
   const viewTotal = view === "all"
@@ -241,15 +307,17 @@ export function HomeIndex({
       ? `${filtered.length}+`
       : `${filtered.length}`;
   // A shared view with nothing in it says so in the list, so the head shows
-  // no "0 documents" and no Select over it (Survey's sharedViewEmpty).
+  // no "0 files" and no Select over it (Survey's sharedViewEmpty).
   const viewEmpty = !isEmpty && view !== "all" && viewTotal === 0 && !isFiltered;
+  // "N files" in all three apps (KAL-907 round 4).
+  const files = (n: number) => (n === 1 ? "file" : "files");
   const countLabel = isEmpty
-    ? "No documents yet"
+    ? "0 files"
     : viewEmpty
       ? ""
       : isFiltered
-        ? `${filteredSuffix} of ${totalSuffix} document${viewTotal === 1 ? "" : "s"}`
-        : `${totalSuffix} document${viewTotal === 1 ? "" : "s"}`;
+        ? `${filteredSuffix} of ${totalSuffix} ${files(viewTotal)}`
+        : `${totalSuffix} ${files(viewTotal)}`;
 
   // Survey's Preview (DocumentsLedger): on a desktop a click picks a row and
   // the pane beside the list shows it; double-click or Enter opens. The list
@@ -324,9 +392,24 @@ export function HomeIndex({
   const everyPicked = allPicked(selectedIds, visibleIds);
   const selectToggle = isEmpty || viewEmpty ? null : (
     <SelectToggle
-      look="document"
+      look="count"
       active={selectMode}
       onChange={(on) => (on ? onEnterSelectMode() : onExitSelectMode())}
+    />
+  );
+  // Filter (KAL-907 round 4), between the count and Select.
+  const filterProjects = useMemo(() => homeFilterProjects(sourceWalkthroughs), [sourceWalkthroughs]);
+  const knownLabels = useMemo(() => allLabels(labels.byDoc), [labels]);
+  const filterButton = isEmpty ? null : (
+    <HomeFilterButton
+      view={view}
+      onView={setView}
+      filter={filter}
+      onFilter={setFilter}
+      projects={filterProjects}
+      labels={knownLabels}
+      columns={columns}
+      onColumns={setColumns}
     />
   );
   const onToggleAll = () => setSelection(toggleAll(selectedIds, visibleIds));
@@ -335,8 +418,24 @@ export function HomeIndex({
   const phone = useHomePhone();
   // On a phone, Back leaves Select mode before it leaves the page (KAL-931 P4).
   useBackLayer(phone && selectMode, onExitSelectMode);
-  const shownLayout = phone ? "list" : layout;
+  // Survey's list sizes and Tiles (KAL-907 round 4), on a phone too.
+  const shownLayout = density === "tiles" ? "grid" : "list";
+  const rowDensity = density === "tiles" ? "medium" : density;
+  // The list's columns for the room it has (Survey's homeLedgerColumns),
+  // measured on the list's own scroll box, so heads and rows agree.
+  const listWidth = useContentWidth(resultsRef);
+  const ledgerColumns = useMemo(
+    () => homeLedgerColumns({ width: listWidth, shown: columns, thumb: DENSITY_ROW[rowDensity].thumb }),
+    [listWidth, columns, rowDensity],
+  );
   const showListHeader = filtered.length > 0;
+  // A tile's line under its name (Survey's tileMeta): when it was opened or
+  // made while that is the sort, else its project and last edit.
+  const tileMeta = (w: Walkthrough) => {
+    if (sort.key === "opened" && w.opened_at) return `Opened ${relativeTime(w.opened_at, updatedAtReferenceTimeMs).toLowerCase()}`;
+    if (sort.key === "created" && w.created_at) return `Created ${relativeTime(w.created_at, updatedAtReferenceTimeMs).toLowerCase()}`;
+    return [w.project?.name || null, fmtLongDate(w.updated_at) || null].filter(Boolean).join(" · ");
+  };
   const resultsKind = isEmpty
     ? "first"
     : filtered.length === 0
@@ -354,6 +453,7 @@ export function HomeIndex({
     selectMode ? "select" : "",
     showListHeader ? "list-head" : "",
     hasMoreWalkthroughs || loadMoreWalkthroughsError ? "more" : "",
+    density,
   ].join("|");
   useHomeGlide({ mainRef, sectionRef, resultsRef, glideKey, resultsKind });
 
@@ -420,11 +520,18 @@ export function HomeIndex({
       <header className={DOCUMENT_HEAD}>
         <div className={DOCUMENT_TITLE_ROW}>
           <h1 className={`${PAGE_TITLE} phone:text-[22px]`}>Documents</h1>
-          <div className={DOCUMENT_COUNT}>
-            <span data-testid="home-walkthrough-count" aria-live="polite">
+          {/* "N files", Filter, Select: one line, each centred on the
+              count's line (KAL-907 round 4). */}
+          <div className={DOCUMENT_COUNT} data-testid="home-count-row">
+            <span data-testid="home-walkthrough-count" aria-live="polite" className="leading-[1.4]">
               <CountWords label={selectMode && selectedDocs.length ? `${selectedDocs.length} selected` : countLabel} />
             </span>
-            {selectToggle}
+            {filterButton || selectToggle ? (
+              <span className="inline-flex items-center gap-1" data-home-count-buttons="">
+                {filterButton}
+                {selectToggle}
+              </span>
+            ) : null}
           </div>
         </div>
         <div className={DOCUMENT_ACTIONS}>
@@ -432,7 +539,8 @@ export function HomeIndex({
           <div className={DOCUMENT_BUTTONS}>
             {!selectMode && (
               <DocumentListControl phone={phone} rows={filtered} busy={isSearchingWalkthroughs}
-                partial={hasMoreWalkthroughs} sort={sort} onSort={setSort} />
+                partial={hasMoreWalkthroughs} sort={sort} onSort={setSort}
+                density={density} onDensity={setDensity} />
             )}
             {selectMode ? (
               <SelectModeBar
@@ -551,17 +659,11 @@ export function HomeIndex({
         >
           {showListHeader ? (
             <LedgerHead
-              layout={shownLayout}
-              preview={showPreview}
+              density={density}
+              columns={ledgerColumns}
               sort={sort}
-              onSort={(key) =>
-                setSort((current) =>
-                  current.key === key
-                    ? { key, dir: current.dir === "asc" ? "desc" : "asc" }
-                    : { key, dir: key === "edited" || key === "size" ? "desc" : "asc" },
-                )
-              }
-              onLayout={setLayout}
+              onSort={(key) => setSort((current) => nextHomeSort(current, key))}
+              onDensity={setDensity}
               selectAll={selectMode ? { count: selectedDocs.length, total: visibleIds.length, onToggleAll } : null}
             />
           ) : null}
@@ -616,13 +718,15 @@ export function HomeIndex({
               </div>
             )
           ) : shownLayout === "grid" ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 p-3 phone:grid-cols-1">
+            <div className="home-tiles" data-home-tiles="">
               {filtered.map((w) => (
                 <WalkthroughCard
                   key={w.id}
                   w={w}
                   updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
                   layout="grid"
+                  labels={labels.of(w.id)}
+                  meta={tileMeta(w)}
                   selectMode={selectMode}
                   selected={selectedIds.has(w.id)}
                   picked={w.id === pickedId}
@@ -651,10 +755,14 @@ export function HomeIndex({
                     w={w}
                     updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
                     layout="list"
+                    density={rowDensity}
+                    columns={ledgerColumns}
+                    labels={labels.of(w.id)}
+                    onLabels={(rect, opener) => openLabels([w], rect, opener)}
+                    nowMs={updatedAtReferenceTimeMs}
                     selectMode={selectMode}
                     selected={selectedIds.has(w.id)}
                     picked={w.id === pickedId}
-                    compact={showPreview}
                     onOpenMenu={openCardMenu?.(w.id)}
                     drag={rowDrag(w)}
                     onClick={onCardClick(w)}
@@ -711,8 +819,11 @@ export function HomeIndex({
             updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
             onClose={() => setPreviewOpen(false)}
             onOpen={() => onOpenWalkthrough(previewWalkthrough.id, previewWalkthrough.name)}
-            onOpenMenu={openCardMenu?.(previewWalkthrough.id)}
             onShare={onWalkthroughAction ? () => onWalkthroughAction("share", previewWalkthrough) : undefined}
+            onDownload={() => bulk.download([previewWalkthrough])}
+            labels={labels.of(previewWalkthrough.id)}
+            onLabels={(rect, opener) => openLabels([previewWalkthrough], rect, opener)}
+            nowMs={updatedAtReferenceTimeMs}
           />
         ) : null}
       </section>
@@ -720,22 +831,45 @@ export function HomeIndex({
         <WalkthroughCardMenu
           menu={cardMenu && menuDocs.length ? cardMenu : null}
           count={Math.max(1, menuDocs.length)}
+          extras={["download", "labels"]}
           canDelete={menuDeleteMode !== "off"}
           deleteArchives={menuDeleteMode === "archive"}
           deleteLabel={menuDeleteMode === "mixed" ? "Delete…" : undefined}
           onClose={closeCardMenu}
           onExplain={bulk.explain}
           onAction={(action, id) => {
+            if (action === "labels") {
+              const at = cardMenu;
+              const opener = at?.trigger ?? null;
+              const rect = opener?.isConnected
+                ? opener.getBoundingClientRect()
+                : { top: at?.y ?? 0, bottom: at?.y ?? 0, left: at?.x ?? 0, right: at?.x ?? 0 };
+              openLabels(menuDocs, rect, opener);
+              return;
+            }
             if (bulk.runMenuAction(action, menuDocs)) return;
             const walkthrough = sourceWalkthroughs.find((item) => item.id === id);
             if (walkthrough) onWalkthroughAction(action, walkthrough);
           }}
         />
       ) : null}
+      {labelPopover ? (
+        <LabelPopover
+          anchor={labelPopover.anchor}
+          opener={labelPopover.opener}
+          docs={labelPopover.ids.map((id) => sourceWalkthroughs.find((item) => item.id === id) ?? { id, name: "Document" })}
+          labelsByDoc={labels.byDoc}
+          onAdd={(ids, added) => labels.add(ids, added)}
+          onRemove={(ids, label) => labels.remove(ids, label)}
+          onClose={() => setLabelPopover(null)}
+        />
+      ) : null}
       {bulk.nodes}
     </main>
   );
 }
+
+const NO_ROWS: Walkthrough[] = [];
 
 /** Survey's count band (hub.css .crumb b): the number in bright semibold,
  * the words after it quiet. */

@@ -17,7 +17,7 @@ describe("Documents preview, built as Survey's (KAL-907)", () => {
     render(<HomeIndex {...props()} />);
     expect(screen.getByRole("heading", { level: 1, name: "Documents" })).toBeTruthy();
     expect(screen.getByPlaceholderText("Search documents")).toBeTruthy();
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 files");
     const pane = screen.getByTestId("walkthrough-preview");
     expect(within(pane).getByText("Preview")).toBeTruthy();
     expect(within(pane).getByRole("heading", { name: "Lobby" })).toBeTruthy();

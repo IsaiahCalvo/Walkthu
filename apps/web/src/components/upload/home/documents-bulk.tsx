@@ -10,6 +10,7 @@ import { SELECT_ICONS, type SelectAction } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
 import { useDocumentActions, type DocumentRef } from "./use-document-actions";
 import { SHARE_ONE_AT_A_TIME, type WalkthroughCardAction } from "./walkthrough-card-menu";
+import { downloadWalkthroughs } from "./home-download";
 
 /**
  * How Delete works for these documents (KAL-932, KAL-931 D12). Your own go
@@ -63,7 +64,13 @@ export function useDocumentsBulk({
   onWalkthroughAction,
   onDeleteSelected,
   onShareSelected,
+  canDownload = false,
+  onLabels,
 }: {
+  /** Download (KAL-907 round 4): the plan files, one after another. */
+  canDownload?: boolean;
+  /** Labels: open the label popover for these, at the control pressed. */
+  onLabels?: (docs: Walkthrough[], trigger?: HTMLElement) => void;
   userId?: string;
   /** Home's list as the server last sent it (see useDocumentActions). */
   listedIds?: readonly string[];
@@ -106,10 +113,22 @@ export function useDocumentsBulk({
     else onShareSelected?.();
   }, [onShareSelected, onWalkthroughAction]);
 
-  /** The Select-mode bar's and the pane's actions for these picks. */
+  const download = useCallback((docs: Walkthrough[]) => {
+    if (!docs.length) return;
+    void downloadWalkthroughs(docs, (notice) => toast.show({ kind: notice.kind, text: notice.text }));
+  }, [toast]);
+
+  /** The Select-mode bar's and the pane's actions for these picks: Survey's
+   * Download and Labels first (KAL-907 round 4), then the rest. */
   const selectActions = useCallback((docs: Walkthrough[]): SelectAction[] => {
     const deleteMode = deleteModeFor(docs, userId);
     return [
+      ...(canDownload
+        ? [{ key: "download", label: "Download", verb: "download", icon: SELECT_ICONS.download, run: () => download(docs) }]
+        : []),
+      ...(onLabels
+        ? [{ key: "labels", label: "Labels…", verb: "label", icon: SELECT_ICONS.label, run: (trigger?: HTMLElement) => onLabels(docs, trigger) }]
+        : []),
       { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate, run: () => duplicate(docs) },
       { key: "move", label: "Move to project…", verb: "move", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs, mode: "move" }) },
       { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copy, run: () => setMoveTarget({ docs, mode: "copy" }) },
@@ -131,7 +150,7 @@ export function useDocumentsBulk({
         run: () => remove(docs, true),
       },
     ];
-  }, [duplicate, remove, share, userId]);
+  }, [canDownload, download, duplicate, onLabels, remove, share, userId]);
 
   /** A phone row's swipe: Share, Duplicate, Move and Delete. */
   const swipeActions = useCallback((doc: Walkthrough): SwipeAction[] => {
@@ -174,8 +193,12 @@ export function useDocumentsBulk({
       share(docs);
       return true;
     }
+    if (action === "download") {
+      download(docs);
+      return true;
+    }
     return false;
-  }, [duplicate, remove, share]);
+  }, [download, duplicate, remove, share]);
 
   /** A drop on a project in the side menu: Move, as Survey's drop does. */
   const moveToProject = useCallback((docs: Walkthrough[], project: ProjectEntry) => {
@@ -207,6 +230,7 @@ export function useDocumentsBulk({
     swipeActions,
     runMenuAction,
     moveToProject,
+    download,
     explain: (reason: string) => toast.show({ text: reason }),
     nodes: (
       <>
