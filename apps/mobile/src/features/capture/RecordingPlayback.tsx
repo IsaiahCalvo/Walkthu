@@ -1,3 +1,4 @@
+import { SkeletonRows } from "./Skeleton";
 import { Segmented } from "./Segmented";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -56,7 +57,7 @@ function Transcript({ owner, walk, recording, time, seek }: Scope & { time: numb
     <Segmented label="Transcript" value={kind} options={[{ value: "cleaned", label: "Cleaned" }, { value: "raw", label: "Raw" }] as const}
       onChange={option => { choose(option); changePage(0); }} />
     {result === "error" ? <Button label="Couldn’t load transcript · Retry" onPress={() => refresh(n => n + 1)} /> :
-      !result ? <Text style={{ color: colors.inkMuted }}>Loading transcript…</Text> :
+      !result ? <SkeletonRows count={4} height={52} label="Loading transcript" /> :
       <>
         {!result.length && <Text style={{ color: colors.inkMuted }}>No timed lines in this transcript.</Text>}
         {result.slice(0, PAGE).map(cue => {

@@ -1,3 +1,4 @@
+import { SkeletonRows } from "./Skeleton";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { setStringAsync } from "expo-clipboard";
@@ -130,7 +131,8 @@ function Recordings({ owner, walk, summary }: Props) {
   }, [owner, takes, selected]);
   return <>
     {failed ? <Button label="Couldn’t refresh recordings · Retry" onPress={() => { setFailed(false); retry(n => n + 1); }} /> :
-      !takes?.length && <Text style={{ color: colors.inkMuted }}>{takes ? "No completed recordings yet." : "Loading recordings…"}</Text>}
+      !takes?.length && (takes ? <Text style={{ color: colors.inkMuted }}>No completed recordings yet.</Text>
+        : <SkeletonRows count={3} height={56} label="Loading recordings" />)}
     {takes?.map(t => <View key={t.id} style={{ gap: 8 }}>
       <SectionLabel>{new Date(t.started_at).toLocaleString()}</SectionLabel>
       {summary ? t.summary ? <Summary text={t.summary} /> :

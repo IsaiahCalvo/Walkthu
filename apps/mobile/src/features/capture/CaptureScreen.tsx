@@ -1396,13 +1396,14 @@ export function CaptureScreen({
   // Android Back: the newest layer first (Survey's useBackLayer), each closed
   // through the same path as a tap outside it, and only then the document.
   const markDismiss = useRef<(() => void) | null>(null);
+  const commentDismiss = useRef<(() => void) | null>(null);
   const backLayers: BackLayer[] = [
     { name: "popover", open: popover !== null, close: closePopover },
     { name: "page field", open: pageField !== null, close: () => setPageField(null) },
     { name: "tool settings", open: toolSheet !== null, close: () => setToolSheet(null) },
     { name: "page scale", open: calibrating, close: () => setCalibrating(false) },
     { name: "text", open: annotations.draft !== null, close: () => annotations.setDraft(null) },
-    { name: "comments", open: thread !== null, close: () => setThread(null) },
+    { name: "comments", open: thread !== null, close: () => commentDismiss.current ? commentDismiss.current() : setThread(null) },
     { name: "markup", open: sheet === "mark", close: () => markDismiss.current ? markDismiss.current() : setSheet(null) },
     { name: "node", open: sheet === "node", close: () => void leaveNode(() => setSheet(null)) },
     { name: "notes", open: sheet === "notes", close: () => leaveNote(null, closeNotes) },
@@ -1642,6 +1643,8 @@ export function CaptureScreen({
           </View>
         </View>
         <View style={styles.grow}>
+        {/* A page change fades the new page in (220ms ease out), never a hard cut. */}
+        <FadeSwap swapKey={`${floorId}:${pageIndex}`} ms={220} style={styles.pageFade}>
         {!activePage ? <Text style={styles.sheetNote}>There are no visible pages on this floor.</Text> : <PlanView
           detailScope={floorId && currentFloor?.active_asset_id && sheet !== "pdf"
             ? { userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }
@@ -1730,6 +1733,7 @@ export function CaptureScreen({
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
         />}
+        </FadeSwap>
         {activePage && floorId && !selection && !batch.gesture && !measuring && !counting && tool !== "node" && !pdfPlan &&
           sheet === null && !toolSheet && !calibrating && !thread &&
           <DrawingPalette eraserRadius={eraserRadius} pins={pinStore.pins} choosePin={choosePin} manage={() => setSheet("pins")} key={drawTray ? stripTools[0] : "idle"} tool={drawTool} tools={stripTools} paints={paints}
@@ -1806,7 +1810,7 @@ export function CaptureScreen({
       ) : null}
       {/* Kept mounted after close, so the sheet slides away instead of vanishing. */}
       {lastThread.current && <MarkComments key={JSON.stringify(lastThread.current)} visible={thread !== null}
-        target={lastThread.current} close={() => setThread(null)} />}
+        target={lastThread.current} close={() => setThread(null)} dismissRef={commentDismiss} />}
       <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version + ":" + editRequest : "none"} mark={selectedMark} dismissRef={markDismiss}
         startEditing={editRequest}
         canEdit={Boolean(selectedMark && annotations.canEdit(selectedMark))}
@@ -2510,6 +2514,7 @@ const useStyles = makeStyles((colors) => ({
   },
   notesCount: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkMuted, fontVariant: ["tabular-nums"] },
   grow: { flex: 1 },
+  pageFade: { flex: 1, gap: 0 },
   input: {
     minHeight: 42,
     paddingHorizontal: 12,

@@ -69,16 +69,16 @@ const useStyles = makeStyles(colors => ({
  * sheet stays where it is, the old content goes and the new content fades in
  * over 200ms ease out. Give it a new `swapKey` for each panel.
  */
-export function FadeSwap({ swapKey, children, style }: { swapKey: string; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function FadeSwap({ swapKey, children, style, ms = 200 }: { swapKey: string; children: ReactNode; style?: StyleProp<ViewStyle>; ms?: number }) {
   const reduced = useReduceMotion();
   const [fade] = useState(() => new Animated.Value(1));
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     fade.setValue(reduced ? 1 : 0);
-    const run = Animated.timing(fade, { toValue: 1, duration: reduced ? 0 : 200, easing: Easing.bezier(0.33, 1, 0.68, 1), useNativeDriver: true });
+    const run = Animated.timing(fade, { toValue: 1, duration: reduced ? 0 : ms, easing: Easing.bezier(0.33, 1, 0.68, 1), useNativeDriver: true });
     run.start();
     return () => run.stop();
-  }, [swapKey, reduced, fade]);
+  }, [swapKey, reduced, fade, ms]);
   return <Animated.View style={[{ opacity: fade, gap: 12 }, style]}>{children}</Animated.View>;
 }

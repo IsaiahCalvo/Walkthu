@@ -11,7 +11,6 @@ import { PlanMarks } from "./PlanMarks";
 import { finishEraserPath, markPoint, makeStroke, MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type PlanMark } from "./marks";
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import {
-  ActivityIndicator,
   Image,
   PanResponder,
   Pressable,
@@ -155,6 +154,8 @@ export function PlanView({
   const [uriPage, setUriPage] = useState<number | null>(null);
   const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
   const [aspect, setAspect] = useState<number | null>(null);
+  const lastAspect = useRef(1.5);
+  if (aspect) lastAspect.current = rotation === 90 || rotation === 270 ? 1 / aspect : aspect;
   const [retry, setRetry] = useState(0);
   const [loading, setLoading] = useState(Boolean(floorId));
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -588,7 +589,10 @@ export function PlanView({
         <Button label={uploading ? "Uploading…" : "Upload Floor Plan (PDF or Image)"} kind="primary"
           disabled={uploading || !onUpload} onPress={() => onUpload?.()} />
       ) : loading ? (
-        <ActivityIndicator color={colors.inkMuted} />
+        // The page's paper at its fitted size while its picture loads, never a
+        // spinner on the ground (Survey: show the frame at once).
+        <View accessibilityLabel="Loading page" style={[styles.page, box.width > 0
+          ? fitPage(box, sheet?.aspect ?? lastAspect.current, 12) : null]} />
       ) : !page ? (
         <>
         <Text style={styles.message}>
