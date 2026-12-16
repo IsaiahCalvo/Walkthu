@@ -298,10 +298,17 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       expect(within(menu).getAllByRole("menuitem").map((row) => row.textContent)).toEqual([
         "Rename",
         "Duplicate",
+        "Copy",
         "Share",
         "Delete forever",
       ]);
       fireEvent.click(within(menu).getByRole("menuitem", { name: "Duplicate" }));
+      await waitFor(() => expect(mocks.duplicateTemplatesAction).toHaveBeenCalledWith(["tpl-2"]));
+
+      // Survey's row Copy makes a copy of the template, as Duplicate does.
+      mocks.duplicateTemplatesAction.mockClear();
+      fireEvent.click(screen.getByRole("button", { name: "More actions for Lighting" }));
+      fireEvent.click(within(screen.getByRole("menu", { name: "Actions for Lighting" })).getByRole("menuitem", { name: "Copy" }));
       await waitFor(() => expect(mocks.duplicateTemplatesAction).toHaveBeenCalledWith(["tpl-2"]));
 
       fireEvent.contextMenu(screen.getByRole("button", { name: /^Lighting/ }));
@@ -506,10 +513,11 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "More actions for Company kit" }));
       const rows = screen.getAllByRole("menuitem");
-      // Duplicate makes one's own copy (Survey); the rest are the owner's.
+      // Duplicate and Copy make one's own copy (Survey); the rest are the owner's.
       expect(screen.getByRole("menuitem", { name: "Duplicate" }).getAttribute("aria-disabled")).toBeNull();
+      expect(screen.getByRole("menuitem", { name: "Copy" }).getAttribute("aria-disabled")).toBeNull();
       expect(
-        rows.filter((row) => row.textContent !== "Duplicate").every((row) => row.getAttribute("aria-disabled") === "true"),
+        rows.filter((row) => row.textContent !== "Duplicate" && row.textContent !== "Copy").every((row) => row.getAttribute("aria-disabled") === "true"),
       ).toBe(true);
       expect(screen.getByRole("menuitem", { name: /^Delete forever/ }).getAttribute("data-tip")).toBe(
         "Only the template owner can delete this template.",

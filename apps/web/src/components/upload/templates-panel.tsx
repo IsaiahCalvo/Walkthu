@@ -570,7 +570,8 @@ export function TemplatesPanel({
       };
       if (template.id === selectedTemplateId) go();
       else afterLookEdits(go);
-    } else if (action === "duplicate") {
+    } else if (action === "duplicate" || action === "copy") {
+      // Survey's row Copy makes a copy of the template, the same as Duplicate.
       duplicateTemplates([templateId]);
     } else if (action === "share") {
       openTemplateShareDialog([templateId]);
@@ -827,7 +828,8 @@ export function TemplatesPanel({
                 templateMenuItems({ readOnly: isReadOnly(template), atTemplateLimit }),
                 template.id,
                 handleTemplateMenuAction,
-                ["rename"],
+                // The row's swipe keeps Duplicate, Share, Delete; Copy is in its menu.
+                ["rename", "copy"],
               )
             }
             menuOpenId={templateMenu?.id ?? null}

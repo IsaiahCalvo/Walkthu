@@ -13,6 +13,7 @@ export const READ_ONLY_REASONS = {
   delete: "Only the template owner can delete this template.",
 } as const;
 export const TEMPLATE_LIMIT_DUPLICATE_REASON = "Free plan limit reached. Upgrade to Pro to duplicate.";
+export const TEMPLATE_LIMIT_COPY_REASON = "Free plan limit reached. Upgrade to Pro to copy.";
 export const NO_OTHER_TEMPLATE_REASON = "Make another template first.";
 export const SHARED_BADGE_REASON = "Shared with you. Only its owner can change it.";
 export const SHARED_NOT_SELECTABLE = "Shared templates can’t be selected. Only their owner can change them.";
@@ -24,7 +25,11 @@ export function templateIsReadOnly(template: Pick<TemplateView, "ownerId"> | nul
   return Boolean(template?.ownerId && template.ownerId !== userId);
 }
 
-/** A template row's menu: Rename, Duplicate, Share, Delete forever (web order and reasons). */
+/**
+ * A template row's menu: Rename, Duplicate, Copy, Share, Delete forever (Survey's
+ * and the web's order and reasons). A template has nowhere to be copied to, so
+ * Copy makes a copy of it, as Survey's row menu does.
+ */
 export function templateMenuItems({ readOnly, atTemplateLimit, offline = false }: {
   readOnly: boolean;
   atTemplateLimit: boolean;
@@ -34,6 +39,7 @@ export function templateMenuItems({ readOnly, atTemplateLimit, offline = false }
   return [
     { action: "rename", label: "Rename…", disabledReason: readOnly ? READ_ONLY_REASONS.rename : undefined },
     { action: "duplicate", label: "Duplicate", disabledReason: online ?? (atTemplateLimit ? TEMPLATE_LIMIT_DUPLICATE_REASON : undefined) },
+    { action: "copy", label: "Copy", disabledReason: online ?? (atTemplateLimit ? TEMPLATE_LIMIT_COPY_REASON : undefined) },
     { action: "share", label: "Share…", disabledReason: readOnly ? READ_ONLY_REASONS.share : online },
     { action: "delete", label: "Delete forever…", danger: true, disabledReason: readOnly ? READ_ONLY_REASONS.delete : online },
   ];

@@ -24,8 +24,13 @@ export const READ_ONLY_REASONS = {
 } as const;
 
 export const TEMPLATE_LIMIT_DUPLICATE_REASON = "Free plan limit reached. Upgrade to Pro to duplicate.";
+export const TEMPLATE_LIMIT_COPY_REASON = "Free plan limit reached. Upgrade to Pro to copy.";
 
-/** A template row's menu: Rename, Duplicate, Share, Delete. */
+/**
+ * A template row's menu, in Survey's order: Rename, Duplicate, Copy, Share,
+ * Delete. A template has nowhere to be copied to, so Copy makes a copy of it,
+ * as Survey's row menu does (TemplatesEditor duplicateTemplates).
+ */
 export function templateMenuItems({
   readOnly,
   atTemplateLimit,
@@ -41,6 +46,7 @@ export function templateMenuItems({
       label: "Duplicate",
       disabledReason: atTemplateLimit ? TEMPLATE_LIMIT_DUPLICATE_REASON : undefined,
     },
+    { action: "copy", label: "Copy", disabledReason: atTemplateLimit ? TEMPLATE_LIMIT_COPY_REASON : undefined },
     { action: "share", label: "Share", disabledReason: readOnly ? READ_ONLY_REASONS.share : undefined },
     { action: "delete", label: "Delete forever", disabledReason: readOnly ? READ_ONLY_REASONS.delete : undefined },
   ];

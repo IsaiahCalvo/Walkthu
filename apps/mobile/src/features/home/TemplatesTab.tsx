@@ -472,7 +472,8 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
 
   function templateAction(template: TemplateView, action: MenuAction) {
     if (action === "rename") setDialog({ kind: "renameTemplate", template });
-    else if (action === "duplicate") duplicateTemplateIds([template.id]);
+    // Survey's row Copy makes a copy of the template, as Duplicate does.
+    else if (action === "duplicate" || action === "copy") duplicateTemplateIds([template.id]);
     else if (action === "share") setDialog({ kind: "share", items: [{ kind: "template", id: template.id, name: template.name }] });
     else if (action === "delete") void confirmDeleteTemplates([template.id]);
   }

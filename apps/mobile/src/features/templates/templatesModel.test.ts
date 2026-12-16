@@ -17,10 +17,11 @@ import {
 describe("the phone's Templates rules", () => {
   it("keeps the web's menus, order and reasons", () => {
     expect(templateMenuItems({ readOnly: false, atTemplateLimit: false }).map((item) => item.label))
-      .toEqual(["Rename…", "Duplicate", "Share…", "Delete forever…"]);
+      .toEqual(["Rename…", "Duplicate", "Copy", "Share…", "Delete forever…"]);
     const shared = templateMenuItems({ readOnly: true, atTemplateLimit: true });
     expect(shared.find((item) => item.action === "rename")?.disabledReason).toBe("Only the template owner can rename this template.");
     expect(shared.find((item) => item.action === "duplicate")?.disabledReason).toBe("Free plan limit reached. Upgrade to Pro to duplicate.");
+    expect(shared.find((item) => item.action === "copy")?.disabledReason).toBe("Free plan limit reached. Upgrade to Pro to copy.");
     expect(categoryMenuItems({ hasOtherOwnTemplate: false }).filter((item) => item.disabledReason).map((item) => item.action)).toEqual(["move", "copy"]);
     expect(categoryMenuItems({ hasOtherOwnTemplate: true, offline: true }).filter((item) => !item.disabledReason).map((item) => item.action)).toEqual(["rename"]);
     expect(deleteTemplatesConfirm(2).title).toBe("Delete 2 templates forever?");
