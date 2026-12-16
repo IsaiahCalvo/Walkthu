@@ -117,7 +117,7 @@ import { PageCard, PageJump } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
 import { ViewCard, type FitChoice } from "./ViewCard";
 import { ToolSettingsSheet, type ToolSheetPanel } from "./ToolSettingsSheet";
-import { Segmented } from "./PlanControls";
+import { FadeSwap, Segmented } from "./PlanControls";
 import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
 import {
@@ -279,6 +279,8 @@ export function CaptureScreen({
   const pillWidth = Math.min(Math.max(68, centerWidth - 64), Math.max(VIEWER.pagePillWidth, 60 + String(pageCount).length * 16));
   const arrowWidth = Math.max(28, Math.min(44, (centerWidth - pillWidth) / 2));
   const [thread, setThread] = useState<CommentTarget | null>(null);
+  const lastThread = useRef<CommentTarget | null>(null);
+  if (thread) lastThread.current = thread;
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   const [readText, setReadText] = useState(false);
@@ -1346,6 +1348,17 @@ export function CaptureScreen({
         : "";
   useLayoutGlide(sheetShape, reduceMotion, sheet ?? "");
 
+  const browsePanel = nodeSheetUp ? "node" as const : sheet === "notes" ? "notes" as const : sheet === "nodes" ? "nodes" as const : null;
+  const lastPanel = useRef(browsePanel);
+  const shownPanel = browsePanel ?? lastPanel.current;
+  const previousPanel = useRef(browsePanel);
+  // The sheet's top edge glides when the next panel is a different height.
+  useLayoutGlide(browsePanel && previousPanel.current ? browsePanel : "", reduceMotion, "browse");
+  useEffect(() => {
+    previousPanel.current = browsePanel;
+    if (browsePanel) lastPanel.current = browsePanel;
+  }, [browsePanel]);
+
   function openNodeList() {
     setNodeSearch("");
     setSheet("nodes");
@@ -1758,8 +1771,8 @@ export function CaptureScreen({
       </View>
 
       </View>
-      {sheet === "pins" && <PinnedTools store={pinStore} choose={choosePin} close={() => setSheet(null)}
-        current={drawTool && !measuring && !counting ? preset(drawTool, paints, eraserRadius) : undefined} />}
+      <PinnedTools visible={sheet === "pins"} store={pinStore} choose={choosePin} close={() => setSheet(null)}
+        current={drawTool && !measuring && !counting ? preset(drawTool, paints, eraserRadius) : undefined} />
       {pdfPlan ? <PdfPlanPreview plan={pdfPlan} onReady={(preview) => {
         if (pendingPreview.current !== pdfPlan) return;
         pendingPreview.current = null;
@@ -1789,7 +1802,9 @@ export function CaptureScreen({
           saveMarkup={canStartBatch && pdfPages[pdfStart]?.pageIndex === pageIndex ? annotations.saveMarkup : undefined}
           initialReading={readText} preview={showPreview} close={() => { setReadText(false); setSheet(null); }} />
       ) : null}
-      {thread && <MarkComments target={thread} close={() => setThread(null)} />}
+      {/* Kept mounted after close, so the sheet slides away instead of vanishing. */}
+      {lastThread.current && <MarkComments key={JSON.stringify(lastThread.current)} visible={thread !== null}
+        target={lastThread.current} close={() => setThread(null)} />}
       <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version + ":" + editRequest : "none"} mark={selectedMark} dismissRef={markDismiss}
         startEditing={editRequest}
         canEdit={Boolean(selectedMark && annotations.canEdit(selectedMark))}
@@ -1957,100 +1972,28 @@ export function CaptureScreen({
         </View>
       </View>
 
+      {/* One sheet for a Node, its Notes and the Nodes list: moving between them
+          swaps the content with a 200ms fade while the sheet and the dim stay put
+          (Survey's panel to panel). */}
       <Sheet
-        visible={nodeSheetUp}
+        visible={browsePanel !== null}
         onExited={() => setNodeSheetLeaving(false)}
-        title={selectedNode ? selectedNode.title : "Node"}
-        onClose={() => void leaveNode(() => setSheet(null))}
-        footer={
+        title={shownPanel === "node" ? (selectedNode ? selectedNode.title : "Node")
+          : shownPanel === "notes" ? (noteTargetMissing ? "Unavailable · Copy your draft" : selectedNoteId ? `Edit note · ${noteNode?.title ?? "Walkthrough"}` : noteNode ? `Notes · ${noteNode.title}` : "Notes")
+          : `Nodes · ${nodeListRows(visibleNodes, nodeTypes, floorId).length}`}
+        onClose={shownPanel === "node" ? () => void leaveNode(() => setSheet(null))
+          : shownPanel === "notes" ? () => leaveNote(null, closeNotes) : () => setSheet(null)}
+        onDone={shownPanel === "notes" ? () => {
+          if (noteText.trim() && noteText.trim() !== originalNote.trim()) void saveNote(true);
+          else leaveNote(null, closeNotes);
+        } : undefined}
+        footer={shownPanel === "node" ? (
           <>
             <Button label="Add media" onPress={() => void leaveNode(chooseMediaSource)} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />
             <Button label="Note" onPress={() => void leaveNode(openNotes)} icon={<StickyNote size={16} color={colors.ink} />} style={styles.grow} />
             <Button label="Delete" kind="danger" onPress={confirmDeleteSelectedNode} style={styles.grow} />
           </>
-        }
-      >
-        <SectionLabel>Tag</SectionLabel>
-        <TextInput
-          accessibilityLabel="Tag"
-          editable={!closingNode}
-          maxLength={200}
-          value={nodeTitle}
-          onChangeText={setNodeTitle}
-          onBlur={() => void saveNodeFields()}
-          onSubmitEditing={() => void saveNodeFields()}
-          placeholder="Tag, such as C-1-01"
-          placeholderTextColor={colors.inkMuted}
-          keyboardAppearance={theme}
-          style={styles.input}
-        />
-        {selectedNode ? (
-          <CategoryChips
-            label="Category"
-            nodeTypes={nodeTypes}
-            selectedId={selectedNode.node_type_id}
-            onSelect={(nodeTypeId) => void setSelectedNodeCategory(nodeTypeId)}
-          />
-        ) : null}
-        {selectedMedia.length > 0 ? (
-          <>
-            <SectionLabel>Media · {selectedMedia.length}</SectionLabel>
-            <MediaStrip media={selectedMedia} />
-          </>
-        ) : null}
-        {suiteOn && selectedNode && nodePlaceLine(selectedNode) ? (
-          <>
-            <SectionLabel>Building, Wing, Floor</SectionLabel>
-            <Text style={styles.placeLine}>{nodePlaceLine(selectedNode)}</Text>
-          </>
-        ) : null}
-        {suiteOn ? (
-          <>
-            <SectionLabel>Location</SectionLabel>
-            <TextInput
-              accessibilityLabel="Location"
-              editable={!closingNode}
-              value={nodeLocation}
-              onChangeText={setNodeLocation}
-              onBlur={() => void saveNodeFields()}
-              onSubmitEditing={() => void saveNodeFields()}
-              placeholder="Room or area"
-              placeholderTextColor={colors.inkMuted}
-              keyboardAppearance={theme}
-              maxLength={200}
-              style={styles.input}
-            />
-          </>
-        ) : null}
-        {selectedNotes.length > 0 ? (
-          <>
-            <SectionLabel>Notes</SectionLabel>
-            {selectedNotes.map((note) => (
-              <Pressable
-                key={note.id}
-                onPress={() => void leaveNode(() => {
-                  setNotesNodeId(note.node_id);
-                  selectNoteForEditing(note);
-                  setSheet("notes");
-                })}
-                style={({ pressed }) => [styles.noteRow, pressed && styles.pressed]}
-              >
-                <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
-              </Pressable>
-            ))}
-          </>
-        ) : null}
-      </Sheet>
-
-      <Sheet
-        visible={sheet === "notes"}
-        title={noteTargetMissing ? "Unavailable · Copy your draft" : selectedNoteId ? `Edit note · ${noteNode?.title ?? "Walkthrough"}` : noteNode ? `Notes · ${noteNode.title}` : "Notes"}
-        onClose={() => leaveNote(null, closeNotes)}
-        onDone={() => {
-          if (noteText.trim() && noteText.trim() !== originalNote.trim()) void saveNote(true);
-          else leaveNote(null, closeNotes);
-        }}
-        footer={
+        ) : shownPanel === "notes" ? (
           <>
             <Button
               label={selectedNoteId ? "Save" : "Add note"}
@@ -2071,134 +2014,207 @@ export function CaptureScreen({
               </IconButton>
             ) : null}
           </>
-        }
+        ) : undefined}
       >
-        <TextInput
-          multiline
-          editable={!savingNote}
-          value={noteText}
-          onChangeText={text => { noteRevision.current++; setNoteText(text); }}
-          placeholder={noteTargetMissing ? "Copy your draft before closing" : noteNode ? `A note for ${noteNode.title}` : "A note for the whole walkthrough"}
-          placeholderTextColor={colors.inkMuted}
-          keyboardAppearance={theme}
-          style={[styles.input, styles.noteInput]}
-        />
-        {!noteTargetMissing && !noteNode && walkthroughMedia.length > 0 ? (
-          <>
-            <SectionLabel>Walkthrough media · {walkthroughMedia.length}</SectionLabel>
-            <MediaStrip media={walkthroughMedia} />
-          </>
-        ) : null}
-        {notes.length > 0 ? <SectionLabel>All notes</SectionLabel> : null}
-        {notes.map((note) => {
-          const node = nodes.find((n) => n.id === note.node_id);
-          return (
-            <Pressable
-              key={note.id}
-              disabled={savingNote}
-              onPress={() => selectNoteForEditing(note)}
-              style={({ pressed }) => [
-                styles.noteRow,
-                selectedNoteId === note.id && styles.noteRowSelected,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.noteWhere}>{node ? node.title : "Whole walkthrough"}</Text>
-              <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
-            </Pressable>
-          );
-        })}
-      </Sheet>
-
-      <Sheet visible={sheet === "nodes"} title={`Nodes · ${nodeListRows(visibleNodes, nodeTypes, floorId).length}`} onClose={() => setSheet(null)}>
-        <TextInput
-          value={nodeSearch}
-          onChangeText={setNodeSearch}
-          placeholder="Find a Tag, Category or Location"
-          placeholderTextColor={colors.inkMuted}
-          keyboardAppearance={theme}
-          autoCorrect={false}
-          autoCapitalize="none"
-          clearButtonMode="while-editing"
-          accessibilityLabel="Find a node"
-          style={styles.input}
-        />
-        {categoryCounts.length > 1 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            accessibilityRole="radiogroup"
-            accessibilityLabel="Show Category"
-            contentContainerStyle={styles.filterRow}
-          >
-            {[{ id: "all" as CategoryFilter, name: "All", color: null as string | null, count: categoryCounts.reduce((sum, row) => sum + row.count, 0) }, ...categoryCounts].map(
-              (choice) => {
-                const selected = choice.id === activeNodeCategory;
-                return (
+        <FadeSwap swapKey={shownPanel ?? ""}>
+        {shownPanel === "node" ? <>
+            <SectionLabel>Tag</SectionLabel>
+            <TextInput
+              accessibilityLabel="Tag"
+              editable={!closingNode}
+              maxLength={200}
+              value={nodeTitle}
+              onChangeText={setNodeTitle}
+              onBlur={() => void saveNodeFields()}
+              onSubmitEditing={() => void saveNodeFields()}
+              placeholder="Tag, such as C-1-01"
+              placeholderTextColor={colors.inkMuted}
+              keyboardAppearance={theme}
+              style={styles.input}
+            />
+            {selectedNode ? (
+              <CategoryChips
+                label="Category"
+                nodeTypes={nodeTypes}
+                selectedId={selectedNode.node_type_id}
+                onSelect={(nodeTypeId) => void setSelectedNodeCategory(nodeTypeId)}
+              />
+            ) : null}
+            {selectedMedia.length > 0 ? (
+              <>
+                <SectionLabel>Media · {selectedMedia.length}</SectionLabel>
+                <MediaStrip media={selectedMedia} />
+              </>
+            ) : null}
+            {suiteOn && selectedNode && nodePlaceLine(selectedNode) ? (
+              <>
+                <SectionLabel>Building, Wing, Floor</SectionLabel>
+                <Text style={styles.placeLine}>{nodePlaceLine(selectedNode)}</Text>
+              </>
+            ) : null}
+            {suiteOn ? (
+              <>
+                <SectionLabel>Location</SectionLabel>
+                <TextInput
+                  accessibilityLabel="Location"
+                  editable={!closingNode}
+                  value={nodeLocation}
+                  onChangeText={setNodeLocation}
+                  onBlur={() => void saveNodeFields()}
+                  onSubmitEditing={() => void saveNodeFields()}
+                  placeholder="Room or area"
+                  placeholderTextColor={colors.inkMuted}
+                  keyboardAppearance={theme}
+                  maxLength={200}
+                  style={styles.input}
+                />
+              </>
+            ) : null}
+            {selectedNotes.length > 0 ? (
+              <>
+                <SectionLabel>Notes</SectionLabel>
+                {selectedNotes.map((note) => (
                   <Pressable
-                    key={choice.id ?? "none"}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                    accessibilityLabel={`${choice.name}, ${choice.count}`}
-                    onPress={() => setNodeCategory(choice.id)}
-                    style={({ pressed }) => [styles.filterChip, selected && styles.filterChipSelected, pressed && styles.pressed]}
+                    key={note.id}
+                    onPress={() => void leaveNode(() => {
+                      setNotesNodeId(note.node_id);
+                      selectNoteForEditing(note);
+                      setSheet("notes");
+                    })}
+                    style={({ pressed }) => [styles.noteRow, pressed && styles.pressed]}
                   >
-                    {choice.color ? <View style={[styles.swatch, { borderColor: choice.color }]} /> : null}
-                    <Text style={styles.filterChipText}>{choice.name}</Text>
-                    <Text style={styles.filterChipCount}>{choice.count}</Text>
+                    <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
                   </Pressable>
-                );
-              },
-            )}
-          </ScrollView>
-        ) : null}
-        {nodeRows.length === 0 ? (
-          <Text style={styles.sheetNote}>
-            {nodeSearch.trim()
-              ? `No node matches "${nodeSearch.trim()}".`
-              : "No nodes yet. Pick Place nodes, then tap the plan."}
-          </Text>
-        ) : (
-          <View>
-            {nodeRows.map(({ node, category, page }) => {
-              const detail = [category?.name ?? "No category", node.location].filter(Boolean).join(" · ");
+                ))}
+              </>
+            ) : null}
+        </> : shownPanel === "notes" ? <>
+            <TextInput
+              multiline
+              editable={!savingNote}
+              value={noteText}
+              onChangeText={text => { noteRevision.current++; setNoteText(text); }}
+              placeholder={noteTargetMissing ? "Copy your draft before closing" : noteNode ? `A note for ${noteNode.title}` : "A note for the whole walkthrough"}
+              placeholderTextColor={colors.inkMuted}
+              keyboardAppearance={theme}
+              style={[styles.input, styles.noteInput]}
+            />
+            {!noteTargetMissing && !noteNode && walkthroughMedia.length > 0 ? (
+              <>
+                <SectionLabel>Walkthrough media · {walkthroughMedia.length}</SectionLabel>
+                <MediaStrip media={walkthroughMedia} />
+              </>
+            ) : null}
+            {notes.length > 0 ? <SectionLabel>All notes</SectionLabel> : null}
+            {notes.map((note) => {
+              const node = nodes.find((n) => n.id === note.node_id);
               return (
                 <Pressable
-                  key={node.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${node.title}, ${detail}${pageCount > 1 ? `, page ${page}` : ""}`}
-                  onPress={() => openFromList(node)}
-                  style={({ pressed }) => [styles.nodeRow, pressed && styles.pressed]}
+                  key={note.id}
+                  disabled={savingNote}
+                  onPress={() => selectNoteForEditing(note)}
+                  style={({ pressed }) => [
+                    styles.noteRow,
+                    selectedNoteId === note.id && styles.noteRowSelected,
+                    pressed && styles.pressed,
+                  ]}
                 >
-                  <View style={[styles.swatch, { borderColor: category?.color ?? DEFAULT_NODE_RING }]} />
-                  <View style={styles.nodeRowText}>
-                    <Text style={styles.nodeRowTitle} numberOfLines={1}>
-                      {node.title}
-                    </Text>
-                    <Text style={styles.nodeRowDetail} numberOfLines={1}>
-                      {detail}
-                    </Text>
-                  </View>
-                  {mediaCount(node.id) > 0 ? (
-                    <View style={styles.nodeRowCount} accessibilityLabel={`${mediaCount(node.id)} photos or videos`}>
-                      <Camera size={13} color={colors.inkMuted} strokeWidth={1.75} />
-                      <Text style={styles.nodeRowCountText}>{mediaCount(node.id)}</Text>
-                    </View>
-                  ) : null}
-                  {noteCount(node.id) > 0 ? (
-                    <View style={styles.nodeRowCount} accessibilityLabel={`${noteCount(node.id)} notes`}>
-                      <StickyNote size={13} color={colors.inkMuted} strokeWidth={1.75} />
-                      <Text style={styles.nodeRowCountText}>{noteCount(node.id)}</Text>
-                    </View>
-                  ) : null}
-                  {pageCount > 1 ? <Text style={styles.nodeRowPage}>p. {page}</Text> : null}
-                  <ChevronRight size={16} color={colors.inkMuted} strokeWidth={1.75} />
+                  <Text style={styles.noteWhere}>{node ? node.title : "Whole walkthrough"}</Text>
+                  <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
                 </Pressable>
               );
             })}
-          </View>
-        )}
+        </> : <>
+            <TextInput
+              value={nodeSearch}
+              onChangeText={setNodeSearch}
+              placeholder="Find a Tag, Category or Location"
+              placeholderTextColor={colors.inkMuted}
+              keyboardAppearance={theme}
+              autoCorrect={false}
+              autoCapitalize="none"
+              clearButtonMode="while-editing"
+              accessibilityLabel="Find a node"
+              style={styles.input}
+            />
+            {categoryCounts.length > 1 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                accessibilityRole="radiogroup"
+                accessibilityLabel="Show Category"
+                contentContainerStyle={styles.filterRow}
+              >
+                {[{ id: "all" as CategoryFilter, name: "All", color: null as string | null, count: categoryCounts.reduce((sum, row) => sum + row.count, 0) }, ...categoryCounts].map(
+                  (choice) => {
+                    const selected = choice.id === activeNodeCategory;
+                    return (
+                      <Pressable
+                        key={choice.id ?? "none"}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        accessibilityLabel={`${choice.name}, ${choice.count}`}
+                        onPress={() => setNodeCategory(choice.id)}
+                        style={({ pressed }) => [styles.filterChip, selected && styles.filterChipSelected, pressed && styles.pressed]}
+                      >
+                        {choice.color ? <View style={[styles.swatch, { borderColor: choice.color }]} /> : null}
+                        <Text style={styles.filterChipText}>{choice.name}</Text>
+                        <Text style={styles.filterChipCount}>{choice.count}</Text>
+                      </Pressable>
+                    );
+                  },
+                )}
+              </ScrollView>
+            ) : null}
+            {nodeRows.length === 0 ? (
+              <Text style={styles.sheetNote}>
+                {nodeSearch.trim()
+                  ? `No node matches "${nodeSearch.trim()}".`
+                  : "No nodes yet. Pick Place nodes, then tap the plan."}
+              </Text>
+            ) : (
+              <View>
+                {nodeRows.map(({ node, category, page }) => {
+                  const detail = [category?.name ?? "No category", node.location].filter(Boolean).join(" · ");
+                  return (
+                    <Pressable
+                      key={node.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${node.title}, ${detail}${pageCount > 1 ? `, page ${page}` : ""}`}
+                      onPress={() => openFromList(node)}
+                      style={({ pressed }) => [styles.nodeRow, pressed && styles.pressed]}
+                    >
+                      <View style={[styles.swatch, { borderColor: category?.color ?? DEFAULT_NODE_RING }]} />
+                      <View style={styles.nodeRowText}>
+                        <Text style={styles.nodeRowTitle} numberOfLines={1}>
+                          {node.title}
+                        </Text>
+                        <Text style={styles.nodeRowDetail} numberOfLines={1}>
+                          {detail}
+                        </Text>
+                      </View>
+                      {mediaCount(node.id) > 0 ? (
+                        <View style={styles.nodeRowCount} accessibilityLabel={`${mediaCount(node.id)} photos or videos`}>
+                          <Camera size={13} color={colors.inkMuted} strokeWidth={1.75} />
+                          <Text style={styles.nodeRowCountText}>{mediaCount(node.id)}</Text>
+                        </View>
+                      ) : null}
+                      {noteCount(node.id) > 0 ? (
+                        <View style={styles.nodeRowCount} accessibilityLabel={`${noteCount(node.id)} notes`}>
+                          <StickyNote size={13} color={colors.inkMuted} strokeWidth={1.75} />
+                          <Text style={styles.nodeRowCountText}>{noteCount(node.id)}</Text>
+                        </View>
+                      ) : null}
+                      {pageCount > 1 ? <Text style={styles.nodeRowPage}>p. {page}</Text> : null}
+                      <ChevronRight size={16} color={colors.inkMuted} strokeWidth={1.75} />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+        </>}
+        </FadeSwap>
       </Sheet>
 
       <PlanDrawer visible={sheet === "pages"} title={tab} onClose={() => setSheet(null)}

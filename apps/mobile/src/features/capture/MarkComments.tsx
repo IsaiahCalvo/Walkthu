@@ -5,7 +5,7 @@ import { Button, Sheet } from "@/components/ui";
 import { createUuid } from "@/lib/ids";
 import { loadComments, postComment, type CommentTarget, type Reply } from "./pdfDocument";
 
-export function MarkComments({ target, close }: { target: CommentTarget; close: () => void }) {
+export function MarkComments({ target, close, visible = true }: { target: CommentTarget; close: () => void; visible?: boolean }) {
   const { colors, type } = useTheme();
   const [rows, setRows] = useState<Reply[] | null>(null);
   const [reply, setReply] = useState<string | null>(null);
@@ -51,7 +51,7 @@ export function MarkComments({ target, close }: { target: CommentTarget; close: 
       setBusy(false);
     }
   }
-  return <Sheet visible title="Markup comments" onClose={dismiss} hideDone>
+  return <Sheet visible={visible} title="Markup comments" onClose={dismiss} hideDone>
     {!rows && !error && <Text style={type.body}>Loading comments…</Text>}
     {rows?.length === 0 && <Text style={type.body}>No comments on this mark yet.</Text>}
     {rows?.filter(row => !row.thread_id).map(root => <View key={root.id} style={{ gap: 6 }}>
