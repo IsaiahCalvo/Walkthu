@@ -385,7 +385,7 @@ describe("Walkthrough viewer smoke", () => {
       "Smoke Test Walkthrough",
     );
     expect(screen.getByTestId("viewer-viewport")).toHaveClass(
-      "right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))]",
+      "right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))]",
     );
     expect(
       document.getElementById("viewer-notes-rail-root-walkthrough-smoke"),
