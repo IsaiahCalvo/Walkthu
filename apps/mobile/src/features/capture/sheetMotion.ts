@@ -1,25 +1,40 @@
-// Survey's phone sheet physics (src/mobile/useMobileSheetMotion.js), as plain
-// numbers and pure helpers so the Pages drawer can use them on the UI thread
-// and the tests can read them without React Native.
+// The Pages drawer's physics. The numbers are the one sheet physics in
+// lib/sheetGesture.ts (Survey's useMobileSheetMotion.js), shared with the
+// Sheet; this file only adds the drawer's two heights and its release rule.
+// Pure helpers, so the drawer can run them on the UI thread and the tests
+// can read them without React Native.
 import { VIEWER } from "@/phoneLayout";
+import {
+  SHEET_DISMISS_DY,
+  SHEET_DISMISS_VY,
+  SHEET_FLING_CURVE,
+  SHEET_FLING_MAX_MS,
+  SHEET_FLING_MIN_MS,
+  SHEET_PROJECT_MS,
+  SHEET_SLOP,
+  SHEET_SPRING_DAMPING,
+  SHEET_SPRING_STIFFNESS,
+  sheetFlingMs,
+} from "@/lib/sheetGesture";
 
+/** lib/sheetGesture.ts's numbers in the units the drawer's gesture reports (px per second). */
 export const SHEET_DRAG = {
   /** Nothing moves until the finger has gone this far. */
-  slop: 8,
+  slop: SHEET_SLOP,
   /** Past this much travel a pull down closes (or drops a height). */
-  dismissDy: 82,
-  /** A flick at least this fast, in px per second (Survey: 0.65 px/ms), goes the way it was thrown. */
-  dismissVy: 650,
+  dismissDy: SHEET_DISMISS_DY,
+  /** A flick at least this fast, in px per second (0.65 px/ms), goes the way it was thrown. */
+  dismissVy: SHEET_DISMISS_VY * 1000,
   /** How far ahead a release is projected to pick the nearest height. */
-  projectMs: 180,
+  projectMs: SHEET_PROJECT_MS,
   /** Critically damped spring, omega 27 rad/s. */
-  stiffness: 729,
-  damping: 54,
-  /** The close glide: 3 * distance / speed, held to this range. */
-  closeMinMs: 150,
-  closeMaxMs: 320,
+  stiffness: SHEET_SPRING_STIFFNESS,
+  damping: SHEET_SPRING_DAMPING,
+  /** The thrown close: 3 * distance / speed, held to this range. */
+  closeMinMs: SHEET_FLING_MIN_MS,
+  closeMaxMs: SHEET_FLING_MAX_MS,
   /** cubic-bezier(0.2, 0.6, 0.35, 1) */
-  closeCurve: [0.2, 0.6, 0.35, 1] as const,
+  closeCurve: SHEET_FLING_CURVE,
   /** The dim fades in on --motion-dialog. */
   scrimInMs: 150,
 } as const;
@@ -65,10 +80,8 @@ export function drawerRelease(input: {
   return Math.abs(projected - full) < Math.abs(projected - standard) ? "full" : "standard";
 }
 
-/** Survey's close time from the finger's speed: 3 * distance / velocity, held to 150-320ms. */
+/** Survey's close time from the finger's speed (px per second): 3 * distance / velocity, held to 150-320ms. */
 export function closeDuration(remaining: number, velocity: number) {
   "worklet";
-  const speed = Math.abs(velocity) / 1000;
-  if (!(speed > 0)) return SHEET_DRAG.closeMaxMs;
-  return Math.min(SHEET_DRAG.closeMaxMs, Math.max(SHEET_DRAG.closeMinMs, (3 * Math.max(0, remaining)) / speed));
+  return sheetFlingMs(remaining, velocity / 1000);
 }

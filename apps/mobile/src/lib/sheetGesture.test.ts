@@ -5,6 +5,7 @@ import {
   isBodySheetDrag,
   isSheetDrag,
   sheetDragOffset,
+  sheetFlingCloseMs,
   sheetParkedOffset,
   sheetReleaseAction,
   sheetScrimShare,
@@ -61,5 +62,17 @@ describe("a phone sheet's drag follows Survey's useMobileSheetMotion (SH-02, MV-
     expect(spring.damping).toBe(2 * Math.sqrt(spring.stiffness * spring.mass));
     expect(spring.velocity).toBe(300);
     expect(spring.toValue).toBe(0);
+  });
+});
+
+describe("a pull let go on a downward flick leaves at the finger's speed (Survey's fling)", () => {
+  it("lasts 3 · height / speed, held to 150-320ms, and only for a downward flick", () => {
+    expect(sheetFlingCloseMs(400, 6)).toBe(200);
+    expect(sheetFlingCloseMs(400, 40)).toBe(150);
+    expect(sheetFlingCloseMs(400, 0.7)).toBe(320);
+    // A finger that stopped, or moved up, gets the plain 220ms slide.
+    expect(sheetFlingCloseMs(400, 0)).toBeNull();
+    expect(sheetFlingCloseMs(400, -2)).toBeNull();
+    expect(sheetFlingCloseMs(0, 2)).toBeNull();
   });
 });

@@ -1,7 +1,11 @@
-// The numbers and decisions behind a phone sheet's drag, copied from Survey's
+// The one source of a phone sheet's physics, copied from Survey's
 // src/mobile/useMobileSheetMotion.js (and Walkthru web's phone-sheet.tsx,
-// which copies the same). Plain functions, so the tests read them without
-// React Native.
+// which copies the same): the shared Sheet (components/ui.tsx), Settings'
+// pull to close and the plan's Pages drawer (capture/sheetMotion.ts, on the
+// UI thread) all read these. Plain numbers and functions, so the tests read
+// them without React Native. The open and close slides themselves (260ms /
+// 220ms on the iOS sheet curve) are SHEET.openMs, closeMs and curve in
+// phoneLayout.ts.
 
 /** Nothing starts until the finger has moved this far (SHEET_SLOP_PX). */
 export const SHEET_SLOP = 8;
@@ -18,6 +22,37 @@ export const SHEET_SETTLE_MIN_MS = 140;
 export const SHEET_SETTLE_MAX_MS = 420;
 /** Survey's close waits this long after the slide before the sheet unmounts. */
 export const SHEET_CLOSE_UNMOUNT_PAD_MS = 30;
+/** The spring's stiffness and damping for a unit mass: critically damped (damping = 2·ω). */
+export const SHEET_SPRING_STIFFNESS = SHEET_SPRING_OMEGA * SHEET_SPRING_OMEGA;
+export const SHEET_SPRING_DAMPING = 2 * SHEET_SPRING_OMEGA;
+/** A release looks this far ahead (ms of the finger's speed) to pick the nearest height. */
+export const SHEET_PROJECT_MS = 180;
+/**
+ * A close thrown by the finger (SHEET_FLING_*): it starts at slope 3, so
+ * 3 · distance / speed leaves the sheet at the speed it was let go with,
+ * held to 150–320ms.
+ */
+export const SHEET_FLING_MIN_MS = 150;
+export const SHEET_FLING_MAX_MS = 320;
+/** cubic-bezier(0.2, 0.6, 0.35, 1) */
+export const SHEET_FLING_CURVE = [0.2, 0.6, 0.35, 1] as const;
+
+/** A thrown close's length: 3 · distance / speed (pt/ms), held to 150–320ms; the longest with no speed. */
+export function sheetFlingMs(distance: number, speedPerMs: number): number {
+  "worklet";
+  const speed = Math.abs(speedPerMs);
+  if (!(speed > 0)) return SHEET_FLING_MAX_MS;
+  return Math.min(SHEET_FLING_MAX_MS, Math.max(SHEET_FLING_MIN_MS, (3 * Math.max(0, distance)) / speed));
+}
+
+/**
+ * The close after a pull let go downward (Survey: a fling only when the
+ * finger was still moving down): its length, or null for the plain 220ms slide.
+ */
+export function sheetFlingCloseMs(height: number, vyPerMs: number): number | null {
+  if (!(vyPerMs > 0) || !(height > 0)) return null;
+  return Math.round(sheetFlingMs(height, Math.max(vyPerMs, 0.5)));
+}
 
 /** Where the sheet's top edge sits for a finger that has moved dy (down is positive). */
 export function sheetDragOffset(dy: number): number {
@@ -57,11 +92,10 @@ export function sheetScrimShare(offset: number, height: number): number {
  * finger's speed (Animated wants units per second; PanResponder gives per ms).
  */
 export function sheetSpringConfig(vyPerMs: number) {
-  const stiffness = SHEET_SPRING_OMEGA * SHEET_SPRING_OMEGA;
   return {
     toValue: 0,
-    stiffness,
-    damping: 2 * SHEET_SPRING_OMEGA,
+    stiffness: SHEET_SPRING_STIFFNESS,
+    damping: SHEET_SPRING_DAMPING,
     mass: 1,
     velocity: vyPerMs * 1000,
     overshootClamping: true,

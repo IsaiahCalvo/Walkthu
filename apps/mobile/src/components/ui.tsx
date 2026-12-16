@@ -31,9 +31,11 @@ import { ModalHosts, modalBack } from "./ModalHosts";
 import { haptics } from "@/lib/haptics";
 import {
   SHEET_DISMISS_DY,
+  SHEET_FLING_CURVE,
   isBodySheetDrag,
   isSheetDrag,
   sheetDragOffset,
+  sheetFlingCloseMs,
   sheetParkedOffset,
   sheetReleaseAction,
   sheetSpringConfig,
@@ -43,6 +45,8 @@ import { makeStyles, useTheme } from "@/appearance";
 
 // Survey's sheet curve, cubic-bezier(0.32, 0.72, 0, 1): 260ms up, 220ms down.
 const SHEET_EASE = Easing.bezier(...SHEET.curve);
+/** A close thrown by the finger: Survey's fling curve (lib/sheetGesture.ts). */
+const FLING_EASE = Easing.bezier(...SHEET_FLING_CURVE);
 
 // Made on first use, so a test that stubs React Native without it can still load this file.
 let animatedPressable: ReturnType<typeof Animated.createAnimatedComponent<typeof Pressable>> | null = null;
@@ -307,6 +311,8 @@ export function Sheet({
     parked.setValue(sheetParkedOffset(height || 4000, keyboardHeight));
   }, [height, keyboardHeight, parked]);
 
+  // Set on a release that closes, for the close slide to read.
+  const flingMs = useRef<number | null>(null);
   const latest = useRef({ onClose, visible, reduceMotion, keyboardUp, dragToClose, height });
   latest.current = { onClose, visible, reduceMotion, keyboardUp, dragToClose, height };
   const onExitedRef = useRef(onExited);
@@ -345,9 +351,15 @@ export function Sheet({
     openWhenMeasured.current = false;
     running.current?.stop();
     const reduce = latest.current.reduceMotion;
+    // Let go on a downward flick, it leaves at the finger's speed (Survey's
+    // fling); otherwise the plain 220ms slide on the iOS sheet curve.
+    const fling = flingMs.current;
+    flingMs.current = null;
+    const ms = reduce ? 0 : fling ?? SHEET.closeMs;
+    const easing = fling ? FLING_EASE : SHEET_EASE;
     const close = Animated.parallel([
-      Animated.timing(progress, { toValue: 0, duration: reduce ? 0 : SHEET.closeMs, easing: SHEET_EASE, useNativeDriver: true }),
-      Animated.timing(scrim, { toValue: 0, duration: reduce ? 0 : SHEET.closeMs, easing: SHEET_EASE, useNativeDriver: true }),
+      Animated.timing(progress, { toValue: 0, duration: ms, easing, useNativeDriver: true }),
+      Animated.timing(scrim, { toValue: 0, duration: ms, easing, useNativeDriver: true }),
     ]);
     running.current = close;
     close.start(({ finished }) => {
@@ -396,10 +408,13 @@ export function Sheet({
           settle(g.vy);
           return;
         }
+        flingMs.current = sheetFlingCloseMs(latest.current.height, g.vy);
         latest.current.onClose();
         // A caller may keep the sheet (it asks something first): it springs back.
         setTimeout(() => {
-          if (latest.current.visible) settle(0);
+          if (!latest.current.visible) return;
+          flingMs.current = null;
+          settle(0);
         }, 300);
       },
       onPanResponderTerminate: () => settle(0),

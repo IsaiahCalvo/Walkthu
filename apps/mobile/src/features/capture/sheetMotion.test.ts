@@ -33,3 +33,18 @@ describe("Survey's sheet physics on the Pages drawer", () => {
     expect(closeDuration(300, 0)).toBe(320);
   });
 });
+
+describe("one sheet physics for the Sheet and the Pages drawer", () => {
+  it("reads every number from lib/sheetGesture.ts, in the drawer's units", async () => {
+    const gesture = await import("@/lib/sheetGesture");
+    const { SHEET_DRAG } = await import("./sheetMotion");
+    expect(SHEET_DRAG.slop).toBe(gesture.SHEET_SLOP);
+    expect(SHEET_DRAG.dismissDy).toBe(gesture.SHEET_DISMISS_DY);
+    expect(SHEET_DRAG.dismissVy).toBe(gesture.SHEET_DISMISS_VY * 1000);
+    expect(SHEET_DRAG.stiffness).toBe(gesture.sheetSpringConfig(0).stiffness);
+    expect(SHEET_DRAG.damping).toBe(gesture.sheetSpringConfig(0).damping);
+    expect(SHEET_DRAG.closeCurve).toEqual(gesture.SHEET_FLING_CURVE);
+    // The drawer's thrown close and the Sheet's are the same rule.
+    expect(closeDuration(300, 3000)).toBe(gesture.sheetFlingMs(300, 3));
+  });
+});
