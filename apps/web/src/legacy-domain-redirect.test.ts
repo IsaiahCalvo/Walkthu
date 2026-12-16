@@ -31,6 +31,8 @@ describe.each([
     ["GET", "https://walkthru.tools/walkthroughs/abc?tab=notes", "/walkthroughs/abc?tab=notes"],
     ["GET", "https://www.walkthru.tools/", "/"],
     ["HEAD", "https://WWW.WALKTHRU.TOOLS//assets/a%20b.pdf?q=%2F&q=a+b", "//assets/a%20b.pdf?q=%2F&q=a+b"],
+    ["GET", "https://walkthru.tools/auth", "/auth"],
+    ["GET", "https://walkthru.tools/auth?view=create", "/auth?view=create"],
   ])("redirects %s %s permanently", async (method, url, destination) => {
     const response = await request(url, method);
 
@@ -56,6 +58,9 @@ describe.each([
     ["GET", "https://walkthru.vercel.app/walkthroughs/abc"],
     ["GET", "http://localhost:3000/walkthroughs/abc"],
     ["POST", "https://walkthru.tools/api/other"],
+    ["GET", "https://walkthru.tools/api/_page-data/bootstrap"],
+    ["GET", "https://walkthru.tools/api/_page-data/auth-state"],
+    ["GET", "https://walkthru.tools/manifest.webmanifest"],
   ])("keeps normal handling for %s %s", async (method, url) => {
     const response = await request(url, method);
 
@@ -85,6 +90,8 @@ describe("legacy SPA redirects", () => {
   it.each([
     ["https://walkthru.tools/", "/"],
     ["https://www.walkthru.tools/walkthroughs/123?tab=notes#sec", "/walkthroughs/123?tab=notes#sec"],
+    ["https://walkthru.tools/auth", "/auth"],
+    ["https://walkthru.tools/auth?view=create", "/auth?view=create"],
   ])("replaces the current location for %s", (url, path) => {
     const browser = browserAt(url);
     expect(redirectLegacySpa(browser)).toBe(true);
@@ -95,6 +102,8 @@ describe("legacy SPA redirects", () => {
     "https://walkthru.kalvoe.com/",
     "http://walkthru.tools/",
     "https://walkthru.tools/auth/callback",
+    "https://walkthru.tools/auth/confirm",
+    "https://walkthru.tools/auth?code=abc",
     "https://walkthru.tools/.well-known/apple-app-site-association",
     "https://walkthru.tools/api/other",
     "https://walkthru.tools/?code=abc",
