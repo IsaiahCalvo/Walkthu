@@ -51,29 +51,27 @@ flag needs a staged rollout to stable.
 
 ## The Nightly web copy
 
-Set up on 2026-11-12: Vercel project `walkthu-nightly`, served at
-https://walkthu-nightly.vercel.app. The steps below are how it was made,
-in case it ever needs rebuilding.
+Since 2026-12-07 Nightly runs on Cloudflare Pages at
+https://walkthru-nightly.kalvoe.com, for $0. It is not a second project: the
+stable `walkthru` Pages project builds the `nightly` branch as a preview
+(Settings > Build > Branch control: preview builds for `nightly` only), and
+that branch alias is the Nightly address. The project's **Preview** variables
+are the Nightly settings: the stable ones plus
 
-Walkthru ships every `master` push straight to production, so Nightly does not
-need Survey's alias workflow. A second Vercel project does it:
+- `NEXT_PUBLIC_RELEASE_CHANNEL=nightly`
+- `NEXT_PUBLIC_APP_URL=https://walkthru-nightly.kalvoe.com`
+- `WALKTHROUGH_STABLE_URL=https://walkthru.tools` (for the gate's button)
+- `WALKTHROUGH_OPENAI_TIMING_MODEL=on`
+- `WALKTHROUGH_NIGHTLY_TESTER_EMAILS=` the testers' emails, comma separated
 
-1. In Vercel, add a new project from the same GitHub repo (name it
-   `walkthu-nightly`, giving `walkthu-nightly.vercel.app`). Same build settings
-   as the stable project (`vercel.json` covers them).
-2. Copy the stable project's environment variables to it, then add:
-   - `NEXT_PUBLIC_RELEASE_CHANNEL=nightly`
-   - `WALKTHROUGH_NIGHTLY_TESTER_EMAILS=` the testers' emails, comma separated
-   - `WALKTHROUGH_STABLE_URL=` the normal app's address (for the gate's button)
-   - `NEXT_PUBLIC_APP_URL=https://walkthu-nightly.vercel.app`
-3. Remove the `crons` entry's effect on the copy: Vercel runs crons only on
-   the production deployment of each project, so the nightly project would run
-   `audio-cleanup` too. It is safe to run twice, but you can turn crons off in
-   that project's settings.
-4. Add the nightly address to Supabase Auth's allowed redirect URLs.
+`.github/workflows/nightly-branch.yml` moves `nightly` to each new `master`
+commit, so Nightly stays the same build as stable with the beta flags on.
+Each move is one Cloudflare build out of the free plan's 500 a month;
+Cloudflare skips a queued build when a newer one for the branch is waiting.
 
-Every `master` push then builds both copies. Vercel's free plan allows 100
-deploys a day, so this doubles the count per push.
+The old Vercel project `walkthu-nightly` is kept but no longer builds (its
+Ignored Build Step always skips). Its walkthu-nightly.vercel.app address
+keeps the last Vercel build.
 
 ## Phones
 
