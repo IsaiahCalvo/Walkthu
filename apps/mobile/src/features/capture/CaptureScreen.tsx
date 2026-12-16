@@ -159,6 +159,8 @@ function chooseBackgroundRecording(): Promise<boolean> {
 // The phone notes how loud the voice is each second, so the clearest device
 // can be picked for each stretch with no audio work in the cloud.
 const MULTI_DEVICE_RECORDING = isMobileFeatureOn("multi-device-recording");
+/** Category discs shown on the rail before "All" (Survey fits what the rail holds). */
+const RAIL_CATEGORIES = 6;
 
 export function CaptureScreen({
   session,
@@ -1646,6 +1648,26 @@ export function CaptureScreen({
             <IconButton style={styles.railButton} label="Place nodes" disabled={dirtyAdjustment} active={tool === "node"} onPress={() => { setTool(tool === "node" ? "pan" : "node"); setDrawTray(false); }}>
               <SurveyIcon name="node" size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} />
             </IconButton>
+            {/* Survey's marker rail: the Categories as 24pt discs under the tool,
+                one tap to arm, a second tap on the armed one to disarm, and
+                "All" for the long list. None is the default node. */}
+            {tool === "node" && nodeTypes.length > 0 ? <View style={styles.railGroup} accessibilityRole="radiogroup" accessibilityLabel="Category for new nodes">
+              {[null, ...nodeTypes.slice(0, RAIL_CATEGORIES)].map(type => {
+                const armed = (type?.id ?? null) === newNodeTypeId;
+                return <Pressable key={type?.id ?? "none"} accessibilityRole="radio" accessibilityState={{ selected: armed }}
+                  accessibilityLabel={type ? type.name : "No Category"} hitSlop={4}
+                  onPress={() => setNewNodeTypeId(armed && type ? null : type?.id ?? null)}
+                  style={({ pressed }) => [styles.railChoice, armed && styles.railChoiceArmed, pressed && styles.pressed]}>
+                  <View style={[styles.disc, { borderColor: type?.color ?? DEFAULT_NODE_RING }]}>
+                    <Text style={styles.discLetter}>{type ? type.name.trim().charAt(0).toUpperCase() : ""}</Text>
+                  </View>
+                </Pressable>;
+              })}
+              {nodeTypes.length > RAIL_CATEGORIES ? <Pressable accessibilityRole="button" accessibilityLabel={`All ${nodeTypes.length} Categories`}
+                onPress={() => setSheet("category")} style={({ pressed }) => [styles.railChoice, pressed && styles.pressed]}>
+                <Text style={styles.allText}>All</Text>
+              </Pressable> : null}
+            </View> : null}
           </ScrollView>
           {/* Survey's rail foot, top to bottom: Share (every export inside it),
               More, then your picture with the save-status dot at 4:30.
@@ -2462,6 +2484,13 @@ const useStyles = makeStyles((colors) => ({
   railGroup: { alignItems: "center", gap: 4, paddingVertical: 3, width: 34, borderRadius: 8, borderWidth: 1,
     borderColor: colors.rule, backgroundColor: colors.paperDeep },
   railRule: { width: 20, height: 1, backgroundColor: colors.rule, marginVertical: 2 },
+  railChoice: { width: 28, height: 28, borderRadius: 6, alignItems: "center", justifyContent: "center" },
+  // Survey's --mobile-rail-disc: 24pt, the Category's ring, a 9pt letter.
+  disc: { width: 22, height: 22, borderRadius: 11, borderWidth: 3, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  // The armed Category: an accent ring round its disc (the chosen tool is accent).
+  railChoiceArmed: { borderWidth: 1.5, borderColor: colors.accent, borderRadius: 14 },
+  discLetter: { fontFamily: fonts.bold, fontSize: 9, color: "#1c1c1e" },
+  allText: { fontFamily: fonts.semibold, fontSize: 10, color: colors.inkSoft },
   railFoot: { alignItems: "center", gap: VIEWER.railGap, paddingVertical: 7, borderTopWidth: 1, borderColor: colors.rule },
   notice: {
     position: "absolute",
