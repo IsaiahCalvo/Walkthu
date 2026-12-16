@@ -397,7 +397,7 @@ describe("Select mode", () => {
 
 describe("Download", () => {
   function stubFetch() {
-    const fetchMock = vi.fn(async () => new Response("%PDF-", {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response("%PDF-", {
       status: 200,
       headers: { "content-disposition": "attachment; filename=\"Alpha.pdf\"" },
     }));
