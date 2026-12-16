@@ -3,7 +3,7 @@ import { SurveyIcon } from "@/components/SurveyIcon";
 import { makeStyles, useTheme } from "@/appearance";
 import { fonts } from "@/theme";
 import { MenuHeading, MenuRow, MenuRule } from "./PlanPopover";
-import { Segmented } from "./PlanControls";
+import { Segmented } from "./Segmented";
 import type { PaperGuide } from "./PlanPaper";
 import { MAX_PLAN_ZOOM, type ZoomTarget } from "./planGeometry";
 import { zoomStep } from "./zoomStep";

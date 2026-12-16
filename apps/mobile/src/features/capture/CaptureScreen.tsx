@@ -117,7 +117,8 @@ import { PageCard, PageJump } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
 import { ViewCard, type FitChoice } from "./ViewCard";
 import { ToolSettingsSheet, type ToolSheetPanel } from "./ToolSettingsSheet";
-import { FadeSwap, Segmented } from "./PlanControls";
+import { FadeSwap } from "./PlanControls";
+import { Segmented } from "./Segmented";
 import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
 import {
@@ -489,8 +490,9 @@ export function CaptureScreen({
     lastMarkTap.current = { id: mark.id, at: now };
     if (again && mark.stroke.text && annotations.canUpdate(mark)) openMarkMenu(true);
   }
-  function reportMarkError(error: unknown) {
-    setSyncMessage(error instanceof Error ? error.message : "Couldn’t change the mark. Try again.");
+  async function runMarkAction(action: () => Promise<void>) {
+    try { await action(); }
+    catch (error) { setSyncMessage(error instanceof Error ? error.message : "Couldn’t change the mark. Try again."); }
   }
   useEffect(() => {
     if (sheet === "mark" && !selectedMark) {
@@ -1703,10 +1705,10 @@ export function CaptureScreen({
             },
             close: () => setPickedMark(current => current === selection ? null : current),
             actions: {
-              duplicate: annotations.canEdit(selection.mark) ? () => void annotations.duplicate(selection.mark).catch(reportMarkError) : undefined,
+              duplicate: annotations.canEdit(selection.mark) ? () => void runMarkAction(() => annotations.duplicate(selection.mark)) : undefined,
               // Survey never asks before a delete: it runs, and Undo is in the top bar.
               remove: annotations.canEdit(selection.mark) && !selection.mark.stroke.locked
-                ? () => void annotations.remove(selection.mark).catch(reportMarkError) : undefined,
+                ? () => void runMarkAction(() => annotations.remove(selection.mark)) : undefined,
               more: () => openMarkMenu(false),
               tap: () => tapMark(selection.mark, true),
             },
@@ -1897,8 +1899,7 @@ export function CaptureScreen({
         <TextInput accessibilityLabel="Known distance" value={distance} onChangeText={setDistance}
           keyboardType="decimal-pad" autoFocus placeholder="Distance" placeholderTextColor={colors.inkMuted}
           style={{ minHeight: 44, color: colors.ink }} />
-        {(["ft", "m"] as const).map(entry => <Button key={entry} label={entry === "ft" ? "Feet" : "Meters"}
-          kind={entry === unit ? "primary" : undefined} onPress={() => setUnit(entry)} />)}
+        <Segmented label="Unit" value={unit} options={[{ value: "ft", label: "Feet" }, { value: "m", label: "Meters" }] as const} onChange={setUnit} />
       </Sheet>
       <Sheet visible={annotations.draft !== null} title={tool === "text" ? "Text" : "Callout"} onClose={() => annotations.setDraft(null)}
         footer={<Button label={tool === "text" ? "Add text" : "Add callout"} kind="primary" disabled={!callout.trim()} onPress={() => {

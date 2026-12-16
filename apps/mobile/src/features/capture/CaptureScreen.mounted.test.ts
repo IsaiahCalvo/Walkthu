@@ -72,10 +72,13 @@ vi.mock("./PlanPopover", () => ({
   MenuHeading: ({ children }: { children: ReactNode }) => h("h3", {}, children),
   MenuRule: () => null,
 }));
-vi.mock("./PlanControls", () => ({
-  Segmented: ({ options, value, onChange }: { options: string[]; value: string; onChange: (value: string) => void }) =>
-    h("div", {}, options.map(option => h("button", { key: option, "aria-pressed": option === value, onClick: () => onChange(option) }, option))),
-  FadeSwap: block, PlanSlider: () => null,
+vi.mock("./PlanControls", () => ({ FadeSwap: block, PlanSlider: () => null }));
+vi.mock("./Segmented", () => ({
+  Segmented: ({ options, value, onChange }: { options: (string | { value: string; label: string })[]; value: string; onChange: (value: string) => void }) =>
+    h("div", {}, options.map(entry => {
+      const option = typeof entry === "string" ? { value: entry, label: entry } : entry;
+      return h("button", { key: option.value, "aria-pressed": option.value === value, onClick: () => onChange(option.value) }, option.label);
+    })),
 }));
 vi.mock("./ToolSettingsSheet", () => ({
   ToolSettingsSheet: ({ tool, panel, onClose }: { tool: string | null; panel: string; onClose: () => void }) =>

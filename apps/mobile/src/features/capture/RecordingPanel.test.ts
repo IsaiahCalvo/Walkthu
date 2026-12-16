@@ -18,7 +18,7 @@ vi.mock("react-native", () => ({ Text: block, View: block,
     h("button", { onClick: onPress, "aria-label": accessibilityLabel }, children),
 }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: mock.copy }));
-vi.mock("@/appearance", () => ({ useTheme: () => ({ colors: {} }) }));
+vi.mock("@/appearance", () => ({ useTheme: () => ({ colors: {} }), makeStyles: () => () => ({}) }));
 vi.mock("@/components/ui", () => ({
   SectionLabel: block,
   Button: ({ onPress, label }: { onPress: () => void; label: string }) => h("button", { onClick: onPress }, label),
