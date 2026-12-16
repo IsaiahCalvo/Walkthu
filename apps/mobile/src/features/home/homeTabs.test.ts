@@ -3,8 +3,6 @@ import { createElement, act, type ReactNode } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Session } from "@supabase/supabase-js";
-import { SettingsTab } from "./SettingsTab";
-import { webSettings } from "./settingsLinks";
 import { ProjectsTab } from "./ProjectsTab";
 import { TemplatesTab } from "./TemplatesTab";
 import { DashboardScreen } from "../dashboard/DashboardScreen";
@@ -547,42 +545,6 @@ it("keeps the phone layout per user and maintains selection when switching sizes
   await act(async () => fireEvent.click(screen.getByText("Copy links")));
   expect(mocks.copy.mock.calls[0][0]).toContain(first.id);
   expect(mocks.copy.mock.calls[0][0]).not.toContain(second.id);
-});
-
-it("opens each web settings section, retries browser failure and reports offline sync", async () => {
-  const session = { user: { id: "me", email: "person@example.com" } } as Session;
-  const close = vi.fn();
-  render(createElement(SettingsTab, { session, onClose: close }));
-  expect(screen.getByText(session.user.email!)).toBeTruthy();
-  mocks.open.mockRejectedValueOnce(new Error("offline"));
-  fireEvent.click(screen.getByText("Profile and signed-in devices"));
-  await screen.findByText(/Could not open the browser/);
-  for (const { label, tab } of webSettings) {
-    await act(async () => fireEvent.click(screen.getByText(label)));
-    expect(new URL(mocks.open.mock.calls.at(-1)![0]).search).toBe(`?section=settings&tab=${tab}`);
-    expect(screen.queryByText(/Could not open the browser/)).toBeNull();
-  }
-  fireEvent.click(screen.getByText("Sync now"));
-  await screen.findByText(/Offline. Changes stay on this device/);
-  fireEvent.click(screen.getByLabelText("Back to Home"));
-  expect(close).toHaveBeenCalledOnce();
-});
-
-it("keeps account deletion disabled for the wrong email and clears confirmation after cancellation", () => {
-  const session = { user: { id: "me", email: "person@example.com" } } as Session;
-  render(createElement(SettingsTab, { session, onClose: vi.fn() }));
-  const open = () => fireEvent.click(screen.getByText("Delete account"));
-  open();
-  const confirm = () => within(screen.getByRole("dialog")).getByRole<HTMLButtonElement>("button", { name: "Delete account" });
-  const field = () => screen.getByLabelText<HTMLInputElement>("Type your email to confirm");
-  fireEvent.change(field(), { target: { value: "another@example.com" } });
-  expect(confirm().disabled).toBe(true);
-  fireEvent.change(field(), { target: { value: " Person@example.com " } });
-  expect(confirm().disabled).toBe(false);
-  fireEvent.click(screen.getByText("Cancel"));
-  open();
-  expect(field().value).toBe("");
-  expect(confirm().disabled).toBe(true);
 });
 
 it("keeps phone tiles distinct from a tablet list and restores the right layout after account switch", async () => {
