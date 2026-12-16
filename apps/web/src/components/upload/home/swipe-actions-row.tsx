@@ -4,10 +4,16 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import { prefersReducedMotion } from "@/lib/motion";
 import {
   SWIPE_ACTION_WIDTH,
+  SWIPE_FULL_HYSTERESIS,
+  canFullSwipe,
+  fullSwipeThreshold,
   releaseVelocity,
   settleSwipe,
+  splitSwipeSides,
   swipeIntent,
   swipeOffset,
+  swipeSide,
+  type SwipeSideName,
 } from "./swipe-actions";
 
 export type SwipeAction = {
@@ -26,40 +32,52 @@ export type SwipeAction = {
 /** The one open row's close(), so opening another row shuts it. */
 let closeOpenRow: (() => void) | null = null;
 
+/** Survey's no-bounce springs: 0.26s to open or shut, 0.4s to slide away. */
+const SNAPPY = "transform 260ms cubic-bezier(0.16, 1, 0.3, 1)";
+const SMOOTH = "transform 400ms cubic-bezier(0.16, 1, 0.3, 1)";
+
 /**
- * Slide a phone row left to act on it (KAL-932), Survey's SwipeActionsRow:
+ * Slide a phone row to act on it (KAL-932), Survey's SwipeActionsRow
+ * (KAL-907 round 5, one action per side):
  *
- *   [ row ......................... ][ Share ][ Duplicate ][ Move ][ Delete ]
+ *   slide left:   [ row content ......... ][  Delete  ]
+ *   slide right:  [  Share  ][ row content ......... ]
  *
- * The actions sit behind the row's right edge and show as it slides. Let go
- * past half of them and the row stays open; less and it shuts; a flick
- * decides either way. The row takes the gesture only after a clear sideways
- * move, so the list still scrolls (touch-action: pan-y). One row is open at a
- * time; a press elsewhere, a scroll or Escape shuts it, and a tap on the open
- * row only shuts it. Delete is the red block, the rest raised grey.
+ * Each action is a solid block behind the row's edge, 76px when the row
+ * sits open. Let go past half of it and the row stays open; less and it
+ * shuts. Keep going past 56% of the row and the block takes the whole strip:
+ * let go and the action runs. A hard flick does the same. The row takes the
+ * gesture only after a clear sideways move, so the list still scrolls
+ * (touch-action: pan-y). One row is open at a time; a press elsewhere, a
+ * scroll or Escape shuts it, and a tap on the open row only shuts it.
+ * Delete is the danger block, the other a solid ink block.
  */
 export function SwipeActionsRow({
   actions,
   children,
   disabled = false,
   onExplain,
+  lead = null,
 }: {
   actions: SwipeAction[];
   children: ReactNode;
   disabled?: boolean;
   onExplain?: (reason: string) => void;
+  /** The action that slides in from the left (Documents: Share). */
+  lead?: string | null;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<SwipeSideName | null>(null);
   const [moving, setMoving] = useState(false);
-  const openWidth = actions.length * SWIPE_ACTION_WIDTH;
+  const { leading, trailing } = splitSwipeSides(actions, lead);
   const gesture = useRef<{
     id: number;
     x0: number;
     y0: number;
     start: number;
     swiping: boolean;
+    armed: boolean;
     samples: Array<{ x: number; t: number }>;
   } | null>(null);
   const offset = useRef(0);
@@ -67,19 +85,20 @@ export function SwipeActionsRow({
   // until this time, a click on the row itself does nothing.
   const swallowUntil = useRef(0);
 
-  const place = useCallback((x: number, animate: boolean) => {
+  const place = useCallback((x: number, transition: string | null) => {
     offset.current = x;
+    const root = rootRef.current;
     const content = contentRef.current;
-    if (!content) return;
-    content.style.transition = animate && !prefersReducedMotion()
-      ? "transform var(--motion-drag) var(--ease-out)"
-      : "none";
+    if (!content || !root) return;
+    content.style.transition = transition && !prefersReducedMotion() ? transition : "none";
     content.style.transform = x ? `translate3d(${x}px, 0, 0)` : "";
+    const side = swipeSide(x);
+    if (side) root.setAttribute("data-swipe-side", side);
   }, []);
 
   const shut = useCallback(() => {
-    place(0, true);
-    setOpen(false);
+    place(0, SNAPPY);
+    setOpen(null);
     if (closeOpenRow === shutRef.current) closeOpenRow = null;
   }, [place]);
   const shutRef = useRef<() => void>(shut);
@@ -113,7 +132,14 @@ export function SwipeActionsRow({
     if (closeOpenRow === shutRef.current) closeOpenRow = null;
   }, []);
 
-  if (disabled || actions.length === 0) return <>{children}</>;
+  if (disabled || (leading.length === 0 && trailing.length === 0)) return <>{children}</>;
+
+  const runAction = (action: SwipeAction) => {
+    if (action.reason) onExplain?.(action.reason);
+    else action.run();
+  };
+
+  const rowWidth = () => rootRef.current?.offsetWidth || 360;
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     // A drag handle inside the row ([data-no-swipe]) keeps its own gesture.
@@ -124,6 +150,7 @@ export function SwipeActionsRow({
       y0: event.clientY,
       start: offset.current,
       swiping: false,
+      armed: false,
       samples: [{ x: event.clientX, t: event.timeStamp }],
     };
   };
@@ -145,12 +172,26 @@ export function SwipeActionsRow({
     }
     g.samples.push({ x: event.clientX, t: event.timeStamp });
     if (g.samples.length > 8) g.samples.shift();
-    place(swipeOffset(g.start, dx, openWidth, rootRef.current?.offsetWidth || 360), false);
+    const raw = g.start + dx;
+    const width = rowWidth();
+    const x = swipeOffset(raw, { leading, trailing, rowWidth: width });
+    const side = swipeSide(x);
+    const sideActions = side === "leading" ? leading : trailing;
+    if (side && canFullSwipe(sideActions)) {
+      const line = fullSwipeThreshold(sideActions.length, width);
+      const travel = Math.abs(x);
+      g.armed = g.armed ? travel > line - SWIPE_FULL_HYSTERESIS : travel >= line;
+    } else {
+      g.armed = false;
+    }
+    rootRef.current?.toggleAttribute("data-swipe-armed", g.armed);
+    place(x, null);
   };
   const onPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
     const g = gesture.current;
     if (!g || g.id !== event.pointerId) return;
     gesture.current = null;
+    rootRef.current?.removeAttribute("data-swipe-armed");
     if (!g.swiping) {
       // A tap on an open row only shuts it.
       if (open) {
@@ -160,26 +201,72 @@ export function SwipeActionsRow({
       return;
     }
     swallowUntil.current = Date.now() + 400;
-    const result = event.type === "pointercancel"
-      ? "shut"
-      : settleSwipe(offset.current, releaseVelocity(g.samples), openWidth);
-    if (result === "open") {
-      place(-openWidth, true);
-      setOpen(true);
+    const x = offset.current;
+    const side = swipeSide(x);
+    const sideActions = side === "leading" ? leading : side === "trailing" ? trailing : [];
+    const width = rowWidth();
+    const result = event.type === "pointercancel" || !side
+      ? "close"
+      : settleSwipe({
+          offset: x,
+          velocity: releaseVelocity(g.samples),
+          count: sideActions.length,
+          rowWidth: width,
+          full: canFullSwipe(sideActions),
+          armed: g.armed,
+        });
+    setMoving(false);
+    if (result === "full" && side) {
+      // The row slides away, then comes back shut as the action runs (a
+      // Delete that keeps the row, or Share's dialog, leaves it in place).
+      place(Math.sign(x) * width, SMOOTH);
+      const action = sideActions[sideActions.length - 1];
+      window.setTimeout(() => {
+        place(0, null);
+        setOpen(null);
+        runAction(action);
+      }, prefersReducedMotion() ? 0 : 260);
+      return;
+    }
+    if (result === "open" && side) {
+      place(Math.sign(x) * sideActions.length * SWIPE_ACTION_WIDTH, SNAPPY);
+      setOpen(side);
       closeOpenRow = shutRef.current;
     } else {
       shut();
     }
-    setMoving(false);
   };
 
-  const revealed = open || moving;
+  const revealed = Boolean(open) || moving;
+  const layer = (side: SwipeSideName, action: SwipeAction) => (
+    <button
+      key={`${side}:${action.key}`}
+      type="button"
+      data-swipe-action={action.key}
+      data-side={side}
+      data-plain-states=""
+      aria-disabled={action.reason ? true : undefined}
+      aria-label={action.title ?? action.label}
+      onClick={(event) => {
+        event.stopPropagation();
+        shut();
+        runAction(action);
+      }}
+      className={`swipe-row__layer ${action.danger ? "is-danger" : ""} ${action.reason ? "opacity-50" : ""}`}
+    >
+      <span className="swipe-row__glyph" aria-hidden="true">
+        <span className="swipe-row__icon">{action.icon}</span>
+        <span className="swipe-row__label">{action.label}</span>
+      </span>
+    </button>
+  );
   return (
     <div
       ref={rootRef}
       data-swipe-row=""
       data-swipe-open={open ? "true" : undefined}
-      className="relative overflow-hidden [touch-action:pan-y]"
+      data-swipe-revealed={revealed ? "" : undefined}
+      className="swipe-row"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
@@ -193,41 +280,12 @@ export function SwipeActionsRow({
       }}
     >
       {revealed ? (
-        <div className="absolute inset-y-0 right-0 flex" style={{ width: openWidth }} data-testid="swipe-actions">
-          {actions.map((action) => (
-            <button
-              key={action.key}
-              type="button"
-              data-swipe-action={action.key}
-              data-plain-states=""
-              aria-disabled={action.reason ? true : undefined}
-              aria-label={action.title ?? action.label}
-              onClick={(event) => {
-                event.stopPropagation();
-                shut();
-                if (action.reason) onExplain?.(action.reason);
-                else action.run();
-              }}
-              className={`flex h-full flex-col items-center justify-center gap-1 text-[12px] font-medium [&_svg]:h-[18px] [&_svg]:w-[18px] ${
-                action.danger
-                  ? "bg-[var(--danger-fill)] text-[var(--on-destructive)]"
-                  : "bg-[var(--bg-elev-3)] text-[var(--ink)]"
-              } ${action.reason ? "opacity-50" : ""}`}
-              style={{ width: SWIPE_ACTION_WIDTH }}
-            >
-              {action.icon}
-              <span aria-hidden="true">{action.label}</span>
-            </button>
-          ))}
+        <div className="contents" data-testid="swipe-actions">
+          {leading.map((action) => layer("leading", action))}
+          {trailing.map((action) => layer("trailing", action))}
         </div>
       ) : null}
-      <div
-        ref={contentRef}
-        className="relative"
-        // The row's own fill is see-through at rest; while it slides it
-        // covers the actions behind it.
-        style={revealed ? { background: "var(--paper)" } : undefined}
-      >
+      <div ref={contentRef} className="swipe-row__content">
         {children}
       </div>
     </div>

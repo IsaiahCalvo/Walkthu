@@ -72,6 +72,8 @@ export function SettingsView({
   const hasClose = Boolean(onClose) && !leaving;
   useEffect(() => {
     if (!hasClose) return;
+    // The card stays put while it fades out, so the node now is the node then.
+    const card = cardRef.current;
     closeRef.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onCloseRef.current?.();
@@ -83,7 +85,7 @@ export function SettingsView({
       // to your picture, as in Survey. Only when focus was left on nothing,
       // so a StrictMode re-run (the dialog still up) leaves it on the ×.
       const active = document.activeElement;
-      if (active && active !== document.body && !cardRef.current?.contains(active)) return;
+      if (active && active !== document.body && !card?.contains(active)) return;
       document.querySelector<HTMLElement>('button[aria-label="Account menu"]')?.focus({ preventScroll: true });
     };
   }, [hasClose]);

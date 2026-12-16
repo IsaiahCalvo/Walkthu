@@ -101,7 +101,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         </header>
         <section
           aria-hidden="true"
-          className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-2.5 phone:my-2 phone:rounded-[10px] ${
+          className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:m-0 phone:rounded-none phone:border-0 phone:bg-transparent ${
             preview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
           }`}
           data-home-card=""

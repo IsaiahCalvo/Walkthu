@@ -2,13 +2,14 @@
 
 import { useBackLayer } from "@/lib/back-layer";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
 import { LinkedDocumentActions } from "./linked-document-actions";
 import { homeLedgerColumns, DENSITY_ROW, useContentWidth, useHomeColumns, useHomeDensity } from "./home-columns";
-import { allLabels, useHomeLabels, type HomeLabels } from "./home-labels";
+import { allLabels, hasLabel, useHomeLabels, type HomeLabels } from "./home-labels";
 import { LabelPopover } from "./home-label-bits";
 import { useKeptWhileLeaving, type AnchorRect } from "./home-popover";
 import { HomeFilterButton } from "./home-filter";
@@ -64,6 +65,7 @@ import { nextHomeSort, sortHomeWalkthroughs, type HomeSort } from "./home-sort";
 import { LedgerHead } from "./home-ledger-head";
 import { HomeIcon } from "./home-icons";
 import { HomeEmptyState } from "./home-empty-state";
+import { PhoneDetailsSheet } from "./phone-details-sheet";
 import { PANEL_EXIT_MS, useExitPresence } from "@/components/viewer/use-exit-presence";
 
 // Loaded only when someone opens it, so the home page stays small.
@@ -75,6 +77,7 @@ export const PLAN_FILE_ACCEPT =
 
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
+  phoneHeaderSlot,
   userId,
   view: controlledView,
   onViewChange,
@@ -113,6 +116,9 @@ export function HomeIndex({
   onRetryUpload,
 }: {
   initialUpdatedAtReferenceTimeMs: number;
+  /** The phone header's first row (the rail's), where the count and
+   * Select go, between the title and the avatar, as Survey's phone has. */
+  phoneHeaderSlot?: HTMLElement | null;
   userId?: string;
   /** The side menu's Documents fold: All files, Shared by me or with me. */
   view?: HomeView;
@@ -416,6 +422,21 @@ export function HomeIndex({
   // Filter (KAL-907 round 4), between the count and Select.
   const filterProjects = useMemo(() => homeFilterProjects(sourceWalkthroughs), [sourceWalkthroughs]);
   const knownLabels = useMemo(() => allLabels(labels.byDoc), [labels]);
+  // A phone card cuts its name where the listed names share a start.
+  const listedNames = useMemo(() => filtered.map((item) => item.name), [filtered]);
+  // The phone's Show / Sort menu: each view's count and each label's.
+  const phoneShowCounts = useMemo(() => {
+    const viewCounts = { all: sourceWalkthroughs.length, "shared-by-me": 0, "shared-with-me": 0 } as Record<HomeView, number>;
+    for (const item of sourceWalkthroughs) {
+      if (inHomeView(item, "shared-by-me", userId)) viewCounts["shared-by-me"] += 1;
+      if (inHomeView(item, "shared-with-me", userId)) viewCounts["shared-with-me"] += 1;
+    }
+    const labelRows = knownLabels.map((label) => ({
+      label,
+      count: sourceWalkthroughs.filter((item) => hasLabel(labels.of(item.id), label)).length,
+    }));
+    return { viewCounts, labelRows };
+  }, [sourceWalkthroughs, knownLabels, labels, userId]);
   const filterButton = isEmpty ? null : (
     <HomeFilterButton
       view={view}
@@ -435,6 +456,7 @@ export function HomeIndex({
   const selectBar = selectMode ? (
     <SelectModeBar
       phone={phone}
+      rowBar={phone}
       count={selectedDocs.length}
       total={visibleIds.length}
       allSelected={everyPicked}
@@ -588,8 +610,20 @@ export function HomeIndex({
     >
       {/* Survey's page head (KAL-907): the 20px title over its count's 22px
           band, and every control 28px tall on one line, the coral one last. */}
+      {phone && phoneHeaderSlot ? createPortal(
+        // Survey's phone header row 1 (KAL-907 round 5): the count fills
+        // the space after the title, then Select, then the avatar. No
+        // Filter on a phone: the Show/Sort menu holds what it would.
+        <>
+          <span data-testid="home-walkthrough-count" aria-live="polite" className="min-w-0 flex-1 truncate text-[12px] leading-7 text-[var(--ink-muted)]" data-home-phone-count="">
+            <CountWords label={selectMode && selectedDocs.length ? `${selectedDocs.length} selected` : countLabel} />
+          </span>
+          {selectToggle}
+        </>,
+        phoneHeaderSlot,
+      ) : null}
       <header className={DOCUMENT_HEAD}>
-        <div className={DOCUMENT_TITLE_ROW}>
+        {phone && phoneHeaderSlot ? null : (<div className={DOCUMENT_TITLE_ROW}>
           <h1 className={`${PAGE_TITLE} phone:text-[22px]`}>Documents</h1>
           {/* "N files", Filter, Select: one line, each centred on the
               count's line (KAL-907 round 4). */}
@@ -614,14 +648,27 @@ export function HomeIndex({
               </span>
             ) : null}
           </div>
-        </div>
+        </div>)}
         <div className={DOCUMENT_ACTIONS}>
-          <HomeSearchField documents compact={phone} label="Search documents" value={query} onChange={setQuery} controlKey="search" />
+          {/* A phone in Select mode: the Select bar takes the whole of this
+              row, as Survey's does. */}
+          {phone && selectMode ? null : (
+            <HomeSearchField documents compact={phone} label="Search documents" value={query} onChange={setQuery} controlKey="search" />
+          )}
           <div className={DOCUMENT_BUTTONS}>
             {!selectMode && (
               <DocumentListControl phone={phone} rows={filtered} busy={isSearchingWalkthroughs}
                 partial={hasMoreWalkthroughs} sort={sort} onSort={setSort}
-                density={density} onDensity={setDensity} />
+                density={density} onDensity={setDensity}
+                show={isEmpty ? undefined : {
+                  view,
+                  onView: setView,
+                  viewCounts: phoneShowCounts.viewCounts,
+                  labelRows: phoneShowCounts.labelRows,
+                  filter,
+                  onFilter: setFilter,
+                  projects: filterProjects,
+                }} />
             )}
             {selectMode && phone ? selectBar : null}
             {oneDriveOn && !onNewImport && !(phone && selectMode) ? (
@@ -690,7 +737,7 @@ export function HomeIndex({
           dragged file it takes the selected fill and a 2px coral outline. */}
       <section
         ref={sectionRef}
-        className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-2.5 phone:my-2 phone:rounded-[10px]`}
+        className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:m-0 phone:rounded-none phone:border-0 phone:bg-transparent`}
         data-preview={showPreview ? "open" : "closed"}
         data-home-card=""
         data-testid="dropzone"
@@ -799,13 +846,16 @@ export function HomeIndex({
               ))}
             </div>
           ) : (
-            <div className="grid">
+            // A phone lists Survey's cards: 8px apart, 8px 10px 10px round
+            // the list (hub.css .mobile-doc-list).
+            <div className="grid phone:gap-2 phone:px-2.5 phone:pt-2 phone:pb-[calc(10px+env(safe-area-inset-bottom,0px))]" data-home-list="">
               {filtered.map((w) => (
                 <SwipeActionsRow
                   key={w.id}
-                  // A phone row slides left for Share, Duplicate, Move and
-                  // Delete, as Survey's does (KAL-932).
+                  // A phone card slides right for Share and left for Delete,
+                  // as Survey's does (KAL-932, KAL-907 round 5).
                   disabled={!phone || selectMode || !onWalkthroughAction}
+                  lead="share"
                   actions={bulk.swipeActions(w)}
                   onExplain={bulk.explain}
                 >
@@ -818,6 +868,8 @@ export function HomeIndex({
                     labels={labels.of(w.id)}
                     onLabels={(rect, opener) => openLabels([w], rect, opener)}
                     nowMs={updatedAtReferenceTimeMs}
+                    sortKey={sort.key}
+                    nameSiblings={phone ? listedNames : undefined}
                     selectMode={selectMode}
                     selected={selectedIds.has(w.id)}
                     picked={w.id === pickedId}
@@ -915,6 +967,23 @@ export function HomeIndex({
           onAdd={(ids, added) => labels.add(ids, added)}
           onRemove={(ids, label) => labels.remove(ids, label)}
           onClose={() => setLabelPopover(null)}
+        />
+      ) : null}
+      {phone ? (
+        <PhoneDetailsSheet
+          walkthrough={detailsId ? sourceWalkthroughs.find((item) => item.id === detailsId) ?? null : null}
+          nowMs={updatedAtReferenceTimeMs}
+          labels={detailsId ? labels.of(detailsId) : undefined}
+          onClose={() => setDetailsId(null)}
+          onOpen={(w) => {
+            setDetailsId(null);
+            onOpenWalkthrough(w.id, w.name);
+          }}
+          onShare={onWalkthroughAction ? (w) => {
+            setDetailsId(null);
+            onWalkthroughAction("share", w);
+          } : undefined}
+          onDownload={(w) => bulk.download([w])}
         />
       ) : null}
       {bulk.nodes}

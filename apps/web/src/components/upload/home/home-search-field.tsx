@@ -61,7 +61,7 @@ export function HomeSearchField({
   // The words stop 8px short of the hint, as Survey's do.
   const hintRoom = shortcut === "Ctrl K" ? "desk:pr-[70px]!" : "desk:pr-[44px]!";
   return (
-    <label className={`relative block w-[240px] min-w-[140px] shrink phone:w-full ${documents ? "phone:min-w-0! phone:flex-1 pointer-coarse:py-2 pointer-coarse:-my-2" : ""}`} data-home-control={controlKey}>
+    <label className={`relative block w-[240px] min-w-[140px] shrink phone:w-full pointer-coarse:py-2 pointer-coarse:-my-2 phone:py-2 phone:-my-2 ${documents ? "phone:min-w-0! phone:flex-1" : ""}`} data-home-control={controlKey}>
       <span className="sr-only">{label}</span>
       <HomeIcon
         name="search"
@@ -76,7 +76,7 @@ export function HomeSearchField({
         onChange={(e) => onChange(e.target.value)}
         aria-label={placeholder && placeholder !== label ? label : undefined}
         placeholder={compact ? "Search" : placeholder ?? label}
-        className={`h-7 w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper)] pl-[30px] pr-[9px] text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--text-muted)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)] focus:outline-solid focus:outline-2 focus:outline-offset-1 focus:outline-[var(--focus)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:h-auto phone:min-h-[44px] phone:text-[14px] ${documents ? `text-ellipsis ${hintRoom} h-7! min-h-7! desk:text-[12px]! phone:text-[16px]! phone:placeholder:text-[12px] max-[360px]:pl-2! max-[360px]:pr-1!` : ""}`}
+        className={`h-7 w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper)] pl-[30px] pr-[9px] text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--text-muted)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)] focus:outline-solid focus:outline-2 focus:outline-offset-1 focus:outline-[var(--focus)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:h-auto phone:min-h-[44px] phone:text-[14px] h-7! min-h-7! phone:text-[16px]! phone:placeholder:text-[12px] ${documents ? `text-ellipsis ${hintRoom} desk:text-[12px]! max-[360px]:pl-2! max-[360px]:pr-1!` : ""}`}
       />
       {documents && (
         <kbd aria-hidden="true" data-search-hint="" className={SEARCH_HINT}>

@@ -1,9 +1,10 @@
 import type { Walkthrough } from "./home-types";
 
 /** Survey's list sorts (homeLibrary.js HOME_SORTS): File, Project, Last
- * opened, Created, Last edited, Size. */
+ * opened, Created, Last edited, Pages, Size. Pages is the plan's page
+ * (floor) count. */
 export type HomeSort = {
-  key: "name" | "project" | "opened" | "created" | "edited" | "size";
+  key: "name" | "project" | "opened" | "created" | "edited" | "pages" | "size";
   dir: "asc" | "desc";
 };
 
@@ -13,6 +14,7 @@ export const HOME_SORTS: ReadonlyArray<[HomeSort["key"], string]> = [
   ["opened", "Last opened"],
   ["created", "Created"],
   ["edited", "Last edited"],
+  ["pages", "Pages"],
   ["size", "Size"],
 ];
 
@@ -63,6 +65,11 @@ export function sortHomeWalkthroughs<T extends Walkthrough>(list: readonly T[], 
       const sb = typeof b.item.size_bytes === "number" ? b.item.size_bytes : null;
       if ((sa === null) !== (sb === null)) return sa === null ? 1 : -1;
       result = sign * ((sa ?? 0) - (sb ?? 0));
+    } else if (sort.key === "pages") {
+      const pa = typeof a.item.stats?.floors === "number" ? a.item.stats.floors : null;
+      const pb = typeof b.item.stats?.floors === "number" ? b.item.stats.floors : null;
+      if ((pa === null) !== (pb === null)) return pa === null ? 1 : -1;
+      result = sign * ((pa ?? 0) - (pb ?? 0));
     } else if (sort.key === "opened") {
       const r = byTime(a.item.opened_at, b.item.opened_at);
       if (r !== null && !timeOf(a.item.opened_at) !== !timeOf(b.item.opened_at)) return r;

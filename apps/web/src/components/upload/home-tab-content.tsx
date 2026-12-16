@@ -932,6 +932,9 @@ export function HomeTabContent({
   const [lastPicker, setLastPicker] = useState(picker);
   if (picker !== null && picker !== lastPicker) setLastPicker(picker);
   const shownPicker = picker ?? (pickerShown ? lastPicker : null);
+  // The phone header's first row (Survey's: menu and title, count, Select,
+  // avatar) is the rail's; Documents puts its count and Select into it.
+  const [phoneHeaderSlot, setPhoneHeaderSlot] = useState<HTMLElement | null>(null);
 
   return (
     <div
@@ -944,6 +947,7 @@ export function HomeTabContent({
         onChange={selectHomeSection}
         user={user}
         onStorage={() => setPicker("storage")}
+        phoneHeaderSlotRef={setPhoneHeaderSlot}
         templateCount={templates.length}
         walkthroughCount={sidebarWalkthroughCount}
         documentsNav={{
@@ -1039,6 +1043,7 @@ export function HomeTabContent({
         aria-hidden={shownSection === "home" ? undefined : true}
       >
         <HomeIndex
+          phoneHeaderSlot={phoneHeaderSlot}
           userId={user.id}
           view={homeView}
           onViewChange={setHomeView}

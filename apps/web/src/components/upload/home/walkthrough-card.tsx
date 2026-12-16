@@ -14,6 +14,8 @@ import { menuAtButton, ROW_MORE_BUTTON, type RowMenuAt } from "./home-row-menu";
 import { MoreDots } from "@/components/ui/action-icons";
 import { CARD_MENU_WIDTH } from "./walkthrough-card-menu";
 import type { RowDrag } from "./document-drag";
+import { splitFileNameMiddle } from "./file-name-display";
+import type { HomeSort } from "./home-sort";
 
 export function WalkthroughCard({
   w,
@@ -32,6 +34,8 @@ export function WalkthroughCard({
   onLabels,
   nowMs,
   meta,
+  sortKey,
+  nameSiblings,
 }: {
   w: Walkthrough;
   /** Kept for callers; the list shows Survey's absolute times. */
@@ -65,6 +69,12 @@ export function WalkthroughCard({
   nowMs?: number;
   /** Tiles: the line under the name. */
   meta?: string;
+  /** The list's sort: a phone card's date says Opened or Created when the
+   * list is sorted by it (Survey's mobileDocMeta). */
+  sortKey?: HomeSort["key"];
+  /** The listed names: a phone card cuts its name in the middle where
+   * the names share a start (Survey's splitFileNameMiddle). */
+  nameSiblings?: readonly string[];
 }) {
   const intentProps = useOpenIntent(onOpenIntent);
   const project = w.project?.name ?? "";
@@ -165,6 +175,16 @@ export function WalkthroughCard({
   // the Labels cell (a button of its own) can sit in its column over the
   // row's button; the row's button takes the same tracks (subgrid).
   const row = DENSITY_ROW[density];
+  const nameParts = splitFileNameMiddle(w.name, nameSiblings ?? null);
+  const phoneMeta = [
+    project || null,
+    sortKey === "opened" && w.opened_at
+      ? `Opened ${relativeTime(w.opened_at, now).toLowerCase()}`
+      : sortKey === "created" && w.created_at
+        ? `Created ${relativeTime(w.created_at, now).toLowerCase()}`
+        : editedDate || null,
+    size && size !== "—" ? size : null,
+  ].filter(Boolean).join(" · ") || "No details";
   const cell = (key: LedgerColumns["keys"][number]) => {
     if (key === "project") {
       return (
@@ -249,16 +269,23 @@ export function WalkthroughCard({
       </span>
       <span className={DOCUMENT_FILE} data-ledger-cell="file" style={{ paddingTop: row.pad, paddingBottom: row.pad }}>
         {/* Survey's 13px/600 name on the hub's 1.4 line (KAL-907 round 5). */}
-        <span className="truncate text-[13px] font-semibold leading-[1.4]" style={{ color: "var(--ink)" }}>
+        <span className="truncate text-[13px] font-semibold leading-[1.4] phone:hidden" style={{ color: "var(--ink)" }}>
           {w.name}
         </span>
-        {/* A phone has no columns: the project and the date go under the name,
-            and its labels under them (Survey's phone card). */}
+        {/* A phone card (Survey's .mobile-doc-file-name): 13px bold, cut in
+            the middle so the name's distinguishing end stays in view. */}
+        <span className="home-mid-name hidden text-[13px] font-bold leading-[1.4] phone:flex" style={{ color: "var(--ink)" }} data-phone-name="">
+          <span className="home-mid-name__head">{nameParts.head}</span>
+          {nameParts.tail ? <span className="home-mid-name__tail">{nameParts.tail}</span> : null}
+        </span>
+        {/* A phone has no columns: project · date · size go under the name
+            (11px), and its labels under them (Survey's phone card). */}
         <span
-          className="hidden truncate text-[12px] leading-[1.4] phone:block"
+          className="hidden truncate text-[11px] leading-[1.35] phone:block"
           style={{ color: "var(--ink-muted)" }}
+          data-phone-meta=""
         >
-          {[project || null, editedDate || null].filter(Boolean).join(" · ") || " "}
+          {phoneMeta}
         </span>
         {labels.length ? (
           <span className="mt-1 hidden gap-1 overflow-hidden phone:flex" data-phone-labels="">
@@ -320,7 +347,7 @@ function MoreButton({
           ? "relative"
           : placement === "grid"
             ? "absolute z-10 right-2 top-2 border border-[var(--rule)] bg-[var(--paper-overlay)]"
-            : "absolute z-10 right-[6px] top-1/2 -translate-y-1/2 phone:right-auto phone:left-0"
+            : "absolute z-10 right-[6px] top-1/2 -translate-y-1/2 phone:right-auto phone:left-[3px]"
       }`}
     >
       <MoreDots />

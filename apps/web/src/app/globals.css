@@ -1937,3 +1937,153 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 [data-dialog-leaving] > * {
   animation: wt-dialog-out var(--motion-dialog-exit) var(--ease-in) forwards !important;
 }
+
+/* The phone's section switcher (Survey's hub.css .mobile-rail-nav,
+   .hub-title-switch and .hub-section-menu, KAL-907 round 5). */
+.home-section-switch { position: relative; z-index: 170; min-width: 0; flex: 0 1 auto; }
+.home-section-switch__button {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0;
+  margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink);
+  font-size: 22px; font-weight: 700; line-height: 1.05; letter-spacing: 0;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.home-section-switch__button::after { content: ""; position: absolute; inset-block: calc((100% - 44px) / 2); inset-inline: -6px; }
+.home-section-switch__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.home-section-switch__menu { flex: none; color: var(--text-2); transition: color var(--motion-state, 120ms) ease-out, transform 120ms ease-out; }
+.home-section-switch__menu path { stroke-width: 2; }
+@media (hover: hover) { .home-section-switch__button:hover .home-section-switch__menu { color: var(--text-1); } }
+.home-section-switch.is-open .home-section-switch__menu { color: var(--text-1); }
+.home-section-switch__button:active .home-section-switch__menu { transform: scale(0.88); }
+.home-section-switch__button:active .home-section-switch__label { opacity: 0.82; }
+.home-section-menu {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 2; min-width: 164px; box-sizing: border-box;
+  padding: 5px; display: flex; flex-direction: column; gap: 2px; color: var(--text-1);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0; visibility: hidden; transform: translateY(-4px);
+  transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s linear 140ms;
+}
+.home-section-switch.is-open .home-section-menu { opacity: 1; visibility: visible; transform: translateY(0); transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s; }
+.home-section-menu > button {
+  height: 44px; padding: 0 10px 0 8px; display: flex; align-items: center; gap: 9px; color: var(--text-1);
+  background: transparent; border: 0; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 1;
+  letter-spacing: -0.01em; text-align: left; white-space: nowrap; cursor: pointer;
+}
+.home-section-menu > button > svg { color: var(--text-3); flex: none; }
+.home-section-menu > button > span { flex: 1 1 auto; }
+.home-section-menu > button:active { background: var(--pressed); }
+.home-section-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  .home-section-switch__menu, .home-section-menu, .home-section-switch.is-open .home-section-menu { transition: none; }
+}
+
+/* The phone's Show / Sort (Survey's hub.css .documents-mobile-sort-control
+   and homeLibrary.css .home-sort-menu-*, KAL-907 round 5). */
+.home-sort-control { display: flex; align-items: center; flex: 0 1 auto; max-width: 112px; height: 44px; margin-block: -8px; position: relative; }
+.home-sort-control__button {
+  width: 100%; min-width: 84px; height: 44px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  color: var(--text-2); font-size: 12px; -webkit-tap-highlight-color: transparent;
+}
+.home-sort-control__button > * { pointer-events: none; }
+.home-sort-control__button::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 28px; box-sizing: border-box;
+  border: 1px solid var(--border-strong); border-radius: 6px; background: transparent; pointer-events: none;
+}
+.home-sort-control__button { gap: 6px; padding: 0 10px; position: relative; }
+.home-sort-control__button > svg, .home-sort-control__button > span { position: relative; }
+.home-sort-control__button.is-filtered { color: var(--text-1); }
+.home-sort-control__button.is-filtered::before { background: var(--surface-3); border-color: var(--surface-3); }
+.home-sort-control__button:active::before { background: var(--pressed); }
+.home-sort-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 190; width: 176px; box-sizing: border-box; padding: 5px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  max-height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain;
+  animation: wt-menu-in var(--motion-menu, 100ms) ease-out;
+}
+.home-sort-menu > button {
+  width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; border-radius: 5px;
+  padding: 8px 9px; background: transparent; color: var(--text-1); font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+}
+.home-sort-menu > button.is-active { background: var(--surface-3); font-weight: 700; }
+.home-sort-menu > button:active { background: var(--pressed); }
+.home-sort-menu > button[aria-disabled="true"] { color: var(--text-3); cursor: not-allowed; }
+.home-sort-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.home-sort-menu__heading { padding: 8px 9px 4px; font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .02em; }
+.home-sort-menu__separator { height: 1px; margin: 4px 0; background: var(--border); }
+.home-sort-menu__label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.home-sort-menu__count { flex: none; font-size: 11px; font-weight: 400; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+/* A phone card's name, cut in the middle (Survey's .mobile-doc-file-name). */
+.home-mid-name { min-width: 0; align-items: baseline; overflow: hidden; }
+.home-mid-name__head { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-mid-name__tail { min-width: 0; flex: 0 0 auto; max-width: calc(100% - 1.5em); overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+
+/* Survey's swipe row (components/SwipeActionsRow.css, KAL-907 round 5): one
+   solid block per side, 76px when it sits open; Delete is the danger fill,
+   the other a solid ink block. Blocks paint only while the row is moved. */
+.swipe-row { position: relative; overflow: visible; touch-action: pan-y; overscroll-behavior-x: contain; }
+.swipe-row[data-swipe-revealed] { overflow: hidden; overflow: clip; }
+.swipe-row__layer {
+  position: absolute; inset: 0; width: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; display: none;
+  background: color-mix(in srgb, var(--text-1) 78%, var(--surface-2)); color: var(--surface-1); font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.swipe-row__layer.is-danger { background: var(--danger-fill); color: var(--on-destructive, #fff); }
+.swipe-row[data-swipe-revealed][data-swipe-side="leading"] > .contents > .swipe-row__layer[data-side="leading"],
+.swipe-row[data-swipe-revealed][data-swipe-side="trailing"] > .contents > .swipe-row__layer[data-side="trailing"] { display: block; }
+.swipe-row__layer:focus { outline: none; }
+.swipe-row__layer:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.swipe-row__glyph {
+  position: absolute; top: 0; bottom: 0; width: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; pointer-events: none;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.swipe-row__layer[data-side="leading"] .swipe-row__glyph { left: 0; }
+.swipe-row__layer[data-side="trailing"] .swipe-row__glyph { right: 0; }
+.swipe-row__icon { display: grid; place-items: center; }
+.swipe-row__icon svg { width: 18px; height: 18px; }
+.swipe-row__label { font-size: 11px; font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.swipe-row__content { position: relative; }
+.swipe-row[data-swipe-revealed] > .swipe-row__content { z-index: 10; background: var(--swipe-row-bg, var(--paper)); border-radius: inherit; }
+.swipe-row[data-swipe-revealed] > .swipe-row__content { user-select: none; -webkit-user-select: none; }
+@media (prefers-reduced-motion: reduce) { .swipe-row__glyph { transition: none; } }
+[data-home-list] > .swipe-row { border-radius: 8px; --swipe-row-bg: var(--surface-2); }
+
+/* Survey's phone Details sheet (hub.css .documents-mobile-detail-*,
+   KAL-907 round 5). */
+.home-details-scrim {
+  position: fixed; inset: 0; z-index: 260; display: flex; align-items: flex-end;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--scrim); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  overscroll-behavior: contain; touch-action: none;
+  animation: wt-fade-in var(--motion-dialog, 120ms) ease-out;
+}
+.home-details-scrim[data-leaving] { opacity: 0; transition: opacity 120ms ease-in; pointer-events: none; }
+.home-details-card {
+  width: 100%; max-height: min(82dvh, 680px); overflow-y: auto; box-sizing: border-box;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.52); padding: 12px; overscroll-behavior: contain; touch-action: pan-y;
+  animation: wt-details-in 120ms ease-out;
+}
+.home-details-scrim[data-leaving] .home-details-card { transform: scale(0.98); transition: transform 120ms ease-in; }
+@keyframes wt-details-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes wt-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.home-details-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.home-details-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--text-1); }
+.home-details-meta { margin: 5px 0 0; color: var(--text-3); font-size: 11px; }
+.home-details-close { position: relative; display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--text-3); }
+.home-details-close::after { content: ""; position: absolute; inset: -10px; }
+.home-details-page { height: min(32dvh, 250px); min-height: 190px; margin-top: 12px; overflow: hidden; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-0); }
+.home-details-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 0; }
+.home-details-facts > div { min-width: 0; display: grid; gap: 5px; }
+.home-details-facts > div:first-child { grid-column: 1 / -1; }
+.home-details-facts dt { color: var(--text-3); font-size: 11px; font-weight: 600; }
+.home-details-facts dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-1); }
+.home-details-foot { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-top: 14px; }
+.home-details-open, .home-details-icon { position: relative; height: 28px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.home-details-open { width: 100%; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+.home-details-icon { width: 28px; display: inline-grid; place-items: center; border: 1px solid var(--border-strong); background: transparent; color: var(--text-1); }
+.home-details-open::after { content: ""; position: absolute; inset-block: -9px; inset-inline: 0; }
+.home-details-icon::after { content: ""; position: absolute; inset: -9px; }
+.home-details-open:active { filter: brightness(0.92); }
+.home-details-icon:active { background: var(--pressed); }
+@media (prefers-reduced-motion: reduce) { .home-details-scrim, .home-details-card { animation: none; transition: none; } }

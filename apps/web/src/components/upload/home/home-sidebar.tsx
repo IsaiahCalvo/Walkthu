@@ -5,6 +5,7 @@ import { useBackLayer } from "@/lib/back-layer";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { HomeIcon } from "./home-icons";
 import { useHomePhone } from "./home-pointer";
+import { PhoneSectionMenu } from "./phone-section-menu";
 import { HelpSupportDialog, HomeShortcutsSheet, OPEN_HOME_SHORTCUTS_EVENT } from "./help-support-dialog";
 import { accountMenuFooter } from "./account-menu-footer";
 import { signOutAction } from "@/app/auth/actions";
@@ -111,10 +112,14 @@ export function EditorialSidebar({
   user,
   onStorage,
   documentsNav,
+  phoneHeaderSlotRef,
 }: {
   section: HomeSection;
   user?: SettingsUser;
   onStorage?: () => void;
+  /** Where Documents puts its count and Select on a phone's first header
+   * row, between the title and the avatar (Survey's header grid). */
+  phoneHeaderSlotRef?: (node: HTMLElement | null) => void;
   onChange: (section: HomeSection) => void;
   /** Kept for callers: Survey shows no count on Templates (KAL-907). */
   templateCount?: number;
@@ -125,6 +130,7 @@ export function EditorialSidebar({
   documentsNav?: DocumentsNav;
 }) {
   const channel = webReleaseChannel();
+  const phone = useHomePhone();
   const nightly = channel === "nightly";
   const view = documentsNav?.view ?? "all";
   const pickedLabel = documentsNav?.labels?.picked ?? null;
@@ -178,9 +184,18 @@ export function EditorialSidebar({
     <nav
       aria-label="Home navigation"
       data-testid="home-rail"
-      className="sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:h-auto phone:w-full phone:flex-row phone:items-center phone:border-r-0 phone:border-b phone:px-2 phone:py-1.5"
-      style={{ background: "var(--paper-deep)", borderColor: "var(--rule)" }}
+      // A phone: Survey's header row, 14px 12px round 28px rows, 8px apart:
+      // the menu and title, then (Documents) the count and Select, then the
+      // avatar. Documents' search row sits under it and draws the line.
+      className={`sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:h-auto phone:min-h-[56px] phone:w-full phone:flex-row phone:items-center phone:gap-2 phone:border-r-0 phone:px-3 phone:py-[14px] ${section === "home" ? "phone:border-b-0 phone:pb-0" : "phone:border-b"}`}
+      style={{ background: "var(--paper-deep)", borderColor: "var(--rule)", paddingTop: phone ? "calc(14px + env(safe-area-inset-top, 0px))" : undefined }}
     >
+      {phone ? (
+        <>
+          <PhoneSectionMenu section={section} onChange={onChange} />
+          <div ref={phoneHeaderSlotRef} className="flex min-w-0 flex-1 items-center gap-2" data-home-phone-slot="" />
+        </>
+      ) : null}
       <p
         className="mb-4 flex select-none items-center gap-1.5 truncate pl-0 text-[15px] font-bold leading-[21px] tracking-[-0.6px] phone:hidden"
         style={{ color: "var(--ink)" }}
@@ -198,7 +213,7 @@ export function EditorialSidebar({
           open and shut. The fold's wrapper is always there, so aria-controls
           always names something; it pulls up by the rail's 2px gap so the
           rows below sit where they would with no fold. */}
-      <div className="relative grid grid-cols-[minmax(0,1fr)]" data-docs-nav-row="">
+      <div className="relative grid grid-cols-[minmax(0,1fr)] phone:hidden" data-docs-nav-row="">
         {item(
           "home",
           "Documents",
@@ -285,9 +300,9 @@ export function EditorialSidebar({
           </div>
         </Expander>
       </div>
-      {item("projects", "Projects", <ProjectsIcon />)}
+      {item("projects", "Projects", <ProjectsIcon />, null, "phone:hidden")}
       <ProjectDropList />
-      {item("templates", "Templates", <TemplatesIcon />)}
+      {item("templates", "Templates", <TemplatesIcon />, null, "phone:hidden")}
 
       <div className="mt-auto phone:ml-auto phone:mt-0">
         <button type="button" aria-label="Archive" data-active={section === "archive"} aria-current={section === "archive" ? "page" : undefined}
@@ -364,9 +379,9 @@ function ProfileMenu({ user, onChange, onStorage }: {
     <div className="relative mt-2.5 border-t border-[var(--rule)] pt-2.5 phone:mt-0 phone:border-0 phone:pt-0">
       <button ref={trigger} type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}
         data-account-open={open ? "true" : undefined}
-        className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-w-[44px] phone:justify-center ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
+        className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-h-0! phone:p-0! phone:rounded-full phone:after:absolute phone:after:-inset-2 phone:after:content-[''] ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
         onClick={() => (open ? closeMenu() : setOpen(true))}>
-        <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
+        <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold phone:size-7 phone:text-[11px]"
           style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
         <span className="min-w-0 phone:hidden">
           <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>

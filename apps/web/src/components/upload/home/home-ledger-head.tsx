@@ -74,7 +74,7 @@ export function LedgerHead({
       >
         <span className="flex min-w-0 items-center gap-4 overflow-hidden px-[14px]">
           <span className="shrink-0">Sort by</span>
-          {HOME_SORTS.filter(([key]) => key !== "project").map(([key, text]) => label(key, text, "shrink-0"))}
+          {HOME_SORTS.filter(([key]) => key !== "project" && key !== "pages").map(([key, text]) => label(key, text, "shrink-0"))}
         </span>
         {viewCell}
       </div>

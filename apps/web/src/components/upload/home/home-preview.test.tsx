@@ -217,9 +217,9 @@ describe("Survey-style Documents controls", () => {
     stubPhoneMedia(true);
     render(<HomeIndex {...props()} />);
     expect(screen.queryByRole("button", { name: "Export list" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Sort documents" }));
-    expect(screen.getByRole("menuitem", { name: "Export list (CSV)" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("menuitem", { name: "File name" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show and sort documents" }));
+    expect(screen.getByRole("menuitem", { name: "Export list" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "File" }));
     expect(document.querySelector("[data-walkthrough-card]")?.getAttribute("data-walkthrough-card")).toBe("w2");
   });
 

@@ -39,6 +39,10 @@ export type SelectAction = {
 const ICON_BUTTON =
   "home-count-btn inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:w-11";
 const PHONE_ICON_BUTTON = "h-11 w-11 [&_svg]:!h-[18px] [&_svg]:!w-[18px]";
+/** The phone Documents bar's buttons: Survey's 28px boxes with a 16px
+ * glyph and a see-through pad to 44px. */
+const ROW_BAR_BUTTON =
+  "home-count-btn relative inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] [&_svg]:h-4 [&_svg]:w-4 after:absolute after:-inset-2 after:content-[''] aria-disabled:cursor-not-allowed";
 
 /** On a phone this many actions show; the rest fold into More, so the bar
  * never scrolls sideways (Survey's "⋯ More actions"). */
@@ -69,6 +73,7 @@ export function SelectModeBar({
   onExplain,
   label = "Selection actions",
   testId = "select-mode-bar",
+  rowBar = false,
 }: {
   count: number;
   total: number;
@@ -81,9 +86,15 @@ export function SelectModeBar({
   label?: string;
   /** Two bars on one screen (Templates: the list's and the Categories') need two ids. */
   testId?: string;
+  /** Survey's phone Documents bar (hub.css .documents-select-actions,
+   * KAL-907 round 5): it takes the header's second row whole and scrolls
+   * sideways, every action shown (28px boxes 10px apart, a 44px pad each),
+   * the count up in the first row. */
+  rowBar?: boolean;
 }) {
   const all = selectAllState(total, allSelected);
-  const { inline, more } = splitBarActions(actions, phone);
+  const { inline, more } = rowBar ? splitBarActions(actions, false) : splitBarActions(actions, phone);
+  const iconButton = rowBar ? ROW_BAR_BUTTON : `${ICON_BUTTON} ${phone ? PHONE_ICON_BUTTON : ""}`;
   const [moreAt, setMoreAt] = useState<RowMenuAt | null>(null);
   const touch = useRef(false);
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -93,13 +104,15 @@ export function SelectModeBar({
       aria-label={label}
       data-testid={testId}
       // Survey's .documents-select-actions: 4px between the word and glyphs.
-      className={`flex min-w-0 items-center gap-1 ${phone ? "flex-wrap" : ""}`}
+      className={rowBar
+        ? "flex h-11 min-w-0 flex-1 items-center gap-2.5 overflow-x-auto overflow-y-hidden px-0.5 [scrollbar-width:none]"
+        : `flex min-w-0 items-center gap-1 ${phone ? "flex-wrap" : ""}`}
     >
       {/* How many are picked: shown on a phone, read out everywhere. */}
       <span
         aria-live="polite"
         data-testid="select-count"
-        className={phone ? "mr-1 whitespace-nowrap text-[13px] tabular-nums text-[var(--ink-soft)]" : "sr-only"}
+        className={phone && !rowBar ? "mr-1 whitespace-nowrap text-[13px] tabular-nums text-[var(--ink-soft)]" : "sr-only"}
       >
         {selectedCountLabel(count)}
       </span>
@@ -116,7 +129,7 @@ export function SelectModeBar({
           data-plain-states=""
           // Survey's select-mode word (SectionIconButton word): 13px/500 in a
           // 28px box, 0 4px, the same 108% / 92% as the glyphs.
-          className={`home-count-btn inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] px-1 text-[13px] font-medium leading-none text-[var(--ink-soft)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] ${phone ? "min-h-11 px-3" : ""}`}
+          className={`home-count-btn inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] px-1 text-[13px] font-medium leading-none text-[var(--ink-soft)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] ${phone && !rowBar ? "min-h-11 px-3" : ""} ${rowBar ? "relative after:absolute after:-inset-y-2 after:-inset-x-1 after:content-['']" : ""}`}
         >
           <span className="home-count-btn__word">{allSelected ? "None" : "All"}</span>
         </button>
@@ -145,7 +158,7 @@ export function SelectModeBar({
               if (state.enabled) action.run(event.currentTarget);
               else if (state.reason) onExplain?.(state.reason);
             }}
-            className={`${ICON_BUTTON} ${phone ? PHONE_ICON_BUTTON : ""} ${ink}`}
+            className={`${iconButton} ${ink}`}
           >
             {action.icon}
           </button>
@@ -169,7 +182,7 @@ export function SelectModeBar({
               const button = event.currentTarget;
               setMoreAt((open) => (open ? null : menuAtButton(button, touch.current || phone)));
             }}
-            className={`${ICON_BUTTON} ${phone ? PHONE_ICON_BUTTON : ""} text-[var(--ink-soft)] hover:text-[var(--ink)]`}
+            className={`${iconButton} text-[var(--ink-soft)] hover:text-[var(--ink)]`}
           >
             <MoreDots />
           </button>
