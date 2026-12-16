@@ -20,7 +20,7 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, s
   /** The plan's dock, which the sheet stands on. */
   bottomInset?: number;
   /** Filled with this sheet's own dismiss, so Android Back takes the same path as a tap outside. */
-  dismissRef?: MutableRefObject<(() => void) | null>;
+  dismissRef?: MutableRefObject<((after?: () => void) => void) | null>;
   /** Open straight in Edit (a double tap on a text mark). */
   startEditing?: boolean;
   canEdit: boolean;
@@ -55,15 +55,16 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, s
   const editing = adjustable && draft;
   const next = mark && editing ? editedStroke(mark.stroke, editing) : null;
 
-  function dismiss() {
+  /** `after` runs once the sheet has closed (a dock press waits for it). */
+  function dismiss(after?: () => void) {
     if (writing.current || !active.current) return;
     if (mark && editing && (next || editing.text !== mark.stroke.text?.value)) {
       if (asking.current) return;
       asking.current = true;
       void confirm({ title: "Discard markup changes?", message: "Your edits haven’t been saved.", cancelLabel: "Keep editing", confirmLabel: "Discard changes", danger: true })
-        .then(ok => { if (ok && active.current && !writing.current) close(); })
+        .then(ok => { if (ok && active.current && !writing.current) { close(); after?.(); } })
         .finally(() => { asking.current = false; });
-    } else close();
+    } else { close(); after?.(); }
   }
 
   if (dismissRef) dismissRef.current = mark ? dismiss : null;
@@ -86,12 +87,12 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, s
 
   const warning = error ? <Text accessibilityRole="alert" style={[type.body, { color: colors.dangerText }]}>{error}</Text> : null;
   return (
-    <Sheet visible={mark !== null} title={mark ? nameOf(mark) : "Markup"} hideDone onClose={dismiss} bottomInset={bottomInset}
+    <Sheet visible={mark !== null} title={mark ? nameOf(mark) : "Markup"} hideDone onClose={() => dismiss()} bottomInset={bottomInset}
       footer={editing ? (
         <View style={{ flex: 1, gap: 8 }}>
           {warning}
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            <Button label="Cancel" disabled={busy} onPress={dismiss} />
+            <Button label="Cancel" disabled={busy} onPress={() => dismiss()} />
             <Button label="Save changes" kind="primary" style={{ flexGrow: 1 }} disabled={busy || !next}
               onPress={() => { if (next) void save(row => update(row, next)); }} />
           </View>
@@ -132,7 +133,7 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, s
           {warning}
           {!confirming && comment ? <Button label="Comment" disabled={busy} onPress={comment} /> : null}
           {!confirming ? <Button label="More tools on web" disabled={busy} onPress={more} /> : null}
-          <Button label="Cancel" disabled={busy} onPress={dismiss} />
+          <Button label="Cancel" disabled={busy} onPress={() => dismiss()} />
         </>
       ) : null}
     </Sheet>

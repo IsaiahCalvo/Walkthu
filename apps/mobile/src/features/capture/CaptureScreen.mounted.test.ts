@@ -1685,3 +1685,51 @@ it("saves a typed note when Notes is closed by a tap outside, with no discard pr
   expect(fx.alert).not.toHaveBeenCalled();
   expect(fx.createNote).toHaveBeenCalledWith(expect.objectContaining({ text: "Check the riser" }));
 });
+
+// Review 2, blocker 1: the dock stays live under the plan's sheets, so a dock
+// press leaves the open Node or Notes through its own close (which saves).
+it("saves a typed Tag and Location before the dock opens All nodes over a Node", async () => {
+  await ready();
+  tap("Pin Lobby");
+  type(screen.getByLabelText("Tag"), "Lobby east");
+  type(screen.getByLabelText("Location"), "Room 2");
+  await act(async () => tap("All nodes"));
+  await waitFor(() => expect(fx.updateNode).toHaveBeenCalledWith(
+    { id: first.id, ownerId: "me", walkthroughId: "walk", title: "Lobby east", location: "Room 2" }));
+  await screen.findByText(/^Nodes · /);
+});
+
+it("keeps the Node open when its save fails from a dock press", async () => {
+  await ready();
+  tap("Pin Lobby");
+  fx.updateNode.mockRejectedValueOnce(new Error("No space"));
+  type(screen.getByLabelText("Tag"), "Lobby east");
+  await act(async () => tap("Pages"));
+  await waitFor(() => expect(fx.alert).toHaveBeenCalled());
+  expect(screen.getByDisplayValue("Lobby east")).toBeTruthy();
+  expect(screen.queryByText("Close drawer")).toBeNull();
+});
+
+it("saves a typed note before the dock opens All nodes", async () => {
+  await ready();
+  tap("Pin Lobby");
+  tap("Note");
+  type(await screen.findByPlaceholderText("A note for Lobby"), "Check the riser");
+  await act(async () => tap("All nodes"));
+  await waitFor(() => expect(fx.createNote).toHaveBeenCalledWith(expect.objectContaining({ nodeId: first.id, text: "Check the riser" })));
+  await screen.findByText(/^Nodes · /);
+});
+
+it("asks before the dock drops an edited note that has nothing to save", async () => {
+  await ready();
+  tap("Pin Lobby");
+  tap("Note");
+  await screen.findByPlaceholderText("A note for Lobby");
+  tap(/First note/);
+  type(await screen.findByDisplayValue("First note"), "");
+  await act(async () => tap("Pages"));
+  expect(fx.alert).toHaveBeenCalledWith("Discard draft?", expect.anything(), expect.any(Array));
+  expect(screen.queryByText("Close drawer")).toBeNull();
+  await act(async () => fx.alert.mock.calls.at(-1)![2][1].onPress());
+  expect(screen.getByText("Close drawer")).toBeTruthy();
+});

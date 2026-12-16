@@ -861,7 +861,8 @@ export function CaptureScreen({
     if (viewId.current === targetView) setSelectedNodeId(id);
   }
 
-  async function saveNote(closeAfterSave = false) {
+  /** `after` runs once the note is written (a close, or a dock action). */
+  async function saveNote(after?: () => void) {
     const text = noteText.trim();
     if (!text || noteWriteInFlight.current) return;
     if (text.length > MAX_NOTE_LENGTH) {
@@ -894,7 +895,7 @@ export function CaptureScreen({
       setNotes(latestNotes.current);
       cancelNoteEditing();
       Keyboard.dismiss();
-      if (closeAfterSave) setSheet(null);
+      after?.();
     } catch {
       toast.error("Couldn’t save note. Your draft is still here. Try saving it again.");
       return;
@@ -909,20 +910,23 @@ export function CaptureScreen({
     }
   }
 
-  function closeNotes() {
-    if (noteWriteInFlight.current) return;
-    cancelNoteEditing();
-    Keyboard.dismiss();
-    setSheet(null);
-  }
-
   /**
    * Any close of Notes (a tap outside, a swipe, Done, Back) keeps what was
    * typed: a changed note is saved, as Survey's sheets never lose typing.
    */
   function closeNotesSaving() {
-    if (noteText.trim() && noteText.trim() !== originalNote.trim()) void saveNote(true);
-    else leaveNote(null, closeNotes);
+    leaveNotesSaving(() => setSheet(null));
+  }
+
+  /** Leaves Notes the way a close does (a changed note is saved), then runs `proceed`. */
+  function leaveNotesSaving(proceed: () => void) {
+    if (noteText.trim() && noteText.trim() !== originalNote.trim()) void saveNote(proceed);
+    else leaveNote(null, () => {
+      if (noteWriteInFlight.current) return;
+      cancelNoteEditing();
+      Keyboard.dismiss();
+      proceed();
+    });
   }
 
   function leaveNote(nextId: string | null, proceed: () => void) {
@@ -1374,6 +1378,19 @@ export function CaptureScreen({
     setSheet("nodes");
   }
 
+  // The dock stays live under the plan's sheets. A press there leaves the
+  // open sheet through its own close first, the same path as a tap outside:
+  // typed Tag, Location and note text are saved (or a discard is asked),
+  // then the dock's action runs. The Record pill is not routed (it never
+  // changes the sheet).
+  function fromDock(action: () => void) {
+    if (thread !== null && commentDismiss.current) return commentDismiss.current(action);
+    if (sheet === "node" && selectedNode) return void leaveNode(action);
+    if (sheet === "notes") return leaveNotesSaving(action);
+    if (sheet === "mark" && markDismiss.current) return markDismiss.current(action);
+    action();
+  }
+
   function openFromList(node: LocalNode) {
     Keyboard.dismiss();
     goToPage(node.page_index);
@@ -1403,11 +1420,11 @@ export function CaptureScreen({
 
   // Android Back: the newest layer first (Survey's useBackLayer), each closed
   // through the same path as a tap outside it, and only then the document.
-  const markDismiss = useRef<(() => void) | null>(null);
+  const markDismiss = useRef<((after?: () => void) => void) | null>(null);
   // Focus once the sheet has opened, never with autoFocus racing its slide.
   const distanceField = useFocusWhenOpen(calibrating);
   const calloutField = useFocusWhenOpen(annotations.draft !== null);
-  const commentDismiss = useRef<(() => void) | null>(null);
+  const commentDismiss = useRef<((after?: () => void) => void) | null>(null);
   const backLayers: BackLayer[] = [
     { name: "popover", open: popover !== null, close: closePopover },
     { name: "page field", open: pageField !== null, close: () => setPageField(null) },
@@ -1961,7 +1978,7 @@ export function CaptureScreen({
             accessibilityLabel="All nodes"
             disabled={dirtyAdjustment}
             hitSlop={7}
-            onPress={openNodeList}
+            onPress={() => fromDock(openNodeList)}
             style={({ pressed }) => [styles.notesButton, dirtyAdjustment && styles.dim, pressed && styles.pressed]}
           >
             <SurveyIcon name="nodes" size={VIEWER.dockGlyph} color={colors.ink} />
@@ -1974,7 +1991,7 @@ export function CaptureScreen({
           accessibilityHint="Search, bookmarks, notes, media, audio and summary"
           disabled={dirtyAdjustment}
           hitSlop={7}
-          onPress={() => setSheet(current => current === "pages" ? null : "pages")}
+          onPress={() => fromDock(() => setSheet(current => current === "pages" ? null : "pages"))}
           style={({ pressed }) => [styles.categoryPill, dirtyAdjustment && styles.dim, pressed && styles.pressed]}
         >
           <SurveyIcon name={tabIcon[tab]} size={VIEWER.dockGlyph} color={colors.ink} />
