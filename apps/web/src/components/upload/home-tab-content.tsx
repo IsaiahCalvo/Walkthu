@@ -55,6 +55,7 @@ import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
+import { homeViewCounts, type HomeView } from "./home/home-views";
 import { linkProjectWalk, newProjectWalk } from "@/lib/suite/project-client";
 import { ArchivePanel } from "./home/archive-panel";
 import { DocumentSendDialog } from "./home/document-send-dialog";
@@ -203,6 +204,8 @@ export function HomeTabContent({
   const [searchError, setSearchError] = useState<string | null>(null);
   // Bumped when Home changed documents, so a server search asks again.
   const [searchRefresh, setSearchRefresh] = useState(0);
+  // All files, Shared by me or Shared with me (the side menu's Documents fold).
+  const [homeView, setHomeView] = useState<HomeView>("all");
 
   function handleSearchQueryChange(nextQuery: string) {
     setSearchQuery(nextQuery);
@@ -898,12 +901,18 @@ export function HomeTabContent({
   );
   const sidebarWalkthroughCount =
     shownSection === "home" ? filteredWalkthroughs.length : visibleWalkthroughs.length;
+  // The Documents fold's views (KAL-907 round 3): counted over the same rows
+  // as the All files count, so the three agree.
+  const viewCounts = useMemo(
+    () => homeViewCounts(shownSection === "home" ? filteredWalkthroughs : visibleWalkthroughs, user.id),
+    [shownSection, filteredWalkthroughs, visibleWalkthroughs, user.id],
+  );
 
   return (
     <div
       data-testid="home-tab-content"
       style={homeSurface}
-      className="flex h-full min-h-0 compact:flex-col"
+      className="flex h-full min-h-0 phone:flex-col"
     >
       <EditorialSidebar
         section={shownSection}
@@ -912,6 +921,7 @@ export function HomeTabContent({
         onStorage={() => setPicker("storage")}
         templateCount={templates.length}
         walkthroughCount={sidebarWalkthroughCount}
+        documentsNav={{ view: homeView, counts: viewCounts, onView: setHomeView }}
       />
 
       {shownSection === "projects" ? <ProjectsPanel
@@ -990,6 +1000,8 @@ export function HomeTabContent({
       >
         <HomeIndex
           userId={user.id}
+          view={homeView}
+          onViewChange={setHomeView}
           initialUpdatedAtReferenceTimeMs={initialUpdatedAtReferenceTimeMs}
           walkthroughs={visibleWalkthroughs}
           searchResults={displayedSearchResults}
@@ -1067,7 +1079,11 @@ export function HomeTabContent({
         <ShareModal
           walkthroughId={shareDialogId}
           open={shareTargetId !== null}
-          onClose={() => setShareTargetId(null)}
+          onClose={() => {
+            setShareTargetId(null);
+            // A share made or turned off changes Shared by me (KAL-907).
+            router.refresh();
+          }}
         />
       ) : null}
     </div>

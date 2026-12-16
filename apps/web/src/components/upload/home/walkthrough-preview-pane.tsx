@@ -5,6 +5,7 @@ import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import { fmtLongDate, fmtSize } from "./home-formatters";
 import { buttonClass, LABEL } from "./home-control-classes";
 import type { Walkthrough } from "./home-types";
+import { ACTION_ICONS } from "@/components/ui/action-icons";
 
 /** Survey's 24px icon button (hub-icon-btn): no box, the glyph brightens. */
 const ICON_BUTTON =
@@ -24,6 +25,7 @@ export function WalkthroughPreviewPane({
   onClose,
   onOpen,
   onOpenMenu,
+  onShare,
 }: {
   walkthrough: Walkthrough;
   /** Kept for callers; the pane shows Survey's absolute dates. */
@@ -32,8 +34,16 @@ export function WalkthroughPreviewPane({
   onOpen: () => void;
   /** The same ⋯ menu as the row's. */
   onOpenMenu?: (at: { x: number; y: number; touch: boolean }) => void;
+  /** Share this document (the row menu's Share…), Survey's square Share. */
+  onShare?: () => void;
 }) {
-  const meta = [w.project?.name || null, fmtSize(w.size_bytes) || null]
+  // Survey's meta line: "Project · size · N pages", each part when known.
+  const pages = w.stats?.floors ?? 0;
+  const meta = [
+    w.project?.name || null,
+    fmtSize(w.size_bytes) || null,
+    pages > 0 ? `${pages} page${pages === 1 ? "" : "s"}` : null,
+  ]
     .filter(Boolean)
     .join(" · ");
 
@@ -41,6 +51,7 @@ export function WalkthroughPreviewPane({
     <aside
       aria-label="Preview"
       data-testid="walkthrough-preview"
+      data-home-pane=""
       className="relative box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
       style={{ borderColor: "var(--rule)" }}
     >
@@ -81,19 +92,35 @@ export function WalkthroughPreviewPane({
       </dl>
       {/* Soaks up spare height so Open stays at the foot, as in Survey. */}
       <div className="min-h-0 flex-1" />
-      <div className="mt-3.5 flex flex-none gap-2">
+      {/* Survey's footer: Open file filling the width, then its 28px square
+          icon buttons (Share; Walkthru exports from the open document, so
+          its ⋯ menu takes Download's place). */}
+      <div className="mt-3.5 flex flex-none gap-2" data-testid="walkthrough-preview-footer">
         <button
           type="button"
           data-testid="walkthrough-preview-open"
           onClick={onOpen}
           className={`${buttonClass("primary")} flex-1`}
         >
-          Open
+          Open file
         </button>
+        {onShare ? (
+          <button
+            type="button"
+            aria-label="Share"
+            title="Share"
+            data-testid="walkthrough-preview-share"
+            onClick={onShare}
+            className={SQUARE_BUTTON}
+          >
+            {ACTION_ICONS.share}
+          </button>
+        ) : null}
         {onOpenMenu ? (
           <button
             type="button"
             aria-label="More actions"
+            title="More actions"
             aria-haspopup="menu"
             data-testid="walkthrough-preview-more"
             onClick={(event) => {

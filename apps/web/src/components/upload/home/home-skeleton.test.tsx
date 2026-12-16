@@ -17,11 +17,14 @@ describe("HomeSkeleton (Survey's HubLoading, KAL-850)", () => {
     expect(container.querySelector(".animate-pulse")).toBeNull();
   });
 
-  it("keeps the menu counts' room but shows no number", () => {
+  it("keeps the menu counts' room with a grey bar but shows no number (Survey #2399)", () => {
     render(<HomeSkeleton />);
     const nav = screen.getByRole("navigation", { name: "Home navigation" });
-    const counts = Array.from(nav.querySelectorAll(".tabular-nums")) as HTMLElement[];
+    const counts = Array.from(nav.querySelectorAll("[data-count-pending]")) as HTMLElement[];
     expect(counts.length).toBeGreaterThan(0);
-    for (const count of counts) expect(count.style.color).toBe("transparent");
+    for (const count of counts) {
+      expect(count.getAttribute("aria-hidden")).toBe("true");
+      expect(count.textContent).toBe("");
+    }
   });
 });

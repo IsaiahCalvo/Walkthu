@@ -53,6 +53,7 @@ export function SelectionPane({
       }}
       aria-label={`${count} documents selected`}
       data-testid="selection-pane"
+      data-home-pane=""
       className="relative box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
       style={{ borderColor: "var(--rule)" }}
     >

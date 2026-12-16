@@ -1532,6 +1532,26 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   animation: wt-surface-in var(--motion-panel) var(--ease-out) both;
 }
 
+/* Expander (components/ui/expander.tsx), Survey's: a section that folds
+   open in place. The grid row goes from 0fr to 1fr, so the section grows to
+   exactly its content's height (KAL-907 round 3: the Documents fold). */
+.expander {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--motion-collapse) var(--ease-glide),
+    opacity var(--motion-collapse) var(--ease-glide);
+}
+.expander[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.expander__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
 /* The opening bar and its caption live in components/skeleton/skeleton.css
    (Survey's QuietLoading, KAL-850). */
 
@@ -1556,15 +1576,30 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .home-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(0, 1fr) 116px 36px; }
   .home-ledger-grid.is-preview .home-col-project { display: none; }
 }
-/* A desktop window dragged narrow (no Preview) drops Size, then Project,
-   as the narrow list beside the Preview does; head and rows alike. */
-@container (max-width: 560px) {
+/* With the Preview closed the list drops Size, then Project, at the same
+   list widths as with it open (Survey's 620px and 480px, KAL-907 round 3);
+   head and rows alike. */
+@container (max-width: 620px) {
   .home-ledger-grid:not(.is-preview) { grid-template-columns: 32px 54px minmax(0, 1fr) 110px 116px 36px; }
   .home-ledger-grid:not(.is-preview) .home-col-size { display: none; }
 }
-@container (max-width: 420px) {
+@container (max-width: 480px) {
   .home-ledger-grid:not(.is-preview) { grid-template-columns: 32px 54px minmax(0, 1fr) 116px 36px; }
   .home-ledger-grid:not(.is-preview) .home-col-project { display: none; }
+}
+/* KAL-907 6(b), as Survey's hub.css: a card too narrow for the list and the
+   Preview side by side drops the pane and gives the list the card. The pane
+   needs 190px at a third of 3.2 parts, so it shows from a 608px card
+   content box (home-views.ts PREVIEW_HIDE_BELOW); Home's main column is the
+   card plus its 8px sides and 1px border, so 626px (a 794px window beside
+   the side menu, as Survey's). Desktop layout only: the phone has no pane.
+   The loading card (home-skeleton.tsx) follows the same rule. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+  [data-home-docs] { container: home-docs / inline-size; }
+}
+@container home-docs (width < 626px) {
+  [data-home-card] { grid-template-columns: minmax(0, 1fr) !important; }
+  [data-home-card] > [data-home-pane] { display: none !important; }
 }
 /* A phone (the suite's one phone rule, lib/phone-layout.ts, as `phone:`)
    has no column heads: each row stacks its name over the project and the
