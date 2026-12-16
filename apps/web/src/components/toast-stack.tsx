@@ -9,7 +9,8 @@ import {
   type ReactElement,
 } from "react";
 import { createPortal } from "react-dom";
-import { EASE_OUT, MOTION_MS, prefersReducedMotion } from "@/lib/motion";
+import { EASE_OUT, MOTION_MS, TOAST_DURATION_MS, prefersReducedMotion, type ToastKind } from "@/lib/motion";
+import { isPhoneLayout } from "@/lib/phone-layout";
 import { useExitPresence } from "./viewer/use-exit-presence";
 import { TOAST_SPOT } from "./toast-look";
 
@@ -25,7 +26,13 @@ import { TOAST_SPOT } from "./toast-look";
  *    fades (globals.css, [data-toast-motion][data-leaving]). A leaving toast
  *    is hidden from assistive tech and takes no clicks;
  *  - when a toast comes or goes, the ones that stay glide to their new rows
- *    (translate only, FLIP) instead of jumping.
+ *    (translate only, FLIP) instead of jumping;
+ *  - one clock for every toast (Survey utils/motion.js, ToastHost): news
+ *    stays 3s, a warning or an error 9s, and the mouse over a toast pauses
+ *    it. A caller passes its kind and what to do when the time is up;
+ *  - on a phone the stack hangs from the top, just under the top bar, so the
+ *    bottom bars, an open sheet and the keyboard can never cover it (Survey
+ *    styles.css, PHONE TOASTS). It drops in from above.
  *
  * Reduce motion: everything changes at once.
  */
@@ -52,6 +59,30 @@ export function settleToastStack(host: HTMLElement) {
   }
 }
 
+/** Selectors of the bars a phone's toasts hang under. */
+const TOP_BARS = '[data-testid="viewer-toolbar"], [data-testid="tab-strip"], [data-toast-chrome]';
+
+/**
+ * On a phone, where the stack's top goes: just under the lowest top bar on
+ * screen (one that starts in the top half), and never under the status bar.
+ */
+export function placeToastStack(host: HTMLElement, doc: Document = host.ownerDocument) {
+  const view = doc.defaultView;
+  if (!view || !isPhoneLayout(view)) {
+    host.removeAttribute("data-phone");
+    return;
+  }
+  host.setAttribute("data-phone", "");
+  let bottom = 0;
+  for (const bar of Array.from(doc.querySelectorAll<HTMLElement>(TOP_BARS))) {
+    const rect = bar.getBoundingClientRect();
+    if (rect.height <= 0 || rect.top > view.innerHeight / 2) continue;
+    bottom = Math.max(bottom, rect.bottom);
+  }
+  if (bottom > 0) host.style.setProperty("--toast-chrome-bottom", `${Math.round(bottom)}px`);
+  else host.style.removeProperty("--toast-chrome-bottom");
+}
+
 /** The one stack on the page, made on first use. */
 export function toastStack(): HTMLElement {
   if (stack?.isConnected) return stack;
@@ -68,7 +99,46 @@ export function toastStack(): HTMLElement {
     });
   }
   stack = host;
+  placeToastStack(host);
   return host;
+}
+
+/**
+ * A toast's clock: `onDone` after its kind's time, paused while `paused`
+ * (the mouse over it) and resumed with what was left.
+ */
+export function useToastClock(
+  active: boolean,
+  kind: ToastKind | undefined,
+  paused: boolean,
+  onDone?: () => void,
+  /** A new value starts the clock again (the same toast shown anew). */
+  clockKey?: unknown,
+) {
+  const doneRef = useRef(onDone);
+  useEffect(() => {
+    doneRef.current = onDone;
+  }, [onDone]);
+  const left = useRef(0);
+  const shownAs = useRef<{ kind?: ToastKind; key: unknown } | null>(null);
+  useEffect(() => {
+    if (!active || !kind) {
+      shownAs.current = null;
+      return;
+    }
+    // A toast shown anew (or of another kind) gets its full time again.
+    if (!shownAs.current || shownAs.current.kind !== kind || shownAs.current.key !== clockKey) {
+      shownAs.current = { kind, key: clockKey };
+      left.current = TOAST_DURATION_MS[kind];
+    }
+    if (paused || !doneRef.current) return;
+    const started = Date.now();
+    const timer = window.setTimeout(() => doneRef.current?.(), Math.max(0, left.current));
+    return () => {
+      window.clearTimeout(timer);
+      left.current -= Date.now() - started;
+    };
+  }, [active, kind, paused, clockKey]);
 }
 
 /**
@@ -78,12 +148,23 @@ export function toastStack(): HTMLElement {
  */
 export function StackedToast({
   show,
+  kind,
+  onDone,
+  clockKey,
   children,
 }: {
   show: boolean;
+  /** The shared clock's time: 3s for info and success, 9s for a warning or an error. */
+  kind?: ToastKind;
+  /** Called when the time is up (the caller hides it). Without it the toast stays until `show` turns off. */
+  onDone?: () => void;
+  /** A new value starts the clock again (the same toast shown anew). */
+  clockKey?: unknown;
   children: ReactElement<Record<string, unknown>>;
 }) {
   const [shown, leaving] = useExitPresence(show, MOTION_MS.toastExit);
+  const [hovered, setHovered] = useState(false);
+  useToastClock(show, kind, hovered, onDone, clockKey);
   const held = useRef(children);
   useLayoutEffect(() => {
     if (show) held.current = children;
@@ -92,10 +173,25 @@ export function StackedToast({
   useEffect(() => {
     setHost(toastStack());
   }, []);
+  useLayoutEffect(() => {
+    if (show && host) placeToastStack(host);
+  }, [show, host]);
   if (!shown || !host) return null;
   const card = cloneElement(show ? children : held.current, {
-    "data-toast-motion": "",
+    // On a phone the stack hangs from the top bar, so a toast drops in.
+    "data-toast-motion": host.hasAttribute("data-phone") ? "down" : "",
     ...(leaving ? LEAVING : null),
   });
-  return createPortal(<div data-toast-row="">{card}</div>, host);
+  return createPortal(
+    <div
+      data-toast-row=""
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={() => setHovered(false)}
+    >
+      {card}
+    </div>,
+    host,
+  );
 }

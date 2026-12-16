@@ -1,5 +1,6 @@
 "use client";
 
+import { TOAST_DURATION_MS } from "@/lib/motion";
 import { useExitCopyRef } from "@/lib/exit-copy";
 import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -398,7 +399,8 @@ export function CommentsPanel({
   };
   const report = (message: string) => {
     setError(message);
-    window.setTimeout(() => setError((current) => (current === message ? null : current)), 5000);
+    // An error stays the shared error time (lib/motion.ts TOAST_DURATION_MS).
+    window.setTimeout(() => setError((current) => (current === message ? null : current)), TOAST_DURATION_MS.error);
   };
   const post = async (input: Draft & { body: string; mentions: string[]; threadId: string | null }) => {
     const refused = await postComment({ walkthroughId, ...input });

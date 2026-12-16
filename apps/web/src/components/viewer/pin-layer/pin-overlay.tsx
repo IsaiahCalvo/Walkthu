@@ -293,12 +293,9 @@ function PinOverlayComponent({
   const isPanMode = overlayState.activeTool === "pan";
   const suppressNextOverlayClickRef = useRef(false);
   const pdfTap = useRef<{ target: Element; x: number; y: number; pointer: number } | null>(null);
+  // The PDF form notice stays the shared toast time (3s, paused under the
+  // mouse; toast-stack.tsx).
   const [formNotice, setFormNotice] = useState(0);
-  useEffect(() => {
-    if (!formNotice) return;
-    const timer = window.setTimeout(() => setFormNotice(0), 3500);
-    return () => window.clearTimeout(timer);
-  }, [formNotice]);
 
   // Pins sit above PDF.js. Pass through only a deliberate tap on the same
   // native control, never a drag, a second finger, or a mark placement.
@@ -1074,9 +1071,9 @@ function PinOverlayComponent({
         finishMarqueeDrag(e.currentTarget);
       }}
     >
-      {formNotice > 0 && ownsActiveViewer ? (
-        <StackedToast show><div role="status" className={TOAST}>{PDF_FORM_NOTICE}</div></StackedToast>
-      ) : null}
+      <StackedToast show={formNotice > 0 && ownsActiveViewer} kind="info" clockKey={formNotice} onDone={() => setFormNotice(0)}>
+        <div role="status" className={TOAST}>{PDF_FORM_NOTICE}</div>
+      </StackedToast>
       {nodes.map((n) => {
         // Plan 03-09: prefer optimistic drag-end position over the stale prop coords.
         // updateNodeAction no longer revalidates the route, so initialData.nodes only

@@ -33,7 +33,7 @@ export function MediaFileInput({ inputRef, onChange }: {
           if (count) onChange(event);
         }}
       />
-      <StackedToast show={rejected > 0}>
+      <StackedToast show={rejected > 0} kind="error" clockKey={rejected} onDone={() => setRejected(0)}>
         <div className={TOAST_ERROR} role="alert">
           <span className="min-w-0">None of the {rejected} files were added. Choose up to {MAX_MEDIA_FILES} at a time.</span>
           <button type="button" className={TOAST_ACTION} onClick={() => setRejected(0)}>Dismiss</button>

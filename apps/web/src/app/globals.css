@@ -1345,11 +1345,16 @@ select {
 [data-toast-motion="down"][data-leaving] {
   animation-name: wt-toast-out-down;
 }
-/* Phones: the viewer's toast stack stands clear of the bottom tool bar, as
-   Survey's marks-hidden chip does. */
+/* Phones: the toast stack hangs from the top, just under the top bar
+   (--toast-chrome-bottom, measured by toast-stack.tsx; 48px under the status
+   bar when no bar is found), so the bottom bars, an open sheet and the
+   keyboard can never cover it (Survey styles.css, PHONE TOASTS). The newest
+   toast is nearest the bar. */
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-toast-stack] {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+    top: calc(max(env(safe-area-inset-top, 0px), var(--toast-chrome-bottom, calc(env(safe-area-inset-top, 0px) + 48px))) + 8px);
+    bottom: auto;
+    z-index: 1300;
   }
 }
 

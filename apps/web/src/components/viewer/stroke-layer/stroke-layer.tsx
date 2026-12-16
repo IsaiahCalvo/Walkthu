@@ -1273,16 +1273,14 @@ export function StrokeLayer({
   const [snapNotice, setSnapNotice] = useState<string | null>(null);
   useEffect(() => {
     if (!ownsActiveViewer) return;
-    let noticeTimer: number | null = null;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || shouldIgnoreViewerHotkeyTarget(event.target)) return;
       if (isSnapToggleKey(event)) {
         event.preventDefault();
         const on = !readMarkSnapping();
         writeMarkSnapping(on);
+        // A toast on the shared clock (toast-stack.tsx), a row of the stack.
         setSnapNotice(on ? "Snapping on" : "Snapping off");
-        if (noticeTimer !== null) window.clearTimeout(noticeTimer);
-        noticeTimer = window.setTimeout(() => setSnapNotice(null), 1600);
         return;
       }
       const move = restackKeyMove(event);
@@ -1297,7 +1295,6 @@ export function StrokeLayer({
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      if (noticeTimer !== null) window.clearTimeout(noticeTimer);
     };
   }, [effectiveByPage, ownsActiveViewer, runMarkCommand, selectedAnnotationIds]);
 
@@ -1428,15 +1425,11 @@ export function StrokeLayer({
       {propertiesEnabled && ownsActiveViewer ? (
         <PropertiesPanel walkthroughId={walkthroughId} />
       ) : null}
-      {snapNotice ? (
-        <div
-          role="status"
-          data-snap-notice=""
-          className="pointer-events-none fixed left-1/2 top-4 z-[80] -translate-x-1/2 rounded-[6px] border border-[var(--border-2)] bg-[var(--bg-chrome)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-lg"
-        >
+      <StackedToast show={Boolean(snapNotice) && ownsActiveViewer} kind="info" clockKey={snapNotice} onDone={() => setSnapNotice(null)}>
+        <div role="status" data-snap-notice="" className={TOAST}>
           {snapNotice}
         </div>
-      ) : null}
+      </StackedToast>
       {/* A row of the viewer's toast stack (toast-stack.tsx): it fades out
           instead of cutting and never covers another toast. Only the viewer
           on screen shows it; cached viewers stay mounted. */}
