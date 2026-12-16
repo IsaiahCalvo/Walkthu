@@ -641,6 +641,22 @@ export function CaptureScreen({
     return () => clearInterval(timer);
   }, [activeRecording]);
 
+  // A live level on the Record pill, about 10 times a second, when the
+  // recorder reports one (metering is on with multi-device recording).
+  const [level, setLevel] = useState<number | null>(null);
+  useEffect(() => {
+    if (!activeRecording) { setLevel(null); return; }
+    const read = () => {
+      let metering: number | undefined;
+      try { metering = activeRecording.recorder.getStatus().metering; } catch { metering = undefined; }
+      setLevel(typeof metering === "number" ? levelFromDbfs(metering) : null);
+      return typeof metering === "number";
+    };
+    if (!read()) return;
+    const timer = setInterval(read, 100);
+    return () => clearInterval(timer);
+  }, [activeRecording]);
+
   useEffect(() => {
     if (!recording) return;
     const subscription = AppState.addEventListener("change", (nextState) => {
@@ -1963,7 +1979,12 @@ export function CaptureScreen({
               (startingRecording || stoppingRecording) && styles.dim,
             ]}
           >
-            <View style={[styles.recordDot, recording && styles.recordDotOn]} />
+            {recording && level !== null ? (
+              <View style={styles.levelBars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                {[0, 1, 2].map(bar => <View key={bar}
+                  style={[styles.levelBar, { height: 3 + 9 * Math.min(1, Math.max(0, level * 1.4 - bar * 0.25)) }]} />)}
+              </View>
+            ) : <View style={[styles.recordDot, recording && styles.recordDotOn]} />}
             <Text style={styles.recordText} numberOfLines={1}>
               {stoppingRecording
                 ? "Stopping…"
@@ -2497,7 +2518,10 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.edge,
     borderRadius: VIEWER.hubPillHeight / 2,
   },
-  recordPillOn: { borderColor: colors.danger, backgroundColor: colors.dangerTint },
+  // A fixed width while recording, so the dock never shifts as the time runs.
+  recordPillOn: { borderColor: colors.danger, backgroundColor: colors.dangerTint, minWidth: 112 },
+  levelBars: { flexDirection: "row", alignItems: "flex-end", gap: 2, height: 12, width: 12 },
+  levelBar: { width: 2.5, borderRadius: 1, backgroundColor: colors.danger },
   recordPillOnPressed: { backgroundColor: colors.dangerTintPressed },
   pressed: { backgroundColor: colors.pressed },
   glyphPressed: { transform: [{ scale: 0.88 }] },
