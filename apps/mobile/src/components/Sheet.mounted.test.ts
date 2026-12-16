@@ -63,7 +63,7 @@ const gesture = (dy: number, vy = 0) => [{} as never, { dx: 0, dy, vx: 0, vy } a
 
 it("closes on a pull past 82pt or a fast flick, and springs back from a short pull", () => {
   const onClose = vi.fn();
-  render(h(Sheet, { visible: true, title: "Nodes", onClose }, h("span", {}, "rows")));
+  render(h(Sheet, { visible: true, title: "Nodes", onClose, children: h("span", {}, "rows") }));
   const head = rn.pans[0]!;
   expect(head.onMoveShouldSetPanResponderCapture!(...gesture(4))).toBe(false);
   expect(head.onMoveShouldSetPanResponderCapture!(...gesture(12))).toBe(true);
@@ -77,7 +77,7 @@ it("closes on a pull past 82pt or a fast flick, and springs back from a short pu
 });
 
 it("lets the body take the pull only from a list at its top", () => {
-  render(h(Sheet, { visible: true, title: "Nodes", onClose: vi.fn() }, h("span", {}, "rows")));
+  render(h(Sheet, { visible: true, title: "Nodes", onClose: vi.fn(), children: h("span", {}, "rows") }));
   const body = rn.pans[1]!;
   expect(body.onMoveShouldSetPanResponderCapture!(...gesture(12))).toBe(true);
   expect(body.onMoveShouldSetPanResponderCapture!(...gesture(-12))).toBe(false);
@@ -85,7 +85,7 @@ it("lets the body take the pull only from a list at its top", () => {
 
 it("springs back when the caller keeps the sheet after a pull asked it to close", () => {
   vi.useFakeTimers();
-  render(h(Sheet, { visible: true, title: "Notes", onClose: vi.fn() }, h("span", {}, "draft")));
+  render(h(Sheet, { visible: true, title: "Notes", onClose: vi.fn(), children: h("span", {}, "draft") }));
   rn.pans[0]!.onPanResponderRelease!(...gesture(120, 0));
   expect(rn.springs).toBe(0);
   act(() => { vi.advanceTimersByTime(300); });
@@ -94,20 +94,20 @@ it("springs back when the caller keeps the sheet after a pull asked it to close"
 
 it("is closed by Android Back while it is the newest layer, and by its X when it has no Done", () => {
   const onClose = vi.fn();
-  const view = render(h(Sheet, { visible: true, title: "Markup", onClose, hideDone: true }, h("span", {}, "body")));
+  const view = render(h(Sheet, { visible: true, title: "Markup", onClose, hideDone: true, children: h("span", {}, "body") }));
   expect(screen.queryByLabelText("Done")).toBeNull();
   const closes = screen.getAllByLabelText("Close");
   fireEvent.click(closes[closes.length - 1]!);
   expect(onClose).toHaveBeenCalledTimes(1);
   expect(handleBack()).toBe(true);
   expect(onClose).toHaveBeenCalledTimes(2);
-  view.rerender(h(Sheet, { visible: false, title: "Markup", onClose, hideDone: true }, h("span", {}, "body")));
+  view.rerender(h(Sheet, { visible: false, title: "Markup", onClose, hideDone: true, children: h("span", {}, "body") }));
   expect(handleBack()).toBe(false);
 });
 
 it("keeps the old API: Done and no X by default", () => {
   const onDone = vi.fn();
-  render(h(Sheet, { visible: true, title: "Category", onClose: vi.fn(), onDone }, h("span", {}, "chips")));
+  render(h(Sheet, { visible: true, title: "Category", onClose: vi.fn(), onDone, children: h("span", {}, "chips") }));
   fireEvent.click(screen.getByLabelText("Done"));
   expect(onDone).toHaveBeenCalled();
   // Only the scrim's Close, no X in the head.

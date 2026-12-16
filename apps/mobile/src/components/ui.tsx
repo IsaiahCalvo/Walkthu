@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
 import {
   AccessibilityInfo,
+  ActivityIndicator,
   Animated,
   Dimensions,
   Easing,
@@ -42,61 +43,95 @@ import { makeStyles, useTheme } from "@/appearance";
 // Survey's sheet curve, cubic-bezier(0.32, 0.72, 0, 1): 260ms up, 220ms down.
 const SHEET_EASE = Easing.bezier(...SHEET.curve);
 
+// Made on first use, so a test that stubs React Native without it can still load this file.
+let animatedPressable: ReturnType<typeof Animated.createAnimatedComponent<typeof Pressable>> | null = null;
+function useAnimatedPressable() {
+  animatedPressable ??= Animated.createAnimatedComponent(Pressable);
+  return animatedPressable;
+}
+
+export type ButtonKind = "primary" | "secondary" | "danger" | "dangerQuiet" | "quiet";
+
+/**
+ * Survey's button (home/hub.css): a press shows at once and the release eases
+ * back over --motion-state; `danger` is the solid red of a destructive
+ * confirm's last step, `dangerQuiet` the outlined one with red words for a
+ * destructive control that only asks; `busy` puts a small ring before the
+ * words and keeps the button's size.
+ */
 export function Button({
   label,
   onPress,
   kind = "secondary",
   disabled,
+  busy = false,
   icon,
   style,
   size = "regular",
 }: {
   label: string;
   onPress: () => void;
-  kind?: "primary" | "secondary" | "danger" | "quiet";
+  kind?: ButtonKind;
   disabled?: boolean;
+  busy?: boolean;
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
   /** compact is Survey's 28px header button, padded out to a 44px touch. */
   size?: "regular" | "compact";
 }) {
   const styles = useStyles();
+  const { colors } = useTheme();
+  const reduced = useReduceMotion();
+  const AnimatedPressable = useAnimatedPressable();
   const compact = size === "compact";
+  const off = Boolean(disabled || busy);
+  const press = useRef(new Animated.Value(0)).current;
+  const solid = kind === "primary" || kind === "danger";
+  const rest =
+    kind === "primary" ? colors.accent : kind === "danger" ? colors.dangerFill : "rgba(0,0,0,0)";
+  const pressed =
+    kind === "primary" ? colors.accentPressed : kind === "danger" ? colors.dangerPress : colors.pressed;
+  const fill = press.interpolate({ inputRange: [0, 1], outputRange: [rest, pressed] });
+  const textColor = disabled
+    ? solid ? colors.inkMuted : colors.inkQuiet
+    : kind === "primary" ? colors.onAccent : kind === "danger" ? colors.onDanger : kind === "dangerQuiet" ? colors.dangerText : colors.ink;
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      disabled={disabled}
+      accessibilityState={{ disabled: off, busy }}
+      disabled={off}
       onPress={onPress}
+      onPressIn={() => {
+        press.stopAnimation();
+        press.setValue(1);
+      }}
+      onPressOut={() => {
+        Animated.timing(press, { toValue: 0, duration: reduced ? 0 : MOTION_MS.state, easing: EASE_OUT, useNativeDriver: false }).start();
+      }}
       hitSlop={buttonHitPad(size)}
-      style={({ pressed }) => [
+      style={[
         styles.button,
         compact && styles.compact,
         kind === "primary" && styles.primary,
         kind === "danger" && styles.danger,
         kind === "quiet" && styles.quiet,
-        pressed && (kind === "primary" ? styles.primaryPressed : kind === "danger" ? styles.dangerPressed : styles.pressed),
-        disabled && styles.disabled,
+        { backgroundColor: fill },
+        disabled && (solid ? styles.disabledSolid : styles.disabled),
         style,
       ]}
     >
-      {icon}
-      <Text
-        style={[
-          styles.buttonText,
-          compact && styles.compactText,
-          kind === "primary" && styles.primaryText,
-          kind === "danger" && styles.dangerText,
-          disabled && styles.disabledText,
-        ]}
-      >
-        {label}
-      </Text>
-    </Pressable>
+      {busy ? <ActivityIndicator size="small" color={textColor} style={styles.busyRing} /> : icon}
+      <Text style={[styles.buttonText, compact && styles.compactText, { color: textColor }]}>{label}</Text>
+    </AnimatedPressable>
   );
 }
 
-/** A bare icon control. No plate behind it; chosen is an accent glyph, as in Survey. */
+/**
+ * A bare icon control. No plate behind it; chosen is an accent glyph, as in
+ * Survey. A press tightens the glyph to 92% over 80ms and settles back over
+ * 120ms (states.css); Reduce motion keeps it still.
+ */
 export function IconButton({
   label,
   onPress,
@@ -114,6 +149,9 @@ export function IconButton({
 }) {
   const styles = useStyles();
   const reduced = useReduceMotion();
+  const scale = useRef(new Animated.Value(1)).current;
+  const to = (value: number, ms: number) =>
+    Animated.timing(scale, { toValue: value, duration: reduced ? 0 : ms, easing: EASE_OUT, useNativeDriver: true }).start();
   return (
     <Pressable
       accessibilityRole="button"
@@ -122,16 +160,11 @@ export function IconButton({
       disabled={disabled}
       hitSlop={6}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.iconButton,
-        active && styles.iconButtonActive,
-        pressed && styles.pressed,
-        pressed && !reduced && { transform: [{ scale: 0.92 }] },
-        disabled && styles.iconDisabled,
-        style,
-      ]}
+      onPressIn={() => to(PRESS_SCALE, MOTION_MS.pressIn)}
+      onPressOut={() => to(1, MOTION_MS.pressOut)}
+      style={[styles.iconButton, active && styles.iconButtonActive, disabled && styles.iconDisabled, style]}
     >
-      {children}
+      <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>
     </Pressable>
   );
 }
@@ -528,22 +561,19 @@ const useStyles = makeStyles((colors) => ({
     gap: 8,
   },
   // The main button is coral, as in Survey (suite colour rule: coral is the main button).
-  primary: { backgroundColor: colors.accent, borderColor: colors.accent },
-  danger: { borderColor: colors.danger, backgroundColor: colors.dangerTint },
-  quiet: { borderColor: "transparent", backgroundColor: "transparent" },
-  // Suite rule: a press is a darker fill, never a fade, and never the same as rest.
-  pressed: { backgroundColor: colors.pressed },
-  primaryPressed: { backgroundColor: colors.accentPressed, borderColor: colors.accentPressed },
-  dangerPressed: { backgroundColor: colors.dangerTintPressed },
-  // Disabled is dimmed ink on a quiet fill, whatever the kind.
-  disabled: { backgroundColor: colors.paperRaised, borderColor: colors.rule },
-  disabledText: { color: colors.inkQuiet },
+  primary: { borderColor: colors.accent },
+  // Survey's destructive confirm: a solid red fill with white words.
+  danger: { borderColor: "transparent" },
+  quiet: { borderColor: "transparent" },
+  // Disabled is dimmed ink: a secondary keeps no fill and a thin line,
+  // a primary or red one turns raised-2 grey (hub.css).
+  disabled: { backgroundColor: "transparent", borderColor: colors.rule },
+  disabledSolid: { backgroundColor: colors.paperRaised2, borderColor: colors.paperRaised2 },
+  busyRing: { transform: [{ scale: 0.7 }], marginHorizontal: -3 },
   iconDisabled: { opacity: 0.45 },
   compact: { minHeight: 28, height: 28, paddingHorizontal: 10, gap: 6 },
   buttonText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   compactText: { fontSize: 11 },
-  primaryText: { color: colors.onAccent },
-  dangerText: { color: colors.dangerText },
   iconButton: {
     minWidth: 40,
     minHeight: 40,
