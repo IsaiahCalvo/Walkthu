@@ -17,6 +17,10 @@ export type Walkthrough = {
   /** Every project it is in, when more than one (`project` is the first). */
   project_ids?: string[];
   size_bytes?: number | null;
+  /** One of this person's own that someone else can open (an invite, a
+   * live share or guest link, a project with other members): Home's
+   * Shared by me (KAL-907). Left out when it isn't, or can't be read. */
+  shared_by_me?: boolean;
   thumbnail?: {
     format: string;
     signedUrl: string | null;

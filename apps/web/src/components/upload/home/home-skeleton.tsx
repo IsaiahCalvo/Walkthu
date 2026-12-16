@@ -26,7 +26,7 @@ import {
 } from "./home-control-classes";
 import { HomeSearchField } from "./home-search-field";
 import { EditorialSidebar } from "./home-sidebar";
-import { useHomeTwoPane } from "./home-pointer";
+import { useHomePhone } from "./home-pointer";
 import { ROW_PICTURE_HEIGHT } from "../walkthrough-thumbnail";
 
 const ROWS = 7;
@@ -44,9 +44,10 @@ function Line({ className = "", w, h = 9 }: { className?: string; w: number | st
 }
 
 export function HomeSkeleton({ preview: previewWanted = true }: { preview?: boolean }) {
-  // The Preview shows beside the list only in a desktop-wide window, as on
-  // the loaded screen, and the rows take the columns they will have.
-  const preview = useHomeTwoPane() && previewWanted;
+  // The Preview shows beside the list on a desktop, as on the loaded
+  // screen, and the rows take the columns they will have; a card too narrow
+  // for it drops it by the same container query (globals.css home-docs).
+  const preview = !useHomePhone() && previewWanted;
   return (
     <div className="flex h-full min-h-0 phone:flex-col" data-testid="home-skeleton">
       <EditorialSidebar
@@ -57,6 +58,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         loading
       />
       <main
+        data-home-docs=""
         className="relative flex min-h-0 w-full flex-1 flex-col"
         style={{ background: "var(--paper-deep)" }}
       >
@@ -88,6 +90,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
           className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-2.5 phone:my-2 phone:rounded-[10px] ${
             preview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
           }`}
+          data-home-card=""
           data-testid="home-skeleton-card"
         >
           <Skeleton label="Loading documents…" className="home-ledger-scroll min-h-0 min-w-0 overflow-hidden">
@@ -128,6 +131,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
             <aside
               className="box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
               style={{ borderColor: "var(--rule)" }}
+              data-home-pane=""
               data-testid="home-skeleton-preview"
             >
               <div className="flex h-6 flex-none items-center">
@@ -145,9 +149,16 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
                 </div>
               </div>
               <div className="min-h-0 flex-1" />
-              <div className="mt-3.5 flex h-7 flex-none gap-2">
-                <SkeletonBlock w="100%" h={28} style={{ borderRadius: 6 }} />
+              {/* The loaded footer's boxes: Open file, then Share and ⋯. */}
+              <div className="mt-3.5 flex h-7 flex-none gap-2" data-testid="home-skeleton-preview-footer">
+                <span className="min-w-0 flex-1"><SkeletonBlock w="100%" h={28} style={{ borderRadius: 6 }} /></span>
+                <SkeletonBlock w={28} h={28} style={{ borderRadius: 6 }} />
+                <SkeletonBlock w={28} h={28} style={{ borderRadius: 6 }} />
               </div>
+              {/* The loaded pane's hint line, unseen, so the footer sits where it will. */}
+              <p aria-hidden="true" className="invisible mt-2 flex-none text-center text-[11px] pointer-coarse:hidden">
+                Double-click a row to open it
+              </p>
             </aside>
           ) : null}
         </section>

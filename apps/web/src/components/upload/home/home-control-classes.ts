@@ -89,20 +89,21 @@ export const PAGE_CARD = "rounded-[10px] border border-[var(--rule)] bg-[var(--p
  * is Survey's 71.5px on every page, with or without controls: 15.5 + 20
  * title + 6 + 22 count band + 8.
  */
-export const PAGE_HEAD = "flex shrink-0 items-start gap-[14px] px-[18px] pb-2 pt-3";
+export const PAGE_HEAD = "flex shrink-0 items-start gap-[14px] px-[18px] pb-2 pt-3 desk:[@media(max-width:780px)]:flex-wrap desk:[@media(max-width:780px)]:gap-y-2";
 /** The title and count block in PAGE_HEAD: Survey's 3.5px baseline drop. */
 export const PAGE_HEAD_TITLE = "min-w-0 pt-[3.5px] phone:pt-0";
 export const PAGE_HEAD_COUNT = `mt-1.5 flex h-[22px] items-center whitespace-nowrap ${PAGE_COUNT}`;
 /** Survey never wraps the head on a desktop; only a window too narrow for
- * its controls (under 776px, KAL-931 D14) lets them take a second line. */
-export const PAGE_HEAD_ACTIONS = "ml-auto flex min-w-0 items-center gap-1.5 [@media(max-width:775px)]:flex-wrap [@media(max-width:775px)]:justify-end";
+ * its controls (780px and under, Survey's hub.css, KAL-931 D14) lets the
+ * controls take a second line, right-aligned, 8px under the title. */
+export const PAGE_HEAD_ACTIONS = "ml-auto flex min-w-0 items-center gap-1.5 [@media(max-width:780px)]:flex-wrap [@media(max-width:780px)]:justify-end desk:[@media(max-width:780px)]:flex-[1_1_180px] desk:[@media(max-width:780px)]:max-w-full";
 
 /** Both the loading and loaded Documents headers reserve the same rows. */
 export const DOCUMENT_HEAD = `${PAGE_HEAD} phone:flex-col phone:items-stretch phone:gap-3 phone:px-3 phone:py-[14px] phone:border-b phone:border-[var(--rule)]`;
 export const DOCUMENT_TITLE_ROW = `${PAGE_HEAD_TITLE} shrink-0 phone:flex phone:items-center phone:gap-2`;
 export const DOCUMENT_COUNT = `${PAGE_HEAD_COUNT} gap-2.5 phone:mt-0 phone:h-7 phone:flex-1`;
 export const DOCUMENT_ACTIONS = `${PAGE_HEAD_ACTIONS} phone:ml-0 phone:gap-2`;
-export const DOCUMENT_BUTTONS = "flex flex-none items-center gap-1.5 phone:gap-2 phone:flex-wrap [@media(max-width:775px)]:flex-initial [@media(max-width:775px)]:flex-wrap [@media(max-width:775px)]:justify-end";
+export const DOCUMENT_BUTTONS = "flex flex-none items-center gap-1.5 phone:gap-2 phone:flex-wrap [@media(max-width:780px)]:flex-initial [@media(max-width:780px)]:flex-wrap [@media(max-width:780px)]:justify-end";
 // Keep the 28px painted height even for a coarse pointer. An extra 8px on
 // each side gives the full 44px hit area without shifting the header.
 const DOC_CONTROL = "relative h-7! min-h-7! text-[11px]! after:absolute after:-inset-y-2 after:inset-x-0";

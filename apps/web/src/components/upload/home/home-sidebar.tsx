@@ -1,4 +1,4 @@
-import { Fragment, type DragEvent, type ReactNode } from "react";
+import { type DragEvent, type ReactNode } from "react";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { signOutAction } from "@/app/auth/actions";
@@ -7,6 +7,19 @@ import { PICK_OFF, PICK_ON } from "./home-control-classes";
 import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-channel";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { cachedDropProjects, isDocumentDrag, readDropProjects, useDocumentDrag } from "./document-drag";
+import { Expander } from "@/components/ui/expander";
+import {
+  docsNavCountPlacement,
+  docsNavHasActive,
+  HOME_VIEW_LABEL,
+  HOME_VIEWS,
+  nextDocsNavOpen,
+  PENDING_VIEW_COUNTS,
+  readDocsNavOpen,
+  writeDocsNavOpen,
+  type HomeView,
+  type HomeViewCounts,
+} from "./home-views";
 
 // Survey's side menu (KAL-789, KAL-907): a 168px column on the ground with
 // 16px 10px padding, the app's name (15px bold, a 7px dot) on top, 18px to
@@ -17,101 +30,206 @@ import { cachedDropProjects, isDocumentDrag, readDropProjects, useDocumentDrag }
 const MENU_ROW =
   "group relative flex h-8 w-full items-center gap-2.5 rounded-[6px] px-2.5 text-left text-[13px] leading-4 [&>svg]:size-[15px] [&>svg]:shrink-0 [&>svg]:text-[var(--ink-muted)] pointer-coarse:min-h-[44px] " + PICK_OFF;
 
+// Survey's rail rows (hub.css .nav button): 6px 8px padding round a 12px
+// line at 1.4, so 28.8px tall, 8px between the 14px icon and the words.
 const ROW =
-  "group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] compact:w-auto compact:shrink-0 compact:h-auto compact:min-h-[44px]";
+  "group relative flex h-[28.8px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] phone:w-auto phone:shrink-0 phone:h-auto phone:min-h-[44px]";
+/** A row's count (Survey's .nav-count): 11px, quiet, even digits. */
+const COUNT = "ml-auto flex-none text-[11px] tabular-nums text-[var(--ink-muted)]";
+/** A row under Documents (Survey's .home-nav-item): its words in line with
+ * the word "Documents", 6px to its count. */
+const SUB_ROW =
+  "relative flex h-[28.8px] w-full min-w-0 items-center gap-1.5 rounded-[6px] pl-[30px] pr-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px]";
+
+/** The Documents fold's rows and their counts (null: still loading). */
+export type DocumentsNav = {
+  view: HomeView;
+  counts: HomeViewCounts;
+  onView: (view: HomeView) => void;
+};
+
+/**
+ * The Documents fold's open state, as Survey's HubShell useDocsNavOpen: the
+ * remembered choice, opened by itself when a shared view becomes picked (not
+ * remembered), and the chevron's toggle, which is remembered. Worked out
+ * during render, so the frame that picks a view already draws it open.
+ */
+function useDocsNavOpen(active: boolean): [boolean, () => void] {
+  const [open, setOpen] = useState(() => readDocsNavOpen());
+  const [wasActive, setWasActive] = useState(false);
+  if (active !== wasActive) {
+    setWasActive(active);
+    const next = nextDocsNavOpen({ open, wasActive, active });
+    if (next !== open) setOpen(next);
+  }
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    writeDocsNavOpen(next);
+  };
+  return [open, toggle];
+}
+
+/** A count; while it loads, a grey bar of a digit's size, never a 0 that
+ * turns into the real count (Survey #2399). */
+function NavCount({ value, testId }: { value: number | null; testId?: string }) {
+  if (value == null) {
+    return (
+      <span aria-hidden="true" data-count-pending="" data-testid={testId} className={`${COUNT} inline-flex h-[1em] items-center`}>
+        <span className="block h-2 w-[7px] rounded-[2px] bg-current opacity-[0.18]" />
+      </span>
+    );
+  }
+  return <span className={`${COUNT} phone:hidden`} data-testid={testId}>{value}</span>;
+}
 
 export function EditorialSidebar({
   section,
   onChange,
-  templateCount,
   walkthroughCount,
   loading = false,
   user,
   onStorage,
+  documentsNav,
 }: {
   section: HomeSection;
   user?: SettingsUser;
   onStorage?: () => void;
   onChange: (section: HomeSection) => void;
-  templateCount: number;
+  /** Kept for callers: Survey shows no count on Templates (KAL-907). */
+  templateCount?: number;
   walkthroughCount: number;
-  /** First load: the counts keep their room but show nothing (Survey's hub). */
+  /** First load: the counts keep their room with grey bars (Survey's hub). */
   loading?: boolean;
+  /** All files, Shared by me and Shared with me, folded under Documents. */
+  documentsNav?: DocumentsNav;
 }) {
-  const items: Array<{
-    id: Exclude<HomeSection, "settings" | "archive">;
-    label: string;
-    count?: number;
-    icon: ReactNode;
-  }> = [
-    { id: "home", label: "Documents", count: walkthroughCount, icon: <DocumentsIcon /> },
-    { id: "projects", label: "Projects", icon: <ProjectsIcon /> },
-    { id: "templates", label: "Templates", count: templateCount, icon: <TemplatesIcon /> },
-  ];
   const channel = webReleaseChannel();
   const nightly = channel === "nightly";
+  const view = documentsNav?.view ?? "all";
+  const [docsNavOpen, toggleDocsNav] = useDocsNavOpen(section === "home" && docsNavHasActive(view));
+  const allCount = loading ? null : (documentsNav ? documentsNav.counts.all : walkthroughCount);
+  const counts: HomeViewCounts = loading
+    ? PENDING_VIEW_COUNTS
+    : { ...(documentsNav?.counts ?? { "shared-by-me": 0, "shared-with-me": 0 }), all: allCount };
+  const countOnDocuments = docsNavCountPlacement(docsNavOpen) === "documents";
+  // One highlight at a time (Survey's homeLibrary.css): with the fold open
+  // on Documents, the picked row under it carries the fill and Documents
+  // reads as the open heading, bright and semibold with no fill.
+  const subPicked = docsNavOpen && section === "home";
+  const docsNavId = "home-documents-nav";
+
+  const item = (id: Exclude<HomeSection, "settings" | "archive">, label: string, icon: ReactNode, trailing: ReactNode = null, extra = "") => {
+    const active = section === id;
+    const heading = id === "home" && subPicked;
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          if (id === "home") documentsNav?.onView("all");
+          onChange(id);
+        }}
+        aria-label={label}
+        data-active={active}
+        aria-current={active ? "page" : undefined}
+        className={`${ROW} ${active ? (heading ? "cursor-pointer font-semibold text-[var(--ink)]" : PICK_ON) : PICK_OFF} ${extra}`}
+      >
+        <span
+          aria-hidden="true"
+          className="inline-flex h-3.5 w-3.5 shrink-0"
+          style={{ color: active ? "var(--ink)" : "var(--ink-muted)" }}
+        >
+          {icon}
+        </span>
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+        {trailing}
+      </button>
+    );
+  };
 
   return (
     // z-10: sticky makes the side column its own layer, so without a place
     // above the panel beside it, the account menu that opens from its foot
     // was drawn under that panel past the column's edge (#962).
+    // A desktop window keeps this column at any width, as Survey's does; only
+    // a phone (the screen's short side under 600px) turns it into a top row.
     <nav
       aria-label="Home navigation"
-      className="sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 compact:static compact:h-auto compact:w-full compact:flex-row compact:items-center compact:border-r-0 compact:border-b compact:px-2 compact:py-1.5"
+      data-testid="home-rail"
+      className="sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:h-auto phone:w-full phone:flex-row phone:items-center phone:border-r-0 phone:border-b phone:px-2 phone:py-1.5"
       style={{ background: "var(--paper-deep)", borderColor: "var(--rule)" }}
     >
       <p
-        className="mb-4 flex select-none items-center gap-1.5 truncate pl-0 text-[15px] font-bold leading-[21px] tracking-[-0.6px] compact:hidden"
+        className="mb-4 flex select-none items-center gap-1.5 truncate pl-0 text-[15px] font-bold leading-[21px] tracking-[-0.6px] phone:hidden"
         style={{ color: "var(--ink)" }}
       >
-        {(
-          <span
-            aria-hidden="true"
-            className="inline-block size-[7px] shrink-0 rounded-full"
-            style={{ background: nightly ? NIGHTLY_COLOR : "var(--accent)" }}
-          />
-        )}
+        <span
+          aria-hidden="true"
+          className="inline-block size-[7px] shrink-0 rounded-full"
+          style={{ background: nightly ? NIGHTLY_COLOR : "var(--accent)" }}
+        />
         {nightly ? NIGHTLY_NAME : "Walkthru"}
       </p>
-      {items.map((it) => {
-        const active = section === it.id;
-        return (
-          <Fragment key={it.id}>
-          <button
-            type="button"
-            onClick={() => onChange(it.id)}
-            aria-label={it.label}
-            data-active={active}
-            aria-current={active ? "page" : undefined}
-            className={`${ROW} ${active ? PICK_ON : PICK_OFF}`}
-          >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-3.5 w-3.5 shrink-0"
-              style={{ color: active ? "var(--ink)" : "var(--ink-muted)" }}
-            >
-              {it.icon}
-            </span>
-            <span className="min-w-0 flex-1 truncate">{it.label}</span>
-            {it.count !== undefined ? (
-              <span
-                className="tabular-nums compact:hidden"
-                style={{ color: loading ? "transparent" : "var(--ink-muted)" }}
-                aria-hidden={loading || undefined}
-                data-testid={`sidebar-${it.id}-count`}
-              >
-                {it.count}
-              </span>
-            ) : null}
-          </button>
-          {it.id === "projects" ? <ProjectDropList /> : null}
-          </Fragment>
-        );
-      })}
+      {/* Documents with its fold (Survey's .nav-docs-row): the row, its All
+          files count while folded, the chevron over the row's right end (a
+          sibling: a button can't hold a button), then the fold, which glides
+          open and shut. The fold's wrapper is always there, so aria-controls
+          always names something; it pulls up by the rail's 2px gap so the
+          rows below sit where they would with no fold. */}
+      <div className="relative grid grid-cols-[minmax(0,1fr)]" data-docs-nav-row="">
+        {item(
+          "home",
+          "Documents",
+          <DocumentsIcon />,
+          countOnDocuments ? <NavCount value={allCount} testId="sidebar-home-count" /> : null,
+          "pr-[30px] phone:pr-2",
+        )}
+        <button
+          type="button"
+          data-docs-nav-toggle=""
+          aria-expanded={docsNavOpen}
+          aria-controls={docsNavId}
+          aria-label={docsNavOpen ? "Hide document filters" : "Show document filters"}
+          onClick={toggleDocsNav}
+          className="absolute right-[3px] top-1/2 -mt-3 grid size-6 cursor-pointer place-items-center rounded-[4px] text-[var(--ink-muted)] hover:bg-[var(--hover)] hover:text-[var(--ink)] phone:hidden"
+        >
+          <ChevronIcon open={docsNavOpen} />
+        </button>
+      </div>
+      <div id={docsNavId} className="-mt-0.5 min-w-0 phone:hidden" data-docs-nav-fold="">
+        <Expander open={docsNavOpen}>
+          <div className="mb-1.5 flex flex-col gap-px pt-0.5" data-home-nav="">
+            {HOME_VIEWS.map((key) => {
+              const picked = section === "home" && view === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  data-home-view={key}
+                  aria-current={picked ? "true" : undefined}
+                  onClick={() => {
+                    documentsNav?.onView(key);
+                    onChange("home");
+                  }}
+                  className={`${SUB_ROW} ${picked ? PICK_ON : PICK_OFF}`}
+                >
+                  <span className="min-w-0 flex-1 truncate">{HOME_VIEW_LABEL[key]}</span>
+                  {key === "all"
+                    ? (countOnDocuments ? null : <NavCount value={counts.all} testId="sidebar-home-count" />)
+                    : <NavCount value={counts[key]} testId={`sidebar-${key}-count`} />}
+                </button>
+              );
+            })}
+          </div>
+        </Expander>
+      </div>
+      {item("projects", "Projects", <ProjectsIcon />)}
+      <ProjectDropList />
+      {item("templates", "Templates", <TemplatesIcon />)}
 
-      <div className="mt-auto compact:ml-auto compact:mt-0">
+      <div className="mt-auto phone:ml-auto phone:mt-0">
         <button type="button" aria-label="Archive" data-active={section === "archive"} aria-current={section === "archive" ? "page" : undefined}
-          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? PICK_ON : PICK_OFF} compact:hidden`}>
+          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? PICK_ON : PICK_OFF} phone:hidden`}>
           <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 shrink-0"
             style={{ color: section === "archive" ? "var(--ink)" : "var(--ink-muted)" }}>
             <ArchiveIcon />
@@ -121,6 +239,14 @@ export function EditorialSidebar({
         {user && <ProfileMenu user={user} onChange={onChange} onStorage={onStorage} />}
       </div>
     </nav>
+  );
+}
+
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      {open ? <path d="M4 6l4 4 4-4" /> : <path d="M6 4l4 4-4 4" />}
+    </svg>
   );
 }
 
@@ -157,18 +283,20 @@ function ProfileMenu({ user, onChange, onStorage }: {
     };
   }, [open]);
   return (
-    <div ref={ref} className="relative mt-2.5 border-t border-[var(--rule)] pt-2 compact:mt-0 compact:border-0 compact:pt-0">
+    // Survey's .who: a line over it, 10px above and below that line, and a
+    // button with 4px 6px padding, its 24px picture 7px from the words.
+    <div ref={ref} className="relative mt-2.5 border-t border-[var(--rule)] pt-2.5 phone:mt-0 phone:border-0 phone:pt-0">
       <button ref={trigger} type="button" aria-label="Account menu" aria-expanded={open}
-        className={`${ROW} h-auto py-1.5 compact:min-w-[44px] compact:justify-center ${PICK_OFF}`} onClick={() => setOpen(!open)}>
+        className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-w-[44px] phone:justify-center ${PICK_OFF}`} onClick={() => setOpen(!open)}>
         <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
           style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
-        <span className="min-w-0 compact:hidden">
-          <span className="block truncate text-[11.5px] font-semibold leading-tight">{name}</span>
-          <span className="block text-[10px] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
+        <span className="min-w-0 phone:hidden">
+          <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>
+          <span className="block text-[11px] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
         </span>
       </button>
       {open && (
-        <div ref={menuRef} role="menu" aria-label="Account" onKeyDown={menuKeys} className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] compact:bottom-auto compact:left-auto compact:right-0 compact:top-full compact:mt-1">
+        <div ref={menuRef} role="menu" aria-label="Account" onKeyDown={menuKeys} className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] phone:bottom-auto phone:left-auto phone:right-0 phone:top-full phone:mt-1">
           {/* Survey's account menu (KAL-917): your picture, name and email on
               top, then one row per place, each with its icon. */}
           <div className="-m-1 mb-1 flex items-center gap-2.5 border-b border-[var(--rule)] p-3">
@@ -179,7 +307,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
               {user.email ? <span className="block truncate text-[11px] text-[var(--ink-muted)]">{user.email}</span> : null}
             </span>
           </div>
-          <button type="button" role="menuitem" data-menu-row className={`${MENU_ROW} roomy:!hidden`}
+          <button type="button" role="menuitem" data-menu-row className={`${MENU_ROW} desk:!hidden`}
             onClick={() => { setOpen(false); onChange("archive"); }}>
             <ArchiveIcon /> Archive
           </button>
@@ -332,7 +460,7 @@ function ProjectDropList() {
       aria-label="Move to project"
       data-testid="project-drop-list"
       data-menu-motion=""
-      className="mb-1 ml-3.5 grid max-h-[min(50vh,360px)] gap-0.5 overflow-y-auto compact:hidden"
+      className="mb-1 ml-3.5 grid max-h-[min(50vh,360px)] gap-0.5 overflow-y-auto phone:hidden"
     >
       {failed ? (
         <li className="px-2 py-1 text-[11px] text-[var(--ink-muted)]">Could not load projects</li>

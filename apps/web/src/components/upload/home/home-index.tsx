@@ -13,7 +13,8 @@ import { WalkthroughCard } from "./walkthrough-card";
 import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
 import { DocumentListControl } from "./document-list-control";
 import { HomeSearchField } from "./home-search-field";
-import { opensOnTap, useHomePhone, useHomeTwoPane } from "./home-pointer";
+import { opensOnTap, useHomePhone } from "./home-pointer";
+import { inHomeView, type HomeView } from "./home-views";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
 import {
   allPicked,
@@ -62,6 +63,8 @@ export const PLAN_FILE_ACCEPT =
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
   userId,
+  view = "all",
+  onViewChange,
   walkthroughs,
   searchResults = null,
   isSearchingWalkthroughs = false,
@@ -95,6 +98,10 @@ export function HomeIndex({
 }: {
   initialUpdatedAtReferenceTimeMs: number;
   userId?: string;
+  /** The side menu's Documents fold: All files, Shared by me or with me. */
+  view?: HomeView;
+  /** Back to All files, from a shared view's empty state. */
+  onViewChange?: (view: HomeView) => void;
   walkthroughs: Walkthrough[];
   searchResults?: Walkthrough[] | null;
   isSearchingWalkthroughs?: boolean;
@@ -193,13 +200,19 @@ export function HomeIndex({
     () => (hiddenIds.size ? allSource.filter((item) => !hiddenIds.has(item.id)) : allSource),
     [allSource, hiddenIds],
   );
+  // Shared by me / Shared with me (KAL-907 round 3) narrow the rows before
+  // the search does, as Survey's views do.
+  const viewedWalkthroughs = useMemo(
+    () => (view === "all" ? sourceWalkthroughs : sourceWalkthroughs.filter((item) => inHomeView(item, view, userId))),
+    [sourceWalkthroughs, view, userId],
+  );
   const listedWalkthroughs = hiddenIds.size ? walkthroughs.filter((item) => !hiddenIds.has(item.id)) : walkthroughs;
 
   // Survey's column sorts: newest edit first until a heading is clicked.
   const [sort, setSort] = useState<HomeSort>({ key: "edited", dir: "desc" });
   const filtered = useMemo(
-    () => sortHomeWalkthroughs(filterHomeWalkthroughs(sourceWalkthroughs, query), sort),
-    [sourceWalkthroughs, query, sort],
+    () => sortHomeWalkthroughs(filterHomeWalkthroughs(viewedWalkthroughs, query), sort),
+    [viewedWalkthroughs, query, sort],
   );
 
   const isEmpty = listedWalkthroughs.length === 0;
@@ -218,25 +231,34 @@ export function HomeIndex({
 
   const isFiltered = trimmedQuery.length > 0;
   const hasMoreForTotal = hasMoreTotalWalkthroughs ?? hasMoreWalkthroughs;
-  const totalSuffix = `${listedWalkthroughs.length}${hasMoreForTotal ? "+" : ""}`;
+  // The total the count speaks of: every loaded row, or the picked view's.
+  const viewTotal = view === "all"
+    ? listedWalkthroughs.length
+    : listedWalkthroughs.filter((item) => inHomeView(item, view, userId)).length;
+  const totalSuffix = `${viewTotal}${hasMoreForTotal ? "+" : ""}`;
   const filteredSuffix =
     searchResults !== null && hasMoreWalkthroughs
       ? `${filtered.length}+`
       : `${filtered.length}`;
+  // A shared view with nothing in it says so in the list, so the head shows
+  // no "0 documents" and no Select over it (Survey's sharedViewEmpty).
+  const viewEmpty = !isEmpty && view !== "all" && viewTotal === 0 && !isFiltered;
   const countLabel = isEmpty
     ? "No documents yet"
-    : isFiltered
-      ? `${filteredSuffix} of ${totalSuffix} document${
-          listedWalkthroughs.length === 1 ? "" : "s"
-        }`
-      : `${totalSuffix} document${listedWalkthroughs.length === 1 ? "" : "s"}`;
+    : viewEmpty
+      ? ""
+      : isFiltered
+        ? `${filteredSuffix} of ${totalSuffix} document${viewTotal === 1 ? "" : "s"}`
+        : `${totalSuffix} document${viewTotal === 1 ? "" : "s"}`;
 
   // Survey's Preview (DocumentsLedger): on a desktop a click picks a row and
   // the pane beside the list shows it; double-click or Enter opens. The list
   // opens previewing its first row. A finger, a pen or the phone layout
-  // opens on a tap, as Survey's phone and tablet do. A desktop window too
-  // narrow for two panes shows the list alone (home-pointer.ts).
-  const twoPane = useHomeTwoPane();
+  // opens on a tap, as Survey's phone and tablet do. A desktop window keeps
+  // the desktop layout at any width; when the card is too narrow for the
+  // pane, globals.css hides it and the list takes the card (the home-docs
+  // container query, Survey's 608px rule).
+  const twoPane = !useHomePhone();
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(true);
   const lastPointerType = useRef("");
@@ -300,7 +322,7 @@ export function HomeIndex({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectMode]);
   const everyPicked = allPicked(selectedIds, visibleIds);
-  const selectToggle = isEmpty ? null : (
+  const selectToggle = isEmpty || viewEmpty ? null : (
     <SelectToggle
       look="document"
       active={selectMode}
@@ -389,6 +411,7 @@ export function HomeIndex({
     <main
       ref={mainRef}
       tabIndex={-1}
+      data-home-docs=""
       className="relative flex min-h-0 w-full min-w-0 flex-1 flex-col focus:outline-none"
       style={{ background: "var(--paper-deep)" }}
     >
@@ -399,7 +422,7 @@ export function HomeIndex({
           <h1 className={`${PAGE_TITLE} phone:text-[22px]`}>Documents</h1>
           <div className={DOCUMENT_COUNT}>
             <span data-testid="home-walkthrough-count" aria-live="polite">
-              {selectMode && selectedDocs.length ? `${selectedDocs.length} selected` : countLabel}
+              <CountWords label={selectMode && selectedDocs.length ? `${selectedDocs.length} selected` : countLabel} />
             </span>
             {selectToggle}
           </div>
@@ -497,6 +520,7 @@ export function HomeIndex({
           showPreview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
         }`}
         data-preview={showPreview ? "open" : "closed"}
+        data-home-card=""
         data-testid="dropzone"
         onPointerDownCapture={(event) => {
           lastPointerType.current = event.pointerType;
@@ -550,6 +574,8 @@ export function HomeIndex({
               onOneDrive={() => setDriveOpen(true)}
               onJumpToTemplates={onJumpToTemplates}
             />
+          ) : viewEmpty ? (
+            <SharedViewEmpty view={view} onShowAll={onViewChange ? () => onViewChange("all") : undefined} />
           ) : filtered.length === 0 ? (
             isSearchingWalkthroughs ? (
               <div
@@ -686,6 +712,7 @@ export function HomeIndex({
             onClose={() => setPreviewOpen(false)}
             onOpen={() => onOpenWalkthrough(previewWalkthrough.id, previewWalkthrough.name)}
             onOpenMenu={openCardMenu?.(previewWalkthrough.id)}
+            onShare={onWalkthroughAction ? () => onWalkthroughAction("share", previewWalkthrough) : undefined}
           />
         ) : null}
       </section>
@@ -707,6 +734,64 @@ export function HomeIndex({
       ) : null}
       {bulk.nodes}
     </main>
+  );
+}
+
+/** Survey's count band (hub.css .crumb b): the number in bright semibold,
+ * the words after it quiet. */
+function CountWords({ label }: { label: string }) {
+  const match = /^(\d+\+?)(.*)$/.exec(label);
+  if (!match) return <>{label}</>;
+  return (
+    <>
+      <b className="font-semibold text-[var(--ink)]">{match[1]}</b>
+      {match[2]}
+    </>
+  );
+}
+
+/**
+ * Shared by me or Shared with me with nothing in it, in Survey's words and
+ * its EmptyState's shape (KAL-851): the 44px tile, a 13px line over a 12px
+ * sentence, and the way back to All files.
+ */
+function SharedViewEmpty({ view, onShowAll }: { view: HomeView; onShowAll?: () => void }) {
+  const byMe = view === "shared-by-me";
+  return (
+    <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center" data-testid="home-view-empty" data-view={view}>
+      <span
+        aria-hidden="true"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
+        style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
+      >
+        {byMe ? (
+          <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="3.5" r="1.8" /><circle cx="4" cy="8" r="1.8" /><circle cx="12" cy="12.5" r="1.8" />
+            <path d="M5.6 7.1l4.8-2.7M5.6 8.9l4.8 2.7" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="6" cy="5.5" r="2.3" /><path d="M1.8 13.5c.5-2.3 2.2-3.6 4.2-3.6s3.7 1.3 4.2 3.6" />
+            <path d="M10.6 3.4a2.2 2.2 0 0 1 0 4.2M12.2 10.2c1 .5 1.7 1.7 2 3.3" />
+          </svg>
+        )}
+      </span>
+      <div className="flex max-w-[320px] flex-col gap-1">
+        <p className="text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
+          {byMe ? "Nothing shared yet" : "Nothing shared with you yet"}
+        </p>
+        <p className="text-[12px] leading-[1.5]" style={{ color: "var(--ink-muted)" }}>
+          {byMe
+            ? "Documents you share with others show here. To share one, open its More menu and choose Share."
+            : "Documents others share with you show here."}
+        </p>
+      </div>
+      {onShowAll ? (
+        <button type="button" onClick={onShowAll} className={buttonClass("word")}>
+          Show all files
+        </button>
+      ) : null}
+    </div>
   );
 }
 
