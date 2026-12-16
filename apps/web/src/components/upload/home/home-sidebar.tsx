@@ -1,6 +1,12 @@
 import { type DragEvent, type ReactNode } from "react";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
+import { useBackLayer } from "@/lib/back-layer";
+import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
+import { HomeIcon } from "./home-icons";
+import { useHomePhone } from "./home-pointer";
+import { HelpSupportDialog, HomeShortcutsSheet, OPEN_HOME_SHORTCUTS_EVENT } from "./help-support-dialog";
+import { accountMenuFooter } from "./account-menu-footer";
 import { signOutAction } from "@/app/auth/actions";
 import type { SettingsUser, HomeSection } from "./home-types";
 import { PICK_OFF, PICK_ON } from "./home-control-classes";
@@ -28,8 +34,9 @@ import {
 // with a 14px icon 8px from them, and the chosen row in raised-2.
 // Survey's menu rows: 13px words, 10px inset, 10px between icon and words,
 // a 15px quiet icon (SUITE-RULES "Menu text").
-const MENU_ROW =
-  "group relative flex h-8 w-full items-center gap-2.5 rounded-[6px] px-2.5 text-left text-[13px] leading-4 [&>svg]:size-[15px] [&>svg]:shrink-0 [&>svg]:text-[var(--ink-muted)] pointer-coarse:min-h-[44px] " + PICK_OFF;
+/** A rail row that isn't picked: Survey's .nav button hover (--hover) and
+ * press (--pressed) fills, easing over the state time (KAL-907 round 5). */
+const RAIL_OFF = `${PICK_OFF} hover:bg-[var(--hover)] active:bg-[var(--pressed)] active:duration-0 transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)]`;
 
 // Survey's rail rows (hub.css .nav button): 6px 8px padding round a 12px
 // line at 1.4, so 28.8px tall, 8px between the 14px icon and the words.
@@ -147,11 +154,11 @@ export function EditorialSidebar({
         aria-label={label}
         data-active={active}
         aria-current={active ? "page" : undefined}
-        className={`${ROW} ${active ? (heading ? "cursor-pointer font-semibold text-[var(--ink)]" : PICK_ON) : PICK_OFF} ${extra}`}
+        className={`${ROW} ${active ? (heading ? "cursor-pointer font-semibold text-[var(--ink)]" : PICK_ON) : RAIL_OFF} ${extra}`}
       >
         <span
           aria-hidden="true"
-          className="inline-flex h-3.5 w-3.5 shrink-0"
+          className="inline-flex h-3.5 w-3.5 shrink-0 opacity-90"
           style={{ color: active ? "var(--ink)" : "var(--ink-muted)" }}
         >
           {icon}
@@ -226,7 +233,7 @@ export function EditorialSidebar({
                     documentsNav?.onView(key);
                     onChange("home");
                   }}
-                  className={`${SUB_ROW} ${picked ? PICK_ON : PICK_OFF}`}
+                  className={`${SUB_ROW} ${picked ? PICK_ON : RAIL_OFF}`}
                 >
                   <span className="min-w-0 flex-1 truncate">{HOME_VIEW_LABEL[key]}</span>
                   {key === "all"
@@ -242,7 +249,7 @@ export function EditorialSidebar({
                   data-home-nav-group="labels"
                   aria-expanded={labelsOpen}
                   onClick={() => setLabelsOpen((open) => !open)}
-                  className={`${GROUP_ROW} ${PICK_OFF}`}
+                  className={`${GROUP_ROW} ${RAIL_OFF}`}
                 >
                   <ChevronIcon open={labelsOpen} />
                   Labels
@@ -261,7 +268,7 @@ export function EditorialSidebar({
                             documentsNav.labels?.onPick(row.label);
                             onChange("home");
                           }}
-                          className={`${SUB_ROW} ${picked ? PICK_ON : PICK_OFF}`}
+                          className={`${SUB_ROW} ${picked ? PICK_ON : RAIL_OFF}`}
                         >
                           <span aria-hidden="true" className="inline-flex shrink-0"><LabelGlyph size={11} /></span>
                           <span className="min-w-0 flex-1 truncate">{row.label}</span>
@@ -284,8 +291,8 @@ export function EditorialSidebar({
 
       <div className="mt-auto phone:ml-auto phone:mt-0">
         <button type="button" aria-label="Archive" data-active={section === "archive"} aria-current={section === "archive" ? "page" : undefined}
-          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? PICK_ON : PICK_OFF} phone:hidden`}>
-          <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 shrink-0"
+          onClick={() => onChange("archive")} className={`${ROW} ${section === "archive" ? PICK_ON : RAIL_OFF} phone:hidden`}>
+          <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 shrink-0 opacity-90"
             style={{ color: section === "archive" ? "var(--ink)" : "var(--ink-muted)" }}>
             <ArchiveIcon />
           </span>
@@ -297,90 +304,168 @@ export function EditorialSidebar({
   );
 }
 
+/** Survey's 24-grid chevrons at 12px (0.75px drawn), KAL-907 round 5. */
 function ChevronIcon({ open }: { open: boolean }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      {open ? <path d="M4 6l4 4 4-4" /> : <path d="M6 4l4 4-4 4" />}
-    </svg>
-  );
+  return <HomeIcon name={open ? "chevronDown" : "chevronRight"} size={12} />;
 }
 
+/**
+ * Survey's account menu (HubShell ProfileMenu, KAL-907 round 5): opens 6px
+ * above the account button inside the rail (below it on a phone), slides up
+ * 8px over --motion-menu and fades out over --motion-menu-exit. Your picture,
+ * name and email once; Settings / Account, Connected Storage, Keyboard
+ * shortcuts (not on a phone), Help & support and Sign out, which asks first
+ * in place; the version and build at the foot. A transparent scrim takes the
+ * first press outside it, so that press only closes the menu. Keyboard:
+ * focus goes to the first row, the arrows move, Escape or Tab out close it
+ * with focus back on the button.
+ */
 function ProfileMenu({ user, onChange, onStorage }: {
   user: SettingsUser;
   onChange: (section: HomeSection) => void;
   onStorage?: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [shown, leaving] = useExitPresence(open);
   const trigger = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const closeMenu = useCallback(() => setOpen(false), []);
-  const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef: trigger, onClose: closeMenu, rows: "[data-menu-row]" });
-  const name = user.displayName?.trim() || user.email?.split("@")[0] || "Account";
+  const closeMenu = useCallback(() => {
+    setOpen(false);
+    setConfirmSignOut(false);
+  }, []);
+  const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef: trigger, onClose: closeMenu });
+  // Back (the gesture or Android's button) closes it first on a phone.
+  useBackLayer(open, closeMenu);
+  const phone = useHomePhone();
+  const name = accountName(user);
   const initials = avatarInitials(name);
   const online = useOnline();
+  const [versionLine, buildLine] = accountMenuFooter();
   useEffect(() => {
     if (!open) return;
-    function outside(event: PointerEvent) {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
-    }
     function escape(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setOpen(false);
+        closeMenu();
         trigger.current?.focus();
       }
     }
-    document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [open]);
+    return () => document.removeEventListener("keydown", escape);
+  }, [open, closeMenu]);
+  const go = (run: () => void) => () => {
+    closeMenu();
+    run();
+  };
   return (
     // Survey's .who: a line over it, 10px above and below that line, and a
     // button with 4px 6px padding, its 24px picture 7px from the words.
-    <div ref={ref} className="relative mt-2.5 border-t border-[var(--rule)] pt-2.5 phone:mt-0 phone:border-0 phone:pt-0">
-      <button ref={trigger} type="button" aria-label="Account menu" aria-expanded={open}
-        className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-w-[44px] phone:justify-center ${PICK_OFF}`} onClick={() => setOpen(!open)}>
+    <div className="relative mt-2.5 border-t border-[var(--rule)] pt-2.5 phone:mt-0 phone:border-0 phone:pt-0">
+      <button ref={trigger} type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}
+        data-account-open={open ? "true" : undefined}
+        className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-w-[44px] phone:justify-center ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
+        onClick={() => (open ? closeMenu() : setOpen(true))}>
         <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
           style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
         <span className="min-w-0 phone:hidden">
           <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>
-          <span className="block text-[11px] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
+          <span className="block truncate text-[11px] leading-[1.4] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
         </span>
       </button>
-      {open && (
-        <div ref={menuRef} role="menu" aria-label="Account" onKeyDown={menuKeys} className="absolute bottom-full left-0 z-[110] mb-1 w-[270px] rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] phone:bottom-auto phone:left-auto phone:right-0 phone:top-full phone:mt-1">
-          {/* Survey's account menu (KAL-917): your picture, name and email on
-              top, then one row per place, each with its icon. */}
-          <div className="-m-1 mb-1 flex items-center gap-2.5 border-b border-[var(--rule)] p-3">
-            <span aria-hidden="true" className="grid size-[34px] shrink-0 place-items-center rounded-full text-[13px] font-semibold"
-              style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
-            <span className="min-w-0">
-              <span className="block truncate text-[13px] font-semibold">{name}</span>
-              {user.email ? <span className="block truncate text-[11px] text-[var(--ink-muted)]">{user.email}</span> : null}
-            </span>
+      {shown ? (
+        <>
+          {leaving ? null : (
+            <div
+              aria-hidden="true"
+              className="home-account-scrim"
+              data-plain-states=""
+              data-testid="account-menu-scrim"
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                closeMenu();
+              }}
+            />
+          )}
+          <div
+            ref={leaving ? undefined : menuRef}
+            role={leaving ? undefined : "menu"}
+            aria-label="Account menu"
+            data-testid={leaving ? undefined : "account-menu"}
+            data-menu-motion={phone ? "" : "up"}
+            {...leavingProps(leaving)}
+            onKeyDown={menuKeys}
+            className="home-account-menu phone:bottom-auto! phone:left-auto! phone:right-0 phone:top-[calc(100%+6px)]"
+          >
+            <div className="home-account-menu__head">
+              <span aria-hidden="true" className="grid size-[34px] shrink-0 place-items-center rounded-full text-[13px] font-semibold"
+                style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
+              <span className="min-w-0">
+                <span className="block truncate text-[13px] font-semibold leading-[1.4]">{name}</span>
+                {user.email && user.email !== name ? <span className="block truncate text-[11px] leading-[1.4] text-[var(--ink-muted)]">{user.email}</span> : null}
+              </span>
+            </div>
+            <div className="home-account-menu__rows">
+              <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row desk:hidden!"
+                onClick={go(() => onChange("archive"))}>
+                <HomeIcon name="clock" /> Archive
+              </button>
+              <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(() => onChange("settings"))}>
+                <HomeIcon name="settings" /> Settings / Account
+              </button>
+              {onStorage ? (
+                <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onStorage)}>
+                  <HomeIcon name="cloud" /> Connected Storage
+                </button>
+              ) : null}
+              {/* Desktop only, as Survey's: a phone has no keys to list. */}
+              {phone ? null : (
+                <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row"
+                  onClick={go(() => window.dispatchEvent(new Event(OPEN_HOME_SHORTCUTS_EVENT)))}>
+                  <HomeIcon name="keyboard" /> Keyboard shortcuts
+                </button>
+              )}
+              <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" data-help-menu-item=""
+                onClick={go(() => setHelpOpen(true))}>
+                <HomeIcon name="infoCircle" /> Help &amp; support
+              </button>
+              {confirmSignOut ? (
+                <div className="home-signout-confirm" role="group" aria-label="Sign out of Walkthru?" data-testid="sign-out-confirm">
+                  <div className="home-signout-confirm__copy">Sign out of Walkthru?</div>
+                  <form action={signOutAction} onSubmit={forgetKeptHome} className="home-signout-confirm__buttons">
+                    <button type="button" data-plain-states="" onClick={() => setConfirmSignOut(false)}>Cancel</button>
+                    <button type="submit" data-plain-states="" className="is-danger">Sign out</button>
+                  </form>
+                </div>
+              ) : (
+                <button type="button" role="menuitem" data-plain-states="" data-danger="true" className="hub-menu-row is-danger"
+                  onClick={() => setConfirmSignOut(true)}>
+                  <HomeIcon name="signout" /> Sign out
+                </button>
+              )}
+            </div>
+            <div className="home-account-menu__foot" data-testid="account-menu-footer">
+              <span>{versionLine}</span>
+              <span>{buildLine}</span>
+            </div>
           </div>
-          <button type="button" role="menuitem" data-menu-row className={`${MENU_ROW} desk:!hidden`}
-            onClick={() => { setOpen(false); onChange("archive"); }}>
-            <ArchiveIcon /> Archive
-          </button>
-          <button type="button" role="menuitem" data-menu-row className={MENU_ROW} onClick={() => { setOpen(false); onChange("settings"); }}>
-            <SettingsIcon /> Settings / Account
-          </button>
-          <button type="button" role="menuitem" data-menu-row className={MENU_ROW} onClick={() => { setOpen(false); onStorage?.(); }}>
-            <StorageIcon /> Connected Storage
-          </button>
-          <form action={signOutAction} onSubmit={forgetKeptHome}>
-            <button type="submit" role="menuitem" data-danger="true" data-menu-row className={`${MENU_ROW} text-[var(--danger-text)] [&>svg]:!text-[var(--danger)]`}>
-              <SignOutIcon /> Sign out
-            </button>
-          </form>
-        </div>
-      )}
+        </>
+      ) : null}
+      <HelpSupportDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <HomeShortcutsSheet />
     </div>
   );
+}
+
+/** The account's name: its profile name, else the email's local part as
+ * typed; never the whole email (Survey's rule after KAL-907 round 5). */
+export function accountName(user: Pick<SettingsUser, "displayName" | "email">): string {
+  const email = user.email?.trim() ?? "";
+  const display = user.displayName?.trim() ?? "";
+  if (display && display !== email) return display;
+  return email.split("@")[0] || "Account";
 }
 
 // Match Survey's palette and ID hash so the same account gets the same color.
@@ -457,17 +542,8 @@ function useOnline() {
   return online;
 }
 
-function SettingsIcon() {
-  return <svg {...iconProps} aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>;
-}
 
-function StorageIcon() {
-  return <svg {...iconProps} aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></svg>;
-}
 
-function SignOutIcon() {
-  return <svg {...iconProps} aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>;
-}
 
 function ArchiveIcon() {
   return <svg {...iconProps} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7V12L15 14" /></svg>;

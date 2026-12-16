@@ -6,6 +6,7 @@ import { HomeRowMenu, menuAtButton, type RowMenuAt } from "./home-row-menu";
 import type { HomeSort } from "./home-sort";
 import { LIST_DENSITIES, type HomeDensity } from "./home-columns";
 import type { Walkthrough } from "./home-types";
+import { HomeIcon } from "./home-icons";
 
 const sorts = [
   { key: "edited", label: "Last edited", dir: "desc" },
@@ -37,9 +38,7 @@ export function DocumentListControl({ phone, rows, busy, partial, sort, onSort, 
   if (!phone) return (
     <button type="button" className={DOCUMENT_EXPORT} data-home-control="export" aria-label="Export list"
       data-tip="Export the displayed documents as a CSV" disabled={disabled} onClick={exportList}>
-      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 2v8m-3-3 3 3 3-3M2 11v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2" />
-      </svg>
+      <HomeIcon name="download" />
       <span className="[@media(max-width:1099px)]:hidden">Export list</span>
     </button>
   );

@@ -3,6 +3,19 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useBackLayer } from "@/lib/back-layer";
+import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
+
+/**
+ * A popover's last open value, kept for the menu exit time after it closes
+ * (null once it has gone), so the popover can fade out where it was
+ * (KAL-907 round 5, Survey's MotionPresence on its popovers).
+ */
+export function useKeptWhileLeaving<T>(value: T | null): T | null {
+  const [shown] = useExitPresence(value !== null);
+  const [kept, setKept] = useState<T | null>(value);
+  if (value !== null && kept !== value) setKept(value);
+  return value ?? (shown ? kept : null);
+}
 
 export type AnchorRect = Pick<DOMRect, "top" | "bottom" | "left" | "right">;
 
@@ -23,8 +36,11 @@ export function HomePopover({
   className = "",
   testId,
   initialFocus,
+  leaving = false,
   children,
 }: {
+  /** Closed and fading out: takes no clicks, keys or focus. */
+  leaving?: boolean;
   anchor: AnchorRect;
   label: string;
   onClose: () => void;
@@ -70,6 +86,7 @@ export function HomePopover({
   }, [initialFocus]);
 
   useEffect(() => {
+    if (leaving) return;
     const close = (refocus: boolean) => {
       closeRef.current();
       const back = openerRef.current;
@@ -93,16 +110,17 @@ export function HomePopover({
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("keydown", onKeyDown, true);
     };
-  }, []);
-  useBackLayer(true, onClose);
+  }, [leaving]);
+  useBackLayer(!leaving, onClose);
 
   return createPortal(
     <div
       ref={ref}
-      role="dialog"
+      role={leaving ? undefined : "dialog"}
       aria-label={label}
-      data-testid={testId}
+      data-testid={leaving ? undefined : testId}
       data-menu-motion=""
+      {...leavingProps(leaving)}
       className={`home-popover ${className}`}
       style={pos ? { top: pos.top, left: pos.left } : { top: -9999, left: -9999 }}
     >

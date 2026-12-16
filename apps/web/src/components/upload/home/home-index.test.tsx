@@ -161,14 +161,14 @@ describe("HomeIndex", () => {
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "zzz" } });
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 3 files");
-    expect(screen.getByText("No documents match.")).toBeTruthy();
+    expect(screen.getByText("No documents match your search")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
-    expect(screen.queryByText("No documents match.")).toBeNull();
+    expect(screen.queryByText("No documents match your search")).toBeNull();
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 files");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "   " } });
-    expect(screen.queryByText("No documents match.")).toBeNull();
+    expect(screen.queryByText("No documents match your search")).toBeNull();
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 files");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: " Pass28 " } });

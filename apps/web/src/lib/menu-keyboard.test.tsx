@@ -110,10 +110,11 @@ describe("Home's account menu from the keyboard (#952)", () => {
     const first = active();
     fireEvent.keyDown(active()!, { key: "ArrowDown" });
     expect(active()).not.toBe(first);
-    expect(active()?.hasAttribute("data-menu-row")).toBe(true);
+    expect(active()?.classList.contains("hub-menu-row")).toBe(true);
     fireEvent.keyDown(active()!, { key: "End" });
     expect(label(active())).toBe("Sign out");
     fireEvent.keyDown(active()!, { key: "Escape" });
+    // It fades out (Survey's 80ms menu exit): the leaving copy has no rows.
     expect(screen.queryByRole("menuitem", { name: "Settings / Account" })).toBeNull();
     expect(active()).toBe(button);
   });

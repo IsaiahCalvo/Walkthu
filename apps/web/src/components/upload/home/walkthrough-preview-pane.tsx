@@ -8,6 +8,7 @@ import type { AnchorRect } from "./home-popover";
 import { buttonClass, LABEL } from "./home-control-classes";
 import type { Walkthrough } from "./home-types";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
+import { HomeIcon } from "./home-icons";
 
 /** Survey's 24px icon button (hub-icon-btn): no box, the glyph brightens. */
 const ICON_BUTTON =
@@ -31,7 +32,10 @@ export function WalkthroughPreviewPane({
   labels,
   onLabels,
   nowMs,
+  leaving = false,
 }: {
+  /** Gliding out (KAL-907 round 5): a picture of the pane, not the pane. */
+  leaving?: boolean;
   walkthrough: Walkthrough;
   /** Kept for callers; the pane shows Survey's absolute dates. */
   updatedAtReferenceTimeMs?: number;
@@ -61,22 +65,20 @@ export function WalkthroughPreviewPane({
 
   return (
     <aside
-      aria-label="Preview"
-      data-testid="walkthrough-preview"
+      aria-label={leaving ? undefined : "Preview"}
+      data-testid={leaving ? undefined : "walkthrough-preview"}
       data-home-pane=""
       className="relative box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
       style={{ borderColor: "var(--rule)" }}
     >
       <div className="flex flex-none items-center justify-between">
         <span className={LABEL}>Preview</span>
-        <button type="button" onClick={onClose} aria-label="Close preview" data-plain-states="" className={ICON_BUTTON}>
-          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <path d="M4 4l8 8M12 4l-8 8" />
-          </svg>
+        <button type="button" onClick={onClose} aria-label="Close preview" data-plain-states="" className={`home-icon-btn ${ICON_BUTTON}`}>
+          <HomeIcon name="close" size={13} style={{ width: 13, height: 13 }} />
         </button>
       </div>
       <h2
-        className="mt-2.5 flex-none truncate text-[15px] font-bold"
+        className="mt-2.5 flex-none truncate text-[15px] font-bold leading-[1.4]"
         style={{ color: "var(--ink)" }}
       >
         {w.name}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { swapSurface } from "@/lib/surface-swap";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type { SettingsUser } from "./home-types";
 import { ConnectedServices } from "./connected-services";
@@ -11,6 +10,7 @@ import { CaptureAudioSection } from "./settings-capture-section";
 import { ManageAccountSection } from "./settings-manage-account-section";
 import { PICK_OFF, PICK_ON } from "./home-control-classes";
 import { DIALOG_CARD, DIALOG_CLOSE, DIALOG_SCRIM } from "@/components/dialog-look";
+import { HomeIcon } from "./home-icons";
 
 // ───────────────────────────────────────────────────────────────────────────
 // Settings
@@ -107,7 +107,7 @@ export function SettingsView({
           <h1 id="settings-dialog-title" className="text-[18px] font-bold tracking-[-0.015em] text-[var(--ink)]">Settings</h1>
           {onClose ? (
             <button ref={closeRef} type="button" aria-label="Close settings" className={DIALOG_CLOSE} onClick={onClose}>
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+              <HomeIcon name="close" size={13} style={{ width: 13, height: 13 }} />
             </button>
           ) : null}
         </header>
@@ -128,7 +128,7 @@ export function SettingsView({
                   type="button"
                   aria-current={active ? "page" : undefined}
                   onClick={() => {
-                    if (s.id !== section) swapSurface("settings", () => setSection(s.id));
+                    if (s.id !== section) setSection(s.id);
                   }}
                   className={`flex h-8 items-center rounded-[6px] px-2.5 text-left text-[13px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] compact:shrink-0 compact:whitespace-nowrap phone:h-auto phone:min-h-[44px] ${
                     active ? PICK_ON : PICK_OFF

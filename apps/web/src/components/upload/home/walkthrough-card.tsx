@@ -134,11 +134,8 @@ export function WalkthroughCard({
           className={`flex w-full min-w-0 flex-1 cursor-pointer flex-col items-stretch rounded-[inherit] text-left transition-opacity ${dragClass}`}
           style={{ opacity: drag?.dragging ? 0.5 : undefined }}
         >
-          {selectMode ? (
-            <span className="home-tile__check">
-              <SelectCheckbox checked={isSelected} />
-            </span>
-          ) : null}
+          {/* Survey's tiles show no check in Select mode: a picked tile
+              takes the selected fill and edge (KAL-907 round 5). */}
           <span className="home-tile__thumb">
             <WalkthroughThumbnail walkthroughId={w.id} thumbnail={w.thumbnail} variant="fill" />
           </span>
@@ -251,7 +248,8 @@ export function WalkthroughCard({
         </RowPictureHeight.Provider>
       </span>
       <span className={DOCUMENT_FILE} data-ledger-cell="file" style={{ paddingTop: row.pad, paddingBottom: row.pad }}>
-        <span className="truncate text-[13px] font-semibold leading-[1.2]" style={{ color: "var(--ink)" }}>
+        {/* Survey's 13px/600 name on the hub's 1.4 line (KAL-907 round 5). */}
+        <span className="truncate text-[13px] font-semibold leading-[1.4]" style={{ color: "var(--ink)" }}>
           {w.name}
         </span>
         {/* A phone has no columns: the project and the date go under the name,

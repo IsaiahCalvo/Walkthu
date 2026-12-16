@@ -12,21 +12,21 @@ import {
   type HomeFilter,
 } from "./home-filter-model";
 import { HOME_COLUMNS, type HomeColumnKey } from "./home-columns";
-import { HomePopover, type AnchorRect } from "./home-popover";
+import { HomePopover, useKeptWhileLeaving, type AnchorRect } from "./home-popover";
 import { HOME_VIEW_LABEL, HOME_VIEWS, type HomeView } from "./home-views";
+import { HomeIcon } from "./home-icons";
 
-/** The count row's 24px icon button (Survey's .hub-icon-btn): a 14px glyph
- * in quiet ink that brightens under the mouse; the suite's hover tint comes
- * from globals.css. A finger gets 44px round it without moving the row. */
+/** The count row's 24px icon button (Survey's .home-filter-btn and
+ * .section-icon-btn): no padding at rest, a 14px glyph in quiet ink that
+ * brightens under the mouse and grows to 108% (92% on a press), never a
+ * plate. With a filter on it takes 0 4px 0 5px and a 3px gap for its count.
+ * A finger gets 44px round it without moving the row. */
 export const COUNT_ROW_BUTTON =
-  "relative inline-flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[6px] px-[5px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] [&_svg]:h-[14px] [&_svg]:w-[14px] [&_svg]:shrink-0 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:min-h-[44px] phone:min-w-[44px] phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px]";
+  "home-count-btn relative inline-flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center gap-[3px] rounded-[6px] px-0 text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] [&>svg]:h-[14px] [&>svg]:w-[14px] [&>svg]:shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 phone:min-h-[44px] phone:min-w-[44px] phone:[&>svg]:h-[18px] phone:[&>svg]:w-[18px]";
 
+/** Survey's filter glyph: three shortening lines (Icons.jsx filter). */
 export function FunnelGlyph() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3.5 4.5h17l-6.5 8v6l-4 2v-8z" />
-    </svg>
-  );
+  return <HomeIcon name="filter" />;
 }
 
 export type FilterProjects = { projects: Array<{ id: string; name: string }>; hasNone: boolean };
@@ -61,6 +61,9 @@ export function HomeFilterButton({
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState<{ anchor: AnchorRect; opener: HTMLElement } | null>(null);
+  // While it fades out it keeps where it was (KAL-907 round 5: every Home
+  // popover leaves on the menu exit).
+  const kept = useKeptWhileLeaving(open);
   const count = homeFilterCount(filter, view);
   const off = disabled && !open;
   const word = count ? `Filter, ${count} on` : "Filter";
@@ -82,15 +85,17 @@ export function HomeFilterButton({
           const button = event.currentTarget;
           setOpen((was) => (was ? null : { anchor: button.getBoundingClientRect(), opener: button }));
         }}
-        className={`${COUNT_ROW_BUTTON} ${count ? "text-[var(--ink)]" : ""}`}
+        data-plain-states=""
+        className={`${COUNT_ROW_BUTTON} ${count ? "pl-[5px]! pr-1! text-[var(--ink)]" : ""}`}
       >
         <FunnelGlyph />
         {count ? <span className="home-filter-count" data-testid="home-filter-count">{count}</span> : null}
       </button>
-      {open ? (
+      {kept ? (
         <HomePopover
-          anchor={open.anchor}
-          opener={open.opener}
+          leaving={!open}
+          anchor={kept.anchor}
+          opener={kept.opener}
           label="Filter documents"
           onClose={() => setOpen(null)}
           className="home-filter"
@@ -145,6 +150,10 @@ function Option({
   return (
     <label className="home-filter__option" data-filter-option={value}>
       <input type={type} name={name} value={value} checked={checked} disabled={disabled} onChange={onChange} />
+      {/* Survey's drawn mark: a 10px check in a box, a 6px dot in a ring. */}
+      <span className="home-filter__mark" aria-hidden="true">
+        {checked ? (type === "radio" ? <span className="home-filter__dot" /> : <HomeIcon name="check" size={10} />) : null}
+      </span>
       <span className="home-filter__option-text">
         <span className="home-filter__option-label">{label}</span>
         {hint ? <span className="home-filter__option-hint">{hint}</span> : null}

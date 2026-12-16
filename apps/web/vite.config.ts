@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { walkthruServerActionsPlugin } from "./vite-plugin-server-actions.mjs";
 
@@ -20,6 +21,10 @@ export default defineConfig(({ mode }) => {
   publicEnvDefine["process.env.NODE_ENV"] = JSON.stringify(
     mode === "development" ? "development" : "production",
   );
+  // The account menu's footer, "Walkthru <version> · Build <sha>", as
+  // Survey's (KAL-907 round 5): package.json's version and the short commit.
+  publicEnvDefine["process.env.NEXT_PUBLIC_APP_VERSION"] = JSON.stringify(appVersion());
+  publicEnvDefine["process.env.NEXT_PUBLIC_BUILD_STAMP"] = JSON.stringify(buildStamp());
 
   return {
     root: webRoot,
@@ -97,3 +102,21 @@ export default defineConfig(({ mode }) => {
     },
   };
 });
+
+function appVersion(): string {
+  try {
+    return (JSON.parse(readFileSync(path.join(webRoot, "package.json"), "utf8")) as { version?: string }).version ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** The short commit this bundle came from: git, else the CI's own name for it. */
+function buildStamp(): string {
+  try {
+    return execSync("git rev-parse --short HEAD", { cwd: webRoot, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {
+    const sha = (process.env.CF_PAGES_COMMIT_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "").trim();
+    return /^[0-9a-f]{7,40}$/i.test(sha) ? sha.slice(0, 7) : "unknown";
+  }
+}

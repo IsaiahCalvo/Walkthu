@@ -232,8 +232,10 @@ describe("Phone 44px touch targets (#411)", () => {
 
     expect(screen.queryByRole("button", { name: "All" })).toBeNull();
 
+    // Survey's count-row Select: a 24px box with a 44px pad round it for a
+    // finger (pointer-coarse ::after), 44px itself on a phone.
     const selectBtn = screen.getByTestId("select-mode-toggle");
-    expect(selectBtn.className).toContain("pointer-coarse:min-h-[44px]");
+    expect(selectBtn.className).toContain("pointer-coarse:after:-inset-2.5");
     expect(selectBtn.className).toContain("phone:min-h-[44px]");
 
     const more = screen.getByRole("button", { name: "More actions for Lobby" });

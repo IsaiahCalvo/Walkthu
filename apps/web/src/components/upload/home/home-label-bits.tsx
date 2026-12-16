@@ -73,7 +73,10 @@ export function LabelPopover({
   onAdd,
   onRemove,
   onClose,
+  leaving = false,
 }: {
+  /** Closed and fading out (KAL-907 round 5). */
+  leaving?: boolean;
   anchor: AnchorRect;
   opener?: HTMLElement | null;
   docs: ReadonlyArray<{ id: string; name: string }>;
@@ -100,7 +103,7 @@ export function LabelPopover({
   };
   const title = docs.length === 1 ? docs[0].name : `${docs.length} documents`;
   return (
-    <HomePopover anchor={anchor} opener={opener} label={`Labels for ${title}`} onClose={onClose} testId="home-label-popover" initialFocus="input">
+    <HomePopover leaving={leaving} anchor={anchor} opener={opener} label={`Labels for ${title}`} onClose={onClose} testId="home-label-popover" initialFocus="input">
       <div className="home-tag-popover__title">{title}</div>
       <form
         className="home-tag-popover__field"

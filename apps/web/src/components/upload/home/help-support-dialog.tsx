@@ -1,0 +1,144 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import dynamic from "next/dynamic";
+import { DialogCloseButton } from "@/components/dialog-close-button";
+import { DIALOG_CARD, DIALOG_FOOT, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE, buttonClass } from "@/components/dialog-look";
+import { useDialogFocus } from "@/lib/dialog-focus";
+import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-info";
+import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
+import { accountMenuFooterLine } from "./account-menu-footer";
+
+/** The account menu's Keyboard shortcuts row opens Home's own copy of the
+ * shortcuts list with this event (the viewer's copy keeps its own). */
+export const OPEN_HOME_SHORTCUTS_EVENT = "walkthrough:open-home-shortcuts";
+
+// Loaded on the first ask, so Home's first load stays small.
+const KeyboardShortcutsSheet = dynamic(
+  () => import("@/components/viewer/keyboard-shortcuts-sheet").then((m) => m.KeyboardShortcutsSheet),
+  { ssr: false },
+);
+
+/** Home's keyboard shortcuts list: mounted the first time the account menu
+ * asks for it, open at once, and opened by the same ask after that. */
+export function HomeShortcutsSheet() {
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    if (asked) return;
+    const onOpen = () => setAsked(true);
+    window.addEventListener(OPEN_HOME_SHORTCUTS_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_HOME_SHORTCUTS_EVENT, onOpen);
+  }, [asked]);
+  return asked ? <KeyboardShortcutsSheet openEvent={OPEN_HOME_SHORTCUTS_EVENT} hotkey={false} initialOpen /> : null;
+}
+
+const START_STEPS = [
+  { title: "Add a floor plan", text: "Use New / Import for a PDF, JPG, PNG or HEIC, or bring one in from your cloud storage." },
+  { title: "Walk it", text: "Open it on your phone and drop a node on each thing you find." },
+  { title: "Fill it in", text: "Add photos, notes and answers to each node as you go." },
+  { title: "Bring in your team", text: "Share a document, or add it to a project so everyone works on the same plans." },
+] as const;
+
+const TROUBLE_TIPS = [
+  "If a page looks stuck, reload Walkthru.",
+  "Can't sign in? Close other Walkthru tabs, then sign in again.",
+] as const;
+
+/**
+ * Help & support from the account menu, Survey's (src/help/HelpSupportDialog):
+ * a 420px card with Getting started, Something not working? (and Reload),
+ * More help, and the version line; Keyboard shortcuts and Done at the foot.
+ * Esc, the x or a press on the scrim close it; it fades out on the dialog
+ * exit time.
+ */
+export function HelpSupportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [shown, leaving] = useExitPresence(open, 120);
+  if (!shown || typeof document === "undefined") return null;
+  return createPortal(<HelpCard leaving={leaving} onClose={onClose} />, document.body);
+}
+
+function HelpCard({ leaving, onClose }: { leaving: boolean; onClose: () => void }) {
+  const card = useRef<HTMLDivElement>(null);
+  const keepFocus = useDialogFocus(card);
+  const done = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => done.current?.focus({ preventScroll: true }), []);
+  const pressedGround = useRef(false);
+  return (
+    <div
+      className={`${DIALOG_SCRIM} z-[220]`}
+      data-plain-states=""
+      {...(leaving ? { "data-leaving": "" } : {})}
+      onPointerDown={(event) => {
+        pressedGround.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (pressedGround.current && event.target === event.currentTarget) onClose();
+        pressedGround.current = false;
+      }}
+    >
+      <div
+        ref={card}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="help-support-title"
+        data-help-support="true"
+        tabIndex={-1}
+        {...leavingProps(leaving)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            onClose();
+            return;
+          }
+          keepFocus(event);
+        }}
+        className={`${DIALOG_CARD} max-w-[420px] outline-none`}
+      >
+        <div className={DIALOG_HEAD}>
+          <h2 id="help-support-title" className={DIALOG_TITLE}>Help &amp; support</h2>
+          <DialogCloseButton onClick={onClose} touchTarget />
+        </div>
+        <div className="max-h-[min(60vh,520px)] overflow-y-auto px-[18px] pb-4 text-[12px] leading-[1.5] text-[var(--ink-soft)]">
+          <h3 className="mb-1.5 text-[12px] font-semibold text-[var(--ink)]">Getting started</h3>
+          <ol className="grid list-decimal gap-1.5 pl-[18px]" data-help-steps="">
+            {START_STEPS.map((step) => (
+              <li key={step.title}><strong className="font-semibold text-[var(--ink)]">{step.title}.</strong> {step.text}</li>
+            ))}
+          </ol>
+          <h3 className="mb-1.5 mt-3.5 text-[12px] font-semibold text-[var(--ink)]">Something not working?</h3>
+          <ul className="grid list-disc gap-1 pl-[18px]">
+            {TROUBLE_TIPS.map((text) => <li key={text}>{text}</li>)}
+          </ul>
+          <button type="button" className={`${buttonClass("ghost")} mt-2.5`} data-help-reload="" onClick={() => window.location.reload()}>
+            Reload Walkthru
+          </button>
+          <h3 className="mb-1.5 mt-3.5 text-[12px] font-semibold text-[var(--ink)]">More help</h3>
+          <a
+            href={`mailto:${LEGAL_CONTACT_EMAIL}?subject=${encodeURIComponent("Walkthru help")}`}
+            data-help-link="email"
+            className="flex items-baseline justify-between gap-2.5 rounded-[6px] border border-[var(--rule)] px-2.5 py-[7px] text-[var(--ink)] no-underline"
+          >
+            <span className="font-semibold">Email us</span>
+            <span className="text-[11px] text-[var(--ink-muted)]">Questions, problems and ideas</span>
+          </a>
+          <p className="mt-3.5 text-[11px] text-[var(--ink-muted)]" data-help-version="">{accountMenuFooterLine()}</p>
+        </div>
+        <div className={DIALOG_FOOT}>
+          <button
+            type="button"
+            className={buttonClass("ghost")}
+            onClick={() => {
+              onClose();
+              window.dispatchEvent(new Event(OPEN_HOME_SHORTCUTS_EVENT));
+            }}
+          >
+            Keyboard shortcuts
+          </button>
+          <button ref={done} type="button" className={buttonClass("primary")} onClick={onClose}>Done</button>
+        </div>
+      </div>
+    </div>
+  );
+}

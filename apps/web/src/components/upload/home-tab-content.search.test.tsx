@@ -127,8 +127,8 @@ describe("HomeTabContent search across unloaded pages (#592)", () => {
     const searchInput = screen.getByPlaceholderText("Search documents");
     fireEvent.change(searchInput, { target: { value: "Older Building 51" } });
 
-    // Must not falsely claim "No documents match." while waiting on server search.
-    expect(screen.queryByText("No documents match.")).toBeNull();
+    // Must not falsely claim "No documents match your search" while waiting on server search.
+    expect(screen.queryByText("No documents match your search")).toBeNull();
 
     // The row and the Preview pane both name it.
     expect((await screen.findAllByText("Older Building 51")).length).toBeGreaterThan(0);
@@ -144,9 +144,9 @@ describe("HomeTabContent search across unloaded pages (#592)", () => {
     });
     expect(screen.getByRole("button", { name: "Load more" })).toBeTruthy();
 
-    // A search with 0 server matches shows "No documents match." (not FirstWalkthrough).
+    // A search with 0 server matches shows "No documents match your search" (not FirstWalkthrough).
     fireEvent.change(searchInput, { target: { value: "NoSuchWalk999" } });
-    expect(await screen.findByText("No documents match.")).toBeTruthy();
+    expect(await screen.findByText("No documents match your search")).toBeTruthy();
     expect(screen.queryByTestId("home-first-walkthrough")).toBeNull();
   });
 });

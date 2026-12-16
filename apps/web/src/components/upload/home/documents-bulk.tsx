@@ -118,23 +118,19 @@ export function useDocumentsBulk({
     void downloadWalkthroughs(docs, (notice) => toast.show({ kind: notice.kind, text: notice.text }));
   }, [toast]);
 
-  /** The Select-mode bar's and the pane's actions for these picks: Survey's
-   * Download and Labels first (KAL-907 round 4), then the rest. */
+  /** The Select-mode bar's and the pane's actions for these picks, in
+   * Survey's order (SelectModeButtons, KAL-907 round 5): Duplicate, Move,
+   * Copy, Share, Delete on the bar, then Download and Add labels… in its
+   * More menu. */
   const selectActions = useCallback((docs: Walkthrough[]): SelectAction[] => {
     const deleteMode = deleteModeFor(docs, userId);
     return [
-      ...(canDownload
-        ? [{ key: "download", label: "Download", verb: "download", icon: SELECT_ICONS.download, run: () => download(docs) }]
-        : []),
-      ...(onLabels
-        ? [{ key: "labels", label: "Labels…", verb: "label", icon: SELECT_ICONS.label, run: (trigger?: HTMLElement) => onLabels(docs, trigger) }]
-        : []),
       { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate, run: () => duplicate(docs) },
       { key: "move", label: "Move to project…", verb: "move", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs, mode: "move" }) },
       { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copy, run: () => setMoveTarget({ docs, mode: "copy" }) },
       {
         key: "share",
-        label: "Share…",
+        label: "Share",
         verb: "share",
         icon: SELECT_ICONS.share,
         can: docs.length > 1 ? SHARE_ONE_AT_A_TIME : true,
@@ -149,6 +145,12 @@ export function useDocumentsBulk({
         can: deleteMode === "off" ? WALKTHROUGH_DELETE_NOT_ALLOWED : true,
         run: () => remove(docs, true),
       },
+      ...(canDownload
+        ? [{ key: "download", label: "Download", verb: "download", icon: SELECT_ICONS.download, more: true, run: () => download(docs) }]
+        : []),
+      ...(onLabels
+        ? [{ key: "labels", label: "Add labels…", verb: "label", icon: SELECT_ICONS.label, more: true, run: (trigger?: HTMLElement) => onLabels(docs, trigger) }]
+        : []),
     ];
   }, [canDownload, download, duplicate, onLabels, remove, share, userId]);
 

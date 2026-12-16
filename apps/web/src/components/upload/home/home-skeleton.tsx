@@ -81,9 +81,9 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
                 <SkeletonBlock w={46} h={9} />
               </Skeleton>
               {/* Filter and Select's 24px boxes, glyph-sized blocks in them. */}
-              <span aria-hidden="true" className="inline-flex items-center gap-1" data-testid="home-skeleton-count-buttons">
+              <span aria-hidden="true" className="inline-flex items-center gap-2.5" data-testid="home-skeleton-count-buttons">
                 <span className="inline-grid h-6 w-6 place-items-center"><SkeletonBlock w={14} h={14} /></span>
-                <span className="inline-grid h-6 w-6 place-items-center"><SkeletonBlock w={14} h={14} /></span>
+                <span className="inline-grid h-6 w-6 place-items-center"><SkeletonBlock w={16} h={16} /></span>
               </span>
             </div>
           </div>
@@ -101,7 +101,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         </header>
         <section
           aria-hidden="true"
-          className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-2.5 phone:my-2 phone:rounded-[10px] ${
+          className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-2.5 phone:my-2 phone:rounded-[10px] ${
             preview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
           }`}
           data-home-card=""

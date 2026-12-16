@@ -1300,14 +1300,15 @@ select {
   }
 }
 
-/* ...and sinks 8px as it fades out, faster, on the ease-in curve. A note
+/* ...and sinks 4px as it fades out, faster, on the ease-in curve. A note
    that hangs from the top (data-toast-motion="down") drops in and lifts
    out instead. components/toast-stack.tsx keeps a leaving toast drawn for
    the exit; it takes no clicks while it goes. */
 @keyframes wt-toast-out {
   to {
     opacity: 0;
-    translate: 0 8px;
+    /* Half the rise, as Survey's (motion.css: --motion-toast-shift / 2). */
+    translate: 0 4px;
   }
 }
 @keyframes wt-toast-in-down {
@@ -1461,10 +1462,11 @@ dialog[data-leaving]::backdrop {
     translate: 0 -8px;
   }
 }
+/* A menu leaves by fading only, as Survey's (motion.css sv-fade-out, KAL-907
+   round 5): it never slides back. */
 @keyframes wt-menu-out {
   to {
     opacity: 0;
-    translate: 0 -8px;
   }
 }
 @keyframes wt-menu-in-up {
@@ -1476,7 +1478,6 @@ dialog[data-leaving]::backdrop {
 @keyframes wt-menu-out-up {
   to {
     opacity: 0;
-    translate: 0 8px;
   }
 }
 [data-menu-motion] {
@@ -1667,33 +1668,51 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .home-tag-chip.is-toggle { height: 44px; padding: 0 14px; font-size: 13px; border-radius: var(--radius-pill); }
 }
 
-/* Filter: sections with an 11px/600 heading over an 11px plain-words line. */
-.home-filter { max-height: min(560px, calc(100vh - 16px)); overflow-y: auto; }
-.home-filter__section + .home-filter__section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-.home-filter__heading { font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--text-1); }
-.home-filter__explainer { margin-top: 1px; font-size: 11px; line-height: 1.4; color: var(--text-3); }
-.home-filter__options { display: flex; flex-direction: column; gap: 1px; margin-top: 6px; }
+/* Filter, Survey's (homeLibrary.css, KAL-907 round 5): sections 12px apart,
+   a line under each but the last, an 11px/600 heading on a 1.35 line with
+   its plain-words hint 2px under it, the options 8px under that. One option
+   is a 28px row: Survey's drawn 16px mark (square for a tick, round for a
+   pick, gold with a 10px check or a 6px dot when on), 12px words in full
+   ink, an 11px hint under them. Clear filters sits 4px closer, no line. */
+.home-filter { display: flex; flex-direction: column; gap: 12px; max-height: min(560px, calc(100vh - 16px)); overflow-y: auto; }
+.home-filter__section { display: flex; flex-direction: column; min-width: 0; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.home-filter > .home-filter__section:last-of-type { padding-bottom: 0; border-bottom: 0; }
+.home-filter__heading { margin: 0; font: 600 11px/1.35 var(--font-ui); color: var(--text-1); letter-spacing: 0; }
+.home-filter__explainer { margin: 2px 0 0; font: 400 11px/1.35 var(--font-ui); color: var(--text-3); }
+.home-filter__options { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; min-width: 0; }
 .home-filter__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .home-filter__option {
-  display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 0 6px; margin: 0 -6px;
-  border-radius: var(--radius-xs); font-size: 12px; line-height: 1.4; color: var(--text-2); cursor: pointer;
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 6px; margin: 0 -6px;
+  border-radius: 6px; font: 400 12px/1.35 var(--font-ui); color: var(--text-1); cursor: pointer;
 }
-.home-filter__option:has(input:disabled) { cursor: default; color: var(--text-3); }
-.home-filter__option input { margin: 0; width: 14px; height: 14px; flex: none; accent-color: var(--accent); cursor: inherit; }
+.home-filter__option:has(.home-filter__option-hint) { padding-block: 4px; }
+.home-filter__option > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.home-filter__mark {
+  flex: none; display: inline-grid; place-items: center; box-sizing: border-box;
+  width: 16px; height: 16px; border: 1.4px solid var(--border-strong); border-radius: 4px;
+  color: var(--on-accent); background: transparent;
+}
+.home-filter__option > input[type="radio"] + .home-filter__mark { border-radius: 50%; }
+.home-filter__option > input:checked + .home-filter__mark { border-color: var(--accent); background: var(--accent); }
+.home-filter__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--on-accent); }
+.home-filter__option > input:focus-visible + .home-filter__mark { outline: 2px solid var(--focus); outline-offset: 1px; }
+.home-filter__option:has(input:disabled) { cursor: default; color: var(--text-2); }
+.home-filter__option > input:disabled:checked + .home-filter__mark { opacity: .55; }
 .home-filter__option-text { display: flex; flex-direction: column; min-width: 0; }
 .home-filter__option-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-filter__option-hint { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (hover: hover) and (pointer: fine) {
-  .home-filter__option:not(:has(input:disabled)):hover { background: var(--hover); color: var(--text-1); }
+  .home-filter__option:not(:has(input:disabled)):hover { background: var(--hover); }
 }
-.home-filter__foot { display: flex; justify-content: flex-end; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.home-filter__foot { display: flex; justify-content: flex-end; margin-top: -4px; }
 @media (pointer: coarse) {
   .home-filter__option { min-height: 44px; font-size: 14px; }
 }
-/* The Filter button's count: a 14px pill beside the funnel. */
+/* The Filter button's count: a 14px pill beside the glyph (Survey's
+   .home-filter-btn__count: 0 4px, fully round). */
 .home-filter-count {
-  display: inline-grid; place-items: center; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box;
-  border-radius: 7px; background: var(--surface-3); color: var(--text-1);
+  display: inline-grid; place-items: center; min-width: 14px; height: 14px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 999px; background: var(--surface-3); color: var(--text-1);
   font: 600 10px/1 var(--font-ui); font-variant-numeric: tabular-nums;
 }
 
@@ -1726,3 +1745,145 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 /* Last opened and Created cells (Survey's .home-rel-time). */
 .home-rel-time { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; font-variant-numeric: tabular-nums; }
+
+
+/* ------------------------------------------------------------------------
+   KAL-907 round 5: Survey's Home pieces, value for value.
+   ------------------------------------------------------------------------ */
+
+/* Survey's lone-glyph button (hub.css .hub-icon-btn): no plate ever; the
+   glyph brightens and grows to 112% under a mouse, shrinks to 88% on a
+   press, over 100ms. Row More, the Preview's x, the List view button. */
+.home-icon-btn > svg { transition: transform 100ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .home-icon-btn:not(:disabled):not([aria-disabled="true"]):hover:not(:active) > svg { transform: scale(1.12); }
+}
+.home-icon-btn:not(:disabled):not([aria-disabled="true"]):active > svg { transform: scale(0.88); }
+
+/* The count row's Filter and Select (Survey's .section-icon-btn, states.css
+   section 5): 108% on hover, 92% on a press, 120ms out and 80ms in. */
+.home-count-btn > svg,
+.home-count-btn > .home-count-btn__word { transition: scale 120ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .home-count-btn:not(:disabled):not([aria-disabled="true"]):hover > :is(svg, .home-count-btn__word) { scale: 1.08; }
+}
+.home-count-btn:not(:disabled):not([aria-disabled="true"]):active > :is(svg, .home-count-btn__word) { scale: 0.92; transition-duration: 80ms; }
+@media (prefers-reduced-motion: reduce) {
+  .home-icon-btn > svg,
+  .home-count-btn > :is(svg, .home-count-btn__word) { transition: none; transform: none !important; scale: none !important; }
+}
+
+/* Survey's account menu (HubShell ProfileMenu, hub.css): a 270px card above
+   the account button, 6px off it, a 34px picture over a line, 28px rows,
+   the build line at its foot. The scrim under it takes the first outside
+   press, so that press only closes the menu. */
+.home-account-scrim { position: fixed; inset: 0; z-index: 105; background: transparent; cursor: default; }
+.home-account-menu {
+  position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 110;
+  width: 270px; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); color: var(--text-1); font-family: var(--font-ui);
+}
+.home-account-menu__head { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--border); }
+.home-account-menu__rows { display: flex; flex-direction: column; padding: 4px; }
+.home-account-menu__foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border-top: 1px solid var(--border); padding: 7px 12px;
+  color: var(--text-3); font-size: 11px; line-height: 1.4; white-space: nowrap;
+}
+
+/* One Home menu row (Survey's .hub-menu__item): 28px, 13px words on a 16px
+   line, a 10px inset and gap, a 14px glyph quieter than the words, 4px
+   corners; --hover under a mouse, --pressed on a press, no bar. 44px to a
+   finger. */
+.hub-menu-row {
+  display: flex; align-items: center; gap: var(--menu-item-gap); width: 100%;
+  min-height: var(--menu-item-h); box-sizing: border-box; margin: 0;
+  padding: 0 var(--menu-item-pad-x); border: 0; border-radius: var(--radius-xs);
+  background: transparent; color: var(--text-1); font: var(--menu-font);
+  text-align: left; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-state);
+}
+.hub-menu-row > svg { flex: none; width: 14px; height: 14px; }
+.hub-menu-row:not(.is-danger):not(:disabled):not([aria-disabled="true"]) > svg { color: var(--text-3); }
+.hub-menu-row.is-danger { color: var(--danger-text); }
+.hub-menu-row.is-danger > svg { color: var(--danger); }
+@media (hover: hover) and (pointer: fine) {
+  .hub-menu-row:not(:disabled):not([aria-disabled="true"]):hover { background: var(--hover); }
+  .hub-menu-row.is-danger:not(:disabled):hover { background: var(--danger-soft); }
+}
+.hub-menu-row:not(:disabled):not([aria-disabled="true"]):active { background: var(--pressed); transition-duration: 0s; }
+.hub-menu-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (pointer: coarse) {
+  .hub-menu-row { min-height: 44px; }
+}
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .hub-menu-row { min-height: 44px; }
+}
+
+/* Sign out's confirm inside the menu (Survey's .profile-signout-confirm). */
+.home-signout-confirm {
+  display: flex; flex-direction: column; gap: 8px; margin-top: 2px; padding: 9px 10px;
+  background: var(--danger-soft); border: 1px solid var(--danger); border-radius: 8px;
+}
+.home-signout-confirm__copy { color: var(--text-1); font-size: 12px; font-weight: 600; line-height: 1.4; }
+.home-signout-confirm__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.home-signout-confirm__buttons button {
+  height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-3);
+  color: var(--text-1); font: 600 12px var(--font-ui); cursor: pointer;
+}
+.home-signout-confirm__buttons button.is-danger { border-color: var(--danger-fill); background: var(--danger-fill); color: var(--on-destructive); }
+@media (hover: hover) and (pointer: fine) {
+  .home-signout-confirm__buttons button.is-danger:hover { border-color: var(--danger); background: var(--danger); }
+}
+.home-signout-confirm__buttons button.is-danger:active { border-color: var(--danger-press); background: var(--danger-press); }
+@media (pointer: coarse) {
+  .home-signout-confirm__buttons button { height: 44px; }
+}
+
+/* Survey's MenuGlide (components/MenuGlide.css): the strip that glides
+   between a menu's rows. The rows above it stay clear, so a row never
+   lights on its own while the strip is there. */
+:root { --motion-glide: 180ms; }
+@media (prefers-reduced-motion: reduce) { :root { --motion-glide: 0ms; } }
+.menu-glide {
+  position: absolute; top: 0; left: 0; z-index: 0; width: 0; height: 0;
+  border-radius: var(--radius-xs, 4px); background: var(--surface-3);
+  opacity: 0; pointer-events: none;
+  transition:
+    opacity var(--motion-state) var(--ease-out),
+    transform var(--motion-glide) var(--ease-glide),
+    width var(--motion-glide) var(--ease-glide),
+    height var(--motion-glide) var(--ease-glide),
+    background-color var(--motion-state) var(--ease-out);
+}
+.menu-glide[data-on] { opacity: 1; }
+.menu-glide[data-instant] { transition: opacity var(--motion-state) var(--ease-out); }
+.menu-glide__bar {
+  position: absolute; top: 50%; left: 0; width: 3px; height: 14px; margin-top: -7px;
+  border-radius: 2px; background: var(--text-1);
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+.menu-glide[data-danger] { background: var(--danger-soft); }
+.menu-glide:not([data-danger]):has(~ :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]):active:not(:disabled):not([aria-disabled="true"])) {
+  background: var(--pressed-2, var(--pressed));
+  transition-property: opacity, transform, width, height;
+}
+.menu-glide[data-danger] .menu-glide__bar { background: var(--danger-text); }
+.menu-glide ~ :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]) { position: relative; z-index: 1; }
+@media (hover: hover) {
+  .menu-glide ~ :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]):hover { background: transparent !important; box-shadow: none !important; }
+}
+.menu-glide ~ :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]):focus-visible { background: transparent !important; }
+
+/* The Preview's glide (Survey's hub.css .documents-desktop-card, KAL-907
+   round 5): the card's columns change over --motion-panel and the pane keeps
+   its open width (a third of 3.2 parts), so it slides in and out from the
+   right, clipped by the card, instead of squashing. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+  .home-card-glide { container-type: inline-size; transition: grid-template-columns var(--motion-panel) var(--ease-out); }
+  .home-card-glide > [data-home-pane] { min-width: calc(100cqw / 3.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-card-glide { transition: none; }
+}

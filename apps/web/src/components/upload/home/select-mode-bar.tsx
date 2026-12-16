@@ -5,6 +5,7 @@ import { buttonClass } from "./home-control-classes";
 import { selectAllCheckState, selectAllState, selectModeActionState } from "./document-selection";
 import { HomeRowMenu, menuAtButton, type RowMenuAt } from "./home-row-menu";
 import { ACTION_ICONS, MoreDots } from "@/components/ui/action-icons";
+import { HomeIcon } from "./home-icons";
 
 /**
  * Home's Select mode, one control set for Documents, Projects and Archive,
@@ -30,10 +31,13 @@ export type SelectAction = {
   /** `trigger`: the control pressed, for an action that opens a popover there. */
   run: (trigger?: HTMLElement) => void;
   testId?: string;
+  /** Survey keeps it in the bar's More menu, never on the bar itself
+   * (Download, Add labels…). */
+  more?: boolean;
 };
 
 const ICON_BUTTON =
-  "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:w-11";
+  "home-count-btn inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:w-11";
 const PHONE_ICON_BUTTON = "h-11 w-11 [&_svg]:!h-[18px] [&_svg]:!w-[18px]";
 
 /** On a phone this many actions show; the rest fold into More, so the bar
@@ -43,8 +47,11 @@ export const PHONE_INLINE_ACTIONS = 2;
 /** Which actions show and which fold into More. The red one stays out on a
  * phone only if it fits; desktop shows every one. */
 export function splitBarActions<T>(actions: readonly T[], phone: boolean): { inline: T[]; more: T[] } {
-  if (!phone || actions.length <= PHONE_INLINE_ACTIONS + 1) return { inline: [...actions], more: [] };
-  return { inline: actions.slice(0, PHONE_INLINE_ACTIONS), more: actions.slice(PHONE_INLINE_ACTIONS) };
+  const inMore = (action: T) => typeof action === "object" && action !== null && (action as { more?: boolean }).more === true;
+  const bar = actions.filter((action) => !inMore(action));
+  const kept = actions.filter(inMore);
+  if (!phone || bar.length <= PHONE_INLINE_ACTIONS + 1) return { inline: bar, more: kept };
+  return { inline: bar.slice(0, PHONE_INLINE_ACTIONS), more: [...bar.slice(PHONE_INLINE_ACTIONS), ...kept] };
 }
 
 /** "3 selected", or what to do when nothing is. */
@@ -85,7 +92,8 @@ export function SelectModeBar({
       role="toolbar"
       aria-label={label}
       data-testid={testId}
-      className={`flex min-w-0 items-center gap-0.5 ${phone ? "flex-wrap" : ""}`}
+      // Survey's .documents-select-actions: 4px between the word and glyphs.
+      className={`flex min-w-0 items-center gap-1 ${phone ? "flex-wrap" : ""}`}
     >
       {/* How many are picked: shown on a phone, read out everywhere. */}
       <span
@@ -105,9 +113,12 @@ export function SelectModeBar({
           data-tip={all.tooltip}
           data-tip-side="below"
           onClick={() => { if (all.enabled) onToggleAll(); }}
-          className={`${buttonClass("word")} ${phone ? "min-h-11 px-3 text-[13px]" : ""}`}
+          data-plain-states=""
+          // Survey's select-mode word (SectionIconButton word): 13px/500 in a
+          // 28px box, 0 4px, the same 108% / 92% as the glyphs.
+          className={`home-count-btn inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] px-1 text-[13px] font-medium leading-none text-[var(--ink-soft)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] ${phone ? "min-h-11 px-3" : ""}`}
         >
-          {allSelected ? "None" : "All"}
+          <span className="home-count-btn__word">{allSelected ? "None" : "All"}</span>
         </button>
       ) : null}
       {inline.map((action) => {
@@ -129,6 +140,7 @@ export function SelectModeBar({
             data-tip={state.tooltip}
             data-tip-side="below"
             data-danger={action.danger ? "true" : undefined}
+            data-plain-states=""
             onClick={(event) => {
               if (state.enabled) action.run(event.currentTarget);
               else if (state.reason) onExplain?.(state.reason);
@@ -145,6 +157,8 @@ export function SelectModeBar({
             ref={moreRef}
             type="button"
             data-testid="select-action-more"
+            data-home-control="more"
+            data-plain-states=""
             aria-label="More actions"
             aria-haspopup="menu"
             aria-expanded={moreAt !== null}
@@ -187,11 +201,13 @@ export function SelectModeBar({
 const SECTION_ICON_BUTTON =
   "inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:min-h-[44px] pointer-coarse:w-11 phone:h-11 phone:min-h-[44px] phone:w-11 phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)]";
 
-/** The count row's Select (KAL-907 round 4): the Filter button's 24px box
- * and 14px glyph beside it, so the count, Filter and Select share one
- * centre line. A finger gets 44px round it without moving the row. */
+/** The count row's Select (Survey's .mobile-header-select-button on the
+ * count row, hub.css): a 24px box centred on the count's line with Survey's
+ * 16px glyph in --text-2, which brightens and grows to 108% under the mouse
+ * (92% on a press), never a plate. A finger gets 44px round it without
+ * moving the row. */
 const COUNT_SELECT_BUTTON =
-  "relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] aria-pressed:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] [&_svg]:h-[14px] [&_svg]:w-[14px] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:min-h-[44px] phone:min-w-[44px] phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px]";
+  "home-count-btn relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] [&>svg]:h-4 [&>svg]:w-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 phone:min-h-[44px] phone:min-w-[44px] phone:[&>svg]:h-[18px] phone:[&>svg]:w-[18px]";
 
 /** Select, and Done in its place while Select mode is on. `look="icon"` is
  * Survey's section-head toggle (Templates, its Categories): listChecks, and
@@ -224,6 +240,7 @@ export function SelectToggle({
         data-tip={off ? "Nothing to select" : word}
         data-tip-side="below"
         onClick={() => { if (!off) onChange(!active); }}
+        data-plain-states={look === "count" ? "" : undefined}
         className={look === "count" ? COUNT_SELECT_BUTTON : SECTION_ICON_BUTTON}
       >
         {(look === "document" || look === "count") && <span className="sr-only">{word}</span>}
@@ -247,8 +264,11 @@ export function SelectToggle({
   );
 }
 
-/** Survey's row check (KAL-851): a 14px box, a 1.4px edge, 3px corners, a
- * short bar when picked, and a dash in a header box when some are. */
+/** Survey's row check (KAL-851, hub.css .documents-row-check): a 14px box,
+ * a 1.4px edge in --border-strong with no fill, which turns --text-2 under
+ * the mouse (its row or button is a `group`); picked, the box fills with the
+ * accent and shows Survey's 10px check; a header box with some picked shows
+ * the 8px dash. */
 export function SelectCheckbox({ checked, mixed = false }: { checked: boolean; mixed?: boolean }) {
   const on = checked || mixed;
   return (
@@ -256,14 +276,16 @@ export function SelectCheckbox({ checked, mixed = false }: { checked: boolean; m
       data-testid="walkthrough-card-checkbox"
       data-checked={checked ? "true" : mixed ? "mixed" : "false"}
       aria-hidden="true"
-      className="inline-flex h-[14px] w-[14px] items-center justify-center rounded-[3px] border-[1.4px]"
-      style={{
-        borderColor: on ? "var(--accent)" : "var(--edge)",
-        background: on ? "var(--accent)" : "var(--paper)",
-      }}
+      className={`inline-grid h-[14px] w-[14px] shrink-0 place-items-center rounded-[3px] border-[1.4px] transition-[background-color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] ${
+        on
+          ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+          : "border-[var(--border-strong)] bg-transparent [@media(hover:hover)_and_(pointer:fine)]:group-hover:border-[var(--text-2)]"
+      }`}
     >
-      {on ? (
-        <span className={`block h-[1.6px] rounded-[1px] ${mixed && !checked ? "w-1.5" : "w-2"}`} style={{ background: "var(--on-accent)" }} />
+      {checked ? (
+        <HomeIcon name="check" size={10} />
+      ) : mixed ? (
+        <span className="block h-[1.6px] w-2 rounded-[1px] bg-current" />
       ) : null}
     </span>
   );
@@ -290,7 +312,7 @@ export function SelectAllBox({
       data-plain-states=""
       disabled={total === 0}
       onClick={onToggleAll}
-      className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11"
+      className="group inline-flex h-7 w-7 items-center justify-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11"
     >
       <SelectCheckbox checked={state === "true"} mixed={state === "mixed"} />
     </button>

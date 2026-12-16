@@ -137,18 +137,24 @@ describe("the count row: N files, Filter, Select on one line", () => {
     for (const name of ["flex", "items-center", "h-[22px]"]) expect(row.classList).toContain(name);
     const filter = screen.getByTestId("home-filter-button");
     const select = screen.getByTestId("select-mode-toggle");
-    // In this order, the buttons in their own centred group.
+    // In this order, the buttons in their own centred group, Survey's 10px
+    // apart (KAL-907 round 5); Select sits in its own row with the actions.
     expect(row.firstElementChild).toBe(screen.getByTestId("home-walkthrough-count"));
     const group = filter.parentElement!;
-    expect(group).toBe(select.parentElement);
+    expect(group.getAttribute("data-home-count-buttons")).toBe("");
     expect(group.className).toContain("items-center");
-    expect(Array.from(group.children)).toEqual([filter, select]);
-    // The same 24px icon box and 14px glyph for both.
+    expect(group.className).toContain("gap-2.5");
+    expect(group.firstElementChild).toBe(filter);
+    expect(select.parentElement!.getAttribute("data-home-select-row")).toBe("");
+    // The same 24px icon box for both: Filter's 14px glyph in --text-3,
+    // Select's 16px in --text-2 (Survey's).
     for (const button of [filter, select]) {
       expect(button.className).toContain("h-6");
-      expect(button.className).toContain("[&_svg]:h-[14px]");
       expect(button.className).toContain("items-center");
+      expect(button.className).toContain("home-count-btn");
     }
+    expect(filter.className).toContain("[&>svg]:h-[14px]");
+    expect(select.className).toContain("[&>svg]:h-4");
   });
 
   it("says one file in the singular", () => {
@@ -375,12 +381,15 @@ describe("Select mode", () => {
     fireEvent.click(row(first));
     fireEvent.click(row(last), { shiftKey: true });
     expect(count()).toBe("3 selected");
-    // The bar's actions: Download and Labels first.
+    // The bar's actions, Survey's order on the count row: Duplicate, Move,
+    // Copy, Share, Delete; Download and Add labels… in its More menu.
     const bar = screen.getByTestId("select-mode-bar");
+    expect(bar.closest("[data-home-count-row], [data-testid='home-count-row']")).not.toBeNull();
     const actions = Array.from(bar.querySelectorAll("[data-select-action]")).map((button) => button.getAttribute("data-select-action"));
-    expect(actions.slice(0, 2)).toEqual(["download", "labels"]);
-    expect(actions).toContain("move");
-    expect(actions).toContain("delete");
+    expect(actions).toEqual(["duplicate", "move", "copy", "share", "delete"]);
+    fireEvent.click(screen.getByTestId("select-action-more"));
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Download", "Add labels…"]);
+    fireEvent.keyDown(screen.getByRole("menu", { name: "More actions" }), { key: "Escape" });
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByTestId("select-mode-bar")).toBeNull();
     expect(count()).toBe("3 files");
@@ -390,7 +399,8 @@ describe("Select mode", () => {
     render(<Home />);
     fireEvent.click(screen.getByTestId("select-mode-toggle"));
     fireEvent.click(screen.getByTestId("select-all-box"));
-    fireEvent.click(screen.getByTestId("select-action-labels"));
+    fireEvent.click(screen.getByTestId("select-action-more"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Add labels…" }));
     expect(screen.getByRole("dialog", { name: "Labels for 3 documents" })).toBeTruthy();
   });
 });
@@ -433,7 +443,8 @@ describe("Download", () => {
     render(<Home />);
     fireEvent.click(screen.getByTestId("select-mode-toggle"));
     fireEvent.click(screen.getByTestId("select-all-box"));
-    await act(async () => { fireEvent.click(screen.getByTestId("select-action-download")); });
+    fireEvent.click(screen.getByTestId("select-action-more"));
+    await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "Download" })); });
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
     expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([
       "/api/walkthroughs/a/download",
@@ -448,8 +459,10 @@ describe("views: Tiles, Compact, Medium and Large list", () => {
     render(<Home />);
     fireEvent.click(screen.getByRole("button", { name: "List view" }));
     const menu = screen.getByRole("menu", { name: "List view" });
-    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Large list", "Medium list", "Compact list", "Tiles"]);
-    fireEvent.click(within(menu).getByRole("menuitem", { name: "Tiles" }));
+    // Survey's radio rows: the current one checked.
+    expect(within(menu).getAllByRole("menuitemradio").map((item) => item.textContent)).toEqual(["Large list", "Medium list", "Compact list", "Tiles"]);
+    expect(within(menu).getByRole("menuitemradio", { name: "Medium list" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(within(menu).getByRole("menuitemradio", { name: "Tiles" }));
     expect(document.querySelector("[data-home-tiles]")).not.toBeNull();
     expect(document.querySelectorAll("[data-home-tile]")).toHaveLength(3);
     expect(JSON.parse(window.localStorage.getItem("walkthru.home.listView")!)).toEqual({ density: "tiles" });

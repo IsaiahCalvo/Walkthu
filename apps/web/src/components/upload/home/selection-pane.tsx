@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { LABEL } from "./home-control-classes";
 import type { SelectAction } from "./select-mode-bar";
 import { selectModeActionState } from "./document-selection";
+import { HomeIcon } from "./home-icons";
 
 const ICON_BUTTON =
   "inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11";
@@ -59,10 +60,8 @@ export function SelectionPane({
     >
       <div className="flex flex-none items-center justify-between">
         <span className={LABEL}>Selection</span>
-        <button type="button" onClick={onClear} aria-label="Clear selection" data-plain-states="" className={ICON_BUTTON}>
-          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <path d="M4 4l8 8M12 4l-8 8" />
-          </svg>
+        <button type="button" onClick={onClear} aria-label="Clear selection" data-plain-states="" className={`home-icon-btn ${ICON_BUTTON}`}>
+          <HomeIcon name="close" size={13} style={{ width: 13, height: 13 }} />
         </button>
       </div>
       <h2 className="mt-2.5 flex-none text-[15px] font-bold" style={{ color: "var(--ink)" }}>

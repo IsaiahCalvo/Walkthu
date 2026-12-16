@@ -71,7 +71,6 @@ import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
 import { filterHomeWalkthroughs } from "./home/walkthrough-status";
-import { swapSurface } from "@/lib/surface-swap";
 
 // Walkthroughs deleted from Home in this session. A Home list that arrives
 // later from a cache (the router's or the tab shell's) can still name one;
@@ -254,7 +253,7 @@ export function HomeTabContent({
   }, [requestedHomeSection, searchParams]);
 
   function selectHomeSection(next: HomeSection) {
-    // The new section fades in over the old one (lib/surface-swap.ts).
+    // Sections switch at once, as Survey's do (KAL-907 round 5: no fade).
     const apply = () => {
       if (next === "templates") setHasOpenedTemplates(true);
       if (next !== "home") {
@@ -262,10 +261,7 @@ export function HomeTabContent({
       }
       setHomeSection(next);
     };
-    // Settings is a dialog with its own fade, so going in or out of it does
-    // not cross-fade the section behind it.
-    if (next === homeSection || next === "settings" || homeSection === "settings") apply();
-    else swapSurface("home", apply);
+    apply();
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     params.delete("importSource");
     if (next !== "projects") {

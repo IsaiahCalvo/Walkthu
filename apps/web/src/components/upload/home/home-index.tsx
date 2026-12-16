@@ -10,7 +10,7 @@ import { LinkedDocumentActions } from "./linked-document-actions";
 import { homeLedgerColumns, DENSITY_ROW, useContentWidth, useHomeColumns, useHomeDensity } from "./home-columns";
 import { allLabels, useHomeLabels, type HomeLabels } from "./home-labels";
 import { LabelPopover } from "./home-label-bits";
-import type { AnchorRect } from "./home-popover";
+import { useKeptWhileLeaving, type AnchorRect } from "./home-popover";
 import { HomeFilterButton } from "./home-filter";
 import {
   EMPTY_HOME_FILTER,
@@ -45,8 +45,6 @@ import { SelectionPane } from "./selection-pane";
 import { SwipeActionsRow } from "./swipe-actions-row";
 import {
   BUTTON,
-  buttonClass,
-  BUTTON_PRIMARY,
   PAGE_CARD,
   DOCUMENT_HEAD,
   DOCUMENT_TITLE_ROW,
@@ -64,6 +62,9 @@ import {
 import { filterHomeWalkthroughs } from "./walkthrough-status";
 import { nextHomeSort, sortHomeWalkthroughs, type HomeSort } from "./home-sort";
 import { LedgerHead } from "./home-ledger-head";
+import { HomeIcon } from "./home-icons";
+import { HomeEmptyState } from "./home-empty-state";
+import { PANEL_EXIT_MS, useExitPresence } from "@/components/viewer/use-exit-presence";
 
 // Loaded only when someone opens it, so the home page stays small.
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
@@ -180,6 +181,10 @@ export function HomeIndex({
   const query = controlledQuery ?? uncontrolledQuery;
   const setQuery = onQueryChange ?? setUncontrolledQuery;
   const [cardMenu, setCardMenu] = useState<WalkthroughCardMenuState | null>(null);
+  // Survey's row menu Copy and Paste (KAL-907 round 5).
+  const [clipboard, setClipboard] = useState<Walkthrough | null>(null);
+  // The phone's Details sheet (Survey's mobileDetailDoc).
+  const [detailsId, setDetailsId] = useState<string | null>(null);
   const closeCardMenu = useCallback(() => setCardMenu(null), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -230,6 +235,7 @@ export function HomeIndex({
     [searchResults, walkthroughs],
   );
   const [labelPopover, setLabelPopover] = useState<{ ids: string[]; anchor: AnchorRect; opener: HTMLElement | null } | null>(null);
+  const keptLabelPopover = useKeptWhileLeaving(labelPopover);
   const openLabels = useCallback((docs: readonly Walkthrough[], anchor: AnchorRect, opener: HTMLElement | null = null) => {
     if (!docs.length) return;
     setCardMenu(null);
@@ -295,6 +301,8 @@ export function HomeIndex({
   const anchorRef = useRef<string | null>(null);
 
   const filterOn = homeFilterCount(filter) > 0;
+  // Only the rail's one label is set (Survey's tagFilter): its own empty words.
+  const labelOnly = filter.labels.length === 1 && homeFilterCount(filter) === 1;
   const isFiltered = trimmedQuery.length > 0 || filterOn;
   const hasMoreForTotal = hasMoreTotalWalkthroughs ?? hasMoreWalkthroughs;
   // The total the count speaks of: every loaded row, or the picked view's.
@@ -335,6 +343,10 @@ export function HomeIndex({
   const showPreview = twoPane && previewOpen && previewWalkthrough !== null;
   // Two or more picked: the pane lists them and what can be done to all.
   const showSelectionPane = showPreview && selectedDocs.length >= 2;
+  // The pane stays for the glide out, as Survey's useStaysForExit.
+  const [paneShown, paneLeaving] = useExitPresence(showPreview, PANEL_EXIT_MS);
+  const [lastPreview, setLastPreview] = useState<Walkthrough | null>(null);
+  if (showPreview && previewWalkthrough && lastPreview !== previewWalkthrough) setLastPreview(previewWalkthrough);
   const pickedId = showPreview && !showSelectionPane &&
     (selectedIds.size === 0 || selectedIds.has(previewWalkthrough.id)) ? previewWalkthrough.id : null;
   // Survey's list (KAL-932): a click picks the row and previews it,
@@ -420,6 +432,20 @@ export function HomeIndex({
 
   // A phone lists rows only, as Survey's phone does; the grid is a wider pick.
   const phone = useHomePhone();
+  const selectBar = selectMode ? (
+    <SelectModeBar
+      phone={phone}
+      count={selectedDocs.length}
+      total={visibleIds.length}
+      allSelected={everyPicked}
+      onToggleAll={onToggleAll}
+      actions={bulk.selectActions(selectedDocs).map((action) => ({
+        ...action,
+        testId: action.key === "share" ? "share-selected-button" : action.key === "delete" ? "delete-selected-button" : undefined,
+      }))}
+      onExplain={bulk.explain}
+    />
+  ) : null;
   // On a phone, Back leaves Select mode before it leaves the page (KAL-931 P4).
   useBackLayer(phone && selectMode, onExitSelectMode);
   // Survey's list sizes and Tiles (KAL-907 round 4), on a phone too.
@@ -511,6 +537,47 @@ export function HomeIndex({
       : [menuRow];
   const menuDeleteMode = deleteModeFor(menuDocs, userId);
 
+  const paneNode = showSelectionPane ? (
+          <SelectionPane
+            names={selectedDocs.map((item) => item.name)}
+            actions={bulk.selectActions(selectedDocs)}
+            onClear={() => setSelection(new Set())}
+            onExplain={bulk.explain}
+            onLeaveFocus={() => {
+              // KAL-931 D16: back to a picked row, else the first row, else the list.
+              const main = mainRef.current;
+              const row = main?.querySelector<HTMLElement>("[data-walkthrough-card][aria-pressed='true']")
+                ?? main?.querySelector<HTMLElement>("[data-walkthrough-card]");
+              (row ?? main)?.focus({ preventScroll: true });
+            }}
+          />
+        ) : showPreview ? (
+          <WalkthroughPreviewPane
+            walkthrough={previewWalkthrough}
+            updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
+            onClose={() => setPreviewOpen(false)}
+            onOpen={() => onOpenWalkthrough(previewWalkthrough.id, previewWalkthrough.name)}
+            onShare={onWalkthroughAction ? () => onWalkthroughAction("share", previewWalkthrough) : undefined}
+            onDownload={() => bulk.download([previewWalkthrough])}
+            labels={labels.of(previewWalkthrough.id)}
+            onLabels={(rect, opener) => openLabels([previewWalkthrough], rect, opener)}
+            nowMs={updatedAtReferenceTimeMs}
+          />
+        ) : null;
+  // While the pane glides out it shows what it last showed, taking no
+  // clicks or focus.
+  const keptPane = paneShown && paneLeaving && lastPreview ? (
+    <WalkthroughPreviewPane
+      leaving
+      walkthrough={lastPreview}
+      updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
+      onClose={() => {}}
+      onOpen={() => {}}
+      labels={labels.of(lastPreview.id)}
+      nowMs={updatedAtReferenceTimeMs}
+    />
+  ) : null;
+
   return (
     <main
       ref={mainRef}
@@ -531,9 +598,19 @@ export function HomeIndex({
               <CountWords label={selectMode && selectedDocs.length ? `${selectedDocs.length} selected` : countLabel} />
             </span>
             {filterButton || selectToggle ? (
-              <span className="inline-flex items-center gap-1" data-home-count-buttons="">
+              // Survey's count row: 10px between the count, Filter and
+              // Select; in Select mode the actions follow Done on this same
+              // line, 8px after it, 4px apart (KAL-907 round 5).
+              <span className="inline-flex items-center gap-2.5" data-home-count-buttons="">
                 {filterButton}
-                {selectToggle}
+                <span className="inline-flex items-center" data-home-select-row="">
+                  {selectToggle}
+                  {selectMode && !phone ? (
+                    <span className="ml-2 inline-flex items-center" data-home-select-actions="">
+                      {selectBar}
+                    </span>
+                  ) : null}
+                </span>
               </span>
             ) : null}
           </div>
@@ -546,20 +623,7 @@ export function HomeIndex({
                 partial={hasMoreWalkthroughs} sort={sort} onSort={setSort}
                 density={density} onDensity={setDensity} />
             )}
-            {selectMode ? (
-              <SelectModeBar
-                phone={phone}
-                count={selectedDocs.length}
-                total={visibleIds.length}
-                allSelected={everyPicked}
-                onToggleAll={onToggleAll}
-                actions={bulk.selectActions(selectedDocs).map((action) => ({
-                  ...action,
-                  testId: action.key === "share" ? "share-selected-button" : action.key === "delete" ? "delete-selected-button" : undefined,
-                }))}
-                onExplain={bulk.explain}
-              />
-            ) : null}
+            {selectMode && phone ? selectBar : null}
             {oneDriveOn && !onNewImport && !(phone && selectMode) ? (
               <button
                 type="button"
@@ -581,9 +645,7 @@ export function HomeIndex({
               disabled={uploadDisabled}
               className={DOCUMENT_NEW}
             >
-              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M8 2v12M2 8h12" />
-              </svg>
+              <HomeIcon name="plus" />
               New / Import
             </button>
             <input
@@ -628,9 +690,7 @@ export function HomeIndex({
           dragged file it takes the selected fill and a 2px coral outline. */}
       <section
         ref={sectionRef}
-        className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-2.5 phone:my-2 phone:rounded-[10px] ${
-          showPreview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
-        }`}
+        className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-2.5 phone:my-2 phone:rounded-[10px]`}
         data-preview={showPreview ? "open" : "closed"}
         data-home-card=""
         data-testid="dropzone"
@@ -638,11 +698,14 @@ export function HomeIndex({
           lastPointerType.current = event.pointerType;
         }}
         data-state={over ? "dragging-over" : "idle"}
-        style={
-          over
-            ? { background: "var(--bg-elev-3)", outline: "2px solid var(--accent)", outlineOffset: -2 }
-            : undefined
-        }
+        style={{
+          // Survey's glide (hub.css .documents-desktop-card): the card keeps
+          // two columns and the pane's folds between 0fr and 1fr over
+          // --motion-panel, so the list widens and narrows in one glide and
+          // the pane slides in and out from the right at its open width.
+          ...(twoPane ? { gridTemplateColumns: showPreview ? "minmax(0, 2.2fr) minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 0fr)" } : {}),
+          ...(over ? { background: "var(--bg-elev-3)", outline: "2px solid var(--accent)", outlineOffset: -2 } : {}),
+        }}
         onDragEnter={onDragOver}
         onDragOver={onDragOver}
         onDragLeave={(e) => {
@@ -693,33 +756,24 @@ export function HomeIndex({
                 </p>
               </div>
             ) : (
-              // Survey's EmptyState (KAL-851): 10px between pieces, 40px 16px padding.
-              <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
-                  style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
-                >
-                  <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-                    <circle cx="7" cy="7" r="4.5" />
-                    <path d="M10.5 10.5 L14 14" />
-                  </svg>
-                </span>
-                <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
-                  {searchWalkthroughsError ?? "No documents match."}
-                </p>
-                {trimmedQuery ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("");
-                    }}
-                    className={buttonClass("ghost")}
-                  >
-                    Clear search
-                  </button>
-                ) : null}
-              </div>
+              // Survey's emptyNotice (DocumentsLedger.jsx): 48px above its
+              // EmptyState, the words and the way out by what emptied it.
+              <HomeEmptyState
+                top={48}
+                testId="home-no-match"
+                icon={!filterOn && !trimmedQuery && labelOnly ? "tag" : "search"}
+                line={searchWalkthroughsError ?? (filterOn && !labelOnly
+                  ? "No documents match these filters"
+                  : trimmedQuery || !labelOnly
+                    ? "No documents match your search"
+                    : `No documents with the label "${filter.labels[0]}"`)}
+                secondaryLabel={filterOn && !labelOnly ? "Clear filters" : trimmedQuery ? "Clear search" : labelOnly ? "Show all files" : undefined}
+                onSecondary={() => {
+                  if (filterOn && !labelOnly) setFilter(EMPTY_HOME_FILTER);
+                  else if (trimmedQuery) setQuery("");
+                  else setFilter(EMPTY_HOME_FILTER);
+                }}
+              />
             )
           ) : shownLayout === "grid" ? (
             <div className="home-tiles" data-home-tiles="">
@@ -803,39 +857,19 @@ export function HomeIndex({
             </div>
           ) : null}
         </div>
-        {showSelectionPane ? (
-          <SelectionPane
-            names={selectedDocs.map((item) => item.name)}
-            actions={bulk.selectActions(selectedDocs)}
-            onClear={() => setSelection(new Set())}
-            onExplain={bulk.explain}
-            onLeaveFocus={() => {
-              // KAL-931 D16: back to a picked row, else the first row, else the list.
-              const main = mainRef.current;
-              const row = main?.querySelector<HTMLElement>("[data-walkthrough-card][aria-pressed='true']")
-                ?? main?.querySelector<HTMLElement>("[data-walkthrough-card]");
-              (row ?? main)?.focus({ preventScroll: true });
-            }}
-          />
-        ) : showPreview ? (
-          <WalkthroughPreviewPane
-            walkthrough={previewWalkthrough}
-            updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
-            onClose={() => setPreviewOpen(false)}
-            onOpen={() => onOpenWalkthrough(previewWalkthrough.id, previewWalkthrough.name)}
-            onShare={onWalkthroughAction ? () => onWalkthroughAction("share", previewWalkthrough) : undefined}
-            onDownload={() => bulk.download([previewWalkthrough])}
-            labels={labels.of(previewWalkthrough.id)}
-            onLabels={(rect, opener) => openLabels([previewWalkthrough], rect, opener)}
-            nowMs={updatedAtReferenceTimeMs}
-          />
-        ) : null}
+        {paneLeaving && keptPane ? (
+          <div inert aria-hidden="true" data-home-pane="" data-pane-leaving="" className="min-w-0 overflow-hidden">
+            {keptPane}
+          </div>
+        ) : paneNode}
       </section>
       {onWalkthroughAction ? (
         <WalkthroughCardMenu
           menu={cardMenu && menuDocs.length ? cardMenu : null}
           count={Math.max(1, menuDocs.length)}
-          extras={["download", "labels"]}
+          extras={phone ? ["details", "download", "labels", "clipboard-copy", "paste"] : ["download", "labels", "clipboard-copy", "paste"]}
+          hasLabels={menuRow ? labels.of(menuRow.id).length > 0 : false}
+          pasteReason={clipboard ? null : "Copy a document first"}
           canDelete={menuDeleteMode !== "off"}
           deleteArchives={menuDeleteMode === "archive"}
           deleteLabel={menuDeleteMode === "mixed" ? "Delete…" : undefined}
@@ -851,17 +885,32 @@ export function HomeIndex({
               openLabels(menuDocs, rect, opener);
               return;
             }
+            // Survey's Copy and Paste: Copy keeps the document, Paste makes
+            // a copy of it (its Duplicate).
+            if (action === "clipboard-copy") {
+              if (menuRow) setClipboard(menuRow);
+              return;
+            }
+            if (action === "paste") {
+              if (clipboard) bulk.runMenuAction("duplicate", [clipboard]);
+              return;
+            }
+            if (action === "details") {
+              if (menuRow) setDetailsId(menuRow.id);
+              return;
+            }
             if (bulk.runMenuAction(action, menuDocs)) return;
             const walkthrough = sourceWalkthroughs.find((item) => item.id === id);
             if (walkthrough) onWalkthroughAction(action, walkthrough);
           }}
         />
       ) : null}
-      {labelPopover ? (
+      {keptLabelPopover ? (
         <LabelPopover
-          anchor={labelPopover.anchor}
-          opener={labelPopover.opener}
-          docs={labelPopover.ids.map((id) => sourceWalkthroughs.find((item) => item.id === id) ?? { id, name: "Document" })}
+          leaving={!labelPopover}
+          anchor={keptLabelPopover.anchor}
+          opener={keptLabelPopover.opener}
+          docs={keptLabelPopover.ids.map((id) => sourceWalkthroughs.find((item) => item.id === id) ?? { id, name: "Document" })}
           labelsByDoc={labels.byDoc}
           onAdd={(ids, added) => labels.add(ids, added)}
           onRemove={(ids, label) => labels.remove(ids, label)}
@@ -896,39 +945,17 @@ function CountWords({ label }: { label: string }) {
 function SharedViewEmpty({ view, onShowAll }: { view: HomeView; onShowAll?: () => void }) {
   const byMe = view === "shared-by-me";
   return (
-    <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center" data-testid="home-view-empty" data-view={view}>
-      <span
-        aria-hidden="true"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
-        style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
-      >
-        {byMe ? (
-          <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="3.5" r="1.8" /><circle cx="4" cy="8" r="1.8" /><circle cx="12" cy="12.5" r="1.8" />
-            <path d="M5.6 7.1l4.8-2.7M5.6 8.9l4.8 2.7" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="6" cy="5.5" r="2.3" /><path d="M1.8 13.5c.5-2.3 2.2-3.6 4.2-3.6s3.7 1.3 4.2 3.6" />
-            <path d="M10.6 3.4a2.2 2.2 0 0 1 0 4.2M12.2 10.2c1 .5 1.7 1.7 2 3.3" />
-          </svg>
-        )}
-      </span>
-      <div className="flex max-w-[320px] flex-col gap-1">
-        <p className="text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
-          {byMe ? "Nothing shared yet" : "Nothing shared with you yet"}
-        </p>
-        <p className="text-[12px] leading-[1.5]" style={{ color: "var(--ink-muted)" }}>
-          {byMe
-            ? "Documents you share with others show here. To share one, open its More menu and choose Share."
-            : "Documents others share with you show here."}
-        </p>
-      </div>
-      {onShowAll ? (
-        <button type="button" onClick={onShowAll} className={buttonClass("word")}>
-          Show all files
-        </button>
-      ) : null}
+    <div data-testid="home-view-empty" data-view={view}>
+      <HomeEmptyState
+        top={96}
+        icon={byMe ? "share" : "users"}
+        line={byMe ? "Nothing shared yet" : "Nothing shared with you yet"}
+        description={byMe
+          ? "Documents you share with others show here. To share one, open its More menu and choose Share."
+          : "Documents others share with you show here."}
+        secondaryLabel={onShowAll ? "Show all files" : undefined}
+        onSecondary={onShowAll}
+      />
     </div>
   );
 }
@@ -950,11 +977,14 @@ function Notice({
       role={kind === "error" ? "alert" : "status"}
       data-home-notice={name}
       data-testid={testId}
-      className="mx-2 mb-2 flex items-center gap-3 rounded-[6px] border px-3 py-2 text-[12px] phone:mx-3"
+      // Survey's note (DocumentsLedger deviceNotice): 8px round it, 8px
+      // corners, 8px 12px inside, 10px gaps, 12px words on a 1.4 line in
+      // full ink.
+      className="mx-2 mb-2 flex items-center gap-2.5 rounded-[8px] border px-3 py-2 text-[12px] leading-[1.4] phone:mx-3"
       style={{
         borderColor: kind === "error" ? "var(--destructive)" : "var(--rule)",
         background: kind === "error" ? "var(--destructive-bg)" : "var(--paper)",
-        color: kind === "error" ? "var(--ink)" : "var(--ink-soft)",
+        color: "var(--ink)",
       }}
     >
       {children}
@@ -970,57 +1000,34 @@ function OneDriveIcon() {
   );
 }
 
-/** The list's card before the first walkthrough: Survey's empty state, a
- * glyph in a raised square, one line, and the way to start. */
+/** The list's card before the first document: Survey's "No documents yet"
+ * (DocumentsLedger.jsx), 96px down, its blue document glyph, one sentence,
+ * New / Import, and the way to Templates. */
 function FirstWalkthrough({
   templateCount,
   uploadDisabled,
-  oneDriveOn,
   onUpload,
-  onOneDrive,
   onJumpToTemplates,
 }: {
   templateCount: number;
   uploadDisabled: boolean;
-  oneDriveOn: boolean;
+  oneDriveOn?: boolean;
   onUpload: () => void;
-  onOneDrive: () => void;
+  onOneDrive?: () => void;
   onJumpToTemplates: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center" data-testid="home-first-walkthrough">
-      <span
-        aria-hidden="true"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
-        style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
-      >
-        <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
-        </svg>
-      </span>
-      <div className="flex max-w-[320px] flex-col gap-1">
-        <p className="text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
-          Drop a floor plan here to start
-        </p>
-        <p className="text-[12px] leading-[1.5]" style={{ color: "var(--ink-muted)" }}>
-          A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on
-          each thing you find.
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-[5px]">
-        <button type="button" onClick={onUpload} disabled={uploadDisabled} className={BUTTON_PRIMARY}>
-          New document
-        </button>
-        {oneDriveOn ? (
-          <button type="button" onClick={onOneDrive} disabled={uploadDisabled} className={BUTTON}>
-            <OneDriveIcon />
-            Open from OneDrive
-          </button>
-        ) : null}
-        <button type="button" onClick={onJumpToTemplates} className={buttonClass("word")}>
-          {templateCount > 0 ? `Templates (${templateCount})` : "Set up a template"}
-        </button>
-      </div>
-    </div>
+    <HomeEmptyState
+      top={96}
+      testId="home-first-walkthrough"
+      icon="document"
+      line="No documents yet"
+      description="Upload a floor plan, or drag one here, to start a walkthrough."
+      actionLabel="New / Import"
+      onAction={onUpload}
+      actionDisabled={uploadDisabled}
+      secondaryLabel={templateCount > 0 ? `Templates (${templateCount})` : "Set up a template"}
+      onSecondary={onJumpToTemplates}
+    />
   );
 }
