@@ -20,6 +20,8 @@ const names = {
   pen: "pen", highlighter: "highlighter", rectangle: "rect", ellipse: "ellipse", cloud: "shapeCloud",
   polygon: "polygon", polyline: "polyline", line: "line", arrow: "arrow", callout: "callout",
   eraser: "eraser", textBox: "textBox",
+  // Home's tab bar and account menu (KAL-945 SH-08), the glyphs Walkthru web's Home rail uses.
+  document: "document", folder: "folder", template: "template", settings: "settings", signout: "signout",
 };
 
 const survey = resolve(process.argv[2] || "../Survey", "src/Icons.jsx");

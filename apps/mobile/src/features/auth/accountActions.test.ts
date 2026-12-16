@@ -1,17 +1,25 @@
 import { beforeEach, expect, it, vi } from "vitest";
+
+const mock = vi.hoisted(() => ({ signOut: vi.fn(), confirm: vi.fn(), toastError: vi.fn() }));
+vi.mock("@/lib/supabase", () => ({ supabase: { auth: { signOut: mock.signOut } } }));
+vi.mock("@/components/dialogStore", () => ({ confirm: mock.confirm }));
+vi.mock("@/components/toastStore", () => ({ toast: { error: mock.toastError } }));
 import { confirmSignOut } from "./accountActions";
 
-const mock = vi.hoisted(() => ({ signOut: vi.fn(), alert: vi.fn() }));
-vi.mock("@/lib/supabase", () => ({ supabase: { auth: { signOut: mock.signOut } } }));
-vi.mock("react-native", () => ({ Alert: { alert: mock.alert } }));
 beforeEach(() => { vi.clearAllMocks(); });
 
+it("asks Survey's question in the app's own dialog and signs out only on yes", async () => {
+  mock.confirm.mockResolvedValueOnce(false);
+  await confirmSignOut();
+  expect(mock.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: "Sign out of Walkthru?", confirmLabel: "Sign out", danger: true }));
+  expect(mock.signOut).not.toHaveBeenCalled();
+});
+
 it.each(["returned", "thrown"])("gives a useful error on a %s sign-out failure", async (failure) => {
+  mock.confirm.mockResolvedValueOnce(true);
   if (failure === "returned") mock.signOut.mockResolvedValueOnce({ error: new Error("offline") });
   else mock.signOut.mockRejectedValueOnce(new Error("offline"));
-  confirmSignOut();
-  expect(mock.signOut).not.toHaveBeenCalled();
-  await mock.alert.mock.calls[0][2][1].onPress();
+  await confirmSignOut();
   expect(mock.signOut).toHaveBeenCalledOnce();
-  expect(mock.alert).toHaveBeenLastCalledWith("Could not sign out", expect.stringContaining("try again"));
+  expect(mock.toastError).toHaveBeenCalledWith(expect.stringContaining("try again"));
 });
