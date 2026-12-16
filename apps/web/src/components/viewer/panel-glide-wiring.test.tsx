@@ -292,7 +292,7 @@ describe("no viewer panel animates a layout property (#907)", () => {
       "right-8 z-20",
     );
     expect(source("zoom-controls.tsx")).toContain(
-      "translate-x-[calc(-1*(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)))] transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)]",
+      "translate-x-[calc(-1*(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px)))] transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)]",
     );
     const pill = source("markup-chrome.css").match(/\.document-view-pill-wrap \{[\s\S]*?\n\}/)?.[0] ?? "";
     expect(pill).toContain("transition: translate var(--motion-panel) var(--ease-out);");

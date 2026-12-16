@@ -747,7 +747,7 @@
 .document-view-pill-wrap {
   position: absolute;
   left: 0;
-  right: calc(var(--notes-rail-width, 0px) + var(--pin-sidebar-width, 0px));
+  right: calc(var(--notes-rail-width, 0px) + var(--pin-sidebar-width, 0px) + var(--properties-dock-width, 0px));
   bottom: 12px;
   z-index: 65;
   display: flex;

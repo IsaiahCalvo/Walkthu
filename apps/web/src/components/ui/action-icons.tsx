@@ -131,3 +131,25 @@ export function MoreDots({ size = 14 }: { size?: number }) {
     </svg>
   );
 }
+
+/**
+ * The one close (and remove) cross, Survey's `close` icon (src/Icons.jsx),
+ * drawn as the dialog's close is (dialog-close-button.tsx): two round-capped
+ * strokes, never a typed ×. 13px is the dialog size.
+ */
+export function CloseIcon({ size = 13 }: { size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+    >
+      <path d="M4 4l8 8M12 4l-8 8" />
+    </svg>
+  );
+}

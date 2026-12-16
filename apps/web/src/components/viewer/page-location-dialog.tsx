@@ -9,11 +9,11 @@ import {
   DIALOG_HEAD,
   DIALOG_INPUT,
   DIALOG_LABEL,
-  DIALOG_SCRIM,
   DIALOG_SUB,
   DIALOG_TITLE,
   buttonClass,
 } from "../dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { createPortal } from "react-dom";
 import { PAGE_LOCATION_FIELD_MAX } from "@walkthrough/shared";
 
@@ -86,8 +86,9 @@ export function PageLocationDialog({
   }
 
   return createPortal(
-    <div
-      className={`${DIALOG_SCRIM} z-[1300]`}
+    <DialogScrim
+      onBack={onClose}
+      className="z-[1300]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -159,7 +160,7 @@ export function PageLocationDialog({
           </button>
         </div>
       </form>
-    </div>,
+    </DialogScrim>,
     document.body,
   );
 }

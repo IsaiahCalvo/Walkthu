@@ -677,7 +677,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 // never seen at rest) to fill the strip the sliding panel
                 // has not yet covered.
                 data-panel-glide="move"
-                className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
+                className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
               />
 
               {/* A tool's options row takes its own band above the plan
@@ -692,6 +692,11 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   ref={viewportRef}
                   data-testid="viewer-viewport"
                   data-active-page-key={activePageKey ?? undefined}
+                  // The page area for the dismiss rules (lib/dismiss-rules.ts,
+                  // R2, Survey's names): a bare press here while a menu is
+                  // open only closes it; the Pan tool is exempt.
+                  data-mobile-pdf-surface=""
+                  data-interaction-mode={activeTool === "pan" ? "Pan" : activeTool}
                   // Clipped with clip-path, not overflow: when a panel takes
                   // its room, the drawing keeps showing in the strip until
                   // the panel slides over it (lib/panel-glide.ts). The left
@@ -699,7 +704,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   data-panel-glide="clip"
                   data-panel-glide-over="left"
                   style={{ touchAction: "none" }}
-                  className={`absolute top-0 bottom-[var(--tool-dock-room,0px)] left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] [clip-path:inset(0)] ${
+                  className={`absolute top-0 bottom-[var(--tool-dock-room,0px)] left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] [clip-path:inset(0)] ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
                       : "cursor-default"

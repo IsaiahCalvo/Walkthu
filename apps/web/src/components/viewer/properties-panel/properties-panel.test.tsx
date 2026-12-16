@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 describe("PropertiesPanel", () => {
-  it("opens automatically when a mark is picked and sends a typed X (#441)", () => {
+  it("opens automatically when a mark is picked and sends a typed X (#441)", async () => {
     act(() => {
       setMarkupPageSize("f:0", { width: 600, height: 400 });
       publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
@@ -66,13 +66,16 @@ describe("PropertiesPanel", () => {
     expect(seen[0]!.changes[0]!.annotationId).toBe("a");
 
     // The shared tooltip, never a native title; no selected grey on hover.
-    const close = screen.getByRole("button", { name: "Close properties" });
-    expect(close.getAttribute("data-tip")).toBe("Close properties");
+    // Survey's header (M6): Pin to side panel, then Collapse menu.
+    expect(screen.getByRole("button", { name: "Pin to side panel" }).getAttribute("data-tip")).toBe("Pin to side panel");
+    const close = screen.getByRole("button", { name: "Collapse menu" });
+    expect(close.getAttribute("data-tip")).toBe("Collapse menu");
     expect(close.hasAttribute("title")).toBe(false);
     expect(close.className).not.toContain("bg-elev-3");
     expect(document.querySelector("[data-testid='properties-panel'] [title]")).toBeNull();
     fireEvent.click(close);
-    expect(screen.queryByTestId("properties-panel")).toBeNull();
+    // It leaves on the panel exit time, then it is gone.
+    await waitFor(() => expect(screen.queryByTestId("properties-panel")).toBeNull());
   });
 
   it("keeps phone Properties open when Escape cancels a field, then closes the sheet", async () => {
@@ -185,5 +188,30 @@ describe("PropertiesPanel", () => {
     expect(screen.getByTestId("tab-1-portal").contains(panel)).toBe(false);
     expect(screen.getByTestId("tab-2-portal").contains(panel)).toBe(true);
     expect(screen.getByTestId("tab-2-zoom").contains(panel)).toBe(false);
+  });
+});
+
+describe("PropertiesPanel pinned to the side panel (M6)", () => {
+  it("docks beside the right rail, makes room for itself, and stays with nothing picked", async () => {
+    const { setPropertiesPanelPinned, resetPropertiesPanelForTests } = await import("./properties-panel-store");
+    resetPropertiesPanelForTests();
+    const scope = document.createElement("div");
+    scope.setAttribute("data-viewer-scope", "");
+    const portal = document.createElement("div");
+    portal.setAttribute("data-popup-portal", "");
+    scope.appendChild(portal);
+    document.body.appendChild(scope);
+    render(<PropertiesPanel walkthroughId="w-pin" />, { container: portal });
+    act(() => setPropertiesPanelPinned(true));
+    const dock = await screen.findByTestId("properties-panel");
+    expect(dock.hasAttribute("data-docked")).toBe(true);
+    expect(dock.className).toContain("w-[260px]");
+    expect(scope.style.getPropertyValue("--properties-dock-width")).toBe("260px");
+    expect(screen.getByText("Pick a mark to see its settings here.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Unpin side panel" })).toBeTruthy();
+    act(() => setPropertiesPanelPinned(false));
+    expect(scope.style.getPropertyValue("--properties-dock-width")).toBe("");
+    resetPropertiesPanelForTests();
+    scope.remove();
   });
 });

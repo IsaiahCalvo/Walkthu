@@ -30,7 +30,7 @@ export const LIGHTBOX_IMAGE_CLASS = "block max-h-full max-w-full object-contain"
 export const LIGHTBOX_VIDEO_CLASS = "block max-h-full max-w-full object-contain";
 
 const NAV_SHAPE =
-  "absolute top-1/2 z-10 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] bg-[var(--paper)] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11 [&>svg]:transition-transform [&>svg]:duration-100 [&>svg]:ease-[var(--ease-state)] hover:[&>svg]:scale-[1.12] active:[&>svg]:scale-[0.88] motion-reduce:[&>svg]:transition-none";
+  "absolute top-1/2 z-10 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] bg-[var(--paper)] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11 [&>svg]:transition-transform [&>svg]:duration-[var(--motion-state)] [&>svg]:ease-[var(--ease-state)] hover:[&>svg]:scale-[1.12] active:[&>svg]:scale-[0.88] motion-reduce:[&>svg]:transition-none";
 
 export const LIGHTBOX_PREV_CLASS = `${NAV_SHAPE} left-2`;
 export const LIGHTBOX_NEXT_CLASS = `${NAV_SHAPE} right-2`;

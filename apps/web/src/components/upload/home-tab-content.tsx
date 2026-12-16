@@ -64,6 +64,7 @@ import { NewDocumentPicker } from "./home/new-document-picker";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
+import { DialogExitHost } from "@/components/dialog-presence";
 import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -982,14 +983,18 @@ export function HomeTabContent({
         </div>
       ) : null}
       {homeSection === "settings" ? (
-        <SettingsView
-          user={user}
-          workspace={workspace}
-          section={settingsSection}
-          onSectionChange={setSettingsSection}
-          onWorkspaceChanged={refreshWorkspace}
-          onClose={() => selectHomeSection(listSection)}
-        />
+        // It fades out as every dialog does, and on a phone Back closes it
+        // (components/dialog-presence.tsx).
+        <DialogExitHost onBack={() => selectHomeSection(listSection)}>
+          <SettingsView
+            user={user}
+            workspace={workspace}
+            section={settingsSection}
+            onSectionChange={setSettingsSection}
+            onWorkspaceChanged={refreshWorkspace}
+            onClose={() => selectHomeSection(listSection)}
+          />
+        </DialogExitHost>
       ) : null}
       <div
         className="min-h-0 flex-1"

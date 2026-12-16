@@ -18,10 +18,10 @@ describe("template panel model (KAL-933)", () => {
 
   it("offers Rename, Duplicate, Share, Delete forever on a template row, each saying why when off", () => {
     expect(templateMenuItems({ readOnly: false, atTemplateLimit: false })).toEqual([
-      { action: "rename", label: "Rename…", disabledReason: undefined },
+      { action: "rename", label: "Rename", disabledReason: undefined },
       { action: "duplicate", label: "Duplicate", disabledReason: undefined },
-      { action: "share", label: "Share…", disabledReason: undefined },
-      { action: "delete", label: "Delete forever…", disabledReason: undefined },
+      { action: "share", label: "Share", disabledReason: undefined },
+      { action: "delete", label: "Delete forever", disabledReason: undefined },
     ]);
     const limited = templateMenuItems({ readOnly: false, atTemplateLimit: true });
     expect(limited.find((item) => item.action === "duplicate")?.disabledReason).toMatch(/Free plan limit/);

@@ -1,5 +1,6 @@
 "use client";
 
+import { CloseIcon } from "@/components/ui/action-icons";
 import {
   useCallback,
   useEffect,
@@ -1118,7 +1119,7 @@ export function FavoriteToolsDock({
                         onClick={() => removeFavorite(favorite)}
                         className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--bg-chrome)] text-[10px] leading-none text-[var(--text-secondary)] shadow"
                       >
-                        ×
+                        <CloseIcon size={9} />
                       </button>
                     ) : null}
                   </div>

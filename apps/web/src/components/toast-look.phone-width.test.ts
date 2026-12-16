@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { TOAST_SPOT } from "./toast-look";
 
@@ -10,7 +12,9 @@ describe("TOAST_SPOT", () => {
     expect(TOAST_SPOT).not.toContain("left-1/2");
   });
 
-  it("sits above the phone's 48px pinned tools bar", () => {
-    expect(TOAST_SPOT).toContain("max-sm:bottom-[72px]");
+  it("on a phone hangs under the top bar, as Survey's does (M8)", () => {
+    const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8");
+    expect(TOAST_SPOT).not.toContain("max-sm:bottom");
+    expect(css).toMatch(/\[data-toast-stack\] \{\s*top: calc\(max\(env\(safe-area-inset-top, 0px\), var\(--toast-chrome-bottom/);
   });
 });

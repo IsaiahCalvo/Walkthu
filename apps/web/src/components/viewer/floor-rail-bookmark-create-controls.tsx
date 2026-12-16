@@ -19,7 +19,8 @@ import {
   newGroupBookmarkDraft,
   type GroupBookmarkDraft,
 } from "./floor-rail-bookmarks-model";
-import { DIALOG_BODY, DIALOG_CARD, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE } from "../dialog-look";
+import { DIALOG_BODY, DIALOG_CARD, DIALOG_HEAD, DIALOG_TITLE } from "../dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { DialogCloseButton } from "../dialog-close-button";
 import { RailIcon } from "./floor-rail-icons";
 import { RAIL_TEXT_MUTED } from "./floor-rail-bookmark-styles";
@@ -228,9 +229,10 @@ function ModalShell({
   }, [onClose, returnFocusRef]);
 
   return (
-    <div
+    <DialogScrim
+      onBack={onClose}
       ref={overlayRef}
-      className={`z-[10000] ${DIALOG_SCRIM}`}
+      className="z-[10000]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -251,7 +253,7 @@ function ModalShell({
         </div>
         <div className={DIALOG_BODY}>{children}</div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }
 
@@ -501,7 +503,7 @@ export function BookmarkGroupModal({
   };
   return (
     <ModalShell
-      title="Create Bookmark Group"
+      title="Create bookmark group"
       onClose={onClose}
       returnFocusRef={returnFocusRef}
     >
@@ -572,7 +574,7 @@ export function BookmarkAddToGroupModal({
     onSave();
   };
   return (
-    <ModalShell title={`Add Bookmarks to ${targetGroupName}`} onClose={onClose}>
+    <ModalShell title={`Add bookmarks to ${targetGroupName}`} onClose={onClose}>
       <GroupDraftList
         drafts={drafts}
         maxSheetNumber={maxSheetNumber}
@@ -587,7 +589,7 @@ export function BookmarkAddToGroupModal({
       />
       <ModalFooter
         error={error}
-        confirmLabel="Add Bookmarks"
+        confirmLabel="Add bookmarks"
         onClose={onClose}
         onSave={handleSave}
       />

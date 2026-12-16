@@ -1,5 +1,6 @@
 "use client";
 
+import { CloseIcon } from "@/components/ui/action-icons";
 import { useRef, useState } from "react";
 import { deriveWalkthroughName } from "@walkthrough/shared";
 
@@ -129,7 +130,7 @@ export function Dropzone({ variant, onFilePicked, disabled }: DropzoneProps) {
             }}
             className="shrink-0 rounded px-1 text-[var(--text-muted)] enabled:hover:text-[var(--text-primary)] disabled:cursor-not-allowed"
           >
-            ×
+            <CloseIcon size={13} />
           </button>
         </div>
       ) : null}

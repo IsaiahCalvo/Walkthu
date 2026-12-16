@@ -79,7 +79,7 @@ describe("Node side panel keyboard", () => {
 
   it("gives media and close buttons room on touch and puts the focus ring around Tag", async () => {
     await renderOpen();
-    const close = screen.getByRole("button", { name: "Close sidebar" });
+    const close = screen.getByRole("button", { name: "Collapse menu" });
     expect(close.classList).toContain("pointer-coarse:h-11");
     expect(close.classList).toContain("pointer-coarse:w-11");
     for (const name of ["Add photo or video", "Add audio"]) {
@@ -91,7 +91,7 @@ describe("Node side panel keyboard", () => {
 
   it("lets the notes section grow with the panel and scrolls the body as needed", async () => {
     await renderOpen();
-    const section = screen.getByRole("heading", { name: "NOTES" }).closest("section");
+    const section = screen.getByRole("heading", { name: "Notes" }).closest("section");
     expect(section?.classList).toContain("flex-1");
     expect(section?.parentElement?.classList).toContain("overflow-y-auto");
     expect(section?.lastElementChild?.classList).toContain("flex-1");

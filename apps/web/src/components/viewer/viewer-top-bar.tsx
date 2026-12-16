@@ -66,7 +66,8 @@ export function ViewerTopBar({
             </span>
           ) : (
           <span>
-            Read-only<span className="phone:hidden"> share view</span>
+            {/* One word for both, as Survey's: View only. */}
+            View only
             {/* The dates don't fit a phone's bar; they would push it wide. */}
             <span className="phone:hidden">
               {shareCreatedAt

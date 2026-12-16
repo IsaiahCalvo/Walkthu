@@ -9,10 +9,10 @@ import {
   DIALOG_FOOT,
   DIALOG_HEAD,
   DIALOG_LABEL,
-  DIALOG_SCRIM,
   DIALOG_TITLE,
   buttonClass,
 } from "@/components/dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import type { TemplateRecord } from "@/lib/walkthroughs";
@@ -187,8 +187,11 @@ export function CategoryDestinationDialog({
   }
 
   return (
-    <div
-      className={`${DIALOG_SCRIM} z-50`}
+    <DialogScrim
+      onBack={() => {
+        if (!pending) onCancel();
+      }}
+      className="z-50"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget && !pending) onCancel();
       }}
@@ -222,6 +225,6 @@ export function CategoryDestinationDialog({
         <div className={`${DIALOG_BODY} pt-4`}>{body}</div>
         <div className={DIALOG_FOOT}>{buttons}</div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }

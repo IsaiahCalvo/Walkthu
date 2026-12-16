@@ -46,6 +46,49 @@ export function usePropertiesPanelOpen(): boolean {
   return useSyncExternalStore(subscribe, isPropertiesPanelOpen, () => false);
 }
 
+/**
+ * Pinned to the side panel (Survey's "Pin to side panel"): the panel docks as
+ * a full-height column beside the right rail, the drawing glides aside for
+ * it, and it stays there with nothing picked. Kept on this device.
+ */
+const PINNED_KEY = "walkthru.propertiesPanelPinned";
+let pinned: boolean | null = null;
+
+export function isPropertiesPanelPinned(): boolean {
+  if (pinned === null) {
+    try {
+      pinned = typeof window !== "undefined" && window.localStorage?.getItem(PINNED_KEY) === "1";
+    } catch {
+      pinned = false;
+    }
+  }
+  return pinned;
+}
+
+export function setPropertiesPanelPinned(next: boolean) {
+  if (isPropertiesPanelPinned() === next) return;
+  pinned = next;
+  try {
+    window.localStorage?.setItem(PINNED_KEY, next ? "1" : "0");
+  } catch {
+    // A private window may refuse; the choice holds for this visit.
+  }
+  // A pin opens it; an unpin leaves it open as the floating card.
+  if (next && propertiesPanelFits()) desktopOpen = true;
+  for (const listener of listeners) listener();
+}
+
+export function usePropertiesPanelPinned(): boolean {
+  return useSyncExternalStore(subscribe, isPropertiesPanelPinned, () => false);
+}
+
+/** For tests. */
+export function resetPropertiesPanelForTests() {
+  desktopOpen = true;
+  phoneOpen = false;
+  pinned = null;
+}
+
 /** The panel asks the walkthrough's stroke layer to save its typed change. */
 export const PROPERTIES_APPLY_EVENT = "walkthrough:properties-apply";
 

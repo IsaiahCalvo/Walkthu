@@ -1,5 +1,9 @@
 "use client";
 
+import { CloseIcon } from "@/components/ui/action-icons";
+import { useBackLayer } from "@/lib/back-layer";
+import { watchLightPopover } from "@/lib/dismiss-rules";
+import { useExitCopyRef } from "@/lib/exit-copy";
 import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-input-settings";
 import { usePhoneWidth } from "./use-phone-width";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
@@ -113,30 +117,32 @@ const COLORS = [
   "#f68a32", "#ffffff", "#858585", "#000000",
 ] as const;
 
+/**
+ * A dock popover follows the shared dismiss rules (lib/dismiss-rules.ts): a
+ * press outside closes it and still does its job, a press on the bare page
+ * only closes it, Escape closes only the topmost thing, and the phone's back
+ * gesture closes it before it leaves the walk.
+ */
 function useDismiss(
   open: boolean,
   ref: RefObject<HTMLDivElement | null>,
   close: () => void,
 ) {
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  }, [close]);
   useEffect(() => {
     if (!open) return;
-    const pointer = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (ref.current?.contains(target)) return;
-      // Command-bar popovers render in a portal, outside the control.
-      if (target instanceof Element && target.closest("[data-tool-dock-popover]")) return;
-      close();
-    };
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-    document.addEventListener("pointerdown", pointer);
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("pointerdown", pointer);
-      document.removeEventListener("keydown", key);
-    };
-  }, [close, open, ref]);
+    return watchLightPopover({
+      contains: (target) =>
+        Boolean(ref.current?.contains(target)) ||
+        // Command-bar popovers render in a portal, outside the control.
+        Boolean(target.closest("[data-tool-dock-popover]")),
+      close: () => closeRef.current(),
+    });
+  }, [open, ref]);
+  useBackLayer(open, () => closeRef.current());
 }
 
 function Popover({
@@ -186,6 +192,9 @@ function Popover({
 
   const surface =
     "rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-2)] shadow-[var(--shadow-popover)]";
+  // It slides 8px from its control as it comes and goes (globals.css,
+  // data-popover; lib/exit-copy.ts).
+  const exitRef = useExitCopyRef("menu", popoverRef);
   if (portal) {
     return (
       <>
@@ -193,8 +202,9 @@ function Popover({
         {typeof document !== "undefined"
           ? createPortal(
               <div
-                ref={popoverRef}
+                ref={exitRef}
                 data-tool-dock-popover=""
+                data-popover=""
                 className={`fixed z-[1000] -translate-x-1/2 ${surface} ${className}`}
                 style={{
                   left: position?.left ?? 0,
@@ -212,6 +222,9 @@ function Popover({
   }
   return (
     <div
+      ref={exitRef}
+      data-popover=""
+      data-side="top"
       className={`absolute bottom-full left-1/2 z-[100] mb-2 -translate-x-1/2 ${surface} ${className}`}
     >
       {children}
@@ -957,7 +970,7 @@ function StampControl({
                       onClick={() => saveWords(custom.filter((word) => word !== text))}
                       className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--bg-elev-2)] text-[10px] leading-none text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                     >
-                      ×
+                      <CloseIcon size={9} />
                     </button>
                   </div>
                 ))}

@@ -51,7 +51,7 @@ import {
 } from "./templates/incoming-shares-hint";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
-import { DIALOG_SCRIM } from "@/components/dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
@@ -1081,8 +1081,9 @@ function ShareLibraryDialog({
 }) {
   const title = kind === "template" ? "Share templates" : "Share categories";
   return (
-    <div
-      className={`${DIALOG_SCRIM} z-50`}
+    <DialogScrim
+      onBack={onCancel}
+      className="z-50"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onCancel();
       }}
@@ -1143,7 +1144,7 @@ function ShareLibraryDialog({
           </button>
         </div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }
 

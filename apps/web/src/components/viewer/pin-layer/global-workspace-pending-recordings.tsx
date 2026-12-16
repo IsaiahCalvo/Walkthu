@@ -50,7 +50,7 @@ export function GlobalWorkspacePendingRecordings({ walkthroughId }: { walkthroug
       className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3"
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
+        <h3 className="text-[12px] font-semibold text-[var(--text-muted)]">
           Saved on this device ({items.length})
         </h3>
         {waiting.length > 0 ? (

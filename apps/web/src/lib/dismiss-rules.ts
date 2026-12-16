@@ -1,0 +1,76 @@
+"use client";
+
+import { useEffect, useRef, type RefObject } from "react";
+import * as rules from "@/vendor/survey-color/components/dismissRules";
+
+/**
+ * Dismiss rules: the one answer to "what does a press outside an open thing
+ * do?", Survey's own (docs/DISMISS-RULES.md, owner ruling 2026-09-23). The
+ * rules and their single registry live in the vendored Survey module
+ * (vendor/survey-color/components/dismissRules.js), which the colour picker,
+ * the selection quick bar and the Node dock already use; this file is its
+ * typed door for the rest of Walkthru, plus a React hook.
+ *
+ * R1 Light popovers never block: a press outside closes the popover AND the
+ *    same press does its own job (presses the other button, picks the mark).
+ * R2 Bare page: a press on the page with nothing under it while a light
+ *    popover is open ONLY closes the popover (no stroke, no Node, no cleared
+ *    selection). Pan is exempt; wheel and two-finger gestures are untouched.
+ *    The page area is the viewer's viewport, marked data-mobile-pdf-surface
+ *    with data-interaction-mode ("Pan" for the Pan tool), as in Survey.
+ * R3 Typing: while you type in a field inside an open popover, the first
+ *    press outside only ends the typing. Openers, fields and tools pass.
+ * R4 Dialogs and sheets block: their scrim takes the press.
+ * R5 Escape closes only the topmost popover, the one opened last.
+ * R6 One light popover at a time (falls out of R1).
+ */
+
+export type DismissReason = "outside" | "bare-page" | "escape" | "typing-ended";
+
+type WatchOptions = {
+  /** The popover's own area, its opener included (a press there is not outside). */
+  contains: (target: Element) => boolean;
+  close: (event: Event, reason: DismissReason) => void;
+  /** False when the popover handles Escape itself. */
+  escape?: boolean;
+};
+
+/** A hand-rolled light popover's whole contract in one call; returns the cleanup. */
+export const watchLightPopover = rules.watchLightPopover as (options: WatchOptions) => () => void;
+
+/** R2: is this press on the bare page area (nothing under it)? */
+export const isBarePagePress = rules.isBarePagePress as (event: Event) => boolean;
+
+export const hasOpenLightPopover = rules.hasOpenLightPopover as () => boolean;
+
+/**
+ * While `open`, the popover follows the dismiss rules. `refs` are its own
+ * areas (the card, a submenu, the button that opened it).
+ */
+export function useLightPopover(
+  open: boolean,
+  {
+    refs,
+    close,
+    escape = true,
+  }: {
+    refs: Array<RefObject<Element | null>>;
+    close: (reason: DismissReason, event: Event) => void;
+    escape?: boolean;
+  },
+) {
+  const closeRef = useRef(close);
+  const refsRef = useRef(refs);
+  useEffect(() => {
+    closeRef.current = close;
+    refsRef.current = refs;
+  });
+  useEffect(() => {
+    if (!open) return undefined;
+    return watchLightPopover({
+      contains: (target) => refsRef.current.some((ref) => Boolean(ref.current?.contains(target))),
+      close: (event, reason) => closeRef.current(reason, event),
+      escape,
+    });
+  }, [open, escape]);
+}

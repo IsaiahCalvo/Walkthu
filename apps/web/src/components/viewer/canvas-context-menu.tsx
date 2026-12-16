@@ -1,5 +1,8 @@
 "use client";
 
+import { useBackLayer } from "@/lib/back-layer";
+import { watchLightPopover } from "@/lib/dismiss-rules";
+import { useExitCopyRef } from "@/lib/exit-copy";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { placeMenuAtPoint, placeSubmenu } from "@/lib/keep-on-screen";
@@ -169,6 +172,11 @@ export function CanvasContextMenu({
   const items = tidyCanvasMenu(rawItems);
   const ref = useRef<HTMLDivElement | null>(null);
   const subRef = useRef<HTMLDivElement | null>(null);
+  // It leaves the way it came (lib/exit-copy.ts), and the phone's back
+  // gesture closes it before it leaves the walk.
+  const menuExitRef = useExitCopyRef("menu", ref);
+  const subExitRef = useExitCopyRef("menu", subRef);
+  useBackLayer(true, onClose);
   const [open, setOpen] = useState<{ index: number; row: RowBox; focusFirst: boolean } | null>(null);
   const openRowRef = useRef<HTMLButtonElement | null>(null);
   const hoverTimer = useRef<number | null>(null);
@@ -190,27 +198,22 @@ export function CanvasContextMenu({
         (ref.current && ref.current.contains(target as Node)) ||
           (subRef.current && subRef.current.contains(target as Node)),
       );
-    const onPointerDown = (event: PointerEvent) => {
-      if (!inside(event.target)) onClose();
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
-    };
+    // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
+    // the menu and still does its job (R1), a press on the bare page only
+    // closes it (R2), and Escape closes only the topmost thing (R5).
+    const stopWatching = watchLightPopover({
+      contains: (target) => inside(target),
+      close: () => onClose(),
+    });
     const onScroll = (event: Event) => {
       if (inside(event.target)) return;
       onClose();
     };
-    window.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("wheel", onScroll, { capture: true, passive: true });
     window.addEventListener("resize", onClose);
     enabledRows(ref.current)[0]?.focus({ preventScroll: true });
     return () => {
-      window.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("keydown", onKeyDown, true);
+      stopWatching();
       window.removeEventListener("wheel", onScroll, true);
       window.removeEventListener("resize", onClose);
     };
@@ -303,7 +306,7 @@ export function CanvasContextMenu({
   return createPortal(
     <>
       <div
-        ref={ref}
+        ref={menuExitRef}
         role="menu"
         aria-label={drilled ? drilled.label : label}
         data-canvas-menu=""
@@ -384,7 +387,7 @@ export function CanvasContextMenu({
       </div>
       {subItems && openItem && !touch ? (
         <div
-          ref={subRef}
+          ref={subExitRef}
           data-keep-on-screen={selectionTarget ? "off" : undefined}
           role="menu"
           aria-label={openItem.label}

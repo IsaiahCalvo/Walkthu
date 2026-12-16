@@ -1,5 +1,8 @@
 "use client";
 
+import { useBackLayer } from "@/lib/back-layer";
+import { useLightPopover } from "@/lib/dismiss-rules";
+import { useExitCopyRef } from "@/lib/exit-copy";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
@@ -101,35 +104,27 @@ export function DocumentViewPill({
     queueMicrotask(() => setSpreadsEnabled(isWebFeatureOn("page-spreads")));
   }, []);
 
-  useEffect(() => {
-    if (!pickerOpen && !viewOpen) return;
-
-    function onPointerDown(event: PointerEvent) {
-      if (!pillRef.current?.contains(event.target as Node)) {
-        setPickerOpen(false);
-        setViewOpen(false);
-      }
-    }
-
-    // Bubble so nested menus inside ViewCardBody (e.g. Page grid) take Escape first.
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      if (pickerOpen) {
-        setPickerOpen(false);
-        pickerButtonRef.current?.focus();
-      } else if (viewOpen) {
-        setViewOpen(false);
-        viewButtonRef.current?.focus();
-      }
-    }
-
-    window.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [pickerOpen, viewOpen]);
+  // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
+  // the open card and still does its job, a press on the bare page only
+  // closes it, and Escape closes only the topmost thing (a menu inside the
+  // View card first), giving focus back to the card's button.
+  useLightPopover(pickerOpen || viewOpen, {
+    refs: [pillRef],
+    close: (reason) => {
+      const wasPicker = pickerOpen;
+      setPickerOpen(false);
+      setViewOpen(false);
+      if (reason !== "escape") return;
+      (wasPicker ? pickerButtonRef : viewButtonRef).current?.focus();
+    },
+  });
+  useBackLayer(pickerOpen || viewOpen, () => {
+    setPickerOpen(false);
+    setViewOpen(false);
+  });
+  // Each card rises 8px out of the pill as it comes and sinks back as it goes.
+  const pickerExitRef = useExitCopyRef<HTMLDivElement>("menu");
+  const viewExitRef = useExitCopyRef<HTMLDivElement>("menu");
 
   useEffect(() => {
     if (pickerOpen) {
@@ -300,7 +295,9 @@ export function DocumentViewPill({
 
         {pickerOpen ? (
           <div
+            ref={pickerExitRef}
             data-testid="document-view-pill-picker-menu"
+            data-menu-motion="up"
             className="document-view-pill__popover document-view-pill__picker-popover"
           >
             {sheetEntries.length > 1 ? (
@@ -379,7 +376,9 @@ export function DocumentViewPill({
 
         {viewOpen ? (
           <div
+            ref={viewExitRef}
             data-testid="fit-menu"
+            data-menu-motion="up"
             role={viewCard ? "dialog" : undefined}
             aria-label={viewCard ? "View" : undefined}
             className="document-view-pill__popover document-view-pill__view-popover"

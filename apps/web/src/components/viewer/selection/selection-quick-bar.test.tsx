@@ -179,8 +179,8 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     await waitFor(() => expect(bar.dataset.visible).toBe("true"));
     expect(bar.dataset.phone).toBe("true");
     const names = Array.from(bar.querySelectorAll("button")).map((button) => button.getAttribute("aria-label"));
-    expect(names).toEqual(["Duplicate", "Delete", "Properties", "More"]);
-    fireEvent.click(screen.getByRole("button", { name: "Properties" }));
+    expect(names).toEqual(["Duplicate", "Delete", "Expand menu", "More"]);
+    fireEvent.click(screen.getByRole("button", { name: "Expand menu" }));
     expect(onProperties).toHaveBeenCalledTimes(1);
   });
 

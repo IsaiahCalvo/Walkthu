@@ -103,3 +103,51 @@ describe("viewer toast stack (KAL-865)", () => {
     expect(templates).not.toMatch(/translate-y-2 opacity-0 duration-\[var\(--motion-toast-exit\)\]/);
   });
 });
+
+describe("one toast clock (M8, Survey's TOAST_DURATION_MS)", () => {
+  it("keeps news up 3s and an error 9s, and pauses under the mouse", () => {
+    const done = vi.fn();
+    const { rerender } = render(
+      <StackedToast show kind="info" onDone={done}>
+        <div data-testid="t">Saved</div>
+      </StackedToast>,
+    );
+    act(() => {
+      vi.advanceTimersByTime(2900);
+    });
+    expect(done).not.toHaveBeenCalled();
+    // The mouse over it holds the clock.
+    const row = screen.getByTestId("t").parentElement!;
+    act(() => {
+      row.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
+      row.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+    });
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(done).not.toHaveBeenCalled();
+    act(() => {
+      row.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse" }));
+      row.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+    });
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(done).toHaveBeenCalledTimes(1);
+
+    const error = vi.fn();
+    rerender(
+      <StackedToast show kind="error" onDone={error}>
+        <div>Not saved</div>
+      </StackedToast>,
+    );
+    act(() => {
+      vi.advanceTimersByTime(8900);
+    });
+    expect(error).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(error).toHaveBeenCalledTimes(1);
+  });
+});

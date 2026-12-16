@@ -42,7 +42,9 @@ describe("NodeChangeNotice", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use my move" }));
     expect(dispatch).toHaveBeenLastCalledWith({ type: "NODE_POSITION_OPTIMISTIC", pinId: "n1", xPct: 0.2, yPct: 0.3 });
     expect(outbox.saveNodeChange).toHaveBeenCalledWith("w1", "n1", { xPct: 0.2, yPct: 0.3 });
-    expect(screen.queryByTestId("node-change-notice")).toBeNull();
+    // It fades out as a row of the toast stack: leaving, then gone.
+    const leaving = screen.queryByTestId("node-change-notice");
+    expect(leaving === null || leaving.hasAttribute("data-leaving")).toBe(true);
   });
 
   it("brings back a Node whose delete was refused and offers to delete it anyway", async () => {
@@ -109,7 +111,8 @@ describe("NodeChangeNotice placement", () => {
 
     const notice = screen.getByTestId("node-change-notice");
     expect(page.contains(notice)).toBe(false);
-    expect(notice.parentElement?.parentElement).toBe(document.body);
+    // A row of the one toast stack, which sits on the body (M8).
+    expect(notice.closest("[data-toast-stack]")?.parentElement).toBe(document.body);
     page.remove();
   });
 });
