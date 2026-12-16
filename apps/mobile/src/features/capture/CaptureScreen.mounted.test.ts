@@ -78,7 +78,8 @@ vi.mock("./PlanControls", () => ({
   FadeSwap: block, PlanSlider: () => null,
 }));
 vi.mock("./ToolSettingsSheet", () => ({
-  ToolSettingsSheet: ({ tool, panel }: { tool: string | null; panel: string }) => tool ? h("section", {}, "Tool settings " + tool + " " + panel) : null,
+  ToolSettingsSheet: ({ tool, panel, onClose }: { tool: string | null; panel: string; onClose: () => void }) =>
+    tool ? h("section", {}, "Tool settings " + tool + " " + panel, h("button", { onClick: onClose }, "Close tool settings")) : null,
 }));
 vi.mock("./RecordingPanel", () => ({ RecordingPanel: () => null }));
 vi.mock("./PdfPageSearch", () => ({ PdfPageSearch: () => null }));
@@ -91,7 +92,7 @@ vi.mock("./SavedPdfPage", () => ({ SavedPdfPage: () => null }));
 vi.mock("./pdfDocument", () => ({ loadComments: fx.loadComments, postComment: fx.postComment }));
 vi.mock("./PlanView", () => ({
   PlanView: ({ panOnly, nodes, onTapNode, selectedNodeId, zoomControls, paper, drawTool, marks, onSelectMark, onDraw, adjustment }: {
-    panOnly?: boolean; adjustment?: { mark: PlanMark };
+    panOnly?: boolean; adjustment?: { mark: PlanMark; readOnly?: boolean; actions?: Record<string, (() => void) | undefined> };
     onDraw: (path: unknown[], width: number, height: number, zoom: number) => void;
     marks: { id: string }[]; onSelectMark?: (mark: unknown) => void;
     drawTool?: string;
@@ -101,7 +102,10 @@ vi.mock("./PlanView", () => ({
   }) => {
     fx.adjustment(adjustment);
     useImperativeHandle(zoomControls, () => ({ percent: () => 175, apply: fx.zoom }));
-    return h("div", { "data-testid": "plan", "data-pan": panOnly, "data-adjusting": adjustment?.mark.id, "data-tool": drawTool, "data-paper": paper, "data-selected": selectedNodeId },
+    return h("div", { "data-testid": "plan", "data-pan": panOnly, "data-adjusting": adjustment && !adjustment.readOnly ? adjustment.mark.id : undefined,
+      "data-picked": adjustment?.mark.id, "data-tool": drawTool, "data-paper": paper, "data-selected": selectedNodeId },
+    adjustment?.actions ? [["duplicate", "Duplicate"], ["remove", "Delete"], ["more", "More markup actions"]].map(([key, label]) =>
+      adjustment.actions![key!] ? h("button", { key, onClick: adjustment.actions![key!] }, label) : null) : null,
     drawTool === "polygon" || drawTool === "polyline" ? [
       { xPct: 0.5, yPct: 0.3 }, { xPct: 0.8, yPct: 0.7 },
     ].map((point, index) => h("button", { key: index, onClick: () => onDraw([point], 800, 400, 2) }, "Corner " + (index + 2))) : null,
@@ -207,6 +211,8 @@ async function ready() {
   await waitFor(() => expect(fx.loadFloors).toHaveBeenCalled());
 }
 function tap(name: string | RegExp) { fireEvent.click(screen.getByRole("button", { name })); }
+/** Selects a mark in place, then opens its menu from the quick bar's More. */
+function openMark(id: string) { tap("Select " + id); tap("More markup actions"); }
 function type(input: HTMLElement, value: string) { fireEvent.change(input, { target: { value } }); }
 
 it("saves an off-page synced note by ID without changing the node for the next note", async () => {
@@ -885,13 +891,13 @@ const planMark = {
 it("keeps recording, cancels Delete, and confirms only the chosen mark with Undo available", async () => {
   fx.marks.mockReturnValue([planMark, { ...planMark, id: "another" }]);
   await mountRecording();
-  tap("Select box");
+  openMark("box");
   expect(screen.getByText("Rectangle")).toBeTruthy();
   expect(screen.getByText("2.25 pt · 50% opacity")).toBeTruthy();
   tap("Delete");
   tap("Cancel");
   expect(fx.markRemove).not.toHaveBeenCalled();
-  tap("Select box");
+  openMark("box");
   tap("Delete");
   await act(async () => tap("Delete markup"));
   expect(fx.markRemove.mock.calls).toEqual([[planMark]]);
@@ -906,7 +912,7 @@ it("does not overlap Duplicate actions and leaves a failed action visible for re
   const pending = Promise.withResolvers<void>();
   fx.markDuplicate.mockReturnValueOnce(pending.promise);
   await ready();
-  tap("Select box");
+  openMark("box");
   tap("Duplicate");
   tap("Duplicate");
   expect(fx.markDuplicate.mock.calls).toEqual([[planMark]]);
@@ -922,7 +928,7 @@ it.each([true, false])("offers no edits on a view-only markup (locked %s)", asyn
   fx.marks.mockReturnValue([{ ...planMark, stroke: { ...planMark.stroke, locked } }]);
   fx.markEdit.mockReturnValue(locked);
   await ready();
-  tap("Select box");
+  openMark("box");
   expect(screen.getByText(locked ? "Locked markup" : "View only on this device.")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Duplicate" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
@@ -934,13 +940,13 @@ it.each([true, false])("offers no edits on a view-only markup (locked %s)", asyn
 it("does not retarget a Delete confirmation after a revision change or page turn", async () => {
   fx.marks.mockReturnValue([planMark]);
   await ready();
-  tap("Select box");
+  openMark("box");
   tap("Delete");
   fx.marks.mockReturnValue([{ ...planMark, version: 8 }]);
   tap(/Save status/);
   await act(async () => tap("Retry now"));
   expect(screen.queryByRole("button", { name: "Delete markup" })).toBeNull();
-  tap("Select box");
+  openMark("box");
   expect(screen.queryByRole("button", { name: "Delete markup" })).toBeNull();
   expect(screen.getByRole("button", { name: "Duplicate" })).toBeTruthy();
   tap("Next page");
@@ -958,7 +964,7 @@ it("allows a tap in Pan or Select and keeps node taps on their original sheet", 
   tap("Draw");
   expect(screen.queryByText("Select box")).toBeNull();
   tap("Select");
-  tap("Select box");
+  openMark("box");
   tap("Dismiss");
   tap("Pin Lobby");
   expect(screen.queryByText("Rectangle")).toBeNull();
@@ -1027,7 +1033,7 @@ it("edits a selected callout in place, retaining its frame, path, leader and ide
     text: { ...existingCallout.stroke.text!, format } } };
   fx.marks.mockReturnValue([planMark, mark]);
   await ready();
-  tap("Select callout");
+  openMark("callout");
   expect(screen.getByText("0.75 pt border · 100% opacity")).toBeTruthy();
   tap("Edit");
   const save = () => screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement;
@@ -1057,7 +1063,7 @@ it.each(["rectangle", "ellipse", "pen", "line", "arrow", "highlighter"] as const
     const mark: PlanMark = { ...planMark, kind: tool === "highlighter" ? "highlighter" : "pen", stroke };
     fx.marks.mockReturnValue([mark, existingCallout]);
     await ready();
-    tap("Select box");
+    openMark("box");
     tap("Edit");
     const highlighter = tool === "highlighter";
     tap(highlighter ? "Pink" : "Blue");
@@ -1075,7 +1081,7 @@ it("keeps an edit through a failed save, prevents double writes and lets the own
   const pending = Promise.withResolvers<void>();
   fx.markUpdate.mockReturnValueOnce(pending.promise);
   await ready();
-  tap("Select callout");
+  openMark("callout");
   tap("Edit");
   type(screen.getByLabelText("Callout text"), "Replace sign");
   tap("Save changes");
@@ -1096,7 +1102,7 @@ it.each(["locked", "unsupported", "viewer"] as const)("hides edits and adjustmen
   fx.markEdit.mockReturnValue(mode !== "viewer");
   fx.canUpdate.mockReturnValue(mode !== "unsupported");
   await ready();
-  tap("Select callout");
+  openMark("callout");
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Adjust" })).toBeNull();
   expect(screen.getByRole("button", { name: "More tools on web" })).toBeTruthy();
@@ -1106,14 +1112,14 @@ it.each(["locked", "unsupported", "viewer"] as const)("hides edits and adjustmen
 it("never reuses drafts across a same-version content replacement", async () => {
   fx.marks.mockReturnValue([existingCallout]);
   await ready();
-  tap("Select callout");
+  openMark("callout");
   tap("Edit");
   type(screen.getByLabelText("Callout text"), "Old draft");
   fx.marks.mockReturnValue([{ ...existingCallout, stroke: makeStroke("callout", linePoints, "New server text") }]);
   tap(/Save status/);
   await act(async () => tap("Retry now"));
   expect(screen.queryByText("Save changes")).toBeNull();
-  tap("Select callout");
+  openMark("callout");
   tap("Edit");
   expect((screen.getByLabelText("Callout text") as HTMLInputElement).value).toBe("New server text");
   tap("Cancel");
@@ -1125,14 +1131,14 @@ it("a late save never closes a newer selection", async () => {
   fx.markUpdate.mockReturnValueOnce(pending.promise);
   fx.marks.mockReturnValue([existingCallout, planMark]);
   await ready();
-  tap("Select callout");
+  openMark("callout");
   tap("Edit");
   tap("Blue");
   tap("Save changes");
   fx.marks.mockReturnValue([planMark]);
   tap(/Save status/);
   await act(async () => tap("Retry now"));
-  tap("Select box");
+  openMark("box");
   await act(async () => pending.resolve());
   expect(screen.getByText("Rectangle")).toBeTruthy();
 });
@@ -1143,7 +1149,7 @@ it("preserves a hidden callout border and significant whitespace when changing o
   fx.marks.mockReturnValue([mark]);
   fx.canUpdate.mockImplementation(updatablePlanMark);
   await ready();
-  tap("Select callout");
+  openMark("callout");
   expect(screen.getByText("No border")).toBeTruthy();
   tap("Edit");
   expect(screen.queryByText("Border width")).toBeNull();
@@ -1163,16 +1169,32 @@ it("preserves a hidden callout border and significant whitespace when changing o
 it("discarding edits cancels without making a local change", async () => {
   fx.marks.mockReturnValue([existingCallout]);
   await ready();
-  tap("Select callout");
+  openMark("callout");
   tap("Edit");
   type(screen.getByLabelText("Callout text"), "Draft");
   tap("Cancel");
   act(() => fx.alert.mock.calls[0]![2][1].onPress());
   expect(screen.queryByText("Save changes")).toBeNull();
   expect(fx.markUpdate).not.toHaveBeenCalled();
-  tap("Select callout");
+  // Closing the menu leaves the callout selected in place.
+  expect(screen.getByTestId("plan").dataset.picked).toBe("callout");
+  tap("More markup actions");
   tap("Edit");
   expect((screen.getByLabelText("Callout text") as HTMLInputElement).value).toBe("Original");
+});
+
+it("selects a mark in place with a quick bar: Delete runs at once, a hold or a double tap opens the menu", async () => {
+  fx.marks.mockReturnValue([planMark, existingCallout]);
+  await ready();
+  tap("Select box");
+  expect(screen.getByTestId("plan").dataset.picked).toBe("box");
+  expect(screen.queryByText("Rectangle")).toBeNull();
+  await act(async () => tap("Delete"));
+  expect(fx.markRemove.mock.calls).toEqual([[planMark]]);
+  expect(fx.alert).not.toHaveBeenCalled();
+  tap("Select callout");
+  act(() => fx.adjustment.mock.calls.at(-1)![0].actions.tap());
+  expect(screen.getByLabelText("Callout text")).toBeTruthy();
 });
 
 it("hands only the selected mark to Adjust and releases it after a new version arrives", async () => {
@@ -1180,7 +1202,6 @@ it("hands only the selected mark to Adjust and releases it after a new version a
   fx.marks.mockReturnValue([existingCallout, planMark]);
   await ready();
   tap("Select callout");
-  tap("Adjust");
   const adjusted = () => screen.getByTestId("plan").getAttribute("data-adjusting");
   expect(adjusted()).toBe(existingCallout.id);
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
@@ -1197,8 +1218,10 @@ it("keeps malformed open polygons out of both native edit modes", async () => {
   fx.marks.mockReturnValue([{ ...planMark, stroke: { ...stroke, shape: { kind: "polygon" } } }]);
   await ready();
   tap("Select box");
+  expect(screen.getByTestId("plan").dataset.adjusting).toBeUndefined();
+  tap("More markup actions");
   expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Adjust" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Rotate" })).toBeNull();
   expect(screen.getByRole("button", { name: "More tools on web" })).toBeTruthy();
 });
 
@@ -1207,10 +1230,12 @@ it("preserves Adjust through zoom and disables history until the session ends", 
   fx.marks.mockReturnValue([existingCallout]);
   await ready();
   tap("Select callout");
-  tap("Adjust");
   const adjustment = () => fx.adjustment.mock.calls.at(-1)![0];
   const initial = adjustment();
   expect(initial.mark).toBe(existingCallout);
+  // A selection alone leaves history alone; an unsaved drag holds it.
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Undo markup" }).disabled).toBe(false);
+  act(() => initial.onChange(true));
   for (const action of ["Undo markup", "Redo markup"]) {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: action }).disabled).toBe(true);
     tap(action);
@@ -1234,7 +1259,6 @@ it("preserves Adjust through zoom and disables history until the session ends", 
   tap("Redo markup");
   expect(fx.undo.mock.calls).toEqual([["undo"], ["redo"]]);
   tap("Select callout");
-  tap("Adjust");
   act(() => initial.close());
   await expect(initial.save(initial.mark.stroke)).rejects.toThrow("Select the markup again.");
   expect(adjustment().mark).toBe(initial.mark);
@@ -1245,7 +1269,6 @@ it.each(["page", "permission", "stroke"] as const)("drops a stale adjustment aft
   fx.marks.mockReturnValue([existingCallout]);
   await ready();
   tap("Select callout");
-  tap("Adjust");
   expect(screen.getByTestId("plan").dataset.adjusting).toBe("callout");
   if (reason === "page") {
     tap("Next page");
@@ -1271,7 +1294,7 @@ it("opens the saved copy by identity, explains web-only actions and asks the use
   await ready();
   tap("More document options");
   tap("North floor");
-  tap("Select callout");
+  openMark("callout");
   tap("More tools on web");
   await screen.findByText(/North floor · Page 1 of 3/);
   expect(screen.getByText(/Select the mark again/)).toBeTruthy();
@@ -1292,7 +1315,7 @@ it("does not lose a live Adjust preview by opening a web, export or floor action
   fx.loadFloors.mockResolvedValue({ data: [floor, webFloor] });
   await ready();
   tap("Select callout");
-  tap("Adjust");
+  act(() => fx.adjustment.mock.calls.at(-1)![0].onChange(true));
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Share" }).disabled).toBe(true);
   tap("More document options");
   for (const label of ["More tools on web", "Upload floor plan", "North floor"]) {
@@ -1323,7 +1346,6 @@ it("protects an unsaved adjustment from page changes, sheet changes and sync unt
   await ready();
   tap("Next page");
   tap("Select callout");
-  tap("Adjust");
   const edit = fx.adjustment.mock.calls.at(-1)![0];
   act(() => edit.onChange(true));
   for (const action of ["Back to documents", "Previous page", "Page 2 of 2. Go to page", "Place nodes",
@@ -1350,7 +1372,6 @@ it("unlocks Next after a cancelled drag and ignores a stale adjustment callback"
   fx.marks.mockReturnValue([existingCallout]);
   await ready();
   tap("Select callout");
-  tap("Adjust");
   const edit = fx.adjustment.mock.calls.at(-1)![0];
   act(() => edit.onChange(true));
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next page" }).disabled).toBe(true);
@@ -1358,7 +1379,6 @@ it("unlocks Next after a cancelled drag and ignores a stale adjustment callback"
   tap("Next page");
   tap("Previous page");
   tap("Select callout");
-  tap("Adjust");
   act(() => edit.onChange(true));
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next page" }).disabled).toBe(false);
 });
@@ -1370,7 +1390,7 @@ it("edits plain text without adding a callout frame or a leader", async () => {
     geometry: { type: "centerline", segments: [raw.points] } } };
   fx.marks.mockReturnValue([mark]);
   await ready();
-  tap("Select label");
+  openMark("label");
   tap("Edit");
   const input = screen.getByLabelText("Text");
   type(input, "   ");
@@ -1391,7 +1411,7 @@ it("keeps the draft and retry identity when posting a reply on a selected mark f
     { ...root, id: "reply", thread_id: root.id, author_id: "me", body: "Yes please" }]);
   fx.postComment.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(undefined);
   await ready();
-  tap("Select callout");
+  openMark("callout");
   tap("Comment");
   await screen.findByText("Move this?");
   const target = { userId: "me", walkthroughId: "walk", floorId: "f", pageIndex: 0, annotationId: "callout" };
@@ -1462,7 +1482,7 @@ it("opens the floating tools from the plan and keeps pen settings separate from 
   tap("pen");
   tap("Stroke color");
   expect(screen.getByText("Tool settings pen color")).toBeTruthy();
-  tap("Tool settings");
+  tap("Close tool settings");
   tap("Stroke width");
   tap("5 pt");
   expect(screen.getByText("5 pt")).toBeTruthy();
@@ -1600,7 +1620,7 @@ it("keeps a no-op sync out of the editor and restores each drawing group after P
 
 it("closes the newest plan layer on Android Back before leaving the document", async () => {
   await ready();
-  const back = () => act(() => { fx.backHandler.mock.calls.at(-1)![1](); });
+  const back = () => act(() => { (fx.backHandler.mock.calls.at(-1) as unknown as [string, () => boolean])[1](); });
   tap("Pages");
   expect(screen.getByRole("button", { name: "Close drawer" })).toBeTruthy();
   tap("View options");

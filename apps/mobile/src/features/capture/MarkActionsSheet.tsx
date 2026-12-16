@@ -14,7 +14,7 @@ function nameOf(mark: PlanMark) {
   return typeof kind === "string" && kind ? kind[0]!.toUpperCase() + kind.slice(1) : "Markup";
 }
 
-export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, selectMore, duplicate, remove, close, more, comment, dismissRef, startEditing = false }: {
+export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, selectMore, duplicate, remove, close, more, comment, dismissRef, startEditing = false }: {
   mark: PlanMark | null;
   /** Filled with this sheet's own dismiss, so Android Back takes the same path as a tap outside. */
   dismissRef?: MutableRefObject<(() => void) | null>;
@@ -23,7 +23,8 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, s
   canEdit: boolean;
   canUpdate: boolean;
   update: (mark: PlanMark, stroke: MarkStroke) => Promise<void>;
-  onAdjust?: (mark: PlanMark) => void;
+  /** Turn on the angle grip on the plan. */
+  onRotate?: (mark: PlanMark) => void;
   selectMore?: (mark: PlanMark) => void;
   duplicate: (mark: PlanMark) => Promise<void>;
   remove: (mark: PlanMark) => Promise<void>;
@@ -109,7 +110,7 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, s
                   <>
                     <Button label="Edit" kind="primary" disabled={busy}
                       onPress={() => { setDraft(markFields(mark.stroke)); setError(""); }} />
-                    {onAdjust ? <Button label="Adjust" disabled={busy} onPress={() => onAdjust(mark)} /> : null}
+                    {onRotate && !mark.stroke.text ? <Button label="Rotate" disabled={busy} onPress={() => onRotate(mark)} /> : null}
                   </>
                 ) : null}
                 {!confirming && adjustable && selectMore && batchEligible(mark) ? (

@@ -413,8 +413,14 @@ export function CaptureScreen({
 
   const [sheet, setSheet] = useState<"pins" | "node" | "notes" | "category" | "nodes" | "pages" | "share" | "webTools" | "mark" | "pdf" | null>(null);
   type MarkPick = { scope: string; mark: PlanMark };
+  // The mark selected in place (Survey's selection): handles at once, a small
+  // quick bar, and the full mark menu from More, a long press or a double tap.
   const [pickedMark, setPickedMark] = useState<MarkPick | null>(null);
-  const [adjustment, setAdjustment] = useState<MarkPick | null>(null);
+  // After our own write the mark has a new version: the selection follows it.
+  const followSelection = useRef<string | null>(null);
+  const [rotating, setRotating] = useState(false);
+  const [editRequest, setEditRequest] = useState(false);
+  const lastMarkTap = useRef<{ id: string; at: number } | null>(null);
   // A floor can replace its PDF without changing its page numbers.
   const currentFloor = floors.find(floor => floor.id === floorId);
   const markScope = JSON.stringify([session.user.id, currentFloor?.active_asset_id,
@@ -438,12 +444,13 @@ export function CaptureScreen({
   }
   const pdfPages = useMemo(() => pages.filter(page => !page.blank), [pages]);
   const pdfStart = pdfPages.findIndex(page => page.pageIndex === pageIndex);
-  const selectedMark = sheet === "mark" ? liveMark(pickedMark) : null;
+  const pickedLive = liveMark(pickedMark);
+  const selectedMark = sheet === "mark" ? pickedLive : null;
   // Zoom lives in the View card, a popover, so the sheet stays closed. Keep the
   // same mark object while it is open: PlanView uses that identity to keep the
   // unsaved drag preview.
-  const adjusting = adjustment && sheet === null && liveMark(adjustment) &&
-    annotations.canUpdate(adjustment.mark) ? adjustment : null;
+  const selection = pickedLive && sheet === null ? pickedMark : null;
+  const adjusting = selection && annotations.canUpdate(selection.mark) ? selection : null;
   // Page arrows still work on an untouched selection. Once a drag changes
   // it, protect that exact preview until Done or Cancel, including on retry.
   const [changedAdjustment, setChangedAdjustment] = useState<MarkPick | null>(null);
@@ -453,9 +460,36 @@ export function CaptureScreen({
     activeAdjustment.current = adjusting;
     return () => { activeAdjustment.current = null; };
   }, [adjusting]);
+  // A selection that went stale (another device, another page, another tool)
+  // is dropped, unless it is our own write that is still landing.
   useEffect(() => {
-    if (adjustment && !adjusting) setAdjustment(current => current === adjustment ? null : current);
-  }, [adjustment, adjusting]);
+    if (!pickedMark || pickedLive) return;
+    const follow = followSelection.current;
+    if (follow === pickedMark.mark.id) {
+      const next = annotations.visible.find(mark => mark.id === follow && mark.version > pickedMark.mark.version && !mark.deleted_at);
+      if (next && pickedMark.scope === markScope) {
+        followSelection.current = null;
+        setPickedMark({ scope: markScope, mark: next });
+      }
+      return;
+    }
+    setRotating(false);
+    setPickedMark(current => current === pickedMark ? null : current);
+  }, [pickedMark, pickedLive, annotations.visible, markScope]);
+  function openMarkMenu(edit: boolean) {
+    setEditRequest(edit);
+    setSheet("mark");
+  }
+  /** A second tap on a selected text mark within 350ms opens its editor (Survey's L2). */
+  function tapMark(mark: PlanMark, selected: boolean) {
+    const now = Date.now();
+    const again = selected && lastMarkTap.current?.id === mark.id && now - lastMarkTap.current.at < 350;
+    lastMarkTap.current = { id: mark.id, at: now };
+    if (again && mark.stroke.text && annotations.canUpdate(mark)) openMarkMenu(true);
+  }
+  function reportMarkError(error: unknown) {
+    setSyncMessage(error instanceof Error ? error.message : "Couldn’t change the mark. Try again.");
+  }
   useEffect(() => {
     if (sheet === "mark" && !selectedMark) {
       setPickedMark(null);
@@ -529,7 +563,7 @@ export function CaptureScreen({
   ] as const;
   useLayoutGlide(drawTray ? group?.[0] ?? "measure" : "", reduceMotion);
   function railChoice(label: string, icon: SurveyIconName, active: boolean, pick: () => void, disabled = false) {
-    return <IconButton key={label} label={label} active={active} disabled={disabled || Boolean(adjusting)}
+    return <IconButton key={label} label={label} active={active} disabled={disabled || dirtyAdjustment}
       style={styles.railButton} onPress={pick}>
       <SurveyIcon name={icon} size={VIEWER.railGlyph} color={active ? colors.accent : colors.inkSoft} />
     </IconButton>;
@@ -1360,7 +1394,7 @@ export function CaptureScreen({
     { name: "sheet", open: sheet !== null && sheet !== "pages" && sheet !== "pdf", close: () => setSheet(null) },
     { name: "drawer", open: sheet === "pages", close: () => setSheet(null) },
     { name: "selection", open: Boolean(batch.gesture?.selected.length), close: () => batch.close?.() },
-    { name: "adjustment", open: Boolean(adjusting), close: () => setAdjustment(null) },
+    { name: "selection", open: Boolean(selection), close: () => { setRotating(false); setPickedMark(null); } },
     { name: "tool", open: tool !== "pan" || drawTray, close: () => { setTool("pan"); setDrawTray(false); } },
   ];
   const back = useRef({ backLayers, leave: () => {} });
@@ -1399,7 +1433,7 @@ export function CaptureScreen({
           </IconButton>
           {/* Survey's pill has two tap areas: the number opens a page field, the
               chevron opens the View card 9pt below it. */}
-          <View ref={viewButton} collapsable={false} style={[styles.pageButton, { width: pillWidth }, adjusting && styles.dim]}>
+          <View ref={viewButton} collapsable={false} style={[styles.pageButton, { width: pillWidth }, dirtyAdjustment && styles.dim]}>
             {pageField !== null ? (
               <TextInput accessibilityLabel="Page number" autoFocus selectTextOnFocus keyboardType="number-pad" returnKeyType="go"
                 keyboardAppearance={theme} value={pageField} onChangeText={setPageField} maxLength={String(pageCount).length}
@@ -1414,8 +1448,8 @@ export function CaptureScreen({
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={pageCount ? `Page ${position + 1} of ${pageCount}. Go to page` : "No visible pages"}
-                disabled={Boolean(adjusting) || pageCount < 2}
-                accessibilityState={{ disabled: Boolean(adjusting) || pageCount < 2 }}
+                disabled={dirtyAdjustment || pageCount < 2}
+                accessibilityState={{ disabled: dirtyAdjustment || pageCount < 2 }}
                 onPress={() => setPageField(String(position + 1))}
                 hitSlop={{ top: 8, bottom: 8 }}
                 style={({ pressed }) => [styles.pageNumber, pressed && styles.pressed]}
@@ -1439,11 +1473,11 @@ export function CaptureScreen({
             <SurveyIcon name="next" size={VIEWER.headerGlyph} color={colors.ink} />
           </IconButton>
         </View>
-        <IconButton label="Undo markup" disabled={Boolean(adjusting || batch.gesture?.busy) || !annotations.history.undo.length}
+        <IconButton label="Undo markup" disabled={Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.undo.length}
           onPress={() => annotations.restoreHistory("undo")} style={[styles.headerButton, { paddingLeft: 8 }]}>
           <SurveyIcon name="undo" size={VIEWER.undoGlyph} color={colors.ink} />
         </IconButton>
-        <IconButton label="Redo markup" disabled={Boolean(adjusting || batch.gesture?.busy) || !annotations.history.redo.length}
+        <IconButton label="Redo markup" disabled={Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.redo.length}
           onPress={() => annotations.restoreHistory("redo")} style={[styles.headerButton, { paddingRight: 8 }]}>
           <SurveyIcon name="redo" size={VIEWER.undoGlyph} color={colors.ink} />
         </IconButton>
@@ -1529,7 +1563,7 @@ export function CaptureScreen({
         {/* Survey's 36px phone rail: 28px glyph chips, the chosen one in accent ink only. */}
         <View style={styles.rail}>
           <ScrollView style={styles.grow} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
-            <IconButton style={styles.railButton} label="Pan" disabled={Boolean(adjusting)} active={tool === "pan"}
+            <IconButton style={styles.railButton} label="Pan" disabled={dirtyAdjustment} active={tool === "pan"}
               onPress={() => { setTool("pan"); setDrawTray(false); }}>
               <SurveyIcon name="pan" size={VIEWER.railGlyph} color={tool === "pan" ? colors.accent : colors.inkSoft} />
             </IconButton>
@@ -1539,19 +1573,19 @@ export function CaptureScreen({
               <SurveyIcon name="select" size={VIEWER.railGlyph} color={tool === "select" ? colors.accent : colors.inkSoft} />
             </IconButton>
             <View style={styles.railRule} />
-            <IconButton style={styles.railButton} label="Draw" disabled={Boolean(adjusting)} active={inkTool}
+            <IconButton style={styles.railButton} label="Draw" disabled={dirtyAdjustment} active={inkTool}
               onPress={() => openTools(inkTool, "pen")}>
               <SurveyIcon name="draw" size={VIEWER.railGlyph} color={inkTool ? colors.accent : colors.inkSoft} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Shapes" disabled={Boolean(adjusting)} active={shapeTool}
+            <IconButton style={styles.railButton} label="Shapes" disabled={dirtyAdjustment} active={shapeTool}
               onPress={() => openTools(shapeTool, "rectangle")}>
               <SurveyIcon name="shapes" size={VIEWER.railGlyph} color={shapeTool ? colors.accent : colors.inkSoft} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Text tools" disabled={Boolean(adjusting)} active={textTool}
+            <IconButton style={styles.railButton} label="Text tools" disabled={dirtyAdjustment} active={textTool}
               onPress={() => openTools(textTool, "text")}>
               <SurveyIcon name="text" size={VIEWER.railGlyph} color={textTool ? colors.accent : colors.inkSoft} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Measure" disabled={Boolean(adjusting)} active={measuring || counting}
+            <IconButton style={styles.railButton} label="Measure" disabled={dirtyAdjustment} active={measuring || counting}
               onPress={() => openTools(measuring || counting, "measure")}>
               <SurveyIcon name="measure" size={VIEWER.railGlyph} color={measuring || counting ? colors.accent : colors.inkSoft} />
             </IconButton>
@@ -1565,7 +1599,7 @@ export function CaptureScreen({
               </>}
             </View>}
             <View style={styles.railRule} />
-            <IconButton style={styles.railButton} label="Place nodes" disabled={Boolean(adjusting)} active={tool === "node"} onPress={() => { setTool(tool === "node" ? "pan" : "node"); setDrawTray(false); }}>
+            <IconButton style={styles.railButton} label="Place nodes" disabled={dirtyAdjustment} active={tool === "node"} onPress={() => { setTool(tool === "node" ? "pan" : "node"); setDrawTray(false); }}>
               <SurveyIcon name="node" size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} />
             </IconButton>
           </ScrollView>
@@ -1573,7 +1607,7 @@ export function CaptureScreen({
               More, then your picture with the save-status dot at 4:30.
               Walkthru has no History yet (nothing writes drawing history). */}
           <View style={styles.railFoot}>
-            <IconButton style={styles.railButton} label="Share" disabled={Boolean(adjusting)} active={sheet === "share"}
+            <IconButton style={styles.railButton} label="Share" disabled={dirtyAdjustment} active={sheet === "share"}
               onPress={() => setSheet("share")}>
               <SurveyIcon name="share" size={VIEWER.railGlyph} color={sheet === "share" ? colors.accent : colors.inkSoft} />
             </IconButton>
@@ -1635,20 +1669,43 @@ export function CaptureScreen({
           onTapPage={tapPage}
           pickMark={annotations.pick}
           batch={batch.gesture}
-          adjustment={adjusting ? {
-            mark: adjusting.mark,
+          adjustment={selection ? {
+            mark: selection.mark,
+            readOnly: !adjusting,
+            rotating,
+            endRotation: () => setRotating(false),
             onChange: changed => {
-              if (activeAdjustment.current === adjusting) setChangedAdjustment(changed ? adjusting : null);
+              if (adjusting && activeAdjustment.current === adjusting) setChangedAdjustment(changed ? adjusting : null);
             },
             save: async stroke => {
-              if (activeAdjustment.current !== adjusting) throw new Error("Select the markup again.");
-              await annotations.update(adjusting.mark, stroke);
+              if (!adjusting || activeAdjustment.current !== adjusting) throw new Error("Select the markup again.");
+              followSelection.current = adjusting.mark.id;
+              setRotating(false);
+              try {
+                await annotations.update(adjusting.mark, stroke);
+              } catch (error) {
+                followSelection.current = null;
+                throw error;
+              }
             },
-            close: () => setAdjustment(current => current === adjusting ? null : current),
+            close: () => setPickedMark(current => current === selection ? null : current),
+            actions: {
+              duplicate: annotations.canEdit(selection.mark) ? () => void annotations.duplicate(selection.mark).catch(reportMarkError) : undefined,
+              // Survey never asks before a delete: it runs, and Undo is in the top bar.
+              remove: annotations.canEdit(selection.mark) && !selection.mark.stroke.locked
+                ? () => void annotations.remove(selection.mark).catch(reportMarkError) : undefined,
+              more: () => openMarkMenu(false),
+              tap: () => tapMark(selection.mark, true),
+            },
           } : undefined}
-          onSelectMark={(tool === "select" || tool === "pan") && sheet === null && !adjusting && !cameraOpen && !pdfPlan ? mark => {
+          onSelectMark={(tool === "select" || tool === "pan") && sheet === null && !dirtyAdjustment && !cameraOpen && !pdfPlan ? mark => {
+            setRotating(false);
+            tapMark(mark, pickedLive?.id === mark.id);
+            setPickedMark(current => current?.mark.id === mark.id && current.mark.version === mark.version ? current : { scope: markScope, mark });
+          } : undefined}
+          onLongPressMark={(tool === "select" || tool === "pan") && sheet === null && !dirtyAdjustment && !cameraOpen && !pdfPlan ? mark => {
             setPickedMark({ scope: markScope, mark });
-            setSheet(current => current ?? "mark");
+            openMarkMenu(false);
           } : undefined}
           panOnly={tool === "pan"}
           penOnly={drawMode === "pen"}
@@ -1658,7 +1715,8 @@ export function CaptureScreen({
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
         />}
-        {activePage && floorId && !adjusting && !batch.gesture && !measuring && !counting && tool !== "node" && !pdfPlan &&
+        {activePage && floorId && !selection && !batch.gesture && !measuring && !counting && tool !== "node" && !pdfPlan &&
+          sheet === null && !toolSheet && !calibrating && !thread &&
           <DrawingPalette eraserRadius={eraserRadius} pins={pinStore.pins} choosePin={choosePin} manage={() => setSheet("pins")} key={drawTray ? stripTools[0] : "idle"} tool={drawTool} tools={stripTools} paints={paints}
             raised={Boolean(lastMove || recordingNotice || syncMessage)}
             pick={entry => { setDrawTray(true); setTool(entry); }} />}
@@ -1732,21 +1790,20 @@ export function CaptureScreen({
           initialReading={readText} preview={showPreview} close={() => { setReadText(false); setSheet(null); }} />
       ) : null}
       {thread && <MarkComments target={thread} close={() => setThread(null)} />}
-      <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version : "none"} mark={selectedMark} dismissRef={markDismiss}
+      <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version + ":" + editRequest : "none"} mark={selectedMark} dismissRef={markDismiss}
+        startEditing={editRequest}
         canEdit={Boolean(selectedMark && annotations.canEdit(selectedMark))}
         canUpdate={Boolean(selectedMark && annotations.canUpdate(selectedMark))} update={annotations.update}
         selectMore={canStartBatch ? beginBatch : undefined}
-        onAdjust={mark => {
+        onRotate={mark => {
           if (!annotations.canUpdate(mark)) return;
-          setAdjustment({ scope: markScope, mark });
+          setRotating(true);
+          setEditRequest(false);
           setSheet(null);
-          setPickedMark(null);
         }}
         duplicate={annotations.duplicate} remove={annotations.remove}
-        close={() => {
-          setPickedMark(current => current === pickedMark ? null : current);
-          setSheet(current => current === "mark" ? null : current);
-        }}
+        // Closing the menu leaves the mark selected in place, as in Survey.
+        close={() => setSheet(current => current === "mark" ? null : current)}
         comment={() => {
           if (!selectedMark) return;
           setThread({ userId: session.user.id, walkthroughId: selectedMark.walkthrough_id, floorId: selectedMark.floor_id,
@@ -1775,18 +1832,18 @@ export function CaptureScreen({
         <MenuRow icon="draw" label="Pencil or Touch" checked={drawMode === "touch"} onPress={() => { closePopover(); chooseDrawMode("touch"); }} />
         <MenuRow icon="pen" label="Stylus only" checked={drawMode === "pen"} onPress={() => { closePopover(); chooseDrawMode("pen"); }} />
         <MenuRule />
-        <MenuRow icon="insert" label="Pinned tools" disabled={Boolean(adjusting)} onPress={() => { closePopover(); setSheet("pins"); }} />
+        <MenuRow icon="insert" label="Pinned tools" disabled={dirtyAdjustment} onPress={() => { closePopover(); setSheet("pins"); }} />
         {canStartBatch ? <MenuRow icon="select" label="Select multiple marks" onPress={() => { closePopover(); beginBatch(); }} /> : null}
         {currentFloor?.active_asset_id && pdfStart >= 0 ? <MenuRow icon="textBox" label="PDF text and shapes"
-          disabled={Boolean(adjusting || recording || savingForWeb)} onPress={() => { closePopover(); setReadText(false); setSheet("pdf"); }} /> : null}
-        <MenuRow icon="spaces" label="More tools on web" disabled={Boolean(adjusting)} onPress={() => { closePopover(); setSheet("webTools"); }} />
-        <MenuRow icon="plus" label={uploading ? "Uploading floor plan…" : "Upload floor plan"} disabled={uploading || Boolean(adjusting)}
+          disabled={Boolean(dirtyAdjustment || recording || savingForWeb)} onPress={() => { closePopover(); setReadText(false); setSheet("pdf"); }} /> : null}
+        <MenuRow icon="spaces" label="More tools on web" disabled={dirtyAdjustment} onPress={() => { closePopover(); setSheet("webTools"); }} />
+        <MenuRow icon="plus" label={uploading ? "Uploading floor plan…" : "Upload floor plan"} disabled={uploading || dirtyAdjustment}
           onPress={() => { closePopover(); void startPlanUpload(); }} />
         {hasOtherFloor ? <>
           <MenuRule />
           <MenuHeading>Floor plans</MenuHeading>
           {floors.map(floor => <MenuRow key={floor.id} icon="pages" label={floor.name} checked={floor.id === floorId}
-            disabled={Boolean(adjusting) && floor.id !== floorId}
+            disabled={dirtyAdjustment && floor.id !== floorId}
             onPress={() => { closePopover(); if (floor.id !== floorId) switchFloor(floor.id); }} />)}
         </> : null}
       </Popover>
@@ -1849,10 +1906,10 @@ export function CaptureScreen({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="All nodes"
-            disabled={Boolean(adjusting)}
+            disabled={dirtyAdjustment}
             hitSlop={7}
             onPress={openNodeList}
-            style={({ pressed }) => [styles.notesButton, adjusting && styles.dim, pressed && styles.glyphPressed]}
+            style={({ pressed }) => [styles.notesButton, dirtyAdjustment && styles.dim, pressed && styles.glyphPressed]}
           >
             <SurveyIcon name="nodes" size={VIEWER.dockGlyph} color={colors.ink} />
           </Pressable>
@@ -1862,10 +1919,10 @@ export function CaptureScreen({
           accessibilityLabel={sheet === "pages" ? "Close panel" : tab}
           accessibilityState={{ expanded: sheet === "pages" }}
           accessibilityHint="Search, bookmarks, notes, media, audio and summary"
-          disabled={Boolean(adjusting)}
+          disabled={dirtyAdjustment}
           hitSlop={7}
           onPress={() => setSheet(current => current === "pages" ? null : "pages")}
-          style={({ pressed }) => [styles.categoryPill, adjusting && styles.dim, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.categoryPill, dirtyAdjustment && styles.dim, pressed && styles.pressed]}
         >
           <SurveyIcon name={tabIcon[tab]} size={VIEWER.dockGlyph} color={colors.ink} />
           <Text style={styles.categoryText}>{tab}</Text>

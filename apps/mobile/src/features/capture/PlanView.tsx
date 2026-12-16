@@ -5,7 +5,8 @@ import type { PaperSize } from "./pageMeasure";
 import { createMarkupPointerGuard } from "./stylus-palm-guard";
 import { Button } from "@/components/ui";
 import { batchBounds, marksInGesture, selectionOutline, type BatchGesture } from "./markBatch";
-import { MarkAdjustment } from "./MarkAdjustment";
+import { MarkAdjustment, type SelectionActions } from "./MarkAdjustment";
+import { LONG_PRESS_MS, SELECTION_BLUE } from "./selectionStyle";
 import { PlanMarks } from "./PlanMarks";
 import { finishEraserPath, markPoint, makeStroke, MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type PlanMark } from "./marks";
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
@@ -85,6 +86,7 @@ export function PlanView({
   onTapPage,
   pickMark,
   onSelectMark,
+  onLongPressMark,
   panOnly = false,
   penOnly = false,
   placingPins = false,
@@ -102,6 +104,12 @@ export function PlanView({
     onChange?: (changed: boolean) => void;
     save: (stroke: PlanMark["stroke"]) => Promise<void>;
     close: () => void;
+    /** Selected but not adjustable here: the quick bar only. */
+    readOnly?: boolean;
+    /** The angle grip and field are on (the mark menu's Rotate). */
+    rotating?: boolean;
+    endRotation?: () => void;
+    actions?: SelectionActions;
   };
   drawTool?: DrawTool;
   eraserRadius?: EraserRadius;
@@ -128,6 +136,8 @@ export function PlanView({
   onTapPage: (xPct: number, yPct: number) => void;
   pickMark?: (point: MarkPoint, width: number, height: number, zoom: number) => PlanMark | null;
   onSelectMark?: (mark: PlanMark) => void;
+  /** Survey's L1: a 380ms hold on a mark in Pan or Select opens its menu. */
+  onLongPressMark?: (mark: PlanMark) => void;
   onTapNode: (node: LocalNode) => void;
   onMoveNode: (node: LocalNode, xPct: number, yPct: number) => void;
   /** A Node picked from the list: zoom in so it shows above the sheet. A new `key` asks again. */
@@ -278,7 +288,6 @@ export function PlanView({
   const lastPan = useSharedValue(-1);
   const batchDragged = useRef(false);
   const tracing = Boolean(drawTool || batch);
-  const canPick = Boolean(!adjustment && onSelectMark && pickMark && !tracing && !placingPins && !dragging);
   const cancelMarkupForNavigation = useCallback(() => {
     if (!pointerGuard.cancelForNavigation()) return;
     eraser.set(null);
@@ -548,6 +557,10 @@ export function PlanView({
   const adjusting = adjustment?.mark;
   useEffect(() => { setEdit(null); }, [adjusting]);
   const draft = adjusting && edit?.original === adjusting ? edit.stroke : adjusting?.stroke;
+  // A selected mark keeps the plan live: a tap elsewhere picks another mark or
+  // clears it. Only an unsaved drag or angle holds the plan still.
+  const held = Boolean(adjusting && !adjustment?.readOnly && draft !== adjusting.stroke);
+  const canPick = Boolean(onSelectMark && pickMark && !tracing && !placingPins && !dragging && !held);
   const strokes = marks.map((mark) => adjusting?.id === mark.id && draft ? draft : mark.stroke);
   const highlight = useAnimatedStyle(() => ({ borderWidth: 1.5 / transform.value.scale }));
   const selectionBounds = useMemo(() => batch?.selected.map(mark => ({
@@ -556,7 +569,7 @@ export function PlanView({
   if (batch && preview.length > 1) {
     const outline = selectionOutline(batch.tool, preview);
     if (outline.length) strokes.push({ ...makeStroke("pen", outline), lineStyle: "dashed", stackOrder: Infinity,
-      color: batch.removing ? "#dc2626" : "#2563eb", widthPx: 1.6 / traceZoom.current });
+      color: batch.removing ? "#dc2626" : SELECTION_BLUE, widthPx: 1.6 / traceZoom.current });
   }
   if (drawTool === "polygon" || drawTool === "polyline") {
     const path = preview.length ? [...corners, preview[preview.length - 1]!] : corners;
@@ -592,9 +605,19 @@ export function PlanView({
               pageIndex={pageIndex} sourceIndex={sourceIndex} scope={detailScope} rotation={rotation} transform={transform} />}
             <Animated.View style={[styles.positionedPage, pageSize, animatedPage]}>
               <Pressable
-                disabled={Boolean(tracing || adjustment)}
+                disabled={Boolean(tracing)}
+                delayLongPress={LONG_PRESS_MS}
+                onLongPress={(event) => {
+                  if (navigated.get() || tracing || dragging || held || !onLongPressMark || !pickMark) return;
+                  const { locationX, locationY } = event.nativeEvent;
+                  const x = locationX / frame.width, y = locationY / frame.height;
+                  if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return;
+                  const zoom = transform.get();
+                  const hit = pickMark(markPoint(x, y), frame.width * zoom.scale, frame.height * zoom.scale, zoom.scale);
+                  if (hit) onLongPressMark(hit);
+                }}
                 onPress={(event) => {
-                  if (navigated.get() || tracing || adjustment || dragging) return;
+                  if (navigated.get() || tracing || held || dragging) return;
                   // This responder is inside the transformed frame, so the
                   // location is already in the unrotated source page.
                   const { locationX, locationY } = event.nativeEvent;
@@ -619,9 +642,9 @@ export function PlanView({
                   onMeasured={draft ? stroke => { if (stroke === draft) refreshHandles(n => n + 1); } : undefined} />
                 {selectionBounds?.map(({ id, bounds }) => (
                   <Animated.View key={id} pointerEvents="none"
-                    style={[{ position: "absolute", ...bounds, borderColor: "#2563eb", backgroundColor: "#2563eb20" }, highlight]} />
+                    style={[{ position: "absolute", ...bounds, borderColor: SELECTION_BLUE, backgroundColor: SELECTION_BLUE + "20" }, highlight]} />
                 ))}
-                <View pointerEvents={tracing || adjustment ? "none" : "box-none"} style={StyleSheet.absoluteFill}>
+                <View pointerEvents={tracing || held ? "none" : "box-none"} style={StyleSheet.absoluteFill}>
                 {nodes.map((node) => (
                   <NodeMarker
                     key={node.id}
@@ -663,11 +686,12 @@ export function PlanView({
         <MarkAdjustment key={adjusting.id + ":" + adjusting.version} stroke={draft}
           changed={draft !== adjusting.stroke} page={pageSize} box={box} zoom={transform}
           view={{ width: frame.width, height: frame.height, rotation }}
+          readOnly={adjustment.readOnly} rotating={adjustment.rotating} endRotation={adjustment.endRotation} actions={adjustment.actions}
           preview={stroke => {
             adjustment.onChange?.(stroke !== adjusting.stroke);
             setEdit({ original: adjusting, stroke });
           }}
-          close={adjustment.close} save={() => adjustment.save(draft)} />
+          close={adjustment.close} save={stroke => adjustment.save(stroke)} />
       ) : null}
     </View>
   );
@@ -816,9 +840,10 @@ const useStyles = makeStyles((colors) => ({
     borderWidth: 3,
     backgroundColor: "#ffffff",
   },
+  // The suite's selection blue, never the app's accent (SUITE-RULES).
   nodeSelected: {
     borderWidth: 4,
-    shadowColor: colors.accent,
+    shadowColor: "#4a90e2",
     shadowOpacity: 0.9,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 0 },
@@ -835,5 +860,5 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: fonts.medium,
     fontSize: 10,
   },
-  tagSelected: { backgroundColor: colors.accent, color: colors.onAccent },
+  tagSelected: { backgroundColor: "#4a90e2", color: "#ffffff" },
 }));

@@ -1,12 +1,18 @@
-import { useMemo, useRef, useState } from "react";
-import { PanResponder, Text, TextInput, View } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { PanResponder, Pressable, Text, TextInput, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import Svg, { Path } from "react-native-svg";
 import { useTheme } from "@/appearance";
 import { Button } from "@/components/ui";
+import { SurveyIcon } from "@/components/SurveyIcon";
+import { Copy, Trash2 } from "lucide-react-native";
 import { adjustmentGrips, closestGrip, handlePosition, dragMark, type Grip, type MarkView } from "./adjustMarkGeometry";
 import { turnPoint } from "@/lib/planLayout";
 import { degrees, rotateMark, rotationPosition, rotationCenter } from "./markRotation";
 import type { MarkStroke } from "./marks";
+
+import { LONG_PRESS_MS, LONG_PRESS_SLOP, SELECTION_BLUE } from "./selectionStyle";
+const TAP_SLOP = 8;
 
 type Transform = { x: number; y: number; scale: number };
 type Frame = { width: number; height: number };
@@ -19,6 +25,7 @@ type Props = {
   box: Frame;
   preview: (stroke: MarkStroke) => void;
 };
+type DragState = { start: () => void; end: () => void; commit: (stroke: MarkStroke) => void };
 const labels: Partial<Record<Grip, string>> = {
   tip: "Leader tip", bend: "Leader bend", move: "Move markup",
   tl: "Top left corner", tr: "Top right corner", bl: "Bottom left corner", br: "Bottom right corner",
@@ -27,29 +34,30 @@ const labels: Partial<Record<Grip, string>> = {
 
 // The grips are siblings of the transformed page. Only their positions
 // depend on zoom. Their visible dots and touch areas stay in screen points.
-function Handle({ anchor, others, ...props }: Props & { anchor: Anchor; others: Anchor[] }) {
-  const { colors } = useTheme();
+function Handle({ anchor, others, drag: dragState, ...props }: Props & { anchor: Anchor; others: Anchor[]; drag: DragState }) {
   const { page, zoom, box } = props;
   const { id } = anchor;
-  const move = id === "move";
-  const latest = useRef({ ...props, anchor, others });
-  latest.current = { ...props, anchor, others };
+  const latest = useRef({ ...props, anchor, others, dragState });
+  latest.current = { ...props, anchor, others, dragState };
   const origin = useRef<{ stroke: MarkStroke; transform: Transform; view: MarkView; grip: Grip } | null>(null);
   const handlers = useMemo(() => {
     const cancel = () => {
       if (origin.current) latest.current.preview(origin.current.stroke);
       origin.current = null;
+      latest.current.dragState.end();
     };
     function drag(dx: number, dy: number, touches: number) {
       const start = origin.current;
-      if (!start) return;
+      if (!start) return null;
       const now = latest.current.zoom.get();
       if (touches > 1 || start.transform.scale !== now.scale || start.transform.x !== now.x || start.transform.y !== now.y ||
           start.view.width !== latest.current.view.width || start.view.height !== latest.current.view.height) {
         cancel();
-        return;
+        return null;
       }
-      latest.current.preview(dragMark(start.stroke, start.grip, dx, dy, now.scale, start.view));
+      const next = dragMark(start.stroke, start.grip, dx, dy, now.scale, start.view);
+      latest.current.preview(next);
+      return next;
     }
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
@@ -59,9 +67,17 @@ function Handle({ anchor, others, ...props }: Props & { anchor: Anchor; others: 
         const { locationX, locationY } = e.nativeEvent;
         const grip = closestGrip(p.anchor, p.others, locationX - 22, locationY - 22, transform, p.page, p.box);
         origin.current = { stroke: p.stroke, view: p.view, transform, grip };
+        p.dragState.start();
       },
-      onPanResponderMove: (_, g) => drag(g.dx, g.dy, g.numberActiveTouches),
-      onPanResponderRelease: (_, g) => { drag(g.dx, g.dy, g.numberActiveTouches); origin.current = null; },
+      onPanResponderMove: (_, g) => { drag(g.dx, g.dy, g.numberActiveTouches); },
+      // A drag commits as the finger lifts (Survey's selection), no Done step.
+      onPanResponderRelease: (_, g) => {
+        const moved = Math.hypot(g.dx, g.dy) > 0 ? drag(g.dx, g.dy, g.numberActiveTouches) : null;
+        const start = origin.current;
+        origin.current = null;
+        latest.current.dragState.end();
+        if (moved && start && moved !== start.stroke) latest.current.dragState.commit(moved);
+      },
       onPanResponderTerminationRequest: () => true,
       onPanResponderTerminate: cancel,
     });
@@ -71,29 +87,113 @@ function Handle({ anchor, others, ...props }: Props & { anchor: Anchor; others: 
     const p = handlePosition(anchor, others, zoom.value, page, box);
     return { display: p.hidden ? "none" : "flex", left: p.x - 22, top: p.y - 22 };
   });
-  const diameter = move ? 36 : 11;
   return (
     <Animated.View accessibilityLabel={labels[id] ?? `Vertex ${Number(id.slice(7)) + 1}`} accessible {...handlers.panHandlers}
       style={[{ position: "absolute", width: 44, height: 44, alignItems: "center", justifyContent: "center" }, position]}>
-      <View pointerEvents="none" style={{ width: diameter, height: diameter, borderRadius: diameter / 2,
-        alignItems: "center", justifyContent: "center", backgroundColor: colors.pageWhite,
-        borderColor: colors.accent, borderWidth: 1.5 }}>
-        {move ? [0, 90, 180, 270].map(angle => (
-          <View key={angle} style={{ position: "absolute", width: 24, height: 24, transform: [{ rotate: angle + "deg" }] }}>
-            <View style={{ position: "absolute", left: 11, top: 2, width: 2, height: 11, backgroundColor: colors.accent }} />
-            <View style={{ position: "absolute", left: 8, top: 2, width: 8, height: 8, borderColor: colors.accent,
-              borderLeftWidth: 2, borderTopWidth: 2, transform: [{ rotate: "45deg" }] }} />
-          </View>
-        )) : null}
-      </View>
+      <View pointerEvents="none" style={{ width: 10, height: 10, borderRadius: 5,
+        backgroundColor: "#ffffff", borderColor: SELECTION_BLUE, borderWidth: 1.5 }} />
     </Animated.View>
   );
+}
+
+/** The screen box round the selection's grips, at least 44pt each way. */
+function selectionBox(anchors: Anchor[], t: Transform, page: Frame) {
+  "worklet";
+  const w = t.scale * page.width, h = t.scale * page.height;
+  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+  for (const a of anchors) {
+    if (a.id === "move") continue;
+    left = Math.min(left, a.x * w + t.x); right = Math.max(right, a.x * w + t.x);
+    top = Math.min(top, a.y * h + t.y); bottom = Math.max(bottom, a.y * h + t.y);
+  }
+  if (!Number.isFinite(left)) {
+    const move = anchors.find(a => a.id === "move");
+    const x = (move?.x ?? 0.5) * w + t.x, y = (move?.y ?? 0.5) * h + t.y;
+    left = right = x; top = bottom = y;
+  }
+  const cx = (left + right) / 2, cy = (top + bottom) / 2;
+  const width = Math.max(44, right - left), height = Math.max(44, bottom - top);
+  return { left: cx - width / 2, top: cy - height / 2, width, height };
+}
+
+// Drag the mark itself to move it (no move puck). A still tap passes on (a
+// second tap on a text mark opens its editor); a 380ms hold opens the menu.
+function MoveArea({ anchors, drag: dragState, onTap, onHold, ...props }: Props & {
+  anchors: Anchor[]; drag: DragState; onTap: () => void; onHold: () => void;
+}) {
+  const { zoom, page } = props;
+  const latest = useRef({ ...props, dragState, onTap, onHold });
+  latest.current = { ...props, dragState, onTap, onHold };
+  const handlers = useMemo(() => {
+    let origin: { stroke: MarkStroke; transform: Transform; view: MarkView } | null = null;
+    let moving = false;
+    let held = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = () => { clearTimeout(timer); timer = undefined; };
+    const cancel = () => {
+      stop();
+      if (origin && moving) latest.current.preview(origin.stroke);
+      if (origin) latest.current.dragState.end();
+      origin = null;
+    };
+    function drag(dx: number, dy: number, touches: number) {
+      if (!origin) return null;
+      const now = latest.current.zoom.get();
+      if (touches > 1 || origin.transform.scale !== now.scale || origin.transform.x !== now.x || origin.transform.y !== now.y) {
+        cancel();
+        return null;
+      }
+      const next = dragMark(origin.stroke, "move", dx, dy, now.scale, origin.view);
+      latest.current.preview(next);
+      return next;
+    }
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        const p = latest.current;
+        origin = { stroke: p.stroke, view: p.view, transform: p.zoom.get() };
+        moving = false;
+        held = false;
+        stop();
+        timer = setTimeout(() => { held = true; latest.current.onHold(); }, LONG_PRESS_MS);
+      },
+      onPanResponderMove: (_, g) => {
+        if (held) return;
+        const travel = Math.hypot(g.dx, g.dy);
+        if (travel > LONG_PRESS_SLOP || g.numberActiveTouches > 1) stop();
+        if (!moving && travel > TAP_SLOP) { moving = true; latest.current.dragState.start(); }
+        if (moving) drag(g.dx, g.dy, g.numberActiveTouches);
+      },
+      onPanResponderRelease: (_, g) => {
+        stop();
+        const start = origin;
+        if (held || !start) { origin = null; return; }
+        if (!moving) { origin = null; latest.current.onTap(); return; }
+        const moved = drag(g.dx, g.dy, g.numberActiveTouches);
+        origin = null;
+        latest.current.dragState.end();
+        if (moved && moved !== start.stroke) latest.current.dragState.commit(moved);
+      },
+      onPanResponderTerminationRequest: () => !moving,
+      onPanResponderTerminate: cancel,
+    });
+  }, []);
+  const frame = useAnimatedStyle(() => selectionBox(anchors, zoom.value, page));
+  return <Animated.View accessible accessibilityLabel="Move markup" accessibilityHint="Drag to move. Hold for actions."
+    onAccessibilityTap={onHold} {...handlers.panHandlers} style={[{ position: "absolute" }, frame]} />;
+}
+
+function RotateGlyph() {
+  return <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={SELECTION_BLUE} strokeWidth={2}
+    strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M20 12a8 8 0 1 1-2.34-5.66" />
+    <Path d="M20 4v5h-5" />
+  </Svg>;
 }
 
 function RotationGrip({ stroke, view, zoom, page, box, input, setAngle }: Props & {
   input: string; setAngle: (s: string) => void;
 }) {
-  const { colors } = useTheme();
   const center = rotationCenter(stroke, view);
   const pivot = turnPoint(center.x / view.width, center.y / view.height, view.rotation);
   const angle = (stroke.rotationDeg ?? 0) + view.rotation;
@@ -142,23 +242,86 @@ function RotationGrip({ stroke, view, zoom, page, box, input, setAngle }: Props 
   });
   return <Animated.View accessible accessibilityLabel="Rotate markup" {...handlers.panHandlers}
     style={[{ position: "absolute", width: 44, height: 44, alignItems: "center", justifyContent: "center" }, style]}>
-    <Text style={{ backgroundColor: colors.pageWhite, color: colors.accent, textAlign: "center",
-      borderRadius: 16, borderColor: colors.accent, overflow: "hidden", borderWidth: 1.5,
-      width: 32, height: 32, fontSize: 21, lineHeight: 28 }}>↻</Text>
+    <View pointerEvents="none" style={{ width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center",
+      backgroundColor: "#ffffff", borderColor: SELECTION_BLUE, borderWidth: 1.5 }}><RotateGlyph /></View>
   </Animated.View>;
 }
 
-export function MarkAdjustment({ save, close, changed, ...props }: Props & {
+export type SelectionActions = {
+  duplicate?: () => void;
+  remove?: () => void;
+  more: () => void;
+  /** A still tap on the selected mark (a second tap edits a text mark). */
+  tap: () => void;
+};
+
+// Survey's selection quick bar (SelectionQuickBar.css): 44 tall, 40pt buttons,
+// the panel fill, a line border, 8pt corners and the popover shadow, above
+// the selection (below it when there is no room). It hides while dragging.
+function QuickBar({ anchors, zoom, page, actions, hidden }: Pick<Props, "zoom" | "page"> & {
+  anchors: Anchor[]; actions: SelectionActions; hidden: boolean;
+}) {
+  const { colors } = useTheme();
+  const count = 1 + (actions.duplicate ? 1 : 0) + (actions.remove ? 1 : 0);
+  const width = count * 40 + 8;
+  const place = useAnimatedStyle(() => {
+    const frame = selectionBox(anchors, zoom.value, page);
+    const above = frame.top - 44 - 12;
+    return {
+      opacity: hidden ? 0 : 1,
+      left: Math.max(8, frame.left + frame.width / 2 - width / 2),
+      top: above >= 8 ? above : frame.top + frame.height + 12,
+    };
+  });
+  const button = (label: string, icon: ReactNode, onPress: () => void) =>
+    <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={hidden}
+      style={({ pressed }) => ({ width: 40, height: 36, alignItems: "center", justifyContent: "center", borderRadius: 6,
+        backgroundColor: pressed ? colors.pressed : "transparent" })}>
+      {icon}
+    </Pressable>;
+  return <Animated.View pointerEvents={hidden ? "none" : "box-none"} style={[{ position: "absolute", width, height: 44,
+    flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderRadius: 8,
+    backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.rule, shadowColor: "#000", shadowOpacity: 0.36,
+    shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 }, place]}>
+    {actions.duplicate ? button("Duplicate", <Copy size={18} color={colors.ink} strokeWidth={1.5} />, actions.duplicate) : null}
+    {actions.remove ? button("Delete", <Trash2 size={18} color={colors.danger} strokeWidth={1.5} />, actions.remove) : null}
+    {button("More markup actions", <SurveyIcon name="moreHorizontal" size={18} color={colors.ink} />, actions.more)}
+  </Animated.View>;
+}
+
+/**
+ * A mark selected in place (Survey's selection): blue handles show at once,
+ * dragging a handle or the mark commits on release, and the quick bar offers
+ * Duplicate, Delete and More. `readOnly` shows the bar only. A new `rotate`
+ * number turns on the angle grip and field, which save with Done.
+ */
+export function MarkAdjustment({ save, close, changed, readOnly = false, rotating = false, endRotation, actions, ...props }: Props & {
   changed: boolean;
-  save: () => Promise<void>;
+  save: (stroke: MarkStroke) => Promise<void>;
   close: () => void;
+  readOnly?: boolean;
+  /** Show the angle grip and field (from the mark menu's Rotate). */
+  rotating?: boolean;
+  endRotation?: () => void;
+  actions?: SelectionActions;
 }) {
   const { colors } = useTheme();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const pending = useRef(false);
-  const [rotation, setRotation] = useState<{ base: MarkStroke; input: string } | null>(null);
+  const canTurn = !readOnly && !props.stroke.text;
+  const [rotation, setRotation] = useState<{ base: MarkStroke; input: string } | null>(() =>
+    rotating && canTurn ? { base: props.stroke, input: String(degrees(props.stroke.rotationDeg ?? 0)) } : null);
   const [warning, warn] = useState("");
+  useEffect(() => {
+    if (rotating && canTurn && !rotation) setRotation({ base: props.stroke, input: String(degrees(props.stroke.rotationDeg ?? 0)) });
+  }, [rotating]); // eslint-disable-line react-hooks/exhaustive-deps
+  function stopRotating() {
+    setRotation(null);
+    warn("");
+    endRotation?.();
+  }
   function setAngle(input: string) {
     if (!rotation || pending.current) return;
     setRotation({ base: rotation.base, input });
@@ -177,52 +340,58 @@ export function MarkAdjustment({ save, close, changed, ...props }: Props & {
   const anchors = vertexCount > perPage
     ? [...grips.slice(firstVertex, Math.min(firstVertex + perPage, vertexCount)), grips[vertexCount]!]
     : grips;
-  async function apply() {
-    if (pending.current || !changed || warning) return;
+  async function commit(stroke: MarkStroke, after?: () => void) {
+    if (pending.current) return;
     pending.current = true;
     setBusy(true);
     setError("");
     try {
-      await save();
-      close();
+      await save(stroke);
+      after?.();
     } catch {
-      setError("Could not save. Try again or cancel.");
+      setError("Could not save. Try again.");
     } finally {
       pending.current = false;
       setBusy(false);
     }
   }
+  const drag: DragState = {
+    start: () => setDragging(true),
+    end: () => setDragging(false),
+    commit: stroke => void commit(stroke),
+  };
+  const editable = !readOnly && !busy;
   return <>
-    {!busy && rotation && <RotationGrip {...props} input={warning ? String(props.stroke.rotationDeg ?? 0) : rotation.input}
+    {editable && !rotation && actions ? <MoveArea {...props} anchors={grips} drag={drag} onTap={actions.tap} onHold={actions.more} /> : null}
+    {editable && rotation && <RotationGrip {...props} input={warning ? String(props.stroke.rotationDeg ?? 0) : rotation.input}
       setAngle={setAngle} />}
-    {!busy && !rotation && anchors.map(anchor => <Handle key={anchor.id} anchor={anchor} others={anchors} {...props} />)}
-    <View style={{ position: "absolute", bottom: 6, maxWidth: "100%", padding: 6, gap: 4,
-      borderRadius: 10, backgroundColor: colors.paperDeep }}>
-      {warning || error ? <Text accessibilityRole="alert" style={{ color: colors.ink }}>{warning || error}</Text> : null}
-      {rotation ? <View style={{ flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ color: colors.ink }}>Angle (°)</Text>
-        <TextInput accessibilityLabel="Angle in degrees" editable={!busy} selectTextOnFocus
-          keyboardType="decimal-pad" value={rotation.input} onChangeText={setAngle} maxLength={8}
-          style={{ minHeight: 44, minWidth: 80, color: colors.ink, backgroundColor: colors.paperDeep,
-            borderColor: colors.accent, borderWidth: 1, borderRadius: 8, paddingHorizontal: 8 }} />
-      </View> : null}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
-        {vertexCount > perPage && !rotation ? (
-          <Button label={`Vertices ${firstVertex + 1}–${Math.min(firstVertex + perPage, vertexCount)} of ${vertexCount} ›`}
-            disabled={busy} onPress={() => setFirstVertex(firstVertex + perPage < vertexCount ? firstVertex + perPage : 0)} />
-        ) : null}
-        <Button label="Cancel" disabled={busy} onPress={close} />
-        {!props.stroke.text && (rotation ?
-          <Button label="Back" disabled={busy} onPress={() => {
-            if (warning) props.preview(rotation.base);
-            setRotation(null); warn("");
-          }} /> :
-          <Button label="Rotate" disabled={busy} onPress={() => {
-            setRotation({ base: props.stroke, input: String(degrees(props.stroke.rotationDeg ?? 0)) });
-            setError("");
-          }} />)}
-        <Button label={busy ? "Saving…" : "Done"} kind="primary" disabled={busy || !changed || !!warning} onPress={() => void apply()} />
+    {editable && !rotation && anchors.filter(anchor => anchor.id !== "move").map(anchor =>
+      <Handle key={anchor.id} anchor={anchor} others={anchors} drag={drag} {...props} />)}
+    {actions && !rotation ? <QuickBar anchors={grips} zoom={props.zoom} page={props.page} hidden={dragging || busy || changed}
+      actions={readOnly ? { more: actions.more, tap: actions.tap, duplicate: actions.duplicate } : actions} /> : null}
+    {rotation || error || (vertexCount > perPage && !readOnly) ? (
+      <View style={{ position: "absolute", bottom: 6, maxWidth: "100%", padding: 6, gap: 4,
+        borderRadius: 10, backgroundColor: colors.paperDeep }}>
+        {warning || error ? <Text accessibilityRole="alert" style={{ color: colors.ink }}>{warning || error}</Text> : null}
+        {rotation ? <View style={{ flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ color: colors.ink }}>Angle (°)</Text>
+          <TextInput accessibilityLabel="Angle in degrees" editable={!busy} selectTextOnFocus
+            keyboardType="decimal-pad" value={rotation.input} onChangeText={setAngle} maxLength={8}
+            style={{ minHeight: 44, minWidth: 80, color: colors.ink, backgroundColor: colors.paperDeep,
+              borderColor: SELECTION_BLUE, borderWidth: 1, borderRadius: 8, paddingHorizontal: 8 }} />
+        </View> : null}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
+          {vertexCount > perPage && !rotation ? (
+            <Button label={`Vertices ${firstVertex + 1}–${Math.min(firstVertex + perPage, vertexCount)} of ${vertexCount} ›`}
+              disabled={busy} onPress={() => setFirstVertex(firstVertex + perPage < vertexCount ? firstVertex + perPage : 0)} />
+          ) : null}
+          {rotation ? <>
+            <Button label="Cancel" disabled={busy} onPress={() => { props.preview(rotation.base); stopRotating(); }} />
+            <Button label={busy ? "Saving…" : "Done"} kind="primary" disabled={busy || !changed || !!warning}
+              onPress={() => void commit(props.stroke, stopRotating)} />
+          </> : error ? <Button label="Deselect" disabled={busy} onPress={close} /> : null}
+        </View>
       </View>
-    </View>
+    ) : null}
   </>;
 }
