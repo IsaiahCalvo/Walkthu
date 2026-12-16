@@ -1,0 +1,41 @@
+name: Move Nightly to master
+
+# Walkthru Nightly runs on Cloudflare Pages (since 2026-12-07): the `walkthru`
+# Pages project builds the `nightly` branch as a preview with the Preview
+# variables (NEXT_PUBLIC_RELEASE_CHANNEL=nightly and friends), and
+# walkthru-nightly.kalvoe.com points at that branch alias. Nightly is the same
+# master build with the nightly flags, so this keeps `nightly` on master's
+# newest commit. Cloudflare skips a queued build when a newer one for the same
+# branch is waiting, so quick merges cost one build, not one each.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-branch
+  cancel-in-progress: true
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Point nightly at this master commit
+        shell: bash
+        run: |
+          have="$(gh api "repos/$GITHUB_REPOSITORY/branches/nightly" --jq '.commit.sha' 2>/dev/null || true)"
+          if [ "$have" = "$GITHUB_SHA" ]; then
+            echo "nightly is already on $GITHUB_SHA."
+          elif [ -z "$have" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/nightly -f sha="$GITHUB_SHA" > /dev/null
+            echo "Created nightly at $GITHUB_SHA."
+          else
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/nightly" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+            echo "Moved nightly from $have to $GITHUB_SHA."
+          fi
