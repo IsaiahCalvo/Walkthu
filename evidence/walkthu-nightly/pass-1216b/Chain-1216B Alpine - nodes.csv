@@ -1,0 +1,5 @@
+﻿Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said
+Chain-1216B CAM1,Camera,Chain-1216B Alpine,1,,,,Front Office,21.3,28.7,Chain-1216B note A: camera above front desk,1,0,0,,
+Chain-1216B DOOR1,Door,Chain-1216B Alpine,1,,,,Library,53.2,33.9,Chain-1216B note B: library entry door,0,0,0,,
+Chain-1216B INT1,Intercom,Chain-1216B Alpine,2,,,,Classroom A,21.3,27.9,,0,0,0,,
+Chain-1216B SENS1,Sensor349,Chain-1216B Alpine,2,,,,Classroom B,53.2,33.1,,0,0,0,,

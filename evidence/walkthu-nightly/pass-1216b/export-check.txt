@@ -1,0 +1,12 @@
+Walkthru Nightly, walk 'Chain-1216B Alpine' (uploaded as Chain-1216B-Alpine-plan.pdf, then renamed). Dec 16 2026.
+
+PDF annotated: Pages:           3, embedded images: 0
+PPTX: 4 slides; images are the 3 page renders only (1801x1391 / 1391x1801), no node photo
+KVJOB: media/ has the node photo (640x480, identical to the uploaded photo)
+
+Names after rename to 'Chain-1216B Alpine':
+- PDF file name and node CSV file name/Plan column: Chain-1216B Alpine
+- PPTX slide titles: Chain-1216B-Alpine-plan · Page 1/2/3
+- XLSX Floor column: Chain-1216B-Alpine-plan
+- KVJOB page titles: 'Chain-1216B-Alpine-plan, page 1' / 'page 2'; job.name: Chain-1216B Alpine
+- XLSX Pin/Node #: 1,2,3,4 across the walk (page 2 nodes are 3,4)
