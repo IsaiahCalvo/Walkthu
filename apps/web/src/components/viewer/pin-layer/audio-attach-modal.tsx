@@ -1,4 +1,6 @@
 "use client";
+import { useBackLayer } from "@/lib/back-layer";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
 import {
   AUDIO_MODAL_CLASS,
@@ -153,6 +155,10 @@ export function AudioAttachModal({
     openNodeIdRef.current = open ? nodeId : null;
   }, [nodeId, open]);
 
+  // On a phone Back closes it (and stops a recording, as Escape does)
+  // before it leaves the walk.
+  const phone = usePhoneLayout();
+  useBackLayer(phone && open, () => handleClose());
   const [recording, setRecording] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [permissionError, setPermissionError] = useState<string | null>(null);

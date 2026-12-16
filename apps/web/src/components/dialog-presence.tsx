@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type HTMLAttributes, type Ref } from "react";
+import { useEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { DIALOG_SCRIM } from "@/components/dialog-look";
 import { useBackLayer } from "@/lib/back-layer";
 import { useExitCopyRef } from "@/lib/exit-copy";
@@ -33,4 +33,26 @@ export function DialogScrim({
   }, [onBack]);
   useBackLayer(phone && Boolean(onBack), () => back.current?.());
   return <div {...rest} ref={exitRef} data-dialog-scrim="" className={`${DIALOG_SCRIM} ${className}`.trim()} />;
+}
+
+/**
+ * For a dialog whose scrim is drawn by a component this file can't reach (a
+ * Home dialog, which another thread owns): a box that is not drawn
+ * (display: contents) around it, so the dialog it holds still plays the
+ * dialog exit when it leaves the page, and the phone's back gesture closes
+ * it. Mount the host with the dialog ({open && <DialogExitHost>…}).
+ */
+export function DialogExitHost({ onBack, children }: { onBack?: () => void; children: ReactNode }) {
+  const exitRef = useExitCopyRef<HTMLDivElement>("dialog");
+  const phone = usePhoneLayout();
+  const back = useRef(onBack);
+  useEffect(() => {
+    back.current = onBack;
+  }, [onBack]);
+  useBackLayer(phone && Boolean(onBack), () => back.current?.());
+  return (
+    <div ref={exitRef} data-dialog-host="" style={{ display: "contents" }}>
+      {children}
+    </div>
+  );
 }
