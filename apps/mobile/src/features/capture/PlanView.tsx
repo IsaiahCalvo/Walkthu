@@ -31,7 +31,10 @@ import { turnPoint, turnedFrame, unturnTravel, type PlanSheet } from "@/lib/plan
 import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { DEFAULT_NODE_RING, nodeTypeColor } from "./CategoryChips";
+import { DEFAULT_NODE_RING, nodeTypeColor, nodeTypeLook } from "./CategoryChips";
+import { NodePin } from "../templates/NodePin";
+import { useIconUrls } from "../templates/useIconUrls";
+import type { NodeLook } from "@/lib/templateAppearance";
 import { boundPlan, dropSpot, fitPage, MAX_PLAN_ZOOM, nodeHitSlop, NODE, setPlanZoom, tagShift, type ZoomTarget } from "./planGeometry";
 
 import { PlanPaper, type PaperGuide } from "./PlanPaper";
@@ -167,6 +170,11 @@ export function PlanView({
   const [loading, setLoading] = useState(Boolean(floorId));
   const [box, setBox] = useState({ width: 0, height: 0 });
   const tags = useRef(new Map<string, { width: number; height: number }>()).current;
+  // A Category's whole Node look on the plan (fill, text colour, glyph or
+  // icon), as the web and the Templates screen draw it, not only its ring.
+  const iconUrls = useIconUrls(nodeTypes.map(nodeType => nodeType.icon_storage_path));
+  const looks = useMemo(() => new Map(nodeTypes.map(nodeType => [nodeType.id, nodeTypeLook(nodeType,
+    nodeType.icon_storage_path ? iconUrls[nodeType.icon_storage_path] ?? null : null)])), [nodeTypes, iconUrls]);
   const transform = useSharedValue({ scale: 1, x: 0, y: 0 });
   const pinchStart = useSharedValue({ scale: 1, x: 0, y: 0 });
   const eraser = useSharedValue<{ x: number; y: number } | null>(null);
@@ -664,6 +672,7 @@ export function PlanView({
                     page={frame}
                     rotation={rotation}
                     ring={nodeTypeColor(nodeTypes, node.node_type_id) ?? DEFAULT_NODE_RING}
+                    look={node.node_type_id ? looks.get(node.node_type_id) ?? null : null}
                     panOnly={panOnly}
                     selected={node.id === selectedNodeId}
                     zoom={transform}
@@ -710,6 +719,7 @@ export function PlanView({
 
 export function NodeMarker({
   node, onTagLayout,
+  look = null,
   panOnly = false,
   page,
   rotation = 0,
@@ -721,6 +731,8 @@ export function NodeMarker({
   onMove,
 }: {
   node: LocalNode;
+  /** The node's Category look; a default node (none) keeps the plain ring. */
+  look?: NodeLook | null;
   onTagLayout?: (size: { width: number; height: number }) => void;
   panOnly?: boolean;
   page: { width: number; height: number };
@@ -808,6 +820,13 @@ export function NodeMarker({
     // Only the dot and label take touches. A pan beside the dot should still
     // move the plan, even with a long label underneath it.
     <View pointerEvents="box-none" style={[styles.nodeWrap, { left, top }, (selected || spot) && styles.nodeOnTop]}>
+      {/* The Category's pin draws under the touch target, which keeps the dot's size and drag. */}
+      {look ? (
+        <View pointerEvents="none" style={[styles.pin, selected && styles.pinSelected]}>
+          <NodePin look={look} size={NODE} />
+          {selected ? <View style={styles.pinRing} /> : null}
+        </View>
+      ) : null}
       <Animated.View
         accessible
         accessibilityRole="button"
@@ -815,7 +834,7 @@ export function NodeMarker({
         accessibilityHint={panOnly ? "Tap to open." : "Drag to move it."}
         onAccessibilityTap={onTap}
         animatedProps={target}
-        style={[styles.node, { borderColor: ring }, selected && styles.nodeSelected]}
+        style={look ? styles.nodeTarget : [styles.node, { borderColor: ring }, selected && styles.nodeSelected]}
         {...responder.panHandlers}
       />
       <Animated.View
@@ -850,6 +869,18 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: NODE / 2,
     borderWidth: 3,
     backgroundColor: "#ffffff",
+  },
+  // A Category pin's touch target: the dot's size, drawn by the pin under it.
+  nodeTarget: { width: NODE, height: NODE, borderRadius: NODE / 2 },
+  pin: { position: "absolute", top: 0, left: 50 - NODE / 2, width: NODE, height: NODE, borderRadius: NODE / 2 },
+  // The chosen pin: a selection-blue ring just outside it, and its glow.
+  pinRing: { position: "absolute", top: -3, left: -3, width: NODE + 6, height: NODE + 6, borderRadius: NODE / 2 + 3, borderWidth: 2, borderColor: "#4a90e2" },
+  pinSelected: {
+    shadowColor: "#4a90e2",
+    shadowOpacity: 0.9,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 4,
   },
   // The suite's selection blue, never the app's accent (SUITE-RULES).
   nodeSelected: {

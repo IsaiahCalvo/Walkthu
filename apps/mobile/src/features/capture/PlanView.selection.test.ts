@@ -87,7 +87,9 @@ vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => (
 vi.mock("@/theme", () => ({}));
 vi.mock("@/lib/planImage", () => ({}));
 vi.mock("@/components/ui", () => ({ Button: () => null }));
-vi.mock("./CategoryChips", () => ({ nodeTypeColor: () => "#aaa" }));
+vi.mock("./CategoryChips", () => ({ nodeTypeColor: () => "#aaa", nodeTypeLook: (nodeType: { name: string }) => ({ name: nodeType.name }) }));
+vi.mock("../templates/useIconUrls", () => ({ useIconUrls: () => ({}) }));
+vi.mock("../templates/NodePin", () => ({ NodePin: () => null }));
 vi.mock("./PlanRaster", () => ({ PlanRaster: (props: unknown) => { host.raster(props); return null; } }));
 vi.mock("./PlanMarks", () => ({ PlanMarks: () => null }));
 vi.mock("./PlanPaper", () => ({ PlanPaper: () => null }));

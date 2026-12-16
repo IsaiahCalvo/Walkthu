@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PlanPaper } from "./PlanPaper";
 import { NodeMarker } from "./PlanView";
 import type { LocalNode } from "@/storage/localDatabase";
+import type { NodeLook } from "@/lib/templateAppearance";
 
 // Use the same React as the DOM test renderer, as in captureMediaLifecycle.
 vi.mock("react", async () => {
@@ -25,14 +26,17 @@ type Grip = {
   onPanResponderRelease: Grip["onPanResponderMove"];
   onPanResponderTerminate: () => void;
 };
-const native = vi.hoisted(() => ({ dot: {} as Grip, tag: {} as Grip, left: 0, top: 0 }));
+const native = vi.hoisted(() => ({ dot: {} as Grip, tag: {} as Grip, left: 0, top: 0, pin: null as string | null }));
 vi.mock("react-native-svg", () => ({ default: "svg", Path: "path" }));
 vi.mock("./MarkAdjustment", () => ({ MarkAdjustment: () => null }));
 vi.mock("react-native", () => ({
   StyleSheet: { absoluteFill: {} },
   View: ({ children, style }: Grip) => {
-    native.left = style[1].left;
-    native.top = style[1].top;
+    // The node's wrap is the View placed with left and top.
+    if (Array.isArray(style) && style[1] && "left" in style[1]) {
+      native.left = style[1].left;
+      native.top = style[1].top;
+    }
     return children;
   },
   Text: () => null,
@@ -49,6 +53,8 @@ vi.mock("@/appearance", () => ({ makeStyles: (styles: (theme: object) => object)
 vi.mock("@/theme", () => ({ fonts: {} }));
 vi.mock("@/components/ui", () => ({}));
 vi.mock("./CategoryChips", () => ({}));
+vi.mock("../templates/useIconUrls", () => ({ useIconUrls: () => ({}) }));
+vi.mock("../templates/NodePin", () => ({ NodePin: ({ look }: { look: { name: string } }) => { native.pin = look.name; return null; } }));
 vi.mock("./PlanRaster", () => ({ PlanRaster: () => null }));
 vi.mock("./PlanMarks", () => ({}));
 
@@ -56,11 +62,11 @@ let root: Root;
 beforeEach(() => { root = createRoot(document.createElement("div")); });
 afterEach(() => { flushSync(() => root.unmount()); });
 
-function mount(scale: number, x = 50, rotation = 0, panOnly = false) {
+function mount(scale: number, x = 50, rotation = 0, panOnly = false, look: NodeLook | null = null) {
   const node = { title: "Drill room", x, y: 50 } as LocalNode;
   const onMove = vi.fn(), onTap = vi.fn(), onDragging = vi.fn();
   flushSync(() => root.render(createElement(NodeMarker, {
-    node, rotation, page: { width: 200, height: 100 }, ring: "#f00", selected: false,
+    node, rotation, page: { width: 200, height: 100 }, ring: "#f00", selected: false, look,
     zoom: { value: { scale } }, panOnly, onDragging, onMove, onTap,
   })));
   flushSync(() => native.tag.onLayout({ nativeEvent: { layout: { width: 56 } } }));
@@ -146,4 +152,24 @@ it("cancels a node drag as soon as another finger lands", () => {
   expect(onDragging).toHaveBeenLastCalledWith(false);
   expect(onTap).not.toHaveBeenCalled();
   expect(onMove).not.toHaveBeenCalled();
+});
+
+it("draws a Category's whole look on the plan, keeping the dot's size and drag", () => {
+  native.pin = null;
+  const look = { name: "Camera", color: "#2563eb", fill: "#1e3a8a", textColor: "#ffffff", glyph: "C" } as NodeLook;
+  const { onMove } = mount(2, 50, 0, false, look);
+  expect(native.pin).toBe("Camera");
+  // The touch target is the dot's size, with no ring of its own over the pin.
+  expect(native.dot.style).toMatchObject({ width: 22, height: 22 });
+  expect(native.dot.style).not.toHaveProperty("borderColor");
+  flushSync(() => native.dot.onPanResponderGrant());
+  flushSync(() => native.dot.onPanResponderRelease(null, { dx: 40, dy: 0 }));
+  expect(onMove).toHaveBeenCalledOnce();
+});
+
+it("keeps a default node (no Category) as the plain ring", () => {
+  native.pin = null;
+  mount(1);
+  expect(native.pin).toBeNull();
+  expect(native.dot.style[1]).toEqual({ borderColor: "#f00" });
 });
