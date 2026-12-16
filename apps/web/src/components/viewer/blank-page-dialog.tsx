@@ -9,11 +9,11 @@ import {
   DIALOG_HEAD,
   DIALOG_INPUT,
   DIALOG_LABEL,
-  DIALOG_SCRIM,
   DIALOG_SUB,
   DIALOG_TITLE,
   buttonClass,
 } from "../dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { PICK_OFF, PICK_ON } from "../upload/home/home-control-classes";
 import { createPortal } from "react-dom";
 import { PAGE_SIZE_PRESETS, presetPageSizePt, type PageOrientation } from "@/lib/page-sizes";
@@ -65,8 +65,9 @@ export function BlankPageDialog({
     }`;
   const group = "mb-3 flex overflow-hidden rounded-[6px] border border-[var(--rule-strong)] bg-[var(--paper-deep)]";
   return createPortal(
-    <div
-      className={`${DIALOG_SCRIM} z-[1300]`}
+    <DialogScrim
+      onBack={onClose}
+      className="z-[1300]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -158,7 +159,7 @@ export function BlankPageDialog({
           </button>
         </div>
       </div>
-    </div>,
+    </DialogScrim>,
     document.body,
   );
 }

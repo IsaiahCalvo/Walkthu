@@ -4,11 +4,11 @@ import {
   DIALOG_CARD,
   DIALOG_FOOT,
   DIALOG_HEAD,
-  DIALOG_SCRIM,
   DIALOG_SUB,
   DIALOG_TITLE,
   buttonClass,
 } from "../../dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 
 // Drag-to-pan + slider-to-scale icon framing editor. Modal-style; commits
 // state via parent callbacks on every change so the live <NodePin> preview
@@ -80,10 +80,11 @@ export function IconFramingModal({
   }
 
   return (
-    <div
+    <DialogScrim
+      onBack={onClose}
       role="dialog"
       aria-label="Adjust icon framing"
-      className={`z-50 ${DIALOG_SCRIM}`}
+      className="z-50"
       onClick={onClose}
     >
       <div
@@ -206,6 +207,6 @@ export function IconFramingModal({
           </button>
         </div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }

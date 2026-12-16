@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DIALOG_CARD, DIALOG_CLOSE, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE } from "../dialog-look";
+import { DIALOG_CARD, DIALOG_CLOSE, DIALOG_HEAD, DIALOG_TITLE } from "../dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import {
   OPEN_KEYBOARD_SHORTCUTS_EVENT,
   isAppleKeyboard,
@@ -181,8 +182,9 @@ export function KeyboardShortcutsSheet() {
   if (!open) return null;
   const apple = isAppleKeyboard();
   return (
-    <div
-      className={`${DIALOG_SCRIM} z-[200] py-4`}
+    <DialogScrim
+      onBack={() => setOpen(false)}
+      className="z-[200] py-4"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) setOpen(false);
       }}
@@ -261,6 +263,6 @@ export function KeyboardShortcutsSheet() {
         />
         </div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }

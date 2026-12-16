@@ -16,9 +16,9 @@ import {
   DIALOG_HEAD,
   DIALOG_INPUT,
   DIALOG_LABEL,
-  DIALOG_SCRIM,
   DIALOG_TITLE,
 } from "@/components/dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import {
   BUTTON_PRIMARY,
   LIST_CARD_HEAD,
@@ -145,8 +145,11 @@ export function CreateTemplateForm({
   // A dialog over the page, in Survey's dialog look, so naming a new template
   // never pushes the three cards down (KAL-917 tester note).
   return (
-    <div
-      className={`${DIALOG_SCRIM} z-[120]`}
+    <DialogScrim
+      onBack={() => {
+        if (!pending) onCancel();
+      }}
+      className="z-[120]"
       onMouseDown={(event) => {
         if (event.target !== event.currentTarget || pending) return;
         // Keep the browser's mousedown focus step from undoing the hand-back
@@ -229,7 +232,7 @@ export function CreateTemplateForm({
           </button>
         </div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }
 

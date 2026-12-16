@@ -173,6 +173,9 @@
   --scrim: rgba(10, 10, 11, 0.6);
   --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.45);
   --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.55);
+  /* A bottom sheet's shadow falls up over the page, not off the screen
+     (Survey tokens.css --shadow-sheet). */
+  --shadow-sheet: 0 -15px 38px rgba(0, 0, 0, 0.5);
   --float-hairline: var(--border-1);
   /* Survey's red button: a white label on --danger-fill measures 4.83:1;
      hover lifts it to --destructive, press drops it to --danger-press. */
@@ -674,7 +677,12 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
   --motion-toast: 150ms;
   --motion-toast-exit: 120ms;
   --motion-panel: 200ms;
+  --motion-panel-exit: 150ms;
   --motion-collapse: 300ms;
+  /* The menu hover strip's glide (Survey's MenuGlide). */
+  --motion-glide: 180ms;
+  /* The phone sheet's arc (Survey useMobileSheetMotion): the iOS sheet curve. */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 
@@ -991,7 +999,9 @@ html[data-focus-ring="keyboard"]
     --motion-toast: 0ms;
     --motion-toast-exit: 0ms;
     --motion-panel: 0ms;
+    --motion-panel-exit: 0ms;
     --motion-collapse: 0ms;
+    --motion-glide: 0ms;
   }
 }
 
@@ -1608,4 +1618,53 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .home-ledger-grid,
   .home-ledger-grid.is-preview { grid-template-columns: auto 54px minmax(0, 1fr) 44px; }
   .home-ledger-grid :is(.home-col-project, .home-col-edited, .home-col-size) { display: none; }
+}
+
+/* A dialog's exit (lib/exit-copy.ts leaves a copy marked data-leaving when
+   the dialog leaves the page): the scrim fades and the
+   card fades and shrinks to 0.98, faster than they came, on the ease-in
+   curve (Survey motion.css, DIALOGS / EXITS). It takes no clicks. */
+[data-dialog-scrim][data-leaving] {
+  animation: wt-scrim-out var(--motion-dialog-exit) var(--ease-in) forwards;
+  pointer-events: none !important;
+}
+[data-dialog-scrim][data-leaving] > * {
+  animation: wt-dialog-out var(--motion-dialog-exit) var(--ease-in) forwards;
+}
+[data-dialog-scrim][data-leaving] * {
+  pointer-events: none !important;
+}
+
+/* A menu or popover's exit (lib/exit-copy.ts): it fades and slides back 8px
+   toward its button, faster than it came, on the ease-in curve. */
+[data-exit-copy="menu"][data-leaving] {
+  animation: wt-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
+  pointer-events: none !important;
+}
+[data-exit-copy="menu"][data-menu-motion="up"][data-leaving],
+[data-exit-copy="menu"][data-side="top"][data-leaving] {
+  animation-name: wt-menu-out-up;
+}
+[data-exit-copy="menu"][data-menu-motion="fade"][data-leaving] {
+  animation-name: wt-scrim-out;
+}
+[data-exit-copy] * {
+  pointer-events: none !important;
+}
+
+/* Every menu and listed popover arrives the same way, at no specificity, so
+   a component's own animation still wins (Survey motion.css, MENUS AND
+   POPOVERS): 100ms, an 8px slide from its button, on the ease-out curve.
+   data-popover marks a popover that is not a menu (a colour card, a list
+   that drops from a field); data-side="top" one that opens upward. */
+@media (prefers-reduced-motion: no-preference) {
+  :where([role="menu"], [role="listbox"][data-popover], [data-popover]) {
+    animation: wt-menu-in var(--motion-menu) var(--ease-out);
+  }
+  :where([role="menu"][data-side="top"], [data-popover][data-side="top"]) {
+    animation-name: wt-menu-in-up;
+  }
+  :where([data-popover="fade"]) {
+    animation-name: wt-scrim-in;
+  }
 }

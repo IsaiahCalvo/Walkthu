@@ -7,11 +7,11 @@ import {
   DIALOG_CARD,
   DIALOG_FOOT,
   DIALOG_HEAD,
-  DIALOG_SCRIM,
   DIALOG_SUB,
   DIALOG_TITLE,
   buttonClass,
 } from "../dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { createPortal } from "react-dom";
 import {
   listDrawingVersionsAction,
@@ -142,8 +142,11 @@ export function DrawingVersionsDialog({
   };
 
   return createPortal(
-    <div
-      className={`${DIALOG_SCRIM} z-[1300]`}
+    <DialogScrim
+      onBack={() => {
+        if (!uploading) onClose();
+      }}
+      className="z-[1300]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget && !uploading) onClose();
       }}
@@ -270,7 +273,7 @@ export function DrawingVersionsDialog({
           </button>
         </div>
       </div>
-    </div>,
+    </DialogScrim>,
     document.body,
   );
 }

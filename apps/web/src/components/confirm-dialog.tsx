@@ -7,11 +7,11 @@ import {
   DIALOG_CARD,
   DIALOG_FOOT,
   DIALOG_HEAD,
-  DIALOG_SCRIM,
   DIALOG_SUB,
   DIALOG_TITLE,
   buttonClass,
 } from "@/components/dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 
@@ -90,8 +90,9 @@ export function ConfirmDialog({
   // autoFocus would run first and leave nothing to give focus back to.
   useLayoutEffect(() => confirmButton.current?.focus({ preventScroll: true }), []);
   return (
-    <div
-      className={`${DIALOG_SCRIM} z-[220]`}
+    <DialogScrim
+      onBack={onCancel}
+      className="z-[220]"
       // React passes portal events up to the row that opened the box; stop
       // them so a click here never also picks or drags that row.
       onPointerDown={(event) => {
@@ -163,6 +164,6 @@ export function ConfirmDialog({
           </button>
         </div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }

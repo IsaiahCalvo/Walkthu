@@ -15,8 +15,10 @@ const CSS_NAME: Record<keyof typeof MOTION_MS, string> = {
   toast: "--motion-toast",
   toastExit: "--motion-toast-exit",
   panel: "--motion-panel",
+  panelExit: "--motion-panel-exit",
   collapse: "--motion-collapse",
   drag: "--motion-drag",
+  glide: "--motion-glide",
 };
 
 describe("JS motion times (KAL-865)", () => {
