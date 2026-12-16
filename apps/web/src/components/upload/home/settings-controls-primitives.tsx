@@ -7,7 +7,7 @@ export function SettingsBlock({
   title,
   sub,
   tone,
-  showTopBorder = true,
+  showTopBorder: _showTopBorder = true,
   children,
 }: {
   title: string;
@@ -17,19 +17,21 @@ export function SettingsBlock({
   children: ReactNode;
 }) {
   return (
+    // Survey's .account-section: a line under each section but the last,
+    // 14px either side of it; its h3 15px/700 at -0.02em (KAL-907 round 5).
     <section
-      className={`${showTopBorder ? "border-t " : ""}py-5 first:pt-0`}
+      className={`mb-[14px] border-b pb-[14px] last:mb-0 last:border-b-0 last:pb-0`}
       style={{ borderColor: "var(--rule)" }}
     >
       <h3
-        className="mb-1 text-[15px] font-bold leading-[1.3] tracking-[-0.3px]"
+        className={`${sub ? "mb-1" : "mb-4"} text-[15px] font-bold leading-[1.3] tracking-[-0.02em]`}
         style={{ color: tone === "danger" ? "var(--danger-text)" : "var(--ink)" }}
       >
         {title}
       </h3>
       {sub ? (
         <p
-          className="mb-3 max-w-[60ch] text-[12px] leading-[1.5]"
+          className="mb-4 max-w-[60ch] text-[12px] leading-[1.5]"
           style={{ color: "var(--ink-muted)" }}
         >
           {sub}

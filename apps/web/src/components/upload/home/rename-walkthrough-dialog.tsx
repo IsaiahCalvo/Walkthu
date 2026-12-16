@@ -11,8 +11,7 @@ import {
   DIALOG_LABEL,
   DIALOG_SCRIM,
   DIALOG_TITLE,
-  buttonClass,
-} from "@/components/dialog-look";
+  buttonClass, dialogLeavingProps } from "@/components/dialog-look";
 
 /** Rename a walkthrough from Home. `onSave` returns an error to show, or null. */
 export function RenameWalkthroughDialog({
@@ -21,7 +20,10 @@ export function RenameWalkthroughDialog({
   onClose,
   title = "Rename document",
   fieldLabel = "Document name",
+  leaving = false,
 }: {
+  /** Closed and fading out (KAL-907 round 5). */
+  leaving?: boolean;
   initialName: string;
   /** The same dialog renames a project (KAL-932). */
   title?: string;
@@ -62,6 +64,7 @@ export function RenameWalkthroughDialog({
   return (
     <div
       className={`${DIALOG_SCRIM} z-[210]`}
+      {...dialogLeavingProps(leaving)}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget && !saving) onClose();
       }}

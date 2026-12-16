@@ -11,6 +11,8 @@ import type { SwipeAction } from "./swipe-actions-row";
 import { useDocumentActions, type DocumentRef } from "./use-document-actions";
 import { SHARE_ONE_AT_A_TIME, type WalkthroughCardAction } from "./walkthrough-card-menu";
 import { downloadWalkthroughs } from "./home-download";
+import { useKeptWhileLeaving } from "./home-popover";
+import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 
 /**
  * How Delete works for these documents (KAL-932, KAL-931 D12). Your own go
@@ -214,15 +216,18 @@ export function useDocumentsBulk({
     });
   }, [docActions, toast]);
 
-  const dialog: ReactNode = moveTarget ? (
+  // Move / Copy stays for its fade out (KAL-907 round 5).
+  const shownMove = useKeptWhileLeaving(moveTarget, DIALOG_EXIT_MS);
+  const dialog: ReactNode = shownMove ? (
     <MoveToProjectDialog
-      count={moveTarget.docs.length}
-      itemName={moveTarget.docs[0]?.name}
-      initialMode={moveTarget.mode}
-      currentProjectId={onlyProjectOf(moveTarget.docs)}
-      leavingProjectIds={moveTarget.docs.flatMap(projectIdsOf)}
+      closing={!moveTarget}
+      count={shownMove.docs.length}
+      itemName={shownMove.docs[0]?.name}
+      initialMode={shownMove.mode}
+      currentProjectId={onlyProjectOf(shownMove.docs)}
+      leavingProjectIds={shownMove.docs.flatMap(projectIdsOf)}
       onClose={() => setMoveTarget(null)}
-      onConfirm={(project, mode) => docActions.changeProject(moveTarget.docs.map(toDocumentRef), project, mode)}
+      onConfirm={(project, mode) => docActions.changeProject(shownMove.docs.map(toDocumentRef), project, mode)}
     />
   ) : null;
 

@@ -55,6 +55,9 @@ import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
+import { useExitPresence } from "@/components/viewer/use-exit-presence";
+import { useKeptWhileLeaving } from "./home/home-popover";
+import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { homeViewCounts, type HomeView } from "./home/home-views";
 import { labelCounts, useHomeLabels } from "./home/home-labels";
 import { EMPTY_HOME_FILTER, pickRailLabel, railLabel, type HomeFilter } from "./home/home-filter-model";
@@ -920,6 +923,16 @@ export function HomeTabContent({
     [homeLabels, shownSection, filteredWalkthroughs, visibleWalkthroughs],
   );
 
+  // Settings fades out over the dialog exit time, as Survey's (KAL-907 round 5).
+  const [settingsShown] = useExitPresence(homeSection === "settings", 120);
+  // Rename stays for its fade out too (Survey's DialogCard exit).
+  const shownRename = useKeptWhileLeaving(renameTarget, DIALOG_EXIT_MS);
+  // New / Import stays for its fade out too, showing what it showed.
+  const [pickerShown] = useExitPresence(picker !== null, 120);
+  const [lastPicker, setLastPicker] = useState(picker);
+  if (picker !== null && picker !== lastPicker) setLastPicker(picker);
+  const shownPicker = picker ?? (pickerShown ? lastPicker : null);
+
   return (
     <div
       data-testid="home-tab-content"
@@ -963,9 +976,10 @@ export function HomeTabContent({
       /> : null}
 
       {shownSection === "archive" && <ArchivePanel onRestore={() => router.refresh()} />}
-      {picker && <NewDocumentPicker
-        storageOnly={picker === "storage"}
-        initialSource={importSource(picker)}
+      {shownPicker && <NewDocumentPicker
+        open={picker !== null}
+        storageOnly={shownPicker === "storage"}
+        initialSource={importSource(shownPicker)}
         onClose={() => {
           setPicker(null);
           if (importSource(picker)) selectHomeSection("home");
@@ -1006,8 +1020,9 @@ export function HomeTabContent({
           </main>
         </div>
       ) : null}
-      {homeSection === "settings" ? (
+      {settingsShown ? (
         <SettingsView
+          leaving={homeSection !== "settings"}
           user={user}
           workspace={workspace}
           section={settingsSection}
@@ -1095,10 +1110,12 @@ export function HomeTabContent({
 
       {sendTarget && <DocumentSendDialog document={sendTarget.document} app={sendTarget.app} onClose={() => setSendTarget(null)} />}
       {confirmDialog}
-      {renameTarget ? (
+      {shownRename ? (
         <RenameWalkthroughDialog
-          initialName={renameTarget.name}
-          onSave={(name) => handleRename(renameTarget, name)}
+          key={shownRename.id}
+          leaving={!renameTarget}
+          initialName={shownRename.name}
+          onSave={(name) => handleRename(shownRename, name)}
           onClose={() => setRenameTarget(null)}
         />
       ) : null}

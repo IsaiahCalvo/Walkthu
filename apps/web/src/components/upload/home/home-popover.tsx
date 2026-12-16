@@ -10,8 +10,8 @@ import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-pres
  * (null once it has gone), so the popover can fade out where it was
  * (KAL-907 round 5, Survey's MotionPresence on its popovers).
  */
-export function useKeptWhileLeaving<T>(value: T | null): T | null {
-  const [shown] = useExitPresence(value !== null);
+export function useKeptWhileLeaving<T>(value: T | null, exitMs?: number): T | null {
+  const [shown] = useExitPresence(value !== null, exitMs);
   const [kept, setKept] = useState<T | null>(value);
   if (value !== null && kept !== value) setKept(value);
   return value ?? (shown ? kept : null);

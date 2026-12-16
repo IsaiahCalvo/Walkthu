@@ -26,7 +26,8 @@ export function useNativeDialogPresence(
     const dialog = dialogRef.current;
     if (!dialog) return;
     const close = () => {
-      dialog.close();
+      if (typeof dialog.close === "function") dialog.close();
+      else dialog.removeAttribute("open");
       giveFocusBack(dialog, opener.current, returnFocus?.current ?? null);
       opener.current = null;
     };
@@ -38,7 +39,9 @@ export function useNativeDialogPresence(
           active instanceof HTMLElement && active !== document.body && !dialog.contains(active)
             ? active
             : null;
-        dialog.showModal();
+        // jsdom and very old browsers have no showModal: open it plainly.
+        if (typeof dialog.showModal === "function") dialog.showModal();
+        else dialog.setAttribute("open", "");
       }
       return;
     }

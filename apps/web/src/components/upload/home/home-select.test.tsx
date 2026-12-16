@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // KAL-932: Documents picks, moves, copies and deletes the way Survey's does.
 import { useState, type ComponentProps } from "react";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeIndex } from "./home-index";
 import type { Walkthrough } from "./home-types";
@@ -216,7 +216,7 @@ describe("bulk actions", () => {
     });
     expect(mocks.move.mock.calls).toEqual([["p-new", "a", ["p-old"]], ["p-new", "b", ["p-old"]]]);
     expect((await screen.findByTestId("home-toast")).textContent).toBe("Moved 2 documents to Roof surveyUndo");
-    expect(screen.queryByTestId("move-to-project-dialog")).toBeNull();
+    await waitFor(() => expect(screen.queryByTestId("move-to-project-dialog")).toBeNull());
   });
 
   it("copies by duplicating, then putting the copy in the project", async () => {

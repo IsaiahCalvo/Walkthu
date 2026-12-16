@@ -37,12 +37,15 @@ function Home() {
 describe("A click outside a dialog keeps the focus hand-back (tester on 994)", () => {
   afterEach(() => cleanup());
 
-  it("Settings: the scrim's mousedown is held back from moving focus, and focus is on your picture", () => {
+  it("Settings: the scrim's press is held back from moving focus, its click closes, and focus is on your picture", () => {
     render(<Home />);
     const scrim = screen.getByRole("dialog").parentElement!;
-    const down = createEvent.mouseDown(scrim);
+    const down = createEvent.pointerDown(scrim);
     fireEvent(scrim, down);
     expect(down.defaultPrevented).toBe(true);
+    // Survey closes on the click (the release), not the press.
+    expect(screen.queryByRole("dialog")).not.toBeNull();
+    fireEvent.click(scrim);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Account menu" }));
   });

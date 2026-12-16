@@ -50,3 +50,13 @@ export const DIALOG_SELECT =
  * .home-icon-btn). */
 export const DIALOG_CLOSE =
   "home-icon-btn inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)]";
+
+/** A dialog's dim while it leaves (globals.css [data-dialog-leaving]): the
+ * card fades back to 0.98 over the fading dim; nothing in it takes a click
+ * or focus. */
+export function dialogLeavingProps(leaving: boolean) {
+  return leaving ? ({ "data-dialog-leaving": "", inert: true, "aria-hidden": true } as const) : {};
+}
+
+/** --motion-dialog-exit: how long a leaving dialog stays. */
+export const DIALOG_EXIT_MS = 120;
