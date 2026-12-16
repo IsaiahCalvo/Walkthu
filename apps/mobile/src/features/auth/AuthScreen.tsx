@@ -2,7 +2,6 @@ import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Animated,
   Keyboard,
   KeyboardAvoidingView,
@@ -24,7 +23,8 @@ import Svg, { Path, Rect } from "react-native-svg";
 import { StoreLegalLinks } from "@/components/StoreLegalLinks";
 import { supabase } from "@/lib/supabase";
 import { mobileAppUrl } from "@/lib/env";
-import { EASE_OUT, MOTION_STATE_MS, useReduceMotion } from "@/lib/motion";
+import { EASE_OUT, MOTION_STATE_MS, useLayoutGlide, useReduceMotion } from "@/lib/motion";
+import { haptics } from "@/lib/haptics";
 import {
   companyDomainFrom, companySignInErrorMessage, companySignInRequiredFor, companySignInRequiredMessage,
 } from "../../../../web/src/lib/company-sign-in";
@@ -76,7 +76,16 @@ export function AuthScreen() {
   const [focused, setFocused] = useState<"email" | "password" | null>(null);
   const passwordField = useRef<ComponentRef<typeof TextInput>>(null);
   const busy = pending !== null;
-  const canSubmit = !busy && (company ? !!work.trim() : !!email.trim() && !!password);
+  const filled = company ? !!work.trim() : !!email.trim() && !!password;
+  const canSubmit = !busy && filled;
+  // The error box glides in and out instead of shoving the form (SH-15).
+  useLayoutGlide(errorText ? "error" : "", reduceMotion);
+
+  /** A failed sign-in says so in the card, as Survey's AuthModal does, never in a system alert. */
+  function fail(message: string) {
+    haptics.error();
+    setErrorText(message);
+  }
 
   function showCompany(on: boolean, message = "") {
     Keyboard.dismiss();
@@ -114,9 +123,9 @@ export function AuthScreen() {
         return;
       }
       const { error } = await supabase.auth.signInWithPassword({ email: address, password });
-      if (error) setErrorText(error.message);
+      if (error) fail(error.message);
     } catch {
-      setErrorText("Check your connection and try again.");
+      fail("Check your connection and try again.");
     } finally {
       setPending(null);
     }
@@ -126,7 +135,7 @@ export function AuthScreen() {
     const answer = parseAuthCallback(url, AUTH_CALLBACK);
     if (!answer) return;
     if (answer.kind === "error") {
-      Alert.alert("Sign-in failed", answer.message);
+      fail(`Sign-in failed: ${answer.message}`);
       return;
     }
     if (usedCodes.current.has(answer.code)) return;
@@ -134,9 +143,9 @@ export function AuthScreen() {
     setPending("finishing");
     try {
       const { error } = await supabase.auth.exchangeCodeForSession(answer.code);
-      if (error) Alert.alert("Sign-in failed", error.message);
+      if (error) fail(error.message);
     } catch {
-      Alert.alert("Sign-in failed", "Check your connection and start sign-in again.");
+      fail("Sign-in failed. Check your connection and start sign-in again.");
     } finally {
       setPending(null);
     }
@@ -180,7 +189,7 @@ export function AuthScreen() {
       }
     } catch (error) {
       if ((error as { code?: string } | null)?.code !== "ERR_REQUEST_CANCELED") {
-        Alert.alert("Apple sign-in failed", error instanceof Error ? error.message : "Try again.");
+        fail(error instanceof Error ? `Apple sign-in failed: ${error.message}` : "Apple sign-in failed. Try again.");
       }
     } finally {
       appleRequest.current = false;
@@ -209,20 +218,20 @@ export function AuthScreen() {
           },
         });
       if (error || !data?.url) {
-        if (provider === "company") setErrorText(companySignInErrorMessage(error, domain));
-        else Alert.alert("Sign-in failed", error?.message ?? "Could not open the sign-in page.");
+        if (provider === "company") fail(companySignInErrorMessage(error, domain));
+        else fail(error?.message ?? "Sign-in failed. Could not open the sign-in page.");
         return;
       }
       const result = await WebBrowser.openAuthSessionAsync(data.url, AUTH_CALLBACK);
       if (result.type === "success") {
         if (!parseAuthCallback(result.url, AUTH_CALLBACK)) {
-          Alert.alert("Sign-in failed", "The sign-in page did not return a code. Try again.");
+          fail("Sign-in failed. The sign-in page did not return a code. Try again.");
           return;
         }
         await finish(result.url);
       }
     } catch {
-      Alert.alert("Sign-in failed", "Could not open or complete sign-in. Check your connection and try again.");
+      fail("Could not open or complete sign-in. Check your connection and try again.");
     } finally {
       // The link listener may still be exchanging the same code.
       setPending((current) => current === provider ? null : current);
@@ -249,7 +258,11 @@ export function AuthScreen() {
         }]}>
           <Text accessibilityRole="header" style={styles.title}>{company ? "Company sign-in" : "Welcome back"}</Text>
           <Text style={styles.lead}>{company ? "Sign in with your company credentials" : `Sign in to your ${SUITE_ACCOUNT_NAME}`}</Text>
-          {errorText ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{errorText}</Text> : null}
+          {errorText ? (
+            <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorBox}>
+              <Text style={styles.error}>{errorText}</Text>
+            </View>
+          ) : null}
           <View style={styles.form}>
             <View style={styles.field}>
               <Text style={styles.label}>{company ? "Work email or company domain" : "Email"}</Text>
@@ -263,13 +276,15 @@ export function AuthScreen() {
                 inputMode="email"
                 placeholder={company ? "you@company.com" : "you@example.com"}
                 placeholderTextColor={colors.inkQuiet}
+                selectionColor={colors.accentTint}
+                cursorColor={colors.ink}
                 keyboardAppearance={theme}
                 value={company ? work : email}
                 onChangeText={company ? setWork : setEmail}
                 returnKeyType={company ? "go" : "next"}
                 onSubmitEditing={() => company ? void submit() : passwordField.current?.focus()}
                 onFocus={() => setFocused("email")} onBlur={() => setFocused(null)}
-                style={[styles.input, focused === "email" && styles.focused]}
+                style={[styles.input, focused === "email" && styles.focused, busy && styles.inputBusy]}
               />
             </View>
             {!company && <View style={styles.field}>
@@ -281,17 +296,21 @@ export function AuthScreen() {
                 </Pressable>
               </View>
               <TextInput ref={passwordField} accessibilityLabel="Password"
-                keyboardAppearance={theme} editable={!busy} autoCapitalize="none" autoCorrect={false}
+                keyboardAppearance={theme} selectionColor={colors.accentTint} cursorColor={colors.ink} editable={!busy} autoCapitalize="none" autoCorrect={false}
                 autoComplete="current-password" secureTextEntry value={password} onChangeText={setPassword}
                 onSubmitEditing={() => void submit()} returnKeyType="go"
                 onFocus={() => setFocused("password")} onBlur={() => setFocused(null)}
-                style={[styles.input, focused === "password" && styles.focused]} />
+                style={[styles.input, focused === "password" && styles.focused, busy && styles.inputBusy]} />
             </View>}
-            <Pressable accessibilityRole="button" disabled={!canSubmit}
+            <Pressable accessibilityRole="button" accessibilityLabel={company ? "Continue with SSO" : "Sign in"}
+              accessibilityState={{ disabled: !canSubmit, busy: pending === "password" || pending === "company" }}
+              disabled={!canSubmit}
               onPress={() => void submit()}
-              style={({ pressed }) => [styles.submit, pressed && styles.submitPressed, busy && styles.dim]}>
-              {pending === "password" || pending === "company" ? <ActivityIndicator color={colors.onAccent} /> : null}
-              <Text style={styles.submitText}>{company ? "Continue with SSO" : "Sign in"}</Text>
+              style={({ pressed }) => [styles.submit, pressed && styles.submitPressed, !filled && !busy && styles.submitOff]}>
+              {pending === "password" || pending === "company" ? <ActivityIndicator size="small" color={colors.onAccent} style={styles.ring} /> : null}
+              <Text style={[styles.submitText, !filled && !busy && styles.submitOffText]}>
+                {pending === "password" ? "Signing in…" : pending === "company" ? "Continuing…" : company ? "Continue with SSO" : "Sign in"}
+              </Text>
             </Pressable>
           </View>
           {!company && <View style={styles.divider}>
@@ -383,9 +402,11 @@ const useStyles = makeStyles((colors) => ({
   input: {
     minHeight: 44, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1,
     borderColor: colors.edge, borderRadius: radius, backgroundColor: colors.paperDeep,
-    color: colors.ink, fontFamily: fonts.regular, fontSize: 13,
+    color: colors.ink, fontFamily: fonts.regular, fontSize: 16,
   },
   focused: { borderColor: colors.inkMuted },
+  // Survey: a field is quiet while the form works.
+  inputBusy: { backgroundColor: colors.paper, color: colors.inkQuiet },
   forgot: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4, marginTop: -14, marginBottom: -6, marginRight: -4 },
   forgotText: { fontFamily: fonts.medium, fontSize: 12, color: colors.inkSoft },
   submit: {
@@ -394,6 +415,10 @@ const useStyles = makeStyles((colors) => ({
   },
   submitText: { fontFamily: fonts.bold, fontSize: 13, color: colors.onAccent },
   submitPressed: { backgroundColor: colors.accentPressed },
+  // Survey AuthModal.css: a submit with nothing to send is raised-2 grey with text-3 words, not a dimmed accent.
+  submitOff: { backgroundColor: colors.paperRaised2 },
+  submitOffText: { color: colors.inkMuted },
+  ring: { transform: [{ scale: 0.7 }], marginHorizontal: -4 },
   divider: { flexDirection: "row", gap: 14, marginVertical: 12, alignItems: "center" },
   line: { flex: 1, height: 1, backgroundColor: colors.paperRaised2 },
   footer: {
@@ -403,7 +428,12 @@ const useStyles = makeStyles((colors) => ({
   link: { minHeight: 44, justifyContent: "center", alignItems: "center" },
   linkText: { fontFamily: fonts.semibold, fontSize: 12.5, color: colors.inkSoft, textDecorationLine: "underline" },
   muted: { textAlign: "center", fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkMuted },
-  error: { fontFamily: fonts.medium, fontSize: 13, marginBottom: 12, color: colors.dangerText },
+  // Survey's error box: a soft red fill inside a 45% red line, text-1 words at 12.5.
+  errorBox: {
+    marginBottom: 16, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 8,
+    borderWidth: 1, borderColor: colors.dangerEdge, backgroundColor: colors.dangerSoft,
+  },
+  error: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18, color: colors.ink },
   buttons: { gap: 10, marginVertical: 12 },
   appleButton: { width: "100%" as const, height: 44 },
   provider: {

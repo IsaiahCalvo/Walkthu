@@ -190,7 +190,9 @@ it.each(["error", "reject", "missing"])("re-enables providers after a browser si
   render(createElement(AuthScreen));
   const button = screen.getByRole<HTMLButtonElement>("button", { name: "Continue with Google" });
   fireEvent.click(button);
-  await vi.waitFor(() => expect(mocks.alert).toHaveBeenCalled());
+  // The failure shows in the card's error box (SH-15), never a system alert.
+  await screen.findByText(/denied|did not return a code|Could not open or complete sign-in/);
+  expect(mocks.alert).not.toHaveBeenCalled();
   await vi.waitFor(() => expect(button.disabled).toBe(false));
 });
 
