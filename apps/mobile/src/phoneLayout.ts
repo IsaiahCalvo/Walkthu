@@ -43,6 +43,130 @@ export const LIST_PANEL = {
   folderTile: 40,
 } as const;
 
+/**
+ * Home's phone navigation (KAL-907 round 5, audit decision 13): Survey's
+ * phone web Home puts the places in a ☰ menu on the title and Archive in
+ * the avatar's menu, with no bottom bar. Survey's own Expo shell still asks
+ * its web Home for bottom tabs (mobileNav=tabs); "tabs" brings Walkthru's
+ * bottom bar back the same way.
+ */
+export const HOME_NAV: "menu" | "tabs" = "menu";
+
+/** Survey's phone action menus (.hub-menu / .hub-menu__item on a phone, suite look). */
+export const MENU = {
+  padding: 4,
+  row: 44,
+  rowPadX: 10,
+  rowGap: 10,
+  font: 13,
+  icon: 16,
+  gap: 6,
+  minWidth: 200,
+} as const;
+
+/** Survey's menu motion: menus slide 8px in over 100ms and fade out over
+ * 80ms; the ☰ title menu fades and slides 4px both ways over 140ms. */
+export const MENU_MOTION = {
+  menu: { inMs: 100, outMs: 80, shift: 8 },
+  section: { inMs: 140, outMs: 140, shift: 4 },
+} as const;
+
+/** The ☰ title switch and its menu (hub.css .hub-title-switch, .hub-section-menu;
+ * rows 44 tall per Survey fix S1). */
+export const SECTION_MENU = {
+  glyph: 20,
+  gap: 8,
+  menuGap: 10,
+  minWidth: 164,
+  padding: 5,
+  rowGap: 2,
+  row: 44,
+  rowPadLeft: 8,
+  rowPadRight: 10,
+  rowIconGap: 9,
+  rowRadius: 6,
+  font: 12,
+  icon: 14,
+} as const;
+
+/** The Show / Sort control and menu (hub.css .documents-mobile-sort-control / -menu). */
+export const SHOW_MENU = {
+  slotMaxWidth: 112,
+  slotMinWidth: 84,
+  boxHeight: 28,
+  boxPadX: 10,
+  boxGap: 6,
+  glyph: 12,
+  width: 176,
+  padding: 5,
+  row: 44,
+  rowPadX: 9,
+  rowRadius: 5,
+  font: 12,
+  heading: 11,
+} as const;
+
+/**
+ * Survey's phone document row (hub.css "ONE PANEL PER LIST", the last and
+ * winning rules of its phone block): rows are lines in the one list panel,
+ * at least 64 tall (--mobile-list-card-h), parted by a hairline, on a
+ * 22 / 1fr / 52 grid with 8px gaps and 8 10 8 4 padding; the ⋮ button's
+ * 44px tap box overhangs its 22px column.
+ */
+export const HOME_CARD = {
+  minHeight: 64,
+  lead: 22,
+  thumb: 52,
+  gap: 8,
+  padTop: 8,
+  padBottom: 8,
+  padLeft: 4,
+  padRight: 10,
+  title: 13,
+  meta: 11,
+  more: 14,
+  check: 18,
+} as const;
+
+/** Survey's label chip (homeLibrary.css .home-tag-chip) and its toggle on touch. */
+export const LABEL_CHIP = {
+  height: 20,
+  padX: 7,
+  radius: 10,
+  font: 11,
+  max: 3,
+  toggleHeight: 44,
+  togglePadX: 14,
+  toggleFont: 13,
+  popoverWidth: 300,
+  popoverPad: 12,
+  field: 44,
+} as const;
+
+/** Select mode's bar in header row two (hub.css SELECT MODE). */
+export const SELECT_BAR = { button: 28, glyph: 18, gap: 10 } as const;
+
+/** The phone details sheet (hub.css .documents-mobile-detail-*). */
+export const DETAILS = {
+  inset: 12,
+  pad: 12,
+  radius: 8,
+  maxHeightShare: 0.82,
+  maxHeight: 680,
+  name: 14,
+  meta: 11,
+  pictureShare: 0.32,
+  pictureMax: 250,
+  pictureMin: 190,
+  pictureRadius: 7,
+  factLabel: 11,
+  factValue: 12,
+  actionGlyph: 18,
+  inMs: 150,
+  outMs: 120,
+  scale: 0.98,
+} as const;
+
 /** Phone sheets (mobilePdfViewer.css `.mobile-pdf-sheet`, useMobileSheetMotion). */
 export const SHEET = {
   radius: 16,

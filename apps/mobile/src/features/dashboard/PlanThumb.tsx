@@ -8,7 +8,12 @@ import { LIST_PANEL } from "@/phoneLayout";
  * The plan's first page, edge to edge: the box takes the page's own shape, so
  * there is no border of empty paper around it.
  */
-export function PlanThumb({ floorId, expanded }: { floorId: string | null; expanded?: boolean }) {
+export function PlanThumb({ floorId, expanded, height }: {
+  floorId: string | null;
+  expanded?: boolean;
+  /** An expanded page's box height (the details sheet's picture, a tile). */
+  height?: number;
+}) {
   const styles = useStyles();
   const [uri, setUri] = useState<string | null>(null);
   const [aspect, setAspect] = useState(4 / 3);
@@ -32,7 +37,7 @@ export function PlanThumb({ floorId, expanded }: { floorId: string | null; expan
   // keeps its own proportions inside that space, even on landscape plans.
   const width = Math.min(LIST_PANEL.thumbWidth, LIST_PANEL.thumbHeight * aspect);
   const page = (
-    <View style={[styles.box, expanded ? styles.large : { width, height: width / aspect }, !uri && styles.empty]}>
+    <View style={[styles.box, expanded ? [styles.large, height !== undefined && { height }] : { width, height: width / aspect }, !uri && styles.empty]}>
       {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="contain" /> : null}
     </View>
   );

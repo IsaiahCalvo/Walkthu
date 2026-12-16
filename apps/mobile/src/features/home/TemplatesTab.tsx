@@ -11,6 +11,7 @@ import { addCategory, createTemplate, editCategoryAppearance, renameTemplate } f
 import { makeStyles, useTheme } from "@/appearance";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
+import type { Anchor } from "@/components/popover";
 import { ICON_STROKE, LIST_PANEL, SHEET, countLabel } from "@/phoneLayout";
 
 type Category = { id: string; name: string; color: string | null; glyph?: string | null; hasIcon?: boolean };
@@ -55,7 +56,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   /** The account's plan (app_metadata.account_plan): Free allows one Template. */
   plan?: unknown;
   avatar: string;
-  onAvatar: () => void;
+  onAvatar: (anchor: Anchor | null) => void;
 }) {
   const { colors, theme, type } = useTheme();
   const styles = useStyles();

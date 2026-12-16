@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+// Documents on the phone (KAL-907 round 5): Survey's phone Home, place for
+// place. The header's ☰ title and count, Select and your avatar; search,
+// Show / Sort and New / Import under them (Select mode puts its actions
+// there instead). The list is Survey's: rows in one panel, ⋮ on the left,
+// the name cut in the middle, project · date · size, labels, the page on
+// the right; slide right to Share, left to Delete. Details, Labels and the
+// row menu are Survey's too. Archive is the same screen, reached from the
+// avatar's menu.
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -6,6 +14,7 @@ import {
   Linking,
   Pressable,
   RefreshControl,
+  ScrollView,
   Share,
   Text,
   TextInput,
@@ -14,7 +23,7 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Clipboard from "expo-clipboard";
-import { Archive, ArrowDownUp, Check, Circle, CircleCheck, ListChecks, Share2, EllipsisVertical, FileText, FolderOpen, Link, PencilLine, Plus, RefreshCw, Search } from "lucide-react-native";
+import { Archive, FileText, Search, Share2 } from "lucide-react-native";
 import type { Session } from "@supabase/supabase-js";
 import {
   documentShareState,
@@ -29,10 +38,12 @@ import { walkthroughNameProblem } from "@/storage/walkthroughName";
 import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
 import { fonts, radii, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { Button, SheetModal, useFocusWhenOpen } from "@/components/ui";
+import { Button, SectionLabel, SheetModal, useFocusWhenOpen } from "@/components/ui";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
-import { ICON_STROKE, LIST_PANEL, SHEET, countLabel } from "@/phoneLayout";
+import { HomeIcon } from "@/components/homeIcons";
+import { MenuRows, Popover, measureAnchor, type Anchor } from "@/components/popover";
+import { HOME_CARD, LIST_PANEL, MENU, SELECT_BAR, countLabel } from "@/phoneLayout";
 import { ImportDocumentOptions } from "./ImportDocumentOptions";
 import { ShareExportActions } from "./ShareExportActions";
 import { setDocumentArchived } from "./archive";
@@ -40,19 +51,36 @@ import { DashboardSyncStatus } from "./DashboardSyncStatus";
 import { shareDocumentList } from "./shareDocumentList";
 import { useDocumentRefresh } from "./useDocumentRefresh";
 import { runDashboardRefresh } from "./dashboardRefresh";
-import { documentViews, listSizes, sharedDocumentIds, type DocumentView, type ListSize } from "./documentViews";
-import { PlanThumb } from "./PlanThumb";
+import { sharedDocumentIds } from "./documentViews";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { mobileAppUrl } from "@/lib/env";
+import { documentsForView, formatEdited, walkthroughWebLink } from "./walkthroughList";
 import {
-  filterWalkthroughs,
-  documentsForView,
-  formatEdited,
-  sortLabels,
-  walkthroughStatusLabel,
-  walkthroughWebLink,
-  type WalkthroughSort,
-} from "./walkthroughList";
+  DEFAULT_SORT,
+  hasLabel,
+  homeRows,
+  isListSize,
+  labelCounts,
+  matchesHomeSearch,
+  nextSort,
+  passesEditedRange,
+  passesProjectFilter,
+  projectCounts,
+  sortHomeRows,
+  toggleInList,
+  type HomeSort,
+  type HomeView,
+  type ListSize,
+} from "./homeLibrary";
+import { useHomeExtras } from "./useHomeExtras";
+import { DocumentRow, DocumentTile } from "./DocumentRow";
+import { DetailsSheet } from "./DetailsSheet";
+import { LabelsPopover } from "./LabelsPopover";
+import { ShowSortControl, type ShowSortPick, type ShowState } from "./ShowSortMenu";
+import { closeOpenSwipeRow } from "./SwipeRow";
+import { buildSwipeActions } from "./swipeActions";
+import { NOT_OWNER_DELETE, documentMenuItems, selectionMoreItems, type MenuRow } from "./rowMenu";
+import { downloadDocuments } from "./planDownload";
 
 // Store the tablet and phone choices separately so rotating a tablet never
 // changes the phone layout. Older tablets saved just "grid" or "list".
@@ -66,8 +94,7 @@ function useListPreference(key: string, legacyGrid = false) {
     touched.current = false;
     void AsyncStorage.getItem(key).then(saved => {
       if (!live || touched.current) return;
-      const next = legacyGrid && saved === "grid" ? "tiles"
-        : saved && Object.hasOwn(listSizes, saved) ? saved as ListSize : "medium";
+      const next = legacyGrid && saved === "grid" ? "tiles" : isListSize(saved) ? saved : "medium";
       recentSizes.set(key, next);
       setChoice({ key, size: next });
     }).catch(() => {});
@@ -82,40 +109,46 @@ function useListPreference(key: string, legacyGrid = false) {
   return [size, save] as const;
 }
 
+type Notice = { text: string; undo?: () => void };
+type RowAction = Parameters<Parameters<typeof documentMenuItems>[0]["run"]>[0];
+const ALL: ShowState = { view: "all", label: null, projects: [], edited: "any" };
+
+export const NOTHING_PICKED = "Select documents first.";
+
 export function DashboardScreen({
   session,
   onOpenWalkthrough,
   avatar,
   onAvatar,
+  archive = false,
 }: {
   session: Session;
   onOpenWalkthrough: (walkthrough: LocalWalkthrough) => void;
   avatar: string;
-  onAvatar: () => void;
+  onAvatar: (anchor: Anchor | null) => void;
+  /** Show the Archive instead of Documents (the avatar menu's Archive). */
+  archive?: boolean;
 }) {
   const { colors, type, theme } = useTheme();
   const styles = useStyles();
+  const userId = session.user.id;
   const [walkthroughs, setWalkthroughs] = useState<LocalWalkthrough[]>([]);
   const [loading, setLoading] = useState(true);
-  // Only a pull shows the pull spinner. Driven by every load, it pushed the
-  // list down on open and then snapped it back up when the load ended.
+  // Only a pull shows the pull spinner.
   const [pulling, setPulling] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<WalkthroughSort>("edited");
-  const [archiveOpen, setArchiveOpen] = useState(false);
-  const [view, setView] = useState<DocumentView>("all");
+  const [sort, setSort] = useState<HomeSort>(DEFAULT_SORT);
+  const [show, setShow] = useState<ShowState>(ALL);
   const [sent, setSent] = useState<Set<string> | null>(null);
   const [sharingFailed, setSharingFailed] = useState(false);
   const [sharingRefresh, setSharingRefresh] = useState(0);
+  const [reloadKey, setReloadKey] = useState(0);
+  // Shared by me is read up front, so its count is right before it is picked.
   useEffect(() => {
-    if (view !== "sent") {
-      setSent(null);
-      return;
-    }
     let live = true;
     setSharingFailed(false);
-    void sharedDocumentIds(session.user.id).then(ids => {
+    void sharedDocumentIds(userId).then(ids => {
       if (live) setSent(ids);
     }).catch(() => {
       if (live) {
@@ -124,27 +157,22 @@ export function DashboardScreen({
       }
     });
     return () => { live = false; };
-  }, [view, sharingRefresh, session.user.id]);
-  const { width, fontScale = 1 } = useWindowDimensions();
+  }, [sharingRefresh, userId]);
+  const { width } = useWindowDimensions();
   const tablet = width >= 640;
-  const narrow = width < 360 || fontScale > 1.15;
-  const [phoneSize, savePhoneSize] = useListPreference("walkthrough.listSize." + session.user.id);
-  const [tabletSize, saveTabletSize] = useListPreference("walkthrough.homeLayout." + session.user.id, true);
+  const [phoneSize, savePhoneSize] = useListPreference("walkthrough.listSize." + userId);
+  const [tabletSize, saveTabletSize] = useListPreference("walkthrough.homeLayout." + userId, true);
   const listSize = tablet ? tabletSize : phoneSize;
-  const tiles = listSize === "tiles";
-  const columns = tiles && !archiveOpen ? Math.max(2, Math.min(5, Math.floor(width / 210))) : 1;
-  const compact = listSize === "compact";
-  const large = listSize === "large";
-  function changeSize(next: ListSize) {
-    (tablet ? saveTabletSize : savePhoneSize)(next);
-    setSorting(false);
-  }
+  const tiles = listSize === "tiles" && !archive;
+  const columns = tiles ? Math.max(2, Math.min(5, Math.floor((width - 20) / 180))) : 1;
   const [archiving, setArchiving] = useState(false);
-  const [sorting, setSorting] = useState(false);
-  const pendingExport = useRef<LocalWalkthrough[] | null>(null);
   const [selected, setSelected] = useState<Set<string> | null>(null);
-  const [menuFor, setMenuFor] = useState<LocalWalkthrough | null>(null);
-  const [exportFor, setExportFor] = useState<LocalWalkthrough | null>(null);
+  const [menu, setMenu] = useState<{ doc: LocalWalkthrough; anchor: Anchor | null } | null>(null);
+  const [moreMenu, setMoreMenu] = useState<{ anchor: Anchor | null } | null>(null);
+  const [details, setDetails] = useState<string | null>(null);
+  const [labelsFor, setLabelsFor] = useState<{ ids: string[]; anchor: Anchor | null } | null>(null);
+  const [clipboard, setClipboard] = useState<LocalWalkthrough | null>(null);
+  const [shareFor, setShareFor] = useState<LocalWalkthrough | null>(null);
   const [creating, setCreating] = useState(false);
   const [importMenu, setImportMenu] = useState<AbortController | null>(null);
   function closeImportMenu() {
@@ -159,15 +187,16 @@ export function DashboardScreen({
   const [renameError, setRenameError] = useState<string | null>(null);
   const writingName = useRef(false);
   const [savingName, setSavingName] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-  // A menu row's action runs once the menu has slid away, so the next sheet
-  // (Rename) never opens while the menu's Modal is still on screen.
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const say = (text: string) => setNotice({ text });
+  // A menu row's action runs once the menu has faded, so the next sheet or
+  // popover never opens while the menu's Modal is still on screen.
   const pendingMenuAction = useRef<(() => void) | null>(null);
   const reduceMotion = useReduceMotion();
 
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 2500);
+    const timer = setTimeout(() => setNotice(null), notice.undo ? 5000 : 2500);
     return () => clearTimeout(timer);
   }, [notice]);
 
@@ -179,20 +208,22 @@ export function DashboardScreen({
       mounted.current = false;
       actionRequest.current = null;
       pendingMenuAction.current = null;
-      pendingExport.current = null;
     };
-  }, [session.user.id]);
+  }, [userId]);
+
+  /** Duplicate and Send to Survey / Plot run on Walkthru on the web (they
+   * copy plan files on the server): open its actions for this document. */
   async function openDocumentActions(doc: LocalWalkthrough) {
     if (actionRequest.current) return;
     const request = Symbol();
     actionRequest.current = request;
     try {
       const { activeAudioCapture } = await import("../capture/activeAudioCapture");
-      const ready = await readyForDocumentActions(session.user.id, doc.id);
+      const ready = await readyForDocumentActions(userId, doc.id);
       if (actionRequest.current !== request) return;
       const recorder = activeAudioCapture.getSnapshot();
       if (!ready || recorder.active?.walkthroughId === doc.id || recorder.starting || recorder.stopping) {
-        setNotice("Finish recordings and sync all changes before opening document actions.");
+        say("Finish recordings and sync all changes before opening document actions.");
         return;
       }
       const origin = mobileReleaseChannel() === "nightly" ? "https://walkthru-nightly.kalvoe.com" : mobileAppUrl();
@@ -200,7 +231,7 @@ export function DashboardScreen({
       url.searchParams.set("documentActions", doc.id);
       await Linking.openURL(url.href);
     } catch {
-      if (actionRequest.current === request) setNotice("Could not open document actions. Refresh and try again.");
+      if (actionRequest.current === request) say("Could not open document actions. Refresh and try again.");
     } finally {
       if (actionRequest.current === request) actionRequest.current = null;
     }
@@ -208,10 +239,10 @@ export function DashboardScreen({
 
   async function shareLinks(documents: LocalWalkthrough[], copy: boolean) {
     try {
-      const states = await Promise.all(documents.map(doc => documentShareState(session.user.id, doc.id)));
+      const states = await Promise.all(documents.map(doc => documentShareState(userId, doc.id)));
       if (!mounted.current) return;
       if (states.some(state => state.localOnly)) {
-        return setNotice("Sync documents saved only on this device before sharing links.");
+        return say("Sync documents saved only on this device before sharing links.");
       }
       if (states.some(state => state.unsent)) {
         return Alert.alert("Share the web copy?", "Some changes are still on this device. Sync first for the latest version.", [
@@ -221,7 +252,7 @@ export function DashboardScreen({
       }
       await sendLinks(documents, copy);
     } catch {
-      setNotice("Could not check sync. Try again.");
+      say("Could not check sync. Try again.");
     }
   }
 
@@ -231,12 +262,12 @@ export function DashboardScreen({
       const links = documents.map((doc) => walkthroughWebLink(mobileAppUrl(), doc.id, mobileReleaseChannel())).join("\n");
       if (copy) {
         await Clipboard.setStringAsync(links);
-        setNotice(documents.length === 1 ? "Link copied. Access is unchanged." : "Links copied. Access is unchanged.");
+        say(documents.length === 1 ? "Link copied. Access is unchanged." : "Links copied. Access is unchanged.");
       } else {
         await Share.share({ message: links });
       }
     } catch {
-      setNotice(copy ? "Could not copy the links." : "Could not open the share sheet.");
+      say(copy ? "Could not copy the links." : "Could not open the share sheet.");
     }
   }
 
@@ -276,7 +307,7 @@ export function DashboardScreen({
     setSavingName(true);
     try {
       const name = draftName.trim();
-      await renameWalkthrough({ id: renaming.id, ownerId: session.user.id, name, previousName: renaming.name });
+      await renameWalkthrough({ id: renaming.id, ownerId: userId, name, previousName: renaming.name });
       if (!mounted.current) return;
       // The new name is already durable. A failed read during refresh must
       // not invite a second rename against a stale base.
@@ -299,14 +330,14 @@ export function DashboardScreen({
     writingName.current = true;
     setSavingName(true);
     try {
-      const walkthrough = await createWalkthrough({ ownerId: session.user.id, name: draftName });
+      const walkthrough = await createWalkthrough({ ownerId: userId, name: draftName });
       if (!mounted.current) return;
       setSearch("");
-      setView("all");
+      setShow(ALL);
       setWalkthroughs((current) => [walkthrough, ...current.filter(row => row.id !== walkthrough.id)]);
       setCreating(false);
-      onOpenWalkthrough(walkthrough);
-      void syncOutbox(session.user.id, { afterWrite: true }).catch(() => undefined);
+      open(walkthrough);
+      void syncOutbox(userId, { afterWrite: true }).catch(() => undefined);
     } catch (error) {
       setRenameError(error instanceof Error ? error.message : "Couldn’t create the document.");
     } finally {
@@ -318,15 +349,16 @@ export function DashboardScreen({
   const latestRefresh = useRef(0);
   async function refresh(afterWrite = false) {
     setSharingRefresh(n => n + 1);
+    setReloadKey(n => n + 1);
     const request = ++latestRefresh.current;
     setLoading(true);
     try {
-      const result = await runDashboardRefresh(session.user.id, {
+      const result = await runDashboardRefresh(userId, {
         quietSuccess: true,
         initialize: initializeLocalDatabase,
         listCachedWalkthroughs,
-        cacheRemoteWalkthroughs: (userId) => cacheRemoteWalkthroughs({ userId }),
-        syncOutbox: userId => syncOutbox(userId, { afterWrite }),
+        cacheRemoteWalkthroughs: (id) => cacheRemoteWalkthroughs({ userId: id }),
+        syncOutbox: id => syncOutbox(id, { afterWrite }),
         publishWalkthroughs: rows => {
           if (latestRefresh.current === request) setWalkthroughs(rows);
         },
@@ -342,23 +374,22 @@ export function DashboardScreen({
 
   useDocumentRefresh(refresh);
 
-  async function archiveDocument(walk: LocalWalkthrough, archive: boolean) {
-    if (archiving) return;
-    setArchiving(true);
-    try {
-      const archived_at = await setDocumentArchived(session.user.id, walk, archive);
-      setWalkthroughs((rows) => rows.map((item) => item.id === walk.id ? { ...item, archived_at } : item));
-      setNotice(archive ? "Document moved to Archive." : "Document restored.");
-    } catch {
-      setNotice(archive ? "Could not archive. Check your connection and sync first." : "Could not restore. Check your connection and try again.");
-    } finally {
-      setArchiving(false);
-    }
+  const active = useMemo(() => documentsForView(walkthroughs, userId, false), [walkthroughs, userId]);
+  const archived = useMemo(() => documentsForView(walkthroughs, userId, true), [walkthroughs, userId]);
+  const activeIds = useMemo(() => active.map((doc) => doc.id), [active]);
+  const { extras, addLabels, removeLabel, noteOpened } = useHomeExtras(userId, activeIds, reloadKey, say);
+
+  function open(doc: LocalWalkthrough) {
+    noteOpened(doc.id);
+    onOpenWalkthrough(doc);
   }
 
+  /** Delete, as Survey's: to Archive, no confirm, with Undo. Each one waits
+   * for its recordings and changes to be on the server first. */
   const bulkInProgress = useRef(false);
-  async function archiveSelection(rows: LocalWalkthrough[]) {
-    if (!mounted.current || bulkInProgress.current || !rows.length || rows.some(row => row.owner_id !== session.user.id)) return;
+  async function deleteDocuments(rows: LocalWalkthrough[]) {
+    if (!mounted.current || bulkInProgress.current || !rows.length) return;
+    if (rows.some(row => row.owner_id !== userId)) return say(NOT_OWNER_DELETE);
     bulkInProgress.current = true;
     setArchiving(true);
     const changed = new Map<string, string>();
@@ -366,321 +397,443 @@ export function DashboardScreen({
       const { activeAudioCapture } = await import("../capture/activeAudioCapture");
       for (const row of rows) {
         if (!mounted.current) return;
-        const ready = await readyForDocumentActions(session.user.id, row.id);
+        const ready = await readyForDocumentActions(userId, row.id);
         if (!mounted.current) return;
         const take = activeAudioCapture.getSnapshot();
         if (!ready || take.starting || take.stopping || take.active?.walkthroughId === row.id) continue;
-        const stamp = await setDocumentArchived(session.user.id, row, true);
+        const stamp = await setDocumentArchived(userId, row, true);
         if (stamp) changed.set(row.id, stamp);
       }
     } catch {
-      // Keep only confirmed changes. The rest stay selected for retry.
+      // Keep only confirmed changes. The rest stay where they are.
     } finally {
       bulkInProgress.current = false;
       if (mounted.current) {
         setArchiving(false);
         setWalkthroughs(current => current.map(row => changed.has(row.id) ? { ...row, archived_at: changed.get(row.id) } : row));
         setSelected(current => {
+          if (!current) return current;
           const next = new Set(current);
           for (const id of changed.keys()) next.delete(id);
           return next.size ? next : null;
         });
-        if (changed.size === rows.length) setNotice("Moved to Archive. Open Archive to restore.");
-        else Alert.alert("Some documents stayed in Documents", `Archived ${changed.size} of ${rows.length}. Finish recordings, check your connection and sync before trying again.`);
+        const moved = rows.filter(row => changed.has(row.id));
+        if (moved.length === rows.length) {
+          setNotice({
+            text: moved.length === 1 ? "Moved to Archive" : `${moved.length} documents moved to Archive`,
+            undo: () => void restoreDocuments(moved),
+          });
+        } else {
+          Alert.alert("Some documents stayed in Documents", `Archived ${changed.size} of ${rows.length}. Finish recordings, check your connection and sync before trying again.`);
+        }
       }
     }
   }
 
-  const active = useMemo(() => documentsForView(walkthroughs, session.user.id, false), [walkthroughs, session.user.id]);
-  const archived = useMemo(() => documentsForView(walkthroughs, session.user.id, true), [walkthroughs, session.user.id]);
-  const scoped = useMemo(() => {
-    if (view === "all") return active;
-    return active.filter(row => view === "received" ? row.owner_id && row.owner_id !== session.user.id
-      : row.owner_id === session.user.id && sent?.has(row.id));
-  }, [active, view, session.user.id, sent]);
-  const shown = useMemo(() => archiveOpen
-    ? archived.filter((entry) => entry.name.toLowerCase().includes(search.trim().toLowerCase()))
-    : filterWalkthroughs(scoped, search, sort),
-  [archiveOpen, scoped, archived, search, sort]);
+  async function restoreDocuments(rows: LocalWalkthrough[]) {
+    if (archiving) return;
+    setArchiving(true);
+    const back = new Set<string>();
+    try {
+      for (const row of rows) {
+        await setDocumentArchived(userId, row, false);
+        back.add(row.id);
+      }
+      say(rows.length === 1 ? "Document restored." : "Documents restored.");
+    } catch {
+      say("Could not restore. Check your connection and try again.");
+    } finally {
+      if (mounted.current) {
+        setArchiving(false);
+        setWalkthroughs((current) => current.map((item) => back.has(item.id) ? { ...item, archived_at: null } : item));
+      }
+    }
+  }
 
-  const chosen = scoped.filter(walk => selected?.has(walk.id));
-  const canArchive = chosen.length > 0 && chosen.every(walk => walk.owner_id === session.user.id);
-  const allShown = shown.length > 0 && shown.every((walk) => selected?.has(walk.id));
+  // The list: Survey's rows, narrowed by Show and search, in the picked order.
+  const rows = useMemo(() => homeRows(active, extras), [active, extras]);
+  const scoped = useMemo(() => rows.filter(row => {
+    if (show.view === "received" && !(row.doc.owner_id && row.doc.owner_id !== userId)) return false;
+    if (show.view === "sent" && !(row.doc.owner_id === userId && sent?.has(row.doc.id))) return false;
+    if (show.label && !hasLabel(row.labels, show.label)) return false;
+    if (!passesProjectFilter(row.project?.id, show.projects)) return false;
+    return passesEditedRange(row.editedMs, show.edited);
+  }), [rows, show, userId, sent]);
+  const shown = useMemo(() => sortHomeRows(scoped.filter(row => matchesHomeSearch(row, search)), sort), [scoped, search, sort]);
+  const archivedShown = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return archived.filter((entry) => entry.name.toLowerCase().includes(needle));
+  }, [archived, search]);
+  const names = useMemo(() => shown.map(row => row.doc.name), [shown]);
+  const labelRows = useMemo(() => labelCounts(extras.labels, activeIds), [extras.labels, activeIds]);
+  const projectRows = useMemo(() => projectCounts(rows), [rows]);
+  const viewCounts = useMemo<Record<HomeView, number | null>>(() => ({
+    all: active.length,
+    sent: sent ? active.filter(doc => doc.owner_id === userId && sent.has(doc.id)).length : null,
+    received: active.filter(doc => doc.owner_id && doc.owner_id !== userId).length,
+  }), [active, sent, userId]);
+  // A label or project no listed document carries any more stops narrowing.
+  useEffect(() => {
+    if (show.label && !labelRows.some(row => row.label.toLowerCase() === show.label!.toLowerCase())) {
+      setShow(current => ({ ...current, label: null }));
+    }
+  }, [labelRows, show.label]);
+  useEffect(() => {
+    const kept = show.projects.filter(key => projectRows.some(row => row.key === key));
+    if (kept.length !== show.projects.length) setShow(current => ({ ...current, projects: kept }));
+  }, [projectRows, show.projects]);
+
+  const chosen = useMemo(() => rows.filter(row => selected?.has(row.doc.id)).map(row => row.doc), [rows, selected]);
+  const allShown = shown.length > 0 && shown.every(row => selected?.has(row.doc.id));
+  const selecting = Boolean(selected) && !archive;
 
   // "Up to date." is the normal case and needs no banner.
   const syncBanner = syncMessage === "Up to date." ? null : syncMessage;
-  // The banner and the name error glide in and out instead of shoving
-  // what follows them (native collapse time, lib/motion.ts).
   useLayoutGlide(syncBanner ?? "", reduceMotion);
   useLayoutGlide(renameError ? "rename-error" : "", reduceMotion);
 
-  // The menu keeps showing its walkthrough while it slides away.
-  const lastMenuFor = useRef<LocalWalkthrough | null>(null);
-  if (menuFor) lastMenuFor.current = menuFor;
-  const menuShown = menuFor ?? lastMenuFor.current;
-  const menuActions = menuShown
-    ? [
-        { label: "Open", Icon: FolderOpen, run: () => onOpenWalkthrough(menuShown) },
-        { label: "Rename", Icon: PencilLine, run: () => startRename(menuShown) },
-        { label: "Copy link", Icon: Link, run: () => void shareLinks([menuShown], true) },
-        { label: "Share link", Icon: Share2, run: () => void shareLinks([menuShown], false) },
-        { label: "Share or export", Icon: Share2, run: () => setExportFor(menuShown) },
-        { label: "Duplicate, send or delete on web", Icon: FolderOpen, run: () => void openDocumentActions(menuShown) },
-        { label: "Select documents", Icon: CircleCheck, run: () => setSelected(new Set([menuShown.id])) },
-        ...(menuShown.owner_id === session.user.id
-          ? [{ label: "Archive", Icon: Archive, run: () => void archiveDocument(menuShown, true) }] : []),
-        { label: "Refresh from the web", Icon: RefreshCw, run: () => void refresh() },
-      ]
-    : [];
+  function pickShowSort(pick: ShowSortPick) {
+    if (pick.kind === "view") {
+      if (pick.view === "sent") setSharingRefresh(n => n + 1);
+      setSelected(null);
+      setShow(current => ({ ...current, view: pick.view, label: null }));
+    } else if (pick.kind === "label") {
+      setSelected(null);
+      setShow(current => ({ ...current, label: current.label?.toLowerCase() === pick.label.toLowerCase() ? null : pick.label }));
+    } else if (pick.kind === "project") {
+      setShow(current => ({ ...current, projects: toggleInList(current.projects, pick.key) }));
+    } else if (pick.kind === "edited") {
+      setShow(current => ({ ...current, edited: pick.range }));
+    } else if (pick.kind === "sort") {
+      setSort(current => nextSort(current, pick.key));
+    } else if (pick.kind === "size") {
+      (tablet ? saveTabletSize : savePhoneSize)(pick.size);
+    } else {
+      void shareDocumentList(shown.map(row => row.doc)).catch(() => Alert.alert("Couldn’t export the list", "Try again."));
+    }
+  }
+
+  function runRowAction(action: RowAction, doc: LocalWalkthrough, anchor: Anchor | null) {
+    if (action === "details") setDetails(doc.id);
+    else if (action === "rename") startRename(doc);
+    else if (action === "copy") { setClipboard(doc); say("Copied. Use Paste to make a copy."); }
+    else if (action === "paste") { if (clipboard) void openDocumentActions(clipboard); }
+    else if (action === "labels") setLabelsFor({ ids: [doc.id], anchor });
+    else if (action === "download") void downloadDocuments([doc], say);
+    else if (action === "send-survey" || action === "send-plot") void openDocumentActions(doc);
+    else if (action === "share") setShareFor(doc);
+    else void deleteDocuments([doc]);
+  }
+
+  const menuRows: MenuRow[] = menu ? documentMenuItems({
+    hasLabels: (extras.labels.get(menu.doc.id) ?? []).length > 0,
+    canPaste: Boolean(clipboard),
+    isOwner: menu.doc.owner_id === userId,
+    run: (action) => {
+      const { doc, anchor } = menu;
+      pendingMenuAction.current = () => runRowAction(action, doc, anchor);
+    },
+  }) : [];
+  // The menu keeps its rows while it fades away.
+  const lastMenuRows = useRef<MenuRow[]>([]);
+  if (menu) lastMenuRows.current = menuRows;
+
+  const moreRows = selectionMoreItems({
+    count: chosen.length,
+    run: (action) => {
+      const docs = chosen;
+      const anchor = moreMenu?.anchor ?? null;
+      pendingMenuAction.current = () => {
+        if (action === "download") void downloadDocuments(docs, say);
+        else if (action === "labels") setLabelsFor({ ids: docs.map(doc => doc.id), anchor });
+        else void shareDocumentList(sortHomeRows(homeRows(docs, extras), sort).map(row => row.doc))
+          .catch(() => Alert.alert("Couldn’t export the list", "Try again."));
+      };
+    },
+  });
+
+  const swipeFor = (doc: LocalWalkthrough) => buildSwipeActions({
+    lead: "share",
+    onShare: () => setShareFor(doc),
+    onDelete: () => deleteDocuments([doc]),
+    can: { delete: doc.owner_id === userId ? true : NOT_OWNER_DELETE },
+  });
+
+  const detailsRow = details ? rows.find(row => row.doc.id === details) ?? null : null;
+  const labelDocs = labelsFor ? active.filter(doc => labelsFor.ids.includes(doc.id)) : null;
+
+  const selectButton = !archive ? (
+    <Pressable accessibilityRole="button" accessibilityLabel={selected ? "Done" : "Select"}
+      hitSlop={8}
+      disabled={!selected && !shown.length} accessibilityState={{ selected: Boolean(selected), disabled: !selected && !shown.length }}
+      onPress={() => setSelected(selected ? null : new Set())}
+      style={({ pressed }) => [styles.iconButton, pressed && styles.iconPressed]}>
+      <HomeIcon name={selected ? "done" : "listChecks"} size={16} color={!selected && !shown.length ? colors.inkQuiet : colors.inkSoft} />
+    </Pressable>
+  ) : undefined;
+
+  const barButton = (key: string, label: string, icon: "duplicate" | "share" | "trash" | "more", run: () => void, reason: string | null) => (
+    <Pressable key={key} accessibilityRole="button" accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(reason) }} accessibilityHint={reason ?? undefined}
+      hitSlop={8} onPress={() => (reason ? say(reason) : run())}
+      style={({ pressed }) => [styles.barIcon, pressed && !reason && styles.iconPressed]}>
+      <HomeIcon name={icon} size={SELECT_BAR.glyph} color={reason ? colors.inkQuiet : colors.inkSoft} />
+    </Pressable>
+  );
+  const moreRef = useRef<ComponentRef<typeof View> | null>(null);
+  const ownedChosen = chosen.every(doc => doc.owner_id === userId);
+  const selectBar = (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+      style={styles.bar} contentContainerStyle={styles.barContent}>
+      <Pressable accessibilityRole="button" accessibilityLabel={allShown ? "Select none" : "Select all"} hitSlop={8}
+        disabled={!shown.length}
+        onPress={() => {
+          const next = new Set(selected);
+          for (const row of shown) {
+            if (allShown) next.delete(row.doc.id);
+            else next.add(row.doc.id);
+          }
+          setSelected(next);
+        }}
+        style={({ pressed }) => [styles.barWord, pressed && styles.iconPressed]}>
+        <Text style={[styles.barWordText, !shown.length && styles.disabledText]}>{allShown ? "None" : "All"}</Text>
+      </Pressable>
+      {barButton("duplicate", "Duplicate", "duplicate", () => void openDocumentActions(chosen[0]!),
+        !chosen.length ? NOTHING_PICKED : chosen.length > 1 ? "Duplicate one document at a time on the phone." : null)}
+      {barButton("share", "Share", "share", () => void shareLinks(chosen, false), chosen.length ? null : NOTHING_PICKED)}
+      {barButton("delete", "Delete", "trash", () => void deleteDocuments(chosen),
+        !chosen.length ? NOTHING_PICKED : !ownedChosen ? NOT_OWNER_DELETE : archiving || loading ? "Wait for the list to finish updating." : null)}
+      <View ref={moreRef} collapsable={false}>
+        {barButton("more", "More actions", "more", () => void measureAnchor(moreRef).then((anchor) => setMoreMenu({ anchor })), chosen.length ? null : NOTHING_PICKED)}
+      </View>
+    </ScrollView>
+  );
+
+  const header = archive ? (
+    <HomeHeader title="Archive" count={countLabel(archivedShown.length, "item")} avatar={avatar} onAvatar={onAvatar}>
+      <SearchField value={search} onChangeText={setSearch} placeholder="Search" label="Search archive" />
+    </HomeHeader>
+  ) : (
+    <HomeHeader title="Documents" count={selected ? `${chosen.length} selected` : countLabel(shown.length, "file")}
+      avatar={avatar} onAvatar={onAvatar} titleAction={selectButton}>
+      {selecting ? selectBar : (
+        <>
+          <SearchField value={search} onChangeText={setSearch} placeholder="Search" label="Search documents and labels" />
+          <ShowSortControl
+            show={show}
+            sort={sort}
+            size={listSize}
+            viewCounts={viewCounts}
+            labels={labelRows}
+            projects={projectRows}
+            canExport={shown.length > 0}
+            onPick={pickShowSort}
+          />
+          <Button
+            size="compact"
+            kind="primary"
+            label="New / Import"
+            icon={<HomeIcon name="plus" size={12} color={colors.onAccent} />}
+            onPress={() => { setSelected(null); setImportMenu(new AbortController()); }}
+          />
+        </>
+      )}
+    </HomeHeader>
+  );
+
+  const empty = loading ? undefined : archive ? (
+    <EmptyState Icon={Archive} title={archived.length ? "No archived documents match." : "Nothing in Archive"} />
+  ) : show.view === "sent" && !sent ? (
+    sharingFailed ? <EmptyState Icon={Share2} title="Couldn’t check shared files"
+      text="Check your connection and try again."
+      action={<Button label="Retry" onPress={() => setSharingRefresh(n => n + 1)} />} />
+      : <ActivityIndicator accessibilityLabel="Checking shared files" style={styles.loading} color={colors.inkMuted} />
+  ) : show.view !== "all" && !scoped.length ? (
+    <EmptyState Icon={Share2} title={show.view === "sent" ? "You haven’t shared any files" : "No files shared with you"}
+      action={<Button label="Show all files" onPress={() => setShow(current => ({ ...current, view: "all" }))} />} />
+  ) : active.length === 0 ? (
+    <EmptyState
+      Icon={FileText}
+      title="No documents yet"
+      text="Create a document to start placing nodes on a plan."
+      action={<Button size="compact" kind="primary" label="New document" onPress={startCreate} />}
+    />
+  ) : !scoped.length ? (
+    <EmptyState Icon={Search} title="No files match these filters"
+      action={<Button label="Show all files" onPress={() => setShow(ALL)} />} />
+  ) : (
+    <EmptyState Icon={Search} title={`No document matches “${search.trim()}”`} text="Try another name, address or label." />
+  );
+
+  const refreshControl = (
+    <RefreshControl refreshing={pulling} enabled={!archiving}
+      onRefresh={() => { if (!archiving) { setPulling(true); void refresh(); } }} tintColor={colors.inkMuted} />
+  );
+  const tileWidth = (width - LIST_PANEL.marginHorizontal * 2 - 10 * (columns - 1)) / columns;
+  const listLoading = loading && walkthroughs.length === 0
+    ? <ActivityIndicator style={styles.loading} color={colors.inkMuted} /> : undefined;
 
   return (
     <View style={styles.screen}>
-      {archiveOpen ? (
-        <HomeHeader title="Archive" count={countLabel(shown.length, "document")} avatar={avatar} onAvatar={onAvatar}>
-          <SearchField value={search} onChangeText={setSearch} placeholder="Search archive" />
-          <Button size="compact" label="Back to documents" onPress={() => { setArchiveOpen(false); setSearch(""); }} />
-        </HomeHeader>
-      ) : (
-      <HomeHeader title="Documents" count={selected ? `${chosen.length} selected` : countLabel(shown.length, "file")} avatar={avatar} onAvatar={onAvatar}
-        titleAction={
-          <Pressable accessibilityRole="button" accessibilityLabel={selected ? "Done" : "Select"}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
-            disabled={!selected && !shown.length} accessibilityState={{ selected: Boolean(selected), disabled: !selected && !shown.length }}
-            onPress={() => setSelected(selected ? null : new Set())}
-            style={({ pressed }) => [styles.selectButton, pressed && styles.pressed]}>
-            {selected ? <Check size={18} color={colors.accent} /> :
-              <ListChecks size={18} color={shown.length ? colors.inkSoft : colors.inkMuted} strokeWidth={ICON_STROKE} />}
-          </Pressable>
-        }>
-        <SearchField value={search} onChangeText={setSearch} placeholder="Search documents" compact={width < 420} />
-        {narrow ? <Pressable accessibilityRole="button" accessibilityLabel="Sort documents"
-          accessibilityHint={documentViews[view]} onPress={() => setSorting(true)}
-          hitSlop={{ top: 8, bottom: 8 }} style={styles.iconAction}>
-          <ArrowDownUp size={16} color={view === "all" ? colors.ink : colors.accent} />
-        </Pressable> : <Button
-          size="compact"
-          label={view !== "all" ? documentViews[view] : sort === "edited" ? "Last edited" : sortLabels[sort]}
-          icon={view === "all" && <ArrowDownUp size={11} color={colors.ink} strokeWidth={ICON_STROKE} />}
-          onPress={() => setSorting(true)}
-          style={styles.sort}
-        />}
-        {tablet && !narrow ? <Button size="compact" label={tiles ? "List view" : "Grid view"} onPress={() => changeSize(tiles ? "medium" : "tiles")} /> : null}
-        {tablet && !narrow && <Button size="compact" label="Export list" disabled={!shown.length}
-          onPress={() => void shareDocumentList(shown).catch(() => Alert.alert("Couldn’t export the list", "Try again."))} />}
-        {narrow ? <Pressable accessibilityRole="button" accessibilityLabel="New / Import"
-          onPress={() => { setSelected(null); setImportMenu(new AbortController()); }}
-          hitSlop={{ top: 8, bottom: 8 }} style={[styles.iconAction, styles.newAction]}>
-          <Plus size={18} color={colors.onAccent} />
-        </Pressable> : <Button
-          size="compact"
-          kind="primary"
-          label="New / Import"
-          icon={<Plus size={11} color={colors.onAccent} strokeWidth={2} />}
-          onPress={() => { setSelected(null); setImportMenu(new AbortController()); }}
-        />}
-      </HomeHeader>
-      )}
-      {selected ? (
-        <View style={styles.selection}>
-          <Button size={narrow ? "regular" : "compact"} label={`${allShown ? "Deselect" : "Select"} ${search.trim() || view !== "all" ? "shown" : "all"}`} disabled={!shown.length}
-            onPress={() => {
-              const next = new Set(selected);
-              for (const walk of shown) {
-                if (allShown) next.delete(walk.id);
-                else next.add(walk.id);
-              }
-              setSelected(next);
-            }} />
-          <Button size={narrow ? "regular" : "compact"} label="Copy links" disabled={!chosen.length} onPress={() => void shareLinks(chosen, true)} />
-          <Button size={narrow ? "regular" : "compact"} label="Share links" disabled={!chosen.length} onPress={() => void shareLinks(chosen, false)} />
-          <Button size={narrow ? "regular" : "compact"} label="Export selected" disabled={!chosen.length}
-            onPress={() => void shareDocumentList(filterWalkthroughs(chosen, "", sort)).catch(() => Alert.alert("Couldn’t export the list", "Try again."))} />
-          {canArchive && <Button size={narrow ? "regular" : "compact"} label={archiving ? "Archiving…" : "Archive selected"} disabled={archiving || loading}
-            onPress={() => Alert.alert(`Archive ${countLabel(chosen.length, "document")}?`,
-              "This includes selected documents hidden by search. You can restore them from Archive.", [
-                { text: "Cancel", style: "cancel" }, { text: "Archive", onPress: () => void archiveSelection(chosen) },
-              ])} />}
-        </View>
-      ) : null}
-
+      {header}
       <DashboardSyncStatus message={syncBanner} style={styles.syncMessage} />
 
-      <ListPanel>
+      {archive ? (
+        <ListPanel>
+          <FlatList
+            data={archivedShown}
+            keyExtractor={(doc) => doc.id}
+            keyboardShouldPersistTaps="handled"
+            refreshControl={refreshControl}
+            ListHeaderComponent={listLoading}
+            renderItem={({ item: doc, index }) => (
+              <View style={[styles.archiveRow, index < archivedShown.length - 1 && styles.rowLine]}>
+                <View style={styles.archiveText}>
+                  <Text style={styles.archiveName} numberOfLines={1} ellipsizeMode="middle">{doc.name}</Text>
+                  <Text style={styles.archiveMeta}>Archived {formatEdited(doc.archived_at!)}</Text>
+                </View>
+                <Button size="compact" label="Restore" disabled={archiving || loading}
+                  onPress={() => void restoreDocuments([doc])} />
+              </View>
+            )}
+            ListEmptyComponent={empty}
+          />
+        </ListPanel>
+      ) : tiles ? (
         <FlatList
-          key={columns}
+          key={`tiles-${columns}`}
           numColumns={columns}
           data={shown}
           extraData={selected}
+          keyExtractor={(row) => row.doc.id}
           keyboardShouldPersistTaps="handled"
-          keyExtractor={(walkthrough) => walkthrough.id}
-          refreshControl={<RefreshControl refreshing={pulling} enabled={!archiving}
-            onRefresh={() => { if (!archiving) { setPulling(true); void refresh(); } }} tintColor={colors.inkMuted} />}
-          ListHeaderComponent={
-            loading && walkthroughs.length === 0 ? <ActivityIndicator style={styles.loading} color={colors.inkMuted} />
-              : !archiveOpen && !selected && archived.length > 0 ? (
-                <Pressable accessibilityRole="button" accessibilityLabel="Open Archive"
-                  style={({ pressed }) => [styles.archiveRow, pressed && styles.pressed]}
-                  onPress={() => { setArchiveOpen(true); setSearch(""); }}>
-                  <Archive size={15} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
-                  <Text style={styles.menuText}>Archive ({archived.length})</Text>
-                </Pressable>
-              ) : undefined
-          }
-          renderItem={({ item: walkthrough, index }) => archiveOpen ? (
-            <View style={[styles.row, styles.archiveRow]}>
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle} numberOfLines={1}>{walkthrough.name}</Text>
-                <Text style={styles.rowMeta}>Archived {formatEdited(walkthrough.archived_at!)}</Text>
-              </View>
-              <Button size="compact" label="Restore" disabled={archiving || loading}
-                onPress={() => void archiveDocument(walkthrough, false)} />
-            </View>
-          ) : (
-            <View style={columns > 1
-              ? [styles.card, { width: `${100 / columns}%` }] : [styles.row, compact && styles.compactRow, large && styles.largeRow, index > 0 && styles.rowDivider]}>
-              <Pressable
-                disabled={archiving}
-                accessibilityRole={selected ? "checkbox" : "button"}
-                accessibilityState={selected ? { checked: selected.has(walkthrough.id) } : undefined}
-                accessibilityLabel={selected ? walkthrough.name : `More for ${walkthrough.name}`}
-                onPress={() => selected ? toggleSelection(walkthrough.id) : setMenuFor(walkthrough)}
-                style={({ pressed }) => [styles.dots, columns > 1 && styles.cardDots, pressed && styles.pressed]}
-              >
-                {selected ? selected.has(walkthrough.id)
-                  ? <CircleCheck size={18} color={colors.accent} />
-                  : <Circle size={18} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
-                  : <EllipsisVertical size={16} color={colors.inkMuted} strokeWidth={ICON_STROKE} />}
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => selected ? toggleSelection(walkthrough.id) : onOpenWalkthrough(walkthrough)}
-                onLongPress={() => toggleSelection(walkthrough.id)}
-                style={({ pressed }) => [columns > 1 ? styles.cardMain : styles.rowMain, columns === 1 && compact && styles.compactMain, pressed && styles.pressed]}
-              >
-                {columns > 1 ? <PlanThumb floorId={walkthrough.default_floor_id} expanded /> : null}
-                <View style={columns === 1 ? styles.rowText : undefined}>
-                  <Text style={styles.rowTitle} numberOfLines={columns > 1 || large ? 2 : 1} ellipsizeMode="middle">
-                    {walkthrough.name}
-                  </Text>
-                  <Text style={styles.rowMeta} numberOfLines={1}>
-                    {[walkthroughStatusLabel(walkthrough.status), walkthrough.address, formatEdited(walkthrough.updated_at)]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </Text>
-                </View>
-                {columns === 1 && !compact ? <PlanThumb floorId={walkthrough.default_floor_id} /> : null}
-              </Pressable>
-            </View>
-          )}
-          ListEmptyComponent={loading ? undefined : archiveOpen ? (
-            <EmptyState Icon={Archive} title={archived.length ? "No archived documents match." : "Nothing in Archive"} />
-          ) : view === "sent" && !sent ? (
-            sharingFailed ? <EmptyState Icon={Share2} title="Couldn’t check shared files"
-              text="Check your connection and try again."
-              action={<Button label="Retry" onPress={() => setSharingRefresh(n => n + 1)} />} />
-              : <ActivityIndicator accessibilityLabel="Checking shared files" style={styles.loading} color={colors.inkMuted} />
-          ) : view !== "all" && !scoped.length ? (
-            <EmptyState Icon={Share2} title={view === "sent" ? "You haven’t shared any files" : "No files shared with you"}
-              action={<Button label="Show all files" onPress={() => setView("all")} />} />
-          ) : active.length === 0 ? (
-            <EmptyState
-              Icon={FileText}
-              title="No documents yet"
-              text="Create a document to start placing nodes on a plan."
-              action={<Button size="compact" kind="primary" label="New document" onPress={startCreate} />}
+          refreshControl={refreshControl}
+          contentContainerStyle={styles.tiles}
+          columnWrapperStyle={columns > 1 ? styles.tileRow : undefined}
+          ListHeaderComponent={listLoading}
+          renderItem={({ item: row }) => (
+            <DocumentTile
+              row={row}
+              width={tileWidth}
+              sortKey={sort.key}
+              selecting={selecting}
+              checked={Boolean(selected?.has(row.doc.id))}
+              disabled={archiving}
+              onOpen={() => open(row.doc)}
+              onToggle={() => toggleSelection(row.doc.id)}
+              onMore={(anchor) => setMenu({ doc: row.doc, anchor })}
             />
-          ) : (
-            <EmptyState Icon={Search} title={`No document matches “${search.trim()}”`} text="Try another name or address." />
           )}
+          ListEmptyComponent={empty}
         />
-      </ListPanel>
+      ) : (
+        <ListPanel>
+          <FlatList
+            key="list"
+            data={shown}
+            extraData={selected}
+            keyboardShouldPersistTaps="handled"
+            keyExtractor={(row) => row.doc.id}
+            onScrollBeginDrag={closeOpenSwipeRow}
+            refreshControl={refreshControl}
+            ListHeaderComponent={listLoading}
+            renderItem={({ item: row, index }) => (
+              <DocumentRow
+                row={row}
+                sortKey={sort.key}
+                siblings={names}
+                selecting={selecting}
+                checked={Boolean(selected?.has(row.doc.id))}
+                last={index === shown.length - 1}
+                swipe={swipeFor(row.doc)}
+                disabled={archiving}
+                onOpen={() => open(row.doc)}
+                onToggle={() => toggleSelection(row.doc.id)}
+                onMore={(anchor) => setMenu({ doc: row.doc, anchor })}
+              />
+            )}
+            ListEmptyComponent={empty}
+          />
+        </ListPanel>
+      )}
 
-      {/* Floats over the list so the rows don't jump while it shows. */}
+      {/* Survey's toasts sit at the bottom and float over the list. */}
       {notice ? (
-        <Text accessibilityLiveRegion="polite" style={styles.toast}>
-          {notice}
-        </Text>
+        <View accessibilityLiveRegion="polite" style={styles.toast}>
+          <Text style={styles.toastText}>{notice.text}</Text>
+          {notice.undo ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Undo" hitSlop={10}
+              onPress={() => { const undo = notice.undo; setNotice(null); undo?.(); }}>
+              <Text style={styles.toastAction}>Undo</Text>
+            </Pressable>
+          ) : null}
+        </View>
       ) : null}
 
-      <SheetModal visible={exportFor !== null} title="Share or export" onClose={() => setExportFor(null)}>
-        {exportFor ? <ShareExportActions walkthrough={exportFor} userId={session.user.id} /> : null}
-      </SheetModal>
-
-      <SheetModal visible={sorting} title="Sort documents" onClose={() => setSorting(false)}
-        onExited={() => {
-          const rows = pendingExport.current;
-          pendingExport.current = null;
-          if (rows) void shareDocumentList(rows).catch(() => Alert.alert("Couldn’t export the list", "Try again."));
-        }}>
-        <View style={styles.menu}>
-          <Text style={styles.group}>Show</Text>
-          {(Object.keys(documentViews) as DocumentView[]).map(key => (
-            <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: key === view }}
-              onPress={() => {
-                if (key !== view) setSelected(null);
-                if (key === "sent") setSharingRefresh(n => n + 1);
-                setView(key);
-                setSorting(false);
-              }} style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}>
-              <Text style={styles.menuText}>{documentViews[key]}</Text>
-              {key === view && <Check size={16} color={colors.accent} />}
-            </Pressable>
-          ))}
-          <Text style={styles.group}>Sort</Text>
-          {(Object.keys(sortLabels) as WalkthroughSort[]).map((key) => (
-            <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: key === sort }}
-              onPress={() => { setSort(key); setSorting(false); }}
-              style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}>
-              <Text style={styles.menuText}>{sortLabels[key]}</Text>
-              {key === sort && <Check size={16} color={colors.accent} />}
-            </Pressable>
-          ))}
-          <Text style={styles.group}>Layout</Text>
-          {(Object.keys(listSizes) as ListSize[]).map(key => {
-            const checked = key === listSize;
-            return <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked }}
-              onPress={() => changeSize(key)} style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}>
-              <Text style={styles.menuText}>{listSizes[key]}</Text>
-              {checked && <Check size={16} color={colors.accent} />}
-            </Pressable>;
-          })}
-          <Button label="Export list (CSV)" disabled={!shown.length} onPress={() => {
-            pendingExport.current = shown;
-            setSorting(false);
-          }} />
-        </View>
-      </SheetModal>
-
-      {/* In a native Modal so the sheet also covers the tab bar, as Survey's do. */}
-      <SheetModal
-        visible={menuFor !== null}
-        title={menuShown?.name ?? ""}
-        onClose={() => setMenuFor(null)}
+      <Popover
+        visible={menu !== null}
+        anchor={menu?.anchor ?? null}
+        align="left"
+        minWidth={MENU.minWidth}
+        label="Document actions"
+        onClose={() => setMenu(null)}
         onExited={() => {
           const run = pendingMenuAction.current;
           pendingMenuAction.current = null;
           run?.();
         }}
       >
-        {menuShown?.address ? <Text style={type.meta}>{menuShown.address}</Text> : null}
-        <View style={styles.menu}>
-          {menuActions.map(({ label, Icon, run }, index) => (
-            <Pressable
-              key={label}
-              disabled={label === "Archive" && (loading || archiving)}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              onPress={() => {
-                pendingMenuAction.current = run;
-                setMenuFor(null);
-              }}
-              style={({ pressed }) => [styles.menuRow, index > 0 && styles.rowDivider, pressed && styles.pressed]}
-            >
-              <Icon size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />
-              <Text style={styles.menuText}>{label}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <MenuRows rows={menu ? menuRows : lastMenuRows.current} onPick={(run) => { run(); setMenu(null); }}
+          onExplain={(reason) => { setMenu(null); say(reason); }} />
+      </Popover>
+
+      <Popover
+        visible={moreMenu !== null && selecting}
+        anchor={moreMenu?.anchor ?? null}
+        align="right"
+        minWidth={MENU.minWidth}
+        label="More actions"
+        onClose={() => setMoreMenu(null)}
+        onExited={() => {
+          const run = pendingMenuAction.current;
+          pendingMenuAction.current = null;
+          run?.();
+        }}
+      >
+        <MenuRows rows={moreRows} onPick={(run) => { run(); setMoreMenu(null); }}
+          onExplain={(reason) => { setMoreMenu(null); say(reason); }} />
+      </Popover>
+
+      <DetailsSheet
+        row={detailsRow}
+        onClose={() => setDetails(null)}
+        onOpen={(row) => open(row.doc)}
+        onShare={(row) => setShareFor(row.doc)}
+        onDownload={(row) => void downloadDocuments([row.doc], say)}
+        onLabels={(row) => setLabelsFor({ ids: [row.doc.id], anchor: null })}
+      />
+
+      <LabelsPopover
+        docs={labelDocs && labelDocs.length ? labelDocs : null}
+        anchor={labelsFor?.anchor ?? null}
+        labelsByDoc={extras.labels}
+        onAdd={addLabels}
+        onRemove={removeLabel}
+        onClose={() => setLabelsFor(null)}
+      />
+
+      <SheetModal visible={shareFor !== null} title="Share" onClose={() => setShareFor(null)}>
+        {shareFor ? (
+          <>
+            <SectionLabel>Link</SectionLabel>
+            <Text style={type.body}>Anyone you send it to opens it with their own access. Access is unchanged.</Text>
+            <View style={styles.shareRow}>
+              <Button label="Share link" onPress={() => void shareLinks([shareFor], false)} style={styles.grow} />
+              <Button label="Copy link" onPress={() => void shareLinks([shareFor], true)} style={styles.grow} />
+            </View>
+            <ShareExportActions walkthrough={shareFor} userId={userId} />
+          </>
+        ) : null}
       </SheetModal>
 
       <SheetModal
@@ -693,11 +846,11 @@ export function DashboardScreen({
           <Button label="Create" kind="primary" disabled={savingName} onPress={() => void saveNewWalkthrough()} />
         </View>}
       >
-        {importMenu ? <ImportDocumentOptions key={session.user.id} signal={importMenu.signal}
+        {importMenu ? <ImportDocumentOptions key={userId} signal={importMenu.signal}
           onBlank={() => { closeImportMenu(); startCreate(); }} onOpened={closeImportMenu} /> : <>
         <TextInput ref={createRef} accessibilityLabel="Document name" placeholder="Document name"
           placeholderTextColor={colors.inkMuted} value={draftName} onChangeText={(text) => { setDraftName(text); setRenameError(null); }}
-          style={styles.nameInput} editable={!savingName} returnKeyType="done"
+          style={styles.nameInput} editable={!savingName} returnKeyType="done" keyboardAppearance={theme}
           onSubmitEditing={() => void saveNewWalkthrough()} />
         {renameError ? <Text accessibilityLiveRegion="polite" style={type.meta}>{renameError}</Text> : null}
         </>}
@@ -741,11 +894,14 @@ export function DashboardScreen({
 
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
-  iconAction: { height: 28, width: 44, alignItems: "center", justifyContent: "center", borderRadius: 7, backgroundColor: colors.paperRaised },
-  newAction: { backgroundColor: colors.accent },
-  sort: { maxWidth: 112, paddingHorizontal: 8 },
-  selectButton: { height: 28, width: 28, alignItems: "center", justifyContent: "center" },
-  selection: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, rowGap: 16, paddingVertical: 8, paddingHorizontal: LIST_PANEL.marginHorizontal },
+  iconButton: { width: 28, height: 28, alignItems: "center", justifyContent: "center", borderRadius: radii.control },
+  iconPressed: { backgroundColor: colors.pressed, transform: [{ scale: 0.92 }] },
+  bar: { flex: 1, height: 44, marginVertical: -8 },
+  barContent: { alignItems: "center", gap: SELECT_BAR.gap, paddingVertical: 8 },
+  barIcon: { width: SELECT_BAR.button, height: SELECT_BAR.button, alignItems: "center", justifyContent: "center", borderRadius: 5 },
+  barWord: { height: SELECT_BAR.button, minWidth: 36, paddingHorizontal: 10, alignItems: "center", justifyContent: "center", borderRadius: 5 },
+  barWordText: { fontFamily: fonts.medium, fontSize: 13, color: colors.inkSoft },
+  disabledText: { color: colors.inkQuiet },
   syncMessage: {
     marginHorizontal: LIST_PANEL.marginHorizontal,
     marginTop: LIST_PANEL.marginVertical,
@@ -764,39 +920,35 @@ const useStyles = makeStyles((colors) => ({
     left: 16,
     right: 16,
     bottom: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: radii.card,
     borderWidth: 1,
     borderColor: colors.rule,
     backgroundColor: colors.paperRaised,
-    color: colors.ink,
-    fontFamily: fonts.medium,
-    fontSize: 13,
-    overflow: "hidden",
   },
+  toastText: { flex: 1, fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
+  toastAction: { fontFamily: fonts.semibold, fontSize: 13, color: colors.accent },
   loading: { paddingVertical: 24 },
-  // Survey's document row: ⋯ on the left, the name and one meta line, the page on the right.
-  row: { flexDirection: "row", alignItems: "stretch", minHeight: LIST_PANEL.rowMinHeight },
-  archiveRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, minHeight: 44, gap: 8, borderBottomWidth: 1, borderColor: colors.rule },
-  group: { paddingHorizontal: SHEET.inset, paddingVertical: 8, color: colors.inkMuted, fontFamily: fonts.medium, fontSize: 12 },
-  compactRow: { minHeight: 48 },
-  compactMain: { paddingVertical: 4 },
-  largeRow: { minHeight: 76 },
-  rowDivider: { borderTopWidth: 1, borderColor: colors.rule },
-  card: { borderColor: colors.rule, borderWidth: 0.5 },
-  cardMain: { padding: 10, gap: 10, flexGrow: 1 },
-  cardDots: { position: "absolute", zIndex: 1, top: 12, right: 12, width: 44, height: 44,
-    borderRadius: 8, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.rule },
-  dots: { width: 44, alignItems: "center", justifyContent: "center" },
-  rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, paddingRight: 10 },
-  rowText: { flex: 1, minWidth: 0 },
-  rowTitle: { fontFamily: fonts.bold, fontSize: LIST_PANEL.title, color: colors.ink },
-  rowMeta: { marginTop: 4, fontFamily: fonts.medium, fontSize: LIST_PANEL.meta, color: colors.inkMuted },
-  pressed: { backgroundColor: colors.pressed },
-  menu: { marginHorizontal: -SHEET.inset },
-  menuRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: SHEET.row, paddingHorizontal: SHEET.inset },
-  menuText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
+  rowLine: { borderBottomWidth: 1, borderColor: colors.rule },
+  archiveRow: {
+    minHeight: HOME_CARD.minHeight,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: HOME_CARD.gap,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+  },
+  archiveText: { flex: 1, minWidth: 0 },
+  archiveName: { fontFamily: fonts.bold, fontSize: HOME_CARD.title, color: colors.ink },
+  archiveMeta: { marginTop: 2, fontFamily: fonts.regular, fontSize: HOME_CARD.meta, color: colors.inkMuted },
+  tiles: { paddingTop: 2, paddingHorizontal: LIST_PANEL.marginHorizontal, paddingBottom: 12, gap: 10 },
+  tileRow: { gap: 10 },
+  shareRow: { flexDirection: "row", gap: 8 },
+  grow: { flex: 1 },
   nameInput: {
     height: 44,
     paddingHorizontal: 12,
