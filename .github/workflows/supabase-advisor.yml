@@ -26,10 +26,15 @@ name: supabase-advisor
 # project's secrets and runs only on a master push, so on a pull request this
 # job installed the Supabase CLI and did nothing, after waiting a median of
 # 33 minutes for a runner in the shared queue.
+# KAL-944: and only when a push changes the database (supabase/), the only
+# thing the advisor reads; it ran on all 23 master pushes in a week before.
 on:
   push:
     branches:
       - master
+    paths:
+      - "supabase/**"
+      - ".github/workflows/supabase-advisor.yml"
   workflow_dispatch:
 
 concurrency:
@@ -40,6 +45,7 @@ jobs:
   advisor:
     name: Supabase advisor (security gate)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v6

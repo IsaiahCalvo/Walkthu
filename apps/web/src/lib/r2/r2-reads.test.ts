@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  MAX_BACKGROUND_COPIES_PER_REQUEST,
   PROXY_FETCH_READ_OPS,
   type R2ReadDeps,
   type R2StatusRow,
@@ -10,6 +11,7 @@ import {
   r2ReadsEnabled,
   resolveR2ProxyReadUrl,
   resolveR2ReadUrls,
+  stableLinkTiming,
 } from "./r2-reads";
 
 vi.mock("next/server", () => ({
@@ -132,6 +134,21 @@ describe("resolveR2ReadUrls", () => {
     const links = await resolveR2ReadUrls(["w/1/a.m4a", "w/1/b.pdf"], 900, deps);
     expect(links.size).toBe(0);
     expect(background).toHaveLength(1);
+  });
+
+  it("copies a bounded few per request, smallest first, one after another", async () => {
+    const sizes = [900, 50, 700, 10, 300, 20];
+    const { deps, background, calls } = makeDeps({
+      status: sizes.map((size, i) => row({ path: `w/1/f${i}.jpg`, storage_size: size })),
+      claim: false,
+    });
+    await resolveR2ReadUrls(sizes.map((_, i) => `w/1/f${i}.jpg`), 900, deps);
+    expect(background).toHaveLength(1);
+    await background[0]();
+    const claimed = calls
+      .filter((c) => c.fn === "r2_claim_copy")
+      .map((c) => c.args.p_bytes);
+    expect(claimed).toEqual([10, 20, 50, 300].slice(0, MAX_BACKGROUND_COPIES_PER_REQUEST));
   });
 
   it("skips paths Storage does not hold and unsafe paths", async () => {
@@ -314,5 +331,96 @@ describe("downloadStorageBlobViaR2", () => {
     expect(result.error).toBeNull();
     expect(await result.data!.text()).toBe("hello transcript");
     expect(download).not.toHaveBeenCalled();
+  });
+
+  it("copies the bytes it just fetched on a miss, with no second Storage download", async () => {
+    const { downloadStorageBlobViaR2 } = await import("./r2-reads");
+    const jpeg = new Uint8Array([0xff, 0xd8, 0x01, 0xff, 0xd9]);
+    const { deps, background, calls } = makeDeps({
+      status: [row({ path: "w/1/first-page.jpg", storage_size: jpeg.byteLength })],
+    });
+    const download = vi.fn(deps.download);
+    const puts: string[] = [];
+    const r2Fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+      puts.push(`${init?.method} ${String(url)}`);
+      return new Response(null, { status: 200 });
+    }) as unknown as typeof fetch;
+    const fetchImpl = vi.fn(async () =>
+      new Response(jpeg, { status: 200, headers: { etag: '"v1"', "content-type": "image/jpeg" } }),
+    ) as unknown as typeof fetch;
+
+    const result = await downloadStorageBlobViaR2({
+      bucket: {
+        createSignedUrl: async () => ({ data: { signedUrl: "https://supabase.test/s" }, error: null }),
+        download: vi.fn(),
+      },
+      storagePath: "w/1/first-page.jpg",
+      deps: { ...deps, download, fetchImpl: r2Fetch },
+      fetchImpl,
+    });
+
+    expect(result.error).toBeNull();
+    expect(new Uint8Array(await result.data!.arrayBuffer())).toEqual(jpeg);
+    expect(background).toHaveLength(1);
+    await background[0]();
+    expect(download).not.toHaveBeenCalled();
+    expect(puts).toHaveLength(1);
+    expect(puts[0]).toMatch(/^PUT https:\/\/acct\.r2\.cloudflarestorage\.com\/b\/walkthrough-assets\/w\/1\/first-page\.jpg/);
+    expect(calls.find((c) => c.fn === "r2_finish_copy")?.args).toEqual({
+      p_path: "w/1/first-page.jpg",
+      p_ok: true,
+      p_etag: "v1",
+      p_size: jpeg.byteLength,
+    });
+  });
+
+  it("serves a current copy from R2 and never fetches Storage bytes", async () => {
+    const { downloadStorageBlobViaR2 } = await import("./r2-reads");
+    const { deps, background } = makeDeps({
+      status: [row({ path: "w/1/first-page.jpg", copy_ready: true })],
+    });
+    const fetched: string[] = [];
+    const fetchImpl = vi.fn(async (url: RequestInfo | URL) => {
+      fetched.push(String(url));
+      return new Response("r2 bytes", { status: 200 });
+    }) as unknown as typeof fetch;
+    const result = await downloadStorageBlobViaR2({
+      bucket: {
+        createSignedUrl: async () => ({ data: { signedUrl: "https://supabase.test/s" }, error: null }),
+        download: vi.fn(),
+      },
+      storagePath: "w/1/first-page.jpg",
+      deps,
+      fetchImpl,
+    });
+    expect(await result.data!.text()).toBe("r2 bytes");
+    expect(fetched).toHaveLength(1);
+    expect(fetched[0]).toMatch(/^https:\/\/acct\.r2\.cloudflarestorage\.com\//);
+    expect(background).toHaveLength(0);
+  });
+});
+
+describe("stableLinkTiming", () => {
+  it("gives a versioned file the same link for a whole window, live at least the TTL", async () => {
+    const path = "org/w/source/a1/v3/plan.pdf";
+    const a = stableLinkTiming(path, 300, new Date("2026-12-16T10:00:10Z"));
+    const b = stableLinkTiming(path, 300, new Date("2026-12-16T10:04:59Z"));
+    expect(a.now.toISOString()).toBe("2026-12-16T10:00:00.000Z");
+    expect(b.now.toISOString()).toBe(a.now.toISOString());
+    expect(a.expiresIn).toBe(600);
+    // Handed out at the end of the window, it still lives the full TTL.
+    const end = new Date("2026-12-16T10:04:59Z").getTime();
+    expect(a.now.getTime() + a.expiresIn * 1000 - end).toBeGreaterThanOrEqual(300 * 1000 - 1000);
+
+    const { deps } = makeDeps({ status: [row({ path, copy_ready: true })] });
+    const first = await resolveR2ReadUrls([path], 300, { ...deps, now: () => new Date("2026-12-16T10:00:10Z") });
+    const second = await resolveR2ReadUrls([path], 300, { ...deps, now: () => new Date("2026-12-16T10:04:00Z") });
+    expect(first.get(path)).toBe(second.get(path));
+  });
+
+  it("leaves files that can change in place on the plain TTL", () => {
+    const now = new Date("2026-12-16T10:00:10Z");
+    expect(stableLinkTiming("w/1/a.m4a", 300, now)).toEqual({ expiresIn: 300, now });
+    expect(stableLinkTiming("w/1/av3/x.pdf", 300, now)).toEqual({ expiresIn: 300, now });
   });
 });

@@ -35,6 +35,36 @@ describe("Vercel Node.js API handler", () => {
     vi.restoreAllMocks();
   });
 
+  it("sends the response first, then keeps the call open for work after it when the platform has no waitUntil", async () => {
+    let finishWork!: () => void;
+    const work = new Promise<void>((resolve) => (finishWork = resolve));
+    let handlerDone = false;
+    const handler = createVercelNodeHandler({
+      getEnv: () => ({}),
+      handleRequest: async (_request, options) => {
+        options?.waitUntil?.(work);
+        return new Response("ok");
+      },
+    });
+
+    await withServer(
+      (req, res) => {
+        void handler(req, res).then(() => {
+          handlerDone = true;
+        });
+      },
+      async (baseUrl) => {
+        const res = await fetch(`${baseUrl}/api/anything`);
+        expect(await res.text()).toBe("ok");
+        expect(handlerDone).toBe(false);
+        finishWork();
+        await work;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(handlerDone).toBe(true);
+      },
+    );
+  });
+
   it("serves /api/_page-data/auth-state and /api/_page-data/bootstrap with security headers", async () => {
     process.env.AUTH_OAUTH_PROVIDERS = "google,azure";
     process.env.NEXT_PUBLIC_RELEASE_CHANNEL = "nightly";

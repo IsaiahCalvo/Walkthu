@@ -7,9 +7,14 @@ name: Move Nightly to master
 # master build with the nightly flags, so this keeps `nightly` on master's
 # newest commit. Cloudflare skips a queued build when a newer one for the same
 # branch is waiting, so quick merges cost one build, not one each.
+# KAL-944: a docs-only merge changes nothing Nightly serves, so it does not
+# move the branch (and costs no Cloudflare build).
 on:
   push:
     branches: [master]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   workflow_dispatch:
 
 permissions:
