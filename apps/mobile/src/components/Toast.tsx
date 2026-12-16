@@ -16,18 +16,26 @@ import { makeStyles, useTheme } from "@/appearance";
 import { EASE_IN, EASE_OUT, MOTION_MS, TOAST_EXIT_SHIFT, TOAST_SHIFT, useReduceMotion } from "@/lib/motion";
 import { ICON_STROKE } from "@/phoneLayout";
 import { toastStore, type ToastItem, type ToastStore } from "./toastStore";
-import { firstAnnouncement, useTopHost } from "./hostStack";
+import { firstAnnouncement, firstEntrance, useTopHost } from "./hostStack";
 
 export { toast } from "./toastStore";
 
 /** A flick up past this many points dismisses a toast. */
 const TOAST_SWIPE_DY = 24;
 
-export function ToastHost({ top, store = toastStore }: {
-  /** Points below the safe area where the stack starts: the bottom of the screen's top bar. */
-  top: number;
+/** Where the last host that showed put its stack, for a host told to "keep" it. */
+let lastShownTop = 0;
+
+export function ToastHost({ top: asked, store = toastStore }: {
+  /**
+   * Points below the safe area where the stack starts: the bottom of the
+   * screen's top bar. "keep": where the host it takes over from put it.
+   */
+  top: number | "keep";
   store?: ToastStore;
 }) {
+  const [kept] = useState(() => lastShownTop);
+  const top = asked === "keep" ? kept : asked;
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const reduced = useReduceMotion();
@@ -41,6 +49,7 @@ export function ToastHost({ top, store = toastStore }: {
     LayoutAnimation.configureNext({ duration: MOTION_MS.state, update: { type: LayoutAnimation.Types.easeOut } });
   }
   last.current = count;
+  if (showing && asked !== "keep") lastShownTop = asked;
   if (!items.length || !showing) return null;
   return (
     <View
@@ -58,7 +67,9 @@ export function ToastHost({ top, store = toastStore }: {
 function ToastCard({ item, store, reduced }: { item: ToastItem; store: ToastStore; reduced: boolean }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const [enter] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  // A toast that already came in (in the host this one took over from, or
+  // gave back to) stays put instead of playing its entrance again.
+  const [enter] = useState(() => new Animated.Value(reduced || !firstEntrance(item.id) ? 1 : 0));
   const [lift] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (firstAnnouncement(item.id)) AccessibilityInfo.announceForAccessibility?.(item.message);

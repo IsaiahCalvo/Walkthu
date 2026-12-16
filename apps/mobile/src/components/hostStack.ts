@@ -71,3 +71,13 @@ export function firstAnnouncement(id: number): boolean {
   if (announced.size > 200) announced.delete(announced.values().next().value as number);
   return true;
 }
+
+/** Toasts that already played their entrance, so a host that takes over shows them in place. */
+const entered = new Set<number>();
+
+export function firstEntrance(id: number): boolean {
+  if (entered.has(id)) return false;
+  entered.add(id);
+  if (entered.size > 200) entered.delete(entered.values().next().value as number);
+  return true;
+}

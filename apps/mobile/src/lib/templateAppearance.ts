@@ -61,6 +61,18 @@ export function cleanOptionalColor(value: string | null | undefined): { ok: true
   return { ok: true, value: trimmed.toLowerCase() };
 }
 
+/**
+ * What a hex field's text applies, as it is typed: blank (none or automatic)
+ * or a whole #rrggbb ("#" optional), lower case; null while it is half typed,
+ * so "#2" never reaches a colour.
+ */
+export function hexFromDraft(text: string): string | null {
+  const trimmed = text.trim();
+  if (!trimmed) return "";
+  const withHash = trimmed.startsWith("#") ? trimmed : `#${trimmed}`;
+  return HEX_COLOR_RE.test(withHash) ? withHash.toLowerCase() : null;
+}
+
 export function pickContrastTextColor(bgHex: string): "#000000" | "#ffffff" {
   const m = bgHex.trim().replace("#", "");
   if (m.length !== 6) return "#000000";

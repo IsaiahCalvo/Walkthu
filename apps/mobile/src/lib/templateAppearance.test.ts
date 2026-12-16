@@ -7,6 +7,7 @@ import {
   colorGrid,
   colorName,
   glyphFor,
+  hexFromDraft,
   isLookDirty,
   lookStateFrom,
   pickUniqueRingColor,
@@ -90,6 +91,15 @@ describe("the Node look, as the web draws it", () => {
     const paint = pinPaint({ name: "Door", color: null, fill: null, textColor: null, glyph: null, iconUrl: null, iconMode: "fullbleed" }, 28);
     expect(paint).toMatchObject({ ring: "#e07a5e", fill: "#ffffff", fullbleed: false, outline: false });
     expect(paint.text).toBe("#e07a5e");
+  });
+
+  it("applies a typed hex only once it is a whole colour", () => {
+    expect(hexFromDraft("#2")).toBeNull();
+    expect(hexFromDraft("#2563E")).toBeNull();
+    expect(hexFromDraft("#2563EB")).toBe("#2563eb");
+    expect(hexFromDraft("2563eb")).toBe("#2563eb");
+    expect(hexFromDraft("  ")).toBe("");
+    expect(hexFromDraft("blue")).toBeNull();
   });
 
   it("builds Survey's phone colour grid and chosen mark", () => {

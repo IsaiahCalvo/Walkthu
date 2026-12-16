@@ -885,9 +885,10 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
           if (!lookCategory) return { ok: true };
           // Back to an inset pin, so its ring and fill can be picked and saved again.
           const siblings = (lookTemplate?.categories ?? []).filter((category) => category.id !== lookCategory.id);
-          const result = await updateCategory(userId, lookCategory.id, removeIconPatch(lookCategory, siblings));
+          const patch = removeIconPatch(lookCategory, siblings);
+          const result = await updateCategory(userId, lookCategory.id, patch);
           if (result.ok) await refresh();
-          return result.ok ? { ok: true } : { ok: false, reason: result.reason };
+          return result.ok ? { ok: true, saved: patch } : { ok: false, reason: result.reason };
         }}
       />
     </View>

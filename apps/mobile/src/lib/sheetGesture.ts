@@ -112,3 +112,16 @@ export function sheetSpringConfig(vyPerMs: number) {
 export function sheetParkedOffset(height: number, bottomInset: number): number {
   return Math.max(1, Math.ceil(height + bottomInset + 1));
 }
+
+/**
+ * Where a sheet's body scrolls so a focused field (at `top`, `height` tall in
+ * the body's content) shows above the keyboard with `margin` round it; null
+ * when it already shows.
+ */
+export function revealScrollOffset(top: number, height: number, scrollTop: number, viewport: number, margin = 16): number | null {
+  if (viewport <= 0) return null;
+  if (top - margin < scrollTop) return Math.max(0, top - margin);
+  const bottom = top + height + margin;
+  if (bottom > scrollTop + viewport) return Math.max(0, bottom - viewport);
+  return null;
+}

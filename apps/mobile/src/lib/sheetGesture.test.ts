@@ -9,8 +9,7 @@ import {
   sheetParkedOffset,
   sheetReleaseAction,
   sheetScrimShare,
-  sheetSpringConfig,
-} from "./sheetGesture";
+  sheetSpringConfig, revealScrollOffset } from "./sheetGesture";
 
 describe("a phone sheet's drag follows Survey's useMobileSheetMotion (SH-02, MV-B1, MT-06)", () => {
   it("uses Survey's thresholds: 82pt of travel or a 0.65pt/ms flick", () => {
@@ -74,5 +73,16 @@ describe("a pull let go on a downward flick leaves at the finger's speed (Survey
     expect(sheetFlingCloseMs(400, 0)).toBeNull();
     expect(sheetFlingCloseMs(400, -2)).toBeNull();
     expect(sheetFlingCloseMs(0, 2)).toBeNull();
+  });
+});
+
+describe("a focused field in a sheet scrolls above the keyboard (KAL-945)", () => {
+  it("scrolls only when the field is out of view", () => {
+    // A 300pt body scrolled to 0; the hex field sits at 400 to 444.
+    expect(revealScrollOffset(400, 44, 0, 300)).toBe(160);
+    expect(revealScrollOffset(100, 44, 0, 300)).toBeNull();
+    // Above the view: back up to it.
+    expect(revealScrollOffset(20, 44, 200, 300)).toBe(4);
+    expect(revealScrollOffset(20, 44, 0, 0)).toBeNull();
   });
 });

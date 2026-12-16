@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -37,11 +37,22 @@ import {
   sheetDragOffset,
   sheetFlingCloseMs,
   sheetParkedOffset,
+  revealScrollOffset,
   sheetReleaseAction,
   sheetSpringConfig,
 } from "@/lib/sheetGesture";
+import { createModalExitGate } from "@/lib/afterModalExit";
 import { ICON_STROKE, SHEET, buttonHitPad, hitPad } from "@/phoneLayout";
 import { makeStyles, useTheme } from "@/appearance";
+
+/**
+ * A field inside a sheet calls this on focus: the sheet's body scrolls it
+ * above the keyboard. Outside a sheet it does nothing.
+ */
+const SheetRevealContext = createContext<() => void>(() => {});
+export function useSheetReveal(): () => void {
+  return useContext(SheetRevealContext);
+}
 
 // Survey's sheet curve, cubic-bezier(0.32, 0.72, 0, 1): 260ms up, 220ms down.
 const SHEET_EASE = Easing.bezier(...SHEET.curve);
@@ -289,6 +300,7 @@ export function Sheet({
     const onFrame = (event: KeyboardEvent) => {
       setKeyboardShown(true);
       move(keyboardOverlap(event.endCoordinates.screenY), event.duration);
+      revealRef.current();
     };
     const onHide = (event?: KeyboardEvent) => {
       setKeyboardShown(false);
@@ -380,6 +392,34 @@ export function Sheet({
   // The drag. One pan for the handle and head, one for the body that takes
   // over only from a list at its top; both move the same value.
   const scrollTop = useRef(0);
+  // The focused field is scrolled into view once the keyboard and the sheet
+  // have moved (the body shrinks as the sheet rises over the keys).
+  const scrollRef = useRef<ComponentRef<typeof ScrollView> | null>(null);
+  const viewport = useRef(0);
+  const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const revealRef = useRef(() => {});
+  revealRef.current = () => {
+    if (revealTimer.current) clearTimeout(revealTimer.current);
+    revealTimer.current = setTimeout(() => {
+      revealTimer.current = null;
+      const input = TextInput.State?.currentlyFocusedInput?.();
+      const scroller = scrollRef.current;
+      const inner = scroller?.getInnerViewRef?.();
+      if (!input || !scroller || !inner) return;
+      try {
+        input.measureLayout(inner, (_x, y, _w, h) => {
+          const next = revealScrollOffset(y, h, scrollTop.current, viewport.current);
+          if (next !== null) scroller.scrollTo({ y: next, animated: !latest.current.reduceMotion });
+        }, () => {});
+      } catch {
+        // A field outside this sheet: nothing to scroll.
+      }
+    }, 280);
+  };
+  const [reveal] = useState(() => () => revealRef.current());
+  useEffect(() => () => {
+    if (revealTimer.current) clearTimeout(revealTimer.current);
+  }, []);
   const pastLine = useRef(false);
   const [pans] = useState(() => {
     const settle = (vy: number) => {
@@ -501,6 +541,8 @@ export function Sheet({
           </View>
           <View style={styles.sheetBodyWrap} {...pans.body.panHandlers}>
             <ScrollView
+              ref={scrollRef}
+              onLayout={(event) => { viewport.current = event.nativeEvent.layout.height; }}
               keyboardShouldPersistTaps="handled"
               bounces={false}
               scrollEventThrottle={16}
@@ -509,7 +551,7 @@ export function Sheet({
               }}
               contentContainerStyle={styles.sheetBody}
             >
-              {shown.current.children}
+              <SheetRevealContext.Provider value={reveal}>{shown.current.children}</SheetRevealContext.Provider>
             </ScrollView>
           </View>
           {shown.current.footer ? <View style={styles.sheetFooter}>{shown.current.footer}</View> : null}
@@ -561,18 +603,35 @@ export function SheetModal({
 }) {
   const [held, setHeld] = useState(visible);
   if (visible && !held) setHeld(true);
+  // onExited runs once the native Modal itself is gone (iOS onDismiss), never
+  // in the commit that closes it: what it opens next (the next sheet, a
+  // confirm, the camera) would otherwise be presented while this one is
+  // still dismissing (lib/afterModalExit.ts).
+  const [exit] = useState(() => createModalExitGate({ waitsForDismiss: Platform.OS === "ios" }));
+  const onExitedRef = useRef(onExited);
+  onExitedRef.current = onExited;
+  useEffect(() => {
+    if (visible) exit.cancel();
+  }, [visible, exit]);
+  useEffect(() => () => exit.cancel(), [exit]);
   return (
-    <Modal visible={visible || held} transparent animationType="none" onRequestClose={modalBack(onRequestClose ?? sheet.onClose)}>
+    <Modal
+      visible={visible || held}
+      transparent
+      animationType="none"
+      onRequestClose={modalBack(onRequestClose ?? sheet.onClose)}
+      onDismiss={() => exit.dismissed()}
+    >
       <Sheet
         {...sheet}
         visible={visible}
         onExited={() => {
           setHeld(false);
-          onExited?.();
+          exit.wait(() => onExitedRef.current?.());
         }}
       />
-      {/* A toast or confirm asked for from inside the sheet shows over it. */}
-      <ModalHosts />
+      {/* A toast or confirm asked for from inside the sheet shows over it, where the screen's own would. */}
+      <ModalHosts toastTop="keep" />
     </Modal>
   );
 }

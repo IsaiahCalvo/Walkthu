@@ -9,8 +9,12 @@ import { dialogStore } from "./dialogStore";
 import { handleBack } from "@/lib/backStack";
 
 export function ModalHosts({ toastTop = 0 }: {
-  /** Points below the safe area where toasts start: under the Modal's own top bar. */
-  toastTop?: number;
+  /**
+   * Points below the safe area where toasts start: under the Modal's own top
+   * bar. "keep": where the screen under it shows them (a sheet, which keeps
+   * the screen's bar in view), so a toast doesn't jump when the sheet closes.
+   */
+  toastTop?: number | "keep";
 }) {
   return (
     <>
