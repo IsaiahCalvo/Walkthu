@@ -42,3 +42,11 @@ describe("native app identity", () => {
     expect(result.android.adaptiveIcon.foregroundImage).not.toBe(result.icon);
   });
 });
+
+describe("dark only (SH-04)", () => {
+  it("draws system sheets, pickers and any leftover alert dark, as Survey's shell does", () => {
+    expect(config.userInterfaceStyle).toBe("dark");
+    expect(config.ios.userInterfaceStyle).toBe("dark");
+    expect(config.android.userInterfaceStyle).toBe("dark");
+  });
+});
