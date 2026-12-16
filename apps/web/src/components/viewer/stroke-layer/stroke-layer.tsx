@@ -369,6 +369,7 @@ import { drawReadout } from "@/lib/measure/draw-readout";
 import { compactLiveStroke, livePenSample, pointerSamples, sampleStrokePoints } from "./stroke-sampling";
 import { withDrawnOpacity } from "../suite-opacity";
 import { createEraserNodeTap, isEraserTap, nodeUnderPoint } from "./eraser-node-tap";
+import { registerBarePageProbe } from "@/lib/dismiss-rules";
 
 const TOUCH_TAP_MAX_DURATION_MS = 350;
 const TOUCH_DOUBLE_TAP_MS = 400;
@@ -2048,6 +2049,19 @@ function PageStrokeOverlay({
       return registerPageMarkHits(page, pickMarkAtClientPoint);
     }
   }, [isPanTool, shouldPaintAnnotations, pickMarkAtClientPoint, pageKey]);
+
+  // R2 (dismiss rules): with a light popover open, a press on a mark in Select
+  // or Pan picks it (R1). The SVG root lets the press through to the page, so
+  // the bare-page check asks this page's hit test, as Survey's R1 does.
+  useEffect(() => {
+    const page = svgRef.current?.closest<HTMLElement>("[data-page-key]");
+    if (!(isPanTool || isSelectTool) || !shouldPaintAnnotations || !canSelect || !page) return undefined;
+    return registerBarePageProbe((event, target) => {
+      if (!page.contains(target)) return false;
+      const pointerType = "pointerType" in event && typeof event.pointerType === "string" ? event.pointerType : "mouse";
+      return pickMarkAtClientPoint(event.clientX, event.clientY, pointerType) !== null;
+    });
+  }, [isPanTool, isSelectTool, shouldPaintAnnotations, canSelect, pickMarkAtClientPoint, pageKey]);
 
   // Pan and Text Select own their drags. Their quick taps can still pick a mark.
   useEffect(() => {

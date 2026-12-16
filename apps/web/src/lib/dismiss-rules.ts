@@ -44,6 +44,15 @@ export const isBarePagePress = rules.isBarePagePress as (event: Event) => boolea
 export const hasOpenLightPopover = rules.hasOpenLightPopover as () => boolean;
 
 /**
+ * R2 for marks found by a geometric hit test (Select and Pan pick a stroke
+ * under an SVG root that lets the press through): a press a probe claims is a
+ * press on a mark, not on the bare page, so R1 applies and the mark is picked.
+ */
+export const registerBarePageProbe = rules.registerBarePageProbe as (
+  probe: (event: PointerEvent | MouseEvent, target: Element) => boolean,
+) => () => void;
+
+/**
  * While `open`, the popover follows the dismiss rules. `refs` are its own
  * areas (the card, a submenu, the button that opened it).
  */

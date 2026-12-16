@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { watchLightPopover } from "./dismiss-rules";
+import { registerBarePageProbe, watchLightPopover } from "./dismiss-rules";
 
 const cleanups: Array<() => void> = [];
 afterEach(() => {
@@ -71,6 +71,34 @@ describe("the shared dismiss rules (M5, Survey DISMISS-RULES)", () => {
     press(button);
     expect(menu.close).toHaveBeenCalled();
     expect(pressed).toHaveBeenCalled();
+  });
+
+  it("R2: a press on a mark found by the page's hit test closes the menu AND picks the mark", () => {
+    const { paper } = page("select");
+    const picked = vi.fn();
+    paper.addEventListener("pointerdown", picked);
+    cleanups.push(registerBarePageProbe((_event, target) => paper.contains(target)));
+    const menu = popover();
+    press(paper);
+    expect(menu.close).toHaveBeenCalledWith(expect.anything(), "outside");
+    expect(picked).toHaveBeenCalled();
+  });
+
+  it("R2: imported annotations, selection handles and polyline vertices are not bare page", () => {
+    for (const attribute of ["data-pdf-imported-annotation-id", "data-selection-handle", "data-poly-vertex"]) {
+      const { paper } = page("select");
+      const mark = document.createElement("div");
+      mark.setAttribute(attribute, "1");
+      paper.appendChild(mark);
+      const reached = vi.fn();
+      mark.addEventListener("pointerdown", reached);
+      const menu = popover();
+      press(mark);
+      expect(menu.close).toHaveBeenCalledWith(expect.anything(), "outside");
+      expect(reached).toHaveBeenCalled();
+      while (cleanups.length) cleanups.pop()!();
+      document.body.innerHTML = "";
+    }
   });
 
   it("R5: Escape closes only the topmost popover", () => {
