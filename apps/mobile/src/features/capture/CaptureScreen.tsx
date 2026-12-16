@@ -924,6 +924,15 @@ export function CaptureScreen({
     setSheet(null);
   }
 
+  /**
+   * Any close of Notes (a tap outside, a swipe, Done, Back) keeps what was
+   * typed: a changed note is saved, as Survey's sheets never lose typing.
+   */
+  function closeNotesSaving() {
+    if (noteText.trim() && noteText.trim() !== originalNote.trim()) void saveNote(true);
+    else leaveNote(null, closeNotes);
+  }
+
   function leaveNote(nextId: string | null, proceed: () => void) {
     const action = noteSwitch(selectedNoteId, nextId, noteText, originalNote, noteWriteInFlight.current);
     if (action === "stay") return;
@@ -1425,7 +1434,7 @@ export function CaptureScreen({
     { name: "comments", open: thread !== null, close: () => commentDismiss.current ? commentDismiss.current() : setThread(null) },
     { name: "markup", open: sheet === "mark", close: () => markDismiss.current ? markDismiss.current() : setSheet(null) },
     { name: "node", open: sheet === "node", close: () => void leaveNode(() => setSheet(null)) },
-    { name: "notes", open: sheet === "notes", close: () => leaveNote(null, closeNotes) },
+    { name: "notes", open: sheet === "notes", close: closeNotesSaving },
     { name: "sheet", open: sheet !== null && sheet !== "pages" && sheet !== "pdf", close: () => setSheet(null) },
     { name: "drawer", open: sheet === "pages", close: () => setSheet(null) },
     { name: "selection", open: Boolean(batch.gesture?.selected.length), close: () => batch.close?.() },
@@ -2011,11 +2020,8 @@ export function CaptureScreen({
           : shownPanel === "notes" ? (noteTargetMissing ? "Unavailable · Copy your draft" : selectedNoteId ? `Edit note · ${noteNode?.title ?? "Walkthrough"}` : noteNode ? `Notes · ${noteNode.title}` : "Notes")
           : `Nodes · ${nodeListRows(visibleNodes, nodeTypes, floorId).length}`}
         onClose={shownPanel === "node" ? () => void leaveNode(() => setSheet(null))
-          : shownPanel === "notes" ? () => leaveNote(null, closeNotes) : () => setSheet(null)}
-        onDone={shownPanel === "notes" ? () => {
-          if (noteText.trim() && noteText.trim() !== originalNote.trim()) void saveNote(true);
-          else leaveNote(null, closeNotes);
-        } : undefined}
+          : shownPanel === "notes" ? closeNotesSaving : () => setSheet(null)}
+        onDone={shownPanel === "notes" ? closeNotesSaving : undefined}
         footer={shownPanel === "node" ? (
           <>
             <Button label="Add media" onPress={() => void leaveNode(chooseMediaSource)} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />

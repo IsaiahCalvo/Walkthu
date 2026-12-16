@@ -1639,3 +1639,13 @@ it("closes the newest plan layer on Android Back before leaving the document", a
   back();
   expect(fx.back).toHaveBeenCalledTimes(1);
 });
+
+it("saves a typed note when Notes is closed by a tap outside, with no discard prompt", async () => {
+  await ready();
+  tap("Pin Lobby");
+  tap("Note");
+  type(await screen.findByPlaceholderText("A note for Lobby"), "Check the riser");
+  await act(async () => tap("Dismiss"));
+  expect(fx.alert).not.toHaveBeenCalled();
+  expect(fx.createNote).toHaveBeenCalledWith(expect.objectContaining({ text: "Check the riser" }));
+});
