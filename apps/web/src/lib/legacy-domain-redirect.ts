@@ -9,18 +9,28 @@ function isPathOrChild(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
+// Plain /auth moves to the canonical host, where the shared Kal Voe sign-in
+// cookie lives. Its children (/auth/callback, /auth/confirm) and any URL that
+// carries sign-in tokens stay, because the tokens were issued for this host.
 function isEligible(url: URL): boolean {
   return (
     (url.hostname === "walkthru.tools" || url.hostname === "www.walkthru.tools") &&
-    !isPathOrChild(url.pathname, "/auth") &&
+    !url.pathname.startsWith("/auth/") &&
     !isPathOrChild(url.pathname, "/.well-known") &&
     !hasAuthParams(url.searchParams)
   );
 }
 
+// A page that stays on the legacy host still calls its own /api and loads its
+// manifest. Redirecting those to another origin breaks them, because the CSP
+// (connect-src 'self', manifest via default-src 'self') blocks the new origin.
+function isSameSiteSubresource(pathname: string): boolean {
+  return isPathOrChild(pathname, "/api") || pathname === "/manifest.webmanifest";
+}
+
 export function legacyDomainRedirect(method: string, url: URL): Response | null {
   if (method !== "GET" && method !== "HEAD") return null;
-  if (!isEligible(url) || /^\/api\/stripe\/webhook\/?$/.test(url.pathname)) return null;
+  if (!isEligible(url) || isSameSiteSubresource(url.pathname)) return null;
 
   return new Response(null, {
     status: 301,
