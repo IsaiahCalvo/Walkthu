@@ -58,6 +58,21 @@ vi.mock("@/components/ui", () => ({
     h("button", { onClick: onClose }, "Dismiss"), h("button", { onClick: onDone ?? onClose }, "Done")) : null,
 }));
 vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
+// The app's own toast and confirm (was the system Alert). fx.alert records
+// what the person is told: a toast as its one line, a confirm as its title,
+// message and two answers, each answer resolving the question.
+vi.mock("@/components/toastStore", () => {
+  const say = (message: string) => { fx.alert(message); return 1; };
+  return { toast: { show: (input: string | { message: string }) => say(typeof input === "string" ? input : input.message), info: say, success: say, warn: say, error: say, dismiss: vi.fn() } };
+});
+vi.mock("@/components/dialogStore", () => ({
+  confirm: (request: { title: string; message?: string; cancelLabel?: string; confirmLabel?: string }) => new Promise<boolean>(resolve => {
+    fx.alert(request.title, request.message, [
+      { text: request.cancelLabel ?? "Cancel", onPress: () => resolve(false) },
+      { text: request.confirmLabel ?? "OK", onPress: () => resolve(true) },
+    ]);
+  }),
+}));
 vi.mock("./PlanDrawer", () => ({
   PlanDrawer: ({ visible, tabs, children, onClose }: { visible: boolean; tabs: ReactNode; children: ReactNode; onClose: () => void }) =>
     visible ? h("section", {}, tabs, children, h("button", { onClick: onClose }, "Close drawer")) : null,
@@ -120,7 +135,7 @@ vi.mock("./PlanView", () => ({
 vi.mock("lucide-react-native", () => ({
   ArrowUpRight: () => null, Circle: () => null, Cloud: () => null, Eraser: () => null, Highlighter: () => null,
   Minus: () => null, Pentagon: () => null, Plus: () => null, Square: () => null, Spline: () => null,
-  Tags: () => null, PanelsLeftRight: () => null, Hand: () => null, Camera: () => null, EllipsisVertical: () => null, PencilLine: () => null, Shapes: () => null, Type: () => null, Ruler: () => null, ChevronDown: () => null,
+  Tags: () => null, PanelsLeftRight: () => null, Hand: () => null, Camera: () => null, Images: () => null, EllipsisVertical: () => null, PencilLine: () => null, Shapes: () => null, Type: () => null, Ruler: () => null, ChevronDown: () => null,
   ChevronLeft: () => null, ChevronRight: () => null, CirclePlus: () => null, ClipboardPaste: () => null,
   List: () => null, Copy: () => null, MessageSquareText: () => null, MousePointer2: () => null,
   RefreshCw: () => null, Redo2: () => null, StickyNote: () => null, Trash2: () => null, Undo2: () => null,
@@ -226,7 +241,7 @@ it("saves an off-page synced note by ID without changing the node for the next n
   tap(/Second note/);
   expect(fx.alert).toHaveBeenCalledWith("Discard draft?", expect.anything(), expect.any(Array));
   expect(screen.getByDisplayValue("Draft")).toBeTruthy();
-  act(() => fx.alert.mock.calls[0][2][1].onPress());
+  await act(async () => fx.alert.mock.calls[0][2][1].onPress());
   type(screen.getByDisplayValue("Second note"), "Edited");
   tap("Save");
   await screen.findByPlaceholderText("A note for Lobby");
@@ -366,13 +381,15 @@ it("rechecks the synced note when confirming a delete after a remote edit", asyn
 async function addMedia() {
   tap("Pin Lobby");
   await act(async () => tap("Add media"));
-  expect(fx.alert).toHaveBeenCalledWith("Add media", undefined, expect.any(Array));
+  // The two sources come up as a sheet of rows, in the app (no system sheet).
+  expect(screen.getByRole("heading", { name: "Add media" })).toBeTruthy();
+  expect(fx.alert).not.toHaveBeenCalled();
 }
 
 it("keeps the original target for a video captured while a synced pin moves pages", async () => {
   const finish = await mountDuringPull();
   await addMedia();
-  act(() => confirm("Camera"));
+  act(() => tap("Camera"));
   const capture = fx.camera.mock.calls.at(-1)![0];
   fx.nodes.mockResolvedValue([{ ...first, page_index: 1 }, second]);
   await finish();
@@ -383,13 +400,13 @@ it("keeps the original target for a video captured while a synced pin moves page
 it("handles a node deletion during capture with a user-visible error", async () => {
   const finish = await mountDuringPull();
   await addMedia();
-  act(() => confirm("Camera"));
+  act(() => tap("Camera"));
   const capture = fx.camera.mock.calls.at(-1)![0];
   fx.nodes.mockResolvedValue([second]);
   await finish();
   await act(async () => { await capture({ kind: "photo", uri: "file:///photo.jpg" }); });
   expect(fx.saveMedia).not.toHaveBeenCalled();
-  expect(fx.alert).toHaveBeenCalledTimes(2);
+  expect(fx.alert).toHaveBeenCalledTimes(1);
 });
 
 it("rechecks the node after a library photo is picked and its bytes are copied", async () => {
@@ -398,13 +415,13 @@ it("rechecks the node after a library photo is picked and its bytes are copied",
   fx.pick.mockResolvedValue({ assets: [{ uri: "file:///library.jpg" }] });
   let copied!: () => void;
   fx.copy.mockReturnValue(new Promise<string>(resolve => { copied = () => resolve("file:///local.jpg"); }));
-  await act(async () => confirm("Photo library"));
+  await act(async () => tap("Photo library"));
   expect(fx.copy).toHaveBeenCalled();
   fx.nodes.mockResolvedValue([second]);
   await finish();
   await act(async () => copied());
   expect(fx.saveMedia).not.toHaveBeenCalled();
-  expect(fx.alert).toHaveBeenCalledTimes(2);
+  expect(fx.alert).toHaveBeenCalledTimes(1);
 });
 
 it("does not report a failed photo save when only its preview reload failed", async () => {
@@ -412,9 +429,9 @@ it("does not report a failed photo save when only its preview reload failed", as
   await addMedia();
   fx.pick.mockResolvedValue({ assets: [{ uri: "file:///library.jpg" }] });
   fx.listMedia.mockRejectedValueOnce(new Error("Reload failed"));
-  await act(async () => confirm("Photo library"));
+  await act(async () => tap("Photo library"));
   expect(fx.saveMedia).toHaveBeenCalledTimes(1);
-  expect(fx.alert).not.toHaveBeenCalledWith("Couldn’t add photo", expect.anything());
+  expect(fx.alert).not.toHaveBeenCalledWith(expect.stringContaining("Couldn’t add photo"));
   expect(screen.getByText(/saved on this device/i)).toBeTruthy();
 });
 
@@ -492,7 +509,7 @@ it("removes a deleted note even if the following reload fails", async () => {
 it("stores one photo when its callback fires twice before the first copy finishes", async () => {
   await ready();
   await addMedia();
-  act(() => confirm("Camera"));
+  act(() => tap("Camera"));
   const capture = fx.camera.mock.calls.at(-1)![0];
   const photo = { kind: "photo", uri: "file:///photo.jpg" };
   await act(async () => { await Promise.all([capture(photo), capture(photo)]); });
@@ -582,7 +599,7 @@ function mountRecording() {
 it("links a new node photo with the current recording and the exact 15 second window on each side", async () => {
   await mountRecording();
   await addMedia();
-  act(() => confirm("Camera"));
+  act(() => tap("Camera"));
   const capture = fx.camera.mock.calls.at(-1)![0];
   await act(async () => { await capture({ kind: "photo", uri: "file:///photo.jpg" }); });
   expect(fx.audioRange).toHaveBeenCalledWith({
@@ -595,7 +612,7 @@ it("preserves the saved photo and reports a failed audio link separately", async
   await mountRecording();
   fx.audioRange.mockRejectedValueOnce(new Error("No link"));
   tap("Pages"); tap("Media"); tap("Add walkthrough photo or video");
-  act(() => confirm("Camera"));
+  act(() => tap("Camera"));
   const capture = fx.camera.mock.calls.at(-1)![0];
   await act(async () => { await capture({ kind: "photo", uri: "file:///photo.jpg" }); });
   expect(fx.saveMedia).toHaveBeenCalledTimes(1);
@@ -663,7 +680,7 @@ it("saves a photo even when the recorder cannot report duration", async () => {
   } });
   await ready();
   tap("Pages"); tap("Media"); tap("Add walkthrough photo or video");
-  act(() => confirm("Camera"));
+  act(() => tap("Camera"));
   await act(async () => { await fx.camera.mock.calls.at(-1)![0]({ kind: "photo", uri: "file:///photo.jpg" }); });
   expect(fx.saveMedia).toHaveBeenCalledTimes(1);
   expect(fx.audioRange).toHaveBeenCalledWith(expect.objectContaining({ recordingId: "take", mediaAssetId: "asset-1" }));
@@ -691,7 +708,7 @@ it("prevents oversized saves and pastes without truncating or replacing a draft"
   type(input, "x".repeat(1_000_001));
   await act(async () => tap("Done"));
   expect(fx.createNote).not.toHaveBeenCalled();
-  expect(fx.alert).toHaveBeenCalledWith("Note is too long", expect.any(String));
+  expect(fx.alert).toHaveBeenCalledWith(expect.stringContaining("Note is too long"));
   expect(input.value.length).toBe(1_000_001);
 });
 
@@ -1176,7 +1193,7 @@ it("discarding edits cancels without making a local change", async () => {
   tap("Edit");
   type(screen.getByLabelText("Callout text"), "Draft");
   tap("Cancel");
-  act(() => fx.alert.mock.calls[0]![2][1].onPress());
+  await act(async () => fx.alert.mock.calls[0]![2][1].onPress());
   expect(screen.queryByText("Save changes")).toBeNull();
   expect(fx.markUpdate).not.toHaveBeenCalled();
   // Closing the menu leaves the callout selected in place.
@@ -1574,7 +1591,7 @@ it("adds drawer photos to the walkthrough after viewing a node", async () => {
   tap("Pages");
   tap("Media");
   tap("Add walkthrough photo or video");
-  act(() => confirm("Camera"));
+  act(() => tap("Camera"));
   await act(async () => { await fx.camera.mock.calls.at(-1)![0]({ kind: "photo", uri: "file:///photo.jpg" }); });
   expect(fx.saveMedia).toHaveBeenCalledWith(expect.objectContaining({ nodeId: null }));
 });

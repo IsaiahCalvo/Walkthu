@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { toast } from "@/components/toastStore";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTheme } from "@/appearance";
 import { Button, IconButton, Sheet } from "@/components/ui";
@@ -71,14 +72,14 @@ export function usePins(owner: string) {
   async function save(next: Pin[]) {
     if (busy || !pins) return;
     if (!next.every(validPin)) {
-      Alert.alert("Couldn’t save pinned tools", "Choose a valid tool style and try again.");
+      toast.error("Couldn’t save pinned tools. Choose a valid tool style and try again.");
       return;
     }
     setBusy(true);
     try {
       await AsyncStorage.setItem(key, JSON.stringify(next));
       setState(prev => prev?.key === key ? { key, pins: next } : prev);
-    } catch { Alert.alert("Couldn’t save pinned tools", "Try again. Your saved tools haven’t changed."); }
+    } catch { toast.error("Couldn’t save pinned tools. Try again. Your saved tools haven’t changed."); }
     finally { setBusy(false); }
   }
   return { pins, busy, failed, retry: () => retry(n => n + 1), save };

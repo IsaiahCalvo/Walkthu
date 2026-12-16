@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { useTheme } from "@/appearance";
 import { Button, Sheet } from "@/components/ui";
+import { ModalHosts, modalBack } from "@/components/ModalHosts";
 import { editor, trusted } from "./pdfEditorUrl";
 import type { PlanSheet } from "@/lib/planLayout";
 import { MarkComments } from "./MarkComments";
@@ -161,7 +162,7 @@ export function PdfSheetEditor({ scope, pages, start, close, preview, saveMarkup
   const selection = state?.selected;
   const controls = (action: string, label: string, disabled = false) =>
     <Button key={action} size="compact" label={label} disabled={disabled || busy || !!error} onPress={() => command(action)} />;
-  return <Modal visible onRequestClose={comments ? () => commentDismiss.current?.() : arranging ? () => setArranging(false) : finish} animationType="slide">
+  return <Modal visible onRequestClose={modalBack(comments ? () => commentDismiss.current?.() : arranging ? () => setArranging(false) : finish)} animationType="slide">
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 48, paddingHorizontal: 10 }}>
         <View style={{ flex: 1, alignItems: "flex-start" }}>
@@ -239,5 +240,7 @@ export function PdfSheetEditor({ scope, pages, start, close, preview, saveMarkup
       </Sheet>
       {comments && <MarkComments target={comments} close={() => setComments(null)} dismissRef={commentDismiss} />}
     </SafeAreaView>
+    {/* A confirm from the comments sheet shows over the editor, not behind it. */}
+    <ModalHosts toastTop={48} />
   </Modal>;
 }

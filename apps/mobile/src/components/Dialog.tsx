@@ -21,6 +21,7 @@ import { useBackLayer } from "@/lib/backStack";
 import { ICON_STROKE, hitPad } from "@/phoneLayout";
 import { Button } from "./ui";
 import { dialogStore, type DialogItem } from "./dialogStore";
+import { useTopHost } from "./hostStack";
 
 export { confirm, notice } from "./dialogStore";
 
@@ -50,7 +51,18 @@ export function DialogHost({ store = dialogStore }: { store?: typeof dialogStore
     });
   }
 
+  // Inside a native Modal a second host takes over (hostStack.ts); this one
+  // lets go of what it showed and picks the question up again when it is back on top.
+  const showing = useTopHost("dialog");
+  const showingRef = useRef(showing);
+  showingRef.current = showing;
   useEffect(() => {
+    if (!showing) {
+      leaving.current = false;
+      progress.stopAnimation?.();
+      setShown(null);
+      return;
+    }
     const sync = () => {
       if (leaving.current) return;
       const next = store.current();
@@ -59,7 +71,7 @@ export function DialogHost({ store = dialogStore }: { store?: typeof dialogStore
     sync();
     return store.subscribe(sync);
     // open reads the latest motion setting through a ref.
-  }, [store]);
+  }, [store, showing]);
 
   function answer(ok: boolean) {
     const item = shownRef.current;
@@ -68,6 +80,7 @@ export function DialogHost({ store = dialogStore }: { store?: typeof dialogStore
     store.answer(item.id, ok);
     const ms = latest.current.reduced ? 0 : MOTION_MS.dialogExit;
     Animated.timing(progress, { toValue: 0, duration: ms, easing: EASE_IN, useNativeDriver: true }).start(() => {
+      if (!showingRef.current) return;
       leaving.current = false;
       const next = store.current();
       if (next) open(next);

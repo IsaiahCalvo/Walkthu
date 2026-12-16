@@ -8,6 +8,7 @@ vi.mock("@/appearance", () => ({}));
 vi.mock("@/components/ui", () => ({}));
 vi.mock("@/components/SurveyIcon", () => ({}));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: {} }));
+vi.mock("@/components/toastStore", () => ({ toast: { error: vi.fn() } }));
 
 it.each(["pen", "highlighter", "line", "arrow", "polyline", "rectangle", "ellipse", "cloud", "polygon", "text", "callout"] as const)(
   "round trips the %s preset and supported widths", tool => {

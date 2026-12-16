@@ -1,5 +1,7 @@
 import { type ComponentRef, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Image, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { toast } from "@/components/toastStore";
+import { ModalHosts, modalBack } from "@/components/ModalHosts";
 import { SurveyIcon } from "@/components/SurveyIcon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createVideoPlayer, VideoView, type VideoPlayer } from "expo-video";
@@ -63,7 +65,7 @@ export function MediaStrip({ media: source, remoteVideo }: {
       } catch {
         disposePlayer();
         setViewing(null);
-        Alert.alert("Couldn’t play video", "Sync this walkthrough, then try again.");
+        toast.error("Couldn’t play video. Sync this walkthrough, then try again.");
         return;
       }
     }
@@ -149,7 +151,7 @@ export function MediaStrip({ media: source, remoteVideo }: {
         })}
       </ScrollView>
 
-      <Modal visible={index >= 0} animationType="fade" onRequestClose={closeViewer}>
+      <Modal visible={index >= 0} animationType="fade" onRequestClose={modalBack(closeViewer)}>
         <View style={styles.viewer} {...swipe.panHandlers}>
           {/* The viewer is black in both modes, so the clock and battery stay white over it. */}
           {viewing ? <StatusBar style="light" /> : null}
@@ -172,7 +174,7 @@ export function MediaStrip({ media: source, remoteVideo }: {
               onError={() => {
                 markMissing(viewing.id + ":" + viewing.local_path);
                 closeViewer();
-                Alert.alert("Couldn’t open photo", "Sync this walkthrough or tap Retry on the photo.");
+                toast.error("Couldn’t open photo. Sync this walkthrough or tap Retry on the photo.");
               }}
             />
           ) : null}
@@ -202,6 +204,7 @@ export function MediaStrip({ media: source, remoteVideo }: {
             <X size={22} color="#ffffff" strokeWidth={1.75} />
           </Pressable>
         </View>
+        <ModalHosts toastTop={48} />
       </Modal>
     </>
   );

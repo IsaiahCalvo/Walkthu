@@ -27,6 +27,7 @@ import { X } from "lucide-react-native";
 import { fonts, radii, radius } from "@/theme";
 import { EASE_OUT, MOTION_MS, PRESS_SCALE, useReduceMotion } from "@/lib/motion";
 import { useBackLayer } from "@/lib/backStack";
+import { ModalHosts, modalBack } from "./ModalHosts";
 import { haptics } from "@/lib/haptics";
 import {
   SHEET_DISMISS_DY,
@@ -545,7 +546,7 @@ export function SheetModal({
   const [held, setHeld] = useState(visible);
   if (visible && !held) setHeld(true);
   return (
-    <Modal visible={visible || held} transparent animationType="none" onRequestClose={onRequestClose ?? sheet.onClose}>
+    <Modal visible={visible || held} transparent animationType="none" onRequestClose={modalBack(onRequestClose ?? sheet.onClose)}>
       <Sheet
         {...sheet}
         visible={visible}
@@ -554,6 +555,8 @@ export function SheetModal({
           onExited?.();
         }}
       />
+      {/* A toast or confirm asked for from inside the sheet shows over it. */}
+      <ModalHosts />
     </Modal>
   );
 }

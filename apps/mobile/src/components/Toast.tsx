@@ -16,6 +16,7 @@ import { makeStyles, useTheme } from "@/appearance";
 import { EASE_IN, EASE_OUT, MOTION_MS, TOAST_EXIT_SHIFT, TOAST_SHIFT, useReduceMotion } from "@/lib/motion";
 import { ICON_STROKE } from "@/phoneLayout";
 import { toastStore, type ToastItem, type ToastStore } from "./toastStore";
+import { firstAnnouncement, useTopHost } from "./hostStack";
 
 export { toast } from "./toastStore";
 
@@ -31,6 +32,8 @@ export function ToastHost({ top, store = toastStore }: {
   const styles = useStyles();
   const reduced = useReduceMotion();
   const items = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  // Inside a native Modal a second host takes over (hostStack.ts).
+  const showing = useTopHost("toast");
   // The ones below glide up when one goes, instead of jumping.
   const count = items.length;
   const last = useRef(count);
@@ -38,7 +41,7 @@ export function ToastHost({ top, store = toastStore }: {
     LayoutAnimation.configureNext({ duration: MOTION_MS.state, update: { type: LayoutAnimation.Types.easeOut } });
   }
   last.current = count;
-  if (!items.length) return null;
+  if (!items.length || !showing) return null;
   return (
     <View
       pointerEvents="box-none"
@@ -58,7 +61,7 @@ function ToastCard({ item, store, reduced }: { item: ToastItem; store: ToastStor
   const [enter] = useState(() => new Animated.Value(reduced ? 1 : 0));
   const [lift] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility?.(item.message);
+    if (firstAnnouncement(item.id)) AccessibilityInfo.announceForAccessibility?.(item.message);
     Animated.timing(enter, { toValue: 1, duration: reduced ? 0 : MOTION_MS.toast, easing: EASE_OUT, useNativeDriver: true }).start();
     // Announced and shown once, when it comes.
   }, []);

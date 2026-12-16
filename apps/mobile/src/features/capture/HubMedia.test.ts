@@ -26,6 +26,8 @@ vi.mock("react-native", () => ({
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
 vi.mock("expo-status-bar", () => ({ StatusBar: () => null }));
 vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
+vi.mock("@/components/toastStore", () => ({ toast: { error: vi.fn() } }));
+vi.mock("@/components/ModalHosts", () => ({ ModalHosts: () => null, modalBack: (close: () => void) => close }));
 vi.mock("lucide-react-native", () => ({ ImageOff: () => null, Play: () => null, X: () => null }));
 vi.mock("@/theme", () => ({}));
 vi.mock("@/appearance", () => ({ useTheme: () => ({ colors: {} }), makeStyles: () => () => ({}) }));

@@ -31,7 +31,6 @@ import { launchImageLibraryAsync } from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import {
-  Alert,
   AppState,
   BackHandler,
   Keyboard,
@@ -51,15 +50,18 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import {
   Camera,
   ChevronRight,
+  Images,
   ClipboardPaste,
   Copy,
   StickyNote,
   Trash2,
 } from "lucide-react-native";
 import { Button, IconButton, SectionLabel, Sheet, useFocusWhenOpen } from "@/components/ui";
+import { toast } from "@/components/toastStore";
+import { confirm } from "@/components/dialogStore";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { fonts, radii, radius } from "@/theme";
-import { SHEET, VIEWER, avatarInitials, pagePillLabel } from "@/phoneLayout";
+import { ICON_STROKE, SHEET, VIEWER, avatarInitials, pagePillLabel } from "@/phoneLayout";
 import { makeStyles, useTheme } from "@/appearance";
 import type { Session } from "@supabase/supabase-js";
 import {
@@ -132,26 +134,12 @@ import { runBack, type BackLayer } from "./backLayers";
 import { dockHeight } from "./sheetMotion";
 
 function chooseBackgroundRecording(): Promise<boolean> {
-  return new Promise((resolve) => {
-    Alert.alert(
-      "Allow background recording?",
-      "Background recording needs notification access. You can keep Walkthrough open instead.",
-      [
-        {
-          text: "Keep app open",
-          style: "cancel",
-          onPress: () => resolve(false),
-        },
-        {
-          text: "Allow background",
-          onPress: () => resolve(true),
-        },
-      ],
-      {
-        cancelable: true,
-        onDismiss: () => resolve(false),
-      },
-    );
+  // A choice, not a loss: the action is the plain (not red) button.
+  return confirm({
+    title: "Allow background recording?",
+    message: "Background recording needs notification access. You can keep Walkthrough open instead.",
+    cancelLabel: "Keep app open",
+    confirmLabel: "Allow background",
   });
 }
 
@@ -339,7 +327,7 @@ export function CaptureScreen({
       void loadFloors();
       setPlanRevision((revision) => revision + 1);
     } catch (error) {
-      Alert.alert("Floor plan upload", error instanceof Error ? error.message : "Couldn’t upload the floor plan.");
+      toast.error(error instanceof Error ? error.message : "Couldn’t upload the floor plan.");
     } finally {
       finishUpload();
     }
@@ -361,7 +349,7 @@ export function CaptureScreen({
       }
     } catch (error) {
       finishUpload();
-      Alert.alert("Floor plan upload", error instanceof Error ? error.message : "Couldn’t open the floor plan.");
+      toast.error(error instanceof Error ? error.message : "Couldn’t open the floor plan.");
     }
   }
   useEffect(() => {
@@ -387,6 +375,10 @@ export function CaptureScreen({
   const noteWriteInFlight = useRef(false);
   const [savingNote, setSavingNote] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
+  // Add media's two sources, as a sheet of rows (was the system's action sheet).
+  const [mediaChooser, setMediaChooser] = useState(false);
+  // One discard question at a time, however many taps ask for it.
+  const askingDiscard = useRef(false);
   const [pullFailures, setPullFailures] = useState<string[]>([]);
   const syncing = useRef(false);
   const [syncBusy, setSyncBusy] = useState(false);
@@ -546,7 +538,7 @@ export function CaptureScreen({
       if (currentMeasure.current.paperKey === paperKey && currentMeasure.current.tool === tool &&
           currentMeasure.current.corners === corners) setCorners([]);
     } catch {
-      Alert.alert("Couldn’t save measurement", "Your preview is still available. Try saving again.");
+      toast.error("Couldn’t save measurement. Your preview is still available. Try saving again.");
     } finally {
       savingMeasure.current = false;
     }
@@ -732,21 +724,17 @@ export function CaptureScreen({
 
   function reportStopFailure(outcome: Extract<StopAndKeepResult, { ok: false }>) {
     if (outcome.reason === "missing_uri") {
-      Alert.alert(
-        outcome.alert ?? "The recorder did not produce a master audio file.",
-      );
+      toast.error(outcome.alert ?? "The recorder did not produce a master audio file.");
       return;
     }
     if (outcome.reason === "stop_failed") {
-      Alert.alert(
-        outcome.alert ?? "Recording could not be stopped. Try tapping Stop again.",
-      );
+      toast.error(outcome.alert ?? "Recording could not be stopped. Try tapping Stop again.");
       return;
     }
     if (outcome.reason === "persist_failed") {
       const failure = masterAudioCaptureFailureCopy(outcome.error);
       if (mountedRef.current) setSyncMessage(failure.status);
-      Alert.alert(failure.alert);
+      toast.error(failure.alert);
     }
   }
 
@@ -811,7 +799,7 @@ export function CaptureScreen({
     });
     if (!started.executed) return;
     if (!started.result.ok) {
-      Alert.alert(started.result.alert);
+      toast.error(started.result.alert);
       return;
     }
     setElapsedMs(0);
@@ -852,7 +840,7 @@ export function CaptureScreen({
 
   async function addNodeAt(xPct: number, yPct: number) {
     if (!floorId) {
-      Alert.alert("This walkthrough has no plan yet. Add one on the web, then pull down on the list.");
+      toast.info("This walkthrough has no plan yet. Add one on the web, then pull down on the list.");
       return;
     }
     const targetView = viewId.current;
@@ -875,15 +863,15 @@ export function CaptureScreen({
     const text = noteText.trim();
     if (!text || noteWriteInFlight.current) return;
     if (text.length > MAX_NOTE_LENGTH) {
-      Alert.alert("Note is too long", "Shorten the note to 1,000,000 characters or split it into smaller notes. Your draft is still here.");
+      toast.error("Note is too long. Shorten the note to 1,000,000 characters or split it into smaller notes. Your draft is still here.");
       return;
     }
     if (noteTargetMissing) {
-      Alert.alert("Couldn’t save note", "This node or note is no longer available. Copy your draft before closing it.");
+      toast.error("Couldn’t save note. This node or note is no longer available. Copy your draft before closing it.");
       return;
     }
     if (editedNote && editedNote.text !== originalNote) {
-      Alert.alert("Note changed on another device", "Copy your draft, then reopen this note to review the latest text.");
+      toast.warn("Note changed on another device. Copy your draft, then reopen this note to review the latest text.");
       return;
     }
     noteRevision.current++;
@@ -906,7 +894,7 @@ export function CaptureScreen({
       Keyboard.dismiss();
       if (closeAfterSave) setSheet(null);
     } catch {
-      Alert.alert("Couldn’t save note", "Your draft is still here. Try saving it again.");
+      toast.error("Couldn’t save note. Your draft is still here. Try saving it again.");
       return;
     } finally {
       noteWriteInFlight.current = false;
@@ -939,10 +927,11 @@ export function CaptureScreen({
     const action = noteSwitch(selectedNoteId, nextId, noteText, originalNote, noteWriteInFlight.current);
     if (action === "stay") return;
     if (action === "switch") return proceed();
-    Alert.alert("Discard draft?", "Your changes to this note will be lost.", [
-      { text: "Keep editing", style: "cancel" },
-      { text: "Discard", style: "destructive", onPress: proceed },
-    ]);
+    if (askingDiscard.current) return;
+    askingDiscard.current = true;
+    void confirm({ title: "Discard draft?", message: "Your changes to this note will be lost.", cancelLabel: "Keep editing", confirmLabel: "Discard", danger: true })
+      .then(ok => { if (ok) proceed(); })
+      .finally(() => { askingDiscard.current = false; });
   }
 
   async function setSelectedNodeCategory(nodeTypeId: string | null) {
@@ -999,13 +988,14 @@ export function CaptureScreen({
       catch { setSyncMessage("Node saved on this device. Tap your picture and choose Retry now."); }
     }, error => {
       if (error instanceof NodeEditConflict) {
-        Alert.alert("Node changed", error.message + " Copy your edits before discarding them.", [
-          { text: "Keep editing", style: "cancel" },
-          { text: "Discard edits", style: "destructive", onPress: () => { setSheet(null); setSelectedNodeId(null); } },
-        ]);
+        if (askingDiscard.current) return;
+        askingDiscard.current = true;
+        void confirm({ title: "Node changed", message: error.message + " Copy your edits before discarding them.", cancelLabel: "Keep editing", confirmLabel: "Discard edits", danger: true })
+          .then(ok => { if (ok) { setSheet(null); setSelectedNodeId(null); } })
+          .finally(() => { askingDiscard.current = false; });
         return;
       }
-      Alert.alert("Couldn’t save node", error instanceof Error ? error.message : "Check the tag and location, then retry.");
+      toast.error("Couldn’t save node. " + (error instanceof Error ? error.message : "Check the tag and location, then retry."));
     });
   }
 
@@ -1018,33 +1008,29 @@ export function CaptureScreen({
     } finally { leavingNode.current = false; setClosingNode(false); }
   }
 
-  function confirmDeleteSelectedNode() {
+  async function confirmDeleteSelectedNode() {
     if (!selectedNode) return;
-    Alert.alert(
-      "Delete node?",
-      "Its linked notes and media will also be removed when this change syncs.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: () => void removeSelectedNode(selectedNode.id),
-        },
-      ],
-    );
+    const nodeId = selectedNode.id;
+    const ok = await confirm({
+      title: "Delete node?",
+      message: "Its linked notes and media will also be removed when this change syncs.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (ok) void removeSelectedNode(nodeId);
   }
 
   async function removeSelectedNode(nodeId: string) {
     const latest = latestNodes.current.find(node => node.id === nodeId && !node.deleted_at);
     if (!latest || !selectedNode || latest.title !== selectedNode.title ||
       latest.location !== selectedNode.location || latest.base_updated_at !== selectedNode.base_updated_at) {
-      Alert.alert("Node changed", "Review the latest version before deleting this node.");
+      toast.warn("Node changed. Review the latest version before deleting this node.");
       return;
     }
     try {
       await deleteNode({ id: nodeId, ownerId: session.user.id, walkthroughId: walkthrough.id });
     } catch {
-      Alert.alert("Couldn’t delete node", "Your node is still here. Try again.");
+      toast.error("Couldn’t delete node. Your node is still here. Try again.");
       return;
     }
     setSelectedNodeId(null);
@@ -1072,26 +1058,22 @@ export function CaptureScreen({
     setNoteText("");
   }
 
-  function confirmDeleteSelectedNote() {
+  async function confirmDeleteSelectedNote() {
     if (!selectedNoteId) return;
     if (noteTargetMissing || editedNote?.text !== originalNote) {
-      Alert.alert("Note changed", "Reopen the note to check the latest version before deleting it.");
+      toast.warn("Note changed. Reopen the note to check the latest version before deleting it.");
       return;
     }
-    Alert.alert("Delete note?", "This note will be removed when changes sync.", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: () => void removeSelectedNote(selectedNoteId),
-      },
-    ]);
+    const noteId = selectedNoteId;
+    if (await confirm({ title: "Delete note?", message: "This note will be removed when changes sync.", confirmLabel: "Delete", danger: true })) {
+      void removeSelectedNote(noteId);
+    }
   }
 
   async function removeSelectedNote(noteId: string) {
     const latest = latestNotes.current.find(note => note.id === noteId && !note.deleted_at);
     if (!latest || latest.text !== originalNote || latest.node_id !== editedNote?.node_id) {
-      Alert.alert("Note changed", "Reopen the note to check the latest version before deleting it.");
+      toast.warn("Note changed. Reopen the note to check the latest version before deleting it.");
       return;
     }
     if (noteWriteInFlight.current) return;
@@ -1103,7 +1085,7 @@ export function CaptureScreen({
       setNotes(latestNotes.current);
       cancelNoteEditing();
     } catch {
-      Alert.alert("Couldn’t delete note", "Your note is still here. Try again.");
+      toast.error("Couldn’t delete note. Your note is still here. Try again.");
       return;
     } finally {
       noteWriteInFlight.current = false;
@@ -1116,7 +1098,7 @@ export function CaptureScreen({
   async function copySelectedNote() {
     if (!noteText.trim()) return;
     try { await Clipboard.setStringAsync(noteText); }
-    catch { Alert.alert("Couldn’t copy the note", "Select the text and try copying it again."); }
+    catch { toast.error("Couldn’t copy the note. Select the text and try copying it again."); }
   }
 
   async function pasteNoteText() {
@@ -1125,23 +1107,20 @@ export function CaptureScreen({
     try {
       const text = await Clipboard.getStringAsync();
       if (revision !== noteRevision.current || noteWriteInFlight.current) return;
-      if (!text) return Alert.alert("No text to paste");
+      if (!text) { toast.info("No text to paste"); return; }
       if (text.length + noteText.length + (noteText ? 1 : 0) > MAX_NOTE_LENGTH) {
-        return Alert.alert("Note is too long", "Paste a smaller section. Each note can contain up to 1,000,000 characters.");
+        toast.error("Note is too long. Paste a smaller section. Each note can contain up to 1,000,000 characters.");
+        return;
       }
       setNoteText(current => current ? current + "\n" + text : text);
     } catch {
-      if (revision === noteRevision.current) Alert.alert("Couldn’t read the clipboard");
+      if (revision === noteRevision.current) toast.error("Couldn’t read the clipboard");
     }
   }
 
   function chooseMediaSource(target = selectedNodeId) {
     setCameraNodeId(target);
-    Alert.alert("Add media", undefined, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Camera", onPress: () => setCameraOpen(true) },
-      { text: "Photo library", onPress: () => void pickPhoto(target) },
-    ]);
+    setMediaChooser(true);
   }
 
   async function pickPhoto(target: string | null) {
@@ -1152,7 +1131,7 @@ export function CaptureScreen({
       const jpeg = await manipulateAsync(photo.uri, [], { format: SaveFormat.JPEG, compress: 0.85 });
       await handleCameraCapture({ uri: jpeg.uri, kind: "photo" }, target);
     } catch (error) {
-      Alert.alert("Couldn’t add photo", error instanceof Error ? error.message : "Try choosing the photo again.");
+      toast.error("Couldn’t add photo. " + (error instanceof Error ? error.message : "Try choosing the photo again."));
     }
   }
 
@@ -1162,7 +1141,7 @@ export function CaptureScreen({
     try {
       await saveCapture(input, target);
     } catch (error) {
-      Alert.alert("Couldn’t save media", error instanceof Error ? error.message : "Try again.");
+      toast.error("Couldn’t save media. " + (error instanceof Error ? error.message : "Try again."));
     } finally {
       savingMedia.current = false;
     }
@@ -1556,7 +1535,7 @@ export function CaptureScreen({
                 disabled={raw === null || (raw === 0 && mode !== "Angle")} hitSlop={6} style={[styles.stripChip, styles.stripChipSelected]}
                 onPress={() => {
                   if (mode === "Page scale") setCalibrating(true);
-                  else void Clipboard.setStringAsync(preview).catch(() => Alert.alert("Couldn’t copy measurement"));
+                  else void Clipboard.setStringAsync(preview).catch(() => toast.error("Couldn’t copy measurement"));
                 }}>
                 <Text accessibilityLiveRegion="polite" style={styles.stripTextSelected}>{preview}</Text>
               </Pressable>
@@ -1837,7 +1816,7 @@ export function CaptureScreen({
       }} onError={() => {
         if (pendingPreview.current !== pdfPlan) return;
         finishUpload();
-        Alert.alert("Floor plan upload", "Couldn’t prepare the PDF preview.");
+        toast.error("Couldn’t prepare the PDF preview.");
       }} /> : null}
 
       {paperSize === undefined && (measuring || annotations.visible.some(mark => mark.stroke.measure)) &&
@@ -2048,7 +2027,7 @@ export function CaptureScreen({
           <>
             <Button label="Add media" onPress={() => void leaveNode(chooseMediaSource)} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />
             <Button label="Note" onPress={() => void leaveNode(openNotes)} icon={<StickyNote size={16} color={colors.ink} />} style={styles.grow} />
-            <Button label="Delete" kind="danger" onPress={confirmDeleteSelectedNode} style={styles.grow} />
+            <Button label="Delete" kind="danger" onPress={() => void confirmDeleteSelectedNode()} style={styles.grow} />
           </>
         ) : shownPanel === "notes" ? (
           <>
@@ -2066,7 +2045,7 @@ export function CaptureScreen({
               <Copy size={19} color={colors.ink} strokeWidth={1.75} />
             </IconButton>
             {selectedNoteId ? (
-              <IconButton label="Delete note" disabled={savingNote} onPress={confirmDeleteSelectedNote}>
+              <IconButton label="Delete note" disabled={savingNote} onPress={() => void confirmDeleteSelectedNote()}>
                 <Trash2 size={19} color={colors.danger} strokeWidth={1.75} />
               </IconButton>
             ) : null}
@@ -2367,6 +2346,13 @@ export function CaptureScreen({
             }}
           />
         )}
+      </Sheet>
+
+      <Sheet visible={mediaChooser} title="Add media" hideDone onClose={() => setMediaChooser(false)}>
+        <MenuRow icon={<Camera size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />} label="Camera"
+          onPress={() => { setMediaChooser(false); setCameraOpen(true); }} />
+        <MenuRow icon={<Images size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />} label="Photo library"
+          onPress={() => { setMediaChooser(false); void pickPhoto(cameraNodeId); }} />
       </Sheet>
 
       {cameraOpen ? (

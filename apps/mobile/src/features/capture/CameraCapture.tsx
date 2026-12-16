@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, AppState, Linking, Modal, Pressable, Text, View } from "react-native";
+import { AppState, Linking, Modal, Pressable, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { X } from "lucide-react-native";
 import { OrphanedRecordingBar } from "./OrphanedRecordingBar";
 import { Button } from "@/components/ui";
+import { toast } from "@/components/toastStore";
+import { ModalHosts, modalBack } from "@/components/ModalHosts";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 
@@ -33,7 +35,7 @@ export function CameraCapture({
       if (blocked) await Linking.openSettings();
       else await requestPermission();
     } catch {
-      Alert.alert("Camera access", "Enable camera access for Walkthru in your device settings.");
+      toast.error("Enable camera access for Walkthru in your device settings.");
     }
   }
   const [recording, setRecording] = useState(false);
@@ -74,7 +76,7 @@ export function CameraCapture({
       if (!result?.uri) throw new Error("No photo returned");
       await onCapture({ uri: result.uri, kind: "photo" });
     } catch {
-      if (!closed.current) Alert.alert("Couldn’t take photo", "Try taking the photo again.");
+      if (!closed.current) toast.error("Couldn’t take photo. Try taking the photo again.");
     } finally {
       taking.current = false;
       if (!closed.current) setBusy(false);
@@ -86,7 +88,7 @@ export function CameraCapture({
     if (!recorder || closed.current || taking.current) return;
     if (activeTake.current) {
       try { activeTake.current.stopRecording(); }
-      catch { Alert.alert("Couldn’t stop video", "Try tapping Stop again."); }
+      catch { toast.error("Couldn’t stop video. Try tapping Stop again."); }
       return;
     }
 
@@ -102,7 +104,7 @@ export function CameraCapture({
       setBusy(true);
       await onCapture({ uri: result.uri, kind: "video" });
     } catch {
-      if (!closed.current) Alert.alert("Couldn’t record video", "Try recording again.");
+      if (!closed.current) toast.error("Couldn’t record video. Try recording again.");
     } finally {
       activeTake.current = null;
       taking.current = false;
@@ -111,7 +113,7 @@ export function CameraCapture({
   }
 
   return (
-    <Modal animationType="slide" onRequestClose={closeCamera}>
+    <Modal animationType="slide" onRequestClose={modalBack(closeCamera)}>
       <OrphanedRecordingBar />
       {!permission?.granted ? (
         <View style={styles.permission}>
@@ -152,6 +154,8 @@ export function CameraCapture({
           </View>
         </View>
       )}
+      {/* Toasts and dialogs from the camera or the save show over it, under the close ×. */}
+      <ModalHosts toastTop={52} />
     </Modal>
   );
 }

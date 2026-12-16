@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type MutableRefObject } from "react";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { confirm } from "@/components/dialogStore";
 import { Button, Sheet } from "@/components/ui";
 import { useTheme } from "@/appearance";
 import type { MarkStroke, PlanMark } from "./marks";
@@ -39,6 +40,7 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, s
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const writing = useRef(false);
+  const asking = useRef(false);
   // CaptureScreen keys each sheet by its selected revision. A write or
   // dismissal prompt can finish after the user has selected another mark.
   const active = useRef(false);
@@ -54,12 +56,11 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, s
   function dismiss() {
     if (writing.current || !active.current) return;
     if (mark && editing && (next || editing.text !== mark.stroke.text?.value)) {
-      Alert.alert("Discard markup changes?", "Your edits haven’t been saved.", [
-        { text: "Keep editing", style: "cancel" },
-        { text: "Discard changes", style: "destructive", onPress: () => {
-          if (active.current && !writing.current) close();
-        } },
-      ]);
+      if (asking.current) return;
+      asking.current = true;
+      void confirm({ title: "Discard markup changes?", message: "Your edits haven’t been saved.", cancelLabel: "Keep editing", confirmLabel: "Discard changes", danger: true })
+        .then(ok => { if (ok && active.current && !writing.current) close(); })
+        .finally(() => { asking.current = false; });
     } else close();
   }
 

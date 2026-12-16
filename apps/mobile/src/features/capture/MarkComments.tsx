@@ -1,6 +1,7 @@
 import { SkeletonRows } from "./Skeleton";
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
-import { Alert, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
+import { confirm } from "@/components/dialogStore";
 import { useTheme } from "@/appearance";
 import { Button, Sheet } from "@/components/ui";
 import { createUuid } from "@/lib/ids";
@@ -19,6 +20,7 @@ export function MarkComments({ target, close, visible = true, dismissRef }: {
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const writing = useRef(false);
+  const asking = useRef(false);
   const request = useRef<{ body: string; reply: string | null; id: string } | null>(null);
   useEffect(() => {
     let live = true;
@@ -31,9 +33,11 @@ export function MarkComments({ target, close, visible = true, dismissRef }: {
   function dismiss() {
     if (writing.current) return;
     if (!draft.trim()) return close();
-    Alert.alert("Discard this comment?", "Your comment hasn’t been posted.", [
-      { text: "Keep writing", style: "cancel" }, { text: "Discard", style: "destructive", onPress: close },
-    ]);
+    if (asking.current) return;
+    asking.current = true;
+    void confirm({ title: "Discard this comment?", message: "Your comment hasn’t been posted.", cancelLabel: "Keep writing", confirmLabel: "Discard", danger: true })
+      .then(ok => { if (ok) close(); })
+      .finally(() => { asking.current = false; });
   }
   if (dismissRef) dismissRef.current = visible ? dismiss : null;
   async function send() {

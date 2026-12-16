@@ -60,6 +60,8 @@ vi.mock("lucide-react-native", () => ({ ImageOff: () => null, Play: () => null, 
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
 vi.mock("@/components/ui", () => ({ Button: () => null }));
 vi.mock("./OrphanedRecordingBar", () => ({ OrphanedRecordingBar: () => null }));
+vi.mock("@/components/toastStore", () => ({ toast: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
+vi.mock("@/components/ModalHosts", () => ({ ModalHosts: () => null, modalBack: (close: () => void) => close }));
 
 let root: Root;
 let container: HTMLElement;

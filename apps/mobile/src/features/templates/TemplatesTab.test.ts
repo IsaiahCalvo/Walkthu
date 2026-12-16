@@ -60,6 +60,16 @@ vi.mock("react-native", () => ({
   RefreshControl: () => null,
   useWindowDimensions: () => ({ width: 390, height: 800 }),
 }));
+// The app's own confirm (was the system Alert): state.alert sees its title,
+// message and two answers, each answer resolving the question.
+vi.mock("@/components/dialogStore", () => ({
+  confirm: (request: { title: string; message?: string; cancelLabel?: string; confirmLabel?: string }) => new Promise<boolean>((resolve) => {
+    mocks.state.alert?.(request.title, request.message, [
+      { text: request.cancelLabel ?? "Cancel", onPress: () => resolve(false) },
+      { text: request.confirmLabel ?? "OK", onPress: () => resolve(true) },
+    ]);
+  }),
+}));
 vi.mock("lucide-react-native", () => ({ Check: () => null, ChevronLeft: () => null, ChevronDown: () => null, Copy: () => null, Ellipsis: () => null, FolderInput: () => null, FolderOutput: () => null, LayoutTemplate: () => null, ListChecks: () => null, Plus: () => null, Minus: () => null, Search: () => null, Share2: () => null, Trash2: () => null, PencilLine: () => null, Pipette: () => null, GripVertical: () => null }));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {}, type: {}, theme: "dark" }) }));
 vi.mock("@/theme", () => ({ fonts: {}, radius: 6, radii: {} }));

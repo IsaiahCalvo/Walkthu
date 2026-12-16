@@ -9,10 +9,8 @@
 // (lib/templateOutbox.ts) and send themselves later.
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import {
-  Alert,
   Animated,
   AppState,
-  BackHandler,
   Easing,
   Linking,
   PanResponder,
@@ -34,6 +32,8 @@ import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { supabase } from "@/lib/supabase";
 import { fonts, radius } from "@/theme";
 import { Button, SheetModal, useFocusWhenOpen } from "@/components/ui";
+import { confirm } from "@/components/dialogStore";
+import { useBackLayer } from "@/lib/backStack";
 import { makeStyles, useTheme } from "@/appearance";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
@@ -365,18 +365,14 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
     onPanResponderTerminationRequest: () => false,
   })).current;
 
-  // Android Back: an open sheet closes itself first (its Modal); then Select mode, then the template screen.
-  useEffect(() => {
-    if (!openId && !select) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (select) {
-        setSelect(null);
-        setSelected(new Set());
-      } else closeRef.current();
-      return true;
-    });
-    return () => sub.remove();
-  }, [openId, select]);
+  // Android Back (lib/backStack.ts): an open sheet or dialog closes first, as
+  // the newer layer; then Select mode, then the template screen.
+  useBackLayer(Boolean(openId || select), () => {
+    if (select) {
+      setSelect(null);
+      setSelected(new Set());
+    } else closeRef.current();
+  });
 
   // A template that went away (deleted here or elsewhere) closes its screen.
   useEffect(() => {
@@ -433,16 +429,11 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
 
   /** At the Free limit, New and Duplicate lead to the plan instead (web: Upgrade to Pro). */
   function upgrade() {
-    Alert.alert("Free plan limit reached", TEMPLATE_LIMIT_REASON, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Upgrade to Pro",
-        onPress: () => {
-          const url = settingsLink(mobileAppUrl(), mobileReleaseChannel() === "nightly" ? "nightly" : "stable", "subscription");
-          void Linking.openURL(url).catch(() => say("Couldn’t open your plan. Check your connection and try again.", "danger"));
-        },
-      },
-    ]);
+    void confirm({ title: "Free plan limit reached", message: TEMPLATE_LIMIT_REASON, confirmLabel: "Upgrade to Pro" }).then((ok) => {
+      if (!ok) return;
+      const url = settingsLink(mobileAppUrl(), mobileReleaseChannel() === "nightly" ? "nightly" : "stable", "subscription");
+      void Linking.openURL(url).catch(() => say("Couldn’t open your plan. Check your connection and try again.", "danger"));
+    });
   }
 
   function newTemplate() {
@@ -450,36 +441,24 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
     setDialog({ kind: "newTemplate" });
   }
 
-  function confirmDeleteTemplates(ids: string[]) {
+  async function confirmDeleteTemplates(ids: string[]) {
     const { title, message } = deleteTemplatesConfirm(ids.length);
-    Alert.alert(title, message, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete forever",
-        style: "destructive",
-        onPress: () => void run(() => deleteTemplates(userId, ids), (result) => {
-          if (result.ok && result.count < ids.length) say(skippedDeleteReason(ids.length - result.count), "danger");
-          setSelect(null);
-          setSelected(new Set());
-          if (openId && ids.includes(openId)) closeRef.current();
-        }),
-      },
-    ]);
+    if (!(await confirm({ title, message, confirmLabel: "Delete forever", danger: true }))) return;
+    void run(() => deleteTemplates(userId, ids), (result) => {
+      if (result.ok && result.count < ids.length) say(skippedDeleteReason(ids.length - result.count), "danger");
+      setSelect(null);
+      setSelected(new Set());
+      if (openId && ids.includes(openId)) closeRef.current();
+    });
   }
 
-  function confirmDeleteCategories(ids: string[]) {
+  async function confirmDeleteCategories(ids: string[]) {
     const { title, message } = deleteCategoriesConfirm(ids.length);
-    Alert.alert(title, message, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete forever",
-        style: "destructive",
-        onPress: () => void run(() => deleteCategories(userId, ids), () => {
-          setSelect(null);
-          setSelected(new Set());
-        }),
-      },
-    ]);
+    if (!(await confirm({ title, message, confirmLabel: "Delete forever", danger: true }))) return;
+    void run(() => deleteCategories(userId, ids), () => {
+      setSelect(null);
+      setSelected(new Set());
+    });
   }
 
   function duplicateTemplateIds(ids: string[]) {
@@ -495,7 +474,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
     if (action === "rename") setDialog({ kind: "renameTemplate", template });
     else if (action === "duplicate") duplicateTemplateIds([template.id]);
     else if (action === "share") setDialog({ kind: "share", items: [{ kind: "template", id: template.id, name: template.name }] });
-    else if (action === "delete") confirmDeleteTemplates([template.id]);
+    else if (action === "delete") void confirmDeleteTemplates([template.id]);
   }
 
   function categoryAction(template: TemplateView, category: CategoryView, action: MenuAction) {
@@ -503,7 +482,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
     else if (action === "duplicate") void run(() => duplicateCategories(userId, [category.id]));
     else if (action === "move" || action === "copy") setDialog({ kind: "destination", mode: action, ids: [category.id], fromTemplateId: template.id });
     else if (action === "share") setDialog({ kind: "share", items: [{ kind: "category", id: category.id, name: category.name }] });
-    else if (action === "delete") confirmDeleteCategories([category.id]);
+    else if (action === "delete") void confirmDeleteCategories([category.id]);
   }
 
   function openMenu(next: Menu) {
@@ -770,7 +749,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
           kind: "share",
           items: (rows ?? []).filter((row) => selected.has(row.id)).map((row) => ({ kind: "template" as const, id: row.id, name: row.name })),
         }) },
-        { key: "delete", label: "Delete", Icon: Trash2, danger: true, run: () => confirmDeleteTemplates(selectedIds) },
+        { key: "delete", label: "Delete", Icon: Trash2, danger: true, run: () => void confirmDeleteTemplates(selectedIds) },
       ]
     : [
         { key: "duplicate", label: "Duplicate", Icon: Copy, run: () => void run(() => duplicateCategories(userId, selectedIds), () => { setSelect(null); setSelected(new Set()); }) },
@@ -778,7 +757,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
           { key: "move", label: "Move", Icon: FolderInput, run: () => setDialog({ kind: "destination", mode: "move", ids: selectedIds, fromTemplateId: openTemplate.id }) },
           { key: "copy", label: "Copy", Icon: FolderOutput, run: () => setDialog({ kind: "destination", mode: "copy", ids: selectedIds, fromTemplateId: openTemplate.id }) },
         ] satisfies BarAction[] : []),
-        { key: "delete", label: "Delete", Icon: Trash2, danger: true, run: () => confirmDeleteCategories(selectedIds) },
+        { key: "delete", label: "Delete", Icon: Trash2, danger: true, run: () => void confirmDeleteCategories(selectedIds) },
       ];
   const barOff = selected.size === 0 || busy || offline;
   const bottomBar = select ? (
