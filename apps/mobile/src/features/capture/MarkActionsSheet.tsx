@@ -15,8 +15,10 @@ function nameOf(mark: PlanMark) {
   return typeof kind === "string" && kind ? kind[0]!.toUpperCase() + kind.slice(1) : "Markup";
 }
 
-export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, selectMore, duplicate, remove, close, more, comment, dismissRef, startEditing = false }: {
+export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, selectMore, duplicate, remove, close, more, comment, dismissRef, startEditing = false, bottomInset }: {
   mark: PlanMark | null;
+  /** The plan's dock, which the sheet stands on. */
+  bottomInset?: number;
   /** Filled with this sheet's own dismiss, so Android Back takes the same path as a tap outside. */
   dismissRef?: MutableRefObject<(() => void) | null>;
   /** Open straight in Edit (a double tap on a text mark). */
@@ -84,7 +86,7 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, s
 
   const warning = error ? <Text accessibilityRole="alert" style={[type.body, { color: colors.dangerText }]}>{error}</Text> : null;
   return (
-    <Sheet visible={mark !== null} title={mark ? nameOf(mark) : "Markup"} hideDone onClose={dismiss}
+    <Sheet visible={mark !== null} title={mark ? nameOf(mark) : "Markup"} hideDone onClose={dismiss} bottomInset={bottomInset}
       footer={editing ? (
         <View style={{ flex: 1, gap: 8 }}>
           {warning}
@@ -120,7 +122,7 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, s
                 {!confirming ? (
                   <Button label="Duplicate" disabled={busy} onPress={() => void save(duplicate)} />
                 ) : null}
-                <Button label={confirming ? "Delete markup" : "Delete"} kind="danger" disabled={busy}
+                <Button label={confirming ? "Delete markup" : "Delete"} kind={confirming ? "danger" : "dangerQuiet"} disabled={busy}
                   onPress={() => confirming ? void save(remove) : setConfirming(true)} />
               </View>
             </>

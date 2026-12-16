@@ -32,14 +32,16 @@ export function canFill(tool: DrawTool) {
  * opens inside the same sheet: its content swaps with a fade, the dim never
  * changes. No Done: a swipe or a tap outside closes it.
  */
-export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraserRadius, changeEraser, onClose }: {
+export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraserRadius, changeEraser, onClose, bottomInset }: {
   tool: DrawTool | null; panel: ToolSheetPanel; setPanel: (panel: ToolSheetPanel) => void;
   paint: ToolPaint | null; change: (paint: ToolPaint) => void;
   eraserRadius: EraserRadius; changeEraser: (radius: EraserRadius) => void; onClose: () => void;
+  /** The plan's dock, which the sheet stands on. */
+  bottomInset?: number;
 }) {
   const visible = tool !== null;
   const title = !tool ? "Tool" : panel === "color" ? "Colour" : panel === "fill" ? "Fill" : TOOL_NAMES[tool];
-  return <Sheet visible={visible} title={title} hideDone={panel === "settings"}
+  return <Sheet visible={visible} title={title} hideDone={panel === "settings"} bottomInset={bottomInset}
     onClose={onClose} onDone={() => setPanel("settings")}>
     {tool ? <FadeSwap swapKey={panel}>
       {panel === "settings" || !paint || tool === "eraser"

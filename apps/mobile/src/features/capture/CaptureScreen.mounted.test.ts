@@ -7,6 +7,7 @@ import type { LocalWalkthrough } from "@/storage/localDatabase";
 import { CaptureScreen } from "./CaptureScreen";
 import { makeStroke, type PlanMark } from "./marks";
 import { updatedPlanMark, updatablePlanMark } from "./markSelection";
+import { handleBack as handleAppBack, pushBackLayer } from "@/lib/backStack";
 
 // Mount the screen's real hooks, node filters, edit queue and sheet handlers.
 // Only the platform, storage/network and the heavy child surfaces are stand-ins.
@@ -1640,7 +1641,10 @@ it("keeps a no-op sync out of the editor and restores each drawing group after P
 
 it("closes the newest plan layer on Android Back before leaving the document", async () => {
   await ready();
-  const back = () => act(() => { (fx.backHandler.mock.calls.at(-1) as unknown as [string, () => boolean])[1](); });
+  // App's one hardware listener runs lib/backStack's handleBack; the plan is the screen under its layers.
+  const back = () => act(() => { expect(handleAppBack()).toBe(true); });
+  // No other listener of its own: one press is handled once.
+  expect(fx.backHandler).not.toHaveBeenCalled();
   tap("Pages");
   expect(screen.getByRole("button", { name: "Close drawer" })).toBeTruthy();
   tap("View options");
@@ -1655,6 +1659,21 @@ it("closes the newest plan layer on Android Back before leaving the document", a
   expect(fx.back).not.toHaveBeenCalled();
   back();
   expect(fx.back).toHaveBeenCalledTimes(1);
+});
+
+it("closes an open dialog before the plan's own layers on one Back press", async () => {
+  await ready();
+  tap("Pages");
+  // A dialog (or any sheet) pushes a layer over the screen; Back answers it alone.
+  const closeDialog = vi.fn();
+  const pop = pushBackLayer(closeDialog);
+  act(() => { handleAppBack(); });
+  expect(closeDialog).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: "Close drawer" })).toBeTruthy();
+  pop();
+  act(() => { handleAppBack(); });
+  expect(screen.queryByRole("button", { name: "Close drawer" })).toBeNull();
+  expect(closeDialog).toHaveBeenCalledTimes(1);
 });
 
 it("saves a typed note when Notes is closed by a tap outside, with no discard prompt", async () => {

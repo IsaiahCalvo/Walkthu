@@ -32,7 +32,6 @@ import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import {
   AppState,
-  BackHandler,
   Keyboard,
   PermissionsAndroid,
   Platform,
@@ -131,6 +130,7 @@ import { MAX_NOTE_LENGTH, notePreview } from "@/lib/noteText";
 import { audioSyncMessage } from "./audioSyncMessage";
 import { masterAudioCaptureFailureCopy } from "./masterAudioCapture";
 import { runBack, type BackLayer } from "./backLayers";
+import { useScreenBack } from "@/lib/backStack";
 import { dockHeight } from "./sheetMotion";
 
 function chooseBackgroundRecording(): Promise<boolean> {
@@ -163,6 +163,8 @@ export function CaptureScreen({
   const styles = useStyles();
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  // Plan sheets stand on the dock (Survey), so the record pill and tools stay in view.
+  const sheetDock = dockHeight(insets.bottom);
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
@@ -1422,15 +1424,17 @@ export function CaptureScreen({
     { name: "selection", open: Boolean(selection), close: () => { setRotating(false); setPickedMark(null); } },
     { name: "tool", open: tool !== "pan" || drawTray, close: () => { setTool("pan"); setDrawTray(false); } },
   ];
+  // One Back stack for the app (lib/backStack.ts): App's one listener closes
+  // the newest sheet or dialog first (each Sheet is a layer of its own), then
+  // calls this screen's Back, which closes the plan's own layers above in
+  // order and only then leaves through handleBack, which stops and keeps a
+  // live take first (finishKeptRecording). One press, one close.
   const back = useRef({ backLayers, leave: () => {} });
   back.current = { backLayers, leave: () => { if (!stoppingRecording) void handleBack(); } };
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      runBack(back.current.backLayers, back.current.leave);
-      return true;
-    });
-    return () => subscription.remove();
-  }, []);
+  useScreenBack(true, () => {
+    runBack(back.current.backLayers, back.current.leave);
+    return true;
+  });
 
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
@@ -1806,7 +1810,7 @@ export function CaptureScreen({
       </View>
 
       </View>
-      <PinnedTools visible={sheet === "pins"} store={pinStore} choose={choosePin} close={() => setSheet(null)}
+      <PinnedTools visible={sheet === "pins"} bottomInset={sheetDock} store={pinStore} choose={choosePin} close={() => setSheet(null)}
         current={drawTool && !measuring && !counting ? preset(drawTool, paints, eraserRadius) : undefined} />
       {pdfPlan ? <PdfPlanPreview plan={pdfPlan} onReady={(preview) => {
         if (pendingPreview.current !== pdfPlan) return;
@@ -1839,8 +1843,8 @@ export function CaptureScreen({
       ) : null}
       {/* Kept mounted after close, so the sheet slides away instead of vanishing. */}
       {lastThread.current && <MarkComments key={JSON.stringify(lastThread.current)} visible={thread !== null}
-        target={lastThread.current} close={() => setThread(null)} dismissRef={commentDismiss} />}
-      <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version + ":" + editRequest : "none"} mark={selectedMark} dismissRef={markDismiss}
+        target={lastThread.current} close={() => setThread(null)} dismissRef={commentDismiss} bottomInset={sheetDock} />}
+      <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version + ":" + editRequest : "none"} mark={selectedMark} dismissRef={markDismiss} bottomInset={sheetDock}
         startEditing={editRequest}
         canEdit={Boolean(selectedMark && annotations.canEdit(selectedMark))}
         canUpdate={Boolean(selectedMark && annotations.canUpdate(selectedMark))} update={annotations.update}
@@ -1863,10 +1867,10 @@ export function CaptureScreen({
         }}
         more={() => { setPickedMark(null); setSheet("webTools"); }}
       />
-      <Sheet visible={sheet === "share"} title="Share or export" onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === "share"} bottomInset={sheetDock} title="Share or export" onClose={() => setSheet(null)}>
         {sheet === "share" ? <ShareExportActions walkthrough={walkthrough} userId={session.user.id} /> : null}
       </Sheet>
-      <Sheet visible={sheet === "webTools"} title="More tools on web" onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === "webTools"} bottomInset={sheetDock} title="More tools on web" onClose={() => setSheet(null)}>
         {sheet === "webTools" ? (
           <WebToolsActions key={JSON.stringify([session.user.id, walkthrough.id, savingForWeb, floorId, pageIndex, markScope])}
             target={activePage && floorId ? { floorId, name: currentFloor?.name, assetId: currentFloor?.active_asset_id,
@@ -1919,8 +1923,8 @@ export function CaptureScreen({
         panel={toolSheet?.panel ?? "settings"} paint={toolPaint} eraserRadius={eraserRadius} changeEraser={setEraserRadius}
         change={paint => { if (drawTool && drawTool !== "eraser") setPaints(prev => ({ ...prev, [drawTool]: paint })); }}
         setPanel={panel => setToolSheet(current => !current ? null : panel === "settings" && current.entry !== "settings" ? null : { ...current, panel })}
-        onClose={() => setToolSheet(null)} />
-      <Sheet visible={calibrating} title="Page scale" onClose={() => setCalibrating(false)}
+        onClose={() => setToolSheet(null)} bottomInset={sheetDock} />
+      <Sheet visible={calibrating} bottomInset={sheetDock} title="Page scale" onClose={() => setCalibrating(false)}
         footer={<Button label="Apply scale" kind="primary" disabled={!validScale} onPress={() => {
           if (!validScale || !raw) return;
           setScaleByPage(prev => ({ ...prev, [paperKey]: { unit, unitsPerWidth: dimension / raw, calibration: { points: corners, dimension } } }));
@@ -1934,7 +1938,7 @@ export function CaptureScreen({
           style={{ minHeight: 44, color: colors.ink }} />
         <Segmented label="Unit" value={unit} options={[{ value: "ft", label: "Feet" }, { value: "m", label: "Meters" }] as const} onChange={setUnit} />
       </Sheet>
-      <Sheet visible={annotations.draft !== null} title={tool === "text" ? "Text" : "Callout"} onClose={() => annotations.setDraft(null)}
+      <Sheet visible={annotations.draft !== null} bottomInset={sheetDock} title={tool === "text" ? "Text" : "Callout"} onClose={() => annotations.setDraft(null)}
         footer={<Button label={tool === "text" ? "Add text" : "Add callout"} kind="primary" disabled={!callout.trim()} onPress={() => {
           if (!annotations.draft) return;
           annotations.create(tool === "text" ? "text" : "callout", annotations.draft, callout.trim());
@@ -2016,6 +2020,7 @@ export function CaptureScreen({
           (Survey's panel to panel). */}
       <Sheet
         visible={browsePanel !== null}
+        bottomInset={sheetDock}
         onExited={() => setNodeSheetLeaving(false)}
         title={shownPanel === "node" ? (selectedNode ? selectedNode.title : "Node")
           : shownPanel === "notes" ? (noteTargetMissing ? "Unavailable · Copy your draft" : selectedNoteId ? `Edit note · ${noteNode?.title ?? "Walkthrough"}` : noteNode ? `Notes · ${noteNode.title}` : "Notes")
@@ -2027,7 +2032,7 @@ export function CaptureScreen({
           <>
             <Button label="Add media" onPress={() => void leaveNode(chooseMediaSource)} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />
             <Button label="Note" onPress={() => void leaveNode(openNotes)} icon={<StickyNote size={16} color={colors.ink} />} style={styles.grow} />
-            <Button label="Delete" kind="danger" onPress={() => void confirmDeleteSelectedNode()} style={styles.grow} />
+            <Button label="Delete" kind="dangerQuiet" onPress={() => void confirmDeleteSelectedNode()} style={styles.grow} />
           </>
         ) : shownPanel === "notes" ? (
           <>
@@ -2331,7 +2336,7 @@ export function CaptureScreen({
         </>}
       </PlanDrawer>
 
-      <Sheet visible={sheet === "category"} title="Category for new nodes" onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === "category"} bottomInset={sheetDock} title="Category for new nodes" onClose={() => setSheet(null)}>
         {nodeTypes.length === 0 ? (
           <Text style={styles.emptyNote}>This walkthrough has no Categories yet. Make one in Templates on the Home screen.</Text>
         ) : (
@@ -2348,7 +2353,7 @@ export function CaptureScreen({
         )}
       </Sheet>
 
-      <Sheet visible={mediaChooser} title="Add media" hideDone onClose={() => setMediaChooser(false)}>
+      <Sheet visible={mediaChooser} bottomInset={sheetDock} title="Add media" hideDone onClose={() => setMediaChooser(false)}>
         <MenuRow icon={<Camera size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />} label="Camera"
           onPress={() => { setMediaChooser(false); setCameraOpen(true); }} />
         <MenuRow icon={<Images size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />} label="Photo library"

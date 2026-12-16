@@ -7,8 +7,10 @@ import { Button, Sheet } from "@/components/ui";
 import { createUuid } from "@/lib/ids";
 import { loadComments, postComment, type CommentTarget, type Reply } from "./pdfDocument";
 
-export function MarkComments({ target, close, visible = true, dismissRef }: {
+export function MarkComments({ target, close, visible = true, dismissRef, bottomInset }: {
   target: CommentTarget; close: () => void; visible?: boolean;
+  /** The plan's dock, which the sheet stands on (none in the PDF editor). */
+  bottomInset?: number;
   /** Filled with this sheet's dismiss, so Android Back keeps a typed comment the same way a tap outside does. */
   dismissRef?: MutableRefObject<(() => void) | null>;
 }) {
@@ -61,7 +63,7 @@ export function MarkComments({ target, close, visible = true, dismissRef }: {
       setBusy(false);
     }
   }
-  return <Sheet visible={visible} title="Markup comments" onClose={dismiss} hideDone>
+  return <Sheet visible={visible} title="Markup comments" onClose={dismiss} hideDone bottomInset={bottomInset}>
     {!rows && !error && <SkeletonRows count={2} height={52} label="Loading comments" />}
     {rows?.length === 0 && <Text style={type.body}>No comments on this mark yet.</Text>}
     {rows?.filter(row => !row.thread_id).map(root => <View key={root.id} style={{ gap: 6 }}>

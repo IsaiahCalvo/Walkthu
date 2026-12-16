@@ -429,7 +429,8 @@ export function Sheet({
   // A plain overlay, not a native Modal: iOS will not open one Modal (the
   // camera, or the next sheet) while another is still closing.
   return (
-    <View style={[styles.sheetLayer, bottomInset > 0 && { bottom: bottomInset }]} pointerEvents={visible ? "auto" : "none"}>
+    <View style={[styles.sheetLayer, bottomInset > 0 && { bottom: bottomInset, overflow: "hidden" }]} pointerEvents={visible ? "auto" : "none"}>
+      {/* On the plan the sheet stands on the dock and slides away under it. */}
       <View style={[styles.sheetBackdrop, { paddingBottom: Math.max(0, keyboardHeight - bottomInset) }]}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, { opacity: scrimOpacity }]} />
         <Pressable

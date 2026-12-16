@@ -85,15 +85,17 @@ export function usePins(owner: string) {
   return { pins, busy, failed, retry: () => retry(n => n + 1), save };
 }
 
-export function PinnedTools({ store, current, close, choose, visible = true }: {
+export function PinnedTools({ store, current, close, choose, visible = true, bottomInset }: {
   /** Kept mounted so the sheet slides away before it unmounts. */
   visible?: boolean;
+  /** The plan's dock, which the sheet stands on. */
+  bottomInset?: number;
   store: ReturnType<typeof usePins>; current?: Pin; close: () => void; choose: (pin: Pin) => void;
 }) {
   const { colors, type } = useTheme();
   const { pins, busy, failed, retry, save } = store;
   const exists = current && pins?.some(pin => samePin(pin, current));
-  return <Sheet visible={visible} title="Pinned tools" onClose={close}>
+  return <Sheet visible={visible} title="Pinned tools" onClose={close} bottomInset={bottomInset}>
     <Text style={type.meta}>Saved on this device for your account.</Text>
     {failed ? <Button label="Couldn’t load tools · Retry" onPress={retry} /> : pins && <>
       {current ? <Button disabled={busy || exists} kind="primary" label={exists ? "Already pinned" : "Pin current tool"}
