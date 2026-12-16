@@ -66,6 +66,13 @@ function withPlanRelease(motion: Motion): Motion["start"] {
 }
 
 const DRAG_SLOP = 8;
+// Survey's zoom glide (utils/zoomGlide.js): 220ms ease out. The suite's ease
+// out, cubic-bezier(0.33, 1, 0.68, 1), is the cubic ease out.
+function easeOutCubic(t: number) {
+  "worklet";
+  return 1 - Math.pow(1 - t, 3);
+}
+const ZOOM_GLIDE = { duration: 220, easing: easeOutCubic };
 type InkContact = Pick<PointerEvent["nativeEvent"],
   "offsetX" | "offsetY" | "pointerId" | "pointerType" | "button" | "width" | "height">;
 
@@ -233,7 +240,7 @@ export function PlanView({
   useImperativeHandle<PlanZoomControls | null, PlanZoomControls | null>(zoomControls, () => page && !loading && uriPage === pageIndex ? {
     percent: () => Math.round(transform.get().scale * 100),
     apply: (target: ZoomTarget) => {
-      transform.value = withTiming(setPlanZoom(target, transform.get(), page, box));
+      transform.value = withTiming(setPlanZoom(target, transform.get(), page, box), ZOOM_GLIDE);
     },
   } : null, [page, box, loading, uriPage, pageIndex, transform]);
   const focusNode = focus ? nodes.find((node) => node.id === focus.nodeId) ?? null : null;
@@ -261,7 +268,7 @@ export function PlanView({
 
   useEffect(() => {
     if (!focus) {
-      if (viewBeforeFocus.current) transform.value = withTiming(viewBeforeFocus.current);
+      if (viewBeforeFocus.current) transform.value = withTiming(viewBeforeFocus.current, ZOOM_GLIDE);
       viewBeforeFocus.current = null;
       focusedKey.current = null;
       return;
@@ -275,7 +282,7 @@ export function PlanView({
       scale,
       x: box.width / 2 - page.width * focusPoint.x * scale,
       y: box.height * 0.28 - page.height * focusPoint.y * scale,
-    });
+    }, ZOOM_GLIDE);
   }, [focus, focusNode, page, box, loading, uriPage, pageIndex, rotation, transform]);
 
   const pageSize = { width: page?.width ?? 0, height: page?.height ?? 0 };
@@ -586,7 +593,7 @@ export function PlanView({
   return (
     <View style={styles.canvas} onLayout={onLayout}>
       {!floorId ? (
-        <Button label={uploading ? "Uploading…" : "Upload Floor Plan (PDF or Image)"} kind="primary"
+        <Button label={uploading ? "Uploading…" : "Upload floor plan"} kind="primary"
           disabled={uploading || !onUpload} onPress={() => onUpload?.()} />
       ) : loading ? (
         // The page's paper at its fitted size while its picture loads, never a

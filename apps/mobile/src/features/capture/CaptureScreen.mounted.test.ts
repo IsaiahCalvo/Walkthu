@@ -51,7 +51,7 @@ vi.mock("react-native", () => ({
 }));
 vi.mock("react-native-safe-area-context", () => ({ SafeAreaView: block, useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 vi.mock("@/components/ui", () => ({
-  Button: button, IconButton: button, SectionLabel: block,
+  Button: button, IconButton: button, SectionLabel: block, useFocusWhenOpen: () => ({ current: null }),
   Sheet: ({ visible, title, children, footer, onClose, onDone }: {
     visible: boolean; title: string; children: ReactNode; footer?: ReactNode; onClose: () => void; onDone?: () => void;
   }) => visible ? h("section", {}, h("h2", {}, title), children, footer,

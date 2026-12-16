@@ -89,8 +89,9 @@ export function PlanBookmarks({ storageKey, pages, current, go }: {
           return <View key={row.id} style={{ flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderColor: colors.rule }}>
             <Pressable accessibilityRole="button" accessibilityLabel={"Go to " + (row.name ? label : page.toLowerCase())}
               accessibilityState={{ selected: row.id === current }} onPress={() => go(row.id)}
-              style={{ flex: 1, minHeight: 44, justifyContent: "center" }}>
-              <Text numberOfLines={2} style={[type.body, { color: row.id === current ? colors.accent : colors.ink }]}>{label}</Text>
+              style={{ flex: 1, minHeight: 44, justifyContent: "center", paddingLeft: 8, borderLeftWidth: 2,
+                borderLeftColor: row.id === current ? colors.accent : "transparent", backgroundColor: row.id === current ? colors.paperRaised2 : "transparent" }}>
+              <Text numberOfLines={2} style={[type.body, { color: colors.ink }]}>{label}</Text>
             </Pressable>
             {entries.length > 1 && ([-1, 1] as const).map(direction => {
               const other = entries[index + direction];

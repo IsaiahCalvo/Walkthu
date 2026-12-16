@@ -134,7 +134,7 @@ function Recordings({ owner, walk, summary }: Props) {
       !takes?.length && (takes ? <Text style={{ color: colors.inkMuted }}>No completed recordings yet.</Text>
         : <SkeletonRows count={3} height={56} label="Loading recordings" />)}
     {takes?.map(t => <View key={t.id} style={{ gap: 8 }}>
-      <SectionLabel>{new Date(t.started_at).toLocaleString()}</SectionLabel>
+      <SectionLabel>{recordingLabel(t.started_at, (t as { duration_ms?: number | null }).duration_ms)}</SectionLabel>
       {summary ? t.summary ? <Summary text={t.summary} /> :
         <Text style={{ color: colors.inkMuted }}>{t.local_path ? "Sync this recording to get a summary." : "No summary yet. Transcribe this recording on the web."}</Text> :
         selected === t.id && source ? <Playback key={source} owner={owner} walk={walk} recording={t.id} url={source} close={() => { select(undefined); setSource(undefined); }} /> :
@@ -142,4 +142,17 @@ function Recordings({ owner, walk, summary }: Props) {
           onPress={() => { setSource(undefined); setUnavailable(false); select(selected === t.id ? undefined : t.id); }} />}
     </View>)}
   </>;
+}
+
+/** "Dec 16, 3:04 PM · 12:31": the date, the time and the length, never seconds of the clock. */
+export function recordingLabel(startedAt: string, durationMs?: number | null) {
+  const when = new Date(startedAt);
+  const date = when.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const time = when.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  if (!(typeof durationMs === "number" && durationMs > 0)) return `${date}, ${time}`;
+  const total = Math.round(durationMs / 1000);
+  const length = total >= 3600
+    ? `${Math.floor(total / 3600)}:${String(Math.floor(total / 60) % 60).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`
+    : `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+  return `${date}, ${time} · ${length}`;
 }

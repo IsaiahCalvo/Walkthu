@@ -56,7 +56,7 @@ import {
   StickyNote,
   Trash2,
 } from "lucide-react-native";
-import { Button, IconButton, SectionLabel, Sheet } from "@/components/ui";
+import { Button, IconButton, SectionLabel, Sheet, useFocusWhenOpen } from "@/components/ui";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { fonts, radii, radius } from "@/theme";
 import { SHEET, VIEWER, avatarInitials, pagePillLabel } from "@/phoneLayout";
@@ -1412,6 +1412,9 @@ export function CaptureScreen({
   // Android Back: the newest layer first (Survey's useBackLayer), each closed
   // through the same path as a tap outside it, and only then the document.
   const markDismiss = useRef<(() => void) | null>(null);
+  // Focus once the sheet has opened, never with autoFocus racing its slide.
+  const distanceField = useFocusWhenOpen(calibrating);
+  const calloutField = useFocusWhenOpen(annotations.draft !== null);
   const commentDismiss = useRef<(() => void) | null>(null);
   const backLayers: BackLayer[] = [
     { name: "popover", open: popover !== null, close: closePopover },
@@ -1661,7 +1664,7 @@ export function CaptureScreen({
         <View style={styles.grow}>
         {/* A page change fades the new page in (220ms ease out), never a hard cut. */}
         <FadeSwap swapKey={`${floorId}:${pageIndex}`} ms={220} style={styles.pageFade}>
-        {!activePage ? <Text style={styles.sheetNote}>There are no visible pages on this floor.</Text> : <PlanView
+        {!activePage ? <Text style={styles.emptyNote}>There are no visible pages on this floor.</Text> : <PlanView
           detailScope={floorId && currentFloor?.active_asset_id && sheet !== "pdf"
             ? { userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }
             : undefined}
@@ -1916,8 +1919,8 @@ export function CaptureScreen({
           setMeasureKind("Length");
         }} />}>
         <Text style={styles.sheetNote}>Enter the known distance between the points. Each saved measurement keeps its scale. Preview only means the paper size is unavailable.</Text>
-        <TextInput accessibilityLabel="Known distance" value={distance} onChangeText={setDistance}
-          keyboardType="decimal-pad" autoFocus placeholder="Distance" placeholderTextColor={colors.inkMuted}
+        <TextInput ref={distanceField} accessibilityLabel="Known distance" value={distance} onChangeText={setDistance}
+          keyboardType="decimal-pad" placeholder="Distance" placeholderTextColor={colors.inkMuted}
           style={{ minHeight: 44, color: colors.ink }} />
         <Segmented label="Unit" value={unit} options={[{ value: "ft", label: "Feet" }, { value: "m", label: "Meters" }] as const} onChange={setUnit} />
       </Sheet>
@@ -1928,7 +1931,7 @@ export function CaptureScreen({
           annotations.setDraft(null);
         }} />}>
         <TextInput accessibilityLabel={tool === "text" ? "Text content" : "Callout text"} value={callout} onChangeText={setCallout}
-          multiline maxLength={4000} autoFocus placeholder={tool === "text" ? "Enter text" : "Callout text"} placeholderTextColor={colors.inkMuted}
+          ref={calloutField} multiline maxLength={4000} placeholder={tool === "text" ? "Enter text" : "Callout text"} placeholderTextColor={colors.inkMuted}
           style={{ minHeight: 64, color: colors.ink }} />
       </Sheet>
 
@@ -1945,7 +1948,7 @@ export function CaptureScreen({
             disabled={dirtyAdjustment}
             hitSlop={7}
             onPress={openNodeList}
-            style={({ pressed }) => [styles.notesButton, dirtyAdjustment && styles.dim, pressed && styles.glyphPressed]}
+            style={({ pressed }) => [styles.notesButton, dirtyAdjustment && styles.dim, pressed && styles.pressed]}
           >
             <SurveyIcon name="nodes" size={VIEWER.dockGlyph} color={colors.ink} />
           </Pressable>
@@ -2151,18 +2154,24 @@ export function CaptureScreen({
               );
             })}
         </> : <>
-            <TextInput
-              value={nodeSearch}
-              onChangeText={setNodeSearch}
-              placeholder="Find a Tag, Category or Location"
-              placeholderTextColor={colors.inkMuted}
-              keyboardAppearance={theme}
-              autoCorrect={false}
-              autoCapitalize="none"
-              clearButtonMode="while-editing"
-              accessibilityLabel="Find a node"
-              style={styles.input}
-            />
+            {/* Survey's list search: a search icon inside and an × to clear, on both platforms. */}
+            <View style={styles.searchField}>
+              <SurveyIcon name="search" size={16} color={colors.inkMuted} />
+              <TextInput
+                value={nodeSearch}
+                onChangeText={setNodeSearch}
+                placeholder="Find a Tag, Category or Location"
+                placeholderTextColor={colors.inkMuted}
+                keyboardAppearance={theme}
+                autoCorrect={false}
+                autoCapitalize="none"
+                accessibilityLabel="Find a node"
+                style={styles.searchInput}
+              />
+              {nodeSearch ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={10} onPress={() => setNodeSearch("")}>
+                <SurveyIcon name="close" size={14} color={colors.inkMuted} />
+              </Pressable> : null}
+            </View>
             {categoryCounts.length > 1 ? (
               <ScrollView
                 horizontal
@@ -2194,7 +2203,7 @@ export function CaptureScreen({
               </ScrollView>
             ) : null}
             {nodeRows.length === 0 ? (
-              <Text style={styles.sheetNote}>
+              <Text style={styles.emptyNote}>
                 {nodeSearch.trim()
                   ? `No node matches "${nodeSearch.trim()}".`
                   : "No nodes yet. Pick Place nodes, then tap the plan."}
@@ -2247,18 +2256,18 @@ export function CaptureScreen({
         tabs={<View style={styles.tabs} accessibilityRole="tablist">
           {tabs.map(item => <Pressable key={item} accessibilityRole="tab" accessibilityLabel={item}
             accessibilityState={{ selected: tab === item }} onPress={() => { Keyboard.dismiss(); setTab(item); }}
-            style={({ pressed }) => [styles.tab, pressed && styles.glyphPressed]}>
+            hitSlop={6} style={({ pressed }) => [styles.tab, pressed && !reduceMotion && styles.glyphPressed]}>
             <SurveyIcon name={tabIcon[item]} size={18} color={tab === item ? colors.accent : colors.inkMuted} />
           </Pressable>)}
         </View>}>
         {sheet === "pages" && tab === "Search" && (currentFloor?.active_asset_id && floorId && pdfPages.length ?
           <PdfPageSearch memory={searchMemory} key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }}
-            pages={pages} go={goToPage} /> : <Text style={styles.sheetNote}>Open a PDF to search its text.</Text>)}
+            pages={pages} go={goToPage} /> : <Text style={styles.emptyNote}>Open a PDF to search its text.</Text>)}
         {sheet === "pages" && tab === "Bookmarks" && <PlanBookmarks key={pdfScope} storageKey={"walkthru.bookmarks." + JSON.stringify([session.user.id, walkthrough.id, floorId, currentFloor?.active_asset_id])}
           current={pageIndex} pages={pages} go={goToPage} />}
         {sheet === "pages" && tab === "Notes" && <>
           <Button label="New note" onPress={() => openNotes(null)} />
-          {notes.length === 0 && <Text style={styles.sheetNote}>No notes yet.</Text>}
+          {notes.length === 0 && <Text style={styles.emptyNote}>No notes yet.</Text>}
           {notes.map(note => (
             <Pressable key={note.id} accessibilityRole="button" style={styles.noteRow} onPress={() => {
               openNotes(note.node_id);
@@ -2275,11 +2284,11 @@ export function CaptureScreen({
           <HubMedia key={JSON.stringify([session.user.id, walkthrough.id])}
           owner={session.user.id} walk={walkthrough.id} media={media} /></>}
         {sheet === "pages" && (tab === "Audio" || tab === "Summary") && ((captureSnapshot.active || startingRecording || stoppingRecording) && tab === "Audio" ?
-          <Text style={styles.sheetNote}>Stop recording before playing audio.</Text> :
+          <Text style={styles.emptyNote}>Stop recording before playing audio.</Text> :
           <RecordingPanel key={JSON.stringify([session.user.id, walkthrough.id, tab])} owner={session.user.id}
             walk={walkthrough.id} summary={tab === "Summary"} />)}
         {tab === "Pages" && <>
-        {!pageCount ? <Text style={styles.sheetNote}>There are no visible pages on this floor.</Text> : null}
+        {!pageCount ? <Text style={styles.emptyNote}>There are no visible pages on this floor.</Text> : null}
         {sheet === "pages" && pageCount > 1 && <View style={styles.pageControls}>
           <View style={styles.jump}><PageJump count={pageCount} onGo={index => goToPage(pages[index].pageIndex)} /></View>
           <View style={styles.gridChoices}>
@@ -2317,7 +2326,7 @@ export function CaptureScreen({
 
       <Sheet visible={sheet === "category"} title="Category for new nodes" onClose={() => setSheet(null)}>
         {nodeTypes.length === 0 ? (
-          <Text style={styles.sheetNote}>This walkthrough has no Categories yet. Add a Template on the web.</Text>
+          <Text style={styles.emptyNote}>This walkthrough has no Categories yet. Add a Template on the web.</Text>
         ) : (
           <CategoryChips
             label="New nodes get"
@@ -2369,8 +2378,10 @@ const useStyles = makeStyles((colors) => ({
   pageNumber: { flex: 1, alignSelf: "stretch", justifyContent: "center" },
   pageField: { alignSelf: "stretch", padding: 0 },
   pageChevron: { width: 26, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
-  tabs: { flexDirection: "row", justifyContent: "center", paddingHorizontal: 6, borderBottomWidth: 1, borderColor: colors.rule },
-  tab: { height: 44, maxWidth: 48, flex: 1, alignItems: "center", justifyContent: "center" },
+  // Survey's hub tab row: at least 40 tall, 4/16 padding, 14pt apart, 34 by 32 tabs.
+  tabs: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 14, minHeight: 40,
+    paddingVertical: 4, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: colors.rule },
+  tab: { width: 34, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 6 },
   nodeSettings: { height: VIEWER.stripHeight, backgroundColor: colors.paper, alignItems: "center" },
   nodeChoice: { height: VIEWER.stripHeight, maxWidth: "85%", flexDirection: "row", alignItems: "center", gap: 8 },
   pageControls: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
@@ -2441,8 +2452,9 @@ const useStyles = makeStyles((colors) => ({
     height: VIEWER.railChip,
     borderRadius: VIEWER.railChipRadius,
   },
-  railGroup: { alignItems: "center", gap: 4, paddingVertical: 3, borderRadius: 8, borderWidth: 1,
-    borderColor: colors.rule, backgroundColor: colors.paperRaised },
+  // Survey's sub-tool box: ground fill, a line border, 8pt corners, 34pt wide.
+  railGroup: { alignItems: "center", gap: 4, paddingVertical: 3, width: 34, borderRadius: 8, borderWidth: 1,
+    borderColor: colors.rule, backgroundColor: colors.paperDeep },
   railRule: { width: 20, height: 1, backgroundColor: colors.rule, marginVertical: 2 },
   railFoot: { alignItems: "center", gap: VIEWER.railGap, paddingVertical: 7, borderTopWidth: 1, borderColor: colors.rule },
   notice: {
@@ -2524,7 +2536,8 @@ const useStyles = makeStyles((colors) => ({
   levelBar: { width: 2.5, borderRadius: 1, backgroundColor: colors.danger },
   recordPillOnPressed: { backgroundColor: colors.dangerTintPressed },
   pressed: { backgroundColor: colors.pressed },
-  glyphPressed: { transform: [{ scale: 0.88 }] },
+  // Survey's hub tabs: 0.92 under the finger (off under Reduce motion).
+  glyphPressed: { transform: [{ scale: 0.92 }] },
   recordDot: { width: 9, height: 9, borderRadius: 4.5, backgroundColor: colors.danger },
   recordDotOn: { width: 8, height: 8, borderRadius: 1 },
   recordText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.ink, fontVariant: ["tabular-nums"] },
@@ -2539,6 +2552,9 @@ const useStyles = makeStyles((colors) => ({
   notesCount: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkMuted, fontVariant: ["tabular-nums"] },
   grow: { flex: 1 },
   pageFade: { flex: 1, gap: 0 },
+  searchField: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 42, paddingHorizontal: 12, borderWidth: 1,
+    borderColor: colors.edge, borderRadius: radius, backgroundColor: colors.paperDeep },
+  searchInput: { flex: 1, minHeight: 40, paddingVertical: 0, color: colors.ink, fontFamily: fonts.regular, fontSize: 16 },
   input: {
     minHeight: 42,
     paddingHorizontal: 12,
@@ -2579,5 +2595,7 @@ const useStyles = makeStyles((colors) => ({
   nodeRowCount: { flexDirection: "row", alignItems: "center", gap: 3 },
   nodeRowCountText: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
   nodeRowPage: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkSoft },
-  sheetNote: { fontFamily: fonts.regular, fontSize: 14, color: colors.inkMuted },
+  sheetNote: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, color: colors.inkMuted },
+  // Survey's --sheet-empty: 500 13/18 text-3, centred in the panel.
+  emptyNote: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, color: colors.inkMuted, textAlign: "center", paddingVertical: 16 },
 }));

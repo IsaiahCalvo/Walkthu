@@ -65,7 +65,8 @@ function Transcript({ owner, walk, recording, time, seek }: Scope & { time: numb
           return <Pressable key={cue.cue_index} accessibilityRole="button" accessibilityState={{ selected: current }}
             accessibilityLabel={"Go to " + clock(cue.start_ms / 1000) + ", " + cue.text}
             onPress={() => seek(cue.start_ms / 1000)}
-            style={{ minHeight: 44, borderRadius: 8, padding: 8, backgroundColor: current ? colors.accentTint : colors.paperRaised }}>
+            style={{ minHeight: 44, borderRadius: 8, padding: 8, backgroundColor: current ? colors.paperRaised2 : colors.paperRaised,
+              borderLeftWidth: 2, borderLeftColor: current ? colors.accent : "transparent" }}>
             <Text style={{ color: colors.inkMuted }}>{clock(cue.start_ms / 1000)}{cue.speaker ? " · " + cue.speaker : ""}</Text>
             <Text style={{ color: colors.ink }}>{cue.text}</Text>
           </Pressable>;
