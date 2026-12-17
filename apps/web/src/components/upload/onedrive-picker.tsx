@@ -124,14 +124,6 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
     };
   }, [listed, recent]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   async function connect() {
     setView({ kind: "connecting" });
     const result = await connectMicrosoft(createClient());
@@ -180,7 +172,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
 
   return createPortal(
     <DialogScrim
-      onBack={onClose}
+      onClose={onClose}
       className="z-[1000]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();

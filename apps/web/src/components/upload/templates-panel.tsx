@@ -1084,13 +1084,11 @@ function ShareLibraryDialog({
   const title = kind === "template" ? "Share templates" : "Share categories";
   return (
     <DialogScrim
-      onBack={onCancel}
+      onClose={onCancel}
+      busy={pending}
       className="z-50"
       onPointerDown={(event) => {
-        if (event.target === event.currentTarget) onCancel();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onCancel();
+        if (event.target === event.currentTarget && !pending) onCancel();
       }}
     >
       <div

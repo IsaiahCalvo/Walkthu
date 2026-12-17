@@ -60,17 +60,10 @@ export function PageLocationDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ref = useRef<HTMLFormElement | null>(null);
+  // Escape, Tab and the hand-back of focus are the dialog shell's (DialogScrim).
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
-    };
-    window.addEventListener("keydown", onKeyDown, true);
     ref.current?.querySelector<HTMLInputElement>("input")?.focus();
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [onClose]);
+  }, []);
 
   async function save() {
     setSaving(true);
@@ -87,7 +80,8 @@ export function PageLocationDialog({
 
   return createPortal(
     <DialogScrim
-      onBack={onClose}
+      onClose={onClose}
+      busy={saving}
       className="z-[1300]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();

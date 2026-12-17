@@ -160,14 +160,6 @@ export function OneDriveSaveDialog({
     };
   }, [open]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !(saveFile && view.kind === "saving")) onCloseRef.current();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [saveFile, view.kind]);
-
   async function connect() {
     setView({ kind: "connecting" });
     const result = await connectMicrosoft(createClient());
@@ -244,9 +236,9 @@ export function OneDriveSaveDialog({
 
   return createPortal(
     <DialogScrim
-      onBack={() => {
-        if (!(saveFile && view.kind === "saving")) onClose();
-      }}
+      // Escape and back close it as the topmost layer, never mid-save.
+      onClose={() => onCloseRef.current()}
+      busy={Boolean(saveFile) && view.kind === "saving"}
       data-share-menu-dialog=""
       className="z-[1000]"
       onMouseDown={(e) => {

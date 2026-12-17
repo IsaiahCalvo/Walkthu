@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type MouseEvent, type Ref } from "react";
 import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
@@ -133,22 +134,24 @@ export function CreateTemplateForm({
   // the opener; autoFocus would run first and leave nothing to give back to.
   const keepFocus = useDialogFocus(card);
   useLayoutEffect(() => field.current?.focus({ preventScroll: true }), []);
-  // Back closes it, as Cancel does, so the phone's back gesture never leaves
-  // Templates from under it (KAL-931 P4); not while it is creating.
+  // Back closes it, as Cancel does, so the back gesture never leaves
+  // Templates from under it (KAL-931 P4); not while it is creating. On a
+  // phone DialogScrim owns that layer: one layer, so one Back closes it.
+  const phone = usePhoneLayout();
   const pendingRef = useRef(pending);
   useEffect(() => {
     pendingRef.current = pending;
   }, [pending]);
-  useBackLayer(true, () => {
+  useBackLayer(!phone, () => {
     if (!pendingRef.current) onCancel();
   });
   // A dialog over the page, in Survey's dialog look, so naming a new template
   // never pushes the three cards down (KAL-917 tester note).
   return (
     <DialogScrim
-      onBack={() => {
-        if (!pending) onCancel();
-      }}
+      // Escape and back close it, never while it is creating.
+      onClose={onCancel}
+      busy={pending}
       className="z-[120]"
       onMouseDown={(event) => {
         if (event.target !== event.currentTarget || pending) return;
@@ -164,13 +167,7 @@ export function CreateTemplateForm({
         aria-modal="true"
         aria-labelledby="new-template-title"
         className={`${DIALOG_CARD} max-w-[420px]`}
-        onKeyDown={(event) => {
-          keepFocus(event);
-          if (event.key === "Escape" && !event.defaultPrevented) {
-            event.preventDefault();
-            onCancel();
-          }
-        }}
+        onKeyDown={keepFocus}
       >
         <div className={DIALOG_HEAD}>
           <h2 id="new-template-title" className={DIALOG_TITLE}>New template</h2>

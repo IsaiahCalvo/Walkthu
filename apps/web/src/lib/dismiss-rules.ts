@@ -83,3 +83,39 @@ export function useLightPopover(
     });
   }, [open, escape]);
 }
+
+const registerLightPopover = rules.registerLightPopover as (entry: {
+  close: (event: Event, reason: DismissReason) => void;
+  contains?: (target: Element) => boolean;
+  escape?: boolean;
+  kind?: "popover" | "typing";
+}) => () => void;
+
+/**
+ * R4/R5 for a modal dialog: it joins the one stack, so Escape closes only the
+ * topmost thing, popover or dialog. A popover left open under a dialog no
+ * longer takes the dialog's Escape, and the dialog's Escape never also closes
+ * the popover under it.
+ *
+ * `close` is what Escape does; with no `close` the dialog keeps its own Escape
+ * handler (escape: false) and nothing under it closes. The entry is kind
+ * "typing" with no field: in the vendored rules that kind takes part in R5
+ * only, never in R2 (a dialog's scrim already takes every press) or in the
+ * R3 sweep that closes popovers when typing ends.
+ */
+export function registerModalLayer({
+  contains,
+  close,
+}: {
+  contains: (target: Element) => boolean;
+  close?: () => void;
+}): () => void {
+  return registerLightPopover({
+    kind: "typing",
+    escape: Boolean(close),
+    contains,
+    close: (_event, reason) => {
+      if (reason === "escape") close?.();
+    },
+  });
+}

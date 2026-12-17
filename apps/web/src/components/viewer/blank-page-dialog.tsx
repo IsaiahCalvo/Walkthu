@@ -45,17 +45,10 @@ export function BlankPageDialog({
   const [orientation, setOrientation] = useState<PageOrientation>("portrait");
   const [position, setPosition] = useState(defaultPosition);
   const ref = useRef<HTMLDivElement | null>(null);
+  // Escape, Tab and the hand-back of focus are the dialog shell's (DialogScrim).
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
-    };
-    window.addEventListener("keydown", onKeyDown, true);
     ref.current?.querySelector<HTMLSelectElement>("select")?.focus();
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [onClose]);
+  }, []);
 
   const same = sizeId === SAME;
   // A segmented pick, as Settings and Survey draw them.
@@ -66,7 +59,7 @@ export function BlankPageDialog({
   const group = "mb-3 flex overflow-hidden rounded-[6px] border border-[var(--rule-strong)] bg-[var(--paper-deep)]";
   return createPortal(
     <DialogScrim
-      onBack={onClose}
+      onClose={onClose}
       className="z-[1300]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();

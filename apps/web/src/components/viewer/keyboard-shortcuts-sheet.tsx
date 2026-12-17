@@ -89,6 +89,8 @@ function ToolRow({
           type="button"
           aria-label={`Key for ${row.label}`}
           aria-pressed={listening}
+          // While it listens, Escape only stops listening (not the list).
+          data-own-escape={listening ? "" : undefined}
           title="Click, then press a letter or number. Backspace removes the key."
           onClick={() => {
             onError("");
@@ -156,11 +158,6 @@ export function KeyboardShortcutsSheet() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (openRef.current && event.key === "Escape") {
-        event.preventDefault();
-        setOpen(false);
-        return;
-      }
       if (!isKeyboardShortcutsKey(event)) return;
       if (!openRef.current && shouldIgnoreViewerHotkeyTarget(event.target)) return;
       event.preventDefault();
@@ -183,7 +180,8 @@ export function KeyboardShortcutsSheet() {
   const apple = isAppleKeyboard();
   return (
     <DialogScrim
-      onBack={() => setOpen(false)}
+      // Escape closes it as the topmost layer (DialogScrim, R5).
+      onClose={() => setOpen(false)}
       className="z-[200] py-4"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) setOpen(false);

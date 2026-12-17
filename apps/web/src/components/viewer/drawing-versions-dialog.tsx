@@ -113,17 +113,6 @@ export function DrawingVersionsDialog({
     void upload(initialFile);
   }, [initialFile, upload]);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || uploading) return;
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [onClose, uploading]);
-
   const open = async (assetId: string) => {
     // Opened before the await so Safari doesn't block it as a popup.
     setError(null);
@@ -143,9 +132,9 @@ export function DrawingVersionsDialog({
 
   return createPortal(
     <DialogScrim
-      onBack={() => {
-        if (!uploading) onClose();
-      }}
+      // Escape and back close it, never while a version is uploading.
+      onClose={onClose}
+      busy={uploading}
       className="z-[1300]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget && !uploading) onClose();

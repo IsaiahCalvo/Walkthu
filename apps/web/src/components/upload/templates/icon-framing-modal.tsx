@@ -81,8 +81,9 @@ export function IconFramingModal({
 
   return (
     <DialogScrim
-      onBack={onClose}
+      onClose={onClose}
       role="dialog"
+      aria-modal="true"
       aria-label="Adjust icon framing"
       className="z-50"
       onClick={onClose}

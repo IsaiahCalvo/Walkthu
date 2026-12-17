@@ -188,9 +188,8 @@ export function CategoryDestinationDialog({
 
   return (
     <DialogScrim
-      onBack={() => {
-        if (!pending) onCancel();
-      }}
+      onClose={onCancel}
+      busy={pending}
       className="z-50"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget && !pending) onCancel();
@@ -203,13 +202,7 @@ export function CategoryDestinationDialog({
         aria-labelledby={titleId}
         data-testid="category-destination-dialog"
         className={`${DIALOG_CARD} max-w-[420px]`}
-        onKeyDown={(event) => {
-          keepFocus(event);
-          if (event.key === "Escape" && !event.defaultPrevented && !pending) {
-            event.preventDefault();
-            onCancel();
-          }
-        }}
+        onKeyDown={keepFocus}
       >
         <div className={`${DIALOG_HEAD} border-b border-[var(--rule)]`}>
           <div className="min-w-0">
