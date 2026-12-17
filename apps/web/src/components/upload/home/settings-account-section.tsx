@@ -10,6 +10,7 @@ import type { UserPreferences } from "@/lib/user-preferences";
 import { FIELD, buttonClass } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
 import { FieldDesc, FieldRow, Segment, SessionRow, SettingsBlock, TextInput, Toggle } from "./settings-controls";
+import { AppearanceBlock } from "./settings-appearance-section";
 
 export function AccountSection({ user, children }: { user: SettingsUser; children?: React.ReactNode }) {
   const [initialName, setInitialName] = useState(user.displayName ?? "");
@@ -122,6 +123,8 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
           </FieldDesc>
         </FieldRow>
       </SettingsBlock>
+
+      <AppearanceBlock />
 
       <SettingsBlock
         title="Sharing defaults"

@@ -32,7 +32,7 @@ import { TabBar } from "@/features/shell/TabBar";
 import { TemplatesTab } from "@/features/home/TemplatesTab";
 import { ProjectsTab } from "@/features/home/ProjectsTab";
 import { SettingsTab } from "@/features/home/SettingsTab";
-import { AppearanceProvider, makeStyles } from "@/appearance";
+import { AppearanceProvider, makeStyles, useTheme } from "@/appearance";
 import { AccountMenu, HomeNavContext, type HomePlace } from "@/components/home";
 import type { Anchor } from "@/components/popover";
 import { HOME_NAV, avatarInitials } from "@/phoneLayout";
@@ -52,6 +52,7 @@ export default function App() {
 }
 
 function AppShell() {
+  const { theme } = useTheme();
   const styles = useStyles();
   const recorder = useAudioRecorder({
     ...RecordingPresets.HIGH_QUALITY,
@@ -185,7 +186,7 @@ function AppShell() {
   return (
     <GestureHandlerRootView style={styles.home}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
+        <StatusBar style={theme === "light" ? "dark" : "light"} />
         <OrphanedRecordingBar />
         {!session ? (
           <AuthScreen />

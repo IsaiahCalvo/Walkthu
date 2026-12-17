@@ -12,12 +12,12 @@ export const TOAST_SPOT =
   "pointer-events-none fixed inset-x-3 bottom-6 z-[1000] flex flex-col items-center gap-2 max-sm:bottom-[72px]";
 
 const TOAST_SHAPE =
-  "pointer-events-auto flex max-w-[min(92vw,420px)] items-center gap-4 rounded-[8px] border px-3.5 py-[9px] text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[0_12px_30px_rgba(0,0,0,0.5)] [animation:wt-toast-in_var(--motion-toast)_var(--ease-out)]";
+  "pointer-events-auto flex max-w-[min(92vw,420px)] items-center gap-4 rounded-[8px] border px-3.5 py-[9px] text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[var(--shadow-toast)] [animation:wt-toast-in_var(--motion-toast)_var(--ease-out)]";
 
 export const TOAST = `${TOAST_SHAPE} border-[var(--rule)] bg-[var(--bg-elev-1)]`;
 
 // Survey's --alert-danger-border: the red at 45%, not the solid red (KAL-851).
-export const TOAST_ERROR = `${TOAST_SHAPE} border-[rgba(239,68,68,0.45)] bg-[var(--destructive-bg)]`;
+export const TOAST_ERROR = `${TOAST_SHAPE} border-[var(--danger-border)] bg-[var(--destructive-bg)]`;
 
 export const TOAST_ACTION =
   "shrink-0 cursor-pointer font-normal text-[var(--ink-soft)] underline underline-offset-2 hover:text-[var(--ink)]";

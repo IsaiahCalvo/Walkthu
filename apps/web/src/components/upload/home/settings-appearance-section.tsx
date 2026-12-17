@@ -1,8 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { updateAccountSettingsAction } from "@/app/actions/account-actions";
+import {
+  APPEARANCE_OPTIONS,
+  loadAppearance,
+  saveAppearance,
+  watchAppearance,
+  type Appearance,
+} from "@/lib/appearance";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { SettingsUser } from "./home-types";
 import { FieldDesc, FieldRow, Segment, SettingsActions, SettingsBlock } from "./settings-controls";
@@ -83,5 +90,36 @@ export function AppearanceSection({ user }: { user: SettingsUser }) {
         }}
       />
     </>
+  );
+}
+
+/**
+ * Light, Dark or Match system, the same row in Survey's, Walkthru's and
+ * Plot's General tab (KAL-907). Kept on the device and taking hold at once,
+ * so it sits outside Save changes, and follows a change made in another tab.
+ */
+export function AppearanceBlock() {
+  const [appearance, setAppearance] = useState<Appearance>(loadAppearance);
+  useEffect(() => watchAppearance(setAppearance), []);
+
+  return (
+    <SettingsBlock
+      title="Appearance"
+      sub="Pick how Walkthru looks on this device. Drawings, node colours and marks keep their own colours."
+    >
+      <FieldRow label="Appearance" hint="This device">
+        <Segment
+          value={appearance}
+          onChange={(value) => {
+            setAppearance(value);
+            saveAppearance(value);
+          }}
+          options={[...APPEARANCE_OPTIONS]}
+        />
+        <FieldDesc>
+          Match system follows your device&rsquo;s light or dark setting. Saved on this device, not on your account.
+        </FieldDesc>
+      </FieldRow>
+    </SettingsBlock>
   );
 }

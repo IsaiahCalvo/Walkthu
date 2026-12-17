@@ -1,21 +1,91 @@
-import { createContext, useContext, type ReactNode } from "react";
-import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from "react-native";
-import { darkColors, makeType, type Colors, type TypeStyles } from "@/theme";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  StyleSheet,
+  useColorScheme,
+  type ImageStyle,
+  type TextStyle,
+  type ViewStyle,
+} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  APPEARANCE_STORAGE_KEY,
+  parseAppearance,
+  resolveTheme,
+  type Appearance,
+  type Theme,
+} from "@/lib/appearance";
+import { darkColors, lightColors, makeType, type Colors, type TypeStyles } from "@/theme";
 
-// Walkthru is dark only (owner 2026-11-24): no light mode and no Appearance
-// setting, so every screen takes the dark colours.
+// Appearance (KAL-907): Light, Dark or Match system, saved on this phone.
+// Every screen reads its colours through useTheme() / makeStyles(), so a
+// change repaints the app at once; Match system follows the phone live.
 type ThemeValue = {
-  theme: "dark";
+  theme: Theme;
   colors: Colors;
   type: TypeStyles;
+  appearance: Appearance;
+  setAppearance: (next: Appearance) => void;
 };
 
-const DARK: ThemeValue = { theme: "dark", colors: darkColors, type: makeType(darkColors) };
+const darkType = makeType(darkColors);
+const lightType = makeType(lightColors);
 
-const ThemeContext = createContext<ThemeValue>(DARK);
+const ThemeContext = createContext<ThemeValue>({
+  theme: "dark",
+  colors: darkColors,
+  type: darkType,
+  appearance: "dark",
+  setAppearance: () => {},
+});
 
+// Renders nothing until the saved choice is read, so the app never paints in
+// the wrong mode first.
 export function AppearanceProvider({ children }: { children: ReactNode }) {
-  return <ThemeContext.Provider value={DARK}>{children}</ThemeContext.Provider>;
+  const systemScheme = useColorScheme();
+  const [appearance, setAppearanceState] = useState<Appearance>("dark");
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    AsyncStorage.getItem(APPEARANCE_STORAGE_KEY)
+      .then((saved) => {
+        if (!cancelled) setAppearanceState(parseAppearance(saved));
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const setAppearance = useCallback((next: Appearance) => {
+    setAppearanceState(next);
+    AsyncStorage.setItem(APPEARANCE_STORAGE_KEY, next).catch(() => {});
+  }, []);
+
+  const value = useMemo<ThemeValue>(() => {
+    const theme = resolveTheme(appearance, systemScheme);
+    return {
+      theme,
+      colors: theme === "light" ? lightColors : darkColors,
+      type: theme === "light" ? lightType : darkType,
+      appearance,
+      setAppearance,
+    };
+  }, [appearance, setAppearance, systemScheme]);
+
+  if (!ready) return null;
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme(): ThemeValue {

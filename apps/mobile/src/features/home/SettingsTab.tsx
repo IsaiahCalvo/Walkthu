@@ -19,6 +19,7 @@ import { WalkthroughLogo } from "@/components/WalkthroughLogo";
 import { fonts, radii, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { ICON_STROKE, hitPad } from "@/phoneLayout";
+import { APPEARANCE_OPTIONS } from "@/lib/appearance";
 
 function providerName(session: Session) {
   const provider = session.user.app_metadata?.provider;
@@ -30,7 +31,7 @@ function providerName(session: Session) {
 
 /** Full screen, opened from the avatar's menu as Survey's Settings is. */
 export function SettingsTab({ session, onClose }: { session: Session; onClose: () => void }) {
-  const { colors, type, theme } = useTheme();
+  const { colors, type, theme, appearance, setAppearance } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const opening = useRef(false);
@@ -134,6 +135,35 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
       <View style={styles.card}>
         <Row label="Signed in as" value={session.user.email ?? "Unknown"} />
         <Row label="With" value={providerName(session)} last />
+      </View>
+
+      {/* KAL-907: the same Appearance row as Survey's, Plot's and the web's. */}
+      <SectionLabel>Appearance</SectionLabel>
+      <View style={[styles.card, styles.pad]}>
+        <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel="Appearance">
+          {APPEARANCE_OPTIONS.map((option, index) => {
+            const selected = option.value === appearance;
+            return (
+              <Pressable
+                key={option.value}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                onPress={() => setAppearance(option.value)}
+                style={({ pressed }) => [
+                  styles.segmentItem,
+                  index > 0 && styles.segmentDivider,
+                  selected && styles.segmentSelected,
+                  pressed && !selected && styles.segmentPressed,
+                ]}
+              >
+                <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text style={type.meta}>Match system follows your device. Saved on this device, not on your account.</Text>
       </View>
 
       <SectionLabel>Sync</SectionLabel>
@@ -267,4 +297,20 @@ const useStyles = makeStyles((colors) => ({
     color: colors.ink,
   },
   deleteError: { fontFamily: fonts.regular, fontSize: 13, color: colors.dangerText },
+  // The web's Settings segment (Survey's ButtonGroup): one edge line round
+  // the row, a line between picks, the chosen pick raised-2 in full ink.
+  segment: {
+    flexDirection: "row",
+    borderWidth: 1,
+    borderColor: colors.ruleStrong,
+    borderRadius: radius,
+    overflow: "hidden",
+    backgroundColor: colors.paper,
+  },
+  segmentItem: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  segmentDivider: { borderLeftWidth: 1, borderColor: colors.ruleStrong },
+  segmentSelected: { backgroundColor: colors.paperRaised2 },
+  segmentPressed: { backgroundColor: colors.pressed },
+  segmentText: { fontFamily: fonts.medium, fontSize: 14, color: colors.inkSoft },
+  segmentTextSelected: { fontFamily: fonts.semibold, color: colors.ink },
 }));
