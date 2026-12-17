@@ -51,6 +51,7 @@ import { useFavoriteReorder } from "./favorite-tools-reorder";
 import { pagePxToPt } from "./markup-units";
 import { usePhoneWidth } from "./use-phone-width";
 import { useToolDockRoom } from "./use-tool-dock-room";
+import { watchLightPopover } from "@/lib/dismiss-rules";
 
 type Props = {
   activeTool: ToolId;
@@ -213,34 +214,25 @@ export function FavoriteToolsDock({
     [drag],
   );
 
+  // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
+  // the menu and still does its job (R1), a press on the bare page only
+  // closes it (R2: no stroke, no Node), and Escape closes only the topmost
+  // layer (R5). A field or a row menu inside that owns Escape is marked
+  // data-own-escape.
   useEffect(() => {
-    if (!menuOpen && !editing) return;
-    const close = (event: MouseEvent) => {
-      if (!dockRef.current?.contains(event.target as Node)) {
+    if (!menuOpen && !editing) return undefined;
+    return watchLightPopover({
+      contains: (target) => Boolean(dockRef.current?.contains(target)),
+      close: (_event, reason) => {
         setMenuOpen(false);
+        if (reason === "escape") setEditing(false);
         setToolSetEditing(false);
         setPendingDeleteToolSetId(null);
         setToolSetActionsId(null);
         setRenamingToolSetId(null);
-      }
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        setEditing(false);
-        setToolSetEditing(false);
-        setPendingDeleteToolSetId(null);
-        setToolSetActionsId(null);
-        setRenamingToolSetId(null);
-        queueMicrotask(() => controlRef.current?.focus());
-      }
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
+        if (reason === "escape") queueMicrotask(() => controlRef.current?.focus());
+      },
+    });
   }, [editing, menuOpen]);
 
   useEffect(() => {
@@ -1269,6 +1261,7 @@ export function FavoriteToolsDock({
                               <input
                                 autoFocus
                                 aria-label="Tool set name"
+                                data-own-escape=""
                                 value={renameDraft}
                                 maxLength={32}
                                 onChange={(event) =>
@@ -1346,6 +1339,7 @@ export function FavoriteToolsDock({
                                     <div
                                       role="menu"
                                       aria-label={`Actions for ${toolSet.name}`}
+                                      data-own-escape=""
                                       onKeyDown={(event) => {
                                         if (event.key !== "Escape") return;
                                         event.preventDefault();

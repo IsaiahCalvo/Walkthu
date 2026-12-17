@@ -203,6 +203,28 @@ describe("More at the rail's foot (Survey's phone More)", () => {
     expect(more.getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("R2: a press on the bare page only closes it, and never reaches the page", () => {
+    setPhone(true);
+    const surface = document.createElement("div");
+    surface.setAttribute("data-mobile-pdf-surface", "");
+    surface.setAttribute("data-interaction-mode", "pen");
+    const paper = document.createElement("div");
+    surface.appendChild(paper);
+    document.body.appendChild(surface);
+    const drew = vi.fn();
+    paper.addEventListener("pointerdown", drew);
+    render(<PhoneMoreMenu />);
+    const more = screen.getByRole("button", { name: "More document options" });
+    fireEvent.click(more);
+    expect(more.getAttribute("aria-expanded")).toBe("true");
+    act(() => {
+      paper.dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0, isPrimary: true, pointerType: "touch" }));
+    });
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    expect(drew).not.toHaveBeenCalled();
+    surface.remove();
+  });
+
   it("lines a menu's bottom up with its button, never below 8px", () => {
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
     const button = document.createElement("button");
