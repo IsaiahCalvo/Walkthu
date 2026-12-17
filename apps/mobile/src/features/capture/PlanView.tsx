@@ -14,6 +14,7 @@ import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, use
 import {
   Image,
   PanResponder,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -919,6 +920,9 @@ export function NodeMarker({
       {/* The Category's pin draws under the touch target, which keeps the dot's size and drag. */}
       {look ? (
         <View pointerEvents="none" style={[styles.pin, round, { left: (50 - NODE / 2) * k }, selected && styles.pinSelected, selected && { shadowRadius: 6 * k }]}>
+          {/* Android draws no shadow for a view with no fill, so its glow is a soft halo (review 2, item 18). */}
+          {selected && Platform.OS === "android" ? <View style={[styles.pinHalo, { top: -6 * k, left: -6 * k,
+            width: size + 12 * k, height: size + 12 * k, borderRadius: size / 2 + 6 * k }]} /> : null}
           <NodePin look={look} size={size} />
           {selected ? <View style={[styles.pinRing, { top: -3 * k, left: -3 * k, width: size + 6 * k, height: size + 6 * k,
             borderRadius: size / 2 + 3 * k, borderWidth: 2 * k }]} /> : null}
@@ -985,8 +989,8 @@ const useStyles = makeStyles((colors) => ({
     shadowOpacity: 0.9,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 0 },
-    elevation: 4,
   },
+  pinHalo: { position: "absolute", backgroundColor: "#4a90e24d" },
   // The suite's selection blue, never the app's accent (SUITE-RULES).
   nodeSelected: {
     borderWidth: 4,
