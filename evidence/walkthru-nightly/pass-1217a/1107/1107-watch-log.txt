@@ -1,0 +1,31 @@
+12:28:12 MONITOR START {"id":"p44c4k","start":1797528492257,"nav":"navigate"} url=https://walkthru-nightly.kalvoe.com/walkthroughs/fea46949-722c-4c6b-aeff-b35918f1431d
+12:28:17 ACTION: select Node tool, click plan at (500,330) to add node
+12:28:27 ACTION: set node tag to Chain-1217A-CAM1 (type + Tab)
+12:28:32 ACTION: add media photo to node
+12:28:50 ACTION: media -> Upload photo
+12:29:03 ACTION: close node popup, add 2nd node on page 1
+12:29:10 ACTION: add note to 2nd node
+12:29:17 ACTION: typed note into 2nd node
+12:29:23 ACTION: reopen 2nd node popup (Select tool, click node)
+12:29:47 ACTION: rename walk to Chain-1217A-Camden-Walk
+12:29:56 ACTION: zoom in, zoom out, next page, previous page
+12:30:02 ACTION: open Pages, Search, Bookmarks panels
+12:30:10 CHECK {"id":"p44c4k","url":"https://walkthru-nightly.kalvoe.com/walkthroughs/fea46949-722c-4c6b-aeff-b35918f1431d","vis":"visible","nodes":0,"conflict":false,"title":"Chain-1217A-Camden-Walk · double-click to rename"}
+12:34:14 CHECK {"id":"p44c4k","url":"https://walkthru-nightly.kalvoe.com/walkthroughs/fea46949-722c-4c6b-aeff-b35918f1431d","vis":"visible","nodes":0,"conflict":false,"title":"Chain-1217A-Camden-Walk · double-click to rename"}
+12:34:20 ACTION: edit node Chain-1217A-CAM1 location
+12:34:32 ACTION: close Bookmarks panel; open CAM1 node; edit location
+12:34:37 ACTION: open Notes panel
+12:34:45 ACTION: type a walk note in Notes panel
+12:34:49 ACTION: closed Notes panel
+12:38:01 CHECK {"id":"p44c4k","url":"https://walkthru-nightly.kalvoe.com/walkthroughs/fea46949-722c-4c6b-aeff-b35918f1431d","vis":"visible","nodes":0,"conflict":false,"title":"Chain-1217A-Camden-Walk · double-click to rename"}
+12:38:04 ACTION: open Share or export menu (inspect only)
+12:38:12 ACTION: export Download PowerPoint (.pptx)
+12:38:19 EXPORT pptx filename="Chain-1217A-Camden-Walk.pptx" 7344ms
+12:38:22 ACTION: export Download Excel (.xlsx)
+12:38:25 EXPORT xlsx filename="Chain-1217A-Camden-Walk - nodes.xlsx" 2212ms
+12:38:27 ACTION: export Download job file (.kvjob)
+12:38:29 EXPORT kvjob filename="Chain-1217A-Camden-Walk.kvjob" 1333ms
+12:38:30 ACTION: export Download PDF
+12:38:31 EXPORT pdf filename="Chain-1217A-Camden-Walk (annotated).pdf" 857ms
+12:38:33 CHECK after exports monId=p44c4k
+12:38:51 CHECK end of watch (>=10 min) monId=p44c4k url=https://walkthru-nightly.kalvoe.com/walkthroughs/fea46949-722c-4c6b-aeff-b35918f1431d
