@@ -56,3 +56,13 @@ describe("canUseNightly", () => {
     expect(canUseNightly({ email: null, accountPlan: "free" }, {})).toBe(false);
   });
 });
+
+describe("survey-page-engine (KAL-953)", () => {
+  it("is Nightly only: on in Nightly, off on Stable and in tests unless turned on", () => {
+    expect(isFeatureOn("survey-page-engine", { channel: "nightly" })).toBe(true);
+    expect(isFeatureOn("survey-page-engine", { channel: "stable" })).toBe(false);
+    expect(isFeatureOn("survey-page-engine", { channel: "stable", override: true })).toBe(false);
+    expect(isFeatureOn("survey-page-engine", { channel: "stable", testBuild: true })).toBe(false);
+    expect(isFeatureOn("survey-page-engine", { channel: "stable", testBuild: true, override: true })).toBe(true);
+  });
+});
