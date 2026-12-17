@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { fitWord, viewCardWidth } from "./viewCardLayout";
+import { fitWord, marksHiddenBottom, viewCardWidth } from "./viewCardLayout";
 import { zoomStep } from "./zoomStep";
 
 it("sizes the View card as Survey's phone card: 264 wide, 8pt in from each side on a narrow screen", () => {
@@ -18,4 +18,10 @@ it("steps 1.25x a tap, as Survey's minus and plus", () => {
   expect(zoomStep(156, -1)).toBe(125);
   expect(zoomStep(100, -1)).toBe(100);
   expect(zoomStep(1900, 1)).toBe(2000);
+});
+
+it("stands the Marks hidden notice 8pt clear of the dock, or of the pinned row when it shows", () => {
+  expect(marksHiddenBottom(null)).toBe(8);
+  expect(marksHiddenBottom(8)).toBe(68);
+  expect(marksHiddenBottom(56)).toBe(116);
 });

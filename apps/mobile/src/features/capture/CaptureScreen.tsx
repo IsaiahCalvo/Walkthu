@@ -123,6 +123,8 @@ import { PlanView, type PlanZoomControls } from "./PlanView";
 import { PageCard, PageJump } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
 import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
+import { marksHiddenBottom } from "./viewCardLayout";
+import { MarksHiddenChip } from "./MarksHiddenChip";
 import { ToolSettingsSheet, type ToolSheetPanel } from "./ToolSettingsSheet";
 import { FadeSwap } from "./PlanControls";
 import { PageGlide } from "./PageGlide";
@@ -1510,6 +1512,9 @@ export function CaptureScreen({
   const stripShown = tool === "node" || drawTray || Boolean(batch.controls)
     || Boolean(markPaint && !batch.gesture && !dirtyAdjustment);
   useEffect(() => { setToastChrome(viewerToastChrome(stripShown)); }, [stripShown]);
+  const paletteShown = Boolean(activePage && floorId && !selection && !batch.gesture && !measuring && !counting && tool !== "node"
+    && !pdfPlan && sheet === null && !toolSheet && !calibrating && !thread);
+  const paletteRaised = Boolean(lastMove || recordingNotice || syncMessage);
   useEffect(() => () => setToastChrome(null), []);
 
   return (
@@ -1843,11 +1848,13 @@ export function CaptureScreen({
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
         />}
         </PageGlide>
-        {activePage && floorId && !selection && !batch.gesture && !measuring && !counting && tool !== "node" && !pdfPlan &&
-          sheet === null && !toolSheet && !calibrating && !thread &&
+        {paletteShown &&
           <DrawingPalette eraserRadius={eraserRadius} pins={pinStore.pins} choosePin={choosePin} manage={() => setSheet("pins")} key={drawTray ? stripTools[0] : "idle"} tool={drawTool} tools={stripTools} paints={paints}
-            raised={Boolean(lastMove || recordingNotice || syncMessage)}
+            raised={paletteRaised}
             pick={entry => { setDrawTray(true); setTool(entry); }} />}
+        {/* Survey's "Marks hidden · Show" while the View card hides the marks. */}
+        {hideMarks && activePage ? <MarksHiddenChip bottom={marksHiddenBottom(paletteShown ? (paletteRaised ? 56 : 8) : null)}
+          show={() => setHideMarks(false)} /> : null}
         {syncError || pullFailures.length ? (
           <Pressable accessibilityRole="button" accessibilityLiveRegion="polite"
             disabled={syncBusy || dirtyAdjustment} onPress={() => void runSync()}

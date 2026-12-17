@@ -103,6 +103,9 @@ vi.mock("./PlanPopover", () => ({
 }));
 vi.mock("./PlanControls", () => ({ FadeSwap: block, PlanSlider: () => null }));
 vi.mock("./PageGlide", () => ({ PageGlide: block }));
+vi.mock("./MarksHiddenChip", () => ({
+  MarksHiddenChip: ({ show }: { show: () => void }) => h("div", {}, "Marks hidden", h("button", { onClick: show }, "Show marks")),
+}));
 vi.mock("./ColorSheet", () => ({
   ColorSheet: ({ visible, title, onColor, onClose }: { visible: boolean; title: string; onColor: (color: string) => void; onClose: () => void }) =>
     visible ? h("section", {}, h("h2", {}, title), h("button", { onClick: () => onColor("#3b82f6") }, "Pick blue"),
@@ -1841,4 +1844,11 @@ it("hides the drawn marks from the View card and shows them again", async () => 
   expect(screen.queryByRole("button", { name: "Select box" })).toBeNull();
   tap("Hide all marks");
   expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
+  // Survey's "Marks hidden · Show" notice brings them back from the plan.
+  tap("Hide all marks");
+  tap("Close View options");
+  expect(screen.getByText("Marks hidden")).toBeTruthy();
+  tap("Show marks");
+  expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
+  expect(screen.queryByText("Marks hidden")).toBeNull();
 });
