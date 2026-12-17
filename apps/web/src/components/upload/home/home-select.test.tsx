@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // KAL-932: Documents picks, moves, copies and deletes the way Survey's does.
 import { useState, type ComponentProps } from "react";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeIndex } from "./home-index";
 import type { Walkthrough } from "./home-types";
@@ -137,7 +137,7 @@ describe("picking documents on a desktop", () => {
     expect(within(pane).getByRole("heading", { name: "2 documents selected" })).toBeTruthy();
     expect(within(pane).getByText("Alpha")).toBeTruthy();
     const actions = [...pane.querySelectorAll("[data-pane-action]")].map((el) => el.getAttribute("data-pane-action"));
-    expect(actions).toEqual(["duplicate", "move", "copy", "share", "delete"]);
+    expect(actions).toEqual(["duplicate", "move", "copy", "share", "delete", "download", "labels"]);
     // Share works on one document; with two it says so instead.
     expect(pane.querySelector("[data-pane-action='share']")!.getAttribute("data-tip")).toBe("Share one document at a time");
     fireEvent.click(within(pane).getByRole("button", { name: "Clear selection" }));
@@ -177,7 +177,7 @@ describe("bulk actions", () => {
     expect(mocks.setArchived.mock.calls).toEqual([["a", true], ["c", true]]);
     expect(card("a")).toBeNull();
     expect(card("c")).toBeNull();
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 files");
     expect(onChanged).toHaveBeenCalled();
     const toast = await screen.findByTestId("home-toast");
     expect(toast.textContent).toContain("Moved 2 documents to Archive");
@@ -216,7 +216,7 @@ describe("bulk actions", () => {
     });
     expect(mocks.move.mock.calls).toEqual([["p-new", "a", ["p-old"]], ["p-new", "b", ["p-old"]]]);
     expect((await screen.findByTestId("home-toast")).textContent).toBe("Moved 2 documents to Roof surveyUndo");
-    expect(screen.queryByTestId("move-to-project-dialog")).toBeNull();
+    await waitFor(() => expect(screen.queryByTestId("move-to-project-dialog")).toBeNull());
   });
 
   it("copies by duplicating, then putting the copy in the project", async () => {
@@ -240,8 +240,8 @@ describe("bulk actions", () => {
     fireEvent.contextMenu(card("b"), { clientX: 10, clientY: 10 });
     const menu = screen.getByRole("menu", { name: "Actions for 2 documents" });
     expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent))
-      .toEqual(["Duplicate", "Share…", "Move to project…", "Copy to project…", "Delete"]);
-    expect(within(menu).getByRole("menuitem", { name: "Share…" }).getAttribute("aria-disabled")).toBe("true");
+      .toEqual(["Download", "Move to project…", "Copy to project…", "Duplicate", "Add labels…", "Share", "Delete 2 documents"]);
+    expect(within(menu).getByRole("menuitem", { name: "Share" }).getAttribute("aria-disabled")).toBe("true");
     cleanup();
     render(<Home />);
     fireEvent.contextMenu(card("d"), { clientX: 10, clientY: 10 });

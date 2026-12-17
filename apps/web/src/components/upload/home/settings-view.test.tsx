@@ -42,7 +42,7 @@ describe("SettingsView", () => {
     const labels = Array.from(nav.querySelectorAll("button")).map((b) => b.textContent);
     expect(labels).toEqual(["General", "Nodes", "Capture & Audio", "Connected services", "Subscription"]);
     expect(screen.getByText("Account settings")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Subscription" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Subscription" }));
     expect(screen.getByText("Manage account settings")).toBeTruthy();
   });
 
@@ -63,7 +63,7 @@ describe("SettingsView", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Capture & Audio" }),
+      screen.getByRole("tab", { name: "Capture & Audio" }),
     );
 
     expect(

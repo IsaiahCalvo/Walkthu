@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/device-cache/live-thumbnail-cache";
 import { loadHomeThumb, storeHomeThumb } from "@/lib/device-cache/home-thumb-cache";
 import { FloorPlanThumb, kindForId } from "./floor-plan-thumb";
+import { RowPictureHeight } from "./row-picture-height";
 
 type ThumbnailRotation = 0 | 90 | 180 | 270;
 
@@ -336,7 +338,7 @@ const IMAGE_CLASS: Record<ThumbnailVariant, string> = {
   row: "block h-full w-full object-contain",
   preview:
     "block h-auto max-h-full w-auto max-w-full rounded-[2px] border border-[var(--rule)] object-contain",
-  fill: "block h-full w-full object-cover object-top",
+  fill: "block h-auto max-h-full w-auto max-w-full rounded-[2px] border border-[var(--rule)] bg-white object-contain",
 };
 
 /**
@@ -364,10 +366,12 @@ function Frame({
   children?: ReactNode;
 }) {
   const turnBox: CSSProperties = isQuarterTurn(rotation) ? { containerType: "size" } : {};
+  const rowHeight = useContext(RowPictureHeight);
   if (variant === "row") {
-    // Survey's row picture: 30px tall at the page's shape, at most 46px wide;
-    // a wide sheet shrinks to keep its shape.
-    const width = Math.min(ROW_PICTURE_MAX_WIDTH, ROW_PICTURE_HEIGHT * aspect);
+    // Survey's row picture: 30px tall at the page's shape, at most 46px wide
+    // (the list size's height, and that plus 16px); a wide sheet shrinks to
+    // keep its shape.
+    const width = Math.min(rowHeight + 16, rowHeight * aspect);
     return (
       <div
         ref={hostRef}
@@ -377,7 +381,8 @@ function Frame({
         style={{
           width: Math.round(width),
           height: Math.round(width / aspect),
-          background: loaded || blank ? "white" : "var(--paper-deep)",
+          // Loading: Survey's raised-2 box with its line (round 5, W37).
+          background: loaded || blank ? "white" : "var(--surface-2)",
           ...turnBox,
         }}
       >
@@ -413,10 +418,17 @@ function Frame({
       ref={hostRef}
       data-thumbnail-frame="fill"
       data-loaded={loaded ? "true" : undefined}
-      className="relative h-full w-full overflow-hidden"
-      style={{ background: loaded || blank ? "white" : "var(--paper-deep)", ...turnBox }}
+      // Survey's tile picture (homeLibrary.css, PdfPageThumb, round 5 W49):
+      // a dark area with the page at its own shape in the middle, a 1px
+      // line and 2px corners, never white edge to edge.
+      className="relative flex h-full w-full items-center justify-center overflow-hidden p-2"
+      style={{ background: "var(--surface-1)", ...turnBox }}
     >
-      {children}
+      {blank ? (
+        <div className="relative flex h-full max-w-full items-center justify-center overflow-hidden rounded-[2px] border border-[var(--rule)] bg-white" style={{ aspectRatio: `${aspect} / 1` }}>
+          {children}
+        </div>
+      ) : children}
     </div>
   );
 }

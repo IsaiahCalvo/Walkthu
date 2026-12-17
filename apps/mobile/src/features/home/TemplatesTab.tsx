@@ -37,6 +37,7 @@ import { useBackLayer } from "@/lib/backStack";
 import { makeStyles, useTheme } from "@/appearance";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
+import type { Anchor } from "@/components/popover";
 import { ICON_STROKE, LIST_PANEL, SHEET, hitPad } from "@/phoneLayout";
 import {
   MAX_TEMPLATE_DESCRIPTION_LENGTH,
@@ -210,7 +211,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   /** The account's plan (app_metadata.account_plan): Free allows one Template. */
   plan?: unknown;
   avatar: string;
-  onAvatar: () => void;
+  onAvatar: (anchor: Anchor | null) => void;
 }) {
   const { colors } = useTheme();
   const styles = useStyles();

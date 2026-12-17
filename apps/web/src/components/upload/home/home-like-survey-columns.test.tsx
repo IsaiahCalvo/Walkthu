@@ -15,11 +15,12 @@ import { HomeIndex } from "./home-index";
 import { HomeSkeleton } from "./home-skeleton";
 import { fmtEditedTime, fmtLongDate, fmtSize } from "./home-formatters";
 import {
+  DOCUMENT_ROW_GRID,
   LEDGER_HEAD,
-  LEDGER_ROW,
   PAGE_HEAD,
   PAGE_HEAD_COUNT,
 } from "./home-control-classes";
+import { resetHomeListStores } from "./home-columns";
 import type { Walkthrough } from "./home-types";
 
 vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
@@ -54,14 +55,17 @@ afterEach(async () => {
   await new Promise((done) => setTimeout(done, 20));
   vi.restoreAllMocks();
   window.localStorage.clear();
+  resetHomeListStores();
 });
 
 describe("Documents list columns, as Survey's (KAL-907)", () => {
-  it("heads the list File, Project, Last edited and Size, and nothing else", () => {
+  it("heads the list with the default columns: File, Project, Last opened, Last edited, Size, Labels", () => {
     render(<HomeIndex {...props()} />);
     const head = screen.getByTestId("home-ledger-head");
     const labels = Array.from(head.querySelectorAll("[data-ledger-label]")).map((label) => label.textContent);
-    expect(labels).toEqual(["File", "Project", "Last edited", "Size"]);
+    expect(labels).toEqual(["File", "Project", "Last opened", "Last edited", "Size"]);
+    // Labels heads its column but doesn't sort.
+    expect(head.querySelector("[data-home-col='labels']")?.textContent).toBe("Labels");
     expect(head.className).toContain("sticky");
     // The heads sit inside the list's scroll area, so a scrollbar narrows both.
     expect(head.parentElement).toBe(screen.getByTestId("home-results"));
@@ -101,22 +105,19 @@ describe("Documents list columns, as Survey's (KAL-907)", () => {
     expect(within(screen.getByTestId("walkthrough-preview")).queryByText(/Status|Draft|Ready/)).toBeNull();
   });
 
-  it("uses Survey's column widths, beside the Preview and without it", () => {
-    expect(css).toMatch(/\.home-ledger-grid \{[^}]*grid-template-columns: 32px 54px 2fr 1fr 1fr 1fr 36px;/);
-    expect(css).toContain(".home-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(150px, 1fr) 124px 124px 72px 36px; }");
-    expect(css).toMatch(/@container \(max-width: 620px\) \{\s*\.home-ledger-grid\.is-preview \{ grid-template-columns: 32px 54px minmax\(0, 1fr\) 110px 116px 36px; \}\s*\.home-ledger-grid\.is-preview \.home-col-size \{ display: none; \}/);
-    expect(css).toMatch(/@container \(max-width: 480px\) \{\s*\.home-ledger-grid\.is-preview \{ grid-template-columns: 32px 54px minmax\(0, 1fr\) 116px 36px; \}\s*\.home-ledger-grid\.is-preview \.home-col-project \{ display: none; \}/);
+  it("uses Survey's column widths for the heads and the rows alike", () => {
     expect(css).toContain(".home-ledger-scroll { container-type: inline-size; }");
-
     const view = render(<HomeIndex {...props()} />);
     const head = screen.getByTestId("home-ledger-head");
-    const row = document.querySelector<HTMLElement>("[data-walkthrough-card='w1']")!;
-    expect(head.classList.contains("is-preview")).toBe(true);
-    expect(row.classList.contains("is-preview")).toBe(true);
-    for (const name of LEDGER_ROW.split(" ")) expect(row.classList).toContain(name);
+    const row = document.querySelector<HTMLElement>("[data-home-card='w1'][data-home-row]")!;
+    const template = "32px 54px minmax(160px, 2fr) 120px 108px 110px 72px 156px 36px";
+    expect(head.style.gridTemplateColumns).toBe(template);
+    expect(row.style.gridTemplateColumns).toBe(template);
+    for (const name of DOCUMENT_ROW_GRID.split(" ")) expect(row.classList).toContain(name);
+    // The row's button takes the wrapper's tracks, so its cells sit under the heads.
+    expect(row.querySelector("[data-walkthrough-card]")!.className).toContain("grid-cols-subgrid");
     fireEvent.click(screen.getByRole("button", { name: "Close preview" }));
-    expect(screen.getByTestId("home-ledger-head").classList.contains("is-preview")).toBe(false);
-    expect(document.querySelector("[data-walkthrough-card='w1']")!.classList.contains("home-ledger-grid")).toBe(true);
+    expect(screen.getByTestId("home-ledger-head").style.gridTemplateColumns).toBe(template);
     view.unmount();
   });
 
@@ -147,12 +148,12 @@ describe("Documents list columns, as Survey's (KAL-907)", () => {
     render(<HomeIndex {...props({ onWalkthroughAction: vi.fn() })} />);
     const pane = screen.getByTestId("walkthrough-preview");
     const open = within(pane).getByTestId("walkthrough-preview-open");
-    const more = within(pane).getByTestId("walkthrough-preview-more");
-    for (const button of [open, more]) {
+    const download = within(pane).getByTestId("walkthrough-preview-download");
+    for (const button of [open, download]) {
       expect(button.className).toContain("h-7");
       expect(button.className).not.toMatch(/\bh-8\b/);
     }
-    expect(more.className).toContain("w-7");
+    expect(download.className).toContain("w-7");
     expect(within(pane).getByTestId("walkthrough-preview-meta").textContent).toBe("Hospital wing · 3.1 KB");
     expect(pane.className).toContain("overflow-hidden");
   });
@@ -209,9 +210,11 @@ describe("one page head, and a loading screen of the loaded shape (KAL-907)", ()
 
   it("keeps the head's controls 28px and never wraps them on a desktop", () => {
     render(<HomeIndex {...props({ selectMode: true, selectedIds: new Set(["w1"]) })} />);
-    for (const id of ["share-selected-button", "delete-selected-button", "select-mode-toggle", "home-upload-button"]) {
+    for (const id of ["share-selected-button", "delete-selected-button", "home-upload-button"]) {
       expect(screen.getByTestId(id).className).toContain("h-7");
     }
+    // Select sits on the count's line in the Filter button's 24px box.
+    expect(screen.getByTestId("select-mode-toggle").className).toContain("h-6");
     const controls = screen.getByTestId("home-upload-button").parentElement!;
     expect(controls.className).toContain("flex-none");
     expect(controls.className).not.toMatch(/(^|\s)flex-wrap(\s|$)/);
@@ -235,11 +238,12 @@ describe("one page head, and a loading screen of the loaded shape (KAL-907)", ()
     // Column heads and rows on the list's own grid, with the Preview beside.
     const skeletonHead = screen.getByTestId("home-skeleton-head");
     for (const name of LEDGER_HEAD.split(" ")) expect(skeletonHead.classList).toContain(name);
-    expect(skeletonHead.classList).toContain("is-preview");
+    const template = "32px 54px minmax(160px, 2fr) 120px 108px 110px 72px 156px 36px";
+    expect(skeletonHead.style.gridTemplateColumns).toBe(template);
     const rows = screen.getAllByTestId("home-skeleton-row");
     expect(rows).toHaveLength(7);
-    for (const name of LEDGER_ROW.split(" ")) expect(rows[0]!.classList).toContain(name);
-    expect(rows[0]!.classList).toContain("is-preview");
+    for (const name of DOCUMENT_ROW_GRID.split(" ")) expect(rows[0]!.classList).toContain(name);
+    expect(rows[0]!.style.gridTemplateColumns).toBe(template);
     expect(screen.getByTestId("home-skeleton-card").className).toContain("desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]");
     expect(screen.getByTestId("home-skeleton-preview").className).toContain("p-[18px]");
   });
@@ -247,19 +251,23 @@ describe("one page head, and a loading screen of the loaded shape (KAL-907)", ()
   it("matches the loaded list card and its rows' cells", () => {
     render(<HomeIndex {...props()} />);
     const loadedCard = screen.getByTestId("dropzone").className;
-    const loadedCells = Array.from(document.querySelector("[data-walkthrough-card='w1']")!.children).map((cell) => cell.className);
+    const loadedRow = document.querySelector<HTMLElement>("[data-walkthrough-card='w1']")!;
+    const loadedCells = Array.from(loadedRow.children).map((cell) => cell.className);
+    const loadedPad = (loadedRow.children[2] as HTMLElement).style.paddingTop;
     cleanup();
     render(<HomeSkeleton />);
     const card = screen.getByTestId("home-skeleton-card").className;
     for (const name of loadedCard.split(/\s+/).filter(Boolean)) expect(card.split(/\s+/)).toContain(name);
-    const cells = Array.from(screen.getAllByTestId("home-skeleton-row")[0]!.children).map((cell) => cell.className);
+    const skeletonRow = screen.getAllByTestId("home-skeleton-row")[0]!.firstElementChild as HTMLElement;
+    const cells = Array.from(skeletonRow.children).map((cell) => cell.className);
     expect(cells).toHaveLength(loadedCells.length);
-    // The cells that set a row's height keep the same padding and line.
+    // The cells that set a row's height keep the same padding and line:
+    // the name's padding is the list size's (12px in the medium list).
+    expect(loadedPad).toBe("12px");
+    expect((skeletonRow.children[2] as HTMLElement).style.paddingTop).toBe(loadedPad);
     for (const [index, needles] of [
-      [2, ["px-[14px]", "py-3"]],
-      [3, ["home-col-project", "py-3"]],
-      [4, ["home-col-edited", "py-[10px]", "text-[11px]", "leading-[1.35]"]],
-      [5, ["home-col-size", "py-3", "text-[11px]"]],
+      [2, ["px-[14px]"]],
+      [5, ["py-1.5", "text-[11px]", "leading-[1.35]"]],
     ] as const) {
       for (const needle of needles) {
         expect(loadedCells[index]).toContain(needle);

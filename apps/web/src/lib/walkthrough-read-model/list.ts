@@ -159,6 +159,8 @@ export async function getWalkthroughsPage(
         ...((extras.projectIds?.get(w.id)?.length ?? 0) > 1 ? { project_ids: extras.projectIds.get(w.id) } : {}),
         ...(extras.sizes.has(w.id) ? { size_bytes: extras.sizes.get(w.id) } : {}),
         ...(extras.sharedByMe?.has(w.id) ? { shared_by_me: true } : {}),
+        ...(extras.labels?.get(w.id)?.length ? { labels: extras.labels.get(w.id) } : {}),
+        ...(extras.openedAt?.has(w.id) ? { opened_at: extras.openedAt.get(w.id) } : {}),
         ...(deletePermissions?.has(w.id)
           ? { can_delete: deletePermissions.get(w.id) }
           : {}),

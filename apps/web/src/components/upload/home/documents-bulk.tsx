@@ -10,6 +10,9 @@ import { SELECT_ICONS, type SelectAction } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
 import { useDocumentActions, type DocumentRef } from "./use-document-actions";
 import { SHARE_ONE_AT_A_TIME, type WalkthroughCardAction } from "./walkthrough-card-menu";
+import { downloadWalkthroughs } from "./home-download";
+import { useKeptWhileLeaving } from "./home-popover";
+import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 
 /**
  * How Delete works for these documents (KAL-932, KAL-931 D12). Your own go
@@ -63,7 +66,13 @@ export function useDocumentsBulk({
   onWalkthroughAction,
   onDeleteSelected,
   onShareSelected,
+  canDownload = false,
+  onLabels,
 }: {
+  /** Download (KAL-907 round 4): the plan files, one after another. */
+  canDownload?: boolean;
+  /** Labels: open the label popover for these, at the control pressed. */
+  onLabels?: (docs: Walkthrough[], trigger?: HTMLElement) => void;
   userId?: string;
   /** Home's list as the server last sent it (see useDocumentActions). */
   listedIds?: readonly string[];
@@ -106,7 +115,15 @@ export function useDocumentsBulk({
     else onShareSelected?.();
   }, [onShareSelected, onWalkthroughAction]);
 
-  /** The Select-mode bar's and the pane's actions for these picks. */
+  const download = useCallback((docs: Walkthrough[]) => {
+    if (!docs.length) return;
+    void downloadWalkthroughs(docs, (notice) => toast.show({ kind: notice.kind, text: notice.text }));
+  }, [toast]);
+
+  /** The Select-mode bar's and the pane's actions for these picks, in
+   * Survey's order (SelectModeButtons, KAL-907 round 5): Duplicate, Move,
+   * Copy, Share, Delete on the bar, then Download and Add labels… in its
+   * More menu. */
   const selectActions = useCallback((docs: Walkthrough[]): SelectAction[] => {
     const deleteMode = deleteModeFor(docs, userId);
     return [
@@ -115,7 +132,7 @@ export function useDocumentsBulk({
       { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copy, run: () => setMoveTarget({ docs, mode: "copy" }) },
       {
         key: "share",
-        label: "Share…",
+        label: "Share",
         verb: "share",
         icon: SELECT_ICONS.share,
         can: docs.length > 1 ? SHARE_ONE_AT_A_TIME : true,
@@ -130,8 +147,14 @@ export function useDocumentsBulk({
         can: deleteMode === "off" ? WALKTHROUGH_DELETE_NOT_ALLOWED : true,
         run: () => remove(docs, true),
       },
+      ...(canDownload
+        ? [{ key: "download", label: "Download", verb: "download", icon: SELECT_ICONS.download, more: true, run: () => download(docs) }]
+        : []),
+      ...(onLabels
+        ? [{ key: "labels", label: "Add labels…", verb: "label", icon: SELECT_ICONS.label, more: true, run: (trigger?: HTMLElement) => onLabels(docs, trigger) }]
+        : []),
     ];
-  }, [duplicate, remove, share, userId]);
+  }, [canDownload, download, duplicate, onLabels, remove, share, userId]);
 
   /** A phone row's swipe: Share, Duplicate, Move and Delete. */
   const swipeActions = useCallback((doc: Walkthrough): SwipeAction[] => {
@@ -174,8 +197,12 @@ export function useDocumentsBulk({
       share(docs);
       return true;
     }
+    if (action === "download") {
+      download(docs);
+      return true;
+    }
     return false;
-  }, [duplicate, remove, share]);
+  }, [download, duplicate, remove, share]);
 
   /** A drop on a project in the side menu: Move, as Survey's drop does. */
   const moveToProject = useCallback((docs: Walkthrough[], project: ProjectEntry) => {
@@ -189,15 +216,18 @@ export function useDocumentsBulk({
     });
   }, [docActions, toast]);
 
-  const dialog: ReactNode = moveTarget ? (
+  // Move / Copy stays for its fade out (KAL-907 round 5).
+  const shownMove = useKeptWhileLeaving(moveTarget, DIALOG_EXIT_MS);
+  const dialog: ReactNode = shownMove ? (
     <MoveToProjectDialog
-      count={moveTarget.docs.length}
-      itemName={moveTarget.docs[0]?.name}
-      initialMode={moveTarget.mode}
-      currentProjectId={onlyProjectOf(moveTarget.docs)}
-      leavingProjectIds={moveTarget.docs.flatMap(projectIdsOf)}
+      closing={!moveTarget}
+      count={shownMove.docs.length}
+      itemName={shownMove.docs[0]?.name}
+      initialMode={shownMove.mode}
+      currentProjectId={onlyProjectOf(shownMove.docs)}
+      leavingProjectIds={shownMove.docs.flatMap(projectIdsOf)}
       onClose={() => setMoveTarget(null)}
-      onConfirm={(project, mode) => docActions.changeProject(moveTarget.docs.map(toDocumentRef), project, mode)}
+      onConfirm={(project, mode) => docActions.changeProject(shownMove.docs.map(toDocumentRef), project, mode)}
     />
   ) : null;
 
@@ -207,6 +237,7 @@ export function useDocumentsBulk({
     swipeActions,
     runMenuAction,
     moveToProject,
+    download,
     explain: (reason: string) => toast.show({ text: reason }),
     nodes: (
       <>

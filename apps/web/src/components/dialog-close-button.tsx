@@ -1,7 +1,7 @@
 import { CloseIcon } from "@/components/ui/action-icons";
 import { DIALOG_CLOSE } from "./dialog-look";
 
-/** A dialog close button with a 13px cross. */
+/** A dialog close button with Survey's 13px cross. */
 export function DialogCloseButton({
   onClick,
   label = "Close",

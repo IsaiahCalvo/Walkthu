@@ -82,7 +82,7 @@ describe("Home's page head fades out the buttons that go", () => {
     const view = render(<HomeIndex {...props({ selectMode: true })} />);
     view.rerender(<HomeIndex {...props()} />);
     const ghosts = Array.from(document.querySelectorAll<HTMLElement>("[data-exit-ghost]"));
-    expect(ghosts.map((ghost) => ghost.dataset.homeControl).sort()).toEqual(["all", "copy", "delete", "duplicate", "move", "share"]);
+    expect(ghosts.map((ghost) => ghost.dataset.homeControl).sort()).toEqual(["all", "copy", "delete", "duplicate", "more", "move", "share"]);
     for (const ghost of ghosts) {
       const [fade] = fake.on(ghost);
       expect(fade.keyframes).toEqual([{ opacity: 1 }, { opacity: 0 }]);

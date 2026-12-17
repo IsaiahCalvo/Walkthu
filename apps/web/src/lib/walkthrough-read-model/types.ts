@@ -27,6 +27,10 @@ export type WalkthroughSummary = {
   size_bytes?: number;
   /** Someone else can open this one of the owner's own (Home's Shared by me). */
   shared_by_me?: boolean;
+  /** This person's own labels on it (KAL-907 round 4), a to z. */
+  labels?: string[];
+  /** When this person last opened it (KAL-907 round 4). */
+  opened_at?: string;
   thumbnail?: {
     format: string;
     signedUrl: string | null;

@@ -82,9 +82,8 @@ it("preselects Survey, retries a failed read and imports only an available PDF",
   expect(mocks.eq).toHaveBeenCalledWith("user_id", "me");
   const other = within(screen.getByText("Other plan").closest("li")!);
   expect(other.getByRole<HTMLButtonElement>("button").disabled).toBe(true);
-  fireEvent.change(screen.getByLabelText("Search Survey documents"), { target: { value: " roof " } });
-  expect(screen.queryByText("Other plan")).toBeNull();
-  fireEvent.click(screen.getByText("Import PDF into Walkthru"));
+  // Survey's list has no search: every file, each with its own Import.
+  fireEvent.click(within(screen.getByText("Roof").closest("li")!).getByRole("button", { name: "Import into Walkthru" }));
   await waitFor(() => expect(mocks.upload).toHaveBeenCalledOnce());
   expect(mocks.upload.mock.calls[0][0].file.name).toBe("Roof.pdf");
   expect(mocks.replace).toHaveBeenCalledExactlyOnceWith("/", { scroll: false });
@@ -94,13 +93,11 @@ it("preselects Plot and blocks viewer imports while preserving an editor's exist
   open("plot");
   const guest = within((await screen.findByText("guest")).closest("li")!);
   expect(guest.queryByText("Import into Walkthru")).toBeNull();
-  expect(guest.getByText("Open in Plot")).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Search Plot drawings"), { target: { value: "editor" } });
-  expect(screen.queryByText("guest")).toBeNull();
+  expect(guest.getByText("Open in Plot to export")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Import into Walkthru" }).getAttribute("href")).toBe("/import?project=editor&transfer=sent");
 });
 
-it("offers only the web file picker, waits for a file and routes it through the existing uploader", () => {
+it("offers only the web file picker, waits for a file and routes it through the existing uploader", async () => {
   open("file");
   const input = screen.getByLabelText("Choose file");
   expect(screen.queryByText("Survey")).toBeNull();
@@ -110,7 +107,8 @@ it("offers only the web file picker, waits for a file and routes it through the 
   const file = new File(["synthetic"], "Plan.pdf", { type: "application/pdf" });
   fireEvent.change(input, { target: { files: [file] } });
   expect(mocks.upload.mock.calls[0][0].file).toBe(file);
-  expect(screen.queryByRole("dialog")).toBeNull();
+  // It fades out on the dialog exit time, then goes.
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
 it.each([["drive", "Connect Google Drive"], ["microsoft", "Connect OneDrive / SharePoint"]])(
@@ -123,7 +121,7 @@ it.each([["drive", "Connect Google Drive"], ["microsoft", "Connect OneDrive / Sh
     expect(popup).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(mocks.replace).toHaveBeenCalledExactlyOnceWith("/", { scroll: false });
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(mocks.upload).not.toHaveBeenCalled();
     popup.mockRestore();
   },

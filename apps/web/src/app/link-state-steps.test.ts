@@ -34,8 +34,9 @@ describe("links drawn as buttons take the button steps (#945)", () => {
 
   it("the Home rail has no app links (KAL-917); its menu rows are menu items, so they take the menu's hover and press", () => {
     expect(homeSidebar).not.toMatch(/Open Survey|Open Plot|APP_LINK/);
-    expect(homeSidebar).toContain('role="menu" aria-label="Account"');
-    expect(homeSidebar).toContain('role="menuitem" data-menu-row');
+    expect(homeSidebar).toContain('aria-label="Account menu"');
+    expect(homeSidebar).toContain('role={leaving ? undefined : "menu"}');
+    expect(homeSidebar).toContain('role="menuitem" data-plain-states="" className="hub-menu-row');
   });
 });
 

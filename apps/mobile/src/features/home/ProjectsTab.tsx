@@ -6,6 +6,7 @@ import { makeStyles, useTheme } from "@/appearance";
 import { fonts, radii } from "@/theme";
 import { Button, SectionLabel, SheetModal, useFocusWhenOpen } from "@/components/ui";
 import { EmptyState, HomeHeader, ListPanel, SearchField } from "@/components/home";
+import type { Anchor } from "@/components/popover";
 import { ICON_STROKE, LIST_PANEL, countLabel } from "@/phoneLayout";
 import { mobileAppUrl } from "@/lib/env";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
@@ -55,7 +56,7 @@ async function loadProject(projectId: string, signal: AbortSignal): Promise<Proj
 export function ProjectsTab({ userId, avatar, onAvatar, onOpenWalkthrough }: {
   userId: string;
   avatar: string;
-  onAvatar: () => void;
+  onAvatar: (anchor: Anchor | null) => void;
   onOpenWalkthrough: (walkthrough: LocalWalkthrough) => void;
 }) {
   const styles = useStyles();

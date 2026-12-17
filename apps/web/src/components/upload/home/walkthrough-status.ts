@@ -34,16 +34,19 @@ export function walkthroughStatusDot(status: string): string {
   return status === "draft" || !status ? "var(--accent)" : "var(--ok)";
 }
 
-/** Home's search: name or address, any case. */
-export function filterHomeWalkthroughs<T extends { name: string; address: string | null }>(
+/** Home's search: name, address or (given `labelsOf`) any of the
+ * document's own labels, any case (Survey's "Search documents and labels"). */
+export function filterHomeWalkthroughs<T extends { id?: string; name: string; address: string | null }>(
   walkthroughs: readonly T[],
   query: string,
+  labelsOf?: (id: string) => readonly string[],
 ): T[] {
   const trimmedQuery = query.trim().toLowerCase();
   if (!trimmedQuery) return [...walkthroughs];
   return walkthroughs.filter(
     (w) =>
       w.name.toLowerCase().includes(trimmedQuery) ||
-      (w.address ?? "").toLowerCase().includes(trimmedQuery),
+      (w.address ?? "").toLowerCase().includes(trimmedQuery) ||
+      Boolean(labelsOf && w.id && labelsOf(w.id).some((label) => label.toLowerCase().includes(trimmedQuery))),
   );
 }

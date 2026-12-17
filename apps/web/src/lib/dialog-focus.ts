@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useState, type KeyboardEvent, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { isInsideOpenLayer } from "./dismiss-rules";
 import { tabStops } from "./menu-keyboard";
 
@@ -23,9 +23,11 @@ function focusInAnotherLayer(dialog: HTMLElement, at: Element | null): boolean {
  * itself, so the browser can't do that for it. Spread the returned handler
  * on the dialog as `onKeyDown`.
  */
-export function useDialogFocus(dialogRef: RefObject<HTMLElement | null>) {
+export function useDialogFocus(dialogRef: RefObject<HTMLElement | null>, active = true) {
+  const beforeRef = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     const before = document.activeElement as HTMLElement | null;
+    beforeRef.current = before;
     const node = dialogRef.current;
     return () => {
       // While a modal dialog is open the page behind it is inert and
@@ -37,6 +39,16 @@ export function useDialogFocus(dialogRef: RefObject<HTMLElement | null>) {
       if (before && before !== document.body && before.isConnected) before.focus({ preventScroll: true });
     };
   }, [dialogRef]);
+  // `active` false (a dialog that is fading out, KAL-907 round 5) gives focus
+  // back at once, not when the fade ends and it leaves the page. After the
+  // commit, so React's own focus keeping doesn't put it back in the dialog.
+  useEffect(() => {
+    if (active) return;
+    const before = beforeRef.current;
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.contains(document.activeElement) && document.activeElement !== document.body) return;
+    if (before && before !== document.body && before.isConnected) before.focus({ preventScroll: true });
+  }, [active, dialogRef]);
 
   return useCallback(
     (event: KeyboardEvent<HTMLElement>) => {

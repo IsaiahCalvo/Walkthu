@@ -45,6 +45,18 @@ export const DIALOG_INPUT =
 export const DIALOG_SELECT =
   "h-[30px] pointer-coarse:min-h-11 cursor-pointer rounded-[6px] border-0 bg-[var(--bg-elev-2)] px-2.5 text-[12px] font-medium text-[var(--ink-soft)] outline-none hover:bg-[var(--bg-elev-3)] hover:text-[var(--ink)]";
 
-/** Survey's close: a 13px glyph with no plate that grows a little on hover. */
+/** Survey's close (.hub-icon-btn): a 13px glyph with no plate that grows to
+ * 112% on hover and shrinks to 88% on a press over 100ms (globals.css
+ * .home-icon-btn). */
 export const DIALOG_CLOSE =
-  "inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] [&>svg]:transition-transform [&>svg]:duration-[var(--motion-state)] hover:[&>svg]:scale-[1.12] active:[&>svg]:scale-[0.92]";
+  "home-icon-btn inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)]";
+
+/** A dialog's dim while it leaves (globals.css [data-dialog-leaving]): the
+ * card fades back to 0.98 over the fading dim; nothing in it takes a click
+ * or focus. */
+export function dialogLeavingProps(leaving: boolean) {
+  return leaving ? ({ "data-dialog-leaving": "", inert: true, "aria-hidden": true } as const) : {};
+}
+
+/** --motion-dialog-exit: how long a leaving dialog stays. */
+export const DIALOG_EXIT_MS = 120;

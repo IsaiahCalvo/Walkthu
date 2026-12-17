@@ -83,10 +83,12 @@ describe("Home and Settings sections crossfade (KAL-865)", () => {
     for (const section of ["templates", "home"]) {
       expect(home).toContain(`data-surface-current={shownSection === "${section}" ? "" : undefined}`);
     }
-    expect(home).toContain('swapSurface("home", apply)');
+    // KAL-907 round 5: Home's sections and Settings' sections switch at
+    // once, as Survey's do; nothing calls the swap there any more.
+    expect(home).not.toContain("swapSurface(");
     const settings = source("./upload/home/settings-view.tsx");
     expect(settings).toContain('data-surface="settings"');
-    expect(settings).toContain('swapSurface("settings", () => setSection(s.id))');
+    expect(settings).not.toContain("swapSurface(");
   });
 });
 

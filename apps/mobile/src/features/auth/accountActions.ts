@@ -7,7 +7,10 @@ import { haptics } from "@/lib/haptics";
 export const SIGN_OUT_QUESTION = "Sign out of Walkthru?";
 export const SIGN_OUT_NOTE = "Documents saved on this device stay here until you sign in again.";
 
-/** Signs out now. A failure says so in a toast and leaves you signed in. */
+/**
+ * Signs out now: the account menu has already asked, inline, as Survey's
+ * does. A failure says so in a toast and leaves you signed in.
+ */
 export async function signOutNow(): Promise<boolean> {
   try {
     const { error } = await supabase.auth.signOut();

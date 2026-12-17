@@ -94,7 +94,8 @@ describe("viewer toast stack (KAL-865)", () => {
     expect(globals).toContain(
       "[data-toast-motion][data-leaving] {\n  animation: wt-toast-out var(--motion-toast-exit) var(--ease-in) forwards;\n  pointer-events: none;\n}",
     );
-    expect(globals).toMatch(/@keyframes wt-toast-out \{\s*to \{\s*opacity: 0;\s*translate: 0 8px;\s*\}\s*\}/);
+    // Survey's exit drops half the rise: 4px (motion.css, KAL-907 round 5).
+    expect(globals).toMatch(/@keyframes wt-toast-out \{\s*to \{\s*opacity: 0;[\s\S]*?translate: 0 4px;\s*\}\s*\}/);
   });
 
   it("gives Templates no toast of its own: it uses Home's stack (KAL-931)", () => {

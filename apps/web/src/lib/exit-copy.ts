@@ -38,6 +38,9 @@ export function playExitCopy(
   if (!view || typeof view.matchMedia !== "function") return null;
   const ms = prefersReducedMotion(view) ? 0 : EXIT_MS[kind];
   if (ms <= 0 || !doc?.body) return null;
+  // A dialog its parent kept on screen while it left (dialogLeavingProps,
+  // data-dialog-leaving) has already played its exit: never play it twice.
+  if (node.matches("[data-dialog-leaving]") || node.querySelector("[data-dialog-leaving]")) return null;
   const copy = node.cloneNode(true) as HTMLElement;
   // Typed text lives in the property, not the attribute a copy carries.
   const from = [...node.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")];

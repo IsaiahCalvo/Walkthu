@@ -358,15 +358,15 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
 
     swipeLeft(rowOf("Company kit"));
     const blocks = within(rowOf("Company kit")).getByTestId("swipe-actions");
-    // The short word under each icon, the menu's full phrase as its name.
+    // Survey's one action a side (KAL-907 round 5): the everyday one on the
+    // left, Delete on the right; the short word under each icon, the menu's
+    // full phrase as its name.
     expect(within(blocks).getAllByRole("button").map((button) => button.textContent)).toEqual([
       "Duplicate",
-      "Share",
       "Delete",
     ]);
     expect(within(blocks).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
       "Duplicate",
-      "Share",
       "Delete forever",
     ]);
     fireEvent.click(within(blocks).getByRole("button", { name: "Delete forever" }));

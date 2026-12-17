@@ -9,9 +9,12 @@ import {
   DIALOG_HEAD,
   DIALOG_SUB,
   DIALOG_TITLE,
+  DIALOG_EXIT_MS,
   buttonClass,
+  dialogLeavingProps,
 } from "@/components/dialog-look";
 import { DialogScrim } from "@/components/dialog-presence";
+import { useKeptWhileLeaving } from "@/components/upload/home/home-popover";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 
@@ -50,11 +53,14 @@ export function useConfirmDialog(): {
 
   // On <body>, so a row that moves (a dragged bookmark, a glide) can't trap
   // the fixed box inside itself.
+  // It stays for the dialog exit, showing what it asked (KAL-907 round 5).
+  const shown = useKeptWhileLeaving(options, DIALOG_EXIT_MS);
   const dialog =
-    options && typeof document !== "undefined"
+    shown && typeof document !== "undefined"
       ? createPortal(
           <ConfirmDialog
-            options={options}
+            leaving={!options}
+            options={shown}
             // A double-clicked button must not also click what the box covered.
             onCancel={() => {
               swallowTrailingClicks();
@@ -76,7 +82,9 @@ export function ConfirmDialog({
   options,
   onCancel,
   onConfirm,
+  leaving = false,
 }: {
+  leaving?: boolean;
   options: ConfirmOptions;
   onCancel: () => void;
   onConfirm: () => void;
@@ -84,15 +92,16 @@ export function ConfirmDialog({
   const card = useRef<HTMLDivElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
   // Tab stays inside the box, and focus goes back to what opened it (#967).
-  const keepFocus = useDialogFocus(card);
+  const keepFocus = useDialogFocus(card, !leaving);
   const pressedGround = useRef(false);
   // Focus the answer only after useDialogFocus has noted the opener:
   // autoFocus would run first and leave nothing to give focus back to.
   useLayoutEffect(() => confirmButton.current?.focus({ preventScroll: true }), []);
   return (
     <DialogScrim
-      onBack={onCancel}
+      onBack={leaving ? undefined : onCancel}
       className="z-[220]"
+      {...dialogLeavingProps(leaving)}
       // React passes portal events up to the row that opened the box; stop
       // them so a click here never also picks or drags that row.
       onPointerDown={(event) => {

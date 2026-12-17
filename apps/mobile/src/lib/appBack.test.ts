@@ -6,3 +6,8 @@ it("goes Home from a plan and out of Settings, and leaves the app only from Home
   expect(appBackAction({ plan: false, settingsOpen: true })).toBe("closeSettings");
   expect(appBackAction({ plan: false, settingsOpen: false })).toBe("leaveApp");
 });
+
+it("goes from Archive back to Documents, after Settings closes", () => {
+  expect(appBackAction({ plan: false, settingsOpen: false, archive: true })).toBe("leaveArchive");
+  expect(appBackAction({ plan: false, settingsOpen: true, archive: true })).toBe("closeSettings");
+});

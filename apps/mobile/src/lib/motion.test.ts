@@ -57,9 +57,9 @@ describe("native sheets slide out before their Modal goes (KAL-865)", () => {
       expect(screen).not.toContain("<Modal");
       expect(screen).toContain("<SheetModal");
     }
-    // A menu row's action waits for the menu to slide away, so Rename never
+    // A menu row's action waits for the menu to fade away, so Rename never
     // presents a Modal over one that is still on screen.
-    expect(dashboard).toContain("pendingMenuAction.current = run;\n                setMenuFor(null);");
+    expect(dashboard).toContain("pendingMenuAction.current = () => runRowAction(action, doc, anchor);");
     expect(dashboard).toMatch(/onExited=\{\(\) => \{\s*const run = pendingMenuAction\.current;/);
   });
 

@@ -17,7 +17,7 @@ describe("Documents preview, built as Survey's (KAL-907)", () => {
     render(<HomeIndex {...props()} />);
     expect(screen.getByRole("heading", { level: 1, name: "Documents" })).toBeTruthy();
     expect(screen.getByPlaceholderText("Search documents")).toBeTruthy();
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 files");
     const pane = screen.getByTestId("walkthrough-preview");
     expect(within(pane).getByText("Preview")).toBeTruthy();
     expect(within(pane).getByRole("heading", { name: "Lobby" })).toBeTruthy();
@@ -217,9 +217,9 @@ describe("Survey-style Documents controls", () => {
     stubPhoneMedia(true);
     render(<HomeIndex {...props()} />);
     expect(screen.queryByRole("button", { name: "Export list" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Sort documents" }));
-    expect(screen.getByRole("menuitem", { name: "Export list (CSV)" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("menuitem", { name: "File name" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show and sort documents" }));
+    expect(screen.getByRole("menuitem", { name: "Export list" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "File" }));
     expect(document.querySelector("[data-walkthrough-card]")?.getAttribute("data-walkthrough-card")).toBe("w2");
   });
 

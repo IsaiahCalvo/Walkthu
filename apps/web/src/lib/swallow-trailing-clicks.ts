@@ -27,6 +27,8 @@ function drop(event: Event) {
 
 function remove() {
   timer = null;
+  // The window can be gone by the time the timer fires (a closed test page).
+  if (typeof window === "undefined") return;
   for (const type of PRESS_EVENTS) window.removeEventListener(type, drop, true);
 }
 

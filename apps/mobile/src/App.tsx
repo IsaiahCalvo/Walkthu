@@ -1,6 +1,6 @@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useEffect, useRef, useState } from "react";
-import { BackHandler, Platform, View } from "react-native";
+import { BackHandler, Linking, Platform, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -29,18 +29,23 @@ import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
 import { OrphanedRecordingBar } from "@/features/capture/OrphanedRecordingBar";
 import { onUnfinishedTakes, unfinishedTakesMessage } from "@/features/capture/unfinishedTakes";
 import { startSyncCoordinatorController } from "@/sync/syncCoordinator";
-import { TabBar, type HomeTab } from "@/features/shell/TabBar";
+import { TabBar } from "@/features/shell/TabBar";
 import { TemplatesTab } from "@/features/home/TemplatesTab";
 import { ProjectsTab } from "@/features/home/ProjectsTab";
 import { SettingsTab } from "@/features/home/SettingsTab";
 import { AppearanceProvider, makeStyles } from "@/appearance";
-import { AccountAvatarContext, AccountMenu } from "@/components/home";
+import { AccountAvatarContext, AccountMenu, HomeNavContext, type HomePlace } from "@/components/home";
+import type { Anchor } from "@/components/popover";
 import { accountInitials } from "@/components/avatar";
 import { ToastHost, toast } from "@/components/Toast";
 import { DialogHost, notice } from "@/components/Dialog";
 import { handleBack } from "@/lib/backStack";
 import { appBackAction } from "@/lib/appBack";
-import { HOME_HEADER, VIEWER } from "@/phoneLayout";
+import { HOME_HEADER, HOME_NAV, VIEWER } from "@/phoneLayout";
+import { markWalkthroughOpened } from "@/features/dashboard/homeExtras";
+import { settingsLink } from "@/features/home/settingsLinks";
+import { mobileAppUrl } from "@/lib/env";
+import { mobileReleaseChannel } from "@/lib/releaseChannel";
 
 const MULTI_DEVICE_RECORDING = isMobileFeatureOn("multi-device-recording");
 
@@ -82,9 +87,16 @@ function AppShell() {
   const syncCoordinatorRef = useRef<ReturnType<
     typeof startSyncCoordinatorController
   > | null>(null);
-  const [tab, setTab] = useState<HomeTab>("walkthroughs");
+  // Documents, Projects, Templates, or Archive from the avatar's menu.
+  const [place, setPlace] = useState<HomePlace>("walkthroughs");
+  const tab = place === "archive" ? "walkthroughs" : place;
   // Settings opens from the avatar's menu, as in Survey, not from a tab.
   const [accountOpen, setAccountOpen] = useState(false);
+  const [accountAnchor, setAccountAnchor] = useState<Anchor | null>(null);
+  const openAccount = (anchor: Anchor | null) => {
+    setAccountAnchor(anchor);
+    setAccountOpen(true);
+  };
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [fontsLoaded, fontError] = useFonts({
     Geist_400Regular,
@@ -97,16 +109,20 @@ function AppShell() {
 
   // Android's Back (SH-01): the newest sheet, dialog or menu closes first
   // (lib/backStack.ts), then the screen's own Back (the plan registers one),
-  // then Settings closes or the plan goes Home. Only on Home with nothing
-  // open does Back leave the app.
-  const backState = useRef({ settingsOpen, plan: activeWalkthrough !== null });
-  backState.current = { settingsOpen, plan: activeWalkthrough !== null };
+  // then Settings closes, the plan goes Home or Archive goes back to
+  // Documents. Only on Home with nothing open does Back leave the app.
+  const backState = useRef({ settingsOpen, plan: activeWalkthrough !== null, archive: place === "archive" });
+  backState.current = { settingsOpen, plan: activeWalkthrough !== null, archive: place === "archive" };
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (handleBack()) return true;
       const action = appBackAction(backState.current);
       if (action === "closeSettings") {
         setSettingsOpen(false);
+        return true;
+      }
+      if (action === "leaveArchive") {
+        setPlace("walkthroughs");
         return true;
       }
       if (action === "leavePlan") {
@@ -147,6 +163,7 @@ function AppShell() {
         setActiveWalkthrough(null);
         setSettingsOpen(false);
         setAccountOpen(false);
+        setPlace("walkthroughs");
       }
       sessionPrincipalRef.current = sessionPrincipalId(nextSession);
       setSession(nextSession);
@@ -221,37 +238,50 @@ function AppShell() {
               onClose={() => setActiveWalkthrough(null)}
             />
           ) : (
-            <View style={styles.home}>
-              <SafeAreaView edges={["left", "right"]} style={styles.homeContent}>
-                {tab === "walkthroughs" ? (
-                  <DashboardScreen
-                    key={session.user.id}
-                    session={session}
-                    onOpenWalkthrough={setActiveWalkthrough}
-                    avatar={avatar}
-                    onAvatar={() => setAccountOpen(true)}
-                  />
-                ) : tab === "projects" ? (
-                  <ProjectsTab key={session.user.id} userId={session.user.id} onOpenWalkthrough={setActiveWalkthrough} avatar={avatar} onAvatar={() => setAccountOpen(true)} />
-                ) : (
-                  <TemplatesTab key={session.user.id} userId={session.user.id} plan={session.user.app_metadata?.account_plan} avatar={avatar} onAvatar={() => setAccountOpen(true)} />
-                )}
-              </SafeAreaView>
-              {/* Documents, Projects, Templates on every channel, as Survey and the web (KAL-917). */}
-              <TabBar tab={tab} onChange={setTab} projectsEnabled />
-              {/* Settings opens over Home as Survey's does; Home stays mounted under it (SH-12). */}
-              <SettingsTab session={session} visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
-              <AccountMenu
-                visible={accountOpen}
-                onClose={() => setAccountOpen(false)}
-                avatar={avatar}
-                userId={userId}
-                name={accountName}
-                email={session.user.email ?? ""}
-                onSettings={() => setSettingsOpen(true)}
-                onSignOut={() => void signOutNow()}
-              />
-            </View>
+            <HomeNavContext.Provider value={{ place, go: setPlace }}>
+              <View style={styles.home}>
+                <SafeAreaView edges={["left", "right"]} style={styles.homeContent}>
+                  {tab === "walkthroughs" ? (
+                    <DashboardScreen
+                      key={session.user.id}
+                      session={session}
+                      onOpenWalkthrough={setActiveWalkthrough}
+                      avatar={avatar}
+                      onAvatar={openAccount}
+                      archive={place === "archive"}
+                    />
+                  ) : tab === "projects" ? (
+                    <ProjectsTab key={session.user.id} userId={session.user.id} avatar={avatar} onAvatar={openAccount}
+                      onOpenWalkthrough={(walkthrough) => {
+                        void markWalkthroughOpened(walkthrough.id);
+                        setActiveWalkthrough(walkthrough);
+                      }} />
+                  ) : (
+                    <TemplatesTab key={session.user.id} userId={session.user.id} plan={session.user.app_metadata?.account_plan} avatar={avatar} onAvatar={openAccount} />
+                  )}
+                </SafeAreaView>
+                {/* Survey's phone Home has no bottom bar: the places are in the
+                    ☰ title menu (phoneLayout HOME_NAV). */}
+                {HOME_NAV === "tabs" ? <TabBar tab={tab} onChange={setPlace} projectsEnabled /> : null}
+                {/* Settings opens over Home as Survey's does; Home stays mounted under it (SH-12). */}
+                <SettingsTab session={session} visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
+                <AccountMenu
+                  visible={accountOpen}
+                  anchor={accountAnchor}
+                  onClose={() => setAccountOpen(false)}
+                  avatar={avatar}
+                  userId={userId}
+                  name={accountName}
+                  email={session.user.email ?? ""}
+                  archiveOpen={place === "archive" && !settingsOpen}
+                  onArchive={() => { setSettingsOpen(false); setPlace("archive"); }}
+                  onSettings={() => setSettingsOpen(true)}
+                  onConnectedStorage={() => void Linking.openURL(settingsLink(mobileAppUrl(), mobileReleaseChannel(), "connected"))
+                    .catch(() => toast.error("Couldn’t open Connected Storage. Try again."))}
+                  onSignOut={() => void signOutNow()}
+                />
+              </View>
+            </HomeNavContext.Provider>
           )}
           <ToastHost top={toastTop} />
           <DialogHost />

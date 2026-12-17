@@ -24,6 +24,15 @@ export type HomeExtras = {
    * its own and left out if it fails, so a missing table only drops its part.
    */
   sharedByMe: Set<string>;
+  /**
+   * KAL-907 round 4, as Survey's document_tags and document_opens: this
+   * person's own labels on each document and when they last opened it.
+   * Both are per person (RLS: user_id = auth.uid()), so the reads need no
+   * filter by user. Before the round 4 migration is applied the tables are
+   * missing: the read fails quietly and both stay empty.
+   */
+  labels: Map<string, string[]>;
+  openedAt: Map<string, string>;
 };
 
 /** How long the size lookup may take before Home goes on without it. */
@@ -38,15 +47,17 @@ export async function loadHomeExtras(
 ): Promise<HomeExtras> {
   const unique = [...new Set(ids)];
   if (unique.length === 0) {
-    return { createdAt: new Map(), projects: new Map(), projectIds: new Map(), sizes: new Map(), sharedByMe: new Set() };
+    return { createdAt: new Map(), projects: new Map(), projectIds: new Map(), sizes: new Map(), sharedByMe: new Set(), labels: new Map(), openedAt: new Map() };
   }
-  const [createdAt, links, sizes, sharedByMe] = await Promise.all([
+  const [createdAt, links, sizes, sharedByMe, labels, openedAt] = await Promise.all([
     loadCreatedAt(supabase, unique).catch(() => new Map<string, string>()),
     loadProjects(supabase, unique).catch(() => ({ projects: new Map<string, { id: string; name: string }>(), projectIds: new Map<string, string[]>() })),
     loadSizes(supabase, unique, readSizes).catch(() => new Map<string, number>()),
     owners ? loadSharedByMe(supabase, unique, owners).catch(() => new Set<string>()) : Promise.resolve(new Set<string>()),
+    loadLabels(supabase, unique).catch(() => new Map<string, string[]>()),
+    loadOpenedAt(supabase, unique).catch(() => new Map<string, string>()),
   ]);
-  return { createdAt, projects: links.projects, projectIds: links.projectIds, sizes, sharedByMe };
+  return { createdAt, projects: links.projects, projectIds: links.projectIds, sizes, sharedByMe, labels, openedAt };
 }
 
 type Row = Record<string, unknown>;
@@ -127,6 +138,42 @@ export async function loadSharedByMe(
     }
   }
   return shared;
+}
+
+/** This person's labels on each document, a to z (walkthrough_labels). */
+export async function loadLabels(supabase: Supabase, ids: string[]): Promise<Map<string, string[]>> {
+  const found = new Map<string, string[]>();
+  const { data, error } = await supabase
+    .from("walkthrough_labels")
+    .select("walkthrough_id,label")
+    .in("walkthrough_id", ids);
+  if (error || !Array.isArray(data)) return found;
+  for (const raw of data as { walkthrough_id?: unknown; label?: unknown }[]) {
+    if (typeof raw?.walkthrough_id !== "string" || typeof raw.label !== "string" || !raw.label) continue;
+    const list = found.get(raw.walkthrough_id) ?? [];
+    if (!list.some((label) => label.toLowerCase() === (raw.label as string).toLowerCase())) list.push(raw.label);
+    found.set(raw.walkthrough_id, list);
+  }
+  for (const [id, list] of found) {
+    found.set(id, list.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base", numeric: true })));
+  }
+  return found;
+}
+
+/** When this person last opened each document (walkthrough_opens). */
+export async function loadOpenedAt(supabase: Supabase, ids: string[]): Promise<Map<string, string>> {
+  const found = new Map<string, string>();
+  const { data, error } = await supabase
+    .from("walkthrough_opens")
+    .select("walkthrough_id,opened_at")
+    .in("walkthrough_id", ids);
+  if (error || !Array.isArray(data)) return found;
+  for (const raw of data as { walkthrough_id?: unknown; opened_at?: unknown }[]) {
+    if (typeof raw?.walkthrough_id === "string" && typeof raw.opened_at === "string") {
+      found.set(raw.walkthrough_id, raw.opened_at);
+    }
+  }
+  return found;
 }
 
 async function loadCreatedAt(supabase: Supabase, ids: string[]) {

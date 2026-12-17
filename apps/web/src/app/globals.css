@@ -214,6 +214,7 @@
  * so those parts look exactly as they do in Survey.
  */
 :root {
+  --surface-0: var(--bg-well);
   --surface-1: var(--bg-well);
   --surface-2: var(--bg-elev-1);
   --surface-3: var(--bg-elev-3);
@@ -247,6 +248,8 @@
      a 10px side inset and a 10px gap between icon and words. Rows take
      these through the .menu-row class below, never their own sizes. */
   --menu-font: 400 13px/16px var(--font-ui);
+  /* Every Home tick box's corners (Survey's tokens.css, round 5 S12). */
+  --radius-check: 3px;
   --menu-item-h: 28px;
   --menu-item-pad-x: 10px;
   --menu-item-gap: 10px;
@@ -1317,14 +1320,15 @@ select {
   }
 }
 
-/* ...and sinks 8px as it fades out, faster, on the ease-in curve. A note
+/* ...and sinks 4px as it fades out, faster, on the ease-in curve. A note
    that hangs from the top (data-toast-motion="down") drops in and lifts
    out instead. components/toast-stack.tsx keeps a leaving toast drawn for
    the exit; it takes no clicks while it goes. */
 @keyframes wt-toast-out {
   to {
     opacity: 0;
-    translate: 0 8px;
+    /* Half the rise, as Survey's (motion.css: --motion-toast-shift / 2). */
+    translate: 0 4px;
   }
 }
 @keyframes wt-toast-in-down {
@@ -1483,10 +1487,11 @@ dialog[data-leaving]::backdrop {
     translate: 0 -8px;
   }
 }
+/* A menu leaves by fading only, as Survey's (motion.css sv-fade-out, KAL-907
+   round 5): it never slides back. */
 @keyframes wt-menu-out {
   to {
     opacity: 0;
-    translate: 0 -8px;
   }
 }
 @keyframes wt-menu-in-up {
@@ -1498,7 +1503,6 @@ dialog[data-leaving]::backdrop {
 @keyframes wt-menu-out-up {
   to {
     opacity: 0;
-    translate: 0 8px;
   }
 }
 [data-menu-motion] {
@@ -1933,3 +1937,479 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   background-color: transparent !important;
   background-image: none !important;
 }
+/* KAL-907 round 4: Home's labels, Filter, list sizes and Tiles, Survey's
+   (homeLibrary.css) in Survey's own colour names (the :root block above
+   maps them to Walkthru's). */
+.home-tag-chip {
+  display: inline-flex; align-items: center; max-width: 100%; flex: none;
+  height: 20px; padding: 0 7px; border-radius: 10px; box-sizing: border-box;
+  background: var(--surface-3); color: var(--text-2);
+  border: 1px solid var(--border);
+  font: 500 11px/1 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.home-tag-chip.is-more { color: var(--text-3); }
+.home-tag-chip.is-toggle { cursor: pointer; height: 26px; padding: 0 10px; font-size: 12px; }
+.home-tag-chip.is-toggle.is-on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .home-tag-chip.is-toggle.is-on:hover:not(:active) { background: var(--accent-hover); border-color: var(--accent-hover); }
+}
+.home-tag-chip.is-toggle.is-on:active { background: var(--accent-pressed); border-color: var(--accent-pressed); transition-duration: 0s; }
+
+.home-tag-cell {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%;
+  height: 26px; padding: 0 6px; margin-left: -6px; border: 0; border-radius: var(--radius-xs);
+  background: transparent; color: var(--text-2); font: 500 11px var(--font-ui); cursor: pointer; overflow: hidden;
+}
+.home-tag-cell > svg { width: 12px; height: 12px; flex: none; }
+.home-tag-cell.is-empty { color: var(--text-3); }
+@media (hover: hover) and (pointer: fine) {
+  .home-tag-cell:hover { background: var(--surface-3); }
+  [data-home-row] .home-tag-cell.is-empty { opacity: 0; }
+  [data-home-row]:hover .home-tag-cell.is-empty,
+  [data-home-row][data-filled="true"] .home-tag-cell.is-empty,
+  .home-tag-cell.is-empty:focus-visible { opacity: 1; }
+}
+
+/* A popover under a Home control (Add label, Filter), portalled to <body>. */
+.home-popover {
+  position: fixed; z-index: 210; width: 300px; max-width: calc(100vw - 16px);
+  padding: 12px; box-sizing: border-box;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover); color: var(--text-1); font-family: var(--font-ui);
+}
+.home-tag-popover__title { font-size: 13px; font-weight: 600; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tag-popover__field {
+  display: flex; align-items: center; gap: 4px; margin-top: 10px;
+  height: 32px; padding: 0 2px 0 9px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-1);
+}
+.home-tag-popover__field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-1); font: 13px var(--font-ui); }
+.home-tag-popover__field input::placeholder { color: var(--text-3); }
+/* Survey round 5 S5: the Home search's ring, the border unchanged. */
+.home-tag-popover__field:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+.home-tag-popover__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 180px; overflow-y: auto; }
+.home-tag-popover__empty { margin-top: 10px; font-size: 12px; color: var(--text-3); }
+@media (pointer: coarse) {
+  .home-tag-popover__field { height: 44px; }
+  .home-tag-popover__field input { align-self: stretch; height: auto; font-size: 16px; }
+  .home-tag-popover__chips { gap: 8px; }
+  .home-tag-chip.is-toggle { height: 44px; padding: 0 14px; font-size: 13px; border-radius: var(--radius-pill); }
+}
+
+/* Filter, Survey's (homeLibrary.css, KAL-907 round 5): sections 12px apart,
+   a line under each but the last, an 11px/600 heading on a 1.35 line with
+   its plain-words hint 2px under it, the options 8px under that. One option
+   is a 28px row: Survey's drawn 16px mark (square for a tick, round for a
+   pick, gold with a 10px check or a 6px dot when on), 12px words in full
+   ink, an 11px hint under them. Clear filters sits 4px closer, no line. */
+.home-filter { display: flex; flex-direction: column; gap: 12px; max-height: min(560px, calc(100vh - 16px)); overflow-y: auto; }
+.home-filter__section { display: flex; flex-direction: column; min-width: 0; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.home-filter > .home-filter__section:last-of-type { padding-bottom: 0; border-bottom: 0; }
+.home-filter__heading { margin: 0; font: 600 11px/1.35 var(--font-ui); color: var(--text-1); letter-spacing: 0; }
+.home-filter__explainer { margin: 2px 0 0; font: 400 11px/1.35 var(--font-ui); color: var(--text-3); }
+.home-filter__options { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; min-width: 0; }
+.home-filter__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.home-filter__option {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 6px; margin: 0 -6px;
+  border-radius: 6px; font: 400 12px/1.35 var(--font-ui); color: var(--text-1); cursor: pointer;
+}
+.home-filter__option:has(.home-filter__option-hint) { padding-block: 4px; }
+.home-filter__option > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.home-filter__mark {
+  flex: none; display: inline-grid; place-items: center; box-sizing: border-box;
+  width: 16px; height: 16px; border: 1.4px solid var(--border-strong); border-radius: 4px;
+  color: var(--on-accent); background: transparent;
+}
+.home-filter__option > input[type="radio"] + .home-filter__mark { border-radius: 50%; }
+.home-filter__option > input:checked + .home-filter__mark { border-color: var(--accent); background: var(--accent); }
+.home-filter__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--on-accent); }
+.home-filter__option > input:focus-visible + .home-filter__mark { outline: 2px solid var(--focus); outline-offset: 1px; }
+.home-filter__option:has(input:disabled) { cursor: default; color: var(--text-2); }
+.home-filter__option > input:disabled:checked + .home-filter__mark { opacity: .55; }
+.home-filter__option-text { display: flex; flex-direction: column; min-width: 0; }
+.home-filter__option-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-filter__option-hint { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) and (pointer: fine) {
+  .home-filter__option:not(:has(input:disabled)):hover { background: var(--hover); }
+}
+.home-filter__foot { display: flex; justify-content: flex-end; margin-top: -4px; }
+@media (pointer: coarse) {
+  .home-filter__option { min-height: 44px; font-size: 14px; }
+}
+/* The Filter button's count: a 14px pill beside the glyph (Survey's
+   .home-filter-btn__count: 0 4px, fully round). */
+.home-filter-count {
+  display: inline-grid; place-items: center; min-width: 14px; height: 14px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 999px; background: var(--surface-3); color: var(--text-1);
+  font: 600 10px/1 var(--font-ui); font-variant-numeric: tabular-nums;
+}
+
+/* Tiles (Survey's .home-tiles): a card per document, 150px picture, the
+   name and one line under it, ⋯ at the picture's foot. */
+.home-tiles {
+  display: grid; gap: 12px; padding: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.home-tile {
+  position: relative;
+  display: flex; flex-direction: column; min-width: 0; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: var(--surface-2); overflow: hidden;
+}
+.home-tile.is-selected { background: var(--surface-3); border-color: var(--border-strong); }
+.home-tile__thumb { display: block; width: 100%; height: 150px; background: var(--surface-1); overflow: hidden; }
+.home-tile__foot { display: flex; align-items: flex-start; gap: 4px; padding: 8px 34px 8px 10px; }
+.home-tile__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.home-tile__name { display: block; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tile__meta { display: block; margin-top: 2px; font-size: 11px; line-height: 1.4; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tile__tags { display: flex; gap: 4px; margin-top: 6px; overflow: hidden; }
+.home-tile__more { position: absolute; top: 156px; right: 4px; z-index: 1; }
+.home-tile__check { position: absolute; top: 8px; left: 8px; z-index: 1; display: flex; }
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px 10px 12px; gap: 10px; }
+  .home-tile__thumb { height: 130px; }
+  .home-tile__more { top: 136px; }
+  .home-tile__name { font-size: 14px; }
+  .home-tile__meta { font-size: 12px; }
+}
+/* Last opened and Created cells (Survey's .home-rel-time). */
+.home-rel-time { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; font-variant-numeric: tabular-nums; }
+
+
+/* ------------------------------------------------------------------------
+   KAL-907 round 5: Survey's Home pieces, value for value.
+   ------------------------------------------------------------------------ */
+
+/* Survey's lone-glyph button (hub.css .hub-icon-btn): no plate ever; the
+   glyph brightens and grows to 112% under a mouse, shrinks to 88% on a
+   press, over 100ms. Row More, the Preview's x, the List view button. */
+.home-icon-btn > svg { transition: transform 100ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .home-icon-btn:not(:disabled):not([aria-disabled="true"]):hover:not(:active) > svg { transform: scale(1.12); }
+}
+.home-icon-btn:not(:disabled):not([aria-disabled="true"]):active > svg { transform: scale(0.88); }
+
+/* The count row's Filter and Select (Survey's .section-icon-btn, states.css
+   section 5): 108% on hover, 92% on a press, 120ms out and 80ms in. */
+.home-count-btn > svg,
+.home-count-btn > .home-count-btn__word { transition: scale 120ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .home-count-btn:not(:disabled):not([aria-disabled="true"]):hover > :is(svg, .home-count-btn__word) { scale: 1.08; }
+}
+.home-count-btn:not(:disabled):not([aria-disabled="true"]):active > :is(svg, .home-count-btn__word) { scale: 0.92; transition-duration: 80ms; }
+@media (prefers-reduced-motion: reduce) {
+  .home-icon-btn > svg,
+  .home-count-btn > :is(svg, .home-count-btn__word) { transition: none; transform: none !important; scale: none !important; }
+}
+
+/* Survey's account menu (HubShell ProfileMenu, hub.css): a 270px card above
+   the account button, 6px off it, a 34px picture over a line, 28px rows,
+   the build line at its foot. The scrim under it takes the first outside
+   press, so that press only closes the menu. */
+.home-account-scrim { position: fixed; inset: 0; z-index: 105; background: transparent; cursor: default; }
+.home-account-menu {
+  position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 110;
+  width: 270px; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); color: var(--text-1); font-family: var(--font-ui);
+}
+.home-account-menu__head { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--border); }
+.home-account-menu__rows { display: flex; flex-direction: column; padding: 4px; }
+.home-account-menu__foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border-top: 1px solid var(--border); padding: 7px 12px;
+  color: var(--text-3); font-size: 11px; line-height: 1.4; white-space: nowrap;
+}
+
+/* One Home menu row (Survey's .hub-menu__item): 28px, 13px words on a 16px
+   line, a 10px inset and gap, a 14px glyph quieter than the words, 4px
+   corners; --hover under a mouse, --pressed on a press, no bar. 44px to a
+   finger. */
+.hub-menu-row {
+  display: flex; align-items: center; gap: var(--menu-item-gap); width: 100%;
+  min-height: var(--menu-item-h); box-sizing: border-box; margin: 0;
+  padding: 0 var(--menu-item-pad-x); border: 0; border-radius: var(--radius-xs);
+  background: transparent; color: var(--text-1); font: var(--menu-font);
+  text-align: left; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-state);
+}
+.hub-menu-row > svg { flex: none; width: 14px; height: 14px; }
+.hub-menu-row:not(.is-danger):not(:disabled):not([aria-disabled="true"]) > svg { color: var(--text-3); }
+.hub-menu-row.is-danger { color: var(--danger-text); }
+.hub-menu-row.is-danger > svg { color: var(--danger); }
+@media (hover: hover) and (pointer: fine) {
+  .hub-menu-row:not(:disabled):not([aria-disabled="true"]):hover { background: var(--hover); }
+  .hub-menu-row.is-danger:not(:disabled):hover { background: var(--danger-soft); }
+}
+.hub-menu-row:not(:disabled):not([aria-disabled="true"]):active { background: var(--pressed); transition-duration: 0s; }
+.hub-menu-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (pointer: coarse) {
+  .hub-menu-row { min-height: 44px; }
+}
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .hub-menu-row { min-height: 44px; }
+}
+
+/* Sign out's confirm inside the menu (Survey's .profile-signout-confirm). */
+.home-signout-confirm {
+  display: flex; flex-direction: column; gap: 8px; margin-top: 2px; padding: 9px 10px;
+  background: var(--danger-soft); border: 1px solid var(--danger); border-radius: 8px;
+}
+.home-signout-confirm__copy { color: var(--text-1); font-size: 12px; font-weight: 600; line-height: 1.4; }
+.home-signout-confirm__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.home-signout-confirm__buttons button {
+  height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-3);
+  color: var(--text-1); font: 600 12px var(--font-ui); cursor: pointer;
+}
+.home-signout-confirm__buttons button.is-danger { border-color: var(--danger-fill); background: var(--danger-fill); color: var(--on-destructive); }
+@media (hover: hover) and (pointer: fine) {
+  .home-signout-confirm__buttons button.is-danger:hover { border-color: var(--danger); background: var(--danger); }
+}
+.home-signout-confirm__buttons button.is-danger:active { border-color: var(--danger-press); background: var(--danger-press); }
+@media (pointer: coarse) {
+  .home-signout-confirm__buttons button { height: 44px; }
+}
+
+/* Survey's MenuGlide (components/MenuGlide.css): the strip that glides
+   between a menu's rows. The rows above it stay clear, so a row never
+   lights on its own while the strip is there. */
+:root { --motion-glide: 180ms; }
+@media (prefers-reduced-motion: reduce) { :root { --motion-glide: 0ms; } }
+.menu-glide {
+  position: absolute; top: 0; left: 0; z-index: 0; width: 0; height: 0;
+  border-radius: var(--radius-xs, 4px); background: var(--surface-3);
+  opacity: 0; pointer-events: none;
+  transition:
+    opacity var(--motion-state) var(--ease-out),
+    transform var(--motion-glide) var(--ease-glide),
+    width var(--motion-glide) var(--ease-glide),
+    height var(--motion-glide) var(--ease-glide),
+    background-color var(--motion-state) var(--ease-out);
+}
+.menu-glide[data-on] { opacity: 1; }
+.menu-glide[data-instant] { transition: opacity var(--motion-state) var(--ease-out); }
+.menu-glide__bar {
+  position: absolute; top: 50%; left: 0; width: 3px; height: 14px; margin-top: -7px;
+  border-radius: 2px; background: var(--text-1);
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+.menu-glide[data-danger] { background: var(--danger-soft); }
+.menu-glide:not([data-danger]):has(~ :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]):active:not(:disabled):not([aria-disabled="true"])) {
+  background: var(--pressed-2, var(--pressed));
+  transition-property: opacity, transform, width, height;
+}
+.menu-glide[data-danger] .menu-glide__bar { background: var(--danger-text); }
+.menu-glide ~ :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]) { position: relative; z-index: 1; }
+@media (hover: hover) {
+  .menu-glide ~ :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]):hover { background: transparent !important; box-shadow: none !important; }
+}
+.menu-glide ~ :is([role="menuitem"], [role="option"], [role="menuitemradio"], [role="menuitemcheckbox"]):focus-visible { background: transparent !important; }
+
+/* The Preview's glide (Survey's hub.css .documents-desktop-card, KAL-907
+   round 5): the card's columns change over --motion-panel and the pane keeps
+   its open width (a third of 3.2 parts), so it slides in and out from the
+   right, clipped by the card, instead of squashing. */
+@media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+  .home-card-glide { container-type: inline-size; transition: grid-template-columns var(--motion-panel) var(--ease-out); }
+  .home-card-glide > [data-home-pane] { min-width: calc(100cqw / 3.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-card-glide { transition: none; }
+}
+
+/* Survey's New / Import (home/suiteImport.css, KAL-907 round 5). */
+.suite-import { display: grid; gap: 18px; }
+.suite-import > section + section { border-top: 1px solid var(--border); padding-top: 14px; }
+.suite-import h3 { margin: 0 0 8px; color: var(--text-1); font-size: 13px; font-weight: 650; line-height: 1.4; }
+.suite-import p { margin: 0; }
+.suite-import a { color: var(--text-1); text-underline-offset: 3px; }
+.suite-import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.suite-import :is(button, a)[class*="rounded-[6px]"] { min-height: 36px; }
+.suite-import-account { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.suite-import-account-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+.suite-import-sources { display: flex; gap: 4px; }
+.suite-import-sources button[aria-pressed="true"] { color: var(--text-1); background: var(--pressed); border-color: var(--border-strong); }
+.suite-import-results { padding: 8px 10px; }
+.suite-import-list { list-style: none; margin: 0; padding: 2px 3px; max-height: 190px; overflow: auto; }
+.suite-import-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 6px 0; font-size: 13px; }
+.suite-import-list li + li { border-top: 1px solid var(--border); }
+.suite-import-list li > span { min-width: 0; color: var(--text-1); font-weight: 600; overflow-wrap: anywhere; }
+.suite-import-list li small, .suite-import small { display: block; color: var(--text-3); font-size: 12px; font-weight: 400; }
+.suite-import-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 6px; margin-top: 10px; }
+.suite-import-link label { grid-column: 1 / -1; }
+.suite-import-link input { box-sizing: border-box; min-width: 0; min-height: 36px; color: var(--text-1); background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 4px 9px; }
+.suite-import-drop { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; color: var(--text-1); background: var(--surface-1); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); font: inherit; font-size: 13px; cursor: pointer; transition: background-color var(--motion-state) var(--ease-state); }
+.suite-import-drop svg { flex: none; }
+.suite-import-drop strong { font-weight: 600; }
+.suite-import-drop:disabled { cursor: progress; color: var(--text-3); }
+@media (hover: hover) and (pointer: fine) {
+  .suite-import-drop:not(:disabled):hover { background: var(--hover); }
+}
+.suite-import-drop:not(:disabled):active { background: var(--pressed); transition-duration: 0s; }
+.suite-import-drop[data-dragging="true"] { background: var(--hover); border-color: var(--accent); outline: 2px solid var(--accent); }
+.suite-import :is(button, input, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.suite-import-error { color: var(--danger-text); overflow-wrap: anywhere; }
+@media (pointer: coarse), screen and (max-device-width: 599px) {
+  .suite-import :is(button, a)[class*="rounded-[6px]"], .suite-import-link input { min-height: 44px; }
+  .suite-import-drop-hint { display: none; }
+}
+
+/* Every Home dialog leaves as Survey's DialogCard does (KAL-907 round 5):
+   the card fades back to 0.98 over its fading dim, on the dialog exit time.
+   The parent keeps the dialog for that time with data-dialog-leaving on its
+   dim; while it leaves it takes no clicks or focus. */
+[data-dialog-leaving] {
+  animation: wt-scrim-out var(--motion-dialog-exit) var(--ease-in) forwards !important;
+  pointer-events: none;
+}
+[data-dialog-leaving] > * {
+  animation: wt-dialog-out var(--motion-dialog-exit) var(--ease-in) forwards !important;
+}
+
+/* The phone's section switcher (Survey's hub.css .mobile-rail-nav,
+   .hub-title-switch and .hub-section-menu, KAL-907 round 5). */
+.home-section-switch { position: relative; z-index: 170; min-width: 0; flex: 0 1 auto; }
+.home-section-switch__button {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0;
+  margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink);
+  font-size: 22px; font-weight: 700; line-height: 1.05; letter-spacing: 0;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.home-section-switch__button::after { content: ""; position: absolute; inset-block: calc((100% - 44px) / 2); inset-inline: -6px; }
+.home-section-switch__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.home-section-switch__menu { flex: none; color: var(--text-2); transition: color var(--motion-state, 120ms) ease-out, transform 120ms ease-out; }
+.home-section-switch__menu path { stroke-width: 2; }
+@media (hover: hover) { .home-section-switch__button:hover .home-section-switch__menu { color: var(--text-1); } }
+.home-section-switch.is-open .home-section-switch__menu { color: var(--text-1); }
+.home-section-switch__button:active .home-section-switch__menu { transform: scale(0.88); }
+.home-section-switch__button:active .home-section-switch__label { opacity: 0.82; }
+.home-section-menu {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 2; min-width: 164px; box-sizing: border-box;
+  padding: 5px; display: flex; flex-direction: column; gap: 2px; color: var(--text-1);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0; visibility: hidden; transform: translateY(-4px);
+  transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s linear 140ms;
+}
+.home-section-switch.is-open .home-section-menu { opacity: 1; visibility: visible; transform: translateY(0); transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s; }
+.home-section-menu > button {
+  height: 44px; padding: 0 10px 0 8px; display: flex; align-items: center; gap: 9px; color: var(--text-1);
+  background: transparent; border: 0; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 1;
+  letter-spacing: -0.01em; text-align: left; white-space: nowrap; cursor: pointer;
+}
+.home-section-menu > button > svg { color: var(--text-3); flex: none; }
+.home-section-menu > button > span { flex: 1 1 auto; }
+.home-section-menu > button:active { background: var(--pressed); }
+.home-section-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  .home-section-switch__menu, .home-section-menu, .home-section-switch.is-open .home-section-menu { transition: none; }
+}
+
+/* The phone's Show / Sort (Survey's hub.css .documents-mobile-sort-control
+   and homeLibrary.css .home-sort-menu-*, KAL-907 round 5). */
+.home-sort-control { display: flex; align-items: center; flex: 0 1 auto; max-width: 112px; height: 44px; margin-block: -8px; position: relative; }
+.home-sort-control__button {
+  width: 100%; min-width: 84px; height: 44px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  color: var(--text-2); font-size: 12px; -webkit-tap-highlight-color: transparent;
+}
+.home-sort-control__button > * { pointer-events: none; }
+.home-sort-control__button::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 28px; box-sizing: border-box;
+  border: 1px solid var(--border-strong); border-radius: 6px; background: transparent; pointer-events: none;
+}
+.home-sort-control__button { gap: 6px; padding: 0 10px; position: relative; }
+.home-sort-control__button > svg, .home-sort-control__button > span { position: relative; }
+.home-sort-control__button.is-filtered { color: var(--text-1); }
+.home-sort-control__button.is-filtered::before { background: var(--surface-3); border-color: var(--surface-3); }
+.home-sort-control__button:active::before { background: var(--pressed); }
+.home-sort-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 190; width: 176px; box-sizing: border-box; padding: 5px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  max-height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain;
+  animation: wt-menu-in var(--motion-menu, 100ms) ease-out;
+}
+.home-sort-menu > button {
+  width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; border-radius: 5px;
+  padding: 8px 9px; background: transparent; color: var(--text-1); font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+}
+.home-sort-menu > button.is-active { background: var(--surface-3); font-weight: 700; }
+.home-sort-menu > button:active { background: var(--pressed); }
+.home-sort-menu > button[aria-disabled="true"] { color: var(--text-3); cursor: not-allowed; }
+.home-sort-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.home-sort-menu__heading { padding: 8px 9px 4px; font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .02em; }
+.home-sort-menu__separator { height: 1px; margin: 4px 0; background: var(--border); }
+.home-sort-menu__label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.home-sort-menu__count { flex: none; font-size: 11px; font-weight: 400; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+/* A phone card's name, cut in the middle (Survey's .mobile-doc-file-name). */
+.home-mid-name { min-width: 0; align-items: baseline; overflow: hidden; }
+.home-mid-name__head { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-mid-name__tail { min-width: 0; flex: 0 0 auto; max-width: calc(100% - 1.5em); overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+
+/* Survey's swipe row (components/SwipeActionsRow.css, KAL-907 round 5): one
+   solid block per side, 76px when it sits open; Delete is the danger fill,
+   the other a solid ink block. Blocks paint only while the row is moved. */
+.swipe-row { position: relative; overflow: visible; touch-action: pan-y; overscroll-behavior-x: contain; }
+.swipe-row[data-swipe-revealed] { overflow: hidden; overflow: clip; }
+.swipe-row__layer {
+  position: absolute; inset: 0; width: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; display: none;
+  background: color-mix(in srgb, var(--text-1) 78%, var(--surface-2)); color: var(--surface-1); font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.swipe-row__layer.is-danger { background: var(--danger-fill); color: var(--on-destructive, #fff); }
+.swipe-row[data-swipe-revealed][data-swipe-side="leading"] > .contents > .swipe-row__layer[data-side="leading"],
+.swipe-row[data-swipe-revealed][data-swipe-side="trailing"] > .contents > .swipe-row__layer[data-side="trailing"] { display: block; }
+.swipe-row__layer:focus { outline: none; }
+.swipe-row__layer:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.swipe-row__glyph {
+  position: absolute; top: 0; bottom: 0; width: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; pointer-events: none;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.swipe-row__layer[data-side="leading"] .swipe-row__glyph { left: 0; }
+.swipe-row__layer[data-side="trailing"] .swipe-row__glyph { right: 0; }
+.swipe-row__icon { display: grid; place-items: center; }
+.swipe-row__icon svg { width: 18px; height: 18px; }
+.swipe-row__label { font-size: 11px; font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.swipe-row__content { position: relative; }
+.swipe-row[data-swipe-revealed] > .swipe-row__content { z-index: 10; background: var(--swipe-row-bg, var(--paper)); border-radius: inherit; }
+.swipe-row[data-swipe-revealed] > .swipe-row__content { user-select: none; -webkit-user-select: none; }
+@media (prefers-reduced-motion: reduce) { .swipe-row__glyph { transition: none; } }
+[data-home-list] > .swipe-row { border-radius: 8px; --swipe-row-bg: var(--surface-2); }
+
+/* Survey's phone Details sheet (hub.css .documents-mobile-detail-*,
+   KAL-907 round 5). */
+.home-details-scrim {
+  position: fixed; inset: 0; z-index: 260; display: flex; align-items: flex-end;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--scrim); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  overscroll-behavior: contain; touch-action: none;
+  animation: wt-fade-in var(--motion-dialog, 120ms) ease-out;
+}
+.home-details-scrim[data-leaving] { opacity: 0; transition: opacity 120ms ease-in; pointer-events: none; }
+.home-details-card {
+  width: 100%; max-height: min(82dvh, 680px); overflow-y: auto; box-sizing: border-box;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.52); padding: 12px; overscroll-behavior: contain; touch-action: pan-y;
+  animation: wt-details-in 120ms ease-out;
+}
+.home-details-scrim[data-leaving] .home-details-card { transform: scale(0.98); transition: transform 120ms ease-in; }
+@keyframes wt-details-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes wt-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.home-details-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.home-details-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--text-1); }
+.home-details-meta { margin: 5px 0 0; color: var(--text-3); font-size: 11px; }
+.home-details-close { position: relative; display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--text-3); }
+.home-details-close::after { content: ""; position: absolute; inset: -10px; }
+.home-details-page { height: min(32dvh, 250px); min-height: 190px; margin-top: 12px; overflow: hidden; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-0); }
+.home-details-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 0; }
+.home-details-facts > div { min-width: 0; display: grid; gap: 5px; }
+.home-details-facts > div:first-child { grid-column: 1 / -1; }
+.home-details-facts dt { color: var(--text-3); font-size: 11px; font-weight: 600; }
+.home-details-facts dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-1); }
+.home-details-foot { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-top: 14px; }
+.home-details-open, .home-details-icon { position: relative; height: 28px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.home-details-open { width: 100%; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+.home-details-icon { width: 28px; display: inline-grid; place-items: center; border: 1px solid var(--border-strong); background: transparent; color: var(--text-1); }
+.home-details-open::after { content: ""; position: absolute; inset-block: -9px; inset-inline: 0; }
+.home-details-icon::after { content: ""; position: absolute; inset: -9px; }
+.home-details-open:active { filter: brightness(0.92); }
+.home-details-icon:active { background: var(--pressed); }
+@media (prefers-reduced-motion: reduce) { .home-details-scrim, .home-details-card { animation: none; transition: none; } }

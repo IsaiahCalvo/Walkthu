@@ -72,7 +72,8 @@ describe("settings plan picker components", () => {
     );
 
     expect(section?.classList.contains("border-t")).toBe(false);
-    expect(section?.classList.contains("py-5")).toBe(true);
+    // Survey's .account-section: 14px under it, a line only between sections.
+    expect(section?.classList.contains("pb-[14px]")).toBe(true);
   });
 
   it("passes the selected Pro billing tier back to the owner", () => {

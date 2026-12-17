@@ -21,6 +21,11 @@ export type Walkthrough = {
    * live share or guest link, a project with other members): Home's
    * Shared by me (KAL-907). Left out when it isn't, or can't be read. */
   shared_by_me?: boolean;
+  /** This person's own labels on it, a to z (KAL-907 round 4, Survey's
+   * document_tags). Left out when it has none or they can't be read. */
+  labels?: string[];
+  /** When this person last opened it (Survey's document_opens). */
+  opened_at?: string;
   thumbnail?: {
     format: string;
     signedUrl: string | null;
