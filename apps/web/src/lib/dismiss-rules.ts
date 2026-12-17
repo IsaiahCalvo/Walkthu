@@ -18,8 +18,13 @@ import * as rules from "@/vendor/survey-color/components/dismissRules";
  *    selection). Pan is exempt; wheel and two-finger gestures are untouched.
  *    The page area is the viewer's viewport, marked data-mobile-pdf-surface
  *    with data-interaction-mode ("Pan" for the Pan tool), as in Survey.
- * R3 Typing: while you type in a field inside an open popover, the first
- *    press outside only ends the typing. Openers, fields and tools pass.
+ * R3 Typing (Survey's): while you type in a field inside an open popover,
+ *    the first press outside only ends the typing. Openers, fields and tools
+ *    pass. NOT WIRED in Walkthru yet: no surface registers a typing field
+ *    (the vendored registry's `typingField`), so today a press outside a
+ *    popover's field closes the popover at once (R1). Wiring it changes how
+ *    the page picker's search box and the canvas text editor dismiss, an
+ *    owner call (KAL-945 review 2, finding 14).
  * R4 Dialogs and sheets block: their scrim takes the press.
  * R5 Escape closes only the topmost popover, the one opened last.
  * R6 One light popover at a time (falls out of R1).
