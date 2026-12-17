@@ -280,3 +280,43 @@ export function keepAnchor(before: Pick<ColumnLayout, "tops" | "heights" | "widt
   const free = box.height - after.height * view.scale;
   return { scale: view.scale, x, y: free >= 0 ? free / 2 : Math.min(0, Math.max(free, y)) };
 }
+
+/**
+ * Survey's revealUndoneHistoryPage: a page counts as on screen when any of it
+ * shows between `margin` points below the view's top and above its bottom.
+ */
+export function pageInView(layout: Pick<ColumnLayout, "tops" | "heights">, index: number, view: ColumnView,
+  boxHeight: number, margin = 40) {
+  "worklet";
+  const top = layout.tops[index], height = layout.heights[index];
+  if (top === undefined || height === undefined || !(view.scale > 0)) return false;
+  const shownTop = view.y + top * view.scale;
+  const shownBottom = shownTop + height * view.scale;
+  return shownBottom > margin && shownTop < boxHeight - margin;
+}
+
+/**
+ * The pages to draw while a page move holds the count on `index`: the pages
+ * near the view and the one it lands on, when they make one short run;
+ * otherwise (a far jump) only the `max` pages round the landing page, so a
+ * jump never mounts every page between.
+ */
+export function mountedWithHeld(range: { first: number; last: number } | null, index: number, count: number, max = 8) {
+  "worklet";
+  if (!(count > 0) || index < 0) return range;
+  if (!range) return { first: index, last: index };
+  const first = Math.min(range.first, index), last = Math.max(range.last, index);
+  if (last - first + 1 <= max) return { first, last };
+  const span = Math.min(max, count);
+  const start = Math.max(0, Math.min(index - Math.floor((span - 1) / 2), count - span));
+  return { first: start, last: start + span - 1 };
+}
+
+/**
+ * Whether a touch on another page may make it the page in use: not while
+ * work on this page would be lost (a mark's unsaved change, a polygon's or
+ * measurement's corners, a callout's text).
+ */
+export function canLeaveForTouch(held: { dirty: boolean; corners: number; draft: boolean }) {
+  return !held.dirty && held.corners === 0 && !held.draft;
+}

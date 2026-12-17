@@ -45,7 +45,7 @@ import { startZoomGlide, zoomGlideFrame, type ZoomGlide, type ZoomView } from ".
 import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
 import { pageEdges, pageSwipeDirection } from "./pageSwipe";
 import {
-  columnFit, columnLayout, columnMetrics, columnMinScale, keepAnchor, pageAtPoint, pageLandingY, pageView, planPageGlide,
+  columnFit, columnLayout, columnMetrics, columnMinScale, keepAnchor, pageAtPoint, pageInView, pageLandingY, pageView, planPageGlide,
   type ColumnLayout, type ColumnView,
 } from "./pageColumn";
 import { ColumnAdjustment, ColumnRaster, ColumnWatch, withPageGlide } from "./PlanColumnParts";
@@ -142,8 +142,11 @@ export type PlanColumn = {
   onCurrentPage: (pageIndex: number) => void;
   /** A touch began on another page: make it the page in use. False when it can't be now. */
   onActivatePage: (pageIndex: number) => boolean;
-  /** Glide to this page (arrows, the page field, Pages); a new `key` asks again. */
-  jump: { pageIndex: number; key: number } | null;
+  /**
+   * Glide to this page (arrows, the page field, Pages); a new `key` asks again.
+   * `reveal` (Undo and Redo): only when none of the page is on screen.
+   */
+  jump: { pageIndex: number; key: number; reveal?: boolean } | null;
 };
 type ColumnImage = { key: string; uri: string | null; width: number; height: number; failed?: boolean };
 type PendingTap = { pageIndex: number; x: number; y: number; long: boolean };
@@ -487,6 +490,7 @@ export function PlanView({
     const index = columnPages.findIndex(entry => entry.pageIndex === jump.pageIndex);
     if (index < 0) return;
     const now = transform.get();
+    if (jump.reveal && pageInView(layout, index, now, box.height)) return;
     const to = pageLandingY(layout, index, now, box.height);
     currentIndex.current = index;
     currentShared.value = index;

@@ -236,3 +236,23 @@ it("gives the page in use its PDF detail and the others a light picture", async 
   await act(async () => host.watch!.onRange(0, 0));
   expect(new Set(host.rasters.map(raster => raster.pageIndex))).toEqual(new Set([0]));
 });
+
+// Survey's revealUndoneHistoryPage: Undo and Redo show the page they change,
+// but a page already on screen never scrolls.
+it("reveals a page for Undo only when none of it is on screen", async () => {
+  const tall = [0, 1, 2, 3, 4].map(pageIndex => ({ pageIndex, blank: true, aspect: 1 }));
+  const tallLayout = columnLayout(box.width, tall.map(page => page.aspect));
+  const tallColumn = (next: PlanColumn["jump"]) => ({ ...column(), pages: tall, jump: next });
+  await mount({ column: tallColumn(null), sheet: tall[0] });
+  await mount({ column: tallColumn({ pageIndex: 1, key: 1, reveal: true }), sheet: tall[0] });
+  // Page 1 shows below page 0: the view stays at the top.
+  stroke({ x: 100, y: tallLayout.tops[1]! + 50 }, { x: 110, y: tallLayout.tops[1]! + 60 });
+  expect(draw.mock.calls[0]![4]).toBe(1);
+  expect(draw.mock.calls[0]![0][0].yPct).toBeCloseTo(50 / 347);
+  await mount({ column: tallColumn({ pageIndex: 4, key: 2, reveal: true }), sheet: tall[1], pageIndex: 1 });
+  // Page 4 was off screen: the column glides till it lands as far up as it goes.
+  const shift = Math.min(tallLayout.tops[4]! - 12, tallLayout.height - box.height);
+  stroke({ x: 100, y: tallLayout.tops[4]! - shift + 100 }, { x: 110, y: tallLayout.tops[4]! - shift + 110 });
+  expect(draw.mock.calls[1]![4]).toBe(4);
+  expect(draw.mock.calls[1]![0][0].yPct).toBeCloseTo(100 / 347);
+});

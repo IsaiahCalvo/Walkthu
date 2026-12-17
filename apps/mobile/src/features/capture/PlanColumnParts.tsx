@@ -4,7 +4,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { PlanRaster } from "./PlanRaster";
 import { MarkAdjustment } from "./MarkAdjustment";
 import { PAGE_GLIDE_MS } from "./pageGlideMath";
-import { easeOutCubic, mountedPages, pageView, pickCurrentPage, type ColumnLayout, type ColumnView } from "./pageColumn";
+import { easeOutCubic, mountedPages, mountedWithHeld, pageView, pickCurrentPage, type ColumnLayout, type ColumnView } from "./pageColumn";
 
 /**
  * The pieces of the phone plan's page column (PlanView with `column`) that
@@ -71,8 +71,10 @@ export function ColumnWatch({ transform, layout, boxHeight, current, hold, onCur
     const held = hold.value;
     const landed = Boolean(held && Math.abs(view.y - held.y) < 0.5);
     const index = held ? held.index : pickCurrentPage(layout, view, boxHeight, current.value);
-    const range = mountedPages(layout, view, boxHeight);
-    return { index, landed, first: range ? Math.min(range.first, index) : -1, last: range ? Math.max(range.last, index) : -1 };
+    // The page a move lands on draws early, but a far jump never mounts
+    // every page between (at most mountedPages' 8).
+    const range = mountedWithHeld(mountedPages(layout, view, boxHeight), index, layout.tops.length);
+    return { index, landed, first: range ? range.first : -1, last: range ? range.last : -1 };
   }, (next, previous) => {
     if (next.landed) hold.value = null;
     if (next.index >= 0 && next.index !== previous?.index) {

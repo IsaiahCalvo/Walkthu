@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   COLUMN_GAP, columnFit, columnLayout, columnMetrics, columnMinScale, PHONE_COLUMN, WIDE_COLUMN, easeOutCubic, keepAnchor, mountedPages, pageAtPoint,
-  pageLandingY, pageView, pickCurrentPage, planPageGlide, sourcePoint,
+  pageLandingY, pageView, pickCurrentPage, planPageGlide, sourcePoint, pageInView, mountedWithHeld, canLeaveForTouch,
 } from "./pageColumn";
 
 describe("columnLayout (Survey's phone column: 12px gaps, 14px sides, 390px cap)", () => {
@@ -157,5 +157,40 @@ describe("keepAnchor (a page's shape arrives without the view jumping)", () => {
     const view = { scale: 1, x: 0, y: -(before.tops[1]! + 40) };
     const kept = keepAnchor(before, after, view, 1, box);
     expect(-kept.y).toBeCloseTo(after.tops[1]! + 40);
+  });
+});
+
+describe("pageInView (Survey's revealUndoneHistoryPage: Undo shows the page it changes)", () => {
+  const layout = columnLayout(375, [1, 1, 1]);
+  it("counts a page with any of it 40pt inside the view, and none outside", () => {
+    // Page 0 at 12..359, page 1 at 371..718: a 600pt view at the top.
+    expect(pageInView(layout, 0, { scale: 1, x: 0, y: 0 }, 600)).toBe(true);
+    expect(pageInView(layout, 1, { scale: 1, x: 0, y: 0 }, 600)).toBe(true);
+    expect(pageInView(layout, 2, { scale: 1, x: 0, y: 0 }, 600)).toBe(false);
+    // Page 1's top 30pt above the foot: within the 40pt margin, so not shown.
+    expect(pageInView(layout, 1, { scale: 1, x: 0, y: -(371 - 570) }, 600)).toBe(false);
+    expect(pageInView(layout, 0, { scale: 1, x: 0, y: -340 }, 600)).toBe(false);
+    expect(pageInView(layout, 7, { scale: 1, x: 0, y: 0 }, 600)).toBe(false);
+  });
+});
+
+describe("mountedWithHeld (a page move never mounts every page between)", () => {
+  it("adds the landing page to a short run", () => {
+    expect(mountedWithHeld({ first: 0, last: 2 }, 4, 40)).toEqual({ first: 0, last: 4 });
+    expect(mountedWithHeld(null, 4, 40)).toEqual({ first: 4, last: 4 });
+  });
+  it("keeps only 8 pages round the landing page on a far jump", () => {
+    expect(mountedWithHeld({ first: 0, last: 2 }, 30, 40)).toEqual({ first: 27, last: 34 });
+    expect(mountedWithHeld({ first: 0, last: 2 }, 39, 40)).toEqual({ first: 32, last: 39 });
+    expect(mountedWithHeld({ first: 30, last: 32 }, 0, 40)).toEqual({ first: 0, last: 7 });
+  });
+});
+
+describe("canLeaveForTouch (a touch on another page never throws work away)", () => {
+  it("refuses while a change, corners or a callout's text are open", () => {
+    expect(canLeaveForTouch({ dirty: false, corners: 0, draft: false })).toBe(true);
+    expect(canLeaveForTouch({ dirty: true, corners: 0, draft: false })).toBe(false);
+    expect(canLeaveForTouch({ dirty: false, corners: 2, draft: false })).toBe(false);
+    expect(canLeaveForTouch({ dirty: false, corners: 0, draft: true })).toBe(false);
   });
 });

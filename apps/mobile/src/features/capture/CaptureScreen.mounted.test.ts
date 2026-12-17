@@ -19,7 +19,7 @@ vi.mock("react", async () => {
 
 const fx = vi.hoisted(() => ({
   loadComments: vi.fn(), postComment: vi.fn(),
-  saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), column: vi.fn(), undo: vi.fn(),
+  saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), column: vi.fn(), undo: vi.fn(), draft: vi.fn(),
   webCheck: vi.fn(), openWeb: vi.fn(), writes: vi.fn(), channel: vi.fn(),
   zoom: vi.fn(), audioStatus: vi.fn(), order: vi.fn(), cachedLayout: vi.fn(), writeStorage: vi.fn(), recording: vi.fn(), audioRange: vi.fn(), sync: vi.fn(), shareState: vi.fn(), clipboard: vi.fn(),
   start: vi.fn(), stop: vi.fn(), back: vi.fn(), onClose: vi.fn(), background: vi.fn(), backHandler: vi.fn(() => ({ remove: vi.fn() })),
@@ -211,7 +211,7 @@ vi.mock("./usePlanMarks", () => ({
       const next = change(row);
       if (next) return fx.markUpdate(mark, next);
     }, duplicate: fx.markDuplicate,
-    draft: null, refresh: vi.fn(), setDraft: vi.fn(),
+    draft: fx.draft() ?? null, refresh: vi.fn(), setDraft: vi.fn(),
   }),
 }));
 vi.mock("./planUpload", () => ({}));
@@ -1935,7 +1935,7 @@ type ColumnProps = {
   nodesFor: (page: number) => { id: string }[];
   onCurrentPage: (page: number) => void;
   onActivatePage: (page: number) => boolean;
-  jump: { pageIndex: number; key: number } | null;
+  jump: { pageIndex: number; key: number; reveal?: boolean } | null;
 };
 const lastColumn = () => fx.column.mock.calls.at(-1)![0] as ColumnProps;
 const pageInUse = () => fx.column.mock.calls.at(-1)![1] as number;
@@ -1980,4 +1980,43 @@ it("makes the page a touch begins on the one in use", async () => {
   // The count stays on the page with the most of it on screen.
   expect(screen.getByRole("button", { name: "Page 1 of 2. Go to page" })).toBeTruthy();
   expect(lastColumn().onActivatePage(7)).toBe(false);
+});
+
+// Review (KAL-950): Undo acted on the page in use, which follows the counter,
+// not on the user's last change. Survey's history covers the whole document
+// and its Undo shows the page it changes.
+it.each(["undo", "redo"] as const)("%s acts on the page of the last change: it becomes the page in use and is revealed", async direction => {
+  fx.history.mockReturnValue(direction === "undo" ? { undo: [0], redo: [] } : { undo: [], redo: [0] });
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  act(() => lastColumn().onCurrentPage(1));
+  await waitFor(() => expect(pageInUse()).toBe(1));
+  tap(direction === "undo" ? "Undo markup" : "Redo markup");
+  expect(fx.undo).toHaveBeenCalledWith(direction);
+  expect(pageInUse()).toBe(0);
+  // The column glides there only when none of page 1 is on screen.
+  expect(lastColumn().jump).toMatchObject({ pageIndex: 0, reveal: true });
+  // The count still follows the screen, and the page stays in use till it moves.
+  expect(screen.getByRole("button", { name: "Page 2 of 2. Go to page" })).toBeTruthy();
+});
+
+// Review (KAL-950): a touch on a neighbouring page threw away work in progress.
+it("keeps the page in use while a measurement's corners or a callout's text are open", async () => {
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  tap("Measure");
+  tap("Draw on test plan");
+  expect(lastColumn().onActivatePage(1)).toBe(false);
+  expect(pageInUse()).toBe(0);
+  cleanup();
+  fx.draft.mockReturnValue([{ xPct: 0.2, yPct: 0.2 }]);
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  expect(lastColumn().onActivatePage(1)).toBe(false);
+  fx.draft.mockReturnValue(null);
+  cleanup();
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  act(() => { expect(lastColumn().onActivatePage(1)).toBe(true); });
+  expect(pageInUse()).toBe(1);
 });

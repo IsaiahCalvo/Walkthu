@@ -147,6 +147,7 @@ import { masterAudioCaptureFailureCopy } from "./masterAudioCapture";
 import { runBack, type BackLayer } from "./backLayers";
 import { useScreenBack } from "@/lib/backStack";
 import { dockHeight } from "./sheetMotion";
+import { canLeaveForTouch } from "./pageColumn";
 
 function chooseBackgroundRecording(): Promise<boolean> {
   // A choice, not a loss: the action is the plain (not red) button.
@@ -323,7 +324,7 @@ export function CaptureScreen({
   // nothing is held, or moves to a page a touch begins on.
   const [viewPage, setViewPage] = useState<number | null>(null);
   const viewPosition = viewPage === null ? position : positions.get(viewPage) ?? position;
-  const [pageJump, setPageJump] = useState<{ pageIndex: number; key: number } | null>(null);
+  const [pageJump, setPageJump] = useState<PlanColumn["jump"]>(null);
   const followedPage = useRef<number | null>(null);
   const centerWidth = screenWidth - insets.left - insets.right - 180;
   // Survey grows the pill with the page count, max(90, 60 + digits x 16), so
@@ -872,7 +873,7 @@ export function CaptureScreen({
   useEffect(() => {
     if (viewPage === null || !pageIdle || followedPage.current === viewPage) return;
     followedPage.current = viewPage;
-    if (viewPage !== pageIndex && positions.has(viewPage)) setPickedPage(viewPage);
+    if (viewPage !== pageIndex && positions.has(viewPage)) leavePage(viewPage, true);
   }, [viewPage, pageIdle]); // eslint-disable-line react-hooks/exhaustive-deps
   const editedNote = notes.find(note => note.id === selectedNoteId);
   // A sync can move a node to another floor while the keyboard is up.
@@ -1490,10 +1491,11 @@ export function CaptureScreen({
   const selectedMedia = selectedNodeId ? media.filter((item) => item.node_id === selectedNodeId) : [];
   const selectedNotes = notes.filter((note) => (selectedNodeId ? note.node_id === selectedNodeId : !note.node_id));
 
-  function leavePage(next: number | null) {
+  /** `follow`: the page in use follows the page on screen; a Node move's Undo notice stays. */
+  function leavePage(next: number | null, follow = false) {
     viewId.current++;
     setPlanFocus(null);
-    setLastMove(null);
+    if (!follow) setLastMove(null);
     cancelNoteEditing();
     annotations.setDraft(null);
     setSelectedNodeId(null);
@@ -1511,14 +1513,32 @@ export function CaptureScreen({
     setPageJump(next === null ? null : current => ({ pageIndex: next, key: (current?.key ?? 0) + 1 }));
   }
 
-  // A touch began on another page of the column. Not while a mark's change is
-  // unsaved (the arrows wait for it too).
+  // A touch began on another page of the column. Not while work on the page
+  // in use would be lost: a mark's unsaved change (the arrows wait for it
+  // too), a polygon's or measurement's corners, or a callout's text.
   function activatePage(next: number) {
     if (next === pageIndex) return true;
-    if (dirtyAdjustment || !positions.has(next)) return false;
+    if (!canLeaveForTouch({ dirty: Boolean(dirtyAdjustment), corners: corners.length, draft: annotations.draft !== null })
+      || !positions.has(next)) return false;
     followedPage.current = viewPage;
     leavePage(next);
     return true;
+  }
+
+  // Survey's history covers the whole document: Undo and Redo act on the
+  // floor's newest step, whichever page it is on. That page becomes the one
+  // in use, and the column glides to it when none of it is on screen
+  // (Survey's revealUndoneHistoryPage).
+  function stepHistory(direction: "undo" | "redo") {
+    const target = annotations.history[direction].at(-1);
+    if (typeof target === "number" && positions.has(target)) {
+      if (target !== pageIndex) {
+        followedPage.current = viewPage;
+        leavePage(target);
+      }
+      setPageJump(current => ({ pageIndex: target, key: (current?.key ?? 0) + 1, reveal: true }));
+    }
+    annotations.restoreHistory(direction);
   }
 
   function tapNode(node: LocalNode) {
@@ -1747,11 +1767,11 @@ export function CaptureScreen({
           </IconButton>
         </View>
         <IconButton label="Undo markup" disabled={Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.undo.length}
-          onPress={() => annotations.restoreHistory("undo")} style={[styles.headerButton, { paddingLeft: 8 }]}>
+          onPress={() => stepHistory("undo")} style={[styles.headerButton, { paddingLeft: 8 }]}>
           <SurveyIcon name="undo" size={VIEWER.undoGlyph} color={colors.ink} />
         </IconButton>
         <IconButton label="Redo markup" disabled={Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.redo.length}
-          onPress={() => annotations.restoreHistory("redo")} style={[styles.headerButton, { paddingRight: 8 }]}>
+          onPress={() => stepHistory("redo")} style={[styles.headerButton, { paddingRight: 8 }]}>
           <SurveyIcon name="redo" size={VIEWER.undoGlyph} color={colors.ink} />
         </IconButton>
       </View>
