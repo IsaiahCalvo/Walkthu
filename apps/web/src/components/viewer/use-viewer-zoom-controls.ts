@@ -66,6 +66,15 @@ export function phoneGlideOn(): boolean {
   return isPhoneWidth() && !prefersReducedMotion();
 }
 
+/**
+ * A zoom button, a zoom key or a fit glides there on the desk too, as
+ * Survey's does (PDFViewer.jsx zoomIn: setScale(next, { animate: true }),
+ * zoomGlide.js 220 ms ease out; KAL-953). Reduce motion lands at once.
+ */
+export function zoomGlideOn(): boolean {
+  return !prefersReducedMotion();
+}
+
 export function useViewerZoomControls({
   viewportRef,
   zoomLayerRef,
@@ -78,8 +87,8 @@ export function useViewerZoomControls({
   notifyViewerInteraction,
   debugLogs = false,
 }: UseViewerZoomControlsArgs) {
-  // Phone: the view glides to each step and fit, as Survey's phone does
-  // (transform-glide.ts). The desktop still lands at once.
+  // The view glides to each step and fit, as Survey's does on the phone and
+  // the desk (transform-glide.ts).
   const liveRef = useRef(applyLiveTransform);
   useEffect(() => {
     liveRef.current = applyLiveTransform;
@@ -96,7 +105,7 @@ export function useViewerZoomControls({
 
   const applyZoomButton = useCallback(
     (computeNext: (oldScale: number) => number) => {
-      const glideOn = phoneGlideOn();
+      const glideOn = zoomGlideOn();
       const viewport = viewportRef.current;
       if (!viewport) return;
       const cw = viewport.clientWidth;
@@ -234,7 +243,7 @@ export function useViewerZoomControls({
         applyZoomButton(() => 1);
       } else {
         notifyViewerInteraction();
-        if (phoneGlideOn()) glider().glideTo(next);
+        if (zoomGlideOn()) glider().glideTo(next);
         else applyLiveTransform(next, { immediate: true });
         recordViewerPerfEvent("zoom", {
           source: mode,

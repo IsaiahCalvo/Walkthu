@@ -89,11 +89,13 @@ describe("phone zoom steps glide, as Survey's phone does", () => {
     expect(calls.at(-1)?.scale).toBeCloseTo(1.5625);
   });
 
-  it("lands at once on a desk, at the desk's 1.2x", () => {
+  it("glides on a desk too, as Survey's does, to the desk's 1.2x", () => {
     phone.on = false;
     const { result, calls } = setup();
     act(() => result.current.onZoomIn());
-    expect(calls).toEqual([{ scale: 1.2, immediate: true }]);
+    act(() => runFrames(400));
+    expect(calls.length).toBeGreaterThan(2);
+    expect(calls.at(-1)).toEqual({ scale: 1.2, immediate: true });
   });
 
   it("lands at once on a phone set to reduce motion", () => {
