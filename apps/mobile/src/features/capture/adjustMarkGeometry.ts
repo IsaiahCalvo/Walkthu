@@ -194,3 +194,25 @@ export function closestGrip(hit: Anchor, anchors: Anchor[], dx: number, dy: numb
   }
   return best;
 }
+
+/**
+ * A point on the plan's canvas (screen points) as a fraction of the source
+ * page, before the page's display rotation: the inverse of handlePosition's
+ * mapping, so a touch on the selection box can be hit-tested like a tap on
+ * the page itself.
+ */
+export function screenToSource(x: number, y: number, t: Transform, page: Frame, rotation = 0) {
+  const fx = (x - t.x) / (t.scale * page.width), fy = (y - t.y) / (t.scale * page.height);
+  return turnPoint(fx, fy, (360 - rotation) % 360);
+}
+
+/** The middle of two touches on the canvas and their spread, for a pinch handed on to the plan. */
+export function twoTouchFrame(touches: readonly { pageX: number; pageY: number }[], offset: { x: number; y: number }) {
+  const [a, b] = touches;
+  if (!a || !b) return null;
+  return {
+    x: (a.pageX + b.pageX) / 2 - offset.x,
+    y: (a.pageY + b.pageY) / 2 - offset.y,
+    scale: Math.max(1, Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY)),
+  };
+}

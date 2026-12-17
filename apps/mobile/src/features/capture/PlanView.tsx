@@ -5,7 +5,8 @@ import type { PaperSize } from "./pageMeasure";
 import { createMarkupPointerGuard } from "./stylus-palm-guard";
 import { Button } from "@/components/ui";
 import { batchBounds, marksInGesture, selectionOutline, type BatchGesture } from "./markBatch";
-import { MarkAdjustment, type SelectionActions } from "./MarkAdjustment";
+import { MarkAdjustment, type PlanPassThrough, type SelectionActions } from "./MarkAdjustment";
+import { screenToSource } from "./adjustMarkGeometry";
 import { LONG_PRESS_MS, SELECTION_BLUE } from "./selectionStyle";
 import { PlanMarks } from "./PlanMarks";
 import { finishEraserPath, markPoint, makeStroke, MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type PlanMark } from "./marks";
@@ -25,7 +26,7 @@ import {
   usePanGesture, usePinchGesture, useSimultaneousGestures,
 } from "react-native-gesture-handler";
 import Animated, { cancelAnimation, defineAnimation, type AnimationObject, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
+import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { turnPoint, turnedFrame, unturnTravel, type PlanSheet } from "@/lib/planLayout";
 import { planImageUri } from "@/lib/planImage";
@@ -320,6 +321,27 @@ export function PlanView({
     transform.value = withPlanRelease(motion);
   };
 
+  // The same pan, pinch and settle as the plan's gestures, for touches the
+  // selection box hands on (MarkAdjustment's PlanPassThrough).
+  const panStep = (dx: number, dy: number) => {
+    "worklet";
+    cancelAnimation(transform);
+    lastPan.value = performance.now();
+    const current = elasticPlan(transform.value, pageSize, box, true);
+    transform.value = elasticPlan({ ...current, x: current.x + dx, y: current.y + dy }, pageSize, box);
+  };
+  const pinchStep = (from: { x: number; y: number; scale: number }, to: { x: number; y: number; scale: number }) => {
+    "worklet";
+    cancelAnimation(transform);
+    lastPan.value = -1;
+    transform.value = pinchPlan(transform.value, from, to, to.scale / from.scale, pageSize, box);
+    pinchStart.value = to;
+  };
+  const settleStep = () => {
+    "worklet";
+    release();
+  };
+
   const pinch = usePinchGesture({
     enabled: Boolean(page),
     cancelsTouchesInView: !tracing,
@@ -598,6 +620,44 @@ export function PlanView({
     strokes.push(paintStroke(makeStroke(drawTool, preview, "", frame.width), paint));
   }
 
+  // A tap at a point of the source page (fractions): pick the mark there,
+  // else the page's own tap (place a Node, or clear the selection).
+  function tapSource(x: number, y: number) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    const point = markPoint(x, y);
+    if (canPick && pickMark && onSelectMark &&
+        x >= 0 && x <= 1 && y >= 0 && y <= 1) {
+      const zoom = transform.get().scale;
+      const hit = pickMark(point, frame.width * zoom, frame.height * zoom, zoom);
+      if (hit) {
+        onSelectMark(hit);
+        return;
+      }
+    }
+    onTapPage(point.xPct, point.yPct);
+  }
+
+  // The selection box sits beside the plan's gesture detector, so what is
+  // not for the selected mark is handed back here: a hit test against the
+  // mark, a tap, a pan and a pinch, run with the plan's own math.
+  const passThrough: PlanPassThrough = {
+    hits: (x, y) => {
+      if (!pickMark || !adjusting) return true;
+      const t = transform.get();
+      const at = screenToSource(x, y, t, pageSize, rotation);
+      if (!(at.x >= 0 && at.x <= 1 && at.y >= 0 && at.y <= 1)) return false;
+      return pickMark(markPoint(at.x, at.y), frame.width * t.scale, frame.height * t.scale, t.scale)?.id === adjusting.id;
+    },
+    tapAt: (x, y) => {
+      if (tracing || held || dragging) return;
+      const at = screenToSource(x, y, transform.get(), pageSize, rotation);
+      tapSource(at.x, at.y);
+    },
+    pan: (dx, dy) => scheduleOnUI(panStep, dx, dy),
+    pinch: (from, to) => scheduleOnUI(pinchStep, from, to),
+    settle: () => scheduleOnUI(settleStep),
+  };
+
   return (
     <View style={styles.canvas} onLayout={onLayout}>
       {!floorId ? (
@@ -640,19 +700,7 @@ export function PlanView({
                   // This responder is inside the transformed frame, so the
                   // location is already in the unrotated source page.
                   const { locationX, locationY } = event.nativeEvent;
-                  const x = locationX / frame.width, y = locationY / frame.height;
-                  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-                  const point = markPoint(x, y);
-                  if (canPick && pickMark && onSelectMark &&
-                      x >= 0 && x <= 1 && y >= 0 && y <= 1) {
-                    const zoom = transform.get().scale;
-                    const hit = pickMark(point, frame.width * zoom, frame.height * zoom, zoom);
-                    if (hit) {
-                      onSelectMark(hit);
-                      return;
-                    }
-                  }
-                  onTapPage(point.xPct, point.yPct);
+                  tapSource(locationX / frame.width, locationY / frame.height);
                 }}
                 style={[(blank || !uri) && styles.page, frame]}
               >
@@ -711,7 +759,7 @@ export function PlanView({
             adjustment.onChange?.(stroke !== adjusting.stroke);
             setEdit({ original: adjusting, stroke });
           }}
-          close={adjustment.close} save={stroke => adjustment.save(stroke)} />
+          close={adjustment.close} save={stroke => adjustment.save(stroke)} plan={passThrough} />
       ) : null}
     </View>
   );

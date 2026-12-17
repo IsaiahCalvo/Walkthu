@@ -1,7 +1,8 @@
 import { updatedPlanMark } from "./markSelection";
-import { expect, it } from "vitest";
-import { adjustmentGrips, closestGrip, dragMark, handlePosition } from "./adjustMarkGeometry";
+import { describe, expect, it } from "vitest";
+import { adjustmentGrips, closestGrip, dragMark, handlePosition, screenToSource, twoTouchFrame } from "./adjustMarkGeometry";
 import { makeStroke, markPoint } from "./marks";
+import { turnPoint } from "@/lib/planLayout";
 
 const view = { width: 1000, height: 600, rotation: 0 };
 const page = { width: 390, height: 680 };
@@ -141,4 +142,26 @@ it("keeps a curved arrow selectable after moving it all the way to an edge", asy
       expect(Math.max(p.xPct, p.yPct)).toBeLessThanOrEqual(1);
     }
   }
+});
+
+describe("screenToSource", () => {
+  it("inverts the selection's screen mapping at every page rotation", () => {
+    const t = { x: 30, y: -12, scale: 2.5 };
+    const page = { width: 300, height: 200 };
+    for (const rotation of [0, 90, 180, 270]) {
+      const shown = turnPoint(0.2, 0.7, rotation);
+      const x = shown.x * t.scale * page.width + t.x, y = shown.y * t.scale * page.height + t.y;
+      const back = screenToSource(x, y, t, page, rotation);
+      expect(back.x).toBeCloseTo(0.2);
+      expect(back.y).toBeCloseTo(0.7);
+    }
+  });
+});
+
+describe("twoTouchFrame", () => {
+  it("gives the canvas midpoint and spread of two touches", () => {
+    expect(twoTouchFrame([{ pageX: 110, pageY: 220 }, { pageX: 150, pageY: 250 }], { x: 10, y: 20 }))
+      .toEqual({ x: 120, y: 215, scale: 50 });
+    expect(twoTouchFrame([{ pageX: 1, pageY: 1 }], { x: 0, y: 0 })).toBeNull();
+  });
 });
