@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
+import { createPanVelocityTracker, panEventTime } from "@/vendor/survey-viewer-motion/panMomentum";
 
 /**
  * Plan 02-23 — click-and-drag pan on a virtual-canvas viewport.
@@ -29,7 +30,21 @@ export function usePanDrag(
   ref: RefObject<HTMLElement | null>,
   enabled: boolean,
   onPan: (dx: number, dy: number) => void,
+  /**
+   * The button came up: the drag's release speed (px/ms, pointer direction),
+   * measured as Survey's is (panMomentum.js: the last 50 ms, faded by a rest
+   * before letting go, carried further for a fast flick). Zero is no flick.
+   */
+  onRelease?: (vx: number, vy: number) => void,
+  /** A press on the page: stop anything still gliding. */
+  onPress?: () => void,
 ): void {
+  const releaseRef = useRef(onRelease);
+  const pressRef = useRef(onPress);
+  useEffect(() => {
+    releaseRef.current = onRelease;
+    pressRef.current = onPress;
+  });
   useEffect(() => {
     if (!enabled) return;
     const el = ref.current;
@@ -39,6 +54,7 @@ export function usePanDrag(
     let lastX = 0;
     let lastY = 0;
     let prevBodyCursor = "";
+    const tracker = createPanVelocityTracker();
 
     function onMouseDown(e: MouseEvent) {
       // Left-click only.
@@ -53,9 +69,11 @@ export function usePanDrag(
       ) {
         return;
       }
+      pressRef.current?.();
       active = true;
       lastX = e.clientX;
       lastY = e.clientY;
+      tracker.start(e.clientX, e.clientY, panEventTime(e));
       prevBodyCursor = document.body.style.cursor;
       document.body.style.cursor = "grabbing";
       window.addEventListener("mousemove", onMouseMove);
@@ -68,14 +86,17 @@ export function usePanDrag(
       const dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
+      tracker.move(e.clientX, e.clientY, panEventTime(e));
       // Drag the canvas under the cursor: a rightward mouse move shifts
       // content right, so tx grows by dx (1:1 with cursor delta).
       onPan(dx, dy);
     }
 
-    function onMouseUp() {
+    function onMouseUp(e: MouseEvent) {
       if (!active) return;
       active = false;
+      const release = tracker.release(panEventTime(e));
+      releaseRef.current?.(release.vx, release.vy);
       document.body.style.cursor = prevBodyCursor;
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mouseup", onMouseUp);
@@ -88,6 +109,7 @@ export function usePanDrag(
       window.removeEventListener("mouseup", onMouseUp);
       // If the hook unmounts mid-drag, restore the body cursor.
       if (active) document.body.style.cursor = prevBodyCursor;
+      tracker.reset();
     };
   }, [ref, enabled, onPan]);
 }

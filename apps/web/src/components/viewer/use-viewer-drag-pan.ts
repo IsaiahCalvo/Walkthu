@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, type MutableRefObject, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type MutableRefObject, type RefObject } from "react";
+import { createPanMomentumRunner, type PanMomentumRunner } from "@/vendor/survey-viewer-motion/panMomentum";
+import { prefersReducedMotion } from "./transform-glide";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import { usePanDrag } from "./use-pan-drag";
 import { clampTransform, phoneTopInset, type ViewerTransform } from "./viewer-transform";
@@ -99,8 +101,33 @@ export function useViewerDragPan({
     scrollPerfRef,
     startPanFrameMonitor,
     transformRef,
+    viewportRef,
     viewportSizeRef,
   ]);
 
-  usePanDrag(viewportRef, enabled, onPan);
+  // Survey's Pan-tool drag glides on after the button comes up, with the
+  // same flick as a finger (panMomentum.js, PdfjsViewerContainer.jsx
+  // finishPan). The glide yields to anything else that moves the view.
+  const runnerRef = useRef<PanMomentumRunner | null>(null);
+  const onRelease = useCallback((vx: number, vy: number) => {
+    if (prefersReducedMotion()) return;
+    runnerRef.current ??= createPanMomentumRunner({
+      getScroll: () => ({ left: -transformRef.current.tx, top: -transformRef.current.ty }),
+      scrollBy: (dx, dy) => onPan(-dx, -dy),
+    });
+    runnerRef.current.start(vx, vy);
+  }, [onPan, transformRef]);
+  const onPress = useCallback(() => {
+    runnerRef.current?.cancel("press");
+  }, []);
+  useEffect(() => () => {
+    runnerRef.current?.cancel("unmount");
+  }, []);
+  useEffect(() => {
+    // A new pan source replaces the runner's write target.
+    runnerRef.current?.cancel("rebind");
+    runnerRef.current = null;
+  }, [onPan]);
+
+  usePanDrag(viewportRef, enabled, onPan, onRelease, onPress);
 }
