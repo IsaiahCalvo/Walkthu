@@ -66,6 +66,13 @@ vi.mock("react-native-reanimated", async () => {
       return useRef({ value: initial, get() { return this.value; }, set(value: unknown) { this.value = value; } }).current;
     },
     useAnimatedStyle: (get: () => object) => get(), withTiming: (value: unknown) => value,
+    // A glide lands on its target at once here.
+    defineAnimation(_target: unknown, factory: () => { current: unknown; onStart: (...args: unknown[]) => void; onFrame: (...args: unknown[]) => boolean }) {
+      const animation = factory();
+      animation.onStart(animation, animation.current, 0);
+      animation.onFrame(animation, 10_000);
+      return animation.current;
+    },
     useAnimatedReaction: () => {},
   };
 });

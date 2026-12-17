@@ -62,7 +62,7 @@ import {
 import { Button, IconButton, SectionLabel, Sheet, useFocusWhenOpen } from "@/components/ui";
 import { toast } from "@/components/toastStore";
 import { confirm } from "@/components/dialogStore";
-import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
+import { railGroupGlideConfig, useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { fonts, radii, radius } from "@/theme";
 import { ICON_STROKE, SHEET, VIEWER, avatarInitials, pagePillParts, viewerToastChrome } from "@/phoneLayout";
 import { makeStyles, useTheme } from "@/appearance";
@@ -625,7 +625,8 @@ export function CaptureScreen({
     ["Page scale", "measureScale"], ["Length", "measureLength"], ["Polylength", "measurePolylength"],
     ["Perimeter", "measurePerimeter"], ["Area", "measureArea"], ["Angle", "measureAngle"],
   ] as const;
-  useLayoutGlide(drawTray ? group?.[0] ?? "measure" : "", reduceMotion);
+  // Survey's rail group: 200ms ease in out, each tool growing in from its slot.
+  useLayoutGlide(drawTray ? group?.[0] ?? "measure" : "", reduceMotion, "", railGroupGlideConfig);
   function railChoice(label: string, icon: SurveyIconName, active: boolean, pick: () => void, disabled = false) {
     return <IconButton key={label} label={label} active={active} disabled={disabled || dirtyAdjustment}
       style={styles.railButton} onPress={pick}>

@@ -7,13 +7,13 @@ vi.mock("react-native", () => ({
   AccessibilityInfo: { isReduceMotionEnabled: async () => false, addEventListener: () => ({ remove() {} }) },
   Easing: { bezier: (...points: number[]) => ({ points }) },
   LayoutAnimation: {
-    Types: { easeOut: "easeOut" },
-    Properties: { opacity: "opacity" },
+    Types: { easeOut: "easeOut", easeInEaseOut: "easeInEaseOut" },
+    Properties: { opacity: "opacity", scaleXY: "scaleXY" },
     configureNext: vi.fn(),
   },
 }));
 
-import { MOTION_COLLAPSE_MS, MOTION_SLIDE_MS, layoutGlideConfig, layoutKeyChanged } from "./motion";
+import { MOTION_COLLAPSE_MS, MOTION_SLIDE_MS, layoutGlideConfig, layoutKeyChanged, railGroupGlideConfig } from "./motion";
 
 const here = resolve(fileURLToPath(import.meta.url), "..");
 const source = (file: string) => readFileSync(resolve(here, file), "utf8");
@@ -26,6 +26,15 @@ describe("native layout glide (KAL-865)", () => {
       create: { type: "easeOut", property: "opacity" },
       update: { type: "easeOut" },
       delete: { type: "easeOut", property: "opacity" },
+    });
+  });
+
+  it("opens and switches a rail tool group on Survey's 200ms ease in out, each tool growing from its slot", () => {
+    expect(railGroupGlideConfig()).toEqual({
+      duration: 200,
+      create: { type: "easeInEaseOut", property: "scaleXY" },
+      update: { type: "easeInEaseOut" },
+      delete: { type: "easeInEaseOut", property: "scaleXY" },
     });
   });
 

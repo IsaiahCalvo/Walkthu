@@ -93,6 +93,21 @@ export function layoutGlideConfig(): LayoutAnimationConfig {
 }
 
 /**
+ * Survey's rail tool group (mobile/useRailGroupMotion.js): the group's box
+ * opens, closes and changes height over 200ms ease in out, a tool that only
+ * the new group has grows in from its slot, one only the old group had goes
+ * out. LayoutAnimation's nearest: a 200ms ease in out with the tools fading.
+ */
+export function railGroupGlideConfig(): LayoutAnimationConfig {
+  return {
+    duration: 200,
+    create: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.scaleXY },
+    update: { type: LayoutAnimation.Types.easeInEaseOut },
+    delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.scaleXY },
+  };
+}
+
+/**
  * True when a layout key changed since the last commit (not on the first
  * one), within the same group: a sheet opening or switching is a group
  * change and slides on its own, so only changes inside one sheet glide.
@@ -110,10 +125,10 @@ export function layoutKeyChanged(
  * are). It is read while React renders that change, so the native layout of
  * the same commit glides. Reduce motion: the change lands at once.
  */
-export function useLayoutGlide(key: string, reduce: boolean, group = "") {
+export function useLayoutGlide(key: string, reduce: boolean, group = "", config: () => LayoutAnimationConfig = layoutGlideConfig) {
   const last = useRef<{ key: string; group: string } | null>(null);
   if (!reduce && layoutKeyChanged(last.current, { key, group })) {
-    LayoutAnimation.configureNext(layoutGlideConfig());
+    LayoutAnimation.configureNext(config());
   }
   useEffect(() => {
     last.current = { key, group };

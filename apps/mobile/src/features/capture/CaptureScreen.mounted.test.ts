@@ -162,7 +162,7 @@ vi.mock("lucide-react-native", () => ({
 }));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {}, type: {} }) }));
 vi.mock("@/theme", () => ({ fonts: {}, radii: {}, radius: {} }));
-vi.mock("@/lib/motion", () => ({ useLayoutGlide: vi.fn(), useReduceMotion: () => false }));
+vi.mock("@/lib/motion", () => ({ useLayoutGlide: vi.fn(), useReduceMotion: () => false, railGroupGlideConfig: () => ({}) }));
 vi.mock("@/lib/env", () => ({ mobileAppUrl: () => "https://walkthru.kalvoe.com" }));
 vi.mock("@/lib/releaseChannel", () => ({ mobileReleaseChannel: fx.channel, isMobileFeatureOn: (feature: string) => feature === "suite" }));
 vi.mock("@/lib/planImage", () => ({ planImageUri: async () => null, planPageCount: async () => 2, savePlanPagesForOffline: async () => null }));
