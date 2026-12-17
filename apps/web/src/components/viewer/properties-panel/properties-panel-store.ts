@@ -94,7 +94,12 @@ export const PROPERTIES_APPLY_EVENT = "walkthrough:properties-apply";
 
 export type PropertiesApplyDetail = {
   walkthroughId: string;
-  changes: Array<{ annotationId: string; stroke: unknown }>;
+  /**
+   * `paintOnly`: take only the look (colour, width, fill, ends, words' size
+   * and format) from `stroke` onto the mark as the page has it now
+   * (mergeMarkPaint), for a change built from an older read of the mark.
+   */
+  changes: Array<{ annotationId: string; stroke: unknown; paintOnly?: boolean }>;
 };
 
 export function requestPropertiesApply(detail: PropertiesApplyDetail) {

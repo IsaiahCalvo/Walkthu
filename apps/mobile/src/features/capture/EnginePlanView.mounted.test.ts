@@ -67,6 +67,8 @@ function props(overrides: Partial<EnginePlanViewProps> = {}): EnginePlanViewProp
     sheets: [{ pageIndex: 0 }, { pageIndex: 1, rotation: 90 }], pageIndex: 1,
     nodes: [node], nodeTypes: [], iconUrls: {}, marks: [], marksHidden: false,
     tool: "select", nodeTypeId: null, penOnly: false, readOnly: false, darkPages: false, selectedNodeId: null,
+    thinLines: "off", paper: "none",
+    styles: { tools: { pen: { color: "#000000", widthPx: 2 } }, eraser: { radiusPx: 10, mode: "entire" } },
     jump: null, focus: null, history: null,
     onTapNode: vi.fn(),
     onPlaceNode: vi.fn(async (p) => ({ ...node, id: "n2", page_index: p.pageIndex, x: p.xPct * 100, y: p.yPct * 100 })),
@@ -261,4 +263,118 @@ it("draws Category icons from copies under the page's root, and keeps Place Node
     view.rerender(h(EnginePlanView, { ...p, tool: "pen" }));
   });
   expect(received().filter((m) => m.type === "tool.set").at(-1)?.payload).toMatchObject({ tool: "pan" });
+});
+
+it("opens with native's palette, page looks and Stylus only, and sends each change", async () => {
+  const p = props({ penOnly: true, darkPages: true, thinLines: "medium", paper: "notebook" });
+  const view = await mount(p);
+  await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+  expect(received().find((m) => m.type === "walk.open")?.payload).toMatchObject({
+    penOnly: true,
+    darkPages: true,
+    thinLines: "medium",
+    paper: "notebook",
+    styles: { tools: { pen: { color: "#000000", widthPx: 2 } }, eraser: { radiusPx: 10, mode: "entire" } },
+  });
+  page.injected = [];
+  // The same palette in a new object sends nothing.
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, styles: JSON.parse(JSON.stringify(p.styles)) }));
+  });
+  expect(received().some((m) => m.type === "style.set")).toBe(false);
+  const styles = { tools: { pen: { color: "#ef4444", widthPx: 4 } }, eraser: { radiusPx: 16, mode: "entire" as const } };
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, styles, thinLines: "off", paper: "graph-quarter-in", penOnly: false }));
+  });
+  expect(received().find((m) => m.type === "style.set")?.payload).toEqual(styles);
+  expect(received().find((m) => m.type === "look.set")?.payload).toEqual({ darkPages: true, thinLines: "off", paper: "graph-quarter-in" });
+  expect(received().find((m) => m.type === "tool.set")?.payload).toMatchObject({ penOnly: false });
+});
+
+it("asks the page to pick a listed mark, set the page scale and pick several, once per ask", async () => {
+  const p = props();
+  const view = await mount(p);
+  await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+  const asks = { focusMark: { annotationId: "m1", key: 1 }, measureScale: { key: 1 }, selectMultiple: { key: 1 } };
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, ...asks }));
+  });
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, ...asks, tool: "pen" }));
+  });
+  expect(received().filter((m) => m.type === "view.focusMark").map((m) => m.payload)).toEqual([{ annotationId: "m1" }]);
+  expect(received().filter((m) => m.type === "measure.setScale")).toHaveLength(1);
+  expect(received().filter((m) => m.type === "select.multiple")).toHaveLength(1);
+});
+
+it("lets the iOS keyboard come up for the page's text boxes", async () => {
+  await mount();
+  expect(page.props).toMatchObject({ keyboardDisplayRequiresUserAction: false });
+});
+
+it("hands a Comment, a Counter tap and a Node's Undo to native", async () => {
+  const onCommentMark = vi.fn();
+  const onCountTap = vi.fn();
+  const onRestoreNode = vi.fn(async () => node);
+  const p = props({ onCommentMark, onCountTap, onRestoreNode });
+  await mount(p);
+  await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+  await fromPage("mark.comment", { annotationId: "m1", floorId: "f", pageIndex: 1 });
+  expect(onCommentMark).toHaveBeenCalledWith({ annotationId: "m1", floorId: "f", pageIndex: 1 });
+  const tap = { floorId: "f", pageIndex: 1, xPct: 0.5, yPct: 0.5, widthPx: 390, heightPx: 505 };
+  await fromPage("page.tap", tap);
+  // A tap on another floor's page isn't this screen's.
+  await fromPage("page.tap", { ...tap, floorId: "other" });
+  expect(onCountTap.mock.calls).toEqual([[tap]]);
+  await fromPage("node.restore", { nodeId: "n1" }, "w5");
+  expect(onRestoreNode).toHaveBeenCalledWith("n1");
+  expect(received().find((m) => m.type === "reply" && m.id === "w5")?.payload).toMatchObject({
+    ok: true,
+    value: { id: "n1", floorId: "f", xPct: 0.5, yPct: 0.25 },
+  });
+});
+
+it("refuses a Node's Undo where native has none", async () => {
+  await mount();
+  await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+  await fromPage("node.restore", { nodeId: "n1" }, "w6");
+  expect(received().find((m) => m.type === "reply" && m.id === "w6")?.payload).toMatchObject({ ok: false });
+});
+
+it("tells native which marks the page picked, and sends native's strip change for the page to save", async () => {
+  const onMarksSelected = vi.fn();
+  const p = props({ onMarksSelected });
+  const view = await mount(p);
+  await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+  await fromPage("marks.selected", { annotationIds: ["m1"] });
+  await fromPage("marks.selected", { annotationIds: ["m1", 7, ""] });
+  expect(onMarksSelected.mock.calls).toEqual([[["m1"]], [["m1"]]]);
+  const stroke = { points: [], color: "#ef4444", widthPx: 4 };
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, restyle: { annotationId: "m1", stroke, key: 1 } }));
+  });
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, restyle: { annotationId: "m1", stroke, key: 1 }, tool: "pen" }));
+  });
+  expect(received().filter((m) => m.type === "marks.restyle").map((m) => m.payload)).toEqual([{ annotationId: "m1", stroke }]);
+});
+
+
+it("sends each Counter number native built once, for the page to save as its own mark", async () => {
+  const p = props();
+  const stroke = (n: number) => ({ points: [{ xPct: 0.5, yPct: 0.5 }], color: "#000000", widthPx: 2, text: { kind: "text", value: `#${n}`, fontSizePx: 21 } });
+  const add = (key: number) => ({ key, floorId: "f1", pageIndex: 0, kind: "pen" as const, stroke: stroke(key) });
+  // Made before this opening: not sent to it.
+  const view = await mount({ ...p, adds: [add(1)] });
+  await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, adds: [add(1), add(2), add(3)] }));
+  });
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, adds: [add(1), add(2), add(3)], tool: "pen" }));
+  });
+  expect(received().filter((m) => m.type === "marks.add").map((m) => m.payload)).toEqual([
+    { floorId: "f1", pageIndex: 0, kind: "pen", stroke: stroke(2) },
+    { floorId: "f1", pageIndex: 0, kind: "pen", stroke: stroke(3) },
+  ]);
 });

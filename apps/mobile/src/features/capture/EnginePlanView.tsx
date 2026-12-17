@@ -14,6 +14,8 @@ import {
   bridgeToolFor,
   encodeBridgeMessage,
   type BridgeNode,
+  type BridgeStyles,
+  type BridgeThinLines,
   type BridgeTool,
   type NativeToWebPayloads,
   type NativeToWebType,
@@ -36,6 +38,11 @@ import { createCrashGate, routePhonePlanMessage } from "./phonePlanRouter";
 const READY_TIMEOUT_MS = 15_000;
 /** Once the floor is sent, the page paints within this, or the native plan screen takes over. */
 export const PAINT_TIMEOUT_MS = 15_000;
+
+/** A finished mark native built for the page to save as its own (Counter's number); each new key is sent once. */
+export type EngineMarkAdd = { key: number; floorId: string; pageIndex: number; kind: "pen" | "highlighter"; stroke: unknown };
+/** How many of the newest adds the screen keeps for the view (each is sent once, by key). */
+export const ENGINE_ADDS_KEPT = 20;
 
 export type EngineFallbackReason = "no-pack" | "bridge-version" | "no-source" | "too-large" | "crashed" | "timeout";
 
@@ -62,6 +69,11 @@ export type EnginePlanViewProps = {
   /** Marks are view only (not the walkthrough's owner, or archived); Nodes still place and move. */
   readOnly: boolean;
   darkPages: boolean;
+  /** The View card's Thin PDF lines and Paper (a web paper id, bridgePaperOf). */
+  thinLines: BridgeThinLines;
+  paper: string;
+  /** Native's palette and eraser (bridgeStylesOf). */
+  styles: BridgeStyles;
   selectedNodeId: string | null;
   /** Glide to this page; a new key asks again. */
   jump: { pageIndex: number; key: number } | null;
@@ -69,11 +81,29 @@ export type EnginePlanViewProps = {
   focus: { nodeId: string; key: number } | null;
   /** Undo / Redo from native's own buttons; a new key asks again. */
   history: { direction: "undo" | "redo"; key: number } | null;
+  /** Pick this mark and bring it into view (native's Annotations list); a new key asks again. */
+  focusMark?: { annotationId: string; key: number } | null;
+  /** Measure's Page scale: ask for the known distance on the page in view; a new key asks again. */
+  measureScale?: { key: number } | null;
+  /** The picked mark's new look from native's strip, saved by the page; a new key asks again. */
+  restyle?: { annotationId: string; stroke: unknown; key: number } | null;
+  /** Marks native built (Counter's numbers) for the page to save as its own; each new key is sent once. */
+  adds?: readonly EngineMarkAdd[];
+  /** More's "Select multiple marks": the page's Select with its lasso; a new key asks again. */
+  selectMultiple?: { key: number } | null;
   onTapNode: (nodeId: string) => void;
   onPlaceNode: (point: { pageIndex: number; xPct: number; yPct: number; nodeTypeId: string | null }) => Promise<LocalNode>;
   onMoveNode: (nodeId: string, xPct: number, yPct: number) => Promise<LocalNode>;
   /** False when the person kept the Node at the question. */
   onDeleteNode: (nodeId: string) => Promise<boolean>;
+  /** Bring back a Node the page's eraser deleted (Undo). */
+  onRestoreNode?: (nodeId: string) => Promise<LocalNode>;
+  /** A mark's Comment: native's comments sheet. */
+  onCommentMark?: (target: { annotationId: string; floorId?: string; pageIndex?: number }) => void;
+  /** The marks picked on the page. */
+  onMarksSelected?: (annotationIds: string[]) => void;
+  /** A tap on a page while Counter is the tool (page.tap, checked). */
+  onCountTap?: (tap: { floorId: string; pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number }) => void;
   onMutateMarks: (mutation: WebToNativePayloads["marks.mutate"]) => Promise<
     { ok: true; mutationId: string; annotations: unknown[]; marks: PlanMark[] } | { ok: false; reason: string }
   >;
@@ -229,6 +259,7 @@ export function EnginePlanView(props: EnginePlanViewProps) {
 
   // Open the floor once the page is ready and its file is known.
   const opened = useRef<string | null>(null);
+  const sentAdd = useRef(0);
   useEffect(() => {
     if (!ready || !source || source.kind === "none" || !pages.length) return;
     const identity = `${reloadKey}|${floorId}|${assetId}|${source.url}|${pages.map((p) => `${p.key}@${p.turn ?? 0}`).join(",")}`;
@@ -249,8 +280,13 @@ export function EnginePlanView(props: EnginePlanViewProps) {
       readOnly: current.readOnly,
       darkPages: current.darkPages,
       penOnly: current.penOnly,
+      thinLines: current.thinLines,
+      paper: current.paper,
+      styles: current.styles,
     };
     post("walk.open", open);
+    // Adds made for an earlier opening were sent then (or belong to it).
+    sentAdd.current = Math.max(sentAdd.current, props.adds?.at(-1)?.key ?? 0);
     setOpenCount((count) => count + 1);
     // The rest follow from here as they change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -278,9 +314,40 @@ export function EnginePlanView(props: EnginePlanViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.selectedNodeId]);
   useEffect(() => {
-    if (isOpen) post("look.set", { darkPages: props.darkPages });
+    if (isOpen) post("look.set", { darkPages: props.darkPages, thinLines: props.thinLines, paper: props.paper });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.darkPages]);
+  }, [props.darkPages, props.thinLines, props.paper]);
+  const stylesKey = JSON.stringify(props.styles);
+  useEffect(() => {
+    if (isOpen) post("style.set", calls.current.styles);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stylesKey]);
+  useEffect(() => {
+    if (isOpen && props.focusMark) post("view.focusMark", { annotationId: props.focusMark.annotationId });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.focusMark?.key]);
+  useEffect(() => {
+    if (isOpen && props.restyle) post("marks.restyle", { annotationId: props.restyle.annotationId, stroke: props.restyle.stroke });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.restyle?.key]);
+  const lastAddKey = props.adds?.at(-1)?.key ?? 0;
+  useEffect(() => {
+    if (!isOpen) return;
+    for (const add of props.adds ?? []) {
+      if (add.key <= sentAdd.current) continue;
+      sentAdd.current = add.key;
+      post("marks.add", { floorId: add.floorId, pageIndex: add.pageIndex, kind: add.kind, stroke: add.stroke });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastAddKey, isOpen]);
+  useEffect(() => {
+    if (isOpen && props.selectMultiple) post("select.multiple", {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.selectMultiple?.key]);
+  useEffect(() => {
+    if (isOpen && props.measureScale) post("measure.setScale", {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.measureScale?.key]);
   useEffect(() => {
     if (isOpen && props.jump) post("view.page", { pageKey: `${floorId}:${props.jump.pageIndex}` });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -321,6 +388,16 @@ export function EnginePlanView(props: EnginePlanViewProps) {
       return bridgeNodeOf(node, calls.current.floorId);
     },
     deleteNode: (nodeId: string) => calls.current.onDeleteNode(nodeId),
+    restoreNode: async (nodeId: string): Promise<BridgeNode> => {
+      const restore = calls.current.onRestoreNode;
+      if (!restore) throw new Error("Undo for a deleted Node isn't on the phone yet.");
+      return bridgeNodeOf(await restore(nodeId), calls.current.floorId);
+    },
+    comment: (target: { annotationId: string; floorId?: string; pageIndex?: number }) => calls.current.onCommentMark?.(target),
+    marksSelected: (annotationIds: string[]) => calls.current.onMarksSelected?.(annotationIds),
+    pageTap: (tap: { floorId: string; pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number }) => {
+      if (tap.floorId === calls.current.floorId) calls.current.onCountTap?.(tap);
+    },
     mutateMarks: async (mutation: WebToNativePayloads["marks.mutate"]) => {
       const result = await calls.current.onMutateMarks(mutation);
       if (!result.ok) throw new Error(result.reason);
@@ -383,6 +460,9 @@ export function EnginePlanView(props: EnginePlanViewProps) {
           setBuiltInZoomControls={false}
           textZoom={100}
           javaScriptEnabled
+          // The web's text tools focus their box from script after the tap
+          // lands (a save, a layout pass); iOS would keep the keyboard down.
+          keyboardDisplayRequiresUserAction={false}
           // The engine's own pinch; the WebView's page zoom stays off.
           scalesPageToFit={false}
           automaticallyAdjustContentInsets={false}

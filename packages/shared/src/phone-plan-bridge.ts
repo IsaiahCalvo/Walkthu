@@ -17,6 +17,13 @@
 // The version is bumped only when a message changes in a way an older
 // reader would misread. The page says its version in "ready"; native falls
 // back to its own plan screen when it doesn't speak that version.
+//
+// Adding a message type, or an optional field an older reader can leave
+// out, keeps the version: each side drops a type it doesn't know
+// (parseNativeToWeb / parseWebToNative) and ignores a field it doesn't
+// read. The tools round (KAL-953) added style.set, view.focusMark,
+// measure.setScale, select.multiple, marks.restyle, marks.add, page.tap, marks.selected, the measure tools, and the look, style and
+// comment fields marked "since the tools round" below, all that way.
 
 export const PHONE_PLAN_BRIDGE_VERSION = 1;
 
@@ -101,7 +108,13 @@ export type BridgeTool =
   | "shape-arrow"
   | "shape-polyline"
   | "shape-polygon"
-  | "shape-cloud";
+  | "shape-cloud"
+  // Since the tools round.
+  | "measure-length"
+  | "measure-area"
+  | "measure-perimeter"
+  | "measure-angle"
+  | "counter";
 
 export const BRIDGE_TOOLS: readonly BridgeTool[] = [
   "select",
@@ -119,9 +132,112 @@ export const BRIDGE_TOOLS: readonly BridgeTool[] = [
   "shape-polyline",
   "shape-polygon",
   "shape-cloud",
+  "measure-length",
+  "measure-area",
+  "measure-perimeter",
+  "measure-angle",
+  "counter",
 ];
 
 export type BridgeFit = "page" | "width";
+
+/**
+ * The measure tools (the web viewer's MeasureToolId). Since the tools round.
+ * Native's Length and Polylength are both "measure-length" (the web's Length
+ * takes as many corners as you tap).
+ */
+export const BRIDGE_MEASURE_TOOLS = ["measure-length", "measure-area", "measure-perimeter", "measure-angle"] as const;
+export type BridgeMeasureTool = (typeof BRIDGE_MEASURE_TOOLS)[number];
+
+/**
+ * True for a tool this side knows. A page reads tool.set and walk.open's tool
+ * through it and keeps its own tool for one it doesn't know (a tool added
+ * after it was built), rather than run an unknown name as a web tool.
+ */
+export function isBridgeTool(value: unknown): value is BridgeTool {
+  return typeof value === "string" && (BRIDGE_TOOLS as readonly string[]).includes(value);
+}
+
+/**
+ * Native's Counter (numbered text by tap). The web has no such tool: the page
+ * pans, and sends each tap on a page as "page.tap" for native to number.
+ * Since the tools round.
+ */
+export const BRIDGE_COUNTER_TOOL = "counter";
+
+/** The tools whose look native's palette sets (the web's stroke style store keys). Since the tools round. */
+export type BridgeStyleTool =
+  | "pen"
+  | "highlighter"
+  | "text"
+  | "callout"
+  | "shape-rect"
+  | "shape-ellipse"
+  | "shape-line"
+  | "shape-arrow"
+  | "shape-polyline"
+  | "shape-polygon"
+  | "shape-cloud";
+
+export const BRIDGE_STYLE_TOOLS: readonly BridgeStyleTool[] = [
+  "pen",
+  "highlighter",
+  "text",
+  "callout",
+  "shape-rect",
+  "shape-ellipse",
+  "shape-line",
+  "shape-arrow",
+  "shape-polyline",
+  "shape-polygon",
+  "shape-cloud",
+];
+
+export type BridgeLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
+
+/**
+ * One tool's look from native's palette, in the web's stroke style terms
+ * (stroke-style-store.ts StrokeToolStyle). Text and callout carry their
+ * words' size in `fontSizePx`; a callout's `widthPx` is its frame. Since the
+ * tools round.
+ */
+export type BridgeToolStyle = {
+  color: string;
+  widthPx: number;
+  opacity?: number;
+  lineStyle?: BridgeLineStyle;
+  fillColor?: string;
+  fillOpacity?: number;
+  startArrowhead?: string;
+  endArrowhead?: string;
+  fontSizePx?: number;
+  /** A callout's frame colour when it isn't its words' colour. */
+  borderColor?: string;
+  /** Text and callout words: the web's text format keys (bold, italic, ..., fontFamily, textAlign). */
+  textFormat?: Record<string, unknown>;
+};
+
+/** Native's eraser: Walkthru's phone eraser takes whole marks ("entire"). Since the tools round. */
+export type BridgeEraser = { radiusPx: number; mode: "partial" | "entire" };
+
+/** Every palette look native has, sent whole each time one changes. Since the tools round. */
+export type BridgeStyles = {
+  tools: Partial<Record<BridgeStyleTool, BridgeToolStyle>>;
+  eraser: BridgeEraser;
+};
+
+/** Survey's Thin PDF lines levels (thinLines.js), as the web and the phone save them. */
+export type BridgeThinLines = "off" | "thin" | "medium" | "thick";
+
+/**
+ * The View card's page looks. Since the tools round (darkPages before).
+ * `paper` is a web paper id (paper-overlays.ts), "none" for a plain page.
+ */
+export type BridgeLook = {
+  darkPages: boolean;
+  thinLines?: BridgeThinLines;
+  paper?: string;
+};
 
 /**
  * How long the page waits on "node.delete": native may ask the person first
@@ -157,6 +273,11 @@ export type WalkOpenPayload = {
   darkPages?: boolean;
   /** Only a pen draws; one finger pans (Survey's Annotate with: Stylus only). */
   penOnly?: boolean;
+  /** Since the tools round: Thin PDF lines and Paper (BridgeLook). */
+  thinLines?: BridgeThinLines;
+  paper?: string;
+  /** Since the tools round: native's palette (BridgeStyles). */
+  styles?: BridgeStyles;
 };
 
 /** Messages native sends to the page. */
@@ -172,7 +293,31 @@ export type NativeToWebPayloads = {
   "view.zoom": { percent: number };
   "view.page": { pageKey: string };
   "view.focusNode": { nodeId: string };
-  "look.set": { darkPages: boolean };
+  "look.set": BridgeLook;
+  /** Since the tools round: native's palette, whole. */
+  "style.set": BridgeStyles;
+  /** Since the tools round: pick this mark and bring it into view (native's Annotations list). */
+  "view.focusMark": { annotationId: string };
+  /** Since the tools round: native's Measure "Page scale" (the web's Measure menu Set scale). */
+  "measure.setScale": Record<string, never>;
+  /**
+   * Since the tools round: native's More "Select multiple marks": the web's
+   * Select with its lasso, so a finger drag picks marks instead of panning.
+   */
+  "select.multiple": Record<string, never>;
+  /**
+   * Since the tools round: native's strip changed the picked mark's look; the
+   * page takes the look (colour, width, fill, ends, words' size and format)
+   * from this stroke onto the mark as it has it now, and saves that as one of
+   * its own changes (one Undo step).
+   */
+  "marks.restyle": { annotationId: string; stroke: unknown };
+  /**
+   * Since the tools round: a finished mark native built (its Counter's
+   * number); the page saves it as one of its own new marks, through its own
+   * save, so the page's Undo takes it back.
+   */
+  "marks.add": { floorId: string; pageIndex: number; kind: "pen" | "highlighter"; stroke: unknown };
   "history.undo": Record<string, never>;
   "history.redo": Record<string, never>;
   reply: BridgeReply;
@@ -215,7 +360,16 @@ export type WebToNativePayloads = {
    * update, delete, restore operations). Reply value: the rows as saved.
    */
   "marks.mutate": { walkthroughId: string; mutationId: string; operations: unknown[] };
-  "mark.comment": { annotationId: string };
+  /** floorId and pageIndex since the tools round (a mark native hasn't read back yet). */
+  "mark.comment": { annotationId: string; floorId?: string; pageIndex?: number };
+  /** Since the tools round: the marks picked on the page (native's strip shows one picked mark's look). */
+  "marks.selected": { annotationIds: string[] };
+  /**
+   * Since the tools round: a tap on a page while native's Counter is the
+   * tool. `widthPx`/`heightPx` are the page's size at native's 100% (its width
+   * fits the screen), so native sizes the number as its own plan does.
+   */
+  "page.tap": { floorId: string; pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number };
   "history.state": { canUndo: boolean; canRedo: boolean };
   haptic: { kind: "light" | "medium" | "success" | "warning" };
   error: { message: string; fatal: boolean };
@@ -257,6 +411,12 @@ const NATIVE_TO_WEB: ReadonlySet<string> = new Set<NativeToWebType>([
   "view.page",
   "view.focusNode",
   "look.set",
+  "style.set",
+  "view.focusMark",
+  "measure.setScale",
+  "select.multiple",
+  "marks.restyle",
+  "marks.add",
   "history.undo",
   "history.redo",
   "reply",
@@ -275,6 +435,8 @@ const WEB_TO_NATIVE: ReadonlySet<string> = new Set<WebToNativeType>([
   "marks.create",
   "marks.mutate",
   "mark.comment",
+  "page.tap",
+  "marks.selected",
   "history.state",
   "haptic",
   "error",
@@ -349,6 +511,25 @@ export function bridgePagePoint(
   if (typeof point.pageIndex !== "number" || !Number.isInteger(point.pageIndex) || point.pageIndex < 0) return null;
   if (!isFraction(point.xPct) || !isFraction(point.yPct)) return null;
   return { floorId: point.floorId, pageIndex: point.pageIndex, xPct: point.xPct, yPct: point.yPct };
+}
+
+/** A Counter tap as the bridge carries it, checked (a place on a page and the page's positive size). */
+export function bridgePageTap(
+  payload: unknown,
+): { floorId: string; pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number } | null {
+  const point = bridgePagePoint(payload);
+  const size = payload as { widthPx?: unknown; heightPx?: unknown } | null;
+  if (!point || !size) return null;
+  const positive = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value > 0;
+  if (!positive(size.widthPx) || !positive(size.heightPx)) return null;
+  return { ...point, widthPx: size.widthPx, heightPx: size.heightPx };
+}
+
+const THIN_LINES: ReadonlySet<string> = new Set(["off", "thin", "medium", "thick"]);
+
+/** A Thin PDF lines level, or "off" for anything else. */
+export function bridgeThinLines(value: unknown): BridgeThinLines {
+  return typeof value === "string" && THIN_LINES.has(value) ? (value as BridgeThinLines) : "off";
 }
 
 export function bridgePageKey(floorId: string, pageIndex: number): string {

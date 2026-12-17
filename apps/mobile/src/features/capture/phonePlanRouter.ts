@@ -3,6 +3,7 @@
 // tested on its own; EnginePlanView wires it to the WebView.
 import {
   bridgePagePoint,
+  bridgePageTap,
   bridgeReply,
   bridgeVersionSupported,
   parseWebToNative,
@@ -24,7 +25,11 @@ export type PhonePlanHandlers = {
   deleteNode: (nodeId: string) => Promise<boolean>;
   restoreNode?: (nodeId: string) => Promise<BridgeNode>;
   mutateMarks: (mutation: WebToNativePayloads["marks.mutate"]) => Promise<{ mutationId: string; annotations: unknown[] }>;
-  comment?: (annotationId: string) => void;
+  comment?: (target: { annotationId: string; floorId?: string; pageIndex?: number }) => void;
+  /** The marks picked on the page. */
+  marksSelected?: (annotationIds: string[]) => void;
+  /** A tap on a page while native's Counter is the tool. */
+  pageTap?: (tap: { floorId: string; pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number }) => void;
   history?: (state: WebToNativePayloads["history.state"]) => void;
   haptic?: (kind: WebToNativePayloads["haptic"]["kind"]) => void;
   error?: (payload: WebToNativePayloads["error"]) => void;
@@ -95,6 +100,7 @@ export async function routePhonePlanMessage(raw: unknown, on: PhonePlanHandlers)
     case "node.restore":
       return answer(async () => {
         if (!on.restoreNode) throw new Error("Undo for a deleted Node isn't on the phone yet.");
+        if (typeof message.payload.nodeId !== "string" || !message.payload.nodeId) throw new Error("Node not found.");
         return on.restoreNode(message.payload.nodeId);
       });
     case "marks.create":
@@ -130,9 +136,26 @@ export async function routePhonePlanMessage(raw: unknown, on: PhonePlanHandlers)
       });
     case "marks.mutate":
       return answer(() => on.mutateMarks(message.payload));
-    case "mark.comment":
-      on.comment?.(message.payload.annotationId);
+    case "mark.comment": {
+      const { annotationId, floorId, pageIndex } = message.payload;
+      if (typeof annotationId !== "string" || !annotationId) return null;
+      on.comment?.({
+        annotationId,
+        ...(typeof floorId === "string" && floorId ? { floorId } : {}),
+        ...(Number.isSafeInteger(pageIndex) && (pageIndex as number) >= 0 ? { pageIndex } : {}),
+      });
       return null;
+    }
+    case "marks.selected": {
+      const ids = message.payload.annotationIds;
+      if (Array.isArray(ids)) on.marksSelected?.(ids.filter((id): id is string => typeof id === "string" && id.length > 0));
+      return null;
+    }
+    case "page.tap": {
+      const tap = bridgePageTap(message.payload);
+      if (tap) on.pageTap?.(tap);
+      return null;
+    }
     case "history.state":
       on.history?.(message.payload);
       return null;

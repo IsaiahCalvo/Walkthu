@@ -1,8 +1,19 @@
 // Native's records as the phone plan page on Survey's engine reads them
 // (KAL-953 step 2; packages/shared phone-plan-bridge). Pure maps.
-import type { BridgeMark, BridgeNode, BridgeNodeType, BridgeTool } from "@walkthrough/shared";
+import type {
+  BridgeMark,
+  BridgeNode,
+  BridgeNodeType,
+  BridgeStyleTool,
+  BridgeStyles,
+  BridgeTool,
+  BridgeToolStyle,
+} from "@walkthrough/shared";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import type { DrawTool, PlanMark } from "./marks";
+import type { MeasureKind } from "./pageMeasure";
+import type { PaperGuide } from "./PlanPaper";
+import { DEFAULT_ARROW_HEAD, paintFor, type PaintTool, type ToolPaints } from "./toolPaint";
 
 /** A Node as the page draws it. Native keeps Node places in percent; the bridge in fractions. */
 export function bridgeNodeOf(node: LocalNode, floorId: string): BridgeNode {
@@ -120,10 +131,116 @@ const DRAW_TOOLS: Partial<Record<DrawTool, BridgeTool>> = {
   callout: "callout",
 };
 
-/** Native's tool as the page's (the web viewer's own tool names). */
-export function bridgeToolOf(tool: string): BridgeTool {
+const MEASURE_TOOLS: Record<MeasureKind, BridgeTool> = {
+  // Page scale asks for the known distance on the page (measure.setScale);
+  // its "Draw a line" measures with Length.
+  "Page scale": "measure-length",
+  Length: "measure-length",
+  // The web's Length takes as many corners as you tap.
+  Polylength: "measure-length",
+  Perimeter: "measure-perimeter",
+  Area: "measure-area",
+  Angle: "measure-angle",
+};
+
+/** Native's tool as the page's (the web viewer's own tool names; Counter stays native's). */
+export function bridgeToolOf(tool: string, measureKind: MeasureKind = "Length"): BridgeTool {
   if (tool === "node") return "place-node";
   if (tool === "select") return "select";
   if (tool === "pan") return "pan";
+  if (tool === "measure") return MEASURE_TOOLS[measureKind] ?? "measure-length";
+  if (tool === "counter") return "counter";
   return DRAW_TOOLS[tool as DrawTool] ?? "pan";
+}
+
+const STYLE_TOOLS: ReadonlyArray<readonly [PaintTool, BridgeStyleTool]> = [
+  ["pen", "pen"],
+  ["highlighter", "highlighter"],
+  ["text", "text"],
+  ["callout", "callout"],
+  ["rectangle", "shape-rect"],
+  ["ellipse", "shape-ellipse"],
+  ["line", "shape-line"],
+  ["arrow", "shape-arrow"],
+  ["polyline", "shape-polyline"],
+  ["polygon", "shape-polygon"],
+  ["cloud", "shape-cloud"],
+];
+
+/**
+ * Native's palette (each tool's paint, as its strip and settings sheet set
+ * it, defaults filled in) in the web's stroke style terms, and its eraser:
+ * Walkthru's phone eraser takes whole marks.
+ */
+export function bridgeStylesOf(paints: ToolPaints, eraserRadius: number): BridgeStyles {
+  const tools: Partial<Record<BridgeStyleTool, BridgeToolStyle>> = {};
+  for (const [tool, webTool] of STYLE_TOOLS) {
+    const paint = paintFor(tool, paints);
+    const style: BridgeToolStyle = { color: paint.color, widthPx: paint.widthPx };
+    if (paint.opacity !== undefined) style.opacity = paint.opacity;
+    if (tool === "text" || tool === "callout") {
+      style.fontSizePx = paint.fontSizePx;
+      const format: Record<string, unknown> = { ...paint.textStyle };
+      if (tool === "callout") {
+        // The callout's frame lives in its words' format on the web (paintStroke does the same).
+        format.borderWidth = paint.widthPx;
+        if (paint.borderColor && paint.borderColor !== paint.color) format.borderColor = paint.borderColor;
+        if (paint.fillColor) format.fillColor = paint.fillColor;
+        if (paint.lineStyle && paint.lineStyle !== "solid") format.lineStyle = paint.lineStyle;
+        // The callout's opacity is its frame's; its words stay solid.
+        delete style.opacity;
+      }
+      if (Object.keys(format).length) style.textFormat = format;
+    } else {
+      if (paint.lineStyle && paint.lineStyle !== "solid") style.lineStyle = paint.lineStyle;
+      if (paint.fillColor) {
+        style.fillColor = paint.fillColor;
+        style.fillOpacity = paint.fillOpacity ?? 1;
+      }
+      const head = tool === "arrow" ? (paint.head ?? DEFAULT_ARROW_HEAD) : paint.head;
+      if (head && head !== "none") style.endArrowhead = head;
+      if (paint.startHead && paint.startHead !== "none") style.startArrowhead = paint.startHead;
+    }
+    tools[webTool] = style;
+  }
+  return { tools, eraser: { radiusPx: eraserRadius, mode: "entire" } };
+}
+
+/** Native's Paper as the web's (paper-overlays.ts): ruled is notebook paper, graph is 1/4" graph paper. */
+export function bridgePaperOf(paper: PaperGuide): string {
+  if (paper === "Graph") return "graph-quarter-in";
+  if (paper === "Ruled") return "notebook";
+  return "none";
+}
+
+/**
+ * Where a mark's Comment from the engine page opens native's comments sheet:
+ * on the mark native has read (its own floor and page), else on the floor and
+ * page the page named (a mark saved there that native hasn't read back yet),
+ * else nowhere.
+ */
+export function engineCommentTarget(
+  marks: readonly PlanMark[],
+  target: { annotationId: string; floorId?: string; pageIndex?: number },
+  who: { userId: string; walkthroughId: string },
+): { userId: string; walkthroughId: string; floorId: string; pageIndex: number; annotationId: string } | null {
+  const mark = marks.find((entry) => entry.id === target.annotationId && !entry.deleted_at);
+  if (mark) {
+    return { userId: who.userId, walkthroughId: mark.walkthrough_id, floorId: mark.floor_id, pageIndex: mark.page_index, annotationId: mark.id };
+  }
+  if (!target.floorId || target.pageIndex === undefined) return null;
+  return { userId: who.userId, walkthroughId: who.walkthroughId, floorId: target.floorId, pageIndex: target.pageIndex, annotationId: target.annotationId };
+}
+
+/**
+ * A Counter tap on the engine page: number it on the page in use ("here"),
+ * make its page the one in use first ("switch"), or drop it (not counting,
+ * or a page native doesn't show).
+ */
+export function engineCountStep(
+  tap: { pageIndex: number },
+  state: { counting: boolean; pageIndex: number; shown: ReadonlySet<number> | ReadonlyMap<number, unknown> },
+): "here" | "switch" | null {
+  if (!state.counting || !state.shown.has(tap.pageIndex)) return null;
+  return tap.pageIndex === state.pageIndex ? "here" : "switch";
 }

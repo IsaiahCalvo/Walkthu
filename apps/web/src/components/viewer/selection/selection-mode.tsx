@@ -19,6 +19,11 @@ type Settings = {
   textSelect: boolean;
   mode: SelectMode;
   choose: (mode: SelectMode) => void;
+  /**
+   * A mode for now that the device doesn't keep (the phone app's "Select
+   * multiple marks" lasso); null goes back to the kept mode. choose() ends it.
+   */
+  chooseForNow: (mode: SelectMode | null) => void;
   lassoMode: LassoMode;
   setLassoMode: (mode: LassoMode) => void;
   operation: Operation;
@@ -27,7 +32,7 @@ type Settings = {
 const noop = () => {};
 const SelectionModeContext = createContext<Settings>({
   importedShapeTool: null, showImportedShape: noop,
-  owner: null, textSelect: false, mode: "rectangle", choose: noop, lassoMode: "window", setLassoMode: noop,
+  owner: null, textSelect: false, mode: "rectangle", choose: noop, chooseForNow: noop, lassoMode: "window", setLassoMode: noop,
   operation: "replace", setOperation: noop,
 });
 const defaultMode = (): SelectMode => "rectangle";
@@ -48,9 +53,10 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
   });
   const initialMode = useSyncExternalStore(subscribeToNothing, seed, defaultMode);
   const [pickedMode, setMode] = useState<SelectMode | null>(null);
+  const [forNow, setForNow] = useState<SelectMode | null>(null);
   const [lassoMode, setLassoMode] = useState<LassoMode>("window");
   const [operation, setOperation] = useState<Operation>("replace");
-  const mode = pickedMode ?? initialMode;
+  const mode = forNow ?? pickedMode ?? initialMode;
   const [importedShapes, setImportedShapes] = useState<ReadonlyMap<string, ImportedShapeTool>>(() => new Map());
   const showImportedShape = useCallback((pageKey: string, tool: ImportedShapeTool | null) => {
     setImportedShapes(previous => {
@@ -65,10 +71,12 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
   const select = useRef(onSelectTool);
   useEffect(() => { select.current = onSelectTool; }, [onSelectTool]);
   const choose = useCallback((next: SelectMode) => {
+    setForNow(null);
     setMode(next);
     saveSelectMode(next);
     select.current();
   }, []);
+  const chooseForNow = useCallback((next: SelectMode | null) => setForNow(next), []);
 
   useEffect(() => {
     if (!isActive) return;
@@ -149,8 +157,8 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
   const textSelect = isActive && activeTool === "select" && activeMode === "text";
   const settings = useMemo(() => ({
     importedShapeTool, showImportedShape,
-    owner: walkthroughId, textSelect, mode: activeMode, choose, lassoMode, setLassoMode, operation, setOperation,
-  }), [walkthroughId, textSelect, activeMode, choose, lassoMode, operation, importedShapeTool, showImportedShape]);
+    owner: walkthroughId, textSelect, mode: activeMode, choose, chooseForNow, lassoMode, setLassoMode, operation, setOperation,
+  }), [walkthroughId, textSelect, activeMode, choose, chooseForNow, lassoMode, operation, importedShapeTool, showImportedShape]);
   return <SelectionModeContext.Provider value={settings}>{children}</SelectionModeContext.Provider>;
 }
 

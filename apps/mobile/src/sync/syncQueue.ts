@@ -51,6 +51,7 @@ import { emitMobileAudioSyncFailure } from "@/sync/audioSyncObservability";
 import { isMobileAuthenticationRefreshError } from "@/sync/mobileAuthenticationError";
 import { flushRecordingTraces } from "@/sync/recordingTraces";
 import { isMobileFeatureOn } from "@/lib/releaseChannel";
+import { runOutboxReplay } from "@/sync/outboxReplayLock";
 
 const REMOTE_WALKTHROUGH_PAGE_SIZE = 100;
 const MAX_AUDIO_UPLOAD_BYTES = 100 * 1024 * 1024;
@@ -290,7 +291,9 @@ export function syncOutbox(ownerId: string, { afterWrite = false } = {}): Promis
         ? syncOutbox(ownerId) : result);
   }
 
-  const run = syncOutboxOnce(ownerId).finally(() => {
+  // Counted as in flight from here, so the engine plan's Node Undo can't take
+  // back a queued delete this run may already be sending.
+  const run = runOutboxReplay(ownerId, () => syncOutboxOnce(ownerId)).finally(() => {
     if (activeSyncRuns.get(ownerId) === run) {
       activeSyncRuns.delete(ownerId);
     }

@@ -13,6 +13,7 @@ import { batchEligible } from "./markBatch";
 import { duplicateStroke, duplicateStrokes, editablePlanMark, pickPlanMark, sameStroke, updatablePlanMark, updatedPlanMark } from "./markSelection";
 
 import { createMarkWriteQueue } from "./markWriteQueue";
+import { counterStroke, nextCounterNumber } from "./counterMark";
 
 type Change = { ids: string[]; deleted: boolean } | { id: string; before: MarkStroke; after: MarkStroke };
 const stale = "This mark changed or is no longer editable. Select it again.";
@@ -357,21 +358,7 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
   function count(point: MarkPoint, pageWidth: number, pageHeight: number) {
     if (!floorId || !(pageWidth > 0 && pageHeight > 0)) return;
     save(stacks => {
-      const next = cache.marks.reduce((n, mark) => {
-        const label = mark.stroke.text;
-        if (!onPage(mark) || mark.deleted_at || label?.kind !== "text" || !/^#\d{1,8}$/.test(label.value)) return n;
-        return Math.max(n, Number(label.value.slice(1)) + 1);
-      }, 1);
-      const text = "#" + next;
-      const stroke = makeStroke("text", [point], text, pageWidth);
-      const size = stroke.text!.fontSizePx;
-      const w = Math.min(1, (text.length * 0.8 + 0.25) * size / pageWidth);
-      const h = Math.min(1, 1.4 * size / pageHeight);
-      const x = Math.max(0, Math.min(point.xPct - w / 2, 1 - w));
-      const y = Math.max(0, Math.min(point.yPct - h / 2, 1 - h));
-      const origin = { xPct: x, yPct: y };
-      stroke.points = [origin, { xPct: x + w, yPct: y }, { xPct: x + w, yPct: y + h }, { xPct: x, yPct: y + h }, origin];
-      stroke.geometry = { type: "centerline", segments: [stroke.points] };
+      const stroke = counterStroke(nextCounterNumber(cache.marks.filter(mark => onPage(mark))), point, pageWidth, pageHeight);
       const id = createUuid();
       return { rows: [{
         id, floor_id: floorId, walkthrough_id: walkthroughId, page_index: pageIndex,
