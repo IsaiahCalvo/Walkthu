@@ -3,7 +3,7 @@
 // The phone keeps copies under plans/<floorId>/ so the plan still shows offline.
 import * as FileSystem from "expo-file-system/legacy";
 import { supabase } from "@/lib/supabase";
-import { pagesFor, planCacheFilename, type PlanPage, type RasterRow } from "./planPages";
+import { pageIsPhoto, pagesFor, planCacheFilename, type PlanPage, type RasterRow } from "./planPages";
 
 const BUCKET = "walkthrough-assets";
 
@@ -163,12 +163,14 @@ function planPages(floorId: string): Promise<PlanPage[]> {
 }
 
 /**
- * Whether the floor's plan is a picture rather than a PDF. Survey's Dark pages
- * and Thin PDF lines change PDF pages only, as on the web. A list saved before
- * the phone noted this reads as a PDF until the next one comes down.
+ * Whether the floor's plan is a picture rather than a PDF, or null while no
+ * page of it is known. Survey's Dark pages and Thin PDF lines change PDF
+ * pages only, as on the web. A list saved before the phone noted the `photo`
+ * flag is read from where its pictures sit in Storage (pageIsPhoto).
  */
-export async function planIsPhoto(floorId: string): Promise<boolean> {
-  return (await planPages(floorId)).some(entry => entry.photo === true);
+export async function planIsPhoto(floorId: string): Promise<boolean | null> {
+  const pages = await planPages(floorId);
+  return pages.length ? pages.some(pageIsPhoto) : null;
 }
 
 /** How many pages of this floor have a picture. 0 when none is known. */

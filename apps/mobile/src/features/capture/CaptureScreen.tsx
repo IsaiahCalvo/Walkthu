@@ -128,7 +128,7 @@ import { PlanView, type PlanColumn, type PlanZoomControls } from "./PlanView";
 import { PageCard, PageJump } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
 import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
-import { usePageLook } from "./pageLook";
+import { photoPlanKnown, usePageLook } from "./pageLook";
 import { marksHiddenBottom } from "./viewCardLayout";
 import { MarksHiddenChip } from "./MarksHiddenChip";
 import { ToolSettingsSheet, type ToolSheetPanel } from "./ToolSettingsSheet";
@@ -245,8 +245,10 @@ export function CaptureScreen({
   const pageLook = usePageLook();
   const darkPagesOn = isMobileFeatureOn("dark-pages");
   const thinLinesOn = isMobileFeatureOn("suite-match");
-  // A picture plan (not a PDF) is shown as it is, as on the web.
-  const [photoPlan, setPhotoPlan] = useState(false);
+  // A picture plan (not a PDF) is shown as it is, as on the web. Read per
+  // floor: until this floor's answer is in (or when it can't be read), the
+  // plan counts as not known and neither page look is drawn (photoPlanKnown).
+  const [photoLookup, setPhotoLookup] = useState<{ floorId: string; photo: boolean | null } | null>(null);
   // Survey's popovers: More at the rail foot, the View card under the page
   // pill, and the save status on your picture. One is open at a time.
   const [popover, setPopover] = useState<{ kind: "more" | "view" | "status"; anchor: PopoverAnchor } | null>(null);
@@ -427,7 +429,9 @@ export function CaptureScreen({
   useEffect(() => {
     if (!floorId) return;
     let live = true;
-    void planIsPhoto(floorId).then(photo => { if (live) setPhotoPlan(photo); }, () => undefined);
+    void planIsPhoto(floorId).then(
+      photo => { if (live) setPhotoLookup({ floorId, photo }); },
+      () => { if (live) setPhotoLookup({ floorId, photo: null }); });
     void planPageCount(floorId).then((count) => {
       if (live) setPictureCount(count);
       // Bring the other pages down now, so they are here when the signal is gone.
@@ -1971,8 +1975,8 @@ export function CaptureScreen({
             ? { userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }
             : undefined}
           paper={paper}
-          darkPages={darkPagesOn && pageLook.darkPages && !photoPlan}
-          thinLines={thinLinesOn && !photoPlan ? pageLook.thinLines : "off"}
+          darkPages={darkPagesOn && pageLook.darkPages && photoPlanKnown(photoLookup, floorId) === false}
+          thinLines={thinLinesOn && photoPlanKnown(photoLookup, floorId) === false ? pageLook.thinLines : "off"}
           key={`${floorId}:${currentFloor?.active_asset_id}`}
           sheet={activePage}
           column={planColumn}

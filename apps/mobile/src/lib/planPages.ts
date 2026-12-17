@@ -29,6 +29,22 @@ export type PlanPage = {
   photo?: true;
 };
 
+const PICTURE_ENDINGS = /\.(png|jpe?g|webp|heic)$/i;
+
+/**
+ * Whether a page's picture is the floor's own picture plan (png, jpg, webp),
+ * not a PDF's page preview. A list saved before the phone noted `photo` still
+ * tells: Storage keeps a file under owner/walkthrough/<kind>/<id>/v<n>/<name>,
+ * and a PDF's previews are kind "raster", a picture plan its own "source".
+ */
+export function pageIsPhoto(entry: Pick<PlanPage, "storage_path" | "photo">): boolean {
+  if (entry.photo === true) return true;
+  const parts = entry.storage_path.split("/");
+  if (parts.length < 6) return false;
+  const kind = decodeURIComponent(parts[parts.length - 4] ?? "");
+  return kind !== "raster" && /^v\d+$/.test(parts[parts.length - 2] ?? "") && PICTURE_ENDINGS.test(parts[parts.length - 1] ?? "");
+}
+
 export function planCacheFilename(entry: PlanPage): string {
   const id = entry.id.replace(/[^a-zA-Z0-9_-]/g, "_");
   if (!entry.updated_at) return `${id}.jpg`;

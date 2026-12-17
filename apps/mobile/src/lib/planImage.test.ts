@@ -101,6 +101,15 @@ it("knows a picture plan from a PDF, offline too", async () => {
   expect(await planIsPhoto("f")).toBe(true);
 });
 
+it("reads a picture plan from where a saved list's pictures sit when the list has no photo flag", async () => {
+  fs.active.mockRejectedValue(new Error("offline"));
+  expect(await planIsPhoto("f")).toBeNull();
+  fs.files.set(folder + "pages.json", JSON.stringify([{ id: "png", storage_path: "o/w/source/png/v1/plan.png", page: 0 }]));
+  expect(await planIsPhoto("f")).toBe(true);
+  fs.files.set(folder + "pages.json", JSON.stringify([{ id: "r", storage_path: "o/w/raster/r/v1/first-page.jpg", page: 0 }]));
+  expect(await planIsPhoto("f")).toBe(false);
+});
+
 function largePlan(count: number) {
   return Array.from({ length: count }, (_, i) => {
     const page = count - i;

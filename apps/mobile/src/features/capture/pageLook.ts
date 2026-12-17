@@ -117,6 +117,17 @@ export function iosDarkPages(rgb: readonly [number, number, number]): [number, n
   return turned.map(c => Math.abs(difference - c * multiply)) as [number, number, number];
 }
 
+/**
+ * Whether the floor on screen is a picture plan: true or false once that
+ * floor's own answer is in, else null (not known yet, or the lookup failed).
+ * Dark pages and Thin PDF lines draw only on a plan known to be a PDF, so a
+ * picture plan is never darkened while its answer is on the way, and a new
+ * floor never borrows the floor before's answer.
+ */
+export function photoPlanKnown(lookup: { floorId: string; photo: boolean | null } | null, floorId: string | null | undefined) {
+  return lookup && floorId && lookup.floorId === floorId ? lookup.photo : null;
+}
+
 // ---- Saved on this device -------------------------------------------------
 
 export type PageLookStorage = {

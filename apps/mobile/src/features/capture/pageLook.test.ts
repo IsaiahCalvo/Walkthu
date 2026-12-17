@@ -5,7 +5,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({ default: {} }));
 import {
   DARK_PAGES_CSS, DARK_PAGES_FILTER, DARK_PAGES_IOS, DARK_PAGES_KEY, DARK_PAGE_FILL, THIN_LINES_HINT, THIN_LINES_KEY,
   THIN_LINE_LEVELS, applyMatrix, chainMatrices, darkPagesMatrix, hueRotateMatrix, invertMatrix, iosDarkPages,
-  loadPageLook, normalizeThinLines, saveDarkPages, saveThinLines, type PageLookStorage,
+  loadPageLook, normalizeThinLines, photoPlanKnown, saveDarkPages, saveThinLines, type PageLookStorage,
 } from "./pageLook";
 
 const close = (actual: readonly number[], expected: readonly number[], digits = 4) =>
@@ -116,5 +116,18 @@ describe("saved on this phone, under the web's keys", () => {
     values.set(DARK_PAGES_KEY, "true");
     values.set(THIN_LINES_KEY, "huge");
     expect(await loadPageLook(storage)).toEqual({ darkPages: false, thinLines: "off" });
+  });
+});
+
+// Review (KAL-951): the picture-plan answer was kept across floors, a failed
+// lookup kept the old answer, and an unknown plan was drawn as a PDF.
+describe("which plan the page looks draw on", () => {
+  it("knows only this floor's own answer, and nothing while it is on the way or failed", () => {
+    expect(photoPlanKnown(null, "a")).toBeNull();
+    expect(photoPlanKnown({ floorId: "a", photo: false }, "a")).toBe(false);
+    expect(photoPlanKnown({ floorId: "a", photo: true }, "a")).toBe(true);
+    expect(photoPlanKnown({ floorId: "a", photo: false }, "b")).toBeNull();
+    expect(photoPlanKnown({ floorId: "a", photo: null }, "a")).toBeNull();
+    expect(photoPlanKnown({ floorId: "a", photo: false }, null)).toBeNull();
   });
 });
