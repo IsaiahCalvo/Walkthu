@@ -1918,6 +1918,14 @@ export function CaptureScreen({
           onTapNode={tapNode}
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
+          swipePages={{ previous: position > 0, next: position < pageCount - 1 }}
+          onSwipePage={dirtyAdjustment ? undefined : direction => {
+            // The header arrows' move, by finger: Survey's phone pages scroll Down.
+            const target = pages[position + direction];
+            if (!target) return false;
+            goToPage(target.pageIndex);
+            return true;
+          }}
         />}
         </PageGlide>
         {paletteShown &&
