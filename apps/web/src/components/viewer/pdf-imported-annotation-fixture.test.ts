@@ -41,7 +41,7 @@ describe("imported PDF annotation fixtures", () => {
       "<< /Type /Annot /Subtype /Ink /Rect [80 80 140 140] /InkList [[85 85 100 120 135 90]] /C [0 0 1] /BS << /W 3 >> >>",
     ]);
     const { AnnotationMode, getDocument } = await import(
-      "pdfjs-dist/legacy/build/pdf.mjs"
+      "pdfjs-dist-v5/legacy/build/pdf.mjs"
     );
     const document = await getDocument({ data: pdfBytes }).promise;
     try {

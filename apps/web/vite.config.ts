@@ -2,12 +2,25 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { walkthruServerActionsPlugin } from "./vite-plugin-server-actions.mjs";
+import { surveyPdfjsPlugins, surveyPdfjsRoot } from "./scripts/vite-survey-pdfjs.mjs";
 
 const webRoot = path.dirname(fileURLToPath(import.meta.url));
 const srcRoot = path.join(webRoot, "src");
+// Two pdf.js copies (KAL-953): react-pdf's 5.4 (its own dependency, and the
+// `pdfjs-dist-v5` alias for its worker) and the app's 6.4 for Survey's page
+// engine. Each gets its own chunk, so the Stable viewer never loads 6.4.
+const nodeRequire = createRequire(import.meta.url);
+// Module ids use forward slashes on every system.
+const idDir = (dir: string) => `${dir.split(path.sep).join("/")}/`;
+const reactPdfRoot = path.dirname(nodeRequire.resolve("react-pdf/package.json", { paths: [webRoot] }));
+const reactPdfDir = idDir(reactPdfRoot);
+const pdfjs6Dir = idDir(surveyPdfjsRoot(webRoot));
+const pdfjs5Dir = idDir(path.dirname(nodeRequire.resolve("pdfjs-dist/package.json", { paths: [reactPdfRoot] })));
+const pdfjs5AliasDir = idDir(path.dirname(nodeRequire.resolve("pdfjs-dist-v5/package.json", { paths: [webRoot] })));
 
 export default defineConfig(({ mode }) => {
   const loadedEnv = loadEnv(mode, webRoot, ["VITE_", "NEXT_PUBLIC_"]);
@@ -32,6 +45,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       walkthruServerActionsPlugin({ srcRoot }),
       react(),
+      ...surveyPdfjsPlugins(webRoot),
       {
         name: "walkthru-pages-static-assets",
         apply: "build",
@@ -44,7 +58,10 @@ export default defineConfig(({ mode }) => {
           };
           // Exclude files this deploy actually ships so ordinary page loads
           // stay on Pages' free static path. Old hashes still hit the 404 check.
-          const assets = readdirSync(path.join(outDir, "assets")).sort();
+          // A folder (pdf.js 6.4's assets/pdfjs-<version>/) is excluded whole.
+          const assets = readdirSync(path.join(outDir, "assets"), { withFileTypes: true })
+            .map((entry) => (entry.isDirectory() ? `${entry.name}/*` : entry.name))
+            .sort();
           const room = 100 - routes.include.length - routes.exclude.length;
           routes.exclude.push(...assets.map((file) => `/assets/${file}`)
             .filter((route) => route.length <= 100).slice(0, room));
@@ -86,9 +103,11 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (id.includes("node_modules/@embedpdf/")) return "vendor-embedpdf";
-            if (id.includes("node_modules/pdfjs-dist/") || id.includes("node_modules/react-pdf/")) {
+            const file = id.split("?")[0];
+            if (file.startsWith(reactPdfDir) || file.startsWith(pdfjs5Dir) || file.startsWith(pdfjs5AliasDir)) {
               return "vendor-pdfjs";
             }
+            if (file.startsWith(pdfjs6Dir)) return "vendor-pdfjs6";
             if (id.includes("node_modules/pdf-lib/")) return "vendor-pdflib";
             if (id.includes("node_modules/@tiptap/") || id.includes("node_modules/prosemirror")) {
               return "vendor-editor";

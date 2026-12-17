@@ -62,6 +62,8 @@
     "martinez-polygon-clipping": "0.8.1",
     "morphicons": "^1.7.1",
     "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.4.299",
+    "pdfjs-dist-v5": "npm:pdfjs-dist@5.4.296",
     "pptxgenjs": "^4.0.1",
     "react": "19.2.7",
     "react-dom": "19.2.7",

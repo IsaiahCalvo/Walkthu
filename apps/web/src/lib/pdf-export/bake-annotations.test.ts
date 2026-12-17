@@ -413,7 +413,7 @@ describe("bakeAnnotationsIntoPdf — /Rotate compensation", () => {
 
 describe("bakeAnnotationsIntoPdf — CropBox / box-origin compensation", () => {
   it("matches pdf.js page.view for CropBox/MediaBox intersections at every rotation", async () => {
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const pdfjs = await import("pdfjs-dist-v5/legacy/build/pdf.mjs");
     const samples = [
       { xPct: 0, yPct: 0 },
       { xPct: 0.3, yPct: 0.7 },
@@ -546,7 +546,7 @@ describe("bakeAnnotationsIntoPdf — /UserUnit", () => {
     const [read] = await readAnnotationsFromBytes(bytes);
     expect(read.border).toEqual([0, 0, 1.5]);
 
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const pdfjs = await import("pdfjs-dist-v5/legacy/build/pdf.mjs");
     const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
     const pdfjsDocument = await loadingTask.promise;
     const pdfjsPage = await pdfjsDocument.getPage(1);
