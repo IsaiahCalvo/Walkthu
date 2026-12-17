@@ -1674,9 +1674,8 @@ it("closes the newest plan layer on Android Back before leaving the document", a
   expect(screen.getByRole("button", { name: "Close drawer" })).toBeTruthy();
   back();
   expect(screen.queryByRole("button", { name: "Close drawer" })).toBeNull();
+  // An armed tool is not a layer (Survey): Back leaves the document.
   tap("Draw");
-  back();
-  expect(screen.getByTestId("plan").dataset.pan).toBe("true");
   expect(fx.back).not.toHaveBeenCalled();
   back();
   expect(fx.back).toHaveBeenCalledTimes(1);

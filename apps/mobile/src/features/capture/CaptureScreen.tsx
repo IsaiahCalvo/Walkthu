@@ -1476,7 +1476,8 @@ export function CaptureScreen({
     { name: "drawer", open: sheet === "pages", close: () => setSheet(null) },
     { name: "selection", open: Boolean(batch.gesture?.selected.length), close: () => batch.close?.() },
     { name: "selection", open: Boolean(selection), close: () => { setRotating(false); setPickedMark(null); } },
-    { name: "tool", open: tool !== "pan" || drawTray, close: () => { setTool("pan"); setDrawTray(false); } },
+    // An armed tool is not a layer: Survey's Back closes a flyout, then a
+    // sheet, then leaves the document (review 2, item 20).
   ];
   // One Back stack for the app (lib/backStack.ts): App's one listener closes
   // the newest sheet or dialog first (each Sheet is a layer of its own), then
