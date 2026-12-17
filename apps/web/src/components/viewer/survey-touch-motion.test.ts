@@ -196,3 +196,33 @@ describe("one-finger pan (Survey's elastic edges and flick)", () => {
     expect(v.get().ty).toBe(lifted);
   });
 });
+
+describe("rails (Survey's panAxisRules.js)", () => {
+  // Zoomed in so the page is wider than the view: it may move across.
+  const wide = { tx: -400, ty: -3000, scale: 3 };
+
+  it("keeps a near-straight drag exactly straight", () => {
+    const v = viewer(wide);
+    v.send("touchstart", [v.touch(1, 200, 600)]);
+    for (let i = 1; i <= 10; i += 1) {
+      clock += 16;
+      // 20 px down for every 3 px across: 15% sideways, under the 30% break-off.
+      v.send("touchmove", [v.touch(1, 200 + 3 * i, 600 - 20 * i)]);
+      paint(0);
+    }
+    expect(v.get().tx).toBe(-400);
+    expect(v.get().ty).toBe(-3200);
+  });
+
+  it("lets a clearly diagonal drag move freely", () => {
+    const v = viewer(wide);
+    v.send("touchstart", [v.touch(1, 200, 600)]);
+    for (let i = 1; i <= 10; i += 1) {
+      clock += 16;
+      v.send("touchmove", [v.touch(1, 200 - 15 * i, 600 - 15 * i)]);
+      paint(0);
+    }
+    expect(v.get().tx).toBeLessThan(-400);
+    expect(v.get().ty).toBeLessThan(-3000);
+  });
+});

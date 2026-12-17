@@ -12,6 +12,7 @@ Survey source; the rest is Survey's file unchanged.
 | `pdfZoomMath.js` | `src/utils/pdfZoomMath.js` | wheel and trackpad zoom rates, zoom-out floor (a quarter of fit width) |
 | `zoomGlide.js` | `src/utils/zoomGlide.js` | the mouse-wheel notch chase |
 | `mobilePinchGesture.js` | `src/utils/mobilePinchGesture.js` | what a lifted finger does to a pinch |
+| `panAxisRules.js` | `src/utils/panAxisRules.js` | rails: a near-straight drag or touchpad scroll runs straight |
 
 The typed doors are the `.d.ts` files beside them. Walkthru's glue is
 `src/components/viewer/viewer-zoom-limits.ts`,

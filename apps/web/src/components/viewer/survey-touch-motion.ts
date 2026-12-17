@@ -13,11 +13,13 @@ import {
   createPanVelocityTracker,
   panEventTime,
 } from "@/vendor/survey-viewer-motion/panMomentum";
+import { createAxisSnap, DRAG_AXIS_SNAP } from "@/vendor/survey-viewer-motion/panAxisRules";
 
 /**
  * Survey's touch motion, from its own files (vendor/survey-viewer-motion):
  * the rubber band past the zoom limits and the page edges, the springs home
- * and the flick (KAL-953). The shared touch navigation runs it.
+ * the flick and the rails a near-straight drag runs on (KAL-953). The shared
+ * touch navigation runs it.
  */
 export const surveyTouchMotion: CanvasTouchMotion = {
   rubberScale: (raw, min, max) => rubberScale(raw, min, max),
@@ -30,4 +32,5 @@ export const surveyTouchMotion: CanvasTouchMotion = {
   createPanVelocityTracker: () => createPanVelocityTracker(),
   createPanMomentumRunner: (io) => createPanMomentumRunner(io),
   panEventTime: (event) => panEventTime(event),
+  createAxisSnap: () => createAxisSnap(DRAG_AXIS_SNAP),
 };

@@ -4,6 +4,7 @@ import { useEffect, useRef, type Dispatch, type MutableRefObject, type RefObject
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import type { ZoomMode } from "./zoom-controls";
 import { createWheelZoomController } from "./viewer-wheel-zoom";
+import { createAxisSnap, WHEEL_AXIS_SNAP } from "@/vendor/survey-viewer-motion/panAxisRules";
 import { readZoomLimits } from "./viewer-zoom-limits";
 import { isPhoneWidth } from "./use-phone-width";
 import { prefersReducedMotion } from "./transform-glide";
@@ -130,6 +131,7 @@ export function useViewerWheelNavigation({
       }
       return next;
     };
+    const rails = createAxisSnap(WHEEL_AXIS_SNAP);
     let applyLogCounter = 0;
     const zoom = createWheelZoomController({
       read: () => transformRef.current,
@@ -266,8 +268,16 @@ export function useViewerWheelNavigation({
       } else if (acrossWheel) {
         pendingPanDx -= wheelDeltaY * WHEEL_PAN_SPEED;
       } else {
-        pendingPanDy -= wheelDeltaY * WHEEL_PAN_SPEED;
-        if (event.deltaX !== 0) pendingPanDx -= wheelDeltaX * WHEEL_PAN_SPEED;
+        // Survey's rails (panAxisRules.js, WHEEL_AXIS_SNAP): a touchpad
+        // scroll that is almost straight runs exactly straight while the
+        // page is wider than the view. Mouse-wheel notches are left alone.
+        const notch = event.deltaMode !== 0 || Math.max(Math.abs(wheelDeltaX), Math.abs(wheelDeltaY)) >= 50;
+        const fitsAcross = layerNaturalRef.current.w * transformRef.current.scale <= el.clientWidth;
+        const railed = notch || fitsAcross
+          ? { dx: wheelDeltaX, dy: wheelDeltaY }
+          : rails.step(wheelDeltaX, wheelDeltaY, event.timeStamp || performance.now());
+        pendingPanDy -= railed.dy * WHEEL_PAN_SPEED;
+        if (railed.dx !== 0) pendingPanDx -= railed.dx * WHEEL_PAN_SPEED;
       }
       if (debugLogs) {
         console.log("[zoom:wheel]", {

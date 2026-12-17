@@ -87,3 +87,33 @@ describe("wheel pan (Nightly suite-match Scroll)", () => {
   });
 
 });
+
+describe("touchpad scroll (Survey's rails and 1:1 speed, KAL-953)", () => {
+  it("moves the page 1:1 and keeps a near-straight swipe exactly straight", () => {
+    vi.stubGlobal("requestAnimationFrame", (fn: FrameRequestCallback) => {
+      fn(0);
+      return 1;
+    });
+    const onMove = vi.fn();
+    const { getByTestId } = render(<Harness scroll="down" onMove={onMove} />);
+    for (let i = 0; i < 5; i += 1) {
+      wheel(getByTestId("viewport"), { deltaY: 10, deltaX: 2 });
+      const next = onMove.mock.calls.at(-1)?.[0] as ViewerTransform;
+      expect(next.tx).toBe(0);
+      expect(next.ty).toBe(-10);
+    }
+  });
+
+  it("lets a clearly diagonal swipe move across too", () => {
+    vi.stubGlobal("requestAnimationFrame", (fn: FrameRequestCallback) => {
+      fn(0);
+      return 1;
+    });
+    const onMove = vi.fn();
+    const { getByTestId } = render(<Harness scroll="down" onMove={onMove} />);
+    for (let i = 0; i < 3; i += 1) wheel(getByTestId("viewport"), { deltaY: 10, deltaX: 10 });
+    const next = onMove.mock.calls.at(-1)?.[0] as ViewerTransform;
+    expect(next.tx).toBe(-10);
+    expect(next.ty).toBe(-10);
+  });
+});

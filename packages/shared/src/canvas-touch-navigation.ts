@@ -48,6 +48,15 @@ export type CanvasTouchMotion = {
     cancelFrame?: (handle: number) => void;
   }): MomentumRunner;
   panEventTime(event: { timeStamp?: number }): number;
+  /**
+   * Survey's rails (panAxisRules.js createAxisSnap with DRAG_AXIS_SNAP): a
+   * near-straight drag runs exactly straight. Absent, a drag moves freely.
+   */
+  createAxisSnap?(): {
+    step(dx: number, dy: number, now?: number): { dx: number; dy: number };
+    release(vx: number, vy: number): { vx: number; vy: number };
+    reset(): void;
+  };
 };
 
 type Options = {
@@ -149,6 +158,9 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
   let glideFrame: number | null = null;
   const motion = options.motion;
   const tracker = motion?.createPanVelocityTracker() ?? null;
+  const rails = motion?.createAxisSnap?.() ?? null;
+  /** A one-finger pan's travel so far, kept on its rail. */
+  let panTravel = { x: 0, y: 0, lastX: 0, lastY: 0 };
   const reducedMotion = () => {
     try {
       return Boolean(page.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
@@ -464,6 +476,8 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
     if (ids.length === 1 && tracker && !heldAfterPinch) {
       tracker.start(start.x, start.y, event ? eventTime(event) : page.performance.now());
     }
+    rails?.reset();
+    panTravel = { x: 0, y: 0, lastX: start.x, lastY: start.y };
   };
   const isInteractiveTouchTarget = (target: EventTarget | null) =>
     Boolean(
@@ -534,11 +548,24 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
     } else if (!surveyMotion()) {
       scale = clampScale(base.scale, lim);
     }
-    const next = {
+    let next = {
       scale,
       tx: current.x - (start.x - base.tx) * scale / base.scale,
       ty: current.y - (start.y - base.ty) * scale / base.scale,
     };
+    if (rails && surveyMotion() && start.ids.length === 1) {
+      // Survey's rails: a near-straight drag runs exactly straight, unless
+      // the page fits across (it cannot move across at all then).
+      const dx = current.x - panTravel.lastX;
+      const dy = current.y - panTravel.lastY;
+      panTravel.lastX = current.x;
+      panTravel.lastY = current.y;
+      const locked = options.clampView!(next).lockX;
+      const railed = locked ? { dx, dy } : rails.step(dx, dy, eventTime(event));
+      panTravel.x += railed.dx;
+      panTravel.y += railed.dy;
+      next = { scale, tx: base.tx + panTravel.x, ty: base.ty + panTravel.y };
+    }
     pending = surveyMotion() ? showElastic(next) : next;
     if (start.ids.length === 1 && !heldAfterPinch) {
       samples.push({ t: event.timeStamp || page.performance.now(), x: current.x, y: current.y });
@@ -570,9 +597,11 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
     if (!owned.size) {
       const wasPan = !heldAfterPinch && !flickBlocked && start?.ids.length === 1;
       if (surveyMotion()) {
-        const velocity = wasPan && options.momentum?.() && tracker
+        const measured = wasPan && options.momentum?.() && tracker
           ? tracker.release(eventTime(event))
           : { vx: 0, vy: 0 };
+        // The glide runs along the rail the drag ended on.
+        const velocity = rails ? rails.release(measured.vx, measured.vy) : measured;
         const panned = !heldAfterPinch && start?.ids.length === 1;
         reset();
         if (panned) release(velocity, null);

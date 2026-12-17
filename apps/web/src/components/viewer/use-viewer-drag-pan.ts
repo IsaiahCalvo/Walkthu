@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, type MutableRefObject, type RefObject } from "react";
 import { createPanMomentumRunner, type PanMomentumRunner } from "@/vendor/survey-viewer-motion/panMomentum";
+import { createAxisSnap, DRAG_AXIS_SNAP, type AxisSnap } from "@/vendor/survey-viewer-motion/panAxisRules";
 import { prefersReducedMotion } from "./transform-glide";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import { usePanDrag } from "./use-pan-drag";
@@ -109,8 +110,20 @@ export function useViewerDragPan({
   // same flick as a finger (panMomentum.js, PdfjsViewerContainer.jsx
   // finishPan). The glide yields to anything else that moves the view.
   const runnerRef = useRef<PanMomentumRunner | null>(null);
-  const onRelease = useCallback((vx: number, vy: number) => {
+  // Survey's rails (panAxisRules.js): a near-straight drag runs exactly
+  // straight, and its glide keeps the rail it ended on. A page that fits
+  // across needs none (it cannot move across).
+  const railsRef = useRef<AxisSnap | null>(null);
+  const onDrag = useCallback((dx: number, dy: number) => {
+    railsRef.current ??= createAxisSnap(DRAG_AXIS_SNAP);
+    const vw = viewportRef.current?.clientWidth || viewportSizeRef.current.w;
+    const fitsAcross = !(vw > 0 && vw < 640) && layerNaturalRef.current.w * transformRef.current.scale <= vw;
+    const railed = fitsAcross ? { dx, dy } : railsRef.current.step(dx, dy, performance.now());
+    onPan(railed.dx, railed.dy);
+  }, [layerNaturalRef, onPan, transformRef, viewportRef, viewportSizeRef]);
+  const onRelease = useCallback((measuredVx: number, measuredVy: number) => {
     if (prefersReducedMotion()) return;
+    const { vx, vy } = railsRef.current?.release(measuredVx, measuredVy) ?? { vx: measuredVx, vy: measuredVy };
     runnerRef.current ??= createPanMomentumRunner({
       getScroll: () => ({ left: -transformRef.current.tx, top: -transformRef.current.ty }),
       scrollBy: (dx, dy) => onPan(-dx, -dy),
@@ -119,6 +132,7 @@ export function useViewerDragPan({
   }, [onPan, transformRef]);
   const onPress = useCallback(() => {
     runnerRef.current?.cancel("press");
+    railsRef.current?.reset();
   }, []);
   useEffect(() => () => {
     runnerRef.current?.cancel("unmount");
@@ -129,5 +143,5 @@ export function useViewerDragPan({
     runnerRef.current = null;
   }, [onPan]);
 
-  usePanDrag(viewportRef, enabled, onPan, onRelease, onPress);
+  usePanDrag(viewportRef, enabled, onDrag, onRelease, onPress);
 }
