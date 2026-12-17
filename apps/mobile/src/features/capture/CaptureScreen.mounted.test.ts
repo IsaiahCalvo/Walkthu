@@ -19,7 +19,7 @@ vi.mock("react", async () => {
 
 const fx = vi.hoisted(() => ({
   loadComments: vi.fn(), postComment: vi.fn(),
-  saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), undo: vi.fn(),
+  saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), column: vi.fn(), undo: vi.fn(),
   webCheck: vi.fn(), openWeb: vi.fn(), writes: vi.fn(), channel: vi.fn(),
   zoom: vi.fn(), audioStatus: vi.fn(), order: vi.fn(), cachedLayout: vi.fn(), writeStorage: vi.fn(), recording: vi.fn(), audioRange: vi.fn(), sync: vi.fn(), shareState: vi.fn(), clipboard: vi.fn(),
   start: vi.fn(), stop: vi.fn(), back: vi.fn(), onClose: vi.fn(), background: vi.fn(), backHandler: vi.fn(() => ({ remove: vi.fn() })),
@@ -136,9 +136,10 @@ vi.mock("./MeasurePageSize", () => ({
 vi.mock("./SavedPdfPage", () => ({ SavedPdfPage: () => null }));
 vi.mock("./pdfDocument", () => ({ loadComments: fx.loadComments, postComment: fx.postComment }));
 vi.mock("./PlanView", () => ({
-  PlanView: ({ panOnly, nodes, onTapNode, selectedNodeId, zoomControls, paper, drawTool, marks, onSelectMark, onDraw, adjustment }: {
+  PlanView: ({ panOnly, nodes, onTapNode, selectedNodeId, zoomControls, paper, drawTool, marks, onSelectMark, onDraw, adjustment, pageIndex, column }: {
+    pageIndex: number; column?: unknown;
     panOnly?: boolean; adjustment?: { mark: PlanMark; readOnly?: boolean; barHidden?: boolean; actions?: Record<string, (() => void) | undefined> };
-    onDraw: (path: unknown[], width: number, height: number, zoom: number) => void;
+    onDraw: (path: unknown[], width: number, height: number, zoom: number, page: number) => void;
     marks: { id: string }[]; onSelectMark?: (mark: unknown) => void;
     drawTool?: string;
     paper: string;
@@ -146,6 +147,7 @@ vi.mock("./PlanView", () => ({
     nodes: { id: string; title: string }[]; onTapNode: (node: unknown) => void; selectedNodeId: string | null;
   }) => {
     fx.adjustment(adjustment);
+    fx.column(column, pageIndex);
     useImperativeHandle(zoomControls, () => ({ percent: () => 175, apply: fx.zoom }));
     return h("div", { "data-testid": "plan", "data-pan": panOnly, "data-adjusting": adjustment && !adjustment.readOnly ? adjustment.mark.id : undefined,
       "data-picked": adjustment?.mark.id, "data-tool": drawTool, "data-paper": paper, "data-selected": selectedNodeId },
@@ -153,8 +155,8 @@ vi.mock("./PlanView", () => ({
       adjustment.actions![key!] ? h("button", { key, onClick: adjustment.actions![key!] }, label) : null) : null,
     drawTool === "polygon" || drawTool === "polyline" ? [
       { xPct: 0.5, yPct: 0.3 }, { xPct: 0.8, yPct: 0.7 },
-    ].map((point, index) => h("button", { key: index, onClick: () => onDraw([point], 800, 400, 2) }, "Corner " + (index + 2))) : null,
-    drawTool ? h("button", { onClick: () => onDraw([{ xPct: 0.2, yPct: 0.6 }], 800, 400, 2) }, "Draw on test plan") : null,
+    ].map((point, index) => h("button", { key: index, onClick: () => onDraw([point], 800, 400, 2, pageIndex) }, "Corner " + (index + 2))) : null,
+    drawTool ? h("button", { onClick: () => onDraw([{ xPct: 0.2, yPct: 0.6 }], 800, 400, 2, pageIndex) }, "Draw on test plan") : null,
     onSelectMark ? marks.map(mark => h("button", { key: mark.id, onClick: () => onSelectMark(mark) }, "Select " + mark.id)) : null,
     nodes.map(node => h("button", { key: node.id, onClick: () => onTapNode(node) }, "Pin " + node.title)));
   },
@@ -1926,4 +1928,56 @@ it("hides the drawn marks from the View card and shows them again", async () => 
   tap("Show marks");
   expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
   expect(screen.queryByText("Marks hidden")).toBeNull();
+});
+
+type ColumnProps = {
+  pages: { pageIndex: number }[];
+  nodesFor: (page: number) => { id: string }[];
+  onCurrentPage: (page: number) => void;
+  onActivatePage: (page: number) => boolean;
+  jump: { pageIndex: number; key: number } | null;
+};
+const lastColumn = () => fx.column.mock.calls.at(-1)![0] as ColumnProps;
+const pageInUse = () => fx.column.mock.calls.at(-1)![1] as number;
+
+it("shows every page in one column: the count follows the page on screen, and the page in use follows it", async () => {
+  await ready();
+  await waitFor(() => expect(lastColumn().pages.map(page => page.pageIndex)).toEqual([0, 1]));
+  expect(lastColumn().nodesFor(1).map(node => node.id)).toEqual(["two"]);
+  expect(screen.getByRole("button", { name: "Page 1 of 2. Go to page" })).toBeTruthy();
+  // A scroll that brings page 2 up: the header counts it, and with nothing
+  // held its Nodes become the live ones.
+  act(() => lastColumn().onCurrentPage(1));
+  expect(screen.getByRole("button", { name: "Page 2 of 2. Go to page" })).toBeTruthy();
+  await waitFor(() => expect(pageInUse()).toBe(1));
+  expect(screen.getByText("Pin Riser")).toBeTruthy();
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next page" }).disabled).toBe(true);
+});
+
+it("glides the column for the arrows and keeps the page in use while a Node is open", async () => {
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  tap("Next page");
+  expect(lastColumn().jump).toEqual({ pageIndex: 1, key: 1 });
+  expect(pageInUse()).toBe(1);
+  tap("Previous page");
+  expect(lastColumn().jump).toEqual({ pageIndex: 0, key: 2 });
+  // A Node opened on page 1 holds it as the page in use while page 2 scrolls into view.
+  tap("Pin Lobby");
+  act(() => lastColumn().onCurrentPage(1));
+  expect(screen.getByRole("button", { name: "Page 2 of 2. Go to page" })).toBeTruthy();
+  expect(pageInUse()).toBe(0);
+});
+
+it("makes the page a touch begins on the one in use", async () => {
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  act(() => lastColumn().onCurrentPage(0));
+  let accepted = false;
+  act(() => { accepted = lastColumn().onActivatePage(1); });
+  expect(accepted).toBe(true);
+  expect(pageInUse()).toBe(1);
+  // The count stays on the page with the most of it on screen.
+  expect(screen.getByRole("button", { name: "Page 1 of 2. Go to page" })).toBeTruthy();
+  expect(lastColumn().onActivatePage(7)).toBe(false);
 });

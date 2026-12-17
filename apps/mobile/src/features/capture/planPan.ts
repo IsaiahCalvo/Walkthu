@@ -53,22 +53,23 @@ export function railStep(state: ReturnType<typeof startRail>, dx: number, dy: nu
   return { x, y, at, axis };
 }
 
-function elasticScale(scale: number, inverse: boolean) {
+function elasticScale(scale: number, inverse: boolean, min = 1) {
   "worklet";
-  const limit = Math.max(1, Math.min(scale, MAX_PLAN_ZOOM));
+  const limit = Math.max(min, Math.min(scale, MAX_PLAN_ZOOM));
   if (scale === limit) return scale;
-  const ceiling = scale < 1 ? Math.log(1 / 0.43) : Math.log(1.8);
+  const ceiling = scale < min ? Math.log(1 / 0.43) : Math.log(1.8);
   const delta = Math.log(Math.max(1e-6, scale) / limit) / ceiling;
   return limit * Math.exp(ceiling * (inverse
     ? Math.atanh(Math.min(0.96, Math.max(-0.96, delta))) / RESISTANCE
     : Math.tanh(delta * RESISTANCE)));
 }
 
-export function pinchPlan(current: View, from: Point, to: Point, ratio: number, page: Size, box: Size) {
+/** `min`: how far out the view zooms (1 = the fitted page; a page column goes further). */
+export function pinchPlan(current: View, from: Point, to: Point, ratio: number, page: Size, box: Size, min = 1) {
   "worklet";
   if (!Number.isFinite(ratio) || ratio <= 0 || !Number.isFinite(to.x) || !Number.isFinite(to.y)) return current;
   const raw = elasticPlan(current, page, box, true);
-  const scale = elasticScale(elasticScale(current.scale, true) * ratio, false);
+  const scale = elasticScale(elasticScale(current.scale, true, min) * ratio, false, min);
   return elasticPlan({
     scale,
     x: to.x - (from.x - raw.x) * scale / current.scale,
@@ -121,9 +122,9 @@ function axisFrame(axis: ReturnType<typeof releaseAxis>, now: number, stop: numb
   return { value: done ? end : end + offset, done };
 }
 
-export function planRelease(start: View, page: Size, box: Size, vx: number, vy: number, idle: number, focal: Point) {
+export function planRelease(start: View, page: Size, box: Size, vx: number, vy: number, idle: number, focal: Point, min = 1) {
   "worklet";
-  const target = boundPlan(start.scale >= 1 && start.scale <= MAX_PLAN_ZOOM ? start : zoomAt(start, focal, start.scale), page, box);
+  const target = boundPlan(start.scale >= min && start.scale <= MAX_PLAN_ZOOM ? start : zoomAt(start, focal, start.scale, min), page, box);
   if (!Number.isFinite(vx)) vx = 0;
   if (!Number.isFinite(vy)) vy = 0;
   if (page.width * start.scale <= box.width) vx = 0;

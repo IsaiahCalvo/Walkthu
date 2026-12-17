@@ -46,7 +46,7 @@ vi.mock("react-native", () => ({
   Pressable: (props: PagePress & { children: ReactNode }) => { host.press = props; return props.children; },
   Image: { getSize: host.size },
   PanResponder: { create: () => ({ panHandlers: {} }) },
-  StyleSheet: { absoluteFill: {} }, ActivityIndicator: () => null, Text: () => null,
+  StyleSheet: { absoluteFill: {} }, useWindowDimensions: () => ({ width: 390, height: 844 }), ActivityIndicator: () => null, Text: () => null,
 }));
 vi.mock("react-native-gesture-handler", () => ({
   GestureDetector: ({ children }: { children: ReactNode }) => children,

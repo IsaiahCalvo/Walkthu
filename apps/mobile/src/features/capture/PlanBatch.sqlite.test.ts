@@ -103,7 +103,7 @@ vi.mock("react-native", () => ({
   Text: ({ children }: { children: ReactNode }) => h("span", {}, children),
   Pressable: (p: { accessibilityLabel?: string; children: ReactNode; disabled: boolean; onPress: () => void }) =>
     p.accessibilityLabel ? h("button", { disabled: p.disabled, onClick: p.onPress }, p.children) : p.children,
-  StyleSheet: { absoluteFill: {} }, ActivityIndicator: () => null,
+  StyleSheet: { absoluteFill: {} }, useWindowDimensions: () => ({ width: 390, height: 844 }), ActivityIndicator: () => null,
 }));
 
 const walk = "31000000-0000-4000-8000-000000000110";

@@ -124,7 +124,7 @@ import { CategoryChips, DEFAULT_NODE_RING, nodeTypeLook } from "./CategoryChips"
 import { NodePin } from "../templates/NodePin";
 import { useIconUrls } from "../templates/useIconUrls";
 import type { PaperGuide } from "./PlanPaper";
-import { PlanView, type PlanZoomControls } from "./PlanView";
+import { PlanView, type PlanColumn, type PlanZoomControls } from "./PlanView";
 import { PageCard, PageJump } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
 import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
@@ -274,13 +274,13 @@ export function CaptureScreen({
   const pageFieldOpen = useRef(false);
   function openPageField() {
     pageFieldOpen.current = true;
-    setPageField(String(position + 1));
+    setPageField(String(viewPosition + 1));
   }
   function commitPageField(text: string) {
     if (!pageFieldOpen.current) return;
     pageFieldOpen.current = false;
     setPageField(null);
-    const target = pageFieldTarget(text, pageCount, position);
+    const target = pageFieldTarget(text, pageCount, viewPosition);
     if (target !== null) goToPage(pages[target]!.pageIndex);
   }
   // "Annotate with": a finger draws, or only a stylus draws and a finger pans.
@@ -317,6 +317,14 @@ export function CaptureScreen({
   const activePage = pages[position];
   const pageIndex = activePage?.pageIndex ?? 0;
   const pageCount = pages.length;
+  // Survey's phone pages scroll in one column (PlanView `column`): the header
+  // counts the page with the largest share on screen (`viewPage`), while the
+  // page in use (`pickedPage`: live marks, Nodes, selection) follows it when
+  // nothing is held, or moves to a page a touch begins on.
+  const [viewPage, setViewPage] = useState<number | null>(null);
+  const viewPosition = viewPage === null ? position : positions.get(viewPage) ?? position;
+  const [pageJump, setPageJump] = useState<{ pageIndex: number; key: number } | null>(null);
+  const followedPage = useRef<number | null>(null);
   const centerWidth = screenWidth - insets.left - insets.right - 180;
   // Survey grows the pill with the page count, max(90, 60 + digits x 16), so
   // its words stay at 11pt instead of shrinking.
@@ -815,6 +823,57 @@ export function CaptureScreen({
     ? liveNode ?? (openedNode.current?.id === pickedNodeId ? openedNode.current : null)
     : pageSelection;
   const selectedNodeId = selectedNode?.id ?? null;
+
+  // The page column: every page's marks and Nodes as drawn, and its pictures.
+  const marksByPage = useMemo(() => {
+    const byPage = new Map<number, PlanMark[]>();
+    if (hideMarks) return byPage;
+    for (const mark of annotations.all) {
+      if (mark.deleted_at || mark.walkthrough_id !== walkthrough.id || mark.floor_id !== floorId) continue;
+      const list = byPage.get(mark.page_index);
+      if (list) list.push(mark);
+      else byPage.set(mark.page_index, [mark]);
+    }
+    return byPage;
+  }, [annotations.all, hideMarks, walkthrough.id, floorId]);
+  const nodesByPage = useMemo(() => {
+    const byPage = new Map<number, LocalNode[]>();
+    for (const node of visibleNodes) {
+      if (node.deleted_at || (node.floor_id && node.floor_id !== floorId)) continue;
+      const list = byPage.get(node.page_index);
+      if (list) list.push(node);
+      else byPage.set(node.page_index, [node]);
+    }
+    return byPage;
+  }, [visibleNodes, floorId]);
+  const pagePreviews = useMemo(() => {
+    const byPage: Record<number, string> = {};
+    const prefix = pdfScope + ":";
+    for (const [key, uri] of Object.entries(previews)) {
+      if (!key.startsWith(prefix)) continue;
+      const page = Number(key.slice(prefix.length));
+      if (Number.isSafeInteger(page)) byPage[page] = uri;
+    }
+    return byPage;
+  }, [previews, pdfScope]);
+  const planColumn: PlanColumn = {
+    pages,
+    previews: pagePreviews,
+    marksFor: page => marksByPage.get(page) ?? NO_MARKS,
+    nodesFor: page => nodesByPage.get(page) ?? NO_NODES,
+    onCurrentPage: setViewPage,
+    onActivatePage: activatePage,
+    jump: pageJump,
+  };
+  // The page in use follows the page counted on screen whenever nothing is
+  // held on it: no selection, open sheet, corners, text or unsaved change.
+  const pageIdle = !pickedMark && !selectedNodeId && sheet === null && !corners.length && annotations.draft === null
+    && !dirtyAdjustment && !batch.gesture?.selected.length;
+  useEffect(() => {
+    if (viewPage === null || !pageIdle || followedPage.current === viewPage) return;
+    followedPage.current = viewPage;
+    if (viewPage !== pageIndex && positions.has(viewPage)) setPickedPage(viewPage);
+  }, [viewPage, pageIdle]); // eslint-disable-line react-hooks/exhaustive-deps
   const editedNote = notes.find(note => note.id === selectedNoteId);
   // A sync can move a node to another floor while the keyboard is up.
   // Keep the draft attached to the node the user chose when opening Notes.
@@ -1431,7 +1490,7 @@ export function CaptureScreen({
   const selectedMedia = selectedNodeId ? media.filter((item) => item.node_id === selectedNodeId) : [];
   const selectedNotes = notes.filter((note) => (selectedNodeId ? note.node_id === selectedNodeId : !note.node_id));
 
-  function goToPage(next: number | null) {
+  function leavePage(next: number | null) {
     viewId.current++;
     setPlanFocus(null);
     setLastMove(null);
@@ -1441,6 +1500,25 @@ export function CaptureScreen({
     setSheet(null);
     setPickedMark(null);
     setPickedPage(next);
+  }
+
+  // Arrows, the page field, Pages, search and the Node list: the column glides
+  // to the page (Survey's 250ms page move), and it is the page in use.
+  function goToPage(next: number | null) {
+    leavePage(next);
+    setViewPage(next);
+    followedPage.current = next;
+    setPageJump(next === null ? null : current => ({ pageIndex: next, key: (current?.key ?? 0) + 1 }));
+  }
+
+  // A touch began on another page of the column. Not while a mark's change is
+  // unsaved (the arrows wait for it too).
+  function activatePage(next: number) {
+    if (next === pageIndex) return true;
+    if (dirtyAdjustment || !positions.has(next)) return false;
+    followedPage.current = viewPage;
+    leavePage(next);
+    return true;
   }
 
   function tapNode(node: LocalNode) {
@@ -1618,11 +1696,11 @@ export function CaptureScreen({
         <View style={styles.pageNav}>
           <IconButton
             label="Previous page"
-            disabled={position === 0 || dirtyAdjustment}
-            onPress={() => goToPage(pages[position - 1].pageIndex)}
+            disabled={viewPosition === 0 || dirtyAdjustment}
+            onPress={() => goToPage(pages[viewPosition - 1].pageIndex)}
             style={[styles.pageArrow, { width: arrowWidth }]}
           >
-            <SurveyIcon name="previous" size={VIEWER.headerGlyph} color={position === 0 || dirtyAdjustment ? colors.inkQuiet : colors.inkMuted} />
+            <SurveyIcon name="previous" size={VIEWER.headerGlyph} color={viewPosition === 0 || dirtyAdjustment ? colors.inkQuiet : colors.inkMuted} />
           </IconButton>
           {/* Survey's pill has two tap areas: the number opens a page field, the
               chevron opens the View card 9pt below it. */}
@@ -1640,7 +1718,7 @@ export function CaptureScreen({
             ) : (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={pageCount ? `Page ${position + 1} of ${pageCount}. Go to page` : "No visible pages"}
+                accessibilityLabel={pageCount ? `Page ${viewPosition + 1} of ${pageCount}. Go to page` : "No visible pages"}
                 disabled={dirtyAdjustment || pageCount < 2}
                 accessibilityState={{ disabled: dirtyAdjustment || pageCount < 2 }}
                 onPress={openPageField}
@@ -1648,8 +1726,8 @@ export function CaptureScreen({
                 style={({ pressed }) => [styles.pageNumber, pressed && styles.pressed]}
               >
                 {/* Survey: the ordinal in text-1, "/ N" a step down in text-2. */}
-                <Text numberOfLines={1} style={styles.pageText}>{pageCount ? pagePillParts(position, pageCount).current : "0"}
-                  <Text style={styles.pageTotalInline}> / {pageCount ? pagePillParts(position, pageCount).total : "0"}</Text></Text>
+                <Text numberOfLines={1} style={styles.pageText}>{pageCount ? pagePillParts(viewPosition, pageCount).current : "0"}
+                  <Text style={styles.pageTotalInline}> / {pageCount ? pagePillParts(viewPosition, pageCount).total : "0"}</Text></Text>
               </Pressable>
             )}
             <View style={styles.pageDivider} />
@@ -1661,11 +1739,11 @@ export function CaptureScreen({
           </View>
           <IconButton
             label="Next page"
-            disabled={position >= pageCount - 1 || dirtyAdjustment}
-            onPress={() => goToPage(pages[position + 1].pageIndex)}
+            disabled={viewPosition >= pageCount - 1 || dirtyAdjustment}
+            onPress={() => goToPage(pages[viewPosition + 1].pageIndex)}
             style={[styles.pageArrow, { width: arrowWidth }]}
           >
-            <SurveyIcon name="next" size={VIEWER.headerGlyph} color={position >= pageCount - 1 || dirtyAdjustment ? colors.inkQuiet : colors.inkMuted} />
+            <SurveyIcon name="next" size={VIEWER.headerGlyph} color={viewPosition >= pageCount - 1 || dirtyAdjustment ? colors.inkQuiet : colors.inkMuted} />
           </IconButton>
         </View>
         <IconButton label="Undo markup" disabled={Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.undo.length}
@@ -1853,18 +1931,18 @@ export function CaptureScreen({
           </View>
         </View>
         <View style={styles.grow}>
-        {/* Survey's page move: the next page glides up from below over 250ms
-            ease out while this one leaves; a floor switch fades. */}
-        <PageGlide swapKey={`${floorId}:${pageIndex}`} order={position} group={floorId ?? ""}
+        {/* The floor's pages scroll in one column (PlanView `column`), and a
+            page move glides down it; a floor switch fades. */}
+        <PageGlide swapKey={`${floorId}`} order={0} group={floorId ?? ""}
           leavingProps={LEAVING_PAGE} style={styles.pageFade}>
         {!activePage ? <Text style={styles.emptyNote}>There are no visible pages on this floor.</Text> : <PlanView
           detailScope={floorId && currentFloor?.active_asset_id && sheet !== "pdf"
             ? { userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }
             : undefined}
           paper={paper}
-          key={`${floorId}:${currentFloor?.active_asset_id}:${pageIndex}:${activePage.rotation ?? 0}`}
+          key={`${floorId}:${currentFloor?.active_asset_id}`}
           sheet={activePage}
-          editedPreview={previews[pdfScope + ":" + pageIndex]}
+          column={planColumn}
           zoomControls={zoomControls}
           pageNumber={position + 1}
           uploading={uploading}
@@ -1872,7 +1950,9 @@ export function CaptureScreen({
           paint={drawTool && drawTool !== "eraser" && !measuring && !counting ? paints[drawTool] : undefined}
           eraserRadius={eraserRadius} drawTool={drawTool} corners={corners} paperSize={paperSize ?? undefined}
           marks={hideMarks ? NO_MARKS : annotations.visible}
-          onDraw={(points, width, height, zoom) => {
+          onDraw={(points, width, height, zoom, drawnPage) => {
+            // A stroke begun on another page waits for that page to be the one in use.
+            if (drawnPage !== pageIndex) return;
             if (counting) {
               if (points[0]) annotations.count(points[0], width / zoom, height / zoom);
               return;
@@ -1937,14 +2017,6 @@ export function CaptureScreen({
           onTapNode={tapNode}
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
-          swipePages={{ previous: position > 0, next: position < pageCount - 1 }}
-          onSwipePage={dirtyAdjustment ? undefined : direction => {
-            // The header arrows' move, by finger: Survey's phone pages scroll Down.
-            const target = pages[position + direction];
-            if (!target) return false;
-            goToPage(target.pageIndex);
-            return true;
-          }}
         />}
         </PageGlide>
         {paletteShown &&
@@ -2532,7 +2604,7 @@ export function CaptureScreen({
                 width={Math.floor((Math.min(screenWidth - insets.left - insets.right, 640) - 2 * SHEET.inset - 10 * (columns - 1)) / columns)}
                 nodes={nodesOnPage(visibleNodes, floorId, entry.pageIndex)}
                 nodeTypes={nodeTypes}
-                current={index === position}
+                current={index === viewPosition}
                 onPress={() => goToPage(entry.pageIndex)}
               />
             ))}
@@ -2606,6 +2678,7 @@ const RecordLevel = memo(function RecordLevel({ recorder }: { recorder: { getSta
 });
 
 const NO_MARKS: PlanMark[] = [];
+const NO_NODES: LocalNode[] = [];
 // The page that glides away lets go of the zoom controls the new page takes.
 const LEAVING_PAGE = { zoomControls: undefined };
 
