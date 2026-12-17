@@ -25,6 +25,9 @@
 /build
 **/dist/
 **/dist-functions/
+# The phone plan page build and its pack for the phone app (KAL-953 step 2).
+**/dist-phone-plan/
+apps/mobile/assets/phone-plan/
 **/.wrangler/
 
 # misc

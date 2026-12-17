@@ -26,3 +26,4 @@ export * from "./multi-device-recording";
 export * from "./document-list-csv";
 export { annotationDefaults } from "./annotation-defaults";
 export * from "./account-export";
+export * from "./phone-plan-bridge";

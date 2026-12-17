@@ -6,6 +6,9 @@ export type PlanSheet = {
   rotation?: 90 | 180 | 270;
   blank?: boolean;
   aspect?: number;
+  /** A blank page's picked size in PDF points (the engine draws it at that size). */
+  widthPt?: number;
+  heightPt?: number;
 };
 export type PageReference = PlanSheet & { floorId: string; assetId: string; hidden?: boolean };
 export type Floor = { id: string; name: string; active_asset_id?: string | null };
@@ -27,7 +30,7 @@ export function readOrder(value: unknown): PageReference[] {
       ...(added && row.blank === true && { blank: true,
         ...(Number.isFinite(row.widthPt) && Number.isFinite(row.heightPt)
           && row.widthPt >= 72 && row.widthPt <= 14400 && row.heightPt >= 72 && row.heightPt <= 14400
-          && { aspect: row.widthPt / row.heightPt }) }),
+          && { aspect: row.widthPt / row.heightPt, widthPt: row.widthPt, heightPt: row.heightPt }) }),
     });
   }
   return result;

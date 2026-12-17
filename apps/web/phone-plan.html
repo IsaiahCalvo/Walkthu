@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" class="h-full antialiased" data-phone-plan="">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <!--
+      The page runs from the phone's own files (KAL-953 step 2). It may load
+      and fetch only its own files, blobs it made, and the one storage server
+      a floor's signed PDF link or a Category icon's signed link points at:
+      the phone app writes that server's origin in place of the placeholder
+      below when it unpacks the page
+      (apps/mobile/src/lib/phonePlanBundle.ts). No other server, no eval.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file: blob:; script-src 'self' file: blob: 'wasm-unsafe-eval'; worker-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: blob: data: __PHONE_PLAN_STORAGE_ORIGIN__; font-src 'self' file: blob: data:; connect-src 'self' file: blob: data: __PHONE_PLAN_STORAGE_ORIGIN__; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Walkthru plan</title>
+  </head>
+  <body class="h-full">
+    <div id="root"></div>
+    <script type="module" src="/src/phone-plan/main.tsx"></script>
+  </body>
+</html>

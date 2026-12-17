@@ -8,6 +8,7 @@ export default [
     ignores: [
       ".next/**",
       "dist/**",
+      "dist-phone-plan/**",
       "dist-functions/**",
       "out/**",
       "build/**",

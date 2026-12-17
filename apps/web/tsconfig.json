@@ -31,6 +31,7 @@
     "src/**/*.tsx",
     "functions/**/*.ts",
     "vite.config.ts",
+    "vite.phone-plan.config.ts",
     "vitest.config.ts"
   ],
   "exclude": ["node_modules", "dist", ".next"]

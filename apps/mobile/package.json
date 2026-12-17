@@ -4,7 +4,10 @@
   "private": true,
   "main": "index.js",
   "scripts": {
+    "prestart": "npm run pack:phone-plan",
     "start": "expo start",
+    "pack:phone-plan": "node ../../scripts/pack-phone-plan.mjs --build --if-possible",
+    "eas-build-post-install": "node ../../scripts/pack-phone-plan.mjs --build --eas",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "test": "vitest run",

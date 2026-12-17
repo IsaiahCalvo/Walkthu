@@ -8,6 +8,9 @@ const path = require("path");
 const { getDefaultConfig } = require("expo/metro-config");
 
 const config = getDefaultConfig(__dirname);
+// The plan page on Survey's engine (KAL-953 step 2) ships as one zip asset
+// (scripts/pack-phone-plan.mjs; src/lib/phonePlanBundle.ts unpacks it).
+if (!config.resolver.assetExts.includes("zip")) config.resolver.assetExts.push("zip");
 const fromHere = path.join(__dirname, "package.json");
 const PINNED = /^(react|react-native|scheduler)(\/.*)?$/;
 

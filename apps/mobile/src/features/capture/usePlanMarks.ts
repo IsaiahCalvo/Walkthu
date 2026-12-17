@@ -428,7 +428,10 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
   return {
     /** Every mark of the walkthrough read so far, deleted ones included (the Annotations list filters them). */
     all: marks,
-    visible, refresh, waitForWrites: () => cache.latestWrite, draft, setDraft, create, count, saveMarkup, saveMeasurement, draw, history, restoreHistory,
+    visible, refresh,
+    /** Read the walkthrough's marks from the phone again (after a save made outside this hook, such as the engine plan's). */
+    reload: () => queue(load),
+    waitForWrites: () => cache.latestWrite, draft, setDraft, create, count, saveMarkup, saveMeasurement, draw, history, restoreHistory,
     pick, canEdit, canUpdate, update, updateLatest, duplicateSelection, duplicate: (mark: PlanMark) => editSelection(mark, "create"),
     remove: (mark: PlanMark) => editSelection(mark, "delete"),
   };

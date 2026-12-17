@@ -66,3 +66,12 @@ describe("survey-page-engine (KAL-953)", () => {
     expect(isFeatureOn("survey-page-engine", { channel: "stable", testBuild: true, override: true })).toBe(true);
   });
 });
+
+describe("phone-plan-engine (KAL-953 step 2)", () => {
+  it("is Nightly only, like every beta flag", () => {
+    expect(isFeatureOn("phone-plan-engine", { channel: "nightly" })).toBe(true);
+    expect(isFeatureOn("phone-plan-engine", { channel: "stable" })).toBe(false);
+    expect(isFeatureOn("phone-plan-engine", { channel: "stable", override: true })).toBe(false);
+    expect(isFeatureOn("phone-plan-engine", { channel: "nightly", override: false })).toBe(false);
+  });
+});
