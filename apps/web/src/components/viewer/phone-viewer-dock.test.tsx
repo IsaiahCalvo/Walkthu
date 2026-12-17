@@ -252,6 +252,33 @@ describe("the look (phone-viewer-dock.css, phone-sheet.css)", () => {
     expect(rule(sheetCss, 'html[data-phone-dock] .phone-sheet[data-detent="standard"]')).toMatch(/448px/);
   });
 
+  it("pins every finger target to the painted bar, never onto the plan (Survey's dock pads)", () => {
+    const root = rule(dockCss, "html[data-phone-dock]");
+    expect(root).toMatch(/--phone-dock-reserve: env\(safe-area-inset-bottom, 0px\);/);
+    expect(root).toMatch(/--phone-dock-drop: calc\(\(var\(--phone-dock-inset\) - var\(--phone-dock-reserve\)\) \/ 2\);/);
+    expect(rule(dockCss, ".phone-viewer-dock")).toMatch(/padding: 0 [^;]* var\(--phone-dock-reserve, 0px\) /);
+    const button = rule(dockCss, ".phone-viewer-dock__button");
+    expect(button).toMatch(/height: 30px;/);
+    expect(button).toMatch(/margin: 0 -7px;/);
+    const pad = /\.phone-viewer-dock__button::after,\s*\.phone-viewer-dock__pill::after \{([^}]*)\}/.exec(dockCss)?.[1] ?? "";
+    expect(pad).toMatch(/calc\(-3px - var\(--phone-dock-drop, 0px\)\)/);
+    expect(pad).toMatch(/calc\(-3px - var\(--phone-dock-inset, 10px\) \+ var\(--phone-dock-drop, 0px\)\)/);
+
+    // The same sums, worked: a 30px control (28px inside its border)
+    // centred in the bar's band; its pad spans the bar, 1px in at each end.
+    for (const { inset, reserve } of [{ inset: 10, reserve: 0 }, { inset: 34, reserve: 34 }]) {
+      const bar = 36 + inset;
+      const drop = (inset - reserve) / 2;
+      const band = bar - reserve;
+      const paddingTop = (band - 30) / 2 + 1;
+      const padTop = paddingTop - (3 + drop);
+      const padBottom = paddingTop + 28 + (3 + inset - drop);
+      expect(padTop).toBe(1);
+      expect(padBottom).toBe(bar - 1);
+      expect(padBottom - padTop).toBeGreaterThanOrEqual(44);
+    }
+  });
+
   it("stops the viewer above the dock and keeps Reduce motion", () => {
     expect(rule(dockCss, "html[data-phone-dock] [data-phone-dock-room]")).toMatch(/padding-bottom: var\(--phone-dock-bar\);/);
     expect(dockCss).toMatch(/@media \(prefers-reduced-motion: reduce\)/);

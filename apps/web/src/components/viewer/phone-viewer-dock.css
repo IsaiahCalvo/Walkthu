@@ -10,6 +10,12 @@
 html[data-phone-dock] {
   --phone-dock-inset: max(10px, env(safe-area-inset-bottom, 0px));
   --phone-dock-bar: calc(36px + var(--phone-dock-inset));
+  /* The home bar itself, and how far the buttons drop to centre in the
+     part of the bar above it (Survey's --mobile-dock-reserve and
+     --mobile-dock-band-drop): with no home bar they centre in the whole
+     46px bar; with one they sit in its top 36px. */
+  --phone-dock-reserve: env(safe-area-inset-bottom, 0px);
+  --phone-dock-drop: calc((var(--phone-dock-inset) - var(--phone-dock-reserve)) / 2);
 }
 
 .phone-viewer-dock {
@@ -24,7 +30,7 @@ html[data-phone-dock] {
   gap: 8px;
   box-sizing: border-box;
   height: var(--phone-dock-bar, 46px);
-  padding: 0 max(20px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(20px, env(safe-area-inset-left, 0px));
+  padding: 0 max(20px, env(safe-area-inset-right, 0px)) var(--phone-dock-reserve, 0px) max(20px, env(safe-area-inset-left, 0px));
   color: var(--text-primary);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
@@ -63,13 +69,13 @@ html[data-phone-dock] {
 }
 
 /* A side button is Survey's 30px chip with no circle behind the glyph
-   (owner 2026-11-16), drawn as a 44px target, so a finger never misses it. */
+   (owner 2026-11-16), 44px wide so a finger never misses it sideways. */
 .phone-viewer-dock__button {
   display: grid;
   place-items: center;
   width: 44px;
-  height: 44px;
-  margin: -7px -7px;
+  height: 30px;
+  margin: 0 -7px;
   padding: 0;
   background: transparent;
   border-radius: 8px;
@@ -102,11 +108,24 @@ html[data-phone-dock] {
   white-space: nowrap;
 }
 
-/* Its touch box reaches the bar's top and bottom, 44px at least. */
+/* The finger target is the whole painted bar, top to bottom (44px at
+   least, the inset never drops under 10px), pinned to the bar as Survey's
+   (.mobile-pdf-dock__side::after): it never reaches up onto the plan, with
+   a home bar or without. Counted from the padding box inside the 1px
+   border, so -3px lands just under the bar's top rule. */
+.phone-viewer-dock__button::after,
 .phone-viewer-dock__pill::after {
   content: "";
   position: absolute;
-  inset: -8px 0;
+  inset-block:
+    calc(-3px - var(--phone-dock-drop, 0px))
+    calc(-3px - var(--phone-dock-inset, 10px) + var(--phone-dock-drop, 0px));
+  inset-inline: 0;
+}
+
+/* Sideways the round button's 42px padding box reaches the full 44px. */
+.phone-viewer-dock__button::after {
+  inset-inline: -1px;
 }
 
 @media (hover: hover) {
