@@ -174,7 +174,7 @@ describe("AccountSection Your data (Survey's Download my data, KAL-907)", () => 
     expect(rowTitles()).toEqual(["your-data", "sign-out", "delete-account"]);
     expect(screen.getByText("Your data")).toBeTruthy();
     expect(
-      screen.getByText("One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, and account details."),
+      screen.getByText("One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details."),
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Download my data" })).toBeTruthy();
   });

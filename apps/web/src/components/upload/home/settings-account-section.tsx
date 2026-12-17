@@ -393,7 +393,7 @@ export function AccountSection({
         <div data-account-data-export="">
           <PrefRow
             title="Your data"
-            description="One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, and account details."
+            description="One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details."
             action
             rowKey="your-data"
           >

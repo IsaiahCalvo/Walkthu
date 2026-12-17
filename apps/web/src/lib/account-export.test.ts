@@ -108,6 +108,54 @@ describe("planExportPaths", () => {
   });
 });
 
+describe("Plot jobs", () => {
+  const JOB = "44444444-4444-4444-8444-444444444444";
+  const JOB2 = "55555555-5555-4555-8555-555555555555";
+  const r2Link = `https://acct.r2.cloudflarestorage.com/plot-files/jobs/${JOB}/r3.plt?X-Amz-Signature=s`;
+  const plotManifest = () => manifest({
+    tables: {
+      ...manifest().tables,
+      plot: {
+        jobs: [
+          { id: JOB, project_id: "p1", project_name: "Tower A", name: "Level 2 devices", file_key: `jobs/${JOB}/r3.plt` },
+          { id: JOB2, project_id: "p9", name: "Riser.plt", file_key: `jobs/${JOB2}/r1.plt` },
+        ],
+        job_labels: [{ job_id: JOB, label: "Bid" }],
+      },
+    },
+    files: [
+      { bucket: "plot-files", path: `jobs/${JOB}/r3.plt`, url: r2Link, source: "r2", job_id: JOB },
+      { bucket: "plot-files", path: `jobs/${JOB2}/r1.plt`, url: "https://r2.example/b", source: "r2", job_id: JOB2 },
+      { bucket: "plot-files", path: "jobs/gone/r1.plt", url: "https://r2.example/c", source: "r2" },
+    ],
+  });
+
+  it("puts Plot job files under Plot jobs/<project>/<job name>.plt, as Survey does", () => {
+    expect(planExportPaths(plotManifest()).map((f) => f.zipPath)).toEqual([
+      "Plot jobs/Tower A/Level 2 devices.plt",
+      "Plot jobs/Project/Riser.plt",
+      "Other files/plot-files/jobs/gone/r1.plt",
+    ]);
+  });
+
+  it("keeps R2 links as signed and zips the job files with the Plot rows", async () => {
+    const functions = client({ data: plotManifest(), error: null });
+    const requested = await requestAccountExport(functions, { storageBase: "http://127.0.0.1:54321/" });
+    expect(requested.files[0].url).toBe(r2Link);
+
+    const fetchImpl = vi.fn(async (url: string) => new Response(`plot ${url.slice(-1)}`)) as unknown as typeof fetch;
+    const parts: Uint8Array[] = [];
+    await buildAccountExportZips(requested, { fetchImpl, onPart: (b) => { parts.push(b); } });
+    const zip = await JSZip.loadAsync(parts[0]);
+    expect(await zip.file("Plot jobs/Tower A/Level 2 devices.plt")!.async("string")).toBe("plot s");
+    const data = JSON.parse(await zip.file("data.json")!.async("string"));
+    expect(data.plot.job_labels).toEqual([{ job_id: JOB, label: "Bid" }]);
+    const readme = await zip.file("README.txt")!.async("string");
+    expect(readme).toContain("Your Plot jobs, labels and");
+    expect(readme).toContain("Plot jobs/         The Plot job files (.plt)");
+  });
+});
+
 describe("buildAccountExportZips", () => {
   it("puts README, every record and every file in the ZIP, with progress", async () => {
     const fetchImpl = vi.fn(async (url: string) => new Response(`bytes of ${url.slice(-7)}`)) as unknown as typeof fetch;

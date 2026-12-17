@@ -136,6 +136,7 @@ it("keeps the phone's ZIP parts to 50 MB, inside its memory, where the web uses 
   const { EXPORT_PART_BYTES } = await import("@walkthrough/shared");
   expect(PHONE_EXPORT_PART_BYTES).toBe(50 * 1024 * 1024);
   expect(EXPORT_PART_BYTES).toBe(250 * 1024 * 1024);
-  const source = (await import("node:fs")).readFileSync(new URL("./accountExport.ts", import.meta.url), "utf8");
+  const { fileURLToPath } = await import("node:url");
+  const source = (await import("node:fs")).readFileSync(fileURLToPath(new URL("./accountExport.ts", import.meta.url).href), "utf8");
   expect(source).toContain("partBytes: PHONE_EXPORT_PART_BYTES");
 });

@@ -114,7 +114,7 @@ it("puts Your data first in Account, in the web row's words", () => {
   render(h(SettingsTab, { session, onClose: vi.fn() }));
   expect(screen.getByText("Your data")).toBeTruthy();
   expect(screen.getByText(
-    "One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, and account details.",
+    "One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details.",
   )).toBeTruthy();
   const account = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))
     .filter((label) => ["Download my data", "Sign out", "Delete account"].includes(label!));

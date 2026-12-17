@@ -2,9 +2,10 @@
 // Walkthru on the web and on the phone. Survey, Walkthru and Plot are one Kal
 // Voe account on one database, so Walkthru calls the same export Survey's row
 // does: Survey's `export-account` function returns every row the person owns
-// (Survey's tables, and their Walkthru tables under "walkthru") plus one-hour
-// links to every stored file under their account, Walkthru's
-// walkthrough-assets included. This zips both on the device, so no file
+// (Survey's tables, their Walkthru tables under "walkthru" and their Plot
+// tables under "plot") plus one-hour links to every stored file under their
+// account, Walkthru's walkthrough-assets included, and to their Plot job files
+// (R2, bucket plot-files). This zips both on the device, so no file
 // passes through the function. It mirrors Survey's
 // src/services/accountExport.js; the zip keeps Walkthru's files by walk.
 //
@@ -20,14 +21,15 @@ export const ACCOUNT_EXPORT_ERROR_TEXT: Record<number, string> = {
 };
 export const ACCOUNT_EXPORT_NETWORK_ERROR_TEXT = "We couldn’t reach the server. Check your connection and try again.";
 
-export type ExportFile = { bucket: string; path: string; url: string | null };
+/** `source: "r2"` marks a Plot job file: its link is signed for R2's own host. */
+export type ExportFile = { bucket: string; path: string; url: string | null; source?: string; job_id?: string };
 type Row = Record<string, unknown>;
 export type ExportManifest = {
   format: 1;
   exported_at: string;
   account: { id: string; email?: string | null; created_at?: string | null };
   links_expire_in_seconds?: number;
-  tables: Record<string, unknown> & { walkthru?: Record<string, Row[]> };
+  tables: Record<string, unknown> & { walkthru?: Record<string, Row[]>; plot?: Record<string, Row[]> };
   files: ExportFile[];
 };
 
@@ -75,7 +77,11 @@ export async function requestAccountExport(
   const manifest = data as ExportManifest | null;
   if (!manifest || manifest.format !== 1 || !Array.isArray(manifest.files)) throw new Error(ACCOUNT_EXPORT_ERROR_TEXT[500]);
   const base = storageBaseFor(client, storageBase);
-  return { ...manifest, files: manifest.files.map((file) => ({ ...file, url: rebaseStorageLink(file.url, base) })) };
+  // R2 links (Plot job files) are signed for R2's own host: kept as they are.
+  return {
+    ...manifest,
+    files: manifest.files.map((file) => (file.source === "r2" ? file : { ...file, url: rebaseStorageLink(file.url, base) })),
+  };
 }
 
 // Windows and macOS refuse some characters in file names; zips keep "/" as a folder.
@@ -105,7 +111,8 @@ const rows = (value: unknown): Row[] => (Array.isArray(value) ? (value as Row[])
 
 /**
  * Where each stored file goes in the zip: Walkthru's files by walk, Survey's
- * PDFs by project and its media by document (as Survey's export does).
+ * PDFs by project and its media by document, Plot's jobs by project and job
+ * name (as Survey's export does).
  */
 export function planExportPaths(manifest: ExportManifest): (ExportFile & { zipPath: string })[] {
   const documents = rows(manifest.tables?.documents);
@@ -113,9 +120,16 @@ export function planExportPaths(manifest: ExportManifest): (ExportFile & { zipPa
   const docByPath = new Map(documents.filter((d) => d.file_path).map((d) => [d.file_path, d]));
   const docById = new Map(documents.map((d) => [String(d.id), d]));
   const walks = new Map(rows(manifest.tables?.walkthru?.walkthroughs).map((w) => [String(w.id), w]));
+  const plotJobByKey = new Map(rows(manifest.tables?.plot?.jobs).filter((j) => j.file_key).map((j) => [j.file_key, j]));
   const taken = new Set<string>();
 
   return manifest.files.map((file) => {
+    const plotJob = file.bucket === "plot-files" ? plotJobByKey.get(file.path) : null;
+    if (plotJob) {
+      const folder = safeName(plotJob.project_name || projects.get(plotJob.project_id)?.name, "Project");
+      const name = safeName(plotJob.name, String(plotJob.id)).replace(/(\.plt)?$/i, ".plt");
+      return { ...file, zipPath: uniquePath(taken, `Plot jobs/${folder}/${name}`) };
+    }
     if (file.bucket === "walkthrough-assets") {
       // <user>/walkthroughs/<walk>/<kind>/<file>, or <user>/<anything else>.
       const [, area, walkId, ...rest] = file.path.split("/");
@@ -152,11 +166,14 @@ data.json          Every record of yours. Your Walkthru walkthroughs, floors
                    are under "walkthru", by table. Your Survey projects,
                    documents, markups, spaces, survey sessions, issues and
                    comments, and your account, plan, connected services,
-                   agents and usage are beside it. Sign-in and share-link
+                   agents and usage are beside it. Your Plot jobs, labels and
+                   opens are under "plot", by table. Sign-in and share-link
                    tokens are left out.
 Walkthru files/    Your plans, photos, audio and other walk files, by walkthrough.
 Survey documents/  Your Survey PDFs, in folders by project.
 Survey media/      Photos, video and audio from Survey markers, by document.
+Plot jobs/         The Plot job files (.plt) in your projects, in folders by
+                   project.
 Other files/       Anything else stored for your account.
 `;
 

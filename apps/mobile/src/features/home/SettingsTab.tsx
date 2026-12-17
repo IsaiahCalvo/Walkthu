@@ -355,7 +355,7 @@ export function SettingsTab({
                 {/* KAL-907: Survey's and the web's row, first, in the same words. */}
                 <AccountRow
                   label="Your data"
-                  note="One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, and account details."
+                  note="One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details."
                   status={exportNote ? (
                     <Text
                       accessibilityLiveRegion="polite"
