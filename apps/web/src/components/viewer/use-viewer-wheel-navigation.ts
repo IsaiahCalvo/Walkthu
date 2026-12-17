@@ -5,6 +5,7 @@ import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import type { ZoomMode } from "./zoom-controls";
 import { createWheelZoomController } from "./viewer-wheel-zoom";
 import { createAxisSnap, WHEEL_AXIS_SNAP } from "@/vendor/survey-viewer-motion/panAxisRules";
+import { createWheelOverscroll, WHEEL_OVERSCROLL_IDLE_MS } from "@/vendor/survey-viewer-motion/elasticEdges";
 import { readZoomLimits } from "./viewer-zoom-limits";
 import { isPhoneWidth } from "./use-phone-width";
 import { prefersReducedMotion } from "./transform-glide";
@@ -87,6 +88,47 @@ export function useViewerWheelNavigation({
     let pendingPanDx = 0;
     let pendingPanDy = 0;
     let panRafId: number | null = null;
+
+    // Survey's desk edge bounce (elasticEdges.js createWheelOverscroll,
+    // PdfjsViewerContainer.jsx:4386): a wheel or touchpad scroll that runs
+    // past the top, the bottom or a side stretches with resistance and
+    // springs home; a fling into an edge bounces off it; a mouse notch gives
+    // a small pulse. `rest` is the view inside the edges, the stretch is
+    // drawn on top of it. Anything else placing the view drops the stretch.
+    const overscroll = createWheelOverscroll();
+    let rest: ViewerTransform | null = null;
+    let lastShown: ViewerTransform | null = null;
+    let bounceRafId: number | null = null;
+    let bounceIdleTimer: number | null = null;
+    const bounceOn = () => !isPhoneWidth() && !prefersReducedMotion();
+    const panBase = () => {
+      if (rest && lastShown && transformRef.current === lastShown) return rest;
+      if (overscroll.active()) overscroll.reset();
+      rest = null;
+      return transformRef.current;
+    };
+    const showWithStretch = (inside: ViewerTransform, now: number) => {
+      const shift = overscroll.frame(now);
+      rest = inside;
+      applyLiveTransform(
+        shift.active ? { scale: inside.scale, tx: inside.tx - shift.x, ty: inside.ty - shift.y } : inside,
+      );
+      lastShown = transformRef.current;
+      return shift.active;
+    };
+    const paintBounce = (now: number) => {
+      bounceRafId = null;
+      if (!rest || transformRef.current !== lastShown) {
+        overscroll.reset();
+        rest = null;
+        return;
+      }
+      notifyViewerInteraction();
+      if (showWithStretch(rest, now)) bounceRafId = requestAnimationFrame(paintBounce);
+    };
+    const scheduleBounce = () => {
+      if (bounceRafId === null && overscroll.active()) bounceRafId = requestAnimationFrame(paintBounce);
+    };
 
     const stopZoomFrameMonitor = () => {
       if (zoomFrameRafId !== null) {
@@ -174,7 +216,7 @@ export function useViewerWheelNavigation({
       const dy = pendingPanDy;
       pendingPanDx = 0;
       pendingPanDy = 0;
-      const prev = transformRef.current;
+      const prev = panBase();
       const raw = {
         tx: prev.tx + dx,
         ty: prev.ty + dy,
@@ -201,8 +243,8 @@ export function useViewerWheelNavigation({
           viewportH: vh,
         });
       }
-      applyLiveTransform(next);
       const now = performance.now();
+      if (showWithStretch(next, now)) scheduleBounce();
       const elapsedMs = Math.max(1, now - (scrollPerfRef.current.lastAt || now));
       scrollPerfRef.current.lastAt = now;
       const distancePx = Math.hypot(dx, dy);
@@ -224,6 +266,11 @@ export function useViewerWheelNavigation({
       if (event.ctrlKey || event.metaKey) {
         event.preventDefault();
         notifyViewerInteraction();
+        // Zoom owns the gesture: a stretch springs home under it.
+        if (overscroll.active()) {
+          overscroll.release(performance.now());
+          scheduleBounce();
+        }
         lastCtrlWheelAt = performance.now();
         if (debugLogs) {
           console.log("[zoom:wheel]", { mode: "zoom", deltaY: event.deltaY, deltaMode: event.deltaMode, scale: transformRef.current.scale });
@@ -263,22 +310,55 @@ export function useViewerWheelNavigation({
         !event.shiftKey &&
         event.deltaX === 0 &&
         el.querySelector('[data-page-scroll="across"]') !== null;
+      // This event's scroll, in scroll terms (positive: down / right).
+      let scrollX = 0;
+      let scrollY = 0;
+      const notch = event.deltaMode !== 0 || Math.max(Math.abs(wheelDeltaX), Math.abs(wheelDeltaY)) >= 50;
       if (event.shiftKey) {
-        pendingPanDx -= wheelDeltaY * WHEEL_SHIFT_PAN_SPEED;
+        scrollX = wheelDeltaY * WHEEL_SHIFT_PAN_SPEED;
       } else if (acrossWheel) {
-        pendingPanDx -= wheelDeltaY * WHEEL_PAN_SPEED;
+        scrollX = wheelDeltaY * WHEEL_PAN_SPEED;
       } else {
         // Survey's rails (panAxisRules.js, WHEEL_AXIS_SNAP): a touchpad
         // scroll that is almost straight runs exactly straight while the
         // page is wider than the view. Mouse-wheel notches are left alone.
-        const notch = event.deltaMode !== 0 || Math.max(Math.abs(wheelDeltaX), Math.abs(wheelDeltaY)) >= 50;
         const fitsAcross = layerNaturalRef.current.w * transformRef.current.scale <= el.clientWidth;
         const railed = notch || fitsAcross
           ? { dx: wheelDeltaX, dy: wheelDeltaY }
           : rails.step(wheelDeltaX, wheelDeltaY, event.timeStamp || performance.now());
-        pendingPanDy -= railed.dy * WHEEL_PAN_SPEED;
-        if (railed.dx !== 0) pendingPanDx -= railed.dx * WHEEL_PAN_SPEED;
+        scrollY = railed.dy * WHEEL_PAN_SPEED;
+        scrollX = railed.dx * WHEEL_PAN_SPEED;
       }
+      if (bounceOn() && (scrollX || scrollY)) {
+        // How far the view can still scroll each way before an edge.
+        const base = panBase();
+        const vw = viewportSizeRef.current.w || el.clientWidth;
+        const vh = viewportSizeRef.current.h || el.clientHeight;
+        const lw = layerNaturalRef.current.w;
+        const lh = layerNaturalRef.current.h;
+        const at = { scale: base.scale, tx: base.tx + pendingPanDx, ty: base.ty + pendingPanDy };
+        const far = clampTransform({ ...at, tx: -1e9, ty: -1e9 }, vw, vh, lw, lh, 0, phoneTopInset(vw));
+        const near = clampTransform({ ...at, tx: 1e9, ty: 1e9 }, vw, vh, lw, lh, 0, phoneTopInset(vw));
+        // The overscroll's clock is the frame clock (performance.now()).
+        const now = performance.now();
+        const feed = (axis: "x" | "y", delta: number, position: number, min: number, max: number, dimension: number) => {
+          const room = Math.max(0, delta > 0 ? position - min : max - position);
+          const result = overscroll.wheel(axis, { delta, room, dimension, notch, cancelable: true, now });
+          return result.prevent ? result.scrollBy : delta;
+        };
+        // A page that fits across never stretches across (Survey's rule 1).
+        if (scrollX && near.tx - far.tx > 0.5) scrollX = feed("x", scrollX, at.tx, far.tx, near.tx, vw);
+        if (scrollY) scrollY = feed("y", scrollY, at.ty, far.ty, near.ty, vh);
+        scheduleBounce();
+        if (bounceIdleTimer !== null) window.clearTimeout(bounceIdleTimer);
+        bounceIdleTimer = window.setTimeout(() => {
+          bounceIdleTimer = null;
+          overscroll.idle(performance.now());
+          scheduleBounce();
+        }, WHEEL_OVERSCROLL_IDLE_MS);
+      }
+      pendingPanDx -= scrollX;
+      pendingPanDy -= scrollY;
       if (debugLogs) {
         console.log("[zoom:wheel]", {
           mode: "pan",
@@ -340,6 +420,8 @@ export function useViewerWheelNavigation({
         root.removeEventListener(name, countTouches, true);
       }
       zoom.cancel();
+      if (bounceRafId !== null) cancelAnimationFrame(bounceRafId);
+      if (bounceIdleTimer !== null) window.clearTimeout(bounceIdleTimer);
       if (panRafId !== null) cancelAnimationFrame(panRafId);
       if (zoomIdleTimer !== null) window.clearTimeout(zoomIdleTimer);
       if (zoomFrameRafId !== null) cancelAnimationFrame(zoomFrameRafId);

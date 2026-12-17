@@ -117,3 +117,52 @@ describe("touchpad scroll (Survey's rails and 1:1 speed, KAL-953)", () => {
     expect(next.ty).toBe(-10);
   });
 });
+
+function LiveHarness({ onMove }: { onMove: (next: ViewerTransform) => void }) {
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const transformRef = useRef<ViewerTransform>({ tx: 0, ty: 0, scale: 1 });
+  useViewerWheelNavigation({
+    viewportRef,
+    transformRef,
+    viewportSizeRef: useRef({ w: 800, h: 600 }),
+    layerNaturalRef: useRef({ w: 400, h: 5000 }),
+    panFrameMonitorRef: useRef({ rafId: null, idleTimer: null, lastAt: 0, worstFrameMs: 0 }),
+    zoomPerfRef: useRef({ lastAt: 0, lastScale: 1 }),
+    scrollPerfRef: useRef({ lastAt: 0 }),
+    applyLiveTransform: (next) => {
+      transformRef.current = next;
+      onMove(next);
+    },
+    startPanFrameMonitor: () => {},
+    setZoomMode: () => {},
+    notifyViewerInteraction: () => {},
+  });
+  return <div ref={viewportRef} data-testid="viewport"><div data-page-scroll="down" /></div>;
+}
+
+describe("desk edge bounce (Survey's createWheelOverscroll, KAL-953)", () => {
+  it("stretches a touchpad push past the top and springs home", () => {
+    let frames: FrameRequestCallback[] = [];
+    let clock = 0;
+    vi.stubGlobal("requestAnimationFrame", (fn: FrameRequestCallback) => { frames.push(fn); return frames.length; });
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    vi.spyOn(performance, "now").mockImplementation(() => clock);
+    const paint = (ms = 16) => { clock += ms; const due = frames; frames = []; due.forEach((fn) => fn(clock)); };
+    const moves: ViewerTransform[] = [];
+    const { getByTestId } = render(<LiveHarness onMove={(next) => moves.push(next)} />);
+    // At the top already: every upward tick is past the edge.
+    for (let i = 0; i < 10; i += 1) {
+      wheel(getByTestId("viewport"), { deltaY: -8 });
+      paint();
+    }
+    const peak = Math.max(...moves.map((m) => m.ty));
+    expect(peak).toBeGreaterThan(0);
+    // Under the 30% cap of the view.
+    expect(peak).toBeLessThanOrEqual(600 * 0.3);
+    // The fingers lift (no more ticks): it springs home within ~1.5 s
+    // (the 400 ms watchdog lets go even without the idle timer).
+    for (let i = 0; i < 120; i += 1) paint();
+    expect(moves.at(-1)?.ty).toBe(0);
+    vi.restoreAllMocks();
+  });
+});

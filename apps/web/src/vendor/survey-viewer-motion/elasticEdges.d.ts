@@ -40,3 +40,17 @@ export function criticallyDampedSpring(x0: number, v0: number, t: number, omega?
 export function easeInOutSine(u: number): number;
 export function capBounceVelocity(velocity: number, dimension: number, omega?: number): number;
 export function prefersReducedMotion(): boolean;
+export const WHEEL_OVERSCROLL_IDLE_MS: number;
+export const WHEEL_OVERSCROLL_MAC_IDLE_MS: number;
+export type WheelOverscroll = {
+  wheel(
+    axis: "x" | "y",
+    input: { delta: number; room: number; dimension: number; notch?: boolean; cancelable?: boolean; now: number },
+  ): { prevent: boolean; scrollBy: number };
+  idle(now: number): void;
+  release(now: number): void;
+  frame(now: number): { x: number; y: number; active: boolean };
+  active(): boolean;
+  reset(): void;
+};
+export function createWheelOverscroll(options?: { omega?: number; mac?: boolean }): WheelOverscroll;
