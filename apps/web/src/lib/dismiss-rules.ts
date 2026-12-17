@@ -48,6 +48,26 @@ export const isBarePagePress = rules.isBarePagePress as (event: Event) => boolea
 
 export const hasOpenLightPopover = rules.hasOpenLightPopover as () => boolean;
 
+type OpenLayer = { contains?: (target: Element) => boolean };
+
+/**
+ * Is this element inside an open layer of the one stack (a light popover, a
+ * menu, a sheet, a dialog)? A menu portaled out of a dialog is one: a
+ * dialog's Tab trap leaves Tab inside it to that menu. Reads the vendored
+ * registry, which keeps the layers in the order they opened.
+ */
+export function isInsideOpenLayer(target: Element | null): boolean {
+  if (!target) return false;
+  const open = rules.__dismissRulesForTests.openPopovers as OpenLayer[];
+  return open.some((entry) => {
+    try {
+      return Boolean(entry.contains?.(target));
+    } catch {
+      return false;
+    }
+  });
+}
+
 /**
  * R2 for marks found by a geometric hit test (Select and Pan pick a stroke
  * under an SVG root that lets the press through): a press a probe claims is a
