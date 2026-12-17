@@ -209,8 +209,10 @@ export const VIEWER = {
  * under the tool strip too while one shows (Survey's ToastHost measures
  * `.mobile-pdf-header` and `.mobile-pdf-properties`), right of the rail.
  */
-export function viewerToastChrome(stripShown: boolean): { top: number; left: number } {
-  return { top: VIEWER.headerMinHeight + (stripShown ? VIEWER.stripHeight : 0), left: VIEWER.railWidth + 8 };
+export function viewerToastChrome(stripShown: boolean, railShown: boolean): { top: number; left: number } {
+  // With the rail covered (the Pages panel is up, its scrim over the rail),
+  // the stack keeps the ordinary 16pt gutter.
+  return { top: VIEWER.headerMinHeight + (stripShown ? VIEWER.stripHeight : 0), left: railShown ? VIEWER.railWidth + 8 : 16 };
 }
 
 /** Icons: Survey draws its own Lucide-like set at stroke 1.5. */

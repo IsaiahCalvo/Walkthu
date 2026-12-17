@@ -112,7 +112,7 @@ export function Popover({ anchor, placement = "below", width = 232, gap, label, 
       {scroll ? <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator>{rows}</ScrollView> : rows}
     </Animated.View>
     {/* A toast or confirm raised while the menu is up shows over it. */}
-    {shown ? <ModalHosts /> : null}
+    {shown ? <ModalHosts toastTop="keep" /> : null}
   </Modal>;
 }
 

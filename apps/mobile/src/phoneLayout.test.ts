@@ -68,8 +68,10 @@ describe("Walkthru's phone layout follows Survey's (KAL-906)", () => {
   });
 
   it("hangs the plan's toasts under the header and the strip, right of the rail, as Survey's", () => {
-    expect(viewerToastChrome(false)).toEqual({ top: 44, left: 44 });
-    expect(viewerToastChrome(true)).toEqual({ top: 80, left: 44 });
+    expect(viewerToastChrome(false, true)).toEqual({ top: 44, left: 44 });
+    expect(viewerToastChrome(true, true)).toEqual({ top: 80, left: 44 });
+    // The rail under the Pages panel's scrim: the ordinary gutter.
+    expect(viewerToastChrome(true, false)).toEqual({ top: 80, left: 16 });
   });
 
   it("splits the pill into the ordinal (text-1) and the total (text-2), as Survey draws it", () => {

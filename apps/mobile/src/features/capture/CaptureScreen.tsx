@@ -1592,7 +1592,9 @@ export function CaptureScreen({
   // viewer, start right of the rail (ToastHost PHONE_TOP_CHROME_SELECTORS).
   const stripShown = tool === "node" || drawTray || Boolean(batch.controls)
     || Boolean(markPaint && !batch.gesture && !dirtyAdjustment);
-  useEffect(() => { setToastChrome(viewerToastChrome(stripShown)); }, [stripShown]);
+  // The rail stands beside the plan in every layout; the Pages panel's scrim covers it.
+  const railShown = sheet !== "pages";
+  useEffect(() => { setToastChrome(viewerToastChrome(stripShown, railShown)); }, [stripShown, railShown]);
   const paletteShown = Boolean(activePage && floorId && !selection && !batch.gesture && !measuring && !counting && tool !== "node"
     && !pdfPlan && sheet === null && !toolSheet && !calibrating && !thread);
   const paletteRaised = Boolean(lastMove || recordingNotice || syncMessage);
