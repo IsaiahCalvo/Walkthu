@@ -18,12 +18,15 @@ import {
   detectTemplateIconUpload,
   normalizeTemplateIconFile,
 } from "./template-icon-upload";
+import { clearIconUpdate } from "./template-appearance-model";
 import { orUnreachable } from "@/lib/server-reach";
 
 type TemplateAppearancePatches = Record<string, Partial<NodeTypeRecord>>;
 
 type UseTemplateIconUploadOptions = {
   selectedType: NodeTypeRecord | null;
+  /** The open template's Categories, so a cleared icon-only Node takes an unused ring. */
+  siblingTypes?: ReadonlyArray<{ color: string | null }>;
   fileInputRef: RefObject<HTMLInputElement | null>;
   setError: Dispatch<SetStateAction<string | null>>;
   setAppearancePatches: Dispatch<SetStateAction<TemplateAppearancePatches>>;
@@ -41,6 +44,7 @@ function dispatchIconUpdate(
 
 export function useTemplateIconUpload({
   selectedType,
+  siblingTypes = [],
   fileInputRef,
   setError,
   setAppearancePatches,
@@ -80,9 +84,11 @@ export function useTemplateIconUpload({
     if (selectedType.id.startsWith("temp-")) return;
     startTransition(async () => {
       setError(null);
+      // Back to an inset pin, so its ring and fill can be picked and saved again.
+      const cleared = clearIconUpdate(selectedType, siblingTypes);
       const result = await orUnreachable(updateTemplateNodeTypeAction({
         nodeTypeId: selectedType.id,
-        iconStoragePath: null,
+        ...cleared.actionPayload,
       }));
       if (!result.ok) {
         setError(result.reason);
@@ -91,7 +97,7 @@ export function useTemplateIconUpload({
       console.log("[templates] icon:cleared", { id: selectedType.id });
       dispatchIconUpdate({
         id: selectedType.id,
-        icon_storage_path: null,
+        ...cleared.patch,
         iconSignedUrl: null,
       });
       router.refresh();

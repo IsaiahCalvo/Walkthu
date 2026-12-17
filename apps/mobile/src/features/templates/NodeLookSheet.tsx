@@ -3,13 +3,16 @@
 // the live pin with the Category's name (pencil to rename), the glyph or icon,
 // Reset, then Ring, Fill and Text color, one open at a time. Closing it any
 // way but Cancel (the backdrop, Android Back, a drag down) saves the look on
-// the way out, as the web and Survey do; Cancel drops the edits.
+// the way out, as the web and Survey do; Cancel drops the edits. It slides
+// away at once and the save goes on behind it (the row shows the new look
+// straight away); a refusal comes back as a toast.
 import { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, Text, TextInput, View, type GestureResponderEvent } from "react-native";
 import { ChevronDown, Minus, PencilLine, Plus } from "lucide-react-native";
 import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { Button, SheetModal } from "@/components/ui";
+import { Button, SheetModal, useSheetReveal } from "@/components/ui";
+import { toast } from "@/components/toastStore";
 import { ICON_STROKE, hitPad } from "@/phoneLayout";
 import { EASE_OUT, MOTION_STATE_MS, useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { buildLookPatch, isLookDirty, lookStateFrom, type LookPatch, type LookState } from "@/lib/templateAppearance";
@@ -75,6 +78,12 @@ function Fold({ label, open, disabled, preview, onToggle, children }: {
       {open ? <View style={styles.foldBody}>{children}</View> : null}
     </View>
   );
+}
+
+/** The glyph box: on focus the sheet scrolls it above the keyboard. */
+function GlyphField(props: React.ComponentProps<typeof TextInput>) {
+  const reveal = useSheetReveal();
+  return <TextInput {...props} onFocus={(event) => { props.onFocus?.(event); reveal(); }} />;
 }
 
 /** Drag the icon inside the pin to move it; − and + scale it (web icon-framing-modal.tsx). */
@@ -160,7 +169,8 @@ export function NodeLookSheet({
   onRename: (name: string) => Promise<Outcome>;
   /** Picks and uploads an icon; resolves once the Category points at it. */
   onPickIcon: () => Promise<Outcome | null>;
-  onRemoveIcon: () => Promise<Outcome>;
+  /** Resolves with the columns it wrote, so the open sheet shows them. */
+  onRemoveIcon: () => Promise<Outcome & { saved?: { color?: string; fill_color?: string; text_color?: null } }>;
   onDismiss: () => void;
 }) {
   const { colors, theme } = useTheme();
@@ -169,7 +179,6 @@ export function NodeLookSheet({
   const [state, setState] = useState<LookState | null>(null);
   const [open, setOpen] = useState<Section | null>(null);
   const [framing, setFraming] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -177,11 +186,19 @@ export function NodeLookSheet({
   const [nameDraft, setNameDraft] = useState("");
   const [shownId, setShownId] = useState<string | null>(null);
   const busy = useRef(false);
+  // The Category whose look was already handed over on the way out, so a
+  // second close (a tap on the scrim during the slide) never saves twice.
+  const handedOver = useRef<string | null>(null);
+  // Set while the name field is open; Done and the blur that follows it commit once.
+  const renamingRef = useRef(false);
+  const removing = useRef(false);
   useLayoutGlide(`${open ?? ""}:${framing}:${error ?? ""}:${hint ?? ""}:${renaming}`, reduceMotion, category?.id ?? "");
 
   // A new Category opens on its saved look; the same one keeps the edits.
   if (category && shownId !== category.id) {
     setShownId(category.id);
+    handedOver.current = null;
+    renamingRef.current = false;
     setState(lookStateFrom(categoryColumns(category)));
     setOpen(null);
     setFraming(false);
@@ -201,33 +218,35 @@ export function NodeLookSheet({
     setError(null);
   }
 
-  async function save(): Promise<boolean> {
-    if (!category || !state || busy.current) return false;
+  /**
+   * Hands the look to the outbox and closes at once (Survey commits and slides
+   * away). The row shows the new look straight away; a refusal is a toast.
+   * Only a look that can't be built (a bad number) keeps the sheet open.
+   */
+  function saveAndClose(): void {
+    if (!category || !state || busy.current) return;
+    if (handedOver.current === category.id) return onDismiss();
     const built = buildLookPatch(state, hasIcon);
     if (!built.ok) {
       setError(built.reason);
-      return false;
+      return;
     }
-    busy.current = true;
-    setSaving(true);
-    try {
-      const result = await onCommit(built.patch);
-      if (!result.ok) setError(result.reason);
-      return result.ok;
-    } finally {
-      busy.current = false;
-      setSaving(false);
-    }
+    handedOver.current = category.id;
+    onDismiss();
+    void onCommit(built.patch).then((result) => {
+      if (!result.ok) toast.error(result.reason);
+    }, () => toast.error("Couldn’t save the Node look."));
   }
 
-  async function leave() {
-    if (saving || uploading) return;
+  function leave() {
+    if (uploading) return;
     if (readOnly || !dirty) return onDismiss();
-    if (await save()) onDismiss();
+    saveAndClose();
   }
 
   async function commitRename() {
-    if (!category) return;
+    if (!category || !renamingRef.current) return;
+    renamingRef.current = false;
     const next = nameDraft.trim();
     if (!next || next === category.name) {
       setRenaming(false);
@@ -235,7 +254,11 @@ export function NodeLookSheet({
     }
     const result = await onRename(next);
     if (result.ok) setRenaming(false);
-    else setError(result.reason);
+    else {
+      // Still open, so the next Done tries again.
+      renamingRef.current = true;
+      setError(result.reason);
+    }
   }
 
   const look = category && state ? {
@@ -245,7 +268,8 @@ export function NodeLookSheet({
     textColor: state.textColor.trim() || null,
     glyph: state.glyph,
     iconUrl: category.iconUrl ?? null,
-    iconMode: state.iconMode,
+    // "No ring" only applies while there is an icon (buildLookPatch saves inset).
+    iconMode: hasIcon ? state.iconMode : "inset",
     iconOffsetX: state.iconOffsetX,
     iconOffsetY: state.iconOffsetY,
     iconScale: state.iconScale,
@@ -258,21 +282,20 @@ export function NodeLookSheet({
   ) : (
     <View style={styles.footer}>
       {hint ? <Text style={styles.hint} accessibilityLiveRegion="polite">{hint}</Text> : <View style={styles.footerGap} />}
-      <Button label="Cancel" kind="quiet" disabled={saving} onPress={onDismiss} />
+      <Button label="Cancel" kind="quiet" onPress={onDismiss} />
       <Button
-        label={saving ? "Saving…" : "Save"}
+        label="Save"
         kind="primary"
-        disabled={saving}
         onPress={() => {
           if (!dirty) return setHint(NOTHING_TO_SAVE_REASON);
-          void save().then((ok) => ok && onDismiss());
+          saveAndClose();
         }}
       />
     </View>
   );
 
   return (
-    <SheetModal visible={category !== null} title="Node look" hideDone onClose={() => void leave()} footer={footer}>
+    <SheetModal visible={category !== null} title="Node look" hideDone onClose={leave} footer={footer}>
       {category && state && look ? (
         <>
           {readOnly ? <Text style={styles.readOnly}>{READ_ONLY_LOOK}</Text> : null}
@@ -303,7 +326,7 @@ export function NodeLookSheet({
                     <Text style={styles.name}>{category.name}</Text>
                     {readOnly ? null : (
                       <Pressable accessibilityRole="button" accessibilityLabel="Rename category" hitSlop={hitPad(24)}
-                        onPress={() => { setNameDraft(category.name); setRenaming(true); }}
+                        onPress={() => { setNameDraft(category.name); renamingRef.current = true; setRenaming(true); }}
                         style={({ pressed }) => [styles.pencil, pressed && styles.pressed]}>
                         <PencilLine size={13} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
                       </Pressable>
@@ -317,7 +340,7 @@ export function NodeLookSheet({
             <View style={styles.cardRow}>
               <Text style={styles.caption}>Glyph or icon</Text>
               <View style={styles.glyphRow}>
-                <TextInput
+                <GlyphField
                   value={state.glyph}
                   onChangeText={(glyph) => change({ glyph })}
                   maxLength={2}
@@ -355,8 +378,25 @@ export function NodeLookSheet({
                   <View style={styles.iconLine}>
                     <Text style={styles.caption}>Icon active · letter ignored</Text>
                     {readOnly ? null : (
-                      <Pressable accessibilityRole="button" disabled={saving} hitSlop={hitPad(20)}
-                        onPress={() => void onRemoveIcon().then((result) => { if (!result.ok) setError(result.reason); })}>
+                      <Pressable accessibilityRole="button" hitSlop={hitPad(20)}
+                        onPress={() => {
+                          // One removal at a time: a second tap while it runs does nothing.
+                          if (removing.current) return;
+                          removing.current = true;
+                          void onRemoveIcon()
+                            .then((result) => {
+                              if (!result.ok) return setError(result.reason);
+                              // Back to an inset pin, with the colours the server now has.
+                              const saved = result.saved;
+                              change({
+                                iconMode: "inset",
+                                ...(saved?.color ? { ringColor: saved.color } : {}),
+                                ...(saved?.fill_color ? { fillColor: saved.fill_color } : {}),
+                                ...(saved && "text_color" in saved ? { textColor: "" } : {}),
+                              });
+                            })
+                            .finally(() => { removing.current = false; });
+                        }}>
                         <Text style={styles.remove}>Remove</Text>
                       </Pressable>
                     )}
@@ -417,7 +457,7 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: fonts.medium, fontSize: 16, color: colors.ink, paddingVertical: 2,
     borderBottomWidth: 1, borderColor: colors.accent,
   },
-  caption: { fontFamily: fonts.semibold, fontSize: 11, color: colors.inkMuted },
+  caption: { fontFamily: fonts.semibold, fontSize: 12, color: colors.inkMuted },
   glyphRow: { flexDirection: "row", gap: 8 },
   glyph: {
     width: 48, height: 44, borderWidth: 1, borderColor: colors.rule, borderRadius: radius,
@@ -431,13 +471,13 @@ const useStyles = makeStyles((colors) => ({
   adjust: { flex: 0 },
   adjustText: { fontFamily: fonts.medium, fontSize: 12, color: colors.ink },
   iconLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 32 },
-  remove: { fontFamily: fonts.semibold, fontSize: 11, color: colors.dangerText },
+  remove: { fontFamily: fonts.semibold, fontSize: 12, color: colors.dangerText },
   resetRow: { alignItems: "flex-end", paddingVertical: 4 },
   reset: { minHeight: 32, minWidth: 44, alignItems: "center", justifyContent: "center", borderRadius: radius, paddingHorizontal: 8 },
-  resetText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.inkMuted },
+  resetText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.inkMuted },
   fold: { borderBottomWidth: 1, borderColor: colors.rule },
   foldHead: { minHeight: 44, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  foldLabel: { fontFamily: fonts.semibold, fontSize: 11, color: colors.inkMuted },
+  foldLabel: { fontFamily: fonts.semibold, fontSize: 12, color: colors.inkMuted },
   foldRight: { flexDirection: "row", alignItems: "center", gap: 8 },
   foldBody: { paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderColor: colors.rule },
   pressed: { backgroundColor: colors.pressed },

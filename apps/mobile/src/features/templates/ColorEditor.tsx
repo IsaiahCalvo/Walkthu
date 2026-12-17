@@ -11,7 +11,8 @@ import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { ICON_STROKE } from "@/phoneLayout";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
-import { PRESET_COLORS, chosenMark, colorGrid, colorName } from "@/lib/templateAppearance";
+import { PRESET_COLORS, chosenMark, colorGrid, colorName, hexFromDraft } from "@/lib/templateAppearance";
+import { useSheetReveal } from "@/components/ui";
 
 const SWATCH = 44;
 const DISC = 34;
@@ -68,6 +69,14 @@ export function ColorEditor({
   const reduceMotion = useReduceMotion();
   const [gridOpen, setGridOpen] = useState(false);
   const [gridWidth, setGridWidth] = useState(0);
+  // The hex field keeps what is typed; only a whole colour (or blank) is applied.
+  const [draft, setDraft] = useState(value);
+  const [applied, setApplied] = useState(value);
+  if (value !== applied) {
+    setApplied(value);
+    setDraft(value);
+  }
+  const reveal = useSheetReveal();
   useLayoutGlide(gridOpen ? "grid" : "", reduceMotion);
   const current = value.trim().toLowerCase();
   const isPreset = (PRESET_COLORS as readonly string[]).includes(current);
@@ -122,8 +131,18 @@ export function ColorEditor({
         </View>
       ) : null}
       <TextInput
-        value={value}
-        onChangeText={(text) => onChange(text.trim())}
+        value={draft}
+        onChangeText={(text) => {
+          setDraft(text);
+          const next = hexFromDraft(text);
+          if (next !== null && next !== value) {
+            setApplied(next);
+            onChange(next);
+          }
+        }}
+        onFocus={reveal}
+        // A half-typed colour left behind goes back to the one in use.
+        onBlur={() => { if (hexFromDraft(draft) === null) setDraft(value); }}
         editable={!disabled}
         placeholder="auto · paste hex"
         placeholderTextColor={colors.inkMuted}

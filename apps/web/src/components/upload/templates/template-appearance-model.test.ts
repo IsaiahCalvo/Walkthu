@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildTemplateAppearanceUpdate,
+  clearIconUpdate,
   editorStateFromNodeType,
   isTemplateAppearanceDirty,
   removeTemplateAppearanceFields,
@@ -168,6 +169,37 @@ describe("template appearance model", () => {
       icon_mode: "fullbleed",
     });
     expect(update.actionPayload).not.toHaveProperty("name");
+  });
+
+  it("keeps the colours of a No ring Node whose icon is gone (KAL-945)", () => {
+    const update = buildTemplateAppearanceUpdate({
+      nodeTypeId: "type-1",
+      state: {
+        ringColor: "#2563eb",
+        fillColor: "#ffffff",
+        textColor: "#dc2626",
+        glyph: "D",
+        iconMode: "fullbleed",
+        iconOffsetX: 0,
+        iconOffsetY: 0,
+        iconScale: 1,
+      },
+      // No icon: the leftover "No ring" choice means nothing.
+      iconOnlyMode: false,
+    });
+    expect(update.patch).toMatchObject({ color: "#2563eb", fill_color: "#ffffff", text_color: "#dc2626", icon_mode: "inset" });
+    expect(update.actionPayload).toMatchObject({ color: "#2563eb", fillColor: "#ffffff", iconMode: "inset" });
+  });
+
+  it("clears an icon-only Node back to an inset pin with an unused ring and a white fill", () => {
+    const cleared = clearIconUpdate(nodeType({ icon_mode: "fullbleed", color: null, fill_color: null }), [{ color: "#000000" }]);
+    expect(cleared.actionPayload).toMatchObject({ iconStoragePath: null, iconMode: "inset", fillColor: "#ffffff", textColor: null });
+    expect(cleared.actionPayload.color).toMatch(/^#[0-9a-f]{6}$/);
+    expect(cleared.actionPayload.color).not.toBe("#000000");
+    expect(cleared.actionPayload.color).not.toBe("#ffffff");
+    expect(cleared.patch).toMatchObject({ icon_storage_path: null, icon_mode: "inset", color: cleared.actionPayload.color, fill_color: "#ffffff" });
+    // An inset Node keeps its own colours.
+    expect(clearIconUpdate(nodeType({ icon_mode: "inset", color: "#111111" }), []).actionPayload).toEqual({ iconStoragePath: null, iconMode: "inset" });
   });
 
   it("removes only appearance fields from failed-save patches", () => {

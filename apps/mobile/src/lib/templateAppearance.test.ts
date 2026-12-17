@@ -7,10 +7,12 @@ import {
   colorGrid,
   colorName,
   glyphFor,
+  hexFromDraft,
   isLookDirty,
   lookStateFrom,
   pickUniqueRingColor,
   pinPaint,
+  removeIconPatch,
 } from "./templateAppearance";
 
 describe("the Node look, as the web draws it", () => {
@@ -67,6 +69,37 @@ describe("the Node look, as the web draws it", () => {
       ok: true, patch: { color: null, fill_color: null, text_color: null, icon_mode: "fullbleed" },
     });
     expect(buildLookPatch({ ...state, glyph: "  " }, false)).toMatchObject({ ok: true, patch: { glyph: null } });
+  });
+
+  it("keeps the colours of a No ring Category whose icon was removed (KAL-945)", () => {
+    const state = lookStateFrom({ name: "Door", color: null, fill_color: null, text_color: null, icon_mode: "fullbleed" });
+    expect(state.iconMode).toBe("fullbleed");
+    // No icon: the ring, fill and text picked in the sheet are saved, as an inset pin.
+    expect(buildLookPatch({ ...state, ringColor: "#2563eb", fillColor: "#ffffff", textColor: "#dc2626" }, false)).toMatchObject({
+      ok: true, patch: { color: "#2563eb", fill_color: "#ffffff", text_color: "#dc2626", icon_mode: "inset" },
+    });
+  });
+
+  it("removes an icon back to an inset pin, with an unused ring and white fill when it had none", () => {
+    expect(removeIconPatch({ icon_mode: "fullbleed", color: null, fill_color: null }, [{ color: "#000000" }], () => 0)).toEqual({
+      icon_storage_path: null, icon_mode: "inset", color: "#dc2626", fill_color: "#ffffff", text_color: null,
+    });
+    expect(removeIconPatch({ icon_mode: "inset", color: "#111111", fill_color: "#eeeeee" }, [])).toEqual({ icon_storage_path: null, icon_mode: "inset" });
+  });
+
+  it("draws an icon-only Category with no icon to show in the default ring, never a bare white letter", () => {
+    const paint = pinPaint({ name: "Door", color: null, fill: null, textColor: null, glyph: null, iconUrl: null, iconMode: "fullbleed" }, 28);
+    expect(paint).toMatchObject({ ring: "#e07a5e", fill: "#ffffff", fullbleed: false, outline: false });
+    expect(paint.text).toBe("#e07a5e");
+  });
+
+  it("applies a typed hex only once it is a whole colour", () => {
+    expect(hexFromDraft("#2")).toBeNull();
+    expect(hexFromDraft("#2563E")).toBeNull();
+    expect(hexFromDraft("#2563EB")).toBe("#2563eb");
+    expect(hexFromDraft("2563eb")).toBe("#2563eb");
+    expect(hexFromDraft("  ")).toBe("");
+    expect(hexFromDraft("blue")).toBeNull();
   });
 
   it("builds Survey's phone colour grid and chosen mark", () => {

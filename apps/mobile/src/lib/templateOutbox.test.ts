@@ -10,7 +10,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 vi.mock("@/lib/supabase", () => ({ supabase: {} }));
 vi.mock("@/lib/releaseChannel", () => ({ isMobileFeatureOn: () => false }));
 
-import { applyQueuedEdits, enqueueTemplateEdit, mergeQueuedEdit, readQueue, replayTemplateEdits, type TemplateView } from "./templateOutbox";
+import { applyQueuedEdits, enqueueTemplateEdit, mergeQueuedEdit, queueHolds, readQueue, replayTemplateEdits, withoutName, type TemplateView } from "./templateOutbox";
 
 beforeEach(() => store.clear());
 
@@ -32,6 +32,33 @@ describe("template edits made offline", () => {
       { kind: "order", templateId: "t1", ids: ["b", "a"] },
       { kind: "template", id: "t1", name: "Shop", description: "Floors" },
     ]);
+    expect(queueHolds(queue, { kind: "category", id: "a", templateId: "t1", patch: {} })).toBe(true);
+    expect(queueHolds(queue, { kind: "category", id: "b", templateId: "t1", patch: {} })).toBe(false);
+  });
+
+  it("moves a merged edit to the end, so a name freed earlier goes first (KAL-945)", () => {
+    // Offline: X's ring, then Y "Door" to "Gate", then X renamed "Door".
+    let queue = mergeQueuedEdit([], { kind: "category", id: "x", templateId: "t1", patch: { color: "#dc2626" } });
+    queue = mergeQueuedEdit(queue, { kind: "category", id: "y", templateId: "t1", patch: { name: "Gate" } });
+    queue = mergeQueuedEdit(queue, { kind: "category", id: "x", templateId: "t1", patch: { name: "Door" } });
+    expect(queue.map((edit) => (edit.kind === "category" ? edit.id : edit.kind))).toEqual(["y", "x"]);
+    expect(queue[1]).toEqual({ kind: "category", id: "x", templateId: "t1", patch: { color: "#dc2626", name: "Door" } });
+  });
+
+  it("sends the look again without the name when the server refuses the name", async () => {
+    await enqueueTemplateEdit("me", { kind: "category", id: "x", templateId: "t1", patch: { color: "#dc2626", name: "Door" } });
+    await enqueueTemplateEdit("me", { kind: "template", id: "t1", name: "Taken" });
+    const send = vi.fn()
+      .mockResolvedValueOnce({ ok: false, reason: "A category named Door already exists." })
+      .mockResolvedValueOnce({ ok: true, id: "x" })
+      .mockResolvedValueOnce({ ok: false, reason: "Taken." });
+    expect(await replayTemplateEdits("me", send)).toEqual({ sent: 1, waiting: 0, refused: ["A category named Door already exists.", "Taken."] });
+    expect(send.mock.calls[1]![0]).toEqual({ kind: "category", id: "x", templateId: "t1", patch: { color: "#dc2626" } });
+    // A rename and nothing else is not sent twice.
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(await readQueue("me")).toEqual([]);
+    expect(withoutName({ kind: "template", id: "t1", name: "A", description: "B" })).toEqual({ kind: "template", id: "t1", description: "B" });
+    expect(withoutName({ kind: "order", templateId: "t1", ids: [] })).toBeNull();
   });
 
   it("shows waiting edits on the rows at once", () => {

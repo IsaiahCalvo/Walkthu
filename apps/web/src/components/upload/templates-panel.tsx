@@ -252,6 +252,7 @@ export function TemplatesPanel({
   }, [incomingShares.length, loadingIncomingShares]);
   const { clearIcon, uploadIcon, uploadingIcon } = useTemplateIconUpload({
     selectedType,
+    siblingTypes: selectedTemplate?.nodeTypes,
     fileInputRef,
     setError,
     setAppearancePatches,

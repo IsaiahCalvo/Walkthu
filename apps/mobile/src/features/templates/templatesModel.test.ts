@@ -6,8 +6,12 @@ import {
   edgeSwipeCommits,
   emptyCategoriesText,
   filterTemplates,
+  edgeScrollSpeed,
   moveItem,
   neighbourShift,
+  stepOrder,
+  shareOutcomeText,
+  wentOnline,
   swipeOutcome,
   templateIsReadOnly,
   templateMenuItems,
@@ -17,7 +21,7 @@ import {
 describe("the phone's Templates rules", () => {
   it("keeps the web's menus, order and reasons", () => {
     expect(templateMenuItems({ readOnly: false, atTemplateLimit: false }).map((item) => item.label))
-      .toEqual(["Rename…", "Duplicate", "Copy", "Share…", "Delete forever…"]);
+      .toEqual(["Rename", "Duplicate", "Copy", "Share", "Delete"]);
     const shared = templateMenuItems({ readOnly: true, atTemplateLimit: true });
     expect(shared.find((item) => item.action === "rename")?.disabledReason).toBe("Only the template owner can rename this template.");
     expect(shared.find((item) => item.action === "duplicate")?.disabledReason).toBe("Free plan limit reached. Upgrade to Pro to duplicate.");
@@ -61,5 +65,35 @@ describe("the phone's Templates rules", () => {
     expect([0, 1, 2, 3].map((index) => neighbourShift(index, 0, 2, 44))).toEqual([0, -44, -44, 0]);
     expect([0, 1, 2, 3].map((index) => neighbourShift(index, 3, 1, 44))).toEqual([0, 44, 44, 0]);
     expect(moveItem(["a", "b", "c", "d"], 3, 1)).toEqual(["a", "d", "b", "c"]);
+  });
+
+  it("reads and sends again only when the connection comes back (KAL-945)", () => {
+    // NetInfo's first answer, at subscribe, is not a change.
+    expect(wentOnline(undefined, true)).toBe(false);
+    expect(wentOnline(true, true)).toBe(false);
+    expect(wentOnline(true, false)).toBe(false);
+    expect(wentOnline(false, true)).toBe(true);
+    expect(wentOnline(null, true)).toBe(false);
+  });
+
+  it("tries every template in a share and names the ones that didn't go", () => {
+    expect(shareOutcomeText([{ name: "A", reason: null }, { name: "B", reason: null }], "pat@x.com"))
+      .toEqual({ ok: true, partial: false, text: "Shared with pat@x.com. It waits under their Shared with me." });
+    expect(shareOutcomeText([{ name: "A", reason: null }, { name: "B", reason: "Already waiting." }, { name: "C", reason: null }], "pat@x.com"))
+      .toEqual({ ok: true, partial: true, text: "Shared 2 of 3 with pat@x.com. Not shared: “B” (Already waiting.)." });
+    expect(shareOutcomeText([{ name: "A", reason: "No account." }], "pat@x.com")).toEqual({ ok: false, partial: false, text: "No account." });
+  });
+
+  it("scrolls a long list near its edges while a row is lifted, and moves a row one step for the screen reader", () => {
+    expect(edgeScrollSpeed(400, 100, 700)).toBe(0);
+    expect(edgeScrollSpeed(100, 100, 700)).toBe(-14);
+    expect(edgeScrollSpeed(128, 100, 700)).toBe(-7);
+    expect(edgeScrollSpeed(700, 100, 700)).toBe(14);
+    expect(edgeScrollSpeed(900, 100, 700)).toBe(14);
+    expect(edgeScrollSpeed(110, 100, 180)).toBe(0);
+    expect(stepOrder(["a", "b", "c"], 1, -1)).toEqual(["b", "a", "c"]);
+    expect(stepOrder(["a", "b", "c"], 1, 1)).toEqual(["a", "c", "b"]);
+    expect(stepOrder(["a", "b", "c"], 0, -1)).toBeNull();
+    expect(stepOrder(["a", "b", "c"], 2, 1)).toBeNull();
   });
 });

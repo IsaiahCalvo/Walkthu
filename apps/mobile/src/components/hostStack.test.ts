@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createHostStack, firstAnnouncement } from "./hostStack";
+import { createHostStack, firstAnnouncement, firstEntrance } from "./hostStack";
 
 it("shows toasts and dialogs on the newest host and hands back when it goes", () => {
   const stack = createHostStack();
@@ -42,4 +42,11 @@ it("reads a toast out once, however many hosts show it", () => {
   expect(firstAnnouncement(910001)).toBe(true);
   expect(firstAnnouncement(910001)).toBe(false);
   expect(firstAnnouncement(910002)).toBe(true);
+});
+
+it("plays a toast's entrance once, not again in the host that takes over (KAL-945)", () => {
+  expect(firstEntrance(9001)).toBe(true);
+  // A sheet's host takes over, then hands back: the toast stays put.
+  expect(firstEntrance(9001)).toBe(false);
+  expect(firstEntrance(9002)).toBe(true);
 });

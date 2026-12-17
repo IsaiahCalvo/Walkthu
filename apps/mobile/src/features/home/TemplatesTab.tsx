@@ -7,7 +7,7 @@
 // that saves when it closes. Writes follow the web's server actions
 // (lib/templateEdits.ts); simple edits made offline wait in a queue
 // (lib/templateOutbox.ts) and send themselves later.
-import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
   Animated,
   AppState,
@@ -22,7 +22,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { Check, ChevronLeft, Copy, Ellipsis, FolderInput, FolderOutput, LayoutTemplate, ListChecks, Plus, Search, Share2, Trash2 } from "lucide-react-native";
+import { Check, ChevronLeft, Copy, Ellipsis, FolderInput, FolderOutput, LayoutTemplate, ListChecks, PencilLine, Plus, Search, Share2, Trash2 } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
 import { launchImageLibraryAsync } from "expo-image-picker";
@@ -50,11 +50,11 @@ import {
   deleteTemplates,
   duplicateCategories,
   duplicateTemplates,
+  isNetworkError,
   listIncomingShares,
   nameTooLongHint,
   sendCategories,
   shareTemplateItem,
-  signIconUrls,
   templateLimitFor,
   updateCategory,
   uploadCategoryIcon,
@@ -63,6 +63,7 @@ import {
 import {
   applyQueuedEdits,
   enqueueTemplateEdit,
+  queueHolds,
   readQueue,
   replayTemplateEdits,
   sendQueuedEdit,
@@ -70,12 +71,14 @@ import {
   type QueuedTemplateEdit,
   type TemplateView,
 } from "@/lib/templateOutbox";
-import type { LookPatch } from "@/lib/templateAppearance";
+import { removeIconPatch, type LookPatch } from "@/lib/templateAppearance";
+import { singleFlight } from "@/lib/singleFlight";
 import { settingsLink } from "./settingsLinks";
 import { ActionMenu } from "../templates/ActionMenu";
-import { CategoryList } from "../templates/CategoryList";
+import { CategoryList, type EdgeScroller } from "../templates/CategoryList";
 import { NodeLookSheet } from "../templates/NodeLookSheet";
 import { NodePin, lookOf } from "../templates/NodePin";
+import { useIconUrls } from "../templates/useIconUrls";
 import { SwipeRow, shutSwipeRows, type SwipeAction } from "../templates/SwipeRow";
 import {
   CATEGORY_SWIPE,
@@ -90,6 +93,9 @@ import {
   deleteCategoriesConfirm,
   deleteTemplatesConfirm,
   edgeSwipeCommits,
+  READ_ONLY_REASONS,
+  shareOutcomeText,
+  wentOnline,
   emptyCategoriesText,
   filterCategories,
   filterTemplates,
@@ -116,7 +122,7 @@ const PUSH_EASE = Easing.bezier(...EDGE_SWIPE.curve);
 const SWIPE_LABELS: Record<MenuAction, string> = {
   rename: "Rename", duplicate: "Duplicate", move: "Move", copy: "Copy", share: "Share", delete: "Delete",
 };
-const SWIPE_ICONS = { rename: Copy, duplicate: Copy, move: FolderInput, copy: FolderOutput, share: Share2, delete: Trash2 } as const;
+const SWIPE_ICONS = { rename: PencilLine, duplicate: Copy, move: FolderInput, copy: FolderOutput, share: Share2, delete: Trash2 } as const;
 
 type Outcome = { ok: true } | { ok: false; reason: string };
 
@@ -156,7 +162,6 @@ async function loadTemplates(): Promise<TemplateView[]> {
     : { data: [], error: null };
   if (typesError) throw typesError;
   const rows = (types ?? []) as Array<CategoryView & { template_id: string }>;
-  const signed = await signIconUrls(rows.flatMap((row) => (row.icon_storage_path ? [row.icon_storage_path] : [])));
   return (templates ?? []).map((t) => ({
     id: t.id as string,
     name: t.name as string,
@@ -164,14 +169,11 @@ async function loadTemplates(): Promise<TemplateView[]> {
     ownerId: t.owner_id as string | undefined,
     categories: rows
       .filter((row) => row.template_id === t.id)
-      .map(({ template_id: _templateId, ...row }) => ({
-        ...row,
-        iconUrl: row.icon_storage_path ? (signed[row.icon_storage_path] ?? null) : null,
-      })),
+      .map(({ template_id: _templateId, ...row }) => row),
   }));
 }
 
-/** The cache keeps everything but signed icon addresses, which expire. */
+/** The cache keeps everything but icon addresses (useIconUrls keeps the icons themselves). */
 function forCache(rows: readonly TemplateView[]) {
   return rows.map((row) => ({ ...row, categories: row.categories.map(({ iconUrl: _iconUrl, ...category }) => category) }));
 }
@@ -220,6 +222,8 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   const [pulling, setPulling] = useState(false);
   const [offline, setOffline] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  /** A read the server refused (not a lost connection): said as such, never as Offline. */
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState(() => kept.get(userId)?.search ?? "");
   const [detailSearch, setDetailSearch] = useState(() => kept.get(userId)?.detailSearch ?? "");
   const [openId, setOpenId] = useState<string | null>(() => kept.get(userId)?.openId ?? null);
@@ -236,9 +240,27 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   const [look, setLook] = useState<{ templateId: string; categoryId: string } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
+  // A ref as well as state: two quick taps land before the state re-renders.
+  const busyRef = useRef(false);
   const lastRefresh = useRef(0);
 
-  const rows = useMemo(() => (serverRows ? applyQueuedEdits(serverRows, queue) : null), [serverRows, queue]);
+  // Icons come from the device's kept files (or a signed address until then),
+  // so a refresh never re-signs them and they show offline.
+  const iconPaths = useMemo(
+    () => (serverRows ?? []).flatMap((row) => row.categories.flatMap((category) => (category.icon_storage_path ? [category.icon_storage_path] : []))),
+    [serverRows],
+  );
+  const icons = useIconUrls(iconPaths);
+  const rows = useMemo(() => {
+    if (!serverRows) return null;
+    return applyQueuedEdits(serverRows, queue).map((row) => ({
+      ...row,
+      categories: row.categories.map((category) => ({
+        ...category,
+        iconUrl: category.icon_storage_path ? (icons[category.icon_storage_path] ?? null) : null,
+      })),
+    }));
+  }, [serverRows, queue, icons]);
   const openTemplate = rows?.find((row) => row.id === openId) ?? null;
   const ownTemplates = (rows ?? []).filter((row) => !templateIsReadOnly(row, userId));
   const limit = templateLimitFor(accountPlan);
@@ -248,7 +270,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
 
   // ------------------------------------------------------------- loading
 
-  async function refresh() {
+  async function readAndReplay() {
     const attempt = ++lastRefresh.current;
     try {
       const next = await loadTemplates();
@@ -256,6 +278,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
       setServerRows(next);
       setOffline(false);
       setLoadFailed(false);
+      setLoadError(false);
       await AsyncStorage.setItem(cacheKey(userId), JSON.stringify(forCache(next))).catch(() => {});
       if ((await readQueue(userId)).length > 0) {
         const replay = await replayTemplateEdits(userId);
@@ -269,15 +292,27 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
       const session = await supabase.auth.getSession().catch(() => null);
       const incoming = await listIncomingShares(session?.data.session?.user.email);
       if (incoming.ok && attempt === lastRefresh.current) setShares(incoming.shares);
-    } catch {
+    } catch (error) {
       if (attempt === lastRefresh.current) {
-        setOffline(true);
+        // Only a request that never reached the server is Offline; a refusal
+        // (a 500, row security) is said as a failed read, and edits still send.
+        const lost = isNetworkError(error);
+        setOffline(lost);
+        setLoadError(!lost);
         setLoadFailed(true);
       }
     } finally {
       if (attempt === lastRefresh.current) setPulling(false);
     }
   }
+
+  // One read and replay at a time: mount, NetInfo, AppState, a pull and a
+  // save can all ask at once, and each queued edit must go out once.
+  const refreshRef = useRef<(() => Promise<void>) | null>(null);
+  const readAndReplayRef = useRef(readAndReplay);
+  readAndReplayRef.current = readAndReplay;
+  if (!refreshRef.current) refreshRef.current = singleFlight(() => readAndReplayRef.current());
+  const refresh = () => refreshRef.current!();
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
@@ -298,8 +333,13 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
       .catch(() => {});
     void refresh();
     // Back online, or back in the app: read again and send what waits.
+    // NetInfo answers at once with the current state; only a change from
+    // offline to online reads again.
+    let connected: boolean | null | undefined;
     const stopNet = NetInfo.addEventListener((state) => {
-      if (state.isConnected) void refresh();
+      const was = connected;
+      connected = state.isConnected;
+      if (wentOnline(was, state.isConnected)) void refresh();
     });
     const app = AppState.addEventListener("change", (next) => {
       if (next === "active") void refresh();
@@ -390,22 +430,31 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
 
   /** A rename, description, look or order: sent now, or kept for later when offline. */
   async function saveEdit(edit: QueuedTemplateEdit): Promise<Outcome> {
+    // Shown at once, in the same commit as the change that asked for it (a
+    // dropped row stays where it landed); a refusal reads the server's copy back.
+    const before = serverRows;
+    setServerRows((current) => (current ? applyQueuedEdits(current, [edit]) : current));
     const queueIt = async (): Promise<Outcome> => {
       setQueue(await enqueueTemplateEdit(userId, edit));
       say(QUEUED_NOTE);
       return { ok: true };
     };
     if (offline) return queueIt();
-    // Shown at once (a dropped row stays where it landed); a refusal reads the server's copy back.
-    const before = serverRows;
-    setServerRows((current) => (current ? applyQueuedEdits(current, [edit]) : current));
+    // An older edit to the same thing still waits: sent directly, this one
+    // could land first and the replay would then put the older value back.
+    // Merge it in and send the queue in order instead.
+    if (queueHolds(await readQueue(userId), edit)) {
+      setQueue(await enqueueTemplateEdit(userId, edit));
+      void refresh();
+      return { ok: true };
+    }
     const result = await sendQueuedEdit(userId, edit);
     if (result.ok) {
       void refresh();
       return { ok: true };
     }
     if (result.offline) {
-      setServerRows(before);
+      // Kept as shown; the queue sends it later.
       setOffline(true);
       return queueIt();
     }
@@ -415,7 +464,8 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   }
 
   async function run<T extends { ok: boolean; reason?: string }>(work: () => Promise<T>, done?: (result: T) => void) {
-    if (busy) return;
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     try {
       const result = await work();
@@ -423,6 +473,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
       else done?.(result);
       await refresh();
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }
@@ -507,14 +558,19 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   function templateSwipe(template: TemplateView): SwipeAction[] {
     if (offline) return [];
     const readOnly = templateIsReadOnly(template, userId);
-    return TEMPLATE_SWIPE.filter((action) => !readOnly || action === "duplicate")
-      .map((action) => ({
-        key: action,
-        label: SWIPE_LABELS[action],
-        Icon: SWIPE_ICONS[action],
-        danger: action === "delete",
-        run: () => templateAction(template, action),
-      }));
+    // A shared template keeps Delete in the row, as Survey does, dimmed: a tap says why.
+    return TEMPLATE_SWIPE.filter((action) => !readOnly || action === "duplicate" || action === "delete")
+      .map((action) => {
+        const reason = readOnly && action === "delete" ? READ_ONLY_REASONS.delete : undefined;
+        return {
+          key: action,
+          label: SWIPE_LABELS[action],
+          Icon: SWIPE_ICONS[action],
+          danger: action === "delete",
+          disabledReason: reason,
+          run: () => (reason ? say(reason) : templateAction(template, action)),
+        };
+      });
   }
 
   function categorySwipe(template: TemplateView, category: CategoryView): SwipeAction[] {
@@ -534,7 +590,9 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   async function pickIcon(categoryId: string): Promise<Outcome | null> {
     if (offline) return { ok: false, reason: OFFLINE_REASON };
     try {
-      const picked = await launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 1 });
+      // No system crop: on iOS it hands back a JPEG, which fills a transparent
+      // logo's background. Adjust icon frames it instead, as on the web.
+      const picked = await launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: false, quality: 1 });
       const asset = picked.assets?.[0];
       if (picked.canceled || !asset) return null;
       // A square PNG of at most 512px keeps a transparent icon clear and well under 5 MB.
@@ -606,6 +664,10 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   ) : offline ? (
     <Text style={styles.banner}>
       {rows ? "Offline. Showing the last saved copy. Pull to retry." : "Could not load templates. Pull to retry."}
+    </Text>
+  ) : loadError ? (
+    <Text style={[styles.banner, styles.bannerDanger]}>
+      {rows ? "Couldn’t refresh templates. Showing the last saved copy. Pull to retry." : "Could not load templates. Pull to retry."}
     </Text>
   ) : queue.length > 0 ? <Text style={styles.banner}>{QUEUED_NOTE}</Text> : null;
 
@@ -702,6 +764,11 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   );
 
   const detailReadOnly = openTemplate ? templateIsReadOnly(openTemplate, userId) : true;
+  const scrollerRef = useRef<EdgeScroller | null>(null);
+  const [edgeScroller] = useState<EdgeScroller>(() => ({
+    bounds: () => scrollerRef.current?.bounds() ?? null,
+    scrollBy: (dy) => scrollerRef.current?.scrollBy(dy) ?? 0,
+  }));
   const shownCategories = openTemplate ? filterCategories(openTemplate.categories, detailSearch) : [];
   const detail = openTemplate ? (
     <TemplateCard
@@ -718,6 +785,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
       onTemplateMenu={() => openMenu({ kind: "template", template: openTemplate })}
       refreshControl={refreshControl}
       scrollEnabled={!dragging}
+      scrollerRef={scrollerRef}
     >
       {shownCategories.length === 0 ? (
         <Text style={styles.emptyCategories}>{emptyCategoriesText({ readOnly: detailReadOnly, searching: Boolean(detailSearch.trim()) })}</Text>
@@ -736,6 +804,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
             if (!result.ok) say(result.reason, "danger");
           })}
           onDragging={setDragging}
+          scroller={edgeScroller}
         />
       )}
     </TemplateCard>
@@ -817,7 +886,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
         ownTemplates={ownTemplates}
         onClose={() => setDialog(null)}
         onCreated={(id) => { setDialog(null); void refresh().then(() => openScreen(id)); }}
-        onDone={(text) => { setDialog(null); if (text) say(text); void refresh(); }}
+        onDone={(text, tone) => { setDialog(null); if (text) say(text, tone); void refresh(); }}
         saveEdit={saveEdit}
       />
 
@@ -834,9 +903,12 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
         onPickIcon={() => (lookCategory ? pickIcon(lookCategory.id) : Promise.resolve(null))}
         onRemoveIcon={async () => {
           if (!lookCategory) return { ok: true };
-          const result = await updateCategory(userId, lookCategory.id, { icon_storage_path: null });
+          // Back to an inset pin, so its ring and fill can be picked and saved again.
+          const siblings = (lookTemplate?.categories ?? []).filter((category) => category.id !== lookCategory.id);
+          const patch = removeIconPatch(lookCategory, siblings);
+          const result = await updateCategory(userId, lookCategory.id, patch);
           if (result.ok) await refresh();
-          return result.ok ? { ok: true } : { ok: false, reason: result.reason };
+          return result.ok ? { ok: true, saved: patch } : { ok: false, reason: result.reason };
         }}
       />
     </View>
@@ -857,6 +929,7 @@ function TemplateCard({
   onTemplateMenu,
   refreshControl,
   scrollEnabled,
+  scrollerRef,
   children,
 }: {
   template: TemplateView;
@@ -871,6 +944,8 @@ function TemplateCard({
   onTemplateMenu: () => void;
   refreshControl: ReactElement<ComponentProps<typeof RefreshControl>>;
   scrollEnabled: boolean;
+  /** Filled with this screen's scroll view, so a dragged row can scroll it at its edges. */
+  scrollerRef: { current: EdgeScroller | null };
   children: ReactNode;
 }) {
   const { colors, theme } = useTheme();
@@ -881,6 +956,28 @@ function TemplateCard({
   const [error, setError] = useState<string | null>(null);
   const editingName = useRef(false);
   const editingDescription = useRef(false);
+  const scrollView = useRef<ComponentRef<typeof ScrollView> | null>(null);
+  const scrollState = useRef({ offset: 0, viewport: 0, content: 0, top: 0 });
+  useEffect(() => {
+    scrollerRef.current = {
+      bounds: () => {
+        const { top, viewport } = scrollState.current;
+        return viewport > 0 ? { top, bottom: top + viewport } : null;
+      },
+      scrollBy: (dy) => {
+        const state = scrollState.current;
+        const next = Math.max(0, Math.min(Math.max(0, state.content - state.viewport), state.offset + dy));
+        const moved = next - state.offset;
+        if (moved === 0) return 0;
+        state.offset = next;
+        scrollView.current?.scrollTo({ y: next, animated: false });
+        return moved;
+      },
+    };
+    return () => {
+      scrollerRef.current = null;
+    };
+  }, [scrollerRef]);
   useLayoutGlide(error ?? "", reduceMotion, template.id);
   useEffect(() => {
     if (!editingName.current) setName(template.name);
@@ -916,7 +1013,20 @@ function TemplateCard({
 
   const tooLong = nameTooLongHint(name, "Template name");
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" refreshControl={refreshControl} scrollEnabled={scrollEnabled} onScrollBeginDrag={shutSwipeRows}>
+    <ScrollView
+      ref={scrollView}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={refreshControl}
+      scrollEnabled={scrollEnabled}
+      onScrollBeginDrag={shutSwipeRows}
+      scrollEventThrottle={16}
+      onScroll={(event) => { scrollState.current.offset = event.nativeEvent.contentOffset.y; }}
+      onContentSizeChange={(_width, height) => { scrollState.current.content = height; }}
+      onLayout={(event) => {
+        scrollState.current.viewport = event.nativeEvent.layout.height;
+        scrollView.current?.measureInWindow?.((_x, y) => { scrollState.current.top = y; });
+      }}
+    >
       <View style={styles.templateCard}>
         <View style={styles.nameLine}>
           <TextInput
@@ -1000,7 +1110,7 @@ function TemplateDialogs({
   ownTemplates: TemplateView[];
   onClose: () => void;
   onCreated: (id: string) => void;
-  onDone: (notice?: string) => void;
+  onDone: (notice?: string, tone?: "quiet" | "danger") => void;
   saveEdit: (edit: QueuedTemplateEdit) => Promise<Outcome>;
 }) {
   const { colors, theme, type } = useTheme();
@@ -1058,11 +1168,15 @@ function TemplateDialogs({
         return result.ok ? onDone() : setError(result.reason);
       }
       if (dialog.kind === "share") {
+        // Every one is tried; one that fails doesn't stop the rest, and the
+        // note says which went and which didn't.
+        const outcomes: Array<{ name: string; reason: string | null }> = [];
         for (const item of dialog.items) {
           const result = await shareTemplateItem({ userId, userEmail: email, kind: item.kind, id: item.id, recipientEmail: name });
-          if (!result.ok) return setError(result.reason);
+          outcomes.push({ name: item.name, reason: result.ok ? null : result.reason });
         }
-        return onDone(`Shared with ${name.trim().toLowerCase()}. It waits under their Shared with me.`);
+        const text = shareOutcomeText(outcomes, name.trim().toLowerCase());
+        return text.ok ? onDone(text.text, text.partial ? "danger" : "quiet") : setError(text.text);
       }
       if (!destination) return setError("Choose a destination template.");
       if (dialog.kind === "destination") {
@@ -1176,7 +1290,7 @@ const useStyles = makeStyles((colors) => ({
   templateName: { flexShrink: 1, fontFamily: fonts.bold, fontSize: LIST_PANEL.title, color: colors.ink },
   meta: { marginTop: 3, fontFamily: fonts.medium, fontSize: LIST_PANEL.meta, color: colors.inkMuted },
   pins: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 6 },
-  more: { marginLeft: 2, fontFamily: fonts.semibold, fontSize: 11, color: colors.inkMuted },
+  more: { marginLeft: 2, fontFamily: fonts.semibold, fontSize: 12, color: colors.inkMuted },
   moreButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 6 },
   badge: { height: 18, paddingHorizontal: 6, borderRadius: 9, borderWidth: 1, borderColor: colors.ruleStrong, justifyContent: "center" },
   badgeText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.inkMuted },
@@ -1203,7 +1317,7 @@ const useStyles = makeStyles((colors) => ({
   shares: { paddingHorizontal: 10, paddingTop: 10, paddingBottom: 4, gap: 6, borderBottomWidth: 1, borderColor: colors.rule },
   shareRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
   shareTitle: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
-  shareMeta: { fontFamily: fonts.semibold, fontSize: 11, color: colors.inkMuted },
+  shareMeta: { fontFamily: fonts.semibold, fontSize: 12, color: colors.inkMuted },
   sectionLabel: { fontFamily: fonts.semibold, fontSize: 11, color: colors.inkMuted },
   templateCard: { paddingLeft: 10, paddingRight: 4, paddingVertical: 8, gap: 2, borderBottomWidth: 1, borderColor: colors.rule },
   titleInput: { flex: 1, minWidth: 0, paddingVertical: 4, fontFamily: fonts.bold, fontSize: 16, color: colors.ink },

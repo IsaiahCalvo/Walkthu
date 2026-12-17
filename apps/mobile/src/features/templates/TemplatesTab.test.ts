@@ -42,8 +42,9 @@ function block({ children }: Props) { return createElement("div", {}, children);
 function press({ onPress, onLongPress, disabled, accessibilityLabel, children, label }: Props) {
   return createElement("button", { disabled, onClick: onPress, onContextMenu: onLongPress, "aria-label": accessibilityLabel }, label ?? children);
 }
-function input({ value, placeholder, accessibilityLabel, onChangeText, onBlur }: Props & { onFocus?: () => void }) {
+function input({ value, placeholder, accessibilityLabel, onChangeText, onBlur, onSubmitEditing }: Props & { onFocus?: () => void; onSubmitEditing?: () => void }) {
   return createElement("input", { value, "aria-label": accessibilityLabel ?? placeholder, onBlur,
+    onKeyDown: (e: { key: string }) => { if (e.key === "Enter") onSubmitEditing?.(); },
     onFocus: (arguments[0] as { onFocus?: () => void }).onFocus,
     onChange: (e: { target: { value: string } }) => onChangeText?.(e.target.value) });
 }
@@ -79,6 +80,7 @@ vi.mock("@/components/ui", async () => {
   return {
     Button: press,
     useFocusWhenOpen: () => null,
+    useSheetReveal: () => () => {},
     // Like the real sheet: onExited runs once a shown sheet has gone.
     SheetModal: function SheetModal({ visible, title, children, footer, onClose, onExited }: Props) {
       const was = useRef(visible);
@@ -102,7 +104,11 @@ vi.mock("@react-native-async-storage/async-storage", () => ({ default: {
   getItem: async (key: string) => mocks.state.store.get(key) ?? null,
   setItem: async (key: string, value: string) => { mocks.state.store.set(key, value); },
 } }));
-vi.mock("@react-native-community/netinfo", () => ({ default: { addEventListener: () => () => {} } }));
+// Like the real NetInfo, the listener hears the current state at once.
+vi.mock("@react-native-community/netinfo", () => ({ default: { addEventListener: (listener: (state: { isConnected: boolean }) => void) => {
+  listener({ isConnected: true });
+  return () => {};
+} } }));
 vi.mock("expo-image-picker", () => ({ launchImageLibraryAsync: vi.fn() }));
 vi.mock("expo-image-manipulator", () => ({ manipulateAsync: vi.fn(), SaveFormat: { PNG: "png" } }));
 vi.mock("@/lib/releaseChannel", () => ({ isMobileFeatureOn: () => false, mobileReleaseChannel: () => "stable" }));
@@ -205,7 +211,7 @@ it("deletes a template forever only after the web's confirm", async () => {
   render(createElement(TemplatesTab, props));
   fireEvent.contextMenu(await screen.findByLabelText("Office, 2 categories"));
   const menu = screen.getByRole("dialog", { name: "Office" });
-  await act(async () => { fireEvent.click(within(menu).getByLabelText("Delete forever")); });
+  await act(async () => { fireEvent.click(within(menu).getByLabelText("Delete")); });
   // The menu slid away first; then the confirm. Nothing is written before "Delete forever".
   expect(screen.queryByRole("dialog", { name: "Office" })).toBeNull();
   expect(buttons.map((button) => button.text)).toEqual(["Cancel", "Delete forever"]);
@@ -228,4 +234,50 @@ it("shows the last saved copy when offline and queues a rename", async () => {
   await act(async () => { fireEvent.blur(name); });
   expect(JSON.parse(mocks.state.store.get("walkthrough.templateEdits.me") ?? "[]")).toEqual([{ kind: "template", id: "mine", name: "Shop" }]);
   expect(screen.getByText("Saved on this device. It sends when you\u2019re back online.")).toBeTruthy();
+});
+
+it("sends a queued edit once, though NetInfo and the mount both ask to refresh (KAL-945)", async () => {
+  mocks.state.store.set("walkthrough.templateEdits.me", JSON.stringify([{ kind: "template", id: "mine", description: "Upstairs" }]));
+  render(createElement(TemplatesTab, props));
+  expect(await screen.findByText("Office")).toBeTruthy();
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+  const sends = mocks.state.calls.filter((call) => call.table === "templates" && op(call, "update"));
+  expect(sends).toHaveLength(1);
+  expect(JSON.parse(mocks.state.store.get("walkthrough.templateEdits.me") ?? "[]")).toEqual([]);
+});
+
+it("renames a Category once when Done is followed by the field's blur (KAL-945)", async () => {
+  render(createElement(TemplatesTab, props));
+  fireEvent.click(await screen.findByLabelText("Office, 2 categories"));
+  fireEvent.click(screen.getByLabelText("Camera, Node look"));
+  const sheet = screen.getByRole("dialog", { name: "Node look" });
+  fireEvent.click(within(sheet).getByLabelText("Rename category"));
+  const field = within(sheet).getByLabelText("Category name");
+  fireEvent.change(field, { target: { value: "Cam" } });
+  await act(async () => {
+    fireEvent.keyDown(field, { key: "Enter" });
+    fireEvent.blur(field);
+  });
+  const renames = mocks.state.calls.filter((call) => call.table === "node_types" && (op(call, "update")?.[0] as { name?: string } | undefined)?.name === "Cam");
+  expect(renames).toHaveLength(1);
+});
+
+it("closes the Node look at once and saves behind it (KAL-945)", async () => {
+  let release: () => void = () => {};
+  render(createElement(TemplatesTab, props));
+  fireEvent.click(await screen.findByLabelText("Office, 2 categories"));
+  fireEvent.click(screen.getByLabelText("Camera, Node look"));
+  const respond = mocks.state.respond;
+  mocks.state.respond = (call) => {
+    if (call.table === "node_types" && op(call, "update")) return new Promise((resolve) => { release = () => resolve({ error: null }); });
+    return respond(call);
+  };
+  const sheet = screen.getByRole("dialog", { name: "Node look" });
+  fireEvent.click(within(sheet).getByLabelText("Fill"));
+  fireEvent.click(within(sheet).getByLabelText("Transparent (no fill)"));
+  await act(async () => { fireEvent.click(within(sheet).getByText("Save")); });
+  // Gone before the server answers.
+  expect(screen.queryByRole("dialog", { name: "Node look" })).toBeNull();
+  await act(async () => { release(); await new Promise((resolve) => setTimeout(resolve, 10)); });
+  expect(mocks.state.calls.some((call) => call.table === "node_types" && op(call, "update"))).toBe(true);
 });
