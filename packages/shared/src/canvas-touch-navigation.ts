@@ -489,13 +489,6 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
     (!options.onPenStart || (touch as Touch & { touchType?: string }).touchType !== "stylus") &&
     !options.rejectTouch?.({ width: touch.radiusX * 2, height: touch.radiusY * 2 });
   const down = (event: TouchEvent) => {
-    // A finger on the page catches a flick's glide or a spring where it is.
-    if (glideFrame !== null || runner?.isRunning()) {
-      if (glideFrame !== null) page.cancelAnimationFrame(glideFrame);
-      glideFrame = null;
-      runner?.cancel("touch");
-      rest = null; offset = { x: 0, y: 0 }; springs = { x: null, y: null }; zoomEase = null;
-    }
     if (!enabled()) return;
     const changed = Array.from(event.changedTouches ?? event.targetTouches).filter(acceptsTouch);
     if (!changed.length) return;
@@ -513,6 +506,15 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
       // handler that claimed it (a mark's move) has said so.
       flickBlocked = Boolean(options.noFlick?.(event.target)) ||
         [...pointers.values()].some((pointer) => pointer.defaultPrevented);
+    }
+    // A finger the canvas takes catches a flick's glide or a spring where it
+    // is. A touch it leaves alone (a Node, a pen, one finger with a drawing
+    // tool) lets the motion finish, so the view never stops past a limit.
+    if (glideFrame !== null || runner?.isRunning()) {
+      if (glideFrame !== null) page.cancelAnimationFrame(glideFrame);
+      glideFrame = null;
+      runner?.cancel("touch");
+      rest = null; offset = { x: 0, y: 0 }; springs = { x: null, y: null }; zoomEase = null;
     }
     for (const touch of down.length >= 2 ? down : changed) owned.add(touch.identifier);
     const touches = points(event);
@@ -675,8 +677,15 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
   page.addEventListener("blur", blur);
   page.addEventListener("pagehide", abort);
   root.addEventListener("visibilitychange", visibility);
-  // A wheel or a mouse press stops a flick too.
-  const interrupt = () => stopGlide();
+  // A wheel or a mouse press stops a flick too. A view still past a zoom
+  // limit or an edge goes straight to where it was heading, so nothing is
+  // left stretched (above the top zoom, or pulled off the page).
+  const interrupt = () => {
+    if (external()) { stopGlide(); return; }
+    const target = zoomEase ? zoomEase.final : rest && (offset.x || offset.y) ? rest : null;
+    stopGlide();
+    if (target) show(target);
+  };
   host.addEventListener("wheel", interrupt, { passive: true });
   host.addEventListener("mousedown", interrupt, true);
   return () => {

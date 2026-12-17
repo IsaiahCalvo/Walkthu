@@ -9,8 +9,10 @@ export const FIT_OPTIONS: Array<{ id: FitMode; label: string }> = [
   { id: "fit-height", label: "Fit Height" },
 ];
 
-export const MIN_ZOOM_PERCENT = 5;
-export const MAX_ZOOM_PERCENT = 1400;
+// Survey's whole range (PdfjsViewerContainer MIN_SCALE 0.01, MAX_SCALE 40);
+// the view itself also keeps to a quarter of fit width and 800% on a phone.
+export const MIN_ZOOM_PERCENT = 1;
+export const MAX_ZOOM_PERCENT = 4000;
 
 export function getFitLabel(zoomMode: ZoomMode) {
   return FIT_OPTIONS.find((option) => option.id === zoomMode)?.label ?? "Fit Page";

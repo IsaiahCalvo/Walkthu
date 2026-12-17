@@ -96,7 +96,9 @@ export type PlanNav = { width: number; height: number; pageWidth?: number; pad?:
  */
 export function fitsSideways(scale: number, page: PlanNav, viewport: { width: number }) {
   "worklet";
-  return (page.pageWidth ?? page.width) * scale <= viewport.width;
+  // Same test as planLimits: a page column fits with its side margins.
+  if (page.pageWidth === undefined) return page.width * scale <= viewport.width;
+  return page.pageWidth * scale + 2 * Math.max(0, page.pad ?? 0) <= viewport.width;
 }
 
 /** Where the content may rest at `scale`: the least and most x and y. */

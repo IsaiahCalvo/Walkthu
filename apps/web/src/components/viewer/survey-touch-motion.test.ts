@@ -122,6 +122,36 @@ describe("pinch past the zoom limits (Survey's rubberScale and zoomLimitSpring)"
     expect(v.get().scale).toBe(LIMITS.min);
   });
 
+  it("finishes easing home when a tap lands on a Node the canvas leaves alone", () => {
+    const v = viewer({ tx: 0, ty: 0, scale: LIMITS.max });
+    const fingers = v.pinch(100, 200);
+    v.send("touchend", [], fingers);
+    paint();
+    expect(v.get().scale).toBeGreaterThan(LIMITS.max);
+    const node = document.createElement("button");
+    node.setAttribute("data-pin-id", "n1");
+    document.body.firstElementChild!.append(node);
+    const tap = { identifier: 9, clientX: 50, clientY: 50, radiusX: 1, radiusY: 1, target: node } as unknown as Touch;
+    const event = new Event("touchstart", { bubbles: true, cancelable: true });
+    Object.defineProperties(event, {
+      touches: { value: [tap] }, changedTouches: { value: [tap] },
+      targetTouches: { value: [tap] }, timeStamp: { value: clock },
+    });
+    node.dispatchEvent(event);
+    for (let i = 0; i < 90; i += 1) paint();
+    expect(v.get().scale).toBe(LIMITS.max);
+  });
+
+  it("lands at the limit at once when a wheel or mouse press stops the ease", () => {
+    const v = viewer({ tx: 0, ty: 0, scale: LIMITS.max });
+    const fingers = v.pinch(100, 200);
+    v.send("touchend", [], fingers);
+    paint();
+    expect(v.get().scale).toBeGreaterThan(LIMITS.max);
+    document.body.firstElementChild!.dispatchEvent(new Event("wheel"));
+    expect(v.get().scale).toBe(LIMITS.max);
+  });
+
   it("holds hard at the limits under reduced motion", () => {
     Object.defineProperty(window, "matchMedia", {
       configurable: true,

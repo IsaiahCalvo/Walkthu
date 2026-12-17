@@ -135,11 +135,15 @@ export function useViewerZoomControls({
       // A press during a glide steps on from where the glide is going.
       const prev = (glideOn ? glider().target() : null) ?? transformRef.current;
       // Survey's limits for this page and device (viewer-zoom-limits.ts).
+      const wanted = computeNext(prev.scale);
       const newScale = clampToZoomLimits(
-        computeNext(prev.scale),
+        wanted,
         readZoomLimits(viewport, zoomLayerRef?.current),
       );
       if (newScale === prev.scale) return;
+      // A view already past a limit (an old saved view) never steps the
+      // wrong way: Zoom out below the floor does nothing, not a jump in.
+      if ((wanted < prev.scale) !== (newScale < prev.scale)) return;
       const docX = (cx - prev.tx) / prev.scale;
       const docY = (cy - prev.ty) / prev.scale;
       const raw = {
