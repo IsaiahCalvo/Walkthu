@@ -49,6 +49,7 @@ vi.mock("@/components/StoreLegalLinks", () => ({ StoreLegalLinks: () => null, op
 vi.mock("@/components/WalkthroughLogo", () => ({ WalkthroughLogo: () => null }));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {}, type: {} }) }));
 vi.mock("@/theme", () => ({ fonts: {}, radii: {}, radius: 6 }));
+vi.mock("./accountExport", () => ({ runDownloadMyData: vi.fn() }));
 vi.mock("@/lib/motion", () => ({
   DIALOG_SCALE: 0.98, EASE_IN: {}, EASE_OUT: {}, MOTION_MS: {}, PRESS_SCALE: 0.92, useLayoutGlide: vi.fn(), useReduceMotion: () => true,
 }));
@@ -107,4 +108,69 @@ it("keeps account deletion disabled for the wrong email and clears confirmation 
   open();
   expect(field().value).toBe("");
   expect(confirm().disabled).toBe(true);
+});
+
+it("puts Your data first in Account, in the web row's words", () => {
+  render(h(SettingsTab, { session, onClose: vi.fn() }));
+  expect(screen.getByText("Your data")).toBeTruthy();
+  expect(screen.getByText(
+    "One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, and account details.",
+  )).toBeTruthy();
+  const account = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))
+    .filter((label) => ["Download my data", "Sign out", "Delete account"].includes(label!));
+  expect(account).toEqual(["Download my data", "Sign out", "Delete account"]);
+});
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (err: unknown) => void;
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+}
+type Progress = (p: { done: number; total: number }) => void;
+
+it("shows the export's progress on the button, then how it was saved", async () => {
+  const run = deferred<{ parts: number; fileCount: number; failures: string[] }>();
+  let report: Progress = () => {};
+  const exportData = vi.fn((onProgress: Progress) => { report = onProgress; return run.promise; });
+  render(h(SettingsTab, { session, onClose: vi.fn(), exportData }));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Download my data" })));
+  // The button is busy (the real Button disables itself) and a second press starts nothing.
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Gathering your data…" })));
+  expect(exportData).toHaveBeenCalledOnce();
+  act(() => report({ done: 2, total: 5 }));
+  expect(screen.getByRole("button", { name: "Downloading files 2 of 5…" })).toBeTruthy();
+  await act(async () => run.resolve({ parts: 1, fileCount: 5, failures: [] }));
+  expect(screen.getByText("Your data was saved as a ZIP file.")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Download my data" })).toBeTruthy();
+});
+
+it("says how many ZIP files were saved and points to errors.txt", async () => {
+  const exportData = vi.fn(async () => ({ parts: 3, fileCount: 9, failures: ["walkthrough-assets/a: HTTP 404"] }));
+  render(h(SettingsTab, { session, onClose: vi.fn(), exportData }));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Download my data" })));
+  expect(screen.getByText(
+    "Your data was saved as 3 ZIP files. 1 file(s) could not be downloaded; the list is in errors.txt.",
+  )).toBeTruthy();
+});
+
+it("says nothing when the person backs out of the share sheet or folder picker", async () => {
+  const exportData = vi.fn(async () => null);
+  render(h(SettingsTab, { session, onClose: vi.fn(), exportData }));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Download my data" })));
+  expect(screen.queryByText(/Your data was saved/)).toBeNull();
+  expect(screen.getByRole("button", { name: "Download my data" })).toBeTruthy();
+});
+
+it.each([
+  "You were signed out. Sign in again, then download your data.",
+  "Your data can’t be downloaded from a connected agent. Sign in yourself to download it.",
+  "Your data couldn’t be gathered. Try again in a minute.",
+  "We couldn’t reach the server. Check your connection and try again.",
+])("shows the export's error: %s", async (text) => {
+  const exportData = vi.fn(async () => { throw new Error(text); });
+  render(h(SettingsTab, { session, onClose: vi.fn(), exportData }));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Download my data" })));
+  expect(screen.getByText(text)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Download my data" })).toBeTruthy();
 });
