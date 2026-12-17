@@ -76,6 +76,17 @@ export { SHEET_DISMISS_DY, SHEET_DISMISS_VY, releaseOutcome };
  *    their own lists.
  */
 
+/**
+ * Whether a closing sheet may hand focus back: only while focus is still in
+ * it, or fell to the page when it left. Focus that moved on to something
+ * else (another panel's button) stays there.
+ */
+export function focusStayedWithSheet(sheet: HTMLElement | null, active: Element | null = document.activeElement) {
+  if (!active || active === document.body || active === document.documentElement) return true;
+  if (!active.isConnected) return true;
+  return Boolean(sheet?.contains(active));
+}
+
 /** Scrolls `scroller` (only) so `target` sits inside it, with a little room. */
 export function revealInScroller(scroller: HTMLElement, target: HTMLElement, margin = 12) {
   const box = scroller.getBoundingClientRect();
@@ -275,9 +286,13 @@ export function PhoneSheet({
   }, [phase]);
 
   // Modal focus: in on open (first button, never a field), back on close.
+  // Back only while focus is still in the sheet or fell to the page: a press
+  // that opened another panel while this one slid away (the dock's
+  // workspace button) keeps its focus where it went.
   useEffect(() => {
     if (!mounted) return;
     const before = document.activeElement as HTMLElement | null;
+    const sheetNode = sheetRef.current;
     const timer = window.setTimeout(() => {
       const sheet = sheetRef.current;
       if (!sheet || sheet.contains(document.activeElement)) return;
@@ -286,7 +301,9 @@ export function PhoneSheet({
     }, 0);
     return () => {
       window.clearTimeout(timer);
-      if (before && before !== document.body && before.isConnected) before.focus({ preventScroll: true });
+      if (!before || before === document.body || !before.isConnected) return;
+      if (!focusStayedWithSheet(sheetNode)) return;
+      before.focus({ preventScroll: true });
     };
   }, [mounted]);
 

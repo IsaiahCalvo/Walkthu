@@ -1,0 +1,408 @@
+/* The phone viewer's bottom dock (phone-viewer-dock.tsx), on Survey's
+   numbers (mobilePdfViewer.css .mobile-pdf-dock):
+   - the painted bar is 36px plus the home bar's room, never less than 10px;
+   - its buttons centre in the part of the bar above the home bar itself;
+   - a 30px pill (124px at least, 12px words, 6px gaps) in the middle and a
+     glyph with no plate on each side, every glyph 20px;
+   - it stands above every phone sheet and its dim (z 95 and 94), below
+     menus, dialogs and toasts. */
+
+html[data-phone-dock] {
+  --phone-dock-inset: max(10px, env(safe-area-inset-bottom, 0px));
+  --phone-dock-bar: calc(36px + var(--phone-dock-inset));
+  /* The home bar itself, and how far the buttons drop to centre in the
+     part of the bar above it (Survey's --mobile-dock-reserve and
+     --mobile-dock-band-drop): with no home bar they centre in the whole
+     46px bar; with one they sit in its top 36px. */
+  --phone-dock-reserve: env(safe-area-inset-bottom, 0px);
+  --phone-dock-drop: calc((var(--phone-dock-inset) - var(--phone-dock-reserve)) / 2);
+}
+
+.phone-viewer-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 96;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  height: var(--phone-dock-bar, 46px);
+  padding: 0 max(20px, env(safe-area-inset-right, 0px)) var(--phone-dock-reserve, 0px) max(20px, env(safe-area-inset-left, 0px));
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.phone-viewer-dock__surface {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-elev-1);
+  border-top: 1px solid var(--rule);
+  pointer-events: none;
+}
+
+.phone-viewer-dock__side {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+}
+
+.phone-viewer-dock__side--end {
+  justify-content: flex-end;
+}
+
+.phone-viewer-dock__button,
+.phone-viewer-dock__pill {
+  position: relative;
+  z-index: 1;
+  border: 1px solid transparent;
+  cursor: pointer;
+  color: var(--text-primary);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--motion-state) var(--ease-state),
+    background-color var(--motion-state) var(--ease-state);
+}
+
+/* A side button is Survey's 30px chip with no circle behind the glyph
+   (owner 2026-11-16), 44px wide so a finger never misses it sideways. */
+.phone-viewer-dock__button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 30px;
+  margin: 0 -7px;
+  padding: 0;
+  background: transparent;
+  border-radius: 8px;
+}
+
+.phone-viewer-dock__button > svg {
+  transition: scale var(--motion-state) var(--ease-state);
+}
+
+.phone-viewer-dock__button:active > svg {
+  scale: 0.92;
+  transition-duration: 0s;
+}
+
+.phone-viewer-dock__pill {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 124px;
+  height: 30px;
+  padding: 0 12px;
+  background: var(--bg-elev-1);
+  border-color: var(--edge);
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* The finger target is the whole painted bar, top to bottom (44px at
+   least, the inset never drops under 10px), pinned to the bar as Survey's
+   (.mobile-pdf-dock__side::after): it never reaches up onto the plan, with
+   a home bar or without. Counted from the padding box inside the 1px
+   border, so -3px lands just under the bar's top rule. */
+.phone-viewer-dock__button::after,
+.phone-viewer-dock__pill::after {
+  content: "";
+  position: absolute;
+  inset-block:
+    calc(-3px - var(--phone-dock-drop, 0px))
+    calc(-3px - var(--phone-dock-inset, 10px) + var(--phone-dock-drop, 0px));
+  inset-inline: 0;
+}
+
+/* Sideways the round button's 42px padding box reaches the full 44px. */
+.phone-viewer-dock__button::after {
+  inset-inline: -1px;
+}
+
+@media (hover: hover) {
+  .phone-viewer-dock__pill:hover {
+    background-image: linear-gradient(var(--state-hover), var(--state-hover));
+  }
+}
+
+/* Walkthru's state tints over the pill's own fill (SUITE-RULES: Walkthru's
+   hover and press are tints, so they show over any fill). */
+.phone-viewer-dock__pill:active {
+  background-image: linear-gradient(var(--state-pressed), var(--state-pressed));
+  transition-duration: 0s;
+}
+
+/* Open: the glyph and words take the accent, as Survey's dock. */
+.phone-viewer-dock__pill[data-open],
+.phone-viewer-dock__button[data-open] {
+  color: var(--accent);
+}
+
+.phone-viewer-dock__pill:focus-visible,
+.phone-viewer-dock__button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Recording, in the dock's left place (recording-dock-control.tsx): the
+   native app's Record pill (apps/mobile CaptureScreen.tsx recordPill), on
+   the hub pill's numbers: 30px tall, 15px corners, the edge outline, 600
+   12px words, a 6px gap. While a take runs it wears the red outline and a
+   soft red fill, and keeps one width so the dock never shifts as the time
+   runs. */
+.phone-viewer-dock__record-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.phone-viewer-dock__record {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  background: var(--bg-elev-1);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--motion-state) var(--ease-state),
+    background-color var(--motion-state) var(--ease-state),
+    border-color var(--motion-state) var(--ease-state);
+}
+
+.phone-viewer-dock__record::after {
+  content: "";
+  position: absolute;
+  inset-block:
+    calc(-3px - var(--phone-dock-drop, 0px))
+    calc(-3px - var(--phone-dock-inset, 10px) + var(--phone-dock-drop, 0px));
+  inset-inline: 0;
+}
+
+@media (hover: hover) {
+  .phone-viewer-dock__record:not(:disabled):hover {
+    background-image: linear-gradient(var(--state-hover), var(--state-hover));
+  }
+}
+
+.phone-viewer-dock__record:not(:disabled):active {
+  background-image: linear-gradient(var(--state-pressed), var(--state-pressed));
+  transition-duration: 0s;
+}
+
+.phone-viewer-dock__record:disabled {
+  cursor: not-allowed;
+  color: var(--text-off);
+}
+
+.phone-viewer-dock__record[aria-busy="true"] {
+  cursor: progress;
+}
+
+.phone-viewer-dock__record:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.phone-viewer-dock__record[data-state="recording"],
+.phone-viewer-dock__record[data-state="paused"] {
+  min-width: 76px;
+  border-color: var(--destructive);
+  background-color: var(--danger-soft);
+}
+
+.phone-viewer-dock__record[aria-expanded="true"] {
+  color: var(--text-primary);
+}
+
+.phone-viewer-dock__record-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--destructive);
+}
+
+.phone-viewer-dock__record[data-state="elsewhere"] .phone-viewer-dock__record-dot {
+  opacity: 0.7;
+}
+
+.phone-viewer-dock__record-level {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  width: 12px;
+  height: 12px;
+}
+
+.phone-viewer-dock__record-level > span {
+  width: 2.5px;
+  border-radius: 1px;
+  background: var(--destructive);
+  transition: height 100ms linear;
+}
+
+.phone-viewer-dock__record-level[data-paused] > span {
+  background: var(--warn);
+}
+
+.phone-viewer-dock__record-devices {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.phone-viewer-dock__record-spinner {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: phone-dock-record-spin 800ms linear infinite;
+}
+
+@keyframes phone-dock-record-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Its menu rises from it, over the bar's left end, on the menu time
+   (globals.css data-menu-motion="up"). */
+.phone-viewer-dock__record-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 9px);
+  z-index: 2;
+  width: max-content;
+  min-width: 200px;
+  max-width: calc(100vw - 40px);
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow-popover);
+}
+
+.phone-viewer-dock__record-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 6px 10px 6px;
+  color: var(--text-secondary);
+  font: 600 12px/16px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-viewer-dock__record-heading > span {
+  font-weight: 400;
+}
+
+.phone-viewer-dock__record-row {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.phone-viewer-dock__record-row[data-danger="true"] {
+  color: var(--danger-text);
+}
+
+.phone-viewer-dock__record-row:disabled {
+  color: var(--text-off);
+}
+
+@media (max-width: 340px) {
+  .phone-viewer-dock {
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* The narrowest phones: Record keeps its dot and its name, and drops the
+   word, so it never crowds the hub pill; a running take keeps its time. */
+@media (max-width: 374px) {
+  .phone-viewer-dock__record[data-state="idle"],
+  .phone-viewer-dock__record[data-state="elsewhere"] {
+    justify-content: center;
+    width: 44px;
+    margin: 0 -7px;
+    padding: 0;
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  .phone-viewer-dock__record[data-state="idle"] .phone-viewer-dock__record-words,
+  .phone-viewer-dock__record[data-state="elsewhere"] .phone-viewer-dock__record-words,
+  .phone-viewer-dock__record[data-state="idle"] .phone-viewer-dock__record-devices {
+    display: none;
+  }
+
+  .phone-viewer-dock__record[data-state="idle"] .phone-viewer-dock__record-dot,
+  .phone-viewer-dock__record[data-state="elsewhere"] .phone-viewer-dock__record-dot {
+    width: 12px;
+    height: 12px;
+  }
+
+  .phone-viewer-dock__record[data-state="recording"],
+  .phone-viewer-dock__record[data-state="paused"] {
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  .phone-viewer-dock__record-menu {
+    margin-left: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-viewer-dock__button,
+  .phone-viewer-dock__pill,
+  .phone-viewer-dock__record,
+  .phone-viewer-dock__record-level > span,
+  .phone-viewer-dock__button > svg {
+    transition: none;
+  }
+  .phone-viewer-dock__record-spinner {
+    animation-duration: 2400ms;
+  }
+  .phone-viewer-dock__button:active > svg {
+    scale: none;
+  }
+}
+
+/* The viewer stops above the bar: the plan, the rails and the pinned bar
+   all end at its top edge, as Survey's page area does. */
+html[data-phone-dock] [data-phone-dock-room] {
+  padding-bottom: var(--phone-dock-bar);
+}

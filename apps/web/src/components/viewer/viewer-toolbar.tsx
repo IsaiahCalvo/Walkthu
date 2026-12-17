@@ -11,7 +11,7 @@ import { useToolRowRoom } from "./use-tool-row-room";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
 import { PenTypeMenu } from "./pen-type-picker";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   addWalkthroughEventListener,
@@ -22,7 +22,9 @@ import {
 import { useViewerActiveState } from "./viewer-active-state";
 import { getStrokeStyleStore, useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
-import { revealToolStrip, useScrollEdgeFade } from "./use-scroll-edge-fade";
+import { revealRailTools, revealToolStrip, useScrollEdgeFade } from "./use-scroll-edge-fade";
+import { usePhoneHeaderFit } from "./use-phone-header-fit";
+import "./phone-rail.css";
 import type { ShapeToolId } from "./stroke-layer/shape-geometry";
 import {
   onAnnotationHistoryState,
@@ -197,6 +199,12 @@ type Props = {
   nodeDock?: ReactNode;
   selectedNodeTypeId?: string | null;
   subRowPortalTarget?: HTMLElement | null;
+  /**
+   * Phone: the left rail's tool column (floor-rail.tsx). Given, the tools
+   * leave the top bar for the rail, as Survey's phone rail holds them, and
+   * the top bar keeps only its own row (history, pages, recording).
+   */
+  phoneToolRail?: HTMLElement | null;
 };
 
 type IconName = (typeof VIEWER_TOOLS)[number]["icon"];
@@ -348,6 +356,10 @@ const TEXT_MARKUP_BUTTONS: Array<{
   },
 ];
 
+// Which side a tool's tip opens on: below the top bar's row, to the right of
+// the phone rail's column, where a tip below would cover the next tool.
+const ToolTipSide = createContext<"below" | "right">("below");
+
 function ToolButtonTooltip({
   label,
   children,
@@ -355,9 +367,10 @@ function ToolButtonTooltip({
   label: string;
   children: ReactNode;
 }) {
+  const side = useContext(ToolTipSide);
   // The app's one tooltip (lib/tooltip-host.ts) reads data-tip.
   return (
-    <span className="inline-flex shrink-0" data-tip={label} data-tip-side="below">
+    <span className="inline-flex shrink-0" data-tip={label} data-tip-side={side}>
       {children}
     </span>
   );
@@ -458,6 +471,7 @@ export function ViewerToolbar({
   actions,
   nodeDock,
   subRowPortalTarget,
+  phoneToolRail,
 }: Props) {
   const isReadonly = useIsReadonly();
   const activeViewer = useViewerActiveState();
@@ -475,7 +489,9 @@ export function ViewerToolbar({
   const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
   const [lastMeasureTool, setLastMeasureTool] = useState<ToolId>("measure-length");
   const [lastInsertTool, setLastInsertTool] = useState<ToolId>("stamp");
-  const { ref: toolRowRef, style: toolRowStyle } = useScrollEdgeFade();
+  // Phone with the rail's column: the tools scroll up and down there.
+  const railColumn = usePhoneWidth() && Boolean(phoneToolRail);
+  const { ref: toolRowRef, style: toolRowStyle } = useScrollEdgeFade(railColumn ? "y" : "x");
   const selectedStrokeStyle = useSelectedStrokeStyle(
     activeViewer.walkthroughId,
     activeViewer.isActive,
@@ -637,6 +653,12 @@ export function ViewerToolbar({
   // Survey's second bar: the settings of the armed tool or the picked mark.
   // It only shows when it has something to say.
   const isPhone = usePhoneWidth();
+  // Phone: the tools stand in a column in the left rail (Survey's rail).
+  const toolsInRail = isPhone && Boolean(phoneToolRail);
+  // Survey's one-row phone header: the pages move to their own row only
+  // when they have no room between the two sides (use-phone-header-fit.ts).
+  const [headerGrid, setHeaderGrid] = useState<HTMLDivElement | null>(null);
+  usePhoneHeaderFit(headerGrid, toolsInRail);
   const touchLasso = isPhone && selectOptionsOn && selection.mode === "lasso";
   const hasSubRow = touchLasso ||
     (!isReadonly && (annotationToolOn || strokePicked || nodePicked || activeGroup === "node"));
@@ -693,6 +715,8 @@ export function ViewerToolbar({
     const row = toolSlot.closest<HTMLElement>(".viewer-tool-row-scroller");
     if (row) row.scrollLeft = 0;
   }, [isPhone, activeGroup, toolSlot]);
+  // The rail column holds Pan, Select and the groups above the open group's
+  // tools, so nothing needs bringing back there.
 
   function openGroup(tool: ToolId, button: HTMLButtonElement, keyboard: boolean) {
     handleClick(tool);
@@ -706,110 +730,23 @@ export function ViewerToolbar({
       const strip = toolSlot.querySelector<HTMLElement>("[data-chrome-strip]");
       const active = strip?.querySelector<HTMLElement>('button[aria-pressed="true"]') ?? strip?.querySelector("button");
       if (!row || !strip || !active) return;
-      revealToolStrip(row, toolSlot, active);
+      if (toolsInRail) revealRailTools(row, toolSlot, active);
+      else revealToolStrip(row, toolSlot, active);
       if (keyboard) active.focus({ preventScroll: true });
     });
   }
 
-  const subRow = hasSubRow || leaving ? (
-    <div
-      ref={setSettingsRowRef}
-      style={settingsFadeStyle}
-      // Its tools glide to the row's new middle when a side panel opens;
-      // while they fit, the row lets them show past its new end meanwhile.
-      data-panel-glide-unclip
-      data-testid="viewer-tool-subrow"
-      className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
-    >
-      <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
-        style={fading ? { visibility: "hidden" } : undefined}>
-        {touchLasso ? (
-          <div role="group" aria-label="Lasso options" className="flex items-center gap-1.5">
-            {(["add", "subtract"] as const).map((operation) => (
-              <button key={operation} type="button" aria-pressed={selection.operation === operation}
-                className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] aria-pressed:text-[var(--accent)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
-                onClick={() => selection.setOperation(selection.operation === operation ? "replace" : operation)}>
-                {operation}
-              </button>
-            ))}
-            <button type="button" className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
-              onClick={() => selection.setLassoMode(cycleLassoMode(selection.lassoMode))}>
-              {selection.lassoMode}
-            </button>
-          </div>
-        ) : null}
-        {activeGroup === "node" ? nodeDock : null}
-        {nodePicked ? <div ref={setToolbarSlot} /> : null}
-        {annotationToolOn ? (
-          <AnnotationToolDock activeTool={dockTool} placement="command-bar" part={isPhone ? "quick" : "all"} />
-        ) : null}
-        {phoneMoreOn ? (
-          <ToolButtonTooltip label={moreLabel}>
-            <button
-              type="button"
-              aria-label={moreLabel}
-              aria-haspopup="dialog"
-              aria-expanded={moreOpen}
-              data-active={moreOpen}
-              data-testid="tool-settings-more"
-              className={TOOL_BUTTON}
-              onClick={() => setMoreFor(moreOpen ? null : activeTool)}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="5" cy="12" r="1.6" fill="currentColor" />
-                <circle cx="12" cy="12" r="1.6" fill="currentColor" />
-                <circle cx="19" cy="12" r="1.6" fill="currentColor" />
-              </svg>
-            </button>
-          </ToolButtonTooltip>
-        ) : null}
-        {strokePicked && selectedStrokeStyle ? (
-          <StrokeStyleFlyout
-            activeTool={activeTool}
-            activeWalkthroughId={activeViewer.walkthroughId}
-            ownsActiveViewer={activeViewer.isActive}
-            selectedStyle={selectedStrokeStyle}
-            opacityMarks={opacityMarks}
-          />
-        ) : strokePicked && multiOpacity && activeViewer.walkthroughId ? (
-          <Fragment key={opacityMarks.map((mark) => mark.id).join(",")}>
-            <SelectionOpacityPill walkthroughId={activeViewer.walkthroughId} marks={opacityMarks} kind="opacity" />
-            {opacityMarks.every(({ stroke }) => showsFillOpacity(stroke.shape?.fillColor, stroke.shape?.fillOpacity ?? 1)) ? (
-              <SelectionOpacityPill walkthroughId={activeViewer.walkthroughId} marks={opacityMarks} kind="fill" />
-            ) : null}
-          </Fragment>
-        ) : null}
-      </div>
-      <div ref={setSettingsLayer} aria-hidden="true" inert className="pointer-events-none absolute inset-0 flex items-center overflow-clip px-3" />
-    </div>
-  ) : null;
-
-  return (
-    // Above the canvas layers (pinned tools dock z-75, notes rail z-90): the bar
-    // itself never overlaps them, but its Share and tool menus drop over both.
-    <div
-      data-testid="viewer-toolbar"
-      data-readonly={isReadonly ? "true" : "false"}
-      className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
-    >
-      <div className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
-        <div className="viewer-toolbar-history flex items-center">
-          {!isReadonly ? (
-            <UndoRedoControls
-              walkthroughId={activeViewer.walkthroughId}
-              ownsActiveViewer={activeViewer.isActive}
-            />
-          ) : null}
-        </div>
-
+  const toolRow = (
         <div
           ref={toolRowRef}
           style={toolRowStyle}
-          className="viewer-tool-row-scroller flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className={toolsInRail
+            ? "viewer-tool-row-scroller viewer-tool-row-scroller--rail flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto overflow-x-hidden overscroll-y-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            : "viewer-tool-row-scroller flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"}
         >
           <div
             data-testid="viewer-tool-row"
-            className={`flex min-w-max items-center gap-1.5 viewer-tool-groups${isReadonly ? " viewer-tool-groups--readonly" : ""}`}
+            className={`flex items-center viewer-tool-groups${toolsInRail ? " flex-col gap-0" : " min-w-max gap-1.5"}${isReadonly ? " viewer-tool-groups--readonly" : ""}`}
           >
             <ToolbarToolButton
               tool={panTool}
@@ -901,7 +838,7 @@ export function ViewerToolbar({
                     ) : null}
                     {setTools.length > 0 ? (
                       <>
-                        {isPhone ? (
+                        {isPhone && !toolsInRail ? (
                           <button type="button" aria-label="Back to tool groups"
                             className={`${TOOL_BUTTON} sticky left-0 z-10 bg-[var(--bg-chrome)]`}
                             onClick={(event) => {
@@ -1015,6 +952,103 @@ export function ViewerToolbar({
             ) : null}
           </div>
         </div>
+  );
+
+  const subRow = hasSubRow || leaving ? (
+    <div
+      ref={setSettingsRowRef}
+      style={settingsFadeStyle}
+      // Its tools glide to the row's new middle when a side panel opens;
+      // while they fit, the row lets them show past its new end meanwhile.
+      data-panel-glide-unclip
+      data-testid="viewer-tool-subrow"
+      className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
+    >
+      <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
+        style={fading ? { visibility: "hidden" } : undefined}>
+        {touchLasso ? (
+          <div role="group" aria-label="Lasso options" className="flex items-center gap-1.5">
+            {(["add", "subtract"] as const).map((operation) => (
+              <button key={operation} type="button" aria-pressed={selection.operation === operation}
+                className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] aria-pressed:text-[var(--accent)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
+                onClick={() => selection.setOperation(selection.operation === operation ? "replace" : operation)}>
+                {operation}
+              </button>
+            ))}
+            <button type="button" className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
+              onClick={() => selection.setLassoMode(cycleLassoMode(selection.lassoMode))}>
+              {selection.lassoMode}
+            </button>
+          </div>
+        ) : null}
+        {activeGroup === "node" ? nodeDock : null}
+        {nodePicked ? <div ref={setToolbarSlot} /> : null}
+        {annotationToolOn ? (
+          <AnnotationToolDock activeTool={dockTool} placement="command-bar" part={isPhone ? "quick" : "all"} />
+        ) : null}
+        {phoneMoreOn ? (
+          <ToolButtonTooltip label={moreLabel}>
+            <button
+              type="button"
+              aria-label={moreLabel}
+              aria-haspopup="dialog"
+              aria-expanded={moreOpen}
+              data-active={moreOpen}
+              data-testid="tool-settings-more"
+              className={TOOL_BUTTON}
+              onClick={() => setMoreFor(moreOpen ? null : activeTool)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+                <circle cx="19" cy="12" r="1.6" fill="currentColor" />
+              </svg>
+            </button>
+          </ToolButtonTooltip>
+        ) : null}
+        {strokePicked && selectedStrokeStyle ? (
+          <StrokeStyleFlyout
+            activeTool={activeTool}
+            activeWalkthroughId={activeViewer.walkthroughId}
+            ownsActiveViewer={activeViewer.isActive}
+            selectedStyle={selectedStrokeStyle}
+            opacityMarks={opacityMarks}
+          />
+        ) : strokePicked && multiOpacity && activeViewer.walkthroughId ? (
+          <Fragment key={opacityMarks.map((mark) => mark.id).join(",")}>
+            <SelectionOpacityPill walkthroughId={activeViewer.walkthroughId} marks={opacityMarks} kind="opacity" />
+            {opacityMarks.every(({ stroke }) => showsFillOpacity(stroke.shape?.fillColor, stroke.shape?.fillOpacity ?? 1)) ? (
+              <SelectionOpacityPill walkthroughId={activeViewer.walkthroughId} marks={opacityMarks} kind="fill" />
+            ) : null}
+          </Fragment>
+        ) : null}
+      </div>
+      <div ref={setSettingsLayer} aria-hidden="true" inert className="pointer-events-none absolute inset-0 flex items-center overflow-clip px-3" />
+    </div>
+  ) : null;
+
+  return (
+    // Above the canvas layers (pinned tools dock z-75, notes rail z-90): the bar
+    // itself never overlaps them, but its Share and tool menus drop over both.
+    <div
+      data-testid="viewer-toolbar"
+      data-readonly={isReadonly ? "true" : "false"}
+      // Phone with the tools in the left rail: the bar is one row, as
+      // Survey's phone header (markup-chrome.css).
+      data-tools-in-rail={toolsInRail ? "" : undefined}
+      className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
+    >
+      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
+        <div className="viewer-toolbar-history flex items-center">
+          {!isReadonly ? (
+            <UndoRedoControls
+              walkthroughId={activeViewer.walkthroughId}
+              ownsActiveViewer={activeViewer.isActive}
+            />
+          ) : null}
+        </div>
+
+        {toolsInRail ? null : toolRow}
 
         <div className="viewer-toolbar-actions flex items-center justify-end">{actions}</div>
       </div>
@@ -1025,6 +1059,9 @@ export function ViewerToolbar({
           ? createPortal(subRow, subRowPortalTarget)
           : null}
       {moreSheet}
+      {toolsInRail && phoneToolRail
+        ? createPortal(<ToolTipSide.Provider value="right">{toolRow}</ToolTipSide.Provider>, phoneToolRail)
+        : null}
     </div>
   );
 }

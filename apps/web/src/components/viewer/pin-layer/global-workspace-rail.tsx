@@ -6,6 +6,7 @@ import { SidePanelHead } from "../side-panel-head";
 import { PANEL_EXIT_MS, useExitPresence } from "../use-exit-presence";
 import { railHoldsOpenWidth, useRailEdgeGlide } from "../use-rail-edge-glide";
 import { usePhoneSheetEscape } from "../use-phone-sheet-escape";
+import { phoneDockSelector } from "../phone-dock-store";
 import { usePhoneWidth } from "../use-phone-width";
 import { useBackLayer } from "@/lib/back-layer";
 import {
@@ -44,7 +45,7 @@ const TABS: Array<{ id: WorkspaceTab; label: string; icon: WorkspaceIconName }> 
   { id: "actions", label: "Summary", icon: "actions" },
 ];
 
-function WorkspaceIcon({
+export function WorkspaceIcon({
   name,
   size = 16,
   color = "currentColor",
@@ -103,9 +104,15 @@ export function GlobalWorkspaceRail({
   onOpenChange,
   onSelectTab,
   railControls,
+  phoneDockShown = false,
+  walkthroughId,
   children,
 }: {
   open: boolean;
+  /** This rail's walk: its Escape looks in that walk's dock for the opener. */
+  walkthroughId?: string;
+  /** A phone dock is on screen: its right button opens this rail. */
+  phoneDockShown?: boolean;
   activeTab: WorkspaceTab;
   onOpenChange: (open: boolean) => void;
   onSelectTab: (tab: WorkspaceTab) => void;
@@ -128,6 +135,7 @@ export function GlobalWorkspaceRail({
     sheetRef: asideRef,
     onClose: closeSheet,
     reopenTestId: "phone-right-rail-toggle",
+    reopenWithin: walkthroughId ? phoneDockSelector(walkthroughId) : undefined,
   });
   // On a phone the open rail covers the page: back closes it first.
   const isPhone = usePhoneWidth();
@@ -135,7 +143,7 @@ export function GlobalWorkspaceRail({
   const wide = railHoldsOpenWidth(open, leaving);
   return (
     <>
-      {toggleShown ? (
+      {toggleShown && !phoneDockShown ? (
         <button
           type="button"
           data-testid="phone-right-rail-toggle"

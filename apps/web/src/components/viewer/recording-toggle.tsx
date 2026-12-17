@@ -38,8 +38,11 @@ import {
   elapsedRecordingMs,
   optimisticCompletedRecording,
 } from "./recording-toggle-model";
-import { RecordingToggleView } from "./recording-toggle-view";
+import { RecordingPhoneNote, RecordingToggleView } from "./recording-toggle-view";
+import { RecordingDockControl } from "./recording-dock-control";
+import { usePhoneDockStart } from "./phone-dock-store";
 import { useDeviceRecording } from "./use-device-recording";
+import { createPortal } from "react-dom";
 
 // A server action that can't reach the server rejects. Inside a transition
 // that rejection would reach the viewer's error boundary and close the
@@ -79,6 +82,7 @@ export function RecordingToggle({
   onActiveRecordingPausedChange,
   onRecordingCompleted,
 }: Props) {
+  const dockStart = usePhoneDockStart(walkthroughId);
   const [error, setError] = useState<string | null>(null);
   const [errorTone, setErrorTone] = useState<"danger" | "info">("danger");
   const [micLevel, setMicLevel] = useState(0);
@@ -786,6 +790,38 @@ export function RecordingToggle({
         onActiveRecordingPausedChange(false);
       });
     });
+  }
+
+  // On a phone with the bottom dock, Recording stands in the dock's left
+  // place (KAL-948): the one-row header has no room for it. It stays
+  // mounted here either way, so a take never stops when the dock comes or
+  // goes.
+  if (dockStart) {
+    return (
+      <>
+      {confirmDialog}
+      {createPortal(
+        <RecordingDockControl
+          isRecording={isRecording}
+          recordingElsewhere={elsewhere}
+          onEndElsewhere={handleEndElsewhere}
+          isPaused={isPaused}
+          displayedLevel={displayedLevel}
+          elapsedMs={elapsedMs}
+          isPending={isPending}
+          isUploading={isUploading}
+          otherDevices={deviceRecording.otherDevices}
+          ownDeviceLabel={deviceRecording.deviceLabel}
+          onStart={handleStart}
+          onPause={handlePause}
+          onResume={handleResume}
+          onStop={handleStop}
+        />,
+        dockStart,
+      )}
+      <RecordingPhoneNote error={error} errorTone={errorTone} onDismissError={() => setError(null)} />
+      </>
+    );
   }
 
   return (

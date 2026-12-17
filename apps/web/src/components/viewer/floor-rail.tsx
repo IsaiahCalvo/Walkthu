@@ -27,6 +27,8 @@ import { PhoneSheet } from "@/components/phone-sheet";
 import { PHONE_RAIL_WIDTH } from "./phone-rail-look";
 import { useViewerActiveState } from "./viewer-active-state";
 import { PhoneHubTabs } from "./phone-hub-tabs";
+import { PhoneViewerDock } from "./phone-viewer-dock";
+import { publishPhoneDockHub, readPhoneDockWorkspace } from "./phone-dock-store";
 import { phoneKeepsSheetOpen } from "./floor-rail-model";
 import { useViewerMode } from "./viewer-mode";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
@@ -62,6 +64,12 @@ type Props = {
   footerAction?: ReactNode;
   /** The phone rail's foot: Share above More (phone-rail-foot.tsx). */
   phoneFoot?: ReactNode;
+  /**
+   * The phone rail's tool column: on a phone the tools sit in the left rail,
+   * as Survey's (Pan, Select, the groups, then the open group's tools); the
+   * tool bar draws them into this box (viewer-toolbar.tsx).
+   */
+  onPhoneToolRail?: (element: HTMLDivElement | null) => void;
   pageOrder?: readonly PageOrderReference[];
   pageActions?: SheetPageActions;
 };
@@ -120,6 +128,7 @@ export function FloorRail({
   onOpenImportedComment,
   footerAction,
   phoneFoot,
+  onPhoneToolRail,
   pageOrder,
   pageActions,
 }: Props) {
@@ -202,11 +211,23 @@ export function FloorRail({
   // A request to show Comments from a walk kept open in another tab is
   // ignored on a phone, so the sheet never rises on return (Survey listens
   // only while its tab is shown, PDFSidebar.jsx).
+  // One sheet at a time on a phone: Comments rising shuts the workspace.
   const showComments = useCallback(() => {
     if (isPhone && !onScreen) return;
+    if (isPhone) readPhoneDockWorkspace(walkthroughId)?.setOpen(false);
     setIsCollapsed(false);
     setActiveTab("comments");
-  }, [isPhone, onScreen]);
+  }, [isPhone, onScreen, walkthroughId]);
+  // On a phone the hub tells the store it is there, so the workspace,
+  // opened from elsewhere (a node's media), can shut it first.
+  useEffect(() => {
+    if (!isPhone) return;
+    publishPhoneDockHub(walkthroughId, { open: hubOpen, setOpen: (next) => setIsCollapsed(!next) });
+  }, [hubOpen, isPhone, walkthroughId]);
+  useEffect(() => {
+    if (!isPhone) return;
+    return () => publishPhoneDockHub(walkthroughId, null);
+  }, [isPhone, walkthroughId]);
   // Leaving the walk for another tab shuts its sheet, as Survey's phone
   // panels shut when the viewer goes (AppShell), so coming back shows the page.
   useEffect(() => {
@@ -230,14 +251,15 @@ export function FloorRail({
   }, [isCollapsed, overlay, isPhone]);
 
   // A walk with no pages yet has no panels to open. A desk shows no rail
-  // then; a phone keeps its slim strip for the foot (Share, More), which
-  // lives nowhere else on a phone.
+  // then; a phone keeps its rail for the tools and the foot (Share, More),
+  // which live nowhere else on a phone.
   const hasPages = entries.length > 0;
-  if (!hasPages && !(isPhone && phoneFoot)) return null;
+  if (!hasPages && !isPhone) return null;
 
   // A phone sheet has no head row: a panel's own actions stay at its top.
   const actionsFor = (id: RailTabId) => (isPhone ? undefined : activeTab === id ? headActions : null);
-  const activeLabel = railTabs.find((tab) => tab.id === activeTab)?.label ?? "";
+  const activeRailTab = railTabs.find((tab) => tab.id === activeTab);
+  const activeLabel = activeRailTab?.label ?? "";
   const pickTab = (id: RailTabId) => {
     // Survey's strip: a tap on the open tab's icon closes its panel.
     if (!isCollapsed && activeTab === id) {
@@ -366,8 +388,8 @@ export function FloorRail({
 
   return (
     // The slot holds the rail's place in the row. On a phone it is the slim
-    // rail, always on screen as Survey's (44 px: the panel tabs, then Share
-    // and More at its foot), and the open panel floats over the canvas (368
+    // rail, always on screen as Survey's (44 px: the tools, then Share and
+    // More at its foot; the panels open from the dock), and the open panel floats over the canvas (368
     // px of a 390 px screen would leave the sheet a sliver). Open, it also sits above the pinned
     // tools bar (z-75), which would otherwise cover the strip's footer tools.
     // So does an open share menu, which on a small phone reaches over that bar.
@@ -415,9 +437,20 @@ export function FloorRail({
         // short-screen rail); a desk's short screen scrolls the whole strip.
         className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] phone:w-11 ${SIDE_STRIP_SHORT_SCREEN} phone:overflow-hidden`}
       >
+        {/* Phone: the tools, as Survey's rail (Pan, Select, the groups and
+            the open group's tools); the panels rise from the dock's pill.
+            Only the column scrolls, so the foot stays in reach. */}
+        {isPhone ? (
+          <div
+            ref={onPhoneToolRail}
+            data-testid="phone-tool-rail"
+            data-tool-rail=""
+            className="flex min-h-0 flex-1 flex-col items-center"
+          />
+        ) : (
         <div
           data-testid="floor-rail-tabs"
-          className={`${SIDE_STRIP_TABS} shrink-0 phone:min-h-0 phone:shrink phone:overflow-y-auto phone:overflow-x-hidden phone:overscroll-y-contain phone:px-0 phone:[scrollbar-width:none] phone:[&::-webkit-scrollbar]:hidden`}
+          className={`${SIDE_STRIP_TABS} shrink-0`}
         >
           {(hasPages ? railTabs : []).map((tab) => {
             const isOpen = !isCollapsed && activeTab === tab.id;
@@ -438,6 +471,7 @@ export function FloorRail({
             );
           })}
         </div>
+        )}
         {footerAction || (isPhone && phoneFoot) ? (
           <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1 phone:px-0">
             {footerAction ? <div data-rail-foot-actions="">{footerAction}</div> : null}
@@ -508,6 +542,20 @@ export function FloorRail({
           document.body,
         )
       : null}
+    {/* Phone: Survey's bottom dock, whose pill opens the hub on the tab
+        used last. Only the walk on screen shows one. */}
+    {isPhone && hasPages && onScreen ? (
+      <PhoneViewerDock
+        walkthroughId={walkthroughId}
+        hubLabel={activeRailTab?.label ?? "Pages"}
+        hubIcon={activeRailTab?.icon ?? "pages"}
+        hubOpen={hubOpen}
+        // Survey's togglePanel: open, it shuts; shut, it opens on the tab
+        // used last.
+        onToggleHub={() => setIsCollapsed(hubOpen)}
+        onCloseHub={closeSheet}
+      />
+    ) : null}
     </div>
   );
 }

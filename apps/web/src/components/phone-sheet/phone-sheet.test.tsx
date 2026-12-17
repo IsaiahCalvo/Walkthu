@@ -5,7 +5,7 @@ import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetBackLayersForTests } from "@/lib/back-layer";
-import { PhoneSheet, SHEET_DISMISS_DY, currentTranslateY, releaseOutcome, revealInScroller } from "./phone-sheet";
+import { PhoneSheet, SHEET_DISMISS_DY, currentTranslateY, focusStayedWithSheet, releaseOutcome, revealInScroller } from "./phone-sheet";
 
 const css = readFileSync(join(__dirname, "phone-sheet.css"), "utf8");
 
@@ -239,5 +239,60 @@ describe("PhoneSheet", () => {
     const rise = seen.slice(seen.findIndex((style) => style.includes("translateY(140px)")));
     expect(rise.some((style) => style.includes("translateY(100%)"))).toBe(false);
     expect(sheet.style.transform).toBe("translateY(0)");
+  });
+});
+
+describe("focus back on close (KAL-948)", () => {
+  function Toggle() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>Open</button>
+        <button type="button">Workspace</button>
+        <PhoneSheet open={open} onClose={() => setOpen(false)} label="Hub" title="Pages" testId="sheet">
+          <button type="button">Row</button>
+        </PhoneSheet>
+      </>
+    );
+  }
+
+  it("goes back to the opener when focus is still in the sheet", async () => {
+    render(<Toggle />);
+    const opener = screen.getByRole("button", { name: "Open" });
+    act(() => opener.focus());
+    fireEvent.click(opener);
+    await waitFor(() => expect(screen.getByTestId("sheet").contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(screen.getByTestId("sheet"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByTestId("sheet")).toBeNull());
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("leaves focus on a panel opened while it slid away", async () => {
+    render(<Toggle />);
+    const opener = screen.getByRole("button", { name: "Open" });
+    act(() => opener.focus());
+    fireEvent.click(opener);
+    await waitFor(() => expect(screen.getByTestId("sheet").contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(screen.getByTestId("sheet"), { key: "Escape" });
+    const workspace = screen.getByRole("button", { name: "Workspace" });
+    act(() => workspace.focus());
+    await waitFor(() => expect(screen.queryByTestId("sheet")).toBeNull());
+    expect(document.activeElement).toBe(workspace);
+  });
+});
+
+describe("focusStayedWithSheet", () => {
+  it("is true for focus in the sheet or on the page, false elsewhere", () => {
+    const sheet = document.createElement("div");
+    const inside = document.createElement("button");
+    const outside = document.createElement("button");
+    sheet.append(inside);
+    document.body.append(sheet, outside);
+    expect(focusStayedWithSheet(sheet, inside)).toBe(true);
+    expect(focusStayedWithSheet(sheet, document.body)).toBe(true);
+    expect(focusStayedWithSheet(null, document.body)).toBe(true);
+    expect(focusStayedWithSheet(sheet, outside)).toBe(false);
+    sheet.remove();
+    outside.remove();
   });
 });

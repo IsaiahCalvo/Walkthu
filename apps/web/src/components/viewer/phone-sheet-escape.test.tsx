@@ -5,7 +5,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useRef, useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { usePhoneSheetEscape } from "./use-phone-sheet-escape";
+import { findReopenButton, usePhoneSheetEscape } from "./use-phone-sheet-escape";
+import { phoneDockSelector } from "./phone-dock-store";
 
 function setPhone(phone: boolean) {
   window.matchMedia = vi.fn().mockReturnValue({
@@ -105,4 +106,56 @@ it("the right rail's phone sheet uses it; the left rail's panels are the shared 
   expect(left).not.toContain("usePhoneSheetEscape");
   expect(left).toMatch(/<PhoneSheet[\s\S]*?keepMounted/);
   expect(right).toMatch(/usePhoneSheetEscape\(\{[\s\S]*?reopenTestId: "phone-right-rail-toggle"/);
+});
+
+// KAL-948 review: the workspace's opener is on this walk's dock (on the
+// page's body); a walk kept open in the background has its own hidden one
+// earlier in the page, which must never take focus.
+it("hands focus to this walk's own opener, never another walk's", () => {
+  function Scoped() {
+    const [open, setOpen] = useState(true);
+    const ref = useRef<HTMLElement | null>(null);
+    usePhoneSheetEscape({
+      open,
+      sheetRef: ref,
+      onClose: () => setOpen(false),
+      reopenTestId: "reopen",
+      reopenWithin: phoneDockSelector("walk-a"),
+    });
+    return (
+      <>
+        <div data-viewer-scope="">
+          <button type="button" data-testid="reopen" hidden>Background walk</button>
+        </div>
+        <div data-viewer-scope="">
+          <aside ref={ref} data-testid="sheet">
+            <button type="button">Notes</button>
+          </aside>
+        </div>
+        <nav data-testid="phone-viewer-dock" data-walkthrough-id="walk-a">
+          <button type="button" data-testid="reopen">This walk</button>
+        </nav>
+      </>
+    );
+  }
+  render(<Scoped />);
+  const row = screen.getByRole("button", { name: "Notes" });
+  row.focus();
+  fireEvent.keyDown(row, { key: "Escape" });
+  act(() => {
+    vi.advanceTimersByTime(0);
+  });
+  expect(document.activeElement?.textContent).toBe("This walk");
+});
+
+it("finds the opener in the sheet's own viewer before the rest of the page", () => {
+  document.body.innerHTML = `
+    <div data-viewer-scope=""><button data-testid="reopen">Other</button></div>
+    <div data-viewer-scope=""><aside id="s"></aside><button data-testid="reopen">Mine</button></div>`;
+  const sheet = document.getElementById("s");
+  expect(findReopenButton("reopen", sheet)?.textContent).toBe("Mine");
+  expect(findReopenButton("reopen", sheet, '[data-x="none"]')?.textContent).toBe("Mine");
+  expect(findReopenButton("reopen", null)?.textContent).toBe("Other");
+  expect(phoneDockSelector('a"b')).toBe('[data-testid="phone-viewer-dock"][data-walkthrough-id="a\\"b"]');
+  document.body.innerHTML = "";
 });

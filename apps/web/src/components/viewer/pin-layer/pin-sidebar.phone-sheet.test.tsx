@@ -4,7 +4,7 @@
 // sheet (PhoneSheet expandable), as Survey's marker sheet: modal, two
 // heights, a "Close" cross, and Back and Escape close it.
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetBackLayersForTests } from "@/lib/back-layer";
 
@@ -80,10 +80,10 @@ describe("the Node panel on a phone is the shared bottom sheet", () => {
     const dispatch = vi.fn();
     render(<PinSidebar walkthroughId="w1" open node={node} notes={null} nodeMedia={[]} nodeAudio={[]} dispatch={dispatch} />);
     await screen.findByTestId("pin-sidebar");
+    // The browser's popstate lands on its own clock; wait for it, not a fixed time.
     await act(async () => {
       window.history.back();
-      await new Promise((resolve) => setTimeout(resolve, 60));
     });
-    expect(dispatch).toHaveBeenCalledWith({ type: "SIDEBAR_CLOSED" });
+    await waitFor(() => expect(dispatch).toHaveBeenCalledWith({ type: "SIDEBAR_CLOSED" }));
   });
 });

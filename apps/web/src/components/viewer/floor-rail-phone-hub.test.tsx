@@ -3,6 +3,8 @@
 // panels) rise in Survey's hub, a bottom sheet with the panel tabs under its
 // handle (Survey PDFSidebar.jsx + mobilePdfViewer.css .mobile-pdf-sheet),
 // instead of sliding in from the left. A desk keeps its side panel.
+// KAL-948: the hub opens from the bottom dock's pill, as Survey's, on the
+// tab used last; the left rail no longer carries the panel tabs.
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PHONE_LAYOUT_MEDIA } from "@/lib/phone-layout";
@@ -94,9 +96,14 @@ function rail({ active = true }: { active?: boolean } = {}) {
 const hub = () => screen.getByTestId("floor-rail-sheet");
 const railOpen = () => screen.getByTestId("floor-rail").dataset.open;
 
-async function openFromStrip(name: string) {
-  fireEvent.click(within(screen.getByTestId("floor-rail-tabs")).getByRole("button", { name }));
+const pill = () => screen.getByTestId("phone-dock-hub");
+
+async function openFromDock(name: string) {
+  if (hub().hidden || railOpen() !== "true") fireEvent.click(pill());
   // The sheet rises on its next frame.
+  await act(async () => {});
+  const tab = within(hub()).getByRole("button", { name });
+  if (tab.getAttribute("aria-pressed") !== "true") fireEvent.click(tab);
   await act(async () => {});
 }
 
@@ -117,10 +124,10 @@ afterEach(() => {
 describe("on a phone", () => {
   beforeEach(() => setPhone(true));
 
-  it("a strip tab opens the hub sheet from the bottom, at Standard height, with the panel tabs under the handle", async () => {
+  it("the dock's pill opens the hub sheet from the bottom, at Standard height, with the panel tabs under the handle", async () => {
     render(rail());
     expect(hub().hidden).toBe(true);
-    await openFromStrip("Pages");
+    await openFromDock("Pages");
     expect(railOpen()).toBe("true");
     const sheet = screen.getByRole("dialog", { name: "Pages" });
     expect(sheet).toBe(hub());
@@ -129,10 +136,11 @@ describe("on a phone", () => {
     expect(within(sheet).queryByRole("heading")).toBeNull();
     expect(within(sheet).queryByRole("button", { name: /close/i })).toBeNull();
     const tabs = within(sheet).getByRole("group", { name: "Document panels" });
-    // The same panels as the strip, in its order (Layers only where its flag is on).
-    const stripNames = within(screen.getByTestId("floor-rail-tabs")).getAllByRole("button").map((tab) => tab.getAttribute("aria-label"));
-    expect(stripNames.slice(0, 5)).toEqual(["Pages", "Search", "Bookmarks", "Annotations", "Comments"]);
-    expect(within(tabs).getAllByRole("button").map((tab) => tab.getAttribute("aria-label"))).toEqual(stripNames);
+    // Every panel, in the desk strip's order (Layers only where its flag is on).
+    expect(within(tabs).getAllByRole("button").map((tab) => tab.getAttribute("aria-label")).slice(0, 5))
+      .toEqual(["Pages", "Search", "Bookmarks", "Annotations", "Comments"]);
+    // The rail carries no panel tabs on a phone: the dock's pill is the way in.
+    expect(screen.queryByTestId("floor-rail-tabs")).toBeNull();
     expect(within(tabs).getByRole("button", { name: "Pages" }).getAttribute("aria-pressed")).toBe("true");
     expect(within(sheet).getByRole("button", { name: "Page 2" })).toBeTruthy();
     // Nothing slides in from the side: no side panel, no side scrim, the
@@ -144,20 +152,21 @@ describe("on a phone", () => {
     expect(sheet.parentElement).toBe(document.body);
   });
 
-  it("switches panels in place from its tab row, and the strip says which is open", async () => {
+  it("switches panels in place from its tab row, and the dock's pill says which is open", async () => {
     render(rail());
-    await openFromStrip("Pages");
+    await openFromDock("Pages");
     fireEvent.click(within(hub()).getByRole("button", { name: "Bookmarks" }));
     // The other panels stay mounted, hidden (display: none).
     expect(within(hub()).getByRole("button", { name: "Lobby bookmark" }).parentElement?.className).toContain("flex");
     expect(within(hub()).getByRole("button", { name: "Page 2" }).parentElement?.className).toBe("hidden");
-    expect(screen.getByTestId("floor-rail-tab-bookmarks").getAttribute("aria-pressed")).toBe("true");
+    expect(pill().textContent).toContain("Bookmarks");
+    expect(pill().getAttribute("aria-expanded")).toBe("true");
     expect(hub().dataset.phase).not.toBe("closing");
   });
 
   it("keeps the sheet up after a page or bookmark pick, as Survey's Pages and Bookmarks do", async () => {
     render(rail());
-    await openFromStrip("Pages");
+    await openFromDock("Pages");
     fireEvent.click(within(hub()).getByRole("button", { name: "Page 2" }));
     expect(onJump).toHaveBeenCalledWith("f", 1);
     expect(railOpen()).toBe("true");
@@ -168,7 +177,7 @@ describe("on a phone", () => {
 
   it("closes after a search result pick, as Survey's Search does", async () => {
     render(rail());
-    await openFromStrip("Search");
+    await openFromDock("Search");
     fireEvent.click(within(hub()).getByRole("button", { name: "Match on page 1" }));
     expect(onJumpToSearchResult).toHaveBeenCalled();
     expect(railOpen()).toBe("false");
@@ -177,7 +186,7 @@ describe("on a phone", () => {
   it("closes on a tap outside and on Escape, and slides out before it hides", async () => {
     vi.useFakeTimers();
     render(rail());
-    await openFromStrip("Pages");
+    await openFromDock("Pages");
     fireEvent.click(screen.getByTestId("floor-rail-sheet-backdrop"));
     await act(async () => {});
     expect(railOpen()).toBe("false");
@@ -187,7 +196,7 @@ describe("on a phone", () => {
     });
     expect(hub().hidden).toBe(true);
 
-    await openFromStrip("Search");
+    await openFromDock("Search");
     fireEvent.keyDown(within(hub()).getByRole("button", { name: "Search" }), { key: "Escape" });
     await act(async () => {});
     expect(railOpen()).toBe("false");
@@ -195,7 +204,7 @@ describe("on a phone", () => {
 
   it("closes on the back gesture before the walk is left", async () => {
     render(rail());
-    await openFromStrip("Pages");
+    await openFromDock("Pages");
     await act(async () => {
       window.history.back();
       await new Promise((resolve) => setTimeout(resolve, 60));
@@ -217,7 +226,7 @@ describe("on a phone", () => {
 
   it("brings up no keyboard when Search opens: the field focuses only when tapped", async () => {
     render(rail());
-    await openFromStrip("Search");
+    await openFromDock("Search");
     expect(seen.searchAutoFocus).toBe(false);
   });
 
@@ -233,10 +242,12 @@ describe("on a phone", () => {
 
   it("never shows the sheet of a walk kept open in another tab, and shuts it when the walk goes to the back", async () => {
     const { rerender } = render(rail({ active: false }));
-    await openFromStrip("Pages");
+    await act(async () => {});
+    // A walk in a background tab shows no dock, so nothing can open its sheet.
+    expect(screen.queryByTestId("phone-viewer-dock")).toBeNull();
     expect(hub().hidden).toBe(true);
     rerender(rail());
-    await openFromStrip("Pages");
+    await openFromDock("Pages");
     expect(railOpen()).toBe("true");
     rerender(rail({ active: false }));
     await act(async () => {});
