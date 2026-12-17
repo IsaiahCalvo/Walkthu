@@ -16,10 +16,8 @@ import { isPhoneWidth } from "./use-phone-width";
 import type { ZoomMode } from "./zoom-controls";
 import type { FitMode } from "./zoom-controls-model";
 import { FIT_MARGIN_PX, findFitPageRect, fitTransformForPage } from "./viewer-fit";
+import { clampToZoomLimits, readZoomLimits } from "./viewer-zoom-limits";
 import {
-  MAX_SCALE,
-  MIN_SCALE,
-  clamp,
   clampTransform,
   phoneTopInset,
   type ViewerTransform,
@@ -127,10 +125,10 @@ export function useViewerZoomControls({
 
       // A press during a glide steps on from where the glide is going.
       const prev = (glideOn ? glider().target() : null) ?? transformRef.current;
-      const newScale = clamp(
+      // Survey's limits for this page and device (viewer-zoom-limits.ts).
+      const newScale = clampToZoomLimits(
         computeNext(prev.scale),
-        MIN_SCALE,
-        MAX_SCALE,
+        readZoomLimits(viewport, zoomLayerRef?.current),
       );
       if (newScale === prev.scale) return;
       const docX = (cx - prev.tx) / prev.scale;
