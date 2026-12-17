@@ -69,11 +69,12 @@ describe("phone zoom steps glide, as Survey's phone does", () => {
   it("grows into each 1.25x step over a few frames, then lands it", () => {
     const { result, calls } = setup();
     act(() => result.current.onZoomIn());
-    // Nothing jumps on the press itself.
-    expect(calls).toHaveLength(0);
+    // Nothing jumps on the press itself: it only writes the view as it is
+    // (a fresh copy, so a flick still gliding stops for it).
+    expect(calls).toEqual([{ scale: 1, immediate: false }]);
     act(() => runFrames(300));
-    expect(calls.length).toBeGreaterThan(3);
-    expect(calls.slice(0, -1).every((call) => !call.immediate && call.scale > 1 && call.scale < 1.25)).toBe(true);
+    expect(calls.length).toBeGreaterThan(4);
+    expect(calls.slice(1, -1).every((call) => !call.immediate && call.scale > 1 && call.scale < 1.25)).toBe(true);
     expect(calls.at(-1)).toEqual({ scale: 1.25, immediate: true });
   });
 

@@ -13,7 +13,7 @@ let frames: FrameRequestCallback[] = [];
 let clock = 0;
 const disposals: (() => void)[] = [];
 
-function fixture(momentum: boolean, bound = -Infinity) {
+function fixture(momentum: boolean, bound = -Infinity, noFlick?: (target: EventTarget | null) => boolean) {
   const host = document.createElement("div");
   document.body.append(host);
   host.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 800 } as DOMRect);
@@ -28,6 +28,7 @@ function fixture(momentum: boolean, bound = -Infinity) {
     maxScale: 4,
     canPan: () => true,
     momentum: () => momentum,
+    noFlick,
   }));
   const point = (clientY: number) => ({ identifier: 1, clientX: 200, clientY, target: host }) as Touch;
   const send = (type: string, touches: Touch[], changed = touches, timeStamp = clock) => {
@@ -40,7 +41,7 @@ function fixture(momentum: boolean, bound = -Infinity) {
     });
     host.dispatchEvent(event);
   };
-  return { host, apply, send, point, get: () => transform };
+  return { host, apply, send, point, get: () => transform, set: (next: CanvasTouchTransform) => { transform = next; } };
 }
 
 function paint(ms = 16) {
@@ -128,6 +129,52 @@ describe("a flick keeps the plan moving, as a phone's scroll does", () => {
     caught.send("touchstart", [caught.point(100)]);
     paint();
     expect(caught.get().ty).toBe(held);
+  });
+
+  // Review: a flick kept writing for ~2.3s, so a zoom, fit or page button
+  // pressed during it was undone frame by frame.
+  it("stops the moment something else places the view, and leaves it there", () => {
+    const f = fixture(true);
+    flick(f);
+    paint();
+    const placed = { tx: 0, ty: -5000, scale: 2 };
+    f.set(placed);
+    const calls = f.apply.mock.calls.length;
+    paint();
+    expect(f.apply.mock.calls.length).toBe(calls);
+    expect(f.get()).toBe(placed);
+    expect(frames.length).toBe(0);
+    // Even a fresh copy of the same view counts as someone else's.
+    const again = fixture(true);
+    flick(again);
+    paint();
+    again.set({ ...again.get() });
+    const before = again.get();
+    paint();
+    expect(again.get()).toBe(before);
+    expect(frames.length).toBe(0);
+  });
+
+  // Review: with Select on a phone, a flick could follow a mark's drag.
+  it("throws no flick from a touch that started a mark's drag, but still pans", () => {
+    const handle = fixture(true, -Infinity, () => true);
+    flick(handle);
+    expect(handle.get().ty).toBe(-300);
+    expect(frames.length).toBe(0);
+
+    // A touch whose pointerdown a mark's move claimed (preventDefault).
+    const claimed = fixture(true);
+    claimed.host.addEventListener("pointerdown", (event) => event.preventDefault());
+    const down = new window.Event("pointerdown", { bubbles: true, cancelable: true });
+    Object.defineProperties(down, { pointerType: { value: "touch" }, pointerId: { value: 1 }, isPrimary: { value: true } });
+    claimed.host.dispatchEvent(down);
+    flick(claimed);
+    expect(frames.length).toBe(0);
+
+    // The next touch, on the plan, flicks again.
+    const later = fixture(true, -Infinity, (target) => target !== later.host);
+    flick(later);
+    expect(frames.length).toBe(1);
   });
 
   it("keeps the old dead stop where momentum is off (the desk)", () => {

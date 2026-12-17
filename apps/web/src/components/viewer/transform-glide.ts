@@ -10,7 +10,8 @@
 // - A page glide is 250ms whatever the distance; a jump further than two
 //   screens lands one screen short first and glides only that last screen.
 // - It stops the moment someone else moves the view (a pinch, a pan, a
-//   wheel): the view stays where the glide had got to.
+//   wheel): the view stays where the glide had got to. A flick still
+//   gliding stops for it (canvas-touch-navigation.ts).
 // - Reduce motion: no glide, it lands at once (the caller checks).
 
 import type { ViewerTransform } from "./viewer-transform";
@@ -126,8 +127,11 @@ export function createTransformGlider(deps: TransformGliderDeps): TransformGlide
       const shown = deps.read();
       const running = state && state.last === shown ? state : null;
       let from = shown;
-      if (!running && options.start && options.start !== shown) {
-        from = options.start;
+      if (!running) {
+        // Write the view once before the first frame, as a fresh object even
+        // when it does not move: a flick still gliding sees a view it did not
+        // write and stops, rather than taking this glide's frames over.
+        from = options.start && options.start !== shown ? options.start : { ...shown };
         deps.write(from, false);
       }
       let zoom: ZoomGlide | null = null;
