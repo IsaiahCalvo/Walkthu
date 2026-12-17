@@ -838,6 +838,9 @@ export function PlanView({
       const scale = transform.get().scale;
       const up = phase === "up" ? pointOnPlan(contact, true) : null;
       if (batch) {
+        // A touch that began on another page made it the page in use, but
+        // this render still holds the old page's marks: never hit-test them.
+        if (columnOn && inkIndex.current !== activeIndex) return;
         if (batch.busy || !up || path.length >= MAX_MARK_POINTS) return;
         const start = path[0]!;
         const width = frame.width * scale, height = frame.height * scale;

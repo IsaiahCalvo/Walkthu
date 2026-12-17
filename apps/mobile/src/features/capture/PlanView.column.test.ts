@@ -256,3 +256,28 @@ it("reveals a page for Undo only when none of it is on screen", async () => {
   expect(draw.mock.calls[1]![4]).toBe(4);
   expect(draw.mock.calls[1]![0][0].yPct).toBeCloseTo(100 / 347);
 });
+
+// Review (KAL-950): a Box or Lasso tap that began on another page hit-tested
+// the old page's marks with the new page's point.
+it("never picks or chooses on the old page for a selection touch that began on another page", async () => {
+  const pick = vi.fn(), select = vi.fn(), tapPage = vi.fn(), choose = vi.fn();
+  await mount({ drawTool: undefined, pickMark: pick, onSelectMark: select, onTapPage: tapPage,
+    batch: { tool: "Box", choose, busy: false, selected: [], removing: false } });
+  const top = layout.tops[1]!;
+  act(() => {
+    host.ink.onTouchesDown(touch(100, top + 40));
+    host.ink.onTouchesUp(touch(100, top + 40));
+  });
+  expect(activate).toHaveBeenCalledWith(1);
+  expect(pick).not.toHaveBeenCalled();
+  expect(select).not.toHaveBeenCalled();
+  expect(tapPage).not.toHaveBeenCalled();
+  expect(choose).not.toHaveBeenCalled();
+  // On the page in use the same tap picks as before.
+  act(() => {
+    host.ink.onTouchesDown(touch(100, 60));
+    host.ink.onTouchesUp(touch(100, 60));
+  });
+  expect(pick).toHaveBeenCalledOnce();
+  expect(tapPage).toHaveBeenCalledOnce();
+});
