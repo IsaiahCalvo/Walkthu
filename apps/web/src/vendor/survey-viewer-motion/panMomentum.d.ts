@@ -1,0 +1,53 @@
+export const IOS_DECELERATION_RATE: number;
+export const IOS_DECELERATION_TAU_MS: number;
+export type PanMomentumConfig = {
+  decayTauMs: number;
+  minStartSpeed: number;
+  minRestSpeed: number;
+  minFrameMs: number;
+  maxFrameMs: number;
+  minFirstFrameMs: number;
+  velocityWindowMs: number;
+  releaseGraceMs: number;
+  releaseIdleMs: number;
+  flickBoostKnee: number;
+  flickBoostPower: number;
+  flickMaxSpeed: number;
+  stallEpsilonPx: number;
+  externalScrollEpsilonPx: number;
+};
+export const PAN_MOMENTUM_DEFAULTS: Readonly<PanMomentumConfig>;
+export const GLIDE_SHARPEN_SPEED: number;
+export function isGlideSlowEnoughToSharpen(vx: number, vy: number, threshold?: number): boolean;
+export function panEventTime(event: { timeStamp?: number } | null | undefined, now?: number): number;
+export function decayFactor(dtMs: number, tauMs?: number): number;
+export function glideDistance(speed: number, dtMs: number, tauMs?: number): number;
+export function clampFrameDelta(dtMs: number, config?: Partial<PanMomentumConfig>): number;
+export function releaseIdleScale(idleMs: number, config?: Partial<PanMomentumConfig>): number;
+export function flickLaunchSpeed(speed: number, config?: Partial<PanMomentumConfig>): number;
+export function shouldStartPanMomentum(vx: number, vy: number, config?: Partial<PanMomentumConfig>): boolean;
+export function isPanMomentumAtRest(vx: number, vy: number, config?: Partial<PanMomentumConfig>): boolean;
+export function clampScrollTarget(value: number, max: number): number;
+export type PanVelocityTracker = {
+  readonly active: boolean;
+  reset(): void;
+  start(x: number, y: number, at: number): void;
+  move(x: number, y: number, at: number): { dx: number; dy: number };
+  release(at: number): { vx: number; vy: number };
+};
+export function createPanVelocityTracker(config?: Partial<PanMomentumConfig>): PanVelocityTracker;
+export type PanMomentumRunner = {
+  isRunning(): boolean;
+  start(releaseVx: number, releaseVy: number): boolean;
+  cancel(reason?: string): boolean;
+};
+export function createPanMomentumRunner(options: {
+  getScroll: () => { left: number; top: number };
+  scrollBy: (dx: number, dy: number) => void;
+  onFrame?: (frame: { left: number; top: number; vx: number; vy: number }) => void;
+  onSettle?: (reason: string) => void;
+  requestFrame?: (fn: (time: number) => void) => number;
+  cancelFrame?: (handle: number) => void;
+  now?: () => number;
+  config?: Partial<PanMomentumConfig>;
+}): PanMomentumRunner;
