@@ -20,6 +20,11 @@ const names = {
   pen: "pen", highlighter: "highlighter", rectangle: "rect", ellipse: "ellipse", cloud: "shapeCloud",
   polygon: "polygon", polyline: "polyline", line: "line", arrow: "arrow", callout: "callout",
   eraser: "eraser", textBox: "textBox",
+  // Home (KAL-907 round 5): Survey's Home glyphs on the phone's Home.
+  menu: "menu", filter: "filter", tag: "tag", archive: "clock", settings: "settings", info: "infoCircle",
+  signOut: "signout", download: "download", trash: "trash", duplicate: "duplicate", moveTo: "moveTo",
+  copy: "copy", paste: "paste", edit: "edit", folder: "folder", template: "template", document: "document",
+  listChecks: "listChecks", done: "editListDone", lock: "lock", users: "users",
 };
 
 const survey = resolve(process.argv[2] || "../Survey", "src/Icons.jsx");

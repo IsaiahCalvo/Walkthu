@@ -1,20 +1,5 @@
 import { supabase } from "@/lib/supabase";
 
-export const documentViews = {
-  all: "All files",
-  sent: "Shared by me",
-  received: "Shared with me",
-};
-export type DocumentView = keyof typeof documentViews;
-
-export const listSizes = {
-  large: "Large list",
-  medium: "Medium list",
-  compact: "Compact list",
-  tiles: "Tiles",
-};
-export type ListSize = keyof typeof listSizes;
-
 // Only fetch IDs, never invitation addresses or guest link tokens. A document
 // can have many active links. Page through them before reporting a count.
 export async function sharedDocumentIds(userId: string) {

@@ -98,7 +98,7 @@ describe("Walkthru's first tab is Documents, as in Survey", () => {
     expect(tabBar).toMatch(/walkthroughs: \{ label: "Documents"/);
     const home = readFileSync(join(SRC, "features/dashboard/DashboardScreen.tsx"), "utf8");
     expect(home).toMatch(/<HomeHeader title="Documents"/);
-    expect(home).toMatch(/placeholder="Search documents"/);
+    expect(home).toMatch(/label="Search documents and labels"/);
     expect(home).not.toMatch(/title="Walkthroughs"/);
   });
 });
