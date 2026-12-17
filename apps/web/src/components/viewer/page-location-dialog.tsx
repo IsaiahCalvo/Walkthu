@@ -9,11 +9,11 @@ import {
   DIALOG_HEAD,
   DIALOG_INPUT,
   DIALOG_LABEL,
-  DIALOG_SCRIM,
   DIALOG_SUB,
   DIALOG_TITLE,
   buttonClass,
 } from "../dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { createPortal } from "react-dom";
 import { PAGE_LOCATION_FIELD_MAX } from "@walkthrough/shared";
 
@@ -60,17 +60,10 @@ export function PageLocationDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ref = useRef<HTMLFormElement | null>(null);
+  // Escape, Tab and the hand-back of focus are the dialog shell's (DialogScrim).
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
-    };
-    window.addEventListener("keydown", onKeyDown, true);
     ref.current?.querySelector<HTMLInputElement>("input")?.focus();
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [onClose]);
+  }, []);
 
   async function save() {
     setSaving(true);
@@ -86,8 +79,10 @@ export function PageLocationDialog({
   }
 
   return createPortal(
-    <div
-      className={`${DIALOG_SCRIM} z-[1300]`}
+    <DialogScrim
+      onClose={onClose}
+      busy={saving}
+      className="z-[1300]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -159,7 +154,7 @@ export function PageLocationDialog({
           </button>
         </div>
       </form>
-    </div>,
+    </DialogScrim>,
     document.body,
   );
 }

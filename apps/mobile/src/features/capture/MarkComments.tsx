@@ -1,11 +1,19 @@
-import { useEffect, useRef, useState } from "react";
-import { Alert, Text, TextInput, View } from "react-native";
+import { SkeletonRows } from "./Skeleton";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { Text, TextInput, View } from "react-native";
+import { confirm } from "@/components/dialogStore";
 import { useTheme } from "@/appearance";
 import { Button, Sheet } from "@/components/ui";
 import { createUuid } from "@/lib/ids";
 import { loadComments, postComment, type CommentTarget, type Reply } from "./pdfDocument";
 
-export function MarkComments({ target, close }: { target: CommentTarget; close: () => void }) {
+export function MarkComments({ target, close, visible = true, dismissRef, bottomInset }: {
+  target: CommentTarget; close: () => void; visible?: boolean;
+  /** The plan's dock, which the sheet stands on (none in the PDF editor). */
+  bottomInset?: number;
+  /** Filled with this sheet's dismiss, so Android Back keeps a typed comment the same way a tap outside does. */
+  dismissRef?: MutableRefObject<((after?: () => void) => void) | null>;
+}) {
   const { colors, type } = useTheme();
   const [rows, setRows] = useState<Reply[] | null>(null);
   const [reply, setReply] = useState<string | null>(null);
@@ -14,6 +22,7 @@ export function MarkComments({ target, close }: { target: CommentTarget; close: 
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const writing = useRef(false);
+  const asking = useRef(false);
   const request = useRef<{ body: string; reply: string | null; id: string } | null>(null);
   useEffect(() => {
     let live = true;
@@ -23,13 +32,17 @@ export function MarkComments({ target, close }: { target: CommentTarget; close: 
     return () => { live = false; };
   }, [target, refresh]);
 
-  function dismiss() {
+  /** `after` runs once the sheet has closed (a dock press waits for it). */
+  function dismiss(after?: () => void) {
     if (writing.current) return;
-    if (!draft.trim()) return close();
-    Alert.alert("Discard this comment?", "Your comment hasn’t been posted.", [
-      { text: "Keep writing", style: "cancel" }, { text: "Discard", style: "destructive", onPress: close },
-    ]);
+    if (!draft.trim()) { close(); after?.(); return; }
+    if (asking.current) return;
+    asking.current = true;
+    void confirm({ title: "Discard this comment?", message: "Your comment hasn’t been posted.", cancelLabel: "Keep writing", confirmLabel: "Discard", danger: true })
+      .then(ok => { if (ok) { close(); after?.(); } })
+      .finally(() => { asking.current = false; });
   }
+  if (dismissRef) dismissRef.current = visible ? dismiss : null;
   async function send() {
     const body = draft.trim();
     if (!body || writing.current) return;
@@ -51,8 +64,8 @@ export function MarkComments({ target, close }: { target: CommentTarget; close: 
       setBusy(false);
     }
   }
-  return <Sheet visible title="Markup comments" onClose={dismiss} hideDone>
-    {!rows && !error && <Text style={type.body}>Loading comments…</Text>}
+  return <Sheet visible={visible} title="Markup comments" onClose={() => dismiss()} hideDone bottomInset={bottomInset}>
+    {!rows && !error && <SkeletonRows count={2} height={52} label="Loading comments" />}
     {rows?.length === 0 && <Text style={type.body}>No comments on this mark yet.</Text>}
     {rows?.filter(row => !row.thread_id).map(root => <View key={root.id} style={{ gap: 6 }}>
       {[root, ...rows.filter(row => row.thread_id === root.id)].map(row => (
@@ -70,7 +83,7 @@ export function MarkComments({ target, close }: { target: CommentTarget; close: 
       placeholder={reply ? "Write a reply" : "Add a comment"} placeholderTextColor={colors.inkMuted} maxLength={4000}
       style={[type.body, { minHeight: 70, maxHeight: 160, padding: 12, backgroundColor: colors.paperDeep, borderRadius: 8 }]} />}
     <View style={{ flexDirection: "row", gap: 8 }}>
-      <Button label="Close" disabled={busy} onPress={dismiss} />
+      <Button label="Close" disabled={busy} onPress={() => dismiss()} />
       <Button kind="primary" label={reply ? "Post reply" : "Post comment"} disabled={!rows || !draft.trim() || busy} onPress={() => void send()} />
     </View>
   </Sheet>;

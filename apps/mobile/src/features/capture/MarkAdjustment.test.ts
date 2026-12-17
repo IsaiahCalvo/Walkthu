@@ -21,8 +21,12 @@ let typeAngle: (value: string) => void;
 vi.mock("react-native", () => ({
   TextInput: (p: { onChangeText: typeof typeAngle }) => { typeAngle = p.onChangeText; return null; },
   View: (p: Props) => p.children, Text: (p: Props) => p.children,
+  Pressable: (p: { accessibilityLabel: string; onPress: () => void }) => createElement("button", { onClick: p.onPress }, p.accessibilityLabel),
   PanResponder: { create: (handlers: Props) => ({ panHandlers: handlers }) },
 }));
+vi.mock("react-native-svg", () => ({ default: () => null, Path: () => null }));
+vi.mock("lucide-react-native", () => ({ Copy: () => null, Trash2: () => null }));
+vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
 vi.mock("react-native-reanimated", () => ({
   default: { View: (p: Props) => { capture.set(p.accessibilityLabel, p); return p.children; } },
   useAnimatedStyle: (get: () => object) => get(),
@@ -34,6 +38,7 @@ vi.mock("@/components/ui", () => ({
 }));
 
 const view = { width: 600, height: 800, rotation: 0 };
+const rectangle = makeStroke("rectangle", [markPoint(.4,.42), markPoint(.6,.58)]);
 const callout = makeStroke("callout", [markPoint(0.1, 0.25), markPoint(0.5, 0.52)], "Note", 600);
 const zoom = { value: { x: 0, y: 0, scale: 1 }, get() { return this.value; } };
 const stored: PlanMark = { id: "a", version: 1, page_index: 0, floor_id: "f", walkthrough_id: "w",
@@ -43,16 +48,18 @@ const save = vi.fn(async (stroke: MarkStroke) => { updatedPlanMark(stored, strok
 const element = document.createElement("div");
 let root: ReturnType<typeof createRoot>;
 let current = callout;
-function TestEditor({ initial }: { initial: MarkStroke }) {
+const actions = { more: vi.fn(), tap: vi.fn(), duplicate: vi.fn(), remove: vi.fn() };
+const endRotation = vi.fn();
+function TestEditor({ initial, rotating }: { initial: MarkStroke; rotating: boolean }) {
   const [stroke, preview] = useState(initial);
   current = stroke;
-  return createElement(MarkAdjustment, { stroke, view, zoom, page: view, box: view, preview, close,
-    save: () => save(stroke), changed: stroke !== initial });
+  return createElement(MarkAdjustment, { stroke, view, zoom, page: view, box: view, preview, close, actions,
+    rotating, endRotation, save, changed: stroke !== initial });
 }
-function mount(scale: number, initial = callout) {
+function mount(scale: number, initial = callout, rotating = false) {
   zoom.value = { x: 0, y: 0, scale };
   root = createRoot(element);
-  flushSync(() => root.render(createElement(TestEditor, { initial })));
+  flushSync(() => root.render(createElement(TestEditor, { initial, rotating })));
 }
 function button(label: string) {
   return Array.from(element.querySelectorAll("button")).find(b => b.textContent === label)!;
@@ -63,24 +70,48 @@ afterEach(() => {
   capture.clear();
 });
 
-for (const scale of [1, 2, 4]) it("keeps painted and touch sizes steady at " + scale + "x while moving a callout", async () => {
+for (const scale of [1, 2, 4]) it("keeps painted and touch sizes steady at " + scale + "x and commits a drag on release", async () => {
   mount(scale);
-  for (const label of ["Move markup", "Leader tip", "Leader bend", "Top right corner"]) {
+  for (const label of ["Leader tip", "Leader bend", "Top right corner"]) {
     const grip = capture.get(label)!;
-    const diameter = label === "Move markup" ? 36 : 11;
     expect(grip.style[0]).toMatchObject({ width: 44, height: 44 });
-    expect((grip.children as { props: {style: object} }).props.style).toMatchObject({ width: diameter, height: diameter });
+    expect((grip.children as { props: {style: object} }).props.style).toMatchObject({ width: 10, height: 10, borderColor: "#4a90e2" });
   }
+  // No move puck: the mark itself is the move area.
+  expect(capture.get("Move markup")!.style[0]).toMatchObject({ position: "absolute" });
   const grip = capture.get("Leader tip")!;
   grip.onPanResponderGrant({ nativeEvent: {locationX: 22, locationY: 22} });
   flushSync(() => grip.onPanResponderMove({}, {dx: 18, dy: 0, numberActiveTouches: 1}));
   expect(save).not.toHaveBeenCalled();
   flushSync(() => grip.onPanResponderRelease({}, {dx: 24, dy: 0, numberActiveTouches: 0}));
   expect(current.geometry!.segments[1]![0]!.xPct).toBeCloseTo(0.1 + 24 / (600 * scale));
-  flushSync(() => button("Done").click());
-  await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
-  expect(save).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith(current));
+  expect(close).not.toHaveBeenCalled();
   expect(updatedPlanMark(stored, current).version).toBe(2);
+});
+
+it("moves the mark by dragging it, taps through, and opens the menu on a hold", async () => {
+  vi.useFakeTimers();
+  try {
+    mount(1, rectangle);
+    const area = capture.get("Move markup")!;
+    area.onPanResponderGrant({});
+    area.onPanResponderRelease({}, { dx: 0, dy: 0, numberActiveTouches: 0 });
+    expect(actions.tap).toHaveBeenCalledOnce();
+    area.onPanResponderGrant({});
+    vi.advanceTimersByTime(380);
+    expect(actions.more).toHaveBeenCalledOnce();
+    area.onPanResponderRelease({}, { dx: 0, dy: 0, numberActiveTouches: 0 });
+    area.onPanResponderGrant({});
+    flushSync(() => area.onPanResponderMove({}, { dx: 30, dy: 0, numberActiveTouches: 1 }));
+    vi.advanceTimersByTime(400);
+    expect(actions.more).toHaveBeenCalledOnce();
+    flushSync(() => area.onPanResponderRelease({}, { dx: 30, dy: 0, numberActiveTouches: 0 }));
+    expect(current.points[0]!.xPct).toBeCloseTo(.4 + 30 / 600);
+    expect(save).toHaveBeenCalledExactlyOnceWith(current);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("discards a drag interrupted by another finger and cancels without saving", () => {
@@ -91,17 +122,13 @@ it("discards a drag interrupted by another finger and cancels without saving", (
   expect(current).not.toEqual(callout);
   flushSync(() => handle.onPanResponderMove({}, { dx: 20, dy: 20, numberActiveTouches: 2 }));
   expect(current).toEqual(callout);
-  expect(button("Done").disabled).toBe(true);
-  button("Cancel").click();
-  expect(close).toHaveBeenCalledOnce();
+  flushSync(() => handle.onPanResponderRelease({}, { dx: 20, dy: 20, numberActiveTouches: 0 }));
   expect(save).not.toHaveBeenCalled();
 });
 
-const rectangle = makeStroke("rectangle", [markPoint(.4,.42), markPoint(.6,.58)]);
 it("shows a live numeric rotation preview, rejects bad values and saves a single angle", async () => {
   save.mockImplementationOnce(async stroke => { updatedPlanMark({ ...stored, stroke: rectangle }, stroke); });
-  mount(1, rectangle);
-  flushSync(() => button("Rotate").click());
+  mount(1, rectangle, true);
   flushSync(() => typeAngle("32,5"));
   expect(current.rotationDeg).toBe(32.5);
   const previous = current;
@@ -113,13 +140,12 @@ it("shows a live numeric rotation preview, rejects bad values and saves a single
   flushSync(() => typeAngle("-90"));
   expect(current.rotationDeg).toBe(270);
   flushSync(() => button("Done").click());
-  await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
+  await vi.waitFor(() => expect(endRotation).toHaveBeenCalledOnce());
   expect(save).toHaveBeenCalledExactlyOnceWith(current);
 });
 
 it("rotates around the center by grip and restores the last angle after touch cancellation", () => {
-  mount(1, rectangle);
-  flushSync(() => button("Rotate").click());
+  mount(1, rectangle, true);
   const grip = capture.get("Rotate markup")!;
   grip.onPanResponderGrant({});
   flushSync(() => grip.onPanResponderMove({}, { dx: 88, dy: 88, numberActiveTouches: 1 }));
@@ -136,8 +162,7 @@ it("rotates around the center by grip and restores the last angle after touch ca
 });
 
 it("uses the live zoom at touch start and cancels if it changes during a turn", () => {
-  mount(1, rectangle);
-  flushSync(() => button("Rotate").click());
+  mount(1, rectangle, true);
   zoom.value = {x: -150, y: -400, scale: 2};
   const grip = capture.get("Rotate markup")!;
   grip.onPanResponderGrant({});
@@ -155,7 +180,7 @@ it.each(["polygon", "polyline"] as const)("moves only one %s vertex at 8×, then
   mount(8, stroke);
   const grip = capture.get("Vertex 1")!;
   expect(grip.style[0]).toMatchObject({ width: 44, height: 44 });
-  expect((grip.children as { props: {style: object} }).props.style).toMatchObject({ width: 11, height: 11 });
+  expect((grip.children as { props: {style: object} }).props.style).toMatchObject({ width: 10, height: 10 });
   expect(capture.has("Vertex 4")).toBe(false);
   grip.onPanResponderGrant({ nativeEvent: { locationX: 22, locationY: 22 } });
   flushSync(() => grip.onPanResponderRelease({}, { dx: 48, dy: 0, numberActiveTouches: 0 }));
@@ -163,7 +188,56 @@ it.each(["polygon", "polyline"] as const)("moves only one %s vertex at 8×, then
   expect(current.points.slice(1, 3)).toEqual(stroke.points.slice(1, 3));
   expect(current.geometry?.segments).toEqual([current.points]);
   if (tool === "polygon") expect(current.points.at(-1)).toEqual(current.points[0]);
-  flushSync(() => button("Done").click());
-  await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
-  expect(save).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
+});
+
+// Review 2, item 4: the selection box hands touches that are not for the mark
+// back to the plan.
+it("hands an off-mark tap, an off-mark drag and a two-finger pinch to the plan", () => {
+  const plan = { hits: vi.fn(() => false), tapAt: vi.fn(), pan: vi.fn(), pinch: vi.fn(), settle: vi.fn() };
+  zoom.value = { x: 0, y: 0, scale: 1 };
+  root = createRoot(element);
+  flushSync(() => root.render(createElement(MarkAdjustment, { stroke: rectangle, view, zoom, page: view, box: view,
+    preview: vi.fn(), close, actions, save, changed: false, plan })));
+  const area = capture.get("Move markup")!;
+  const at = (x: number, y: number, touches?: object[]) => ({ nativeEvent: { locationX: x, locationY: y, pageX: x + 100, pageY: y + 50, touches } });
+  // A still tap off the stroke: picks underneath or clears, never the mark's own tap.
+  area.onPanResponderGrant(at(5, 6));
+  area.onPanResponderRelease({}, { dx: 0, dy: 0, numberActiveTouches: 0 });
+  expect(plan.tapAt).toHaveBeenCalledOnce();
+  expect(actions.tap).not.toHaveBeenCalled();
+  // A drag off the stroke pans the plan by each step, then lets it settle.
+  area.onPanResponderGrant(at(5, 6));
+  area.onPanResponderMove({}, { dx: 12, dy: 0, numberActiveTouches: 1 });
+  area.onPanResponderMove({}, { dx: 20, dy: 4, numberActiveTouches: 1 });
+  area.onPanResponderRelease({}, { dx: 20, dy: 4, numberActiveTouches: 0 });
+  expect(plan.pan.mock.calls).toEqual([[12, 0], [8, 4]]);
+  expect(plan.settle).toHaveBeenCalledOnce();
+  // On the stroke, a second finger drops the move and pinches the plan.
+  plan.hits.mockReturnValue(true);
+  area.onPanResponderGrant(at(5, 6));
+  flushSync(() => area.onPanResponderMove({}, { dx: 15, dy: 0, numberActiveTouches: 1 }));
+  const two = (spread: number) => ({ nativeEvent: { touches: [{ pageX: 100, pageY: 100 }, { pageX: 100 + spread, pageY: 100 }] } });
+  flushSync(() => area.onPanResponderMove(two(40), { dx: 15, dy: 0, numberActiveTouches: 2 }));
+  flushSync(() => area.onPanResponderMove(two(80), { dx: 15, dy: 0, numberActiveTouches: 2 }));
+  area.onPanResponderRelease({}, { dx: 15, dy: 0, numberActiveTouches: 0 });
+  expect(plan.pinch).toHaveBeenCalledOnce();
+  expect(plan.pinch.mock.calls[0]![1].scale / plan.pinch.mock.calls[0]![0].scale).toBe(2);
+  expect(plan.settle).toHaveBeenCalledTimes(2);
+  expect(save).not.toHaveBeenCalled();
+});
+
+it("offers Retry after a failed save and sends the same change again", async () => {
+  save.mockRejectedValueOnce(new Error("offline"));
+  mount(1, rectangle);
+  const area = capture.get("Move markup")!;
+  area.onPanResponderGrant({});
+  flushSync(() => area.onPanResponderMove({}, { dx: 30, dy: 0, numberActiveTouches: 1 }));
+  flushSync(() => area.onPanResponderRelease({}, { dx: 30, dy: 0, numberActiveTouches: 0 }));
+  await vi.waitFor(() => expect(element.textContent).toContain("Retry"));
+  const moved = save.mock.calls[0]![0];
+  const retry = Array.from(element.querySelectorAll("button")).find(button => button.textContent === "Retry")!;
+  flushSync(() => retry.click());
+  await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+  expect(save.mock.calls[1]![0]).toBe(moved);
 });

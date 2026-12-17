@@ -208,6 +208,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 serverError={error}
                 serverNotice={notice}
                 justSignedUp={step === "confirm" && !error}
+                forgotHref={authHref("forgot")}
               />
             )}
 
@@ -236,6 +237,11 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 ))}
               </form>
             ) : null}
+            {/* Survey's AuthModal: company sign-in is a grey provider
+                button beside Google and Microsoft. */}
+            <Link href={authHref("company")} className={AUTH_PROVIDER}>
+              Sign in with company SSO
+            </Link>
             <p className="mt-3 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
               By continuing you agree to the{" "}
               <Link href="/terms" className={AUTH_LINK}>
@@ -246,11 +252,6 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 Privacy Policy
               </Link>
               .
-            </p>
-            <p className="mt-3 text-center text-[12.5px]">
-              <Link href={authHref("company")} className={AUTH_LINK}>
-                Sign in with your company&apos;s sign-in
-              </Link>
             </p>
 
             <div className={AUTH_FOOT}>
@@ -269,9 +270,6 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                       Create an account
                     </Link>
                   </p>
-                  <Link href={authHref("forgot")} className={AUTH_LINK}>
-                    Forgot password?
-                  </Link>
                 </>
               )}
             </div>

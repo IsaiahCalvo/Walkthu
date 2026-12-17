@@ -1,3 +1,5 @@
+import { SkeletonRows } from "./Skeleton";
+import { Segmented } from "./Segmented";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
@@ -52,13 +54,10 @@ function Transcript({ owner, walk, recording, time, seek }: Scope & { time: numb
   }, [owner, walk, recording, page, kind, retry]);
 
   return <>
-    <View style={{ flexDirection: "row", gap: 6 }}>
-      {(["cleaned", "raw"] as const).map(option =>
-        <Button key={option} label={option === "raw" ? "Raw" : "Cleaned"} style={{ flex: 1 }}
-          kind={kind === option ? "primary" : "secondary"} onPress={() => { choose(option); changePage(0); }} />)}
-    </View>
+    <Segmented label="Transcript" value={kind} options={[{ value: "cleaned", label: "Cleaned" }, { value: "raw", label: "Raw" }] as const}
+      onChange={option => { choose(option); changePage(0); }} />
     {result === "error" ? <Button label="Couldn’t load transcript · Retry" onPress={() => refresh(n => n + 1)} /> :
-      !result ? <Text style={{ color: colors.inkMuted }}>Loading transcript…</Text> :
+      !result ? <SkeletonRows count={4} height={52} label="Loading transcript" /> :
       <>
         {!result.length && <Text style={{ color: colors.inkMuted }}>No timed lines in this transcript.</Text>}
         {result.slice(0, PAGE).map(cue => {
@@ -66,7 +65,8 @@ function Transcript({ owner, walk, recording, time, seek }: Scope & { time: numb
           return <Pressable key={cue.cue_index} accessibilityRole="button" accessibilityState={{ selected: current }}
             accessibilityLabel={"Go to " + clock(cue.start_ms / 1000) + ", " + cue.text}
             onPress={() => seek(cue.start_ms / 1000)}
-            style={{ minHeight: 44, borderRadius: 8, padding: 8, backgroundColor: current ? colors.accentTint : colors.paperRaised }}>
+            style={{ minHeight: 44, borderRadius: 8, padding: 8, backgroundColor: current ? colors.paperRaised2 : colors.paperRaised,
+              borderLeftWidth: 2, borderLeftColor: current ? colors.accent : "transparent" }}>
             <Text style={{ color: colors.inkMuted }}>{clock(cue.start_ms / 1000)}{cue.speaker ? " · " + cue.speaker : ""}</Text>
             <Text style={{ color: colors.ink }}>{cue.text}</Text>
           </Pressable>;
@@ -130,11 +130,8 @@ export function Playback({ url, close, ...scope }: Scope & { url: string; close:
       <Button disabled={!enabled} label="+15 s" onPress={() => void seek(time + 15)} />
     </View>
     {failed && <Text accessibilityRole="alert" style={{ color: colors.dangerText }}>Couldn’t seek. Try again.</Text>}
-    <View style={{ flexDirection: "row", gap: 6 }}>
-      {rates.map(rate => <Button key={rate} disabled={!status.isLoaded} label={rate + "×"}
-        style={{ flex: 1 }} kind={rate === status.playbackRate ? "primary" : "secondary"}
-        onPress={() => player.setPlaybackRate(rate)} />)}
-    </View>
+    <Segmented label="Playback speed" disabled={!status.isLoaded} value={String(status.playbackRate)}
+      options={rates.map(rate => ({ value: String(rate), label: rate + "×" }))} onChange={rate => player.setPlaybackRate(Number(rate))} />
     <Button label={showTranscript ? "Hide transcript" : "Show transcript"} onPress={() => toggle(!showTranscript)} />
     {showTranscript && <Transcript {...scope} time={time} seek={seconds => void seek(seconds)} />}
   </>;

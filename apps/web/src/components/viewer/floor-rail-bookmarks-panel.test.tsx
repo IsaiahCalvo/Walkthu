@@ -110,7 +110,7 @@ describe("BookmarksPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Add Bookmark" }));
     fireEvent.click(screen.getByRole("button", { name: "New Bookmark Group" }));
-    const dialog = screen.getByRole("dialog", { name: "Create Bookmark Group" });
+    const dialog = screen.getByRole("dialog", { name: "Create bookmark group" });
     fireEvent.change(within(dialog).getByLabelText("Group name"), {
       target: { value: "Mechanical" },
     });
@@ -142,7 +142,7 @@ describe("BookmarksPanel", () => {
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: "Add Bookmark" }));
     fireEvent.click(screen.getByRole("button", { name: "New Bookmark Group" }));
-    const dialog = screen.getByRole("dialog", { name: "Create Bookmark Group" });
+    const dialog = screen.getByRole("dialog", { name: "Create bookmark group" });
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Group" }));
     expect(within(dialog).getByRole("alert").textContent).toContain(
@@ -183,7 +183,7 @@ describe("BookmarksPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     fireEvent.click(screen.getByRole("button", { name: "Add bookmarks to Group A" }));
-    const dialog = screen.getByRole("dialog", { name: "Add Bookmarks to Group A" });
+    const dialog = screen.getByRole("dialog", { name: "Add bookmarks to Group A" });
     fireEvent.click(
       within(dialog).getByRole("button", { name: "Add Loose bookmark to group" }),
     );
@@ -191,7 +191,7 @@ describe("BookmarksPanel", () => {
     fireEvent.change(within(dialog).getByLabelText("Bookmark 2 name"), {
       target: { value: "Fresh child" },
     });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Add Bookmarks" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add bookmarks" }));
 
     expect(storedBookmarks().find((item) => item.id === "loose")).toMatchObject({
       parentId: "folder",
@@ -225,13 +225,13 @@ describe("BookmarksPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     fireEvent.click(screen.getByRole("button", { name: "Add bookmarks to Group B" }));
-    const dialog = screen.getByRole("dialog", { name: "Add Bookmarks to Group B" });
+    const dialog = screen.getByRole("dialog", { name: "Add bookmarks to Group B" });
     fireEvent.click(
       within(dialog).getByRole("button", {
         name: "Add Nested bookmark to group",
       }),
     );
-    fireEvent.click(within(dialog).getByRole("button", { name: "Add Bookmarks" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add bookmarks" }));
 
     expect(storedBookmarks().find((item) => item.id === "nested")).toMatchObject({
       parentId: "folder-b",
@@ -248,7 +248,7 @@ describe("BookmarksPanel", () => {
     newGroup.focus();
     fireEvent.click(newGroup);
 
-    const dialog = screen.getByRole("dialog", { name: "Create Bookmark Group" });
+    const dialog = screen.getByRole("dialog", { name: "Create bookmark group" });
     expect(dialog.contains(document.activeElement)).toBe(true);
 
     const close = within(dialog).getByRole("button", { name: "Close dialog" });
@@ -276,7 +276,7 @@ describe("BookmarksPanel", () => {
     trigger.focus();
     fireEvent.click(trigger);
 
-    const dialog = screen.getByRole("dialog", { name: "Add Bookmarks to Group A" });
+    const dialog = screen.getByRole("dialog", { name: "Add bookmarks to Group A" });
     expect(document.activeElement).toBe(
       within(dialog).getByRole("button", { name: "New Bookmark" }),
     );

@@ -15,7 +15,7 @@ const mock = vi.hoisted(() => ({
 }));
 function block({ children }: { children: ReactNode }) { return h("div", {}, children); }
 vi.mock("react-native", () => ({
-  Text: block, View: block, ScrollView: block, StyleSheet: { absoluteFill: {} },
+  Text: block, View: block, ScrollView: block, StyleSheet: { absoluteFill: {} }, PanResponder: { create: () => ({ panHandlers: {} }) },
   Image: ({ source }: { source: { uri: string } }) => h("img", { alt: source.uri }),
   Modal: ({ visible, children }: { visible: boolean; children: ReactNode }) => visible ? h("div", {}, children) : null,
   Pressable: ({ accessibilityLabel, onPress, disabled, children }: {
@@ -25,6 +25,9 @@ vi.mock("react-native", () => ({
 }));
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
 vi.mock("expo-status-bar", () => ({ StatusBar: () => null }));
+vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
+vi.mock("@/components/toastStore", () => ({ toast: { error: vi.fn() } }));
+vi.mock("@/components/ModalHosts", () => ({ ModalHosts: () => null, modalBack: (close: () => void) => close }));
 vi.mock("lucide-react-native", () => ({ ImageOff: () => null, Play: () => null, X: () => null }));
 vi.mock("@/theme", () => ({}));
 vi.mock("@/appearance", () => ({ useTheme: () => ({ colors: {} }), makeStyles: () => () => ({}) }));
@@ -142,9 +145,13 @@ it("uses capture order for one local and remote viewer and clears the prior play
   expect(mock.release).toHaveBeenCalledOnce();
   await screen.findByTitle("Clip");
   expect(mock.eq).toHaveBeenCalledWith("id", "newer");
-  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next media" }).disabled).toBe(true);
+  // Survey's viewer wraps: Next from the last item goes to the first.
   fireEvent.click(screen.getByRole("button", { name: "Previous media" }));
   expect(mock.local).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByRole("button", { name: "Next media" }));
+  fireEvent.click(screen.getByRole("button", { name: "Next media" }));
+  await screen.findByTitle("Clip");
+  expect(mock.eq).toHaveBeenLastCalledWith("id", "older");
 });
 
 it("discards late video URLs on a filter change and never reopens them on return", async () => {

@@ -69,6 +69,7 @@ import { NewDocumentPicker } from "./home/new-document-picker";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
+import { DialogExitHost } from "@/components/dialog-presence";
 import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -1025,15 +1026,19 @@ export function HomeTabContent({
         </div>
       ) : null}
       {settingsShown ? (
-        <SettingsView
-          leaving={homeSection !== "settings"}
-          user={user}
-          workspace={workspace}
-          section={settingsSection}
-          onSectionChange={setSettingsSection}
-          onWorkspaceChanged={refreshWorkspace}
-          onClose={() => selectHomeSection(listSection)}
-        />
+        // It stays while it fades (leaving); on a phone Back closes it
+        // (components/dialog-presence.tsx).
+        <DialogExitHost onBack={homeSection === "settings" ? () => selectHomeSection(listSection) : undefined}>
+          <SettingsView
+            leaving={homeSection !== "settings"}
+            user={user}
+            workspace={workspace}
+            section={settingsSection}
+            onSectionChange={setSettingsSection}
+            onWorkspaceChanged={refreshWorkspace}
+            onClose={() => selectHomeSection(listSection)}
+          />
+        </DialogExitHost>
       ) : null}
       <div
         className="min-h-0 flex-1"
@@ -1124,13 +1129,17 @@ export function HomeTabContent({
       {sendTarget && <DocumentSendDialog document={sendTarget.document} app={sendTarget.app} onClose={() => setSendTarget(null)} />}
       {confirmDialog}
       {shownRename ? (
-        <RenameWalkthroughDialog
-          key={shownRename.id}
-          leaving={!renameTarget}
-          initialName={shownRename.name}
-          onSave={(name) => handleRename(shownRename, name)}
-          onClose={() => setRenameTarget(null)}
-        />
+        // It stays while it fades (leaving); on a phone Back closes it
+        // (components/dialog-presence.tsx).
+        <DialogExitHost onBack={renameTarget ? () => setRenameTarget(null) : undefined}>
+          <RenameWalkthroughDialog
+            key={shownRename.id}
+            leaving={!renameTarget}
+            initialName={shownRename.name}
+            onSave={(name) => handleRename(shownRename, name)}
+            onClose={() => setRenameTarget(null)}
+          />
+        </DialogExitHost>
       ) : null}
 
       {shareDialogId ? (

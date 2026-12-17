@@ -271,7 +271,7 @@ export function GlobalWorkspaceAudioTab({
 
       <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
+          <div className="text-[12px] font-semibold text-[var(--text-muted)]">
             {transcriptView === "cleaned" ? "Polished transcript" : "Original transcript"}
           </div>
           {visibleTranscriptRecord && visibleTranscriptCues.length > 0 ? (
@@ -372,10 +372,10 @@ export function GlobalWorkspaceAudioTab({
       {selectedInsight ? (
         <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
+            <div className="text-[12px] font-semibold text-[var(--text-muted)]">
               Summary
             </div>
-            <span className="text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <span className="text-[12px] text-[var(--text-muted)]">
               {selectedInsight.provider}
               {selectedInsight.model ? ` / ${selectedInsight.model}` : ""}
             </span>

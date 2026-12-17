@@ -69,7 +69,7 @@ export const POPUP_SECTION_CLASS =
   "flex flex-col gap-1 px-2 py-1.5 border-b-[1px] border-[var(--divider-on-surface-quiet)]";
 
 export const POPUP_SECTION_EYEBROW_CLASS =
-  "text-[10px] font-semibold uppercase tracking-[0.3px] text-[var(--text-on-surface-muted)]";
+  "text-[12px] font-semibold text-[var(--text-on-surface-muted)]";
 
 export const POPUP_TAIL_FILL = "var(--surface-card)";
 export const POPUP_TAIL_STROKE = "var(--divider-on-surface)";

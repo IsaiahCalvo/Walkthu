@@ -42,3 +42,14 @@ describe("native app identity", () => {
     expect(result.android.adaptiveIcon.foregroundImage).not.toBe(result.icon);
   });
 });
+
+describe("system UI follows Appearance (SH-04, KAL-907)", () => {
+  // Automatic, so Match system can read the phone's mode; the app then pins
+  // system sheets, pickers and alerts to the chosen mode at run time
+  // (Appearance.setColorScheme in src/appearance.tsx), dark by default.
+  it("leaves the native mode to the app's Appearance setting", () => {
+    expect(config.userInterfaceStyle).toBe("automatic");
+    expect(config.ios.userInterfaceStyle).toBe("automatic");
+    expect(config.android.userInterfaceStyle).toBe("automatic");
+  });
+});

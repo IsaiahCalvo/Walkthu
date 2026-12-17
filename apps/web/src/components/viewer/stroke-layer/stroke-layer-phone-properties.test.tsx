@@ -76,7 +76,7 @@ it("opens the phone sheet from both Properties controls, with the selected mark'
   const press = { pointerId: 1, button: 0, clientX: 60, clientY: 60 };
   fireEvent.pointerDown(hit, press);
   fireEvent.pointerUp(hit, press);
-  const properties = await screen.findByRole("button", { name: "Properties" });
+  const properties = await screen.findByRole("button", { name: "Expand menu" });
   expect(screen.queryByTestId("properties-panel")).toBeNull();
   fireEvent.click(properties);
   // The phone's bottom sheet (components/phone-sheet), modal, over a backdrop.

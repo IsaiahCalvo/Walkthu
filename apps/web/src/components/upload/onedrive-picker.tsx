@@ -6,11 +6,11 @@ import {
   DIALOG_CARD,
   DIALOG_HEAD,
   DIALOG_INPUT,
-  DIALOG_SCRIM,
   DIALOG_SUB,
   DIALOG_TITLE,
   buttonClass,
 } from "@/components/dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/utils/supabase/client";
@@ -124,14 +124,6 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
     };
   }, [listed, recent]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   async function connect() {
     setView({ kind: "connecting" });
     const result = await connectMicrosoft(createClient());
@@ -179,8 +171,9 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
   );
 
   return createPortal(
-    <div
-      className={`${DIALOG_SCRIM} z-[1000]`}
+    <DialogScrim
+      onClose={onClose}
+      className="z-[1000]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -380,7 +373,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
             </form>
         ) : null}
       </div>
-    </div>,
+    </DialogScrim>,
     document.body,
   );
 }

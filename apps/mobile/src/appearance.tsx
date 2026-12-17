@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Appearance as NativeAppearance,
   StyleSheet,
   useColorScheme,
   type ImageStyle,
@@ -67,6 +68,17 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, []);
+
+  // System sheets, pickers and alerts take the chosen mode too (dark by
+  // default, as KAL-945's dark-only shell had them); Match system hands the
+  // choice back to the phone so useColorScheme() reports it again.
+  useEffect(() => {
+    try {
+      NativeAppearance.setColorScheme(appearance === "system" ? "unspecified" : appearance);
+    } catch {
+      // Older OS versions can't override the mode; the app's own colours still follow.
+    }
+  }, [appearance]);
 
   const setAppearance = useCallback((next: Appearance) => {
     setAppearanceState(next);

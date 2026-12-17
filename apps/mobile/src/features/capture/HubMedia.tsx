@@ -1,3 +1,5 @@
+import { SkeletonRows } from "./Skeleton";
+import { Segmented } from "./Segmented";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -108,18 +110,14 @@ function MediaList({ owner, walk, media }: Props) {
   }
   const pending = local.filter(item => !item.synced).length;
   return <>
-    <View style={{ flexDirection: "row", gap: 6 }}>
-      {(["Walkthrough", "Nodes"] as const).map(option => <Button key={option} label={option}
-        style={{ flex: 1 }} kind={scope === option ? "primary" : "secondary"}
-        onPress={() => { setScope(option); }} />)}
-    </View>
+    <Segmented label="Show media for" value={scope} options={["Walkthrough", "Nodes"] as const} onChange={setScope} />
     {pending > 0 && <Text style={{ color: colors.inkMuted }}>{pending} waiting to sync</Text>}
     {items.length > 0 && <MediaStrip key={scope} media={items}
       remoteVideo={clip => <OpenVideo key={clip.id} owner={owner} walk={walk} id={clip.id} nodeId={clip.node_id} />} />}
     {failed ? <Button label="Couldn’t load web videos · Retry" onPress={() => {
       setFailed(false);
       setAttempt(value => value + 1);
-    }} /> : !clips ? <Text style={{ color: colors.inkMuted }}>Checking for videos…</Text> :
+    }} /> : !clips ? <SkeletonRows count={2} height={64} label="Checking for videos" /> :
       !items.length && <Text style={{ color: colors.inkMuted }}>{scope === "Nodes" ? "No node media yet. Open a node to add a photo or video." : "No walkthrough photos or videos yet."}</Text>}
   </>;
 }

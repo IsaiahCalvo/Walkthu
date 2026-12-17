@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { useBackLayer } from "@/lib/back-layer";
+import { useLightPopover } from "@/lib/dismiss-rules";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom } from "./phone-rail-look";
@@ -104,14 +105,16 @@ export function PhoneMoreMenu() {
   const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef, onClose: close });
   useBackLayer(open, close);
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
+  // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
+  // it and still does its job, a press on the bare page only closes it (R2),
+  // Escape closes only the topmost layer (R5).
+  useLightPopover(open, {
+    refs: [rootRef],
+    close: (reason) => {
+      setOpen(false);
+      if (reason === "escape") triggerRef.current?.focus({ preventScroll: true });
+    },
+  });
 
   return (
     <div ref={rootRef} className="relative flex">

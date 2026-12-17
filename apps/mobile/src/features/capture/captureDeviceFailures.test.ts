@@ -26,10 +26,11 @@ function button({ children, accessibilityLabel, onPress, label, disabled }: {
 function block({ children, visible }: { children: ReactNode; visible?: boolean }) {
   return visible === false ? null : h("div", {}, children);
 }
+vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
 vi.mock("react-native", () => ({
   Alert: { alert: native.alert }, Linking: { openSettings: native.settings },
   AppState: { addEventListener: native.appState },
-  Modal: block, Pressable: button, ScrollView: block, Text: block, View: block,
+  Modal: block, Pressable: button, ScrollView: block, Text: block, View: block, PanResponder: { create: () => ({ panHandlers: {} }) },
   StyleSheet: { absoluteFill: {} },
   Image: ({ source, onError }: { source: { uri: string }; onError: () => void }) => h("img", { alt: source.uri, onError }),
 }));
@@ -50,6 +51,9 @@ vi.mock("lucide-react-native", () => ({ ImageOff: () => null, Play: () => null, 
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
 vi.mock("@/components/ui", () => ({ Button: button }));
 vi.mock("./OrphanedRecordingBar", () => ({ OrphanedRecordingBar: () => null }));
+// Failures show as the app's own toasts (was the system Alert).
+vi.mock("@/components/toastStore", () => ({ toast: { error: native.alert, info: native.alert, warn: native.alert } }));
+vi.mock("@/components/ModalHosts", () => ({ ModalHosts: () => null, modalBack: (close: () => void) => close }));
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -123,7 +127,7 @@ it("does not leave an empty modal after video creation fails", () => {
   native.player.mockImplementation(() => { throw new Error("missing file"); });
   render(media("file:///missing", "video"));
   tap("Video 1 of 1");
-  expect(native.alert).toHaveBeenCalledWith("Couldn’t play video", expect.any(String));
+  expect(native.alert).toHaveBeenCalledWith(expect.stringContaining("Couldn’t play video"));
   expect(screen.queryByLabelText("Close viewer")).toBeNull();
 });
 

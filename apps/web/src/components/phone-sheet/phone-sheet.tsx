@@ -1,5 +1,6 @@
 "use client";
 
+import { CloseIcon } from "@/components/ui/action-icons";
 import {
   useCallback,
   useEffect,
@@ -11,44 +12,60 @@ import {
   type ReactNode,
 } from "react";
 import { useBackLayer } from "@/lib/back-layer";
+import { registerModalLayer } from "@/lib/dismiss-rules";
 import { tabStops } from "@/lib/menu-keyboard";
-import { EASE_OUT, MOTION_MS, prefersReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion } from "@/lib/motion";
+import {
+  SHEET_CLOSE_MS,
+  SHEET_DISMISS_DY,
+  SHEET_DISMISS_VY,
+  SHEET_EASE,
+  SHEET_OPEN_MS,
+  SHEET_SLOP_PX,
+  SHEET_SWAP_MS,
+  SHEET_VELOCITY_STALE_MS,
+  chooseRelease,
+  commitTypingIn,
+  currentTranslate,
+  isForeignGesture,
+  releaseOutcome,
+  scrollersBetween,
+  springTo,
+  swallowNextClick,
+  type Detent,
+} from "./sheet-motion";
 import "./phone-sheet.css";
+
+export { SHEET_DISMISS_DY, SHEET_DISMISS_VY, releaseOutcome };
 
 /**
  * The phone's bottom sheet, after Survey's (src/mobile/useMobileSheetMotion.js
  * and useSheetFocus.js): one motion source for the whole arc.
  *
- *  - It rises from the bottom edge and slides back down before it goes, on the
- *    suite's panel time (SUITE-RULES Motion), with transform only.
- *  - A grab handle sits on top. Drag the handle or the head and the sheet's
- *    top edge stays under the finger; let go past SHEET_DISMISS_DY, or flick
- *    down faster than SHEET_DISMISS_VY, and it closes; otherwise it settles
- *    back on the drag time.
+ *  - It rises from the bottom edge over 260ms on the iOS sheet curve and
+ *    leaves over 220ms on the same curve, at full opacity (sheet-motion.ts).
+ *  - Swipe down anywhere on it (Survey's "SWIPE DOWN ANYWHERE"): a row, a
+ *    button, the head. A list scrolled down scrolls first; once it reaches
+ *    its top, the pull hands over to the sheet. Sideways moves, grips,
+ *    sliders and the field you type in are left alone. A mouse or pen drags
+ *    the handle or the head.
+ *  - Let go past SHEET_DISMISS_DY, or flick down faster than
+ *    SHEET_DISMISS_VY, and it closes, carrying the flick's speed; otherwise
+ *    it settles on a spring from the finger's own speed.
+ *  - A browse sheet (`expandable`) has Survey's two heights: Standard
+ *    (448px) and Full. A pull up goes to Full, typing in it goes to Full, and
+ *    from Full a swipe down steps to Standard; the next one closes.
+ *  - A sheet that holds several panels (`contentKey`) stays put when the
+ *    panel changes and fades the new one through.
  *  - A dimmed backdrop stands behind it: a tap there closes it.
+ *  - Closing it first ends the typing in it, so a field that saves when you
+ *    leave it keeps what you typed (Survey KAL-461).
  *  - It is modal: focus moves to its first button (never a field, which would
  *    throw up the keyboard), Tab stays inside, Escape closes it, and focus
  *    goes back to what had it.
  *  - The back gesture closes it before it leaves the page (lib/back-layer.ts).
- *  - It keeps clear of the home bar and the notch on its own (per element,
- *    never doubled by an ancestor's padding).
+ *  - It keeps clear of the home bar and the notch on its own.
  */
-
-/** px of downward travel that closes the sheet on release (Survey's number). */
-export const SHEET_DISMISS_DY = 82;
-/** px/ms: a downward flick at least this fast closes it (Survey's number). */
-export const SHEET_DISMISS_VY = 0.65;
-/** A finger must move this far before the sheet follows it. */
-const SHEET_SLOP_PX = 6;
-/** Samples older than this don't count toward a flick's speed. */
-const VELOCITY_WINDOW_MS = 90;
-
-/** What a release does, from how far and how fast the sheet was pulled down. */
-export function releaseOutcome(dy: number, vy: number): "close" | "settle" {
-  if (vy >= SHEET_DISMISS_VY) return "close";
-  if (vy <= -SHEET_DISMISS_VY) return "settle";
-  return dy >= SHEET_DISMISS_DY ? "close" : "settle";
-}
 
 /** Scrolls `scroller` (only) so `target` sits inside it, with a little room. */
 export function revealInScroller(scroller: HTMLElement, target: HTMLElement, margin = 12) {
@@ -63,28 +80,21 @@ export function revealInScroller(scroller: HTMLElement, target: HTMLElement, mar
 
 type Phase = "closed" | "entering" | "open" | "closing";
 
-/** How far down the sheet is drawn right now (mid-slide included), in px,
- * or null when that can't be read. */
+/** How far down the sheet is drawn right now (mid-slide included), in px, or null. */
 export function currentTranslateY(element: HTMLElement): number | null {
-  const value = getComputedStyle(element).transform;
-  if (!value || value === "none") return 0;
-  const matrix = value.match(/^matrix\(([^)]+)\)$/);
-  if (matrix) {
-    const ty = Number(matrix[1]!.split(",")[5]);
-    return Number.isFinite(ty) ? ty : null;
-  }
-  const matrix3d = value.match(/^matrix3d\(([^)]+)\)$/);
-  if (matrix3d) {
-    const ty = Number(matrix3d[1]!.split(",")[13]);
-    return Number.isFinite(ty) ? ty : null;
-  }
-  const px = value.match(/^translateY\((-?[\d.]+)px\)$/);
-  return px ? Number(px[1]) : null;
+  return currentTranslate(element, "y");
 }
 
-/** The drag's clock: one source for every sample (an event's own timeStamp
- * can't be set in tests and differs in origin between browsers). */
+/** The drag's clock: one source for every sample. */
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+
+/** A flick's close keeps the finger's speed (Survey's SHEET_FLING_*). */
+const FLING_EASE = "cubic-bezier(0.2, 0.6, 0.35, 1)";
+function flingMs(height: number, velocity: number): number {
+  return Math.round(Math.min(320, Math.max(150, (3 * height) / Math.max(velocity, 0.5))));
+}
+
+const EDITABLE_FIELD = "input, textarea, select, [contenteditable='true']";
 
 export function PhoneSheet({
   open,
@@ -96,6 +106,8 @@ export function PhoneSheet({
   children,
   footer,
   tall = false,
+  expandable = false,
+  contentKey,
   closeLabel,
 }: {
   open: boolean;
@@ -110,19 +122,61 @@ export function PhoneSheet({
   footer?: ReactNode;
   /** A form that needs the room: up to 88% of what can be seen, not 65%. */
   tall?: boolean;
+  /** A browse panel: Survey's two heights, Standard and Full. */
+  expandable?: boolean;
+  /** Which panel it shows, for a sheet that holds several: a new one fades through. */
+  contentKey?: string;
   /** The cross's name; "Close <label>" by default. */
   closeLabel?: string;
 }) {
   const [phase, setPhase] = useState<Phase>(open ? "entering" : "closed");
+  const [detent, setDetentState] = useState<Detent>("standard");
+  const detentRef = useRef<Detent>("standard");
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef(onClose);
+  /** The speed of the flick that closed it, for the slide out. */
+  const flingRef = useRef(0);
+  /** It stands at Full on its own, for typing; it goes back when that ends. */
+  const grewForTyping = useRef(false);
+  const settleAnim = useRef<Animation | null>(null);
   useEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
-  const requestClose = useCallback(() => closeRef.current(), []);
+
+  const setDetent = useCallback((next: Detent) => {
+    detentRef.current = next;
+    sheetRef.current?.setAttribute("data-detent", next);
+    setDetentState(next);
+  }, []);
+
+  const phaseRef = useRef<Phase>(phase);
+  /** Close was asked and the owner has not opened it again since. */
+  const closeAsked = useRef(false);
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
+
+  const requestClose = useCallback((velocity = 0) => {
+    // A sheet already sliding out is gone: a second Escape, Enter or tap
+    // never closes it again (or closes what is under it).
+    if (phaseRef.current === "closing" || phaseRef.current === "closed" || closeAsked.current) return;
+    // Until the owner's answer lands (it closes in the next render, or
+    // refuses and stays open), a second ask in the same moment is the same ask.
+    closeAsked.current = true;
+    window.setTimeout(() => {
+      closeAsked.current = false;
+    }, 100);
+    // What you were typing is saved before the sheet goes (Survey KAL-461).
+    commitTypingIn(sheetRef.current);
+    flingRef.current = velocity;
+    closeRef.current();
+  }, []);
 
   // open drives the phase; the sheet stays mounted while it slides out.
   useEffect(() => {
+    // Opened (again): a close may be asked anew.
+    if (open) closeAsked.current = false;
     queueMicrotask(() => {
       setPhase((current) => {
         if (open) return current === "open" || current === "entering" ? current : "entering";
@@ -141,6 +195,7 @@ export function PhoneSheet({
     if (phase !== "entering" || !sheet) return;
     const reduced = prefersReducedMotion();
     const from = sheet.style.transform ? currentTranslateY(sheet) : null;
+    settleAnim.current?.cancel();
     sheet.style.transition = "none";
     sheet.style.transform = reduced ? "translateY(0)" : from === null ? "translateY(100%)" : `translateY(${from}px)`;
     if (reduced) {
@@ -148,25 +203,38 @@ export function PhoneSheet({
       return;
     }
     void sheet.offsetHeight;
-    sheet.style.transition = `transform ${MOTION_MS.panel}ms ${EASE_OUT}`;
+    sheet.style.transition = `transform ${SHEET_OPEN_MS}ms ${SHEET_EASE}`;
     sheet.style.transform = "translateY(0)";
-    const timer = window.setTimeout(() => setPhase("open"), MOTION_MS.panel);
+    const timer = window.setTimeout(() => setPhase("open"), SHEET_OPEN_MS);
     return () => window.clearTimeout(timer);
   }, [phase]);
 
   // Exit: from wherever it is (a drag may have moved it), one slide down,
-  // then unmount.
+  // then unmount. A flick's close carries its speed.
   useLayoutEffect(() => {
     const sheet = sheetRef.current;
     if (phase !== "closing") return;
     const reduced = prefersReducedMotion() || !sheet;
+    let ms = SHEET_CLOSE_MS;
     if (sheet) {
-      sheet.style.transition = reduced ? "none" : `transform ${MOTION_MS.panel}ms ${EASE_OUT}`;
+      settleAnim.current?.cancel();
+      const velocity = flingRef.current;
+      flingRef.current = 0;
+      let ease = SHEET_EASE;
+      if (velocity > 0 && sheet.offsetHeight > 0) {
+        ms = flingMs(sheet.offsetHeight, velocity);
+        ease = FLING_EASE;
+      }
+      sheet.style.transition = reduced ? "none" : `transform ${ms}ms ${ease}`;
       sheet.style.transform = "translateY(100%)";
     }
-    const timer = window.setTimeout(() => setPhase("closed"), reduced ? 0 : MOTION_MS.panel + 30);
+    const timer = window.setTimeout(() => {
+      setPhase("closed");
+      grewForTyping.current = false;
+      setDetent("standard");
+    }, reduced ? 0 : ms + 30);
     return () => window.clearTimeout(timer);
-  }, [phase]);
+  }, [phase, setDetent]);
 
   // Modal focus: in on open (first button, never a field), back on close.
   useEffect(() => {
@@ -184,16 +252,82 @@ export function PhoneSheet({
     };
   }, [mounted]);
 
-  useBackLayer(open, requestClose);
+  // Taken away without its own close (its owner unmounted it): the typing
+  // still ends first, while the field is in the page.
+  useLayoutEffect(() => {
+    const sheet = sheetRef;
+    return () => void commitTypingIn(sheet.current);
+  }, []);
 
-  // A field that takes focus stays in sight above the keyboard: the sheet
-  // stands on the keyboard (phone-sheet.css), and its body scrolls the field
-  // into view, itself only, never the page behind it.
-  const bodyRef = useRef<HTMLDivElement | null>(null);
+  useBackLayer(open, () => requestClose());
+  // One layer of the dismiss stack (R5): a popover left open under the
+  // sheet never takes the sheet's Escape; the sheet keeps its own handler.
+  useEffect(() => {
+    if (!mounted) return undefined;
+    return registerModalLayer({
+      contains: (target) => Boolean(sheetRef.current?.contains(target)),
+    });
+  }, [mounted]);
+
+  /**
+   * Moves the sheet to `target` height, gliding its top edge from where it
+   * is drawn now (`from`, px of translate in the current layout) on the
+   * spring. Growing, the new box is laid out at once and slides up into it;
+   * shrinking, the tall box slides down and the short one takes its place on
+   * the last frame, so the foot never lifts off the bottom.
+   */
+  const goTo = useCallback(
+    (target: Detent, from: number, velocity: number) => {
+      const sheet = sheetRef.current;
+      if (!sheet) return;
+      const reduced = prefersReducedMotion();
+      settleAnim.current?.cancel();
+      const layout = detentRef.current;
+      if (!expandable || target === layout) {
+        settleAnim.current = springTo(sheet, from, 0, velocity, { reduced });
+        return;
+      }
+      if (target === "full") {
+        const before = sheet.offsetHeight;
+        setDetent("full");
+        const delta = sheet.offsetHeight - before;
+        settleAnim.current = springTo(sheet, from + delta, 0, velocity, { reduced });
+        return;
+      }
+      settleDown(sheet, from, velocity);
+    },
+    // settleDown only reads refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [expandable, setDetent],
+  );
+
+  /** From Full, the tall box slides down to Standard's top; then Standard takes its place. */
+  function settleDown(sheet: HTMLDivElement, from: number, velocity: number) {
+    const reduced = prefersReducedMotion();
+    const full = sheet.offsetHeight;
+    sheet.setAttribute("data-detent", "standard");
+    const delta = full - sheet.offsetHeight;
+    sheet.setAttribute("data-detent", "full");
+    const land = () => {
+      if (detentRef.current !== "full") return;
+      setDetent("standard");
+      sheet.style.transform = "translateY(0)";
+    };
+    if (reduced) {
+      land();
+      return;
+    }
+    settleAnim.current = springTo(sheet, from, delta, velocity, { onDone: land });
+  }
+
+  // Typing grows a browse sheet to Full (the keyboard must never cover what
+  // you type into); when the typing ends it goes back, unless you moved it.
+  // Every sheet keeps the field it types in above the keyboard.
   useEffect(() => {
     if (!mounted) return;
     const body = bodyRef.current;
-    if (!body) return;
+    const sheet = sheetRef.current;
+    if (!body || !sheet) return;
     let field: HTMLElement | null = null;
     const reveal = () => {
       if (!field || !body.contains(field)) return;
@@ -201,11 +335,24 @@ export function PhoneSheet({
     };
     const onFocusIn = (event: FocusEvent) => {
       const target = event.target as HTMLElement | null;
-      field = target?.matches?.("input, textarea, select, [contenteditable='true']") ? target : null;
-      if (field) window.requestAnimationFrame(reveal);
+      field = target?.matches?.(EDITABLE_FIELD) ? target : null;
+      if (!field) return;
+      if (expandable && detentRef.current === "standard") {
+        grewForTyping.current = true;
+        goTo("full", 0, 0);
+      }
+      window.requestAnimationFrame(reveal);
     };
     const onFocusOut = () => {
       field = null;
+      if (!grewForTyping.current) return;
+      window.setTimeout(() => {
+        const active = document.activeElement;
+        if (active && sheet.contains(active) && active.matches(EDITABLE_FIELD)) return;
+        if (!grewForTyping.current || !sheet.isConnected) return;
+        grewForTyping.current = false;
+        if (detentRef.current === "full") goTo("standard", 0, 0);
+      }, 0);
     };
     const viewport = window.visualViewport;
     body.addEventListener("focusin", onFocusIn);
@@ -218,7 +365,18 @@ export function PhoneSheet({
       body.removeEventListener("focusout", onFocusOut);
       viewport?.removeEventListener("resize", reveal);
     };
-  }, [mounted]);
+  }, [mounted, expandable, goTo]);
+
+  // A new panel in the same sheet: it stays where it is and the content
+  // fades through (Survey's PANEL TO PANEL).
+  const keyRef = useRef(contentKey);
+  useLayoutEffect(() => {
+    if (keyRef.current === contentKey) return;
+    keyRef.current = contentKey;
+    const body = bodyRef.current;
+    if (!body || phase !== "open" || prefersReducedMotion() || typeof body.animate !== "function") return;
+    body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SHEET_SWAP_MS, easing: "ease-out" });
+  }, [contentKey, phase]);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented) return;
@@ -245,63 +403,214 @@ export function PhoneSheet({
     }
   };
 
-  // Drag from the handle or the head: the top edge follows the finger.
+  // ------------------------------------------------------------ the drag
+  // One record for a drag, from a finger anywhere on the sheet or a mouse on
+  // the handle. `base` is the translate the sheet stood at when it began (a
+  // Standard sheet laid out at Full for the drag stands pushed down by
+  // `standardTop`, its Standard top in the Full layout).
   const drag = useRef<{
-    id: number;
     startY: number;
+    base: number;
+    start: Detent;
+    standardTop: number;
     dy: number;
-    moving: boolean;
     samples: Array<{ t: number; y: number }>;
   } | null>(null);
 
+  const beginDrag = useCallback(
+    (y: number) => {
+      const sheet = sheetRef.current;
+      if (!sheet) return;
+      settleAnim.current?.cancel();
+      const drawn = currentTranslateY(sheet) ?? 0;
+      let base = drawn;
+      let standardTop = 0;
+      const start = detentRef.current;
+      if (expandable && start === "standard") {
+        // Laid out at Full for the drag and pushed down to where it stands,
+        // so a pull up only shows more of it.
+        const before = sheet.offsetHeight;
+        setDetent("full");
+        standardTop = sheet.offsetHeight - before;
+        base = drawn + standardTop;
+      } else if (expandable) {
+        const full = sheet.offsetHeight;
+        sheet.setAttribute("data-detent", "standard");
+        standardTop = full - sheet.offsetHeight;
+        sheet.setAttribute("data-detent", "full");
+      }
+      grewForTyping.current = false;
+      sheet.style.transition = "none";
+      sheet.style.transform = `translateY(${base}px)`;
+      drag.current = { startY: y, base, start, standardTop, dy: 0, samples: [{ t: now(), y }] };
+    },
+    [expandable, setDetent],
+  );
+
+  const moveDrag = useCallback((y: number) => {
+    const state = drag.current;
+    const sheet = sheetRef.current;
+    if (!state || !sheet) return;
+    const raw = y - state.startY;
+    let next = state.base + raw;
+    // Above its tallest height it gives a little, as a sheet at its height.
+    if (next < 0) next = next / 4;
+    state.dy = raw;
+    state.samples.push({ t: now(), y });
+    if (state.samples.length > 8) state.samples.shift();
+    sheet.style.transform = `translateY(${next}px)`;
+  }, []);
+
+  const endDrag = useCallback(
+    (y: number, cancelled: boolean) => {
+      const state = drag.current;
+      const sheet = sheetRef.current;
+      drag.current = null;
+      if (!state || !sheet) return;
+      const at = now();
+      const recent = state.samples.filter((sample) => at - sample.t <= SHEET_VELOCITY_STALE_MS);
+      const firstSample = recent[0] ?? state.samples[0]!;
+      const elapsed = at - firstSample.t;
+      const vy = elapsed > 0 ? (y - firstSample.y) / elapsed : 0;
+      const top = currentTranslateY(sheet) ?? state.base + state.dy;
+      const reduced = prefersReducedMotion();
+      if (!expandable) {
+        if (!cancelled && releaseOutcome(state.dy, vy) === "close") {
+          requestClose(Math.max(vy, 0));
+          return;
+        }
+        settleAnim.current = springTo(sheet, top, 0, cancelled ? 0 : vy, { reduced });
+        return;
+      }
+      const choice = cancelled
+        ? state.start
+        : chooseRelease({ expandable, start: state.start, top, topStandard: state.standardTop, topFull: 0, vy });
+      if (choice === "close") {
+        requestClose(Math.max(vy, 0));
+        return;
+      }
+      // The layout is Full for the drag: settle in it, and land on Standard
+      // on the last frame.
+      if (choice === "full") {
+        setDetent("full");
+        settleAnim.current = springTo(sheet, top, 0, cancelled ? 0 : vy, { reduced });
+        return;
+      }
+      settleDown(sheet, top, cancelled ? 0 : vy);
+    },
+    // settleDown only reads refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [expandable, requestClose, setDetent],
+  );
+
+  // A mouse or a pen drags the handle or the head (a finger drags anywhere,
+  // below).
+  const pointer = useRef<{ id: number; startY: number; moving: boolean } | null>(null);
   const onGrabDown = (event: ReactPointerEvent<HTMLElement>) => {
-    if (phase !== "open" || event.button > 0) return;
+    if (event.pointerType === "touch" || phase !== "open" || event.button > 0) return;
     if (event.target instanceof Element && event.target.closest("button, input, select, textarea, a")) return;
-    drag.current = { id: event.pointerId, startY: event.clientY, dy: 0, moving: false, samples: [{ t: now(), y: event.clientY }] };
+    pointer.current = { id: event.pointerId, startY: event.clientY, moving: false };
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
-
   const onGrabMove = (event: ReactPointerEvent<HTMLElement>) => {
-    const state = drag.current;
-    const sheet = sheetRef.current;
-    if (!state || state.id !== event.pointerId || !sheet) return;
-    const raw = event.clientY - state.startY;
-    if (!state.moving && Math.abs(raw) < SHEET_SLOP_PX) return;
-    state.moving = true;
-    // Down follows the finger; up gives a little, as a sheet at its height.
-    state.dy = raw >= 0 ? raw : raw / 4;
-    state.samples.push({ t: now(), y: event.clientY });
-    if (state.samples.length > 8) state.samples.shift();
-    sheet.style.transition = "none";
-    sheet.style.transform = `translateY(${state.dy}px)`;
+    const state = pointer.current;
+    if (!state || state.id !== event.pointerId) return;
+    if (!state.moving) {
+      if (Math.abs(event.clientY - state.startY) < 6) return;
+      state.moving = true;
+      beginDrag(state.startY);
+    }
+    moveDrag(event.clientY);
+  };
+  const onGrabEnd = (event: ReactPointerEvent<HTMLElement>, cancelled: boolean) => {
+    const state = pointer.current;
+    if (!state || state.id !== event.pointerId) return;
+    pointer.current = null;
+    if (!state.moving) return;
+    endDrag(event.clientY, cancelled);
   };
 
-  const endGrab = (event: ReactPointerEvent<HTMLElement>, cancelled: boolean) => {
-    const state = drag.current;
+  // A finger anywhere on the sheet (Survey's SWIPE DOWN ANYWHERE), read off
+  // native listeners so a move the sheet owns can be kept from scrolling.
+  const live = useRef({ phase, expandable });
+  useEffect(() => {
+    live.current = { phase, expandable };
+  });
+  useEffect(() => {
     const sheet = sheetRef.current;
-    if (!state || state.id !== event.pointerId) return;
-    drag.current = null;
-    if (!state.moving || !sheet) return;
-    const at = now();
-    const recent = state.samples.filter((sample) => at - sample.t <= VELOCITY_WINDOW_MS);
-    const firstSample = recent[0] ?? state.samples[0]!;
-    const elapsed = at - firstSample.t;
-    const vy = elapsed > 0 ? (event.clientY - firstSample.y) / elapsed : 0;
-    if (!cancelled && releaseOutcome(state.dy, vy) === "close") {
-      requestClose();
-      return;
-    }
-    sheet.style.transition = prefersReducedMotion() ? "none" : `transform ${MOTION_MS.drag}ms ${EASE_OUT}`;
-    sheet.style.transform = "translateY(0)";
-  };
+    if (!mounted || !sheet) return;
+    let mode: "pending" | "drag" | "scroll" | "ignore" | null = null;
+    let x0 = 0;
+    let y0 = 0;
+    let lastY = 0;
+    let scrollers: HTMLElement[] = [];
+    const atTop = () => scrollers.every((el) => el.scrollTop <= 0);
+    const onTouchStart = (event: TouchEvent) => {
+      mode = null;
+      if (live.current.phase !== "open" || event.touches.length !== 1) return;
+      const target = event.target as Element | null;
+      if (isForeignGesture(target, sheet, sheet.querySelector(".phone-sheet__handle"))) return;
+      const touch = event.touches[0]!;
+      mode = "pending";
+      x0 = touch.clientX;
+      y0 = touch.clientY;
+      lastY = y0;
+      scrollers = scrollersBetween(target, sheet);
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (!mode || mode === "ignore") return;
+      const touch = event.touches[0];
+      if (!touch) return;
+      const y = touch.clientY;
+      if (mode === "pending") {
+        const dx = touch.clientX - x0;
+        const dy = y - y0;
+        if (Math.abs(dx) < SHEET_SLOP_PX && Math.abs(dy) < SHEET_SLOP_PX) return;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          mode = "ignore";
+          return;
+        }
+        if (dy > 0) mode = atTop() ? "drag" : "scroll";
+        // Up: a list scrolls; outside one, a browse sheet lifts toward Full.
+        else mode = scrollers.length === 0 && live.current.expandable ? "drag" : "scroll";
+        if (mode === "drag") beginDrag(y);
+      } else if (mode === "scroll" && y > lastY && atTop()) {
+        // The list reached its top while the finger keeps pulling: the
+        // sheet takes over from here.
+        mode = "drag";
+        beginDrag(y);
+      }
+      lastY = y;
+      if (mode !== "drag") return;
+      if (event.cancelable) event.preventDefault();
+      moveDrag(y);
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      const wasDrag = mode === "drag";
+      mode = null;
+      if (!wasDrag) return;
+      swallowNextClick(sheet.ownerDocument);
+      endDrag(event.changedTouches[0]?.clientY ?? lastY, event.type === "touchcancel");
+    };
+    sheet.addEventListener("touchstart", onTouchStart, { passive: true });
+    sheet.addEventListener("touchmove", onTouchMove, { passive: false });
+    sheet.addEventListener("touchend", onTouchEnd);
+    sheet.addEventListener("touchcancel", onTouchEnd);
+    return () => {
+      sheet.removeEventListener("touchstart", onTouchStart);
+      sheet.removeEventListener("touchmove", onTouchMove);
+      sheet.removeEventListener("touchend", onTouchEnd);
+      sheet.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, [mounted, beginDrag, moveDrag, endDrag]);
 
   if (!mounted) return null;
 
   const grabHandlers = {
     onPointerDown: onGrabDown,
     onPointerMove: onGrabMove,
-    onPointerUp: (event: ReactPointerEvent<HTMLElement>) => endGrab(event, false),
-    onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => endGrab(event, true),
+    onPointerUp: (event: ReactPointerEvent<HTMLElement>) => onGrabEnd(event, false),
+    onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => onGrabEnd(event, true),
   };
 
   return (
@@ -312,7 +621,7 @@ export function PhoneSheet({
         data-testid={testId ? `${testId}-backdrop` : undefined}
         aria-hidden="true"
         onPointerDown={(event) => event.stopPropagation()}
-        onClick={requestClose}
+        onClick={() => requestClose()}
       />
       <div
         ref={sheetRef}
@@ -322,7 +631,11 @@ export function PhoneSheet({
         tabIndex={-1}
         className="phone-sheet"
         data-phase={phase}
+        // Leaving, it takes no keys and no presses: nothing on it can be
+        // pressed (Enter) or closed again (Escape) while it slides out.
+        inert={phase === "closing" || undefined}
         data-size={tall ? "tall" : undefined}
+        data-detent={expandable ? detent : undefined}
         data-testid={testId}
         // Floating bars on the page keep clear of the open sheet.
         data-viewer-occluder=""
@@ -334,10 +647,13 @@ export function PhoneSheet({
             <h2 className="phone-sheet__title">{title}</h2>
             {subtitle ? <p className="phone-sheet__subtitle">{subtitle}</p> : null}
           </div>
-          <button type="button" className="phone-sheet__close" aria-label={closeLabel ?? `Close ${label.toLowerCase()}`} onClick={requestClose}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+          <button
+            type="button"
+            className="phone-sheet__close"
+            aria-label={closeLabel ?? `Close ${label.toLowerCase()}`}
+            onClick={() => requestClose()}
+          >
+            <CloseIcon size={18} />
           </button>
         </header>
         <div ref={bodyRef} className="phone-sheet__body">{children}</div>

@@ -1,10 +1,15 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { PhoneSheet } from "@/components/phone-sheet";
+import { glidePanelChange } from "@/lib/panel-glide";
+import { MOTION_MS } from "@/lib/motion";
+import { PinIcon } from "../pinned-tools-toggle";
+import { leavingProps, useExitPresence } from "../use-exit-presence";
+import { viewerScopeFor } from "../viewer-scope";
 import { useMarkupsSnapshot } from "../markups/markups-store";
 import { annotationPageKey } from "../stroke-layer/stroke-layer-model";
 import {
@@ -22,12 +27,19 @@ import {
 import {
   requestPropertiesApply,
   setPropertiesPanelOpen,
+  setPropertiesPanelPinned,
   usePropertiesPanelOpen,
+  usePropertiesPanelPinned,
 } from "./properties-panel-store";
 
 // Properties panel (Nightly, flag "properties-panel"), after Survey's
 // SelectionPropertiesPanel: a card on the right of the viewer for the picked
-// marks, opened from the mark menu and kept open across picks until closed.
+// marks. On a desk a pick opens it; "Collapse menu" shuts it until "Expand
+// menu" (the selection quick bar) opens it again; "Pin to side panel" docks
+// it as a 260px full-height column beside the right rail, the drawing
+// gliding aside for it, and pinned it stays with nothing picked. The card
+// slides 8px in from the right as it fades in on the panel time and leaves
+// in 150ms on the ease-in curve (Survey SelectionPropertiesPanel.css).
 // It holds the Transform boxes (X Y W H in page points, and Turn); colour,
 // width and fill stay in the tool bar's style row, as now. Every change is
 // the stroke layer's own save, so it syncs and undoes like a drag.
@@ -69,11 +81,29 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
   }, [snapshot.annotationsByPage, snapshot.selectedIds]);
 
   const phone = usePhoneLayout();
+  const pinned = usePropertiesPanelPinned() && !phone;
   const visible = open && picked.length > 0;
+  // A pinned dock stays with nothing picked; the floating card goes.
+  const deskShown = !phone && open && (pinned || picked.length > 0);
+  const [deskMounted, deskLeaving] = useExitPresence(deskShown, MOTION_MS.panelExit);
   // The phone sheet slides out after its marks are gone: it keeps showing
   // what it last showed while it leaves.
   const lastBody = useRef<{ title: string; subtitle: string; body: ReactNode } | null>(null);
   const close = useCallback(() => setPropertiesPanelOpen(false), []);
+
+  // Pinned, the drawing makes room beside the rail and glides over to it
+  // (lib/panel-glide.ts), as it does for the Node side panel.
+  const docked = pinned && deskShown;
+  useLayoutEffect(() => {
+    const scope = viewerScopeFor(portalTarget);
+    if (!scope || !portalTarget) return;
+    const width = docked ? "260px" : "";
+    if (scope.style.getPropertyValue("--properties-dock-width") === width) return;
+    glidePanelChange(scope, () => {
+      if (width) scope.style.setProperty("--properties-dock-width", width);
+      else scope.style.removeProperty("--properties-dock-width");
+    });
+  }, [docked, portalTarget]);
 
   let current: { title: string; subtitle: string; body: ReactNode } | null = null;
   if (visible) {
@@ -145,38 +175,67 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
         {shown.body}
       </PhoneSheet>
     ) : null;
-  } else if (current) {
+  } else if (deskMounted) {
+    const shown = current ?? (deskLeaving ? lastBody.current : null);
+    const headButton =
+      "grid size-6 shrink-0 place-items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-[6px] text-[var(--text-muted)] hover:text-[var(--text-primary)]";
     panel = (
       <aside
         role="complementary"
         aria-label="Properties"
         data-testid="properties-panel"
+        data-docked={pinned ? "" : undefined}
         // Beside the right rail: it takes its new place at once when the rail
         // opens or closes and slides over on the panel time (lib/panel-glide.ts).
         data-panel-glide="move"
-        className="fixed right-[calc(var(--notes-rail-width,48px)+16px)] top-28 z-[85] w-[260px] overflow-y-auto rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-xs text-[var(--text-secondary)] shadow-[var(--shadow-float)]"
+        {...leavingProps(deskLeaving)}
+        className={`properties-panel z-[85] overflow-y-auto border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-xs text-[var(--text-secondary)] ${
+          pinned
+            ? "absolute inset-y-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] w-[260px] rounded-none border-y-0 border-r-0"
+            : "fixed right-[calc(var(--notes-rail-width,48px)+16px)] top-28 w-[260px] rounded-[10px] shadow-[var(--shadow-popover)]"
+        }`}
       >
-        <header className="flex items-start justify-between gap-2 border-b border-[var(--border-2)] px-3 py-2">
-          <div>
-            <div className="text-[13px] font-medium text-[var(--text-primary)]">{current.title}</div>
-            <div className="text-[var(--text-muted)]">{current.subtitle}</div>
+        <header className="flex items-start justify-between gap-2 border-b border-[var(--border-1)] px-3 pb-2.5 pt-3">
+          <div className="min-w-0">
+            {/* Survey's (Drawboard's): with nothing picked it is titled "Select". */}
+            <div className="text-[13px] font-semibold text-[var(--text-primary)]">{shown ? shown.title : "Select"}</div>
+            {shown ? <div className="text-[var(--text-muted)]">{shown.subtitle}</div> : null}
           </div>
-          <button
-            type="button"
-            aria-label="Close properties"
-            data-tip="Close properties"
-            data-tip-side="left"
-            onClick={close}
-            // The shared hover and press fills (globals.css); the selected
-            // grey is for a chosen thing, never a hover.
-            className="grid size-6 shrink-0 place-items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded hover:text-[var(--text-primary)]"
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
+          {/* As Survey's: Collapse menu (the panel glyph, never Expand
+              menu's), shown only while it floats, then the pin. */}
+          <div className="flex shrink-0 items-center gap-0.5">
+            {pinned ? null : (
+              <button
+                type="button"
+                aria-label="Collapse menu"
+                data-tip="Collapse menu"
+                data-tip-side="below"
+                onClick={close}
+                className={headButton}
+              >
+                <PanelRightIcon className="h-4 w-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label={pinned ? "Unpin side panel" : "Pin to side panel"}
+              aria-pressed={pinned}
+              data-tip={pinned ? "Unpin side panel" : "Pin to side panel"}
+              data-tip-side="below"
+              onClick={() => setPropertiesPanelPinned(!pinned)}
+              className={`${headButton} aria-pressed:text-[var(--accent)]`}
+            >
+              <PinIcon className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </header>
-        <div className="px-3 py-2">{current.body}</div>
+        <div className="px-3 py-2">
+          {shown ? (
+            shown.body
+          ) : (
+            <p className="text-[var(--text-muted)]">Pick a mark to see its settings here.</p>
+          )}
+        </div>
       </aside>
     );
   }
@@ -255,5 +314,15 @@ function NumberBox({
       />
       {suffix ? <span className="text-[var(--text-muted)]">{suffix}</span> : null}
     </label>
+  );
+}
+
+/** Survey's panelRight glyph (src/Icons.jsx): a box with its right column ruled off. */
+function PanelRightIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={className}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="1.67" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M14 4.5V19.5" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
   );
 }

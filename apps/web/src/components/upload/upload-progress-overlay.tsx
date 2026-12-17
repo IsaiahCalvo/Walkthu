@@ -1,7 +1,8 @@
 "use client";
 
 import { ProgressBar } from "./progress-bar";
-import { DIALOG_CARD, DIALOG_SCRIM, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
+import { DIALOG_CARD, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 
 type OverlayProps = {
   derivedName: string;
@@ -25,10 +26,10 @@ export function UploadProgressOverlay({
   const displayPercent = phase === "opening" ? 100 : percent;
 
   return (
-    <div
+    <DialogScrim
       data-testid="upload-progress-overlay"
       data-phase={phase}
-      className={`${DIALOG_SCRIM} z-50`}
+      className="z-50"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -43,6 +44,6 @@ export function UploadProgressOverlay({
           </p>
         </div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }

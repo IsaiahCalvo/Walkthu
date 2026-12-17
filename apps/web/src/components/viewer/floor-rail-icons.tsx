@@ -1,3 +1,4 @@
+import { CloseIcon } from "@/components/ui/action-icons";
 export type RailIconName =
   | "pages"
   | "search"
@@ -107,10 +108,11 @@ export function RailIcon({
         </svg>
       );
     case "close":
+      // The one close glyph (components/ui/action-icons.tsx), in this rail's colour.
       return (
-        <svg {...common}>
-          <path d="m6 6 12 12M18 6 6 18" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
+        <span aria-hidden="true" className="inline-flex" style={{ color }}>
+          <CloseIcon size={size} />
+        </span>
       );
     case "plus":
       return (

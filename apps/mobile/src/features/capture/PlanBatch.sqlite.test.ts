@@ -66,6 +66,7 @@ vi.mock("react-native-reanimated", async () => {
       return useRef({ value: initial, get() { return this.value; }, set(value: unknown) { this.value = value; } }).current;
     },
     useAnimatedStyle: (get: () => object) => get(), withTiming: (value: unknown) => value,
+    useAnimatedReaction: () => {},
   };
 });
 vi.mock("react-native-worklets", () => ({ scheduleOnRN: (fn: () => void) => fn() }));

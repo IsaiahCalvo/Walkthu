@@ -16,8 +16,15 @@ afterEach(() => resetBackLayersForTests());
 describe("the back gesture closes the top layer first (Survey's useBackLayer)", () => {
   it("closes the top layer, then the next, and only then lets back leave", async () => {
     const order: string[] = [];
-    const removeMenu = pushBackLayer(() => order.push("sheet"));
-    pushBackLayer(() => order.push("menu"));
+    // A layer leaves the list in its own cleanup once it has closed.
+    const removeSheet: () => void = pushBackLayer(() => {
+      order.push("sheet");
+      removeSheet();
+    });
+    const removeMenu: () => void = pushBackLayer(() => {
+      order.push("menu");
+      removeMenu();
+    });
     expect(marked()).toBe(true);
     expect(backLayerCount()).toBe(2);
 
@@ -28,7 +35,50 @@ describe("the back gesture closes the top layer first (Survey's useBackLayer)", 
     await back();
     expect(order).toEqual(["menu", "sheet"]);
     expect(backLayerCount()).toBe(0);
-    removeMenu();
+  });
+
+  it("keeps a layer whose close refuses (busy), so the next back asks it again", async () => {
+    let busy = true;
+    const asked = vi.fn();
+    const left = vi.fn();
+    const remove: () => void = pushBackLayer(() => {
+      asked();
+      if (!busy) remove();
+    });
+    await back();
+    expect(asked).toHaveBeenCalledTimes(1);
+    expect(backLayerCount()).toBe(1);
+    // The entry is put back: the next back is ours again, not the page's.
+    expect(marked()).toBe(true);
+    window.addEventListener("popstate", left);
+    busy = false;
+    await back();
+    expect(asked).toHaveBeenCalledTimes(2);
+    expect(backLayerCount()).toBe(0);
+    expect(left).not.toHaveBeenCalled();
+    window.removeEventListener("popstate", left);
+  });
+
+  it("drops a layer only when its own cleanup runs (a React close lands a render later)", async () => {
+    let remove: () => void = () => {};
+    const closed = vi.fn(() => {
+      // React re-renders later, and the effect cleanup removes the layer.
+      setTimeout(() => remove(), 0);
+    });
+    remove = pushBackLayer(closed);
+    await back();
+    expect(closed).toHaveBeenCalledTimes(1);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(backLayerCount()).toBe(0);
+    expect(marked()).toBe(false);
+  });
+
+  it("does not throw when the browser refuses pushState (Safari's rate limit)", () => {
+    const spy = vi.spyOn(window.history, "pushState").mockImplementation(() => {
+      throw new Error("SecurityError: too many calls");
+    });
+    expect(() => pushBackLayer(() => {})).not.toThrow();
+    spy.mockRestore();
   });
 
   it("hides its own backs from the rest of the page", async () => {
@@ -84,5 +134,44 @@ describe("the back gesture closes the top layer first (Survey's useBackLayer)", 
     remove();
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect((window.history.state as Record<string, unknown>).page).toBe("elsewhere");
+  });
+
+  it("leaves no extra entry when a back closes a layer whose close goes to another page (KAL-945)", async () => {
+    window.history.pushState({ page: "origin" }, "");
+    window.history.pushState({ page: "before" }, "");
+    let remove: () => void = () => {};
+    remove = pushBackLayer(() => {
+      // The router goes elsewhere a moment later, and the layer unmounts.
+      setTimeout(() => {
+        window.history.pushState({ page: "next" }, "", "?next");
+        remove();
+      }, 10);
+    });
+    await back();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect((window.history.state as Record<string, unknown>).page).toBe("next");
+    expect(marked()).toBe(false);
+    // The new page sits right on the page before it: one back reaches it,
+    // and the next goes on past it (no copy of it left between).
+    await back();
+    expect((window.history.state as Record<string, unknown>).page).toBe("before");
+    await back();
+    expect((window.history.state as Record<string, unknown>).page).toBe("origin");
+    window.history.replaceState(null, "", window.location.pathname);
+  });
+
+  it("keeps a fresh entry over a page reached while a layer stays open", async () => {
+    window.history.pushState({ page: "before" }, "");
+    const start = window.history.length;
+    const closed = vi.fn();
+    pushBackLayer(closed);
+    window.history.pushState({ page: "next" }, "");
+    // The new page took our entry's place, and the open layer has its own on top.
+    expect(window.history.length).toBe(start + 2);
+    expect(marked()).toBe(true);
+    expect((window.history.state as Record<string, unknown>).page).toBe("next");
+    await back();
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect((window.history.state as Record<string, unknown>).page).toBe("next");
   });
 });

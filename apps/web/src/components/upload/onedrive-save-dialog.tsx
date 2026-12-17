@@ -8,11 +8,11 @@ import {
   DIALOG_HEAD,
   DIALOG_INPUT,
   DIALOG_LABEL,
-  DIALOG_SCRIM,
   DIALOG_SUB,
   DIALOG_TITLE,
   buttonClass,
 } from "@/components/dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/utils/supabase/client";
@@ -160,14 +160,6 @@ export function OneDriveSaveDialog({
     };
   }, [open]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !(saveFile && view.kind === "saving")) onCloseRef.current();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [saveFile, view.kind]);
-
   async function connect() {
     setView({ kind: "connecting" });
     const result = await connectMicrosoft(createClient());
@@ -243,9 +235,12 @@ export function OneDriveSaveDialog({
   const row = "flex min-h-9 w-full cursor-pointer pointer-coarse:min-h-11 items-center gap-2.5 border-b px-[18px] text-left text-[13px] [&_svg]:h-3.5 [&_svg]:w-3.5";
 
   return createPortal(
-    <div
+    <DialogScrim
+      // Escape and back close it as the topmost layer, never mid-save.
+      onClose={() => onCloseRef.current()}
+      busy={Boolean(saveFile) && view.kind === "saving"}
       data-share-menu-dialog=""
-      className={`${DIALOG_SCRIM} z-[1000]`}
+      className="z-[1000]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !(saveFile && view.kind === "saving")) onClose();
       }}
@@ -453,7 +448,7 @@ export function OneDriveSaveDialog({
           </button>
         </div>
       </div>
-    </div>,
+    </DialogScrim>,
     document.body,
   );
 }

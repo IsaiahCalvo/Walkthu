@@ -1,5 +1,7 @@
 "use client";
 
+import { usePhoneBackLayer } from "@/lib/back-layer";
+import { useLightPopover } from "@/lib/dismiss-rules";
 import {
   useCallback,
   useEffect,
@@ -81,31 +83,17 @@ export function ZoomFitMenu({
     "fit-height": onFitHeight,
   };
 
-  useEffect(() => {
-    if (!fitOpen) return;
-
-    function onPointerDown(event: PointerEvent) {
-      if (!menuRef.current?.contains(event.target as Node)) {
-        setFitOpen(false);
-      }
-    }
-
-    // Bubble: a menu inside the card (Page grid) takes Escape first.
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !event.defaultPrevented) {
-        event.preventDefault();
-        setFitOpen(false);
-        fitButtonRef.current?.focus();
-      }
-    }
-
-    window.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [fitOpen]);
+  // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
+  // the card and still does its job; Escape closes a menu inside the card
+  // (Page grid) first, then the card, and focus goes back to its button.
+  useLightPopover(fitOpen, {
+    refs: [menuRef],
+    close: (reason) => {
+      setFitOpen(false);
+      if (reason === "escape") fitButtonRef.current?.focus();
+    },
+  });
+  usePhoneBackLayer(fitOpen, () => setFitOpen(false));
 
   const updateRailMenuStyle = useCallback(() => {
     const buttonRect = fitButtonRef.current?.getBoundingClientRect();

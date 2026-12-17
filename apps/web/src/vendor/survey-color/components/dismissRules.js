@@ -81,9 +81,31 @@ const ON_PAGE_TARGET_SELECTOR = [
   '[role="button"]', '[role="menuitem"]', '[role="option"]', '[role="slider"]', '[role="dialog"]', '[role="menu"]',
   '[data-text-edit-overlay]', '[data-pan-interactive="true"]',
   '[data-annotation-index]', '[data-callout-id]', '[data-counter-overlay]', '[data-edit-entry-kind]',
+  // Walkthru's own on-page hit targets: imported PDF annotations, selection
+  // handles and a polyline's vertices.
+  '[data-pdf-imported-annotation-id]', '[data-selection-handle]', '[data-poly-vertex]',
   '.linkAnnotation', '[data-element-id="link"]', '[data-text-markup-link]',
   '[data-dismiss-press-through]',
 ].join(', ');
+
+/**
+ * Walkthru: marks that are found by a geometric hit test (the SVG root lets
+ * the press through to the page, so the DOM target is blank). Each page that
+ * can pick a mark registers a probe; a press a probe claims is not bare.
+ * A probe gets the press and its target element and answers "a mark is here".
+ */
+const barePageProbes = new Set();
+export function registerBarePageProbe(probe) {
+  barePageProbes.add(probe);
+  return () => { barePageProbes.delete(probe); };
+}
+
+function probedMark(event, el) {
+  for (const probe of barePageProbes) {
+    try { if (probe(event, el)) return true; } catch { /* one bad probe */ }
+  }
+  return false;
+}
 
 /**
  * R2 — is this press on the bare PDF viewing area (nothing under it)?
@@ -114,6 +136,7 @@ export function isBarePagePress(event) {
     // at the widget (R1: focus the field), not at the page.
     if (liveFormWidgetAtPoint(event.clientX, event.clientY)) return false;
   }
+  if (probedMark(event, el)) return false;
   return true;
 }
 

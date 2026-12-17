@@ -15,6 +15,11 @@ vi.mock("react", async () => {
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
 vi.mock("@/theme", () => ({ fonts: {} }));
 vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
+vi.mock("./PlanPopover", () => ({
+  measureAnchor: (_ref: unknown, done: (anchor: object) => void) => done({ x: 0, y: 0, width: 10, height: 10 }),
+  Popover: ({ anchor, label, onClose, children }: { anchor: object | null; label: string; onClose: () => void; children: ReactNode }) =>
+    anchor ? h("section", {}, h("button", { "aria-label": "Close " + label, onClick: onClose }), children) : null,
+}));
 vi.mock("react-native", () => ({
   Modal: ({ children }: { children: ReactNode }) => h("section", {}, children),
   useWindowDimensions: () => ({ width: 390, height: 844 }),
@@ -26,11 +31,12 @@ vi.mock("react-native", () => ({
     h("button", { "aria-label": accessibilityLabel, "aria-pressed": accessibilityState?.selected, onClick: onPress }, children),
 }));
 afterEach(cleanup);
+const openColor = vi.fn();
 function setup(tool: PaintTool) {
   let paint = paintFor(tool, {});
   function Mounted() {
     const [current, set] = useState(paint);
-    return h(PaintStrip, { tool, paint: current, change: (next: ToolPaint) => { paint = next; set(next); } });
+    return h(PaintStrip, { tool, paint: current, openColor, change: (next: ToolPaint) => { paint = next; set(next); } });
   }
   render(h(Mounted));
   return () => paintStroke(makeStroke(tool, [markPoint(.1, .1), markPoint(.5, .5)], "Door", 650), paint);
@@ -42,7 +48,8 @@ function tap(...labels: string[]) {
 it.each(["text", "callout"] as const)("creates %s at the chosen point size and keeps the border independent", tool => {
   const stroke = setup(tool);
   expect(screen.getByText("16 pt")).toBeTruthy();
-  tap("Font size", "24 pt", "Stroke color", "Blue");
+  tap("Font size", "24 pt", "Stroke color");
+  expect(openColor).toHaveBeenCalled();
   if (tool === "callout") {
     for (const width of widthSteps(tool)) {
       tap("Stroke width", width + " pt");
@@ -51,22 +58,14 @@ it.each(["text", "callout"] as const)("creates %s at the chosen point size and k
     }
   }
   expect(stroke().text?.fontSizePx).toBe(32);
-  expect(stroke().color).toBe("#3b82f6");
 });
 
-it("keeps fill, stroke opacity and dash selections separate on a shape", () => {
+it("keeps only colour, width and opacity on the strip; the rest is in tool settings", () => {
   const stroke = setup("rectangle");
-  tap("Fill color", "Fill Yellow", "Fill opacity", "25%", "Stroke opacity", "75%", "Line style", "Line style Dash-dot");
-  expect(stroke()).toMatchObject({ shape: { kind: "rect", fillColor: "#ffff00", fillOpacity: .25 }, opacity: .75, lineStyle: "dashDot" });
-  tap("Fill color", "Fill None");
-  expect(stroke().shape).toEqual({ kind: "rect" });
-});
-
-it("preserves a cloud edge through a fill change", () => {
-  const stroke = setup("cloud");
   expect(screen.queryByRole("button", { name: "Line style" })).toBeNull();
-  tap("Fill color", "Fill Blue");
-  expect(stroke()).toMatchObject({ shape: { kind: "rect", fillColor: "#3b82f6" }, lineStyle: "cloud" });
+  expect(screen.queryByRole("button", { name: "Fill color" })).toBeNull();
+  tap("Stroke opacity", "75%", "Stroke width", "3 pt");
+  expect(stroke()).toMatchObject({ opacity: .75, widthPx: 4 });
 });
 
 it("keeps all groups accessible from Pan and arming Shapes after pinning pens", () => {
@@ -146,13 +145,13 @@ it("keeps the eraser strip, tray and hit radius in step before and after choosin
   check(100);
 });
 
-it("does not replace controls when a menu opens or reset transparent fill on recoloring", () => {
-  const stroke = setup("ellipse");
+it("does not replace controls when a menu opens", () => {
+  setup("ellipse");
   const width = screen.getByRole("button", { name: "Stroke width" });
-  tap("Stroke color");
+  tap("Stroke opacity");
   expect(screen.getByRole("button", { name: "Stroke width" })).toBe(width);
-  tap("Close Stroke color", "Fill color", "Fill Blue", "Fill opacity", "0%", "Fill color", "Fill Green");
-  expect(stroke().shape).toMatchObject({ fillOpacity: 0, fillColor: "#22c55e" });
+  tap("Close Stroke opacity");
+  expect(screen.queryByRole("button", { name: "Close Stroke opacity" })).toBeNull();
 });
 
 it("exposes overflow navigation for pinned tools and the expanded tray in Pan", () => {

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DIALOG_CARD, DIALOG_CLOSE, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE } from "../dialog-look";
+import { DIALOG_CARD, DIALOG_CLOSE, DIALOG_HEAD, DIALOG_TITLE } from "../dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
+import { CloseIcon } from "@/components/ui/action-icons";
 import {
   OPEN_KEYBOARD_SHORTCUTS_EVENT,
   isAppleKeyboard,
@@ -88,6 +90,8 @@ function ToolRow({
           type="button"
           aria-label={`Key for ${row.label}`}
           aria-pressed={listening}
+          // While it listens, Escape only stops listening (not the list).
+          data-own-escape={listening ? "" : undefined}
           title="Click, then press a letter or number. Backspace removes the key."
           onClick={() => {
             onError("");
@@ -167,11 +171,6 @@ export function KeyboardShortcutsSheet({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (openRef.current && event.key === "Escape") {
-        event.preventDefault();
-        setOpen(false);
-        return;
-      }
       if (!hotkey || !isKeyboardShortcutsKey(event)) return;
       if (!openRef.current && shouldIgnoreViewerHotkeyTarget(event.target)) return;
       event.preventDefault();
@@ -193,8 +192,10 @@ export function KeyboardShortcutsSheet({
   if (!open) return null;
   const apple = isAppleKeyboard();
   return (
-    <div
-      className={`${DIALOG_SCRIM} z-[200] py-4`}
+    <DialogScrim
+      // Escape closes it as the topmost layer (DialogScrim, R5).
+      onClose={() => setOpen(false)}
+      className="z-[200] py-4"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) setOpen(false);
       }}
@@ -218,9 +219,7 @@ export function KeyboardShortcutsSheet({
             onClick={() => setOpen(false)}
             className={DIALOG_CLOSE}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-              <path d="M6 6L18 18M18 6L6 18" />
-            </svg>
+            <CloseIcon size={14} />
           </button>
         </div>
         <div className="relative flex min-h-0 flex-1 flex-col">
@@ -273,6 +272,6 @@ export function KeyboardShortcutsSheet({
         />
         </div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }

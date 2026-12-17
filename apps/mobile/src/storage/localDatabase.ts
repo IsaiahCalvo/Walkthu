@@ -68,7 +68,32 @@ export type LocalNodeType = {
   name: string;
   color: string | null;
   sort_order: number;
+  /**
+   * The rest of the Node look (KAL-945), as the web stores it, so the plan
+   * and the Category chips can draw the same pin as the web. Older cached
+   * rows have none of these until the next refresh.
+   */
+  fill_color?: string | null;
+  text_color?: string | null;
+  glyph?: string | null;
+  icon_storage_path?: string | null;
+  icon_mode?: "inset" | "fullbleed" | null;
+  icon_offset_x?: number | null;
+  icon_offset_y?: number | null;
+  icon_scale?: number | null;
 };
+
+/** The look columns kept beside a cached Category, in the order they are stored. */
+export const NODE_TYPE_LOOK_COLUMNS = [
+  "fill_color",
+  "text_color",
+  "glyph",
+  "icon_storage_path",
+  "icon_mode",
+  "icon_offset_x",
+  "icon_offset_y",
+  "icon_scale",
+] as const;
 
 /** One node row as the server returns it, for merging into the phone copy. */
 export type RemoteNodeRow = {
@@ -420,11 +445,15 @@ async function ensureOfflineMutationColumns(db: SQLite.SQLiteDatabase) {
     ["deleted_at", "text"],
   ]);
   await ensureColumns(db, "media_assets", [["deleted_at", "text"]]);
+  await ensureColumns(db, "node_type_cache", NODE_TYPE_LOOK_COLUMNS.map((name) => [
+    name,
+    name.startsWith("icon_offset") || name === "icon_scale" ? "real" : "text",
+  ] as const));
 }
 
 async function ensureColumns(
   db: SQLite.SQLiteDatabase,
-  table: "nodes" | "notes" | "media_assets",
+  table: "nodes" | "notes" | "media_assets" | "node_type_cache",
   columns: ReadonlyArray<readonly [name: string, sqlType: string]>,
 ) {
   const existing = await db.getAllAsync<LocalTableInfoRow>(
@@ -1182,7 +1211,8 @@ export async function createNode(input: {
 export async function listNodeTypes(walkthroughId: string, userId: string) {
   const db = await database();
   return db.getAllAsync<LocalNodeType>(
-    `select id, walkthrough_id, template_id, name, color, sort_order
+    `select id, walkthrough_id, template_id, name, color, sort_order,
+            ${NODE_TYPE_LOOK_COLUMNS.join(", ")}
      from node_type_cache
      where user_id = ?
        and (walkthrough_id is null or walkthrough_id = ?)
@@ -1211,8 +1241,8 @@ export async function replaceCachedNodeTypes(
     for (const nodeType of nodeTypes) {
       await transaction.runAsync(
         `insert or replace into node_type_cache
-           (user_id, id, walkthrough_id, template_id, name, color, sort_order)
-         values (?, ?, ?, ?, ?, ?, ?)`,
+           (user_id, id, walkthrough_id, template_id, name, color, sort_order, ${NODE_TYPE_LOOK_COLUMNS.join(", ")})
+         values (?, ?, ?, ?, ?, ?, ?, ${NODE_TYPE_LOOK_COLUMNS.map(() => "?").join(", ")})`,
         [
           userId,
           nodeType.id,
@@ -1221,6 +1251,7 @@ export async function replaceCachedNodeTypes(
           nodeType.name,
           nodeType.color,
           nodeType.sort_order,
+          ...NODE_TYPE_LOOK_COLUMNS.map((column) => nodeType[column] ?? null),
         ],
       );
     }

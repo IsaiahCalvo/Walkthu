@@ -4,6 +4,7 @@ import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { useBackLayer } from "@/lib/back-layer";
+import { watchLightPopover } from "@/lib/dismiss-rules";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { nodeListFileName } from "@/lib/node-list-export";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
@@ -127,24 +128,22 @@ export function ViewerShareMenu({
     setMenuOpen(true);
   }, [deviceFile, walkthroughId]);
 
+  // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
+  // the menu and still does its job (R1), a press on the bare page only
+  // closes it (R2), and Escape closes only the topmost layer (R5): with Save
+  // to OneDrive's dialog up, Escape closes the dialog, then the menu.
   useEffect(() => {
-    if (!menuOpen) return;
-    const close = (event: PointerEvent) => {
+    if (!menuOpen) return undefined;
+    return watchLightPopover({
       // A dialog a menu item opened (Save to OneDrive) sits outside the menu
       // but belongs to it: closing the menu would close the dialog too.
-      if ((event.target as Element | null)?.closest?.("[data-share-menu-dialog]")) return;
-      if (!rootRef.current?.contains(event.target as Node)) setMenuOpen(false);
-    };
-    // Escape puts it away, as it does the page grid menu.
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
+      contains: (target) =>
+        Boolean(rootRef.current?.contains(target) || target.closest("[data-share-menu-dialog]")),
+      close: (_event, reason) => {
+        setMenuOpen(false);
+        if (reason === "escape") triggerRef.current?.focus({ preventScroll: true });
+      },
+    });
   }, [menuOpen]);
 
   return (

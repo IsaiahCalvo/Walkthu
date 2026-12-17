@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { usePhoneBackLayer } from "@/lib/back-layer";
+import { useLightPopover } from "@/lib/dismiss-rules";
+import { useExitCopyRef } from "@/lib/exit-copy";
 import {
   PAPER_NONE,
   PAPER_OVERLAY_GROUPS,
@@ -17,29 +20,17 @@ import "./thin-lines.css";
 // View card (Survey: PaperOverlayMenu.jsx and ThinLinesMenu.jsx). Each opens
 // a small card beside the View card, as the Page grid button's menu does.
 
-/** Open and close a tool's card: a press outside closes it, and Escape
- * closes the card first, then the View card. */
+/** Open and close a tool's card on the shared dismiss rules
+ * (lib/dismiss-rules.ts): a press outside closes it and still does its job,
+ * and Escape closes the card first, then the View card. It slides 8px out of
+ * the View card as it comes and goes (data-popover, lib/exit-copy.ts). */
 function useToolCard() {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown, true);
-    };
-  }, [open]);
-  return { open, setOpen, rootRef };
+  const cardRef = useExitCopyRef<HTMLDivElement>("menu");
+  useLightPopover(open, { refs: [rootRef], close: () => setOpen(false) });
+  usePhoneBackLayer(open, () => setOpen(false));
+  return { open, setOpen, rootRef, cardRef };
 }
 
 const CARD =
@@ -125,11 +116,11 @@ function ThinLinesGlyph({ calm }: { calm: boolean }) {
 
 export function PaperButton({ calm = false }: { calm?: boolean }) {
   const [value, pick] = usePaperOverlay();
-  const { open, setOpen, rootRef } = useToolCard();
+  const { open, setOpen, rootRef, cardRef } = useToolCard();
   return (
     <div ref={rootRef} className={calm ? "view-card-calm__cell-wrap relative flex" : "relative flex justify-center"}>
       {open ? (
-        <div role="dialog" aria-label="Paper" data-paper-overlay-menu="" className={`${CARD} paper-overlay-card`}>
+        <div ref={cardRef} role="dialog" aria-label="Paper" data-popover="" data-side="left" data-paper-overlay-menu="" className={`${CARD} paper-overlay-card`}>
           <div className="px-2 pb-1 pt-1 text-[12px] font-semibold text-[var(--text-primary)]">Paper</div>
           <div className="paper-overlay-card__scroll">
             {PAPER_OVERLAY_GROUPS.map((group) => (
@@ -173,11 +164,11 @@ export function PaperButton({ calm = false }: { calm?: boolean }) {
 
 export function ThinLinesButton({ calm = false }: { calm?: boolean }) {
   const [value, pick] = useThinLines(true);
-  const { open, setOpen, rootRef } = useToolCard();
+  const { open, setOpen, rootRef, cardRef } = useToolCard();
   return (
     <div ref={rootRef} className={calm ? "view-card-calm__cell-wrap relative flex" : "relative flex justify-center"}>
       {open ? (
-        <div role="dialog" aria-label="Thin PDF lines" data-thin-lines-menu="" className={`${CARD} w-52`}>
+        <div ref={cardRef} role="dialog" aria-label="Thin PDF lines" data-popover="" data-side="left" data-thin-lines-menu="" className={`${CARD} w-52`}>
           <div className="px-2 pb-1 pt-1 text-[12px] font-semibold text-[var(--text-primary)]">Thin PDF lines</div>
           <div role="radiogroup" aria-label="Line boost">
             {THIN_LINE_LEVELS.map((level) => {

@@ -1,22 +1,29 @@
-import { useRef, useState } from "react";
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { ChevronLeft, ExternalLink } from "lucide-react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ExternalLink, X } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { mobileAppUrl } from "@/lib/env";
-import { settingsLink, webSettings, type WebSettingsTab } from "./settingsLinks";
+import { connectedServices, linkedProviders, settingsLink, webSettings, type WebSettingsTab } from "./settingsLinks";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { confirmSignOut } from "@/features/auth/accountActions";
 import { settingsSyncMessage } from "@/features/dashboard/dashboardRefresh";
 import { syncOutbox } from "@/sync/syncQueue";
-import { Button, SectionLabel, SheetModal } from "@/components/ui";
-import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
+import { Button, SheetModal } from "@/components/ui";
+import { TextField } from "@/components/TextField";
+import { Avatar } from "@/components/home";
+import { accountDisplayName, accountInitials } from "@/components/avatar";
+import { notice } from "@/components/dialogStore";
+import { DIALOG_SCALE, EASE_IN, EASE_OUT, MOTION_MS, PRESS_SCALE, useLayoutGlide, useReduceMotion } from "@/lib/motion";
+import { useBackLayer } from "@/lib/backStack";
+import { haptics } from "@/lib/haptics";
+import { isSheetDrag, sheetReleaseAction, sheetSpringConfig } from "@/lib/sheetGesture";
 import { confirmsAccountEmail, deleteMobileAccount } from "@/sync/accountDeletion";
-import { StoreLegalLinks } from "@/components/StoreLegalLinks";
+import { StoreLegalLinks, openInApp } from "@/components/StoreLegalLinks";
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
-import { fonts, radii, radius } from "@/theme";
+import { fonts, radii } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { ICON_STROKE, hitPad } from "@/phoneLayout";
 import { APPEARANCE_OPTIONS } from "@/lib/appearance";
@@ -29,14 +36,23 @@ function providerName(session: Session) {
   return "Email";
 }
 
-/** Full screen, opened from the avatar's menu as Survey's Settings is. */
-export function SettingsTab({ session, onClose }: { session: Session; onClose: () => void }) {
-  const { colors, type, theme, appearance, setAppearance } = useTheme();
+/**
+ * Survey's phone Settings (AccountSettings.css): a full-screen page on the
+ * panel colour, opened from the avatar's menu. A header with "Settings" and an
+ * X, a 48px strip of the suite's sections, and the chosen section below with
+ * ground wells. It opens as Survey's dialogs do, fading and growing from 98%
+ * over 150ms, and leaves over 120ms; Home stays mounted underneath. The X,
+ * Android Back, the screen reader's escape and a pull down on the header past
+ * 82pt close it.
+ */
+export function SettingsTab({ session, onClose, visible = true }: { session: Session; onClose: () => void; visible?: boolean }) {
+  const { colors, type, appearance, setAppearance } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReduceMotion();
+  const [section, setSection] = useState<WebSettingsTab>("general");
   const opening = useRef(false);
   const [openingTab, setOpeningTab] = useState<WebSettingsTab | null>(null);
-  const [linkFailure, setLinkFailure] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncText, setSyncText] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -45,11 +61,61 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
   const [deleteError, setDeleteError] = useState<string | null>(null);
   // Sync feedback and the delete error glide in instead of shoving what
   // follows (native collapse time, lib/motion.ts).
-  const reduceMotion = useReduceMotion();
   useLayoutGlide(syncText ?? "", reduceMotion);
   useLayoutGlide(deleteError ? "delete-error" : "", reduceMotion);
   const email = session.user.email ?? "";
   const deleteConfirmed = confirmsAccountEmail(deleteTyped, email);
+  const name = String(session.user.user_metadata?.full_name ?? session.user.user_metadata?.name ?? "").trim();
+
+  // The page's own arrival and leaving (a dialog's), and the header pull.
+  const [mounted, setMounted] = useState(visible);
+  const [progress] = useState(() => new Animated.Value(0));
+  const [pull] = useState(() => new Animated.Value(0));
+  const [swap] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (visible) {
+      setMounted(true);
+      pull.setValue(0);
+      Animated.timing(progress, { toValue: 1, duration: reduceMotion ? 0 : MOTION_MS.dialog, easing: EASE_OUT, useNativeDriver: true }).start();
+      return;
+    }
+    Animated.timing(progress, { toValue: 0, duration: reduceMotion ? 0 : MOTION_MS.dialogExit, easing: EASE_IN, useNativeDriver: true }).start(
+      ({ finished }) => {
+        if (!finished) return;
+        setMounted(false);
+        setSection("general");
+      },
+    );
+    // reduceMotion is read when the page opens or closes, not watched.
+  }, [visible, progress, pull]);
+  useBackLayer(visible, onClose);
+  const latest = useRef({ onClose, reduceMotion });
+  latest.current = { onClose, reduceMotion };
+  const [headerPan] = useState(() => {
+    const settle = (vy: number) => {
+      if (latest.current.reduceMotion) pull.setValue(0);
+      else Animated.spring(pull, { ...sheetSpringConfig(vy), useNativeDriver: true }).start();
+    };
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 0 && isSheetDrag(g.dx, g.dy),
+      onPanResponderGrant: () => pull.stopAnimation(),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderMove: (_, g) => pull.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_, g) => {
+        if (sheetReleaseAction(Math.max(0, g.dy), g.vy) === "close") latest.current.onClose();
+        else settle(g.vy);
+      },
+      onPanResponderTerminate: () => settle(0),
+    });
+  });
+
+  function choose(next: WebSettingsTab) {
+    if (next === section) return;
+    haptics.selection();
+    setSection(next);
+    swap.setValue(reduceMotion ? 1 : 0);
+    Animated.timing(swap, { toValue: 1, duration: reduceMotion ? 0 : MOTION_MS.state, easing: EASE_OUT, useNativeDriver: true }).start();
+  }
 
   function openDelete() {
     setDeleteTyped("");
@@ -64,14 +130,17 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
     try {
       const result = await deleteMobileAccount({ accessToken: session.access_token, confirmation: deleteTyped });
       if (!result.ok) {
+        haptics.error();
         setDeleteError(result.reason);
         return;
       }
+      haptics.success();
       setDeleteOpen(false);
       // The account is gone on the server; drop this device's sign-in too.
       const { error } = await supabase.auth.signOut({ scope: "local" }).catch(() => ({ error: true }));
-      if (error) Alert.alert("Account deleted", "Close Walkthru and reopen it to finish signing out.");
+      if (error) void notice({ title: "Account deleted", message: "Close Walkthru and reopen it to finish signing out." });
     } catch {
+      haptics.error();
       setDeleteError("Could not complete the request. Check your connection and try again.");
     } finally {
       setDeleting(false);
@@ -83,8 +152,10 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
     try {
       const result = await syncOutbox(session.user.id);
       setSyncText(settingsSyncMessage(result));
+      haptics.success();
     } catch {
       setSyncText("Could not sync. Changes stay queued.");
+      haptics.error();
     } finally {
       setSyncing(false);
     }
@@ -93,12 +164,9 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
   async function openSettings(tab: WebSettingsTab) {
     if (opening.current) return;
     opening.current = true;
-    setLinkFailure(false);
     setOpeningTab(tab);
     try {
-      await Linking.openURL(settingsLink(mobileAppUrl(), mobileReleaseChannel(), tab));
-    } catch {
-      setLinkFailure(true);
+      await openInApp(settingsLink(mobileAppUrl(), mobileReleaseChannel(), tab), colors);
     } finally {
       setOpeningTab(null);
       opening.current = false;
@@ -107,116 +175,202 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
 
   const version = Constants.expoConfig?.version ?? "";
   const channel = mobileReleaseChannel();
+  const linked = linkedProviders(session.user);
+  const plan = typeof session.user.app_metadata?.account_plan === "string" ? session.user.app_metadata.account_plan : "";
+
+  if (!mounted && !visible) return null;
+
+  const webButton = (tab: WebSettingsTab, label = "Open on the web") => (
+    <Button
+      label={label}
+      busy={openingTab === tab}
+      disabled={openingTab !== null && openingTab !== tab}
+      icon={<ExternalLink size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />}
+      onPress={() => void openSettings(tab)}
+    />
+  );
+  const onTheWeb = (tab: WebSettingsTab, what: string) => (
+    <View style={styles.well}>
+      <Text style={type.body}>{what} are set in Walkthru on the web. Check that you’re signed in to the same account there.</Text>
+      {webButton(tab)}
+    </View>
+  );
 
   return (
-    // The inset sits outside the scroller, so the title scrolls away below
-    // the clock instead of under it.
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <ScrollView style={styles.screen} contentContainerStyle={[styles.wrap, {
-        paddingTop: 10,
-        paddingBottom: insets.bottom + 24,
-        paddingLeft: insets.left + 16,
-        paddingRight: insets.right + 16,
-      }]}>
-      <View style={styles.head}>
+    <Animated.View
+      accessibilityViewIsModal
+      onAccessibilityEscape={onClose}
+      pointerEvents={visible ? "auto" : "none"}
+      style={[
+        styles.page,
+        {
+          opacity: progress,
+          transform: [
+            { translateY: pull },
+            { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [DIALOG_SCALE, 1] }) },
+          ],
+        },
+      ]}
+    >
+      <View {...headerPan.panHandlers} style={[styles.header, { paddingTop: insets.top + 14, paddingLeft: insets.left + 18, paddingRight: insets.right + 18 }]}>
+        <Text accessibilityRole="header" style={styles.title}>Settings</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Back to Home"
+          accessibilityLabel="Close settings"
           hitSlop={hitPad(24)}
           onPress={onClose}
-          style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
+          style={({ pressed }) => [styles.close, pressed && !reduceMotion && { transform: [{ scale: PRESS_SCALE }] }]}
         >
-          <ChevronLeft size={20} color={colors.ink} strokeWidth={ICON_STROKE} />
+          <X size={20} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
         </Pressable>
-        <Text accessibilityRole="header" style={type.screenTitle}>Settings</Text>
       </View>
-
-      <SectionLabel>Account</SectionLabel>
-      <View style={styles.card}>
-        <Row label="Signed in as" value={session.user.email ?? "Unknown"} />
-        <Row label="With" value={providerName(session)} last />
-      </View>
-
-      {/* KAL-907: the same Appearance row as Survey's, Plot's and the web's. */}
-      <SectionLabel>Appearance</SectionLabel>
-      <View style={[styles.card, styles.pad]}>
-        <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel="Appearance">
-          {APPEARANCE_OPTIONS.map((option, index) => {
-            const selected = option.value === appearance;
+      <View style={styles.strip}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[styles.stripRow, { paddingLeft: insets.left + 8, paddingRight: insets.right + 8 }]}
+          accessibilityRole="tablist"
+        >
+          {webSettings.map(({ tab, label }) => {
+            const chosen = tab === section;
             return (
               <Pressable
-                key={option.value}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                onPress={() => setAppearance(option.value)}
-                style={({ pressed }) => [
-                  styles.segmentItem,
-                  index > 0 && styles.segmentDivider,
-                  selected && styles.segmentSelected,
-                  pressed && !selected && styles.segmentPressed,
-                ]}
+                key={tab}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: chosen }}
+                accessibilityLabel={label}
+                onPress={() => choose(tab)}
+                style={({ pressed }) => [styles.stripTab, pressed && styles.stripTabPressed]}
               >
-                <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>
-                  {option.label}
-                </Text>
+                <Text style={[styles.stripLabel, chosen && styles.stripLabelChosen]}>{label}</Text>
+                {chosen ? <View style={styles.stripLine} /> : null}
               </Pressable>
             );
           })}
-        </View>
-        <Text style={type.meta}>Match system follows your device. Saved on this device, not on your account.</Text>
+        </ScrollView>
       </View>
+      <Animated.View style={[styles.body, { opacity: swap }]}>
+        <ScrollView
+          contentContainerStyle={[styles.wrap, { paddingBottom: insets.bottom + 24, paddingLeft: insets.left + 16, paddingRight: insets.right + 16 }]}
+        >
+          {section === "general" ? (
+            <>
+              <Text style={styles.sectionLabel}>Profile</Text>
+              <View style={styles.well}>
+                <View style={styles.profile}>
+                  <Avatar id={session.user.id} initials={accountInitials(name, email)} size={40} />
+                  <View style={styles.profileText}>
+                    <Text style={styles.profileName} numberOfLines={1}>{accountDisplayName(name, email)}</Text>
+                    <Text style={type.meta}>{email || "Unknown"}</Text>
+                  </View>
+                </View>
+                {webButton("general", "Edit profile on the web")}
+              </View>
 
-      <SectionLabel>Sync</SectionLabel>
-      <View style={[styles.card, styles.pad]}>
-        <Text style={type.body}>
-          Nodes, notes, photos and recordings save on this device first and send to the web when the device is online.
-        </Text>
-        {syncText ? <Text accessibilityLiveRegion="polite" style={[type.meta, { color: colors.inkSoft }]}>{syncText}</Text> : null}
-        <Button label={syncing ? "Syncing…" : "Sync now"} onPress={() => void syncNow()} disabled={syncing} />
-      </View>
+              {/* KAL-907: the same Appearance row as Survey's, Plot's and the web's. */}
+              <Text style={styles.sectionLabel}>Appearance</Text>
+              <View style={styles.well}>
+                <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel="Appearance">
+                  {APPEARANCE_OPTIONS.map((option, index) => {
+                    const selected = option.value === appearance;
+                    return (
+                      <Pressable
+                        key={option.value}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        onPress={() => setAppearance(option.value)}
+                        style={({ pressed }) => [
+                          styles.segmentItem,
+                          index > 0 && styles.segmentDivider,
+                          selected && styles.segmentSelected,
+                          pressed && !selected && styles.segmentPressed,
+                        ]}
+                      >
+                        <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>
+                          {option.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                <Text style={type.meta}>Match system follows your device. Saved on this device, not on your account.</Text>
+              </View>
 
-      <SectionLabel>Settings on the web</SectionLabel>
-      <View style={[styles.card, styles.pad]}>
-        <Text style={type.body}>These open Walkthru in your browser. Check that you’re signed in to the same account.</Text>
-        {webSettings.map(({ tab, label }) => (
-          <Button
-            key={tab}
-            label={openingTab === tab ? "Opening…" : label}
-            icon={<ExternalLink size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />}
-            disabled={openingTab !== null}
-            onPress={() => void openSettings(tab)}
-          />
-        ))}
-        {linkFailure ? (
-          <Text accessibilityRole="alert" style={type.body}>Could not open the browser. Tap a setting to try again.</Text>
-        ) : null}
-      </View>
+              <Text style={styles.sectionLabel}>Sync</Text>
+              <View style={styles.well}>
+                <Text style={type.body}>
+                  Nodes, notes, photos and recordings save on this device first and send to the web when the device is online.
+                </Text>
+                {syncText ? <Text accessibilityLiveRegion="polite" style={[type.meta, { color: colors.inkSoft }]}>{syncText}</Text> : null}
+                <Button label={syncing ? "Syncing…" : "Sync now"} busy={syncing} onPress={() => void syncNow()} />
+              </View>
 
-      <SectionLabel>About</SectionLabel>
-      <View style={styles.card}>
-        <View style={[styles.pad, styles.logo]}>
-          <WalkthroughLogo size={24} color={colors.ink} />
-        </View>
-        <Row label="Version" value={`${version}${channel === "stable" ? "" : ` · ${channel}`}`} last />
-      </View>
+              <Text style={styles.sectionLabel}>About</Text>
+              <View style={[styles.well, styles.flush]}>
+                <View style={[styles.pad, styles.logo]}>
+                  <WalkthroughLogo size={24} color={colors.ink} />
+                </View>
+                <Row label="Version" value={`${version}${channel === "stable" ? "" : ` · ${channel}`}`} last />
+              </View>
 
-      <StoreLegalLinks />
+              <StoreLegalLinks />
 
-      <Button label="Sign out" kind="danger" onPress={confirmSignOut} style={styles.signOut} />
-      <Button label="Delete account" kind="quiet" onPress={openDelete} />
+              <Text style={styles.sectionLabel}>Account</Text>
+              <View style={[styles.well, styles.flush]}>
+                <AccountRow label="Sign out" note={`Signed in with ${providerName(session)}.`}>
+                  <Button label="Sign out" onPress={() => void confirmSignOut()} />
+                </AccountRow>
+                <AccountRow label="Delete account" note="Deletes the account and everything it owns." last>
+                  <Button label="Delete account" kind="dangerQuiet" onPress={openDelete} />
+                </AccountRow>
+              </View>
+            </>
+          ) : section === "nodes" ? (
+            onTheWeb("nodes", "Node settings")
+          ) : section === "capture" ? (
+            onTheWeb("capture", "Capture & Audio settings")
+          ) : section === "connected" ? (
+            <View style={[styles.well, styles.flush]}>
+              {connectedServices.map(({ provider, label }, index) => (
+                <AccountRow
+                  key={provider}
+                  label={label}
+                  note={provider === "email" ? (linked.has("email") ? email : "Not set up") : linked.has(provider) ? "Linked" : "Not linked"}
+                  last={index === connectedServices.length - 1}
+                >
+                  <Button
+                    label="Manage"
+                    busy={openingTab === "connected"}
+                    disabled={openingTab !== null && openingTab !== "connected"}
+                    onPress={() => void openSettings("connected")}
+                  />
+                </AccountRow>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.well}>
+              {plan ? <Row label="Plan" value={plan.charAt(0).toUpperCase() + plan.slice(1)} last /> : null}
+              <Text style={type.body}>Your plan and workspace are managed in Walkthru on the web.</Text>
+              {webButton("subscription")}
+            </View>
+          )}
+        </ScrollView>
+      </Animated.View>
 
       <SheetModal
         visible={deleteOpen}
         title="Delete account"
         hideDone
+        closeButton={false}
         onClose={() => { if (!deleting) setDeleteOpen(false); }}
         footer={
           <View style={styles.deleteActions}>
-            <Button label="Cancel" kind="quiet" disabled={deleting} onPress={() => setDeleteOpen(false)} />
+            <Button label="Cancel" disabled={deleting} onPress={() => setDeleteOpen(false)} />
             <Button
               label={deleting ? "Deleting…" : "Delete account"}
               kind="danger"
-              disabled={!deleteConfirmed || deleting}
+              busy={deleting}
+              disabled={!deleteConfirmed}
               onPress={() => void deleteAccount()}
             />
           </View>
@@ -228,26 +382,22 @@ export function SettingsTab({ session, onClose }: { session: Session; onClose: (
           have not synced are lost too. This can't be undone.
         </Text>
         <Text style={type.meta}>Type {email || "your email"} to confirm.</Text>
-        <TextInput
+        <TextField
           accessibilityLabel="Type your email to confirm"
           value={deleteTyped}
-          editable={!deleting}
+          busy={deleting}
           onChangeText={(text) => {
             setDeleteTyped(text);
             setDeleteError(null);
           }}
           placeholder="Your email"
-          placeholderTextColor={colors.inkMuted}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
-          keyboardAppearance={theme}
-          style={styles.deleteInput}
         />
         {deleteError ? <Text style={styles.deleteError}>{deleteError}</Text> : null}
       </SheetModal>
-      </ScrollView>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -264,14 +414,52 @@ function Row({ label, value, last }: { label: string; value: string; last?: bool
   );
 }
 
+/** Survey's account rows: words on the left, one button on the right. */
+function AccountRow({ label, note, last, children }: { label: string; note?: string; last?: boolean; children: ReactNode }) {
+  const { type } = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={[styles.row, !last && styles.rowDivider]}>
+      <View style={styles.rowWords}>
+        <Text style={styles.rowLabel}>{label}</Text>
+        {note ? <Text style={type.meta}>{note}</Text> : null}
+      </View>
+      {children}
+    </View>
+  );
+}
+
 const useStyles = makeStyles((colors) => ({
-  screen: { flex: 1, backgroundColor: colors.paperDeep },
-  wrap: { width: "100%", maxWidth: 640, alignSelf: "center", gap: 16 },
-  head: { flexDirection: "row", alignItems: "center", gap: 6, marginLeft: -4 },
-  back: { width: 24, height: 28, alignItems: "center", justifyContent: "center" },
-  backPressed: { transform: [{ scale: 0.88 }] },
-  card: { borderWidth: 1, borderColor: colors.rule, borderRadius: radii.card, backgroundColor: colors.paper },
+  // Survey's phone Settings is the panel colour, over everything, with Home under it.
+  page: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 60, elevation: 30, backgroundColor: colors.paper },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderColor: colors.rule,
+    backgroundColor: colors.paper,
+  },
+  title: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.54, color: colors.ink },
+  close: { width: 24, height: 24, alignItems: "center", justifyContent: "center" },
+  strip: { height: 48, borderBottomWidth: 1, borderColor: colors.rule },
+  stripRow: { alignItems: "stretch" },
+  stripTab: { height: 47, justifyContent: "center", paddingHorizontal: 10 },
+  stripTabPressed: { backgroundColor: colors.pressed },
+  stripLabel: { fontFamily: fonts.semibold, fontSize: 13, color: colors.inkMuted },
+  stripLabelChosen: { color: colors.ink },
+  stripLine: { position: "absolute", left: 10, right: 10, bottom: 0, height: 2, backgroundColor: colors.accent },
+  body: { flex: 1 },
+  wrap: { width: "100%", maxWidth: 640, alignSelf: "center", gap: 12, paddingTop: 16 },
+  sectionLabel: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.inkMuted, marginTop: 4 },
+  // Fields and groups sit in ground wells on the panel page.
+  well: { borderWidth: 1, borderColor: colors.rule, borderRadius: radii.card, backgroundColor: colors.paperDeep, padding: 14, gap: 12 },
+  flush: { padding: 0, gap: 0 },
   pad: { padding: 14, gap: 12 },
+  profile: { flexDirection: "row", alignItems: "center", gap: 12 },
+  profileText: { flex: 1, minWidth: 0, gap: 2 },
+  profileName: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
   logo: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
   row: {
     flexDirection: "row",
@@ -283,19 +471,9 @@ const useStyles = makeStyles((colors) => ({
   },
   rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
   rowValue: { flexShrink: 1, color: colors.ink, fontFamily: fonts.medium },
-  signOut: { marginTop: 8 },
-  deleteActions: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
-  deleteInput: {
-    height: 44,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colors.edge,
-    borderRadius: radius,
-    backgroundColor: colors.paper,
-    fontFamily: fonts.regular,
-    fontSize: 16,
-    color: colors.ink,
-  },
+  rowWords: { flex: 1, minWidth: 0, gap: 2 },
+  rowLabel: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
+  deleteActions: { flex: 1, flexDirection: "row", justifyContent: "flex-end", gap: 8 },
   deleteError: { fontFamily: fonts.regular, fontSize: 13, color: colors.dangerText },
   // The web's Settings segment (Survey's ButtonGroup): one edge line round
   // the row, a line between picks, the chosen pick raised-2 in full ink.
@@ -303,7 +481,7 @@ const useStyles = makeStyles((colors) => ({
     flexDirection: "row",
     borderWidth: 1,
     borderColor: colors.ruleStrong,
-    borderRadius: radius,
+    borderRadius: radii.control,
     overflow: "hidden",
     backgroundColor: colors.paper,
   },

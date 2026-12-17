@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 import { renderHook, act } from "@testing-library/react";
@@ -23,11 +25,14 @@ describe("Walkthru Wave 8 phone pan, zoom, and sidebar fixes (#370, #374, #386, 
     expect(panned.tx).toBe(-40);
   });
 
-  it("docks PinSidebar as a bottom half-sheet on phone so the plan and header stay visible (#370)", () => {
-    expect(SIDEBAR_OUTER_CLASS).toContain("phone:bottom-0");
-    expect(SIDEBAR_OUTER_CLASS).toContain("phone:h-[55%]");
-    expect(SIDEBAR_OPEN_CLASS).toContain("phone:translate-y-0");
-    expect(SIDEBAR_CLOSED_CLASS).toContain("phone:translate-y-full");
+  it("docks PinSidebar as the shared bottom sheet on phone so the plan and header stay visible (#370)", () => {
+    // A phone draws the Node panel in PhoneSheet (Standard and Full heights);
+    // the aside's classes are the desk's side panel only.
+    const panel = readFileSync(path.resolve(__dirname, "pin-layer/pin-sidebar-panel.tsx"), "utf8");
+    expect(panel).toMatch(/<PhoneSheet[\s\S]*?expandable/);
+    expect(SIDEBAR_OUTER_CLASS).not.toContain("phone:");
+    expect(SIDEBAR_OPEN_CLASS).toBe("translate-x-0");
+    expect(SIDEBAR_CLOSED_CLASS).toBe("translate-x-full");
   });
 
   it("anchors zoom + on the active page visible midpoint so phone zoom keeps page 1 in view (#390)", () => {

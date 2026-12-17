@@ -1,5 +1,5 @@
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
-import { glyphFor } from "./template-node-appearance";
+import { DEFAULT_FILL, glyphFor, pickUniqueRingColor } from "./template-node-appearance";
 
 export type TemplateIconMode = "inset" | "fullbleed";
 
@@ -103,12 +103,15 @@ export function buildTemplateAppearanceUpdate({
     trimmedTextColor.length === 0 ? null : trimmedTextColor;
   const trimmedGlyph = state.glyph.trim();
   const patchedGlyph = trimmedGlyph.length === 0 ? null : trimmedGlyph;
+  // "No ring" only means something while there is an icon. Saved without
+  // one, the server would clear the ring, fill and text colour just picked.
+  const effectiveIconMode: TemplateIconMode = iconOnlyMode ? "fullbleed" : "inset";
   const patch: TemplateAppearancePatch = {
     color: effectiveRingColor,
     fill_color: effectiveFillColor,
     text_color: patchedTextColor,
     glyph: patchedGlyph,
-    icon_mode: state.iconMode,
+    icon_mode: effectiveIconMode,
     icon_offset_x: state.iconOffsetX,
     icon_offset_y: state.iconOffsetY,
     icon_scale: state.iconScale,
@@ -125,7 +128,7 @@ export function buildTemplateAppearanceUpdate({
       fillColor: effectiveFillColor,
       textColor: patchedTextColor,
       glyph: patchedGlyph,
-      iconMode: state.iconMode,
+      iconMode: effectiveIconMode,
       iconOffsetX: state.iconOffsetX,
       iconOffsetY: state.iconOffsetY,
       iconScale: state.iconScale,
@@ -147,4 +150,27 @@ export function removeTemplateAppearanceFields(
   delete rest.icon_offset_y;
   delete rest.icon_scale;
   return rest;
+}
+
+/**
+ * Remove icon: the Category goes back to an inset pin. An icon-only one has
+ * no colours left (fullbleed cleared them), so it takes a ring no other
+ * Category in its template wears and a white fill; an inset one keeps its own.
+ */
+export function clearIconUpdate(
+  nodeType: Pick<NodeTypeRecord, "icon_mode" | "color" | "fill_color">,
+  siblings: ReadonlyArray<{ color: string | null }>,
+): {
+  actionPayload: { iconStoragePath: null; iconMode: TemplateIconMode; color?: string; fillColor?: string; textColor?: null };
+  patch: Partial<NodeTypeRecord>;
+} {
+  if (nodeType.icon_mode !== "fullbleed") {
+    return { actionPayload: { iconStoragePath: null, iconMode: "inset" }, patch: { icon_storage_path: null, icon_mode: "inset" } };
+  }
+  const color = nodeType.color || pickUniqueRingColor(siblings);
+  const fillColor = nodeType.fill_color || DEFAULT_FILL;
+  return {
+    actionPayload: { iconStoragePath: null, iconMode: "inset", color, fillColor, textColor: null },
+    patch: { icon_storage_path: null, icon_mode: "inset", color, fill_color: fillColor, text_color: null },
+  };
 }

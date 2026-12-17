@@ -16,21 +16,24 @@ describe("template panel model (KAL-933)", () => {
     expect(templateIsReadOnly(null, "me")).toBe(false);
   });
 
-  it("offers Rename, Duplicate, Share, Delete forever on a template row, each saying why when off", () => {
+  it("offers Rename, Duplicate, Copy, Share, Delete forever on a template row (Survey's order), each saying why when off", () => {
     expect(templateMenuItems({ readOnly: false, atTemplateLimit: false })).toEqual([
-      { action: "rename", label: "Rename…", disabledReason: undefined },
+      { action: "rename", label: "Rename", disabledReason: undefined },
       { action: "duplicate", label: "Duplicate", disabledReason: undefined },
-      { action: "share", label: "Share…", disabledReason: undefined },
-      { action: "delete", label: "Delete forever…", disabledReason: undefined },
+      { action: "copy", label: "Copy", disabledReason: undefined },
+      { action: "share", label: "Share", disabledReason: undefined },
+      { action: "delete", label: "Delete forever", disabledReason: undefined },
     ]);
     const limited = templateMenuItems({ readOnly: false, atTemplateLimit: true });
     expect(limited.find((item) => item.action === "duplicate")?.disabledReason).toMatch(/Free plan limit/);
+    expect(limited.find((item) => item.action === "copy")?.disabledReason).toMatch(/Free plan limit.*copy/);
     expect(limited.find((item) => item.action === "rename")?.disabledReason).toBeUndefined();
     const shared = templateMenuItems({ readOnly: true, atTemplateLimit: false });
     // A shared template can still be duplicated into one's own (Survey).
     expect(shared.find((item) => item.action === "duplicate")?.disabledReason).toBeUndefined();
+    expect(shared.find((item) => item.action === "copy")?.disabledReason).toBeUndefined();
     expect(
-      shared.filter((item) => item.action !== "duplicate").every((item) => item.disabledReason?.startsWith("Only the template owner")),
+      shared.filter((item) => item.action !== "duplicate" && item.action !== "copy").every((item) => item.disabledReason?.startsWith("Only the template owner")),
     ).toBe(true);
   });
 

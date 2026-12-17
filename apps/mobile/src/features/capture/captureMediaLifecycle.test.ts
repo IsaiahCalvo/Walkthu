@@ -21,6 +21,7 @@ vi.mock("react", async () => {
   return createRequire(require.resolve("react-dom/package.json"))("react");
 });
 
+vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
 vi.mock("react-native", async () => {
   const { createElement } = await import("react");
   type Props = { children?: React.ReactNode; accessibilityLabel?: string; onPress?: () => void; onRequestClose?: () => void };
@@ -34,6 +35,7 @@ vi.mock("react-native", async () => {
         typeof children === "function" ? null : children),
     ScrollView: ({ children }: Props) => createElement("div", {}, children),
     StyleSheet: { absoluteFill: {} },
+    PanResponder: { create: () => ({ panHandlers: {} }) },
     Text: ({ children }: Props) => createElement("span", {}, children),
     View: ({ children }: Props) => createElement("div", {}, children),
   };
@@ -58,6 +60,8 @@ vi.mock("lucide-react-native", () => ({ ImageOff: () => null, Play: () => null, 
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
 vi.mock("@/components/ui", () => ({ Button: () => null }));
 vi.mock("./OrphanedRecordingBar", () => ({ OrphanedRecordingBar: () => null }));
+vi.mock("@/components/toastStore", () => ({ toast: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
+vi.mock("@/components/ModalHosts", () => ({ ModalHosts: () => null, modalBack: (close: () => void) => close }));
 
 let root: Root;
 let container: HTMLElement;

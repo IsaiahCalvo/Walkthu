@@ -1,7 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { isInsideOpenLayer } from "./dismiss-rules";
 import { tabStops } from "./menu-keyboard";
+
+/**
+ * Focus outside the dialog but inside another open layer (a list or menu
+ * portaled out of it, on top): that layer keeps its own Tab. Focus on the
+ * page itself, or on nothing, is pulled back into the dialog.
+ */
+function focusInAnotherLayer(dialog: HTMLElement, at: Element | null): boolean {
+  if (!at || dialog.contains(at)) return false;
+  if (at === document.body || at === document.documentElement) return false;
+  return isInsideOpenLayer(at);
+}
 
 /**
  * A dialog keeps focus as Survey's do (#951). Tab and Shift+Tab wrap inside
@@ -45,6 +57,7 @@ export function useDialogFocus(dialogRef: RefObject<HTMLElement | null>, active 
       const stops = tabStops(dialog);
       if (!dialog || !stops.length) return;
       const at = document.activeElement;
+      if (focusInAnotherLayer(dialog, at)) return;
       const first = stops[0];
       const last = stops[stops.length - 1];
       const inside = !!at && dialog.contains(at) && at !== dialog;
@@ -55,4 +68,79 @@ export function useDialogFocus(dialogRef: RefObject<HTMLElement | null>, active 
     },
     [dialogRef],
   );
+}
+
+/** Open modal dialogs, oldest first. Only the last one answers Tab (R5). */
+const openDialogs: object[] = [];
+
+/** How many modal dialogs are open (tests). */
+export function openDialogCount(): number {
+  return openDialogs.length;
+}
+
+/**
+ * The whole focus contract of a modal dialog, as Survey's useFocusTrap gives
+ * DialogCard: while it is up, Tab and Shift+Tab wrap inside `containerRef`
+ * (only the topmost dialog answers, so a dialog over a dialog keeps Tab); if
+ * nothing inside has focus once it is shown, the first control (or
+ * `[data-autofocus]`) takes it; when it goes, focus goes back to what had it
+ * before it opened, unless focus has already moved on to something else that
+ * is still on the page (a dialog that hands over to the next one).
+ *
+ * The opener is noted in the first render, before any effect of the dialog's
+ * own (a field it focuses on mount) has moved focus in.
+ */
+export function useModalTrap(containerRef: RefObject<HTMLElement | null>) {
+  const [opener] = useState<HTMLElement | null>(() =>
+    typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null),
+  );
+  useEffect(() => {
+    const token = {};
+    openDialogs.push(token);
+    const node = containerRef.current;
+    const moveIn = () => {
+      const container = containerRef.current;
+      if (!container || container.contains(document.activeElement)) return;
+      const target = container.querySelector<HTMLElement>("[data-autofocus]") ?? tabStops(container)[0];
+      target?.focus({ preventScroll: true });
+    };
+    moveIn();
+    // Content that arrives a tick late (a portal, a list still loading).
+    const retry = setTimeout(moveIn, 0);
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Tab" || event.defaultPrevented) return;
+      if (openDialogs[openDialogs.length - 1] !== token) return;
+      const container = containerRef.current;
+      if (!container) return;
+      if (focusInAnotherLayer(container, document.activeElement)) return;
+      const stops = tabStops(container);
+      if (!stops.length) {
+        // Nothing to land on: keep focus where it is, never on the page behind.
+        event.preventDefault();
+        return;
+      }
+      const at = document.activeElement;
+      const inside = !!at && container.contains(at);
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      if (event.shiftKey ? !inside || at === first : !inside || at === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      clearTimeout(retry);
+      const index = openDialogs.indexOf(token);
+      if (index !== -1) openDialogs.splice(index, 1);
+      // The node the effect saw: by now React has let go of the ref.
+      const container = node;
+      const at = document.activeElement;
+      const lost = !at || at === document.body || Boolean(container?.contains(at));
+      if (lost && opener && opener !== document.body && opener.isConnected && !container?.contains(opener)) {
+        opener.focus({ preventScroll: true });
+      }
+    };
+  }, [containerRef, opener]);
 }

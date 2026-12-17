@@ -253,12 +253,12 @@ export function TemplateCategoryGrid({
                   onExplain={onExplain}
                   actions={[
                     { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: ACTION_ICONS.duplicate, run: () => onDuplicateSelected?.() },
-                    { key: "move", label: "Move\u2026", verb: "move", icon: ACTION_ICONS.move, can: moveCopyDisabledReason ?? true, run: () => onMoveSelected?.() },
-                    { key: "copy", label: "Copy\u2026", verb: "copy", icon: ACTION_ICONS.copy, can: moveCopyDisabledReason ?? true, run: () => onCopySelected?.() },
-                    { key: "share", label: "Share\u2026", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
+                    { key: "move", label: "Move", verb: "move", icon: ACTION_ICONS.move, can: moveCopyDisabledReason ?? true, run: () => onMoveSelected?.() },
+                    { key: "copy", label: "Copy", verb: "copy", icon: ACTION_ICONS.copy, can: moveCopyDisabledReason ?? true, run: () => onCopySelected?.() },
+                    { key: "share", label: "Share", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
                     {
                       key: "delete",
-                      label: "Delete forever\u2026",
+                      label: "Delete forever",
                       verb: "delete",
                       icon: ACTION_ICONS.delete,
                       danger: true,

@@ -44,7 +44,7 @@ export function NoteConflictBanner({
       </p>
 
       <div className="mt-2 rounded border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-2">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+        <div className="text-[12px] font-semibold text-[var(--text-muted)]">
           Newer saved note
         </div>
         <div

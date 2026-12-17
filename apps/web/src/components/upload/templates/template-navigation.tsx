@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type MouseEvent, type Ref } from "react";
 import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
@@ -16,9 +17,9 @@ import {
   DIALOG_HEAD,
   DIALOG_INPUT,
   DIALOG_LABEL,
-  DIALOG_SCRIM,
   DIALOG_TITLE,
 } from "@/components/dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import {
   BUTTON_PRIMARY,
   LIST_CARD_HEAD,
@@ -133,20 +134,25 @@ export function CreateTemplateForm({
   // the opener; autoFocus would run first and leave nothing to give back to.
   const keepFocus = useDialogFocus(card);
   useLayoutEffect(() => field.current?.focus({ preventScroll: true }), []);
-  // Back closes it, as Cancel does, so the phone's back gesture never leaves
-  // Templates from under it (KAL-931 P4); not while it is creating.
+  // Back closes it, as Cancel does, so the back gesture never leaves
+  // Templates from under it (KAL-931 P4); not while it is creating. On a
+  // phone DialogScrim owns that layer: one layer, so one Back closes it.
+  const phone = usePhoneLayout();
   const pendingRef = useRef(pending);
   useEffect(() => {
     pendingRef.current = pending;
   }, [pending]);
-  useBackLayer(true, () => {
+  useBackLayer(!phone, () => {
     if (!pendingRef.current) onCancel();
   });
   // A dialog over the page, in Survey's dialog look, so naming a new template
   // never pushes the three cards down (KAL-917 tester note).
   return (
-    <div
-      className={`${DIALOG_SCRIM} z-[120]`}
+    <DialogScrim
+      // Escape and back close it, never while it is creating.
+      onClose={onCancel}
+      busy={pending}
+      className="z-[120]"
       onMouseDown={(event) => {
         if (event.target !== event.currentTarget || pending) return;
         // Keep the browser's mousedown focus step from undoing the hand-back
@@ -161,13 +167,7 @@ export function CreateTemplateForm({
         aria-modal="true"
         aria-labelledby="new-template-title"
         className={`${DIALOG_CARD} max-w-[420px]`}
-        onKeyDown={(event) => {
-          keepFocus(event);
-          if (event.key === "Escape" && !event.defaultPrevented) {
-            event.preventDefault();
-            onCancel();
-          }
-        }}
+        onKeyDown={keepFocus}
       >
         <div className={DIALOG_HEAD}>
           <h2 id="new-template-title" className={DIALOG_TITLE}>New template</h2>
@@ -229,7 +229,7 @@ export function CreateTemplateForm({
           </button>
         </div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }
 
@@ -381,10 +381,10 @@ export function TemplateListSidebar({
                     can: duplicateDisabled ? duplicateDisabledReason ?? false : true,
                     run: () => onDuplicateSelected?.(),
                   },
-                  { key: "share", label: "Share\u2026", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
+                  { key: "share", label: "Share", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
                   {
                     key: "delete",
-                    label: "Delete forever\u2026",
+                    label: "Delete forever",
                     verb: "delete",
                     icon: ACTION_ICONS.delete,
                     danger: true,

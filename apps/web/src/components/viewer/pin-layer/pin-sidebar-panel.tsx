@@ -1,5 +1,10 @@
 "use client";
 
+import { commitTypingIn } from "@/components/phone-sheet/sheet-motion";
+import { PhoneSheet } from "@/components/phone-sheet";
+import { createPortal } from "react-dom";
+import { CloseIcon } from "@/components/ui/action-icons";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { MediaFileInput } from "./media-file-input";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, ReactNode, RefObject } from "react";
@@ -120,9 +125,14 @@ export function PinSidebarPanel({
 
   // Closing goes back to the Node's pop-up; focus goes back to its Expand
   // menu when it was in the panel.
+  // On a phone it is a bottom sheet: Back closes it before it leaves the
+  // walk, and a swipe down anywhere on it closes it (Survey's sheets).
+  const phone = usePhoneLayout();
   const closeSidebar = useCallback(() => {
     const aside = asideRef.current;
     const hadFocus = aside?.contains(document.activeElement);
+    // What you were typing (the Tag) is saved before it goes (Survey KAL-461).
+    commitTypingIn(aside);
     const viewer = aside?.closest('[data-testid="walkthrough-viewer"]') ?? document;
     onCloseSidebar();
     if (!hadFocus || !nodeId) return;
@@ -138,6 +148,7 @@ export function PinSidebarPanel({
       if (!focusExpand()) pendingFocus.current.timer = window.setTimeout(focusExpand, 50);
     });
   }, [nodeId, onCloseSidebar]);
+  const lastPhoneSheet = useRef<{ title: ReactNode; body: ReactNode } | null>(null);
 
   // A focus still waiting when the panel unmounts would land on whatever is
   // on screen by then.
@@ -176,7 +187,154 @@ export function PinSidebarPanel({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [closeSidebar, lightboxIndex, nodeId, open]);
 
+  const titleInput = node ? (
+    <NodeTitleInput
+      ref={titleRef}
+      data-testid="sidebar-title"
+      value={titleVal}
+      onValueChange={onTitleChange}
+      onBlur={onTitleBlur}
+      onFocus={onTitleFocus}
+      onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+      }}
+      placeholder="Untitled node"
+      aria-label="Tag"
+      className={SIDEBAR_TITLE_INPUT_CLASS}
+    />
+  ) : null;
+  const body = node ? (
+    <>
+      {/* Lines up with the header's and the sections' left edge. */}
+      {fields ? <div className="px-2">{fields}</div> : null}
+
+      <div className={SIDEBAR_BODY_CLASS}>
+        {/* Two plain buttons in a row, not loose lines of text that read
+            as labels. */}
+        <div className="flex gap-2 border-b-[1px] border-[var(--divider-on-surface-quiet)] px-4 py-2">
+          <button
+            type="button"
+            className={SIDEBAR_ADD_BTN_CLASS}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            Add photo or video
+          </button>
+          <button
+            type="button"
+            className={SIDEBAR_ADD_BTN_CLASS}
+            onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+          >
+            Add audio
+          </button>
+        </div>
+        <MediaFileInput inputRef={fileInputRef} onChange={onFilesSelected} />
+
+        {(nodeMedia.length > 0 || pendingMediaUploads.length > 0) && (
+          <section className={SIDEBAR_SECTION_CLASS}>
+            <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Media</h3>
+            <MediaCarousel
+              items={nodeMedia}
+              thumbSize="full"
+              pendingUploads={pendingMediaUploads}
+              onItemClick={onMediaItemClick}
+              onDeleted={onDeleteMedia}
+            />
+          </section>
+        )}
+
+        {nodeAudio.length > 0 ? (
+          <section className={SIDEBAR_SECTION_CLASS}>
+            <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Audio</h3>
+            <AudioCarousel items={nodeAudio} onDeleted={onDeleteMedia} />
+          </section>
+        ) : !audioLoaded && (activeRecording || latestCompletedRecording) ? (
+          <section className={SIDEBAR_SECTION_CLASS}>
+            <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Audio</h3>
+            <div
+              role="status"
+              data-testid="sidebar-audio-loading"
+              className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
+            >
+              Loading audio…
+            </div>
+          </section>
+        ) : null}
+
+        <section className={SIDEBAR_SECTION_CLASS}>
+          <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Walkthrough audio range</h3>
+          {/* Keyed so an unfinished range can't carry over to the next Node. */}
+          <AudioRangeControls
+            key={node.id}
+            nodeId={node.id}
+            activeRecording={activeRecording}
+            latestCompletedRecording={latestCompletedRecording}
+            audioRanges={audioRanges}
+            audioLoaded={audioLoaded}
+            onSeekToMs={() => playbackSeekRef?.current?.(node.id)}
+          />
+        </section>
+
+        <section className={`${SIDEBAR_SECTION_CLASS} flex-1`}>
+          <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>Notes</h3>
+          {notesConflictBanner}
+          <div className="flex flex-1 flex-col">
+            <DeferredTipTapEditor
+              content={notesContent}
+              placeholder="Type notes for this node…"
+              density="full"
+              onChange={onNotesChange}
+              toolbarLoadout={toolbarLoadout}
+              toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
+              dispatch={dispatch}
+              imageUploadHandler={imageUploadHandler}
+            />
+          </div>
+        </section>
+      </div>
+    </>
+  ) : null;
+  const lightbox = (
+    <MediaLightbox
+      open={lightboxIndex !== null}
+      items={nodeMedia}
+      initialIndex={lightboxIndex ?? 0}
+      onClose={onCloseLightbox}
+    />
+  );
+
+  // On a phone the Node panel is the shared bottom sheet (PhoneSheet), as
+  // Survey's marker sheet: Standard and Full heights, a pull up to Full,
+  // typing grows it to Full and keeps the field above the keyboard
+  // (--app-viewport-*), a swipe down anywhere closes it, it is modal (focus
+  // in, Tab stays inside, Escape and Back close it, focus goes back), and it
+  // slides out still showing the Node it showed.
+  if (showInner) lastPhoneSheet.current = { title: titleInput, body };
+  if (phone) {
+    const shown = showInner ? { title: titleInput, body } : lastPhoneSheet.current;
+    if (typeof document === "undefined") return null;
+    return createPortal(
+      <>
+        {shown ? (
+          <PhoneSheet
+            open={showInner}
+            onClose={closeSidebar}
+            expandable
+            label="Node"
+            closeLabel="Close"
+            testId="pin-sidebar"
+            title={shown.title}
+          >
+            {shown.body}
+          </PhoneSheet>
+        ) : null}
+        {lightbox}
+      </>,
+      document.body,
+    );
+  }
+
   return (
+    <>
     <aside
       ref={asideRef}
       tabIndex={-1}
@@ -192,127 +350,25 @@ export function PinSidebarPanel({
         // screen while the closing sidebar slides out.
         <div ref={contentRef} className="contents">
           <header className={SIDEBAR_HEAD_CLASS}>
-            <NodeTitleInput
-              ref={titleRef}
-              data-testid="sidebar-title"
-              value={titleVal}
-              onValueChange={onTitleChange}
-              onBlur={onTitleBlur}
-              onFocus={onTitleFocus}
-              onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-                if (event.key === "Enter") event.currentTarget.blur();
-              }}
-              placeholder="Untitled node"
-              aria-label="Tag"
-              className={SIDEBAR_TITLE_INPUT_CLASS}
-            />
+            {titleInput}
 
             <button
               type="button"
-              aria-label="Close sidebar"
-              title="Close"
+              aria-label="Collapse menu"
+              data-tip="Collapse menu"
               onClick={closeSidebar}
               className={SIDEBAR_HEAD_BTN_CLASS}
             >
-              ×
+              <CloseIcon />
             </button>
           </header>
 
-          {/* Lines up with the header's and the sections' left edge. */}
-          {fields ? <div className="px-2">{fields}</div> : null}
-
-          <div className={SIDEBAR_BODY_CLASS}>
-            {/* Two plain buttons in a row, not loose lines of text that read
-                as labels. */}
-            <div className="flex gap-2 border-b-[1px] border-[var(--divider-on-surface-quiet)] px-4 py-2">
-              <button
-                type="button"
-                className={SIDEBAR_ADD_BTN_CLASS}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                Add photo or video
-              </button>
-              <button
-                type="button"
-                className={SIDEBAR_ADD_BTN_CLASS}
-                onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
-              >
-                Add audio
-              </button>
-            </div>
-            <MediaFileInput inputRef={fileInputRef} onChange={onFilesSelected} />
-
-            {(nodeMedia.length > 0 || pendingMediaUploads.length > 0) && (
-              <section className={SIDEBAR_SECTION_CLASS}>
-                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>MEDIA</h3>
-                <MediaCarousel
-                  items={nodeMedia}
-                  thumbSize="full"
-                  pendingUploads={pendingMediaUploads}
-                  onItemClick={onMediaItemClick}
-                  onDeleted={onDeleteMedia}
-                />
-              </section>
-            )}
-
-            {nodeAudio.length > 0 ? (
-              <section className={SIDEBAR_SECTION_CLASS}>
-                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>AUDIO</h3>
-                <AudioCarousel items={nodeAudio} onDeleted={onDeleteMedia} />
-              </section>
-            ) : !audioLoaded && (activeRecording || latestCompletedRecording) ? (
-              <section className={SIDEBAR_SECTION_CLASS}>
-                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>AUDIO</h3>
-                <div
-                  role="status"
-                  data-testid="sidebar-audio-loading"
-                  className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
-                >
-                  Loading audio…
-                </div>
-              </section>
-            ) : null}
-
-            <section className={SIDEBAR_SECTION_CLASS}>
-              <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>WALKTHROUGH AUDIO RANGE</h3>
-              {/* Keyed so an unfinished range can't carry over to the next Node. */}
-              <AudioRangeControls
-                key={node.id}
-                nodeId={node.id}
-                activeRecording={activeRecording}
-                latestCompletedRecording={latestCompletedRecording}
-                audioRanges={audioRanges}
-                audioLoaded={audioLoaded}
-                onSeekToMs={() => playbackSeekRef?.current?.(node.id)}
-              />
-            </section>
-
-            <section className={`${SIDEBAR_SECTION_CLASS} flex-1`}>
-              <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>NOTES</h3>
-              {notesConflictBanner}
-              <div className="flex flex-1 flex-col">
-                <DeferredTipTapEditor
-                  content={notesContent}
-                  placeholder="Type notes for this node…"
-                  density="full"
-                  onChange={onNotesChange}
-                  toolbarLoadout={toolbarLoadout}
-                  toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
-                  dispatch={dispatch}
-                  imageUploadHandler={imageUploadHandler}
-                />
-              </div>
-            </section>
-          </div>
+          {body}
         </div>
       )}
-      <MediaLightbox
-        open={lightboxIndex !== null}
-        items={nodeMedia}
-        initialIndex={lightboxIndex ?? 0}
-        onClose={onCloseLightbox}
-      />
+      {lightbox}
     </aside>
+    </>
   );
 }
 

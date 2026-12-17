@@ -15,6 +15,7 @@ vi.mock("react", async () => {
 
 type PagePress = {
   onPress: (event: { nativeEvent: { locationX: number; locationY: number } }) => void;
+  onLongPress: (event: { nativeEvent: { locationX: number; locationY: number } }) => void;
 };
 type Contact = { changedTouches: { id: number; x: number; y: number }[] };
 type Ink = { onTouchesDown: (event: Contact) => void; onTouchesUp: (event: Contact) => void; onTouchesMove: (event: Contact) => void };
@@ -66,6 +67,7 @@ vi.mock("react-native-reanimated", async () => {
       return useRef({ value: initial, get() { return this.value; }, set(value: unknown) { this.value = value; } }).current;
     },
     cancelAnimation: vi.fn(),
+    useAnimatedReaction: vi.fn(),
     defineAnimation(_initial: unknown, factory: () => Animation) {
       const animation = factory();
       animation.reduceMotion = host.reduced;
@@ -86,7 +88,9 @@ vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => (
 vi.mock("@/theme", () => ({}));
 vi.mock("@/lib/planImage", () => ({}));
 vi.mock("@/components/ui", () => ({ Button: () => null }));
-vi.mock("./CategoryChips", () => ({ nodeTypeColor: () => "#aaa" }));
+vi.mock("./CategoryChips", () => ({ nodeTypeColor: () => "#aaa", nodeTypeLook: (nodeType: { name: string }) => ({ name: nodeType.name }) }));
+vi.mock("../templates/useIconUrls", () => ({ useIconUrls: () => ({}) }));
+vi.mock("../templates/NodePin", () => ({ NodePin: () => null }));
 vi.mock("./PlanRaster", () => ({ PlanRaster: (props: unknown) => { host.raster(props); return null; } }));
 vi.mock("./PlanMarks", () => ({ PlanMarks: () => null }));
 vi.mock("./PlanPaper", () => ({ PlanPaper: () => null }));
@@ -284,4 +288,17 @@ it.each([.5, 10, 50] as const)("tracks eraser radius %s in screen points at 4× 
   expect(animated().transform[0].translateX).toBe(132 - eraserRadius);
   flushSync(() => host.ink.onTouchesUp(contact(136)));
   expect(animated().opacity).toBe(0);
+});
+
+it("opens a mark's menu on a hold (Survey's L1), never after a pan", () => {
+  const hold = vi.fn();
+  mount({ onLongPressMark: hold });
+  host.pinch.onTouchesDown({ numberOfTouches: 1 });
+  host.press.onLongPress({ nativeEvent: { locationX: 100, locationY: 50 } });
+  expect(hold).toHaveBeenCalledWith(mark);
+  hold.mockClear();
+  host.pinch.onTouchesDown({ numberOfTouches: 1 });
+  host.pan.onActivate({ x: 120, y: 200 });
+  host.press.onLongPress({ nativeEvent: { locationX: 100, locationY: 50 } });
+  expect(hold).not.toHaveBeenCalled();
 });

@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, AppState, Linking, Modal, Pressable, Text, View } from "react-native";
+import { AppState, Linking, Modal, Pressable, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { X } from "lucide-react-native";
 import { OrphanedRecordingBar } from "./OrphanedRecordingBar";
 import { Button } from "@/components/ui";
+import { toast } from "@/components/toastStore";
+import { ModalHosts, modalBack } from "@/components/ModalHosts";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 
@@ -14,6 +18,7 @@ export function CameraCapture({
   onClose: () => void;
 }) {
   const styles = useStyles();
+  const insets = useSafeAreaInsets();
   const camera = useRef<CameraView>(null);
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const blocked = !permission?.granted && permission?.canAskAgain === false;
@@ -30,7 +35,7 @@ export function CameraCapture({
       if (blocked) await Linking.openSettings();
       else await requestPermission();
     } catch {
-      Alert.alert("Camera access", "Enable camera access for Walkthru in your device settings.");
+      toast.error("Enable camera access for Walkthru in your device settings.");
     }
   }
   const [recording, setRecording] = useState(false);
@@ -71,7 +76,7 @@ export function CameraCapture({
       if (!result?.uri) throw new Error("No photo returned");
       await onCapture({ uri: result.uri, kind: "photo" });
     } catch {
-      if (!closed.current) Alert.alert("Couldn’t take photo", "Try taking the photo again.");
+      if (!closed.current) toast.error("Couldn’t take photo. Try taking the photo again.");
     } finally {
       taking.current = false;
       if (!closed.current) setBusy(false);
@@ -83,7 +88,7 @@ export function CameraCapture({
     if (!recorder || closed.current || taking.current) return;
     if (activeTake.current) {
       try { activeTake.current.stopRecording(); }
-      catch { Alert.alert("Couldn’t stop video", "Try tapping Stop again."); }
+      catch { toast.error("Couldn’t stop video. Try tapping Stop again."); }
       return;
     }
 
@@ -99,7 +104,7 @@ export function CameraCapture({
       setBusy(true);
       await onCapture({ uri: result.uri, kind: "video" });
     } catch {
-      if (!closed.current) Alert.alert("Couldn’t record video", "Try recording again.");
+      if (!closed.current) toast.error("Couldn’t record video. Try recording again.");
     } finally {
       activeTake.current = null;
       taking.current = false;
@@ -108,7 +113,7 @@ export function CameraCapture({
   }
 
   return (
-    <Modal animationType="slide" onRequestClose={closeCamera}>
+    <Modal animationType="slide" onRequestClose={modalBack(closeCamera)}>
       <OrphanedRecordingBar />
       {!permission?.granted ? (
         <View style={styles.permission}>
@@ -119,10 +124,14 @@ export function CameraCapture({
       ) : (
         <View style={styles.container}>
           <CameraView ref={camera} style={styles.camera} mode="video" mute />
-          <View style={styles.controls}>
-            <Pressable onPress={closeCamera} style={({ pressed }) => [styles.side, pressed && styles.pressed]} accessibilityRole="button">
-              <Text style={styles.sideText}>Close</Text>
-            </Pressable>
+          {/* A close × at the top left, clear of the notch. */}
+          <Pressable onPress={closeCamera} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8}
+            style={({ pressed }) => [styles.close, { top: (insets.top ?? 0) + 8, left: 12 }, pressed && styles.pressed]}>
+            <X size={22} color="#ffffff" strokeWidth={1.75} />
+          </Pressable>
+          {recording ? <VideoClock /> : null}
+          <View style={[styles.controls, { paddingBottom: (insets.bottom ?? 0) + 16 }]}>
+            <View style={styles.side} />
             <Pressable
               onPress={() => void takePhoto()}
               disabled={recording || busy}
@@ -145,6 +154,8 @@ export function CameraCapture({
           </View>
         </View>
       )}
+      {/* Toasts and dialogs from the camera or the save show over it, under the close ×. */}
+      <ModalHosts toastTop={52} />
     </Modal>
   );
 }
@@ -158,7 +169,6 @@ const useStyles = makeStyles((colors, type) => ({
     right: 0,
     bottom: 0,
     paddingTop: 18,
-    paddingBottom: 40,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
@@ -178,6 +188,11 @@ const useStyles = makeStyles((colors, type) => ({
   },
   shutterInner: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.ink },
   dim: { opacity: 0.4 },
+  close: { position: "absolute", width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "#141414d9" },
+  clock: { position: "absolute", alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 6,
+    paddingHorizontal: 10, height: 28, borderRadius: 14, backgroundColor: "#141414d9" },
+  clockDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger },
+  clockText: { fontFamily: fonts.semibold, fontSize: 13, color: "#ffffff", fontVariant: ["tabular-nums"] },
   videoDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: colors.danger },
   videoStop: { borderRadius: 2 },
   permission: {
@@ -190,3 +205,21 @@ const useStyles = makeStyles((colors, type) => ({
   },
   permissionText: { ...type.body, textAlign: "center", marginBottom: 6 },
 }));
+
+/** The video's elapsed time with a red dot; the last 10s of the 120s cap count down. */
+function VideoClock() {
+  const styles = useStyles();
+  const insets = useSafeAreaInsets();
+  const [start] = useState(() => Date.now());
+  const [now, setNow] = useState(start);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, []);
+  const seconds = Math.floor((now - start) / 1000);
+  const left = 120 - seconds;
+  return <View style={[styles.clock, { top: (insets.top ?? 0) + 14 }]} accessibilityLiveRegion="polite">
+    <View style={styles.clockDot} />
+    <Text style={styles.clockText}>{left <= 10 ? `${Math.max(0, left)}s left` : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`}</Text>
+  </View>;
+}
