@@ -76,6 +76,35 @@ describe("Home's list extras (KAL-907)", () => {
     expect(extras.sizes.size).toBe(0);
   });
 
+  it("reads this person's labels and Last opened (KAL-907 round 4)", async () => {
+    const supabase = client({
+      walkthrough_labels: {
+        data: [
+          { walkthrough_id: "w1", label: "Urgent" },
+          { walkthrough_id: "w1", label: "Review" },
+          { walkthrough_id: "w1", label: "urgent" },
+        ],
+        error: null,
+      },
+      walkthrough_opens: { data: [{ walkthrough_id: "w1", opened_at: "2026-12-15T09:00:00Z" }], error: null },
+    });
+    const extras = await loadHomeExtras(supabase as never, ["w1", "w2"]);
+    // A to z, each once (any case).
+    expect(extras.labels.get("w1")).toEqual(["Review", "Urgent"]);
+    expect(extras.labels.has("w2")).toBe(false);
+    expect(extras.openedAt.get("w1")).toBe("2026-12-15T09:00:00Z");
+  });
+
+  it("leaves labels and Last opened empty before the round 4 tables exist", async () => {
+    const supabase = client({
+      walkthroughs: { data: [{ id: "w1", created_at: "2026-12-01T00:00:00Z" }], error: null },
+    });
+    const extras = await loadHomeExtras(supabase as never, ["w1"]);
+    expect(extras.labels.size).toBe(0);
+    expect(extras.openedAt.size).toBe(0);
+    expect(extras.createdAt.get("w1")).toBe("2026-12-01T00:00:00Z");
+  });
+
   it("asks nothing for an empty page", async () => {
     const supabase = client({});
     await loadHomeExtras(supabase as never, []);

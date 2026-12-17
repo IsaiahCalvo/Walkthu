@@ -91,27 +91,27 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     const sidebarCount = () => screen.getByTestId("sidebar-home-count").textContent;
     const searchInput = screen.getByPlaceholderText("Search documents");
 
-    expect(heading()).toBe("3 documents");
+    expect(heading()).toBe("3 files");
     expect(sidebarCount()).toBe("3");
 
     // Search matching 2 rows
     fireEvent.change(searchInput, { target: { value: "Pass28" } });
-    expect(heading()).toBe("2 of 3 documents");
+    expect(heading()).toBe("2 of 3 files");
     expect(sidebarCount()).toBe("2");
 
     // Search matching 0 rows
     fireEvent.change(searchInput, { target: { value: "Zorvelxyz" } });
-    expect(heading()).toBe("0 of 3 documents");
+    expect(heading()).toBe("0 of 3 files");
     expect(sidebarCount()).toBe("0");
 
     // Clear via "Clear search"
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
-    expect(heading()).toBe("3 documents");
+    expect(heading()).toBe("3 files");
     expect(sidebarCount()).toBe("3");
 
     // Whitespace-only query keeps full count
     fireEvent.change(searchInput, { target: { value: "   " } });
-    expect(heading()).toBe("3 documents");
+    expect(heading()).toBe("3 files");
     expect(sidebarCount()).toBe("3");
 
     // No status tabs: Home has no All, Draft or Ready filter (KAL-923)
@@ -119,7 +119,7 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     expect(screen.queryByRole("button", { name: "All" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Draft" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Ready" })).toBeNull();
-    expect(heading()).toBe("3 documents");
+    expect(heading()).toBe("3 files");
     expect(sidebarCount()).toBe("3");
   });
 
@@ -132,7 +132,7 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
 
     const searchInput = screen.getByPlaceholderText("Search documents");
     fireEvent.change(searchInput, { target: { value: "Pass28" } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 files");
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("1");
 
     // Navigating away to Settings resets the sidebar badge back to total
@@ -142,7 +142,7 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
 
     // Returning to Documents stays unfiltered and consistent with the badge
     fireEvent.click(screen.getByRole("button", { name: /Documents/i }));
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 documents");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 files");
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
 
     // Same for navigating away to Templates while a search is active

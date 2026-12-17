@@ -137,8 +137,20 @@ function ToolRow({
  * closes it (not while typing), as does the open event. Esc, the close button
  * or a click outside closes it.
  */
-export function KeyboardShortcutsSheet() {
-  const [open, setOpen] = useState(false);
+export function KeyboardShortcutsSheet({
+  openEvent = OPEN_KEYBOARD_SHORTCUTS_EVENT,
+  hotkey = true,
+  initialOpen = false,
+}: {
+  /** The window event that opens it (Home's account menu has its own). */
+  openEvent?: string;
+  /** "?" and ⌘/Ctrl + / toggle it; off for Home's copy, which only the
+   * account menu opens, so the viewer's copy never doubles up with it. */
+  hotkey?: boolean;
+  /** Open as it mounts (Home loads it on the first ask). */
+  initialOpen?: boolean;
+} = {}) {
+  const [open, setOpen] = useState(initialOpen);
   const [listeningTool, setListeningTool] = useState<ToolId | null>(null);
   const [keyError, setKeyError] = useState("");
   const [, setKeysVersion] = useState(0);
@@ -160,7 +172,7 @@ export function KeyboardShortcutsSheet() {
         setOpen(false);
         return;
       }
-      if (!isKeyboardShortcutsKey(event)) return;
+      if (!hotkey || !isKeyboardShortcutsKey(event)) return;
       if (!openRef.current && shouldIgnoreViewerHotkeyTarget(event.target)) return;
       event.preventDefault();
       if (event.repeat) return;
@@ -169,14 +181,14 @@ export function KeyboardShortcutsSheet() {
     const onOpen = () => setOpen(true);
     const onKeysChanged = () => setKeysVersion((version) => version + 1);
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener(OPEN_KEYBOARD_SHORTCUTS_EVENT, onOpen);
+    window.addEventListener(openEvent, onOpen);
     window.addEventListener(TOOL_KEYS_EVENT, onKeysChanged);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener(OPEN_KEYBOARD_SHORTCUTS_EVENT, onOpen);
+      window.removeEventListener(openEvent, onOpen);
       window.removeEventListener(TOOL_KEYS_EVENT, onKeysChanged);
     };
-  }, []);
+  }, [openEvent, hotkey]);
 
   if (!open) return null;
   const apple = isAppleKeyboard();

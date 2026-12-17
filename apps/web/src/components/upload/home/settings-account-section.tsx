@@ -103,14 +103,7 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
 
   return (
     <>
-      <p
-        className="mb-2 max-w-[60ch] text-[12px] leading-[1.5]"
-        style={{ color: "var(--ink-muted)" }}
-      >
-        Your profile, how Walkthru looks, signed-in devices, and the few
-        preferences that follow you everywhere.
-      </p>
-
+      {/* Survey's General starts at Profile, with no paragraph above it. */}
       <SettingsBlock
         title="Profile"
         sub="Your name and email are visible on shared walkthroughs and in audit logs."

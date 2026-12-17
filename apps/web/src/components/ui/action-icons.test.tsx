@@ -28,7 +28,7 @@ describe("one icon for one action (SUITE-RULES, KAL-931)", () => {
   it("draws the same Duplicate, Move, Copy, Share and Delete in Home's and Templates' menus", () => {
     render(
       <>
-        <WalkthroughCardMenu menu={{ walkthroughId: "w", x: 10, y: 10, touch: false }} onAction={vi.fn()} onClose={vi.fn()} />
+        <WalkthroughCardMenu menu={{ walkthroughId: "w", x: 10, y: 10, touch: false }} count={2} extras={["download", "labels"]} onAction={vi.fn()} onClose={vi.fn()} />
         <TemplateItemMenu
           menu={{ id: "c", x: 10, y: 300, touch: false }}
           label="Category actions"
@@ -44,11 +44,19 @@ describe("one icon for one action (SUITE-RULES, KAL-931)", () => {
         />
       </>,
     );
-    const home = screen.getByRole("menu", { name: "Walkthrough actions" });
+    const home = screen.getByRole("menu", { name: "Actions for 2 documents" });
     const templates = screen.getByRole("menu", { name: "Category actions" });
-    const glyph = (menu: HTMLElement, name: RegExp) =>
-      [...menu.querySelectorAll('[role="menuitem"]')].find((row) => name.test(row.textContent ?? ""))?.querySelector("svg")?.innerHTML;
-    for (const name of [/^Duplicate$/, /^Move/, /^Copy/, /^Share/, /^Delete/]) {
+    // The shapes drawn (every path, rect and circle), whatever wraps them.
+    const glyph = (menu: HTMLElement, name: RegExp) => {
+      const svg = [...menu.querySelectorAll('[role="menuitem"]')].find((row) => name.test(row.textContent ?? ""))?.querySelector("svg");
+      if (!svg) return undefined;
+      return [...svg.querySelectorAll("path, rect, circle")]
+        .map((shape) => ["d", "x", "y", "width", "height", "cx", "cy", "r"].map((key) => shape.getAttribute(key) ?? "").join(","))
+        .join("|");
+    };
+    // Home's "Copy to project…" takes Survey's moveTo (menuIconFor maps
+    // "copy to" there); Templates' "Copy…" keeps the copy sheets.
+    for (const name of [/^Duplicate$/, /^Move/, /^Share/, /^Delete/]) {
       expect(glyph(home, name), String(name)).toBeTruthy();
       expect(glyph(templates, name), String(name)).toBe(glyph(home, name));
     }

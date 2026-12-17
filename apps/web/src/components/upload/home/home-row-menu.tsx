@@ -18,6 +18,7 @@ import { useBackLayer } from "@/lib/back-layer";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 import { MoreDots } from "@/components/ui/action-icons";
+import { MenuGlide } from "@/components/ui/menu-glide";
 
 export type RowMenuItem = {
   key: string;
@@ -26,6 +27,8 @@ export type RowMenuItem = {
   danger?: boolean;
   /** Set: the row is off and says why, in its tooltip and on a tap. */
   reason?: string | null;
+  /** A pick among choices (List view): a menuitemradio with aria-checked. */
+  checked?: boolean;
 };
 
 export type RowMenuAt = {
@@ -35,9 +38,13 @@ export type RowMenuAt = {
   touch: boolean;
   /** What opened it (the ⋯ button, the row): focus goes back there. */
   trigger?: HTMLElement | null;
+  /** A button's menu: its right edge sits here, under the button's right
+   * edge, whatever width its words give it (Survey's menuAtButton). */
+  endX?: number;
 };
 
-export const ROW_MENU_WIDTH = 200;
+/** Survey's row menu (.hub-menu): at least 168px, wider when its words are. */
+export const ROW_MENU_WIDTH = 168;
 
 type View = { at: RowMenuAt | null; label: string; items: RowMenuItem[] };
 
@@ -127,18 +134,23 @@ export function HomeRowMenu({
   const y = view.at?.y ?? 0;
   const rows = view.items.length;
   const touch = view.at?.touch ?? false;
+  const endX = view.at?.endX;
+  const x = view.at?.x ?? 0;
   useLayoutEffect(() => {
     const el = menuRef.current;
     if (!el || !open) return;
-    const { height } = el.getBoundingClientRect();
+    const { height, width: measured } = el.getBoundingClientRect();
     const top = Math.max(8, Math.min(y, window.innerHeight - 8 - height));
     el.style.top = `${top}px`;
+    const realWidth = measured || width;
+    const wanted = endX != null ? endX - realWidth : x;
+    el.style.left = `${Math.max(8, Math.min(wanted, window.innerWidth - realWidth - 8))}px`;
     setUp(top < y);
-  }, [open, y, touch, rows]);
+  }, [open, y, x, endX, touch, rows, width]);
 
   const reasonId = useId();
   if (!shown || !view.at) return null;
-  const left = Math.max(8, Math.min(view.at.x, window.innerWidth - width - 8));
+  const left = Math.max(8, Math.min(view.at.endX != null ? view.at.endX - width : view.at.x, window.innerWidth - width - 8));
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Tab") {
@@ -157,27 +169,33 @@ export function HomeRowMenu({
       data-testid={leaving ? undefined : testId}
       data-menu-motion={up ? "up" : ""}
       {...leavingProps(leaving)}
-      className="fixed z-[200] rounded-[8px] border p-1 shadow-[var(--shadow-popover)]"
-      style={{ left, top: view.at.y, width, background: "var(--paper)", borderColor: "var(--rule)" }}
+      // Survey's .hub-menu: 4px in, --surface-2, a 1px line, 8px corners,
+      // the popover shadow; at least `width` wide, wider for longer words.
+      className="fixed z-[200] w-max max-w-[calc(100vw-16px)] rounded-[8px] border p-1 shadow-[var(--shadow-popover)]"
+      style={{ left, top: view.at.y, minWidth: width, background: "var(--surface-2)", borderColor: "var(--border)" }}
       onKeyDown={onKeyDown}
       onContextMenu={(event) => event.preventDefault()}
     >
+      {/* Survey's MenuGlide: one strip glides to the row under the mouse. */}
+      <MenuGlide />
       {view.items.map((item, index) => {
         const off = Boolean(item.reason);
-        const ink = off ? "var(--disabled-ink)" : item.danger ? "var(--danger-text)" : "var(--ink)";
         const describedBy = off ? `${reasonId}-${index}` : undefined;
+        const radio = item.checked !== undefined;
         return (
           <Fragment key={item.key}>
-            {item.danger ? <div role="separator" className="my-1 h-px" style={{ background: "var(--rule)" }} /> : null}
+            {item.danger ? <div role="separator" className="my-1 h-px" style={{ background: "var(--border)" }} /> : null}
             <button
               type="button"
-              role="menuitem"
+              role={radio ? "menuitemradio" : "menuitem"}
+              aria-checked={radio ? item.checked : undefined}
               aria-disabled={off || undefined}
               aria-describedby={describedBy}
               data-menu-item={item.key}
               data-tip={item.reason || undefined}
               data-tip-side={off ? "left" : undefined}
               data-danger={item.danger ? "true" : undefined}
+              data-plain-states=""
               onClick={() => {
                 if (off) {
                   if (item.reason) onExplain?.(item.reason);
@@ -188,14 +206,12 @@ export function HomeRowMenu({
                 close(true);
                 onPick(item.key);
               }}
-              // Keyboard focus is the suite's 2px ring (globals.css), never
-              // the selected fill: --bg-elev-3 means "chosen" only.
-              className={`menu-row flex w-full items-center rounded-[4px] text-left [&_svg]:h-[14px] [&_svg]:w-[14px] ${
-                off ? "cursor-not-allowed" : "cursor-pointer"
-              } ${touch ? "min-h-[44px] text-[14px]" : "h-7 pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:h-auto phone:min-h-[44px] phone:text-[14px]"}`}
-              style={{ color: ink }}
+              // Survey's .hub-menu__item: 28px, 13px words, a 14px glyph in
+              // --text-3 (an empty 14px slot keeps the words in line), 44px to
+              // a finger. Keyboard focus is the suite's 2px ring.
+              className={`hub-menu-row ${item.danger ? "is-danger" : ""} ${off ? "cursor-not-allowed text-[var(--disabled-ink)]!" : ""} ${touch ? "min-h-[44px]!" : ""}`}
             >
-              <span className="inline-flex shrink-0" style={{ color: off || item.danger ? ink : "var(--ink-muted)" }}>{item.icon}</span>
+              {item.icon ?? <span aria-hidden="true" className="inline-block h-[14px] w-[14px] shrink-0" />}
               {item.label}
             </button>
             {off ? <span id={describedBy} hidden>{item.reason}</span> : null}
@@ -223,13 +239,14 @@ export function useRowMenu<T>() {
 /** Where a menu opened by a button sits: under it, right edges lined up. */
 export function menuAtButton(button: HTMLElement, touch: boolean, width = ROW_MENU_WIDTH): RowMenuAt {
   const rect = button.getBoundingClientRect();
-  return { x: rect.right - width, y: rect.bottom + 4, touch, trigger: button };
+  return { x: rect.right - width, endX: rect.right, y: rect.bottom + 4, touch, trigger: button };
 }
 
-/** The one ⋯ look, for every row in Home and Templates: 24px, 44px for a
- * finger, 6px corners, quiet ink that darkens on hover. */
+/** The one ⋮ look, for every row in Home and Templates: Survey's 24px
+ * .hub-icon-btn, 44px for a finger, quiet ink that brightens on hover while
+ * the glyph grows to 112% (88% on a press), never a plate. */
 export const ROW_MORE_BUTTON =
-  "inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11";
+  "home-icon-btn inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11";
 
 /** The ⋯ button at a row's right end: 24px, 44px for a finger. */
 export function RowMoreButton({

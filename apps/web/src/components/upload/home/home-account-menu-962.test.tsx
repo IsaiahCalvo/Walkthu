@@ -27,8 +27,9 @@ it("lifts the side column above the panel beside it, so its account menu shows w
   expect(classes).toContain("sticky");
   expect(classes).toContain("z-10");
   fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
-  const menu = screen.getByRole("button", { name: "Account menu" }).parentElement!.lastElementChild as HTMLElement;
-  expect(menu.className).toContain("w-[270px]");
+  // Survey's 270px card (globals.css .home-account-menu, KAL-907 round 5).
+  const menu = screen.getByTestId("account-menu");
+  expect(menu.className).toContain("home-account-menu");
   // The menu is wider than the column, so it must not be cut by it either.
   expect(classes).not.toContain("overflow-hidden");
   expect(nav.className).toContain("w-[168px]");

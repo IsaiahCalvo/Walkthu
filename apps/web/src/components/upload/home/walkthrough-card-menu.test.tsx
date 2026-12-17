@@ -50,17 +50,23 @@ describe("walkthrough card menu", () => {
     renderHome({ onWalkthroughAction });
     fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    expect(items).toEqual(["Open", "Rename…", "Duplicate", "Share…", "Move to project…", "Copy to project…", "Send to Survey", "Send to Plot", "Delete forever…"]);
-    fireEvent.click(screen.getByRole("menuitem", { name: "Rename…" }));
+    // Survey's rows, order and words (KAL-907 round 5): no Open for a cloud
+    // document, Copy and Paste, Delete last behind a line.
+    expect(items).toEqual(["Rename", "Copy", "Paste", "Add label…", "Download", "Send to Survey", "Send to Plot", "Share", "Move to project…", "Copy to project…", "Delete forever…"]);
+    expect(screen.getByRole("menuitem", { name: "Paste" }).getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
     expect(onWalkthroughAction).toHaveBeenCalledWith("rename", card);
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("offers Duplicate and shows its progress and failure", () => {
+  it("duplicates with Copy then Paste, and shows its progress and failure", () => {
     const onWalkthroughAction = vi.fn();
     renderHome({ onWalkthroughAction });
     fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy" }));
+    expect(onWalkthroughAction).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Paste" }));
     expect(onWalkthroughAction).toHaveBeenCalledWith("duplicate", card);
 
     cleanup();

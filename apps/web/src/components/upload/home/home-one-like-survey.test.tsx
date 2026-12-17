@@ -204,7 +204,7 @@ describe("Shared by me / Shared with me", () => {
   it("lists only the picked view's documents", () => {
     renderIndex({ view: "shared-with-me" });
     expect(listed()).toEqual(["theirs"]);
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 document");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 file");
     cleanup();
     renderIndex({ view: "shared-by-me" });
     expect(listed()).toEqual(["mine-shared"]);
@@ -269,7 +269,7 @@ describe("Survey's search hint and Preview footer", () => {
       "text-[11px]", "font-normal", "text-[var(--ink-muted)]", "bg-[var(--surface-2)]",
       "px-[5px]", "py-px", "rounded-[4px]", "border", "border-[var(--rule)]", "right-[10px]", "phone:hidden",
     ]) expect(hint.className.split(/\s+/)).toContain(cls);
-    expect(hint.className).toContain("JetBrains_Mono");
+    expect(hint.className).toContain("font-[var(--font-mono)]");
     // Never the old light edge line.
     expect(hint.className).not.toContain("border-[var(--edge)]");
     expect(SEARCH_HINT).toBe(hint.className);
@@ -279,13 +279,13 @@ describe("Survey's search hint and Preview footer", () => {
     expect(field.closest("label")!.className).toContain("w-[240px]");
   });
 
-  it("ends the Preview with Open file, then Share and ⋯ as 28px squares, then the double-click hint", () => {
+  it("ends the Preview with Open file, then Share and Download as 28px squares, then the double-click hint", () => {
     const onWalkthroughAction = vi.fn();
     renderIndex({ onWalkthroughAction });
     const pane = screen.getByTestId("walkthrough-preview");
     const footer = within(pane).getByTestId("walkthrough-preview-footer");
     const buttons = within(footer).getAllByRole("button");
-    expect(buttons.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual(["Open file", "Share", "More actions"]);
+    expect(buttons.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual(["Open file", "Share", "Download"]);
     expect(buttons[0].className).toContain("flex-1");
     expect(buttons[0].className).toContain("h-7");
     for (const square of buttons.slice(1)) {

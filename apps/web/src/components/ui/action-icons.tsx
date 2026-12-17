@@ -24,7 +24,9 @@ export type ActionIconName =
   | "restore"
   | "select"
   | "done"
-  | "add";
+  | "add"
+  | "download"
+  | "label";
 
 export const ACTION_GLYPHS: Record<ActionIconName, ReactNode> = {
   duplicate: (
@@ -58,7 +60,13 @@ export const ACTION_GLYPHS: Record<ActionIconName, ReactNode> = {
   delete: (
     <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
   ),
-  rename: <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />,
+  /** Survey's Rename (edit): a pencil on a square. */
+  rename: (
+    <>
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z" />
+    </>
+  ),
   /** Out of a project: a folder with a minus. */
   remove: (
     <>
@@ -88,6 +96,14 @@ export const ACTION_GLYPHS: Record<ActionIconName, ReactNode> = {
     </>
   ),
   add: <path d="M12 5v14M5 12h14" />,
+  // Survey's download and tag (labels) glyphs.
+  download: <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />,
+  label: (
+    <>
+      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+      <circle cx="7.5" cy="7.5" r="1" fill="currentColor" />
+    </>
+  ),
 };
 
 const GLYPH = {
@@ -116,18 +132,21 @@ export const ACTION_ICONS: Record<ActionIconName, ReactNode> = {
   select: icon("select"),
   done: icon("done"),
   add: icon("add"),
+  download: icon("download"),
+  label: icon("label"),
 };
 
 /**
- * The ⋯ of every row's More button and the Select bar's More: three level
- * dots, one radius, on a 16-unit grid (Survey's moreHorizontal).
+ * The More of every row's button and the Select bar's More: Survey's
+ * vertical ⋮ (Icons.jsx more), three r1.5 dots on its 24-unit grid
+ * (KAL-907 round 5: Survey's glyph in all three apps).
  */
 export function MoreDots({ size = 14 }: { size?: number }) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 16 16" fill="currentColor">
-      <circle cx="3.5" cy="8" r="1.4" />
-      <circle cx="8" cy="8" r="1.4" />
-      <circle cx="12.5" cy="8" r="1.4" />
+    <svg aria-hidden="true" data-glyph="more" width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="5" r="1.5" />
+      <circle cx="12" cy="12" r="1.5" />
+      <circle cx="12" cy="19" r="1.5" />
     </svg>
   );
 }

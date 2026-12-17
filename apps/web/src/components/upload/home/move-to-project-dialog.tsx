@@ -14,6 +14,7 @@ import {
   DIALOG_SUB,
   DIALOG_TITLE,
   buttonClass,
+  dialogLeavingProps,
 } from "@/components/dialog-look";
 import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
@@ -81,7 +82,10 @@ export function MoveToProjectDialog({
   onConfirm,
   onClose,
   loadProjects = loadAllProjects,
+  closing = false,
 }: {
+  /** Closed and fading out (KAL-907 round 5). */
+  closing?: boolean;
   count: number;
   /** With one document, its name is the title. */
   itemName?: string;
@@ -118,7 +122,7 @@ export function MoveToProjectDialog({
   const [error, setError] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const trapFocus = useDialogFocus(cardRef);
+  const trapFocus = useDialogFocus(cardRef, !closing);
 
   // A desktop dialog takes the focus at once, on its search (KAL-931 D3).
   // A phone sheet focuses its first button instead: a field would throw up
@@ -267,6 +271,7 @@ export function MoveToProjectDialog({
   return (
     <div
       className={`${DIALOG_SCRIM} z-[210]`}
+      {...dialogLeavingProps(closing)}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget && !busy) onClose();
       }}

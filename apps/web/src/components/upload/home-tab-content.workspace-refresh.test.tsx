@@ -155,7 +155,7 @@ describe("HomeTabContent Workspace team list refresh (#594)", () => {
     );
 
     // Open Subscription tab in Settings
-    fireEvent.click(screen.getByRole("button", { name: "Subscription" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Subscription" }));
 
     // Wait for initial mount fetch to render teammate row as "member"
     const teammateEmail = await screen.findByText("teammate@company.test");

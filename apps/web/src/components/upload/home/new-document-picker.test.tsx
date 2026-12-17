@@ -50,12 +50,12 @@ it("offers direct Plot import, prefers an existing transfer and labels the local
   expect(row("Sent drawing").getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
     .toBe("/import?project=project-1&transfer=transfer-1");
   expect(row("Local drawing").getByText("Saved locally in Plot — open in Plot to sync")).toBeTruthy();
-  expect(row("Local drawing").getByRole("link", { name: "Open in Plot" }).getAttribute("href"))
+  expect(row("Local drawing").getByRole("link", { name: "Open in Plot to export" }).getAttribute("href"))
     .toBe("https://plot.kalvoe.com/?nightly=1&project=project-1&job=local");
   expect(row("Local drawing").queryByRole("link", { name: "Import into Walkthru" })).toBeNull();
 });
 
-it("searches current Survey documents, distinguishes unavailable PDFs and resets the filter for Plot", async () => {
+it("lists current Survey documents at once, Survey's way (no search), marks unavailable PDFs and switches to Plot", async () => {
   db.order.mockResolvedValueOnce({ data: [
     { id: "a", name: "Level 1", file_path: "/test.pdf" },
     { id: "b", name: "Roof plan", file_path: null },
@@ -65,17 +65,15 @@ it("searches current Survey documents, distinguishes unavailable PDFs and resets
   const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
   dialog.open = true;
   dialog.close = () => { dialog.open = false; };
-  fireEvent.click(screen.getByRole("button", { name: "Survey" }));
-  const search = await screen.findByRole("searchbox", { name: "Search Survey documents" });
+  // Survey's box opens on the first app's files.
+  expect(screen.getByRole("button", { name: "Survey" }).getAttribute("aria-pressed")).toBe("true");
+  await screen.findByText("Level 1");
+  expect(screen.queryByRole("searchbox")).toBeNull();
   expect(db.is).toHaveBeenCalledWith("superseded_by", null);
   expect(db.eq).toHaveBeenCalledWith("user_id", "me");
-  fireEvent.change(search, { target: { value: " ROOF " } });
-  expect(screen.queryByText("Level 1")).toBeNull();
   expect(screen.getByText("No PDF is available for this document.")).toBeTruthy();
-  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Import PDF into Walkthru" }).disabled).toBe(true);
-  fireEvent.change(search, { target: { value: "missing" } });
-  expect(screen.getByText("No names match your search.")).toBeTruthy();
+  const roof = within(screen.getByText("Roof plan").closest("li")!);
+  expect(roof.getByRole<HTMLButtonElement>("button", { name: "Import into Walkthru" }).disabled).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Plot" }));
-  await screen.findByText("No Plot drawings in your projects yet.");
-  expect(screen.queryByText("No names match your search.")).toBeNull();
+  await screen.findByText("No Plot jobs in your shared projects.");
 });

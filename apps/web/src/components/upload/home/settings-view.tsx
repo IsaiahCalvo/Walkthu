@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { swapSurface } from "@/lib/surface-swap";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type { SettingsUser } from "./home-types";
 import { ConnectedServices } from "./connected-services";
@@ -9,8 +8,8 @@ import { AccountSection } from "./settings-account-section";
 import { AppearanceSection } from "./settings-appearance-section";
 import { CaptureAudioSection } from "./settings-capture-section";
 import { ManageAccountSection } from "./settings-manage-account-section";
-import { PICK_OFF, PICK_ON } from "./home-control-classes";
-import { DIALOG_CARD, DIALOG_CLOSE, DIALOG_SCRIM } from "@/components/dialog-look";
+import { useDialogFocus } from "@/lib/dialog-focus";
+import { HomeIcon } from "./home-icons";
 
 // ───────────────────────────────────────────────────────────────────────────
 // Settings
@@ -32,7 +31,10 @@ export function SettingsView({
   onSectionChange,
   onWorkspaceChanged,
   onClose,
+  leaving = false,
 }: {
+  /** Closing: it fades out over the dialog exit time (Survey's). */
+  leaving?: boolean;
   user: SettingsUser;
   workspace: OrganizationWorkspace | null;
   section?: SettingsSection;
@@ -58,15 +60,20 @@ export function SettingsView({
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
 
   const closeRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  // Survey's useFocusTrap: Tab stays inside, focus goes back on close.
+  const keepFocus = useDialogFocus(cardRef);
   // The parent passes a fresh onClose each render; read it through a ref so a
   // re-render never pulls focus back to the × (or re-adds the key listener).
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
-  const hasClose = Boolean(onClose);
+  const hasClose = Boolean(onClose) && !leaving;
   useEffect(() => {
     if (!hasClose) return;
+    // The card stays put while it fades out, so the node now is the node then.
+    const card = cardRef.current;
     closeRef.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onCloseRef.current?.();
@@ -78,60 +85,82 @@ export function SettingsView({
       // to your picture, as in Survey. Only when focus was left on nothing,
       // so a StrictMode re-run (the dialog still up) leaves it on the ×.
       const active = document.activeElement;
-      if (active && active !== document.body) return;
+      if (active && active !== document.body && !card?.contains(active)) return;
       document.querySelector<HTMLElement>('button[aria-label="Account menu"]')?.focus({ preventScroll: true });
     };
   }, [hasClose]);
+  const pressedScrim = useRef(false);
 
-  // Survey's Settings (KAL-789, KAL-917): a dialog over Home titled Settings,
-  // with an × at the top right, the sections listed on the left in 32px rows
-  // of 13px words, and each section on the right.
+  // Survey's Settings shell (AccountSettings.css, KAL-907 round 5): the dim
+  // with no blur, a 900px card on --surface-1 at min(760px, 90vh) that grows
+  // in from 0.98 and fades back to it when it closes; a 14px 18px head on
+  // --surface-2 with the 18px/700 title and the 24px ×; a 200px tab column
+  // on --surface-0 (12px 8px, plain 12.5px/500 tabs); each section 18px 24px.
   return (
     <div
-      className={`${DIALOG_SCRIM} z-[120] phone:px-0`}
-      onMouseDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-        // Stop the browser's own mousedown focus step, which would move focus
-        // to the scrim's spot (nothing) after it was handed back to your picture.
-        event.preventDefault();
-        onClose?.();
+      className={`fixed inset-0 z-[120] flex items-center justify-center bg-[var(--scrim)] p-5 [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] phone:p-0 ${leaving ? "[animation:wt-scrim-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]! pointer-events-none" : ""}`}
+      data-plain-states=""
+      data-settings-scrim=""
+      {...(leaving ? { inert: true, "aria-hidden": true } : {})}
+      onPointerDown={(event) => {
+        pressedScrim.current = event.target === event.currentTarget;
+        // Stop the browser's own focus step to the scrim's spot (nothing).
+        if (pressedScrim.current) event.preventDefault();
+      }}
+      // Survey closes on the click (the release), not the press.
+      onClick={(event) => {
+        const scrim = pressedScrim.current && event.target === event.currentTarget;
+        pressedScrim.current = false;
+        if (scrim) onClose?.();
       }}
     >
       <div
+        ref={cardRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-dialog-title"
-        className={`${DIALOG_CARD} flex h-[min(760px,calc(100dvh-140px))] max-w-[900px] flex-col phone:h-[100dvh] phone:rounded-none phone:border-0`}
+        onKeyDown={keepFocus}
+        className={`flex h-[min(760px,90vh)] max-h-[90vh] w-[95%] max-w-[900px] flex-col overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-1)] text-[var(--ink)] shadow-[var(--shadow-dialog)] [animation:wt-dialog-in_var(--motion-dialog)_var(--ease-out)] phone:h-[100dvh] phone:max-h-[100dvh] phone:w-full phone:rounded-none phone:border-0 ${leaving ? "[animation:wt-dialog-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]!" : ""}`}
       >
-        <header className="flex shrink-0 items-center justify-between border-b border-[var(--rule)] px-[18px] py-4">
-          <h1 id="settings-dialog-title" className="text-[18px] font-bold tracking-[-0.015em] text-[var(--ink)]">Settings</h1>
+        <header className="flex shrink-0 items-center justify-between border-b border-[var(--border)] bg-[var(--surface-2)] px-[18px] py-[14px]">
+          <h1 id="settings-dialog-title" className="text-[18px] font-bold leading-[1.4] tracking-[-0.03em] text-[var(--ink)]">Settings</h1>
           {onClose ? (
-            <button ref={closeRef} type="button" aria-label="Close settings" className={DIALOG_CLOSE} onClick={onClose}>
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+            // Survey's .account-settings-close: 24px, a 13px glyph in --text-3
+            // that brightens on hover and shrinks to 88% on a press; no box.
+            <button ref={closeRef} type="button" aria-label="Close settings" data-plain-states="" onClick={onClose}
+              className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--text-3)] hover:text-[var(--ink)] active:text-[var(--ink)] [&>svg]:transition-transform [&>svg]:duration-100 active:[&>svg]:scale-[0.88] active:[&>svg]:duration-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 relative">
+              <HomeIcon name="close" size={13} style={{ width: 13, height: 13 }} />
             </button>
           ) : null}
         </header>
       <div className="grid min-h-0 flex-1 grid-cols-[200px_minmax(0,1fr)] compact:grid-cols-1 compact:grid-rows-[auto_minmax(0,1fr)]">
         <aside
           aria-label="Settings navigation"
-          className="border-r compact:border-b compact:border-r-0"
-          style={{ borderColor: "var(--rule)" }}
+          className="border-r bg-[var(--surface-0)] compact:border-b compact:border-r-0"
+          style={{ borderColor: "var(--border)" }}
         >
           {/* On a phone, and in a window too narrow for the side column (Walkthru
               #1094), the sections scroll sideways in one row, as Home's menu does. */}
-          <div className="sticky top-0 grid gap-0.5 p-2 compact:static compact:flex compact:overflow-x-auto compact:[scrollbar-width:none]">
+          <div role="tablist" aria-orientation="vertical" aria-label="Settings sections" className="sticky top-0 grid gap-0.5 px-2 py-3 compact:static compact:flex compact:overflow-x-auto compact:[scrollbar-width:none]">
             {sections.map((s) => {
               const active = section === s.id;
               return (
                 <button
                   key={s.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   aria-current={active ? "page" : undefined}
+                  data-plain-states=""
                   onClick={() => {
-                    if (s.id !== section) swapSurface("settings", () => setSection(s.id));
+                    if (s.id !== section) setSection(s.id);
                   }}
-                  className={`flex h-8 items-center rounded-[6px] px-2.5 text-left text-[13px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] compact:shrink-0 compact:whitespace-nowrap phone:h-auto phone:min-h-[44px] ${
-                    active ? PICK_ON : PICK_OFF
+                  // Survey's .account-sidebar-btn: 8px 10px, 12.5px/500 in
+                  // --text-3; hover --hover and full ink; picked --surface-3.
+                  className={`flex items-center truncate whitespace-nowrap rounded-[6px] px-2.5 py-2 text-left text-[12.5px] font-medium leading-[1.2] transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-[44px] compact:shrink-0 phone:min-h-[44px] ${
+                    active
+                      ? "cursor-default bg-[var(--surface-3)] text-[var(--ink)]"
+                      : "cursor-pointer text-[var(--text-3)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
                   }`}
                 >
                   {s.label}
@@ -142,7 +171,9 @@ export function SettingsView({
         </aside>
 
         <main
-          className="min-h-0 min-w-0 overflow-y-auto px-6 py-5 compact:px-4"
+          role="tabpanel"
+          aria-label={currentLabel}
+          className="min-h-0 min-w-0 overflow-y-auto bg-[var(--surface-1)] px-6 py-[18px] compact:px-4"
           data-surface="settings"
           data-surface-current=""
         >

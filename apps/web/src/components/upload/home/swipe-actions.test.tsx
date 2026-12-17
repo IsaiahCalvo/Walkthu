@@ -3,8 +3,10 @@ import { cleanup, createEvent, fireEvent, render, screen } from "@testing-librar
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SWIPE_ACTION_WIDTH,
+  fullSwipeThreshold,
   releaseVelocity,
   settleSwipe,
+  splitSwipeSides,
   swipeIntent,
   swipeOffset,
 } from "./swipe-actions";
@@ -12,29 +14,45 @@ import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
 
 afterEach(cleanup);
 
-describe("swipe rules (Survey's swipeActions)", () => {
+describe("swipe rules (Survey's swipeActions, KAL-907 round 5)", () => {
   it("takes the gesture only after a clear sideways move", () => {
     expect(swipeIntent(4, 2)).toBeNull();
     expect(swipeIntent(-12, 3)).toBe("swipe");
     expect(swipeIntent(5, 14)).toBe("scroll");
   });
 
-  it("slides left only, and past the actions it follows the finger less", () => {
-    expect(swipeOffset(0, 30, 256)).toBe(0);
-    expect(swipeOffset(0, -100, 256)).toBe(-100);
-    expect(swipeOffset(-256, 40, 256)).toBe(-216);
-    const past = swipeOffset(0, -356, 256, 360);
-    expect(past).toBeLessThan(-256);
-    expect(past).toBeGreaterThan(-356);
+  it("keeps one action a side: Delete on the right, the lead on the left", () => {
+    const list = [
+      { key: "share" },
+      { key: "duplicate" },
+      { key: "move" },
+      { key: "delete", danger: true },
+    ];
+    expect(splitSwipeSides(list, "share")).toEqual({ leading: [{ key: "share" }], trailing: [{ key: "delete", danger: true }] });
+    expect(splitSwipeSides(list).leading).toEqual([{ key: "duplicate" }]);
+    // A blocked action never slides in from the left.
+    expect(splitSwipeSides([{ key: "share", reason: "No" }], "share").leading).toEqual([]);
   });
 
-  it("opens past half the actions, or on a flick", () => {
-    expect(settleSwipe(-140, 0, 256)).toBe("open");
-    expect(settleSwipe(-100, 0, 256)).toBe("shut");
-    expect(settleSwipe(-20, -1200, 256)).toBe("open");
-    expect(settleSwipe(-250, 1200, 256)).toBe("shut");
+  it("follows the finger to the whole row on a side that can full-swipe, else to one block", () => {
+    const sides = { leading: [{ key: "share" }], trailing: [{ key: "delete", danger: true, reason: "No" }], rowWidth: 360 };
+    expect(SWIPE_ACTION_WIDTH).toBe(76);
+    expect(swipeOffset(200, sides)).toBe(200);
+    const past = swipeOffset(-200, sides);
+    expect(past).toBeLessThan(-76);
+    expect(past).toBeGreaterThan(-200);
+    expect(swipeOffset(-50, { leading: [{ key: "share" }], trailing: [] })).toBe(0);
+    expect(fullSwipeThreshold(1, 360)).toBeCloseTo(201.6);
+  });
+
+  it("opens past half the block, runs on an armed full swipe or a hard throw", () => {
+    const base = { count: 1, rowWidth: 360, full: true, armed: false };
+    expect(settleSwipe({ ...base, offset: -50, velocity: 0 })).toBe("open");
+    expect(settleSwipe({ ...base, offset: -30, velocity: 0 })).toBe("close");
+    expect(settleSwipe({ ...base, offset: -230, velocity: 0, armed: true })).toBe("full");
+    expect(settleSwipe({ ...base, offset: 120, velocity: 1500 })).toBe("full");
+    expect(settleSwipe({ ...base, offset: -230, velocity: 0, armed: true, full: false })).toBe("open");
     expect(releaseVelocity([{ x: 100, t: 0 }, { x: 60, t: 50 }])).toBe(-800);
-    expect(releaseVelocity([{ x: 100, t: 0 }, { x: 60, t: 2 }])).toBe(0);
     expect(releaseVelocity([{ x: 1, t: 0 }])).toBe(0);
   });
 });
@@ -62,17 +80,17 @@ function swipe(row: HTMLElement, to: number, pointerId = 1, dy = 1) {
 }
 
 describe("SwipeActionsRow", () => {
-  it("opens on a left swipe, runs an action and shuts", () => {
+  it("opens on a right swipe to Share, runs it and shuts", () => {
     const run = vi.fn();
     const onRowClick = vi.fn();
     render(
-      <SwipeActionsRow actions={actions(run)}>
+      <SwipeActionsRow actions={actions(run)} lead="share">
         <button type="button" onClick={onRowClick}>Row</button>
       </SwipeActionsRow>,
     );
     const row = document.querySelector("[data-swipe-row]") as HTMLElement;
     expect(screen.queryByTestId("swipe-actions")).toBeNull();
-    swipe(row, -2 * SWIPE_ACTION_WIDTH);
+    swipe(row, 60);
     expect(row.getAttribute("data-swipe-open")).toBe("true");
     // The click that ends a swipe never reaches the row.
     fireEvent.click(screen.getByText("Row"));
@@ -90,7 +108,7 @@ describe("SwipeActionsRow", () => {
       </SwipeActionsRow>,
     );
     const row = document.querySelector("[data-swipe-row]") as HTMLElement;
-    swipe(screen.getByRole("button", { name: "Drag" }), -2 * SWIPE_ACTION_WIDTH);
+    swipe(screen.getByRole("button", { name: "Drag" }), -SWIPE_ACTION_WIDTH);
     expect(row.getAttribute("data-swipe-open")).toBeNull();
   });
 
@@ -102,7 +120,7 @@ describe("SwipeActionsRow", () => {
         <span>Row</span>
       </SwipeActionsRow>,
     );
-    swipe(document.querySelector("[data-swipe-row]") as HTMLElement, -200);
+    swipe(document.querySelector("[data-swipe-row]") as HTMLElement, -60);
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     expect(run).not.toHaveBeenCalled();
     expect(onExplain).toHaveBeenCalledWith("Not yours to delete");
@@ -115,9 +133,9 @@ describe("SwipeActionsRow", () => {
       </SwipeActionsRow>,
     );
     const row = document.querySelector("[data-swipe-row]") as HTMLElement;
-    swipe(row, -40);
+    swipe(row, -20);
     expect(row.getAttribute("data-swipe-open")).toBeNull();
-    swipe(row, -200);
+    swipe(row, -60);
     expect(row.getAttribute("data-swipe-open")).toBe("true");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(row.getAttribute("data-swipe-open")).toBeNull();

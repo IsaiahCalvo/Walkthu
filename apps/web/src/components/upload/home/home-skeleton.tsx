@@ -9,12 +9,12 @@
  * column heads, rows of the same height on the same columns, and the
  * Preview at the same width, so nothing moves when the documents land.
  */
+import { useRef } from "react";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import {
   DOCUMENT_EXPORT,
   LEDGER_HEAD,
-  DOCUMENT_ROW, DOCUMENT_PICTURE, DOCUMENT_FILE,
-  ledgerGridClass,
+  DOCUMENT_ROW_BUTTON, DOCUMENT_ROW_GRID, DOCUMENT_PICTURE, DOCUMENT_FILE,
   PAGE_CARD,
   DOCUMENT_HEAD,
   DOCUMENT_TITLE_ROW,
@@ -27,7 +27,7 @@ import {
 import { HomeSearchField } from "./home-search-field";
 import { EditorialSidebar } from "./home-sidebar";
 import { useHomePhone } from "./home-pointer";
-import { ROW_PICTURE_HEIGHT } from "../walkthrough-thumbnail";
+import { DENSITY_ROW, homeLedgerColumns, useContentWidth, useHomeColumns, useHomeDensity, type LedgerColumns } from "./home-columns";
 
 const ROWS = 7;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -48,6 +48,15 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
   // screen, and the rows take the columns they will have; a card too narrow
   // for it drops it by the same container query (globals.css home-docs).
   const preview = !useHomePhone() && previewWanted;
+  // The saved list size and columns (KAL-907 round 4), measured on the same
+  // scroll box as the loaded list, so the rows land where these stand.
+  const [density] = useHomeDensity();
+  const [shown] = useHomeColumns();
+  const listRef = useRef<HTMLDivElement>(null);
+  const width = useContentWidth(listRef);
+  const rowDensity = density === "tiles" ? "medium" : density;
+  const row = DENSITY_ROW[rowDensity];
+  const columns = homeLedgerColumns({ width, shown, thumb: row.thumb });
   return (
     <div className="flex h-full min-h-0 phone:flex-col" data-testid="home-skeleton">
       <EditorialSidebar
@@ -69,8 +78,13 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
             <h1 className={`${PAGE_TITLE} phone:text-[22px]`}>Documents</h1>
             <div className={DOCUMENT_COUNT} data-testid="home-skeleton-count">
               <Skeleton label="Loading documents…" className="flex items-center">
-                <SkeletonBlock w={78} h={9} />
+                <SkeletonBlock w={46} h={9} />
               </Skeleton>
+              {/* Filter and Select's 24px boxes, glyph-sized blocks in them. */}
+              <span aria-hidden="true" className="inline-flex items-center gap-2.5" data-testid="home-skeleton-count-buttons">
+                <span className="inline-grid h-6 w-6 place-items-center"><SkeletonBlock w={14} h={14} /></span>
+                <span className="inline-grid h-6 w-6 place-items-center"><SkeletonBlock w={16} h={16} /></span>
+              </span>
             </div>
           </div>
           {/* The loaded head's own controls, unseen, so the head is its height. */}
@@ -87,46 +101,17 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         </header>
         <section
           aria-hidden="true"
-          className={`mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:mx-2.5 phone:my-2 phone:rounded-[10px] ${
+          className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:m-0 phone:rounded-none phone:border-0 phone:bg-transparent ${
             preview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
           }`}
           data-home-card=""
           data-testid="home-skeleton-card"
         >
-          <Skeleton label="Loading documents…" className="home-ledger-scroll min-h-0 min-w-0 overflow-hidden">
-            <div className={`${LEDGER_HEAD} ${ledgerGridClass(preview)} phone:hidden`} data-testid="home-skeleton-head">
-              <span />
-              <span />
-              <Line className="px-[14px]" w={22} h={8} />
-              <Line className="home-col-project pr-3" w={40} h={8} />
-              <Line className="home-col-edited" w={52} h={8} />
-              <Line className="home-col-size" w={22} h={8} />
-              <span />
-            </div>
-            {range(ROWS).map((i) => (
-              <div key={i} className={`${DOCUMENT_ROW} ${ledgerGridClass(preview)}`} data-testid="home-skeleton-row">
-                <span className="px-2 empty:px-0 phone:px-0" />
-                <span className={DOCUMENT_PICTURE}>
-                  <SkeletonBlock w={23} h={ROW_PICTURE_HEIGHT} paper />
-                </span>
-                <span className={DOCUMENT_FILE}>
-                  <Line className="text-[13px] font-semibold" w={skeletonWidth(i)} h={11} />
-                  <Line className="hidden text-[12px] leading-[1.4] phone:block" w={skeletonWidth(i + 3, 0.6)} />
-                </span>
-                <span className="home-col-project min-w-0 py-3 pr-3 text-[12px]">
-                  <Line w={skeletonWidth(i + 5, 0.7)} />
-                </span>
-                <span className="home-col-edited min-w-0 py-[10px] text-[11px] leading-[1.35]">
-                  <Line w={44} h={8} />
-                  <Line w={64} h={8} />
-                </span>
-                <span className="home-col-size min-w-0 py-3 text-[11px]">
-                  <Line w={36} h={8} />
-                </span>
-                <span className="phone:hidden" />
-              </div>
-            ))}
-          </Skeleton>
+          <div ref={listRef} className="home-ledger-scroll min-h-0 min-w-0 overflow-hidden">
+            <Skeleton label="Loading documents…">
+              {density === "tiles" ? <SkeletonTiles /> : <SkeletonList columns={columns} density={rowDensity} />}
+            </Skeleton>
+          </div>
           {preview ? (
             <aside
               className="box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
@@ -148,8 +133,17 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
                   <SkeletonBlock w="100%" h="100%" paper />
                 </div>
               </div>
+              {/* The loaded facts: Last edited, Created, Last opened, Labels. */}
+              <div className="mt-3.5 grid flex-none gap-2.5" data-testid="home-skeleton-preview-facts">
+                {[56, 44, 60, 38].map((w, i) => (
+                  <div key={i} className="min-w-0">
+                    <Line className="text-[11px] leading-[1.4]" w={w} h={8} />
+                    <Line className="mt-[3px] text-[12px] leading-normal" w={i === 3 ? 64 : 80} h={8} />
+                  </div>
+                ))}
+              </div>
               <div className="min-h-0 flex-1" />
-              {/* The loaded footer's boxes: Open file, then Share and ⋯. */}
+              {/* The loaded footer's boxes: Open file, then Share and Download. */}
               <div className="mt-3.5 flex h-7 flex-none gap-2" data-testid="home-skeleton-preview-footer">
                 <span className="min-w-0 flex-1"><SkeletonBlock w="100%" h={28} style={{ borderRadius: 6 }} /></span>
                 <SkeletonBlock w={28} h={28} style={{ borderRadius: 6 }} />
@@ -164,5 +158,78 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         </section>
       </main>
     </div>
+  );
+}
+
+const HEAD_WIDTH: Record<LedgerColumns["keys"][number], number> = {
+  project: 40, opened: 56, created: 44, edited: 52, size: 22, labels: 34,
+};
+
+/** The list's heads and rows as the loaded list draws them: the same grid,
+ * the same padding for the list size, a block where each cell's words go. */
+function SkeletonList({ columns, density }: { columns: LedgerColumns; density: keyof typeof DENSITY_ROW }) {
+  const row = DENSITY_ROW[density];
+  return (
+    <>
+      <div className={`${LEDGER_HEAD} grid items-center phone:hidden`} style={{ gridTemplateColumns: columns.template }} data-testid="home-skeleton-head">
+        <span />
+        <span />
+        <Line className="px-[14px]" w={22} h={8} />
+        {columns.keys.map((key) => <Line key={key} className="pr-2" w={HEAD_WIDTH[key]} h={8} />)}
+        <span />
+      </div>
+      {range(ROWS).map((i) => (
+        <div key={i} className={`grid ${DOCUMENT_ROW_GRID}`} style={{ gridTemplateColumns: columns.template }} data-testid="home-skeleton-row" data-density={density}>
+          <div className={`col-span-full row-start-1 grid grid-cols-subgrid items-center ${DOCUMENT_ROW_BUTTON}`} style={{ minHeight: density === "large" ? row.height : undefined }}>
+            <span className="px-2 empty:px-0 phone:px-0" />
+            <span className={DOCUMENT_PICTURE}>
+              <SkeletonBlock w={Math.round(row.thumb * 0.77)} h={row.thumb} paper />
+            </span>
+            <span className={DOCUMENT_FILE} style={{ paddingTop: row.pad, paddingBottom: row.pad }}>
+              <Line className="text-[13px] font-semibold leading-[1.2]" w={skeletonWidth(i)} h={11} />
+              <Line className="hidden text-[12px] leading-[1.4] phone:block" w={skeletonWidth(i + 3, 0.6)} />
+            </span>
+            {columns.keys.map((key) => key === "edited" && density !== "compact" ? (
+              <span key={key} className="min-w-0 py-1.5 text-[11px] leading-[1.35] phone:hidden">
+                <Line w={44} h={8} />
+                <Line w={64} h={8} />
+              </span>
+            ) : key === "labels" ? (
+              <span key={key} className="flex h-[26px] min-w-0 items-center pr-2 phone:hidden" />
+            ) : (
+              <span key={key} className="min-w-0 pr-2 text-[11px] phone:hidden">
+                <Line w={key === "project" ? skeletonWidth(i + 5, 0.7) : 40} h={8} />
+              </span>
+            ))}
+            <span className="phone:hidden" />
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** Tiles' cards while the list loads: the 150px picture and two lines. */
+function SkeletonTiles() {
+  return (
+    <>
+      <div className={`${LEDGER_HEAD} grid items-center phone:hidden`} style={{ gridTemplateColumns: "minmax(0, 1fr) 36px" }} data-testid="home-skeleton-head">
+        <Line className="px-[14px]" w={180} h={8} />
+        <span />
+      </div>
+      <div className="home-tiles" data-testid="home-skeleton-tiles">
+        {range(6).map((i) => (
+          <div key={i} className="home-tile">
+            <span className="home-tile__thumb"><SkeletonBlock w="100%" h="100%" paper /></span>
+            <span className="home-tile__foot">
+              <span className="home-tile__text">
+                <Line className="text-[12px] leading-[1.4]" w={skeletonWidth(i)} h={10} />
+                <Line className="mt-0.5 text-[11px] leading-[1.4]" w={skeletonWidth(i + 2, 0.6)} h={8} />
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }

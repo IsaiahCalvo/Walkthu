@@ -20,7 +20,7 @@ function tabClass(active: boolean) {
     "relative flex h-8 pointer-coarse:h-11 max-md:h-11 items-center border-r border-r-[var(--border-1)] border-t-2 px-[10px] text-[12px] select-none";
   return active
     ? base +
-        " border-t-[var(--accent)] bg-[var(--bg-elev-2)] text-[var(--text-primary)] font-medium"
+        " border-t-[var(--accent)] bg-[var(--surface-2)] text-[var(--text-primary)] font-medium"
     : base +
         " border-t-transparent bg-[var(--bg-chrome)] text-[var(--text-muted)] hover:bg-[var(--hover)] active:bg-[var(--pressed)]";
 }
