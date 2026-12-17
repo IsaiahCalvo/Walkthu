@@ -72,6 +72,37 @@ describe("PhoneSheet", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it("takes no keys while it slides out: inert, and a second Escape closes nothing again", async () => {
+    const onClose = vi.fn();
+    render(<Harness onClose={onClose} />);
+    const sheet = screen.getByRole("dialog");
+    fireEvent.keyDown(sheet, { key: "Escape" });
+    fireEvent.keyDown(sheet, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(sheet.getAttribute("data-phase")).toBe("closing"));
+    expect(sheet.hasAttribute("inert")).toBe(true);
+    fireEvent.click(screen.getByTestId("sheet-backdrop"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("hears a later close when its owner refused the first (busy)", async () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn();
+    render(
+      <PhoneSheet open onClose={onClose} label="Save" title="Saving" testId="busy">
+        <button type="button">Wait</button>
+      </PhoneSheet>,
+    );
+    await act(async () => {});
+    fireEvent.keyDown(screen.getByTestId("busy"), { key: "Escape" });
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    fireEvent.keyDown(screen.getByTestId("busy"), { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
   it("keeps Tab inside the sheet", async () => {
     render(<Harness />);
     const apply = screen.getByRole("button", { name: "Apply" });

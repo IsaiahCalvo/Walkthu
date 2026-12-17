@@ -148,7 +148,23 @@ export function PhoneSheet({
     setDetentState(next);
   }, []);
 
+  const phaseRef = useRef<Phase>(phase);
+  /** Close was asked and the owner has not opened it again since. */
+  const closeAsked = useRef(false);
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
+
   const requestClose = useCallback((velocity = 0) => {
+    // A sheet already sliding out is gone: a second Escape, Enter or tap
+    // never closes it again (or closes what is under it).
+    if (phaseRef.current === "closing" || phaseRef.current === "closed" || closeAsked.current) return;
+    // Until the owner's answer lands (it closes in the next render, or
+    // refuses and stays open), a second ask in the same moment is the same ask.
+    closeAsked.current = true;
+    window.setTimeout(() => {
+      closeAsked.current = false;
+    }, 100);
     // What you were typing is saved before the sheet goes (Survey KAL-461).
     commitTypingIn(sheetRef.current);
     flingRef.current = velocity;
@@ -157,6 +173,8 @@ export function PhoneSheet({
 
   // open drives the phase; the sheet stays mounted while it slides out.
   useEffect(() => {
+    // Opened (again): a close may be asked anew.
+    if (open) closeAsked.current = false;
     queueMicrotask(() => {
       setPhase((current) => {
         if (open) return current === "open" || current === "entering" ? current : "entering";
@@ -603,6 +621,9 @@ export function PhoneSheet({
         tabIndex={-1}
         className="phone-sheet"
         data-phase={phase}
+        // Leaving, it takes no keys and no presses: nothing on it can be
+        // pressed (Enter) or closed again (Escape) while it slides out.
+        inert={phase === "closing" || undefined}
         data-size={tall ? "tall" : undefined}
         data-detent={expandable ? detent : undefined}
         data-testid={testId}
