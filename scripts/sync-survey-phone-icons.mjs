@@ -14,7 +14,7 @@ const names = {
   measure: "tapeMeasure", node: "record-node", more: "more", moreHorizontal: "moreHorizontal",
   back: "chevronLeft", previous: "chevronLeft", next: "chevronRight", down: "chevronDown",
   undo: "undo", redo: "redo", pages: "pages", search: "search", bookmarks: "bookmark",
-  notes: "note", media: "image", audio: "mic", summary: "document", nodes: "annotations",
+  notes: "note", media: "image", audio: "mic", summary: "document", nodes: "annotations", annotations: "annotations",
   sync: "rotate", category: "tag", close: "close", plus: "plus", share: "share", history: "history",
   check: "check", camera: "camera", spaces: "spaces", insert: "insertGroup",
   pen: "pen", highlighter: "highlighter", rectangle: "rect", ellipse: "ellipse", cloud: "shapeCloud",

@@ -154,6 +154,8 @@ export function PlanView({
     rotating?: boolean;
     endRotation?: () => void;
     actions?: SelectionActions;
+    /** A sheet is open over the selection: the quick bar steps aside. */
+    barHidden?: boolean;
   };
   drawTool?: DrawTool;
   eraserRadius?: EraserRadius;
@@ -807,6 +809,7 @@ export function PlanView({
           changed={draft !== adjusting.stroke} page={pageSize} box={box} zoom={transform}
           view={{ width: frame.width, height: frame.height, rotation }}
           readOnly={adjustment.readOnly} rotating={adjustment.rotating} endRotation={adjustment.endRotation} actions={adjustment.actions}
+          barHidden={adjustment.barHidden}
           preview={stroke => {
             adjustment.onChange?.(stroke !== adjusting.stroke);
             setEdit({ original: adjusting, stroke });

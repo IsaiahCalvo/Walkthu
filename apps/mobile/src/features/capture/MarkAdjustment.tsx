@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { PanResponder, Pressable, Text, TextInput, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { useTheme } from "@/appearance";
 import { Button } from "@/components/ui";
 import { SurveyIcon } from "@/components/SurveyIcon";
-import { Copy, Trash2 } from "lucide-react-native";
+import { Copy, MessageSquare, Trash2 } from "lucide-react-native";
+import type { PopoverAnchor } from "./PlanPopover";
 import { adjustmentGrips, closestGrip, handlePosition, dragMark, quickBarPlace, twoTouchFrame, type Grip, type MarkView } from "./adjustMarkGeometry";
 import { turnPoint } from "@/lib/planLayout";
 import { degrees, rotateMark, rotationPosition, rotationCenter } from "./markRotation";
@@ -134,7 +135,7 @@ export type PlanPassThrough = {
 // is not for the mark: a touch off the stroke taps or pans the plan, and a
 // second finger anywhere pinches it (review 2, item 4).
 function MoveArea({ anchors, drag: dragState, onTap, onHold, plan, ...props }: Props & {
-  anchors: Anchor[]; drag: DragState; onTap: () => void; onHold: () => void; plan?: PlanPassThrough;
+  anchors: Anchor[]; drag: DragState; onTap: () => void; onHold: (at?: PopoverAnchor) => void; plan?: PlanPassThrough;
 }) {
   const { zoom, page } = props;
   const latest = useRef({ ...props, anchors, dragState, onTap, onHold, plan });
@@ -192,7 +193,9 @@ function MoveArea({ anchors, drag: dragState, onTap, onHold, plan, ...props }: P
         pinchFrom = null;
         travel = { dx: 0, dy: 0 };
         stop();
-        if (onMark) timer = setTimeout(() => { held = true; latest.current.onHold(); }, LONG_PRESS_MS);
+        // The menu opens where the finger is held, as Survey's long press.
+        const at = { x: pageX, y: pageY - 22, width: 0, height: 44 };
+        if (onMark) timer = setTimeout(() => { held = true; latest.current.onHold(at); }, LONG_PRESS_MS);
       },
       onPanResponderMove: (e, g) => {
         if (held) return;
@@ -239,7 +242,7 @@ function MoveArea({ anchors, drag: dragState, onTap, onHold, plan, ...props }: P
   }, []);
   const frame = useAnimatedStyle(() => selectionBox(anchors, zoom.value, page));
   return <Animated.View accessible accessibilityLabel="Move markup" accessibilityHint="Drag to move. Hold for actions."
-    onAccessibilityTap={onHold} {...handlers.panHandlers} style={[{ position: "absolute" }, frame]} />;
+    onAccessibilityTap={() => onHold()} {...handlers.panHandlers} style={[{ position: "absolute" }, frame]} />;
 }
 
 function RotateGlyph() {
@@ -307,9 +310,12 @@ function RotationGrip({ stroke, view, zoom, page, box, input, setAngle }: Props 
 }
 
 export type SelectionActions = {
+  /** Start a comment thread on the mark (Survey's quick bar Comment). */
+  comment?: () => void;
   duplicate?: () => void;
   remove?: () => void;
-  more: () => void;
+  /** The mark menu, anchored where it was asked for (the More button, or the held finger). */
+  more: (at?: PopoverAnchor) => void;
   /** A still tap on the selected mark (a second tap edits a text mark). */
   tap: () => void;
 };
@@ -321,14 +327,15 @@ function QuickBar({ anchors, zoom, page, box, actions, hidden }: Pick<Props, "zo
   anchors: Anchor[]; actions: SelectionActions; hidden: boolean;
 }) {
   const { colors } = useTheme();
-  const count = 1 + (actions.duplicate ? 1 : 0) + (actions.remove ? 1 : 0);
+  const moreButton = useRef<ComponentRef<typeof View>>(null);
+  const count = 1 + (actions.comment ? 1 : 0) + (actions.duplicate ? 1 : 0) + (actions.remove ? 1 : 0);
   const width = count * 40 + 8;
   const place = useAnimatedStyle(() => ({
     opacity: hidden ? 0 : 1,
     ...quickBarPlace(selectionBox(anchors, zoom.value, page), width, box),
   }));
-  const button = (label: string, icon: ReactNode, onPress: () => void) =>
-    <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={hidden}
+  const button = (label: string, icon: ReactNode, onPress: () => void, ref?: typeof moreButton) =>
+    <Pressable ref={ref} key={label} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={hidden}
       style={({ pressed }) => ({ width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 6,
         backgroundColor: pressed ? colors.pressed : "transparent" })}>
       {icon}
@@ -337,9 +344,14 @@ function QuickBar({ anchors, zoom, page, box, actions, hidden }: Pick<Props, "zo
     flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderRadius: 8,
     backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.rule, shadowColor: "#000", shadowOpacity: 0.36,
     shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 }, place]}>
+    {actions.comment ? button("Comment", <MessageSquare size={18} color={colors.ink} strokeWidth={1.5} />, actions.comment) : null}
     {actions.duplicate ? button("Duplicate", <Copy size={18} color={colors.ink} strokeWidth={1.5} />, actions.duplicate) : null}
     {actions.remove ? button("Delete", <Trash2 size={18} color={colors.danger} strokeWidth={1.5} />, actions.remove) : null}
-    {button("More markup actions", <SurveyIcon name="moreHorizontal" size={18} color={colors.ink} />, actions.more)}
+    {button("More", <SurveyIcon name="moreHorizontal" size={18} color={colors.ink} />, () => {
+      const node = moreButton.current;
+      if (!node?.measureInWindow) { actions.more(); return; }
+      node.measureInWindow((x, y, width, height) => actions.more({ x, y, width, height }));
+    }, moreButton)}
   </Animated.View>;
 }
 
@@ -349,8 +361,10 @@ function QuickBar({ anchors, zoom, page, box, actions, hidden }: Pick<Props, "zo
  * Duplicate, Delete and More. `readOnly` shows the bar only. A new `rotate`
  * number turns on the angle grip and field, which save with Done.
  */
-export function MarkAdjustment({ save, close, changed, readOnly = false, rotating = false, endRotation, actions, plan, ...props }: Props & {
+export function MarkAdjustment({ save, close, changed, readOnly = false, rotating = false, endRotation, actions, plan, barHidden = false, ...props }: Props & {
   changed: boolean;
+  /** Survey hides the quick bar while a sheet is open over the selection. */
+  barHidden?: boolean;
   /** Touches in the selection box that are not for the mark go to the plan. */
   plan?: PlanPassThrough;
   save: (stroke: MarkStroke) => Promise<void>;
@@ -427,8 +441,8 @@ export function MarkAdjustment({ save, close, changed, readOnly = false, rotatin
       setAngle={setAngle} />}
     {editable && !rotation && anchors.filter(anchor => anchor.id !== "move").map(anchor =>
       <Handle key={anchor.id} anchor={anchor} others={anchors} drag={drag} {...props} />)}
-    {actions && !rotation ? <QuickBar anchors={grips} zoom={props.zoom} page={props.page} box={props.box} hidden={dragging || busy || changed}
-      actions={readOnly ? { more: actions.more, tap: actions.tap, duplicate: actions.duplicate } : actions} /> : null}
+    {actions && !rotation ? <QuickBar anchors={grips} zoom={props.zoom} page={props.page} box={props.box} hidden={dragging || busy || changed || barHidden}
+      actions={readOnly ? { more: actions.more, tap: actions.tap, duplicate: actions.duplicate, comment: actions.comment } : actions} /> : null}
     {rotation || error || (vertexCount > perPage && !readOnly) ? (
       <View style={{ position: "absolute", bottom: 6, maxWidth: "100%", padding: 6, gap: 4,
         borderRadius: 10, backgroundColor: colors.paperDeep }}>

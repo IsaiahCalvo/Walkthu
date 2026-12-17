@@ -1,176 +1,246 @@
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
-import { Sheet, SectionLabel } from "@/components/ui";
-import { SurveyIcon } from "@/components/SurveyIcon";
-import { makeStyles, useTheme } from "@/appearance";
+import { Text, View } from "react-native";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
+import { Sheet } from "@/components/ui";
+import { makeStyles } from "@/appearance";
 import { fonts } from "@/theme";
-import { FadeSwap, PlanSlider } from "./PlanControls";
-import { Segmented } from "./Segmented";
+import { FadeSwap } from "./PlanControls";
 import { ColorPicker } from "./ColorSheet";
-import { HIGHLIGHT_PRESETS } from "./colorMath";
-import { eraserRadii, type DrawTool, type EraserRadius } from "./marks";
-import { fontSizes, patterns, pixels, points, widthSteps, type PaintTool, type ToolPaint } from "./toolPaint";
+import { COLOR_PRESETS } from "./colorMath";
+import { eraserRadii, lineDashes, type DrawTool, type EraserRadius } from "./marks";
+import {
+  HeadSample, LineSample, OpacityRow, ScaleSlider, SheetRow, SheetSection, SheetSegmented, SheetValue, SizeField, SwatchRow,
+} from "./SheetControls";
+import {
+  arrowEnds, DEFAULT_ARROW_HEAD, fontSizes, HEADS, patterns, pixels, points, takesLineStyle, widthSteps, withArrowEnds,
+  type ArrowEnds, type Ending, type PaintTool, type ToolPaint,
+} from "./toolPaint";
 
 export const TOOL_NAMES: Record<DrawTool, string> = {
   pen: "Pen", highlighter: "Highlighter", eraser: "Eraser", rectangle: "Rectangle", ellipse: "Ellipse",
   polygon: "Polygon", cloud: "Cloud", polyline: "Polyline", line: "Line", arrow: "Arrow", text: "Text box", callout: "Callout",
 };
 
-export type ToolSheetPanel = "settings" | "color" | "fill";
-
-const DASH: Record<string, string | undefined> = { solid: undefined, dashed: "8 5", dotted: "1.5 4", longDash: "16 6", dashDot: "10 4 2 4" };
+/** Which colour the picker is on: the line (or a callout's border), the fill, or a callout's words. */
+export type ColorChannel = "stroke" | "fill" | "text";
+export type ToolSheetPanel = "settings" | ColorChannel;
 
 export function canFill(tool: DrawTool) {
-  return tool === "rectangle" || tool === "ellipse" || tool === "polygon" || tool === "cloud";
+  return tool === "rectangle" || tool === "ellipse" || tool === "polygon" || tool === "cloud" || tool === "callout";
+}
+
+/** The colour a channel shows. A callout's border is its words' colour until it is given its own. */
+export function channelColor(tool: PaintTool, paint: ToolPaint, channel: ColorChannel): string | null {
+  if (channel === "fill") return paint.fillColor ?? null;
+  if (channel === "stroke" && tool === "callout") return paint.borderColor ?? paint.color;
+  return paint.color;
+}
+/** The opacity a channel shows, or undefined when it has none (words). */
+export function channelOpacity(tool: PaintTool, paint: ToolPaint, channel: ColorChannel): number | undefined {
+  if (channel === "fill") return paint.fillColor ? paint.fillOpacity ?? 1 : undefined;
+  if (channel === "text" || tool === "text") return undefined;
+  return paint.opacity ?? 1;
+}
+/** The paint with a channel's colour set. A fill picked when there was none shows at full strength. */
+export function withChannelColor(tool: PaintTool, paint: ToolPaint, channel: ColorChannel, color: string | null): ToolPaint {
+  if (channel === "fill") {
+    if (!color) {
+      const next = { ...paint };
+      delete next.fillColor;
+      delete next.fillOpacity;
+      return next;
+    }
+    return { ...paint, fillColor: color, fillOpacity: paint.fillColor && paint.fillOpacity ? paint.fillOpacity : 1 };
+  }
+  if (!color) return paint;
+  if (channel === "stroke" && tool === "callout") return { ...paint, borderColor: color };
+  return { ...paint, color };
+}
+export function withChannelOpacity(paint: ToolPaint, channel: ColorChannel, opacity: number): ToolPaint {
+  return channel === "fill" ? { ...paint, fillOpacity: opacity } : { ...paint, opacity };
 }
 
 /**
- * Survey's tool settings sheet (MobileToolSheetControls): the "…" at the end of
- * the strip opens it. A live preview, Size as a slider and a field, Colour,
- * Opacity, Line style as a segmented control, and Fill. The colour picker
- * opens inside the same sheet: its content swaps with a fade, the dim never
- * changes. No Done: a swipe or a tap outside closes it.
+ * Survey's "<Tool>" settings sheet (MobileActiveToolProperties): the "…" at
+ * the end of the strip opens it for the armed tool or the picked mark. Its
+ * title is the tool's name; no Done and no X (a swipe or a tap outside
+ * closes it). A callout has Shape and Text sides. The colour picker opens in
+ * the same sheet, titled Color, with a Done that comes back here; the dim
+ * never changes.
  */
-export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraserRadius, changeEraser, onClose, bottomInset }: {
+export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraserRadius, changeEraser, onClose, bottomInset, exitPicker }: {
   tool: DrawTool | null; panel: ToolSheetPanel; setPanel: (panel: ToolSheetPanel) => void;
   paint: ToolPaint | null; change: (paint: ToolPaint) => void;
   eraserRadius: EraserRadius; changeEraser: (radius: EraserRadius) => void; onClose: () => void;
   /** The plan's dock, which the sheet stands on. */
   bottomInset?: number;
+  /** Done in the colour picker: back to the settings, or closed when the picker was opened straight from the strip. */
+  exitPicker?: () => void;
 }) {
   const visible = tool !== null;
-  const title = !tool ? "Tool" : panel === "color" ? "Colour" : panel === "fill" ? "Fill" : TOOL_NAMES[tool];
-  return <Sheet visible={visible} title={title} hideDone={panel === "settings"} bottomInset={bottomInset}
-    onClose={onClose} onDone={() => setPanel("settings")}>
-    {tool ? <FadeSwap swapKey={panel}>
-      {panel === "settings" || !paint || tool === "eraser"
-        ? <SettingsBody tool={tool} paint={paint} change={change} eraserRadius={eraserRadius} changeEraser={changeEraser} setPanel={setPanel} />
-        : panel === "color"
-          ? <ColorPicker color={paint.color} opacity={tool === "text" || tool === "callout" ? undefined : paint.opacity ?? 1}
-              presets={tool === "highlighter" ? HIGHLIGHT_PRESETS : undefined}
-              onColor={color => color && change({ ...paint, color })} onOpacity={opacity => change({ ...paint, opacity })} />
-          : <ColorPicker color={paint.fillColor ?? null} opacity={paint.fillOpacity ?? 1} allowNone
-              onColor={fillColor => change({ ...paint, fillColor: fillColor ?? undefined, fillOpacity: fillColor ? paint.fillOpacity ?? 1 : undefined })}
-              onOpacity={fillOpacity => change({ ...paint, fillOpacity })} />}
+  const picking = panel !== "settings" && tool !== null && tool !== "eraser" && paint !== null;
+  const title = !tool ? "Tool" : picking ? "Color" : TOOL_NAMES[tool];
+  return <Sheet visible={visible} title={title} hideDone={!picking} closeButton={false} bottomInset={bottomInset}
+    onClose={onClose} onDone={exitPicker ?? (() => setPanel("settings"))}>
+    {tool ? <FadeSwap swapKey={picking ? panel : "settings"}>
+      {picking ? <ChannelPicker tool={tool as PaintTool} paint={paint!} channel={panel as ColorChannel} change={change}
+        setChannel={setPanel} /> :
+        <SettingsBody tool={tool} paint={paint} change={change} eraserRadius={eraserRadius} changeEraser={changeEraser} setPanel={setPanel} />}
     </FadeSwap> : null}
   </Sheet>;
+}
+
+/** The colour picker on one channel, with Fill / Border tabs on a two-colour tool. */
+function ChannelPicker({ tool, paint, channel, change, setChannel }: {
+  tool: PaintTool; paint: ToolPaint; channel: ColorChannel; change: (paint: ToolPaint) => void; setChannel: (channel: ColorChannel) => void;
+}) {
+  const tabs = canFill(tool) && channel !== "text"
+    ? { active: channel as "fill" | "stroke", strokeLabel: "Border", select: (next: "fill" | "stroke") => setChannel(next) }
+    : undefined;
+  const opacity = channelOpacity(tool, paint, channel);
+  return <ColorPicker key={channel} tabs={tabs} color={channelColor(tool, paint, channel)} allowNone={channel === "fill"}
+    opacity={opacity} onOpacity={opacity === undefined && channel !== "fill" ? undefined : value => change(withChannelOpacity(paint, channel, value))}
+    onColor={color => change(withChannelColor(tool, paint, channel, color))} />;
 }
 
 function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPanel }: {
   tool: DrawTool; paint: ToolPaint | null; change: (paint: ToolPaint) => void;
   eraserRadius: EraserRadius; changeEraser: (radius: EraserRadius) => void; setPanel: (panel: ToolSheetPanel) => void;
 }) {
-  const styles = useStyles();
-  const { colors } = useTheme();
+  const [side, setSide] = useState<"shape" | "text">("shape");
+  const [channel, setChannel] = useState<"fill" | "stroke">("stroke");
   if (tool === "eraser" || !paint) {
-    return <>
-      <Text style={styles.note}>Erases whole marks.</Text>
-      <SectionLabel>Size</SectionLabel>
-      <Segmented label="Eraser size" value={String(eraserRadius)}
-        options={eraserRadii.map(radius => ({ value: String(radius), label: String(radius * 2) }))}
-        onChange={value => changeEraser(Number(value) as EraserRadius)} />
-    </>;
+    const sizes = eraserRadii.map(radius => radius * 2);
+    return <View>
+      <Preview tool="eraser" paint={null} diameter={eraserRadius * 2} />
+      <SheetSection first>
+        <SheetRow label="Mode"><SheetValue>Whole mark</SheetValue></SheetRow>
+        <SheetRow label="Size" value={<SheetValue>{eraserRadius * 2}</SheetValue>}>
+          <ScaleSlider label="Eraser size" stops={sizes} value={eraserRadius * 2}
+            onRelease={diameter => changeEraser((diameter / 2) as EraserRadius)} />
+        </SheetRow>
+      </SheetSection>
+    </View>;
   }
   const paintTool = tool as PaintTool;
-  const text = tool === "text" || tool === "callout";
-  const sizes = text ? fontSizes : widthSteps(paintTool);
-  const size = text ? points(paint.fontSizePx ?? pixels(12)) : points(paint.widthPx);
-  const setSize = (pt: number) => change(text ? { ...paint, fontSizePx: pixels(pt) } : { ...paint, widthPx: pixels(pt) });
-  return <>
-    <Preview tool={tool} paint={paint} />
-    <SectionLabel>{text ? "Text size" : "Size"}</SectionLabel>
-    <View style={styles.sizeRow}>
-      <View style={styles.grow}>
-        <PlanSlider label={text ? "Text size" : "Stroke width"} min={0} max={sizes.length - 1} step={1}
-          value={nearestIndex(sizes, size)} valueText={size + " pt"} onChange={index => setSize(sizes[Math.round(index)]!)} />
-      </View>
-      <SizeField value={size} max={text ? 144 : 72} onCommit={setSize} />
-    </View>
-    <Pressable accessibilityRole="button" accessibilityLabel={"Colour, " + paint.color} onPress={() => setPanel("color")}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <Text style={styles.rowWord}>Colour</Text>
-      <View style={[styles.disc, { backgroundColor: paint.color }]} />
-      <SurveyIcon name="next" size={14} color={colors.inkMuted} />
-    </Pressable>
-    {!text ? <>
-      <SectionLabel>Opacity · {Math.round((paint.opacity ?? 1) * 100)}%</SectionLabel>
-      <PlanSlider label="Opacity" min={0.05} max={1} step={0.05} value={paint.opacity ?? 1}
-        valueText={Math.round((paint.opacity ?? 1) * 100) + "%"} onChange={opacity => change({ ...paint, opacity: Number(opacity.toFixed(2)) })} />
-    </> : null}
-    {!text && tool !== "cloud" && tool !== "highlighter" ? <>
-      <SectionLabel>Line style</SectionLabel>
-      <Segmented label="Line style" value={paint.lineStyle ?? "solid"}
-        options={patterns.map(([value, label]) => ({ value, label: label === "Long dash" ? "Long" : label === "Dash-dot" ? "Dash·dot" : label }))}
-        onChange={lineStyle => change({ ...paint, lineStyle })} />
-    </> : null}
-    {canFill(tool) ? <>
-      <Pressable accessibilityRole="button" accessibilityLabel={"Fill, " + (paint.fillColor ?? "none")} onPress={() => setPanel("fill")}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-        <Text style={styles.rowWord}>Fill</Text>
-        {paint.fillColor ? <View style={[styles.disc, { backgroundColor: paint.fillColor }]} /> : <Text style={styles.rowValue}>None</Text>}
-        <SurveyIcon name="next" size={14} color={colors.inkMuted} />
-      </Pressable>
-      {paint.fillColor ? <>
-        <SectionLabel>Fill opacity · {Math.round((paint.fillOpacity ?? 1) * 100)}%</SectionLabel>
-        <PlanSlider label="Fill opacity" min={0} max={1} step={0.05} value={paint.fillOpacity ?? 1}
-          valueText={Math.round((paint.fillOpacity ?? 1) * 100) + "%"} onChange={fillOpacity => change({ ...paint, fillOpacity: Number(fillOpacity.toFixed(2)) })} />
-      </> : null}
-    </> : null}
-  </>;
-}
-
-export function nearestIndex(steps: readonly number[], value: number) {
-  let best = 0;
-  steps.forEach((step, index) => { if (Math.abs(step - value) < Math.abs(steps[best]! - value)) best = index; });
-  return best;
-}
-
-function SizeField({ value, max, onCommit }: { value: number; max: number; onCommit: (value: number) => void }) {
-  const styles = useStyles();
-  const { colors, theme } = useTheme();
-  const [draft, setDraft] = useState<string | null>(null);
-  const commit = () => {
-    const next = Number((draft ?? "").replace(",", "."));
-    if (draft !== null && next > 0 && next <= max) onCommit(Number(next.toFixed(2)));
-    setDraft(null);
-  };
-  return <View style={styles.field}>
-    <TextInput accessibilityLabel="Size in points" keyboardType="decimal-pad" selectTextOnFocus keyboardAppearance={theme}
-      value={draft ?? String(value)} onChangeText={setDraft} onEndEditing={commit} onSubmitEditing={commit}
-      placeholderTextColor={colors.inkMuted} style={styles.fieldInput} maxLength={6} />
-    <Text style={styles.unit}>pt</Text>
+  const sided = tool === "callout";
+  const showText = tool === "text" || (sided && side === "text");
+  return <View>
+    {sided ? <View style={{ marginBottom: 12 }}>
+      <SheetSegmented label="Annotation settings section" value={side} onChange={setSide}
+        options={[{ value: "shape", label: "Shape" }, { value: "text", label: "Text" }]} />
+    </View> : null}
+    <Preview tool={tool} paint={paint} text={showText} />
+    {showText ? <TextSide paint={paint} change={change} setPanel={setPanel} /> :
+      <ShapeSide tool={paintTool} paint={paint} change={change} setPanel={setPanel} channel={channel} setChannel={setChannel} />}
   </View>;
 }
 
-function Preview({ tool, paint }: { tool: DrawTool; paint: ToolPaint }) {
+function TextSide({ paint, change, setPanel }: { paint: ToolPaint; change: (paint: ToolPaint) => void; setPanel: (panel: ToolSheetPanel) => void }) {
+  const size = points(paint.fontSizePx ?? pixels(12));
+  const setSize = (pt: number) => change({ ...paint, fontSizePx: pixels(pt) });
+  return <>
+    <SheetSection label="Color" first>
+      <SwatchRow presets={COLOR_PRESETS} value={paint.color} label="Text color"
+        onPick={color => change({ ...paint, color })} onCustom={() => setPanel("text")} />
+    </SheetSection>
+    <SheetSection>
+      <SheetRow label="Size" value={<SizeField label="Text size" value={size} min={6} max={144} onCommit={setSize} />}>
+        <ScaleSlider label="Text size" stops={fontSizes} value={size} unit="pt" onRelease={setSize} />
+      </SheetRow>
+    </SheetSection>
+  </>;
+}
+
+function ShapeSide({ tool, paint, change, setPanel, channel, setChannel }: {
+  tool: PaintTool; paint: ToolPaint; change: (paint: ToolPaint) => void; setPanel: (panel: ToolSheetPanel) => void;
+  channel: "fill" | "stroke"; setChannel: (channel: "fill" | "stroke") => void;
+}) {
+  const two = canFill(tool);
+  const on: ColorChannel = two ? channel : "stroke";
+  const word = two ? (on === "fill" ? "Fill" : "Border") : "";
+  const color = channelColor(tool, paint, on);
+  const opacity = channelOpacity(tool, paint, on);
+  const width = points(paint.widthPx);
+  const stops = widthSteps(tool);
+  const setWidth = (pt: number) => change({ ...paint, widthPx: pixels(pt) });
+  const style = paint.lineStyle ?? "solid";
+  const lineTool = tool === "line" || tool === "polyline";
+  const heads = HEADS.map(([value, label]) => ({ value, label, preview: <HeadSample head={value} />, hideLabel: true }));
+  const head = paint.head ?? DEFAULT_ARROW_HEAD;
+  return <>
+    <SheetSection label="Color" first aside={two ? <SheetSegmented compact label="Shape color section" value={channel} onChange={setChannel}
+      options={[{ value: "fill", label: "Fill" }, { value: "stroke", label: "Border" }]} /> : null}>
+      <SwatchRow presets={COLOR_PRESETS} value={color} label={word ? word + " color" : "Color"}
+        onPick={next => change(withChannelColor(tool, paint, on, next))} onCustom={() => setPanel(on)} />
+      {opacity !== undefined ? <OpacityRow color={color ?? "#ffffff"} value={opacity} min={on === "fill" ? 0 : 0.05}
+        onChange={value => change(withChannelOpacity(paint, on, value))} /> : null}
+    </SheetSection>
+    <SheetSection>
+      <SheetRow label="Width" value={<SizeField label="Width" value={width} min={stops[0]!} max={72} onCommit={setWidth} />}>
+        <ScaleSlider label="Line width" stops={stops} value={width} unit="pt" onRelease={setWidth} />
+      </SheetRow>
+      {takesLineStyle(tool) ? <SheetRow label="Style">
+        <SheetSegmented label="Stroke style" value={style} onChange={lineStyle => change({ ...paint, lineStyle })}
+          options={patterns.map(([value, label]) => ({ value, label, preview: <LineSample style={value} />, hideLabel: true }))} />
+      </SheetRow> : null}
+    </SheetSection>
+    {tool === "arrow" ? <SheetSection>
+      <SheetRow label="Head">
+        <SheetSegmented label="Arrowhead" value={head === "none" ? null : head} options={heads.filter(entry => entry.value !== "none")}
+          onChange={next => change({ ...paint, head: next, ...(paint.startHead && paint.startHead !== "none" && { startHead: next }) })} />
+      </SheetRow>
+      <SheetRow label="Ends">
+        <SheetSegmented<ArrowEnds> label="Arrow ends" value={arrowEnds(paint)} onChange={ends => change(withArrowEnds(paint, ends))}
+          options={[{ value: "end", label: "End", preview: <HeadSample head="solidTriangle" size={12} /> },
+            { value: "both", label: "Both", preview: <BothHeads /> },
+            { value: "none", label: "None", preview: <HeadSample head="none" size={12} /> }]} />
+      </SheetRow>
+    </SheetSection> : null}
+    {lineTool ? <SheetSection>
+      <SheetRow label="Start">
+        <SheetSegmented label="Start head" value={paint.startHead ?? "none"} onChange={(startHead: Ending) => change({ ...paint, startHead })}
+          options={HEADS.map(([value, label]) => ({ value, label, preview: <HeadSample head={value} reverse />, hideLabel: true }))} />
+      </SheetRow>
+      <SheetRow label="End">
+        <SheetSegmented label="End head" value={paint.head ?? "none"} onChange={(next: Ending) => change({ ...paint, head: next })} options={heads} />
+      </SheetRow>
+    </SheetSection> : null}
+  </>;
+}
+
+function BothHeads() {
+  return <View style={{ flexDirection: "row" }}>
+    <HeadSample head="solidTriangle" size={6} reverse />
+    <HeadSample head="solidTriangle" size={6} />
+  </View>;
+}
+
+/** Survey's live preview: 48pt on a soft grey, what the tool will draw. */
+function Preview({ tool, paint, text = false, diameter = 0 }: { tool: DrawTool; paint: ToolPaint | null; text?: boolean; diameter?: number }) {
   const styles = useStyles();
-  const width = Math.max(1, Math.min(24, paint.widthPx));
-  const text = tool === "text" || tool === "callout";
+  const width = paint ? Math.max(1, Math.min(18, paint.widthPx)) : 0;
+  const dash = paint ? lineDashes(paint.lineStyle ?? "solid", width) : undefined;
+  const size = Math.max(4, Math.min(44, diameter));
   return <View style={styles.preview} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-    {text ? <Text style={{ color: paint.color, fontSize: Math.min(40, paint.fontSizePx ?? 16), fontFamily: fonts.medium }}>Aa</Text> :
-      <Svg width="100%" height="100%" viewBox="0 0 300 64">
-        {canFill(tool) ? <Path d="M70 12 H230 V52 H70 Z" stroke={paint.color} strokeWidth={width} strokeOpacity={paint.opacity ?? 1}
-          fill={paint.fillColor ?? "none"} fillOpacity={paint.fillColor ? paint.fillOpacity ?? 1 : 0}
-          strokeDasharray={DASH[paint.lineStyle ?? "solid"]} strokeLinejoin="round" /> :
-          <Path d="M24 44 C 90 4, 150 60, 210 24 S 270 16, 276 30" stroke={paint.color} strokeWidth={width}
-            strokeOpacity={paint.opacity ?? 1} fill="none" strokeLinecap="round" strokeDasharray={DASH[paint.lineStyle ?? "solid"]} />}
+    {tool === "eraser" ? <Svg width={size} height={size}>
+      <Circle cx={size / 2} cy={size / 2} r={size / 2 - 1} stroke="#6b7280" strokeWidth={1.5} fill="#ffffff" />
+    </Svg> : !paint ? null : text ? <Text numberOfLines={1}
+      style={{ color: paint.color, fontSize: Math.min(28, Math.max(10, paint.fontSizePx ?? 16)), fontFamily: fonts.medium }}>Aa</Text> :
+      <Svg width="100%" height="100%" viewBox="0 0 300 48">
+        {canFill(tool) ? <Rect x={90} y={9} width={120} height={30} rx={tool === "ellipse" ? 15 : 0}
+          stroke={tool === "callout" ? paint.borderColor ?? paint.color : paint.color} strokeWidth={width} strokeOpacity={paint.opacity ?? 1}
+          fill={paint.fillColor ?? "none"} fillOpacity={paint.fillColor ? paint.fillOpacity ?? 1 : 0} strokeDasharray={dash} /> :
+          tool === "line" || tool === "arrow" || tool === "polyline" ? <Path d={tool === "polyline" ? "M40 36 L120 14 L190 34 L260 12" : "M40 34 L260 14"}
+            stroke={paint.color} strokeWidth={width} strokeOpacity={paint.opacity ?? 1} fill="none" strokeLinecap="round"
+            strokeLinejoin="round" strokeDasharray={dash} /> :
+          <Path d="M24 34 C 90 2, 150 50, 210 18 S 270 10, 276 22" stroke={paint.color} strokeWidth={width}
+            strokeOpacity={paint.opacity ?? 1} fill="none" strokeLinecap="round" strokeDasharray={dash} />}
       </Svg>}
   </View>;
 }
 
-const useStyles = makeStyles(colors => ({
-  grow: { flex: 1 },
-  note: { fontFamily: fonts.medium, fontSize: 13, color: colors.inkMuted },
-  preview: { height: 64, borderRadius: 8, backgroundColor: colors.pageWhite, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  sizeRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  field: { flexDirection: "row", alignItems: "center", gap: 4, height: 36, paddingHorizontal: 8, borderRadius: 6,
-    borderWidth: 1, borderColor: colors.edge, backgroundColor: colors.paperDeep },
-  fieldInput: { width: 44, color: colors.ink, fontFamily: fonts.mono, fontSize: 14, textAlign: "right", padding: 0 },
-  unit: { fontFamily: fonts.medium, fontSize: 12, color: colors.inkMuted },
-  row: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 4, borderRadius: 6 },
-  pressed: { backgroundColor: colors.pressed },
-  rowWord: { flex: 1, fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
-  rowValue: { fontFamily: fonts.medium, fontSize: 13, color: colors.inkMuted },
-  disc: { width: 22, height: 22, borderRadius: 11, borderWidth: 1, borderColor: colors.ruleStrong },
+const useStyles = makeStyles(() => ({
+  // Survey's .mobile-tool-sheet__preview: a soft grey both inks read on.
+  preview: { height: 48, marginBottom: 4, borderRadius: 8, backgroundColor: "#e4e6ea", alignItems: "center", justifyContent: "center", overflow: "hidden" },
 }));

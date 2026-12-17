@@ -32,6 +32,7 @@ export type SurveyIconName =
   | "audio"
   | "summary"
   | "nodes"
+  | "annotations"
   | "sync"
   | "category"
   | "close"
@@ -334,6 +335,7 @@ export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1
         </Svg>
       );
     case "nodes":
+    case "annotations":
       return (
         <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
           <G stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">

@@ -15,6 +15,7 @@ vi.mock("react", async () => {
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
 vi.mock("@/theme", () => ({ fonts: {} }));
 vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
+vi.mock("./SheetControls", () => ({ LineSample: () => null, RainbowRing: () => null }));
 vi.mock("./PlanPopover", () => ({
   measureAnchor: (_ref: unknown, done: (anchor: object) => void) => done({ x: 0, y: 0, width: 10, height: 10 }),
   Popover: ({ anchor, label, onClose, children }: { anchor: object | null; label: string; onClose: () => void; children: ReactNode }) =>
@@ -32,11 +33,12 @@ vi.mock("react-native", () => ({
 }));
 afterEach(cleanup);
 const openColor = vi.fn();
+const openSettings = vi.fn();
 function setup(tool: PaintTool) {
   let paint = paintFor(tool, {});
   function Mounted() {
     const [current, set] = useState(paint);
-    return h(PaintStrip, { tool, paint: current, openColor, change: (next: ToolPaint) => { paint = next; set(next); } });
+    return h(PaintStrip, { tool, paint: current, openColor, openSettings, change: (next: ToolPaint) => { paint = next; set(next); } });
   }
   render(h(Mounted));
   return () => paintStroke(makeStroke(tool, [markPoint(.1, .1), markPoint(.5, .5)], "Door", 650), paint);
@@ -48,11 +50,11 @@ function tap(...labels: string[]) {
 it.each(["text", "callout"] as const)("creates %s at the chosen point size and keeps the border independent", tool => {
   const stroke = setup(tool);
   expect(screen.getByText("16 pt")).toBeTruthy();
-  tap("Font size", "24 pt", "Stroke color");
-  expect(openColor).toHaveBeenCalled();
+  tap("Font size", "24 pt", tool === "callout" ? "Border and fill colors" : "Open color picker");
+  expect(openColor).toHaveBeenLastCalledWith(tool === "callout" ? "stroke" : "text");
   if (tool === "callout") {
     for (const width of widthSteps(tool)) {
-      tap("Stroke width", width + " pt");
+      tap("Line width", width + " pt");
       expect(updatablePlanMark({ id: "label", page_index: 0, floor_id: "f", walkthrough_id: "w", version: 1,
         deleted_at: null, stroke: stroke() })).toBe(true);
     }
@@ -60,12 +62,37 @@ it.each(["text", "callout"] as const)("creates %s at the chosen point size and k
   expect(stroke().text?.fontSizePx).toBe(32);
 });
 
-it("keeps only colour, width and opacity on the strip; the rest is in tool settings", () => {
+it("follows Survey's strip: a shape's one swatch, width and line style, and no opacity", () => {
   const stroke = setup("rectangle");
+  expect(screen.queryByRole("button", { name: "Stroke opacity" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Blue" })).toBeNull();
+  tap("Line style", "Dashed", "Line width", "3 pt", "More rectangle settings");
+  expect(openSettings).toHaveBeenCalledOnce();
+  expect(stroke()).toMatchObject({ widthPx: 4, lineStyle: "dashed" });
+  tap("Border and fill colors");
+  expect(openColor).toHaveBeenLastCalledWith("stroke");
+});
+
+it("gives a one-colour tool Survey's three quick colours and a custom disc", () => {
+  const stroke = setup("pen");
   expect(screen.queryByRole("button", { name: "Line style" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Fill color" })).toBeNull();
-  tap("Stroke opacity", "75%", "Stroke width", "3 pt");
-  expect(stroke()).toMatchObject({ opacity: .75, widthPx: 4 });
+  tap("Blue");
+  expect(screen.getByRole("button", { name: "Blue", pressed: true })).toBeTruthy();
+  expect(stroke().color).toBe("#0000ff");
+  tap("Open color picker");
+  expect(openColor).toHaveBeenLastCalledWith("stroke");
+  cleanup();
+  setup("highlighter");
+  expect(screen.getByRole("button", { name: "Yellow", pressed: true })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Red" })).toBeNull();
+});
+
+it("keeps an arrow's heads when its paint draws a new arrow", () => {
+  const stroke = setup("arrow");
+  tap("Line style", "Dotted");
+  expect(stroke()).toMatchObject({ lineStyle: "dotted", shape: { kind: "arrow", arrowheadStyle: "vShape" } });
+  const both = paintStroke(makeStroke("arrow", [markPoint(.1, .1), markPoint(.5, .5)]), { ...paintFor("arrow", {}), head: "solidTriangle", startHead: "solidTriangle" });
+  expect(both.shape).toMatchObject({ arrowheadStyle: "solidTriangle", startArrowheadStyle: "solidTriangle" });
 });
 
 it("keeps all groups accessible from Pan and arming Shapes after pinning pens", () => {
@@ -147,11 +174,11 @@ it("keeps the eraser strip, tray and hit radius in step before and after choosin
 
 it("does not replace controls when a menu opens", () => {
   setup("ellipse");
-  const width = screen.getByRole("button", { name: "Stroke width" });
-  tap("Stroke opacity");
-  expect(screen.getByRole("button", { name: "Stroke width" })).toBe(width);
-  tap("Close Stroke opacity");
-  expect(screen.queryByRole("button", { name: "Close Stroke opacity" })).toBeNull();
+  const width = screen.getByRole("button", { name: "Line width" });
+  tap("Line style");
+  expect(screen.getByRole("button", { name: "Line width" })).toBe(width);
+  tap("Close Line style");
+  expect(screen.queryByRole("button", { name: "Close Line style" })).toBeNull();
 });
 
 it("exposes overflow navigation for pinned tools and the expanded tray in Pan", () => {

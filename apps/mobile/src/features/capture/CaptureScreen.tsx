@@ -19,7 +19,6 @@ import { PdfPlanPreview } from "./PdfPlanPreview";
 import { pickPlan, uploadPlan, type SelectedPlan } from "./planUpload";
 import { afterExit } from "./modalExit";
 import { paintedStroke, selectionPaint } from "./selectionPaint";
-import { ColorSheet } from "./ColorSheet";
 import { usePlanMarks } from "./usePlanMarks";
 import { supabase } from "@/lib/supabase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -28,7 +27,8 @@ import { MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type
 import { MeasurePageSize } from "./MeasurePageSize";
 import { measurePage, calibratedScale, savedPageScale, measurementStroke, measurementLabel, type PaperSize, type MeasureKind, type PageScale } from "./pageMeasure";
 import { useBatchSelection } from "./BatchSelection";
-import { MarkActionsSheet } from "./MarkActionsSheet";
+import { MarkTextSheet } from "./MarkTextSheet";
+import { MarkList } from "./MarkList";
 import { sameStroke } from "./markSelection";
 import { saveStatus } from "./captureSyncStatus";
 import { launchImageLibraryAsync } from "expo-image-picker";
@@ -51,14 +51,19 @@ import { AudioModule, setAudioModeAsync } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
+  BringToFront,
   Camera,
   ChevronRight,
   Images,
   ClipboardPaste,
   Copy,
+  MessageSquare,
+  RotateCw,
+  SendToBack,
   StickyNote,
   Trash2,
 } from "lucide-react-native";
+import { batchEligible } from "./markBatch";
 import { Button, IconButton, SectionLabel, Sheet, useFocusWhenOpen } from "@/components/ui";
 import { toast } from "@/components/toastStore";
 import { confirm } from "@/components/dialogStore";
@@ -171,7 +176,7 @@ export function CaptureScreen({
 }) {
   const { colors, theme } = useTheme();
   const styles = useStyles();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Plan sheets stand on the dock (Survey), so the record pill and tools stay in view.
   const sheetDock = dockHeight(insets.bottom);
@@ -219,9 +224,9 @@ export function CaptureScreen({
   const [nodeLocation, setNodeLocation] = useState("");
   const suiteOn = isMobileFeatureOn("suite");
   const trackerOn = isMobileFeatureOn("you-are-here");
-  const tabs = ["Pages", "Search", "Bookmarks", "Notes", "Media", "Audio", "Summary"] as const;
+  const tabs = ["Pages", "Search", "Bookmarks", "Annotations", "Notes", "Media", "Audio", "Summary"] as const;
   const tabIcon: Record<typeof tabs[number], SurveyIconName> = {
-    Pages: "pages", Search: "search", Bookmarks: "bookmarks", Notes: "notes", Media: "media", Audio: "audio", Summary: "summary",
+    Pages: "pages", Search: "search", Bookmarks: "bookmarks", Annotations: "annotations", Notes: "notes", Media: "media", Audio: "audio", Summary: "summary",
   };
   const searchMemory = useRef<SearchMemory | null>(null);
   const [tab, setTab] = useState<typeof tabs[number]>("Pages");
@@ -293,7 +298,8 @@ export function CaptureScreen({
   }
   // The tool settings sheet behind the strip's "…", and the colour sheet
   // inside it. `entry` is where it opened, so Done on the colour goes back there.
-  const [toolSheet, setToolSheet] = useState<{ panel: ToolSheetPanel; entry: ToolSheetPanel } | null>(null);
+  // The "<Tool>" settings sheet: for the armed tool, or (Survey) for the picked mark.
+  const [toolSheet, setToolSheet] = useState<{ panel: ToolSheetPanel; entry: ToolSheetPanel; target?: "selection" } | null>(null);
   const [pickedPage, setPickedPage] = useState<number | null>(null);
   const [pictureCount, setPictureCount] = useState(0);
   const [planRevision, setPlanRevision] = useState(0);
@@ -463,7 +469,6 @@ export function CaptureScreen({
   // After our own write the mark has a new version: the selection follows it.
   const followSelection = useRef<string | null>(null);
   const [rotating, setRotating] = useState(false);
-  const [editRequest, setEditRequest] = useState(false);
   const lastMarkTap = useRef<{ id: string; at: number } | null>(null);
   // A floor can replace its PDF without changing its page numbers.
   const currentFloor = floors.find(floor => floor.id === floorId);
@@ -512,9 +517,15 @@ export function CaptureScreen({
     }
   }
   // Survey: with a mark selected, the strip is that mark's (review 2, item 7).
-  const [markColor, setMarkColor] = useState(false);
   const markPaint = adjusting && !adjusting.mark.stroke.locked && annotations.canEdit(adjusting.mark) && !rotating
     ? selectionPaint(adjusting.mark) : null;
+  // While our own write lands, the picked mark is for a moment an older
+  // version: the settings sheet keeps showing the newest one rather than
+  // closing and sliding up again after every change.
+  const followed = !pickedLive && pickedMark && followSelection.current === pickedMark.mark.id
+    ? annotations.visible.find(mark => mark.id === pickedMark.mark.id && !mark.deleted_at && mark.version >= pickedMark.mark.version) ?? null
+    : null;
+  const sheetPaint = markPaint ?? (followed && annotations.canEdit(followed) && !followed.stroke.locked ? selectionPaint(followed) : null);
   function paintSelected(paint: ToolPaint) {
     if (!adjusting) return;
     const next = paintedStroke(adjusting.mark.stroke, paint);
@@ -541,9 +552,22 @@ export function CaptureScreen({
     setRotating(false);
     setPickedMark(current => current === pickedMark ? null : current);
   }, [pickedMark, pickedLive, annotations.visible, markScope]);
-  function openMarkMenu(edit: boolean) {
-    setEditRequest(edit);
-    setSheet("mark");
+  // Survey's mark menu: a list of 44pt rows from the quick bar's More or a
+  // 380ms hold, never a sheet. Edit text is the one sheet it opens.
+  const [markMenu, setMarkMenu] = useState<PopoverAnchor | null>(null);
+  const [markMenuExit] = useState(afterExit);
+  function openMarkMenu(edit: boolean, at?: PopoverAnchor) {
+    if (edit) {
+      setSheet("mark");
+      return;
+    }
+    if (markMenuExit.waiting()) return;
+    markMenuExit.drop();
+    setMarkMenu(at ?? { x: screenWidth / 2, y: screenHeight / 2, width: 0, height: 0 });
+  }
+  function markMenuThen(action: () => void) {
+    markMenuExit.hold(action);
+    setMarkMenu(null);
   }
   /** A second tap on a selected text mark within 350ms opens its editor (Survey's L2). */
   function tapMark(mark: PlanMark, selected: boolean) {
@@ -552,10 +576,51 @@ export function CaptureScreen({
     lastMarkTap.current = { id: mark.id, at: now };
     if (again && mark.stroke.text && annotations.canUpdate(mark)) openMarkMenu(true);
   }
+  // Survey's Annotations list: a tap goes to the mark's page and picks it.
+  const pendingPick = useRef<string | null>(null);
+  function openListedMark(mark: PlanMark) {
+    setSheet(null);
+    if (tool !== "select" && tool !== "pan") { setTool("pan"); setDrawTray(false); }
+    pendingPick.current = mark.id;
+    if (mark.page_index !== pageIndex) goToPage(mark.page_index);
+    else {
+      pendingPick.current = null;
+      setPickedMark({ scope: markScope, mark });
+    }
+  }
+  useEffect(() => {
+    const id = pendingPick.current;
+    if (!id) return;
+    const found = annotations.visible.find(mark => mark.id === id);
+    if (!found) return;
+    pendingPick.current = null;
+    setPickedMark({ scope: markScope, mark: found });
+  }, [annotations.visible, markScope]);
+  /** Start a comment thread on a mark (Survey's quick bar and menu Comment). */
+  function commentOn(mark: PlanMark) {
+    setThread({ userId: session.user.id, walkthroughId: mark.walkthrough_id, floorId: mark.floor_id,
+      pageIndex: mark.page_index, annotationId: mark.id });
+    setPickedMark(null);
+    setSheet(null);
+  }
+  // One mark action at a time: a second tap on Duplicate while the first is
+  // still writing would copy the mark twice.
+  const markActionBusy = useRef(false);
   async function runMarkAction(action: () => Promise<void>) {
+    if (markActionBusy.current) return;
+    markActionBusy.current = true;
     try { await action(); }
     catch (error) { setSyncMessage(error instanceof Error ? error.message : "Couldn’t change the mark. Try again."); }
+    finally { markActionBusy.current = false; }
   }
+  // The picked mark's settings sheet goes with its selection.
+  useEffect(() => {
+    if (toolSheet?.target && !pickedMark) setToolSheet(null);
+  }, [toolSheet, pickedMark]);
+  // The menu belongs to its mark: a new revision, another page or another tool closes it.
+  useEffect(() => {
+    if (markMenu && !pickedLive) setMarkMenu(null);
+  }, [markMenu, pickedLive]);
   useEffect(() => {
     if (sheet === "mark" && !selectedMark) {
       setPickedMark(null);
@@ -1480,7 +1545,6 @@ export function CaptureScreen({
     { name: "popover", open: popover !== null, close: closePopover },
     { name: "page field", open: pageField !== null, close: () => { pageFieldOpen.current = false; setPageField(null); } },
     { name: "tool settings", open: toolSheet !== null, close: () => setToolSheet(null) },
-    { name: "mark color", open: markColor && markPaint !== null, close: () => setMarkColor(false) },
     { name: "page scale", open: calibrating, close: () => setCalibrating(false) },
     { name: "text", open: annotations.draft !== null, close: () => annotations.setDraft(null) },
     { name: "comments", open: thread !== null, close: () => commentDismiss.current ? commentDismiss.current() : setThread(null) },
@@ -1657,12 +1721,14 @@ export function CaptureScreen({
           {tool === "eraser" && <EraserStrip radius={eraserRadius} change={setEraserRadius} />}
           {drawTool && !measuring && !counting && !multiPoint && drawTool !== "eraser" && (
             <PaintStrip key={drawTool} tool={drawTool} paint={paintFor(drawTool, paints)}
-              openColor={() => setToolSheet({ panel: "color", entry: "color" })}
+              openColor={channel => setToolSheet({ panel: channel, entry: channel })}
+              openSettings={() => setToolSheet(current => current?.entry === "settings" && !current.target ? null : { panel: "settings", entry: "settings" })}
+              settingsOpen={toolSheet?.entry === "settings" && !toolSheet.target}
               change={paint => setPaints(prev => ({ ...prev, [drawTool]: paint }))} />
           )}
-          {/* Survey: the "…" at the end of the strip opens the tool's settings. */}
-          {drawTool && !measuring && !counting ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Tool settings" hitSlop={11}
+          {/* Survey: the "…" at the end of the eraser's strip opens its settings. */}
+          {tool === "eraser" && !measuring && !counting ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="More eraser settings" hitSlop={11}
               onPress={() => setToolSheet({ panel: "settings", entry: "settings" })}
               style={({ pressed }) => [styles.stripMore, pressed && styles.pressed]}>
               <SurveyIcon name="moreHorizontal" size={16} color={colors.inkSoft} />
@@ -1671,8 +1737,12 @@ export function CaptureScreen({
         </View>
       ) : markPaint && !batch.gesture && !dirtyAdjustment ? (
         <View key="selection" style={[styles.strip, styles.stripContent]}>
+          {/* Survey: with a mark picked the strip is that mark's, and its "…" opens the same panel on it. */}
           <PaintStrip key={adjusting!.mark.id} tool={markPaint.tool} paint={markPaint.paint}
-            openColor={() => setMarkColor(true)} change={paintSelected} />
+            openColor={channel => setToolSheet({ panel: channel, entry: channel, target: "selection" })}
+            openSettings={() => setToolSheet(current => current?.target && current.entry === "settings" ? null : { panel: "settings", entry: "settings", target: "selection" })}
+            settingsOpen={toolSheet?.target === "selection" && toolSheet.entry === "settings"}
+            change={paintSelected} />
         </View>
       ) : null}
 
@@ -1820,12 +1890,14 @@ export function CaptureScreen({
             },
             save: saveSelected,
             close: () => setPickedMark(current => current === selection ? null : current),
+            barHidden: toolSheet !== null || markMenu !== null,
             actions: {
+              comment: () => commentOn(selection.mark),
               duplicate: annotations.canEdit(selection.mark) ? () => void runMarkAction(() => annotations.duplicate(selection.mark)) : undefined,
               // Survey never asks before a delete: it runs, and Undo is in the top bar.
               remove: annotations.canEdit(selection.mark) && !selection.mark.stroke.locked
                 ? () => void runMarkAction(() => annotations.remove(selection.mark)) : undefined,
-              more: () => openMarkMenu(false),
+              more: at => openMarkMenu(false, at),
               tap: () => tapMark(selection.mark, true),
             },
           } : undefined}
@@ -1927,29 +1999,42 @@ export function CaptureScreen({
       {/* Kept mounted after close, so the sheet slides away instead of vanishing. */}
       {lastThread.current && <MarkComments key={JSON.stringify(lastThread.current)} visible={thread !== null}
         target={lastThread.current} close={() => setThread(null)} dismissRef={commentDismiss} bottomInset={sheetDock} />}
-      <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version + ":" + editRequest : "none"} mark={selectedMark} dismissRef={markDismiss} bottomInset={sheetDock}
-        startEditing={editRequest}
-        canEdit={Boolean(selectedMark && annotations.canEdit(selectedMark))}
-        canUpdate={Boolean(selectedMark && annotations.canUpdate(selectedMark))} update={annotations.update}
-        selectMore={canStartBatch ? beginBatch : undefined}
-        onRotate={mark => {
-          if (!annotations.canUpdate(mark)) return;
-          setRotating(true);
-          setEditRequest(false);
-          setSheet(null);
-        }}
-        duplicate={annotations.duplicate} remove={annotations.remove}
-        // Closing the menu leaves the mark selected in place, as in Survey.
-        close={() => setSheet(current => current === "mark" ? null : current)}
-        comment={() => {
-          if (!selectedMark) return;
-          setThread({ userId: session.user.id, walkthroughId: selectedMark.walkthrough_id, floorId: selectedMark.floor_id,
-            pageIndex: selectedMark.page_index, annotationId: selectedMark.id });
-          setPickedMark(null);
-          setSheet(null);
-        }}
-        more={() => { setPickedMark(null); setSheet("webTools"); }}
-      />
+      <MarkTextSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version : "none"}
+        mark={selectedMark && selectedMark.stroke.text && annotations.canUpdate(selectedMark) ? selectedMark : null}
+        dismissRef={markDismiss} bottomInset={sheetDock} update={annotations.update}
+        // Closing it leaves the mark selected in place, as in Survey.
+        close={() => setSheet(current => current === "mark" ? null : current)} />
+      {/* Survey's mark menu (useAnnotationContextMenu, phone rows): 44pt rows by the mark. */}
+      <Popover anchor={markMenu} placement={markMenu && markMenu.y > screenHeight / 2 ? "above" : "below"} width={232}
+        label="Markup actions" onClose={() => { markMenuExit.closing(); setMarkMenu(null); }} onExited={markMenuExit.run} scroll>
+        {pickedLive ? (() => {
+          const mark = pickedLive;
+          const editable = annotations.canEdit(mark) && !mark.stroke.locked;
+          const updatable = editable && annotations.canUpdate(mark);
+          const orders = annotations.visible.filter(other => other.id !== mark.id && !other.deleted_at).map(other => other.stroke.stackOrder ?? 0);
+          const own = mark.stroke.stackOrder ?? 0;
+          const restack = (stackOrder: number) => markMenuThen(() => void runMarkAction(() => annotations.update(mark, { ...mark.stroke, stackOrder })));
+          return <>
+            {updatable && mark.stroke.text ? <MenuRow icon="edit" label="Edit text" onPress={() => markMenuThen(() => openMarkMenu(true))} /> : null}
+            <MenuRow icon={<MessageSquare size={16} color={colors.inkSoft} strokeWidth={1.5} />} label="Comment" onPress={() => markMenuThen(() => commentOn(mark))} />
+            {editable ? <MenuRow icon="duplicate" label="Duplicate" onPress={() => markMenuThen(() => void runMarkAction(() => annotations.duplicate(mark)))} /> : null}
+            {updatable && !mark.stroke.text ? <MenuRow icon={<RotateCw size={16} color={colors.inkSoft} strokeWidth={1.5} />} label="Rotate"
+              onPress={() => markMenuThen(() => setRotating(true))} /> : null}
+            {updatable && canStartBatch && batchEligible(mark) ? <MenuRow icon="select" label="Select more" onPress={() => markMenuThen(() => beginBatch(mark))} /> : null}
+            {editable ? <MenuRow icon="trash" label="Delete" danger onPress={() => markMenuThen(() => void runMarkAction(() => annotations.remove(mark)))} /> : null}
+            {updatable ? <>
+              <MenuRule />
+              <MenuRow icon={<BringToFront size={16} color={colors.inkSoft} strokeWidth={1.5} />} label="Bring to front"
+                disabled={!orders.some(order => order >= own)} onPress={() => restack(Math.max(own, ...orders) + 1)} />
+              <MenuRow icon={<SendToBack size={16} color={colors.inkSoft} strokeWidth={1.5} />} label="Send to back"
+                disabled={!orders.some(order => order <= own)} onPress={() => restack(Math.min(own, ...orders) - 1)} />
+            </> : null}
+            <MenuRule />
+            <MenuRow icon="spaces" label="More tools on web" onPress={() => markMenuThen(() => { setPickedMark(null); setSheet("webTools"); })} />
+            {!editable ? <MenuRow icon="lock" label={mark.stroke.locked ? "Locked markup" : "View only on this device"} disabled onPress={() => undefined} /> : null}
+          </>;
+        })() : null}
+      </Popover>
       <Sheet visible={sheet === "share"} bottomInset={sheetDock} title="Share or export" onClose={() => setSheet(null)}>
         {sheet === "share" ? <ShareExportActions walkthrough={walkthrough} userId={session.user.id} /> : null}
       </Sheet>
@@ -2011,12 +2096,13 @@ export function CaptureScreen({
         <MenuRow icon="sync" label={syncBusy ? "Syncing…" : "Retry now"} disabled={syncBusy || dirtyAdjustment}
           onPress={() => closePopoverThen(() => void runSync())} />
       </Popover>
-      <ColorSheet visible={markColor && markPaint !== null} title="Color" color={markPaint?.paint.color ?? null}
-        onColor={color => { if (color && markPaint) paintSelected({ ...markPaint.paint, color }); }}
-        onClose={() => setMarkColor(false)} />
-      <ToolSettingsSheet tool={toolSheet && drawTool && !measuring && !counting ? drawTool : null}
-        panel={toolSheet?.panel ?? "settings"} paint={toolPaint} eraserRadius={eraserRadius} changeEraser={setEraserRadius}
-        change={paint => { if (drawTool && drawTool !== "eraser") setPaints(prev => ({ ...prev, [drawTool]: paint })); }}
+      <ToolSettingsSheet tool={toolSheet?.target ? sheetPaint?.tool ?? null : toolSheet && drawTool && !measuring && !counting ? drawTool : null}
+        panel={toolSheet?.panel ?? "settings"} paint={toolSheet?.target ? sheetPaint?.paint ?? null : toolPaint}
+        eraserRadius={eraserRadius} changeEraser={setEraserRadius}
+        change={paint => {
+          if (toolSheet?.target) paintSelected(paint);
+          else if (drawTool && drawTool !== "eraser") setPaints(prev => ({ ...prev, [drawTool]: paint }));
+        }}
         setPanel={panel => setToolSheet(current => !current ? null : panel === "settings" && current.entry !== "settings" ? null : { ...current, panel })}
         onClose={() => setToolSheet(null)} bottomInset={sheetDock} />
       <Sheet visible={calibrating} bottomInset={sheetDock} title="Page scale" onClose={() => setCalibrating(false)}
@@ -2367,6 +2453,8 @@ export function CaptureScreen({
             pages={pages} go={goToPage} /> : <Text style={styles.emptyNote}>Open a PDF to search its text.</Text>)}
         {sheet === "pages" && tab === "Bookmarks" && <PlanBookmarks key={pdfScope} storageKey={"walkthru.bookmarks." + JSON.stringify([session.user.id, walkthrough.id, floorId, currentFloor?.active_asset_id])}
           current={pageIndex} pages={pages} go={goToPage} />}
+        {sheet === "pages" && tab === "Annotations" && <MarkList marks={annotations.all} floorId={floorId} pages={pages}
+          open={openListedMark} />}
         {sheet === "pages" && tab === "Notes" && <>
           <Button label="New note" onPress={() => openNotes(null)} />
           {notes.length === 0 && <Text style={styles.emptyNote}>No notes yet.</Text>}

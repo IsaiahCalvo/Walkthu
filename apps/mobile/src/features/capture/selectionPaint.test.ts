@@ -8,13 +8,14 @@ vi.mock("@/theme", () => ({ fonts: {} }));
 
 const { makeStroke, markPoint } = await import("./marks");
 const { paintedStroke, selectionPaint } = await import("./selectionPaint");
+const { arrowEnds, withArrowEnds } = await import("./toolPaint");
 
 describe("selectionPaint", () => {
   it("shows a shape's colour, width and opacity, and writes a change back", () => {
     const stroke = makeStroke("rectangle", [markPoint(0.1, 0.1), markPoint(0.4, 0.5)]);
     const shown = selectionPaint({ stroke })!;
-    expect(shown.tool).toBe("pen");
-    expect(shown.paint).toMatchObject({ color: stroke.color, widthPx: stroke.widthPx, opacity: stroke.opacity });
+    expect(shown.tool).toBe("rectangle");
+    expect(shown.paint).toMatchObject({ color: stroke.color, widthPx: stroke.widthPx, opacity: stroke.opacity, lineStyle: "solid" });
     const next = paintedStroke(stroke, { ...shown.paint, color: "#3b82f6", widthPx: 4, opacity: 0.5 })!;
     expect(next).toMatchObject({ color: "#3b82f6", widthPx: 4, opacity: 0.5, points: stroke.points });
     expect(paintedStroke(stroke, shown.paint)).toBeNull();
@@ -26,6 +27,50 @@ describe("selectionPaint", () => {
     expect(shown.tool).toBe("text");
     const next = paintedStroke(stroke, { ...shown.paint, fontSizePx: 24 })!;
     expect(next.text).toMatchObject({ value: "Riser", fontSizePx: 24 });
+  });
+
+  it("names each mark by the tool that drew it, so its strip and settings are that tool's", () => {
+    const at = [markPoint(0.1, 0.1), markPoint(0.4, 0.5)];
+    for (const tool of ["ellipse", "cloud", "line", "arrow", "pen"] as const) {
+      expect(selectionPaint({ stroke: makeStroke(tool, at) })!.tool).toBe(tool);
+    }
+    expect(selectionPaint({ stroke: makeStroke("callout", at, "Door", 600) })!.tool).toBe("callout");
+  });
+
+  it("fills a shape, styles its line and clears the fill again", () => {
+    const stroke = makeStroke("rectangle", [markPoint(0.1, 0.1), markPoint(0.4, 0.5)]);
+    const { paint } = selectionPaint({ stroke })!;
+    const filled = paintedStroke(stroke, { ...paint, fillColor: "#22c55e", fillOpacity: 0.5, lineStyle: "dashed" })!;
+    expect(filled).toMatchObject({ lineStyle: "dashed", shape: { kind: "rect", fillColor: "#22c55e", fillOpacity: 0.5 } });
+    const again = selectionPaint({ stroke: filled })!.paint;
+    expect(again).toMatchObject({ fillColor: "#22c55e", fillOpacity: 0.5, lineStyle: "dashed" });
+    const cleared = paintedStroke(filled, { ...again, fillColor: undefined, lineStyle: "solid" })!;
+    expect(cleared.shape).toEqual({ kind: "rect" });
+    expect(cleared.lineStyle).toBeUndefined();
+  });
+
+  it("sets an arrow's head and its ends (End, Both, None) as Survey's Head and Ends", () => {
+    const stroke = makeStroke("arrow", [markPoint(0.1, 0.1), markPoint(0.4, 0.5)]);
+    const { paint } = selectionPaint({ stroke })!;
+    expect(arrowEnds(paint)).toBe("end");
+    const both = paintedStroke(stroke, withArrowEnds({ ...paint, head: "solidTriangle" }, "both"))!;
+    expect(both.shape).toEqual({ kind: "arrow", arrowheadStyle: "solidTriangle", startArrowheadStyle: "solidTriangle" });
+    expect(arrowEnds(selectionPaint({ stroke: both })!.paint)).toBe("both");
+    const none = paintedStroke(both, withArrowEnds(selectionPaint({ stroke: both })!.paint, "none"))!;
+    expect(none.shape).toEqual({ kind: "arrow", arrowheadStyle: "none" });
+    // Leaving None brings a visible head back.
+    expect(withArrowEnds({ ...paint, head: "none" }, "end").head).toBe("vShape");
+  });
+
+  it("gives a callout its own border and fill, apart from its words' colour", () => {
+    const stroke = makeStroke("callout", [markPoint(0.2, 0.2), markPoint(0.6, 0.5)], "Door", 600);
+    const { paint } = selectionPaint({ stroke })!;
+    expect(paint).toMatchObject({ borderColor: stroke.color, fillColor: "#ffffff", fillOpacity: 0.92 });
+    const next = paintedStroke(stroke, { ...paint, borderColor: "#0000ff", fillColor: "#ffff00", fillOpacity: 1 })!;
+    expect(next.color).toBe(stroke.color);
+    expect(next.text?.format).toMatchObject({ borderColor: "#0000ff", fillColor: "#ffff00", fillOpacity: 1 });
+    const cleared = paintedStroke(next, { ...selectionPaint({ stroke: next })!.paint, fillColor: undefined })!;
+    expect(cleared.text?.format?.fillColor).toBe("transparent");
   });
 
   it("keeps a highlighter's own width steps", () => {
