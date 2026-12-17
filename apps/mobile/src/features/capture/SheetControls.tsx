@@ -123,35 +123,24 @@ function SheetSlider({ label, valueText, fraction, onFraction, onRelease, step, 
   const latest = useRef({ width, onFraction, onRelease });
   latest.current = { width, onFraction, onRelease };
   const responder = useMemo(() => {
-    let left: number | null = null;
-    let pending: number | null = null;
-    let last: number | null = null;
-    const at = (pageX: number) => {
-      if (left === null) { pending = pageX; return; }
-      const usable = Math.max(1, latest.current.width - 2 * THUMB_INSET);
-      last = Math.min(1, Math.max(0, (pageX - left - THUMB_INSET) / usable));
-      latest.current.onFraction(last);
-    };
-    const end = () => {
-      if (last !== null) latest.current.onRelease(last);
-      left = null; pending = null; last = null;
-    };
+    const drag = sliderGesture({
+      measure: done => {
+        const view = host.current;
+        if (view?.measureInWindow) view.measureInWindow(x => done(x));
+        else done(0);
+      },
+      width: () => latest.current.width,
+      onFraction: fraction => latest.current.onFraction(fraction),
+      onRelease: fraction => latest.current.onRelease(fraction),
+    });
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: event => {
-        left = null; last = null;
-        pending = event.nativeEvent.pageX;
-        host.current?.measureInWindow?.(x => {
-          left = x;
-          if (pending !== null) at(pending);
-          pending = null;
-        });
-      },
-      onPanResponderMove: (_event, gesture) => at(gesture.moveX),
-      onPanResponderRelease: end,
-      onPanResponderTerminate: end,
+      onPanResponderGrant: event => drag.grant(event.nativeEvent.pageX),
+      onPanResponderMove: (_event, gesture) => drag.move(gesture.moveX),
+      onPanResponderRelease: drag.end,
+      onPanResponderTerminate: drag.end,
     });
   }, []);
   return <View ref={host} collapsable={false} accessible accessibilityRole="adjustable" accessibilityLabel={label}
@@ -168,6 +157,54 @@ function SheetSlider({ label, valueText, fraction, onFraction, onRelease, step, 
 }
 
 const THUMB_INSET = 10;
+
+/**
+ * A slider drag in window points. The track's place on screen is measured as
+ * the finger lands, which takes a moment: what the finger does before the
+ * answer comes is held, and a tap that lifts first still writes its value
+ * once the track is measured (review: a quick tap wrote nothing).
+ */
+export function sliderGesture({ measure, width, onFraction, onRelease }: {
+  measure: (done: (left: number) => void) => void; width: () => number;
+  onFraction: (fraction: number) => void; onRelease: (fraction: number) => void;
+}) {
+  let left: number | null = null;
+  let pending: number | null = null;
+  let last: number | null = null;
+  let lifted = false;
+  let touch = 0;
+  const at = (pageX: number) => {
+    if (left === null) { pending = pageX; return; }
+    const usable = Math.max(1, width() - 2 * THUMB_INSET);
+    last = Math.min(1, Math.max(0, (pageX - left - THUMB_INSET) / usable));
+    onFraction(last);
+  };
+  const finish = () => {
+    if (last !== null) onRelease(last);
+    left = null; pending = null; last = null; lifted = false;
+  };
+  return {
+    grant(pageX: number) {
+      const mine = ++touch;
+      left = null; last = null; lifted = false;
+      pending = pageX;
+      measure(x => {
+        // A later touch has the slider now.
+        if (mine !== touch) return;
+        left = x;
+        if (pending !== null) at(pending);
+        pending = null;
+        if (lifted) finish();
+      });
+    },
+    move: at,
+    end() {
+      // Not measured yet: write the value when the measure comes back.
+      if (left === null && pending !== null) { lifted = true; return; }
+      finish();
+    },
+  };
+}
 const thumbLeft = (width: number, fraction: number) => THUMB_INSET + (width - 2 * THUMB_INSET) * Math.min(1, Math.max(0, fraction)) - 9;
 
 /** Survey's opacity slider: a chequer under a ramp to the live colour, a thumb filled with that colour, the % beside it. */
