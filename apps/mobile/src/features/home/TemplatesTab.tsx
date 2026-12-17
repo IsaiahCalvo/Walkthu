@@ -7,6 +7,7 @@
 // that saves when it closes. Writes follow the web's server actions
 // (lib/templateEdits.ts); simple edits made offline wait in a queue
 // (lib/templateOutbox.ts) and send themselves later.
+import { haptics } from "@/lib/haptics";
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
   Animated,
@@ -737,7 +738,10 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
               if (select === "templates") return readOnly ? say(SHARED_NOT_SELECTABLE) : toggle(template.id);
               openScreen(template.id);
             }}
-            onLongPress={select ? undefined : () => openMenu({ kind: "template", template })}
+            onLongPress={select ? undefined : () => {
+              haptics.light();
+              openMenu({ kind: "template", template });
+            }}
             delayLongPress={500}
             style={({ pressed }) => [styles.templateRow, index < shownTemplates.length - 1 && styles.rowRule, ticked && styles.selected, pressed && styles.pressed]}
           >

@@ -11,7 +11,8 @@ import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { useReduceMotion } from "@/lib/motion";
 import { ICON_STROKE } from "@/phoneLayout";
-import { ROW_SWIPE, swipeOutcome } from "./templatesModel";
+import { haptics } from "@/lib/haptics";
+import { ROW_SWIPE, fullSwipeArmed, swipeOutcome } from "./templatesModel";
 
 const SPRING = Easing.bezier(0.32, 0.72, 0, 1);
 
@@ -41,6 +42,8 @@ export function SwipeRow({ actions, disabled = false, children }: { actions: Swi
   const rest = useRef(0);
   const rowWidth = useRef(0);
   const actionsWidth = actions.length * ROW_SWIPE.block;
+  /** Past the full-swipe line right now: crossing it taps the phone once (Survey's 8ms tick). */
+  const armed = useRef(false);
   const live = useRef({ actions, disabled, reduceMotion, actionsWidth });
   useEffect(() => {
     live.current = { actions, disabled, reduceMotion, actionsWidth };
@@ -65,9 +68,14 @@ export function SwipeRow({ actions, disabled = false, children }: { actions: Swi
     onPanResponderGrant: () => {
       if (shutOpenRow && shutOpenRow !== shut) shutSwipeRows();
       x.stopAnimation();
+      armed.current = false;
     },
     onPanResponderMove: (_, g) => {
       const next = rest.current + g.dx;
+      const lastAction = live.current.actions[live.current.actions.length - 1];
+      const past = fullSwipeArmed(next, rowWidth.current, Boolean(lastAction && !lastAction.disabledReason), armed.current);
+      if (past && !armed.current) haptics.light();
+      armed.current = past;
       // Past shut it resists, as an iOS list does.
       x.setValue(next > 0 ? next * 0.3 : next);
     },
