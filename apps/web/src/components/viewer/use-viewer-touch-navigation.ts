@@ -7,6 +7,7 @@ import { clampTransform, MIN_SCALE, MAX_SCALE, phoneTopInset, type ViewerTransfo
 
 import { createStylusPalmGuard } from "./stroke-layer/stylus-palm-rejection";
 import { useDrawInputSettings } from "./stroke-layer/draw-input-settings";
+import { isPhoneWidth } from "./use-phone-width";
 
 type Size = { w: number; h: number };
 type Options = {
@@ -44,6 +45,9 @@ export function useViewerTouchNavigation({ viewportRef, transformRef, viewportSi
     const uninstall = installCanvasTouchNavigation(host, {
       minScale: MIN_SCALE, maxScale: MAX_SCALE,
       canPan: () => canPan || stylusOnly,
+      // Phone: a flick carries on and slows to a stop, as Survey's phone
+      // viewer (a native scroll view) does. The desk keeps its dead stop.
+      momentum: () => isPhoneWidth(),
       rejectTouch: guard.rejectsTouch,
       onPenStart: (event) => guard.penDown(event.pointerId),
       getTransform: () => transformRef.current,
