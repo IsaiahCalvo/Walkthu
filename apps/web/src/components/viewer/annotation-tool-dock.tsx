@@ -107,8 +107,9 @@ type AnnotationToolDockProps = {
 
 /** Whether a tool has settings past its phone strip, so the strip ends in "…". */
 export function toolHasMoreSettings(tool: AnnotationToolDockProps["activeTool"]): boolean {
-  // The eraser (type, size) and the stamp (stamp, colour) fit on the strip whole.
-  return tool !== "eraser" && tool !== "stamp";
+  // The stamp (stamp, colour) fits on the strip whole. The eraser's strip is
+  // whole too, but its "…" opens its own card (Mode, Size) as Survey's does.
+  return tool !== "stamp";
 }
 
 const COLORS = [
