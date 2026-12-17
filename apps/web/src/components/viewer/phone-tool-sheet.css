@@ -1,0 +1,433 @@
+/* The phone tool sheet (phone-tool-sheet.tsx), on Survey's layout
+   (Survey src/mobile/mobilePdfViewer.css, .mobile-tool-sheet): a title that
+   is the tool's name, a strip of paper with what it will draw, then sections
+   split by one hairline. Every row 44px, labels 13/600 on the left, values in
+   one right-hand column. Survey's tokens map to Walkthru's: --panel-well is
+   --bg-well, --sheet-bg is --bg-elev-1, --surface-3 is raised-2. */
+
+.phone-tool-sheet {
+  --tool-sheet-label-w: 72px;
+  --tool-sheet-value-w: 60px;
+  --tool-sheet-control-h: 32px;
+  --tool-sheet-row-h: 44px;
+  display: flex;
+  flex-direction: column;
+  color: var(--text-1);
+  font-family: var(--font-ui);
+}
+
+.phone-tool-sheet__header {
+  height: 44px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  color: var(--text-1);
+}
+
+.phone-tool-sheet__header > strong {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 700 16px/20px var(--font-ui);
+}
+
+/* The colour sheet's head: a title with a gold Done on one baseline. */
+.phone-tool-sheet__header--done {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.phone-tool-sheet__done {
+  position: relative;
+  min-width: 44px;
+  padding: 0 4px;
+  flex: 0 0 auto;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  font: 600 14px/20px var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.phone-tool-sheet__done::after {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+
+/* The head: the title, then the Shape / Text tabs for the text tools. */
+.phone-tool-sheet__top {
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-tool-sheet__tabs-row {
+  padding: 0 16px;
+}
+
+/* What the tool will draw, on a strip of paper. Muted rather than white so a
+   bright strip does not shout out of a dark sheet. */
+.phone-tool-sheet__preview {
+  flex: 0 0 auto;
+  height: 48px;
+  margin-bottom: 4px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #e4e6ea;
+  border-radius: var(--radius-md);
+}
+
+.phone-tool-sheet__preview > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.phone-tool-sheet__preview > span {
+  max-width: calc(100% - 32px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.phone-tool-sheet__section {
+  flex: 0 0 auto;
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-tool-sheet__section + .phone-tool-sheet__section {
+  border-top: 1px solid var(--border);
+}
+
+.phone-tool-sheet__head {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.phone-tool-sheet__head > strong,
+.phone-tool-sheet__row > strong {
+  color: var(--text-2);
+  font: 600 13px/16px var(--font-ui);
+}
+
+.phone-tool-sheet__row {
+  min-height: var(--tool-sheet-row-h);
+  display: grid;
+  grid-template-columns: var(--tool-sheet-label-w) minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+/* A row whose control fills the rest (segments, a button). */
+.phone-tool-sheet__row > :nth-child(2):last-child {
+  grid-column: 2 / 4;
+}
+
+/* Two lines of segments (the six fonts, the ten line ends). */
+.phone-tool-sheet__row.is-tall {
+  padding: 6px 0;
+  align-items: start;
+}
+
+.phone-tool-sheet__row.is-tall > strong {
+  line-height: var(--tool-sheet-control-h);
+}
+
+/* ---- colour --------------------------------------------------------------- */
+
+.phone-tool-sheet__swatches {
+  height: var(--tool-sheet-row-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.phone-tool-sheet__swatch {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+}
+
+/* Nine cells must fit a 320px phone too. */
+@media (max-width: 359px) {
+  .phone-tool-sheet__swatch {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* The finger target is the circle plus half of each gap. */
+.phone-tool-sheet__swatch::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
+}
+
+.phone-tool-sheet__rainbow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 90deg, #f43f5e, #f59e0b, #22c55e, #06b6d4, #3b82f6, #a855f7, #f43f5e);
+  -webkit-mask: radial-gradient(circle, transparent 10px, #000 10.5px);
+  mask: radial-gradient(circle, transparent 10px, #000 10.5px);
+  pointer-events: none;
+}
+
+.phone-tool-sheet__plus {
+  position: relative;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+  color: var(--text-2);
+  pointer-events: none;
+}
+
+/* ---- sliders -------------------------------------------------------------- */
+
+.phone-tool-sheet__slider {
+  height: var(--tool-sheet-row-h);
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  cursor: ew-resize;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone-tool-sheet__slider:focus-visible .phone-tool-sheet__track {
+  box-shadow: 0 0 0 2px var(--bg-elev-1), 0 0 0 4px var(--focus);
+}
+
+.phone-tool-sheet__track {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+}
+
+.phone-tool-sheet__track--alpha {
+  background:
+    linear-gradient(to right, transparent, var(--sheet-slider-ink)),
+    repeating-conic-gradient(#6b7280 0 25%, #d1d5db 0 50%) 0 0 / 10px 10px;
+}
+
+.phone-tool-sheet__track--wedge > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.phone-tool-sheet__wedge {
+  fill: var(--surface-3);
+}
+
+.phone-tool-sheet__wedge-fill {
+  fill: var(--border-strong);
+  clip-path: inset(0 calc(100% - var(--sheet-slider-at, 0%)) 0 0);
+}
+
+.phone-tool-sheet__thumb {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--text-1);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.phone-tool-sheet__value {
+  width: var(--tool-sheet-value-w);
+  color: var(--text-3);
+  font: 500 13px/16px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* A typed value: the same column, on the field surface, with its unit. The
+   digits render at 16px (iOS zooms on a smaller focused field), drawn at
+   13/16 scale to sit at the sheet's 13px. */
+.phone-tool-sheet__field {
+  position: relative;
+  width: var(--tool-sheet-value-w);
+  height: var(--tool-sheet-control-h);
+  padding: 0 8px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: var(--surface-3);
+  border-radius: var(--radius-sm);
+  cursor: text;
+}
+
+.phone-tool-sheet__field::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+.phone-tool-sheet__field > input {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  transform: scale(0.8125);
+  transform-origin: right center;
+  color: var(--text-1);
+  background: transparent;
+  border: 0;
+  outline: none;
+  font: 600 16px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.phone-tool-sheet__field > input::placeholder {
+  color: var(--text-3);
+}
+
+.phone-tool-sheet__field > span {
+  flex: 0 0 auto;
+  color: var(--text-3);
+  font: 500 12px/1 var(--font-ui);
+}
+
+.phone-tool-sheet__field:focus-within {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+/* ---- segments ------------------------------------------------------------- */
+
+.phone-tool-sheet__seg {
+  height: var(--tool-sheet-control-h);
+  padding: 2px;
+  box-sizing: border-box;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  background: var(--bg-well);
+  border-radius: var(--radius-md);
+}
+
+.phone-tool-sheet__seg > button {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: 600 12px/1 var(--font-ui);
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--motion-state) var(--ease-state), background-color var(--motion-state) var(--ease-state);
+}
+
+.phone-tool-sheet__seg > button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Each segment is hit at 44px tall over its 28px paint. */
+.phone-tool-sheet__seg > button::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+
+.phone-tool-sheet__seg > button.is-active {
+  color: var(--text-1);
+  background: var(--surface-3);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.phone-tool-sheet__seg > button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.phone-tool-sheet__seg > button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* Shape / Text, under the title. */
+.phone-tool-sheet__tabs {
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+}
+
+/* Fill / Border on the Color label line. */
+.phone-tool-sheet__seg.is-compact {
+  width: 148px;
+  height: 28px;
+}
+
+/* The six fonts: two lines of three. The ten line ends: two lines of five. */
+.phone-tool-sheet__seg.is-grid-3,
+.phone-tool-sheet__seg.is-grid-5 {
+  height: auto;
+  grid-auto-flow: row;
+  grid-auto-rows: 28px;
+}
+
+.phone-tool-sheet__seg.is-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.phone-tool-sheet__seg.is-grid-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.phone-tool-sheet__seg.is-grid-3 > button {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.phone-tool-sheet__seg.is-grid-3 > button::after,
+.phone-tool-sheet__seg.is-grid-5 > button::after {
+  inset: -2px 0;
+}
+
+.phone-tool-sheet__seg svg {
+  flex: 0 0 auto;
+}
+
+/* The pen types sit in their own section, at the sheet's width. */
+.phone-tool-sheet__pens .pen-types {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-tool-sheet__seg > button {
+    transition: none;
+  }
+}

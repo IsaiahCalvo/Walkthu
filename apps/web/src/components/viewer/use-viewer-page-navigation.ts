@@ -23,6 +23,8 @@ import {
   type RailSearchResult,
 } from "./floor-rail-model";
 import { useActivePageObserver } from "./use-active-page-observer";
+import { PAGE_GLIDE_MS, createTransformGlider, pageGlideStart, type TransformGlider } from "./transform-glide";
+import { phoneGlideOn } from "./use-viewer-zoom-controls";
 import {
   usePdfRendererRegistry,
   type PdfRendererSnapshot,
@@ -113,7 +115,7 @@ type UseViewerPageNavigationOptions = {
   layerNaturalRef: SizeRef;
   userMovedRef: MutableRefObject<boolean>;
   setTransform: Dispatch<SetStateAction<ViewerTransform>>;
-  applyLiveTransform: (next: ViewerTransform) => void;
+  applyLiveTransform: (next: ViewerTransform, options?: { immediate?: boolean }) => void;
   setZoomMode: Dispatch<SetStateAction<ZoomMode>>;
   notifyViewerInteraction: () => void;
 };
@@ -330,10 +332,20 @@ export function useViewerPageNavigation({
     ],
   );
 
+  // Phone: Previous / Next, a typed page and a page picked in the Pages panel
+  // glide there, as Survey's phone does (pageScrollGlide.js, 250ms ease out,
+  // a long jump lands one screen short first). Anything else lands at once.
+  const liveRef = useRef(applyLiveTransform);
+  useEffect(() => {
+    liveRef.current = applyLiveTransform;
+  }, [applyLiveTransform]);
+  const gliderRef = useRef<TransformGlider | null>(null);
+  useEffect(() => () => gliderRef.current?.cancel(), []);
+
   // The viewer has no native scroll; jumps query the mounted page wrapper or
   // asset canvas and reposition the zoom layer transform directly.
   const handleJump = useCallback(
-    async (floorId: string, pageIndex: number, stillRequested?: () => boolean) => {
+    async (floorId: string, pageIndex: number, stillRequested?: () => boolean, glide = false) => {
       if (!zoomLayerRef.current || !viewportRef.current) return;
 
       const request = beginPageJump();
@@ -372,6 +384,29 @@ export function useViewerPageNavigation({
       const layerSize = getNavigationLayerSize(layer, layerNaturalRef.current);
       layerNaturalRef.current = layerSize;
       setActivePageKey(`${floorId}:${pageIndex}`);
+
+      if (glide && pageScroll !== "paged" && phoneGlideOn()) {
+        const from = transformRef.current;
+        const next = transformForPageJump({
+          offset,
+          targetWidth: target.offsetWidth,
+          viewportWidth: viewport.clientWidth,
+          viewportHeight: viewport.clientHeight,
+          layerWidth: layerSize.w,
+          layerHeight: layerSize.h,
+          currentScale: from.scale,
+        });
+        gliderRef.current ??= createTransformGlider({
+          read: () => transformRef.current,
+          write: (frame, final) => liveRef.current(frame, final ? { immediate: true } : undefined),
+        });
+        gliderRef.current.glideTo(next, {
+          durationMs: PAGE_GLIDE_MS,
+          start: pageGlideStart(from, next, viewport.clientHeight),
+        });
+        notifyViewerInteraction();
+        return true;
+      }
 
       setTransform((prev) => {
         const next = transformForPageJump({
@@ -549,10 +584,16 @@ export function useViewerPageNavigation({
     ],
   );
 
+  /** A page picked in the Pages panel: it glides there on a phone. */
+  const handleGlideJump = useCallback(
+    (floorId: string, pageIndex: number) => handleJump(floorId, pageIndex, undefined, true),
+    [handleJump],
+  );
+
   const handlePageNumberChange = useCallback(
     (pageNumber: number) => {
       const entry = findSheetEntryByPageNumber(sheetEntries, pageNumber);
-      return entry ? handleJump(entry.floorId, entry.pageIndex) : undefined;
+      return entry ? handleJump(entry.floorId, entry.pageIndex, undefined, true) : undefined;
     },
     [handleJump, sheetEntries],
   );
@@ -594,6 +635,7 @@ export function useViewerPageNavigation({
     setSearchResults,
     setActiveSearchResultId,
     handleJump,
+    handleGlideJump,
     handleJumpToSearchResult,
     handleJumpToPagePoint,
     handlePageNumberChange: handlePageStepOrJump,

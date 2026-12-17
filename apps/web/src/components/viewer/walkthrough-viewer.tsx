@@ -324,6 +324,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     setSearchResults,
     setActiveSearchResultId,
     handleJump,
+    handleGlideJump,
     handleJumpToSearchResult,
     handleJumpToPagePoint,
     handlePageNumberChange,
@@ -653,7 +654,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               activeSearchResultId={activeSearchResultId}
               onSearchResultsChange={setSearchResults}
               onActiveSearchResultChange={setActiveSearchResultId}
-              onJump={handleJump}
+              onJump={handleGlideJump}
               onJumpToSearchResult={handleJumpToSearchResult}
               onOpenMarkup={handleOpenMarkup}
               onOpenImportedComment={handleOpenImportedComment}

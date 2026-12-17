@@ -3,12 +3,16 @@
 import { getNavigationLayerSize } from "./viewer-dom-navigation";
 import {
   useCallback,
+  useEffect,
+  useRef,
   type Dispatch,
   type MutableRefObject,
   type RefObject,
   type SetStateAction,
 } from "react";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
+import { createTransformGlider, prefersReducedMotion, type TransformGlider } from "./transform-glide";
+import { isPhoneWidth } from "./use-phone-width";
 import type { ZoomMode } from "./zoom-controls";
 import type { FitMode } from "./zoom-controls-model";
 import { FIT_MARGIN_PX, findFitPageRect, fitTransformForPage } from "./viewer-fit";
@@ -51,6 +55,19 @@ function roundMetric(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+/** Survey's phone steps by exactly the desktop's 1.25x per tap; Walkthru's desk keeps 1.2x. */
+export const PHONE_ZOOM_STEP = 1.25;
+export const DESK_ZOOM_STEP = 1.2;
+
+export function zoomStepFactor(phone = isPhoneWidth()): number {
+  return phone ? PHONE_ZOOM_STEP : DESK_ZOOM_STEP;
+}
+
+/** The view glides on a phone, unless the person asked for less motion. */
+export function phoneGlideOn(): boolean {
+  return isPhoneWidth() && !prefersReducedMotion();
+}
+
 export function useViewerZoomControls({
   viewportRef,
   zoomLayerRef,
@@ -63,8 +80,25 @@ export function useViewerZoomControls({
   notifyViewerInteraction,
   debugLogs = false,
 }: UseViewerZoomControlsArgs) {
+  // Phone: the view glides to each step and fit, as Survey's phone does
+  // (transform-glide.ts). The desktop still lands at once.
+  const liveRef = useRef(applyLiveTransform);
+  useEffect(() => {
+    liveRef.current = applyLiveTransform;
+  }, [applyLiveTransform]);
+  const gliderRef = useRef<TransformGlider | null>(null);
+  const glider = useCallback(() => {
+    gliderRef.current ??= createTransformGlider({
+      read: () => transformRef.current,
+      write: (next, final) => liveRef.current(next, final ? { immediate: true } : undefined),
+    });
+    return gliderRef.current;
+  }, [transformRef]);
+  useEffect(() => () => gliderRef.current?.cancel(), []);
+
   const applyZoomButton = useCallback(
     (computeNext: (oldScale: number) => number) => {
+      const glideOn = phoneGlideOn();
       const viewport = viewportRef.current;
       if (!viewport) return;
       const cw = viewport.clientWidth;
@@ -91,7 +125,8 @@ export function useViewerZoomControls({
         }
       }
 
-      const prev = transformRef.current;
+      // A press during a glide steps on from where the glide is going.
+      const prev = (glideOn ? glider().target() : null) ?? transformRef.current;
       const newScale = clamp(
         computeNext(prev.scale),
         MIN_SCALE,
@@ -125,7 +160,8 @@ export function useViewerZoomControls({
         });
       }
       notifyViewerInteraction();
-      applyLiveTransform(next, { immediate: true });
+      if (glideOn) glider().glideTo(next);
+      else applyLiveTransform(next, { immediate: true });
       const now = performance.now();
       const elapsedMs = Math.max(1, now - (zoomPerfRef.current.lastAt || now));
       const previousSampleScale = zoomPerfRef.current.lastScale;
@@ -145,6 +181,7 @@ export function useViewerZoomControls({
       activePageKey,
       applyLiveTransform,
       debugLogs,
+      glider,
       layerNaturalRef,
       notifyViewerInteraction,
       transformRef,
@@ -155,12 +192,12 @@ export function useViewerZoomControls({
   );
 
   const onZoomIn = useCallback(() => {
-    applyZoomButton((scale) => scale * 1.2);
+    applyZoomButton((scale) => scale * zoomStepFactor());
     setZoomMode("custom");
   }, [applyZoomButton, setZoomMode]);
 
   const onZoomOut = useCallback(() => {
-    applyZoomButton((scale) => scale / 1.2);
+    applyZoomButton((scale) => scale / zoomStepFactor());
     setZoomMode("custom");
   }, [applyZoomButton, setZoomMode]);
 
@@ -199,7 +236,8 @@ export function useViewerZoomControls({
         applyZoomButton(() => 1);
       } else {
         notifyViewerInteraction();
-        applyLiveTransform(next, { immediate: true });
+        if (phoneGlideOn()) glider().glideTo(next);
+        else applyLiveTransform(next, { immediate: true });
         recordViewerPerfEvent("zoom", {
           source: mode,
           percentZoom: Math.round(next.scale * 100),
@@ -213,6 +251,7 @@ export function useViewerZoomControls({
       activePageKey,
       applyLiveTransform,
       applyZoomButton,
+      glider,
       layerNaturalRef,
       notifyViewerInteraction,
       setZoomMode,
