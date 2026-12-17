@@ -7,7 +7,7 @@ vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => (
 vi.mock("@/theme", () => ({ fonts: {} }));
 
 const { makeStroke, markPoint } = await import("./marks");
-const { paintedStroke, selectionPaint } = await import("./selectionPaint");
+const { paintChange, paintedStroke, repaintedStroke, selectionPaint } = await import("./selectionPaint");
 const { arrowEnds, withArrowEnds } = await import("./toolPaint");
 
 describe("selectionPaint", () => {
@@ -76,5 +76,29 @@ describe("selectionPaint", () => {
   it("keeps a highlighter's own width steps", () => {
     const stroke = makeStroke("highlighter", [markPoint(0.1, 0.1), markPoint(0.3, 0.1)]);
     expect(selectionPaint({ kind: "highlighter", stroke })!.tool).toBe("highlighter");
+  });
+});
+
+describe("paintChange and repaintedStroke", () => {
+  it("applies only what one change set to the newest version, so a change still saving is kept", () => {
+    const stroke = makeStroke("rectangle", [markPoint(0.1, 0.1), markPoint(0.4, 0.5)]);
+    const shown = selectionPaint({ stroke })!.paint;
+    // The first change (colour) has landed; the sheet still showed the old paint for the second (width).
+    const landed = paintedStroke(stroke, { ...shown, color: "#3b82f6" })!;
+    const change = paintChange(shown, { ...shown, widthPx: 6 });
+    expect(change).toEqual({ widthPx: 6 });
+    expect(repaintedStroke({ stroke: landed }, change)).toMatchObject({ color: "#3b82f6", widthPx: 6 });
+    expect(repaintedStroke({ stroke: landed }, {})).toBeNull();
+    expect(repaintedStroke({ stroke: landed }, { color: "#3b82f6" })).toBeNull();
+  });
+
+  it("carries a cleared key, such as a fill set to None", () => {
+    const stroke = makeStroke("rectangle", [markPoint(0.1, 0.1), markPoint(0.4, 0.5)]);
+    const filled = paintedStroke(stroke, { ...selectionPaint({ stroke })!.paint, fillColor: "#22c55e", fillOpacity: 0.5 })!;
+    const shown = selectionPaint({ stroke: filled })!.paint;
+    const { fillColor: _c, fillOpacity: _o, ...none } = shown;
+    const change = paintChange(shown, none);
+    expect(Object.keys(change).sort()).toEqual(["fillColor", "fillOpacity"]);
+    expect(selectionPaint({ stroke: repaintedStroke({ stroke: filled }, change)! })!.paint.fillColor).toBeUndefined();
   });
 });

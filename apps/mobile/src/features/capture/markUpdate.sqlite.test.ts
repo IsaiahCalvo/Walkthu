@@ -162,6 +162,31 @@ it("holds a copy while queued and rejects a second save or old gesture at the sa
   expect(operations()).toHaveLength(1);
 });
 
+// Review: a second strip change while the first still saved failed, or was lost.
+it("applies quick strip changes to the newest row: one write and one Undo step each, none lost", async () => {
+  const { paintChange, repaintedStroke } = await import("./selectionPaint");
+  const mark = current();
+  const shown = selectionPaint(mark)!.paint;
+  // Three changes from the same shown paint, all before the first lands.
+  const writes = [{ ...shown, color: "#3b82f6" }, { ...shown, widthPx: 9 }, { ...shown, opacity: 0.4 }]
+    .map(paint => view.updateLatest(mark, row => repaintedStroke(row, paintChange(shown, paint))));
+  await Promise.all(writes);
+  expect((await read())).toMatchObject({ version: 7, stroke: { color: "#3b82f6", widthPx: 9, opacity: 0.4 } });
+  expect(operations().map(op => op.expectedRevision)).toEqual([4, 5, 6]);
+  await vi.waitFor(() => expect(view.history.undo).toHaveLength(3));
+  await replay("undo");
+  expect((await read())?.stroke).toMatchObject({ color: "#3b82f6", widthPx: 9, opacity: source.stroke.opacity });
+  await replay("undo");
+  await replay("undo");
+  expect((await read())?.stroke).toEqual(source.stroke);
+  // A change that changes nothing writes nothing; a deleted mark is stale.
+  await view.updateLatest(mark, () => null);
+  expect(operations()).toHaveLength(6);
+  await vi.waitFor(() => expect(current().version).toBe(10));
+  await view.remove(current());
+  await expect(view.updateLatest(mark, row => repaintedStroke(row, { color: "#000000" }))).rejects.toThrow(/changed/);
+});
+
 it("keeps pending updates through refresh and clears only the affected sheet on a same-version sync conflict", async () => {
   await view.update(current(), styled);
   open(1);

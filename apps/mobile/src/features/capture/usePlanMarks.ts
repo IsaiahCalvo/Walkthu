@@ -198,6 +198,34 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
     });
   }
 
+  /** The newest row of a mark on this page that may still be changed, matched by id only. */
+  function latestRow(id: string) {
+    if (!floorId || !userId || ownerId !== userId) return null;
+    const row = cache.marks.find(candidate => candidate.id === id);
+    return row && onPage(row) && !row.deleted_at && editablePlanMark(row) && updatablePlanMark(row) ? row : null;
+  }
+
+  /**
+   * A strip or sheet change to the picked mark. Several can come before the
+   * first lands, so each is applied inside the write queue to the newest row
+   * of that mark (matched by id, not by version): one write and one Undo step
+   * each, none lost and none failing because an earlier one is still saving.
+   */
+  async function updateLatest(mark: PlanMark, change: (row: PlanMark) => MarkStroke | null) {
+    if (!userId || userId !== ownerId) throw new Error("View only here. Open this walkthrough on the web to check edit access.");
+    if (activeScope.current !== scope || !latestRow(mark.id)) throw new Error(stale);
+    await enqueue(stacks => {
+      const row = latestRow(mark.id);
+      if (!row) throw new Error(stale);
+      const next = change(row);
+      if (!next || sameStroke(row.stroke, next)) return;
+      const after: MarkStroke = JSON.parse(JSON.stringify(next));
+      const step = { id: row.id, before: row.stroke, after };
+      return { rows: [updatedPlanMark(row, after)], action: "update", previous: row,
+        next: { undo: [...stacks.undo, step], redo: [] } };
+    });
+  }
+
   async function editSelection(mark: PlanMark, action: "create" | "delete") {
     if (!userId || userId !== ownerId) throw new Error("View only here. Open this walkthrough on the web to check edit access.");
     if (!selectedRow(mark)) throw new Error(stale);
@@ -356,7 +384,7 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
     /** Every mark of the walkthrough read so far, deleted ones included (the Annotations list filters them). */
     all: marks,
     visible, refresh, waitForWrites: () => cache.latestWrite, draft, setDraft, create, count, saveMarkup, saveMeasurement, draw, history, restoreHistory,
-    pick, canEdit, canUpdate, update, duplicateSelection, duplicate: (mark: PlanMark) => editSelection(mark, "create"),
+    pick, canEdit, canUpdate, update, updateLatest, duplicateSelection, duplicate: (mark: PlanMark) => editSelection(mark, "create"),
     remove: (mark: PlanMark) => editSelection(mark, "delete"),
   };
 }

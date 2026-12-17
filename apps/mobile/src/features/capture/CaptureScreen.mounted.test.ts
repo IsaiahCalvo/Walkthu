@@ -123,6 +123,7 @@ vi.mock("./ToolSettingsSheet", () => ({
     paint: { opacity?: number } | null; change: (paint: object) => void }) =>
     tool ? h("section", {}, "Tool settings " + tool + " " + panel,
       h("button", { onClick: () => paint && change({ ...paint, opacity: 0.75 }) }, "Set opacity 75%"),
+      h("button", { onClick: () => paint && change({ ...paint, opacity: 0.5 }) }, "Set opacity 50%"),
       h("button", { onClick: onClose }, "Close tool settings")) : null,
 }));
 vi.mock("./RecordingPanel", () => ({ RecordingPanel: () => null }));
@@ -201,7 +202,13 @@ vi.mock("./masterAudioCapture", () => ({}));
 vi.mock("./usePlanMarks", () => ({
   usePlanMarks: () => ({
     saveMeasurement: fx.saveMeasurement, count: fx.count, create: fx.create, draw: fx.draw, waitForWrites: fx.writes, history: fx.history() ?? { undo: fx.markRemove.mock.calls.length ? ["mark"] : [], redo: [] },
-    restoreHistory: fx.undo, visible: fx.marks(), all: fx.marks(), canEdit: fx.markEdit, canUpdate: fx.canUpdate, update: fx.markUpdate, remove: fx.markRemove, duplicate: fx.markDuplicate,
+    restoreHistory: fx.undo, visible: fx.marks(), all: fx.marks(), canEdit: fx.markEdit, canUpdate: fx.canUpdate, update: fx.markUpdate, remove: fx.markRemove,
+    // The real one applies the change to the newest row inside the write queue (markUpdate.sqlite.test).
+    updateLatest: async (mark: { id: string; stroke: unknown }, change: (row: unknown) => unknown) => {
+      const row = (fx.marks() as { id: string }[] | undefined)?.find(candidate => candidate.id === mark.id) ?? mark;
+      const next = change(row);
+      if (next) return fx.markUpdate(mark, next);
+    }, duplicate: fx.markDuplicate,
     draft: null, refresh: vi.fn(), setDraft: vi.fn(),
   }),
 }));
@@ -1867,6 +1874,24 @@ it("keeps the picked mark's settings sheet open while its own write lands, and c
   tap(/Save status/);
   await act(async () => tap("Retry now"));
   expect(screen.queryByText(/Tool settings/)).toBeNull();
+});
+
+// Review: a second change while the sheet follows our own landing write was dropped.
+it("writes a second settings change while the first one lands, keeping the first", async () => {
+  const box = { ...planMark, id: "full", stroke: makeStroke("rectangle", [{ xPct: 0.2, yPct: 0.2 }, { xPct: 0.5, yPct: 0.6 }]) };
+  fx.marks.mockReturnValue([box]);
+  fx.markUpdate.mockResolvedValue(undefined);
+  await ready();
+  tap("Select full");
+  tap("More rectangle settings");
+  await act(async () => tap("Set opacity 75%"));
+  const written = fx.markUpdate.mock.calls[0]![1];
+  fx.marks.mockReturnValue([{ ...box, version: box.version + 1, stroke: written }]);
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
+  await act(async () => tap("Set opacity 50%"));
+  expect(fx.markUpdate).toHaveBeenCalledTimes(2);
+  expect(fx.markUpdate.mock.calls[1]![1]).toMatchObject({ opacity: 0.5, points: box.stroke.points });
 });
 
 // Survey's Annotations list in the hub: every mark, searchable, and a tap picks it.

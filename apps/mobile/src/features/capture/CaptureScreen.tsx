@@ -18,7 +18,7 @@ import { ShareExportActions } from "../dashboard/ShareExportActions";
 import { PdfPlanPreview } from "./PdfPlanPreview";
 import { pickPlan, uploadPlan, type SelectedPlan } from "./planUpload";
 import { afterExit } from "./modalExit";
-import { paintedStroke, selectionPaint } from "./selectionPaint";
+import { paintChange, repaintedStroke, selectionPaint } from "./selectionPaint";
 import { usePlanMarks } from "./usePlanMarks";
 import { supabase } from "@/lib/supabase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -526,10 +526,26 @@ export function CaptureScreen({
     ? annotations.visible.find(mark => mark.id === pickedMark.mark.id && !mark.deleted_at && mark.version >= pickedMark.mark.version) ?? null
     : null;
   const sheetPaint = markPaint ?? (followed && annotations.canEdit(followed) && !followed.stroke.locked ? selectionPaint(followed) : null);
+  // Each strip or sheet change is applied to the newest version of the mark
+  // inside the write queue, so a second change while the first still saves
+  // neither fails nor undoes it, and a change while the sheet follows our own
+  // write (adjusting is null for a moment) is not dropped.
+  const paintWrites = useRef(0);
   function paintSelected(paint: ToolPaint) {
-    if (!adjusting) return;
-    const next = paintedStroke(adjusting.mark.stroke, paint);
-    if (next) void saveSelected(next).catch(() => toast.error("Couldn’t change this markup. Try again."));
+    const target = adjusting?.mark ?? followed;
+    const shown = sheetPaint?.paint ?? (target ? selectionPaint(target)?.paint : undefined);
+    if (!target || !shown) return;
+    const change = paintChange(shown, paint);
+    if (!Object.keys(change).length) return;
+    followSelection.current = target.id;
+    setRotating(false);
+    paintWrites.current += 1;
+    void annotations.updateLatest(target, row => repaintedStroke(row, change))
+      .catch(() => {
+        if (paintWrites.current === 1) followSelection.current = null;
+        toast.error("Couldn’t change this markup. Try again.");
+      })
+      .finally(() => { paintWrites.current -= 1; });
   }
   const activeAdjustment = useRef<MarkPick | null>(null);
   useLayoutEffect(() => {
@@ -544,7 +560,8 @@ export function CaptureScreen({
     if (follow === pickedMark.mark.id) {
       const next = annotations.visible.find(mark => mark.id === follow && mark.version > pickedMark.mark.version && !mark.deleted_at);
       if (next && pickedMark.scope === markScope) {
-        followSelection.current = null;
+        // More strip changes are still saving: keep following them.
+        if (!paintWrites.current) followSelection.current = null;
         setPickedMark({ scope: markScope, mark: next });
       }
       return;

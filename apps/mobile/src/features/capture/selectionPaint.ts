@@ -62,3 +62,28 @@ export function paintedStroke(stroke: MarkStroke, paint: ToolPaint): MarkStroke 
     ...(stroke.text && { textStyle: paint.textStyle }),
   });
 }
+
+/**
+ * What one strip or sheet change set: the keys of `next` that differ from the
+ * paint the control was showing. A key set to undefined was cleared (a fill
+ * set to None). Applying only these to the newest version of the mark keeps
+ * an earlier change that has not landed yet from being undone by this one.
+ */
+export function paintChange(shown: ToolPaint, next: ToolPaint): Partial<ToolPaint> {
+  const keys = new Set([...Object.keys(shown), ...Object.keys(next)] as (keyof ToolPaint)[]);
+  const change: Partial<ToolPaint> = {};
+  for (const key of keys) {
+    if (JSON.stringify(shown[key]) !== JSON.stringify(next[key])) {
+      (change as Record<string, unknown>)[key] = next[key];
+    }
+  }
+  return change;
+}
+
+/** The newest version of a mark with one change applied, or null when it changes nothing. */
+export function repaintedStroke(mark: Pick<PlanMark, "kind" | "stroke">, change: Partial<ToolPaint>): MarkStroke | null {
+  if (!Object.keys(change).length) return null;
+  const now = selectionPaint(mark);
+  if (!now) return null;
+  return paintedStroke(mark.stroke, { ...now.paint, ...change });
+}
