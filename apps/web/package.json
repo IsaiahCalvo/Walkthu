@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "node ./scripts/dev-with-tee.mjs",
     "dev:ui": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run build:phone-plan",
+    "build:phone-plan": "vite build --config vite.phone-plan.config.ts",
     "cf:build": "vite build && wrangler pages functions build functions --outdir dist-functions --compatibility-date=2025-11-01 --compatibility-flags=nodejs_compat",
     "start": "vite preview",
     "lint": "eslint",

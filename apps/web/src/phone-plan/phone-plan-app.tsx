@@ -1,0 +1,479 @@
+"use client";
+
+// The phone app's plan screen on Survey's page engine (KAL-953 step 2,
+// Nightly "phone-plan-engine"). This page is bundled into the phone app and
+// runs offline in a WebView; native opens one floor of one walk at a time
+// (walk.open) and keeps everything else: capture, recording, the Node
+// sheet, Home and the offline store. The page shows the floor's pages with
+// Survey's own engine (pages, pinch, pan, zoom, sharpness) and Walkthru's
+// own Node and mark layers on the engine's page boxes, exactly as the web
+// viewer does under "survey-page-engine".
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  PHONE_PLAN_BRIDGE_VERSION,
+  type BridgeFit,
+  type BridgeMark,
+  type BridgeNode,
+  type BridgeNodeType,
+  type BridgeTool,
+  type NativeToWebMessage,
+  type WalkOpenPayload,
+} from "@walkthrough/shared";
+import type { SurveyEngineHandle, SurveyEngineZoomChange } from "@/vendor/survey-viewer";
+import { EngineViewer } from "@/components/viewer/survey-engine/engine-viewer";
+import { ENGINE_PT_PER_CSS_PX, engineScaleToWalkthruScale } from "@/components/viewer/survey-engine/coords";
+import {
+  createSheetDocument,
+  type PdfDocLike,
+  type SheetDocument,
+  type SheetImage,
+} from "@/components/viewer/survey-engine/sheet-document";
+import { StrokeLayer } from "@/components/viewer/stroke-layer/stroke-layer";
+import { onAnnotationHistoryState, requestAnnotationHistory } from "@/components/viewer/stroke-layer/undo-command-bus";
+import { ViewerActiveStateProvider } from "@/components/viewer/viewer-active-state";
+import { ViewerHistoryProvider } from "@/components/viewer/viewer-history";
+import { ViewerModeProvider, type ViewerMode } from "@/components/viewer/viewer-mode";
+import { PageOrderDisplayProvider } from "@/components/viewer/page-order-display";
+import { SelectionModeProvider } from "@/components/viewer/selection/selection-mode";
+import { NodeSelectionToolbarProvider } from "@/components/viewer/pin-layer/node-selection-toolbar-context";
+import { pinJumpCenter } from "@/components/viewer/pin-layer/pin-coords";
+import type { ToolId } from "@/components/viewer/viewer-toolbar";
+import type { PhonePlanBridge } from "./bridge";
+import {
+  annotationsByPage,
+  nodeRecord,
+  nodeTypeRecord,
+  phoneAddedPages,
+  phoneFloorRecord,
+  phonePageCounts,
+  phonePageInfos,
+  phoneSheetSpecs,
+} from "./phone-plan-model";
+import { PhonePinLayer } from "./phone-pin-layer";
+import { startPhonePdfWorker, runsFromFile, type PhonePdfWorker } from "./pdf-worker";
+
+export type PhonePlanEngine = {
+  pdfjs: {
+    getDocument: (params: Record<string, unknown>) => {
+      promise: Promise<PdfDocLike & { destroy?: () => Promise<void> }>;
+      destroy: () => unknown;
+    };
+    GlobalWorkerOptions: { workerSrc: string };
+    PDFWorker?: new (params?: Record<string, unknown>) => { destroy: () => void };
+    version?: string;
+  };
+  assetOptions: (pdfjs: PhonePlanEngine["pdfjs"]) => Record<string, unknown>;
+  /** Decodes a photo floor (tests pass their own). */
+  loadImage?: (url: string) => Promise<SheetImage>;
+};
+
+const NO_ORDER: never[] = [];
+const NO_HIDDEN: ReadonlySet<string> = new Set();
+/** A Node picked from native's list reads at the web's 150% at least (engine 200%). */
+const FOCUS_MIN_SCALE = 2;
+
+export function loadImageElement(url: string): Promise<SheetImage> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.decoding = "async";
+    image.onload = () => resolve({ source: image, width: image.naturalWidth, height: image.naturalHeight });
+    image.onerror = () => reject(new Error("The plan picture could not be read."));
+    image.src = url;
+  });
+}
+
+type FloorSource = { floorId: string; doc: PdfDocLike | null; image: SheetImage | null; failed: string | null };
+
+function fitOf(mode: SurveyEngineZoomChange["fitMode"]): BridgeFit | null {
+  if (mode === "fit") return "page";
+  if (mode === "fitw") return "width";
+  return null;
+}
+
+/** The page box of a page key, as the engine viewer puts it. */
+function boxOf(pageKey: string): HTMLElement | null {
+  const key = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(pageKey) : pageKey;
+  return document.querySelector<HTMLElement>(`[data-survey-engine-page][data-page-key="${key}"]`);
+}
+
+export function PhonePlanApp({
+  bridge,
+  engine,
+  build = "dev",
+}: {
+  bridge: PhonePlanBridge;
+  engine: PhonePlanEngine;
+  build?: string;
+}) {
+  const [open, setOpen] = useState<WalkOpenPayload | null>(null);
+  const [nodes, setNodes] = useState<BridgeNode[]>([]);
+  const [nodeTypes, setNodeTypes] = useState<BridgeNodeType[]>([]);
+  const [marks, setMarks] = useState<BridgeMark[]>([]);
+  const [tool, setTool] = useState<BridgeTool>("select");
+  const [nodeTypeId, setNodeTypeId] = useState<string | null>(null);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [source, setSource] = useState<FloorSource | null>(null);
+  const [engineScale, setEngineScale] = useState(1);
+  const [, setDarkPages] = useState(false);
+  const engineRef = useRef<SurveyEngineHandle | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const sheetRef = useRef<SheetDocument | null>(null);
+  const workerRef = useRef<PhonePdfWorker | Promise<PhonePdfWorker> | null>(null);
+  const painted = useRef<Set<string>>(new Set());
+  const pageRef = useRef<string | null>(null);
+
+  const handle = useCallback(
+    (message: NativeToWebMessage) => {
+      switch (message.type) {
+        case "walk.open": {
+          const payload = message.payload;
+          painted.current = new Set();
+          setOpen(payload);
+          setNodes(payload.nodes);
+          setNodeTypes(payload.nodeTypes);
+          setMarks(payload.marks);
+          setTool(payload.tool);
+          setNodeTypeId(payload.nodeTypeId);
+          setDarkPages(Boolean(payload.darkPages));
+          pageRef.current = payload.pageKey ?? null;
+          return;
+        }
+        case "walk.close":
+          setOpen(null);
+          return;
+        case "nodes.set":
+          setNodes(message.payload.nodes);
+          return;
+        case "nodes.select":
+          setSelectedNodeId(message.payload.nodeId);
+          return;
+        case "nodeTypes.set":
+          setNodeTypes(message.payload.nodeTypes);
+          return;
+        case "marks.set":
+          setMarks(message.payload.marks);
+          return;
+        case "tool.set":
+          setTool(message.payload.tool);
+          if (message.payload.nodeTypeId !== undefined) setNodeTypeId(message.payload.nodeTypeId);
+          return;
+        case "look.set":
+          setDarkPages(message.payload.darkPages);
+          return;
+        case "view.fit": {
+          const zoom = engineRef.current?.magnificationModule;
+          if (message.payload.fit === "width") zoom?.fitToWidth();
+          else zoom?.fitToPage();
+          return;
+        }
+        case "view.zoom":
+          if (Number.isFinite(message.payload.percent) && message.payload.percent > 0) {
+            engineRef.current?.magnificationModule.zoomTo(message.payload.percent, { animate: true });
+          }
+          return;
+        case "view.page": {
+          const n = sheetRef.current?.pageNumberOf(message.payload.pageKey) ?? 0;
+          if (n) engineRef.current?.goToPage(n, { smooth: true });
+          else pageRef.current = message.payload.pageKey;
+          return;
+        }
+        case "view.focusNode":
+          focusNode(message.payload.nodeId);
+          return;
+        case "history.undo":
+        case "history.redo":
+          if (open) requestAnnotationHistory(open.walkthroughId, message.type === "history.undo" ? "undo" : "redo");
+          return;
+      }
+    },
+    // focusNode reads only refs (the Node list through nodesRef).
+    [open],
+  );
+
+  const nodesRef = useRef(nodes);
+  useEffect(() => {
+    nodesRef.current = nodes;
+  }, [nodes]);
+  function focusNode(nodeId: string) {
+    const node = nodesRef.current.find((candidate) => candidate.id === nodeId);
+    const engine = engineRef.current;
+    if (!node || !engine) return;
+    const key = `${node.floorId}:${node.pageIndex}`;
+    const n = sheetRef.current?.pageNumberOf(key) ?? 0;
+    const box = boxOf(key);
+    if (!n || !box) return;
+    const center = pinJumpCenter(box, node);
+    const x = (box.offsetLeft + center.centerX) * ENGINE_PT_PER_CSS_PX;
+    const y = (box.offsetTop + center.centerY) * ENGINE_PT_PER_CSS_PX;
+    const current = engine.getZoomValue() / 100;
+    engine.focusPageRect(n, { x: x - 4, y: y - 4, width: 8, height: 8 }, {
+      animate: true,
+      scale: Math.max(current, FOCUS_MIN_SCALE),
+    });
+  }
+
+  useEffect(() => bridge.subscribe(handle), [bridge, handle]);
+
+  // Native waits for this before it sends anything.
+  useEffect(() => {
+    bridge.send("ready", { bridgeVersion: PHONE_PLAN_BRIDGE_VERSION, engine: "survey", build });
+  }, [bridge, build]);
+
+  // The floor's file: its PDF with the engine's pdf.js, or its photo.
+  const floorId = open?.floorId ?? null;
+  const pdfUrl = open?.source.pdfUrl ?? null;
+  const imageUrl = open?.source.imageUrl ?? null;
+  const photo = Boolean(open?.pages.some((page) => page.kind === "image"));
+  useEffect(() => {
+    if (!floorId) {
+      setSource(null);
+      return;
+    }
+    let cancelled = false;
+    let destroy: (() => void) | null = null;
+    setSource(null);
+    const fail = (message: string) => {
+      if (cancelled) return;
+      setSource({ floorId, doc: null, image: null, failed: message });
+      bridge.send("error", { message, fatal: true });
+    };
+    if (photo) {
+      if (!imageUrl) {
+        fail("This floor's picture isn't on the phone yet.");
+        return;
+      }
+      (engine.loadImage ?? loadImageElement)(imageUrl).then(
+        (image) => {
+          if (!cancelled) setSource({ floorId, doc: null, image, failed: null });
+        },
+        (error: unknown) => fail(error instanceof Error ? error.message : "The plan picture could not be read."),
+      );
+      return () => {
+        cancelled = true;
+      };
+    }
+    if (!pdfUrl) {
+      fail("This floor's PDF isn't on the phone yet.");
+      return;
+    }
+    workerRef.current ??= startPhonePdfWorker(engine.pdfjs);
+    void Promise.resolve(workerRef.current).then((worker) => {
+      if (cancelled) return;
+      const fromFile = runsFromFile() || pdfUrl.startsWith("file:") || pdfUrl.startsWith("blob:");
+      const task = engine.pdfjs.getDocument({
+        url: pdfUrl,
+        // A file on the phone is read whole; a link online streams in ranges.
+        disableRange: fromFile,
+        disableStream: fromFile,
+        disableAutoFetch: true,
+        rangeChunkSize: 512 * 1024,
+        isEvalSupported: false,
+        ...engine.assetOptions(engine.pdfjs),
+        ...(worker ? { worker } : {}),
+      });
+      destroy = () => void task.destroy();
+      task.promise.then(
+        (doc) => {
+          if (cancelled) {
+            void doc.destroy?.();
+            return;
+          }
+          setSource({ floorId, doc, image: null, failed: null });
+        },
+        (error: unknown) => fail(error instanceof Error ? error.message : "The plan's PDF could not be opened."),
+      );
+    });
+    return () => {
+      cancelled = true;
+      destroy?.();
+    };
+  }, [bridge, engine, floorId, imageUrl, pdfUrl, photo]);
+
+  useEffect(
+    () => () => {
+      void Promise.resolve(workerRef.current).then((worker) => worker?.destroy());
+      workerRef.current = null;
+    },
+    [],
+  );
+
+  const pages = useMemo(() => open?.pages ?? [], [open]);
+  const specs = useMemo(
+    () => (source && source.floorId === floorId ? phoneSheetSpecs(pages, source.doc?.numPages ?? null) : null),
+    [floorId, pages, source],
+  );
+  const sheet = useMemo(() => {
+    if (!specs || !source || source.failed || !floorId) return null;
+    const floorDocs = new Map<string, PdfDocLike>();
+    if (source.doc) floorDocs.set(floorId, source.doc);
+    const floorImages = new Map<string, SheetImage>();
+    if (source.image) floorImages.set(floorId, source.image);
+    return createSheetDocument({
+      pages: specs,
+      floorDocs,
+      floorImages,
+      fingerprint: `${floorId}|${open?.source.assetId ?? ""}|${specs.map((s) => `${s.key}@${s.turn ?? 0}`).join("|")}`,
+    });
+  }, [floorId, open?.source.assetId, source, specs]);
+  useEffect(() => {
+    sheetRef.current = sheet;
+    if (sheet && floorId) bridge.send("walk.opened", { floorId, pageCount: sheet.numPages });
+  }, [bridge, floorId, sheet]);
+
+  const assetId = open?.source.assetId ?? null;
+  const pageInfos = useMemo(() => phonePageInfos(specs ?? [], pages, assetId), [assetId, pages, specs]);
+  const floors = useMemo(() => (open ? [phoneFloorRecord(open)] : []), [open]);
+  const pageCount = useMemo(() => phonePageCounts(pages), [pages]);
+  const addedPages = useMemo(() => phoneAddedPages(pages, assetId), [assetId, pages]);
+  const walkthroughId = open?.walkthroughId ?? "";
+  const byPage = useMemo(() => annotationsByPage(walkthroughId, marks), [marks, walkthroughId]);
+  const nodeRecords = useMemo(() => nodes.filter((n) => n.floorId === floorId).map(nodeRecord), [floorId, nodes]);
+  const nodeTypeRecords = useMemo(() => nodeTypes.map(nodeTypeRecord), [nodeTypes]);
+  const pinPages = useMemo(
+    () => (specs ?? []).map((spec) => ({ floorId: spec.floorId, pageIndex: pageInfos.get(spec.key)?.pageIndex ?? 0 })),
+    [pageInfos, specs],
+  );
+  const visibleKeys = useMemo(() => (specs ?? []).map((spec) => spec.key), [specs]);
+  const activeTool = (open?.readOnly ? "pan" : tool) as ToolId;
+
+  // Undo and Redo for native's buttons.
+  useEffect(() => {
+    if (!walkthroughId) return;
+    return onAnnotationHistoryState(walkthroughId, ({ canUndo, canRedo }) =>
+      bridge.send("history.state", { canUndo, canRedo }),
+    );
+  }, [bridge, walkthroughId]);
+
+  const sendView = useCallback(
+    (fit: BridgeFit | null) => {
+      const engine = engineRef.current;
+      const n = engine?.getCurrentPage() ?? 0;
+      bridge.send("view.changed", {
+        pageKey: (n && sheetRef.current?.pageKeyAt(n)) || null,
+        percent: Math.round((engine?.getZoomValue() ?? 100) * 10) / 10,
+        fit,
+      });
+    },
+    [bridge],
+  );
+  const fitRef = useRef<BridgeFit | null>("page");
+  const handleLoaded = useCallback(() => {
+    const wanted = pageRef.current;
+    const n = wanted ? (sheetRef.current?.pageNumberOf(wanted) ?? 0) : 0;
+    if (n > 1) engineRef.current?.goToPage(n);
+    pageRef.current = null;
+    sendView(fitRef.current);
+  }, [sendView]);
+  const handlePageChanged = useCallback(() => sendView(fitRef.current), [sendView]);
+  const handleZoomChanged = useCallback(
+    (scale: number, mode: SurveyEngineZoomChange["fitMode"]) => {
+      setEngineScale(scale);
+      fitRef.current = fitOf(mode);
+      sendView(fitRef.current);
+    },
+    [sendView],
+  );
+  const handleRendered = useCallback(
+    (pageNumber: number) => {
+      const key = sheetRef.current?.pageKeyAt(pageNumber);
+      if (!key || painted.current.has(key)) return;
+      painted.current.add(key);
+      bridge.send("page.firstPaint", { pageKey: key });
+    },
+    [bridge],
+  );
+
+  const viewerMode = useMemo(
+    () => ({
+      mode: (open?.readOnly ? "readonly" : "edit") as ViewerMode,
+      shareCreatedAt: null,
+      shareExpiresAt: null,
+      deviceFile: false,
+      invite: false,
+      editInvite: false,
+    }),
+    [open?.readOnly],
+  );
+  const onSelectTool = useCallback(() => setTool("select"), []);
+
+  if (!open) return <div data-phone-plan-state="waiting" className="phone-plan-empty" />;
+  if (source?.failed) {
+    return (
+      <div data-phone-plan-state="failed" className="phone-plan-empty">
+        {source.failed}
+      </div>
+    );
+  }
+  const zoom = engineScaleToWalkthruScale(engineScale);
+  return (
+    <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>
+      <ViewerHistoryProvider walkthroughId={walkthroughId}>
+        <PageOrderDisplayProvider
+          enabled={false}
+          visibleKeys={visibleKeys}
+          hiddenKeys={NO_HIDDEN}
+          order={NO_ORDER}
+          addedPages={addedPages}
+        >
+          <ViewerModeProvider value={viewerMode}>
+            <SelectionModeProvider activeTool={activeTool} isActive onSelectTool={onSelectTool}>
+              <NodeSelectionToolbarProvider visibleTileLimit={8}>
+                <div
+                  ref={viewportRef}
+                  data-testid="viewer-viewport"
+                  data-phone-plan-state={sheet ? "open" : "opening"}
+                  data-mobile-pdf-surface=""
+                  data-interaction-mode={activeTool === "pan" ? "Pan" : activeTool}
+                  className="viewer-editorial viewer-surfaces phone-plan-viewport"
+                  style={{ touchAction: "none" }}
+                >
+                  <EngineViewer
+                    viewerId={`walkthru-phone-plan-${walkthroughId}`}
+                    document={sheet}
+                    pages={pageInfos}
+                    tabActive
+                    panTool={activeTool === "pan"}
+                    textSelect={false}
+                    selectionOwner={null}
+                    engineRef={engineRef}
+                    userScale={zoom}
+                    searchResultsByPage={{}}
+                    activeSearchResultId={null}
+                    onDocumentLoaded={handleLoaded}
+                    onPageChanged={handlePageChanged}
+                    onZoomChanged={handleZoomChanged}
+                    onPageRendered={handleRendered}
+                  />
+                  {sheet ? (
+                    <>
+                      <PhonePinLayer
+                        walkthroughId={walkthroughId}
+                        pages={pinPages}
+                        nodes={nodeRecords}
+                        nodeTypes={nodeTypeRecords}
+                        selectedNodeTypeId={nodeTypeId}
+                        selectedNodeId={selectedNodeId}
+                        activeTool={activeTool}
+                        zoom={zoom}
+                        bridge={bridge}
+                      />
+                      <StrokeLayer
+                        viewportRef={viewportRef}
+                        walkthroughId={walkthroughId}
+                        floors={floors}
+                        pageCount={pageCount}
+                        activeTool={activeTool}
+                        annotationsByPage={byPage}
+                      />
+                    </>
+                  ) : null}
+                </div>
+              </NodeSelectionToolbarProvider>
+            </SelectionModeProvider>
+          </ViewerModeProvider>
+        </PageOrderDisplayProvider>
+      </ViewerHistoryProvider>
+    </ViewerActiveStateProvider>
+  );
+}

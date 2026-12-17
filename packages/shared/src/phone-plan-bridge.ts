@@ -176,8 +176,8 @@ export type WebToNativePayloads = {
     nodeTypeId: string | null;
     clientId: string;
   };
-  /** Request: move a Node. Reply value: the saved BridgeNode. */
-  "node.move": { nodeId: string; floorId: string; pageIndex: number; xPct: number; yPct: number };
+  /** Request: move a Node (a drag keeps its page). Reply value: the saved BridgeNode. */
+  "node.move": { nodeId: string; floorId?: string; pageIndex?: number; xPct: number; yPct: number };
   /** Request: delete a Node (the eraser). */
   "node.delete": { nodeId: string };
   /** Request: bring a deleted Node back (Undo). */
