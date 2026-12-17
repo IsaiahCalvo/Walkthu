@@ -42,6 +42,7 @@ import { boundPlan, dropSpot, fitInUse, fitPage, markerDetail, MAX_PLAN_ZOOM, no
 import { PlanPaper, type PaperGuide } from "./PlanPaper";
 import { startZoomGlide, zoomGlideFrame, type ZoomGlide, type ZoomView } from "./zoomGlide";
 import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
+import { pageEdges, pageSwipeDirection } from "./pageSwipe";
 
 // One UI-thread clock drives both axes and zoom, so cancelling an
 // animation catches the exact transform used by the raster and marks.
@@ -72,6 +73,7 @@ function withPlanRelease(motion: Motion): Motion["start"] {
 }
 
 const DRAG_SLOP = 8;
+const NO_NEIGHBOURS = { previous: false, next: false };
 
 // Survey's zoom glide (utils/zoomGlide.js): 220ms ease out in log scale, and
 // a tap during a glide carries on at the speed shown (zoomGlide.ts).
@@ -138,6 +140,8 @@ export function PlanView({
   onTapNode,
   onMoveNode,
   focus = null,
+  onSwipePage,
+  swipePages = NO_NEIGHBOURS,
 }: {
   paper?: PaperGuide;
   zoomControls?: Ref<PlanZoomControls | null>;
@@ -188,6 +192,15 @@ export function PlanView({
   onMoveNode: (node: LocalNode, xPct: number, yPct: number) => void;
   /** A Node picked from the list: zoom in so it shows above the sheet. A new `key` asks again. */
   focus?: { nodeId: string; key: number } | null;
+  /**
+   * A one-finger drag or flick past the page's top or bottom edge moves to
+   * the page before or after (Survey's phone pages scroll Down). Return
+   * false when no move happened, and the page settles back. Never called
+   * while a drawing tool or a Box or Lasso is armed.
+   */
+  onSwipePage?: (direction: 1 | -1) => boolean;
+  /** Which neighbouring pages there are; past the first and last the drag only stretches. */
+  swipePages?: { previous: boolean; next: boolean };
 }) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -220,6 +233,7 @@ export function PlanView({
     transform: [{ translateX: (eraser.value?.x ?? 0) - eraserRadius }, { translateY: (eraser.value?.y ?? 0) - eraserRadius }],
   }));
   const panTravel = useSharedValue({ x: 0, y: 0 });
+  const swipeEdges = useSharedValue({ top: false, bottom: false });
   const rail = useSharedValue(startRail());
   const twoFingerStart = useSharedValue({ x: 0, y: 0 });
   const drawPath = useRef<MarkPoint[]>([]);
@@ -379,6 +393,12 @@ export function PlanView({
     "worklet";
     release();
   };
+  // The screen changes page (PageGlide glides the next one in); the page
+  // being left stays where the finger let go, so nothing jumps back first.
+  const swipeTo = (direction: 1 | -1) => {
+    if (!onSwipePage?.(direction)) scheduleOnUI(settleStep);
+  };
+  const canSwipe = Boolean(onSwipePage) && !tracing;
 
   // Nodes redraw only when their own props change (review 2, item 5): the
   // screen's callbacks reach them through stable functions.
@@ -443,6 +463,7 @@ export function PlanView({
       caughtEdge.value = false;
       panTravel.value = { x: 0, y: 0 };
       rail.value = startRail();
+      swipeEdges.value = pageEdges(transform.value, pageSize, box);
     },
     onUpdate: (event) => {
       if (multiTouch.value || pinching.value || event.numberOfPointers !== 1) return;
@@ -460,7 +481,21 @@ export function PlanView({
     onDeactivate: event => {
       if (pinching.value || multiTouch.value) return;
       if (event.canceled) release();
-      else release(rail.value.axis === "vertical" ? 0 : event.velocityX,
+      else if (canSwipe && !penDrawing.value) {
+        const direction = pageSwipeDirection({
+          view: transform.value, page: pageSize, box, velocityY: event.velocityY, axis: rail.value.axis,
+          edgesAtStart: swipeEdges.value, hasPrevious: swipePages.previous, hasNext: swipePages.next,
+        });
+        if (direction) {
+          cancelAnimation(transform);
+          lastPan.value = -1;
+          caughtEdge.value = false;
+          scheduleOnRN(swipeTo, direction);
+          return;
+        }
+      }
+      if (event.canceled) return;
+      release(rail.value.axis === "vertical" ? 0 : event.velocityX,
         rail.value.axis === "horizontal" ? 0 : event.velocityY);
     },
   });

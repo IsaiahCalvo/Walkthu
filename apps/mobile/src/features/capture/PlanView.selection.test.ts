@@ -83,7 +83,10 @@ vi.mock("react-native-reanimated", async () => {
     useAnimatedStyle: (get: () => object) => get, withTiming: (value: unknown) => value,
   };
 });
-vi.mock("react-native-worklets", () => ({ scheduleOnRN: (fn: () => void) => fn() }));
+vi.mock("react-native-worklets", () => ({
+  scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
+  scheduleOnUI: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
+}));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
 vi.mock("@/theme", () => ({}));
 vi.mock("@/lib/planImage", () => ({}));
@@ -301,4 +304,74 @@ it("opens a mark's menu on a hold (Survey's L1), never after a pan", () => {
   host.pan.onActivate({ x: 120, y: 200 });
   host.press.onLongPress({ nativeEvent: { locationX: 100, locationY: 50 } });
   expect(hold).not.toHaveBeenCalled();
+});
+
+// Survey's phone pages scroll Down: past a page's edge the next one comes (pageSwipe.ts).
+function drag(dy: number, velocityY = 0) {
+  host.pinch.onTouchesDown({ numberOfTouches: 1 });
+  host.pan.onActivate({ x: 112, y: 212 });
+  for (const step of [0.25, 0.5, 0.75, 1]) host.pan.onUpdate({ translationX: 0, translationY: dy * step, numberOfPointers: 1 });
+  host.pan.onDeactivate({ velocityX: 0, velocityY, canceled: false });
+}
+const both = { previous: true, next: true };
+
+it("turns the page on a drag past the bottom or top edge and leaves the old page where it was let go", () => {
+  const onSwipePage = vi.fn(() => true);
+  mount({ onSwipePage, swipePages: both });
+  drag(-300);
+  expect(onSwipePage.mock.calls).toEqual([[1]]);
+  expect(host.release).not.toHaveBeenCalled();
+  // The page you come to starts at fit (PageGlide keeps the old one only for its glide).
+  root.unmount();
+  root = createRoot(document.createElement("div"));
+  mount({ onSwipePage, swipePages: both });
+  drag(300);
+  expect(onSwipePage.mock.calls).toEqual([[1], [-1]]);
+});
+
+it("settles back on a short slow drag, past the last page, or when the screen does not move", () => {
+  const onSwipePage = vi.fn(() => false);
+  mount({ onSwipePage, swipePages: { previous: true, next: false } });
+  drag(-30);
+  expect(onSwipePage).not.toHaveBeenCalled();
+  drag(-300);
+  expect(onSwipePage).not.toHaveBeenCalled();
+  expect(host.release).toHaveBeenCalled();
+  host.release.mockClear();
+  drag(300);
+  expect(onSwipePage.mock.calls).toEqual([[-1]]);
+  // The screen said no: the page springs back to fit.
+  expect(host.release).toHaveBeenLastCalledWith(expect.objectContaining({ scale: 1, y: 12 }));
+});
+
+it("turns on a flick from the edge", () => {
+  const onSwipePage = vi.fn(() => true);
+  mount({ onSwipePage, swipePages: both });
+  drag(-40, -1500);
+  expect(onSwipePage.mock.calls).toEqual([[1]]);
+});
+
+it.each([
+  ["a drawing tool", { drawTool: "highlighter" as const, penOnly: true }],
+  ["Box", { batch: { tool: "Box" as const, choose: vi.fn(), busy: false, selected: [], removing: false } }],
+])("never turns the page while %s is armed", (_name, armed) => {
+  const onSwipePage = vi.fn(() => true);
+  mount({ onSwipePage, swipePages: both, ...armed });
+  drag(-300, -3000);
+  expect(onSwipePage).not.toHaveBeenCalled();
+});
+
+it("never turns the page after a pinch or a sideways drag of a zoomed page", () => {
+  const onSwipePage = vi.fn(() => true);
+  mount({ onSwipePage, swipePages: both });
+  host.pinch.onTouchesDown({ numberOfTouches: 2 });
+  host.pan.onActivate({ x: 112, y: 212 });
+  host.pan.onDeactivate({ velocityX: 0, velocityY: -3000, canceled: false });
+  expect(onSwipePage).not.toHaveBeenCalled();
+  zoom.current!.apply(400);
+  host.pinch.onTouchesDown({ numberOfTouches: 1 });
+  host.pan.onActivate({ x: 112, y: 212 });
+  for (let i = 1; i <= 6; i++) host.pan.onUpdate({ translationX: -40 * i, translationY: 0, numberOfPointers: 1 });
+  host.pan.onDeactivate({ velocityX: -2000, velocityY: 0, canceled: false });
+  expect(onSwipePage).not.toHaveBeenCalled();
 });
