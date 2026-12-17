@@ -176,34 +176,48 @@ export function RecordingToggleView({
           {error}
         </span>
       ) : null}
-      {/* In the bar on a phone this line pushed every tool off screen,
-          so there it is a note of its own. It goes on the body because the
-          bar scrolls and would clip it. It sits low on the screen where the
-          toasts stand, clear of the pinned tools bar, so it never covers the tool row under
-          the page bar (#691: it sat over Redo, Pan, Select and Node and
-          took their taps). Taps on its words go through to the plan; its
-          Close button puts it away. It rises on the toast time (globals.css,
-          data-toast-motion). Clear of the 44px toggles in the plan's
-          corners (#614). */}
-      {error && typeof document !== "undefined"
-        ? createPortal(
-            <div
-              role={errorTone === "info" ? "status" : "alert"}
-              data-toast-motion=""
-              data-recording-phone-note=""
-              className={`viewer-editorial pointer-events-none fixed inset-x-[60px] bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-[120] flex items-center gap-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] py-0.5 pl-3 pr-0.5 text-[12px] leading-5 shadow-[var(--shadow-float)] desk:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
-            >
-              <span className="min-w-0 flex-1 py-1.5">{error}</span>
-              {onDismissError ? (
-                <span className="pointer-events-auto shrink-0">
-                  <DialogCloseButton onClick={onDismissError} label="Close notice" touchTarget />
-                </span>
-              ) : null}
-            </div>,
-            document.body,
-          )
-        : null}
+      <RecordingPhoneNote error={error} errorTone={errorTone} onDismissError={onDismissError} />
     </div>
+  );
+}
+
+/**
+ * In the bar on a phone this line pushed every tool off screen,
+ * so there it is a note of its own. It goes on the body because the
+ * bar scrolls and would clip it. It sits low on the screen where the
+ * toasts stand, clear of the pinned tools bar, so it never covers the tool row under
+ * the page bar (#691: it sat over Redo, Pan, Select and Node and
+ * took their taps). Taps on its words go through to the plan; its
+ * Close button puts it away. It rises on the toast time (globals.css,
+ * data-toast-motion). Clear of the 44px toggles in the plan's
+ * corners (#614).
+ * The phone's bottom dock (recording-dock-control.tsx) shows it too.
+ */
+export function RecordingPhoneNote({
+  error,
+  errorTone = "danger",
+  onDismissError,
+}: {
+  error: string | null;
+  errorTone?: "danger" | "info";
+  onDismissError?: () => void;
+}) {
+  if (!error || typeof document === "undefined") return null;
+  return createPortal(
+    <div
+      role={errorTone === "info" ? "status" : "alert"}
+      data-toast-motion=""
+      data-recording-phone-note=""
+      className={`viewer-editorial pointer-events-none fixed inset-x-[60px] bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] z-[120] flex items-center gap-1 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] py-0.5 pl-3 pr-0.5 text-[12px] leading-5 shadow-[var(--shadow-float)] desk:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
+    >
+      <span className="min-w-0 flex-1 py-1.5">{error}</span>
+      {onDismissError ? (
+        <span className="pointer-events-auto shrink-0">
+          <DialogCloseButton onClick={onDismissError} label="Close notice" touchTarget />
+        </span>
+      ) : null}
+    </div>,
+    document.body,
   );
 }
 

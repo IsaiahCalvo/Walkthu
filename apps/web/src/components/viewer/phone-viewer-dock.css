@@ -153,6 +153,195 @@ html[data-phone-dock] {
   outline-offset: 2px;
 }
 
+/* Recording, in the dock's left place (recording-dock-control.tsx): the
+   native app's Record pill (apps/mobile CaptureScreen.tsx recordPill), on
+   the hub pill's numbers: 30px tall, 15px corners, the edge outline, 600
+   12px words, a 6px gap. While a take runs it wears the red outline and a
+   soft red fill, and keeps one width so the dock never shifts as the time
+   runs. */
+.phone-viewer-dock__record-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.phone-viewer-dock__record {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  background: var(--bg-elev-1);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--motion-state) var(--ease-state),
+    background-color var(--motion-state) var(--ease-state),
+    border-color var(--motion-state) var(--ease-state);
+}
+
+.phone-viewer-dock__record::after {
+  content: "";
+  position: absolute;
+  inset-block:
+    calc(-3px - var(--phone-dock-drop, 0px))
+    calc(-3px - var(--phone-dock-inset, 10px) + var(--phone-dock-drop, 0px));
+  inset-inline: 0;
+}
+
+@media (hover: hover) {
+  .phone-viewer-dock__record:not(:disabled):hover {
+    background-image: linear-gradient(var(--state-hover), var(--state-hover));
+  }
+}
+
+.phone-viewer-dock__record:not(:disabled):active {
+  background-image: linear-gradient(var(--state-pressed), var(--state-pressed));
+  transition-duration: 0s;
+}
+
+.phone-viewer-dock__record:disabled {
+  cursor: not-allowed;
+  color: var(--text-off);
+}
+
+.phone-viewer-dock__record[aria-busy="true"] {
+  cursor: progress;
+}
+
+.phone-viewer-dock__record:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.phone-viewer-dock__record[data-state="recording"],
+.phone-viewer-dock__record[data-state="paused"] {
+  min-width: 76px;
+  border-color: var(--destructive);
+  background-color: var(--danger-soft);
+}
+
+.phone-viewer-dock__record[aria-expanded="true"] {
+  color: var(--text-primary);
+}
+
+.phone-viewer-dock__record-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--destructive);
+}
+
+.phone-viewer-dock__record[data-state="elsewhere"] .phone-viewer-dock__record-dot {
+  opacity: 0.7;
+}
+
+.phone-viewer-dock__record-level {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  width: 12px;
+  height: 12px;
+}
+
+.phone-viewer-dock__record-level > span {
+  width: 2.5px;
+  border-radius: 1px;
+  background: var(--destructive);
+  transition: height 100ms linear;
+}
+
+.phone-viewer-dock__record-level[data-paused] > span {
+  background: var(--warn);
+}
+
+.phone-viewer-dock__record-devices {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.phone-viewer-dock__record-spinner {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: phone-dock-record-spin 800ms linear infinite;
+}
+
+@keyframes phone-dock-record-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Its menu rises from it, over the bar's left end, on the menu time
+   (globals.css data-menu-motion="up"). */
+.phone-viewer-dock__record-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 9px);
+  z-index: 2;
+  width: max-content;
+  min-width: 200px;
+  max-width: calc(100vw - 40px);
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow-popover);
+}
+
+.phone-viewer-dock__record-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 6px 10px 6px;
+  color: var(--text-secondary);
+  font: 600 12px/16px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-viewer-dock__record-heading > span {
+  font-weight: 400;
+}
+
+.phone-viewer-dock__record-row {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.phone-viewer-dock__record-row[data-danger="true"] {
+  color: var(--danger-text);
+}
+
+.phone-viewer-dock__record-row:disabled {
+  color: var(--text-off);
+}
+
 @media (max-width: 340px) {
   .phone-viewer-dock {
     padding-left: max(14px, env(safe-area-inset-left, 0px));
@@ -160,11 +349,52 @@ html[data-phone-dock] {
   }
 }
 
+/* The narrowest phones: Record keeps its dot and its name, and drops the
+   word, so it never crowds the hub pill; a running take keeps its time. */
+@media (max-width: 374px) {
+  .phone-viewer-dock__record[data-state="idle"],
+  .phone-viewer-dock__record[data-state="elsewhere"] {
+    justify-content: center;
+    width: 44px;
+    margin: 0 -7px;
+    padding: 0;
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  .phone-viewer-dock__record[data-state="idle"] .phone-viewer-dock__record-words,
+  .phone-viewer-dock__record[data-state="elsewhere"] .phone-viewer-dock__record-words,
+  .phone-viewer-dock__record[data-state="idle"] .phone-viewer-dock__record-devices {
+    display: none;
+  }
+
+  .phone-viewer-dock__record[data-state="idle"] .phone-viewer-dock__record-dot,
+  .phone-viewer-dock__record[data-state="elsewhere"] .phone-viewer-dock__record-dot {
+    width: 12px;
+    height: 12px;
+  }
+
+  .phone-viewer-dock__record[data-state="recording"],
+  .phone-viewer-dock__record[data-state="paused"] {
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  .phone-viewer-dock__record-menu {
+    margin-left: 7px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .phone-viewer-dock__button,
   .phone-viewer-dock__pill,
+  .phone-viewer-dock__record,
+  .phone-viewer-dock__record-level > span,
   .phone-viewer-dock__button > svg {
     transition: none;
+  }
+  .phone-viewer-dock__record-spinner {
+    animation-duration: 2400ms;
   }
   .phone-viewer-dock__button:active > svg {
     scale: none;

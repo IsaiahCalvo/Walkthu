@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import { WorkspaceIcon } from "./pin-layer/global-workspace-rail";
-import { registerPhoneDock, usePhoneDockWorkspace } from "./phone-dock-store";
+import { publishPhoneDockStart, registerPhoneDock, usePhoneDockWorkspace } from "./phone-dock-store";
 import "./phone-viewer-dock.css";
 
 /**
@@ -19,8 +19,9 @@ import "./phone-viewer-dock.css";
  *    the accent) while the sheet is up.
  *  - The right button opens and shuts the workspace (Notes, Media, Audio,
  *    Summary): Survey's right button opens its own work panel, Survey.
- *    Walkthru has no Spaces, so the left place stays empty and the pill
- *    keeps the middle.
+ *  - Walkthru has no Spaces, so the left place holds Recording, as the
+ *    native app's dock carries Record (recording-dock-control.tsx): the
+ *    one-row header has no room for it.
  *  - Sheets stand on the dock (Survey, "SHEETS STAND ON THE DOCK"): it sits
  *    above every phone sheet, stays in view and in reach while one is up,
  *    and a closing sheet tucks away behind it. One sheet at a time: a dock
@@ -44,6 +45,11 @@ export function PhoneViewerDock({
 }) {
   const workspace = usePhoneDockWorkspace(walkthroughId);
   useEffect(() => registerPhoneDock(walkthroughId), [walkthroughId]);
+  // The left place: Recording draws itself in here (recording-toggle.tsx).
+  const startRef = useCallback(
+    (node: HTMLDivElement | null) => publishPhoneDockStart(walkthroughId, node),
+    [walkthroughId],
+  );
   useDockRoom();
 
   if (typeof document === "undefined") return null;
@@ -55,7 +61,7 @@ export function PhoneViewerDock({
       className="phone-viewer-dock"
     >
       <div className="phone-viewer-dock__surface" aria-hidden="true" />
-      <div className="phone-viewer-dock__side" />
+      <div ref={startRef} data-testid="phone-dock-start" className="phone-viewer-dock__side" />
       <button
         type="button"
         data-testid="phone-dock-hub"

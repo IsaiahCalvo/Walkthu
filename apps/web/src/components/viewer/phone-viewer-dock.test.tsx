@@ -19,6 +19,7 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import {
   publishPhoneDockWorkspace,
   readPhoneDockHub,
+  readPhoneDockStart,
   registerPhoneDock,
   resetPhoneDockStore,
 } from "./phone-dock-store";
@@ -129,7 +130,11 @@ describe("on a phone", () => {
     expect(pill().getAttribute("aria-expanded")).toBe("false");
     expect(pill().textContent).toBe("Pages");
     expect(document.documentElement.hasAttribute("data-phone-dock")).toBe(true);
+    // Its left place holds Recording (recording-dock-control.tsx).
+    expect(readPhoneDockStart("w")).toBe(screen.getByTestId("phone-dock-start"));
+    expect(dock.dataset.walkthroughId).toBe("w");
     unmount();
+    expect(readPhoneDockStart("w")).toBeNull();
     expect(document.documentElement.hasAttribute("data-phone-dock")).toBe(false);
   });
 
