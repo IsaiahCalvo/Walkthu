@@ -797,11 +797,11 @@ export function FavoriteToolsDock({
     state.placement === "left"
       ? "pointer-events-none absolute bottom-3 left-2 top-3 z-[75] flex items-center"
       : state.placement === "right"
-        ? "pointer-events-none absolute bottom-3 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+0.5rem)] top-3 z-[75] flex items-center"
+        ? "pointer-events-none absolute bottom-3 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px)+0.5rem)] top-3 z-[75] flex items-center"
         : // The bar's fill runs on past its right end, under the side
           // panels (never seen at rest), so a panel taking the bar's room
           // at once leaves no gap while it slides over (lib/panel-glide.ts).
-          "pointer-events-none absolute bottom-0 left-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] z-[75] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] after:pointer-events-none after:absolute after:-top-px after:bottom-0 after:left-full after:w-screen after:border-t after:border-[var(--border-1)] after:bg-[var(--bg-chrome)] after:shadow-[0_-8px_24px_rgba(0,0,0,0.2)]";
+          "pointer-events-none absolute bottom-0 left-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] z-[75] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] after:pointer-events-none after:absolute after:-top-px after:bottom-0 after:left-full after:w-screen after:border-t after:border-[var(--border-1)] after:bg-[var(--bg-chrome)] after:shadow-[0_-8px_24px_rgba(0,0,0,0.2)]";
 
   const applyFavorite = (favorite: FavoriteToolPreset) => {
     if (favorite.strokeStyle) {
@@ -1616,7 +1616,7 @@ function getDropAnimationDuration(from: DOMRect, to: DOMRect) {
   );
 }
 
-function getRightRailInset(root: Element | null | undefined) {
+export function getRightRailInset(root: Element | null | undefined) {
   if (!root) return 48;
   const styles = window.getComputedStyle(root);
   const notesWidth = Number.parseFloat(
@@ -1625,9 +1625,15 @@ function getRightRailInset(root: Element | null | undefined) {
   const sidebarWidth = Number.parseFloat(
     styles.getPropertyValue("--pin-sidebar-width"),
   );
-  return Math.max(
-    Number.isFinite(notesWidth) ? notesWidth : 48,
-    Number.isFinite(sidebarWidth) ? sidebarWidth : 0,
+  // A pinned Properties dock stands beside the rails (properties-panel.tsx).
+  const dockWidth = Number.parseFloat(
+    styles.getPropertyValue("--properties-dock-width"),
+  );
+  return (
+    Math.max(
+      Number.isFinite(notesWidth) ? notesWidth : 48,
+      Number.isFinite(sidebarWidth) ? sidebarWidth : 0,
+    ) + (Number.isFinite(dockWidth) ? dockWidth : 0)
   );
 }
 
@@ -1656,12 +1662,12 @@ function FavoriteDockDropZones({
       />
       <DropZone
         placement="right"
-        className="right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+0.5rem)] top-1/2 h-72 w-10 -translate-y-1/2"
+        className="right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px)+0.5rem)] top-1/2 h-72 w-10 -translate-y-1/2"
         active={active === "right"}
       />
       <DropZone
         placement="bottom"
-        className="bottom-0 left-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] h-[49px]"
+        className="bottom-0 left-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] h-[49px]"
         active={active === "bottom"}
       />
     </div>
