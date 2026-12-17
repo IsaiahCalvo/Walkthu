@@ -968,7 +968,7 @@ const useStyles = makeStyles((colors) => ({
   page: { backgroundColor: colors.pageWhite },
   message: { maxWidth: 280, textAlign: "center", fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.inkMuted },
   nodeWrap: { position: "absolute", width: 100, alignItems: "flex-start" },
-  nodeDetail: { alignItems: "center", transformOrigin: "left top" },
+  nodeDetail: { alignItems: "center", transformOrigin: [0, 0, 0] },
   tagGrip: { marginTop: 3 },
   // The chosen or held node draws over its neighbours.
   nodeOnTop: { zIndex: 2, elevation: 2 },
