@@ -10,6 +10,7 @@ import type {
 } from "@walkthrough/shared";
 import { NODE_LOCATION_MAX } from "@walkthrough/shared";
 import { createLocalId, createUuid } from "@/lib/ids";
+import { OutboxReplayInFlightError, withOutboxTakeBack } from "@/sync/outboxReplayLock";
 import { checkWalkthroughName, walkthroughNameProblem } from "@/storage/walkthroughName";
 import type {
   LocalOutboxAction,
@@ -1806,11 +1807,25 @@ export async function deleteNode(input: {
  * Undo for a Node the plan's eraser just deleted (the engine plan's
  * node.restore): while its delete is still waiting to leave the phone, the
  * queued delete is taken back and the Node, with the notes and media its
- * delete hid, shows again. Once the delete has reached the server the phone
- * can't bring it back (the server has no restore for an offline replay), and
- * this says so.
+ * delete hid, shows again. Once the delete may have reached the server the
+ * phone can't bring it back (the server has no restore for an offline
+ * replay), and this says so. "May have" covers a delete that a replay has
+ * tried before (state retrying, or attempts above 0: the server may have
+ * taken it and the answer been lost) and any replay in flight now (it may be
+ * sending this very delete), so Undo never shows a Node the server deleted.
  */
 export async function restoreDeletedNode(input: { id: string; walkthroughId: string; ownerId: string }) {
+  try {
+    await withOutboxTakeBack(input.ownerId, () => restoreQueuedNodeDelete(input));
+  } catch (error) {
+    if (error instanceof OutboxReplayInFlightError) throw new Error(NODE_DELETE_ALREADY_SYNCED);
+    throw error;
+  }
+}
+
+const NODE_DELETE_ALREADY_SYNCED = "This Node's delete has already synced, so Undo can't bring it back on the phone.";
+
+async function restoreQueuedNodeDelete(input: { id: string; walkthroughId: string; ownerId: string }) {
   const db = await database();
   const nodeEntities = MOBILE_REVISION_ENTITY_REGISTRY.nodes.outboxAliases;
   const entityPlaceholders = nodeEntities.map(() => "?").join(", ");
@@ -1828,11 +1843,11 @@ export async function restoreDeletedNode(input: { id: string; walkthroughId: str
     const queued = await transaction.getFirstAsync<{ id: string }>(
       `select id from outbox
        where owner_id = ? and entity in (${entityPlaceholders}) and entity_id = ?
-         and operation = 'delete' and state in ('pending', 'retrying')
+         and operation = 'delete' and state = 'pending' and attempts = 0
        order by rowid desc limit 1`,
       [input.ownerId, ...nodeEntities, input.id],
     );
-    if (!queued) throw new Error("This Node's delete has already synced, so Undo can't bring it back on the phone.");
+    if (!queued) throw new Error(NODE_DELETE_ALREADY_SYNCED);
     const deletedAt = local.deleted_at;
     await transaction.runAsync("delete from outbox where id = ?", [queued.id]);
     // Clean again where nothing else of the row waits to leave the phone.

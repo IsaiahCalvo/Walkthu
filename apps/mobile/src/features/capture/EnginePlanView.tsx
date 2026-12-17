@@ -39,6 +39,11 @@ const READY_TIMEOUT_MS = 15_000;
 /** Once the floor is sent, the page paints within this, or the native plan screen takes over. */
 export const PAINT_TIMEOUT_MS = 15_000;
 
+/** A finished mark native built for the page to save as its own (Counter's number); each new key is sent once. */
+export type EngineMarkAdd = { key: number; floorId: string; pageIndex: number; kind: "pen" | "highlighter"; stroke: unknown };
+/** How many of the newest adds the screen keeps for the view (each is sent once, by key). */
+export const ENGINE_ADDS_KEPT = 20;
+
 export type EngineFallbackReason = "no-pack" | "bridge-version" | "no-source" | "too-large" | "crashed" | "timeout";
 
 export type EnginePlanViewProps = {
@@ -82,6 +87,8 @@ export type EnginePlanViewProps = {
   measureScale?: { key: number } | null;
   /** The picked mark's new look from native's strip, saved by the page; a new key asks again. */
   restyle?: { annotationId: string; stroke: unknown; key: number } | null;
+  /** Marks native built (Counter's numbers) for the page to save as its own; each new key is sent once. */
+  adds?: readonly EngineMarkAdd[];
   /** More's "Select multiple marks": the page's Select with its lasso; a new key asks again. */
   selectMultiple?: { key: number } | null;
   onTapNode: (nodeId: string) => void;
@@ -252,6 +259,7 @@ export function EnginePlanView(props: EnginePlanViewProps) {
 
   // Open the floor once the page is ready and its file is known.
   const opened = useRef<string | null>(null);
+  const sentAdd = useRef(0);
   useEffect(() => {
     if (!ready || !source || source.kind === "none" || !pages.length) return;
     const identity = `${reloadKey}|${floorId}|${assetId}|${source.url}|${pages.map((p) => `${p.key}@${p.turn ?? 0}`).join(",")}`;
@@ -277,6 +285,8 @@ export function EnginePlanView(props: EnginePlanViewProps) {
       styles: current.styles,
     };
     post("walk.open", open);
+    // Adds made for an earlier opening were sent then (or belong to it).
+    sentAdd.current = Math.max(sentAdd.current, props.adds?.at(-1)?.key ?? 0);
     setOpenCount((count) => count + 1);
     // The rest follow from here as they change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -320,6 +330,16 @@ export function EnginePlanView(props: EnginePlanViewProps) {
     if (isOpen && props.restyle) post("marks.restyle", { annotationId: props.restyle.annotationId, stroke: props.restyle.stroke });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.restyle?.key]);
+  const lastAddKey = props.adds?.at(-1)?.key ?? 0;
+  useEffect(() => {
+    if (!isOpen) return;
+    for (const add of props.adds ?? []) {
+      if (add.key <= sentAdd.current) continue;
+      sentAdd.current = add.key;
+      post("marks.add", { floorId: add.floorId, pageIndex: add.pageIndex, kind: add.kind, stroke: add.stroke });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastAddKey, isOpen]);
   useEffect(() => {
     if (isOpen && props.selectMultiple) post("select.multiple", {});
     // eslint-disable-next-line react-hooks/exhaustive-deps

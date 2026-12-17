@@ -156,6 +156,49 @@ describe("Undo for a Node the eraser deleted (real SQLite)", () => {
     expect(await local.listNodes(WALKTHROUGH, OWNER)).toHaveLength(0);
   });
 
+  it("refuses a delete a replay has already tried, since the server may have taken it", async () => {
+    const local = await load();
+    const id = await placed(local);
+    await local.deleteNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER });
+    raw.prepare("update outbox set state = 'retrying', attempts = 1 where entity_id = ? and operation = 'delete'").run(id);
+    await expect(local.restoreDeletedNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER })).rejects.toThrow(/already synced/);
+    raw.prepare("update outbox set state = 'pending', attempts = 2 where entity_id = ? and operation = 'delete'").run(id);
+    await expect(local.restoreDeletedNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER })).rejects.toThrow(/already synced/);
+    expect(await local.listNodes(WALKTHROUGH, OWNER)).toHaveLength(0);
+    expect(operations().some((op) => op.entity_id === id && op.operation === "delete")).toBe(true);
+  });
+
+  it("refuses while a replay is in flight, which may be sending this very delete", async () => {
+    const local = await load();
+    const lock = await import("@/sync/outboxReplayLock");
+    const id = await placed(local);
+    await local.deleteNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER });
+    let finish!: () => void;
+    const replay = lock.runOutboxReplay(OWNER, () => new Promise<void>((resolve) => { finish = resolve; }));
+    await expect(local.restoreDeletedNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER })).rejects.toThrow(/already synced/);
+    expect(await local.listNodes(WALKTHROUGH, OWNER)).toHaveLength(0);
+    expect(operations().some((op) => op.entity_id === id && op.operation === "delete")).toBe(true);
+    finish();
+    await replay;
+    // Another account's replay doesn't hold this one back.
+    const other = lock.runOutboxReplay("99999999-9999-4999-8999-999999999999", () => new Promise<void>(() => undefined));
+    void other;
+    await local.restoreDeletedNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER });
+    expect(await local.listNodes(WALKTHROUGH, OWNER)).toHaveLength(1);
+  });
+
+  it("makes a replay asked for during the Undo wait, so it never reads the taken-back delete", async () => {
+    const local = await load();
+    const lock = await import("@/sync/outboxReplayLock");
+    const id = await placed(local);
+    await local.deleteNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER });
+    const undo = local.restoreDeletedNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER });
+    const seen = await lock.runOutboxReplay(OWNER, async () => operations().filter((op) => op.entity_id === id && op.operation === "delete"));
+    await undo;
+    expect(seen).toEqual([]);
+    expect(await local.listNodes(WALKTHROUGH, OWNER)).toHaveLength(1);
+  });
+
   it("refuses a Node that isn't deleted or isn't this account's", async () => {
     const local = await load();
     const id = await placed(local);

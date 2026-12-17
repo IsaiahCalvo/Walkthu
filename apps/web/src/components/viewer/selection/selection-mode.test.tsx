@@ -8,12 +8,14 @@ import type { ToolId } from "../viewer-toolbar";
 import { SelectionModeProvider, useSelectionMode } from "./selection-mode";
 
 function PickedMode({ label }: { label: string }) {
-  const { mode, textSelect, choose } = useSelectionMode();
+  const { mode, textSelect, choose, chooseForNow } = useSelectionMode();
   return <section aria-label={label}>
     <span data-testid={`${label}-mode`}>{mode}</span>
     <span data-testid={`${label}-text-select`}>{String(textSelect)}</span>
     <button onClick={() => choose("text")}>Pick text</button>
     <button onClick={() => choose("rectangle")}>Pick rectangle</button>
+    <button onClick={() => chooseForNow("lasso")}>Lasso for now</button>
+    <button onClick={() => chooseForNow(null)}>Back to kept</button>
     <input aria-label="Notes" />
   </section>;
 }
@@ -21,6 +23,23 @@ function PickedMode({ label }: { label: string }) {
 afterEach(() => { cleanup(); localStorage.clear(); });
 
 describe("SelectionModeProvider (#497)", () => {
+  it("uses a mode for now without keeping it, until asked back or a mode is chosen (KAL-953)", () => {
+    const arm = vi.fn();
+    render(<SelectionModeProvider isActive activeTool="select" onSelectTool={arm}><PickedMode label="phone" /></SelectionModeProvider>);
+    const phone = within(screen.getByRole("region", { name: "phone" }));
+    fireEvent.click(phone.getByRole("button", { name: "Lasso for now" }));
+    expect(phone.getByTestId("phone-mode").textContent).toBe("lasso");
+    expect(localStorage.getItem(SELECT_MODE_STORAGE_KEY)).toBeNull();
+    expect(arm).not.toHaveBeenCalled();
+    fireEvent.click(phone.getByRole("button", { name: "Back to kept" }));
+    expect(phone.getByTestId("phone-mode").textContent).toBe("rectangle");
+    fireEvent.click(phone.getByRole("button", { name: "Lasso for now" }));
+    fireEvent.click(phone.getByRole("button", { name: "Pick rectangle" }));
+    expect(phone.getByTestId("phone-mode").textContent).toBe("rectangle");
+    expect(localStorage.getItem(SELECT_MODE_STORAGE_KEY)).toBe("rectangle");
+  });
+
+
   it("switches only the active drawing, preserves native typing, persists lasso, and never persists text across drawings", () => {
     const arm = vi.fn(), backgroundArm = vi.fn();
     render(<>

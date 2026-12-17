@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import {
   PHONE_PLAN_BRIDGE_VERSION,
   bridgeToolFor,
+  isBridgeTool,
   type BridgeFit,
   type BridgeMark,
   type BridgeNode,
@@ -44,6 +45,8 @@ import { MEASURE_SET_SCALE_EVENT } from "@/components/viewer/stroke-layer/measur
 import { PAPER_NONE } from "@/components/viewer/paper-overlays";
 import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { requestPropertiesApply } from "@/components/viewer/properties-panel/properties-panel-store";
+import { requestAddMark } from "@/components/viewer/stroke-layer/add-mark-request";
+import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { PhonePlanBridge } from "./bridge";
 import {
   annotationsByPage,
@@ -62,6 +65,7 @@ import {
   applyPhonePlanPenOnly,
   applyPhonePlanStyles,
   markCenter,
+  openingPageKey,
   pageToolOf,
   tapSizeAtFit,
 } from "./phone-plan-tools";
@@ -113,12 +117,19 @@ function boxOf(pageKey: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-survey-engine-page][data-page-key="${key}"]`);
 }
 
-/** Native's "Select multiple marks": the Select tool's lasso, so a finger drag picks (the web pans otherwise). */
-function LassoWhenAsked({ ask }: { ask: number }) {
-  const { choose } = useSelectionMode();
+/**
+ * Native's "Select multiple marks": the Select tool's lasso, so a finger drag
+ * picks (the web pans otherwise). For this pick only: the device keeps its own
+ * Select mode, which comes back with native's next tool.
+ */
+function LassoWhenAsked({ ask, toolSet }: { ask: number; toolSet: number }) {
+  const { chooseForNow } = useSelectionMode();
   useEffect(() => {
-    if (ask) choose("lasso");
-  }, [ask, choose]);
+    if (ask) chooseForNow("lasso");
+  }, [ask, chooseForNow]);
+  useEffect(() => {
+    if (toolSet) chooseForNow(null);
+  }, [toolSet, chooseForNow]);
   return null;
 }
 
@@ -142,6 +153,7 @@ export function PhonePlanApp({
   const [engineScale, setEngineScale] = useState(1);
   const [activePageKey, setActivePageKey] = useState<string | null>(null);
   const [lassoAsk, setLassoAsk] = useState(0);
+  const [toolSets, setToolSets] = useState(0);
   const engineRef = useRef<SurveyEngineHandle | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const sheetRef = useRef<SheetDocument | null>(null);
@@ -159,7 +171,8 @@ export function PhonePlanApp({
           setNodes(payload.nodes);
           setNodeTypes(payload.nodeTypes);
           setMarks(payload.marks);
-          setTool(payload.tool);
+          // A tool this page doesn't know (added after it was built) leaves its own.
+          if (isBridgeTool(payload.tool)) setTool(payload.tool);
           setNodeTypeId(payload.nodeTypeId);
           applyPhonePlanLook({
             darkPages: Boolean(payload.darkPages),
@@ -169,6 +182,9 @@ export function PhonePlanApp({
           if (payload.styles) applyPhonePlanStyles(payload.styles);
           applyPhonePlanPenOnly(Boolean(payload.penOnly));
           pageRef.current = payload.pageKey ?? null;
+          // The page in view from the start, so Page scale asks on it before
+          // the first view.changed.
+          setActivePageKey(openingPageKey(payload));
           return;
         }
         case "walk.close":
@@ -187,7 +203,9 @@ export function PhonePlanApp({
           setMarks(message.payload.marks);
           return;
         case "tool.set":
+          if (!isBridgeTool(message.payload.tool)) return;
           setTool(message.payload.tool);
+          setToolSets((count) => count + 1);
           if (message.payload.nodeTypeId !== undefined) setNodeTypeId(message.payload.nodeTypeId);
           applyPhonePlanPenOnly(message.payload.penOnly);
           return;
@@ -202,11 +220,28 @@ export function PhonePlanApp({
           setLassoAsk((ask) => ask + 1);
           return;
         case "marks.restyle": {
-          // Saved by the web's own mark save, as one Undo step.
+          // Only the look, onto the mark as the page has it now; saved by the
+          // web's own mark save, as one Undo step.
           const walkthroughId = openRef.current?.walkthroughId;
           const { annotationId, stroke } = message.payload;
           if (walkthroughId && typeof annotationId === "string" && stroke && typeof stroke === "object") {
-            requestPropertiesApply({ walkthroughId, changes: [{ annotationId, stroke }] });
+            requestPropertiesApply({ walkthroughId, changes: [{ annotationId, stroke, paintOnly: true }] });
+          }
+          return;
+        }
+        case "marks.add": {
+          // Native's Counter number: a new mark of the page's own (its save, its Undo).
+          const walkthroughId = openRef.current?.walkthroughId;
+          const { floorId, pageIndex, kind, stroke } = message.payload;
+          if (
+            walkthroughId &&
+            typeof floorId === "string" &&
+            Number.isInteger(pageIndex) &&
+            (kind === "pen" || kind === "highlighter") &&
+            stroke &&
+            typeof stroke === "object"
+          ) {
+            requestAddMark({ walkthroughId, floorId, pageIndex, kind, stroke: stroke as AnnotationStroke });
           }
           return;
         }
@@ -482,6 +517,9 @@ export function PhonePlanApp({
   const counting = pageTool === "counter";
 
   // Counter: the page pans, and a tap on a page goes to native to number.
+  // A second finger (a pinch, however short) is never a tap: its touch drops
+  // the tap the first finger started, and a new one starts only with a new
+  // first finger.
   const tapStart = useRef<{ id: number; x: number; y: number; at: number } | null>(null);
   const onPointerDownCapture = useCallback(
     (event: ReactPointerEvent) => {
@@ -491,6 +529,19 @@ export function PhonePlanApp({
     },
     [counting],
   );
+  const onPointerCancelCapture = useCallback(() => {
+    tapStart.current = null;
+  }, []);
+  useEffect(() => {
+    if (!counting) return;
+    // The engine's pinch may keep a second finger's pointer from reaching
+    // the viewport; its touches still say how many fingers are down.
+    const onTouch = (event: TouchEvent) => {
+      if (event.touches.length > 1) tapStart.current = null;
+    };
+    window.addEventListener("touchstart", onTouch, { capture: true, passive: true });
+    return () => window.removeEventListener("touchstart", onTouch, { capture: true });
+  }, [counting]);
   const onPointerUpCapture = useCallback(
     (event: ReactPointerEvent) => {
       const start = tapStart.current;
@@ -593,7 +644,7 @@ export function PhonePlanApp({
         >
           <ViewerModeProvider value={viewerMode}>
             <SelectionModeProvider activeTool={activeTool} isActive onSelectTool={onSelectTool}>
-              <LassoWhenAsked ask={lassoAsk} />
+              <LassoWhenAsked ask={lassoAsk} toolSet={toolSets} />
               <NodeSelectionToolbarProvider visibleTileLimit={8}>
                 <div
                   ref={viewportRef}
@@ -605,6 +656,7 @@ export function PhonePlanApp({
                   data-active-page-key={activePageKey ?? undefined}
                   onPointerDownCapture={onPointerDownCapture}
                   onPointerUpCapture={onPointerUpCapture}
+                  onPointerCancelCapture={onPointerCancelCapture}
                   className="viewer-editorial viewer-surfaces phone-plan-viewport"
                   style={{ touchAction: "none" }}
                 >

@@ -325,6 +325,8 @@ import {
 import type { MeasureScale } from "@/lib/measure/measure-scale";
 import { ANNOTATION_MUTATION_LIMITS, CLOUD_SHAPE_KINDS } from "@/lib/annotation-mutation";
 import { getStampChoice, stampStroke } from "./stamp-tool";
+import { mergeMarkPaint } from "./mark-paint";
+import { ADD_MARK_EVENT, type AddMarkRequest } from "./add-mark-request";
 import {
   INSERT_IMAGE_EVENT,
   imageFileToStrokeImage,
@@ -1391,6 +1393,31 @@ export function StrokeLayer({
     };
   }, [handleStrokeFinalized, insertImageOn, pages, setHistoryError, walkthroughId]);
 
+  // A finished mark from outside the layer (the phone's Counter): saved as a
+  // new mark of the page's own, so Undo here takes it back.
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    const onAdd = (event: Event) => {
+      const detail = (event as CustomEvent<AddMarkRequest>).detail;
+      if (!detail || detail.walkthroughId !== walkthroughId) return;
+      const page = pages.find((p) => p.floorId === detail.floorId && p.pageIndex === detail.pageIndex);
+      const stroke = detail.stroke;
+      if (!page || !stroke || typeof stroke !== "object" || !Array.isArray(stroke.points) || !stroke.points.length) return;
+      if (detail.kind !== "pen" && detail.kind !== "highlighter") return;
+      void handleStrokeFinalized({
+        pageKey: page.pageKey,
+        floorId: page.floorId,
+        pageIndex: page.pageIndex,
+        kind: detail.kind,
+        points: stroke.points,
+        pointerId: -1,
+        shapeStroke: stroke,
+      });
+    };
+    window.addEventListener(ADD_MARK_EVENT, onAdd);
+    return () => window.removeEventListener(ADD_MARK_EVENT, onAdd);
+  }, [handleStrokeFinalized, ownsActiveViewer, pages, walkthroughId]);
+
   const visibleMutationError = mutationError ?? historyError;
 
   // Properties panel (Nightly): typed X / Y / W / H / Turn come back here and
@@ -1409,12 +1436,16 @@ export function StrokeLayer({
           .flat()
           .map((annotation) => [annotation.id, annotation] as const),
       );
-      const changes = detail.changes.flatMap(({ annotationId, stroke }) => {
+      const changes = detail.changes.flatMap(({ annotationId, stroke, paintOnly }) => {
         const annotation = byId.get(annotationId);
         if (!annotation || annotation.id.startsWith("optimistic-") || annotation.stroke.locked) {
           return [];
         }
-        return [{ annotation, stroke: stroke as AnnotationStroke }];
+        if (!stroke || typeof stroke !== "object") return [];
+        const next = paintOnly
+          ? mergeMarkPaint(annotation.stroke, stroke as AnnotationStroke)
+          : (stroke as AnnotationStroke);
+        return [{ annotation, stroke: next }];
       });
       if (changes.length > 0) void handlePartialErase(changes);
     };

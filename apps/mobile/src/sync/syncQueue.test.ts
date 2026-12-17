@@ -5,6 +5,7 @@ import {
 } from "@walkthrough/shared";
 import { createMobileAuthenticationRefreshError } from "./mobileAuthenticationError";
 import { cacheRemoteWalkthroughs, refreshWalkthroughNodes, refreshWalkthroughPhotos, syncOutbox } from "./syncQueue";
+import { isOutboxReplayInFlight } from "./outboxReplayLock";
 
 const mocks = vi.hoisted(() => {
   const tableApi = {
@@ -589,6 +590,19 @@ describe("mobile sync outbox replay", () => {
       deadLettered: 0,
     });
     expect(mocks.listOutboxOperations).not.toHaveBeenCalled();
+  });
+
+  it("counts a replay as in flight from the moment it is asked for until it ends", async () => {
+    let answer!: (state: { isConnected: boolean }) => void;
+    mocks.netInfoFetch.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+
+    const run = syncOutbox("owner-1");
+
+    expect(isOutboxReplayInFlight("owner-1")).toBe(true);
+    expect(isOutboxReplayInFlight("owner-2")).toBe(false);
+    answer({ isConnected: false });
+    await run;
+    expect(isOutboxReplayInFlight("owner-1")).toBe(false);
   });
 
   it("does not touch queued work when connected without internet reachability", async () => {

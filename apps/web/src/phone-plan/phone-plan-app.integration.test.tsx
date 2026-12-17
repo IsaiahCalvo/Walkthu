@@ -19,6 +19,7 @@ import { getStrokeStyleStore } from "@/components/viewer/stroke-layer/stroke-sty
 import { requestOpenComments } from "@/components/viewer/comments/comments-store";
 import { MEASURE_SET_SCALE_EVENT } from "@/components/viewer/stroke-layer/measure-tool";
 import { PROPERTIES_APPLY_EVENT } from "@/components/viewer/properties-panel/properties-panel-store";
+import { ADD_MARK_EVENT } from "@/components/viewer/stroke-layer/add-mark-request";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { SELECT_MODE_STORAGE_KEY } from "@/vendor/survey-selection/selectModes";
@@ -90,7 +91,7 @@ function walkOpen(): WalkOpenPayload {
   };
 }
 
-function mount() {
+function mount({ hold = false }: { hold?: boolean } = {}) {
   const sent: WebToNativeMessage[] = [];
   const host: NonNullable<Parameters<typeof createPhonePlanBridge>[0]> = {
     ReactNativeWebView: { postMessage: (raw) => sent.push(parseWebToNative(raw)!) },
@@ -106,7 +107,8 @@ function mount() {
     pdfjs: {
       getDocument: (params) => {
         opened.push(params);
-        return { promise: Promise.resolve(doc), destroy: () => undefined };
+        // hold: the PDF never opens, so the engine never lays a page out.
+        return { promise: hold ? new Promise<never>(() => undefined) : Promise.resolve(doc), destroy: () => undefined };
       },
       GlobalWorkerOptions: { workerSrc: "" },
       version: "test",
@@ -309,8 +311,46 @@ describe("the phone plan page", () => {
       await receive(harness, "select.multiple", {});
       const viewport = () => document.querySelector("[data-testid='viewer-viewport']");
       await waitFor(() => expect(viewport()).toHaveAttribute("data-interaction-mode", "select"));
-      // The lasso is the device's Select mode from here, as on the web.
-      expect(window.localStorage.getItem(SELECT_MODE_STORAGE_KEY)).toBe("lasso");
+      // For this pick only: the device keeps its own Select mode.
+      expect(window.localStorage.getItem(SELECT_MODE_STORAGE_KEY)).not.toBe("lasso");
+      await receive(harness, "tool.set", { tool: "select" });
+      expect(window.localStorage.getItem(SELECT_MODE_STORAGE_KEY)).not.toBe("lasso");
+    });
+
+    it("keeps its tool when native sends one this page doesn't know", async () => {
+      const harness = await opened({ tool: "pen" });
+      const viewport = () => document.querySelector("[data-testid='viewer-viewport']");
+      await waitFor(() => expect(viewport()).toHaveAttribute("data-interaction-mode", "pen"));
+      await receive(harness, "tool.set", { tool: "laser-pointer" });
+      expect(viewport()).toHaveAttribute("data-interaction-mode", "pen");
+    });
+
+    it("knows the page in view from the moment the walk opens", async () => {
+      const harness = mount({ hold: true });
+      await act(async () => {
+        harness.host.__walkthruPhonePlan!.receive(encodeBridgeMessage("walk.open", { ...walkOpen(), pageKey: `${FLOOR}:1` }));
+      });
+      // Before the engine has laid out a page or said which is in view.
+      expect(harness.sent.some((m) => m.type === "view.changed")).toBe(false);
+      expect(document.querySelector("[data-testid='viewer-viewport']")).toHaveAttribute("data-active-page-key", `${FLOOR}:1`);
+    });
+
+    it("saves native's Counter number as one of the page's own new marks", async () => {
+      const harness = await opened();
+      const added = vi.fn();
+      window.addEventListener(ADD_MARK_EVENT, added);
+      const stroke = { points: [{ xPct: 0.4, yPct: 0.4 }], color: "#000000", widthPx: 2, text: { kind: "text", value: "#1", fontSizePx: 21 } };
+      await receive(harness, "marks.add", { floorId: FLOOR, pageIndex: 1, kind: "pen", stroke });
+      await receive(harness, "marks.add", { floorId: FLOOR, pageIndex: 1, kind: "pen", stroke: null });
+      window.removeEventListener(ADD_MARK_EVENT, added);
+      expect(added).toHaveBeenCalledTimes(1);
+      expect((added.mock.calls[0]![0] as CustomEvent).detail).toEqual({
+        walkthroughId: WALK,
+        floorId: FLOOR,
+        pageIndex: 1,
+        kind: "pen",
+        stroke,
+      });
     });
 
     it("tells native which marks are picked, and saves native's strip change to the picked mark", async () => {
@@ -332,7 +372,7 @@ describe("the phone plan page", () => {
       window.removeEventListener(PROPERTIES_APPLY_EVENT, applied);
       expect((applied.mock.calls[0]![0] as CustomEvent).detail).toEqual({
         walkthroughId: WALK,
-        changes: [{ annotationId: "m1", stroke }],
+        changes: [{ annotationId: "m1", stroke, paintOnly: true }],
       });
     });
 
@@ -366,6 +406,23 @@ describe("the phone plan page", () => {
         // A drag is a pan, not a count.
         fireEvent.pointerDown(viewport, { pointerId: 2, isPrimary: true, clientX: 100, clientY: 100 });
         fireEvent.pointerUp(viewport, { pointerId: 2, isPrimary: true, clientX: 200, clientY: 100 });
+      } finally {
+        document.elementFromPoint = elementFromPoint;
+      }
+      document.elementFromPoint = () => page;
+      try {
+        // A short pinch is never a tap: a second finger drops it, whether its
+        // pointer reaches the page or only its touch does, and so does a cancel.
+        fireEvent.pointerDown(viewport, { pointerId: 3, isPrimary: true, clientX: 396, clientY: 153 });
+        fireEvent.pointerDown(viewport, { pointerId: 4, isPrimary: false, clientX: 420, clientY: 160 });
+        fireEvent.pointerUp(viewport, { pointerId: 4, isPrimary: false, clientX: 420, clientY: 160 });
+        fireEvent.pointerUp(viewport, { pointerId: 3, isPrimary: true, clientX: 396, clientY: 153 });
+        fireEvent.pointerDown(viewport, { pointerId: 5, isPrimary: true, clientX: 396, clientY: 153 });
+        fireEvent.touchStart(viewport, { touches: [{ clientX: 396, clientY: 153 }, { clientX: 420, clientY: 160 }] });
+        fireEvent.pointerUp(viewport, { pointerId: 5, isPrimary: true, clientX: 396, clientY: 153 });
+        fireEvent.pointerDown(viewport, { pointerId: 6, isPrimary: true, clientX: 396, clientY: 153 });
+        fireEvent.pointerCancel(viewport, { pointerId: 6, isPrimary: true });
+        fireEvent.pointerUp(viewport, { pointerId: 6, isPrimary: true, clientX: 396, clientY: 153 });
       } finally {
         document.elementFromPoint = elementFromPoint;
       }

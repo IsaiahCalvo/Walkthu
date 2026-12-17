@@ -8,10 +8,12 @@
 import {
   BRIDGE_STYLE_TOOLS,
   bridgeThinLines,
+  isBridgeTool,
   type BridgeLook,
   type BridgeStyles,
   type BridgeTool,
   type BridgeToolStyle,
+  type WalkOpenPayload,
 } from "@walkthrough/shared";
 import { applyDarkPages } from "@/components/viewer/dark-pages";
 import { applyPaperOverlay, PAPER_NONE } from "@/components/viewer/paper-overlays";
@@ -24,9 +26,21 @@ import {
 } from "@/components/viewer/stroke-layer/stroke-style-store";
 import type { ToolId } from "@/components/viewer/viewer-toolbar";
 
-/** The tool the page's layers run for native's tool: Counter pans (native numbers each tap). */
+/**
+ * The tool the page's layers run for native's tool: Counter pans (native
+ * numbers each tap). A name this page doesn't know pans too, never runs as a
+ * web tool.
+ */
 export function pageToolOf(tool: BridgeTool): ToolId {
-  return tool === "counter" ? "pan" : (tool as ToolId);
+  if (tool === "counter" || !isBridgeTool(tool)) return "pan";
+  return tool as ToolId;
+}
+
+/** The page a walk opens on: the one native asked for when it is there, else the first. */
+export function openingPageKey(open: Pick<WalkOpenPayload, "pageKey" | "pages">): string | null {
+  const wanted = open.pageKey;
+  if (wanted && open.pages.some((page) => page.key === wanted)) return wanted;
+  return open.pages[0]?.key ?? null;
 }
 
 /**

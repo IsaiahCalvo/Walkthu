@@ -359,3 +359,22 @@ it("tells native which marks the page picked, and sends native's strip change fo
   expect(received().filter((m) => m.type === "marks.restyle").map((m) => m.payload)).toEqual([{ annotationId: "m1", stroke }]);
 });
 
+
+it("sends each Counter number native built once, for the page to save as its own mark", async () => {
+  const p = props();
+  const stroke = (n: number) => ({ points: [{ xPct: 0.5, yPct: 0.5 }], color: "#000000", widthPx: 2, text: { kind: "text", value: `#${n}`, fontSizePx: 21 } });
+  const add = (key: number) => ({ key, floorId: "f1", pageIndex: 0, kind: "pen" as const, stroke: stroke(key) });
+  // Made before this opening: not sent to it.
+  const view = await mount({ ...p, adds: [add(1)] });
+  await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, adds: [add(1), add(2), add(3)] }));
+  });
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, adds: [add(1), add(2), add(3)], tool: "pen" }));
+  });
+  expect(received().filter((m) => m.type === "marks.add").map((m) => m.payload)).toEqual([
+    { floorId: "f1", pageIndex: 0, kind: "pen", stroke: stroke(2) },
+    { floorId: "f1", pageIndex: 0, kind: "pen", stroke: stroke(3) },
+  ]);
+});

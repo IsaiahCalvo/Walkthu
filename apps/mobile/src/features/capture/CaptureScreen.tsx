@@ -127,8 +127,9 @@ import { NodePin } from "../templates/NodePin";
 import { useIconUrls } from "../templates/useIconUrls";
 import type { PaperGuide } from "./PlanPaper";
 import { PlanView, type PlanColumn, type PlanZoomControls } from "./PlanView";
-import { EnginePlanView } from "./EnginePlanView";
+import { ENGINE_ADDS_KEPT, EnginePlanView, type EngineMarkAdd } from "./EnginePlanView";
 import { bridgePaperOf, bridgeStylesOf, bridgeToolOf, engineCommentTarget, engineCountStep, saveEngineMarks } from "./phonePlanData";
+import { counterStroke, engineCounterNumber, type HeldCount } from "./counterMark";
 import { PageCard, PageJump } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
 import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
@@ -1666,15 +1667,32 @@ export function CaptureScreen({
     setSheet(null);
   }
 
-  // Counter on the engine page: the page sends each tap; the number goes on
-  // the tapped page, which becomes the page in use first.
+  // Counter on the engine page: the page sends each tap; native numbers it
+  // (as its own plan does) and hands the number back to the page, which saves
+  // it as one of its own marks, so the page's Undo and Redo take it back. The
+  // tapped page becomes the page in use first.
   const pendingCount = useRef<{ pageIndex: number; point: MarkPoint; widthPx: number; heightPx: number } | null>(null);
+  const heldCounts = useRef<HeldCount[]>([]);
+  const [engineAdds, setEngineAdds] = useState<EngineMarkAdd[]>([]);
+  function addEngineCount(count: { pageIndex: number; point: MarkPoint; widthPx: number; heightPx: number }) {
+    if (!floorId || !(count.widthPx > 0 && count.heightPx > 0)) return;
+    const page = { floorId, pageIndex: count.pageIndex };
+    const pageMarks = annotations.all.filter(mark =>
+      mark.walkthrough_id === walkthrough.id && mark.floor_id === floorId && mark.page_index === count.pageIndex);
+    const { n, held } = engineCounterNumber(page, pageMarks, heldCounts.current, Date.now());
+    heldCounts.current = held;
+    const stroke = counterStroke(n, count.point, count.widthPx, count.heightPx);
+    setEngineAdds(current => [
+      ...current.slice(-ENGINE_ADDS_KEPT + 1),
+      { key: (current.at(-1)?.key ?? 0) + 1, floorId, pageIndex: count.pageIndex, kind: "pen", stroke },
+    ]);
+  }
   function countOnEngine(tap: { pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number }) {
     const step = engineCountStep(tap, { counting, pageIndex, shown: positions });
     if (!step) return;
     const count = { pageIndex: tap.pageIndex, point: { xPct: tap.xPct, yPct: tap.yPct }, widthPx: tap.widthPx, heightPx: tap.heightPx };
     if (step === "here") {
-      annotations.count(count.point, count.widthPx, count.heightPx);
+      addEngineCount(count);
       return;
     }
     pendingCount.current = count;
@@ -1684,8 +1702,14 @@ export function CaptureScreen({
     const count = pendingCount.current;
     if (!count || count.pageIndex !== pageIndex) return;
     pendingCount.current = null;
-    annotations.count(count.point, count.widthPx, count.heightPx);
-  }, [pageIndex, annotations]);
+    addEngineCount(count);
+    // addEngineCount reads this render's marks; it runs once per page switch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageIndex]);
+  useEffect(() => {
+    heldCounts.current = [];
+    setEngineAdds([]);
+  }, [floorId, engineOn]);
 
   // A mark picked on the engine page: native's strip shows its look, and a
   // change goes back to the page, which saves it as one of its own steps.
@@ -2162,6 +2186,7 @@ export function CaptureScreen({
           measureScale={engineScaleAsk}
           selectMultiple={engineLassoAsk}
           restyle={engineRestyle}
+          adds={engineAdds}
           onMarksSelected={ids => setEnginePickId(ids.length === 1 ? ids[0]! : null)}
           selectedNodeId={selectedNodeId}
           jump={pageJump}

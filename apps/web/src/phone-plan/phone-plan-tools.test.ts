@@ -10,6 +10,7 @@ import {
   applyPhonePlanPenOnly,
   applyPhonePlanStyles,
   markCenter,
+  openingPageKey,
   pageToolOf,
   strokeStyleOf,
   tapSizeAtFit,
@@ -123,6 +124,8 @@ describe("Stylus only, tools and page looks", () => {
     expect(pageToolOf("counter")).toBe("pan");
     expect(pageToolOf("measure-area")).toBe("measure-area");
     expect(pageToolOf("shape-rect")).toBe("shape-rect");
+    // A name this page doesn't know pans, never runs as a web tool.
+    expect(pageToolOf("laser-pointer" as never)).toBe("pan");
   });
 
   it("puts Dark pages, Thin PDF lines and Paper on <html>, and takes them off", () => {
@@ -140,6 +143,19 @@ describe("Stylus only, tools and page looks", () => {
     applyPhonePlanLook({ darkPages: false, thinLines: "bogus" as never, paper: "none" });
     expect(html.hasAttribute("data-thin-lines")).toBe(false);
     expect(html.hasAttribute("data-paper-overlay")).toBe(false);
+  });
+});
+
+describe("the page a walk opens on", () => {
+  const pages = [
+    { key: "f:0", kind: "pdf" as const, floorId: "f", pageIndex: 0, sourcePageIndex: 0 },
+    { key: "f:1", kind: "pdf" as const, floorId: "f", pageIndex: 1, sourcePageIndex: 1 },
+  ];
+  it("is native's page when the walk has it, else the first, else none", () => {
+    expect(openingPageKey({ pageKey: "f:1", pages })).toBe("f:1");
+    expect(openingPageKey({ pageKey: "f:9", pages })).toBe("f:0");
+    expect(openingPageKey({ pageKey: null, pages })).toBe("f:0");
+    expect(openingPageKey({ pages: [] })).toBeNull();
   });
 });
 

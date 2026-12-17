@@ -7,6 +7,7 @@ import {
   PHONE_PLAN_BRIDGE_VERSION,
   bridgePageKey,
   bridgeToolFor,
+  isBridgeTool,
   bridgePagePoint,
   bridgePageTap,
   bridgeThinLines,
@@ -139,7 +140,7 @@ describe("view-only marks", () => {
 
 describe("phone plan bridge, tools round", () => {
   it("carries the new messages on the same version, each on its own side", () => {
-    for (const type of ["style.set", "view.focusMark", "measure.setScale", "select.multiple", "marks.restyle"]) {
+    for (const type of ["style.set", "view.focusMark", "measure.setScale", "select.multiple", "marks.restyle", "marks.add"]) {
       expect(parseNativeToWeb(encodeBridgeMessage(type, {}))?.type).toBe(type);
       expect(parseWebToNative(encodeBridgeMessage(type, {}))).toBeNull();
     }
@@ -155,6 +156,11 @@ describe("phone plan bridge, tools round", () => {
       expect(bridgeToolFor(tool, true)).toBe("pan");
       expect(bridgeToolFor(tool, false)).toBe(tool);
     }
+  });
+
+  it("tells a tool it knows from one it doesn't", () => {
+    for (const tool of BRIDGE_TOOLS) expect(isBridgeTool(tool)).toBe(true);
+    for (const value of ["laser-pointer", "", null, undefined, 3, {}]) expect(isBridgeTool(value)).toBe(false);
   });
 
   it("checks a Counter tap: a place on the page and the page's size", () => {
