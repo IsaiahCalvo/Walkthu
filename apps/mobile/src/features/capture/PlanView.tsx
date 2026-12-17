@@ -452,6 +452,8 @@ export function PlanView({
   // keep the page you are looking at where it is.
   const previousColumn = useRef<{ layout: ColumnLayout; box: typeof box } | null>(null);
   const doneJump = useRef<number | null>(null);
+  // Where the last page move lands, so a Node focused as it glides goes back there, not to the page left.
+  const jumpLanding = useRef<{ index: number; view: ColumnView } | null>(null);
   useEffect(() => {
     if (!columnReady) return;
     const previous = previousColumn.current;
@@ -481,6 +483,7 @@ export function PlanView({
     currentIndex.current = index;
     currentShared.value = index;
     const glide = planPageGlide(now.y, to, box.height);
+    jumpLanding.current = { index, view: { ...now, y: to } };
     if (!glide) return;
     hold.value = { index, y: to };
     transform.value = withPageGlide(glide.jumped ? glide.start : null, to);
@@ -524,7 +527,8 @@ export function PlanView({
     }
     if (!focusNode || !page || (!columnOn && (loading || uriPage !== pageIndex)) || focusedKey.current === focus.key) return;
     focusedKey.current = focus.key;
-    viewBeforeFocus.current ??= transform.value;
+    viewBeforeFocus.current ??= columnOn && hold.value && jumpLanding.current?.index === activeIndex
+      ? jumpLanding.current.view : transform.value;
     hold.value = null;
     const scale = Math.max(transform.value.scale, 2);
     const focusPoint = turnPoint(focusNode.x / 100, focusNode.y / 100, rotation);
