@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { makeStyles } from "@/appearance";
 import { useReduceMotion } from "@/lib/motion";
 import { SHEET } from "@/phoneLayout";
-import { closeDuration, drawerHeights, drawerRelease, SHEET_DRAG, type DrawerStop } from "./sheetMotion";
+import { closeDuration, drawerHeights, drawerRelease, drawerTakesDrag, SHEET_DRAG, type DrawerStop } from "./sheetMotion";
 
 export { drawerHeights } from "./sheetMotion";
 
@@ -44,9 +44,13 @@ export function PlanDrawer({ visible, title, onClose, tabs, children }: {
   const at = useSharedValue<"standard" | "full">("standard");
   const drag = useSharedValue({ taking: false, base: 0, start: 0, last: 0, from: "standard" as "standard" | "full" });
   const motionOff = useSharedValue(reduced);
-  const latest = useRef({ onClose });
-  latest.current = { onClose };
+  const latest = useRef({ onClose, visible });
+  latest.current = { onClose, visible };
   const closedByDrag = useRef(false);
+  // Where the list starts in the panel: above it (the grip and the tabs) a
+  // drag moves the panel; on the list a drag scrolls it (review 2, item 15).
+  const listTop = useSharedValue(0);
+  const closing = useRef(false);
 
   useEffect(() => { motionOff.value = reduced; }, [reduced, motionOff]);
   useEffect(() => {
@@ -60,7 +64,14 @@ export function PlanDrawer({ visible, title, onClose, tabs, children }: {
   function landed(next: "standard" | "full") { setStop(next); }
   function closedFromDrag() {
     closedByDrag.current = true;
+    closing.current = false;
     setMounted(false);
+    // A tap on the scrim may have closed it already: close once.
+    if (latest.current.visible) latest.current.onClose();
+  }
+  function startClosing() { closing.current = true; }
+  function tapOutside() {
+    if (closing.current) return;
     latest.current.onClose();
   }
 
@@ -72,6 +83,7 @@ export function PlanDrawer({ visible, title, onClose, tabs, children }: {
     height.value = full;
     shift.value = full - showing;
     if (target === "closed") {
+      scheduleOnRN(startClosing);
       const ms = motionOff.value ? 0 : velocity > 0 ? closeDuration(showing, velocity) : SHEET.closeMs;
       scrim.value = withTiming(0, { duration: ms });
       shift.value = withTiming(full + 1, { duration: ms, easing: velocity > 0 ? CLOSE_EASE : OPEN_EASE }, done => {
@@ -101,6 +113,7 @@ export function PlanDrawer({ visible, title, onClose, tabs, children }: {
   useEffect(() => {
     if (visible) {
       closedByDrag.current = false;
+      closing.current = false;
       setMounted(true);
       setStop("standard");
       at.value = "standard";
@@ -154,7 +167,9 @@ export function PlanDrawer({ visible, title, onClose, tabs, children }: {
       const showing = height.value - shift.value;
       height.value = full;
       shift.value = full - showing;
-      const taking = at.value !== "full" || scrollY.value <= 0;
+      // Survey: the list scrolls at both stops; the grip and tabs move the
+      // panel, and a pull down with the list at its top closes or lowers it.
+      const taking = drawerTakesDrag(event.y, listTop.value, scrollY.value, event.translationY);
       drag.value = { taking, base: event.translationY, start: showing, last: event.translationY, from: at.value };
     },
     onUpdate: event => {
@@ -195,7 +210,7 @@ export function PlanDrawer({ visible, title, onClose, tabs, children }: {
   if (!visible && !mounted) return null;
   return <View style={[styles.overlay, { bottom: bounds.inset }]} pointerEvents={visible ? "box-none" : "none"}>
     <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, scrimStyle]} pointerEvents="none" />
-    <Pressable style={StyleSheet.absoluteFill} accessible={false} importantForAccessibility="no" onPress={onClose} />
+    <Pressable style={StyleSheet.absoluteFill} accessible={false} importantForAccessibility="no" onPress={tapOutside} />
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.panel, panelStyle]} accessibilityViewIsModal onAccessibilityEscape={onClose}>
         <Pressable accessibilityRole="button" accessibilityLabel={stop === "full" ? "Collapse panel" : "Expand panel"}
@@ -203,8 +218,8 @@ export function PlanDrawer({ visible, title, onClose, tabs, children }: {
           <View style={styles.grip} />
         </Pressable>
         {shown.current.tabs}
-        <Animated.View style={[styles.grow, fadeStyle]}>
-          <ScrollView key={tab} simultaneousWith={pan} scrollEnabled={stop === "full"} bounces={false} overScrollMode="never"
+        <Animated.View style={[styles.grow, fadeStyle]} onLayout={event => { listTop.value = event.nativeEvent.layout.y; }}>
+          <ScrollView key={tab} simultaneousWith={pan} bounces={false} overScrollMode="never"
             keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
             scrollEventThrottle={16} onScroll={event => { scrollY.value = event.nativeEvent.contentOffset.y; }}
             contentContainerStyle={[styles.content, { paddingBottom: SHEET.inset + Math.max(0, keyboard - bounds.inset) }]}>
