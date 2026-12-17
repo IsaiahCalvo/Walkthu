@@ -12,7 +12,7 @@ import { phoneKeepsSheetOpen } from "./floor-rail-model";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerModeProvider } from "./viewer-mode";
 
-const seen = vi.hoisted(() => ({ commentsMounts: 0, requestShow: null as null | (() => void) }));
+const seen = vi.hoisted(() => ({ commentsMounts: 0, requestShow: null as null | (() => void), searchAutoFocus: undefined as boolean | undefined }));
 
 vi.mock("./floor-rail-sheets-panel", () => ({
   SheetsPanel: ({ onJump }: { onJump: (floorId: string, pageIndex: number) => void }) => (
@@ -20,9 +20,10 @@ vi.mock("./floor-rail-sheets-panel", () => ({
   ),
 }));
 vi.mock("./floor-rail-search-panel", () => ({
-  SearchPanel: ({ onJumpToSearchResult }: { onJumpToSearchResult: (result: unknown) => void }) => (
-    <button type="button" onClick={() => onJumpToSearchResult({ id: "r1" })}>Match on page 1</button>
-  ),
+  SearchPanel: ({ onJumpToSearchResult, autoFocus }: { onJumpToSearchResult: (result: unknown) => void; autoFocus?: boolean }) => {
+    seen.searchAutoFocus = autoFocus;
+    return <button type="button" onClick={() => onJumpToSearchResult({ id: "r1" })}>Match on page 1</button>;
+  },
 }));
 vi.mock("./floor-rail-bookmarks-panel", () => ({
   BookmarksPanel: ({ onJump }: { onJump: (floorId: string, pageIndex: number) => void }) => (
@@ -214,6 +215,22 @@ describe("on a phone", () => {
     expect(seen.commentsMounts).toBe(1);
   });
 
+  it("brings up no keyboard when Search opens: the field focuses only when tapped", async () => {
+    render(rail());
+    await openFromStrip("Search");
+    expect(seen.searchAutoFocus).toBe(false);
+  });
+
+  it("ignores a request to show Comments from a walk kept open in another tab", async () => {
+    const { rerender } = render(rail({ active: false }));
+    await act(async () => {
+      seen.requestShow?.();
+    });
+    rerender(rail());
+    await act(async () => {});
+    expect(railOpen()).toBe("false");
+  });
+
   it("never shows the sheet of a walk kept open in another tab, and shuts it when the walk goes to the back", async () => {
     const { rerender } = render(rail({ active: false }));
     await openFromStrip("Pages");
@@ -232,6 +249,7 @@ describe("on a desk", () => {
 
   it("keeps the side panel beside the strip and draws no sheet", () => {
     render(rail());
+    expect(seen.searchAutoFocus).toBe(true);
     fireEvent.click(within(screen.getByTestId("floor-rail-tabs")).getByRole("button", { name: "Pages" }));
     expect(screen.queryByTestId("floor-rail-sheet")).toBeNull();
     expect(screen.getByTestId("floor-rail-panel").className).toContain("flex");

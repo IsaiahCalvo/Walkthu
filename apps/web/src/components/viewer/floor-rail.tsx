@@ -158,10 +158,6 @@ export function FloorRail({
     // Once per walk: the tab list is read only to check the saved tab still exists.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walkthroughId]);
-  const showComments = useCallback(() => {
-    setIsCollapsed(false);
-    setActiveTab("comments");
-  }, []);
   // Where the open panel covers the drawing, picking a place in it closes
   // the panel to show that place. On a phone the panels are Survey's bottom
   // sheet, which keeps the top of the page in view: Pages and Bookmarks
@@ -203,6 +199,14 @@ export function FloorRail({
   const viewerActive = useViewerActiveState();
   const onScreen = viewerActive.walkthroughId === null || viewerActive.isActive;
   const hubOpen = isPhone && !isCollapsed && onScreen;
+  // A request to show Comments from a walk kept open in another tab is
+  // ignored on a phone, so the sheet never rises on return (Survey listens
+  // only while its tab is shown, PDFSidebar.jsx).
+  const showComments = useCallback(() => {
+    if (isPhone && !onScreen) return;
+    setIsCollapsed(false);
+    setActiveTab("comments");
+  }, [isPhone, onScreen]);
   // Leaving the walk for another tab shuts its sheet, as Survey's phone
   // panels shut when the viewer goes (AppShell), so coming back shows the page.
   useEffect(() => {
@@ -292,6 +296,7 @@ export function FloorRail({
         <div className={showNodes ? "hidden" : "min-h-0 flex-1"}>
           <SearchPanel
             visible={!isCollapsed && activeTab === "search" && !showNodes}
+            autoFocus={!isPhone}
             entries={entries}
             searchResults={searchResults}
             activeSearchResultId={activeSearchResultId}
