@@ -1294,4 +1294,71 @@
     grid-row: 1;
     justify-self: end;
   }
+
+  /* Survey's numbers (mobilePdfViewer.css .mobile-pdf-header): no gaps and
+     no side padding past the notch's, so the 44px arrows, the pill and
+     Undo and Redo fit one row from 360px up; the page cluster has no gaps
+     of its own either. */
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-grid {
+    column-gap: 0;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .phone-header-pages {
+    gap: 0;
+    margin-right: 0;
+  }
+
+  /* No room for the pages between the two sides (use-phone-header-fit.ts,
+     Survey's data-wrap-pages): they take a second row, centred, and the
+     sides keep the first. Nothing ever lies over another control. */
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-grid[data-wrap-pages] {
+    height: auto;
+    grid-template-rows: 48px 48px;
+  }
+
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-grid[data-wrap-pages] [data-testid="phone-header-pages"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-grid[data-wrap-pages] .phone-header-pages__menu:not([data-view]) {
+    max-height: calc(100dvh - 152px - var(--phone-dock-bar, 0px));
+  }
+
+  /* View only, where Survey has Back: a compact badge, 28px tall, so the
+     header stays one row (Survey shows a viewer's state on the controls
+     themselves, with no banner). */
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] [data-testid="viewer-readonly-banner"] {
+    height: 28px;
+    gap: 4px;
+    margin-left: 8px;
+    padding: 0 8px;
+    font-size: 11px;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+}
+
+/* Survey's narrow-phone rule (mobilePdfViewer.css, max-width 353px): a
+   one-page plan has nowhere to go, so its two disabled arrows give their
+   room back and the pill stays in the first row. Below 360px "View only"
+   keeps its lock and its name, without the word. */
+@media screen and (max-device-width: 599px) and (max-width: 353px), screen and (max-device-height: 599px) and (max-width: 353px) {
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .phone-header-pages:not(:has(.phone-header-pages__nav:enabled)) .phone-header-pages__nav {
+    display: none;
+  }
+}
+
+@media screen and (max-device-width: 599px) and (max-width: 359px), screen and (max-device-height: 599px) and (max-width: 359px) {
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] [data-readonly-word] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

@@ -61,13 +61,15 @@ export function ViewerTopBar({
           </svg>
           {invite ? (
             <span>
-              View only
+              {/* On the narrowest phones the badge keeps its lock and
+                  name only (markup-chrome.css, data-readonly-word). */}
+              <span data-readonly-word="">View only</span>
               <span className="phone:hidden">. Ask the owner if you need to edit.</span>
             </span>
           ) : (
           <span>
             {/* One word for both, as Survey's: View only. */}
-            View only
+            <span data-readonly-word="">View only</span>
             {/* The dates don't fit a phone's bar; they would push it wide. */}
             <span className="phone:hidden">
               {shareCreatedAt

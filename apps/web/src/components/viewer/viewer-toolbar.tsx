@@ -23,6 +23,7 @@ import { useViewerActiveState } from "./viewer-active-state";
 import { getStrokeStyleStore, useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
 import { revealRailTools, revealToolStrip, useScrollEdgeFade } from "./use-scroll-edge-fade";
+import { usePhoneHeaderFit } from "./use-phone-header-fit";
 import "./phone-rail.css";
 import type { ShapeToolId } from "./stroke-layer/shape-geometry";
 import {
@@ -654,6 +655,10 @@ export function ViewerToolbar({
   const isPhone = usePhoneWidth();
   // Phone: the tools stand in a column in the left rail (Survey's rail).
   const toolsInRail = isPhone && Boolean(phoneToolRail);
+  // Survey's one-row phone header: the pages move to their own row only
+  // when they have no room between the two sides (use-phone-header-fit.ts).
+  const [headerGrid, setHeaderGrid] = useState<HTMLDivElement | null>(null);
+  usePhoneHeaderFit(headerGrid, toolsInRail);
   const touchLasso = isPhone && selectOptionsOn && selection.mode === "lasso";
   const hasSubRow = touchLasso ||
     (!isReadonly && (annotationToolOn || strokePicked || nodePicked || activeGroup === "node"));
@@ -1033,7 +1038,7 @@ export function ViewerToolbar({
       data-tools-in-rail={toolsInRail ? "" : undefined}
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
-      <div className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
+      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
         <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
