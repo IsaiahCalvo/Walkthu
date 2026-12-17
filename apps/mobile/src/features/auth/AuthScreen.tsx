@@ -215,6 +215,10 @@ export function AuthScreen() {
             redirectTo: AUTH_CALLBACK,
             skipBrowserRedirect: true,
             ...(provider === "azure" ? { scopes: "email" } : {}),
+            // As on the web and in Survey: always let the person pick which
+            // Google or Microsoft account (KAL-947). The sign-in sheet shares
+            // Safari's accounts, so without it the last account is reused.
+            queryParams: { prompt: "select_account" },
           },
         });
       if (error || !data?.url) {
