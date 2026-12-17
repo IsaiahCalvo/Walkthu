@@ -34,3 +34,19 @@
   font-size: 14px;
   line-height: 20px;
 }
+
+/* The phone rail's tool column (viewer-toolbar.tsx draws the tools into
+   floor-rail.tsx's box), as Survey's (mobilePdfViewer.css
+   .mobile-pdf-tools__main): Pan and Select, a rule, the groups, a short
+   rule, then the open group's tools, one 44px button under the next. The
+   rows that lie side by side in the top bar stand in a column here. */
+.viewer-tool-row-scroller--rail .flex {
+  flex-direction: column;
+  gap: 0;
+}
+
+.viewer-tool-row-scroller--rail .chrome-divider {
+  width: 24px;
+  height: 1px;
+  margin: 4px 0;
+}

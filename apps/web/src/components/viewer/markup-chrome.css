@@ -1258,3 +1258,40 @@
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
+
+/* Phone with the tools in the left rail (viewer-toolbar.tsx,
+   data-tools-in-rail): the header is Survey's one phone row
+   (MobilePdfViewerChrome.jsx MobilePdfViewerHeader): the document's own
+   actions on the left (Walkthru's recording, where Survey has Back), the
+   pages in the middle, Undo and Redo on the right. The doubled attribute
+   outranks the two-row rules above. */
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-grid {
+    height: 48px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: 48px;
+  }
+
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-actions {
+    display: contents;
+  }
+
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] [data-testid="viewer-top-bar"] {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    justify-content: flex-start;
+  }
+
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] [data-testid="phone-header-pages"] {
+    grid-column: 2;
+    grid-row: 1;
+    margin-right: 0;
+  }
+
+  .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-history {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+}

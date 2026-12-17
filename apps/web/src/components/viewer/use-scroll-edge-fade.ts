@@ -64,3 +64,15 @@ export function useScrollEdgeFade() {
   const ref = useCallback((node: HTMLElement | null) => setEl(node), []);
   return { ref, style: scrollEdgeMask(edges) };
 }
+
+/** The phone rail's column: bring a newly opened group's tools into view,
+ * up to the picked one, without scrolling the page. */
+export function revealRailTools(column: HTMLElement, strip: HTMLElement, active: HTMLElement) {
+  const max = column.scrollHeight - column.clientHeight;
+  if (max <= 1) return;
+  const top = column.getBoundingClientRect().top;
+  const start = strip.getBoundingClientRect().top - top;
+  const end = active.getBoundingClientRect().bottom - top - column.clientHeight;
+  const by = end > 0 ? end : start < 0 ? start : 0;
+  column.scrollTop = Math.min(max, Math.max(0, column.scrollTop + by));
+}

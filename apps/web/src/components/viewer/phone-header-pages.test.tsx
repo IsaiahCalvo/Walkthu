@@ -210,9 +210,24 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     const css = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
     const toolbar = readFileSync(join(__dirname, "viewer-toolbar.tsx"), "utf8");
     expect(toolbar).toMatch(/className="viewer-toolbar-grid grid /);
-    expect(toolbar).toMatch(/className="viewer-tool-row-scroller flex /);
+    // The top bar's row (no rail given); KAL-948 moves it into the left rail on a phone.
+    expect(toolbar).toMatch(/"viewer-tool-row-scroller flex /);
     expect(css).toMatch(
       /\.viewer-toolbar-bar:has\(\[data-testid="phone-header-pages"\]\) \.viewer-tool-row-scroller \{\s*grid-column: 1 \/ -1;\s*grid-row: 2;/,
+    );
+  });
+
+  it("is one header row, Survey's, once the tools stand in the left rail (KAL-948)", () => {
+    const css = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
+    const rule = (selector: string) =>
+      new RegExp(`\\.viewer-toolbar-bar\\[data-tools-in-rail\\]\\[data-tools-in-rail\\] ${selector} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+    expect(rule("\\.viewer-toolbar-grid")).toMatch(/grid-template-rows: 48px;/);
+    expect(rule('\\[data-testid="viewer-top-bar"\\]')).toMatch(/grid-column: 1;/);
+    expect(rule('\\[data-testid="phone-header-pages"\\]')).toMatch(/grid-column: 2;/);
+    expect(rule("\\.viewer-toolbar-history")).toMatch(/grid-column: 3;/);
+    // After the two-row rules, so it wins on every phone.
+    expect(css.indexOf("[data-tools-in-rail][data-tools-in-rail]")).toBeGreaterThan(
+      css.lastIndexOf('.viewer-toolbar-bar:has([data-testid="phone-header-pages"])'),
     );
   });
 });
