@@ -127,3 +127,26 @@ it("keeps a full-resolution fit view local", async () => {
   await act(async () => move({ x: 0, y: 0, scale: 1 }));
   expect(fx.open).not.toHaveBeenCalled();
 });
+
+// Review (KAL-950): a page that became the one in use redrew its picture at a
+// new size, so it blanked for a frame. The picture it had stays under the new
+// one, the same view, until the new one has decoded.
+it("keeps a page's picture under the denser one until that one loads", async () => {
+  const { container, rerender } = render(h(PlanRaster, { ...props, scope: undefined, lite: true }));
+  const photos = () => Array.from(container.querySelectorAll("img"));
+  const light = photos()[0]!;
+  expect(photos()).toHaveLength(1);
+  rerender(h(PlanRaster, { ...props, scope: undefined, lite: false }));
+  expect(photos()).toHaveLength(2);
+  // The light picture is the same element, under the new one.
+  expect(photos()[0]).toBe(light);
+  fireEvent.load(photos()[1]!);
+  expect(photos()).toHaveLength(1);
+  expect(photos()[0]).not.toBe(light);
+  // And back: the dense picture stays till the light one loads.
+  const dense = photos()[0]!;
+  rerender(h(PlanRaster, { ...props, scope: undefined, lite: true }));
+  expect(photos()[0]).toBe(dense);
+  fireEvent.load(photos()[1]!);
+  expect(photos()).toHaveLength(1);
+});

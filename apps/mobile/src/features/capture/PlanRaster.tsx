@@ -82,8 +82,18 @@ export function PlanRaster({ uri, frame, source, transform, box, rotation, scope
   const key = useMemo(() => JSON.stringify([scope?.userId, scope?.walkthroughId, scope?.floorId,
     scope?.assetId, pageIndex, sourceIndex, uri]),
   [scope?.userId, scope?.walkthroughId, scope?.floorId, scope?.assetId, pageIndex, sourceIndex, uri]);
+  // A page that becomes the one in use (or stops being it) changes how dense
+  // its picture is drawn. Keep the picture it had, the same native view, under
+  // the new one until the new one has decoded, so the page never blanks.
+  const mode = lite ? "lite" : "full";
+  const [layers, setLayers] = useState<{ mode: typeof mode; held: typeof mode | null }>({ mode, held: null });
+  if (layers.mode !== mode) setLayers({ mode, held: layers.held === mode ? null : layers.mode });
+  const drop = useCallback(() => setLayers(current => current.held ? { mode: current.mode, held: null } : current), []);
   return <>
-    <Raster rotation={rotation} transform={transform} uri={uri} frame={frame} source={source} lite={lite} />
+    {layers.held && layers.held !== mode ? <Raster key={layers.held} rotation={rotation} transform={transform} uri={uri}
+      frame={frame} source={source} lite={layers.held === "lite"} /> : null}
+    <Raster key={mode} rotation={rotation} transform={transform} uri={uri} frame={frame} source={source} lite={lite}
+      onLoad={layers.held ? drop : undefined} onError={layers.held ? drop : undefined} />
     {scope && !lite && detail && <PdfDetail key={key}
       transform={transform} rotation={rotation} scope={scope} pageIndex={pageIndex} sourceIndex={sourceIndex} frame={frame} source={source} detail={detail} />}
   </>;
